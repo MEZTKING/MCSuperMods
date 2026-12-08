@@ -3390,6 +3390,13 @@ export function App({
     },
   };
 
+  /** The palette's Bigger, Smaller and Normal size (B1062), a chunk of their own. */
+  const resize = (change: 'bigger' | 'smaller' | 'normal') => {
+    void import('./commands/size-commands')
+      .then((size) => size.changeSize(bridge.settings, change))
+      .catch(() => {});
+  };
+
   const commandHandlers: CommandHandlers = {
     newProject: handlers.new,
     newProjectFromStarter: handlers.newProjectFromStarter,
@@ -3470,6 +3477,9 @@ export function App({
     gameHubTestShare: () => openGameHub('test-share'),
     playWithFriends:
       project !== null && playConnected && playWithFriendsAvailable() ? openPlayWithFriends : null,
+    sizeBigger: () => resize('bigger'),
+    sizeSmaller: () => resize('smaller'),
+    sizeNormal: () => resize('normal'),
     searchEverything: handlers.search,
   } satisfies Record<BuiltInCommandId, Action | null>;
 

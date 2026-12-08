@@ -41,7 +41,7 @@ The element list fills with your new ore, ruby, ruby block, tools, armour, recip
 
 ## 4. Check it and save
 
-- The **Problems** tab on the right should say there are no errors. Errors (red) stop the export; warnings (yellow) do not.
+- The status bar at the bottom should say **Nothing to fix**, and the **Problems** tab on the right "No problems. Your mod is ready to play." The count covers errors and warnings: errors (red) stop the export; warnings (yellow) do not. Tips are counted apart, as **Tips (n)**.
 - Choose **Save** (Ctrl+S).
 
 A quick look first: **Try it** in the toolbar (or F6) opens a small test area inside MCSuperMods, with no Minecraft needed, where you can walk around your new blocks and items. It is a preview, not the game, so the real check is the next step ([Try it](try-it.md)).

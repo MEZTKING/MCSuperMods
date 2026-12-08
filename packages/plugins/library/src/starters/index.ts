@@ -443,7 +443,7 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
       parameters: CUSTOM_ORE_PARAMETERS,
       creator: {
         group: 'blocks',
-        blurb: 'An ore that drops gems, the gem item and a storage block, with recipes.',
+        blurb: 'An ore that drops gems, the gem and a storage block, and recipes.',
       },
     },
   ),
@@ -467,7 +467,7 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
       parameters: GEAR_SET_PARAMETERS,
       creator: {
         group: 'gear',
-        blurb: 'Tools and armour of one material, with recipes and the worn armour look.',
+        blurb: 'Tools and armour of one material, with recipes and the worn look.',
       },
     },
   ),
@@ -482,7 +482,7 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
       parameters: SIMPLE_BLOCK_PARAMETERS,
       creator: {
         group: 'blocks',
-        blurb: 'One block: how hard it is, what mines it, whether it glows and what it drops.',
+        blurb: 'One block: how hard, what mines it, if it glows, what it drops.',
       },
     },
   ),
@@ -497,7 +497,7 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
       parameters: WOOD_SET_PARAMETERS,
       creator: {
         group: 'blocks',
-        blurb: 'A whole wood set from log to sapling, with its tree, recipes and tags.',
+        blurb: 'A whole wood set, log to sapling, with tree, recipes and tags.',
       },
       probeValues: [{ boats: true }],
     },
@@ -513,7 +513,7 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
       parameters: STONE_SET_PARAMETERS,
       creator: {
         group: 'blocks',
-        blurb: 'A stone with its stairs, slab, wall and more, crafted and stonecut.',
+        blurb: 'A stone and its stairs, slab, wall and more, crafted or stonecut.',
       },
     },
   ),
@@ -528,7 +528,7 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
       parameters: CROP_PARAMETERS,
       creator: {
         group: 'blocks',
-        blurb: 'A crop to farm: its stages, seeds and produce, and wild patches if you like.',
+        blurb: 'A crop to farm: its stages, seeds, produce and wild patches.',
       },
       probeValues: [{ wild: true }, { plant: 'berry_bush', wild: true }],
     },
@@ -544,7 +544,7 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
       parameters: TREE_PARAMETERS,
       creator: {
         group: 'blocks',
-        blurb: 'A sapling and the tree it grows, with new or vanilla log and leaves.',
+        blurb: 'A sapling and its tree, with new or vanilla logs and leaves.',
       },
     },
   ),
@@ -559,7 +559,7 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
       parameters: CAVE_PLANTS_PARAMETERS,
       creator: {
         group: 'blocks',
-        blurb: 'Vines with glowing berries, long strands, kelp or a glowing lichen.',
+        blurb: 'Vines with glowing berries, long strands, kelp or glowing lichen.',
       },
     },
   ),
@@ -654,8 +654,7 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
       parameters: STORAGE_CRATE_PARAMETERS,
       creator: {
         group: 'blocks',
-        blurb:
-          'A crate that stores items in a chest screen, and keeps them when broken if you like.',
+        blurb: 'A crate that stores items in a chest screen, kept when broken.',
       },
       // Its own screen (ADR 0142 D2; B1012).
       probeValues: [{ own_screen: true }],
@@ -672,7 +671,7 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
       parameters: MACHINE_PARAMETERS,
       creator: {
         group: 'blocks',
-        blurb: 'A machine with its own recipes that burns fuel or runs on redstone.',
+        blurb: 'A machine with its own recipes, run on fuel or on redstone.',
       },
       // Its own screen (ADR 0142 D2; B1012).
       probeValues: [{ own_screen: true }],
@@ -713,7 +712,7 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
       parameters: WEAPON_PARAMETERS,
       creator: {
         group: 'gear',
-        blurb: 'One weapon: a sword, spear, mace, bow, crossbow or shield with its stats.',
+        blurb: 'One weapon: a sword, spear, mace, bow, crossbow or shield.',
       },
     },
   ),
@@ -771,8 +770,7 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
       parameters: STATUS_EFFECT_PARAMETERS,
       creator: {
         group: 'magic',
-        blurb:
-          'A status effect with its icon, what it does, its stat changes and a drink, flask or potion.',
+        blurb: 'A status effect: its icon, what it does and a drink or potion.',
       },
       probeValues: [{ behaviour: 'function' }, { source: 'potion' }],
     },
@@ -788,7 +786,7 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
       parameters: POTION_PARAMETERS,
       creator: {
         group: 'magic',
-        blurb: 'A potion to brew, with longer, stronger, splash and lingering versions.',
+        blurb: 'A potion to brew: longer, stronger, splash and lingering kinds.',
       },
       probeValues: [{ effect: 'minecraft:speed' }],
     },
@@ -818,7 +816,7 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
       parameters: THROWABLE_PARAMETERS,
       creator: {
         group: 'gear',
-        blurb: 'Something to throw: a ball, knife, boomerang or bomb and what it does on a hit.',
+        blurb: 'Something to throw: a ball, knife, boomerang or bomb.',
       },
     },
   ),
@@ -939,8 +937,7 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
       parameters: DIMENSION_PARAMETERS,
       creator: {
         group: 'worlds',
-        blurb:
-          'A world of its own, with the terrain, biome and sky you pick, and a key or portal to get there.',
+        blurb: 'Your own world: terrain, biome, sky and a key or portal to it.',
       },
       probeValues: [{ travel: 'command' }, { terrain: 'flat' }, { travel: 'portal' }],
     },
@@ -1029,7 +1026,7 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
       parameters: WORLD_DESIGNER_PARAMETERS,
       creator: {
         group: 'worlds',
-        blurb: 'Design a world with sliders over a live map: land, mountains, biomes, caves.',
+        blurb: 'Design a world with sliders over a live map: land, biomes, caves.',
       },
     },
   ),
@@ -1058,7 +1055,7 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
       parameters: VILLAGER_TRADE_PARAMETERS,
       creator: {
         group: 'worlds',
-        blurb: 'A trade a villager may offer: the profession, level, price and item.',
+        blurb: 'A villager trade: the profession, level, price and item.',
       },
     },
   ),
@@ -1099,7 +1096,7 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
       parameters: EXTRA_DROP_PARAMETERS,
       creator: {
         group: 'worlds',
-        blurb: 'An extra item a vanilla mob, block or chest drops, with its chance.',
+        blurb: 'An extra drop from a vanilla mob, block or chest, and its chance.',
       },
     },
   ),
@@ -1114,7 +1111,7 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
       parameters: MOB_SKIN_PARAMETERS,
       creator: {
         group: 'mobs',
-        blurb: 'A new skin for a wolf, cat, pig, cow, chicken or frog, and where it appears.',
+        blurb: 'A new skin for a wolf, cat, pig, cow, chicken or frog.',
       },
       probeValues: ['cat', 'pig', 'cow', 'chicken', 'frog'].map((animal) => ({ animal })),
     },
@@ -1130,7 +1127,7 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
       parameters: GOAT_HORN_PARAMETERS,
       creator: {
         group: 'gear',
-        blurb: 'A goat horn with its own call, length and range, and how to get it.',
+        blurb: 'A goat horn with its own call, length, range and where to get it.',
       },
     },
   ),
@@ -1200,7 +1197,7 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
       parameters: CUSTOM_MOB_PARAMETERS,
       creator: {
         group: 'mobs',
-        blurb: 'An animated mob with its behaviour, spawning, spawn egg and drops.',
+        blurb: 'An animated mob with behaviour, spawning, spawn egg and drops.',
       },
       probeValues: [{ behaviour: 'archer', variant_count: 3 }],
     },

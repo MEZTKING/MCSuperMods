@@ -14,8 +14,9 @@ Each More options remembers whether you left it open, on this computer. Nothing 
 
 ## The parts every thing has
 
+- The header at the top shows the thing's name (the whole name when you point at it), **Hide preview** or **Show preview** for the live preview beside the form, and **Ask about this** once the [AI helper](ai-helper.md) is set up. The form is at most about 880 pixels wide and the preview takes the rest; a preview with nothing to show stays narrow and says so in one sentence.
 - **New here?** at the top says what a thing of this kind needs and how to try it. **Got it** hides it for that kind of thing.
-- **Name** says what it is called; **Rename…** changes the name players see. Its More options shows the id and **Change id…**, which renames the id and rewrites everything that uses it (worlds that already have the thing lose it, so it asks first).
+- **Name** says what it is called; **Rename…** changes the name players see. Its More options shows the id, the thing's notes as written, and **Change id…**, which renames the id and rewrites everything that uses it (worlds that already have the thing lose it, so it asks first).
 - The thing's own parts, each with its More options.
 - **Every setting** lists every setting the thing has in one list, the rare ones too, under **Show every setting**.
 - **Where it goes** says what in your mod uses it. Its More options lists those things with their ids, **Show the files** (the files the thing becomes when you play or share your mod) and **Edit as raw text**, the whole thing as text with **Apply** and **Revert**. The command palette's **Edit as raw text** opens it at once.
@@ -25,7 +26,8 @@ Each More options remembers whether you left it open, on this computer. Nothing 
 - The list on the left shows your things by name, grouped by what they are; the files behind them sit under **More** at its end. Ids are not shown there: search finds them.
 - [Search](search.md) (Ctrl+K, Cmd+K on a Mac) finds anything by its name, in your own words, or by its id. Start with `@` for your own things, `#` for Minecraft's ids, `>` for commands and `?` for how-to pages.
 - The command palette (Ctrl+Shift+P) lists every command, Java project export, More exports and Plugins included; they are also in the toolbar's **More** menu, the **File** and **Help** menus and Settings.
-- **Things to fix** at the bottom lists problems in plain words; the **Problems** tab on the right lists the same with the place in the file.
+- **Things to fix** at the bottom lists problems in plain words; the **Problems** tab on the right lists the same, and its **Show ids and files** adds each one's id, file and place. The status bar, Things to fix and the Problems tab show one count of things to fix (errors and warnings), with tips counted apart.
+- **Skip to the editor**, the first stop when you press Tab, jumps past the list to the editor. The list itself is one Tab stop: the arrow keys, Home and End move along it.
 
 ## Home
 
@@ -48,15 +50,15 @@ On Home, **Start a new mod** asks one question: **What is your mod called?** Pre
 
 ## Your mods
 
-With no mod open, Home starts with a header: the name MCSuperMods, **Make anything Minecraft can do, without code.**, the three buttons and a picture. **Your mods** sits under it, above the gallery of everything you can make. Each mod you opened lately is a card with its picture (its `pack.png` if it has one, else its first item or block picture, else its initials), its name, how many things it has and when you last opened it ("Opened 2 hours ago"). **Open** opens it; the **…** menu has **Show in folder** and **Remove from this list** (the mod itself stays on your computer). The eight most recent show; **See all my mods** lists the rest. A mod whose folder was moved or deleted says "This mod's folder is not there any more." with **Remove**. The arrow keys move between the cards.
+With no mod open, Home starts with a header: the name MCSuperMods, **Make anything Minecraft can do, without code.**, the three buttons and, beside them, a stage that plays the first five Featured cards' clips one after another, with the card's title, a **Preview** tag and **Make this** across its top edge and five small pictures under it that pick a clip (the arrow keys move along them). The stage moves on every 12 seconds unless you point at it or move to it with Tab; with **Play showcase clips** off, reduced motion or no WebGL it shows a still picture. **Your mods** sits under it, then the row **Learn**, then the gallery of everything you can make. Each mod you opened lately is a card with its picture (its `pack.png` if it has one, else its first item or block picture, else its initials), its name, how many things it has and when you last opened it ("Opened 2 hours ago"). **Open** opens it; the **…** menu has **Show in folder** and **Remove from this list** (the mod itself stays on your computer). The eight most recent show; **See all my mods** lists the rest. A mod whose folder was moved or deleted says "This mod's folder is not there any more." with **Remove**. The arrow keys move between the cards. **Learn** has two cards side by side, each with a picture: **Redstone showroom** (**Open the showroom**, [Redstone](redstone.md)) and **Your first mod** (**Start the guide**, [Your first mod](first-mod.md)).
 
 ## More ideas
 
-**More ideas** is the gallery's last row, and it goes on for ever: each card is a mod that starts from one thing (a pet, a kart, a portal, a world...) and is named after it, with its name, a line on what is in it, the names of its things and a picture of them. Scroll the row sideways and more keep coming; **Show all** at its right shows them as a grid that keeps growing as you scroll down, and **Back** returns to the rows. **Make this** asks **What is your mod called?** (filled in with the card's name) and makes exactly that mod, as **Surprise me** would. **Shuffle** shows other ideas; without it the list is the same each time you come back. Hover a card to see a short clip of its blocks and mobs; the setting **Play showcase clips** and reduced motion work as they do for the cards above, and only one clip moves on Home at a time. The search finds both sections ("more ideas", "all my mods").
+**More ideas** is the gallery's last row, and it goes on for ever: each card is a mod that starts from one thing (a pet, a kart, a portal, a world...) and is named after it, with its name, a line on what is in it, the names of its things and a picture of them. The row shows one line of whole cards; **Show all** at its right shows them as a grid that keeps growing as you scroll down, and **Back** returns to the rows. **Make this** asks **What is your mod called?** (filled in with the card's name) and makes exactly that mod, as **Surprise me** would. **Shuffle** shows other ideas; without it the list is the same each time you come back. Hover a card to see a short clip of its blocks and mobs; the setting **Play showcase clips** and reduced motion work as they do for the cards above, and only one clip moves on Home at a time. The search finds both sections ("more ideas", "all my mods").
 
 ## Everything you can make
 
-Under **Your mods**, Home shows everything you can make, one row per group: **Featured** first (the fourteen moving cards below), then Gear, Blocks, Food, Mobs, Vehicles, Magic, Scripts, Worlds, Games and **Whole mods and packs**. Each card has a picture (its example's own pictures, or a picture of what it makes: Blockloom's drawing for a block, a plain placeholder for the rest), a sentence, **Make this** (it starts that thing's questions, asking first **What is your mod called?** when no mod is open) and **See the example** where there is one. Rows scroll sideways with a sideways wheel, a trackpad, the arrow keys or the arrow buttons at their ends. **Show all N** shows a whole group; **Back** returns. Point at a card with a **Play** mark, or move to it with Tab, to see a short clip of what it makes. The last row is **More ideas** (below). The buttons along the top jump to a group, and Tab then the arrow keys move along them. New flows appear here by themselves.
+Under **Your mods**, Home shows everything you can make, one row per group: **Featured** first (the fourteen moving cards below), then Gear, Blocks, Food, Mobs, Vehicles, Magic, Scripts, Worlds, Games and **Whole mods and packs**. Each card has a picture (its example's own pictures, or a picture of what it makes: Blockloom's drawing for a block, a plain placeholder for the rest), a sentence, **Make this** (it starts that thing's questions, asking first **What is your mod called?** when no mod is open) and **See the example** where there is one. A row shows only whole cards, as many as fit the window, and never scrolls sideways; the arrow keys, Home and End move between its cards, and Tab goes on to the next row. **Show all N**, at the right end of the row's heading, shows the whole group; **Back** returns. Point at a card with a **Play** mark, or move to it with Tab, to see a short clip of what it makes. The last row is **More ideas** (below). The buttons along the top jump to a group, and Tab then the arrow keys move along them. New flows appear here by themselves.
 
 ## See what you can make
 
@@ -64,7 +66,7 @@ The **Featured** row shows fourteen cards of things to make: a set of wood, a pe
 
 ## Make something
 
-With a mod open, Home shows **Make something** with these tiles, under headings:
+With a mod open, Home shows **Make something** with these tiles, under headings. Each tile is a picture card (a picture of what its first flow makes, its name and a sentence); a heading with a single tile shares a row with the next one:
 
 | Heading | Tile | What it opens |
 |---|---|---|
@@ -149,7 +151,7 @@ Rename only changes the shown name, so it never breaks a world. **Delete** asks 
 
 ## Things to fix
 
-When something stops your mod from playing, **Things to fix (N)** lists it in plain words, with the thing's name: for example a picture that is missing, or a step in a rule that cannot work. Each line has:
+When something needs fixing, **Things to fix (N)** lists it in plain words (errors and warnings; the same count as the status bar and the **Problems** tab), with the thing's name: for example a picture that is missing, or a step in a rule that cannot work. Each line has:
 
 - **Show me**, which opens the thing at the right place;
 - **Fix it**, where one click can fix it, for example **Paint the picture** to open the painter on the missing picture or **Remove this step** for a rule step;
@@ -176,7 +178,7 @@ The newest things are explained in the same plain way, for example:
 - a liquid that runs something that is gone when you are in it: "<name> runs something when you are in it that is not there any more. Pick what happens again.";
 - a rule step from another moment: "A rule in <name> uses a step or a check that only works with another "When" (such as "Stop the placing" when a player places a block).".
 
-If there is nothing to fix it says "Everything is ready to play." Less serious notes are folded under **Tips**. A problem MCSuperMods has no words for yet reads "Something in <thing> needs fixing", with **Show details** for the original message.
+If there is nothing to fix the band is not shown and the status bar says **Nothing to fix**; the **Problems** tab says "No problems. Your mod is ready to play." Less serious notes are folded under **Tips (n)**. A problem MCSuperMods has no words for yet reads "Something in <thing> needs fixing", with **Show details** for the original message.
 
 If a mistake stops the mod from being built, **Play** and **Share my mod** send nothing to the game and say so here.
 

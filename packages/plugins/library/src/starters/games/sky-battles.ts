@@ -1,6 +1,6 @@
 /**
  * The game type Sky battles (ADR 0132; plan `docs/PLAN-game-studio.md` section 2 and B746):
- * "Start on your own sky island with loot chests; last one standing wins."
+ * "Start on your own sky island with loot; last one standing wins."
  *
  * It makes one `msm:game` of the type `sky_battles`: the middle island of
  * `content/arenas-sky.ts` placed high above the spawn when the first player joins (the lobby, with
@@ -200,7 +200,7 @@ export const skyBattlesStarter: GameTypeStarterSpec = {
   id: 'sky-battles',
   title: 'Sky battles',
   description:
-    'Start on your own sky island with loot chests; last one standing wins. Four to twelve islands round a middle island high above the spawn: chests filled at every round, a border that shrinks, and the islands placed again for the next round. It plays as a vanilla data pack.',
+    'Start on your own sky island with loot; last one standing wins. Four to twelve islands round a middle island high above the spawn: chests filled at every round, a border that shrinks, and the islands placed again for the next round. It plays as a vanilla data pack.',
   layers: ['datapack'],
   build: skyBattlesBundle,
   parameters: SKY_BATTLES_PARAMETERS,

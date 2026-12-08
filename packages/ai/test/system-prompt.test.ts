@@ -1008,7 +1008,9 @@ describe('the prompt in topic files (B681)', () => {
   // B1043 moved it for World designer part 2 in the worlds topic: a design's own Nether and End,
   // the nearest preset's banner, the example Crimson Isles and carved caves drawn about right on
   // the Side cut and in Try it, paid for by trims in the same topic.
-  const PINNED = '230fa4f79a9fbc0e3b9e954ada26aad00ee379e907de8b582fe781d87a9c9ce7';
+  // B1062 moved it for the worlds topic's live map: a worldgen element shows live beside its form
+  // (or the Preview tab, which shows only while the preview is hidden, ADR 0143 D21).
+  const PINNED = '9fadc2175f14b9a4d5c7e5915093760ac747f200b40c8c3825919c55e368d3be';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

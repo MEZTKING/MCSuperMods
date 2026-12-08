@@ -6,7 +6,29 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.26.
+A tidier, easier-to-read app.
+
+### Added
+
+- **Home's stage.** With no mod open, Home's header plays the Featured cards' clips one after another on a large picture, with **Make this** over it and five small pictures underneath to pick one. It stays still while you point at it, and shows a still picture when clips are off.
+- **The Learn row.** **Redstone showroom** and **Your first mod** are two wide cards with a picture each.
+- **Bigger, Smaller and Normal size in the command palette.** The same as **View > Bigger**, **Smaller** and **Normal size**.
+- **Skip to the editor.** The first press of Tab jumps past the list of things straight to the editor, and the list itself is one Tab stop you move along with the arrow keys.
+- **Show ids and files** in the **Problems** tab shows each problem's id, file and place; without it, problems are in plain words.
+
+### Changed
+
+- **Home's rows show whole cards.** Every row shows as many whole cards as fit the window and never scrolls sideways; **Show all** at the end of the row's heading shows the rest. The Make tiles are picture cards, and every card's sentence fits on two lines.
+- **Settings is a list of pages.** Game locations, Vanilla assets, Updates, Looks, Showcase, Pictures, Search, World backups, the AI helper, AI pictures and Plugins are listed down the left; one page shows at a time.
+- **One count of things to fix.** The status bar, **Things to fix** and the **Problems** tab count the same things, errors and warnings, with tips counted apart as **Tips (n)**. With nothing to fix the status bar says **Nothing to fix** and the band at the bottom goes away.
+- **The editor's header.** The buttons read **Hide preview**, **Show preview** and **Ask about this**. While the preview is beside the form there is no second **Preview** tab on the right. The form is at most about 880 pixels wide and the preview takes the rest; a preview with nothing to show stays narrow.
+- **Plain words in the Studios.** Recipes name their ingredients ("Gold nugget", "Any planks") and say "Pick what goes in each square."; a recipe's and a mob's **Category** and an item's **Rarity** (**Common (the usual)**, **Uncommon**, **Rare**, **Epic**) are in words; a structure's blocks are named. The ids are under **More options**.
+- **The World designer** has one map and no preview beside it, its name is changed with **Rename…** like everything else, and each group's **Where it goes** lines are under its **More options**.
+- **The game type picker** says once per section whether the games play without mods; a card shows its kind and players on one line, and says **Needs MSM's mod** only where it does.
+- **Search** opens as a large window with a picture on every line, and a result for a flow shows that flow's own picture.
+- **Try it's block picker** is a sheet along the left of the scene, and the side panel is wider.
+- **The Modpack Studio** with no modpack offers one large **Make a modpack** button.
+- **Easier to read everywhere.** Text is at least 12 pixels, small buttons are bigger, colours have more contrast, dialogs come in three sizes, and long names wrap instead of being cut.
 
 ## [1.5.26] - 2026-12-07
 

@@ -16,7 +16,7 @@ export const MINECRAFT_TEXTURE_COMMAND = 'changeMinecraftTexture';
 export const MINECRAFT_TEXTURE_TILE: MakeTile = {
   id: 'minecraft-texture',
   label: 'Change a Minecraft texture',
-  sentence: 'Paint over stone, dirt, a sword or a mob, and the game shows your version.',
+  sentence: 'Paint over stone, dirt, a sword or a mob; the game shows yours.',
   group: 'looks',
   action: { type: 'minecraft-texture' },
 };

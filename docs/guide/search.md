@@ -53,7 +53,7 @@ For a Creator flow, your words also answer its questions where they can: a colou
 
 ## Look before you make
 
-The selected result shows what it will be before anything is made. A flow, starter, example or template is built in memory with your answers and drawn as the Creator's live preview draws it; a plain tile shows first, and the picture follows a moment after you stop moving through the list. A Showcase card shows its still picture with **Play** for its clip. A thing of your mod shows its own live view, a Minecraft thing its picture from your Minecraft folder, a rule its sentence, and a guide section its first paragraph. Settings and commands have nothing to show and say what they do in one sentence.
+The selected result shows what it will be before anything is made. A flow, starter, example or template is built in memory with your answers and drawn as the Creator's live preview draws it. When your words set none of a flow's answers ("sword" alone, for example), it shows the flow's own picture and sentence instead, the same picture as its card on Home, not a thing with a made-up name; "a blue sword" is built with your colour. A plain tile shows first, and the picture follows a moment after you stop moving through the list. A Showcase card shows its still picture with **Play** for its clip. A thing of your mod shows its own live view, a Minecraft thing its picture from your Minecraft folder, a rule its sentence, and a guide section its first paragraph. Settings and commands have nothing to show and say what they do in one sentence.
 
 Nothing is written to your mod until you press a button.
 

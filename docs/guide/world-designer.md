@@ -13,16 +13,16 @@ The World designer makes a World Type of your own on one screen: plain controls 
 - **A world made by Make a world before**: see [Worlds made before the World designer](#worlds-made-before-the-world-designer).
 - **A World Type you made by hand, or brought in**: see [A World Type the flows did not make](#a-world-type-the-flows-did-not-make).
 
-A new design is called "My World" (then "My World 2" and so on). Change the **Name** at the top: it is the World Type's name on the Create New World screen.
+A new design is called "My World" (then "My World 2" and so on). Its name is the World Type's name on the Create New World screen: change it with **Rename…** in the **Name** section at the top, as for any other thing.
 
 ## The screen
 
-- **Name**: the World Type's name.
+- **Name**: the shared Name section at the top, with **Rename…**; the design has no name field of its own.
 - **Start from**: **Blank** (continents and seas, four biomes), **Islands**, **Tall mountains**, **One biome everywhere**, **Caves only**, **Empty sky** and **Like Minecraft**. A preset sets every control at once; you can change any of them afterwards.
 - **What the land is made of**: **MCSuperMods land** (every control works), **Minecraft's land, reshaped** (the game's own land with a few controls), **Caves only** (caves under a roof of rock) and **Empty** (air everywhere, for a sky island game). Each shows only the controls it can honour, and says why the rest are hidden.
 - **Find a control**: type a word such as "sea", "mountains" or "caves" to show only the controls that match.
-- **The controls**, in groups. Each control shows its value, the words at both ends ("Mostly sea", "Mostly land") and **Where it goes**: the file and field it changes. The rarer settings of each group are under **More options** at the bottom of the group.
-- **The map**, with **Overworld**, **The Nether** and **The End** above **Biomes**, **Height** and **Side cut**, the seed and the place, **Walk in it** and **Compare with vanilla** (see [The map](#the-map)). Choosing **The Nether** or **The End** shows that dimension's group of controls on the left.
+- **The controls**, in groups. Each control shows its value and the words at both ends ("Mostly sea", "Mostly land"). The rarer settings of each group are under **More options** at the bottom of the group, with **Where it goes**: one line a control, the file and field it changes. **Find a control** has a **More options** of its own with the same lines.
+- **The map**, with **Overworld**, **The Nether** and **The End** above **Biomes**, **Height** and **Side cut**, the seed and the place, **Walk in it** and **Compare with vanilla** (see [The map](#the-map)). Choosing **The Nether** or **The End** shows that dimension's group of controls on the left. This map is the design's only map: a design has no preview pane beside it, no **Hide preview** and no **Preview** tab on the right. On a wide window the controls and the presets sit in a column beside the map, which stays in view as you scroll; on a narrow one the map is under them.
 - **Hand off to the detailed Studios**: **See the files** and **Make them my own files** (see [See the files, and making them your own](#see-the-files-and-making-them-your-own)).
 
 While you drag a control, only the design you see changes; when you let go, it is saved as one step, so **Undo** takes back a whole drag.

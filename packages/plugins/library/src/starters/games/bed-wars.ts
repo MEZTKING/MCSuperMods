@@ -278,7 +278,7 @@ export const bedWarsStarter: GameTypeStarterSpec = {
   id: 'bed-wars',
   title: 'Bed Wars-style',
   description:
-    "Protect your team's bed, buy gear with resources from generators, break the others' beds. Two to four team islands round a middle island, high above the spawn: iron and gold at each island, diamonds and emeralds in the middle, a trader on each island, and the islands placed again for every round. It plays as a vanilla data pack.",
+    "Guard your team's bed, buy gear from generators, break the rest. Two to four team islands round a middle island, high above the spawn: iron and gold at each island, diamonds and emeralds in the middle, a trader on each island, and the islands placed again for every round. It plays as a vanilla data pack.",
   layers: ['datapack'],
   build: bedWarsBundle,
   parameters: BED_WARS_PARAMETERS,

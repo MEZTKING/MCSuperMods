@@ -3483,6 +3483,34 @@
       "expect": "flow:world_designer",
       "same": ["command:openWorldDesigner", "kind:msm:world_design"],
       "reason": "B1043 (ADR 0139 Part 2, World designer part 2): every new control, choice, button and the card has one query; candidates from the notes of B1035, B1037, B1038, B1040 and B1042."
+    },
+    {
+      "q": "size of everything",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "setting:size-of-everything",
+      "reason": "B1062 (ADR 0143 D11, UI polish): Settings > Looks > Size of everything and View > Bigger, Smaller and Normal size, the three now also in the command palette."
+    },
+    {
+      "q": "bigger",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:sizeBigger",
+      "reason": "B1062 (ADR 0143 D11, UI polish): Settings > Looks > Size of everything and View > Bigger, Smaller and Normal size, the three now also in the command palette."
+    },
+    {
+      "q": "smaller",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:sizeSmaller",
+      "reason": "B1062 (ADR 0143 D11, UI polish): Settings > Looks > Size of everything and View > Bigger, Smaller and Normal size, the three now also in the command palette."
+    },
+    {
+      "q": "normal size",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:sizeNormal",
+      "reason": "B1062 (ADR 0143 D11, UI polish): Settings > Looks > Size of everything and View > Bigger, Smaller and Normal size, the three now also in the command palette."
     }
   ]
 }

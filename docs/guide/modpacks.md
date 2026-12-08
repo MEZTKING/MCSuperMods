@@ -19,6 +19,8 @@ The left side lists the modpacks MCSuperMods knows about. Select one to see it o
 - **Add existing modpack…** adds a modpack folder made earlier, for example one you copied from another computer.
 - **Forget this modpack** removes it from the list. Its folder and the projects are not deleted.
 
+With no modpack yet, the Studio says "No modpacks yet." with **Make a modpack** (it does what **New modpack…** does) and **Add existing modpack…** in the middle.
+
 ## Details
 
 - **Name** is the modpack's name. **Version** and **Summary**, under **More options**, describe it further. The version is free text such as `1.0.0`; it becomes part of the exported file's name. **More options** also shows the modpack's folder, each mod's folder and the file name of every mod in it.

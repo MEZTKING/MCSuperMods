@@ -20,11 +20,11 @@ Starters and the Examples gallery come with the first release after 0.2.1. To ru
 
 ## 2. First launch: tell MCSuperMods where Minecraft is
 
-The window has a toolbar at the top, the list of things in your mod on the left, the editor in the middle and a dock on the right with **Preview** and **Problems** tabs. With no mod open, Home has the whole window: there is no list and no dock until something opens a dock tab, and the dock's **Close the side panel** button hides it again.
+The window has a toolbar at the top, the list of things in your mod on the left, the editor in the middle and a dock on the right with **Problems** and, while the editor's preview is hidden, **Preview** tabs. The status bar at the bottom counts the things to fix ("Nothing to fix" when there are none). With no mod open, Home has the whole window: there is no list and no dock until something opens a dock tab, and the dock's **Close the side panel** button hides it again.
 
 The toolbar is one row: **Home**, **Undo**, **Redo**, **Save**, **Try it**, **Play** and its menu, **Share my mod**, the search field, **AI helper**, **Help** and **More**. **More** holds everything else: new and ready-made mods, **Examples…**, **Open a mod…** and **Recent mods**, **Make something…**, **Add from the full list…**, **Bring in pictures or sounds…**, **Export**, **Install**, **Test in Minecraft…**, **Modpacks…** and **Settings…**. The menu bar (**File**, **Edit**, **View**, **Help**) has the same entries in the same words, with their shortcuts.
 
-Choose **More → Settings…** on the toolbar (or **File → Settings…**).
+Choose **More → Settings…** on the toolbar (or **File → Settings…**). Settings lists its pages down the left side (**Game locations**, **Vanilla assets**, **Updates**, **Looks**, **Showcase**, **Pictures**, **Search**, **World backups**, and **AI helper**, **AI pictures** and **Plugins** where offered) and shows one page at a time; in a narrow window a list above the page picks it.
 
 **Game locations.** MCSuperMods looks for the official launcher (`%APPDATA%\.minecraft`), Prism Launcher and the CurseForge app on its own. Under **Install packs into** every game folder and launcher instance it found is listed with its launcher, Minecraft version and mod loader. Pick the one you play with; installs go there.
 
@@ -34,7 +34,7 @@ Choose **More → Settings…** on the toolbar (or **File → Settings…**).
 
 The README section [Using Prism Launcher or the CurseForge app](https://github.com/MEZTKING/MCSuperMods/blob/main/README.md#using-prism-launcher-or-the-curseforge-app) has every detail.
 
-**Vanilla assets.** The 3D preview draws your models with the game's own textures. MCSuperMods never ships Mojang files; it copies them from the Minecraft you installed. Under **Vanilla assets** choose **Extract vanilla assets**. If it cannot find Minecraft 26.3, start that version once in any launcher, then try again.
+**Vanilla assets.** The 3D preview draws your models with the game's own textures. MCSuperMods never ships Mojang files; it copies them from the Minecraft you installed. On the **Vanilla assets** page choose **Extract vanilla assets**. If it cannot find Minecraft 26.3, start that version once in any launcher, then try again.
 
 Close Settings.
 
@@ -78,13 +78,13 @@ Try a few edits (the steps below assume the starter's names, so undo the first e
 
 ## 5. Preview
 
-Select `ruby_ore:block/ruby_ore`: the live preview beside the form shows the block turning in 3D with the ruby ore texture, and it redraws as you edit. Items and blocks preview their model, armour looks and armour pieces show on a figure (tick parts to show them, expand a part to see its texture, **Edit** jumps to its field), recipes show their crafting grid. **Preview** in the editor's header hides the pane or shows it again; while it is hidden the **Preview** tab on the right shows the same view. If the preview says "Vanilla assets not found — set your Minecraft folder.", go back to step 2 and extract the vanilla assets.
+Select `ruby_ore:block/ruby_ore`: the live preview beside the form shows the block turning in 3D with the ruby ore texture, and it redraws as you edit. Items and blocks preview their model, armour looks and armour pieces show on a figure (tick parts to show them, expand a part to see its texture, **Edit** jumps to its field), recipes show their crafting grid. **Hide preview** in the editor's header hides the pane and **Show preview** brings it back; while it is hidden the **Preview** tab on the right shows the same view. A thing with nothing to draw says "Pick something with a picture to see it here." in a narrow pane. If the preview says "Vanilla assets not found — set your Minecraft folder.", go back to step 2 and extract the vanilla assets.
 
 To use your own texture, paint a 16×16 PNG named `ruby_ore.png`, choose **More → Bring in pictures or sounds…** on the toolbar, choose **Block pictures**, then the file (with more than one part of your mod, choose `ruby_ore` under **More options**, **Namespace**). It replaces the drawn picture and the preview updates. `ruby.png` goes into **Item pictures** the same way. See [Replacing the placeholders](templates-and-examples.md#replacing-the-placeholders).
 
 ## 6. Problems
 
-The **Problems** tab on the right shows a count, for example **Problems (0)**. MCSuperMods checks every element against the definitions of the game version you target, and every command line in functions, while you type.
+The **Problems** tab on the right shows how many things there are to fix, for example **Problems (0)**, with **Tips (n)** beside it when there are tips. The status bar and **Things to fix** count the same problems. With none, the tab says "No problems. Your mod is ready to play." MCSuperMods checks every element against the definitions of the game version you target, and every command line in functions, while you type.
 
 - Click a problem to jump to the element and field.
 - Errors block export and install, so a broken pack never reaches your game. Warnings do not.

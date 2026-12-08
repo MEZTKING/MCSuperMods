@@ -89,6 +89,11 @@ export const BUILT_IN_COMMAND_IDS = [
   'redstoneShowroom',
   // The World designer (ADR 0139 D10; B927): a new world design, opened in the designer.
   'openWorldDesigner',
+  // Size of everything a step at a time, as View > Bigger, Smaller and Normal size (ADR 0143 D11;
+  // B1051 built the menu, B1062 put them in the palette).
+  'sizeBigger',
+  'sizeSmaller',
+  'sizeNormal',
   // ADR 0124 D10: last, so the palette's empty list keeps its order.
   'searchEverything',
 ] as const;
@@ -555,6 +560,24 @@ export const BUILT_IN_COMMANDS: Readonly<
     sentence: 'Start a new world design and shape its land on a live map.',
     // The designer's questions are the worldgen plugin's search doors (B927).
     words: ['world designer', 'design a world', 'design my own world'],
+  },
+  sizeBigger: {
+    title: 'Bigger',
+    shortcut: 'Mod+=',
+    sentence: 'Make all text and pictures a step bigger, as Size of everything does.',
+    words: ['zoom in', 'bigger text', 'size of everything'],
+  },
+  sizeSmaller: {
+    title: 'Smaller',
+    shortcut: 'Mod+-',
+    sentence: 'Make all text and pictures a step smaller, as Size of everything does.',
+    words: ['zoom out', 'smaller text', 'size of everything'],
+  },
+  sizeNormal: {
+    title: 'Normal size',
+    shortcut: 'Mod+0',
+    sentence: 'Put the size of all text and pictures back to Automatic.',
+    words: ['reset zoom', 'actual size', 'size of everything'],
   },
   searchEverything: {
     title: 'Search everything…',

@@ -155,7 +155,7 @@ export const spleefStarter: GameTypeStarterSpec = {
   id: 'spleef',
   title: 'Spleef',
   description:
-    'Break the floor under the others with your shovel; last one up wins. A snow floor over a pit, high above the spawn, with a balcony to wait on: rounds start when two players are there, shovels break only snow, and the floor is rebuilt for every round. It plays as a vanilla data pack.',
+    'Break the floor under the others with a shovel; last one up wins. A snow floor over a pit, high above the spawn, with a balcony to wait on: rounds start when two players are there, shovels break only snow, and the floor is rebuilt for every round. It plays as a vanilla data pack.',
   layers: ['datapack'],
   build: spleefBundle,
   parameters: SPLEEF_PARAMETERS,

@@ -18,7 +18,7 @@ The Studio takes the middle of the window. **Close** at the top right leaves it;
 A mod with no game opens on the catalogue, **Pick a game type**: "Each starts as a working game you can play in Try it at once, then change: teams, timers, kits, arenas, rules and the map. All of it is your own copy."
 
 - The chips **All**, **Survival**, **Battle**, **Team**, **Minigame**, **Party**, **Chase**, **Creative**, **Course** and **Economy** show one kind of game at a time.
-- Each card has a picture, its kind, how many players it suits, a mark (**Plays without mods** or **Needs MSM’s mod**), its name, one sentence, **Make this** and **Try it**.
+- Each card has a picture, its name, a line with its kind and how many players it suits ("Team · 4-16 players"), one sentence, **Make this** and **Try it**. Whether the games play without mods is said once, under each section's heading ("Every game type here plays without mods."); a card that needs the mod says **Needs MSM’s mod** in its line.
 - There are 18 game types, all ready: Lifesteal, Manhunt, Bed Wars-style, Sky battles, Spleef, TNT run, Hide and seek, Murder mystery, Build battle, Parkour, Survival games, UHC, Capture the flag, King of the hill, Duels, Skyblock, One block and Prison. Skyblock and One block are made by their flows ([Game modes](game-modes.md)), which now make a game too, so they have a **Game** tab.
 - **Try it** on a card plays the type's finished example in Try it without adding anything to your mod: a bar says "This is the example. **Make this** to change it." and **Back to my mod** puts your own mod back ([Try it](try-it.md#games)).
 - **More to start from** lists the older game flows (Sky islands, Lucky block, Adventure map, Arena game, Race, Goals).

@@ -1,6 +1,6 @@
 /**
  * The game type Murder mystery (ADR 0132; plan `docs/PLAN-game-studio.md` section 2 and B747):
- * "One murderer, one detective with a bow, everyone else survives the round."
+ * "One murderer, one detective with a bow; the rest try to survive."
  *
  * It makes one `msm:game` of the type `murder_mystery`: the house of `content/arenas-run.ts`
  * (sixteen rooms with doorways between them, and a porch to wait on), placed high above the spawn
@@ -181,7 +181,7 @@ export const murderMysteryStarter: GameTypeStarterSpec = {
   id: 'murder-mystery',
   title: 'Murder mystery',
   description:
-    'One murderer, one detective with a bow, everyone else survives the round. A house of sixteen rooms high above the spawn, with a porch to wait on: roles are dealt in secret, the murderer has a knife and the detective a bow, and nothing on the screen gives a role away. It plays as a vanilla data pack.',
+    'One murderer, one detective with a bow; the rest try to survive. A house of sixteen rooms high above the spawn, with a porch to wait on: roles are dealt in secret, the murderer has a knife and the detective a bow, and nothing on the screen gives a role away. It plays as a vanilla data pack.',
   layers: ['datapack'],
   build: murderMysteryBundle,
   parameters: MURDER_MYSTERY_PARAMETERS,

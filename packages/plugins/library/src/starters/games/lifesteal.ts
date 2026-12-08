@@ -106,7 +106,7 @@ export const lifestealStarter: GameTypeStarterSpec = {
   id: 'lifesteal',
   title: 'Lifesteal',
   description:
-    'Kill a player to take a heart; lose them all and you are out (or banned for a while). A game in rounds in your own survival world: 10 hearts each, up to 20, a heart taken with every kill, a Heart item to craft or withdraw, a Revive beacon and a world border. It plays as a vanilla data pack.',
+    'Kill a player to take a heart; lose them all and you are out. A game in rounds in your own survival world: 10 hearts each, up to 20, a heart taken with every kill, a Heart item to craft or withdraw, a Revive beacon and a world border. It plays as a vanilla data pack.',
   layers: ['datapack'],
   build: lifestealBundle,
   parameters: LIFESTEAL_PARAMETERS,

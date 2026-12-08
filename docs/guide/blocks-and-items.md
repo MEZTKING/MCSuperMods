@@ -35,7 +35,7 @@ Selecting a block opens the Block Studio. Empty fields use the game's defaults. 
 
 Selecting an item opens the Item Studio, with **Every setting** and **Edit as raw text** as for blocks.
 
-- **Item**: **Model**, **Display name**, **Stack size** (1 to 99), **Rarity** and **Creative tab**. Items with durability always stack to 1.
+- **Item**: **Model**, **Display name**, **Stack size** (1 to 99), **Rarity** (**Common (the usual)**, **Uncommon**, **Rare** or **Epic**) and **Creative tab**. Items with durability always stack to 1.
 - **Food**: tick **Edible** to make the item food, with **Nutrition** (hunger points restored), **Saturation** and **Can always eat** (eat even when not hungry).
 - **Tool and durability**: tick **Tool** and choose a **Tool type** (pickaxe, axe, shovel, hoe, sword, spear or mace) and **Tool tier**. Tick **Durability** and set **Uses** for an item that wears out. Tick **Never wears out** for an item that never breaks, as Minecraft's Unbreakable tag does. **Starts with enchantments** gives the item enchantments from the moment it is made: **Add an enchantment**, then pick it (Minecraft's or one of your own) and its **Level**; the item glints like an enchanted one, and the enchanting table cannot enchant it further (an anvil can). Below them, the item's tooltip shows what the game will show: its name, each enchantment and "Unbreakable".
 - **Behaviour**: **On use** runs an event when a player uses the item (right-click), at most once per **Use cooldown (ticks)**.

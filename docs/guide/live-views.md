@@ -6,7 +6,7 @@ MCSuperMods does not run Minecraft for this. It works each view out from your pr
 
 ## Where you see them
 
-- **The Preview tab.** Select one of these elements in the sidebar and open the **Preview** tab on the right (or **Preview** in the element's header).
+- **The Preview tab.** Select one of these elements in the sidebar and look at the live preview beside the form; after **Hide preview** in the element's header, the **Preview** tab on the right shows it, and **Show preview** brings it back beside the form.
 - **Studio sections.** The Tag Studio shows **Everything in it** beside the list you edit. The **Extra drops** Studio has a section **With and without**, and the **Vanilla block rules** Studio a section **Try it here**.
 - **The Function editor.** Each line has a mark beside it, and **Run in Try it** sits under the editor (see [Functions](#functions)).
 - **The Creator's Live tab.** The Creator's preview has a tab **Live** that draws the view of each thing the flow makes, one at a time, with the others in a strip above it to pick from. It follows your answers. A flow whose main thing is not a block or an item (a mob, a vehicle, a particle, a liquid, trades, extra drops) opens on **Live**. Mobs, vehicles, particles, liquids, effects, potions, traders, blocks, items and mob skins show the previews you already know from their Studios there. When a flow makes nothing that has a view, the tab says "Nothing to picture yet." See [The Creator](creator.md).

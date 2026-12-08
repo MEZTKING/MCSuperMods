@@ -1,6 +1,6 @@
 /**
  * The game type Hide and seek (ADR 0132; plan `docs/PLAN-game-studio.md` section 2 and B748):
- * "Hiders blend in as blocks or mobs; seekers have a timer to find them."
+ * "Hiders blend in as blocks or mobs; seekers hunt them on a timer."
  *
  * It makes one `msm:game` of the type `hide_and_seek`: the village of `content/arenas-hidden.ts`
  * (a walled green with cottages, hedges and bushes, high above the spawn) placed when the first
@@ -159,7 +159,7 @@ export const hideAndSeekStarter: GameTypeStarterSpec = {
   id: 'hide-and-seek',
   title: 'Hide and seek',
   description:
-    'Hiders blend in as blocks or mobs; seekers have a timer to find them. A walled village high above the spawn, hiders disguised as bushes of leaves, a seeker held for 30 seconds, and found hiders seeking too. It plays as a vanilla data pack.',
+    'Hiders blend in as blocks or mobs; seekers hunt them on a timer. A walled village high above the spawn, hiders disguised as bushes of leaves, a seeker held for 30 seconds, and found hiders seeking too. It plays as a vanilla data pack.',
   layers: ['datapack'],
   build: hideAndSeekBundle,
   parameters: HIDE_AND_SEEK_PARAMETERS,

@@ -328,8 +328,7 @@ export const MAKE_TILES: readonly MakeTile[] = [
   {
     id: 'block',
     label: 'Make a block',
-    sentence:
-      'A new block, an ore, stone with stairs, lights, a bed, a cake, a sign, plants, a pot or a liquid.',
+    sentence: 'A new block, ore, stone, light, bed, cake, sign, plant or liquid.',
     group: 'blocks',
     // The Very easy picks (ADR 0101 D4) follow the first three; flows not in the library are hidden.
     action: withPicks(['simple-block', 'custom_ore', 'stone-set', 'fluid'], MAKE_BLOCK_PICKS),
@@ -337,15 +336,14 @@ export const MAKE_TILES: readonly MakeTile[] = [
   {
     id: 'machine',
     label: 'Make a chest or machine',
-    sentence: 'A crate that stores things, or a machine that cooks or grinds them.',
+    sentence: 'A crate that stores things, or a machine that cooks or grinds.',
     group: 'blocks',
     action: flows('storage-crate', 'machine'),
   },
   {
     id: 'item',
     label: 'Make an item',
-    sentence:
-      'Something to throw, a totem that saves you, wings to glide or a bag that holds things.',
+    sentence: 'Something to throw, a totem that saves you, wings or a bag.',
     group: 'blocks',
     action: withPicks(['throwable', 'totem', 'glider'], MAKE_ITEM_PICKS),
   },
@@ -359,7 +357,7 @@ export const MAKE_TILES: readonly MakeTile[] = [
   {
     id: 'armour',
     label: 'Make armour',
-    sentence: 'Helmet, chestplate, leggings and boots of a new material, or a new trim.',
+    sentence: 'Helmet, chestplate, leggings and boots, or an armour trim.',
     group: 'blocks',
     action: flows('gear-set', 'armour-trim'),
   },
@@ -401,7 +399,7 @@ export const MAKE_TILES: readonly MakeTile[] = [
   {
     id: 'trader',
     label: 'Make a trader',
-    sentence: 'A mob that trades with you, a new job for villagers, or new clothes for them.',
+    sentence: 'A mob that trades, a villager job, or new villager clothes.',
     group: 'creatures',
     action: flows(TRADER_FLOW_ID, 'village-job', 'villager-look'),
   },
@@ -429,15 +427,14 @@ export const MAKE_TILES: readonly MakeTile[] = [
   {
     id: 'wand',
     label: 'Make a magic wand',
-    sentence: 'A wand that heals, throws you up, calls lightning or gives an effect.',
+    sentence: 'A wand to heal, throw you up, call lightning or give an effect.',
     group: 'magic',
     action: flows('scripted-item'),
   },
   {
     id: 'world',
     label: 'Make a world',
-    sentence:
-      'Islands, tall mountains, one biome everywhere, caves only or an empty sky; or a new biome.',
+    sentence: 'Islands, tall mountains, one biome, caves, empty sky, or a biome.',
     group: 'worlds',
     // Design my own world first (ADR 0139 D10), then the five worlds (ADR 0119 D11) with their
     // Very easy words, the Dimension flow and the Custom biome starter, which this tile offered
@@ -468,15 +465,14 @@ export const MAKE_TILES: readonly MakeTile[] = [
   {
     id: 'drops',
     label: 'Change drops and trades',
-    sentence: 'An extra drop from a mob, block or chest, or a new villager trade.',
+    sentence: 'An extra drop from a mob, block or chest, or a villager trade.',
     group: 'worlds',
     action: flows('extra-drop', 'villager-trade'),
   },
   {
     id: 'game',
     label: 'Make a game',
-    sentence:
-      'A Skyblock, one block, sky islands, a lucky block, an adventure map, an arena, a race or goals.',
+    sentence: 'Skyblock, one block, lucky block, adventure map, race and more.',
     group: 'games',
     // The eight games (ADR 0117 D3) with their Very easy words.
     action: withPicks([], MAKE_GAME_PICKS),
@@ -484,7 +480,7 @@ export const MAKE_TILES: readonly MakeTile[] = [
   {
     id: 'looks',
     label: 'Change how Minecraft looks',
-    sentence: 'A new skin for a wolf, cat or pig, or a new look for a vanilla item.',
+    sentence: 'A new skin for a wolf, cat or pig, or a new look for an item.',
     group: 'looks',
     action: choices(['mob-skin'], ['resource_pack']),
   },
@@ -492,7 +488,7 @@ export const MAKE_TILES: readonly MakeTile[] = [
   {
     id: 'painting',
     label: 'Make a painting or pattern',
-    sentence: 'A painting of your own picture, a pattern for banners or a picture for pots.',
+    sentence: 'A painting of your own, a banner pattern or a pot picture.',
     group: 'looks',
     action: flows('painting', 'banner-pattern', 'pot-pattern'),
   },
@@ -513,7 +509,7 @@ export const MAKE_TILES: readonly MakeTile[] = [
   {
     id: 'commands',
     label: 'Make your mod do something',
-    sentence: 'A command players type, a creative tab of your own, or a setting for each world.',
+    sentence: 'A command to type, a creative tab, or a setting for each world.',
     group: 'more',
     action: flows('custom-command', 'creative-tab', 'game-rule'),
   },

@@ -16,7 +16,7 @@ describe('Make a trader tile (ADR 0101 D4)', () => {
     expect(traderTile()).toEqual({
       id: 'trader',
       label: 'Make a trader',
-      sentence: 'A mob that trades with you, a new job for villagers, or new clothes for them.',
+      sentence: 'A mob that trades, a villager job, or new villager clothes.',
       group: 'creatures',
       action: { type: 'flows', flowIds: ['wandering-merchant', 'village-job', 'villager-look'] },
     });

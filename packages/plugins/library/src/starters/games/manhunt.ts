@@ -110,7 +110,7 @@ export const manhuntStarter: GameTypeStarterSpec = {
   id: 'manhunt',
   title: 'Manhunt',
   description:
-    'One runner beats the game while hunters track them with a compass. A hunt in your own survival world: the runner and the hunters dealt at random, a 30 second head start, a compass that points at the runner, the dragon to win. It plays as a vanilla data pack.',
+    'One runner beats the game while hunters track them by compass. A hunt in your own survival world: the runner and the hunters dealt at random, a 30 second head start, a compass that points at the runner, the dragon to win. It plays as a vanilla data pack.',
   layers: ['datapack'],
   build: manhuntBundle,
   parameters: MANHUNT_PARAMETERS,

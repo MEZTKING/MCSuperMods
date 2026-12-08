@@ -18,7 +18,7 @@ The card says that using the helper costs money on your Anthropic account (with 
 
 The card also lists **What is sent**. The key is never shown again, only its last four characters. Where the computer cannot lock the key away safely (some Linux systems without a keyring), the card says so and the key cannot be saved.
 
-All of this, and more, is also in **Settings** (**More → Settings…** on the toolbar) under **AI helper**: the same card with the saved key's line, **Check again** and **Remove the key**; **Model** (each with the cost of a first question: Claude Opus 5.5 is the default and the most capable, Claude Sonnet 5.5 is in between, Claude Haiku 5.5 is the cheapest); **Effort for questions and small changes** and **Effort for whole builds** (**Low**, **Medium**, **High** or **Extra high**; more effort thinks for longer and costs more; the defaults are Medium and High); and **Let Anthropic answer with another Claude model when this one declines**, on by default (Claude Haiku 5.5 has no other model to fall back to). **AI helper guide** opens this page; **All AI helper settings** in the panel opens the section with its top in view.
+All of this, and more, is also in **Settings** (**More → Settings…** on the toolbar) on the **AI helper** page: the same card with the saved key's line, **Check again** and **Remove the key**; **Model** (each with the cost of a first question: Claude Opus 5.5 is the default and the most capable, Claude Sonnet 5.5 is in between, Claude Haiku 5.5 is the cheapest); **Effort for questions and small changes** and **Effort for whole builds** (**Low**, **Medium**, **High** or **Extra high**; more effort thinks for longer and costs more; the defaults are Medium and High); and **Let Anthropic answer with another Claude model when this one declines**, on by default (Claude Haiku 5.5 has no other model to fall back to). **AI helper guide** opens this page; **All AI helper settings** in the panel opens Settings on its **AI helper** page.
 
 ## Open the helper
 
@@ -79,7 +79,7 @@ After that, export as usual ([Blocks and items](blocks-and-items.md#export-a-fab
 
 ## Ask the helper about a problem
 
-Each line of **Things to fix** has **Ask the helper**. It opens the helper with the problem attached and nothing sent: a chip above the box reads, for example, "About: Ruby Sword, it has no shape picture to show". Edit the box or remove the chip (**Remove the context**) and press **Send** when you are ready. **Explain** on a row of the **Problems** tab does the same, and **Ask AI** in the editor header (also "Ask the AI helper about this element" in the palette) asks about the selected element ("Tell me about this element.").
+Each line of **Things to fix** has **Ask the helper**. It opens the helper with the problem attached and nothing sent: a chip above the box reads, for example, "About: Ruby Sword, it has no shape picture to show". Edit the box or remove the chip (**Remove the context**) and press **Send** when you are ready. **Explain** on a row of the **Problems** tab does the same, and **Ask about this** in the editor's header (also "Ask the AI helper about this element" in the palette) asks about the selected element ("Tell me about this element.").
 
 ## It searches the library first
 

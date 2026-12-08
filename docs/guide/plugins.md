@@ -4,7 +4,7 @@ Plugins are extras for MCSuperMods, made by other people. A plugin can add new k
 
 Everything MCSuperMods makes itself is built from the same plugin API. Plugins made by other people use that API too, but each runs on its own, apart from the app, and can reach only what it asked for when you added it. Add plugins only from people you trust (see [What a plugin can never do](#what-a-plugin-can-never-do) and [What checking does not promise](#what-checking-does-not-promise)).
 
-Your plugins live under **Settings → Plugins**: open **More → Settings…** on the toolbar (or **File → Settings…**) and scroll to **Plugins**.
+Your plugins live under **Settings → Plugins**: open **More → Settings…** on the toolbar (or **File → Settings…**) and choose the page **Plugins** in the list on the left.
 
 ## Get a plugin
 

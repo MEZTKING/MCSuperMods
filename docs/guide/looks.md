@@ -2,7 +2,7 @@
 
 **Settings → Looks** chooses the colours of MCSuperMods itself: its panels, text, buttons and lines. It does not change your mod, Minecraft or how things look in the game; previews of Minecraft things, Try it, the Showcase and the live views keep the game's own colours.
 
-Open **More → Settings…** on the toolbar (or **File → Settings…**) and scroll to **Looks**. Under **Colours of MCSuperMods** choose one:
+Open **More → Settings…** on the toolbar (or **File → Settings…**) and choose the page **Looks** in the list on the left. Under **Colours of MCSuperMods** choose one:
 
 | Choice | What it does |
 |---|---|
