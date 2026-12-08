@@ -199,7 +199,7 @@ The audit shot 47 screen ids at 1,366, 1,920 and 2,560 px wide in both looks and
 - **Confirmed:** C1 to C12 of the Context as measured (C6: the colours pass, the sizes do not).
 - **Covered by D1 to D13:** S1, S2, S4, S5, S12, H1 to H5, H7 to H10, N2, E3, Q1, C3, T1, T8, P2, P3, Y3, Y4, K1 to K4, W3 (its sizes).
 - **Covered by the fold:** S3 (D4, amended); C1 (D5, amended); S8, P1, E1, C5, T2, T3, T4, T7, W2 (D16); N1, E2, Q2, Y1 (D17); G1 to G3 (D18); S10, T5, T6, W5, C2, K5 (D19); S6 (D20); S7, W1, W4 (D21); S11, M4, T6, W3 (D22); M3, C4, H6, S9 (D23); S13 (D24); M1, M2 (D25); Y1, Y2, Y5 (D26); Q3 (D27).
-- Every problem number has a brief in the plan's section 4 ("Every audit problem and its brief"). The checks after each wave are recorded here at the close (B1063).
+- Every problem number had a brief in the plan's section 4; "Close (B1063)" below says which brief carried each decision and records the checks after the batch.
 
 ## Consequences
 
@@ -229,6 +229,106 @@ The audit shot 47 screen ids at 1,366, 1,920 and 2,560 px wide in both looks and
 12. Home with a mod's Make tiles as picture cards (D25). Alternative: keep the outline icons.
 13. Try it's block picker as a side sheet instead of a dialog over the scene (D26).
 
+## Close (B1063)
+
+2026-12-08, the orchestrator. Briefs B1050 to B1062 and B1064 to B1066 merged (B1062 in two parts: **B1062a** the e2e sweep and the last `ui-shots` run, **B1062b** the guide, the search words and the changelog lines); the plan `PLAN-ui-polish.md` is deleted and what it held that is worth keeping is below. Sources: the briefs' DEVLOG entries, `docs/reference/ui-polish/AUDIT.md` ("After U3"), each brief's `docs/reference/ui-polish/B<nnn>/checks-before.json` and `checks-after.json`, and `after/checks-after.json` from B1062a. The only figures measured for this close are the first paint and the renderer total (below); every other number is a brief's own.
+
+### What shipped, brief by brief
+
+| Brief (wave) | Decisions | Outcome |
+|---|---|---|
+| B1050 the audit (U0) | D14, D15 | `app/e2e/ui-checks.ts` (the in-page checks), `app/e2e/ui-shots.spec.ts` (gated by `UI_SHOTS`; 47 tests, 50 screen ids after B1058 and B1061 added `studio-empty-preview`, `studio-preview-in-dock` and `tryit-scene`), `docs/reference/ui-polish/` (`AUDIT.md`, `before/`, `checks-before.json`). Folded into this ADR on 2026-12-07 as D16 to D27. |
+| B1051 Size of everything (U0) | D11 | `looks.size`, `app/src/main/zoom.ts` (main owns the size, from `getContentBounds()`), View > **Bigger**, **Smaller** and **Normal size**, Settings > Looks > **Size of everything**. |
+| B1054 the parts (U1) | D1, D2, D17, D24 | `components/ui/layout.ts` (`columnFor`, `cardsWidth`, `cardsIn`, `dialogSmallClass`, `dialogMediumClass`, `dialogLargeClass`, `dialogMaxHeightClass`), `components/ui/PageColumn.tsx` (`PageColumn`, `usePageColumn`, `Prose`), `components/ui/CardGrid.tsx` (one row of whole cards or all, a roving focus, Home and End). |
+| B1052 the foundations (U1) | D3, D4, D7, D10, D12, D14 | The type scale in `styles.css` `@theme`; the derived tokens (`--color-border-strong`, `--color-surface-raised`, `--color-on-accent`, `--color-scrim`, `--color-focus`, `--color-note`, written `COLOR-MIX(...)` so Tailwind adds no fixed fallbacks); radius tokens 6, 10 and 14 px; the ring, forced colours and reduced motion; nine contrast pairs in `themes/contrast.ts` (`mixOklab`), both built-in looks passing with no colour moved (light muted on note 4.63:1); `Button.tsx`'s compact, default, large, primary and secondary classes; `app/test/components/ui/type-floor.test.ts`; the checks `idText` and `truncatedUntitled`; Size of everything pinned to 100 % in `ui-shots`. |
+| B1053 card pictures (U1) | D8 | `tools/card-sheet/`, 79 of 99 looks in `FLOW_CARDS` and the eighteen `GAME_TYPES` looks changed, block leads drawn as cubes, the run-time fallback in the lazy `showcase/still-likeness.ts`, `app/test/components/ui/card-pictures-unique.test.ts`; breaches 204 (86 P2, 116 P3, 2 P5) to none (`card-pictures-before.png`, `card-pictures-after.png`). |
+| B1058 the Studio shell (U2) | D19, D21, D22 | **Hide preview**, **Show preview**, **Ask about this**; the form up to 880 px, the preview the rest, an empty preview 320 px; an empty Notes not drawn; the dock 260 to 360 px, 440 from a 2,200-pixel window; `DialogContent`'s `size`. |
+| B1055 Home (U2) | D1, D2, D5, D7, D23, D24, D25 | Home in `PageColumn` (7 cards at 1,920, 9 at 2,560); every row a one-row `CardGrid`, the rails gone; the kicker only on Featured; `gallery/CardBadges.tsx`; Make tiles as picture cards; the lead card's own look; `STORE_CARD_HEIGHT` 302.5; `card-sentences.test.ts`. |
+| B1056 the Game and map Studio (U2) | D5, D9, D19, D24 | The picker in the page column with whole-card grids, the facts line, **Plays without mods** once a section and **Needs MSM's mod** on the exceptions; the tabs in a centred column with a roving list; the round preview sized to its panel. |
+| B1066 the list, the dock, the count (U2) | D16, D20 to D24 | `components/fix-count.ts` read by the status bar, the band and the Problems tab; no band with nothing to fix; no dock Preview tab while the pane shows; Problems in plain words with **Show ids and files**; the element list as one Tab stop (`components/list-keys.ts`, lazy) and **Skip to the editor**. |
+| B1057 the listing dialogs (U2) | D5, D16, D17, D19, D23 | New project, Examples and Add element as large dialogs with whole-card grids; ids under **More options**; the Creator's flow picker as picture cards and its question column `clamp(480px, 45%, 880px)`; the Creator's preview lazy (first paint −23,279 bytes). |
+| B1061 the designer, modpacks, the helper, small dialogs (U3) | D3, D7, D16, D17, D19, D21, D22 | The World designer with one map and one Name, **Where it goes** under each group's More options, its controls column 360 to 440 px; the Modpack Studio's empty state; the AI key card and the Paper dialog on the scale; the small dialogs on D17's widths; `tryit-scene` in `ui-shots`. |
+| B1065 Settings (U3) | D17, D18, D24 | A large dialog with a list of eleven pages (one Tab stop, arrows, Home and End; a select below 800 px), opening at a line's page; Settings' own rules in a scoped style in its lazy chunk. |
+| B1059 the hero and Learn (U3) | D5, D6 | The lazy `HeroStage.tsx` (16:9, the Featured clips in turn every 12 seconds, five thumbnails as one Tab stop, stills under every D6 condition), the claim kind `stage` in `showcase/home-live.ts`, the Learn row as two horizontal cards with pictures (`LearnPicture.tsx`); `HeroPicture.tsx` removed. |
+| B1060 the chrome (U3) | D3, D4, D7, D17, D26, D27 | The toolbar at 28 px, the Prism pill, the status bar; search as a large dialog whose flow lines preview their own look; Try it's picker as a 360-pixel side sheet, the side panel 240 to 280 px, the games overlay on a scrim. |
+| B1064 the Studios (U3) | D7, D16, D19 | The Recipe Studio in plain names (`studios/recipe-things.tsx`, lazy `RecipeStudioBody.tsx`), Category and Rarity in words (`studios/words-select.tsx`), the structure palette by name, the Function editor's height, the Rules chips at 28 px; `forms/scalars.tsx` `inputClass` and `CheckField` raised for every Studio. |
+| B1062a the e2e sweep (U4) | D14 | The full e2e suite green (153 of 153, 79 spec files); card pictures take no pointer (a press on a picture swapped mid-click was lost), the status toast's empty corner no longer blocks the dock, the dock's AI tab scrolls; the last full `ui-shots` run; `readme-shots` into `docs/images/`. |
+| B1062b the words (U4) | D11, D21, D23 | The guide pages for every changed label; **Bigger**, **Smaller** and **Normal size** in the command palette (`shared/looks-size.ts`, the lazy `commands/size-commands.ts`); four golden queries; the library's and the tiles' card sentences held to 65 characters; the AI prompt's preview line (110,296 of 110,300 characters); the CHANGELOG lines. |
+
+### The checks before and after
+
+Totals over every screen of `ui-shots` at 1,920 by 1,080 and 2,560 by 1,440 (Size of everything at 100 %; dark and light the same after the batch):
+
+| Check | Before (B1050) | After U3 (B1062a) |
+|---|---|---|
+| Text under 12 px | 1,971 / 2,465 | 0 / 0 |
+| Low contrast | 0 dark, 19 light | 0 |
+| Text over a picture | (not totalled) | 1 / 1 (Try it's cross-hair, by design) |
+| Sideways scrolls | 16 | 0 |
+| Cut cards | 15 | 0 |
+| Targets under 24 px | 1,308 / 1,581 | 11 / 17 |
+| Ids in the default view | (no check before B1052) | 5 / 5 |
+| Truncated text with a `title` | (not totalled; 36 / 45 at B1061) | 12 / 20 |
+| Truncated text without a `title` | (no check before B1052) | 4 / 7 |
+| Page overflow | 0 | 0 |
+| Tab stops with no visible focus | 29 | 0 |
+| Tab walks cut at 150 stops | 11 of 30 screens | 2 (`game-game`, `studio-mob`) |
+
+### Exit criteria not met
+
+D14's targets were zero on every screen. Not met at the close, each assigned:
+
+- **Small targets 11 / 17, ids 5 / 5, truncated without a `title` 4 / 7.** The list with files is AUDIT.md "After U3": **Pick from pictures**' summary (`studios/blocks-items/BlockTypeSection.tsx`), the appearance list's warning naming an id (`studios/blocks-items/BlockStudio.tsx`), the Mob Studio's Shoulder, Bucket, Trader and Boss bar checkboxes and the preview's animation select (`studios/entities/`, `preview/`), the item's **Holds** select (`studios/blocks-items/ItemInventorySection.tsx`), the compact sound **Play** (`audio/SoundPlayButton.tsx`), **Show what you can make** (`components/home/Home.tsx`), the Game Studio's **Got it** (`studios/games/GameStudio.tsx`), **Seed of one of my worlds** (`terrain/controls.tsx`), the function live view's note (`liveviews/`, may be kept: it is the command to type) and My things' names without a `title` (`components/home/MyThings.tsx`). All go to the named follow-up **B1073**.
+- **Text over a picture 1:** Try it's cross-hair over the scene, kept by design (the scene and HUD were out of scope).
+- **Two Tab walks still reach 150 stops** (D24): the Game tab, through the Game Studio's own form (Bed Wars has about 110 fields: shop offers and generators, in `studios/games/`), and the Mob Studio's form (`studios/entities/`); a roving list or More options for their long lists is a follow-up.
+- **First paint:** three briefs passed the +500-byte rule: B1058 (+732), B1056 (+1,156, a split chunk that went when B1055 merged) and B1066 (+1,692, the Problems panel's plain rows); accepted at their merges, and the batch ended under its starting figure (below).
+
+### Findings
+
+- F1 **Game type sentences in three places.** The game type picker and the Game tab keep their own longer copies of each game's sentence (`gamehub/catalogue-model.ts`, `studios/games/game-sections/game-model.ts`, pinned by their tests), and `packages/schemas/mcdoc/msm/games.mcdoc` keeps the long descriptions; B1062b shortened only the library's, so Home's gallery and the picker now read a little differently. One source is a follow-up.
+- F2 **Bigger and Smaller from Automatic** in the command palette step from the size Automatic stands for, read from `window.outerWidth` (Chromium does not scale it by the zoom); checked in unit tests only, not in the real app.
+- F3 **`Modal` has no medium size.** `ExportFabricJarDialog`, `ExportJavaProjectDialog` and `ExportMapDialog` take their width from `Modal` in `components/NewElementDialog.tsx` (`wide` 560, else 380), so they are not on D17's widths.
+- F4 **The Weapon flow's picture is a mace**, not a sword (B1053's look in `showcase/flow-clips.ts`); search's Weapon line now previews that look, so it no longer shows a Ruby Spear but does not show a sword either.
+- F5 **Settings > Set up Minecraft folder** (the toolbar's entries in `App.tsx`) opens Settings at Game locations; it could open at **Vanilla assets** (`focusSetting: 'vanilla-assets'`).
+- F6 **The Game Studio's and the Mob Studio's Tab walks** reach 150 stops (above).
+- F7 **"Loading the test area…"** (`tryit/render/TryItCanvas.tsx`) is muted text with no ground of its own and can be caught over a clip's still while a clip loads (one `overPicture` hit in one of two runs on the hero's stage); a `bg-scrim` ground would clear it on every clip spot.
+- F8 **What happened shows ids**: Try it's log echoes the game's own feedback ("Modified storage msm_examples:msm_games"; the words come from `@msm/sim`); a plain line for storage and objective feedback is a follow-up.
+- F9 **The stage's priority** (B1059): the stage outranks a Featured card that plays only for being in view, not "the lowest priority" as D6 reads, because both play the same clips and D6's own exit check (leave, it plays) needs it; every card the user asks for still wins. Its first frame under SwiftShader is 2.3 to 3.0 s, within ADR 0118's accepted 3 s.
+- F10 **Plugins' settings pages** stay under each plugin's card on the Plugins page, not listed by name in Settings' page list as D18 says (the list would need the registry's `settingsPages`; a follow-up).
+- F11 **New project and the Creator draw the flow's look**, not an example's still, as the dialog has no target or example files without a change to `App.tsx` (B1057).
+- F12 **Smaller leftovers:** the Studio section frame (`Section` in `studios/worldgen/parts.tsx`) keeps its old heading sizes; the Function editor's height uses a window-height stand-in (`calc(100vh-44rem)`) rather than a flex chain from `editor-studio`; `BlockTypeSection.tsx` uses `hover:bg-hover`, which is no token; two JavaScript `behavior: 'smooth'` scrolls ignore the reduced-motion block; `InstanceList` and `MyStyleSection` keep `text-xs` help lines; long template titles that are not kind ids wrap mid-word on narrow cards; `CardGrid` with a Coming soon card current leaves the grid with no Tab stop (not reachable in a shipped build); `Rail.tsx` keeps only `onCardArrows` and `card-style.ts` `gridClass`, unused by Home; the Structure example's Notes say "palette index" (the library's note).
+- F13 **Cards Blockloom cannot draw well yet** (B1053): an ore with scripts, a pet, lights, a farm animal and the arena game took a gem, wolf armour, an orb, seeds and leggings in unusual colours to stay distinct; wishlist lines for `docs/reference/blockloom-upstream.md` when the user next takes requests upstream.
+- F14 **A shared stash** (B1066): `git stash` in one worktree crossed into another (the stash list is per repository), swapping two briefs' changes; executors in parallel worktrees never use `git stash` (a HANDOFF rule).
+
+### Measured budgets
+
+- **First paint:** 5,720,657 bytes after B1051 (the batch's start); per brief B1054 +50, B1052 +225, B1053 +494, B1058 +732, B1055 +386, B1056 +1,156 (transient), B1066 +1,692, B1057 −23,279, B1061 +237, B1065 +73, B1059 +173, B1060 +444, B1064 −3,486, B1062b +229, B1062a −83 (each against its own base). **5,698,145 bytes at the close** (measured from an empty `app/out` on `e7117c6d`; B1062a read 5,697,907), 22,512 under the start and 69,023 under the stop line 5,767,168.
+- **Renderer total:** 21,653,721 bytes (20.7 MB of the 21 MB budget, under the 20.8 MB stop line by about 0.15 MB); new renderer code must stay lazy and small.
+- **e2e:** 79 spec files, 153 tests, all green under xvfb (33.6 minutes). **Search:** four golden queries; first rate 445 of 455 (97.8 %) and 467 of 478 (97.7 %), the same misses as before. **The AI prompt:** 110,296 of 110,300 characters.
+- `STORE_CARD_HEIGHT` 302.5 (B1055, measured by `home-gallery-path`).
+
+### Notes from implementation (from the plan)
+
+The plan ran in waves U0 (B1050, B1051), U1 (B1052, B1053, B1054, merged in the order B1054, B1053, B1052), U2 (B1055, B1056, B1057, B1058, B1066), U3 (B1059, B1060, B1061, B1064, B1065) and U4 (B1062a, B1062b), at most five executors at once. Notes worth keeping:
+
+- **Measuring a screen:** from `app/`, after `pnpm --filter @msm/app build`: `UI_SHOTS=<folder> UI_SHOTS_SIZES=1920x1080,2560x1440 xvfb-run -a -s "-screen 0 2600x1500x24" pnpm exec playwright test -c e2e/playwright.config.ts ui-shots -g <screen id>` writes `<folder>/<id>-<w>x<h>-<look>.png` and `checks.json` (per screen, per size and look: `smallText`, `lowContrast`, `overPicture`, `pageOverflowX`, `sidewaysScroll`, `cutCards`, `truncatedText`, `smallTargets`, `idText`, `truncatedUntitled`, and the focus walk's `stops`, `truncated`, `noFocus`, `backgroundOnly`). The X screen is 2,600 by 1,500 for a 2,560 by 1,440 window; pictures go through `pngquant --quality 70-90 --speed 1`; dialog screens are checked inside the dialog only; Play with friends is reached only in its failure state without a runtime jar; a full run takes about 20 to 34 minutes.
+- **The rules every UI brief kept, and later UI work keeps:** sizes from the scale (D3), colours from the tokens and derived tokens (no new hex literal or palette class in `components/`, `studios/`, `gamehub/`, `ideas/` or `themes/`), buttons from `components/ui/Button.tsx`, dialogs through `DialogContent`'s `size`, card pages through `PageColumn` and `CardGrid`; at most +500 bytes of first paint a brief; before and after pictures and counts in `docs/reference/ui-polish/B<nnn>/`.
+- **Rem classes at the 14-pixel root:** `size-6` is 21 px and `min-h-7` 24.5 px; 24-pixel boxes and 28-pixel chips use pixel classes (B1064).
+- **Rolldown splitting:** importing a module shared by first-paint and lazy code from a new lazy chunk can split it out of `index.js` into a first-paint chunk of its own (B1056's `layout.ts`, B1060's `drawn-still.ts`, B1066's `ProblemsPanel`): measure before making a component lazy.
+- **Tests:** new UI tests live under `app/test/components/ui/` (`app/test/ui/` is outside `tsconfig.web.json`); `ResultPreview.test.tsx` loads `still-likeness` in a `beforeAll` (its first still otherwise outlasted the fake clock); a press on a picture that is swapped before its release is no click in Chromium, so swapped pictures take no pointer (B1062a).
+- **B1051:** main owns the size; Monaco's fold chords (Ctrl+K Ctrl+-, = and 0) unchecked against the menu's accelerators.
+- **The fold** (2026-12-07): D4, D5, D8 and D14 amended and D16 to D27 added; B1058 split into B1058, B1066 and B1065; the Studios' ids moved from B1061 to B1064; the reserves renumbered B1067 to B1069 and B1073 to B1075.
+
+### Vetoable defaults and the question, with their state
+
+The thirteen defaults above stand as built; no veto has come. The plan's question to the user stays open: is the display at 2,560 by 1,440 at 100 % scale, and should **Size of everything** start at Automatic (110 % on that window, as built) or at 100 %? Both, with a look at the before and after pictures in `docs/reference/ui-polish/` and at the built app on Windows, are HANDOFF "Waiting on the user" item 45.
+
+### Reserves and follow-ups
+
+- **B1073** (named follow-up, the main session's word): the small targets, ids and untitled cut names of AUDIT.md "After U3" listed above, one class or one `title` each.
+- Not run: **B1067** the light look tuned (the light checks after U3 needed nothing past the tokens), **B1068** density for small windows, **B1069** a theme gallery in Looks (the user's word); **B1074** and **B1075** free. B1070 to B1072 are World designer part 2's.
+- Follow-ups: F1 to F5, F7, F8, F10 to F12 above; the two long Tab walks (F6); a sword look for Weapon (F4).
+
 ## Status
 
-Proposed (2026-12-07, the orchestrator, on the user's request "improve all the ui"). The plan is `docs/PLAN-ui-polish.md` (briefs B1050 to B1066, reserves B1067 to B1069 and B1073 to B1075; B1070 to B1072 belong to World designer part 2). The audit B1050 ran first and **its numbers are folded in** (2026-12-07): D1, D4, D5, D8 and D14 amended, D16 to D27 added, "Audit findings" above, thirteen vetoable defaults. The ADR stays Proposed until the batch closes (B1063), when it becomes accepted with findings. The defaults above are put to the user; work goes ahead on them unless vetoed, and a veto after a wave has merged becomes a follow-up brief.
+**Accepted with findings** at the close B1063 (2026-12-08, the orchestrator). Proposed on 2026-12-07 on the user's request "improve all the ui", with the plan `PLAN-ui-polish.md` (briefs B1050 to B1066, reserves B1067 to B1069 and B1073 to B1075; B1070 to B1072 belong to World designer part 2); the audit B1050 folded in the same day (D1, D4, D5, D8 and D14 amended, D16 to D27 added, thirteen vetoable defaults). Briefs B1050 to B1062 (B1062 as B1062a and B1062b) and B1064 to B1066 ran; reserves B1067 to B1069, B1074 and B1075 did not, and B1073 is the named follow-up for what AUDIT.md "After U3" left. What shipped, the checks before and after, the exit criteria not met, findings F1 to F14, the measured budgets and the plan's notes are in "Close (B1063)" above; the plan is deleted. Shipped in 1.5.27. The vetoable defaults and the plan's question go to the user (HANDOFF "Waiting on the user" item 45).

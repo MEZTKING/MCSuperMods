@@ -17372,3 +17372,29 @@ The preview engine lays the same block on 97.5 to 100 % of those floors. Over a 
 
 **Next**
 - B1073 (or B1063's list): the small targets and ids in `AUDIT.md` "After U3" (Pick from pictures, the Mob Studio's checkboxes, the compact sound Play, Show what you can make, the Game Studio's Got it, the seed select, the appearance warning's id, My things' names without a `title`).
+
+## 2026-12-08 — orchestrator — B1063 UI polish close and 1.5.27
+
+**What**
+- `docs/adr/0143-ui-polish.md`: **Accepted with findings** at close B1063. A new section "Close (B1063)" before the Status records:
+  - what shipped, brief by brief (B1050 to B1062 with B1062a and B1062b, and B1064 to B1066), with the decisions each carried;
+  - the checks before and after, over every screen at 1,920 and 2,560 in both looks: text under 12 px 1,971 / 2,465 to 0, small targets 1,308 / 1,581 to 11 / 17, low contrast 19 to 0, sideways scrolls 16 to 0, cut cards 15 to 0, focus stops without a ring 29 to 0;
+  - the exit criteria not met: small targets 11 / 17, ids in the default view 5 / 5, truncated text without a title 4 / 7 (AUDIT.md "After U3", assigned to the named follow-up **B1073**), Try it's cross-hair over the scene (by design), two Tab walks still at 150 stops (the Game tab and the Mob Studio), three briefs over the +500-byte rule (B1058, B1056, B1066);
+  - findings F1 to F14 (among them the game types' sentences kept in three places, Bigger and Smaller from Automatic unchecked in the real app, `Modal` without a medium size, Weapon's mace, Set up Minecraft folder and Vanilla assets, "Loading the test area…" without a ground, What happened's ids, the shared `git stash`);
+  - the measured budgets, the plan's notes worth keeping (how to measure a screen, the rules later UI work keeps, rem classes, Rolldown splitting, test lessons), the defaults and the open question, and the reserves.
+- `docs/PLAN-ui-polish.md` deleted; its links fixed in DESIGN §8, ROADMAP, HANDOFF, `docs/CLAUDE.md` and `docs/reference/ui-polish/AUDIT.md`.
+- DESIGN §8 "Visual system": accepted, with the parts as built. ROADMAP "UI polish": every brief ticked, B1073 added, a closing paragraph and the next batches in order; a Milestone Log row. HANDOFF: "State (2026-12-08, B1063)", item 45 rewritten (the thirteen defaults, the size question, the look on Windows), Next item 0 now redstone part 2 (B913), and the "Git" rule for briefs gains "never use `git stash`".
+- Root `CLAUDE.md`: 1.5.27 at the front of the release chain, 1.5.26 marked published 2026-12-07, a **UI polish** sentence, and the App figures (79 spec files, 153 tests, renderer and first paint). `app/CLAUDE.md`'s budget line and `docs/CLAUDE.md`'s status line updated.
+- Measured for this close, from an empty `app/out` on `e7117c6d`: first paint **5,698,145 bytes** (129 files; B1062a read 5,697,907), 22,512 under the batch's start (5,720,657) and 69,023 under the stop line; renderer 21,653,721 bytes (20.7 MB of 21, about 0.15 MB under the 20.8 MB stop line).
+- Version bump to **1.5.27** in a second commit (the release commit): `app/package.json`, `engine-mod/gradle.properties` and `engine-paper/gradle.properties` `mod_version`, `engine-mod/CLAUDE.md`'s status line, CHANGELOG `[1.5.27] - 2026-12-08` with an empty `[Unreleased]` above it, the runtime sources synced and the goldens re-pinned.
+
+**Decisions**
+- The leftovers of AUDIT.md "After U3" go to one named follow-up, **B1073**, rather than holding the release: each is one class or one `title` in a file outside the batch's owners. The function live view's note naming `/function msm_examples:check_sky` may stay (it is the command to type); B1073 decides.
+- The three briefs over the +500-byte first-paint rule are accepted: B1056's was a transient split chunk and the batch as a whole ended 22,512 bytes under where it started.
+- The renderer total (20.7 MB, about 0.15 MB under its stop line) is now the tight budget, not first paint; the next batches keep new renderer code lazy and small.
+- No user veto of the thirteen defaults has come; they stand as built and go to the user with the size question.
+
+**Next**
+- The main session pushes, runs CI on the release commit and publishes 1.5.27 on the standing word; then asks the user HANDOFF item 45.
+- Redstone part 2 (reserve B913: quasi-connectivity, slime and honey sticking, then the flying machine), then Rules on Paper (B793), then the Try it follow-ups.
+- B1073 on the main session's word.

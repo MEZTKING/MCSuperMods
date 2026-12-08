@@ -1,6 +1,6 @@
 # UI polish audit (B1050, before)
 
-The audit ADR 0143 D15 asks for: every main screen of the app shot at three window sizes in both looks, the in-page checks of D14 run on each, and every concrete problem listed with the decision it breaks and the brief that fixes it. It was made on the base commit of B1050 (wave U0), before any UI polish brief. The orchestrator folds it into ADR 0143 ("Audit findings") and into `docs/PLAN-ui-polish.md` sections 4 and 5 before wave U1.
+The audit ADR 0143 D15 asks for: every main screen of the app shot at three window sizes in both looks, the in-page checks of D14 run on each, and every concrete problem listed with the decision it breaks and the brief that fixes it. It was made on the base commit of B1050 (wave U0), before any UI polish brief. The orchestrator folded it into ADR 0143 ("Audit findings") and the plan before wave U1 (2026-12-07); the plan is deleted since the close, and ADR 0143 "Close (B1063)" records what each brief did and what was left (the "After U3" table below, reserve B1073).
 
 ## How it was made, and how to make it again
 
