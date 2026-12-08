@@ -3,7 +3,10 @@
  * per error in plain words (`session/plain-problems.ts`), naming the thing by its display name,
  * with "Show me" (opens the thing at the field) and "Fix it" where one step fixes it; codes the
  * table lacks read "Something in <thing> needs fixing" with "Show details" for the original
- * message. Warnings and info are folded under "Tips". With the AI helper, each row also offers
+ * message. Errors and warnings are things to fix, counted by `fix-count.ts` as the status bar and
+ * the Problems tab count them (ADR 0143 D20); the rest is folded under "Tips". With nothing to
+ * fix and nothing else to say the band is not drawn: only a status line for screen readers
+ * stays (the status bar says "Nothing to fix"). With the AI helper, each row also offers
  * "Ask the helper" (ADR 0125 D11), which opens the helper with the problem attached and sends
  * nothing. Presentational: the host opens things, runs the fixes and asks the helper.
  *
@@ -34,7 +37,10 @@ import {
   plainProblem,
   problemThingName,
 } from '../session/plain-problems';
+import { fixCounts, isToFix, uniqueProblems } from './fix-count';
 import { todoItemHint, todoItemText } from './upgrade/sentences';
+
+export { uniqueProblems };
 
 /** A plugin's words and Fix it for one of its own problem codes (`collectPluginFixes`). */
 export interface PluginFixRow {
@@ -114,23 +120,8 @@ export const WHAT_CHANGED_WHEN_I_MOVED = 'What changed when I moved';
 /** The label of the row's button that asks the AI helper about the problem. */
 export const ASK_THE_HELPER = 'Ask the helper';
 
-/** The problems without repeats (same code, thing, place and message), errors first. */
-export function uniqueProblems(problems: readonly Problem[]): Problem[] {
-  const seen = new Set<string>();
-  const out: Problem[] = [];
-  for (const problem of problems) {
-    const key = [problem.code, problem.elementId ?? '', problem.path ?? '', problem.message].join(
-      '\u0000',
-    );
-    if (seen.has(key)) continue;
-    seen.add(key);
-    out.push(problem);
-  }
-  return out;
-}
-
 const linkClass =
-  'cursor-pointer rounded px-1.5 py-0.5 text-xs text-accent underline-offset-2 hover:underline';
+  'inline-flex min-h-7 cursor-pointer items-center rounded px-1.5 text-xs text-accent underline-offset-2 hover:underline';
 
 function Row(props: {
   project: Project | null;
@@ -314,9 +305,19 @@ export function ThingsToFix(props: ThingsToFixProps) {
   const unique = uniqueProblems(props.problems).filter(
     (problem) => !inGroup.has(problemKey(problem)),
   );
-  const errors = unique.filter((problem) => problem.severity === 'error');
-  const tips = unique.filter((problem) => problem.severity !== 'error');
-  const count = errors.length + (group?.items.length ?? 0);
+  const errors = unique.filter(isToFix);
+  const tips = unique.filter((problem) => !isToFix(problem));
+  const count = fixCounts(props.problems).toFix;
+  const note = props.note !== undefined && props.note !== null;
+  const suggestions = props.suggestions ?? [];
+  if (count === 0 && group === null && !note && suggestions.length === 0) {
+    return (
+      <section aria-label="Things to fix" data-testid="things-to-fix" className="sr-only">
+        <h2>Nothing to fix</h2>
+        <p data-testid="things-to-fix-none">Everything is ready to play.</p>
+      </section>
+    );
+  }
   return (
     <section
       aria-label="Things to fix"
@@ -327,9 +328,7 @@ export function ThingsToFix(props: ThingsToFixProps) {
         <CircleAlert size={14} aria-hidden />
         {count === 0 ? 'Nothing to fix' : `Things to fix (${count})`}
       </h2>
-      {props.note !== undefined && props.note !== null && (
-        <div data-testid="things-to-fix-note">{props.note}</div>
-      )}
+      {note && <div data-testid="things-to-fix-note">{props.note}</div>}
       {group !== null && (
         <AfterMoving
           group={group}
@@ -341,7 +340,7 @@ export function ThingsToFix(props: ThingsToFixProps) {
           onOpenReport={props.onOpenMoveReport}
         />
       )}
-      {count === 0 ? (
+      {count === 0 && group === null ? (
         <p className="text-muted text-xs" data-testid="things-to-fix-none">
           Everything is ready to play.
         </p>
@@ -362,14 +361,14 @@ export function ThingsToFix(props: ThingsToFixProps) {
           ))}
         </ul>
       )}
-      {props.suggestions !== undefined && props.suggestions.length > 0 && (
+      {suggestions.length > 0 && (
         <section
           aria-label="Suggestions"
           className="flex flex-col gap-1"
           data-testid="things-to-fix-suggestions"
         >
           <ul className="flex flex-col gap-1">
-            {props.suggestions.map((suggestion, index) => (
+            {suggestions.map((suggestion, index) => (
               <li
                 key={suggestion.id}
                 className="flex flex-wrap items-center gap-1"
@@ -406,7 +405,7 @@ export function ThingsToFix(props: ThingsToFixProps) {
       )}
       {tips.length > 0 && (
         <details data-testid="things-to-fix-tips">
-          <summary className="flex cursor-pointer items-center gap-1 text-muted text-xs">
+          <summary className="flex min-h-7 cursor-pointer items-center gap-1 text-muted text-xs">
             <Lightbulb size={12} aria-hidden />
             Tips ({tips.length})
           </summary>

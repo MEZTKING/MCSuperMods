@@ -1,0 +1,6620 @@
+{
+  "home-with-mod": {
+    "1920x1080-dark": {
+      "picture": "home-with-mod-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 93,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 2,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          },
+          {
+            "where": "element-row-msm_sample_mod:maple_pressure_plate_from_planks",
+            "text": "Maple pressure plate from planks",
+            "size": 14
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 6,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-minecraft-Tags",
+            "text": "Tags5",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_sample_mod-minecraft:equipment",
+            "text": "Armour looks1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_sample_mod-minecraft:function",
+            "text": "Functions3",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_sample_mod-minecraft:loot_table",
+            "text": "Loot tables1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_sample_mod-minecraft:recipe",
+            "text": "Recipes18",
+            "box": [261.5, 16]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 40,
+        "13": 23,
+        "14": 30
+      }
+    },
+    "1920x1080-light": {
+      "picture": "home-with-mod-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 93,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 2,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          },
+          {
+            "where": "element-row-msm_sample_mod:maple_pressure_plate_from_planks",
+            "text": "Maple pressure plate from planks",
+            "size": 14
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 6,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-minecraft-Tags",
+            "text": "Tags5",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_sample_mod-minecraft:equipment",
+            "text": "Armour looks1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_sample_mod-minecraft:function",
+            "text": "Functions3",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_sample_mod-minecraft:loot_table",
+            "text": "Loot tables1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_sample_mod-minecraft:recipe",
+            "text": "Recipes18",
+            "box": [261.5, 16]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 40,
+        "13": 23,
+        "14": 30
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "home-with-mod-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 120,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 8,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          },
+          {
+            "where": "element-row-msm_sample_mod:maple_pressure_plate_from_planks",
+            "text": "Maple pressure plate from planks",
+            "size": 14
+          },
+          {
+            "where": "element-row-msm_sample_mod:ruby_bricks_slab_from_ruby_bricks",
+            "text": "Ruby bricks slab from ruby bricks",
+            "size": 14
+          },
+          {
+            "where": "element-row-msm_sample_mod:ruby_bricks_slab_from_ruby_bricks_stonecutting",
+            "text": "Ruby bricks slab from ruby bricks stonecutting",
+            "size": 14
+          },
+          {
+            "where": "element-row-msm_sample_mod:ruby_bricks_stairs_from_ruby_bricks",
+            "text": "Ruby bricks stairs from ruby bricks",
+            "size": 14
+          },
+          {
+            "where": "element-row-msm_sample_mod:ruby_bricks_stairs_from_ruby_bricks_stonecutting",
+            "text": "Ruby bricks stairs from ruby bricks stonecutting",
+            "size": 14
+          },
+          {
+            "where": "element-row-msm_sample_mod:ruby_bricks_wall_from_ruby_bricks",
+            "text": "Ruby bricks wall from ruby bricks",
+            "size": 14
+          },
+          {
+            "where": "element-row-msm_sample_mod:ruby_bricks_wall_from_ruby_bricks_stonecutting",
+            "text": "Ruby bricks wall from ruby bricks stonecutting",
+            "size": 14
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 8,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-minecraft-Tags",
+            "text": "Tags5",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_sample_mod-minecraft:equipment",
+            "text": "Armour looks1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_sample_mod-minecraft:function",
+            "text": "Functions3",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_sample_mod-minecraft:loot_table",
+            "text": "Loot tables1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_sample_mod-minecraft:recipe",
+            "text": "Recipes18",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_sample_mod-minecraft:sounds",
+            "text": "Sounds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_sample_mod-msm:biome_addition",
+            "text": "World additions2",
+            "box": [261.5, 16]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 52,
+        "13": 28,
+        "14": 40
+      }
+    },
+    "2560x1440-light": {
+      "picture": "home-with-mod-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 120,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 8,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          },
+          {
+            "where": "element-row-msm_sample_mod:maple_pressure_plate_from_planks",
+            "text": "Maple pressure plate from planks",
+            "size": 14
+          },
+          {
+            "where": "element-row-msm_sample_mod:ruby_bricks_slab_from_ruby_bricks",
+            "text": "Ruby bricks slab from ruby bricks",
+            "size": 14
+          },
+          {
+            "where": "element-row-msm_sample_mod:ruby_bricks_slab_from_ruby_bricks_stonecutting",
+            "text": "Ruby bricks slab from ruby bricks stonecutting",
+            "size": 14
+          },
+          {
+            "where": "element-row-msm_sample_mod:ruby_bricks_stairs_from_ruby_bricks",
+            "text": "Ruby bricks stairs from ruby bricks",
+            "size": 14
+          },
+          {
+            "where": "element-row-msm_sample_mod:ruby_bricks_stairs_from_ruby_bricks_stonecutting",
+            "text": "Ruby bricks stairs from ruby bricks stonecutting",
+            "size": 14
+          },
+          {
+            "where": "element-row-msm_sample_mod:ruby_bricks_wall_from_ruby_bricks",
+            "text": "Ruby bricks wall from ruby bricks",
+            "size": 14
+          },
+          {
+            "where": "element-row-msm_sample_mod:ruby_bricks_wall_from_ruby_bricks_stonecutting",
+            "text": "Ruby bricks wall from ruby bricks stonecutting",
+            "size": 14
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 8,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-minecraft-Tags",
+            "text": "Tags5",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_sample_mod-minecraft:equipment",
+            "text": "Armour looks1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_sample_mod-minecraft:function",
+            "text": "Functions3",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_sample_mod-minecraft:loot_table",
+            "text": "Loot tables1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_sample_mod-minecraft:recipe",
+            "text": "Recipes18",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_sample_mod-minecraft:sounds",
+            "text": "Sounds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_sample_mod-msm:biome_addition",
+            "text": "World additions2",
+            "box": [261.5, 16]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 52,
+        "13": 28,
+        "14": 40
+      }
+    },
+    "focus": {
+      "stops": 150,
+      "truncated": true,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "problems": {
+    "1920x1080-dark": {
+      "picture": "problems-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 115,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 17,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:area",
+            "text": "Areas4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:biome_addition",
+            "text": "World additions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:block",
+            "text": "Blocks8",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:command",
+            "text": "Commands1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:creative_tab",
+            "text": "Creative tabs1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:effect",
+            "text": "Status effects2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:fluid",
+            "text": "Liquids1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "editor-toggle-preview",
+            "text": "Preview",
+            "box": [71, 19.5]
+          },
+          {
+            "where": "editor-ask-ai",
+            "text": "Ask AI",
+            "box": [62.1, 19.5]
+          },
+          {
+            "where": "new-here-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          },
+          {
+            "where": "element-notes-toggle",
+            "text": "Notes",
+            "box": [610, 18]
+          },
+          {
+            "where": "block-type-picker",
+            "text": "Simple blockLog or pillar (turns to the clicked face)Faces t",
+            "box": [584, 23.5]
+          },
+          {
+            "where": "block-type-pictures summary",
+            "text": "Pick from pictures",
+            "box": [619, 16]
+          },
+          {
+            "where": "block-waterlogged",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "things-to-fix-tips summary",
+            "text": "Tips (6)",
+            "box": [1899, 16]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 6,
+        "examples": [
+          {
+            "where": "block-appearance li",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 55,
+        "13": 27,
+        "14": 33
+      }
+    },
+    "1920x1080-light": {
+      "picture": "problems-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 115,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 17,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:area",
+            "text": "Areas4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:biome_addition",
+            "text": "World additions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:block",
+            "text": "Blocks8",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:command",
+            "text": "Commands1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:creative_tab",
+            "text": "Creative tabs1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:effect",
+            "text": "Status effects2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:fluid",
+            "text": "Liquids1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "editor-toggle-preview",
+            "text": "Preview",
+            "box": [71, 19.5]
+          },
+          {
+            "where": "editor-ask-ai",
+            "text": "Ask AI",
+            "box": [62.1, 19.5]
+          },
+          {
+            "where": "new-here-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          },
+          {
+            "where": "element-notes-toggle",
+            "text": "Notes",
+            "box": [610, 18]
+          },
+          {
+            "where": "block-type-picker",
+            "text": "Simple blockLog or pillar (turns to the clicked face)Faces t",
+            "box": [584, 23.5]
+          },
+          {
+            "where": "block-type-pictures summary",
+            "text": "Pick from pictures",
+            "box": [619, 16]
+          },
+          {
+            "where": "block-waterlogged",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "things-to-fix-tips summary",
+            "text": "Tips (6)",
+            "box": [1899, 16]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 6,
+        "examples": [
+          {
+            "where": "block-appearance li",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 55,
+        "13": 27,
+        "14": 33
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "problems-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 150,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 24,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:area",
+            "text": "Areas4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:biome_addition",
+            "text": "World additions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:block",
+            "text": "Blocks8",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:command",
+            "text": "Commands1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:creative_tab",
+            "text": "Creative tabs1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:effect",
+            "text": "Status effects2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:fluid",
+            "text": "Liquids1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game_rule",
+            "text": "Game rules1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:hud",
+            "text": "On-screen displays4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:item",
+            "text": "Items4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "editor-toggle-preview",
+            "text": "Preview",
+            "box": [71, 19.5]
+          },
+          {
+            "where": "editor-ask-ai",
+            "text": "Ask AI",
+            "box": [62.1, 19.5]
+          },
+          {
+            "where": "new-here-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          },
+          {
+            "where": "element-notes-toggle",
+            "text": "Notes",
+            "box": [930, 18]
+          },
+          {
+            "where": "block-type-picker",
+            "text": "Simple blockLog or pillar (turns to the clicked face)Faces t",
+            "box": [904, 23.5]
+          },
+          {
+            "where": "block-type-pictures summary",
+            "text": "Pick from pictures",
+            "box": [939, 16]
+          },
+          {
+            "where": "block-waterlogged",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "block-weathering-on",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 6,
+        "examples": [
+          {
+            "where": "block-appearance li",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 72,
+        "13": 36,
+        "14": 42
+      }
+    },
+    "2560x1440-light": {
+      "picture": "problems-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 150,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 24,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:area",
+            "text": "Areas4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:biome_addition",
+            "text": "World additions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:block",
+            "text": "Blocks8",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:command",
+            "text": "Commands1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:creative_tab",
+            "text": "Creative tabs1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:effect",
+            "text": "Status effects2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:fluid",
+            "text": "Liquids1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game_rule",
+            "text": "Game rules1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:hud",
+            "text": "On-screen displays4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:item",
+            "text": "Items4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "editor-toggle-preview",
+            "text": "Preview",
+            "box": [71, 19.5]
+          },
+          {
+            "where": "editor-ask-ai",
+            "text": "Ask AI",
+            "box": [62.1, 19.5]
+          },
+          {
+            "where": "new-here-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          },
+          {
+            "where": "element-notes-toggle",
+            "text": "Notes",
+            "box": [930, 18]
+          },
+          {
+            "where": "block-type-picker",
+            "text": "Simple blockLog or pillar (turns to the clicked face)Faces t",
+            "box": [904, 23.5]
+          },
+          {
+            "where": "block-type-pictures summary",
+            "text": "Pick from pictures",
+            "box": [939, 16]
+          },
+          {
+            "where": "block-waterlogged",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "block-weathering-on",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 6,
+        "examples": [
+          {
+            "where": "block-appearance li",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 72,
+        "13": 36,
+        "14": 42
+      }
+    }
+  },
+  "studio-block": {
+    "1920x1080-dark": {
+      "picture": "studio-block-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 115,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 17,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:area",
+            "text": "Areas4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:biome_addition",
+            "text": "World additions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:block",
+            "text": "Blocks8",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:command",
+            "text": "Commands1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:creative_tab",
+            "text": "Creative tabs1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:effect",
+            "text": "Status effects2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:fluid",
+            "text": "Liquids1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "editor-toggle-preview",
+            "text": "Preview",
+            "box": [71, 19.5]
+          },
+          {
+            "where": "editor-ask-ai",
+            "text": "Ask AI",
+            "box": [62.1, 19.5]
+          },
+          {
+            "where": "new-here-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          },
+          {
+            "where": "element-notes-toggle",
+            "text": "Notes",
+            "box": [610, 18]
+          },
+          {
+            "where": "block-type-picker",
+            "text": "Simple blockLog or pillar (turns to the clicked face)Faces t",
+            "box": [584, 23.5]
+          },
+          {
+            "where": "block-type-pictures summary",
+            "text": "Pick from pictures",
+            "box": [619, 16]
+          },
+          {
+            "where": "block-waterlogged",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "things-to-fix-tips summary",
+            "text": "Tips (6)",
+            "box": [1899, 16]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 6,
+        "examples": [
+          {
+            "where": "block-appearance li",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 55,
+        "13": 27,
+        "14": 33
+      }
+    },
+    "1920x1080-light": {
+      "picture": "studio-block-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 115,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 17,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:area",
+            "text": "Areas4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:biome_addition",
+            "text": "World additions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:block",
+            "text": "Blocks8",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:command",
+            "text": "Commands1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:creative_tab",
+            "text": "Creative tabs1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:effect",
+            "text": "Status effects2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:fluid",
+            "text": "Liquids1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "editor-toggle-preview",
+            "text": "Preview",
+            "box": [71, 19.5]
+          },
+          {
+            "where": "editor-ask-ai",
+            "text": "Ask AI",
+            "box": [62.1, 19.5]
+          },
+          {
+            "where": "new-here-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          },
+          {
+            "where": "element-notes-toggle",
+            "text": "Notes",
+            "box": [610, 18]
+          },
+          {
+            "where": "block-type-picker",
+            "text": "Simple blockLog or pillar (turns to the clicked face)Faces t",
+            "box": [584, 23.5]
+          },
+          {
+            "where": "block-type-pictures summary",
+            "text": "Pick from pictures",
+            "box": [619, 16]
+          },
+          {
+            "where": "block-waterlogged",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "things-to-fix-tips summary",
+            "text": "Tips (6)",
+            "box": [1899, 16]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 6,
+        "examples": [
+          {
+            "where": "block-appearance li",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 55,
+        "13": 27,
+        "14": 33
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "studio-block-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 150,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 24,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:area",
+            "text": "Areas4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:biome_addition",
+            "text": "World additions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:block",
+            "text": "Blocks8",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:command",
+            "text": "Commands1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:creative_tab",
+            "text": "Creative tabs1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:effect",
+            "text": "Status effects2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:fluid",
+            "text": "Liquids1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game_rule",
+            "text": "Game rules1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:hud",
+            "text": "On-screen displays4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:item",
+            "text": "Items4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "editor-toggle-preview",
+            "text": "Preview",
+            "box": [71, 19.5]
+          },
+          {
+            "where": "editor-ask-ai",
+            "text": "Ask AI",
+            "box": [62.1, 19.5]
+          },
+          {
+            "where": "new-here-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          },
+          {
+            "where": "element-notes-toggle",
+            "text": "Notes",
+            "box": [930, 18]
+          },
+          {
+            "where": "block-type-picker",
+            "text": "Simple blockLog or pillar (turns to the clicked face)Faces t",
+            "box": [904, 23.5]
+          },
+          {
+            "where": "block-type-pictures summary",
+            "text": "Pick from pictures",
+            "box": [939, 16]
+          },
+          {
+            "where": "block-waterlogged",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "block-weathering-on",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 6,
+        "examples": [
+          {
+            "where": "block-appearance li",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 72,
+        "13": 36,
+        "14": 42
+      }
+    },
+    "2560x1440-light": {
+      "picture": "studio-block-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 150,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 24,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:area",
+            "text": "Areas4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:biome_addition",
+            "text": "World additions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:block",
+            "text": "Blocks8",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:command",
+            "text": "Commands1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:creative_tab",
+            "text": "Creative tabs1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:effect",
+            "text": "Status effects2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:fluid",
+            "text": "Liquids1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game_rule",
+            "text": "Game rules1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:hud",
+            "text": "On-screen displays4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:item",
+            "text": "Items4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "editor-toggle-preview",
+            "text": "Preview",
+            "box": [71, 19.5]
+          },
+          {
+            "where": "editor-ask-ai",
+            "text": "Ask AI",
+            "box": [62.1, 19.5]
+          },
+          {
+            "where": "new-here-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          },
+          {
+            "where": "element-notes-toggle",
+            "text": "Notes",
+            "box": [930, 18]
+          },
+          {
+            "where": "block-type-picker",
+            "text": "Simple blockLog or pillar (turns to the clicked face)Faces t",
+            "box": [904, 23.5]
+          },
+          {
+            "where": "block-type-pictures summary",
+            "text": "Pick from pictures",
+            "box": [939, 16]
+          },
+          {
+            "where": "block-waterlogged",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "block-weathering-on",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 6,
+        "examples": [
+          {
+            "where": "block-appearance li",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 72,
+        "13": 36,
+        "14": 42
+      }
+    },
+    "focus": {
+      "stops": 150,
+      "truncated": true,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "studio-function": {
+    "1920x1080-dark": {
+      "picture": "studio-function-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 118,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 19,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:decorated_pot_pattern",
+            "text": "Pot patterns1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:dialog",
+            "text": "Dialogs1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:dimension_type",
+            "text": "Dimension types1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:enchantment",
+            "text": "Enchantments1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:enchantment_provider",
+            "text": "Enchantment providers1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:equipment",
+            "text": "Armour looks1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:frog_variant",
+            "text": "Frog skins1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions5",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:instrument",
+            "text": "Horn sounds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:item_modifier",
+            "text": "Item modifiers1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:jukebox_song",
+            "text": "Music1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:loot_table",
+            "text": "Loot tables3",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:painting_variant",
+            "text": "Paintings1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "editor-toggle-preview",
+            "text": "Preview",
+            "box": [71, 19.5]
+          },
+          {
+            "where": "editor-ask-ai",
+            "text": "Ask AI",
+            "box": [62.1, 19.5]
+          },
+          {
+            "where": "new-here-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          },
+          {
+            "where": "element-notes-toggle",
+            "text": "Notes",
+            "box": [610, 18]
+          },
+          {
+            "where": "things-to-fix-tips summary",
+            "text": "Tips (6)",
+            "box": [1899, 16]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 6,
+        "examples": [
+          {
+            "where": "live-view-notes li",
+            "text": "Run in Try it in the function’s editor runs it at you; /func",
+            "note": "msm_examples:check_sky"
+          },
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 56,
+        "13": 33,
+        "14": 29
+      }
+    },
+    "1920x1080-light": {
+      "picture": "studio-function-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 118,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 19,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:decorated_pot_pattern",
+            "text": "Pot patterns1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:dialog",
+            "text": "Dialogs1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:dimension_type",
+            "text": "Dimension types1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:enchantment",
+            "text": "Enchantments1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:enchantment_provider",
+            "text": "Enchantment providers1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:equipment",
+            "text": "Armour looks1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:frog_variant",
+            "text": "Frog skins1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions5",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:instrument",
+            "text": "Horn sounds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:item_modifier",
+            "text": "Item modifiers1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:jukebox_song",
+            "text": "Music1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:loot_table",
+            "text": "Loot tables3",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:painting_variant",
+            "text": "Paintings1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "editor-toggle-preview",
+            "text": "Preview",
+            "box": [71, 19.5]
+          },
+          {
+            "where": "editor-ask-ai",
+            "text": "Ask AI",
+            "box": [62.1, 19.5]
+          },
+          {
+            "where": "new-here-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          },
+          {
+            "where": "element-notes-toggle",
+            "text": "Notes",
+            "box": [610, 18]
+          },
+          {
+            "where": "things-to-fix-tips summary",
+            "text": "Tips (6)",
+            "box": [1899, 16]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 6,
+        "examples": [
+          {
+            "where": "live-view-notes li",
+            "text": "Run in Try it in the function’s editor runs it at you; /func",
+            "note": "msm_examples:check_sky"
+          },
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 56,
+        "13": 33,
+        "14": 29
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "studio-function-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 137,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 25,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:decorated_pot_pattern",
+            "text": "Pot patterns1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:dialog",
+            "text": "Dialogs1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:dimension_type",
+            "text": "Dimension types1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:enchantment",
+            "text": "Enchantments1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:enchantment_provider",
+            "text": "Enchantment providers1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:equipment",
+            "text": "Armour looks1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:frog_variant",
+            "text": "Frog skins1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions5",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:instrument",
+            "text": "Horn sounds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:item_modifier",
+            "text": "Item modifiers1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:jukebox_song",
+            "text": "Music1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:loot_table",
+            "text": "Loot tables3",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:painting_variant",
+            "text": "Paintings1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:pig_sound_variant",
+            "text": "Pig sounds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:pig_variant",
+            "text": "Pig skins1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:post_effect",
+            "text": "Screen effects1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:predicate",
+            "text": "Predicates1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:recipe",
+            "text": "Recipes2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:shader",
+            "text": "Shader programs1",
+            "box": [261.5, 16]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 6,
+        "examples": [
+          {
+            "where": "live-view-notes li",
+            "text": "Run in Try it in the function’s editor runs it at you; /func",
+            "note": "msm_examples:check_sky"
+          },
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 68,
+        "13": 34,
+        "14": 35
+      }
+    },
+    "2560x1440-light": {
+      "picture": "studio-function-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 136,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 25,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:decorated_pot_pattern",
+            "text": "Pot patterns1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:dialog",
+            "text": "Dialogs1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:dimension_type",
+            "text": "Dimension types1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:enchantment",
+            "text": "Enchantments1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:enchantment_provider",
+            "text": "Enchantment providers1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:equipment",
+            "text": "Armour looks1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:frog_variant",
+            "text": "Frog skins1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions5",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:instrument",
+            "text": "Horn sounds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:item_modifier",
+            "text": "Item modifiers1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:jukebox_song",
+            "text": "Music1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:loot_table",
+            "text": "Loot tables3",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:painting_variant",
+            "text": "Paintings1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:pig_sound_variant",
+            "text": "Pig sounds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:pig_variant",
+            "text": "Pig skins1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:post_effect",
+            "text": "Screen effects1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:predicate",
+            "text": "Predicates1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:recipe",
+            "text": "Recipes2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:shader",
+            "text": "Shader programs1",
+            "box": [261.5, 16]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 6,
+        "examples": [
+          {
+            "where": "live-view-notes li",
+            "text": "Run in Try it in the function’s editor runs it at you; /func",
+            "note": "msm_examples:check_sky"
+          },
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 68,
+        "13": 33,
+        "14": 35
+      }
+    },
+    "focus": {
+      "stops": 150,
+      "truncated": true,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "studio-item": {
+    "1920x1080-dark": {
+      "picture": "studio-item-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 123,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 25,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:fluid",
+            "text": "Liquids1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game_rule",
+            "text": "Game rules1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:hud",
+            "text": "On-screen displays4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:item",
+            "text": "Items4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:key_bind",
+            "text": "Key binds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:loot_addition",
+            "text": "Extra drops1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:main_lobby",
+            "text": "Main lobbies1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:objective",
+            "text": "Scores1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:one_block",
+            "text": "One blocks1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:particle",
+            "text": "Particles1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:potion",
+            "text": "Potions1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:rules",
+            "text": "Rule books3",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "editor-toggle-preview",
+            "text": "Preview",
+            "box": [71, 19.5]
+          },
+          {
+            "where": "editor-ask-ai",
+            "text": "Ask AI",
+            "box": [62.1, 19.5]
+          },
+          {
+            "where": "new-here-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          },
+          {
+            "where": "element-notes-toggle",
+            "text": "Notes",
+            "box": [610, 18]
+          },
+          {
+            "where": "item-rarity",
+            "text": "(default: common)commonuncommonrareepic",
+            "box": [145.5, 23.5]
+          },
+          {
+            "where": "item-tab-plain",
+            "text": "NoneBuilding blocksColored blocksCombatFood and drinksFuncti",
+            "box": [140.5, 23.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 5,
+        "examples": [
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 64,
+        "13": 30,
+        "14": 29
+      }
+    },
+    "1920x1080-light": {
+      "picture": "studio-item-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 123,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 25,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:fluid",
+            "text": "Liquids1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game_rule",
+            "text": "Game rules1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:hud",
+            "text": "On-screen displays4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:item",
+            "text": "Items4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:key_bind",
+            "text": "Key binds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:loot_addition",
+            "text": "Extra drops1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:main_lobby",
+            "text": "Main lobbies1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:objective",
+            "text": "Scores1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:one_block",
+            "text": "One blocks1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:particle",
+            "text": "Particles1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:potion",
+            "text": "Potions1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:rules",
+            "text": "Rule books3",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "editor-toggle-preview",
+            "text": "Preview",
+            "box": [71, 19.5]
+          },
+          {
+            "where": "editor-ask-ai",
+            "text": "Ask AI",
+            "box": [62.1, 19.5]
+          },
+          {
+            "where": "new-here-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          },
+          {
+            "where": "element-notes-toggle",
+            "text": "Notes",
+            "box": [610, 18]
+          },
+          {
+            "where": "item-rarity",
+            "text": "(default: common)commonuncommonrareepic",
+            "box": [145.5, 23.5]
+          },
+          {
+            "where": "item-tab-plain",
+            "text": "NoneBuilding blocksColored blocksCombatFood and drinksFuncti",
+            "box": [140.5, 23.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 5,
+        "examples": [
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 64,
+        "13": 30,
+        "14": 29
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "studio-item-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 154,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 31,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:fluid",
+            "text": "Liquids1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game_rule",
+            "text": "Game rules1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:hud",
+            "text": "On-screen displays4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:item",
+            "text": "Items4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:key_bind",
+            "text": "Key binds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:loot_addition",
+            "text": "Extra drops1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:main_lobby",
+            "text": "Main lobbies1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:objective",
+            "text": "Scores1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:one_block",
+            "text": "One blocks1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:particle",
+            "text": "Particles1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:potion",
+            "text": "Potions1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:rules",
+            "text": "Rule books3",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:screen",
+            "text": "Screens1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:stat",
+            "text": "Statistics1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:story",
+            "text": "Stories1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:timer",
+            "text": "Timers1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "editor-toggle-preview",
+            "text": "Preview",
+            "box": [71, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 5,
+        "examples": [
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 80,
+        "13": 38,
+        "14": 36
+      }
+    },
+    "2560x1440-light": {
+      "picture": "studio-item-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 154,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 31,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:fluid",
+            "text": "Liquids1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game_rule",
+            "text": "Game rules1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:hud",
+            "text": "On-screen displays4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:item",
+            "text": "Items4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:key_bind",
+            "text": "Key binds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:loot_addition",
+            "text": "Extra drops1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:main_lobby",
+            "text": "Main lobbies1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:objective",
+            "text": "Scores1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:one_block",
+            "text": "One blocks1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:particle",
+            "text": "Particles1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:potion",
+            "text": "Potions1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:rules",
+            "text": "Rule books3",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:screen",
+            "text": "Screens1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:stat",
+            "text": "Statistics1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:story",
+            "text": "Stories1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:timer",
+            "text": "Timers1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "editor-toggle-preview",
+            "text": "Preview",
+            "box": [71, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 5,
+        "examples": [
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 80,
+        "13": 38,
+        "14": 36
+      }
+    },
+    "focus": {
+      "stops": 150,
+      "truncated": true,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "studio-mob": {
+    "1920x1080-dark": {
+      "picture": "studio-mob-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 115,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 24,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-minecraft-Tags",
+            "text": "Tags4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-minecraft-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Entities",
+            "text": "Mobs3",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:advancement",
+            "text": "Advancements2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:banner_pattern",
+            "text": "Banner patterns1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:block_transformer",
+            "text": "Block transformers1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:cat_sound_variant",
+            "text": "Cat sounds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:cat_variant",
+            "text": "Cat skins1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:chat_type",
+            "text": "Chat types1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:chicken_sound_variant",
+            "text": "Chicken sounds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:chicken_variant",
+            "text": "Chicken skins1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "editor-toggle-preview",
+            "text": "Preview",
+            "box": [71, 19.5]
+          },
+          {
+            "where": "editor-ask-ai",
+            "text": "Ask AI",
+            "box": [62.1, 19.5]
+          },
+          {
+            "where": "new-here-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          },
+          {
+            "where": "element-notes-toggle",
+            "text": "Notes",
+            "box": [610, 18]
+          },
+          {
+            "where": "entity-category",
+            "text": "monstercreatureambientwater_creaturewater_ambientunderground",
+            "box": [210.5, 23.5]
+          },
+          {
+            "where": "entity-kind",
+            "text": "(custom)CreatureFarm animalPetMonsterFlying creatureWater cr",
+            "box": [124.5, 23.5]
+          },
+          {
+            "where": "entity-base",
+            "text": "Mob (plain)Animal (babies, taming, breeding)Monster (enemy)",
+            "box": [239.5, 23.5]
+          },
+          {
+            "where": "entity-model",
+            "text": "(choose a geo model)Cube critterMarcherTankWanderer",
+            "box": [166.5, 23.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 5,
+        "examples": [
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 68,
+        "13": 20,
+        "14": 27
+      }
+    },
+    "1920x1080-light": {
+      "picture": "studio-mob-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 115,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 24,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-minecraft-Tags",
+            "text": "Tags4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-minecraft-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Entities",
+            "text": "Mobs3",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:advancement",
+            "text": "Advancements2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:banner_pattern",
+            "text": "Banner patterns1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:block_transformer",
+            "text": "Block transformers1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:cat_sound_variant",
+            "text": "Cat sounds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:cat_variant",
+            "text": "Cat skins1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:chat_type",
+            "text": "Chat types1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:chicken_sound_variant",
+            "text": "Chicken sounds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:chicken_variant",
+            "text": "Chicken skins1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "editor-toggle-preview",
+            "text": "Preview",
+            "box": [71, 19.5]
+          },
+          {
+            "where": "editor-ask-ai",
+            "text": "Ask AI",
+            "box": [62.1, 19.5]
+          },
+          {
+            "where": "new-here-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          },
+          {
+            "where": "element-notes-toggle",
+            "text": "Notes",
+            "box": [610, 18]
+          },
+          {
+            "where": "entity-category",
+            "text": "monstercreatureambientwater_creaturewater_ambientunderground",
+            "box": [210.5, 23.5]
+          },
+          {
+            "where": "entity-kind",
+            "text": "(custom)CreatureFarm animalPetMonsterFlying creatureWater cr",
+            "box": [124.5, 23.5]
+          },
+          {
+            "where": "entity-base",
+            "text": "Mob (plain)Animal (babies, taming, breeding)Monster (enemy)",
+            "box": [239.5, 23.5]
+          },
+          {
+            "where": "entity-model",
+            "text": "(choose a geo model)Cube critterMarcherTankWanderer",
+            "box": [166.5, 23.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 5,
+        "examples": [
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 68,
+        "13": 20,
+        "14": 27
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "studio-mob-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 158,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 40,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-minecraft-Tags",
+            "text": "Tags4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-minecraft-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Entities",
+            "text": "Mobs3",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:advancement",
+            "text": "Advancements2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:banner_pattern",
+            "text": "Banner patterns1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:block_transformer",
+            "text": "Block transformers1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:cat_sound_variant",
+            "text": "Cat sounds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:cat_variant",
+            "text": "Cat skins1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:chat_type",
+            "text": "Chat types1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:chicken_sound_variant",
+            "text": "Chicken sounds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:chicken_variant",
+            "text": "Chicken skins1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:context_float_provider",
+            "text": "Decimal-number providers1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:context_int_provider",
+            "text": "Whole-number providers1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:cow_sound_variant",
+            "text": "Cow sounds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:cow_variant",
+            "text": "Cow skins1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:damage_type",
+            "text": "Damage types1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:decorated_pot_pattern",
+            "text": "Pot patterns1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "editor-toggle-preview",
+            "text": "Preview",
+            "box": [71, 19.5]
+          },
+          {
+            "where": "editor-ask-ai",
+            "text": "Ask AI",
+            "box": [62.1, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 5,
+        "examples": [
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 97,
+        "13": 28,
+        "14": 33
+      }
+    },
+    "2560x1440-light": {
+      "picture": "studio-mob-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 158,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 40,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-minecraft-Tags",
+            "text": "Tags4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-minecraft-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Entities",
+            "text": "Mobs3",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:advancement",
+            "text": "Advancements2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:banner_pattern",
+            "text": "Banner patterns1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:block_transformer",
+            "text": "Block transformers1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:cat_sound_variant",
+            "text": "Cat sounds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:cat_variant",
+            "text": "Cat skins1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:chat_type",
+            "text": "Chat types1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:chicken_sound_variant",
+            "text": "Chicken sounds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:chicken_variant",
+            "text": "Chicken skins1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:context_float_provider",
+            "text": "Decimal-number providers1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:context_int_provider",
+            "text": "Whole-number providers1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:cow_sound_variant",
+            "text": "Cow sounds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:cow_variant",
+            "text": "Cow skins1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:damage_type",
+            "text": "Damage types1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:decorated_pot_pattern",
+            "text": "Pot patterns1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "editor-toggle-preview",
+            "text": "Preview",
+            "box": [71, 19.5]
+          },
+          {
+            "where": "editor-ask-ai",
+            "text": "Ask AI",
+            "box": [62.1, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 5,
+        "examples": [
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 97,
+        "13": 28,
+        "14": 33
+      }
+    },
+    "focus": {
+      "stops": 150,
+      "truncated": true,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "studio-recipe": {
+    "1920x1080-dark": {
+      "picture": "studio-recipe-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 117,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 21,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:shader",
+            "text": "Shader programs1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:sounds",
+            "text": "Sounds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:sulfur_cube_archetype",
+            "text": "Sulfur cube kinds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:test_environment",
+            "text": "Test environments1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:test_instance",
+            "text": "Test instances1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:timeline",
+            "text": "Timelines1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:trade_set",
+            "text": "Trade sets1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:trial_spawner",
+            "text": "Trial spawners1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:trim_material",
+            "text": "Trim materials1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:trim_pattern",
+            "text": "Trim patterns1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:villager_trade",
+            "text": "Villager trades4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:waypoint_style",
+            "text": "Waypoint styles1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:wolf_variant",
+            "text": "Wolf skins1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:world_clock",
+            "text": "World clocks1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "editor-toggle-preview",
+            "text": "Preview",
+            "box": [71, 19.5]
+          },
+          {
+            "where": "editor-ask-ai",
+            "text": "Ask AI",
+            "box": [62.1, 19.5]
+          },
+          {
+            "where": "new-here-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          },
+          {
+            "where": "element-notes-toggle",
+            "text": "Notes",
+            "box": [610, 18]
+          },
+          {
+            "where": "recipe-advanced-toggle",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 11,
+        "examples": [
+          {
+            "where": "recipe-cell-0-1",
+            "text": "minecraft:gold_nugget",
+            "note": "minecraft:gold_nugget"
+          },
+          {
+            "where": "recipe-cell-1-0",
+            "text": "minecraft:gold_nugget",
+            "note": "minecraft:gold_nugget"
+          },
+          {
+            "where": "recipe-cell-1-1",
+            "text": "minecraft:torch",
+            "note": "minecraft:torch"
+          },
+          {
+            "where": "recipe-cell-1-2",
+            "text": "minecraft:gold_nugget",
+            "note": "minecraft:gold_nugget"
+          },
+          {
+            "where": "recipe-cell-2-1",
+            "text": "minecraft:gold_nugget",
+            "note": "minecraft:gold_nugget"
+          },
+          {
+            "where": "recipe-result",
+            "text": "minecraft:lantern",
+            "note": "minecraft:lantern"
+          },
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 60,
+        "13": 29,
+        "14": 28
+      }
+    },
+    "1920x1080-light": {
+      "picture": "studio-recipe-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 117,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 21,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:shader",
+            "text": "Shader programs1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:sounds",
+            "text": "Sounds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:sulfur_cube_archetype",
+            "text": "Sulfur cube kinds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:test_environment",
+            "text": "Test environments1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:test_instance",
+            "text": "Test instances1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:timeline",
+            "text": "Timelines1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:trade_set",
+            "text": "Trade sets1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:trial_spawner",
+            "text": "Trial spawners1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:trim_material",
+            "text": "Trim materials1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:trim_pattern",
+            "text": "Trim patterns1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:villager_trade",
+            "text": "Villager trades4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:waypoint_style",
+            "text": "Waypoint styles1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:wolf_variant",
+            "text": "Wolf skins1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:world_clock",
+            "text": "World clocks1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "editor-toggle-preview",
+            "text": "Preview",
+            "box": [71, 19.5]
+          },
+          {
+            "where": "editor-ask-ai",
+            "text": "Ask AI",
+            "box": [62.1, 19.5]
+          },
+          {
+            "where": "new-here-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          },
+          {
+            "where": "element-notes-toggle",
+            "text": "Notes",
+            "box": [610, 18]
+          },
+          {
+            "where": "recipe-advanced-toggle",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 11,
+        "examples": [
+          {
+            "where": "recipe-cell-0-1",
+            "text": "minecraft:gold_nugget",
+            "note": "minecraft:gold_nugget"
+          },
+          {
+            "where": "recipe-cell-1-0",
+            "text": "minecraft:gold_nugget",
+            "note": "minecraft:gold_nugget"
+          },
+          {
+            "where": "recipe-cell-1-1",
+            "text": "minecraft:torch",
+            "note": "minecraft:torch"
+          },
+          {
+            "where": "recipe-cell-1-2",
+            "text": "minecraft:gold_nugget",
+            "note": "minecraft:gold_nugget"
+          },
+          {
+            "where": "recipe-cell-2-1",
+            "text": "minecraft:gold_nugget",
+            "note": "minecraft:gold_nugget"
+          },
+          {
+            "where": "recipe-result",
+            "text": "minecraft:lantern",
+            "note": "minecraft:lantern"
+          },
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 60,
+        "13": 29,
+        "14": 28
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "studio-recipe-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 133,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 24,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:shader",
+            "text": "Shader programs1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:sounds",
+            "text": "Sounds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:sulfur_cube_archetype",
+            "text": "Sulfur cube kinds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:test_environment",
+            "text": "Test environments1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:test_instance",
+            "text": "Test instances1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:timeline",
+            "text": "Timelines1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:trade_set",
+            "text": "Trade sets1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:trial_spawner",
+            "text": "Trial spawners1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:trim_material",
+            "text": "Trim materials1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:trim_pattern",
+            "text": "Trim patterns1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:villager_trade",
+            "text": "Villager trades4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:waypoint_style",
+            "text": "Waypoint styles1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:wolf_variant",
+            "text": "Wolf skins1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:world_clock",
+            "text": "World clocks1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:zombie_nautilus_variant",
+            "text": "Zombie nautilus skins1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Models and animations",
+            "text": "Models and animations7",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:area",
+            "text": "Areas4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "editor-toggle-preview",
+            "text": "Preview",
+            "box": [71, 19.5]
+          },
+          {
+            "where": "editor-ask-ai",
+            "text": "Ask AI",
+            "box": [62.1, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 11,
+        "examples": [
+          {
+            "where": "recipe-cell-0-1",
+            "text": "minecraft:gold_nugget",
+            "note": "minecraft:gold_nugget"
+          },
+          {
+            "where": "recipe-cell-1-0",
+            "text": "minecraft:gold_nugget",
+            "note": "minecraft:gold_nugget"
+          },
+          {
+            "where": "recipe-cell-1-1",
+            "text": "minecraft:torch",
+            "note": "minecraft:torch"
+          },
+          {
+            "where": "recipe-cell-1-2",
+            "text": "minecraft:gold_nugget",
+            "note": "minecraft:gold_nugget"
+          },
+          {
+            "where": "recipe-cell-2-1",
+            "text": "minecraft:gold_nugget",
+            "note": "minecraft:gold_nugget"
+          },
+          {
+            "where": "recipe-result",
+            "text": "minecraft:lantern",
+            "note": "minecraft:lantern"
+          },
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 68,
+        "13": 29,
+        "14": 36
+      }
+    },
+    "2560x1440-light": {
+      "picture": "studio-recipe-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 133,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 24,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:shader",
+            "text": "Shader programs1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:sounds",
+            "text": "Sounds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:sulfur_cube_archetype",
+            "text": "Sulfur cube kinds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:test_environment",
+            "text": "Test environments1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:test_instance",
+            "text": "Test instances1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:timeline",
+            "text": "Timelines1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:trade_set",
+            "text": "Trade sets1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:trial_spawner",
+            "text": "Trial spawners1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:trim_material",
+            "text": "Trim materials1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:trim_pattern",
+            "text": "Trim patterns1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:villager_trade",
+            "text": "Villager trades4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:waypoint_style",
+            "text": "Waypoint styles1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:wolf_variant",
+            "text": "Wolf skins1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:world_clock",
+            "text": "World clocks1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:zombie_nautilus_variant",
+            "text": "Zombie nautilus skins1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Models and animations",
+            "text": "Models and animations7",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:area",
+            "text": "Areas4",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "editor-toggle-preview",
+            "text": "Preview",
+            "box": [71, 19.5]
+          },
+          {
+            "where": "editor-ask-ai",
+            "text": "Ask AI",
+            "box": [62.1, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 11,
+        "examples": [
+          {
+            "where": "recipe-cell-0-1",
+            "text": "minecraft:gold_nugget",
+            "note": "minecraft:gold_nugget"
+          },
+          {
+            "where": "recipe-cell-1-0",
+            "text": "minecraft:gold_nugget",
+            "note": "minecraft:gold_nugget"
+          },
+          {
+            "where": "recipe-cell-1-1",
+            "text": "minecraft:torch",
+            "note": "minecraft:torch"
+          },
+          {
+            "where": "recipe-cell-1-2",
+            "text": "minecraft:gold_nugget",
+            "note": "minecraft:gold_nugget"
+          },
+          {
+            "where": "recipe-cell-2-1",
+            "text": "minecraft:gold_nugget",
+            "note": "minecraft:gold_nugget"
+          },
+          {
+            "where": "recipe-result",
+            "text": "minecraft:lantern",
+            "note": "minecraft:lantern"
+          },
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 68,
+        "13": 29,
+        "14": 36
+      }
+    },
+    "focus": {
+      "stops": 150,
+      "truncated": true,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "studio-rules": {
+    "1920x1080-dark": {
+      "picture": "studio-rules-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 136,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 40,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:key_bind",
+            "text": "Key binds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:loot_addition",
+            "text": "Extra drops1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:main_lobby",
+            "text": "Main lobbies1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:objective",
+            "text": "Scores1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:one_block",
+            "text": "One blocks1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:particle",
+            "text": "Particles1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:potion",
+            "text": "Potions1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:rules",
+            "text": "Rule books3",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:screen",
+            "text": "Screens1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:stat",
+            "text": "Statistics1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:story",
+            "text": "Stories1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:timer",
+            "text": "Timers1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:vanilla_block_rules",
+            "text": "Vanilla block rules1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:vehicle",
+            "text": "Vehicles1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:villager_profession",
+            "text": "Village jobs1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "editor-toggle-preview",
+            "text": "Preview",
+            "box": [71, 19.5]
+          },
+          {
+            "where": "editor-ask-ai",
+            "text": "Ask AI",
+            "box": [62.1, 19.5]
+          },
+          {
+            "where": "new-here-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 5,
+        "examples": [
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 58,
+        "13": 39,
+        "14": 39
+      }
+    },
+    "1920x1080-light": {
+      "picture": "studio-rules-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 136,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 40,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:key_bind",
+            "text": "Key binds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:loot_addition",
+            "text": "Extra drops1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:main_lobby",
+            "text": "Main lobbies1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:objective",
+            "text": "Scores1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:one_block",
+            "text": "One blocks1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:particle",
+            "text": "Particles1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:potion",
+            "text": "Potions1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:rules",
+            "text": "Rule books3",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:screen",
+            "text": "Screens1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:stat",
+            "text": "Statistics1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:story",
+            "text": "Stories1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:timer",
+            "text": "Timers1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:vanilla_block_rules",
+            "text": "Vanilla block rules1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:vehicle",
+            "text": "Vehicles1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:villager_profession",
+            "text": "Village jobs1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "editor-toggle-preview",
+            "text": "Preview",
+            "box": [71, 19.5]
+          },
+          {
+            "where": "editor-ask-ai",
+            "text": "Ask AI",
+            "box": [62.1, 19.5]
+          },
+          {
+            "where": "new-here-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 5,
+        "examples": [
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 58,
+        "13": 39,
+        "14": 39
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "studio-rules-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 171,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 52,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:key_bind",
+            "text": "Key binds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:loot_addition",
+            "text": "Extra drops1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:main_lobby",
+            "text": "Main lobbies1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:objective",
+            "text": "Scores1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:one_block",
+            "text": "One blocks1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:particle",
+            "text": "Particles1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:potion",
+            "text": "Potions1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:rules",
+            "text": "Rule books3",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:screen",
+            "text": "Screens1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:stat",
+            "text": "Statistics1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:story",
+            "text": "Stories1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:timer",
+            "text": "Timers1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:vanilla_block_rules",
+            "text": "Vanilla block rules1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:vehicle",
+            "text": "Vehicles1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:villager_profession",
+            "text": "Village jobs1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:villager_type",
+            "text": "Villager looks1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Scripts",
+            "text": "Scripts1",
+            "box": [261.5, 16]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 5,
+        "examples": [
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 67,
+        "13": 51,
+        "14": 53
+      }
+    },
+    "2560x1440-light": {
+      "picture": "studio-rules-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 171,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 52,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:key_bind",
+            "text": "Key binds1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:loot_addition",
+            "text": "Extra drops1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:main_lobby",
+            "text": "Main lobbies1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:objective",
+            "text": "Scores1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:one_block",
+            "text": "One blocks1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:particle",
+            "text": "Particles1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:potion",
+            "text": "Potions1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:rules",
+            "text": "Rule books3",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:screen",
+            "text": "Screens1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:stat",
+            "text": "Statistics1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:story",
+            "text": "Stories1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:timer",
+            "text": "Timers1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:vanilla_block_rules",
+            "text": "Vanilla block rules1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:vehicle",
+            "text": "Vehicles1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:villager_profession",
+            "text": "Village jobs1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:villager_type",
+            "text": "Villager looks1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Scripts",
+            "text": "Scripts1",
+            "box": [261.5, 16]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 5,
+        "examples": [
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 67,
+        "13": 51,
+        "14": 53
+      }
+    },
+    "focus": {
+      "stops": 150,
+      "truncated": true,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "studio-structure": {
+    "1920x1080-dark": {
+      "picture": "studio-structure-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 122,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 14,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:vehicle",
+            "text": "Vehicles1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:villager_profession",
+            "text": "Village jobs1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:villager_type",
+            "text": "Villager looks1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Scripts",
+            "text": "Scripts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures6",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags26",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "editor-toggle-preview",
+            "text": "Preview",
+            "box": [71, 19.5]
+          },
+          {
+            "where": "editor-ask-ai",
+            "text": "Ask AI",
+            "box": [62.1, 19.5]
+          },
+          {
+            "where": "new-here-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          },
+          {
+            "where": "element-notes-toggle",
+            "text": "Notes",
+            "box": [610, 18]
+          },
+          {
+            "where": "structure-advanced-toggle",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "things-to-fix-tips summary",
+            "text": "Tips (6)",
+            "box": [1899, 16]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 5,
+        "examples": [
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 55,
+        "13": 38,
+        "14": 29
+      }
+    },
+    "1920x1080-light": {
+      "picture": "studio-structure-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 122,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 14,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:vehicle",
+            "text": "Vehicles1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:villager_profession",
+            "text": "Village jobs1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:villager_type",
+            "text": "Villager looks1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Scripts",
+            "text": "Scripts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures6",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags26",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "editor-toggle-preview",
+            "text": "Preview",
+            "box": [71, 19.5]
+          },
+          {
+            "where": "editor-ask-ai",
+            "text": "Ask AI",
+            "box": [62.1, 19.5]
+          },
+          {
+            "where": "new-here-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          },
+          {
+            "where": "element-notes-toggle",
+            "text": "Notes",
+            "box": [610, 18]
+          },
+          {
+            "where": "structure-advanced-toggle",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "things-to-fix-tips summary",
+            "text": "Tips (6)",
+            "box": [1899, 16]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 5,
+        "examples": [
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 55,
+        "13": 38,
+        "14": 29
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "studio-structure-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 139,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 14,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:vehicle",
+            "text": "Vehicles1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:villager_profession",
+            "text": "Village jobs1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:villager_type",
+            "text": "Villager looks1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Scripts",
+            "text": "Scripts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures6",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags26",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "editor-toggle-preview",
+            "text": "Preview",
+            "box": [71, 19.5]
+          },
+          {
+            "where": "editor-ask-ai",
+            "text": "Ask AI",
+            "box": [62.1, 19.5]
+          },
+          {
+            "where": "new-here-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          },
+          {
+            "where": "element-notes-toggle",
+            "text": "Notes",
+            "box": [930, 18]
+          },
+          {
+            "where": "structure-advanced-toggle",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "things-to-fix-tips summary",
+            "text": "Tips (6)",
+            "box": [2539, 16]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 5,
+        "examples": [
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 62,
+        "13": 40,
+        "14": 37
+      }
+    },
+    "2560x1440-light": {
+      "picture": "studio-structure-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 139,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 14,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:vehicle",
+            "text": "Vehicles1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:villager_profession",
+            "text": "Village jobs1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:villager_type",
+            "text": "Villager looks1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Scripts",
+            "text": "Scripts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures6",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags26",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "editor-toggle-preview",
+            "text": "Preview",
+            "box": [71, 19.5]
+          },
+          {
+            "where": "editor-ask-ai",
+            "text": "Ask AI",
+            "box": [62.1, 19.5]
+          },
+          {
+            "where": "new-here-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          },
+          {
+            "where": "element-notes-toggle",
+            "text": "Notes",
+            "box": [930, 18]
+          },
+          {
+            "where": "structure-advanced-toggle",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "things-to-fix-tips summary",
+            "text": "Tips (6)",
+            "box": [2539, 16]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 5,
+        "examples": [
+          {
+            "where": "problem-row button",
+            "text": "msm_examples:lone_tower is in no structure set of the projec",
+            "note": "msm_examples:lone_tower"
+          },
+          {
+            "where": "problem-row button",
+            "text": "Biome \"msm_examples:quiet_meadow\" is not in the biome source",
+            "note": "\"msm_examples:quiet_meadow\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Placed feature \"msm_examples:poppy_patch\" is not used by any",
+            "note": "\"msm_examples:poppy_patch\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "note": "\"msm_examples:block/curio_block\""
+          },
+          {
+            "where": "problem-row button",
+            "text": "Texture \"msm_examples:block/lucky_block\" has transparent pix",
+            "note": "\"msm_examples:block/lucky_block\""
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 62,
+        "13": 40,
+        "14": 37
+      }
+    },
+    "focus": {
+      "stops": 150,
+      "truncated": true,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "things-to-fix": {
+    "1920x1080-dark": {
+      "picture": "things-to-fix-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 91,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 3,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_sample_mod-msm:effect",
+            "text": "Status effects2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_sample_mod-msm:item",
+            "text": "Items18",
+            "box": [261.5, 16]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 31,
+        "13": 23,
+        "14": 37
+      }
+    },
+    "1920x1080-light": {
+      "picture": "things-to-fix-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 91,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 3,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_sample_mod-msm:effect",
+            "text": "Status effects2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_sample_mod-msm:item",
+            "text": "Items18",
+            "box": [261.5, 16]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 31,
+        "13": 23,
+        "14": 37
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "things-to-fix-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 116,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 3,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_sample_mod-msm:effect",
+            "text": "Status effects2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_sample_mod-msm:item",
+            "text": "Items18",
+            "box": [261.5, 16]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 39,
+        "13": 28,
+        "14": 49
+      }
+    },
+    "2560x1440-light": {
+      "picture": "things-to-fix-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 116,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 3,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_sample_mod-msm:effect",
+            "text": "Status effects2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_sample_mod-msm:item",
+            "text": "Items18",
+            "box": [261.5, 16]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 39,
+        "13": 28,
+        "14": 49
+      }
+    }
+  }
+}

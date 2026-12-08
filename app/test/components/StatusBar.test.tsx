@@ -56,7 +56,7 @@ describe('StatusBar in plain words', () => {
     const problem = (severity: string) => ({ severity, code: 'x', message: 'x' });
     const { rerender } = render(<StatusBar snapshot={snapshot(true)} />);
     const footer = screen.getByRole('contentinfo');
-    expect(footer.textContent).toBe('Ruby ToolsSaved');
+    expect(footer.textContent).toBe('Ruby ToolsSavedNothing to fix');
     expect(footer.textContent).not.toContain('/projects/demo');
     rerender(
       <StatusBar

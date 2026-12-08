@@ -158,6 +158,9 @@ function AssetRow(props: {
       }
       data-testid={`asset-row-${id}`}
       data-asset-sort={sort}
+      data-rk=""
+      data-rk-row=""
+      aria-label={name}
       draggable={draggable}
       onDragStart={(event) => {
         if (!draggable) return;

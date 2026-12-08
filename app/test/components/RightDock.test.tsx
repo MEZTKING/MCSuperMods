@@ -50,4 +50,29 @@ describe('RightDock', () => {
     await userEvent.setup().click(close);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it('has no Preview tab while the preview is beside the form (ADR 0143 D21)', () => {
+    const { rerender } = render(<RightDock problems={[]} tab="preview" preview={<p>Live</p>} />);
+    expect(screen.getByTestId('dock-tab-preview')).toBeTruthy();
+    expect(screen.getByTestId('preview-panel').querySelector('p')?.textContent).toBe('Live');
+    rerender(<RightDock problems={[]} tab="preview" preview={<p>Live</p>} hidePreview />);
+    expect(screen.queryByTestId('dock-tab-preview')).toBeNull();
+    expect(screen.queryByTestId('preview-panel')).toBeNull();
+    expect(screen.getByTestId('problems-panel')).toBeTruthy();
+  });
+
+  it('counts things to fix and tips apart on the Problems tab (ADR 0143 D20)', () => {
+    const problem = (severity: 'error' | 'warning' | 'info', message: string) => ({
+      severity,
+      code: 'x',
+      message,
+    });
+    render(
+      <RightDock
+        problems={[problem('error', 'a'), problem('warning', 'b'), problem('info', 'c')]}
+        exportProblems={[problem('error', 'd'), problem('error', 'a')]}
+      />,
+    );
+    expect(screen.getByTestId('dock-tab-problems').textContent).toBe('Problems (3)Tips (1)');
+  });
 });

@@ -3,6 +3,7 @@ import { ScrollArea, Tabs } from 'radix-ui';
 import { lazy, type ReactNode, Suspense, useRef, useState } from 'react';
 import { hasPanels as anyPanels } from '../studios/plugin/plugin-studio-host';
 import { usePluginStudioData } from '../studios/plugin/use-plugin-studio-data';
+import { fixCounts } from './fix-count';
 import { ProblemsPanel, type ProblemsPanelProps } from './ProblemsPanel';
 import { iconButtonClass, tabTriggerClass } from './ui/Button';
 
@@ -23,6 +24,11 @@ export interface RightDockProps extends ProblemsPanelProps {
   onTabChange?(tab: DockTab): void;
   /** Leaves the Problems tab out (Very easy shows "Things to fix" instead, ADR 0083 D5). */
   hideProblems?: boolean;
+  /**
+   * Leaves the Preview tab out while the live preview is shown beside the form (ADR 0143 D21:
+   * one control for one thing).
+   */
+  hidePreview?: boolean;
   /**
    * Shows a Close button that hides the dock (beside Home with no mod open, B970); a mod's dock
    * has none.
@@ -49,8 +55,9 @@ function dockTab(
   hasAssistant: boolean,
   hideProblems = false,
   hasPanels = false,
+  hidePreview = false,
 ): DockTab {
-  if (value === 'preview') return 'preview';
+  if (value === 'preview' && !hidePreview) return 'preview';
   if (value === 'plugins' && hasPanels) return 'plugins';
   if (value === 'assistant' && hasAssistant) return 'assistant';
   return hideProblems ? (hasAssistant ? 'assistant' : 'preview') : 'problems';
@@ -67,32 +74,41 @@ export function RightDock(props: RightDockProps) {
     onTabChange,
     tab: controlled,
     hideProblems,
+    hidePreview = false,
     onClose,
     ...problems
   } = props;
   const [ownTab, setOwnTab] = useState<DockTab>('problems');
   const hasAssistant = assistant !== undefined;
   const hasPanels = anyPanels(usePluginStudioData());
-  const tab = dockTab(controlled ?? ownTab, hasAssistant, hideProblems === true, hasPanels);
+  const tab = dockTab(
+    controlled ?? ownTab,
+    hasAssistant,
+    hideProblems === true,
+    hasPanels,
+    hidePreview,
+  );
   // Once shown, the panels stay mounted (hidden) so a panel keeps what was typed into it.
   const panelsShown = useRef(false);
   if (tab === 'plugins') panelsShown.current = true;
-  const count = props.problems.length + (props.exportProblems?.length ?? 0);
+  const counts = fixCounts(props.problems, props.exportProblems);
   return (
     <Tabs.Root
       value={tab}
       onValueChange={(value) => {
-        const next = dockTab(value, hasAssistant, hideProblems === true, hasPanels);
+        const next = dockTab(value, hasAssistant, hideProblems === true, hasPanels, hidePreview);
         setOwnTab(next);
         onTabChange?.(next);
       }}
       className="flex min-h-0 min-w-0 flex-col border-l border-border"
     >
-      <Tabs.List aria-label="Dock" className="flex border-b border-border px-2">
-        <Tabs.Trigger value="preview" className={tabTriggerClass} data-testid="dock-tab-preview">
-          <Box size={14} aria-hidden />
-          Preview
-        </Tabs.Trigger>
+      <Tabs.List aria-label="Dock" className="flex flex-wrap border-b border-border px-2">
+        {!hidePreview && (
+          <Tabs.Trigger value="preview" className={tabTriggerClass} data-testid="dock-tab-preview">
+            <Box size={14} aria-hidden />
+            Preview
+          </Tabs.Trigger>
+        )}
         {hideProblems !== true && (
           <Tabs.Trigger
             value="problems"
@@ -100,7 +116,8 @@ export function RightDock(props: RightDockProps) {
             data-testid="dock-tab-problems"
           >
             <ListChecks size={14} aria-hidden />
-            Problems ({count})
+            Problems ({counts.toFix})
+            {counts.tips > 0 && <span className="text-muted">Tips ({counts.tips})</span>}
           </Tabs.Trigger>
         )}
         {hasAssistant && (
@@ -131,13 +148,15 @@ export function RightDock(props: RightDockProps) {
           </button>
         )}
       </Tabs.List>
-      <Tabs.Content value="preview" className="min-h-0 flex-1" data-testid="preview-panel">
-        <Scrolling>
-          <div className="p-3">
-            {preview ?? <p className="text-muted">Open a project to preview its models.</p>}
-          </div>
-        </Scrolling>
-      </Tabs.Content>
+      {!hidePreview && (
+        <Tabs.Content value="preview" className="min-h-0 flex-1" data-testid="preview-panel">
+          <Scrolling>
+            <div className="p-3">
+              {preview ?? <p className="text-muted">Open a project to preview its models.</p>}
+            </div>
+          </Scrolling>
+        </Tabs.Content>
+      )}
       {hideProblems !== true && (
         <Tabs.Content value="problems" className="min-h-0 flex-1">
           <Scrolling>

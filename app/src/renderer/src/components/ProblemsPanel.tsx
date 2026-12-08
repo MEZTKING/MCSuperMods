@@ -1,6 +1,11 @@
-import type { Problem } from '@msm/core';
+import type { Problem, Project } from '@msm/core';
 import { CircleAlert, FolderSearch, Info, Sparkles, TriangleAlert } from 'lucide-react';
+import { useState } from 'react';
+import { problemThingName } from '../session/plain-problems';
+import { plainWordsIn } from '../studios/plain-things';
+import { isToFix } from './fix-count';
 import { iconButtonClass } from './ui/Button';
+import { MoreOptions, rememberedMoreOptions } from './ui/MoreOptions';
 
 function SeverityIcon({ severity }: { severity: Problem['severity'] }) {
   if (severity === 'error') return <CircleAlert size={14} aria-hidden className="text-error" />;
@@ -12,6 +17,8 @@ function SeverityIcon({ severity }: { severity: Problem['severity'] }) {
 
 /** Props of {@link ProblemsPanel}. */
 export interface ProblemsPanelProps {
+  /** The open mod, to name the thing each problem is on (ADR 0143 D16). */
+  project?: Project | null;
   /** Live project problems (load, schema and session problems). */
   problems: readonly Problem[];
   /** Problems of the last export or install. Their `file` is an output path. */
@@ -45,25 +52,15 @@ export function problemLocation(problem: Problem): string | undefined {
   return problem.range === undefined ? line : `${line}:${problem.range.start + 1}`;
 }
 
-function ProblemText({ problem }: { problem: Problem }) {
-  const location = problemLocation(problem);
-  return (
-    <>
-      <span className="sr-only">{problem.severity}: </span>
-      {problem.elementId !== undefined && (
-        <code className="mr-1 font-mono text-xs">{problem.elementId}</code>
-      )}
-      {problem.file !== undefined && <code className="mr-1 font-mono text-xs">{problem.file}</code>}
-      {location !== undefined && (
-        <code className="mr-1 font-mono text-xs text-muted">{location}</code>
-      )}
-      {problem.message}
-    </>
-  );
-}
-
+/**
+ * One row (ADR 0143 D16): the thing's name, then the sentence with every id in words and a
+ * function's line; the id, file and place in the row's title; with **Show ids and files** open,
+ * the id, file, place and the exact message in the row.
+ */
 function ProblemRow(props: {
   problem: Problem;
+  project: Project | null;
+  ids: boolean;
   onDisk: boolean;
   onNavigate: ProblemsPanelProps['onNavigate'];
   onReveal: ProblemsPanelProps['onReveal'];
@@ -72,9 +69,28 @@ function ProblemRow(props: {
   /** The `problem-explain-<n>` test id of the Explain button. */
   explainTestId?: string;
 }) {
-  const { problem, onNavigate, onReveal, onExplain } = props;
-  const elementId = problem.elementId;
-  const file = problem.file;
+  const { problem, onNavigate, onReveal, onExplain, ids } = props;
+  const { elementId, file } = problem;
+  const location = problemLocation(problem);
+  const where = [elementId ?? file, location].filter(Boolean).join(' ');
+  const shown = ids ? [elementId, file, location] : [location?.startsWith('line ') && location];
+  const text = (
+    <>
+      <span className="sr-only">{problem.severity}: </span>
+      {elementId !== undefined && (
+        <b className="mr-1">{problemThingName(props.project, problem)}</b>
+      )}
+      {shown.map(
+        (part) =>
+          part && (
+            <code key={part} className="mr-1 font-mono text-xs">
+              {part}
+            </code>
+          ),
+      )}
+      {ids ? problem.message : plainWordsIn(problem.message)}
+    </>
+  );
   return (
     <li
       className="flex items-start gap-1.5"
@@ -88,19 +104,15 @@ function ProblemRow(props: {
       {elementId !== undefined && onNavigate !== undefined ? (
         <button
           type="button"
-          className="flex-1 cursor-pointer rounded text-left hover:bg-bg"
-          title={
-            problem.path !== undefined && LINE_PATH.test(problem.path)
-              ? 'Go to the line'
-              : 'Go to the field'
-          }
+          className="min-h-7 min-w-0 flex-1 cursor-pointer rounded text-left break-words hover:bg-bg"
+          title={`Go to the ${location?.startsWith('line ') ? 'line' : 'field'} (${where})`}
           onClick={() => onNavigate({ ...problem, elementId })}
         >
-          <ProblemText problem={problem} />
+          {text}
         </button>
       ) : (
-        <span className="flex-1">
-          <ProblemText problem={problem} />
+        <span className="min-w-0 flex-1 break-words" title={where}>
+          {text}
         </span>
       )}
       {props.onDisk && file !== undefined && onReveal !== undefined && (
@@ -117,7 +129,7 @@ function ProblemRow(props: {
       {onExplain !== undefined && (
         <button
           type="button"
-          className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded px-1 text-xs text-muted hover:bg-bg hover:text-text"
+          className="inline-flex min-h-7 shrink-0 cursor-pointer items-center gap-1 rounded px-1 text-xs text-muted hover:bg-bg hover:text-text"
           data-testid={props.explainTestId}
           aria-label={`Explain: ${problem.message}`}
           title="Explain this problem with the AI helper"
@@ -131,50 +143,78 @@ function ProblemRow(props: {
   );
 }
 
-/** The project's problems, plus those of the last export. */
+/** The More options key of the Problems panel's ids. */
+const IDS_KEY = 'problems-ids';
+
+/**
+ * The project's problems, plus those of the last export: things to fix (errors and warnings)
+ * first, then the tips (ADR 0143 D20); with none, one sentence (D22). The ids, files and exact
+ * messages are under **Show ids and files** (D16).
+ */
 export function ProblemsPanel({
+  project = null,
   problems,
   exportProblems = [],
   onNavigate,
   onReveal,
   onExplain,
 }: ProblemsPanelProps) {
+  const [ids, setIds] = useState(
+    () => rememberedMoreOptions(IDS_KEY) ?? window.msmMoreOptionsOpen === true,
+  );
   const total = problems.length + exportProblems.length;
-  return (
-    <section aria-label="Problems" className="flex flex-col gap-2 p-2" data-testid="problems-panel">
-      <h2 className="sr-only">Problems ({total})</h2>
-      {problems.length === 0 ? (
-        <p className="text-muted">No problems.</p>
-      ) : (
-        <ul className="flex flex-col gap-1">
-          {problems.map((problem, index) => (
+  // Rows keep their index in `problems`, so `problem-explain-<n>` names the same problem.
+  const list = (fix: boolean | null) => (
+    <ul className="flex flex-col gap-1">
+      {(fix === null ? exportProblems : problems).map(
+        (problem, index) =>
+          (fix === null || isToFix(problem) === fix) && (
             <ProblemRow
               key={index}
               problem={problem}
-              onDisk={problem.elementId === undefined}
+              project={project}
+              ids={ids}
+              onDisk={fix !== null && problem.elementId === undefined}
               onNavigate={onNavigate}
               onReveal={onReveal}
-              onExplain={onExplain === undefined ? undefined : () => onExplain(problem)}
-              explainTestId={`problem-explain-${index}`}
+              {...(fix !== null && onExplain !== undefined
+                ? { onExplain: () => onExplain(problem), explainTestId: `problem-explain-${index}` }
+                : {})}
             />
-          ))}
-        </ul>
+          ),
       )}
-      {exportProblems.length > 0 && (
-        <section aria-label="Last export" data-testid="export-problems">
-          <h3 className="mb-1 text-xs font-semibold text-muted">Last export</h3>
-          <ul className="flex flex-col gap-1">
-            {exportProblems.map((problem, index) => (
-              <ProblemRow
-                key={index}
-                problem={problem}
-                onDisk={false}
-                onNavigate={onNavigate}
-                onReveal={onReveal}
-              />
-            ))}
-          </ul>
-        </section>
+    </ul>
+  );
+  const tips = problems.filter((problem) => !isToFix(problem)).length;
+  return (
+    <section
+      aria-label="Problems"
+      className="flex flex-col gap-2 p-2"
+      data-testid="problems-panel"
+      data-ids-ok={ids ? '' : undefined}
+    >
+      <h2 className="sr-only">Problems ({total})</h2>
+      {total === 0 ? (
+        <p className="mx-auto max-w-xs p-4 text-center text-base text-muted">
+          No problems. Your mod is ready to play.
+        </p>
+      ) : (
+        <>
+          {problems.length > tips ? list(true) : <p className="text-muted">Nothing to fix.</p>}
+          {tips > 0 && (
+            <section aria-label="Tips">
+              <h3 className="mb-1 text-xs font-semibold text-muted">Tips ({tips})</h3>
+              {list(false)}
+            </section>
+          )}
+          {exportProblems.length > 0 && (
+            <section aria-label="Last export" data-testid="export-problems">
+              <h3 className="mb-1 text-xs font-semibold text-muted">Last export</h3>
+              {list(null)}
+            </section>
+          )}
+          <MoreOptions storageKey={IDS_KEY} label="Show ids and files" onOpenChange={setIds} />
+        </>
       )}
     </section>
   );

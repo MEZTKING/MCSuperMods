@@ -1,7 +1,7 @@
 import type { Element, Namespace, Project, ResourceLocation } from '@msm/core';
 import { ChevronDown, ChevronRight, Search, Trash2 } from 'lucide-react';
 import { ScrollArea } from 'radix-ui';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { RecentProjectView } from '../../../shared/platform';
 import { exactFirst, matchesLocally, useLocalWords } from '../search/local-match';
 import { displayNameOf } from '../session/plain-problems';
@@ -419,6 +419,7 @@ function ElementRow(props: {
     <li
       className={`group flex min-w-0 items-center gap-1 rounded ${over ? 'outline-2 outline-accent' : ''}`}
       data-texture-over={over ? 'true' : undefined}
+      data-rk-row=""
       {...dropProps}
     >
       <button
@@ -427,6 +428,7 @@ function ElementRow(props: {
         aria-current={props.selected ? 'true' : undefined}
         title={displayNameOf(element)}
         data-testid={`element-row-${element.id}`}
+        data-rk=""
         className={
           'w-0 min-w-0 flex-1 truncate rounded border px-2 py-0.5 text-left cursor-pointer ' +
           (props.selected
@@ -499,8 +501,9 @@ function GroupSection(props: {
       <h3 className={headingClass}>
         <button
           type="button"
-          className="flex w-full cursor-pointer items-center gap-1 text-left"
+          className="flex min-h-7 w-full cursor-pointer items-center gap-1 text-left"
           aria-expanded={!props.collapsed}
+          data-rk=""
           data-testid={`group-toggle-${props.namespace}-${props.group}`}
           onClick={props.onToggle}
           title={props.subtitle}
@@ -600,8 +603,9 @@ function NamespaceSection(props: {
           >
             <button
               type="button"
-              className={`${headingClass} flex w-full cursor-pointer items-center gap-1 text-left`}
+              className={`${headingClass} flex min-h-7 w-full cursor-pointer items-center gap-1 text-left`}
               aria-expanded={moreOpen}
+              data-rk=""
               data-testid={`group-toggle-${namespace.name}-more`}
               onClick={() => props.onToggleGroup(keyOf('more'))}
             >
@@ -720,6 +724,14 @@ export function ElementSidebar({
   onOpenGame,
 }: ElementSidebarProps) {
   const [query, setQuery] = useState('');
+  // The list's keyboard and the skip link, after first paint (ADR 0143 D24; `list-keys.ts`).
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const off = import('./list-keys').then(
+      (keys) => nav.current && keys.attachListKeys(nav.current),
+    );
+    return () => void off.then((detach) => detach?.());
+  }, []);
   // A game's row opens the Game and map Studio (B735).
   const choose = (id: ResourceLocation): void => {
     const kind = project?.namespaces
@@ -731,7 +743,7 @@ export function ElementSidebar({
   return (
     <ScrollArea.Root className="min-h-0 overflow-hidden border-r border-border">
       <ScrollArea.Viewport className="size-full">
-        <nav aria-label="Things in this mod" className="p-2">
+        <nav ref={nav} aria-label="Things in this mod" className="p-2">
           {project !== null && project.namespaces.length > 0 && (
             <label className="mb-1 flex items-center gap-1 rounded border border-border bg-bg px-2 py-1">
               <Search size={14} aria-hidden className="text-muted" />

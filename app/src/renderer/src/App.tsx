@@ -4648,7 +4648,7 @@ export function App({
   const dockPreview =
     preview !== undefined && centrePreview && selected !== null ? (
       <p className="text-sm text-muted" data-testid="dock-preview-in-centre">
-        The live preview is beside the form. Use Preview in the editor's header to move it back
+        The live preview is beside the form. Use Hide preview in the editor's header to move it back
         here.
       </p>
     ) : (
@@ -5183,8 +5183,10 @@ export function App({
                   {editorArea}
                   {layout.dock && (
                     <RightDock
+                      project={project}
                       problems={snapshot.problems}
                       exportProblems={exportProblems}
+                      hidePreview={centreView === undefined && dockPreview !== preview}
                       tab={rightDock}
                       onTabChange={setRightDock}
                       preview={dockPreview}
@@ -5252,6 +5254,7 @@ export function App({
                   )}
                   <StatusBar
                     snapshot={snapshot}
+                    exportProblems={exportProblems}
                     target={project === null ? null : target}
                     newer={
                       readyNewer === null

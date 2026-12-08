@@ -1,6 +1,8 @@
+import type { Problem } from '@msm/core';
 import type { TargetFacts } from '@msm/plugin-api';
 import type { SessionSnapshot } from '../session/project-session';
 import { plainWordsIn } from '../studios/plain-things';
+import { fixCounts } from './fix-count';
 
 /** "1 thing to fix", "3 things to fix", or `null` for none (plan B703). */
 export function thingsToFixWords(count: number): string | null {
@@ -14,23 +16,24 @@ export function thingsToFixWords(count: number): string | null {
  * number of things to fix, all in plain words (the folder is reached by Show in folder on Home's
  * Your mods). Messages go to toasts. When a newer Minecraft is ready for the mod (ADR 0136 D5),
  * a small "X is ready" mark beside the version opens the report (`project-target-newer`).
+ * The count is {@link fixCounts}'s (ADR 0143 D20), the same as Things to fix and the Problems
+ * tab; with a mod open and nothing to fix it says "Nothing to fix".
  */
 export function StatusBar({
   snapshot,
   target = null,
   newer = null,
+  exportProblems = [],
 }: {
   snapshot: SessionSnapshot;
+  /** The last export's problems, counted with the live ones. */
+  exportProblems?: readonly Problem[];
   /** The open project's target; shown only while a project is open. */
   target?: TargetFacts | null;
   /** A newer Minecraft the mod's report is ready for (its version, and opening the report). */
   newer?: { readonly mcVersion: string; readonly onOpen: () => void } | null;
 }) {
-  const toFix = thingsToFixWords(
-    snapshot.problems.filter(
-      (problem) => problem.severity === 'error' || problem.severity === 'warning',
-    ).length,
-  );
+  const toFix = thingsToFixWords(fixCounts(snapshot.problems, exportProblems).toFix);
   const project = snapshot.project;
   return (
     <footer className="flex gap-4 border-t border-border bg-panel px-2 py-1 text-xs text-muted">
@@ -64,10 +67,16 @@ export function StatusBar({
       )}
       {snapshot.undoLabel !== undefined && <span>Undo: {plainWordsIn(snapshot.undoLabel)}</span>}
       {snapshot.redoLabel !== undefined && <span>Redo: {plainWordsIn(snapshot.redoLabel)}</span>}
-      {toFix !== null && (
+      {toFix !== null ? (
         <span className="ml-auto" data-testid="status-things-to-fix">
           {toFix}
         </span>
+      ) : (
+        project !== null && (
+          <span className="ml-auto" data-testid="status-nothing-to-fix">
+            Nothing to fix
+          </span>
+        )
       )}
     </footer>
   );
