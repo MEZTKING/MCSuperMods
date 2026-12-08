@@ -86,6 +86,7 @@ export function ParameterField({
         <input
           {...common}
           type="checkbox"
+          className="size-[24px]"
           checked={value === true}
           onChange={(event) => onChange(event.target.checked)}
         />
@@ -146,13 +147,14 @@ export function ParameterField({
           aria-describedby={describedBy}
           aria-invalid={error !== null}
           data-testid={testId}
-          className="m-0 flex flex-wrap gap-x-3 gap-y-0.5 border-0 p-0"
+          className="m-0 flex flex-wrap gap-x-4 gap-y-1 border-0 p-0"
         >
           <legend className="mb-0.5 w-full p-0">{parameter.label}</legend>
           {parameter.choices.map((choice, position) => (
-            <label key={choice.value} className="flex items-center gap-1">
+            <label key={choice.value} className="flex items-center gap-1.5">
               <input
                 type="checkbox"
+                className="size-[24px]"
                 data-testid={`${testId}-${choice.value}`}
                 checked={ticked.includes(choice.value)}
                 {...{ autoFocus: autoFocus === true && position === 0 }}

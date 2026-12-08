@@ -17206,3 +17206,24 @@ The preview engine lays the same block on 97.5 to 100 % of those floors. Over a 
 - Owners to update for D20 and D21: `app/test/components/Home.test.tsx` (B1055; "Things to fix (3)" is now 4 with the warning a row, and `things-to-fix-tip-0-ask` is `things-to-fix-3-ask`), `app/e2e/plugins-app-path.spec.ts` line 169 (the plugin's warning is a row, no Tips summary to click), `app/e2e/golden-path.spec.ts` lines 170 to 171 and `app/e2e/ui-shots.spec.ts` (the `problems` screen's last line, `openDockTab(window, 'preview')`, fails after its capture: no dock Preview tab while the preview is beside the form).
 - `fixtures.ts` `expectStatusAgrees` counts warning rows of the whole panel; it still agrees (export problems are counted by both).
 - A crossed `git stash` between worktrees (the stash list is shared by every worktree of one repository) swapped this brief's changes with B1055's during the run; both were restored from patches at once. Executors in parallel worktrees should never use `git stash`.
+## 2026-12-07 — executor — b1057 New project, Examples, the Creator and Add element
+
+**What**
+- `NewProjectDialog.tsx`: a large dialog (`DialogContent size="large"`, medium on a starter's questions) with a scroll region and a fixed footer (version, the Creator link, Create, Cancel). The Showcase shows one row of whole cards (a `ResizeObserver` hides the rest) with **Show all N** and **Show fewer**; the starters sit in `CardGrid rows="all"` grids centred at the width of whole cards, each card a picture, a two-line title, the sentence and a plain facts line ("Asks a few questions"), the full description as `title`.
+- `ExamplesDialog.tsx`: a large dialog; the list shows titles only and the Kind filter plain group names; the detail says what an example adds in plain words ("Ruby ore (Blocks)"); ids, kinds, notes and asset paths moved under **More options** (`Ids and notes`).
+- `NewElementDialog.tsx`: a large dialog; templates on a whole-card grid of rows that wrap long titles (`templateTitle` turns a title that is a kind id into plain words); the Namespace and "Creates `id`" under **More options**.
+- `creator/CreatorDialog.tsx`: the flow picker as picture cards (the flow's look, `wizard/LookPicture.tsx`, drawn when near the view) under `text-xl` sentence-case headings in `CardGrid` grids; the questions column `clamp(480px, 45%, 880px)`; no text over the canvas; the preview (`CreatorPreview`) loads lazily, starting when the Creator opens. Focus coming back to the first group from the keyboard shows the list's start again; a click never moves the list. `wizard/ParameterField.tsx`: 24-pixel checkboxes. New `wizard/choice.ts` (the cover radio and the chosen card's border and ring, the dialog's cards per row).
+- Tests: the Examples and Add element tests open More options; the Creator tests load the preview first; the wizard test reads "Asks a few questions".
+- Pictures and counts: `docs/reference/ui-polish/B1057/` (2,560 by 1,440 dark for the six screens before and after, New project light at 1,920; `checks-before.json`, `checks-after.json`).
+
+**Decisions**
+- Counts after, on 1,366, 1,920 and 2,560 in both looks: 0 for every check on `new-project`, `examples`, `add-element`, `creator`, `creator-questions` and `creator-live`; focus walks complete (8, 6, 6, 10 and 55 stops). Before: small targets 5 to 18 a screen, a sideways strip and a cut card on New project, a sideways scroll on Add element, an id and two cut code lines with no `title` on Examples.
+- Each large dialog is 1,200 px wide at 1,920 and 2,560; the Creator stays full-window (its own frame), with the column rule of D19.
+- New project and the Creator draw the flow's look, not the example's still: the dialog has no target or example files without a change to `App.tsx` (not this brief's).
+- First paint 5,722,593 to 5,699,314 bytes (−23,279): the lazy Creator preview pays for the card grids and the look pictures; `LookPicture` is static because a lazy chunk cost more in its preload list.
+- `groupLabel` is imported from `ElementSidebar.tsx` (B1066's file, not changed).
+- The full app unit run (load average about 14 on four cores, shared with other executors) failed three tests by their one-second waits: two in `App.test.tsx` (Settings for world install, Edit in Creator) and the Painting test in `creator-gear-preview.test.tsx`; both files pass on their own (102 of 102).
+
+**Next**
+- Example stills on the New project and Creator cards once the dialog gets the target from `App.tsx`.
+- A long template title that is not a kind id still wraps mid-word on narrow cards (`overflow-wrap: anywhere`); a plain title for every template would read better.

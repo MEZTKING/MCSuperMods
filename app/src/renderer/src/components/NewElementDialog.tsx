@@ -7,6 +7,8 @@ import { useUiStore } from '../store/ui-store';
 import { type ElementTemplate, templateContext, templateElementId } from '../studios/templates';
 import { Button } from './ui/Button';
 import { DialogContent, DialogRoot } from './ui/DialogContent';
+import { MoreOptions } from './ui/MoreOptions';
+import { choiceRowClass, coverInputClass } from './wizard/choice';
 
 export const fieldClass = 'rounded border border-border bg-bg px-2 py-1';
 
@@ -23,6 +25,8 @@ export function Modal(props: {
   testId?: string;
   /** Wider content for pickers. */
   wide?: boolean;
+  /** A large dialog (ADR 0143 D17): a picker that lists many things. */
+  large?: boolean;
 }) {
   const submit = (event: FormEvent): void => {
     event.preventDefault();
@@ -41,7 +45,8 @@ export function Modal(props: {
         <DialogContent
           aria-describedby={undefined}
           data-testid={props.testId}
-          className={`fixed top-1/2 left-1/2 z-50 max-h-[90vh] -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-md border border-border bg-panel p-4 text-text shadow-lg ${props.wide === true ? 'w-[min(94vw,560px)]' : 'w-[min(90vw,380px)]'}`}
+          {...(props.large === true ? { size: 'large' as const } : {})}
+          className={`fixed top-1/2 left-1/2 z-50 max-h-[90vh] -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-md border border-border bg-panel p-4 text-text shadow-lg ${props.large === true ? '' : props.wide === true ? 'w-[min(94vw,560px)]' : 'w-[min(90vw,380px)]'}`}
         >
           <form onSubmit={submit} className="flex flex-col gap-1.5">
             <Dialog.Title className="mb-1.5 text-base font-semibold">{props.title}</Dialog.Title>
@@ -161,6 +166,19 @@ export function filterTemplates(
   );
 }
 
+/**
+ * A template's title in plain words (ADR 0143 D16): a fallback template titled by its kind's id
+ * (`minecraft:tag/point_of_interest_type`) reads "Point of interest type tag".
+ */
+export function templateTitle(template: Pick<ElementTemplate, 'title'>): string {
+  const id = /^[a-z0-9_.-]+:([a-z0-9_./-]+)$/.exec(template.title);
+  if (id === null) return template.title;
+  const parts = (id[1] as string).split('/');
+  const tag = parts[0] === 'tag' && parts.length > 1;
+  const words = `${(parts.at(-1) ?? '').replace(/_/g, ' ')}${tag ? ' tag' : ''}`.trim();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 /** A category as a `data-testid` suffix: lower case, other characters as `-`. */
 export function categorySlug(category: string): string {
   return category
@@ -248,7 +266,7 @@ export function NewElementDialog(props: {
     <Modal
       title="New element"
       error={error}
-      wide
+      large
       testId="new-element-dialog"
       submitLabel={isNewNamespace ? 'Add namespace and create' : 'Create'}
       onCancel={props.onCancel}
@@ -304,17 +322,17 @@ export function NewElementDialog(props: {
         }}
       />
       <fieldset className="m-0 flex min-w-0 flex-col gap-1 border-0 p-0" data-testid="kind-picker">
-        <legend className="mb-1">
+        <legend className="mb-1 p-0">
           Template{' '}
-          <span className="text-xs text-muted" aria-live="polite" data-testid="new-element-count">
+          <span className="text-muted text-sm" aria-live="polite" data-testid="new-element-count">
             {visible.length === props.templates.length
               ? `(${props.templates.length})`
               : `(${visible.length} of ${props.templates.length})`}
           </span>
         </legend>
-        <div className="flex max-h-[45vh] flex-col gap-2 overflow-auto pr-1">
+        <div className="flex max-h-[50vh] min-w-0 flex-col gap-3 overflow-y-auto pr-1">
           {visible.length === 0 && (
-            <p className="text-sm text-muted" data-testid="new-element-no-match">
+            <p className="text-muted text-sm" data-testid="new-element-no-match">
               No template matches "{filter.trim()}".
             </p>
           )}
@@ -323,30 +341,28 @@ export function NewElementDialog(props: {
               <fieldset
                 key={category}
                 data-testid={`template-group-${categorySlug(category)}`}
-                className="m-0 min-w-0 border-0 p-0 flex flex-col gap-1"
+                className="m-0 flex min-w-0 flex-col gap-1 border-0 p-0"
               >
-                <legend className="text-xs font-semibold text-muted">{category}</legend>
-                <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+                <legend className="mb-1 p-0 font-semibold text-base">{category}</legend>
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-2">
                   {entries.map((entry) => (
-                    <label
-                      key={entry.id}
-                      className={
-                        'flex cursor-pointer items-start gap-2 rounded border px-2 py-1.5 ' +
-                        (entry.id === templateId ? 'border-accent bg-bg' : 'border-border')
-                      }
-                    >
+                    <label key={entry.id} className={choiceRowClass}>
                       <input
                         type="radio"
                         name="template"
                         value={entry.id}
-                        className="mt-1"
+                        className={coverInputClass}
                         data-testid={`template-${entry.id}`}
                         checked={entry.id === templateId}
                         onChange={() => choose(entry)}
                       />
-                      <span className="flex flex-col">
-                        <span className="font-medium">{entry.title}</span>
-                        <span className="text-xs text-muted">{entry.description}</span>
+                      <span className="flex min-w-0 flex-col">
+                        <span className="font-medium [overflow-wrap:anywhere]">
+                          {templateTitle(entry)}
+                        </span>
+                        <span className="text-muted text-sm [overflow-wrap:anywhere]">
+                          {entry.description}
+                        </span>
                       </span>
                     </label>
                   ))}
@@ -356,52 +372,52 @@ export function NewElementDialog(props: {
           })}
         </div>
       </fieldset>
-      <label htmlFor={namespaceId}>Namespace</label>
-      <select
-        id={namespaceId}
-        data-testid="new-element-namespace"
-        aria-describedby={isNewNamespace ? newNamespaceId : undefined}
-        className={fieldClass}
-        value={namespace}
-        onChange={(event) => setNamespace(event.target.value)}
-      >
-        {namespaceOptions.map((entry) => (
-          <option key={entry} value={entry}>
-            {props.namespaces.includes(entry) ? entry : `${entry} (new)`}
-          </option>
-        ))}
-      </select>
+      <label htmlFor={nameId}>Name</label>
+      <input
+        id={nameId}
+        data-testid="new-element-name"
+        aria-describedby={nameHintId}
+        className={`${fieldClass} max-w-[640px]`}
+        value={template?.fixedName === true ? (template.defaultName ?? '') : name}
+        disabled={template?.fixedName === true}
+        placeholder="ruby_block"
+        spellCheck={false}
+        onChange={(event) => setName(event.target.value)}
+      />
+      <p id={nameHintId} className="text-muted text-sm">
+        Lower-case letters, digits, "_", "-", "." and "/".
+      </p>
       {isNewNamespace && (
         <p
           id={newNamespaceId}
-          className="text-xs text-warning"
+          className="text-sm text-warning"
           data-testid="new-element-new-namespace"
         >
           The project has no namespace "{namespace}" yet; creating this element adds it.
         </p>
       )}
-      <label htmlFor={nameId}>Name</label>
-      <div className="flex items-center gap-1">
-        {template?.prefix !== undefined && template.prefix !== '' && (
-          <code className="font-mono text-muted">{template.prefix}</code>
+      <MoreOptions storageKey="new-element">
+        <label htmlFor={namespaceId}>Namespace</label>
+        <select
+          id={namespaceId}
+          data-testid="new-element-namespace"
+          aria-describedby={isNewNamespace ? newNamespaceId : undefined}
+          className={`${fieldClass} max-w-[640px]`}
+          value={namespace}
+          onChange={(event) => setNamespace(event.target.value)}
+        >
+          {namespaceOptions.map((entry) => (
+            <option key={entry} value={entry}>
+              {props.namespaces.includes(entry) ? entry : `${entry} (new)`}
+            </option>
+          ))}
+        </select>
+        {preview !== '' && (
+          <p className="text-muted text-sm" data-testid="new-element-id">
+            Creates <code className="font-mono">{preview}</code>
+          </p>
         )}
-        <input
-          id={nameId}
-          data-testid="new-element-name"
-          aria-describedby={nameHintId}
-          className={`${fieldClass} flex-1`}
-          value={template?.fixedName === true ? (template.defaultName ?? '') : name}
-          disabled={template?.fixedName === true}
-          placeholder="ruby_block"
-          spellCheck={false}
-          onChange={(event) => setName(event.target.value)}
-        />
-      </div>
-      <p id={nameHintId} className="text-xs text-muted">
-        {preview === ''
-          ? 'Lower-case letters, digits, "_", "-", "." and "/".'
-          : `Creates ${preview}`}
-      </p>
+      </MoreOptions>
     </Modal>
   );
 }

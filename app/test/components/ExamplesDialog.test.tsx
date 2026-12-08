@@ -3,7 +3,7 @@ import type { ExampleProject } from '@msm/plugin-api';
 import { builtInTargets } from '@msm/targets';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   type CopyExampleResult,
   copySummary,
@@ -16,6 +16,15 @@ import { fakeExample } from './library-fixtures';
 const target = (builtInTargets[0] as (typeof builtInTargets)[number]).target;
 
 afterEach(cleanup);
+
+// The ids and the namespace sit under More options (ADR 0143 D16); open, as e2e runs have it.
+beforeEach(() => {
+  window.msmMoreOptionsOpen = true;
+});
+afterEach(() => {
+  window.msmMoreOptionsOpen = false;
+  localStorage.clear();
+});
 
 const lootExample: ExampleProject = {
   id: 'loot_block',

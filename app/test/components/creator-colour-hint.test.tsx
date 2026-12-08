@@ -14,6 +14,11 @@ import type { ProjectSession } from '../../src/renderer/src/session/project-sess
 import { aiSession } from './ai-fixtures';
 import { LAZY_CHUNK_TIMEOUT_MS, PRELOAD_TIMEOUT_MS, preloadChunks } from './lazy-chunks';
 
+// The preview pane is a lazy chunk (B1057): load it once so the first test finds it in time.
+beforeAll(async () => {
+  await import('../../src/renderer/src/components/creator/CreatorPreview');
+}, 30_000);
+
 beforeAll(
   () => preloadChunks(() => import('../../src/renderer/src/components/art/DrawPictureDialog')),
   PRELOAD_TIMEOUT_MS,

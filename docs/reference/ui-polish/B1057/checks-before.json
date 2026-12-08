@@ -1,0 +1,3430 @@
+{
+  "add-element": {
+    "1366x768-dark": {
+      "picture": "add-element-1366x768-dark.png",
+      "viewport": [1366, 768],
+      "scope": "new-element-dialog",
+      "textElements": 28,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "kind-picker div",
+            "text": "",
+            "box": [515, 551],
+            "note": "content 551 px in 515 px"
+          }
+        ]
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 8,
+        "examples": [
+          {
+            "where": "template-block_model",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-model_block_column",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-model_block_cross",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-item_model",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-model_item_handheld",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-equipment-humanoid",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-blockstate",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-blockstate_facing",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 12,
+        "13": 2,
+        "14": 14
+      }
+    },
+    "1366x768-light": {
+      "picture": "add-element-1366x768-light.png",
+      "viewport": [1366, 768],
+      "scope": "new-element-dialog",
+      "textElements": 28,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "kind-picker div",
+            "text": "",
+            "box": [515, 551],
+            "note": "content 551 px in 515 px"
+          }
+        ]
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 8,
+        "examples": [
+          {
+            "where": "template-block_model",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-model_block_column",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-model_block_cross",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-item_model",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-model_item_handheld",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-equipment-humanoid",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-blockstate",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-blockstate_facing",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 12,
+        "13": 2,
+        "14": 14
+      }
+    },
+    "1920x1080-dark": {
+      "picture": "add-element-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "new-element-dialog",
+      "textElements": 31,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "kind-picker div",
+            "text": "",
+            "box": [515, 551],
+            "note": "content 551 px in 515 px"
+          }
+        ]
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 9,
+        "examples": [
+          {
+            "where": "template-block_model",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-model_block_column",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-model_block_cross",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-item_model",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-model_item_handheld",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-equipment-humanoid",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-blockstate",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-blockstate_facing",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-blockstate_slab",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 14,
+        "13": 2,
+        "14": 15
+      }
+    },
+    "1920x1080-light": {
+      "picture": "add-element-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "new-element-dialog",
+      "textElements": 31,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "kind-picker div",
+            "text": "",
+            "box": [515, 551],
+            "note": "content 551 px in 515 px"
+          }
+        ]
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 9,
+        "examples": [
+          {
+            "where": "template-block_model",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-model_block_column",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-model_block_cross",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-item_model",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-model_item_handheld",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-equipment-humanoid",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-blockstate",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-blockstate_facing",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-blockstate_slab",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 14,
+        "13": 2,
+        "14": 15
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "add-element-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "new-element-dialog",
+      "textElements": 37,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "kind-picker div",
+            "text": "",
+            "box": [515, 551],
+            "note": "content 551 px in 515 px"
+          }
+        ]
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 12,
+        "examples": [
+          {
+            "where": "template-block_model",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-model_block_column",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-model_block_cross",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-item_model",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-model_item_handheld",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-equipment-humanoid",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-blockstate",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-blockstate_facing",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-blockstate_slab",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-item_definition",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-item_definition_condition",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-item_definition_select",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 17,
+        "13": 2,
+        "14": 18
+      }
+    },
+    "2560x1440-light": {
+      "picture": "add-element-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "new-element-dialog",
+      "textElements": 37,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "kind-picker div",
+            "text": "",
+            "box": [515, 551],
+            "note": "content 551 px in 515 px"
+          }
+        ]
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 12,
+        "examples": [
+          {
+            "where": "template-block_model",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-model_block_column",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-model_block_cross",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-item_model",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-model_item_handheld",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-equipment-humanoid",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-blockstate",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-blockstate_facing",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-blockstate_slab",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-item_definition",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-item_definition_condition",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "template-item_definition_select",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 17,
+        "13": 2,
+        "14": 18
+      }
+    },
+    "focus": {
+      "stops": 6,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "creator": {
+    "1366x768-dark": {
+      "picture": "creator-1366x768-dark.png",
+      "viewport": [1366, 768],
+      "scope": "creator-dialog",
+      "textElements": 66,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 31,
+        "13": 3,
+        "14": 32
+      }
+    },
+    "1366x768-light": {
+      "picture": "creator-1366x768-light.png",
+      "viewport": [1366, 768],
+      "scope": "creator-dialog",
+      "textElements": 66,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 31,
+        "13": 3,
+        "14": 32
+      }
+    },
+    "1920x1080-dark": {
+      "picture": "creator-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "creator-dialog",
+      "textElements": 113,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 58,
+        "13": 3,
+        "14": 52
+      }
+    },
+    "1920x1080-light": {
+      "picture": "creator-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "creator-dialog",
+      "textElements": 113,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 58,
+        "13": 3,
+        "14": 52
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "creator-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "creator-dialog",
+      "textElements": 157,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 81,
+        "13": 3,
+        "14": 73
+      }
+    },
+    "2560x1440-light": {
+      "picture": "creator-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "creator-dialog",
+      "textElements": 157,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 81,
+        "13": 3,
+        "14": 73
+      }
+    },
+    "focus": {
+      "stops": 73,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "creator-live": {
+    "1366x768-dark": {
+      "picture": "creator-live-1366x768-dark.png",
+      "viewport": [1366, 768],
+      "scope": "creator-dialog",
+      "textElements": 56,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 36,
+        "13": 4,
+        "14": 16
+      }
+    },
+    "1366x768-light": {
+      "picture": "creator-live-1366x768-light.png",
+      "viewport": [1366, 768],
+      "scope": "creator-dialog",
+      "textElements": 56,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 36,
+        "13": 4,
+        "14": 16
+      }
+    },
+    "1920x1080-dark": {
+      "picture": "creator-live-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "creator-dialog",
+      "textElements": 63,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 40,
+        "13": 4,
+        "14": 19
+      }
+    },
+    "1920x1080-light": {
+      "picture": "creator-live-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "creator-dialog",
+      "textElements": 63,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 40,
+        "13": 4,
+        "14": 19
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "creator-live-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "creator-dialog",
+      "textElements": 70,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 43,
+        "13": 4,
+        "14": 23
+      }
+    },
+    "2560x1440-light": {
+      "picture": "creator-live-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "creator-dialog",
+      "textElements": 70,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 43,
+        "13": 4,
+        "14": 23
+      }
+    }
+  },
+  "creator-questions": {
+    "1366x768-dark": {
+      "picture": "creator-questions-1366x768-dark.png",
+      "viewport": [1366, 768],
+      "scope": "creator-dialog",
+      "textElements": 53,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 16,
+        "examples": [
+          {
+            "where": "param-pieces-sword",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-pickaxe",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-axe",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-shovel",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-hoe",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-helmet",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-chestplate",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-leggings",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-boots",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-spear",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-mace",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-bow",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-crossbow",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-shield",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-horse_armor",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-wolf_armor",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 20,
+        "13": 3,
+        "14": 30
+      }
+    },
+    "1366x768-light": {
+      "picture": "creator-questions-1366x768-light.png",
+      "viewport": [1366, 768],
+      "scope": "creator-dialog",
+      "textElements": 53,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 16,
+        "examples": [
+          {
+            "where": "param-pieces-sword",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-pickaxe",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-axe",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-shovel",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-hoe",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-helmet",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-chestplate",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-leggings",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-boots",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-spear",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-mace",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-bow",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-crossbow",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-shield",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-horse_armor",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-wolf_armor",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 20,
+        "13": 3,
+        "14": 30
+      }
+    },
+    "1920x1080-dark": {
+      "picture": "creator-questions-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "creator-dialog",
+      "textElements": 60,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 18,
+        "examples": [
+          {
+            "where": "param-pieces-sword",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-pickaxe",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-axe",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-shovel",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-hoe",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-helmet",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-chestplate",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-leggings",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-boots",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-spear",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-mace",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-bow",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-crossbow",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-shield",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-horse_armor",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-wolf_armor",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-trim_material",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-never_wears_out",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 24,
+        "13": 3,
+        "14": 33
+      }
+    },
+    "1920x1080-light": {
+      "picture": "creator-questions-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "creator-dialog",
+      "textElements": 60,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 18,
+        "examples": [
+          {
+            "where": "param-pieces-sword",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-pickaxe",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-axe",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-shovel",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-hoe",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-helmet",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-chestplate",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-leggings",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-boots",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-spear",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-mace",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-bow",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-crossbow",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-shield",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-horse_armor",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-wolf_armor",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-trim_material",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-never_wears_out",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 24,
+        "13": 3,
+        "14": 33
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "creator-questions-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "creator-dialog",
+      "textElements": 68,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 18,
+        "examples": [
+          {
+            "where": "param-pieces-sword",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-pickaxe",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-axe",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-shovel",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-hoe",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-helmet",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-chestplate",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-leggings",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-boots",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-spear",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-mace",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-bow",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-crossbow",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-shield",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-horse_armor",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-wolf_armor",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-trim_material",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-never_wears_out",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 28,
+        "13": 3,
+        "14": 37
+      }
+    },
+    "2560x1440-light": {
+      "picture": "creator-questions-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "creator-dialog",
+      "textElements": 68,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 18,
+        "examples": [
+          {
+            "where": "param-pieces-sword",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-pickaxe",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-axe",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-shovel",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-hoe",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-helmet",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-chestplate",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-leggings",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-boots",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-spear",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-mace",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-bow",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-crossbow",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-shield",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-horse_armor",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-pieces-wolf_armor",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-trim_material",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "param-never_wears_out",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 28,
+        "13": 3,
+        "14": 37
+      }
+    },
+    "focus": {
+      "stops": 55,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "examples": {
+    "1366x768-dark": {
+      "picture": "examples-1366x768-dark.png",
+      "viewport": [1366, 768],
+      "scope": "examples-dialog",
+      "textElements": 37,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 2,
+        "examples": [
+          {
+            "where": "examples-group-blockstates code",
+            "text": "minecraft:block_definition",
+            "size": 12
+          },
+          {
+            "where": "examples-group-item-definitions code",
+            "text": "minecraft:item_definition",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 7,
+        "examples": [
+          {
+            "where": "example-example_model",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_equipment",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_block_definition",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_item_definition",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_lang",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_sounds",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_pack_mcmeta",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "example-notes",
+            "text": "parent borrows the shape of the vanilla model block/cube_all",
+            "note": "block/cube_all, textures/block/polished_ruby.png"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 2,
+        "examples": [
+          {
+            "where": "examples-group-blockstates code",
+            "text": "minecraft:block_definition",
+            "size": 12
+          },
+          {
+            "where": "examples-group-item-definitions code",
+            "text": "minecraft:item_definition",
+            "size": 12
+          }
+        ]
+      },
+      "fontSizes": {
+        "12": 21,
+        "13": 14,
+        "14": 2
+      }
+    },
+    "1366x768-light": {
+      "picture": "examples-1366x768-light.png",
+      "viewport": [1366, 768],
+      "scope": "examples-dialog",
+      "textElements": 37,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 2,
+        "examples": [
+          {
+            "where": "examples-group-blockstates code",
+            "text": "minecraft:block_definition",
+            "size": 12
+          },
+          {
+            "where": "examples-group-item-definitions code",
+            "text": "minecraft:item_definition",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 7,
+        "examples": [
+          {
+            "where": "example-example_model",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_equipment",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_block_definition",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_item_definition",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_lang",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_sounds",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_pack_mcmeta",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "example-notes",
+            "text": "parent borrows the shape of the vanilla model block/cube_all",
+            "note": "block/cube_all, textures/block/polished_ruby.png"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 2,
+        "examples": [
+          {
+            "where": "examples-group-blockstates code",
+            "text": "minecraft:block_definition",
+            "size": 12
+          },
+          {
+            "where": "examples-group-item-definitions code",
+            "text": "minecraft:item_definition",
+            "size": 12
+          }
+        ]
+      },
+      "fontSizes": {
+        "12": 21,
+        "13": 14,
+        "14": 2
+      }
+    },
+    "1920x1080-dark": {
+      "picture": "examples-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "examples-dialog",
+      "textElements": 45,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 2,
+        "examples": [
+          {
+            "where": "examples-group-blockstates code",
+            "text": "minecraft:block_definition",
+            "size": 12
+          },
+          {
+            "where": "examples-group-item-definitions code",
+            "text": "minecraft:item_definition",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 9,
+        "examples": [
+          {
+            "where": "example-example_model",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_equipment",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_block_definition",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_item_definition",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_lang",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_sounds",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_pack_mcmeta",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_atlas",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_font",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "example-notes",
+            "text": "parent borrows the shape of the vanilla model block/cube_all",
+            "note": "block/cube_all, textures/block/polished_ruby.png"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 2,
+        "examples": [
+          {
+            "where": "examples-group-blockstates code",
+            "text": "minecraft:block_definition",
+            "size": 12
+          },
+          {
+            "where": "examples-group-item-definitions code",
+            "text": "minecraft:item_definition",
+            "size": 12
+          }
+        ]
+      },
+      "fontSizes": {
+        "12": 27,
+        "13": 16,
+        "14": 2
+      }
+    },
+    "1920x1080-light": {
+      "picture": "examples-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "examples-dialog",
+      "textElements": 45,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 2,
+        "examples": [
+          {
+            "where": "examples-group-blockstates code",
+            "text": "minecraft:block_definition",
+            "size": 12
+          },
+          {
+            "where": "examples-group-item-definitions code",
+            "text": "minecraft:item_definition",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 9,
+        "examples": [
+          {
+            "where": "example-example_model",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_equipment",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_block_definition",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_item_definition",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_lang",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_sounds",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_pack_mcmeta",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_atlas",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_font",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "example-notes",
+            "text": "parent borrows the shape of the vanilla model block/cube_all",
+            "note": "block/cube_all, textures/block/polished_ruby.png"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 2,
+        "examples": [
+          {
+            "where": "examples-group-blockstates code",
+            "text": "minecraft:block_definition",
+            "size": 12
+          },
+          {
+            "where": "examples-group-item-definitions code",
+            "text": "minecraft:item_definition",
+            "size": 12
+          }
+        ]
+      },
+      "fontSizes": {
+        "12": 27,
+        "13": 16,
+        "14": 2
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "examples-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "examples-dialog",
+      "textElements": 53,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 2,
+        "examples": [
+          {
+            "where": "examples-group-blockstates code",
+            "text": "minecraft:block_definition",
+            "size": 12
+          },
+          {
+            "where": "examples-group-item-definitions code",
+            "text": "minecraft:item_definition",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 13,
+        "examples": [
+          {
+            "where": "example-example_model",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_equipment",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_block_definition",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_item_definition",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_lang",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_sounds",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_pack_mcmeta",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_atlas",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_font",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_particle",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_msm_particle",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_flow_snow_glitter",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_recipe",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "example-notes",
+            "text": "parent borrows the shape of the vanilla model block/cube_all",
+            "note": "block/cube_all, textures/block/polished_ruby.png"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 2,
+        "examples": [
+          {
+            "where": "examples-group-blockstates code",
+            "text": "minecraft:block_definition",
+            "size": 12
+          },
+          {
+            "where": "examples-group-item-definitions code",
+            "text": "minecraft:item_definition",
+            "size": 12
+          }
+        ]
+      },
+      "fontSizes": {
+        "12": 31,
+        "13": 20,
+        "14": 2
+      }
+    },
+    "2560x1440-light": {
+      "picture": "examples-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "examples-dialog",
+      "textElements": 53,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 2,
+        "examples": [
+          {
+            "where": "examples-group-blockstates code",
+            "text": "minecraft:block_definition",
+            "size": 12
+          },
+          {
+            "where": "examples-group-item-definitions code",
+            "text": "minecraft:item_definition",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 13,
+        "examples": [
+          {
+            "where": "example-example_model",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_equipment",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_block_definition",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_item_definition",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_lang",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_sounds",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_pack_mcmeta",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_atlas",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_font",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_particle",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_msm_particle",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_flow_snow_glitter",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "example-example_recipe",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "example-notes",
+            "text": "parent borrows the shape of the vanilla model block/cube_all",
+            "note": "block/cube_all, textures/block/polished_ruby.png"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 2,
+        "examples": [
+          {
+            "where": "examples-group-blockstates code",
+            "text": "minecraft:block_definition",
+            "size": 12
+          },
+          {
+            "where": "examples-group-item-definitions code",
+            "text": "minecraft:item_definition",
+            "size": 12
+          }
+        ]
+      },
+      "fontSizes": {
+        "12": 31,
+        "13": 20,
+        "14": 2
+      }
+    },
+    "focus": {
+      "stops": 5,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "new-project": {
+    "1366x768-dark": {
+      "picture": "new-project-1366x768-dark.png",
+      "viewport": [1366, 768],
+      "scope": "new-project-dialog",
+      "textElements": 42,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "showcase-gallery ul",
+            "text": "",
+            "box": [515, 3227],
+            "note": "content 3227 px in 515 px"
+          }
+        ]
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 5,
+        "examples": [
+          {
+            "where": "starter-blank",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-resource_pack",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-data_pack",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-combined",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-custom_ore",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "showcase-card-crop",
+            "text": "PreviewPlayPlants that growA crop you plant, grow and eat.Ma",
+            "box": [224, 235],
+            "note": "53 of 224 px shown"
+          }
+        ]
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 23,
+        "13": 12,
+        "14": 7
+      }
+    },
+    "1366x768-light": {
+      "picture": "new-project-1366x768-light.png",
+      "viewport": [1366, 768],
+      "scope": "new-project-dialog",
+      "textElements": 43,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "showcase-gallery ul",
+            "text": "",
+            "box": [515, 3227],
+            "note": "content 3227 px in 515 px"
+          }
+        ]
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 5,
+        "examples": [
+          {
+            "where": "starter-blank",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-resource_pack",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-data_pack",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-combined",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-custom_ore",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "showcase-card-crop",
+            "text": "PreviewPlayPlants that growA crop you plant, grow and eat.Ma",
+            "box": [224, 235],
+            "note": "53 of 224 px shown"
+          }
+        ]
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 24,
+        "13": 12,
+        "14": 7
+      }
+    },
+    "1920x1080-dark": {
+      "picture": "new-project-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "new-project-dialog",
+      "textElements": 56,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "showcase-gallery ul",
+            "text": "",
+            "box": [515, 3227],
+            "note": "content 3227 px in 515 px"
+          }
+        ]
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 7,
+        "examples": [
+          {
+            "where": "starter-blank",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-resource_pack",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-data_pack",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-combined",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-custom_ore",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-custom-sword",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-gear-set",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "showcase-card-crop",
+            "text": "PreviewPlayPlants that growA crop you plant, grow and eat.Ma",
+            "box": [224, 235],
+            "note": "53 of 224 px shown"
+          }
+        ]
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 35,
+        "13": 12,
+        "14": 9
+      }
+    },
+    "1920x1080-light": {
+      "picture": "new-project-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "new-project-dialog",
+      "textElements": 56,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "showcase-gallery ul",
+            "text": "",
+            "box": [515, 3227],
+            "note": "content 3227 px in 515 px"
+          }
+        ]
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 7,
+        "examples": [
+          {
+            "where": "starter-blank",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-resource_pack",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-data_pack",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-combined",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-custom_ore",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-custom-sword",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-gear-set",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "showcase-card-crop",
+            "text": "PreviewPlayPlants that growA crop you plant, grow and eat.Ma",
+            "box": [224, 235],
+            "note": "53 of 224 px shown"
+          }
+        ]
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 35,
+        "13": 12,
+        "14": 9
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "new-project-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "new-project-dialog",
+      "textElements": 71,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "showcase-gallery ul",
+            "text": "",
+            "box": [515, 3227],
+            "note": "content 3227 px in 515 px"
+          }
+        ]
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 9,
+        "examples": [
+          {
+            "where": "starter-blank",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-resource_pack",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-data_pack",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-combined",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-custom_ore",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-custom-sword",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-gear-set",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-simple-block",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-wood-set",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "showcase-card-crop",
+            "text": "PreviewPlayPlants that growA crop you plant, grow and eat.Ma",
+            "box": [224, 235],
+            "note": "53 of 224 px shown"
+          }
+        ]
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 45,
+        "13": 14,
+        "14": 12
+      }
+    },
+    "2560x1440-light": {
+      "picture": "new-project-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "new-project-dialog",
+      "textElements": 72,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "showcase-gallery ul",
+            "text": "",
+            "box": [515, 3227],
+            "note": "content 3227 px in 515 px"
+          }
+        ]
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 9,
+        "examples": [
+          {
+            "where": "starter-blank",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-resource_pack",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-data_pack",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-combined",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-custom_ore",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-custom-sword",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-gear-set",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-simple-block",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "starter-wood-set",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "showcase-card-crop",
+            "text": "PreviewPlayPlants that growA crop you plant, grow and eat.Ma",
+            "box": [224, 235],
+            "note": "53 of 224 px shown"
+          }
+        ]
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 46,
+        "13": 14,
+        "14": 12
+      }
+    },
+    "focus": {
+      "stops": 8,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  }
+}

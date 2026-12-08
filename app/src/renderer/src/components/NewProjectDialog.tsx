@@ -15,10 +15,29 @@
 
 import type { Json, OutputLayer, ProjectStarter, TargetFacts } from '@msm/plugin-api';
 import { Dialog } from 'radix-ui';
-import { type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import {
+  type FormEvent,
+  Fragment,
+  type ReactNode,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import {
+  storeBodyClass,
+  storeCardClass,
+  storePictureClass,
+  storeSentenceClass,
+} from './home/gallery/card-style';
 import { Button } from './ui/Button';
+import { CardGrid } from './ui/CardGrid';
 import { DialogContent, DialogRoot } from './ui/DialogContent';
+import { cardsWidth } from './ui/layout';
 import { MoreOptions } from './ui/MoreOptions';
+import { choiceClass, coverInputClass, dialogCards, useWindowWidth } from './wizard/choice';
+import LookPicture from './wizard/LookPicture';
 import { StarterWizard, TargetSelect } from './wizard/StarterWizard';
 import {
   CHOOSE_STARTER_TITLE,
@@ -195,6 +214,28 @@ export function NewProjectDialog(props: NewProjectDialogProps) {
     else create();
   };
 
+  // The showcase shows one row of whole cards until "Show all" (ADR 0143 D2, D17).
+  const showcase = useRef<HTMLDivElement | null>(null);
+  const [allClips, setAllClips] = useState(false);
+  const [clips, setClips] = useState({ shown: 0, total: 0 });
+  useLayoutEffect(() => {
+    const host = showcase.current;
+    if (host === null) return;
+    const apply = (): void => {
+      const next = showFirstRow(host, allClips);
+      setClips((before) =>
+        before.shown === next.shown && before.total === next.total ? before : next,
+      );
+    };
+    apply();
+    // The showcase draws its cards after this dialog does, and the window may be resized.
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(apply);
+    observer.observe(host);
+    return () => observer.disconnect();
+  }, [allClips, stage]);
+  const perRow = dialogCards(useWindowWidth());
+
   return (
     <DialogRoot
       open
@@ -207,9 +248,10 @@ export function NewProjectDialog(props: NewProjectDialogProps) {
         <DialogContent
           aria-describedby={undefined}
           data-testid="new-project-dialog"
-          className="fixed top-1/2 left-1/2 z-50 max-h-[90vh] w-[min(94vw,560px)] -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-md border border-border bg-panel p-4 text-text shadow-lg"
+          size={stage === 'wizard' && wizard ? 'medium' : 'large'}
+          className={`fixed top-1/2 left-1/2 z-50 flex -translate-x-1/2 -translate-y-1/2 flex-col overflow-auto rounded-lg border border-border bg-panel p-4 text-text shadow-lg`}
         >
-          <Dialog.Title className="mb-1.5 text-base font-semibold">New project</Dialog.Title>
+          <Dialog.Title className="mb-2 font-semibold text-xl">New project</Dialog.Title>
           {stage === 'wizard' && starter !== null && wizard ? (
             <StarterWizard
               starter={starter}
@@ -227,126 +269,179 @@ export function NewProjectDialog(props: NewProjectDialogProps) {
               createTestId="new-project-dialog-submit"
             />
           ) : (
-            <form onSubmit={submitList} className="flex flex-col gap-1.5">
-              {props.renderShowcase !== undefined && (
+            <form onSubmit={submitList} className="flex min-h-0 flex-col gap-3">
+              <div className="min-h-0 flex-1 overflow-y-auto">
                 <div
-                  className="mb-1 [&_ul]:flex-nowrap [&_ul]:overflow-x-auto [&_ul]:pb-1"
-                  data-testid="new-project-showcase"
+                  className="mx-auto flex max-w-full flex-col gap-3"
+                  style={{ width: cardsWidth(perRow) }}
                 >
-                  {props.renderShowcase(choose)}
-                </div>
-              )}
-              {total > 1 && (
-                <p className="text-xs text-muted" data-testid="wizard-progress">
-                  Step 1 of {total}
-                </p>
-              )}
-              <p id={hintId} className="text-xs text-muted">
-                {wizard
-                  ? `${CHOOSE_STARTER_TITLE}. This one asks a few questions next, then you choose an empty folder; its name becomes the project's namespace.`
-                  : "Pick a starting point. Next you choose an empty folder; its name becomes the project's namespace."}
-              </p>
-              <div
-                role="radiogroup"
-                aria-label="Starter"
-                aria-describedby={hintId}
-                className="flex max-h-[55vh] flex-col gap-2 overflow-auto"
-                data-testid="starter-picker"
-              >
-                <div className="flex flex-col gap-2" data-testid="wizard-step-1">
-                  {STARTER_GROUPS.map((group) => {
-                    const entries = options.filter((option) => option.category === group.category);
-                    if (entries.length === 0) return null;
-                    return (
-                      <fieldset
-                        key={group.category}
-                        data-testid={`starter-group-${group.category}`}
-                        className="m-0 min-w-0 border-0 p-0 flex flex-col gap-1"
-                      >
-                        <legend className="text-xs font-semibold text-muted">{group.title}</legend>
-                        {entries.map((option) => (
-                          <label
-                            key={option.id}
-                            className={
-                              'flex cursor-pointer items-start gap-2 rounded border px-2 py-1.5 ' +
-                              (option.id === selectedId ? 'border-accent bg-bg' : 'border-border')
-                            }
+                  {props.renderShowcase !== undefined && (
+                    <div className="flex flex-col gap-2">
+                      <div ref={showcase} data-testid="new-project-showcase">
+                        {props.renderShowcase(choose)}
+                      </div>
+                      {(allClips || clips.shown < clips.total) && (
+                        <Button
+                          className="self-end"
+                          data-testid="new-project-showcase-all"
+                          onClick={() => setAllClips((all) => !all)}
+                        >
+                          {allClips ? 'Show fewer' : `Show all ${clips.total}`}
+                        </Button>
+                      )}
+                    </div>
+                  )}
+                  {total > 1 && (
+                    <p className="text-muted text-sm" data-testid="wizard-progress">
+                      Step 1 of {total}
+                    </p>
+                  )}
+                  <p id={hintId} className="max-w-[72ch] text-muted text-sm">
+                    {wizard
+                      ? `${CHOOSE_STARTER_TITLE}. This one asks a few questions next, then you choose an empty folder; its name becomes the project's namespace.`
+                      : "Pick a starting point. Next you choose an empty folder; its name becomes the project's namespace."}
+                  </p>
+                  <div
+                    role="radiogroup"
+                    aria-label="Starter"
+                    aria-describedby={hintId}
+                    className="flex flex-col gap-4"
+                    data-testid="starter-picker"
+                  >
+                    <div className="flex flex-col gap-4" data-testid="wizard-step-1">
+                      {STARTER_GROUPS.map((group) => {
+                        const entries = options.filter(
+                          (option) => option.category === group.category,
+                        );
+                        if (entries.length === 0) return null;
+                        return (
+                          <fieldset
+                            key={group.category}
+                            data-testid={`starter-group-${group.category}`}
+                            className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0"
                           >
-                            <input
-                              type="radio"
-                              name="starter"
-                              value={option.id}
-                              className="mt-1"
-                              data-testid={`starter-${option.id}`}
-                              checked={option.id === selectedId}
-                              onChange={() => setSelectedId(option.id)}
-                            />
-                            <span className="flex min-w-0 flex-col">
-                              <span className="flex flex-wrap items-center gap-1.5">
-                                <span className="font-medium">{option.title}</span>
-                                {option.layers.map((layer) => (
-                                  <span
-                                    key={layer}
-                                    className="rounded border border-border px-1 text-xs text-muted"
-                                    data-testid={`starter-${option.id}-layer-${layer}`}
-                                  >
-                                    {layerLabel(layer)}
-                                  </span>
-                                ))}
-                                {hasParameters(option.starter) && (
-                                  <span
-                                    className="rounded border border-border px-1 text-xs text-muted"
-                                    data-testid={`starter-${option.id}-wizard`}
-                                  >
-                                    Wizard
-                                  </span>
-                                )}
-                              </span>
-                              <span className="text-xs text-muted">{option.description}</span>
-                            </span>
-                          </label>
-                        ))}
-                      </fieldset>
-                    );
-                  })}
+                            <legend className="mb-2 p-0 font-semibold text-lg">
+                              {group.title}
+                            </legend>
+                            <CardGrid rows="all" cards={perRow} label={group.title}>
+                              {entries.map((option) => (
+                                <li key={option.id} className="flex">
+                                  <StarterCard
+                                    option={option}
+                                    checked={option.id === selectedId}
+                                    onChoose={() => setSelectedId(option.id)}
+                                  />
+                                </li>
+                              ))}
+                            </CardGrid>
+                          </fieldset>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
               </div>
-              {props.onOpenCreator !== undefined && (
-                <button
-                  type="button"
-                  data-testid="new-project-open-creator"
-                  className="self-start cursor-pointer text-sm text-accent underline-offset-2 hover:underline"
-                  onClick={props.onOpenCreator}
-                >
-                  or Create something with the Creator
-                </button>
-              )}
-              {!wizard && (
-                <TargetSelect
-                  targets={offered}
-                  targetId={pickTargetId(offered, targetId)}
-                  onChange={setTargetId}
-                />
-              )}
-              <div className="mt-2 flex gap-1.5">
-                {wizard ? (
-                  <Button type="submit" data-testid="wizard-next">
-                    Next
-                  </Button>
-                ) : (
-                  <Button type="submit" data-testid="new-project-dialog-submit">
-                    {CREATE_STEP_TITLE}
-                  </Button>
+              <div className="flex flex-wrap items-end gap-3 border-border border-t bg-panel pt-3">
+                {!wizard && (
+                  <TargetSelect
+                    targets={offered}
+                    targetId={pickTargetId(offered, targetId)}
+                    onChange={setTargetId}
+                  />
                 )}
-                <Dialog.Close asChild>
-                  <Button>Cancel</Button>
-                </Dialog.Close>
+                {props.onOpenCreator !== undefined && (
+                  <button
+                    type="button"
+                    data-testid="new-project-open-creator"
+                    className="min-h-7 cursor-pointer text-accent text-sm underline-offset-2 hover:underline"
+                    onClick={props.onOpenCreator}
+                  >
+                    or Create something with the Creator
+                  </button>
+                )}
+                <span className="ml-auto flex gap-2">
+                  {wizard ? (
+                    <Button type="submit" data-testid="wizard-next">
+                      Next
+                    </Button>
+                  ) : (
+                    <Button type="submit" data-testid="new-project-dialog-submit">
+                      {CREATE_STEP_TITLE}
+                    </Button>
+                  )}
+                  <Dialog.Close asChild>
+                    <Button>Cancel</Button>
+                  </Dialog.Close>
+                </span>
               </div>
             </form>
           )}
         </DialogContent>
       </Dialog.Portal>
     </DialogRoot>
+  );
+}
+
+/**
+ * Shows only the first row of the showcase's cards, or all of them (ADR 0143 D2: whole cards, no
+ * sideways strip); returns how many show and how many there are.
+ */
+function showFirstRow(host: HTMLElement | null, all: boolean): { shown: number; total: number } {
+  const items = Array.from(host?.querySelector('ul')?.children ?? []) as HTMLElement[];
+  for (const item of items) item.hidden = false;
+  const top = items[0]?.offsetTop ?? 0;
+  let shown = 0;
+  for (const item of items) {
+    item.hidden = !all && item.offsetTop > top;
+    if (!item.hidden) shown += 1;
+  }
+  return { shown, total: items.length };
+}
+
+/** What a starter makes, as the card's facts line: its packs and whether it asks questions. */
+export function starterFacts(
+  option: Pick<StarterOption, 'layers' | 'starter'>,
+): { id: string; text: string }[] {
+  return [
+    ...option.layers.map((layer) => ({ id: `layer-${layer}`, text: layerLabel(layer) })),
+    ...(hasParameters(option.starter) ? [{ id: 'wizard', text: 'Asks a few questions' }] : []),
+  ];
+}
+
+/** One starter as a card (ADR 0143 D5): its picture, title, sentence and facts; a radio. */
+function StarterCard(props: { option: StarterOption; checked: boolean; onChoose(): void }) {
+  const { option } = props;
+  return (
+    <label
+      className={`${storeCardClass} ${choiceClass} w-full`}
+      title={option.description}
+      data-testid={`starter-card-${option.id}`}
+    >
+      <input
+        type="radio"
+        name="starter"
+        value={option.id}
+        className={coverInputClass}
+        data-testid={`starter-${option.id}`}
+        checked={props.checked}
+        onChange={props.onChoose}
+      />
+      <span className={storePictureClass}>
+        <LookPicture flowId={option.id} />
+      </span>
+      <span className={storeBodyClass}>
+        <span className="line-clamp-2 font-semibold text-lg">{option.title}</span>
+        <span className={storeSentenceClass}>{option.description}</span>
+        <span className="text-muted text-xs">
+          {starterFacts(option).map((fact, index) => (
+            <Fragment key={fact.id}>
+              {index > 0 && ' · '}
+              <span data-testid={`starter-${option.id}-${fact.id}`}>{fact.text}</span>
+            </Fragment>
+          ))}
+        </span>
+      </span>
+    </label>
   );
 }
 

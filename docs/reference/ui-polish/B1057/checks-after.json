@@ -1,0 +1,1840 @@
+{
+  "add-element": {
+    "1366x768-dark": {
+      "picture": "add-element-1366x768-dark.png",
+      "viewport": [1366, 768],
+      "scope": "new-element-dialog",
+      "textElements": 30,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "13": 14,
+        "14": 16
+      }
+    },
+    "1366x768-light": {
+      "picture": "add-element-1366x768-light.png",
+      "viewport": [1366, 768],
+      "scope": "new-element-dialog",
+      "textElements": 30,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "13": 14,
+        "14": 16
+      }
+    },
+    "1920x1080-dark": {
+      "picture": "add-element-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "new-element-dialog",
+      "textElements": 36,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "13": 17,
+        "14": 19
+      }
+    },
+    "1920x1080-light": {
+      "picture": "add-element-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "new-element-dialog",
+      "textElements": 36,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "13": 17,
+        "14": 19
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "add-element-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "new-element-dialog",
+      "textElements": 40,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "13": 18,
+        "14": 22
+      }
+    },
+    "2560x1440-light": {
+      "picture": "add-element-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "new-element-dialog",
+      "textElements": 40,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "13": 18,
+        "14": 22
+      }
+    },
+    "focus": {
+      "stops": 6,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "creator": {
+    "1366x768-dark": {
+      "picture": "creator-1366x768-dark.png",
+      "viewport": [1366, 768],
+      "scope": "creator-dialog",
+      "textElements": 24,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 9,
+        "13": 2,
+        "14": 1,
+        "16": 9,
+        "18": 3
+      }
+    },
+    "1366x768-light": {
+      "picture": "creator-1366x768-light.png",
+      "viewport": [1366, 768],
+      "scope": "creator-dialog",
+      "textElements": 24,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 9,
+        "13": 2,
+        "14": 1,
+        "16": 9,
+        "18": 3
+      }
+    },
+    "1920x1080-dark": {
+      "picture": "creator-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "creator-dialog",
+      "textElements": 38,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 16,
+        "13": 2,
+        "14": 1,
+        "16": 16,
+        "18": 3
+      }
+    },
+    "1920x1080-light": {
+      "picture": "creator-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "creator-dialog",
+      "textElements": 38,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 16,
+        "13": 2,
+        "14": 1,
+        "16": 16,
+        "18": 3
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "creator-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "creator-dialog",
+      "textElements": 66,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 28,
+        "13": 2,
+        "14": 1,
+        "16": 31,
+        "18": 4
+      }
+    },
+    "2560x1440-light": {
+      "picture": "creator-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "creator-dialog",
+      "textElements": 66,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 28,
+        "13": 2,
+        "14": 1,
+        "16": 31,
+        "18": 4
+      }
+    },
+    "focus": {
+      "stops": 10,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "creator-live": {
+    "1366x768-dark": {
+      "picture": "creator-live-1366x768-dark.png",
+      "viewport": [1366, 768],
+      "scope": "creator-dialog",
+      "textElements": 57,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 35,
+        "13": 4,
+        "14": 17,
+        "18": 1
+      }
+    },
+    "1366x768-light": {
+      "picture": "creator-live-1366x768-light.png",
+      "viewport": [1366, 768],
+      "scope": "creator-dialog",
+      "textElements": 57,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 35,
+        "13": 4,
+        "14": 17,
+        "18": 1
+      }
+    },
+    "1920x1080-dark": {
+      "picture": "creator-live-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "creator-dialog",
+      "textElements": 65,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 39,
+        "13": 4,
+        "14": 21,
+        "18": 1
+      }
+    },
+    "1920x1080-light": {
+      "picture": "creator-live-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "creator-dialog",
+      "textElements": 65,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 39,
+        "13": 4,
+        "14": 21,
+        "18": 1
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "creator-live-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "creator-dialog",
+      "textElements": 75,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 44,
+        "13": 4,
+        "14": 26,
+        "18": 1
+      }
+    },
+    "2560x1440-light": {
+      "picture": "creator-live-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "creator-dialog",
+      "textElements": 75,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 44,
+        "13": 4,
+        "14": 26,
+        "18": 1
+      }
+    }
+  },
+  "creator-questions": {
+    "1366x768-dark": {
+      "picture": "creator-questions-1366x768-dark.png",
+      "viewport": [1366, 768],
+      "scope": "creator-dialog",
+      "textElements": 55,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 18,
+        "13": 3,
+        "14": 33,
+        "18": 1
+      }
+    },
+    "1366x768-light": {
+      "picture": "creator-questions-1366x768-light.png",
+      "viewport": [1366, 768],
+      "scope": "creator-dialog",
+      "textElements": 55,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 18,
+        "13": 3,
+        "14": 33,
+        "18": 1
+      }
+    },
+    "1920x1080-dark": {
+      "picture": "creator-questions-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "creator-dialog",
+      "textElements": 66,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 23,
+        "13": 3,
+        "14": 39,
+        "18": 1
+      }
+    },
+    "1920x1080-light": {
+      "picture": "creator-questions-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "creator-dialog",
+      "textElements": 66,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 23,
+        "13": 3,
+        "14": 39,
+        "18": 1
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "creator-questions-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "creator-dialog",
+      "textElements": 75,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 28,
+        "13": 3,
+        "14": 43,
+        "18": 1
+      }
+    },
+    "2560x1440-light": {
+      "picture": "creator-questions-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "creator-dialog",
+      "textElements": 75,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 28,
+        "13": 3,
+        "14": 43,
+        "18": 1
+      }
+    },
+    "focus": {
+      "stops": 55,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "examples": {
+    "1366x768-dark": {
+      "picture": "examples-1366x768-dark.png",
+      "viewport": [1366, 768],
+      "scope": "examples-dialog",
+      "textElements": 30,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 2,
+        "13": 16,
+        "14": 10,
+        "16": 1,
+        "18": 1
+      }
+    },
+    "1366x768-light": {
+      "picture": "examples-1366x768-light.png",
+      "viewport": [1366, 768],
+      "scope": "examples-dialog",
+      "textElements": 30,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 2,
+        "13": 16,
+        "14": 10,
+        "16": 1,
+        "18": 1
+      }
+    },
+    "1920x1080-dark": {
+      "picture": "examples-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "examples-dialog",
+      "textElements": 36,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 2,
+        "13": 19,
+        "14": 13,
+        "16": 1,
+        "18": 1
+      }
+    },
+    "1920x1080-light": {
+      "picture": "examples-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "examples-dialog",
+      "textElements": 36,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 2,
+        "13": 19,
+        "14": 13,
+        "16": 1,
+        "18": 1
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "examples-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "examples-dialog",
+      "textElements": 42,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 2,
+        "13": 23,
+        "14": 15,
+        "16": 1,
+        "18": 1
+      }
+    },
+    "2560x1440-light": {
+      "picture": "examples-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "examples-dialog",
+      "textElements": 42,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 2,
+        "13": 23,
+        "14": 15,
+        "16": 1,
+        "18": 1
+      }
+    },
+    "focus": {
+      "stops": 6,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "new-project": {
+    "1366x768-dark": {
+      "picture": "new-project-1366x768-dark.png",
+      "viewport": [1366, 768],
+      "scope": "new-project-dialog",
+      "textElements": 64,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 26,
+        "13": 35,
+        "14": 2,
+        "18": 1
+      }
+    },
+    "1366x768-light": {
+      "picture": "new-project-1366x768-light.png",
+      "viewport": [1366, 768],
+      "scope": "new-project-dialog",
+      "textElements": 63,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 25,
+        "13": 35,
+        "14": 2,
+        "18": 1
+      }
+    },
+    "1920x1080-dark": {
+      "picture": "new-project-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "new-project-dialog",
+      "textElements": 83,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 30,
+        "13": 50,
+        "14": 2,
+        "18": 1
+      }
+    },
+    "1920x1080-light": {
+      "picture": "new-project-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "new-project-dialog",
+      "textElements": 83,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 30,
+        "13": 50,
+        "14": 2,
+        "18": 1
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "new-project-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "new-project-dialog",
+      "textElements": 93,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 30,
+        "13": 59,
+        "14": 2,
+        "16": 1,
+        "18": 1
+      }
+    },
+    "2560x1440-light": {
+      "picture": "new-project-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "new-project-dialog",
+      "textElements": 92,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 29,
+        "13": 59,
+        "14": 2,
+        "16": 1,
+        "18": 1
+      }
+    },
+    "focus": {
+      "stops": 8,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  }
+}

@@ -56,7 +56,9 @@ describe('NewProjectDialog with targets and wizards', () => {
 
   it('runs the wizard of a starter with parameters and passes its values and target', async () => {
     const { onCreate, user } = renderDialog([fakeStarter, ore]);
-    expect(screen.getByTestId('starter-custom_ore-wizard').textContent).toBe('Wizard');
+    expect(screen.getByTestId('starter-custom_ore-wizard').textContent).toBe(
+      'Asks a few questions',
+    );
     await user.click(screen.getByTestId('starter-custom_ore'));
     expect(screen.queryByTestId('new-project-target')).toBeNull();
     expect(screen.getByTestId('wizard-progress').textContent).toBe('Step 1 of 5');

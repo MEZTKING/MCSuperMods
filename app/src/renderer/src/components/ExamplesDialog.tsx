@@ -10,13 +10,18 @@
  * @packageDocumentation
  */
 
+import type { Element } from '@msm/core';
 import type { ContentBundle, ExampleProject, TargetFacts } from '@msm/plugin-api';
 import { Dialog } from 'radix-ui';
 import { type ReactNode, useEffect, useId, useMemo, useState } from 'react';
 import { exactFirst, matchesLocally, useLocalWords } from '../search/local-match';
+import { displayNameOf } from '../session/plain-problems';
+import { groupLabel } from './ElementSidebar';
 import { categorySlug, fieldClass } from './NewElementDialog';
 import { Button } from './ui/Button';
 import { DialogContent, DialogRoot } from './ui/DialogContent';
+import { MoreOptions } from './ui/MoreOptions';
+import { choiceRowClass, coverInputClass } from './wizard/choice';
 
 /** What copying an example added and skipped (the session's `addBundle` result). */
 export interface CopyExampleResult {
@@ -47,7 +52,13 @@ export interface ExamplesDialogProps {
 
 /** What the gallery's search reads of an example: its title, kind, category and tags. */
 function exampleTexts(example: ExampleProject): string[] {
-  return [example.title, example.kind, example.category, ...(example.tags ?? [])];
+  return [
+    example.title,
+    example.kind,
+    groupLabel(example.kind),
+    example.category,
+    ...(example.tags ?? []),
+  ];
 }
 
 /** The old exact match: the title, kind, category or a tag contains the text. */
@@ -257,9 +268,10 @@ export function ExamplesDialog(props: ExamplesDialogProps) {
         <DialogContent
           aria-describedby={undefined}
           data-testid="examples-dialog"
-          className="fixed top-1/2 left-1/2 z-50 flex max-h-[90vh] w-[min(94vw,820px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-2 overflow-x-hidden overflow-y-auto rounded-md border border-border bg-panel p-4 text-text shadow-lg"
+          size="large"
+          className="fixed top-1/2 left-1/2 z-50 flex -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-x-hidden overflow-y-auto rounded-lg border border-border bg-panel p-4 text-text shadow-lg"
         >
-          <Dialog.Title className="text-base font-semibold">Examples</Dialog.Title>
+          <Dialog.Title className="font-semibold text-xl">Examples</Dialog.Title>
           <div className="flex flex-wrap items-end gap-2">
             <div className="flex min-w-48 flex-1 flex-col gap-0.5">
               <label htmlFor={searchId} className="text-sm">
@@ -290,18 +302,18 @@ export function ExamplesDialog(props: ExamplesDialogProps) {
                 <option value="">All kinds</option>
                 {kinds.map((entry) => (
                   <option key={entry} value={entry}>
-                    {entry}
+                    {groupLabel(entry)}
                   </option>
                 ))}
               </select>
             </div>
           </div>
-          <p className="text-xs text-muted" aria-live="polite" data-testid="examples-count">
+          <p className="text-muted text-sm" aria-live="polite" data-testid="examples-count">
             {visible.length === props.examples.length
               ? plural(props.examples.length, 'example')
               : `${visible.length} of ${plural(props.examples.length, 'example')}`}
           </p>
-          <div className="grid min-h-0 grid-cols-1 gap-3 sm:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
+          <div className="grid min-h-0 grid-cols-1 gap-4 sm:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
             <div
               role="radiogroup"
               aria-label="Examples"
@@ -320,32 +332,21 @@ export function ExamplesDialog(props: ExamplesDialogProps) {
                   <fieldset
                     key={category}
                     data-testid={`examples-group-${categorySlug(category)}`}
-                    className="m-0 min-w-0 border-0 p-0 flex flex-col gap-0.5"
+                    className="m-0 flex min-w-0 flex-col gap-1 border-0 p-0"
                   >
-                    <legend className="text-xs font-semibold text-muted">{category}</legend>
+                    <legend className="mb-1 p-0 font-semibold text-base">{category}</legend>
                     {entries.map((example) => (
-                      <label
-                        key={example.id}
-                        className={
-                          'flex cursor-pointer items-start gap-2 rounded border px-2 py-1 ' +
-                          (example.id === selected?.id ? 'border-accent bg-bg' : 'border-border')
-                        }
-                      >
+                      <label key={example.id} className={choiceRowClass}>
                         <input
                           type="radio"
                           name="example"
                           value={example.id}
-                          className="mt-1"
+                          className={coverInputClass}
                           data-testid={`example-${example.id}`}
                           checked={example.id === selected?.id}
                           onChange={() => choose(example.id)}
                         />
-                        <span className="flex min-w-0 flex-col">
-                          <span className="text-sm font-medium">{example.title}</span>
-                          <code className="truncate font-mono text-xs text-muted">
-                            {example.kind}
-                          </code>
-                        </span>
+                        <span className="font-medium text-sm">{example.title}</span>
                       </label>
                     ))}
                   </fieldset>
@@ -361,13 +362,13 @@ export function ExamplesDialog(props: ExamplesDialogProps) {
                 <p className="text-sm text-muted">Choose an example to see what it contains.</p>
               ) : (
                 <>
-                  <h3 className="text-base font-semibold" data-testid="example-detail-title">
+                  <h3 className="font-semibold text-lg" data-testid="example-detail-title">
                     {selected.title}
                   </h3>
-                  <p className="text-sm">{selected.description}</p>
+                  <p className="max-w-[72ch]">{selected.description}</p>
                   {clip !== null && <div data-testid="example-detail-clip">{clip}</div>}
-                  <p className="text-xs text-muted">
-                    <code className="font-mono">{selected.kind}</code> · {selected.category}
+                  <p className="text-muted text-sm">
+                    {groupLabel(selected.kind)} · {selected.category}
                     {(selected.tags ?? []).length > 0 && ` · ${(selected.tags ?? []).join(', ')}`}
                   </p>
                   {typeof bundle === 'string' ? (
@@ -376,36 +377,64 @@ export function ExamplesDialog(props: ExamplesDialogProps) {
                     </p>
                   ) : (
                     bundle !== undefined && (
-                      <ul
-                        className="flex max-h-[40vh] flex-col gap-1.5 overflow-auto"
-                        data-testid="example-contents"
-                      >
-                        {bundle.elements.map((element) => (
-                          <li key={element.id} className="rounded border border-border px-2 py-1">
-                            <code className="font-mono text-xs break-all">{element.id}</code>{' '}
-                            <span className="text-xs text-muted">({element.kind})</span>
-                            {element.notes !== undefined && element.notes !== '' && (
-                              <p
-                                className="mt-0.5 text-sm whitespace-pre-line"
-                                data-testid="example-notes"
-                              >
-                                {element.notes}
-                              </p>
-                            )}
-                          </li>
-                        ))}
-                        {bundle.assets.map((asset) => (
-                          <li
-                            key={`${asset.namespace}:${asset.path}`}
-                            className="rounded border border-border px-2 py-1"
+                      <>
+                        <h4 className="font-semibold text-base">What it adds</h4>
+                        <ul
+                          className="m-0 flex list-disc flex-col gap-1 pl-5"
+                          data-testid="example-things"
+                        >
+                          {bundle.elements.map((element) => (
+                            <li key={element.id}>
+                              {displayNameOf(element as Element)}{' '}
+                              <span className="text-muted text-sm">
+                                ({groupLabel(element.kind)})
+                              </span>
+                            </li>
+                          ))}
+                          {bundle.assets.length > 0 && (
+                            <li className="text-muted">
+                              {plural(bundle.assets.length, 'picture or sound')} drawn for you
+                            </li>
+                          )}
+                        </ul>
+                        <MoreOptions storageKey="example-detail" label="Ids and notes">
+                          <ul
+                            className="m-0 flex max-h-[40vh] list-none flex-col gap-1.5 overflow-auto p-0"
+                            data-testid="example-contents"
                           >
-                            <code className="font-mono text-xs break-all">
-                              assets/{asset.namespace}/{asset.path}
-                            </code>{' '}
-                            <span className="text-xs text-muted">(generated placeholder)</span>
-                          </li>
-                        ))}
-                      </ul>
+                            {bundle.elements.map((element) => (
+                              <li
+                                key={element.id}
+                                className="rounded-control border border-border px-2 py-1"
+                              >
+                                <code className="font-mono text-xs break-all">{element.id}</code>{' '}
+                                <code className="font-mono text-muted text-xs">
+                                  ({element.kind})
+                                </code>
+                                {element.notes !== undefined && element.notes !== '' && (
+                                  <p
+                                    className="mt-0.5 text-sm whitespace-pre-line"
+                                    data-testid="example-notes"
+                                  >
+                                    {element.notes}
+                                  </p>
+                                )}
+                              </li>
+                            ))}
+                            {bundle.assets.map((asset) => (
+                              <li
+                                key={`${asset.namespace}:${asset.path}`}
+                                className="rounded-control border border-border px-2 py-1"
+                              >
+                                <code className="font-mono text-xs break-all">
+                                  assets/{asset.namespace}/{asset.path}
+                                </code>{' '}
+                                <span className="text-muted text-xs">(generated placeholder)</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </MoreOptions>
+                      </>
                     )
                   )}
                 </>

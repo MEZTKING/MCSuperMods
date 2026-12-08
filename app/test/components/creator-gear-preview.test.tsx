@@ -3,7 +3,7 @@ import type { Project } from '@msm/core';
 import type { ContentBundle, ProjectStarter } from '@msm/plugin-api';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { CreatorDialog } from '../../src/renderer/src/components/creator/CreatorDialog';
 import type { PickImage } from '../../src/renderer/src/components/creator/CreatorImageField';
 import {
@@ -25,6 +25,11 @@ import { paintingTexturePath } from '../../src/renderer/src/preview/bundle-sourc
 import type { ProjectSession } from '../../src/renderer/src/session/project-session';
 import { aiSession } from './ai-fixtures';
 import { makePngHeader } from './preview/png';
+
+// The preview pane is a lazy chunk (B1057): load it once so the first test finds it in time.
+beforeAll(async () => {
+  await import('../../src/renderer/src/components/creator/CreatorPreview');
+}, 30_000);
 
 afterEach(cleanup);
 

@@ -27,7 +27,18 @@ import type { ContentBundle, ProjectStarter, TargetFacts } from '@msm/plugin-api
 import type { MobSkinLayout } from '@msm/plugin-library';
 import { ArrowLeft, Dices, TriangleAlert } from 'lucide-react';
 import { Dialog } from 'radix-ui';
-import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import {
+  type FocusEvent,
+  Fragment,
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import type { ChangeItem } from '../../changeset/changeset';
 import {
   applyCreatorPlan,
@@ -44,9 +55,14 @@ import type { ResourceFolders, VanillaAssetReader } from '../../preview/model-ch
 import { type VeryEasyPick, veryEasyPickOf } from '../../studios/plain';
 import { newSeed, pickForMe } from '../../surprise/surprise';
 import { AiPicturesSwitch, useAiBatch } from '../ai-pictures/AiPicturesSwitch';
+import { storeCardClass, storePictureClass, storeSentenceClass } from '../home/gallery/card-style';
 import { fieldClass } from '../NewElementDialog';
 import { Button } from '../ui/Button';
+import { CardGrid } from '../ui/CardGrid';
 import { DialogContent, DialogRoot } from '../ui/DialogContent';
+import { cardsIn, cardsWidth } from '../ui/layout';
+import { useWindowWidth } from '../wizard/choice';
+import LookPicture from '../wizard/LookPicture';
 import { ParameterField } from '../wizard/ParameterField';
 import {
   defaultRawValues,
@@ -63,7 +79,6 @@ import {
   type PickImage,
   skinHintOf,
 } from './CreatorImageField';
-import { CreatorPreview } from './CreatorPreview';
 import {
   CREATOR_DEBOUNCE_MS,
   CREATOR_GROUPS,
@@ -78,6 +93,21 @@ import {
 } from './creator-model';
 
 export type { CreatorStart } from './creator-model';
+
+/** Whether an element has focus from the keyboard (`:focus-visible`; false where unsupported). */
+function keyboardFocus(element: Element): boolean {
+  try {
+    return element.matches(':focus-visible');
+  } catch {
+    return false;
+  }
+}
+
+/** The preview pane: first paint does not carry it; it starts loading when the Creator opens. */
+const loadPreview = () => import('./CreatorPreview');
+const CreatorPreview = lazy(() =>
+  loadPreview().then((module) => ({ default: module.CreatorPreview })),
+);
 
 /** The Creator image field's `colourHint` prop, left out when the flow gives no colour. */
 function blocksHintProps(blocksHint: { wide: number; tall: number } | undefined): {
@@ -203,60 +233,84 @@ function FlowPicker(props: {
   const pickOf = (flow: CreatorFlow) =>
     props.picks === undefined ? undefined : veryEasyPickOf(flow.starter.id, props.picks);
   const unavailable = props.flows.filter((flow) => flow.unavailable !== null);
+  // The Creator fills the window less its edges (`inset-4`, `p-4`) and a scroll bar.
+  const perRow = cardsIn(useWindowWidth() - 80);
+  const scroller = useRef<HTMLDivElement | null>(null);
+  // Back in the first group from the keyboard, the list shows its start again (the words above
+  // it), when the focused card still fits; a click never moves the list under the pointer.
+  const toTop = (event: FocusEvent<HTMLButtonElement>): void => {
+    const list = scroller.current;
+    const card = event.currentTarget;
+    if (list === null || !keyboardFocus(card)) return;
+    const bottom = card.getBoundingClientRect().bottom - list.getBoundingClientRect().top;
+    if (bottom + list.scrollTop <= list.clientHeight) list.scrollTop = 0;
+  };
+  const firstGroup = CREATOR_GROUPS.find(({ group }) =>
+    available.some((flow) => flow.group === group),
+  )?.group;
   if (props.flows.length === 0) {
     return <p className="text-sm text-muted">No Creator flows are available.</p>;
   }
   return (
-    <div className="flex min-h-0 flex-col gap-3 overflow-auto" data-testid="creator-flows">
-      <p className="text-sm text-muted">
-        Choose what to make. You see it change as you fill in the fields, and nothing is added to
-        the project until you press Create.
-      </p>
-      {CREATOR_GROUPS.map(({ group, title }) => {
-        const flows = available.filter((flow) => flow.group === group);
-        if (flows.length === 0) return null;
-        return (
-          <section
-            key={group}
-            aria-labelledby={`creator-group-${group}-heading`}
-            data-testid={`creator-group-${group}`}
-            className="flex flex-col gap-1.5"
-          >
-            <h3 id={`creator-group-${group}-heading`} className="text-xs font-semibold text-muted">
-              {title}
-            </h3>
-            <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-2 p-0">
-              {flows.map((flow) => (
-                <li key={flow.starter.id}>
-                  <button
-                    type="button"
-                    data-testid={`creator-flow-${flow.starter.id}`}
-                    onClick={() => props.onPick(flow)}
-                    className="flex h-full w-full cursor-pointer flex-col items-start gap-0.5 rounded border border-border p-2 text-left hover:border-accent"
-                  >
-                    <span className="font-medium">{pickOf(flow)?.label ?? flow.starter.title}</span>
-                    <span className="text-xs text-muted">
-                      {pickOf(flow)?.sentence ?? flow.blurb}
-                    </span>
-                  </button>
+    <div ref={scroller} className="flex min-h-0 flex-col overflow-auto" data-testid="creator-flows">
+      <div className="mx-auto flex max-w-full flex-col gap-6" style={{ width: cardsWidth(perRow) }}>
+        <p className="max-w-[72ch] text-muted">
+          Choose what to make. You see it change as you fill in the fields, and nothing is added to
+          the project until you press Create.
+        </p>
+        {CREATOR_GROUPS.map(({ group, title }) => {
+          const flows = available.filter((flow) => flow.group === group);
+          if (flows.length === 0) return null;
+          return (
+            <section
+              key={group}
+              aria-labelledby={`creator-group-${group}-heading`}
+              data-testid={`creator-group-${group}`}
+              className="flex flex-col gap-3"
+            >
+              <h3 id={`creator-group-${group}-heading`} className="font-semibold text-xl">
+                {title}
+              </h3>
+              <CardGrid rows="all" cards={perRow} label={title}>
+                {flows.map((flow) => (
+                  <li key={flow.starter.id} className="flex">
+                    <button
+                      type="button"
+                      data-testid={`creator-flow-${flow.starter.id}`}
+                      onClick={() => props.onPick(flow)}
+                      {...(group === firstGroup ? { onFocus: toTop } : {})}
+                      className={`${storeCardClass} w-full cursor-pointer text-left`}
+                    >
+                      {/* The words come first (a card's first span is its title); the picture is drawn on top. */}
+                      <span className="order-2 line-clamp-2 px-3 pt-2.5 font-semibold text-lg">
+                        {pickOf(flow)?.label ?? flow.starter.title}
+                      </span>
+                      <span className={`${storeSentenceClass} order-3 mx-3 mt-1 mb-3`}>
+                        {pickOf(flow)?.sentence ?? flow.blurb}
+                      </span>
+                      <span className={`${storePictureClass} order-1`}>
+                        <LookPicture flowId={flow.starter.id} />
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </CardGrid>
+            </section>
+          );
+        })}
+        {unavailable.length > 0 && (
+          <section aria-label="Not available" className="flex flex-col gap-1 text-muted text-sm">
+            <h3 className="font-semibold">Not available</h3>
+            <ul className="m-0 list-none p-0">
+              {unavailable.map((flow) => (
+                <li key={flow.starter.id} data-testid={`creator-unavailable-${flow.starter.id}`}>
+                  {flow.starter.title}: {flow.unavailable}
                 </li>
               ))}
             </ul>
           </section>
-        );
-      })}
-      {unavailable.length > 0 && (
-        <section aria-label="Not available" className="flex flex-col gap-1 text-xs text-muted">
-          <h3 className="font-semibold">Not available</h3>
-          <ul className="m-0 list-none p-0">
-            {unavailable.map((flow) => (
-              <li key={flow.starter.id} data-testid={`creator-unavailable-${flow.starter.id}`}>
-                {flow.starter.title}: {flow.unavailable}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+        )}
+      </div>
     </div>
   );
 }
@@ -264,6 +318,9 @@ function FlowPicker(props: {
 /** The Creator dialog. */
 export function CreatorDialog(props: CreatorDialogProps) {
   const { session, project, edit } = props;
+  useEffect(() => {
+    void loadPreview();
+  }, []);
   const flows = useMemo(() => creatorFlows(session.library.starters, session.target), [session]);
   const editFlow =
     edit === null || edit === undefined
@@ -495,7 +552,7 @@ export function CreatorDialog(props: CreatorDialogProps) {
                 <ArrowLeft size={14} aria-hidden />
               </Button>
             )}
-            <Dialog.Title className="text-base font-semibold">{title}</Dialog.Title>
+            <Dialog.Title className="font-semibold text-xl">{title}</Dialog.Title>
           </div>
           {starter === null ? (
             editing ? (
@@ -506,7 +563,7 @@ export function CreatorDialog(props: CreatorDialogProps) {
               <FlowPicker flows={offered} onPick={pick} picks={props.picks} />
             )
           ) : (
-            <div className="grid min-h-0 flex-1 grid-cols-[minmax(16rem,24rem)_minmax(0,1fr)] gap-3">
+            <div className="grid min-h-0 flex-1 grid-cols-[clamp(480px,45%,880px)_minmax(0,1fr)] gap-4">
               <form
                 aria-label="Fields"
                 className="flex min-h-0 flex-col gap-3 overflow-auto pr-1"
@@ -515,11 +572,13 @@ export function CreatorDialog(props: CreatorDialogProps) {
                   void create();
                 }}
               >
-                {flow?.blurb !== undefined && <p className="text-xs text-muted">{flow.blurb}</p>}
+                {flow?.blurb !== undefined && (
+                  <p className="max-w-[72ch] text-muted">{flow.blurb}</p>
+                )}
                 {startNote !== null && (
                   <p
                     data-testid="creator-start-note"
-                    className="m-0 rounded border border-border px-2 py-1 text-xs"
+                    className="m-0 rounded-control border border-border px-2 py-1 text-sm"
                   >
                     {startNote}
                   </p>
@@ -563,7 +622,7 @@ export function CreatorDialog(props: CreatorDialogProps) {
                     key={group.title}
                     className="m-0 flex min-w-0 flex-col gap-2 rounded border border-border p-2"
                   >
-                    <legend className="px-1 text-xs font-semibold text-muted">{group.title}</legend>
+                    <legend className="px-1 font-semibold text-base">{group.title}</legend>
                     {group.parameters.map((parameter) =>
                       parameter.type === 'audio' && props.pickAudio !== undefined ? (
                         <CreatorAudioField
@@ -625,28 +684,32 @@ export function CreatorDialog(props: CreatorDialogProps) {
                       : (buildError ?? 'Building the preview…')}
                   </p>
                 ) : (
-                  <CreatorPreview
-                    vanillaTools={session.target.items?.vanillaTools}
-                    bundle={built.bundle}
-                    revision={built.revision}
-                    plan={hasErrors ? null : built.plan}
-                    project={project}
-                    folders={props.folders}
-                    readProjectAsset={props.readProjectAsset}
-                    vanilla={props.vanilla}
-                    overwrite={overwrite}
-                    onOverwriteChange={(key, next) =>
-                      setOverwrite((current) => {
-                        const copy = new Set(current);
-                        if (next) copy.add(key);
-                        else copy.delete(key);
-                        return copy;
-                      })
-                    }
-                    tab={tab}
-                    onTabChange={setTab}
-                    {...(props.webgl === undefined ? {} : { webgl: props.webgl })}
-                  />
+                  <Suspense
+                    fallback={<p className="p-2 text-muted text-sm">Building the preview…</p>}
+                  >
+                    <CreatorPreview
+                      vanillaTools={session.target.items?.vanillaTools}
+                      bundle={built.bundle}
+                      revision={built.revision}
+                      plan={hasErrors ? null : built.plan}
+                      project={project}
+                      folders={props.folders}
+                      readProjectAsset={props.readProjectAsset}
+                      vanilla={props.vanilla}
+                      overwrite={overwrite}
+                      onOverwriteChange={(key, next) =>
+                        setOverwrite((current) => {
+                          const copy = new Set(current);
+                          if (next) copy.add(key);
+                          else copy.delete(key);
+                          return copy;
+                        })
+                      }
+                      tab={tab}
+                      onTabChange={setTab}
+                      {...(props.webgl === undefined ? {} : { webgl: props.webgl })}
+                    />
+                  </Suspense>
                 )}
                 {built !== null && buildError !== null && (
                   <p role="alert" className="p-2 text-xs text-error" data-testid="creator-error">

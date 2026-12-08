@@ -2,7 +2,7 @@
 import type { Element, Json, Project } from '@msm/core';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   type CreatorCreated,
   CreatorDialog,
@@ -11,6 +11,11 @@ import {
 } from '../../src/renderer/src/components/creator/CreatorDialog';
 import type { ProjectSession } from '../../src/renderer/src/session/project-session';
 import { aiSession } from './ai-fixtures';
+
+// The preview pane is a lazy chunk (B1057): load it once so the first test finds it in time.
+beforeAll(async () => {
+  await import('../../src/renderer/src/components/creator/CreatorPreview');
+}, 30_000);
 
 afterEach(cleanup);
 
