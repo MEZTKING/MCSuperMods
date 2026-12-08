@@ -30,6 +30,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { primaryButtonClass, secondaryButtonClass } from '../components/ui/Button';
 import { usePreferences } from '../store/preferences';
 import { ResultRow } from './ResultRow';
 import { ScopeChips } from './ScopeChips';
@@ -566,7 +567,7 @@ export function SearchPanel(props: SearchPanelProps) {
               <div
                 id={`${base}-${group.id}-heading`}
                 role="presentation"
-                className="px-2 pb-0.5 font-semibold text-muted text-xs"
+                className="px-2 pt-1 pb-0.5 font-semibold text-muted text-sm"
               >
                 {group.heading}
               </div>
@@ -601,7 +602,7 @@ export function SearchPanel(props: SearchPanelProps) {
                         ? `search-show-more-${option.section}`
                         : `search-${option.kind}`
                     }
-                    className={`cursor-pointer rounded px-2 py-1 text-accent text-sm ${
+                    className={`flex min-h-[28px] cursor-pointer items-center rounded px-2 py-1 text-accent text-sm ${
                       motion ? 'transition-colors duration-100' : ''
                     } ${option.id === activeId ? 'bg-bg font-semibold outline outline-1 outline-accent' : ''}`}
                     onMouseDown={(event) => event.preventDefault()}
@@ -686,9 +687,9 @@ function ResultDetails({
     <section
       aria-label={text.title}
       data-testid="search-preview"
-      className="flex min-w-0 flex-col gap-2 rounded-md border border-border p-2 text-sm md:w-1/2 md:flex-1"
+      className="flex min-w-0 flex-col gap-3 rounded-md border border-border p-3 text-sm md:w-1/2 md:flex-1"
     >
-      <h2 className="break-words font-semibold text-base">{text.title}</h2>
+      <h2 className="break-words font-semibold text-lg">{text.title}</h2>
       {text.detail !== null && <p className="break-words">{text.detail}</p>}
       {text.behaviour !== null && <p className="break-words">{text.behaviour}</p>}
       {text.reason !== null && <p className="text-muted italic">{text.reason}</p>}
@@ -715,9 +716,7 @@ function ResultDetails({
                 key={button.key}
                 type="button"
                 data-testid={`search-action-${button.key}`}
-                className={`rounded px-3 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
-                  i === 0 ? 'bg-accent font-semibold text-panel' : 'border border-border'
-                }`}
+                className={`${i === 0 ? primaryButtonClass : secondaryButtonClass} focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent`}
                 onClick={() => onButton(button.key)}
               >
                 {button.label}

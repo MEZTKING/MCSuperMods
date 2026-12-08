@@ -41,7 +41,7 @@ export function ScopeChips({ mode, scope, onScope }: ScopeChipsProps) {
             type="button"
             aria-pressed={on}
             data-testid={`search-scope-${id}`}
-            className={`rounded-full border px-2 py-0.5 text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
+            className={`inline-flex min-h-[28px] items-center rounded-full border px-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
               on ? 'border-accent bg-accent/15 font-semibold text-text' : 'border-border text-muted'
             }`}
             onClick={() => onScope(on ? undefined : id)}

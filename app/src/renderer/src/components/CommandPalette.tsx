@@ -188,7 +188,7 @@ export function CommandPalette({
             aria-activedescendant={selected === undefined ? undefined : `${listId}-${selected.id}`}
             data-testid="command-palette-input"
             placeholder={placeholder}
-            className="rounded border border-border bg-bg px-2 py-1 text-sm"
+            className="min-h-[32px] rounded border border-border bg-bg px-2 py-1 text-base"
             spellCheck={false}
             value={query}
             onChange={(event) => {
@@ -222,7 +222,7 @@ export function CommandPalette({
                 tabIndex={-1}
                 aria-selected={command === selected}
                 data-testid={`command-${command.id}`}
-                className={`flex cursor-pointer items-center justify-between gap-2 rounded px-2 py-1 text-sm ${command === selected ? 'bg-bg text-accent' : ''}`}
+                className={`flex min-h-[28px] cursor-pointer items-center justify-between gap-2 rounded px-2 py-1 text-sm ${command === selected ? 'bg-bg text-accent' : ''}`}
                 onMouseDown={(event) => {
                   // Keep focus in the input; a pointer press runs the command.
                   event.preventDefault();

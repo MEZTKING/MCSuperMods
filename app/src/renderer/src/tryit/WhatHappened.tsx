@@ -167,6 +167,7 @@ export function WhatHappened(props: WhatHappenedProps) {
         >
           <input
             type="checkbox"
+            className="size-[24px] shrink-0"
             data-testid="tryit-always"
             checked={props.runEveryTime}
             onChange={(event) => props.onRunEveryTime(event.target.checked)}
@@ -176,7 +177,7 @@ export function WhatHappened(props: WhatHappenedProps) {
       </div>
       <ol
         data-testid="tryit-log"
-        className="flex max-h-80 min-h-24 flex-col gap-0.5 overflow-auto rounded border border-border bg-bg p-1 text-xs"
+        className="flex max-h-80 min-h-24 flex-col gap-0.5 overflow-y-auto overflow-x-hidden break-words rounded border border-border bg-bg p-1 text-xs"
       >
         {shown.length === 0 && <li className="text-muted">Nothing yet.</li>}
         {shown.map((entry) => {
@@ -189,7 +190,7 @@ export function WhatHappened(props: WhatHappenedProps) {
               {...(entry.ruleStep === undefined ? {} : { 'data-rule-step': entry.ruleStep })}
               className={`flex items-start gap-1 ${lineClass(entry)}`}
             >
-              <span className="min-w-0 flex-1">{entryText(entry)}</span>
+              <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{entryText(entry)}</span>
               {link !== null && (
                 <button
                   type="button"
@@ -197,7 +198,7 @@ export function WhatHappened(props: WhatHappenedProps) {
                   data-element={link.elementId}
                   aria-label={`${linkWords(link)}: ${entry.text}`}
                   title={linkWords(link)}
-                  className="shrink-0 cursor-pointer rounded px-1 text-accent underline hover:bg-panel"
+                  className="min-h-[24px] shrink-0 cursor-pointer rounded px-1 text-accent underline hover:bg-panel"
                   onClick={() => props.onOpen(link.elementId, link.pointer)}
                 >
                   {link.label}

@@ -1,0 +1,1634 @@
+{
+  "home-with-mod": {
+    "1920x1080-dark": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 20,
+        "13": 15,
+        "14": 34,
+        "16": 9,
+        "18": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "home-with-mod-1920x1080-dark.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 79,
+      "truncatedText": {
+        "count": 2,
+        "examples": [
+          {
+            "size": 14,
+            "text": "Maple pressure plate from planks",
+            "where": "element-row-msm_sample_mod:maple_pressure_plate_from_planks"
+          },
+          {
+            "size": 14,
+            "text": "Ruby bricks slab from ruby bricks",
+            "where": "element-row-msm_sample_mod:ruby_bricks_slab_from_ruby_bricks"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "1920x1080-light": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 20,
+        "13": 15,
+        "14": 34,
+        "16": 9,
+        "18": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "home-with-mod-1920x1080-light.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 79,
+      "truncatedText": {
+        "count": 2,
+        "examples": [
+          {
+            "size": 14,
+            "text": "Maple pressure plate from planks",
+            "where": "element-row-msm_sample_mod:maple_pressure_plate_from_planks"
+          },
+          {
+            "size": 14,
+            "text": "Ruby bricks slab from ruby bricks",
+            "where": "element-row-msm_sample_mod:ruby_bricks_slab_from_ruby_bricks"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "2560x1440-dark": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 24,
+        "13": 22,
+        "14": 46,
+        "16": 16,
+        "18": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "home-with-mod-2560x1440-dark.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 109,
+      "truncatedText": {
+        "count": 7,
+        "examples": [
+          {
+            "size": 14,
+            "text": "Maple pressure plate from planks",
+            "where": "element-row-msm_sample_mod:maple_pressure_plate_from_planks"
+          },
+          {
+            "size": 14,
+            "text": "Ruby bricks slab from ruby bricks",
+            "where": "element-row-msm_sample_mod:ruby_bricks_slab_from_ruby_bricks"
+          },
+          {
+            "size": 14,
+            "text": "Ruby bricks slab from ruby bricks stonecutting",
+            "where": "element-row-msm_sample_mod:ruby_bricks_slab_from_ruby_bricks_stonecutting"
+          },
+          {
+            "size": 14,
+            "text": "Ruby bricks stairs from ruby bricks",
+            "where": "element-row-msm_sample_mod:ruby_bricks_stairs_from_ruby_bricks"
+          },
+          {
+            "size": 14,
+            "text": "Ruby bricks stairs from ruby bricks stonecutting",
+            "where": "element-row-msm_sample_mod:ruby_bricks_stairs_from_ruby_bricks_stonecutting"
+          },
+          {
+            "size": 14,
+            "text": "Ruby bricks wall from ruby bricks",
+            "where": "element-row-msm_sample_mod:ruby_bricks_wall_from_ruby_bricks"
+          },
+          {
+            "size": 14,
+            "text": "Ruby bricks wall from ruby bricks stonecutting",
+            "where": "element-row-msm_sample_mod:ruby_bricks_wall_from_ruby_bricks_stonecutting"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    },
+    "2560x1440-light": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 24,
+        "13": 22,
+        "14": 46,
+        "16": 16,
+        "18": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "home-with-mod-2560x1440-light.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 109,
+      "truncatedText": {
+        "count": 7,
+        "examples": [
+          {
+            "size": 14,
+            "text": "Maple pressure plate from planks",
+            "where": "element-row-msm_sample_mod:maple_pressure_plate_from_planks"
+          },
+          {
+            "size": 14,
+            "text": "Ruby bricks slab from ruby bricks",
+            "where": "element-row-msm_sample_mod:ruby_bricks_slab_from_ruby_bricks"
+          },
+          {
+            "size": 14,
+            "text": "Ruby bricks slab from ruby bricks stonecutting",
+            "where": "element-row-msm_sample_mod:ruby_bricks_slab_from_ruby_bricks_stonecutting"
+          },
+          {
+            "size": 14,
+            "text": "Ruby bricks stairs from ruby bricks",
+            "where": "element-row-msm_sample_mod:ruby_bricks_stairs_from_ruby_bricks"
+          },
+          {
+            "size": 14,
+            "text": "Ruby bricks stairs from ruby bricks stonecutting",
+            "where": "element-row-msm_sample_mod:ruby_bricks_stairs_from_ruby_bricks_stonecutting"
+          },
+          {
+            "size": 14,
+            "text": "Ruby bricks wall from ruby bricks",
+            "where": "element-row-msm_sample_mod:ruby_bricks_wall_from_ruby_bricks"
+          },
+          {
+            "size": 14,
+            "text": "Ruby bricks wall from ruby bricks stonecutting",
+            "where": "element-row-msm_sample_mod:ruby_bricks_wall_from_ruby_bricks_stonecutting"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    },
+    "focus": {
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      },
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "stops": 139,
+      "truncated": false
+    }
+  },
+  "search": {
+    "1920x1080-dark": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 2,
+        "13": 36,
+        "14": 12,
+        "16": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "search-1920x1080-dark.png",
+      "scope": "search-dialog",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 51,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "1920x1080-light": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 2,
+        "13": 36,
+        "14": 12,
+        "16": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "search-1920x1080-light.png",
+      "scope": "search-dialog",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 51,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "2560x1440-dark": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 2,
+        "13": 39,
+        "14": 13,
+        "16": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "search-2560x1440-dark.png",
+      "scope": "search-dialog",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 55,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    },
+    "2560x1440-light": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 2,
+        "13": 39,
+        "14": 13,
+        "16": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "search-2560x1440-light.png",
+      "scope": "search-dialog",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 55,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    }
+  },
+  "studio-block": {
+    "1920x1080-dark": {
+      "columns": {
+        "dock": 360,
+        "editor": 1280,
+        "form": 880,
+        "preview": 400
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 52,
+        "13": 33,
+        "14": 36,
+        "18": 1
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "note": "\"msm_examples:block/curio_block\"",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "where": "block-appearance li"
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "parts": {
+        "editor": {
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 16,
+            "13": 21,
+            "18": 1
+          },
+          "idText": {
+            "count": 1,
+            "examples": [
+              {
+                "note": "\"msm_examples:block/curio_block\"",
+                "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+                "where": "block-appearance li"
+              }
+            ]
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "scope": "main-area section",
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 3,
+            "examples": [
+              {
+                "box": [817, 23.5],
+                "text": "Simple blockLog or pillar (turns to the clicked face)Faces t",
+                "where": "block-type-picker"
+              },
+              {
+                "box": [852, 16],
+                "text": "Pick from pictures",
+                "where": "block-type-pictures summary"
+              },
+              {
+                "box": [13, 13],
+                "text": "",
+                "where": "block-waterlogged"
+              }
+            ]
+          },
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "textElements": 38,
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "viewport": [1920, 1080]
+        }
+      },
+      "picture": "studio-block-1920x1080-dark.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 3,
+        "examples": [
+          {
+            "box": [817, 23.5],
+            "text": "Simple blockLog or pillar (turns to the clicked face)Faces t",
+            "where": "block-type-picker"
+          },
+          {
+            "box": [852, 16],
+            "text": "Pick from pictures",
+            "where": "block-type-pictures summary"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "block-waterlogged"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 122,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "1920x1080-light": {
+      "columns": {
+        "dock": 360,
+        "editor": 1280,
+        "form": 880,
+        "preview": 400
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 52,
+        "13": 33,
+        "14": 36,
+        "18": 1
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "note": "\"msm_examples:block/curio_block\"",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "where": "block-appearance li"
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "parts": {
+        "editor": {
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 16,
+            "13": 21,
+            "18": 1
+          },
+          "idText": {
+            "count": 1,
+            "examples": [
+              {
+                "note": "\"msm_examples:block/curio_block\"",
+                "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+                "where": "block-appearance li"
+              }
+            ]
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "scope": "main-area section",
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 3,
+            "examples": [
+              {
+                "box": [817, 23.5],
+                "text": "Simple blockLog or pillar (turns to the clicked face)Faces t",
+                "where": "block-type-picker"
+              },
+              {
+                "box": [852, 16],
+                "text": "Pick from pictures",
+                "where": "block-type-pictures summary"
+              },
+              {
+                "box": [13, 13],
+                "text": "",
+                "where": "block-waterlogged"
+              }
+            ]
+          },
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "textElements": 38,
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "viewport": [1920, 1080]
+        }
+      },
+      "picture": "studio-block-1920x1080-light.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 3,
+        "examples": [
+          {
+            "box": [817, 23.5],
+            "text": "Simple blockLog or pillar (turns to the clicked face)Faces t",
+            "where": "block-type-picker"
+          },
+          {
+            "box": [852, 16],
+            "text": "Pick from pictures",
+            "where": "block-type-pictures summary"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "block-waterlogged"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 122,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "2560x1440-dark": {
+      "columns": {
+        "dock": 440,
+        "editor": 1840,
+        "form": 880,
+        "preview": 960
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 72,
+        "13": 41,
+        "14": 43,
+        "18": 1
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "note": "\"msm_examples:block/curio_block\"",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "where": "block-appearance li"
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "parts": {
+        "editor": {
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 28,
+            "13": 29,
+            "18": 1
+          },
+          "idText": {
+            "count": 1,
+            "examples": [
+              {
+                "note": "\"msm_examples:block/curio_block\"",
+                "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+                "where": "block-appearance li"
+              }
+            ]
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "scope": "main-area section",
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 7,
+            "examples": [
+              {
+                "box": [817, 23.5],
+                "text": "Simple blockLog or pillar (turns to the clicked face)Faces t",
+                "where": "block-type-picker"
+              },
+              {
+                "box": [852, 16],
+                "text": "Pick from pictures",
+                "where": "block-type-pictures summary"
+              },
+              {
+                "box": [13, 13],
+                "text": "",
+                "where": "block-waterlogged"
+              },
+              {
+                "box": [13, 13],
+                "text": "",
+                "where": "block-weathering-on"
+              },
+              {
+                "box": [80.5, 23.5],
+                "text": "(any)pickaxeaxeshovelhoe",
+                "where": "block-tool"
+              },
+              {
+                "box": [87.5, 23.5],
+                "text": "(none)woodstonecopperirondiamondgoldnetherite",
+                "where": "block-min-tier"
+              },
+              {
+                "box": [13, 13],
+                "text": "",
+                "where": "block-requires-tool"
+              }
+            ]
+          },
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "textElements": 58,
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "viewport": [2560, 1440]
+        }
+      },
+      "picture": "studio-block-2560x1440-dark.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 7,
+        "examples": [
+          {
+            "box": [817, 23.5],
+            "text": "Simple blockLog or pillar (turns to the clicked face)Faces t",
+            "where": "block-type-picker"
+          },
+          {
+            "box": [852, 16],
+            "text": "Pick from pictures",
+            "where": "block-type-pictures summary"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "block-waterlogged"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "block-weathering-on"
+          },
+          {
+            "box": [80.5, 23.5],
+            "text": "(any)pickaxeaxeshovelhoe",
+            "where": "block-tool"
+          },
+          {
+            "box": [87.5, 23.5],
+            "text": "(none)woodstonecopperirondiamondgoldnetherite",
+            "where": "block-min-tier"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "block-requires-tool"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 157,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    },
+    "2560x1440-light": {
+      "columns": {
+        "dock": 440,
+        "editor": 1840,
+        "form": 880,
+        "preview": 960
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 72,
+        "13": 41,
+        "14": 43,
+        "18": 1
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "note": "\"msm_examples:block/curio_block\"",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "where": "block-appearance li"
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "parts": {
+        "editor": {
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 28,
+            "13": 29,
+            "18": 1
+          },
+          "idText": {
+            "count": 1,
+            "examples": [
+              {
+                "note": "\"msm_examples:block/curio_block\"",
+                "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+                "where": "block-appearance li"
+              }
+            ]
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "scope": "main-area section",
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 7,
+            "examples": [
+              {
+                "box": [817, 23.5],
+                "text": "Simple blockLog or pillar (turns to the clicked face)Faces t",
+                "where": "block-type-picker"
+              },
+              {
+                "box": [852, 16],
+                "text": "Pick from pictures",
+                "where": "block-type-pictures summary"
+              },
+              {
+                "box": [13, 13],
+                "text": "",
+                "where": "block-waterlogged"
+              },
+              {
+                "box": [13, 13],
+                "text": "",
+                "where": "block-weathering-on"
+              },
+              {
+                "box": [80.5, 23.5],
+                "text": "(any)pickaxeaxeshovelhoe",
+                "where": "block-tool"
+              },
+              {
+                "box": [87.5, 23.5],
+                "text": "(none)woodstonecopperirondiamondgoldnetherite",
+                "where": "block-min-tier"
+              },
+              {
+                "box": [13, 13],
+                "text": "",
+                "where": "block-requires-tool"
+              }
+            ]
+          },
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "textElements": 58,
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "viewport": [2560, 1440]
+        }
+      },
+      "picture": "studio-block-2560x1440-light.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 7,
+        "examples": [
+          {
+            "box": [817, 23.5],
+            "text": "Simple blockLog or pillar (turns to the clicked face)Faces t",
+            "where": "block-type-picker"
+          },
+          {
+            "box": [852, 16],
+            "text": "Pick from pictures",
+            "where": "block-type-pictures summary"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "block-waterlogged"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "block-weathering-on"
+          },
+          {
+            "box": [80.5, 23.5],
+            "text": "(any)pickaxeaxeshovelhoe",
+            "where": "block-tool"
+          },
+          {
+            "box": [87.5, 23.5],
+            "text": "(none)woodstonecopperirondiamondgoldnetherite",
+            "where": "block-min-tier"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "block-requires-tool"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 157,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    },
+    "focus": {
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      },
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "stops": 86,
+      "truncated": false
+    }
+  },
+  "tryit": {
+    "1920x1080-dark": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "13": 25
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "tryit-1920x1080-dark.png",
+      "scope": "tryit-picker",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 25,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "1920x1080-light": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "13": 25
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "tryit-1920x1080-light.png",
+      "scope": "tryit-picker",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 25,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "2560x1440-dark": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "13": 37
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "tryit-2560x1440-dark.png",
+      "scope": "tryit-picker",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 37,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    },
+    "2560x1440-light": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "13": 37
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "tryit-2560x1440-light.png",
+      "scope": "tryit-picker",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 37,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    }
+  },
+  "tryit-scene": {
+    "1920x1080-dark": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 55,
+        "13": 29,
+        "14": 15,
+        "16": 1
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "note": "msm_examples:msm_games",
+            "text": "Modified storage msm_examples:msm_games",
+            "where": "tryit-log-line span"
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 1,
+        "examples": [
+          {
+            "colours": "#ffffff over a picture",
+            "ratio": 1,
+            "size": 16,
+            "text": "+",
+            "where": "tryit-canvas span"
+          }
+        ]
+      },
+      "pageOverflowX": 0,
+      "picture": "tryit-scene-1920x1080-dark.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 100,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "1920x1080-light": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 55,
+        "13": 29,
+        "14": 15,
+        "16": 1
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "note": "msm_examples:msm_games",
+            "text": "Modified storage msm_examples:msm_games",
+            "where": "tryit-log-line span"
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 1,
+        "examples": [
+          {
+            "colours": "#ffffff over a picture",
+            "ratio": 1,
+            "size": 16,
+            "text": "+",
+            "where": "tryit-canvas span"
+          }
+        ]
+      },
+      "pageOverflowX": 0,
+      "picture": "tryit-scene-1920x1080-light.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 100,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "2560x1440-dark": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 75,
+        "13": 29,
+        "14": 15,
+        "16": 1
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "note": "msm_examples:msm_games",
+            "text": "Modified storage msm_examples:msm_games",
+            "where": "tryit-log-line span"
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 1,
+        "examples": [
+          {
+            "colours": "#ffffff over a picture",
+            "ratio": 1,
+            "size": 16,
+            "text": "+",
+            "where": "tryit-canvas span"
+          }
+        ]
+      },
+      "pageOverflowX": 0,
+      "picture": "tryit-scene-2560x1440-dark.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 120,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    },
+    "2560x1440-light": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 75,
+        "13": 29,
+        "14": 15,
+        "16": 1
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "note": "msm_examples:msm_games",
+            "text": "Modified storage msm_examples:msm_games",
+            "where": "tryit-log-line span"
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 1,
+        "examples": [
+          {
+            "colours": "#ffffff over a picture",
+            "ratio": 1,
+            "size": 16,
+            "text": "+",
+            "where": "tryit-canvas span"
+          }
+        ]
+      },
+      "pageOverflowX": 0,
+      "picture": "tryit-scene-2560x1440-light.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 120,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    }
+  }
+}

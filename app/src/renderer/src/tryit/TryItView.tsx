@@ -79,7 +79,7 @@ import {
   useSyncExternalStore,
 } from 'react';
 import type { TryItWorldArea, TryItWorldsPlatform } from '../../../shared/platform';
-import { Button } from '../components/ui/Button';
+import { Button, iconButtonClass } from '../components/ui/Button';
 import type { ResourceFolders, VanillaAssetReader } from '../preview/model-chain';
 import { useUiStore } from '../store/ui-store';
 import { batch2Things } from './batch2/things';
@@ -174,6 +174,14 @@ import { WhatHappened } from './WhatHappened';
 
 /** The strip's words (ADR 0085 D7); it cannot be closed. */
 export const STRIP_TEXT = 'Preview, not the real game.';
+
+/**
+ * The block picker is a side sheet over the scene's left edge, 360 px at most (ADR 0143 D17,
+ * D26), so the scene stays in view behind it; its rows and close button are at least 28 px.
+ */
+const PICKER_SHEET_CLASS = 'w-[360px] max-w-full';
+const PICKER_ROW_CLASS =
+  'flex min-h-[28px] w-full cursor-pointer items-center gap-2 rounded px-1.5 py-0.5 text-left hover:bg-bg';
 /** The Play button's label in the strip, and the label when Play is not available. */
 export const PLAY_LABEL = 'Play in Minecraft';
 export const TEST_LABEL = 'Test in Minecraft…';
@@ -1196,7 +1204,7 @@ export default function TryItView(props: TryItViewProps) {
           Try it could not read the project: {error}
         </p>
       )}
-      <div className="relative grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_17rem]">
+      <div className="relative grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_240px] min-[1400px]:grid-cols-[minmax(0,1fr)_280px]">
         <div className="flex min-h-0 min-w-0 flex-col">
           <div
             ref={wrapperRef}
@@ -1472,7 +1480,7 @@ export default function TryItView(props: TryItViewProps) {
                 role="dialog"
                 aria-label="Choose what to hold"
                 data-testid="tryit-picker"
-                className="absolute inset-x-4 top-4 bottom-20 z-30 flex flex-col gap-2 overflow-hidden rounded border border-border bg-panel p-2 text-sm shadow-lg"
+                className={`absolute inset-y-0 left-0 z-30 flex ${PICKER_SHEET_CLASS} flex-col gap-2 overflow-hidden border-r border-border bg-panel p-2 text-sm shadow-lg`}
                 onKeyDown={(event) => {
                   event.stopPropagation();
                   if (event.key === 'Escape') {
@@ -1489,7 +1497,7 @@ export default function TryItView(props: TryItViewProps) {
                     aria-label="Find"
                     data-testid="tryit-picker-filter"
                     placeholder="Find a block, a spawn egg or a vehicle"
-                    className="flex-1 rounded border border-border bg-bg px-2 py-1"
+                    className="min-h-[28px] min-w-0 flex-1 rounded border border-border bg-bg px-2 py-1"
                     value={filter}
                     onChange={(event) => setFilter(event.target.value)}
                   />
@@ -1497,7 +1505,7 @@ export default function TryItView(props: TryItViewProps) {
                     type="button"
                     aria-label="Close"
                     data-testid="tryit-picker-close"
-                    className="cursor-pointer text-muted hover:text-text"
+                    className={iconButtonClass}
                     onClick={() => {
                       setPickerOpen(false);
                       wrapperRef.current?.focus({ preventScroll: true });
@@ -1511,17 +1519,19 @@ export default function TryItView(props: TryItViewProps) {
                   {things.filter(matches).length === 0 && (
                     <p className="text-muted">Nothing found. Make a block or a mob first.</p>
                   )}
-                  <ul className="grid grid-cols-2 gap-1">
+                  <ul className="flex flex-col gap-0.5">
                     {things.filter(matches).map((thing) => (
                       <li key={thing.id}>
                         <button
                           type="button"
                           data-testid={`tryit-picker-item-${thing.id}`}
-                          className="flex w-full cursor-pointer items-center gap-2 rounded px-1 py-0.5 text-left hover:bg-bg"
+                          className={PICKER_ROW_CLASS}
                           onClick={() => void choose(thing)}
                         >
                           <ThingIcon thing={thing} {...pictureProps} />
-                          <span className="truncate">{thing.name}</span>
+                          <span className="truncate" title={thing.name}>
+                            {thing.name}
+                          </span>
                         </button>
                       </li>
                     ))}
@@ -1537,17 +1547,19 @@ export default function TryItView(props: TryItViewProps) {
                       {redstoneMatches.length === 0 ? (
                         <p className="text-muted">Nothing found.</p>
                       ) : (
-                        <ul className="grid grid-cols-2 gap-1">
+                        <ul className="flex flex-col gap-0.5">
                           {redstoneMatches.map((thing) => (
                             <li key={thing.id}>
                               <button
                                 type="button"
                                 data-testid={`tryit-picker-item-${thing.id}`}
-                                className="flex w-full cursor-pointer items-center gap-2 rounded px-1 py-0.5 text-left hover:bg-bg"
+                                className={PICKER_ROW_CLASS}
                                 onClick={() => void choose(thing)}
                               >
                                 <ThingIcon thing={thing} {...pictureProps} />
-                                <span className="truncate">{thing.name}</span>
+                                <span className="truncate" title={thing.name}>
+                                  {thing.name}
+                                </span>
                               </button>
                             </li>
                           ))}
@@ -1570,17 +1582,19 @@ export default function TryItView(props: TryItViewProps) {
                       )}
                     </p>
                   ) : (
-                    <ul className="grid grid-cols-2 gap-1">
+                    <ul className="flex flex-col gap-0.5">
                       {propMatches.map((thing) => (
                         <li key={thing.id}>
                           <button
                             type="button"
                             data-testid={`tryit-picker-item-${thing.id}`}
-                            className="flex w-full cursor-pointer items-center gap-2 rounded px-1 py-0.5 text-left hover:bg-bg"
+                            className={PICKER_ROW_CLASS}
                             onClick={() => void choose(thing)}
                           >
                             <ThingIcon thing={thing} {...pictureProps} />
-                            <span className="truncate">{thing.name}</span>
+                            <span className="truncate" title={thing.name}>
+                              {thing.name}
+                            </span>
                           </button>
                         </li>
                       ))}
@@ -1626,7 +1640,7 @@ export default function TryItView(props: TryItViewProps) {
         </div>
         <aside
           aria-label="Try it tools"
-          className="flex min-h-0 flex-col gap-2 overflow-auto border-l border-border p-2 text-sm"
+          className="flex min-h-0 min-w-0 flex-col gap-2 overflow-y-auto overflow-x-hidden break-words border-l border-border p-2 text-sm"
         >
           <div className="flex flex-wrap gap-1">
             <Button
@@ -1755,7 +1769,7 @@ export default function TryItView(props: TryItViewProps) {
               Speed
               <select
                 data-testid="tryit-clock-speed"
-                className="rounded border border-border bg-bg px-1"
+                className="min-h-[28px] rounded border border-border bg-bg px-1"
                 value={area?.clock.speed ?? 1}
                 onChange={(event) => {
                   area?.clock.setSpeed(Number(event.target.value));
@@ -1779,7 +1793,7 @@ export default function TryItView(props: TryItViewProps) {
               <select
                 data-testid="tryit-sky"
                 data-sky={sky?.hex ?? ''}
-                className="min-w-0 flex-1 rounded border border-border bg-bg px-1"
+                className="min-h-[28px] min-w-0 flex-1 rounded border border-border bg-bg px-1"
                 value={sky === null ? '' : sky.dimension}
                 onChange={(event) => setSkyChoice(event.target.value)}
               >
@@ -1792,9 +1806,10 @@ export default function TryItView(props: TryItViewProps) {
               </select>
             </label>
           )}
-          <label className="flex items-center gap-1">
+          <label className="flex items-center gap-1.5">
             <input
               type="checkbox"
+              className="size-[24px] shrink-0"
               data-testid="tryit-smaller"
               checked={smaller}
               onChange={(event) => useTryItStore.getState().setSmaller(event.target.checked)}
@@ -1866,8 +1881,10 @@ export default function TryItView(props: TryItViewProps) {
             onRunEveryTime={(on) => area?.setRunEveryTime(on)}
           />
           <details data-testid="tryit-keys" open>
-            <summary className="cursor-pointer font-medium">Keys</summary>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-2 text-xs">
+            <summary className="flex min-h-[28px] cursor-pointer items-center font-medium">
+              Keys
+            </summary>
+            <dl className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-xs">
               {[
                 ...TRYIT_KEYS,
                 ...(area !== null && area.source.vehicles.types.ids().length > 0
@@ -1876,7 +1893,7 @@ export default function TryItView(props: TryItViewProps) {
                 ...(area === null ? [] : projectKeyLines(area.source.controls.keys.binds)),
               ].map((entry) => (
                 <div key={`${entry.keys}|${entry.does}`} className="contents">
-                  <dt className="font-mono">{entry.keys}</dt>
+                  <dt className="font-mono break-words">{entry.keys}</dt>
                   <dd>{entry.does}</dd>
                 </div>
               ))}

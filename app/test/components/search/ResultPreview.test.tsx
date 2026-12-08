@@ -14,7 +14,7 @@ import type { Json } from '@msm/core';
 import type { ExampleProject } from '@msm/plugin-api';
 import { libraryStarters } from '@msm/plugin-library';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   ResultPreview,
   type ResultPreviewHost,
@@ -74,6 +74,9 @@ const flowHit = (starter: string, answers?: Record<string, Json>, id = `flow:${s
     },
   );
 
+/** Answers that name the thing (the fake flows' words parameter), so the line is built. */
+const NAMED = { sword_name: 'Ruby Sword' };
+
 /** No `ns:path` id and none of Very easy's forbidden words in the text. */
 function expectNoIds(text: string): void {
   expect(text).not.toMatch(/\b[a-z0-9_.-]+:[a-z0-9_./-]+\b/);
@@ -108,9 +111,11 @@ describe('the wait and the cancel', () => {
       templates: [],
       examples: [],
     };
-    const view = show({ hit: flowHit('a'), host: host({ library }) });
+    const view = show({ hit: flowHit('a', NAMED), host: host({ library }) });
     await advance(100);
-    view.rerender(<ResultPreview webgl={false} hit={flowHit('b')} host={host({ library })} />);
+    view.rerender(
+      <ResultPreview webgl={false} hit={flowHit('b', NAMED)} host={host({ library })} />,
+    );
     await advance(100);
     expect(build).not.toHaveBeenCalled();
     await advance(50);
@@ -152,10 +157,12 @@ describe('the wait and the cancel', () => {
       templates: [],
       examples: [],
     };
-    const view = show({ hit: flowHit('slow'), host: host({ library }) });
+    const view = show({ hit: flowHit('slow', NAMED), host: host({ library }) });
     await advance(150);
     expect(pane().dataset.state).toBe('building');
-    view.rerender(<ResultPreview webgl={false} hit={flowHit('quick')} host={host({ library })} />);
+    view.rerender(
+      <ResultPreview webgl={false} hit={flowHit('quick', NAMED)} host={host({ library })} />,
+    );
     expect(pane().dataset.state).toBe('waiting');
     // The old build finishes now: it is never shown.
     slow.resolve(itemBundle('my_mod', 'Slow Gem'));
@@ -176,13 +183,13 @@ describe('the wait and the cancel', () => {
       templates: [],
       examples: [],
     };
-    const view = show({ hit: flowHit('broken'), host: host({ library }) });
+    const view = show({ hit: flowHit('broken', NAMED), host: host({ library }) });
     await advance(150);
     expect(pane().dataset.state).toBe('failed');
     expect(screen.getByTestId('search-preview-tile')).toBeTruthy();
     expect(screen.getByTestId('search-preview-failed').textContent).toContain('could not be made');
     cleanup();
-    show({ hit: flowHit('broken'), host: host({ library, mode: 'very-easy' }) });
+    show({ hit: flowHit('broken', NAMED), host: host({ library, mode: 'very-easy' }) });
     await advance(150);
     expect(screen.getByTestId('search-preview-failed').textContent).toBe(
       'The picture could not be made.',
@@ -195,7 +202,7 @@ describe('the wait and the cancel', () => {
     const onDrawn = vi.fn();
     let clock = 1000;
     show({
-      hit: flowHit('sword'),
+      hit: flowHit('sword', NAMED),
       host: host({ library: { starters: [fakeFlow('sword')], templates: [], examples: [] } }),
       now: () => clock,
       onDrawn,
@@ -251,7 +258,11 @@ describe('built in memory', () => {
     const example = fakeExample('example_gem');
     const all = { starters: [starter], templates: [], examples: [example] };
     show({
-      hit: previewHit('starter:kit', 'starter', 'Kit', { type: 'starter', starter: 'kit' }),
+      hit: previewHit('starter:kit', 'starter', 'Kit', {
+        type: 'starter',
+        starter: 'kit',
+        values: NAMED,
+      }),
       host: host({ library: all }),
     });
     await advance(150);
@@ -358,6 +369,12 @@ describe('the Showcase', () => {
       showcase: { deps: { registry: {} as never, plugins: [] }, playClips: true },
       ...extra,
     });
+
+  beforeAll(async () => {
+    // The still's likeness module is loaded with the first still; load it before the fake
+    // clock runs, so the first test's still does not wait on the module's transform.
+    await import('../../../src/renderer/src/showcase/still-likeness');
+  });
 
   beforeEach(() => {
     played.length = 0;

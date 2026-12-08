@@ -36,8 +36,8 @@ export function StatusBar({
   const toFix = thingsToFixWords(fixCounts(snapshot.problems, exportProblems).toFix);
   const project = snapshot.project;
   return (
-    <footer className="flex gap-4 border-t border-border bg-panel px-2 py-1 text-xs text-muted">
-      <span className="truncate" data-testid="status-mod-name">
+    <footer className="flex min-h-[28px] items-center gap-4 border-t border-border bg-panel px-2 py-0.5 text-xs text-muted">
+      <span className="min-w-0 truncate" data-testid="status-mod-name" title={project?.name}>
         {project === null ? 'No mod is open' : project.name}
       </span>
       {project !== null && <span>{snapshot.dirty ? 'Not saved yet' : 'Saved'}</span>}
@@ -55,7 +55,7 @@ export function StatusBar({
           {newer !== null && (
             <button
               type="button"
-              className="cursor-pointer rounded border border-accent px-1 text-xs text-accent hover:underline"
+              className="inline-flex min-h-[24px] cursor-pointer items-center rounded border border-accent px-1.5 text-xs text-accent hover:underline"
               aria-label={`Minecraft ${newer.mcVersion} is ready for this mod: see what changes`}
               data-testid="project-target-newer"
               onClick={newer.onOpen}

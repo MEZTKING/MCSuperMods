@@ -27,7 +27,7 @@ import {
 import { useMenuOpen } from './play/menu-open';
 import { PlayControls } from './play/PlayControls';
 import { useRowEntry } from './row-entry';
-import { buttonClass, iconButtonClass } from './ui/Button';
+import { compactButtonClass, iconButtonClass } from './ui/Button';
 import { Tip } from './ui/Tip';
 
 /** Props of {@link Toolbar}. */
@@ -537,7 +537,7 @@ function ToolMenu(props: {
           <RadixToolbar.Button
             ref={menu.trigger}
             type="button"
-            className={`${buttonClass} shrink-0`}
+            className={`${compactButtonClass} shrink-0`}
             data-testid={props.testId}
             aria-label={props.ariaLabel}
           >
@@ -583,7 +583,7 @@ function ToolButton(props: {
   const button = (
     <RadixToolbar.Button
       type="button"
-      className={`${buttonClass} shrink-0 ${props.className ?? ''}`}
+      className={`${show === 'icon' ? toolbarIconClass : `${compactButtonClass} shrink-0`} ${props.className ?? ''}`}
       disabled={disabled}
       data-testid={props.testId}
       aria-label={show === 'words' ? undefined : props.label}
@@ -610,6 +610,14 @@ function ToolButton(props: {
     </Tip>
   );
 }
+
+/**
+ * An icon-only toolbar button is 28 by 28 (ADR 0143 D7); a `wide` one is the compact height and
+ * grows with its words from 1,200 px.
+ */
+const toolbarIconClass =
+  'inline-flex size-[28px] shrink-0 items-center justify-center rounded-control border border-border-strong bg-panel ' +
+  'cursor-pointer hover:enabled:border-accent disabled:cursor-default disabled:opacity-50';
 
 /** A thin line between groups; it fills the row's height so every child shares one top. */
 const separator = (

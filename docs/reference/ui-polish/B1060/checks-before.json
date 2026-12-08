@@ -1,0 +1,2402 @@
+{
+  "home-with-mod": {
+    "1920x1080-dark": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 20,
+        "13": 15,
+        "14": 34,
+        "16": 9,
+        "18": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "home-with-mod-1920x1080-dark.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "box": [168, 21.5],
+            "text": "Prism Launcher not found",
+            "where": "play-chip"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 79,
+      "truncatedText": {
+        "count": 3,
+        "examples": [
+          {
+            "size": 12,
+            "text": "Prism Launcher not found",
+            "where": "play-chip span"
+          },
+          {
+            "size": 14,
+            "text": "Maple pressure plate from planks",
+            "where": "element-row-msm_sample_mod:maple_pressure_plate_from_planks"
+          },
+          {
+            "size": 14,
+            "text": "Ruby bricks slab from ruby bricks",
+            "where": "element-row-msm_sample_mod:ruby_bricks_slab_from_ruby_bricks"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "1920x1080-light": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 20,
+        "13": 15,
+        "14": 34,
+        "16": 9,
+        "18": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "home-with-mod-1920x1080-light.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "box": [168, 21.5],
+            "text": "Prism Launcher not found",
+            "where": "play-chip"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 79,
+      "truncatedText": {
+        "count": 3,
+        "examples": [
+          {
+            "size": 12,
+            "text": "Prism Launcher not found",
+            "where": "play-chip span"
+          },
+          {
+            "size": 14,
+            "text": "Maple pressure plate from planks",
+            "where": "element-row-msm_sample_mod:maple_pressure_plate_from_planks"
+          },
+          {
+            "size": 14,
+            "text": "Ruby bricks slab from ruby bricks",
+            "where": "element-row-msm_sample_mod:ruby_bricks_slab_from_ruby_bricks"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "2560x1440-dark": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 24,
+        "13": 22,
+        "14": 46,
+        "16": 16,
+        "18": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "home-with-mod-2560x1440-dark.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "box": [168, 21.5],
+            "text": "Prism Launcher not found",
+            "where": "play-chip"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 109,
+      "truncatedText": {
+        "count": 8,
+        "examples": [
+          {
+            "size": 12,
+            "text": "Prism Launcher not found",
+            "where": "play-chip span"
+          },
+          {
+            "size": 14,
+            "text": "Maple pressure plate from planks",
+            "where": "element-row-msm_sample_mod:maple_pressure_plate_from_planks"
+          },
+          {
+            "size": 14,
+            "text": "Ruby bricks slab from ruby bricks",
+            "where": "element-row-msm_sample_mod:ruby_bricks_slab_from_ruby_bricks"
+          },
+          {
+            "size": 14,
+            "text": "Ruby bricks slab from ruby bricks stonecutting",
+            "where": "element-row-msm_sample_mod:ruby_bricks_slab_from_ruby_bricks_stonecutting"
+          },
+          {
+            "size": 14,
+            "text": "Ruby bricks stairs from ruby bricks",
+            "where": "element-row-msm_sample_mod:ruby_bricks_stairs_from_ruby_bricks"
+          },
+          {
+            "size": 14,
+            "text": "Ruby bricks stairs from ruby bricks stonecutting",
+            "where": "element-row-msm_sample_mod:ruby_bricks_stairs_from_ruby_bricks_stonecutting"
+          },
+          {
+            "size": 14,
+            "text": "Ruby bricks wall from ruby bricks",
+            "where": "element-row-msm_sample_mod:ruby_bricks_wall_from_ruby_bricks"
+          },
+          {
+            "size": 14,
+            "text": "Ruby bricks wall from ruby bricks stonecutting",
+            "where": "element-row-msm_sample_mod:ruby_bricks_wall_from_ruby_bricks_stonecutting"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    },
+    "2560x1440-light": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 24,
+        "13": 22,
+        "14": 46,
+        "16": 16,
+        "18": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "home-with-mod-2560x1440-light.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "box": [168, 21.5],
+            "text": "Prism Launcher not found",
+            "where": "play-chip"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 109,
+      "truncatedText": {
+        "count": 8,
+        "examples": [
+          {
+            "size": 12,
+            "text": "Prism Launcher not found",
+            "where": "play-chip span"
+          },
+          {
+            "size": 14,
+            "text": "Maple pressure plate from planks",
+            "where": "element-row-msm_sample_mod:maple_pressure_plate_from_planks"
+          },
+          {
+            "size": 14,
+            "text": "Ruby bricks slab from ruby bricks",
+            "where": "element-row-msm_sample_mod:ruby_bricks_slab_from_ruby_bricks"
+          },
+          {
+            "size": 14,
+            "text": "Ruby bricks slab from ruby bricks stonecutting",
+            "where": "element-row-msm_sample_mod:ruby_bricks_slab_from_ruby_bricks_stonecutting"
+          },
+          {
+            "size": 14,
+            "text": "Ruby bricks stairs from ruby bricks",
+            "where": "element-row-msm_sample_mod:ruby_bricks_stairs_from_ruby_bricks"
+          },
+          {
+            "size": 14,
+            "text": "Ruby bricks stairs from ruby bricks stonecutting",
+            "where": "element-row-msm_sample_mod:ruby_bricks_stairs_from_ruby_bricks_stonecutting"
+          },
+          {
+            "size": 14,
+            "text": "Ruby bricks wall from ruby bricks",
+            "where": "element-row-msm_sample_mod:ruby_bricks_wall_from_ruby_bricks"
+          },
+          {
+            "size": 14,
+            "text": "Ruby bricks wall from ruby bricks stonecutting",
+            "where": "element-row-msm_sample_mod:ruby_bricks_wall_from_ruby_bricks_stonecutting"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    },
+    "focus": {
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      },
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "stops": 139,
+      "truncated": false
+    }
+  },
+  "search": {
+    "1920x1080-dark": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 35,
+        "13": 20,
+        "14": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "search-1920x1080-dark.png",
+      "scope": "search-dialog",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 4,
+        "examples": [
+          {
+            "box": [46.9, 21.5],
+            "text": "Make",
+            "where": "search-scope-make"
+          },
+          {
+            "box": [62.1, 21.5],
+            "text": "My mod",
+            "where": "search-scope-mine"
+          },
+          {
+            "box": [69.9, 21.5],
+            "text": "Minecraft",
+            "where": "search-scope-minecraft"
+          },
+          {
+            "box": [42.2, 21.5],
+            "text": "Help",
+            "where": "search-scope-help"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 56,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "1920x1080-light": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 35,
+        "13": 20,
+        "14": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "search-1920x1080-light.png",
+      "scope": "search-dialog",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 4,
+        "examples": [
+          {
+            "box": [46.9, 21.5],
+            "text": "Make",
+            "where": "search-scope-make"
+          },
+          {
+            "box": [62.1, 21.5],
+            "text": "My mod",
+            "where": "search-scope-mine"
+          },
+          {
+            "box": [69.9, 21.5],
+            "text": "Minecraft",
+            "where": "search-scope-minecraft"
+          },
+          {
+            "box": [42.2, 21.5],
+            "text": "Help",
+            "where": "search-scope-help"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 56,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "2560x1440-dark": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 36,
+        "13": 20,
+        "14": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "search-2560x1440-dark.png",
+      "scope": "search-dialog",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 4,
+        "examples": [
+          {
+            "box": [46.9, 21.5],
+            "text": "Make",
+            "where": "search-scope-make"
+          },
+          {
+            "box": [62.1, 21.5],
+            "text": "My mod",
+            "where": "search-scope-mine"
+          },
+          {
+            "box": [69.9, 21.5],
+            "text": "Minecraft",
+            "where": "search-scope-minecraft"
+          },
+          {
+            "box": [42.2, 21.5],
+            "text": "Help",
+            "where": "search-scope-help"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 57,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    },
+    "2560x1440-light": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 36,
+        "13": 20,
+        "14": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "search-2560x1440-light.png",
+      "scope": "search-dialog",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 4,
+        "examples": [
+          {
+            "box": [46.9, 21.5],
+            "text": "Make",
+            "where": "search-scope-make"
+          },
+          {
+            "box": [62.1, 21.5],
+            "text": "My mod",
+            "where": "search-scope-mine"
+          },
+          {
+            "box": [69.9, 21.5],
+            "text": "Minecraft",
+            "where": "search-scope-minecraft"
+          },
+          {
+            "box": [42.2, 21.5],
+            "text": "Help",
+            "where": "search-scope-help"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 57,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    }
+  },
+  "studio-block": {
+    "1920x1080-dark": {
+      "columns": {
+        "dock": 360,
+        "editor": 1280,
+        "form": 880,
+        "preview": 400
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 51,
+        "13": 33,
+        "14": 37,
+        "18": 1
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "note": "\"msm_examples:block/curio_block\"",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "where": "block-appearance li"
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "parts": {
+        "editor": {
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 16,
+            "13": 21,
+            "18": 1
+          },
+          "idText": {
+            "count": 1,
+            "examples": [
+              {
+                "note": "\"msm_examples:block/curio_block\"",
+                "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+                "where": "block-appearance li"
+              }
+            ]
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "scope": "main-area section",
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 3,
+            "examples": [
+              {
+                "box": [817, 23.5],
+                "text": "Simple blockLog or pillar (turns to the clicked face)Faces t",
+                "where": "block-type-picker"
+              },
+              {
+                "box": [852, 16],
+                "text": "Pick from pictures",
+                "where": "block-type-pictures summary"
+              },
+              {
+                "box": [13, 13],
+                "text": "",
+                "where": "block-waterlogged"
+              }
+            ]
+          },
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "textElements": 38,
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "viewport": [1920, 1080]
+        }
+      },
+      "picture": "studio-block-1920x1080-dark.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 4,
+        "examples": [
+          {
+            "box": [168, 21.5],
+            "text": "Prism Launcher not found",
+            "where": "play-chip"
+          },
+          {
+            "box": [817, 23.5],
+            "text": "Simple blockLog or pillar (turns to the clicked face)Faces t",
+            "where": "block-type-picker"
+          },
+          {
+            "box": [852, 16],
+            "text": "Pick from pictures",
+            "where": "block-type-pictures summary"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "block-waterlogged"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 122,
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "size": 12,
+            "text": "Prism Launcher not found",
+            "where": "play-chip span"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "1920x1080-light": {
+      "columns": {
+        "dock": 360,
+        "editor": 1280,
+        "form": 880,
+        "preview": 400
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 51,
+        "13": 33,
+        "14": 37,
+        "18": 1
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "note": "\"msm_examples:block/curio_block\"",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "where": "block-appearance li"
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "parts": {
+        "editor": {
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 16,
+            "13": 21,
+            "18": 1
+          },
+          "idText": {
+            "count": 1,
+            "examples": [
+              {
+                "note": "\"msm_examples:block/curio_block\"",
+                "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+                "where": "block-appearance li"
+              }
+            ]
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "scope": "main-area section",
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 3,
+            "examples": [
+              {
+                "box": [817, 23.5],
+                "text": "Simple blockLog or pillar (turns to the clicked face)Faces t",
+                "where": "block-type-picker"
+              },
+              {
+                "box": [852, 16],
+                "text": "Pick from pictures",
+                "where": "block-type-pictures summary"
+              },
+              {
+                "box": [13, 13],
+                "text": "",
+                "where": "block-waterlogged"
+              }
+            ]
+          },
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "textElements": 38,
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "viewport": [1920, 1080]
+        }
+      },
+      "picture": "studio-block-1920x1080-light.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 4,
+        "examples": [
+          {
+            "box": [168, 21.5],
+            "text": "Prism Launcher not found",
+            "where": "play-chip"
+          },
+          {
+            "box": [817, 23.5],
+            "text": "Simple blockLog or pillar (turns to the clicked face)Faces t",
+            "where": "block-type-picker"
+          },
+          {
+            "box": [852, 16],
+            "text": "Pick from pictures",
+            "where": "block-type-pictures summary"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "block-waterlogged"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 122,
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "size": 12,
+            "text": "Prism Launcher not found",
+            "where": "play-chip span"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "2560x1440-dark": {
+      "columns": {
+        "dock": 440,
+        "editor": 1840,
+        "form": 880,
+        "preview": 960
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 73,
+        "13": 41,
+        "14": 44,
+        "18": 1
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "note": "\"msm_examples:block/curio_block\"",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "where": "block-appearance li"
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "parts": {
+        "editor": {
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 28,
+            "13": 29,
+            "18": 1
+          },
+          "idText": {
+            "count": 1,
+            "examples": [
+              {
+                "note": "\"msm_examples:block/curio_block\"",
+                "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+                "where": "block-appearance li"
+              }
+            ]
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "scope": "main-area section",
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 7,
+            "examples": [
+              {
+                "box": [817, 23.5],
+                "text": "Simple blockLog or pillar (turns to the clicked face)Faces t",
+                "where": "block-type-picker"
+              },
+              {
+                "box": [852, 16],
+                "text": "Pick from pictures",
+                "where": "block-type-pictures summary"
+              },
+              {
+                "box": [13, 13],
+                "text": "",
+                "where": "block-waterlogged"
+              },
+              {
+                "box": [13, 13],
+                "text": "",
+                "where": "block-weathering-on"
+              },
+              {
+                "box": [80.5, 23.5],
+                "text": "(any)pickaxeaxeshovelhoe",
+                "where": "block-tool"
+              },
+              {
+                "box": [87.5, 23.5],
+                "text": "(none)woodstonecopperirondiamondgoldnetherite",
+                "where": "block-min-tier"
+              },
+              {
+                "box": [13, 13],
+                "text": "",
+                "where": "block-requires-tool"
+              }
+            ]
+          },
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "textElements": 58,
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "viewport": [2560, 1440]
+        }
+      },
+      "picture": "studio-block-2560x1440-dark.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 8,
+        "examples": [
+          {
+            "box": [168, 21.5],
+            "text": "Prism Launcher not found",
+            "where": "play-chip"
+          },
+          {
+            "box": [817, 23.5],
+            "text": "Simple blockLog or pillar (turns to the clicked face)Faces t",
+            "where": "block-type-picker"
+          },
+          {
+            "box": [852, 16],
+            "text": "Pick from pictures",
+            "where": "block-type-pictures summary"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "block-waterlogged"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "block-weathering-on"
+          },
+          {
+            "box": [80.5, 23.5],
+            "text": "(any)pickaxeaxeshovelhoe",
+            "where": "block-tool"
+          },
+          {
+            "box": [87.5, 23.5],
+            "text": "(none)woodstonecopperirondiamondgoldnetherite",
+            "where": "block-min-tier"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "block-requires-tool"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 159,
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "size": 12,
+            "text": "Prism Launcher not found",
+            "where": "play-chip span"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    },
+    "2560x1440-light": {
+      "columns": {
+        "dock": 440,
+        "editor": 1840,
+        "form": 880,
+        "preview": 960
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 73,
+        "13": 41,
+        "14": 44,
+        "18": 1
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "note": "\"msm_examples:block/curio_block\"",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "where": "block-appearance li"
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "parts": {
+        "editor": {
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 28,
+            "13": 29,
+            "18": 1
+          },
+          "idText": {
+            "count": 1,
+            "examples": [
+              {
+                "note": "\"msm_examples:block/curio_block\"",
+                "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+                "where": "block-appearance li"
+              }
+            ]
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "scope": "main-area section",
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 7,
+            "examples": [
+              {
+                "box": [817, 23.5],
+                "text": "Simple blockLog or pillar (turns to the clicked face)Faces t",
+                "where": "block-type-picker"
+              },
+              {
+                "box": [852, 16],
+                "text": "Pick from pictures",
+                "where": "block-type-pictures summary"
+              },
+              {
+                "box": [13, 13],
+                "text": "",
+                "where": "block-waterlogged"
+              },
+              {
+                "box": [13, 13],
+                "text": "",
+                "where": "block-weathering-on"
+              },
+              {
+                "box": [80.5, 23.5],
+                "text": "(any)pickaxeaxeshovelhoe",
+                "where": "block-tool"
+              },
+              {
+                "box": [87.5, 23.5],
+                "text": "(none)woodstonecopperirondiamondgoldnetherite",
+                "where": "block-min-tier"
+              },
+              {
+                "box": [13, 13],
+                "text": "",
+                "where": "block-requires-tool"
+              }
+            ]
+          },
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "textElements": 58,
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "viewport": [2560, 1440]
+        }
+      },
+      "picture": "studio-block-2560x1440-light.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 8,
+        "examples": [
+          {
+            "box": [168, 21.5],
+            "text": "Prism Launcher not found",
+            "where": "play-chip"
+          },
+          {
+            "box": [817, 23.5],
+            "text": "Simple blockLog or pillar (turns to the clicked face)Faces t",
+            "where": "block-type-picker"
+          },
+          {
+            "box": [852, 16],
+            "text": "Pick from pictures",
+            "where": "block-type-pictures summary"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "block-waterlogged"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "block-weathering-on"
+          },
+          {
+            "box": [80.5, 23.5],
+            "text": "(any)pickaxeaxeshovelhoe",
+            "where": "block-tool"
+          },
+          {
+            "box": [87.5, 23.5],
+            "text": "(none)woodstonecopperirondiamondgoldnetherite",
+            "where": "block-min-tier"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "block-requires-tool"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 159,
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "size": 12,
+            "text": "Prism Launcher not found",
+            "where": "play-chip span"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    },
+    "focus": {
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      },
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "stops": 87,
+      "truncated": true
+    }
+  },
+  "tryit": {
+    "1920x1080-dark": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "13": 46
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "tryit-1920x1080-dark.png",
+      "scope": "tryit-picker",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 33,
+        "examples": [
+          {
+            "box": [16, 16],
+            "text": "Close",
+            "where": "tryit-picker-close"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Coarse Dirt",
+            "where": "tryit-picker-item-minecraft:coarse_dirt"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Moss Block",
+            "where": "tryit-picker-item-minecraft:moss_block"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Mossy Cobblestone",
+            "where": "tryit-picker-item-minecraft:mossy_cobblestone"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Mossy Stone Bricks",
+            "where": "tryit-picker-item-minecraft:mossy_stone_bricks"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Mud",
+            "where": "tryit-picker-item-minecraft:mud"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Iron Axe",
+            "where": "tryit-picker-item-minecraft:iron_axe"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Iron Shovel",
+            "where": "tryit-picker-item-minecraft:iron_shovel"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Iron Hoe",
+            "where": "tryit-picker-item-minecraft:iron_hoe"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Lever",
+            "where": "tryit-picker-item-minecraft:lever"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Stone Button",
+            "where": "tryit-picker-item-minecraft:stone_button"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Oak Button",
+            "where": "tryit-picker-item-minecraft:oak_button"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Stone Pressure Plate",
+            "where": "tryit-picker-item-minecraft:stone_pressure_plate"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Oak Pressure Plate",
+            "where": "tryit-picker-item-minecraft:oak_pressure_plate"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Light Weighted Pressure Plate",
+            "where": "tryit-picker-item-minecraft:light_weighted_pressure_plate"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Heavy Weighted Pressure Plate",
+            "where": "tryit-picker-item-minecraft:heavy_weighted_pressure_plate"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Redstone Dust",
+            "where": "tryit-picker-item-minecraft:redstone_wire"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Redstone Torch",
+            "where": "tryit-picker-item-minecraft:redstone_torch"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Block of Redstone",
+            "where": "tryit-picker-item-minecraft:redstone_block"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Redstone Repeater",
+            "where": "tryit-picker-item-minecraft:repeater"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 46,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "1920x1080-light": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "13": 46
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "tryit-1920x1080-light.png",
+      "scope": "tryit-picker",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 33,
+        "examples": [
+          {
+            "box": [16, 16],
+            "text": "Close",
+            "where": "tryit-picker-close"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Coarse Dirt",
+            "where": "tryit-picker-item-minecraft:coarse_dirt"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Moss Block",
+            "where": "tryit-picker-item-minecraft:moss_block"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Mossy Cobblestone",
+            "where": "tryit-picker-item-minecraft:mossy_cobblestone"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Mossy Stone Bricks",
+            "where": "tryit-picker-item-minecraft:mossy_stone_bricks"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Mud",
+            "where": "tryit-picker-item-minecraft:mud"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Iron Axe",
+            "where": "tryit-picker-item-minecraft:iron_axe"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Iron Shovel",
+            "where": "tryit-picker-item-minecraft:iron_shovel"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Iron Hoe",
+            "where": "tryit-picker-item-minecraft:iron_hoe"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Lever",
+            "where": "tryit-picker-item-minecraft:lever"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Stone Button",
+            "where": "tryit-picker-item-minecraft:stone_button"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Oak Button",
+            "where": "tryit-picker-item-minecraft:oak_button"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Stone Pressure Plate",
+            "where": "tryit-picker-item-minecraft:stone_pressure_plate"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Oak Pressure Plate",
+            "where": "tryit-picker-item-minecraft:oak_pressure_plate"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Light Weighted Pressure Plate",
+            "where": "tryit-picker-item-minecraft:light_weighted_pressure_plate"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Heavy Weighted Pressure Plate",
+            "where": "tryit-picker-item-minecraft:heavy_weighted_pressure_plate"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Redstone Dust",
+            "where": "tryit-picker-item-minecraft:redstone_wire"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Redstone Torch",
+            "where": "tryit-picker-item-minecraft:redstone_torch"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Block of Redstone",
+            "where": "tryit-picker-item-minecraft:redstone_block"
+          },
+          {
+            "box": [489.8, 23.5],
+            "text": "Redstone Repeater",
+            "where": "tryit-picker-item-minecraft:repeater"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 46,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "2560x1440-dark": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "13": 61
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "tryit-2560x1440-dark.png",
+      "scope": "tryit-picker",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 46,
+        "examples": [
+          {
+            "box": [16, 16],
+            "text": "Close",
+            "where": "tryit-picker-close"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Coarse Dirt",
+            "where": "tryit-picker-item-minecraft:coarse_dirt"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Moss Block",
+            "where": "tryit-picker-item-minecraft:moss_block"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Mossy Cobblestone",
+            "where": "tryit-picker-item-minecraft:mossy_cobblestone"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Mossy Stone Bricks",
+            "where": "tryit-picker-item-minecraft:mossy_stone_bricks"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Mud",
+            "where": "tryit-picker-item-minecraft:mud"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Iron Axe",
+            "where": "tryit-picker-item-minecraft:iron_axe"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Iron Shovel",
+            "where": "tryit-picker-item-minecraft:iron_shovel"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Iron Hoe",
+            "where": "tryit-picker-item-minecraft:iron_hoe"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Lever",
+            "where": "tryit-picker-item-minecraft:lever"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Stone Button",
+            "where": "tryit-picker-item-minecraft:stone_button"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Oak Button",
+            "where": "tryit-picker-item-minecraft:oak_button"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Stone Pressure Plate",
+            "where": "tryit-picker-item-minecraft:stone_pressure_plate"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Oak Pressure Plate",
+            "where": "tryit-picker-item-minecraft:oak_pressure_plate"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Light Weighted Pressure Plate",
+            "where": "tryit-picker-item-minecraft:light_weighted_pressure_plate"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Heavy Weighted Pressure Plate",
+            "where": "tryit-picker-item-minecraft:heavy_weighted_pressure_plate"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Redstone Dust",
+            "where": "tryit-picker-item-minecraft:redstone_wire"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Redstone Torch",
+            "where": "tryit-picker-item-minecraft:redstone_torch"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Block of Redstone",
+            "where": "tryit-picker-item-minecraft:redstone_block"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Redstone Repeater",
+            "where": "tryit-picker-item-minecraft:repeater"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 61,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    },
+    "2560x1440-light": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "13": 61
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "tryit-2560x1440-light.png",
+      "scope": "tryit-picker",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 46,
+        "examples": [
+          {
+            "box": [16, 16],
+            "text": "Close",
+            "where": "tryit-picker-close"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Coarse Dirt",
+            "where": "tryit-picker-item-minecraft:coarse_dirt"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Moss Block",
+            "where": "tryit-picker-item-minecraft:moss_block"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Mossy Cobblestone",
+            "where": "tryit-picker-item-minecraft:mossy_cobblestone"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Mossy Stone Bricks",
+            "where": "tryit-picker-item-minecraft:mossy_stone_bricks"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Mud",
+            "where": "tryit-picker-item-minecraft:mud"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Iron Axe",
+            "where": "tryit-picker-item-minecraft:iron_axe"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Iron Shovel",
+            "where": "tryit-picker-item-minecraft:iron_shovel"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Iron Hoe",
+            "where": "tryit-picker-item-minecraft:iron_hoe"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Lever",
+            "where": "tryit-picker-item-minecraft:lever"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Stone Button",
+            "where": "tryit-picker-item-minecraft:stone_button"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Oak Button",
+            "where": "tryit-picker-item-minecraft:oak_button"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Stone Pressure Plate",
+            "where": "tryit-picker-item-minecraft:stone_pressure_plate"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Oak Pressure Plate",
+            "where": "tryit-picker-item-minecraft:oak_pressure_plate"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Light Weighted Pressure Plate",
+            "where": "tryit-picker-item-minecraft:light_weighted_pressure_plate"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Heavy Weighted Pressure Plate",
+            "where": "tryit-picker-item-minecraft:heavy_weighted_pressure_plate"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Redstone Dust",
+            "where": "tryit-picker-item-minecraft:redstone_wire"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Redstone Torch",
+            "where": "tryit-picker-item-minecraft:redstone_torch"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Block of Redstone",
+            "where": "tryit-picker-item-minecraft:redstone_block"
+          },
+          {
+            "box": [777.3, 23.5],
+            "text": "Redstone Repeater",
+            "where": "tryit-picker-item-minecraft:repeater"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 61,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    }
+  },
+  "tryit-scene": {
+    "1920x1080-dark": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 50,
+        "13": 29,
+        "14": 15,
+        "16": 1
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "note": "msm_examples:msm_games",
+            "text": "Modified storage msm_examples:msm_games",
+            "where": "tryit-log-line span"
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 1,
+        "examples": [
+          {
+            "colours": "#ffffff over a picture",
+            "ratio": 1,
+            "size": 16,
+            "text": "+",
+            "where": "tryit-canvas span"
+          }
+        ]
+      },
+      "pageOverflowX": 0,
+      "picture": "tryit-scene-1920x1080-dark.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 1,
+        "examples": [
+          {
+            "box": [222, 231],
+            "note": "content 231 px in 222 px",
+            "text": "Your game",
+            "where": "tryit-games"
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 7,
+        "examples": [
+          {
+            "box": [168, 21.5],
+            "text": "Prism Launcher not found",
+            "where": "play-chip"
+          },
+          {
+            "box": [197, 19],
+            "text": "Try it\u2019s own (anything breaks)SurvivalCreativeAdventureSpect",
+            "where": "tryit-games-mode"
+          },
+          {
+            "box": [77, 19],
+            "text": "No teamBlueRed",
+            "where": "tryit-games-team"
+          },
+          {
+            "box": [74, 20],
+            "text": "0.25\u00d70.5\u00d7Normal2\u00d74\u00d78\u00d7",
+            "where": "tryit-clock-speed"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "tryit-smaller"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "tryit-always"
+          },
+          {
+            "box": [208, 18],
+            "text": "Keys",
+            "where": "tryit-keys summary"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 95,
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "size": 12,
+            "text": "Prism Launcher not found",
+            "where": "play-chip span"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "1920x1080-light": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 50,
+        "13": 29,
+        "14": 15,
+        "16": 1
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "note": "msm_examples:msm_games",
+            "text": "Modified storage msm_examples:msm_games",
+            "where": "tryit-log-line span"
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 1,
+        "examples": [
+          {
+            "colours": "#ffffff over a picture",
+            "ratio": 1,
+            "size": 16,
+            "text": "+",
+            "where": "tryit-canvas span"
+          }
+        ]
+      },
+      "pageOverflowX": 0,
+      "picture": "tryit-scene-1920x1080-light.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 1,
+        "examples": [
+          {
+            "box": [222, 231],
+            "note": "content 231 px in 222 px",
+            "text": "Your game",
+            "where": "tryit-games"
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 7,
+        "examples": [
+          {
+            "box": [168, 21.5],
+            "text": "Prism Launcher not found",
+            "where": "play-chip"
+          },
+          {
+            "box": [197, 19],
+            "text": "Try it\u2019s own (anything breaks)SurvivalCreativeAdventureSpect",
+            "where": "tryit-games-mode"
+          },
+          {
+            "box": [77, 19],
+            "text": "No teamBlueRed",
+            "where": "tryit-games-team"
+          },
+          {
+            "box": [74, 20],
+            "text": "0.25\u00d70.5\u00d7Normal2\u00d74\u00d78\u00d7",
+            "where": "tryit-clock-speed"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "tryit-smaller"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "tryit-always"
+          },
+          {
+            "box": [208, 18],
+            "text": "Keys",
+            "where": "tryit-keys summary"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 95,
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "size": 12,
+            "text": "Prism Launcher not found",
+            "where": "play-chip span"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "2560x1440-dark": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 60,
+        "13": 29,
+        "14": 15,
+        "16": 1
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "note": "msm_examples:msm_games",
+            "text": "Modified storage msm_examples:msm_games",
+            "where": "tryit-log-line span"
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 1,
+        "examples": [
+          {
+            "colours": "#ffffff over a picture",
+            "ratio": 1,
+            "size": 16,
+            "text": "+",
+            "where": "tryit-canvas span"
+          }
+        ]
+      },
+      "pageOverflowX": 0,
+      "picture": "tryit-scene-2560x1440-dark.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 1,
+        "examples": [
+          {
+            "box": [222, 231],
+            "note": "content 231 px in 222 px",
+            "text": "Your game",
+            "where": "tryit-games"
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 7,
+        "examples": [
+          {
+            "box": [168, 21.5],
+            "text": "Prism Launcher not found",
+            "where": "play-chip"
+          },
+          {
+            "box": [197, 19],
+            "text": "Try it\u2019s own (anything breaks)SurvivalCreativeAdventureSpect",
+            "where": "tryit-games-mode"
+          },
+          {
+            "box": [77, 19],
+            "text": "No teamBlueRed",
+            "where": "tryit-games-team"
+          },
+          {
+            "box": [74, 20],
+            "text": "0.25\u00d70.5\u00d7Normal2\u00d74\u00d78\u00d7",
+            "where": "tryit-clock-speed"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "tryit-smaller"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "tryit-always"
+          },
+          {
+            "box": [208, 18],
+            "text": "Keys",
+            "where": "tryit-keys summary"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 105,
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "size": 12,
+            "text": "Prism Launcher not found",
+            "where": "play-chip span"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    },
+    "2560x1440-light": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 60,
+        "13": 29,
+        "14": 15,
+        "16": 1
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "note": "msm_examples:msm_games",
+            "text": "Modified storage msm_examples:msm_games",
+            "where": "tryit-log-line span"
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 1,
+        "examples": [
+          {
+            "colours": "#ffffff over a picture",
+            "ratio": 1,
+            "size": 16,
+            "text": "+",
+            "where": "tryit-canvas span"
+          }
+        ]
+      },
+      "pageOverflowX": 0,
+      "picture": "tryit-scene-2560x1440-light.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 1,
+        "examples": [
+          {
+            "box": [222, 231],
+            "note": "content 231 px in 222 px",
+            "text": "Your game",
+            "where": "tryit-games"
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 7,
+        "examples": [
+          {
+            "box": [168, 21.5],
+            "text": "Prism Launcher not found",
+            "where": "play-chip"
+          },
+          {
+            "box": [197, 19],
+            "text": "Try it\u2019s own (anything breaks)SurvivalCreativeAdventureSpect",
+            "where": "tryit-games-mode"
+          },
+          {
+            "box": [77, 19],
+            "text": "No teamBlueRed",
+            "where": "tryit-games-team"
+          },
+          {
+            "box": [74, 20],
+            "text": "0.25\u00d70.5\u00d7Normal2\u00d74\u00d78\u00d7",
+            "where": "tryit-clock-speed"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "tryit-smaller"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "tryit-always"
+          },
+          {
+            "box": [208, 18],
+            "text": "Keys",
+            "where": "tryit-keys summary"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 105,
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "size": 12,
+            "text": "Prism Launcher not found",
+            "where": "play-chip span"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    }
+  }
+}

@@ -7,7 +7,12 @@
  *   last changed (a new entry or new understood answers restart the wait), so a fast move down
  *   the list builds nothing; a build still running when the selection moves is dropped (its
  *   result is never shown).
- * - A flow, starter, example or template is built in memory with the understood answers
+ * - A flow or starter line shows its own card still (ADR 0143 D27: `FLOW_CARDS`' look, drawn as
+ *   Home's cards draw it; its source picture where it has none), never another thing's picture,
+ *   unless the understood answers name the thing (a name of the user's, "a blue sword called
+ *   Frost"): only then is it built, so the picture never carries the flow's default name (the
+ *   Weapon flow's "Ruby Spear" under the line "Weapon: Sword.").
+ * - An example or template, or a flow whose answers name the thing, is built in memory with the understood answers
  *   (`preview-bundle.ts`) and drawn by the Creator's `CreatorPreview` over the bundle laid over
  *   the mod (`bundlePreviewProject`, read, not changed), with the line "Makes …" as Surprise me
  *   words it. Without WebGL the Creator's own fallbacks draw (textures as flat pictures). In Very
@@ -24,7 +29,7 @@
  * Reduced motion is read here (the panel does not pass its own on): the prop, else the system's
  * `prefers-reduced-motion`. Test ids: `search-result-preview` (with `data-preview-type` and
  * `data-state`: `waiting`, `building`, `drawn` or `failed`), `search-preview-tile`,
- * `search-preview-makes`, `search-preview-creator` (with `data-ms`: the build's time),
+ * `search-preview-look` (with `data-of`: the flow), `search-preview-makes`, `search-preview-creator` (with `data-ms`: the build's time),
  * `search-preview-failed`, `search-preview-showcase`, `search-preview-still`,
  * `search-preview-play`, `search-preview-clip`, `search-preview-no-webgl`,
  * `search-preview-element`, `search-preview-asset`, `search-preview-vanilla`,
@@ -279,7 +284,8 @@ interface BodyProps {
 function PreviewBody(body: BodyProps) {
   const { hit, descriptor, host, onState } = body;
   const mode = host.mode;
-  const built = isBuilt(descriptor) && hit.entry.available;
+  const ownCard = ownCardOf(descriptor, hit, host);
+  const built = isBuilt(descriptor) && hit.entry.available && ownCard === null;
   useEffect(() => {
     if (!built) onState('drawn');
     // Once per mount: the body is keyed by the selection.
@@ -294,6 +300,7 @@ function PreviewBody(body: BodyProps) {
       </>
     );
   }
+  if (ownCard !== null) return <OwnCardBody hit={hit} mode={mode} flowId={ownCard} />;
   if (built && isBuilt(descriptor)) return <BuiltBody {...body} descriptor={descriptor} />;
   switch (descriptor.type) {
     case 'showcase':
@@ -320,6 +327,87 @@ function TextBody({ hit, mode }: { hit: SearchHit; mode: SearchMode }) {
   return (
     <>
       <PlainTile hit={hit} mode={mode} />
+      {hit.entry.sentence !== undefined && hit.entry.sentence !== '' && (
+        <Line mode={mode} testId="search-preview-text" text={hit.entry.sentence} />
+      )}
+    </>
+  );
+}
+
+// A flow's own card still ------------------------------------------------------------------
+
+/**
+ * The flow or starter whose own card still a line shows (ADR 0143 D27), or `null` to build it:
+ * a flow or starter line whose understood answers set none of its words parameters (a name).
+ */
+export function ownCardOf(
+  descriptor: SearchPreviewDescriptor,
+  hit: SearchHit,
+  host: Pick<ResultPreviewHost, 'library'>,
+): string | null {
+  if (descriptor.type !== 'flow' && descriptor.type !== 'starter') return null;
+  const starter = host.library.starters.find((entry) => entry.id === descriptor.starter);
+  if (starter === undefined) return null;
+  const given = { ...(descriptor.values ?? {}), ...(hit.answers ?? {}) };
+  const named = (starter.parameters ?? []).some(
+    (parameter) => parameter.type === 'string' && given[parameter.id] !== undefined,
+  );
+  return named ? null : starter.id;
+}
+
+/**
+ * A flow's card picture as a data URL (its look in `FLOW_CARDS`, drawn by the library as Home's
+ * cards draw theirs), or `null` when it has none. Both modules are loaded on first use.
+ */
+async function ownCardStill(flowId: string): Promise<string | null> {
+  const [{ FLOW_CARDS }, library] = await Promise.all([
+    import('../showcase/flow-clips'),
+    import('@msm/plugin-library'),
+  ]);
+  const look = FLOW_CARDS[flowId]?.picture;
+  if (look === undefined) return null;
+  // Blockloom's core is fetched on the first picture (B954).
+  await library.loadArt();
+  return pngDataUrl(await library.artLookPng(look));
+}
+
+/** A flow's or starter's own card still, its source picture until drawn or where it has none. */
+function OwnCardBody({ hit, mode, flowId }: { hit: SearchHit; mode: SearchMode; flowId: string }) {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    ownCardStill(flowId).then(
+      (made) => {
+        if (live) setUrl(made);
+      },
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, [flowId]);
+  return (
+    <>
+      <div
+        aria-hidden="true"
+        className={`${pictureBox} text-muted`}
+        data-testid="search-preview-look"
+        data-of={flowId}
+        data-drawn={url !== null || undefined}
+      >
+        {url === null ? (
+          <span className="scale-[2.5]">
+            <SourceIcon picture={sourceOf(hit.entry, mode).picture} />
+          </span>
+        ) : (
+          <img
+            src={url}
+            alt=""
+            decoding="async"
+            className="block h-full w-auto [image-rendering:pixelated]"
+          />
+        )}
+      </div>
       {hit.entry.sentence !== undefined && hit.entry.sentence !== '' && (
         <Line mode={mode} testId="search-preview-text" text={hit.entry.sentence} />
       )}

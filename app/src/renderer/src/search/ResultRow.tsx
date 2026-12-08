@@ -93,7 +93,7 @@ export function ResultRow({
       data-testid={`search-row-${hit.entry.id}`}
       data-source={hit.entry.source}
       data-active={active || undefined}
-      className={`flex cursor-pointer items-start gap-2 rounded px-2 py-1.5 text-sm ${
+      className={`flex cursor-pointer items-start gap-3 rounded px-2 py-1.5 text-base ${
         motion ? 'transition-colors duration-100' : ''
       } ${active ? 'bg-bg outline outline-1 outline-accent' : ''} ${
         unavailable ? 'opacity-60' : ''
@@ -107,7 +107,7 @@ export function ResultRow({
         if (!active) onHover();
       }}
     >
-      <span className="mt-0.5 flex w-20 shrink-0 items-center gap-1 text-muted text-xs">
+      <span className="mt-0.5 flex w-24 shrink-0 items-center gap-1 text-muted text-sm">
         <SourceIcon picture={text.source.picture} />
         <span>{text.source.word}</span>
       </span>
@@ -121,7 +121,7 @@ export function ResultRow({
           )}
         </span>
         {text.detail !== null && (
-          <span className="flex flex-wrap items-center gap-1 break-words text-muted text-xs">
+          <span className="flex flex-wrap items-center gap-1 break-words text-muted text-sm">
             {text.answers
               .filter((answer) => answer.swatch !== undefined)
               .map((answer) => (

@@ -153,7 +153,7 @@ export function PlayControls() {
       <span className="truncate">{words}</span>
     </>
   );
-  const chipClass = `inline-flex max-w-48 items-center gap-1.5 self-center rounded-full border px-2 py-0.5 text-xs whitespace-nowrap ${chip === null ? 'border-border text-muted' : CHIP_CLASS[chip]}`;
+  const chipClass = `inline-flex min-h-[24px] max-w-64 items-center gap-1.5 self-center rounded-full border px-2.5 text-xs whitespace-nowrap ${chip === null ? 'border-border text-muted' : CHIP_CLASS[chip]}`;
 
   return (
     <div

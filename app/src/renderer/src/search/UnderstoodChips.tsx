@@ -99,7 +99,7 @@ export function UnderstoodChips({ understood, mode, onRemove }: UnderstoodChipsP
         key={`${chip.kind}-${chip.text}-${index}`}
         data-testid="search-chip"
         data-kind={chip.kind}
-        className="inline-flex items-center gap-1 rounded-full border border-border bg-bg px-2 py-0.5 text-xs"
+        className="inline-flex min-h-[28px] items-center gap-1 rounded-full border border-border bg-bg pl-3 pr-1 text-sm"
       >
         {shown.struck ? <s>{shown.text}</s> : <span>{shown.text}</span>}
         <button
@@ -107,7 +107,7 @@ export function UnderstoodChips({ understood, mode, onRemove }: UnderstoodChipsP
           aria-label={shown.removeLabel}
           title={shown.removeLabel}
           data-testid="search-chip-remove"
-          className="rounded px-1 text-muted hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+          className="inline-flex size-[24px] items-center justify-center rounded-full text-muted hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
           onClick={() => onRemove(chip)}
         >
           <span aria-hidden="true">×</span>

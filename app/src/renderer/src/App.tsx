@@ -6112,10 +6112,11 @@ export function App({
                   <Dialog.Portal>
                     <Dialog.Overlay className="fixed inset-0 z-40 bg-black/30" />
                     <DialogContent
+                      size="large"
                       aria-describedby={undefined}
                       data-testid="search-dialog"
                       data-door={searchDoor.door}
-                      className="fixed top-[6vh] left-1/2 z-50 flex max-h-[88vh] w-[min(96vw,1040px)] -translate-x-1/2 flex-col overflow-auto rounded-md border border-border bg-panel p-3 text-text shadow-lg"
+                      className="fixed top-[6vh] left-1/2 z-50 flex -translate-x-1/2 flex-col overflow-auto rounded-md border border-border bg-panel p-3 text-text shadow-lg"
                       onCloseAutoFocus={(event) => {
                         // Focus goes back where it was when the search opened (ADR 0124 D11),
                         // unless a result's action already moved it into what it opened (the

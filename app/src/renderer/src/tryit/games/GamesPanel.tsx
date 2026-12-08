@@ -69,6 +69,13 @@ export function sidebarNumber(
 }
 
 /** The games looks; see the module comment. */
+/**
+ * The scoreboard, boss bars and action bar sit on a dark scrim over the scene (ADR 0143 D4), so
+ * the game's white and red text reads on any sky; black at 85 % keeps the red score at 4.5:1 or
+ * better even over a white scene.
+ */
+const SCRIM = 'bg-black/85';
+
 export default function GamesPanel(props: GamesPanelProps) {
   const { source, project, onChanged } = props;
   const games = useMemo(() => gamesProjectOf(project), [project]);
@@ -97,7 +104,7 @@ export default function GamesPanel(props: GamesPanelProps) {
         >
           {bars.map((timer) => (
             <div key={timer.id} data-testid="tryit-games-bossbar" className="text-center">
-              <span className="text-xs text-white [text-shadow:1px_1px_0_#000]">{timer.name}</span>
+              <span className={`px-1 text-xs text-white ${SCRIM}`}>{timer.name}</span>
               <div className="h-1.5 w-full bg-black/60" aria-hidden>
                 <div
                   className="h-full"
@@ -114,7 +121,7 @@ export default function GamesPanel(props: GamesPanelProps) {
       {actionBar !== undefined && (
         <p
           data-testid="tryit-games-actionbar"
-          className="pointer-events-none absolute bottom-16 left-1/2 z-10 -translate-x-1/2 text-sm text-white [text-shadow:1px_1px_0_#000]"
+          className={`pointer-events-none absolute bottom-16 left-1/2 z-10 -translate-x-1/2 px-1.5 text-sm text-white ${SCRIM}`}
         >
           {actionBar.text}
         </p>
@@ -122,7 +129,7 @@ export default function GamesPanel(props: GamesPanelProps) {
       {status.sidebar !== null && (
         <div
           data-testid="tryit-games-sidebar"
-          className="pointer-events-none absolute top-1/2 right-2 z-10 min-w-32 -translate-y-1/2 bg-black/40 px-1 text-xs text-white"
+          className={`pointer-events-none absolute top-1/2 right-2 z-10 min-w-32 -translate-y-1/2 px-1.5 py-0.5 text-xs text-white ${SCRIM}`}
         >
           <p className="text-center">{status.sidebar.title}</p>
           {status.sidebar.rows.map((row) => (
@@ -146,15 +153,15 @@ export default function GamesPanel(props: GamesPanelProps) {
       <section
         aria-label="Your game"
         data-testid="tryit-games"
-        className="absolute top-2 right-2 z-20 flex max-h-[45%] w-64 flex-col gap-1 overflow-auto rounded border border-border bg-panel/95 p-2 text-xs shadow"
+        className="absolute top-2 right-2 z-20 flex max-h-[45%] w-64 min-w-0 flex-col gap-1 overflow-y-auto overflow-x-hidden break-words rounded border border-border bg-panel p-2 text-xs shadow"
         onMouseDown={(event) => event.stopPropagation()}
       >
         <h3 className="font-medium">Your game</h3>
-        <label className="flex items-center gap-1">
-          Play as
+        <label className="flex items-center gap-1.5">
+          <span className="shrink-0">Play as</span>
           <select
             data-testid="tryit-games-mode"
-            className="rounded border border-border bg-bg px-1"
+            className="min-h-[28px] min-w-0 flex-1 rounded border border-border bg-bg px-1"
             value={status.gameMode ?? ''}
             onChange={(event) => {
               const value = event.target.value;
@@ -174,11 +181,11 @@ export default function GamesPanel(props: GamesPanelProps) {
           <p className="text-muted">Adventure: blocks do not break.</p>
         )}
         {status.teams.length > 0 && (
-          <label className="flex items-center gap-1">
-            Your team
+          <label className="flex items-center gap-1.5">
+            <span className="shrink-0">Your team</span>
             <select
               data-testid="tryit-games-team"
-              className="rounded border border-border bg-bg px-1"
+              className="min-h-[28px] min-w-0 flex-1 rounded border border-border bg-bg px-1"
               value={status.team?.id ?? ''}
               onChange={(event) => {
                 source.games.setTeam(event.target.value === '' ? null : event.target.value);

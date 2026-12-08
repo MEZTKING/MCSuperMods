@@ -36,7 +36,7 @@ export function StatusToast() {
           {message.action !== undefined && (
             <Toast.Action
               altText={message.action.label}
-              className="shrink-0 rounded border border-border px-2 py-0.5 text-sm hover:bg-bg"
+              className="inline-flex min-h-[28px] shrink-0 items-center rounded border border-border-strong px-2 text-sm hover:bg-bg"
               data-testid="status-toast-action"
               onClick={message.action.run}
             >
