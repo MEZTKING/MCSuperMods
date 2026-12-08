@@ -1,0 +1,2 @@
+{"schemaVersion": 1, "id": "b900spike", "version": "0.0.2", "name": "B900 tracer with B1076 additions (throwaway)", "environment": "*",
+ "entrypoints": {"main": ["b900.B900Spike"]}, "mixins": ["b900spike.mixins.json"], "depends": {"fabricloader": "*", "fabric-api": "*"}}

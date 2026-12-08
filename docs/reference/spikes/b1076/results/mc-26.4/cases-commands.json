@@ -1,0 +1,415 @@
+{
+ "about": "B1076 cases of the subject \"commands\" in the parity fixture's case format 1 (fixtures/redstone-parity/README.md), from spike-src/cases.py; group \"B1076\". `variants` (when present) names the [place, turn] runs the tracer made; `measured` is this target's result over those runs.",
+ "cases": [
+  {
+   "build": [
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      2,
+      0,
+      0
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      1,
+      1,
+      0
+     ],
+     "minecraft:redstone_torch"
+    ],
+    [
+     [
+      0,
+      0,
+      1
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      1,
+      0,
+      1
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      1,
+      0,
+      4
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      2,
+      0,
+      4
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      1,
+      1,
+      4
+     ],
+     "minecraft:redstone_torch"
+    ],
+    [
+     [
+      0,
+      0,
+      5
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      1,
+      0,
+      5
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      1,
+      0,
+      8
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      2,
+      0,
+      8
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      1,
+      1,
+      8
+     ],
+     "minecraft:redstone_torch"
+    ],
+    [
+     [
+      0,
+      0,
+      9
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      1,
+      0,
+      9
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      1,
+      0,
+      12
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      2,
+      0,
+      12
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      1,
+      1,
+      12
+     ],
+     "minecraft:redstone_torch"
+    ],
+    [
+     [
+      0,
+      0,
+      13
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      1,
+      0,
+      13
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      0,
+      0,
+      8
+     ],
+     "minecraft:lever[face=wall,facing=west]"
+    ],
+    [
+     [
+      0,
+      0,
+      12
+     ],
+     "minecraft:lever[face=wall,facing=west]"
+    ],
+    [
+     [
+      1,
+      0,
+      16
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      1,
+      0,
+      20
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      2,
+      0,
+      20
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      1,
+      1,
+      20
+     ],
+     "minecraft:redstone_torch"
+    ]
+   ],
+   "cap": 100,
+   "group": "B1076",
+   "hi": [
+    4,
+    4,
+    22
+   ],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "measured": {
+    "placeSensitive": false,
+    "runs": 2,
+    "sameBlockTrace": 2,
+    "sameTrace": 2
+   },
+   "name": "command_lever",
+   "steps": [
+    {
+     "at": 0,
+     "cmd": "setblock $(0,0,0) minecraft:lever[face=wall,facing=west,powered=true]",
+     "do": "cmd"
+    },
+    {
+     "at": 0,
+     "cmd": "fill $(0,0,4) $(0,0,4) minecraft:lever[face=wall,facing=west,powered=true]",
+     "do": "cmd"
+    },
+    {
+     "at": 0,
+     "do": "use",
+     "face": "west",
+     "pos": [
+      0,
+      0,
+      8
+     ]
+    },
+    {
+     "at": 0,
+     "do": "use",
+     "face": "west",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 10,
+     "cmd": "setblock $(0,0,12) minecraft:lever[face=wall,facing=west,powered=false]",
+     "do": "cmd"
+    },
+    {
+     "at": 0,
+     "cmd": "setblock $(0,0,16) minecraft:redstone_block",
+     "do": "cmd"
+    },
+    {
+     "at": 0,
+     "cmd": "setblock $(0,0,20) minecraft:repeater[facing=west,powered=true]",
+     "do": "cmd"
+    },
+    {
+     "at": 20,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      2,
+      0,
+      -1
+     ]
+    },
+    {
+     "at": 30,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      1,
+      2,
+      0
+     ]
+    },
+    {
+     "at": 20,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      2,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 30,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      1,
+      2,
+      4
+     ]
+    },
+    {
+     "at": 20,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      2,
+      0,
+      7
+     ]
+    },
+    {
+     "at": 30,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      1,
+      2,
+      8
+     ]
+    },
+    {
+     "at": 20,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      2,
+      0,
+      11
+     ]
+    },
+    {
+     "at": 30,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      1,
+      2,
+      12
+     ]
+    },
+    {
+     "at": 20,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      2,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 30,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      1,
+      2,
+      16
+     ]
+    },
+    {
+     "at": 20,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      2,
+      0,
+      19
+     ]
+    },
+    {
+     "at": 30,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      1,
+      2,
+      20
+     ]
+    }
+   ],
+   "subject": "commands",
+   "variants": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ]
+   ]
+  }
+ ],
+ "format": 1
+}

@@ -1,0 +1,108 @@
+{
+ "about": "B1076 traces of the subject \"commands\" on mc-26.3, measured by the B900 tracer with the B1076 additions on a dedicated server (first run: place (8, 4, 8), turn 0), in fixtures/redstone-parity/expectations.json's format; B1086 re-records them through RedstoneParityTest.",
+ "format": 1,
+ "targets": {
+  "mc-26.3": {
+   "command_lever": {
+    "end": 31,
+    "trace": {
+     "-20": {
+      "0,0,1": "redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+      "0,0,12": "lever[face=wall,facing=west,powered=false]",
+      "0,0,13": "redstone_wire[east=none,north=side,power=0,south=side,west=none]",
+      "0,0,5": "redstone_wire[east=none,north=none,power=0,south=none,west=none]",
+      "0,0,8": "lever[face=wall,facing=west,powered=false]",
+      "0,0,9": "redstone_wire[east=none,north=side,power=0,south=side,west=none]",
+      "1,0,0": "stone",
+      "1,0,1": "redstone_lamp[lit=false]",
+      "1,0,12": "stone",
+      "1,0,13": "redstone_lamp[lit=false]",
+      "1,0,16": "redstone_lamp[lit=false]",
+      "1,0,20": "stone",
+      "1,0,4": "stone",
+      "1,0,5": "redstone_lamp[lit=false]",
+      "1,0,8": "stone",
+      "1,0,9": "redstone_lamp[lit=false]",
+      "1,1,0": "redstone_torch[lit=true]",
+      "1,1,12": "redstone_torch[lit=true]",
+      "1,1,20": "redstone_torch[lit=true]",
+      "1,1,4": "redstone_torch[lit=true]",
+      "1,1,8": "redstone_torch[lit=true]",
+      "2,0,0": "redstone_lamp[lit=false]",
+      "2,0,12": "redstone_lamp[lit=false]",
+      "2,0,20": "redstone_lamp[lit=false]",
+      "2,0,4": "redstone_lamp[lit=false]",
+      "2,0,8": "redstone_lamp[lit=false]"
+     },
+     "0": {
+      "0,0,0": "lever[face=wall,facing=west,powered=true]",
+      "0,0,1": "redstone_wire[east=none,north=side,power=15,south=side,west=none]",
+      "0,0,12": "lever[face=wall,facing=west,powered=true]",
+      "0,0,13": "redstone_wire[east=none,north=side,power=15,south=side,west=none]",
+      "0,0,16": "redstone_block",
+      "0,0,20": "repeater[delay=1,facing=west,locked=false,powered=true]",
+      "0,0,4": "lever[face=wall,facing=west,powered=true]",
+      "0,0,5": "redstone_wire[east=none,north=side,power=15,south=side,west=none]",
+      "0,0,8": "lever[face=wall,facing=west,powered=true]",
+      "0,0,9": "redstone_wire[east=none,north=side,power=15,south=side,west=none]",
+      "1,0,1": "redstone_lamp[lit=true]",
+      "1,0,13": "redstone_lamp[lit=true]",
+      "1,0,16": "redstone_lamp[lit=true]",
+      "1,0,5": "redstone_lamp[lit=true]",
+      "1,0,9": "redstone_lamp[lit=true]",
+      "2,0,12": "redstone_lamp[lit=true]",
+      "2,0,20": "redstone_lamp[lit=true]",
+      "2,0,8": "redstone_lamp[lit=true]"
+     },
+     "1": {
+      "1,1,12": "redstone_torch[lit=false]",
+      "1,1,20": "redstone_torch[lit=false]",
+      "1,1,8": "redstone_torch[lit=false]"
+     },
+     "10": {
+      "0,0,12": "lever[face=wall,facing=west,powered=false]",
+      "0,0,13": "redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+     },
+     "13": {
+      "1,0,13": "redstone_lamp[lit=false]"
+     },
+     "20": {
+      "2,0,-1": "stone",
+      "2,0,0": "redstone_lamp[lit=true]",
+      "2,0,11": "stone",
+      "2,0,15": "stone",
+      "2,0,19": "stone",
+      "2,0,3": "stone",
+      "2,0,4": "redstone_lamp[lit=true]",
+      "2,0,7": "stone"
+     },
+     "23": {
+      "2,0,12": "redstone_lamp[lit=false]"
+     },
+     "3": {
+      "0,0,20": "repeater[delay=1,facing=west,locked=false,powered=false]"
+     },
+     "30": {
+      "1,2,0": "stone",
+      "1,2,12": "stone",
+      "1,2,16": "stone",
+      "1,2,20": "stone",
+      "1,2,4": "stone",
+      "1,2,8": "stone"
+     },
+     "31": {
+      "1,1,0": "redstone_torch[lit=false]",
+      "1,1,12": "redstone_torch[lit=true]",
+      "1,1,4": "redstone_torch[lit=false]"
+     },
+     "5": {
+      "1,1,20": "redstone_torch[lit=true]"
+     },
+     "7": {
+      "2,0,20": "redstone_lamp[lit=false]"
+     }
+    }
+   }
+  }
+ }
+}

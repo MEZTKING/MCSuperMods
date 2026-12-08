@@ -1,0 +1,1192 @@
+{
+ "about": "B1076 R32: the four new showroom contraptions (ADR 0138 D15) in the library's contraption shape (ContraptionInput of packages/plugins/library/src/redstone/contraption.ts, without the functions), template coordinates (floor y 0); measured the same at both places and in all four turns on both targets. `sentence`, `title` and `parts` are drafts for B1081.",
+ "contraptions": [
+  {
+   "blocks": [
+    [
+     14,
+     3,
+     2,
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     15,
+     3,
+     2,
+     "minecraft:slime_block"
+    ],
+    [
+     14,
+     2,
+     2,
+     "minecraft:slime_block"
+    ],
+    [
+     15,
+     2,
+     2,
+     "minecraft:sticky_piston[facing=west]"
+    ],
+    [
+     15,
+     4,
+     2,
+     "minecraft:observer[facing=up]"
+    ],
+    [
+     13,
+     2,
+     2,
+     "minecraft:observer[facing=west]"
+    ],
+    [
+     12,
+     2,
+     2,
+     "minecraft:note_block"
+    ],
+    [
+     2,
+     2,
+     1,
+     "minecraft:obsidian"
+    ],
+    [
+     2,
+     2,
+     2,
+     "minecraft:obsidian"
+    ],
+    [
+     2,
+     2,
+     3,
+     "minecraft:obsidian"
+    ],
+    [
+     2,
+     3,
+     1,
+     "minecraft:obsidian"
+    ],
+    [
+     2,
+     3,
+     2,
+     "minecraft:obsidian"
+    ],
+    [
+     2,
+     3,
+     3,
+     "minecraft:obsidian"
+    ],
+    [
+     2,
+     4,
+     1,
+     "minecraft:obsidian"
+    ],
+    [
+     2,
+     4,
+     2,
+     "minecraft:obsidian"
+    ],
+    [
+     2,
+     4,
+     3,
+     "minecraft:obsidian"
+    ]
+   ],
+   "expect": [
+    {
+     "pos": [
+      13,
+      2,
+      2
+     ],
+     "state": {
+      "facing": "west",
+      "powered": "true"
+     },
+     "tick": 1
+    },
+    {
+     "pos": [
+      14,
+      3,
+      2
+     ],
+     "state": {
+      "extended": "true",
+      "facing": "east"
+     },
+     "tick": 1
+    },
+    {
+     "pos": [
+      14,
+      3,
+      2
+     ],
+     "state": {
+      "extended": "false",
+      "facing": "east"
+     },
+     "tick": 5
+    },
+    {
+     "pos": [
+      15,
+      2,
+      2
+     ],
+     "state": {
+      "extended": "false",
+      "facing": "west"
+     },
+     "tick": 5
+    },
+    {
+     "pos": [
+      15,
+      4,
+      2
+     ],
+     "state": {
+      "facing": "up",
+      "powered": "false"
+     },
+     "tick": 5
+    },
+    {
+     "pos": [
+      15,
+      2,
+      2
+     ],
+     "state": {
+      "extended": "true",
+      "facing": "west"
+     },
+     "tick": 7
+    },
+    {
+     "pos": [
+      15,
+      4,
+      2
+     ],
+     "state": {
+      "facing": "up",
+      "powered": "true"
+     },
+     "tick": 7
+    },
+    {
+     "pos": [
+      13,
+      3,
+      2
+     ],
+     "state": {
+      "extended": "false",
+      "facing": "east"
+     },
+     "tick": 9
+    },
+    {
+     "pos": [
+      12,
+      2,
+      2
+     ],
+     "state": {
+      "facing": "west",
+      "powered": "false"
+     },
+     "tick": 9
+    },
+    {
+     "pos": [
+      15,
+      4,
+      2
+     ],
+     "state": {
+      "facing": "up",
+      "powered": "false"
+     },
+     "tick": 9
+    },
+    {
+     "pos": [
+      13,
+      3,
+      2
+     ],
+     "state": {
+      "extended": "true",
+      "facing": "east"
+     },
+     "tick": 11
+    },
+    {
+     "pos": [
+      12,
+      2,
+      2
+     ],
+     "state": {
+      "facing": "west",
+      "powered": "true"
+     },
+     "tick": 11
+    },
+    {
+     "pos": [
+      15,
+      2,
+      2
+     ],
+     "state": {
+      "extended": "false",
+      "facing": "west"
+     },
+     "tick": 11
+    },
+    {
+     "pos": [
+      11,
+      4,
+      2
+     ],
+     "state": {
+      "facing": "up",
+      "powered": "false"
+     },
+     "tick": 49
+    },
+    {
+     "pos": [
+      9,
+      3,
+      2
+     ],
+     "state": {
+      "extended": "false",
+      "facing": "east"
+     },
+     "tick": 49
+    },
+    {
+     "pos": [
+      8,
+      2,
+      2
+     ],
+     "state": {
+      "facing": "west",
+      "powered": "false"
+     },
+     "tick": 49
+    },
+    {
+     "pos": [
+      6,
+      4,
+      2
+     ],
+     "state": {
+      "facing": "up",
+      "powered": "false"
+     },
+     "tick": 99
+    }
+   ],
+   "group": "Movement",
+   "name": "flying_machine",
+   "parts": [
+    {
+     "explanation": "This piston pushes the top slime block and pulls the machine after it.",
+     "name": "Sticky piston",
+     "pos": [
+      14,
+      3,
+      2
+     ]
+    },
+    {
+     "explanation": "This piston faces back and pulls the rest along.",
+     "name": "Sticky piston",
+     "pos": [
+      15,
+      2,
+      2
+     ]
+    },
+    {
+     "explanation": "Slime carries every block that touches it.",
+     "name": "Slime block",
+     "pos": [
+      15,
+      3,
+      2
+     ]
+    },
+    {
+     "explanation": "The lower slime block holds the back piston and the observer.",
+     "name": "Slime block",
+     "pos": [
+      14,
+      2,
+      2
+     ]
+    },
+    {
+     "explanation": "It sees the machine move and powers the next push.",
+     "name": "Observer",
+     "pos": [
+      15,
+      4,
+      2
+     ]
+    },
+    {
+     "explanation": "It watches the note block: playing it starts the machine.",
+     "name": "Observer",
+     "pos": [
+      13,
+      2,
+      2
+     ]
+    },
+    {
+     "explanation": "Play it to start the flying machine.",
+     "name": "Note block",
+     "pos": [
+      12,
+      2,
+      2
+     ]
+    },
+    {
+     "explanation": "A piston cannot move obsidian, so the machine stops here.",
+     "name": "Obsidian",
+     "pos": [
+      2,
+      3,
+      2
+     ]
+    }
+   ],
+   "sentence": "Two sticky pistons and two slime blocks push and pull each other along, and the observers start the next push each time. Play the note block and the machine flies, carrying the note block in front of it, until it meets the obsidian wall, which a piston cannot move.",
+   "size": [
+    19,
+    7,
+    7
+   ],
+   "source": {
+    "buildTick": -20,
+    "end": 99,
+    "offset": [
+     14,
+     1,
+     2
+    ],
+    "spikeCase": "contraption_flying_machine_a"
+   },
+   "steps": [
+    {
+     "do": "use",
+     "pos": [
+      12,
+      2,
+      2
+     ]
+    }
+   ],
+   "title": "Flying machine"
+  },
+  {
+   "blocks": [
+    [
+     2,
+     1,
+     3,
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     3,
+     1,
+     3,
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     4,
+     1,
+     3,
+     "minecraft:slime_block"
+    ],
+    [
+     4,
+     2,
+     3,
+     "minecraft:slime_block"
+    ],
+    [
+     5,
+     1,
+     3,
+     "minecraft:oak_planks"
+    ],
+    [
+     5,
+     2,
+     3,
+     "minecraft:oak_planks"
+    ],
+    [
+     6,
+     1,
+     2,
+     "minecraft:stone_bricks"
+    ],
+    [
+     6,
+     1,
+     4,
+     "minecraft:stone_bricks"
+    ],
+    [
+     6,
+     2,
+     2,
+     "minecraft:stone_bricks"
+    ],
+    [
+     6,
+     2,
+     4,
+     "minecraft:stone_bricks"
+    ],
+    [
+     6,
+     3,
+     2,
+     "minecraft:stone_bricks"
+    ],
+    [
+     6,
+     3,
+     4,
+     "minecraft:stone_bricks"
+    ],
+    [
+     6,
+     3,
+     3,
+     "minecraft:stone_bricks"
+    ],
+    [
+     4,
+     0,
+     3,
+     "minecraft:obsidian"
+    ],
+    [
+     5,
+     0,
+     3,
+     "minecraft:obsidian"
+    ]
+   ],
+   "expect": [
+    {
+     "pos": [
+      2,
+      1,
+      3
+     ],
+     "state": {
+      "face": "floor",
+      "facing": "north",
+      "powered": "true"
+     },
+     "tick": 0
+    },
+    {
+     "pos": [
+      3,
+      1,
+      3
+     ],
+     "state": {
+      "extended": "true",
+      "facing": "east"
+     },
+     "tick": 0
+    },
+    {
+     "pos": [
+      2,
+      1,
+      3
+     ],
+     "state": {
+      "face": "floor",
+      "facing": "north",
+      "powered": "false"
+     },
+     "tick": 30
+    },
+    {
+     "pos": [
+      3,
+      1,
+      3
+     ],
+     "state": {
+      "extended": "false",
+      "facing": "east"
+     },
+     "tick": 32
+    },
+    {
+     "pos": [
+      2,
+      1,
+      3
+     ],
+     "state": {
+      "face": "floor",
+      "facing": "north",
+      "powered": "true"
+     },
+     "tick": 60
+    },
+    {
+     "pos": [
+      3,
+      1,
+      3
+     ],
+     "state": {
+      "extended": "true",
+      "facing": "east"
+     },
+     "tick": 60
+    }
+   ],
+   "group": "Movement",
+   "name": "slime_door",
+   "parts": [
+    {
+     "explanation": "Pull it to open or close the door.",
+     "name": "Lever",
+     "pos": [
+      2,
+      1,
+      3
+     ]
+    },
+    {
+     "explanation": "It pushes the slime blocks and pulls them back.",
+     "name": "Sticky piston",
+     "pos": [
+      3,
+      1,
+      3
+     ]
+    },
+    {
+     "explanation": "The slime blocks carry the planks in front of them.",
+     "name": "Slime block",
+     "pos": [
+      4,
+      1,
+      3
+     ]
+    },
+    {
+     "explanation": "The door itself.",
+     "name": "Planks",
+     "pos": [
+      5,
+      1,
+      3
+     ]
+    },
+    {
+     "explanation": "Slime would stick to the floor; obsidian will not move, so it stays.",
+     "name": "Obsidian",
+     "pos": [
+      4,
+      0,
+      3
+     ]
+    }
+   ],
+   "sentence": "A sticky piston pushes two slime blocks, and the planks stuck to them close the doorway. Pull the lever again and the piston pulls the whole wall back.",
+   "size": [
+    9,
+    6,
+    7
+   ],
+   "source": {
+    "buildTick": -20,
+    "end": 62,
+    "offset": [
+     2,
+     1,
+     3
+    ],
+    "spikeCase": "contraption_slime_door"
+   },
+   "steps": [
+    {
+     "do": "use",
+     "pos": [
+      2,
+      1,
+      3
+     ]
+    },
+    {
+     "do": "wait",
+     "ticks": 30
+    },
+    {
+     "do": "use",
+     "pos": [
+      2,
+      1,
+      3
+     ]
+    },
+    {
+     "do": "wait",
+     "ticks": 30
+    },
+    {
+     "do": "use",
+     "pos": [
+      2,
+      1,
+      3
+     ]
+    }
+   ],
+   "title": "Slime door"
+  },
+  {
+   "blocks": [
+    [
+     2,
+     1,
+     1,
+     "minecraft:piston[facing=east]"
+    ],
+    [
+     2,
+     1,
+     3,
+     "minecraft:piston[facing=east]"
+    ],
+    [
+     2,
+     1,
+     2,
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     3,
+     1,
+     1,
+     "minecraft:orange_concrete"
+    ],
+    [
+     4,
+     1,
+     1,
+     "minecraft:yellow_concrete"
+    ],
+    [
+     5,
+     1,
+     1,
+     "minecraft:orange_concrete"
+    ],
+    [
+     6,
+     1,
+     1,
+     "minecraft:yellow_concrete"
+    ],
+    [
+     7,
+     1,
+     1,
+     "minecraft:orange_concrete"
+    ],
+    [
+     8,
+     1,
+     1,
+     "minecraft:yellow_concrete"
+    ],
+    [
+     9,
+     1,
+     1,
+     "minecraft:orange_concrete"
+    ],
+    [
+     10,
+     1,
+     1,
+     "minecraft:yellow_concrete"
+    ],
+    [
+     11,
+     1,
+     1,
+     "minecraft:orange_concrete"
+    ],
+    [
+     12,
+     1,
+     1,
+     "minecraft:yellow_concrete"
+    ],
+    [
+     13,
+     1,
+     1,
+     "minecraft:orange_concrete"
+    ],
+    [
+     14,
+     1,
+     1,
+     "minecraft:yellow_concrete"
+    ],
+    [
+     3,
+     1,
+     3,
+     "minecraft:blue_concrete"
+    ],
+    [
+     4,
+     1,
+     3,
+     "minecraft:light_blue_concrete"
+    ],
+    [
+     5,
+     1,
+     3,
+     "minecraft:blue_concrete"
+    ],
+    [
+     6,
+     1,
+     3,
+     "minecraft:light_blue_concrete"
+    ],
+    [
+     7,
+     1,
+     3,
+     "minecraft:blue_concrete"
+    ],
+    [
+     8,
+     1,
+     3,
+     "minecraft:light_blue_concrete"
+    ],
+    [
+     9,
+     1,
+     3,
+     "minecraft:blue_concrete"
+    ],
+    [
+     10,
+     1,
+     3,
+     "minecraft:light_blue_concrete"
+    ],
+    [
+     11,
+     1,
+     3,
+     "minecraft:blue_concrete"
+    ],
+    [
+     12,
+     1,
+     3,
+     "minecraft:light_blue_concrete"
+    ],
+    [
+     13,
+     1,
+     3,
+     "minecraft:blue_concrete"
+    ],
+    [
+     14,
+     1,
+     3,
+     "minecraft:light_blue_concrete"
+    ],
+    [
+     15,
+     1,
+     3,
+     "minecraft:blue_concrete"
+    ]
+   ],
+   "expect": [
+    {
+     "pos": [
+      2,
+      1,
+      1
+     ],
+     "state": {
+      "extended": "true",
+      "facing": "east"
+     },
+     "tick": 0
+    },
+    {
+     "pos": [
+      2,
+      1,
+      2
+     ],
+     "state": {
+      "face": "floor",
+      "facing": "north",
+      "powered": "true"
+     },
+     "tick": 0
+    },
+    {
+     "pos": [
+      2,
+      1,
+      2
+     ],
+     "state": {
+      "face": "floor",
+      "facing": "north",
+      "powered": "false"
+     },
+     "tick": 30
+    },
+    {
+     "pos": [
+      2,
+      1,
+      1
+     ],
+     "state": {
+      "extended": "false",
+      "facing": "east"
+     },
+     "tick": 32
+    }
+   ],
+   "group": "Movement",
+   "name": "twelve_and_no_more",
+   "parts": [
+    {
+     "explanation": "It powers both pistons.",
+     "name": "Lever",
+     "pos": [
+      2,
+      1,
+      2
+     ]
+    },
+    {
+     "explanation": "Twelve blocks in front of it: it pushes them.",
+     "name": "Piston",
+     "pos": [
+      2,
+      1,
+      1
+     ]
+    },
+    {
+     "explanation": "Thirteen blocks in front of it: too many, it stays in.",
+     "name": "Piston",
+     "pos": [
+      2,
+      1,
+      3
+     ]
+    }
+   ],
+   "sentence": "A piston can push 12 blocks. One lever powers two pistons: the row of 12 moves, the row of 13 does not.",
+   "size": [
+    19,
+    4,
+    5
+   ],
+   "source": {
+    "buildTick": -20,
+    "end": 32,
+    "offset": [
+     2,
+     1,
+     1
+    ],
+    "spikeCase": "contraption_twelve_and_no_more"
+   },
+   "steps": [
+    {
+     "do": "use",
+     "pos": [
+      2,
+      1,
+      2
+     ]
+    },
+    {
+     "do": "wait",
+     "ticks": 30
+    },
+    {
+     "do": "use",
+     "pos": [
+      2,
+      1,
+      2
+     ]
+    }
+   ],
+   "title": "Twelve and no more"
+  },
+  {
+   "blocks": [
+    [
+     2,
+     1,
+     2,
+     "minecraft:stone"
+    ],
+    [
+     2,
+     2,
+     2,
+     "minecraft:stone"
+    ],
+    [
+     3,
+     2,
+     2,
+     "minecraft:lever[face=wall,facing=east]"
+    ],
+    [
+     4,
+     1,
+     2,
+     "minecraft:piston[facing=east]"
+    ],
+    [
+     5,
+     1,
+     2,
+     "minecraft:gold_block"
+    ],
+    [
+     4,
+     1,
+     3,
+     "minecraft:note_block"
+    ]
+   ],
+   "expect": [
+    {
+     "pos": [
+      3,
+      2,
+      2
+     ],
+     "state": {
+      "face": "wall",
+      "facing": "east",
+      "powered": "true"
+     },
+     "tick": 0
+    },
+    {
+     "pos": [
+      4,
+      1,
+      2
+     ],
+     "state": {
+      "extended": "true",
+      "facing": "east"
+     },
+     "tick": 20
+    },
+    {
+     "pos": [
+      4,
+      1,
+      3
+     ],
+     "state": {
+      "instrument": "basedrum",
+      "note": "1",
+      "powered": "false"
+     },
+     "tick": 20
+    },
+    {
+     "pos": [
+      3,
+      2,
+      2
+     ],
+     "state": {
+      "face": "wall",
+      "facing": "east",
+      "powered": "false"
+     },
+     "tick": 40
+    },
+    {
+     "pos": [
+      4,
+      1,
+      3
+     ],
+     "state": {
+      "instrument": "basedrum",
+      "note": "2",
+      "powered": "false"
+     },
+     "tick": 60
+    },
+    {
+     "pos": [
+      4,
+      1,
+      2
+     ],
+     "state": {
+      "extended": "false",
+      "facing": "east"
+     },
+     "tick": 62
+    }
+   ],
+   "group": "Logic",
+   "name": "powered_from_above",
+   "parts": [
+    {
+     "explanation": "It powers the space above the piston.",
+     "name": "Lever",
+     "pos": [
+      3,
+      2,
+      2
+     ]
+    },
+    {
+     "explanation": "It moves only when a block beside it changes.",
+     "name": "Piston",
+     "pos": [
+      4,
+      1,
+      2
+     ]
+    },
+    {
+     "explanation": "Playing it changes a block beside the piston, so the piston looks again.",
+     "name": "Note block",
+     "pos": [
+      4,
+      1,
+      3
+     ]
+    }
+   ],
+   "sentence": "The lever is beside the space above the piston, not beside the piston, yet it powers it: a piston feels power one block up. It only notices when something next to it changes, such as the note block.",
+   "size": [
+    9,
+    5,
+    6
+   ],
+   "source": {
+    "buildTick": -20,
+    "end": 62,
+    "offset": [
+     3,
+     1,
+     2
+    ],
+    "spikeCase": "contraption_powered_from_above"
+   },
+   "steps": [
+    {
+     "do": "use",
+     "pos": [
+      3,
+      2,
+      2
+     ]
+    },
+    {
+     "do": "wait",
+     "ticks": 20
+    },
+    {
+     "do": "use",
+     "pos": [
+      4,
+      1,
+      3
+     ]
+    },
+    {
+     "do": "wait",
+     "ticks": 20
+    },
+    {
+     "do": "use",
+     "pos": [
+      3,
+      2,
+      2
+     ]
+    },
+    {
+     "do": "wait",
+     "ticks": 20
+    },
+    {
+     "do": "use",
+     "pos": [
+      4,
+      1,
+      3
+     ]
+    }
+   ],
+   "title": "Powered from above"
+  }
+ ],
+ "format": 1
+}

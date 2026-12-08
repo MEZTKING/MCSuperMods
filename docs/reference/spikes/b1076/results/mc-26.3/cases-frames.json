@@ -1,0 +1,437 @@
+{
+ "about": "B1076 cases of the subject \"frames\" in the parity fixture's case format 1 (fixtures/redstone-parity/README.md), from spike-src/cases.py; group \"B1076\". `variants` (when present) names the [place, turn] runs the tracer made; `measured` is this target's result over those runs.",
+ "cases": [
+  {
+   "build": [
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:comparator[facing=west]"
+    ],
+    [
+     [
+      2,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      3,
+      0,
+      0
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      0,
+      0,
+      4
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      0,
+      4
+     ],
+     "minecraft:comparator[facing=west]"
+    ],
+    [
+     [
+      2,
+      0,
+      4
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      3,
+      0,
+      4
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      0,
+      0,
+      10
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      0,
+      10
+     ],
+     "minecraft:comparator[facing=west]"
+    ],
+    [
+     [
+      2,
+      0,
+      10
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      3,
+      0,
+      10
+     ],
+     "minecraft:redstone_lamp"
+    ]
+   ],
+   "cap": 120,
+   "group": "B1076",
+   "hi": [
+    5,
+    3,
+    19
+   ],
+   "lo": [
+    -4,
+    -1,
+    -2
+   ],
+   "measured": {
+    "placeSensitive": false,
+    "runs": 2,
+    "sameBlockTrace": 2,
+    "sameTrace": 2
+   },
+   "name": "frames_template",
+   "steps": [
+    {
+     "at": 0,
+     "do": "frame",
+     "facing": "west",
+     "item": "minecraft:stone",
+     "pos": [
+      -1,
+      0,
+      10
+     ],
+     "rotation": 3
+    },
+    {
+     "at": 2,
+     "cmd": "setblock $(-3,0,9) minecraft:structure_block[mode=save]{mode:\"SAVE\",name:\"b1076:frame_src\",posX:2,posY:0,posZ:0,sizeX:2,sizeY:1,sizeZ:3,ignoreEntities:0b}",
+     "do": "cmd"
+    },
+    {
+     "at": 3,
+     "cmd": "setblock $(-3,1,9) minecraft:redstone_block",
+     "do": "cmd"
+    },
+    {
+     "at": 4,
+     "cmd": "setblock $(-3,0,13) minecraft:structure_block[mode=save]{mode:\"SAVE\",name:\"b1076:frame_all\",posX:2,posY:0,posZ:-4,sizeX:5,sizeY:1,sizeZ:3,ignoreEntities:0b}",
+     "do": "cmd"
+    },
+    {
+     "at": 5,
+     "cmd": "setblock $(-3,1,13) minecraft:redstone_block",
+     "do": "cmd"
+    },
+    {
+     "at": 6,
+     "cmd": "place template b1076:frame_src $(-1,0,-1)",
+     "do": "cmd"
+    },
+    {
+     "at": 6,
+     "do": "frame",
+     "facing": "west",
+     "item": "minecraft:stone",
+     "pos": [
+      -1,
+      0,
+      4
+     ],
+     "rotation": 3
+    },
+    {
+     "at": 10,
+     "cmd": "fill $(-1,0,15) $(3,0,17) minecraft:air",
+     "do": "cmd"
+    },
+    {
+     "at": 12,
+     "cmd": "place template b1076:frame_all $(-1,0,15)",
+     "do": "cmd"
+    },
+    {
+     "at": 30,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      1,
+      0,
+      1
+     ]
+    },
+    {
+     "at": 30,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      1,
+      0,
+      5
+     ]
+    },
+    {
+     "at": 30,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      1,
+      0,
+      17
+     ]
+    }
+   ],
+   "subject": "frames",
+   "variants": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ]
+   ]
+  },
+  {
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:comparator[facing=west]"
+    ],
+    [
+     [
+      2,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      3,
+      0,
+      0
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      0,
+      0,
+      3
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      0,
+      3
+     ],
+     "minecraft:comparator[facing=west,mode=subtract]"
+    ],
+    [
+     [
+      1,
+      0,
+      4
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      4
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      2,
+      0,
+      3
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      3,
+      0,
+      3
+     ],
+     "minecraft:redstone_lamp"
+    ]
+   ],
+   "cap": 120,
+   "group": "B1076",
+   "hi": [
+    5,
+    3,
+    6
+   ],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "measured": {
+    "placeSensitive": false,
+    "runs": 8,
+    "sameBlockTrace": 8,
+    "sameTrace": 8
+   },
+   "name": "frames_turned",
+   "steps": [
+    {
+     "at": 0,
+     "do": "frame",
+     "facing": "west",
+     "item": "minecraft:stone",
+     "pos": [
+      -1,
+      0,
+      0
+     ],
+     "rotation": 0
+    },
+    {
+     "at": 0,
+     "do": "frame",
+     "facing": "west",
+     "item": "minecraft:stone",
+     "pos": [
+      -1,
+      0,
+      3
+     ],
+     "rotation": 6
+    },
+    {
+     "at": 5,
+     "do": "frame",
+     "pos": [
+      -1,
+      0,
+      0
+     ],
+     "rotation": 1
+    },
+    {
+     "at": 10,
+     "do": "frame",
+     "pos": [
+      -1,
+      0,
+      0
+     ],
+     "rotation": 2
+    },
+    {
+     "at": 15,
+     "do": "frame",
+     "pos": [
+      -1,
+      0,
+      0
+     ],
+     "rotation": 3
+    },
+    {
+     "at": 20,
+     "do": "frame",
+     "pos": [
+      -1,
+      0,
+      0
+     ],
+     "rotation": 4
+    },
+    {
+     "at": 25,
+     "do": "frame",
+     "pos": [
+      -1,
+      0,
+      0
+     ],
+     "rotation": 5
+    },
+    {
+     "at": 30,
+     "do": "frame",
+     "pos": [
+      -1,
+      0,
+      0
+     ],
+     "rotation": 6
+    },
+    {
+     "at": 35,
+     "do": "frame",
+     "pos": [
+      -1,
+      0,
+      0
+     ],
+     "rotation": 7
+    },
+    {
+     "at": 10,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      4
+     ]
+    },
+    {
+     "at": 20,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      4
+     ]
+    }
+   ],
+   "subject": "frames"
+  }
+ ],
+ "format": 1
+}

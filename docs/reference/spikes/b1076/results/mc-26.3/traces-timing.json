@@ -1,0 +1,1256 @@
+{
+ "about": "B1076 traces of the subject \"timing\" on mc-26.3, measured by the B900 tracer with the B1076 additions on a dedicated server (first run: place (8, 4, 8), turn 0), in fixtures/redstone-parity/expectations.json's format; B1086 re-records them through RedstoneParityTest.",
+ "format": 1,
+ "targets": {
+  "mc-26.3": {
+   "burnout_recovery": {
+    "end": 210,
+    "trace": {
+     "-20": {
+      "0,0,0": "stone",
+      "0,0,12": "stone",
+      "0,0,15": "stone",
+      "0,0,3": "stone",
+      "0,0,6": "stone",
+      "0,0,9": "stone",
+      "0,1,0": "redstone_torch[lit=true]",
+      "0,1,12": "redstone_torch[lit=true]",
+      "0,1,15": "redstone_torch[lit=true]",
+      "0,1,3": "redstone_torch[lit=true]",
+      "0,1,6": "redstone_torch[lit=true]",
+      "0,1,9": "redstone_torch[lit=true]",
+      "1,1,0": "redstone_lamp[lit=true]",
+      "1,1,12": "redstone_lamp[lit=true]",
+      "1,1,15": "redstone_lamp[lit=true]",
+      "1,1,3": "redstone_lamp[lit=true]",
+      "1,1,6": "redstone_lamp[lit=true]",
+      "1,1,9": "redstone_lamp[lit=true]"
+     },
+     "0": {
+      "0,0,0": "redstone_block",
+      "0,0,12": "redstone_block",
+      "0,0,15": "redstone_block",
+      "0,0,3": "redstone_block",
+      "0,0,6": "redstone_block",
+      "0,0,9": "redstone_block"
+     },
+     "1": {
+      "0,1,0": "redstone_torch[lit=false]",
+      "0,1,12": "redstone_torch[lit=false]",
+      "0,1,15": "redstone_torch[lit=false]",
+      "0,1,3": "redstone_torch[lit=false]",
+      "0,1,6": "redstone_torch[lit=false]",
+      "0,1,9": "redstone_torch[lit=false]"
+     },
+     "10": {
+      "0,0,0": "stone",
+      "0,0,12": "stone",
+      "0,0,15": "stone",
+      "0,0,3": "stone",
+      "0,0,6": "stone",
+      "0,0,9": "stone"
+     },
+     "100": {
+      "0,1,7": "stone"
+     },
+     "11": {
+      "0,1,0": "redstone_torch[lit=true]",
+      "0,1,12": "redstone_torch[lit=true]",
+      "0,1,15": "redstone_torch[lit=true]",
+      "0,1,3": "redstone_torch[lit=true]",
+      "0,1,6": "redstone_torch[lit=true]",
+      "0,1,9": "redstone_torch[lit=true]"
+     },
+     "12": {
+      "0,0,0": "redstone_block",
+      "0,0,12": "redstone_block",
+      "0,0,15": "redstone_block",
+      "0,0,3": "redstone_block",
+      "0,0,6": "redstone_block",
+      "0,0,9": "redstone_block"
+     },
+     "13": {
+      "0,1,0": "redstone_torch[lit=false]",
+      "0,1,12": "redstone_torch[lit=false]",
+      "0,1,15": "redstone_torch[lit=false]",
+      "0,1,3": "redstone_torch[lit=false]",
+      "0,1,6": "redstone_torch[lit=false]",
+      "0,1,9": "redstone_torch[lit=false]"
+     },
+     "14": {
+      "0,0,0": "stone",
+      "0,0,12": "stone",
+      "0,0,15": "stone",
+      "0,0,3": "stone",
+      "0,0,6": "stone",
+      "0,0,9": "stone"
+     },
+     "140": {
+      "0,1,10": "stone"
+     },
+     "15": {
+      "0,1,0": "redstone_torch[lit=true]",
+      "0,1,12": "redstone_torch[lit=true]",
+      "0,1,15": "redstone_torch[lit=true]",
+      "0,1,3": "redstone_torch[lit=true]",
+      "0,1,6": "redstone_torch[lit=true]",
+      "0,1,9": "redstone_torch[lit=true]"
+     },
+     "16": {
+      "0,0,0": "redstone_block",
+      "0,0,12": "redstone_block",
+      "0,0,15": "redstone_block",
+      "0,0,3": "redstone_block",
+      "0,0,6": "redstone_block",
+      "0,0,9": "redstone_block"
+     },
+     "17": {
+      "0,1,0": "redstone_torch[lit=false]",
+      "0,1,12": "redstone_torch[lit=false]",
+      "0,1,15": "redstone_torch[lit=false]",
+      "0,1,3": "redstone_torch[lit=false]",
+      "0,1,6": "redstone_torch[lit=false]",
+      "0,1,9": "redstone_torch[lit=false]"
+     },
+     "18": {
+      "0,0,0": "stone",
+      "0,0,12": "stone",
+      "0,0,15": "stone",
+      "0,0,3": "stone",
+      "0,0,6": "stone",
+      "0,0,9": "stone"
+     },
+     "189": {
+      "0,1,0": "redstone_torch[lit=true]",
+      "0,1,12": "redstone_torch[lit=true]",
+      "0,1,15": "redstone_torch[lit=true]",
+      "0,1,3": "redstone_torch[lit=true]",
+      "0,1,6": "redstone_torch[lit=true]",
+      "0,1,9": "redstone_torch[lit=true]",
+      "1,1,0": "redstone_lamp[lit=true]",
+      "1,1,12": "redstone_lamp[lit=true]",
+      "1,1,15": "redstone_lamp[lit=true]",
+      "1,1,3": "redstone_lamp[lit=true]",
+      "1,1,6": "redstone_lamp[lit=true]",
+      "1,1,9": "redstone_lamp[lit=true]"
+     },
+     "19": {
+      "0,1,0": "redstone_torch[lit=true]",
+      "0,1,12": "redstone_torch[lit=true]",
+      "0,1,15": "redstone_torch[lit=true]",
+      "0,1,3": "redstone_torch[lit=true]",
+      "0,1,6": "redstone_torch[lit=true]",
+      "0,1,9": "redstone_torch[lit=true]"
+     },
+     "190": {
+      "0,1,13": "stone"
+     },
+     "2": {
+      "0,0,0": "stone",
+      "0,0,12": "stone",
+      "0,0,15": "stone",
+      "0,0,3": "stone",
+      "0,0,6": "stone",
+      "0,0,9": "stone"
+     },
+     "20": {
+      "0,0,0": "redstone_block",
+      "0,0,12": "redstone_block",
+      "0,0,15": "redstone_block",
+      "0,0,3": "redstone_block",
+      "0,0,6": "redstone_block",
+      "0,0,9": "redstone_block"
+     },
+     "21": {
+      "0,1,0": "redstone_torch[lit=false]",
+      "0,1,12": "redstone_torch[lit=false]",
+      "0,1,15": "redstone_torch[lit=false]",
+      "0,1,3": "redstone_torch[lit=false]",
+      "0,1,6": "redstone_torch[lit=false]",
+      "0,1,9": "redstone_torch[lit=false]"
+     },
+     "210": {
+      "0,1,16": "stone"
+     },
+     "22": {
+      "0,0,0": "stone",
+      "0,0,12": "stone",
+      "0,0,15": "stone",
+      "0,0,3": "stone",
+      "0,0,6": "stone",
+      "0,0,9": "stone"
+     },
+     "23": {
+      "0,1,0": "redstone_torch[lit=true]",
+      "0,1,12": "redstone_torch[lit=true]",
+      "0,1,15": "redstone_torch[lit=true]",
+      "0,1,3": "redstone_torch[lit=true]",
+      "0,1,6": "redstone_torch[lit=true]",
+      "0,1,9": "redstone_torch[lit=true]"
+     },
+     "24": {
+      "0,0,0": "redstone_block",
+      "0,0,12": "redstone_block",
+      "0,0,15": "redstone_block",
+      "0,0,3": "redstone_block",
+      "0,0,6": "redstone_block",
+      "0,0,9": "redstone_block"
+     },
+     "25": {
+      "0,1,0": "redstone_torch[lit=false]",
+      "0,1,12": "redstone_torch[lit=false]",
+      "0,1,15": "redstone_torch[lit=false]",
+      "0,1,3": "redstone_torch[lit=false]",
+      "0,1,6": "redstone_torch[lit=false]",
+      "0,1,9": "redstone_torch[lit=false]"
+     },
+     "26": {
+      "0,0,0": "stone",
+      "0,0,12": "stone",
+      "0,0,15": "stone",
+      "0,0,3": "stone",
+      "0,0,6": "stone",
+      "0,0,9": "stone"
+     },
+     "27": {
+      "0,1,0": "redstone_torch[lit=true]",
+      "0,1,12": "redstone_torch[lit=true]",
+      "0,1,15": "redstone_torch[lit=true]",
+      "0,1,3": "redstone_torch[lit=true]",
+      "0,1,6": "redstone_torch[lit=true]",
+      "0,1,9": "redstone_torch[lit=true]"
+     },
+     "28": {
+      "0,0,0": "redstone_block",
+      "0,0,12": "redstone_block",
+      "0,0,15": "redstone_block",
+      "0,0,3": "redstone_block",
+      "0,0,6": "redstone_block",
+      "0,0,9": "redstone_block"
+     },
+     "29": {
+      "0,1,0": "redstone_torch[lit=false]",
+      "0,1,12": "redstone_torch[lit=false]",
+      "0,1,15": "redstone_torch[lit=false]",
+      "0,1,3": "redstone_torch[lit=false]",
+      "0,1,6": "redstone_torch[lit=false]",
+      "0,1,9": "redstone_torch[lit=false]"
+     },
+     "3": {
+      "0,1,0": "redstone_torch[lit=true]",
+      "0,1,12": "redstone_torch[lit=true]",
+      "0,1,15": "redstone_torch[lit=true]",
+      "0,1,3": "redstone_torch[lit=true]",
+      "0,1,6": "redstone_torch[lit=true]",
+      "0,1,9": "redstone_torch[lit=true]"
+     },
+     "30": {
+      "0,0,0": "stone",
+      "0,0,12": "stone",
+      "0,0,15": "stone",
+      "0,0,3": "stone",
+      "0,0,6": "stone",
+      "0,0,9": "stone"
+     },
+     "32": {
+      "0,0,0": "redstone_block",
+      "0,0,12": "redstone_block",
+      "0,0,15": "redstone_block",
+      "0,0,3": "redstone_block",
+      "0,0,6": "redstone_block",
+      "0,0,9": "redstone_block"
+     },
+     "33": {
+      "1,1,0": "redstone_lamp[lit=false]",
+      "1,1,12": "redstone_lamp[lit=false]",
+      "1,1,15": "redstone_lamp[lit=false]",
+      "1,1,3": "redstone_lamp[lit=false]",
+      "1,1,6": "redstone_lamp[lit=false]",
+      "1,1,9": "redstone_lamp[lit=false]"
+     },
+     "34": {
+      "0,0,0": "stone",
+      "0,0,12": "stone",
+      "0,0,15": "stone",
+      "0,0,3": "stone",
+      "0,0,6": "stone",
+      "0,0,9": "stone"
+     },
+     "36": {
+      "0,0,0": "redstone_block",
+      "0,0,12": "redstone_block",
+      "0,0,15": "redstone_block",
+      "0,0,3": "redstone_block",
+      "0,0,6": "redstone_block",
+      "0,0,9": "redstone_block"
+     },
+     "38": {
+      "0,0,0": "stone",
+      "0,0,12": "stone",
+      "0,0,15": "stone",
+      "0,0,3": "stone",
+      "0,0,6": "stone",
+      "0,0,9": "stone"
+     },
+     "4": {
+      "0,0,0": "redstone_block",
+      "0,0,12": "redstone_block",
+      "0,0,15": "redstone_block",
+      "0,0,3": "redstone_block",
+      "0,0,6": "redstone_block",
+      "0,0,9": "redstone_block"
+     },
+     "5": {
+      "0,1,0": "redstone_torch[lit=false]",
+      "0,1,12": "redstone_torch[lit=false]",
+      "0,1,15": "redstone_torch[lit=false]",
+      "0,1,3": "redstone_torch[lit=false]",
+      "0,1,6": "redstone_torch[lit=false]",
+      "0,1,9": "redstone_torch[lit=false]"
+     },
+     "6": {
+      "0,0,0": "stone",
+      "0,0,12": "stone",
+      "0,0,15": "stone",
+      "0,0,3": "stone",
+      "0,0,6": "stone",
+      "0,0,9": "stone"
+     },
+     "60": {
+      "0,1,4": "stone"
+     },
+     "7": {
+      "0,1,0": "redstone_torch[lit=true]",
+      "0,1,12": "redstone_torch[lit=true]",
+      "0,1,15": "redstone_torch[lit=true]",
+      "0,1,3": "redstone_torch[lit=true]",
+      "0,1,6": "redstone_torch[lit=true]",
+      "0,1,9": "redstone_torch[lit=true]"
+     },
+     "8": {
+      "0,0,0": "redstone_block",
+      "0,0,12": "redstone_block",
+      "0,0,15": "redstone_block",
+      "0,0,3": "redstone_block",
+      "0,0,6": "redstone_block",
+      "0,0,9": "redstone_block"
+     },
+     "9": {
+      "0,1,0": "redstone_torch[lit=false]",
+      "0,1,12": "redstone_torch[lit=false]",
+      "0,1,15": "redstone_torch[lit=false]",
+      "0,1,3": "redstone_torch[lit=false]",
+      "0,1,6": "redstone_torch[lit=false]",
+      "0,1,9": "redstone_torch[lit=false]"
+     }
+    }
+   },
+   "burnout_window": {
+    "end": 217,
+    "trace": {
+     "-20": {
+      "0,0,0": "stone",
+      "0,0,12": "stone",
+      "0,0,15": "stone",
+      "0,0,18": "stone",
+      "0,0,21": "stone",
+      "0,0,3": "stone",
+      "0,0,6": "stone",
+      "0,0,9": "stone",
+      "0,1,0": "redstone_torch[lit=true]",
+      "0,1,12": "redstone_torch[lit=true]",
+      "0,1,15": "redstone_torch[lit=true]",
+      "0,1,18": "redstone_torch[lit=true]",
+      "0,1,21": "redstone_torch[lit=true]",
+      "0,1,3": "redstone_torch[lit=true]",
+      "0,1,6": "redstone_torch[lit=true]",
+      "0,1,9": "redstone_torch[lit=true]",
+      "1,1,0": "redstone_lamp[lit=true]",
+      "1,1,12": "redstone_lamp[lit=true]",
+      "1,1,15": "redstone_lamp[lit=true]",
+      "1,1,18": "redstone_lamp[lit=true]",
+      "1,1,21": "redstone_lamp[lit=true]",
+      "1,1,3": "redstone_lamp[lit=true]",
+      "1,1,6": "redstone_lamp[lit=true]",
+      "1,1,9": "redstone_lamp[lit=true]"
+     },
+     "0": {
+      "0,0,0": "redstone_block",
+      "0,0,12": "redstone_block",
+      "0,0,15": "redstone_block",
+      "0,0,18": "redstone_block",
+      "0,0,21": "redstone_block",
+      "0,0,3": "redstone_block",
+      "0,0,6": "redstone_block",
+      "0,0,9": "redstone_block"
+     },
+     "1": {
+      "0,1,0": "redstone_torch[lit=false]",
+      "0,1,12": "redstone_torch[lit=false]",
+      "0,1,15": "redstone_torch[lit=false]",
+      "0,1,18": "redstone_torch[lit=false]",
+      "0,1,21": "redstone_torch[lit=false]",
+      "0,1,3": "redstone_torch[lit=false]",
+      "0,1,6": "redstone_torch[lit=false]",
+      "0,1,9": "redstone_torch[lit=false]"
+     },
+     "10": {
+      "0,0,0": "stone",
+      "0,0,15": "redstone_block",
+      "0,0,6": "stone",
+      "0,1,12": "redstone_torch[lit=false]",
+      "0,1,3": "redstone_torch[lit=true]"
+     },
+     "100": {
+      "0,0,15": "redstone_block",
+      "0,1,12": "redstone_torch[lit=false]"
+     },
+     "101": {
+      "0,1,15": "redstone_torch[lit=false]",
+      "1,1,18": "redstone_lamp[lit=false]",
+      "1,1,21": "redstone_lamp[lit=false]"
+     },
+     "102": {
+      "0,0,18": "stone"
+     },
+     "103": {
+      "0,0,12": "stone",
+      "0,1,18": "redstone_torch[lit=true]",
+      "1,1,18": "redstone_lamp[lit=true]"
+     },
+     "104": {
+      "0,0,21": "stone",
+      "0,1,12": "redstone_torch[lit=true]",
+      "1,1,12": "redstone_lamp[lit=true]"
+     },
+     "105": {
+      "0,0,15": "stone",
+      "0,1,21": "redstone_torch[lit=true]",
+      "1,1,15": "redstone_lamp[lit=false]",
+      "1,1,21": "redstone_lamp[lit=true]"
+     },
+     "106": {
+      "0,1,15": "redstone_torch[lit=true]",
+      "1,1,15": "redstone_lamp[lit=true]"
+     },
+     "108": {
+      "0,0,18": "redstone_block"
+     },
+     "109": {
+      "0,1,18": "redstone_torch[lit=false]"
+     },
+     "11": {
+      "0,1,0": "redstone_torch[lit=true]",
+      "0,1,15": "redstone_torch[lit=false]",
+      "0,1,6": "redstone_torch[lit=true]"
+     },
+     "110": {
+      "0,0,15": "redstone_block"
+     },
+     "111": {
+      "0,1,15": "redstone_torch[lit=false]"
+     },
+     "112": {
+      "0,0,21": "redstone_block"
+     },
+     "113": {
+      "0,1,21": "redstone_torch[lit=false]",
+      "1,1,18": "redstone_lamp[lit=false]"
+     },
+     "114": {
+      "0,0,18": "stone"
+     },
+     "115": {
+      "0,0,15": "stone",
+      "0,1,18": "redstone_torch[lit=true]",
+      "1,1,15": "redstone_lamp[lit=false]",
+      "1,1,18": "redstone_lamp[lit=true]"
+     },
+     "116": {
+      "0,1,15": "redstone_torch[lit=true]",
+      "1,1,15": "redstone_lamp[lit=true]"
+     },
+     "117": {
+      "1,1,21": "redstone_lamp[lit=false]"
+     },
+     "12": {
+      "0,0,0": "redstone_block",
+      "0,0,18": "redstone_block",
+      "0,0,3": "redstone_block",
+      "0,0,9": "stone"
+     },
+     "120": {
+      "0,0,18": "redstone_block",
+      "0,0,21": "stone"
+     },
+     "121": {
+      "0,1,18": "redstone_torch[lit=false]",
+      "0,1,21": "redstone_torch[lit=true]",
+      "1,1,21": "redstone_lamp[lit=true]"
+     },
+     "125": {
+      "1,1,18": "redstone_lamp[lit=false]"
+     },
+     "126": {
+      "0,0,18": "stone"
+     },
+     "127": {
+      "0,1,18": "redstone_torch[lit=true]",
+      "1,1,18": "redstone_lamp[lit=true]"
+     },
+     "128": {
+      "0,0,21": "redstone_block"
+     },
+     "129": {
+      "0,1,21": "redstone_torch[lit=false]"
+     },
+     "13": {
+      "0,0,12": "stone",
+      "0,1,0": "redstone_torch[lit=false]",
+      "0,1,18": "redstone_torch[lit=false]",
+      "0,1,3": "redstone_torch[lit=false]",
+      "0,1,9": "redstone_torch[lit=true]",
+      "1,1,9": "redstone_lamp[lit=true]"
+     },
+     "132": {
+      "0,0,18": "redstone_block"
+     },
+     "133": {
+      "0,1,18": "redstone_torch[lit=false]",
+      "1,1,21": "redstone_lamp[lit=false]"
+     },
+     "136": {
+      "0,0,21": "stone"
+     },
+     "137": {
+      "0,1,21": "redstone_torch[lit=true]",
+      "1,1,18": "redstone_lamp[lit=false]",
+      "1,1,21": "redstone_lamp[lit=true]"
+     },
+     "138": {
+      "0,0,18": "stone"
+     },
+     "139": {
+      "0,1,18": "redstone_torch[lit=true]",
+      "1,1,18": "redstone_lamp[lit=true]"
+     },
+     "14": {
+      "0,0,0": "stone",
+      "0,0,6": "redstone_block",
+      "0,1,12": "redstone_torch[lit=true]",
+      "1,1,12": "redstone_lamp[lit=true]"
+     },
+     "144": {
+      "0,0,21": "redstone_block"
+     },
+     "145": {
+      "0,1,21": "redstone_torch[lit=false]"
+     },
+     "149": {
+      "1,1,21": "redstone_lamp[lit=false]"
+     },
+     "15": {
+      "0,0,15": "stone",
+      "0,0,3": "stone",
+      "0,1,0": "redstone_torch[lit=true]",
+      "0,1,6": "redstone_torch[lit=false]",
+      "1,1,15": "redstone_lamp[lit=false]"
+     },
+     "152": {
+      "0,0,21": "stone"
+     },
+     "153": {
+      "0,1,21": "redstone_torch[lit=true]",
+      "1,1,21": "redstone_lamp[lit=true]"
+     },
+     "16": {
+      "0,0,0": "redstone_block",
+      "0,0,21": "redstone_block",
+      "0,0,9": "redstone_block",
+      "0,1,15": "redstone_torch[lit=true]",
+      "0,1,3": "redstone_torch[lit=true]",
+      "1,1,15": "redstone_lamp[lit=true]"
+     },
+     "160": {
+      "0,0,21": "redstone_block"
+     },
+     "161": {
+      "0,1,21": "redstone_torch[lit=false]"
+     },
+     "165": {
+      "1,1,21": "redstone_lamp[lit=false]"
+     },
+     "168": {
+      "0,0,21": "stone"
+     },
+     "169": {
+      "0,1,21": "redstone_torch[lit=true]",
+      "1,1,21": "redstone_lamp[lit=true]"
+     },
+     "17": {
+      "0,0,6": "stone",
+      "0,1,0": "redstone_torch[lit=false]",
+      "0,1,21": "redstone_torch[lit=false]",
+      "0,1,9": "redstone_torch[lit=false]",
+      "1,1,18": "redstone_lamp[lit=false]"
+     },
+     "176": {
+      "0,0,21": "redstone_block"
+     },
+     "177": {
+      "0,1,21": "redstone_torch[lit=false]"
+     },
+     "18": {
+      "0,0,0": "stone",
+      "0,0,12": "redstone_block",
+      "0,0,18": "stone",
+      "0,0,3": "redstone_block",
+      "0,1,6": "redstone_torch[lit=true]"
+     },
+     "181": {
+      "1,1,21": "redstone_lamp[lit=false]"
+     },
+     "184": {
+      "0,0,21": "stone"
+     },
+     "185": {
+      "0,1,21": "redstone_torch[lit=true]",
+      "1,1,21": "redstone_lamp[lit=true]"
+     },
+     "189": {
+      "0,1,0": "redstone_torch[lit=true]",
+      "1,1,0": "redstone_lamp[lit=true]"
+     },
+     "19": {
+      "0,1,0": "redstone_torch[lit=true]",
+      "0,1,12": "redstone_torch[lit=false]",
+      "0,1,18": "redstone_torch[lit=true]",
+      "0,1,3": "redstone_torch[lit=false]",
+      "1,1,18": "redstone_lamp[lit=true]"
+     },
+     "2": {
+      "0,0,0": "stone"
+     },
+     "20": {
+      "0,0,0": "redstone_block",
+      "0,0,15": "redstone_block",
+      "0,0,9": "stone"
+     },
+     "203": {
+      "0,1,3": "redstone_torch[lit=true]",
+      "1,1,3": "redstone_lamp[lit=true]"
+     },
+     "21": {
+      "0,0,3": "stone",
+      "0,0,6": "redstone_block",
+      "0,1,0": "redstone_torch[lit=false]",
+      "0,1,15": "redstone_torch[lit=false]",
+      "0,1,9": "redstone_torch[lit=true]",
+      "1,1,21": "redstone_lamp[lit=false]",
+      "1,1,9": "redstone_lamp[lit=true]"
+     },
+     "210": {
+      "0,1,6": "redstone_torch[lit=true]",
+      "1,1,6": "redstone_lamp[lit=true]"
+     },
+     "217": {
+      "0,1,9": "redstone_torch[lit=true]",
+      "1,1,9": "redstone_lamp[lit=true]"
+     },
+     "22": {
+      "0,0,0": "stone",
+      "0,0,12": "stone",
+      "0,1,3": "redstone_torch[lit=true]",
+      "0,1,6": "redstone_torch[lit=false]"
+     },
+     "23": {
+      "0,1,0": "redstone_torch[lit=true]",
+      "0,1,12": "redstone_torch[lit=true]",
+      "1,1,12": "redstone_lamp[lit=true]"
+     },
+     "24": {
+      "0,0,0": "redstone_block",
+      "0,0,18": "redstone_block",
+      "0,0,21": "stone",
+      "0,0,3": "redstone_block",
+      "0,0,6": "stone",
+      "0,0,9": "redstone_block"
+     },
+     "25": {
+      "0,0,15": "stone",
+      "0,1,0": "redstone_torch[lit=false]",
+      "0,1,18": "redstone_torch[lit=false]",
+      "0,1,21": "redstone_torch[lit=true]",
+      "0,1,3": "redstone_torch[lit=false]",
+      "0,1,6": "redstone_torch[lit=true]",
+      "0,1,9": "redstone_torch[lit=false]",
+      "1,1,15": "redstone_lamp[lit=false]",
+      "1,1,21": "redstone_lamp[lit=true]"
+     },
+     "26": {
+      "0,0,0": "stone",
+      "0,1,15": "redstone_torch[lit=true]",
+      "1,1,15": "redstone_lamp[lit=true]"
+     },
+     "27": {
+      "0,0,12": "redstone_block",
+      "0,0,3": "stone",
+      "0,1,0": "redstone_torch[lit=true]"
+     },
+     "28": {
+      "0,0,0": "redstone_block",
+      "0,0,6": "redstone_block",
+      "0,0,9": "stone",
+      "0,1,12": "redstone_torch[lit=false]",
+      "0,1,3": "redstone_torch[lit=true]"
+     },
+     "29": {
+      "0,1,0": "redstone_torch[lit=false]",
+      "0,1,6": "redstone_torch[lit=false]",
+      "0,1,9": "redstone_torch[lit=true]",
+      "1,1,18": "redstone_lamp[lit=false]",
+      "1,1,9": "redstone_lamp[lit=true]"
+     },
+     "3": {
+      "0,0,3": "stone",
+      "0,0,6": "stone",
+      "0,1,0": "redstone_torch[lit=true]"
+     },
+     "30": {
+      "0,0,0": "stone",
+      "0,0,15": "redstone_block",
+      "0,0,18": "stone",
+      "0,0,3": "redstone_block"
+     },
+     "31": {
+      "0,0,12": "stone",
+      "0,0,6": "stone",
+      "0,1,15": "redstone_torch[lit=false]",
+      "0,1,18": "redstone_torch[lit=true]",
+      "0,1,3": "redstone_torch[lit=false]",
+      "1,1,18": "redstone_lamp[lit=true]"
+     },
+     "32": {
+      "0,0,0": "redstone_block",
+      "0,0,21": "redstone_block",
+      "0,0,9": "redstone_block",
+      "0,1,12": "redstone_torch[lit=true]",
+      "0,1,6": "redstone_torch[lit=true]",
+      "1,1,12": "redstone_lamp[lit=true]"
+     },
+     "33": {
+      "0,0,3": "stone",
+      "0,1,21": "redstone_torch[lit=false]",
+      "0,1,9": "redstone_torch[lit=false]",
+      "1,1,0": "redstone_lamp[lit=false]"
+     },
+     "34": {
+      "0,0,0": "stone",
+      "0,1,3": "redstone_torch[lit=true]"
+     },
+     "35": {
+      "0,0,15": "stone",
+      "0,0,6": "redstone_block",
+      "1,1,15": "redstone_lamp[lit=false]"
+     },
+     "36": {
+      "0,0,0": "redstone_block",
+      "0,0,12": "redstone_block",
+      "0,0,18": "redstone_block",
+      "0,0,3": "redstone_block",
+      "0,0,9": "stone",
+      "0,1,15": "redstone_torch[lit=true]",
+      "0,1,6": "redstone_torch[lit=false]",
+      "1,1,15": "redstone_lamp[lit=true]"
+     },
+     "37": {
+      "0,1,12": "redstone_torch[lit=false]",
+      "0,1,18": "redstone_torch[lit=false]",
+      "0,1,3": "redstone_torch[lit=false]",
+      "0,1,9": "redstone_torch[lit=true]",
+      "1,1,21": "redstone_lamp[lit=false]",
+      "1,1,9": "redstone_lamp[lit=true]"
+     },
+     "38": {
+      "0,0,0": "stone",
+      "0,0,6": "stone"
+     },
+     "39": {
+      "0,0,3": "stone",
+      "0,1,6": "redstone_torch[lit=true]"
+     },
+     "4": {
+      "0,0,0": "redstone_block",
+      "0,0,12": "stone",
+      "0,0,9": "stone",
+      "0,1,3": "redstone_torch[lit=true]",
+      "0,1,6": "redstone_torch[lit=true]"
+     },
+     "40": {
+      "0,0,0": "redstone_block",
+      "0,0,12": "stone",
+      "0,0,15": "redstone_block",
+      "0,0,21": "stone",
+      "0,0,9": "redstone_block",
+      "0,1,3": "redstone_torch[lit=true]"
+     },
+     "41": {
+      "0,1,12": "redstone_torch[lit=true]",
+      "0,1,15": "redstone_torch[lit=false]",
+      "0,1,21": "redstone_torch[lit=true]",
+      "0,1,9": "redstone_torch[lit=false]",
+      "1,1,12": "redstone_lamp[lit=true]",
+      "1,1,18": "redstone_lamp[lit=false]",
+      "1,1,21": "redstone_lamp[lit=true]"
+     },
+     "42": {
+      "0,0,0": "stone",
+      "0,0,18": "stone",
+      "0,0,3": "redstone_block",
+      "0,0,6": "redstone_block"
+     },
+     "43": {
+      "0,1,18": "redstone_torch[lit=true]",
+      "0,1,3": "redstone_torch[lit=false]",
+      "0,1,6": "redstone_torch[lit=false]",
+      "1,1,18": "redstone_lamp[lit=true]"
+     },
+     "44": {
+      "0,0,0": "redstone_block",
+      "0,0,9": "stone"
+     },
+     "45": {
+      "0,0,12": "redstone_block",
+      "0,0,15": "stone",
+      "0,0,3": "stone",
+      "0,0,6": "stone",
+      "0,1,9": "redstone_torch[lit=true]",
+      "1,1,15": "redstone_lamp[lit=false]",
+      "1,1,9": "redstone_lamp[lit=true]"
+     },
+     "46": {
+      "0,0,0": "stone",
+      "0,1,12": "redstone_torch[lit=false]",
+      "0,1,15": "redstone_torch[lit=true]",
+      "0,1,6": "redstone_torch[lit=true]",
+      "1,1,15": "redstone_lamp[lit=true]"
+     },
+     "47": {
+      "1,1,3": "redstone_lamp[lit=false]"
+     },
+     "48": {
+      "0,0,18": "redstone_block",
+      "0,0,21": "redstone_block",
+      "0,0,3": "redstone_block",
+      "0,0,9": "redstone_block"
+     },
+     "49": {
+      "0,0,12": "stone",
+      "0,0,6": "redstone_block",
+      "0,1,18": "redstone_torch[lit=false]",
+      "0,1,21": "redstone_torch[lit=false]",
+      "0,1,9": "redstone_torch[lit=false]"
+     },
+     "5": {
+      "0,0,15": "stone",
+      "0,1,0": "redstone_torch[lit=false]",
+      "0,1,12": "redstone_torch[lit=true]",
+      "0,1,9": "redstone_torch[lit=true]",
+      "1,1,12": "redstone_lamp[lit=true]",
+      "1,1,15": "redstone_lamp[lit=false]",
+      "1,1,18": "redstone_lamp[lit=false]",
+      "1,1,21": "redstone_lamp[lit=false]",
+      "1,1,9": "redstone_lamp[lit=true]"
+     },
+     "50": {
+      "0,0,15": "redstone_block",
+      "0,1,12": "redstone_torch[lit=true]",
+      "0,1,6": "redstone_torch[lit=false]",
+      "1,1,12": "redstone_lamp[lit=true]"
+     },
+     "51": {
+      "0,0,3": "stone",
+      "0,1,15": "redstone_torch[lit=false]"
+     },
+     "52": {
+      "0,0,6": "stone",
+      "0,0,9": "stone"
+     },
+     "53": {
+      "0,1,9": "redstone_torch[lit=true]",
+      "1,1,18": "redstone_lamp[lit=false]",
+      "1,1,21": "redstone_lamp[lit=false]",
+      "1,1,9": "redstone_lamp[lit=true]"
+     },
+     "54": {
+      "0,0,12": "redstone_block",
+      "0,0,18": "stone",
+      "0,0,3": "redstone_block",
+      "1,1,6": "redstone_lamp[lit=false]"
+     },
+     "55": {
+      "0,0,15": "stone",
+      "0,1,12": "redstone_torch[lit=false]",
+      "0,1,18": "redstone_torch[lit=true]",
+      "1,1,15": "redstone_lamp[lit=false]",
+      "1,1,18": "redstone_lamp[lit=true]"
+     },
+     "56": {
+      "0,0,21": "stone",
+      "0,0,6": "redstone_block",
+      "0,0,9": "redstone_block",
+      "0,1,15": "redstone_torch[lit=true]",
+      "1,1,15": "redstone_lamp[lit=true]"
+     },
+     "57": {
+      "0,0,3": "stone",
+      "0,1,21": "redstone_torch[lit=true]",
+      "0,1,9": "redstone_torch[lit=false]",
+      "1,1,21": "redstone_lamp[lit=true]"
+     },
+     "58": {
+      "0,0,12": "stone"
+     },
+     "59": {
+      "0,0,6": "stone",
+      "0,1,12": "redstone_torch[lit=true]",
+      "1,1,12": "redstone_lamp[lit=true]"
+     },
+     "6": {
+      "0,0,0": "stone",
+      "0,0,18": "stone",
+      "0,0,3": "redstone_block",
+      "0,1,15": "redstone_torch[lit=true]",
+      "1,1,15": "redstone_lamp[lit=true]"
+     },
+     "60": {
+      "0,0,15": "redstone_block",
+      "0,0,18": "redstone_block",
+      "0,0,3": "redstone_block",
+      "0,0,9": "stone"
+     },
+     "61": {
+      "0,1,15": "redstone_torch[lit=false]",
+      "0,1,18": "redstone_torch[lit=false]",
+      "1,1,9": "redstone_lamp[lit=false]"
+     },
+     "63": {
+      "0,0,12": "redstone_block",
+      "0,0,3": "stone",
+      "0,0,6": "redstone_block"
+     },
+     "64": {
+      "0,0,21": "redstone_block",
+      "0,0,9": "redstone_block",
+      "0,1,12": "redstone_torch[lit=false]"
+     },
+     "65": {
+      "0,0,15": "stone",
+      "0,1,21": "redstone_torch[lit=false]",
+      "1,1,15": "redstone_lamp[lit=false]",
+      "1,1,18": "redstone_lamp[lit=false]"
+     },
+     "66": {
+      "0,0,18": "stone",
+      "0,0,3": "redstone_block",
+      "0,0,6": "stone",
+      "0,1,15": "redstone_torch[lit=true]",
+      "1,1,15": "redstone_lamp[lit=true]"
+     },
+     "67": {
+      "0,0,12": "stone",
+      "0,1,18": "redstone_torch[lit=true]",
+      "1,1,18": "redstone_lamp[lit=true]"
+     },
+     "68": {
+      "0,0,9": "stone",
+      "0,1,12": "redstone_torch[lit=true]",
+      "1,1,12": "redstone_lamp[lit=true]"
+     },
+     "69": {
+      "0,0,3": "stone",
+      "1,1,21": "redstone_lamp[lit=false]"
+     },
+     "7": {
+      "0,0,6": "redstone_block",
+      "0,1,0": "redstone_torch[lit=true]",
+      "0,1,18": "redstone_torch[lit=true]",
+      "0,1,3": "redstone_torch[lit=false]",
+      "1,1,18": "redstone_lamp[lit=true]"
+     },
+     "70": {
+      "0,0,15": "redstone_block",
+      "0,0,6": "redstone_block"
+     },
+     "71": {
+      "0,1,15": "redstone_torch[lit=false]"
+     },
+     "72": {
+      "0,0,12": "redstone_block",
+      "0,0,18": "redstone_block",
+      "0,0,21": "stone",
+      "0,0,9": "redstone_block"
+     },
+     "73": {
+      "0,0,6": "stone",
+      "0,1,12": "redstone_torch[lit=false]",
+      "0,1,18": "redstone_torch[lit=false]",
+      "0,1,21": "redstone_torch[lit=true]",
+      "1,1,21": "redstone_lamp[lit=true]"
+     },
+     "75": {
+      "0,0,15": "stone",
+      "1,1,15": "redstone_lamp[lit=false]"
+     },
+     "76": {
+      "0,0,12": "stone",
+      "0,0,9": "stone",
+      "0,1,15": "redstone_torch[lit=true]",
+      "1,1,15": "redstone_lamp[lit=true]"
+     },
+     "77": {
+      "0,0,6": "redstone_block",
+      "0,1,12": "redstone_torch[lit=true]",
+      "1,1,12": "redstone_lamp[lit=true]",
+      "1,1,18": "redstone_lamp[lit=false]"
+     },
+     "78": {
+      "0,0,18": "stone"
+     },
+     "79": {
+      "0,1,18": "redstone_torch[lit=true]",
+      "1,1,18": "redstone_lamp[lit=true]"
+     },
+     "8": {
+      "0,0,0": "redstone_block",
+      "0,0,21": "stone",
+      "0,0,9": "redstone_block",
+      "0,1,6": "redstone_torch[lit=false]"
+     },
+     "80": {
+      "0,0,15": "redstone_block",
+      "0,0,21": "redstone_block",
+      "0,0,6": "stone",
+      "0,0,9": "redstone_block"
+     },
+     "81": {
+      "0,0,12": "redstone_block",
+      "0,1,15": "redstone_torch[lit=false]",
+      "0,1,21": "redstone_torch[lit=false]"
+     },
+     "82": {
+      "0,1,12": "redstone_torch[lit=false]"
+     },
+     "84": {
+      "0,0,18": "redstone_block",
+      "0,0,9": "stone"
+     },
+     "85": {
+      "0,0,12": "stone",
+      "0,0,15": "stone",
+      "0,1,18": "redstone_torch[lit=false]",
+      "1,1,15": "redstone_lamp[lit=false]",
+      "1,1,21": "redstone_lamp[lit=false]"
+     },
+     "86": {
+      "0,1,12": "redstone_torch[lit=true]",
+      "0,1,15": "redstone_torch[lit=true]",
+      "1,1,12": "redstone_lamp[lit=true]",
+      "1,1,15": "redstone_lamp[lit=true]"
+     },
+     "88": {
+      "0,0,21": "stone",
+      "0,0,9": "redstone_block"
+     },
+     "89": {
+      "0,1,21": "redstone_torch[lit=true]",
+      "1,1,18": "redstone_lamp[lit=false]",
+      "1,1,21": "redstone_lamp[lit=true]"
+     },
+     "9": {
+      "0,0,12": "redstone_block",
+      "0,0,3": "stone",
+      "0,1,0": "redstone_torch[lit=false]",
+      "0,1,21": "redstone_torch[lit=true]",
+      "0,1,9": "redstone_torch[lit=false]",
+      "1,1,21": "redstone_lamp[lit=true]"
+     },
+     "90": {
+      "0,0,12": "redstone_block",
+      "0,0,15": "redstone_block",
+      "0,0,18": "stone"
+     },
+     "91": {
+      "0,1,12": "redstone_torch[lit=false]",
+      "0,1,15": "redstone_torch[lit=false]",
+      "0,1,18": "redstone_torch[lit=true]",
+      "1,1,18": "redstone_lamp[lit=true]"
+     },
+     "92": {
+      "0,0,9": "stone"
+     },
+     "94": {
+      "0,0,12": "stone"
+     },
+     "95": {
+      "0,0,15": "stone",
+      "0,1,12": "redstone_torch[lit=true]",
+      "1,1,12": "redstone_lamp[lit=true]",
+      "1,1,15": "redstone_lamp[lit=false]"
+     },
+     "96": {
+      "0,0,18": "redstone_block",
+      "0,0,21": "redstone_block",
+      "0,1,15": "redstone_torch[lit=true]",
+      "1,1,15": "redstone_lamp[lit=true]"
+     },
+     "97": {
+      "0,1,18": "redstone_torch[lit=false]",
+      "0,1,21": "redstone_torch[lit=false]"
+     },
+     "99": {
+      "0,0,12": "redstone_block"
+     }
+    }
+   },
+   "priority_race": {
+    "end": 53,
+    "trace": {
+     "-20": {
+      "0,0,0": "lever[face=floor,facing=north,powered=false]",
+      "0,0,1": "redstone_wire[east=none,north=side,power=0,south=side,west=none]",
+      "0,0,12": "lever[face=floor,facing=north,powered=false]",
+      "0,0,13": "redstone_wire[east=none,north=side,power=0,south=side,west=none]",
+      "0,0,14": "redstone_wire[east=side,north=side,power=0,south=none,west=none]",
+      "0,0,18": "lever[face=floor,facing=north,powered=false]",
+      "0,0,19": "redstone_wire[east=none,north=side,power=0,south=side,west=none]",
+      "0,0,2": "redstone_wire[east=side,north=side,power=0,south=none,west=none]",
+      "0,0,20": "redstone_wire[east=side,north=side,power=0,south=none,west=none]",
+      "0,0,6": "lever[face=floor,facing=north,powered=false]",
+      "0,0,7": "redstone_wire[east=none,north=side,power=0,south=side,west=none]",
+      "0,0,8": "redstone_wire[east=side,north=side,power=0,south=none,west=none]",
+      "1,0,0": "repeater[delay=1,facing=west,locked=false,powered=false]",
+      "1,0,12": "repeater[delay=1,facing=west,locked=false,powered=false]",
+      "1,0,14": "repeater[delay=2,facing=west,locked=false,powered=false]",
+      "1,0,18": "repeater[delay=1,facing=west,locked=false,powered=false]",
+      "1,0,2": "repeater[delay=2,facing=west,locked=false,powered=false]",
+      "1,0,20": "repeater[delay=2,facing=west,locked=false,powered=false]",
+      "1,0,6": "repeater[delay=1,facing=west,locked=false,powered=false]",
+      "1,0,8": "repeater[delay=2,facing=west,locked=false,powered=false]",
+      "2,0,0": "repeater[delay=2,facing=west,locked=false,powered=false]",
+      "2,0,1": "repeater[delay=1,facing=south,locked=false,powered=false]",
+      "2,0,12": "repeater[delay=2,facing=west,locked=false,powered=false]",
+      "2,0,13": "repeater[delay=1,facing=south,locked=false,powered=false]",
+      "2,0,14": "redstone_wire[east=none,north=side,power=0,south=none,west=side]",
+      "2,0,18": "comparator[facing=west,mode=compare,powered=false]",
+      "2,0,19": "repeater[delay=1,facing=south,locked=false,powered=false]",
+      "2,0,2": "redstone_wire[east=none,north=side,power=0,south=none,west=side]",
+      "2,0,20": "redstone_wire[east=none,north=side,power=0,south=none,west=side]",
+      "2,0,6": "repeater[delay=2,facing=west,locked=false,powered=false]",
+      "2,0,7": "comparator[facing=south,mode=compare,powered=false]",
+      "2,0,8": "redstone_wire[east=none,north=side,power=0,south=none,west=side]",
+      "3,0,0": "redstone_lamp[lit=false]",
+      "3,0,12": "repeater[delay=1,facing=north,locked=false,powered=false]",
+      "3,0,18": "redstone_lamp[lit=false]",
+      "3,0,6": "redstone_lamp[lit=false]",
+      "4,0,12": "redstone_lamp[lit=false]"
+     },
+     "0": {
+      "0,0,0": "lever[face=floor,facing=north,powered=true]",
+      "0,0,1": "redstone_wire[east=none,north=side,power=15,south=side,west=none]",
+      "0,0,12": "lever[face=floor,facing=north,powered=true]",
+      "0,0,13": "redstone_wire[east=none,north=side,power=15,south=side,west=none]",
+      "0,0,14": "redstone_wire[east=side,north=side,power=14,south=none,west=none]",
+      "0,0,18": "lever[face=floor,facing=north,powered=true]",
+      "0,0,19": "redstone_wire[east=none,north=side,power=15,south=side,west=none]",
+      "0,0,2": "redstone_wire[east=side,north=side,power=14,south=none,west=none]",
+      "0,0,20": "redstone_wire[east=side,north=side,power=14,south=none,west=none]",
+      "0,0,6": "lever[face=floor,facing=north,powered=true]",
+      "0,0,7": "redstone_wire[east=none,north=side,power=15,south=side,west=none]",
+      "0,0,8": "redstone_wire[east=side,north=side,power=14,south=none,west=none]"
+     },
+     "1": {
+      "1,0,0": "repeater[delay=1,facing=west,locked=false,powered=true]",
+      "1,0,12": "repeater[delay=1,facing=west,locked=false,powered=true]",
+      "1,0,18": "repeater[delay=1,facing=west,locked=false,powered=true]",
+      "1,0,6": "repeater[delay=1,facing=west,locked=false,powered=true]"
+     },
+     "3": {
+      "1,0,14": "repeater[delay=2,facing=west,locked=false,powered=true]",
+      "1,0,2": "repeater[delay=2,facing=west,locked=false,powered=true]",
+      "1,0,20": "repeater[delay=2,facing=west,locked=false,powered=true]",
+      "1,0,8": "repeater[delay=2,facing=west,locked=false,powered=true]",
+      "2,0,14": "redstone_wire[east=none,north=side,power=15,south=none,west=side]",
+      "2,0,18": "comparator[facing=west,mode=compare,powered=true]",
+      "2,0,2": "redstone_wire[east=none,north=side,power=15,south=none,west=side]",
+      "2,0,20": "redstone_wire[east=none,north=side,power=15,south=none,west=side]",
+      "2,0,8": "redstone_wire[east=none,north=side,power=15,south=none,west=side]",
+      "3,0,18": "redstone_lamp[lit=true]"
+     },
+     "40": {
+      "0,0,0": "lever[face=floor,facing=north,powered=false]",
+      "0,0,1": "redstone_wire[east=none,north=side,power=0,south=side,west=none]",
+      "0,0,12": "lever[face=floor,facing=north,powered=false]",
+      "0,0,13": "redstone_wire[east=none,north=side,power=0,south=side,west=none]",
+      "0,0,14": "redstone_wire[east=side,north=side,power=0,south=none,west=none]",
+      "0,0,18": "lever[face=floor,facing=north,powered=false]",
+      "0,0,19": "redstone_wire[east=none,north=side,power=0,south=side,west=none]",
+      "0,0,2": "redstone_wire[east=side,north=side,power=0,south=none,west=none]",
+      "0,0,20": "redstone_wire[east=side,north=side,power=0,south=none,west=none]",
+      "0,0,6": "lever[face=floor,facing=north,powered=false]",
+      "0,0,7": "redstone_wire[east=none,north=side,power=0,south=side,west=none]",
+      "0,0,8": "redstone_wire[east=side,north=side,power=0,south=none,west=none]"
+     },
+     "41": {
+      "1,0,0": "repeater[delay=1,facing=west,locked=false,powered=false]",
+      "1,0,12": "repeater[delay=1,facing=west,locked=false,powered=false]",
+      "1,0,18": "repeater[delay=1,facing=west,locked=false,powered=false]",
+      "1,0,6": "repeater[delay=1,facing=west,locked=false,powered=false]"
+     },
+     "43": {
+      "1,0,14": "repeater[delay=2,facing=west,locked=false,powered=false]",
+      "1,0,2": "repeater[delay=2,facing=west,locked=false,powered=false]",
+      "1,0,20": "repeater[delay=2,facing=west,locked=false,powered=false]",
+      "1,0,8": "repeater[delay=2,facing=west,locked=false,powered=false]",
+      "2,0,14": "redstone_wire[east=none,north=side,power=0,south=none,west=side]",
+      "2,0,18": "comparator[facing=west,mode=compare,powered=false]",
+      "2,0,2": "redstone_wire[east=none,north=side,power=0,south=none,west=side]",
+      "2,0,20": "redstone_wire[east=none,north=side,power=0,south=none,west=side]",
+      "2,0,8": "redstone_wire[east=none,north=side,power=0,south=none,west=side]"
+     },
+     "45": {
+      "2,0,0": "repeater[delay=2,facing=west,locked=false,powered=false]",
+      "2,0,1": "repeater[delay=1,facing=south,locked=false,powered=false]",
+      "2,0,12": "repeater[delay=2,facing=west,locked=false,powered=true]",
+      "2,0,13": "repeater[delay=1,facing=south,locked=false,powered=false]",
+      "2,0,19": "repeater[delay=1,facing=south,locked=false,powered=false]",
+      "2,0,6": "repeater[delay=2,facing=west,locked=false,powered=true]",
+      "2,0,7": "comparator[facing=south,mode=compare,powered=false]"
+     },
+     "47": {
+      "3,0,18": "redstone_lamp[lit=false]"
+     },
+     "49": {
+      "2,0,12": "repeater[delay=2,facing=west,locked=false,powered=false]",
+      "2,0,6": "repeater[delay=2,facing=west,locked=false,powered=false]",
+      "3,0,12": "repeater[delay=1,facing=north,locked=false,powered=false]"
+     },
+     "5": {
+      "2,0,0": "repeater[delay=2,facing=west,locked=true,powered=false]",
+      "2,0,1": "repeater[delay=1,facing=south,locked=false,powered=true]",
+      "2,0,12": "repeater[delay=2,facing=west,locked=true,powered=true]",
+      "2,0,13": "repeater[delay=1,facing=south,locked=false,powered=true]",
+      "2,0,19": "repeater[delay=1,facing=south,locked=false,powered=true]",
+      "2,0,6": "repeater[delay=2,facing=west,locked=true,powered=true]",
+      "2,0,7": "comparator[facing=south,mode=compare,powered=true]",
+      "3,0,12": "repeater[delay=1,facing=north,locked=true,powered=false]",
+      "3,0,6": "redstone_lamp[lit=true]"
+     },
+     "53": {
+      "3,0,6": "redstone_lamp[lit=false]"
+     }
+    }
+   }
+  }
+ }
+}

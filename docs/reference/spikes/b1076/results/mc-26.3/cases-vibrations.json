@@ -1,0 +1,2911 @@
+{
+ "about": "B1076 cases of the subject \"vibrations\" in the parity fixture's case format 1 (fixtures/redstone-parity/README.md), from spike-src/cases.py; group \"B1076\". `variants` (when present) names the [place, turn] runs the tracer made; `measured` is this target's result over those runs.",
+ "cases": [
+  {
+   "build": [
+    [
+     [
+      3,
+      0,
+      0
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      3,
+      0,
+      20
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      0,
+      0,
+      20
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      3,
+      0,
+      40
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      3,
+      0,
+      60
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      0,
+      0,
+      60
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      3,
+      0,
+      80
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      0,
+      0,
+      80
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      3,
+      0,
+      100
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      -12,
+      0,
+      100
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      -11,
+      0,
+      100
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -10,
+      0,
+      100
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -9,
+      0,
+      100
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -8,
+      0,
+      100
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -7,
+      0,
+      100
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -6,
+      0,
+      100
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -5,
+      0,
+      100
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -4,
+      0,
+      100
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -3,
+      0,
+      100
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -2,
+      0,
+      100
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -1,
+      0,
+      100
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      100
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      3,
+      0,
+      120
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      -12,
+      0,
+      120
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      -11,
+      0,
+      120
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -10,
+      0,
+      120
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -9,
+      0,
+      120
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -8,
+      0,
+      120
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -7,
+      0,
+      120
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -6,
+      0,
+      120
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -5,
+      0,
+      120
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -4,
+      0,
+      120
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -3,
+      0,
+      120
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -2,
+      0,
+      120
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -1,
+      0,
+      120
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      120
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      3,
+      0,
+      140
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      -12,
+      0,
+      140
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      -11,
+      0,
+      140
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -10,
+      0,
+      140
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -9,
+      0,
+      140
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -8,
+      0,
+      140
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -7,
+      0,
+      140
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -6,
+      0,
+      140
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -5,
+      0,
+      140
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -4,
+      0,
+      140
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -3,
+      0,
+      140
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -2,
+      0,
+      140
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -1,
+      0,
+      140
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      140
+     ],
+     "minecraft:piston[facing=up]"
+    ],
+    [
+     [
+      0,
+      1,
+      140
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      3,
+      0,
+      160
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      -12,
+      0,
+      160
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      -11,
+      0,
+      160
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -10,
+      0,
+      160
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -9,
+      0,
+      160
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -8,
+      0,
+      160
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -7,
+      0,
+      160
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -6,
+      0,
+      160
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -5,
+      0,
+      160
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -4,
+      0,
+      160
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -3,
+      0,
+      160
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -2,
+      0,
+      160
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -1,
+      0,
+      160
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      160
+     ],
+     "minecraft:note_block"
+    ],
+    [
+     [
+      3,
+      0,
+      180
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      -12,
+      0,
+      180
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      -11,
+      0,
+      180
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -10,
+      0,
+      180
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -9,
+      0,
+      180
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -8,
+      0,
+      180
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -7,
+      0,
+      180
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -6,
+      0,
+      180
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -5,
+      0,
+      180
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -4,
+      0,
+      180
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -3,
+      0,
+      180
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -2,
+      0,
+      180
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -1,
+      0,
+      180
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      180
+     ],
+     "minecraft:iron_door[half=lower,facing=east]"
+    ],
+    [
+     [
+      0,
+      1,
+      180
+     ],
+     "minecraft:iron_door[half=upper,facing=east]"
+    ],
+    [
+     [
+      3,
+      0,
+      200
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      -12,
+      0,
+      200
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      -11,
+      0,
+      200
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -10,
+      0,
+      200
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -9,
+      0,
+      200
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -8,
+      0,
+      200
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -7,
+      0,
+      200
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -6,
+      0,
+      200
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -5,
+      0,
+      200
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -4,
+      0,
+      200
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -3,
+      0,
+      200
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -2,
+      0,
+      200
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -1,
+      0,
+      200
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      200
+     ],
+     "minecraft:oak_trapdoor[facing=north,half=bottom]"
+    ],
+    [
+     [
+      3,
+      0,
+      220
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      -12,
+      0,
+      220
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      -11,
+      0,
+      220
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -10,
+      0,
+      220
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -9,
+      0,
+      220
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -8,
+      0,
+      220
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -7,
+      0,
+      220
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -6,
+      0,
+      220
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -5,
+      0,
+      220
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -4,
+      0,
+      220
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -3,
+      0,
+      220
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -2,
+      0,
+      220
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -1,
+      0,
+      220
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      220
+     ],
+     "minecraft:dispenser[facing=up]"
+    ],
+    [
+     [
+      3,
+      0,
+      240
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      -12,
+      0,
+      240
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      -11,
+      0,
+      240
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -10,
+      0,
+      240
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -9,
+      0,
+      240
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -8,
+      0,
+      240
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -7,
+      0,
+      240
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -6,
+      0,
+      240
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -5,
+      0,
+      240
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -4,
+      0,
+      240
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -3,
+      0,
+      240
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -2,
+      0,
+      240
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -1,
+      0,
+      240
+     ],
+     "minecraft:repeater[facing=west]"
+    ],
+    [
+     [
+      0,
+      0,
+      240
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      3,
+      0,
+      260
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      -12,
+      0,
+      260
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      -11,
+      0,
+      260
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -10,
+      0,
+      260
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -9,
+      0,
+      260
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -8,
+      0,
+      260
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -7,
+      0,
+      260
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -6,
+      0,
+      260
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -5,
+      0,
+      260
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -4,
+      0,
+      260
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -3,
+      0,
+      260
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -2,
+      0,
+      260
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -1,
+      0,
+      260
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      260
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      0,
+      1,
+      260
+     ],
+     "minecraft:observer[facing=down]"
+    ]
+   ],
+   "cap": 160,
+   "group": "B1076",
+   "hi": [
+    5,
+    4,
+    262
+   ],
+   "lo": [
+    -14,
+    -1,
+    -2
+   ],
+   "measured": {
+    "placeSensitive": true,
+    "runs": 8,
+    "sameBlockTrace": 1,
+    "sameTrace": 1
+   },
+   "meta": [
+    {
+     "test": "place_step",
+     "z": 0
+    },
+    {
+     "test": "break_step",
+     "z": 20
+    },
+    {
+     "test": "setblock_cmd",
+     "z": 40
+    },
+    {
+     "test": "player_places",
+     "z": 60
+    },
+    {
+     "test": "lever_use",
+     "z": 80
+    },
+    {
+     "test": "dust_only",
+     "z": 100
+    },
+    {
+     "test": "lamp",
+     "z": 120
+    },
+    {
+     "test": "piston",
+     "z": 140
+    },
+    {
+     "test": "note_block",
+     "z": 160
+    },
+    {
+     "test": "iron_door",
+     "z": 180
+    },
+    {
+     "test": "oak_trapdoor",
+     "z": 200
+    },
+    {
+     "test": "dispenser",
+     "z": 220
+    },
+    {
+     "test": "repeater",
+     "z": 240
+    },
+    {
+     "test": "observer_watched",
+     "z": 260
+    }
+   ],
+   "name": "vib_events",
+   "quiet": 60,
+   "setup": [
+    "item replace entity Pat weapon.mainhand with minecraft:stone 64",
+    "item replace block $(0,0,220) container.0 with minecraft:stone 5"
+   ],
+   "steps": [
+    {
+     "at": 20,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 20,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      20
+     ]
+    },
+    {
+     "at": 20,
+     "cmd": "setblock $(0,0,40) minecraft:stone",
+     "do": "cmd"
+    },
+    {
+     "at": 20,
+     "do": "use",
+     "face": "up",
+     "pos": [
+      0,
+      0,
+      60
+     ]
+    },
+    {
+     "at": 20,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      80
+     ]
+    },
+    {
+     "at": 20,
+     "do": "use",
+     "pos": [
+      -12,
+      0,
+      100
+     ]
+    },
+    {
+     "at": 20,
+     "do": "use",
+     "pos": [
+      -12,
+      0,
+      120
+     ]
+    },
+    {
+     "at": 20,
+     "do": "use",
+     "pos": [
+      -12,
+      0,
+      140
+     ]
+    },
+    {
+     "at": 60,
+     "do": "use",
+     "pos": [
+      -12,
+      0,
+      140
+     ]
+    },
+    {
+     "at": 20,
+     "do": "use",
+     "pos": [
+      -12,
+      0,
+      160
+     ]
+    },
+    {
+     "at": 20,
+     "do": "use",
+     "pos": [
+      -12,
+      0,
+      180
+     ]
+    },
+    {
+     "at": 60,
+     "do": "use",
+     "pos": [
+      -12,
+      0,
+      180
+     ]
+    },
+    {
+     "at": 20,
+     "do": "use",
+     "pos": [
+      -12,
+      0,
+      200
+     ]
+    },
+    {
+     "at": 60,
+     "do": "use",
+     "pos": [
+      -12,
+      0,
+      200
+     ]
+    },
+    {
+     "at": 20,
+     "do": "use",
+     "pos": [
+      -12,
+      0,
+      220
+     ]
+    },
+    {
+     "at": 20,
+     "do": "use",
+     "pos": [
+      -12,
+      0,
+      240
+     ]
+    },
+    {
+     "at": 20,
+     "do": "use",
+     "pos": [
+      -12,
+      0,
+      260
+     ]
+    }
+   ],
+   "subject": "vibrations"
+  },
+  {
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      0,
+      0,
+      20
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      2,
+      0,
+      20
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      0,
+      0,
+      40
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      3,
+      0,
+      40
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      0,
+      0,
+      60
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      4,
+      0,
+      60
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      0,
+      0,
+      80
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      5,
+      0,
+      80
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      0,
+      0,
+      100
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      6,
+      0,
+      100
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      0,
+      0,
+      120
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      7,
+      0,
+      120
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      0,
+      0,
+      140
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      8,
+      0,
+      140
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      0,
+      0,
+      160
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      9,
+      0,
+      160
+     ],
+     "minecraft:sculk_sensor"
+    ]
+   ],
+   "cap": 140,
+   "group": "B1076",
+   "hi": [
+    11,
+    3,
+    162
+   ],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "measured": {
+    "placeSensitive": false,
+    "runs": 8,
+    "sameBlockTrace": 8,
+    "sameTrace": 8
+   },
+   "name": "vib_distance",
+   "quiet": 60,
+   "steps": [
+    {
+     "at": 20,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 20,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      20
+     ]
+    },
+    {
+     "at": 20,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      40
+     ]
+    },
+    {
+     "at": 20,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      60
+     ]
+    },
+    {
+     "at": 20,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      80
+     ]
+    },
+    {
+     "at": 20,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      100
+     ]
+    },
+    {
+     "at": 20,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      120
+     ]
+    },
+    {
+     "at": 20,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      140
+     ]
+    },
+    {
+     "at": 20,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      160
+     ]
+    }
+   ],
+   "subject": "vibrations"
+  },
+  {
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      4,
+      0,
+      0
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      0,
+      0,
+      20
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      4,
+      0,
+      20
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      1,
+      0,
+      20
+     ],
+     "minecraft:white_wool"
+    ],
+    [
+     [
+      0,
+      0,
+      40
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      4,
+      0,
+      40
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      1,
+      0,
+      41
+     ],
+     "minecraft:white_wool"
+    ],
+    [
+     [
+      0,
+      0,
+      60
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      4,
+      0,
+      60
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      2,
+      0,
+      59
+     ],
+     "minecraft:white_wool"
+    ],
+    [
+     [
+      2,
+      0,
+      60
+     ],
+     "minecraft:white_wool"
+    ],
+    [
+     [
+      2,
+      0,
+      61
+     ],
+     "minecraft:white_wool"
+    ],
+    [
+     [
+      2,
+      1,
+      59
+     ],
+     "minecraft:white_wool"
+    ],
+    [
+     [
+      2,
+      1,
+      60
+     ],
+     "minecraft:white_wool"
+    ],
+    [
+     [
+      2,
+      1,
+      61
+     ],
+     "minecraft:white_wool"
+    ],
+    [
+     [
+      2,
+      2,
+      59
+     ],
+     "minecraft:white_wool"
+    ],
+    [
+     [
+      2,
+      2,
+      60
+     ],
+     "minecraft:white_wool"
+    ],
+    [
+     [
+      2,
+      2,
+      61
+     ],
+     "minecraft:white_wool"
+    ],
+    [
+     [
+      0,
+      0,
+      80
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      4,
+      0,
+      80
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      1,
+      0,
+      80
+     ],
+     "minecraft:white_wool"
+    ],
+    [
+     [
+      2,
+      0,
+      80
+     ],
+     "minecraft:white_wool"
+    ]
+   ],
+   "cap": 140,
+   "group": "B1076",
+   "hi": [
+    6,
+    5,
+    82
+   ],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "measured": {
+    "placeSensitive": false,
+    "runs": 8,
+    "sameBlockTrace": 8,
+    "sameTrace": 8
+   },
+   "name": "vib_wool",
+   "quiet": 60,
+   "steps": [
+    {
+     "at": 20,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 20,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      20
+     ]
+    },
+    {
+     "at": 20,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      40
+     ]
+    },
+    {
+     "at": 20,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      60
+     ]
+    },
+    {
+     "at": 20,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      80
+     ]
+    }
+   ],
+   "subject": "vibrations"
+  },
+  {
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      3,
+      0,
+      0
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      3,
+      0,
+      1
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      3,
+      0,
+      2
+     ],
+     "minecraft:redstone_lamp"
+    ]
+   ],
+   "cap": 220,
+   "group": "B1076",
+   "hi": [
+    5,
+    3,
+    4
+   ],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "measured": {
+    "placeSensitive": false,
+    "runs": 8,
+    "sameBlockTrace": 8,
+    "sameTrace": 8
+   },
+   "name": "vib_cooldown",
+   "quiet": 60,
+   "steps": [
+    {
+     "at": 20,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 22,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 24,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 26,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 28,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 30,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 32,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 34,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 36,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 38,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 40,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 42,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 44,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 46,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 48,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 50,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 52,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 54,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 56,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 58,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 60,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 62,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 64,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 66,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 68,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 70,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 72,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 74,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 76,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 78,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 80,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 82,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 84,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 86,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 88,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 90,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 92,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 94,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 96,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 98,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 100,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 102,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 104,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 106,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 108,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 110,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 112,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 114,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 116,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 118,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "subject": "vibrations"
+  },
+  {
+   "build": [
+    [
+     [
+      3,
+      0,
+      0
+     ],
+     "minecraft:calibrated_sculk_sensor[facing=north]"
+    ],
+    [
+     [
+      3,
+      0,
+      -3
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      5,
+      0,
+      -3
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      3,
+      0,
+      20
+     ],
+     "minecraft:calibrated_sculk_sensor[facing=north]"
+    ],
+    [
+     [
+      3,
+      0,
+      17
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      5,
+      0,
+      17
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      3,
+      0,
+      25
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      3,
+      0,
+      21
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      3,
+      0,
+      22
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      3,
+      0,
+      23
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      3,
+      0,
+      24
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      3,
+      0,
+      40
+     ],
+     "minecraft:calibrated_sculk_sensor[facing=north]"
+    ],
+    [
+     [
+      3,
+      0,
+      37
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      5,
+      0,
+      37
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      8,
+      0,
+      40
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      4,
+      0,
+      40
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      5,
+      0,
+      40
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      6,
+      0,
+      40
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      7,
+      0,
+      40
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      3,
+      0,
+      60
+     ],
+     "minecraft:calibrated_sculk_sensor[facing=north]"
+    ],
+    [
+     [
+      3,
+      0,
+      57
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      5,
+      0,
+      57
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      -2,
+      0,
+      60
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      2,
+      0,
+      60
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      1,
+      0,
+      60
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      60
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -1,
+      0,
+      60
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      3,
+      0,
+      80
+     ],
+     "minecraft:calibrated_sculk_sensor[facing=north]"
+    ],
+    [
+     [
+      3,
+      0,
+      77
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      5,
+      0,
+      77
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      3,
+      0,
+      84
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      3,
+      0,
+      81
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      3,
+      0,
+      82
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      3,
+      0,
+      83
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      3,
+      0,
+      100
+     ],
+     "minecraft:calibrated_sculk_sensor[facing=north]"
+    ],
+    [
+     [
+      3,
+      0,
+      97
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      5,
+      0,
+      97
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      3,
+      0,
+      102
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      3,
+      0,
+      101
+     ],
+     "minecraft:redstone_wire"
+    ]
+   ],
+   "cap": 160,
+   "group": "B1076",
+   "hi": [
+    10,
+    3,
+    104
+   ],
+   "lo": [
+    -4,
+    -1,
+    -5
+   ],
+   "measured": {
+    "placeSensitive": false,
+    "runs": 8,
+    "sameBlockTrace": 8,
+    "sameTrace": 8
+   },
+   "meta": [
+    {
+     "input": "none",
+     "z": 0
+    },
+    {
+     "input": "south12",
+     "z": 20
+    },
+    {
+     "input": "east12",
+     "z": 40
+    },
+    {
+     "input": "west12",
+     "z": 60
+    },
+    {
+     "input": "south13",
+     "z": 80
+    },
+    {
+     "input": "south15",
+     "z": 100
+    }
+   ],
+   "name": "vib_calibrated",
+   "quiet": 60,
+   "setup": [
+    "item replace entity Pat weapon.mainhand with minecraft:stone 64"
+   ],
+   "steps": [
+    {
+     "at": 20,
+     "do": "break",
+     "pos": [
+      3,
+      0,
+      -3
+     ]
+    },
+    {
+     "at": 60,
+     "do": "use",
+     "face": "up",
+     "pos": [
+      5,
+      0,
+      -3
+     ]
+    },
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      3,
+      0,
+      25
+     ]
+    },
+    {
+     "at": 20,
+     "do": "break",
+     "pos": [
+      3,
+      0,
+      17
+     ]
+    },
+    {
+     "at": 60,
+     "do": "use",
+     "face": "up",
+     "pos": [
+      5,
+      0,
+      17
+     ]
+    },
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      8,
+      0,
+      40
+     ]
+    },
+    {
+     "at": 20,
+     "do": "break",
+     "pos": [
+      3,
+      0,
+      37
+     ]
+    },
+    {
+     "at": 60,
+     "do": "use",
+     "face": "up",
+     "pos": [
+      5,
+      0,
+      37
+     ]
+    },
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      -2,
+      0,
+      60
+     ]
+    },
+    {
+     "at": 20,
+     "do": "break",
+     "pos": [
+      3,
+      0,
+      57
+     ]
+    },
+    {
+     "at": 60,
+     "do": "use",
+     "face": "up",
+     "pos": [
+      5,
+      0,
+      57
+     ]
+    },
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      3,
+      0,
+      84
+     ]
+    },
+    {
+     "at": 20,
+     "do": "break",
+     "pos": [
+      3,
+      0,
+      77
+     ]
+    },
+    {
+     "at": 60,
+     "do": "use",
+     "face": "up",
+     "pos": [
+      5,
+      0,
+      77
+     ]
+    },
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      3,
+      0,
+      102
+     ]
+    },
+    {
+     "at": 20,
+     "do": "break",
+     "pos": [
+      3,
+      0,
+      97
+     ]
+    },
+    {
+     "at": 60,
+     "do": "use",
+     "face": "up",
+     "pos": [
+      5,
+      0,
+      97
+     ]
+    }
+   ],
+   "subject": "vibrations"
+  }
+ ],
+ "format": 1
+}

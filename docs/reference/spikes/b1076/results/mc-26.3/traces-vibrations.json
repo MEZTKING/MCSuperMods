@@ -1,0 +1,852 @@
+{
+ "about": "B1076 traces of the subject \"vibrations\" on mc-26.3, measured by the B900 tracer with the B1076 additions on a dedicated server (first run: place (8, 4, 8), turn 0), in fixtures/redstone-parity/expectations.json's format; B1086 re-records them through RedstoneParityTest.",
+ "format": 1,
+ "targets": {
+  "mc-26.3": {
+   "vib_calibrated": {
+    "end": 82,
+    "trace": {
+     "-20": {
+      "-1,0,60": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-2,0,60": "lever[face=floor,facing=north,powered=false]",
+      "0,0,60": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "1,0,60": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "2,0,60": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "3,0,-3": "stone",
+      "3,0,0": "calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "3,0,100": "calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "3,0,101": "redstone_wire[east=none,north=side,power=0,south=side,west=none]",
+      "3,0,102": "lever[face=floor,facing=north,powered=false]",
+      "3,0,17": "stone",
+      "3,0,20": "calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "3,0,21": "redstone_wire[east=none,north=side,power=0,south=side,west=none]",
+      "3,0,22": "redstone_wire[east=none,north=side,power=0,south=side,west=none]",
+      "3,0,23": "redstone_wire[east=none,north=side,power=0,south=side,west=none]",
+      "3,0,24": "redstone_wire[east=none,north=side,power=0,south=side,west=none]",
+      "3,0,25": "lever[face=floor,facing=north,powered=false]",
+      "3,0,37": "stone",
+      "3,0,40": "calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "3,0,57": "stone",
+      "3,0,60": "calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "3,0,77": "stone",
+      "3,0,80": "calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "3,0,81": "redstone_wire[east=none,north=side,power=0,south=side,west=none]",
+      "3,0,82": "redstone_wire[east=none,north=side,power=0,south=side,west=none]",
+      "3,0,83": "redstone_wire[east=none,north=side,power=0,south=side,west=none]",
+      "3,0,84": "lever[face=floor,facing=north,powered=false]",
+      "3,0,97": "stone",
+      "4,0,40": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "5,0,-3": "stone",
+      "5,0,17": "stone",
+      "5,0,37": "stone",
+      "5,0,40": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "5,0,57": "stone",
+      "5,0,77": "stone",
+      "5,0,97": "stone",
+      "6,0,40": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "7,0,40": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "8,0,40": "lever[face=floor,facing=north,powered=false]"
+     },
+     "0": {
+      "-1,0,60": "redstone_wire[east=side,north=none,power=15,south=none,west=side]",
+      "-2,0,60": "lever[face=floor,facing=north,powered=true]",
+      "0,0,60": "redstone_wire[east=side,north=none,power=14,south=none,west=side]",
+      "1,0,60": "redstone_wire[east=side,north=none,power=13,south=none,west=side]",
+      "2,0,60": "redstone_wire[east=side,north=none,power=12,south=none,west=side]",
+      "3,0,101": "redstone_wire[east=none,north=side,power=15,south=side,west=none]",
+      "3,0,102": "lever[face=floor,facing=north,powered=true]",
+      "3,0,21": "redstone_wire[east=none,north=side,power=12,south=side,west=none]",
+      "3,0,22": "redstone_wire[east=none,north=side,power=13,south=side,west=none]",
+      "3,0,23": "redstone_wire[east=none,north=side,power=14,south=side,west=none]",
+      "3,0,24": "redstone_wire[east=none,north=side,power=15,south=side,west=none]",
+      "3,0,25": "lever[face=floor,facing=north,powered=true]",
+      "3,0,81": "redstone_wire[east=none,north=side,power=13,south=side,west=none]",
+      "3,0,82": "redstone_wire[east=none,north=side,power=14,south=side,west=none]",
+      "3,0,83": "redstone_wire[east=none,north=side,power=15,south=side,west=none]",
+      "3,0,84": "lever[face=floor,facing=north,powered=true]",
+      "4,0,40": "redstone_wire[east=side,north=none,power=12,south=none,west=side]",
+      "5,0,40": "redstone_wire[east=side,north=none,power=13,south=none,west=side]",
+      "6,0,40": "redstone_wire[east=side,north=none,power=14,south=none,west=side]",
+      "7,0,40": "redstone_wire[east=side,north=none,power=15,south=none,west=side]",
+      "8,0,40": "lever[face=floor,facing=north,powered=true]"
+     },
+     "14": {
+      "3,0,40": "calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=cooldown,waterlogged=false]",
+      "3,0,60": "calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=cooldown,waterlogged=false]"
+     },
+     "15": {
+      "3,0,100": "calibrated_sculk_sensor[facing=north,power=1,sculk_sensor_phase=active,waterlogged=false]"
+     },
+     "20": {
+      "3,0,-3": "air",
+      "3,0,17": "air",
+      "3,0,37": "air",
+      "3,0,57": "air",
+      "3,0,77": "air",
+      "3,0,97": "air"
+     },
+     "22": {
+      "3,0,0": "calibrated_sculk_sensor[facing=north,power=13,sculk_sensor_phase=active,waterlogged=false]",
+      "3,0,20": "calibrated_sculk_sensor[facing=north,power=13,sculk_sensor_phase=active,waterlogged=false]"
+     },
+     "24": {
+      "3,0,40": "calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "3,0,60": "calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=inactive,waterlogged=false]"
+     },
+     "25": {
+      "3,0,100": "calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=cooldown,waterlogged=false]"
+     },
+     "32": {
+      "3,0,0": "calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=cooldown,waterlogged=false]",
+      "3,0,20": "calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=cooldown,waterlogged=false]"
+     },
+     "35": {
+      "3,0,100": "calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=inactive,waterlogged=false]"
+     },
+     "4": {
+      "3,0,40": "calibrated_sculk_sensor[facing=north,power=11,sculk_sensor_phase=active,waterlogged=false]",
+      "3,0,60": "calibrated_sculk_sensor[facing=north,power=11,sculk_sensor_phase=active,waterlogged=false]"
+     },
+     "42": {
+      "3,0,0": "calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "3,0,20": "calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=inactive,waterlogged=false]"
+     },
+     "60": {
+      "5,1,-3": "stone",
+      "5,1,17": "stone",
+      "5,1,37": "stone",
+      "5,1,57": "stone",
+      "5,1,77": "stone",
+      "5,1,97": "stone"
+     },
+     "62": {
+      "3,0,0": "calibrated_sculk_sensor[facing=north,power=12,sculk_sensor_phase=active,waterlogged=false]",
+      "3,0,40": "calibrated_sculk_sensor[facing=north,power=12,sculk_sensor_phase=active,waterlogged=false]",
+      "3,0,60": "calibrated_sculk_sensor[facing=north,power=12,sculk_sensor_phase=active,waterlogged=false]",
+      "3,0,80": "calibrated_sculk_sensor[facing=north,power=12,sculk_sensor_phase=active,waterlogged=false]"
+     },
+     "72": {
+      "3,0,0": "calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=cooldown,waterlogged=false]",
+      "3,0,40": "calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=cooldown,waterlogged=false]",
+      "3,0,60": "calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=cooldown,waterlogged=false]",
+      "3,0,80": "calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=cooldown,waterlogged=false]"
+     },
+     "82": {
+      "3,0,0": "calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "3,0,40": "calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "3,0,60": "calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "3,0,80": "calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=inactive,waterlogged=false]"
+     }
+    }
+   },
+   "vib_cooldown": {
+    "end": 150,
+    "trace": {
+     "-20": {
+      "0,0,0": "stone",
+      "3,0,0": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "3,0,1": "redstone_wire[east=none,north=side,power=0,south=side,west=none]",
+      "3,0,2": "redstone_lamp[lit=false]"
+     },
+     "100": {
+      "0,0,0": "air",
+      "3,0,2": "redstone_lamp[lit=false]"
+     },
+     "102": {
+      "0,0,0": "stone"
+     },
+     "104": {
+      "0,0,0": "air"
+     },
+     "106": {
+      "0,0,0": "stone",
+      "3,0,0": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]"
+     },
+     "108": {
+      "0,0,0": "air"
+     },
+     "110": {
+      "0,0,0": "stone",
+      "3,0,0": "sculk_sensor[power=10,sculk_sensor_phase=active,waterlogged=false]",
+      "3,0,1": "redstone_wire[east=none,north=side,power=10,south=side,west=none]",
+      "3,0,2": "redstone_lamp[lit=true]"
+     },
+     "112": {
+      "0,0,0": "air"
+     },
+     "114": {
+      "0,0,0": "stone"
+     },
+     "116": {
+      "0,0,0": "air"
+     },
+     "118": {
+      "0,0,0": "stone"
+     },
+     "140": {
+      "3,0,0": "sculk_sensor[power=0,sculk_sensor_phase=cooldown,waterlogged=false]",
+      "3,0,1": "redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+     },
+     "144": {
+      "3,0,2": "redstone_lamp[lit=false]"
+     },
+     "150": {
+      "3,0,0": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]"
+     },
+     "20": {
+      "0,0,0": "air"
+     },
+     "22": {
+      "0,0,0": "stone",
+      "3,0,0": "sculk_sensor[power=10,sculk_sensor_phase=active,waterlogged=false]",
+      "3,0,1": "redstone_wire[east=none,north=side,power=10,south=side,west=none]",
+      "3,0,2": "redstone_lamp[lit=true]"
+     },
+     "24": {
+      "0,0,0": "air"
+     },
+     "26": {
+      "0,0,0": "stone"
+     },
+     "28": {
+      "0,0,0": "air"
+     },
+     "30": {
+      "0,0,0": "stone"
+     },
+     "32": {
+      "0,0,0": "air"
+     },
+     "34": {
+      "0,0,0": "stone"
+     },
+     "36": {
+      "0,0,0": "air"
+     },
+     "38": {
+      "0,0,0": "stone"
+     },
+     "40": {
+      "0,0,0": "air"
+     },
+     "42": {
+      "0,0,0": "stone"
+     },
+     "44": {
+      "0,0,0": "air"
+     },
+     "46": {
+      "0,0,0": "stone"
+     },
+     "48": {
+      "0,0,0": "air"
+     },
+     "50": {
+      "0,0,0": "stone"
+     },
+     "52": {
+      "0,0,0": "air",
+      "3,0,0": "sculk_sensor[power=0,sculk_sensor_phase=cooldown,waterlogged=false]",
+      "3,0,1": "redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+     },
+     "54": {
+      "0,0,0": "stone"
+     },
+     "56": {
+      "0,0,0": "air",
+      "3,0,2": "redstone_lamp[lit=false]"
+     },
+     "58": {
+      "0,0,0": "stone"
+     },
+     "60": {
+      "0,0,0": "air"
+     },
+     "62": {
+      "0,0,0": "stone",
+      "3,0,0": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]"
+     },
+     "64": {
+      "0,0,0": "air"
+     },
+     "66": {
+      "0,0,0": "stone",
+      "3,0,0": "sculk_sensor[power=10,sculk_sensor_phase=active,waterlogged=false]",
+      "3,0,1": "redstone_wire[east=none,north=side,power=10,south=side,west=none]",
+      "3,0,2": "redstone_lamp[lit=true]"
+     },
+     "68": {
+      "0,0,0": "air"
+     },
+     "70": {
+      "0,0,0": "stone"
+     },
+     "72": {
+      "0,0,0": "air"
+     },
+     "74": {
+      "0,0,0": "stone"
+     },
+     "76": {
+      "0,0,0": "air"
+     },
+     "78": {
+      "0,0,0": "stone"
+     },
+     "80": {
+      "0,0,0": "air"
+     },
+     "82": {
+      "0,0,0": "stone"
+     },
+     "84": {
+      "0,0,0": "air"
+     },
+     "86": {
+      "0,0,0": "stone"
+     },
+     "88": {
+      "0,0,0": "air"
+     },
+     "90": {
+      "0,0,0": "stone"
+     },
+     "92": {
+      "0,0,0": "air"
+     },
+     "94": {
+      "0,0,0": "stone"
+     },
+     "96": {
+      "0,0,0": "air",
+      "3,0,0": "sculk_sensor[power=0,sculk_sensor_phase=cooldown,waterlogged=false]",
+      "3,0,1": "redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+     },
+     "98": {
+      "0,0,0": "stone"
+     }
+    }
+   },
+   "vib_distance": {
+    "end": 67,
+    "trace": {
+     "-20": {
+      "0,0,0": "stone",
+      "0,0,100": "stone",
+      "0,0,120": "stone",
+      "0,0,140": "stone",
+      "0,0,160": "stone",
+      "0,0,20": "stone",
+      "0,0,40": "stone",
+      "0,0,60": "stone",
+      "0,0,80": "stone",
+      "1,0,0": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "2,0,20": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "3,0,40": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "4,0,60": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "5,0,80": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "6,0,100": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "7,0,120": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "8,0,140": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "9,0,160": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]"
+     },
+     "20": {
+      "0,0,0": "air",
+      "0,0,100": "air",
+      "0,0,120": "air",
+      "0,0,140": "air",
+      "0,0,160": "air",
+      "0,0,20": "air",
+      "0,0,40": "air",
+      "0,0,60": "air",
+      "0,0,80": "air",
+      "1,0,0": "sculk_sensor[power=14,sculk_sensor_phase=active,waterlogged=false]"
+     },
+     "21": {
+      "2,0,20": "sculk_sensor[power=12,sculk_sensor_phase=active,waterlogged=false]"
+     },
+     "22": {
+      "3,0,40": "sculk_sensor[power=10,sculk_sensor_phase=active,waterlogged=false]"
+     },
+     "23": {
+      "4,0,60": "sculk_sensor[power=8,sculk_sensor_phase=active,waterlogged=false]"
+     },
+     "24": {
+      "5,0,80": "sculk_sensor[power=6,sculk_sensor_phase=active,waterlogged=false]"
+     },
+     "25": {
+      "6,0,100": "sculk_sensor[power=4,sculk_sensor_phase=active,waterlogged=false]"
+     },
+     "26": {
+      "7,0,120": "sculk_sensor[power=2,sculk_sensor_phase=active,waterlogged=false]"
+     },
+     "27": {
+      "8,0,140": "sculk_sensor[power=1,sculk_sensor_phase=active,waterlogged=false]"
+     },
+     "50": {
+      "1,0,0": "sculk_sensor[power=0,sculk_sensor_phase=cooldown,waterlogged=false]"
+     },
+     "51": {
+      "2,0,20": "sculk_sensor[power=0,sculk_sensor_phase=cooldown,waterlogged=false]"
+     },
+     "52": {
+      "3,0,40": "sculk_sensor[power=0,sculk_sensor_phase=cooldown,waterlogged=false]"
+     },
+     "53": {
+      "4,0,60": "sculk_sensor[power=0,sculk_sensor_phase=cooldown,waterlogged=false]"
+     },
+     "54": {
+      "5,0,80": "sculk_sensor[power=0,sculk_sensor_phase=cooldown,waterlogged=false]"
+     },
+     "55": {
+      "6,0,100": "sculk_sensor[power=0,sculk_sensor_phase=cooldown,waterlogged=false]"
+     },
+     "56": {
+      "7,0,120": "sculk_sensor[power=0,sculk_sensor_phase=cooldown,waterlogged=false]"
+     },
+     "57": {
+      "8,0,140": "sculk_sensor[power=0,sculk_sensor_phase=cooldown,waterlogged=false]"
+     },
+     "60": {
+      "1,0,0": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]"
+     },
+     "61": {
+      "2,0,20": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]"
+     },
+     "62": {
+      "3,0,40": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]"
+     },
+     "63": {
+      "4,0,60": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]"
+     },
+     "64": {
+      "5,0,80": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]"
+     },
+     "65": {
+      "6,0,100": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]"
+     },
+     "66": {
+      "7,0,120": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]"
+     },
+     "67": {
+      "8,0,140": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]"
+     }
+    }
+   },
+   "vib_events": {
+    "end": 72,
+    "trace": {
+     "-20": {
+      "-1,0,100": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-1,0,120": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-1,0,140": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-1,0,160": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-1,0,180": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-1,0,200": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-1,0,220": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-1,0,240": "repeater[delay=1,facing=west,locked=false,powered=false]",
+      "-1,0,260": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-10,0,100": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-10,0,120": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-10,0,140": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-10,0,160": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-10,0,180": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-10,0,200": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-10,0,220": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-10,0,240": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-10,0,260": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-11,0,100": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-11,0,120": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-11,0,140": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-11,0,160": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-11,0,180": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-11,0,200": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-11,0,220": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-11,0,240": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-11,0,260": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-12,0,100": "lever[face=floor,facing=north,powered=false]",
+      "-12,0,120": "lever[face=floor,facing=north,powered=false]",
+      "-12,0,140": "lever[face=floor,facing=north,powered=false]",
+      "-12,0,160": "lever[face=floor,facing=north,powered=false]",
+      "-12,0,180": "lever[face=floor,facing=north,powered=false]",
+      "-12,0,200": "lever[face=floor,facing=north,powered=false]",
+      "-12,0,220": "lever[face=floor,facing=north,powered=false]",
+      "-12,0,240": "lever[face=floor,facing=north,powered=false]",
+      "-12,0,260": "lever[face=floor,facing=north,powered=false]",
+      "-2,0,100": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-2,0,120": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-2,0,140": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-2,0,160": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-2,0,180": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-2,0,200": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-2,0,220": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-2,0,240": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-2,0,260": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-3,0,100": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-3,0,120": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-3,0,140": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-3,0,160": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-3,0,180": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-3,0,200": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-3,0,220": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-3,0,240": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-3,0,260": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-4,0,100": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-4,0,120": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-4,0,140": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-4,0,160": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-4,0,180": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-4,0,200": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-4,0,220": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-4,0,240": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-4,0,260": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-5,0,100": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-5,0,120": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-5,0,140": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-5,0,160": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-5,0,180": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-5,0,200": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-5,0,220": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-5,0,240": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-5,0,260": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-6,0,100": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-6,0,120": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-6,0,140": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-6,0,160": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-6,0,180": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-6,0,200": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-6,0,220": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-6,0,240": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-6,0,260": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-7,0,100": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-7,0,120": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-7,0,140": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-7,0,160": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-7,0,180": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-7,0,200": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-7,0,220": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-7,0,240": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-7,0,260": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-8,0,100": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-8,0,120": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-8,0,140": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-8,0,160": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-8,0,180": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-8,0,200": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-8,0,220": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-8,0,240": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-8,0,260": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-9,0,100": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-9,0,120": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-9,0,140": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-9,0,160": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-9,0,180": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-9,0,200": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-9,0,220": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-9,0,240": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-9,0,260": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "0,0,100": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "0,0,120": "redstone_lamp[lit=false]",
+      "0,0,140": "piston[extended=false,facing=up]",
+      "0,0,160": "note_block[instrument=harp,note=0,powered=false]",
+      "0,0,180": "iron_door[facing=east,half=lower,hinge=left,open=false,powered=false]",
+      "0,0,20": "stone",
+      "0,0,200": "oak_trapdoor[facing=north,half=bottom,open=false,powered=false,waterlogged=false]",
+      "0,0,220": "dispenser[facing=up,triggered=false]",
+      "0,0,240": "redstone_lamp[lit=false]",
+      "0,0,260": "redstone_lamp[lit=false]",
+      "0,0,60": "stone",
+      "0,0,80": "lever[face=floor,facing=north,powered=false]",
+      "0,1,140": "stone",
+      "0,1,180": "iron_door[facing=east,half=upper,hinge=left,open=false,powered=false]",
+      "0,1,260": "observer[facing=down,powered=false]",
+      "3,0,0": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "3,0,100": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "3,0,120": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "3,0,140": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "3,0,160": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "3,0,180": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "3,0,20": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "3,0,200": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "3,0,220": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "3,0,240": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "3,0,260": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "3,0,40": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "3,0,60": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "3,0,80": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]"
+     },
+     "20": {
+      "-1,0,100": "redstone_wire[east=side,north=none,power=5,south=none,west=side]",
+      "-1,0,120": "redstone_wire[east=side,north=none,power=5,south=none,west=side]",
+      "-1,0,140": "redstone_wire[east=side,north=none,power=5,south=none,west=side]",
+      "-1,0,160": "redstone_wire[east=side,north=none,power=5,south=none,west=side]",
+      "-1,0,180": "redstone_wire[east=side,north=none,power=5,south=none,west=side]",
+      "-1,0,200": "redstone_wire[east=side,north=none,power=5,south=none,west=side]",
+      "-1,0,220": "redstone_wire[east=side,north=none,power=5,south=none,west=side]",
+      "-1,0,260": "redstone_wire[east=side,north=none,power=5,south=none,west=side]",
+      "-10,0,100": "redstone_wire[east=side,north=none,power=14,south=none,west=side]",
+      "-10,0,120": "redstone_wire[east=side,north=none,power=14,south=none,west=side]",
+      "-10,0,140": "redstone_wire[east=side,north=none,power=14,south=none,west=side]",
+      "-10,0,160": "redstone_wire[east=side,north=none,power=14,south=none,west=side]",
+      "-10,0,180": "redstone_wire[east=side,north=none,power=14,south=none,west=side]",
+      "-10,0,200": "redstone_wire[east=side,north=none,power=14,south=none,west=side]",
+      "-10,0,220": "redstone_wire[east=side,north=none,power=14,south=none,west=side]",
+      "-10,0,240": "redstone_wire[east=side,north=none,power=14,south=none,west=side]",
+      "-10,0,260": "redstone_wire[east=side,north=none,power=14,south=none,west=side]",
+      "-11,0,100": "redstone_wire[east=side,north=none,power=15,south=none,west=side]",
+      "-11,0,120": "redstone_wire[east=side,north=none,power=15,south=none,west=side]",
+      "-11,0,140": "redstone_wire[east=side,north=none,power=15,south=none,west=side]",
+      "-11,0,160": "redstone_wire[east=side,north=none,power=15,south=none,west=side]",
+      "-11,0,180": "redstone_wire[east=side,north=none,power=15,south=none,west=side]",
+      "-11,0,200": "redstone_wire[east=side,north=none,power=15,south=none,west=side]",
+      "-11,0,220": "redstone_wire[east=side,north=none,power=15,south=none,west=side]",
+      "-11,0,240": "redstone_wire[east=side,north=none,power=15,south=none,west=side]",
+      "-11,0,260": "redstone_wire[east=side,north=none,power=15,south=none,west=side]",
+      "-12,0,100": "lever[face=floor,facing=north,powered=true]",
+      "-12,0,120": "lever[face=floor,facing=north,powered=true]",
+      "-12,0,140": "lever[face=floor,facing=north,powered=true]",
+      "-12,0,160": "lever[face=floor,facing=north,powered=true]",
+      "-12,0,180": "lever[face=floor,facing=north,powered=true]",
+      "-12,0,200": "lever[face=floor,facing=north,powered=true]",
+      "-12,0,220": "lever[face=floor,facing=north,powered=true]",
+      "-12,0,240": "lever[face=floor,facing=north,powered=true]",
+      "-12,0,260": "lever[face=floor,facing=north,powered=true]",
+      "-2,0,100": "redstone_wire[east=side,north=none,power=6,south=none,west=side]",
+      "-2,0,120": "redstone_wire[east=side,north=none,power=6,south=none,west=side]",
+      "-2,0,140": "redstone_wire[east=side,north=none,power=6,south=none,west=side]",
+      "-2,0,160": "redstone_wire[east=side,north=none,power=6,south=none,west=side]",
+      "-2,0,180": "redstone_wire[east=side,north=none,power=6,south=none,west=side]",
+      "-2,0,200": "redstone_wire[east=side,north=none,power=6,south=none,west=side]",
+      "-2,0,220": "redstone_wire[east=side,north=none,power=6,south=none,west=side]",
+      "-2,0,240": "redstone_wire[east=side,north=none,power=6,south=none,west=side]",
+      "-2,0,260": "redstone_wire[east=side,north=none,power=6,south=none,west=side]",
+      "-3,0,100": "redstone_wire[east=side,north=none,power=7,south=none,west=side]",
+      "-3,0,120": "redstone_wire[east=side,north=none,power=7,south=none,west=side]",
+      "-3,0,140": "redstone_wire[east=side,north=none,power=7,south=none,west=side]",
+      "-3,0,160": "redstone_wire[east=side,north=none,power=7,south=none,west=side]",
+      "-3,0,180": "redstone_wire[east=side,north=none,power=7,south=none,west=side]",
+      "-3,0,200": "redstone_wire[east=side,north=none,power=7,south=none,west=side]",
+      "-3,0,220": "redstone_wire[east=side,north=none,power=7,south=none,west=side]",
+      "-3,0,240": "redstone_wire[east=side,north=none,power=7,south=none,west=side]",
+      "-3,0,260": "redstone_wire[east=side,north=none,power=7,south=none,west=side]",
+      "-4,0,100": "redstone_wire[east=side,north=none,power=8,south=none,west=side]",
+      "-4,0,120": "redstone_wire[east=side,north=none,power=8,south=none,west=side]",
+      "-4,0,140": "redstone_wire[east=side,north=none,power=8,south=none,west=side]",
+      "-4,0,160": "redstone_wire[east=side,north=none,power=8,south=none,west=side]",
+      "-4,0,180": "redstone_wire[east=side,north=none,power=8,south=none,west=side]",
+      "-4,0,200": "redstone_wire[east=side,north=none,power=8,south=none,west=side]",
+      "-4,0,220": "redstone_wire[east=side,north=none,power=8,south=none,west=side]",
+      "-4,0,240": "redstone_wire[east=side,north=none,power=8,south=none,west=side]",
+      "-4,0,260": "redstone_wire[east=side,north=none,power=8,south=none,west=side]",
+      "-5,0,100": "redstone_wire[east=side,north=none,power=9,south=none,west=side]",
+      "-5,0,120": "redstone_wire[east=side,north=none,power=9,south=none,west=side]",
+      "-5,0,140": "redstone_wire[east=side,north=none,power=9,south=none,west=side]",
+      "-5,0,160": "redstone_wire[east=side,north=none,power=9,south=none,west=side]",
+      "-5,0,180": "redstone_wire[east=side,north=none,power=9,south=none,west=side]",
+      "-5,0,200": "redstone_wire[east=side,north=none,power=9,south=none,west=side]",
+      "-5,0,220": "redstone_wire[east=side,north=none,power=9,south=none,west=side]",
+      "-5,0,240": "redstone_wire[east=side,north=none,power=9,south=none,west=side]",
+      "-5,0,260": "redstone_wire[east=side,north=none,power=9,south=none,west=side]",
+      "-6,0,100": "redstone_wire[east=side,north=none,power=10,south=none,west=side]",
+      "-6,0,120": "redstone_wire[east=side,north=none,power=10,south=none,west=side]",
+      "-6,0,140": "redstone_wire[east=side,north=none,power=10,south=none,west=side]",
+      "-6,0,160": "redstone_wire[east=side,north=none,power=10,south=none,west=side]",
+      "-6,0,180": "redstone_wire[east=side,north=none,power=10,south=none,west=side]",
+      "-6,0,200": "redstone_wire[east=side,north=none,power=10,south=none,west=side]",
+      "-6,0,220": "redstone_wire[east=side,north=none,power=10,south=none,west=side]",
+      "-6,0,240": "redstone_wire[east=side,north=none,power=10,south=none,west=side]",
+      "-6,0,260": "redstone_wire[east=side,north=none,power=10,south=none,west=side]",
+      "-7,0,100": "redstone_wire[east=side,north=none,power=11,south=none,west=side]",
+      "-7,0,120": "redstone_wire[east=side,north=none,power=11,south=none,west=side]",
+      "-7,0,140": "redstone_wire[east=side,north=none,power=11,south=none,west=side]",
+      "-7,0,160": "redstone_wire[east=side,north=none,power=11,south=none,west=side]",
+      "-7,0,180": "redstone_wire[east=side,north=none,power=11,south=none,west=side]",
+      "-7,0,200": "redstone_wire[east=side,north=none,power=11,south=none,west=side]",
+      "-7,0,220": "redstone_wire[east=side,north=none,power=11,south=none,west=side]",
+      "-7,0,240": "redstone_wire[east=side,north=none,power=11,south=none,west=side]",
+      "-7,0,260": "redstone_wire[east=side,north=none,power=11,south=none,west=side]",
+      "-8,0,100": "redstone_wire[east=side,north=none,power=12,south=none,west=side]",
+      "-8,0,120": "redstone_wire[east=side,north=none,power=12,south=none,west=side]",
+      "-8,0,140": "redstone_wire[east=side,north=none,power=12,south=none,west=side]",
+      "-8,0,160": "redstone_wire[east=side,north=none,power=12,south=none,west=side]",
+      "-8,0,180": "redstone_wire[east=side,north=none,power=12,south=none,west=side]",
+      "-8,0,200": "redstone_wire[east=side,north=none,power=12,south=none,west=side]",
+      "-8,0,220": "redstone_wire[east=side,north=none,power=12,south=none,west=side]",
+      "-8,0,240": "redstone_wire[east=side,north=none,power=12,south=none,west=side]",
+      "-8,0,260": "redstone_wire[east=side,north=none,power=12,south=none,west=side]",
+      "-9,0,100": "redstone_wire[east=side,north=none,power=13,south=none,west=side]",
+      "-9,0,120": "redstone_wire[east=side,north=none,power=13,south=none,west=side]",
+      "-9,0,140": "redstone_wire[east=side,north=none,power=13,south=none,west=side]",
+      "-9,0,160": "redstone_wire[east=side,north=none,power=13,south=none,west=side]",
+      "-9,0,180": "redstone_wire[east=side,north=none,power=13,south=none,west=side]",
+      "-9,0,200": "redstone_wire[east=side,north=none,power=13,south=none,west=side]",
+      "-9,0,220": "redstone_wire[east=side,north=none,power=13,south=none,west=side]",
+      "-9,0,240": "redstone_wire[east=side,north=none,power=13,south=none,west=side]",
+      "-9,0,260": "redstone_wire[east=side,north=none,power=13,south=none,west=side]",
+      "0,0,0": "stone",
+      "0,0,100": "redstone_wire[east=side,north=none,power=4,south=none,west=side]",
+      "0,0,120": "redstone_lamp[lit=true]",
+      "0,0,140": "piston[extended=true,facing=up]",
+      "0,0,160": "note_block[instrument=harp,note=0,powered=true]",
+      "0,0,180": "iron_door[facing=east,half=lower,hinge=left,open=true,powered=true]",
+      "0,0,20": "air",
+      "0,0,200": "oak_trapdoor[facing=north,half=bottom,open=true,powered=true,waterlogged=false]",
+      "0,0,220": "dispenser[facing=up,triggered=true]",
+      "0,0,260": "redstone_lamp[lit=true]",
+      "0,0,40": "stone",
+      "0,0,80": "lever[face=floor,facing=north,powered=true]",
+      "0,1,140": "moving_piston[facing=up,type=normal]",
+      "0,1,180": "iron_door[facing=east,half=upper,hinge=left,open=true,powered=true]",
+      "0,1,60": "stone",
+      "0,2,140": "moving_piston[facing=up,type=normal]"
+     },
+     "21": {
+      "-1,0,240": "repeater[delay=1,facing=west,locked=false,powered=true]",
+      "0,0,240": "redstone_lamp[lit=true]"
+     },
+     "22": {
+      "0,1,140": "piston_head[facing=up,short=false,type=normal]",
+      "0,2,140": "stone",
+      "3,0,160": "sculk_sensor[power=10,sculk_sensor_phase=active,waterlogged=false]",
+      "3,0,180": "sculk_sensor[power=10,sculk_sensor_phase=active,waterlogged=false]",
+      "3,0,20": "sculk_sensor[power=10,sculk_sensor_phase=active,waterlogged=false]",
+      "3,0,200": "sculk_sensor[power=10,sculk_sensor_phase=active,waterlogged=false]",
+      "3,0,60": "sculk_sensor[power=10,sculk_sensor_phase=active,waterlogged=false]",
+      "3,0,80": "sculk_sensor[power=10,sculk_sensor_phase=active,waterlogged=false]"
+     },
+     "23": {
+      "3,0,140": "sculk_sensor[power=10,sculk_sensor_phase=active,waterlogged=false]"
+     },
+     "32": {
+      "3,0,220": "sculk_sensor[power=10,sculk_sensor_phase=active,waterlogged=false]"
+     },
+     "38": {
+      "0,1,260": "observer[facing=down,powered=true]"
+     },
+     "40": {
+      "0,1,260": "observer[facing=down,powered=false]"
+     },
+     "52": {
+      "3,0,160": "sculk_sensor[power=0,sculk_sensor_phase=cooldown,waterlogged=false]",
+      "3,0,180": "sculk_sensor[power=0,sculk_sensor_phase=cooldown,waterlogged=false]",
+      "3,0,20": "sculk_sensor[power=0,sculk_sensor_phase=cooldown,waterlogged=false]",
+      "3,0,200": "sculk_sensor[power=0,sculk_sensor_phase=cooldown,waterlogged=false]",
+      "3,0,60": "sculk_sensor[power=0,sculk_sensor_phase=cooldown,waterlogged=false]",
+      "3,0,80": "sculk_sensor[power=0,sculk_sensor_phase=cooldown,waterlogged=false]"
+     },
+     "53": {
+      "3,0,140": "sculk_sensor[power=0,sculk_sensor_phase=cooldown,waterlogged=false]"
+     },
+     "60": {
+      "-1,0,140": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-1,0,180": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-1,0,200": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-10,0,140": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-10,0,180": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-10,0,200": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-11,0,140": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-11,0,180": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-11,0,200": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-12,0,140": "lever[face=floor,facing=north,powered=false]",
+      "-12,0,180": "lever[face=floor,facing=north,powered=false]",
+      "-12,0,200": "lever[face=floor,facing=north,powered=false]",
+      "-2,0,140": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-2,0,180": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-2,0,200": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-3,0,140": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-3,0,180": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-3,0,200": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-4,0,140": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-4,0,180": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-4,0,200": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-5,0,140": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-5,0,180": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-5,0,200": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-6,0,140": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-6,0,180": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-6,0,200": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-7,0,140": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-7,0,180": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-7,0,200": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-8,0,140": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-8,0,180": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-8,0,200": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-9,0,140": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-9,0,180": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "-9,0,200": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "0,0,140": "moving_piston[facing=up,type=normal]",
+      "0,0,180": "iron_door[facing=east,half=lower,hinge=left,open=false,powered=false]",
+      "0,0,200": "oak_trapdoor[facing=north,half=bottom,open=false,powered=false,waterlogged=false]",
+      "0,1,140": "air",
+      "0,1,180": "iron_door[facing=east,half=upper,hinge=left,open=false,powered=false]"
+     },
+     "62": {
+      "0,0,140": "piston[extended=false,facing=up]",
+      "3,0,160": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "3,0,180": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "3,0,20": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "3,0,200": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "3,0,220": "sculk_sensor[power=0,sculk_sensor_phase=cooldown,waterlogged=false]",
+      "3,0,60": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "3,0,80": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]"
+     },
+     "63": {
+      "3,0,140": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]"
+     },
+     "72": {
+      "3,0,220": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]"
+     }
+    }
+   },
+   "vib_wool": {
+    "end": 63,
+    "trace": {
+     "-20": {
+      "0,0,0": "stone",
+      "0,0,20": "stone",
+      "0,0,40": "stone",
+      "0,0,60": "stone",
+      "0,0,80": "stone",
+      "1,0,20": "white_wool",
+      "1,0,41": "white_wool",
+      "1,0,80": "white_wool",
+      "2,0,59": "white_wool",
+      "2,0,60": "white_wool",
+      "2,0,61": "white_wool",
+      "2,0,80": "white_wool",
+      "2,1,59": "white_wool",
+      "2,1,60": "white_wool",
+      "2,1,61": "white_wool",
+      "2,2,59": "white_wool",
+      "2,2,60": "white_wool",
+      "2,2,61": "white_wool",
+      "4,0,0": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "4,0,20": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "4,0,40": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "4,0,60": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "4,0,80": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]"
+     },
+     "20": {
+      "0,0,0": "air",
+      "0,0,20": "air",
+      "0,0,40": "air",
+      "0,0,60": "air",
+      "0,0,80": "air"
+     },
+     "23": {
+      "4,0,0": "sculk_sensor[power=8,sculk_sensor_phase=active,waterlogged=false]",
+      "4,0,40": "sculk_sensor[power=8,sculk_sensor_phase=active,waterlogged=false]"
+     },
+     "53": {
+      "4,0,0": "sculk_sensor[power=0,sculk_sensor_phase=cooldown,waterlogged=false]",
+      "4,0,40": "sculk_sensor[power=0,sculk_sensor_phase=cooldown,waterlogged=false]"
+     },
+     "63": {
+      "4,0,0": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]",
+      "4,0,40": "sculk_sensor[power=0,sculk_sensor_phase=inactive,waterlogged=false]"
+     }
+    }
+   }
+  }
+ }
+}

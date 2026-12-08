@@ -1,0 +1,7313 @@
+{
+ "about": "B1076 R30: every block of the registry in its default state, pushed by a piston (push), pulled by an extended sticky piston (pull) and dragged by a slime block a piston pushes (slimePull), measured on a dedicated server by the B900 tracer (spike-src/mod/b900/B1076Sweep.java); moves, breaks or stays. \"air\" are the air blocks; \"unplaced\" could not stand at the sweep's place (on grass) and was not tried. pops: blocks that popped off the moved block (lost support) instead of being pulled, counted as stays.",
+ "blocks": {
+  "acacia_button": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "acacia_door": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "acacia_fence": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "acacia_fence_gate": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "acacia_hanging_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "acacia_leaves": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "acacia_log": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "acacia_planks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "acacia_pressure_plate": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "acacia_sapling": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "acacia_shelf": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "acacia_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "acacia_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "acacia_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "acacia_trapdoor": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "acacia_wall_hanging_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "acacia_wall_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "acacia_wood": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "activator_rail": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "air": {
+   "pull": "air",
+   "push": "air",
+   "slimePull": "air"
+  },
+  "allium": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "amethyst_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "amethyst_cluster": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "ancient_debris": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "andesite": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "andesite_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "andesite_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "andesite_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "anvil": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "attached_melon_stem": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "attached_pumpkin_stem": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "azalea": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "azalea_leaves": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "azure_bluet": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "bamboo": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "bamboo_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "bamboo_button": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "bamboo_door": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "bamboo_fence": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "bamboo_fence_gate": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "bamboo_hanging_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "bamboo_mosaic": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "bamboo_mosaic_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "bamboo_mosaic_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "bamboo_planks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "bamboo_pressure_plate": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "bamboo_sapling": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "bamboo_shelf": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "bamboo_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "bamboo_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "bamboo_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "bamboo_trapdoor": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "bamboo_wall_hanging_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "bamboo_wall_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "barrel": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "barrier": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "basalt": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "beacon": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "bedrock": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "bee_nest": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "beehive": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "beetroots": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "bell": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "big_dripleaf": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "big_dripleaf_stem": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "birch_button": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "birch_door": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "birch_fence": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "birch_fence_gate": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "birch_hanging_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "birch_leaves": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "birch_log": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "birch_planks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "birch_pressure_plate": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "birch_sapling": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "birch_shelf": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "birch_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "birch_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "birch_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "birch_trapdoor": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "birch_wall_hanging_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "birch_wall_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "birch_wood": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "black_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "black_bed": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "black_candle": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "black_candle_cake": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "black_carpet": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "black_concrete": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "black_concrete_powder": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "black_concrete_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "black_concrete_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "black_glazed_terracotta": {
+   "pull": "stays",
+   "push": "moves",
+   "slimePull": "stays"
+  },
+  "black_shulker_box": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "black_stained_glass": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "black_stained_glass_pane": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "black_terracotta": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "black_wall_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "black_wool": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "black_wool_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "black_wool_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "blackstone": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "blackstone_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "blackstone_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "blackstone_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "blast_furnace": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "blue_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "blue_bed": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "blue_candle": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "blue_candle_cake": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "blue_carpet": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "blue_concrete": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "blue_concrete_powder": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "blue_concrete_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "blue_concrete_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "blue_glazed_terracotta": {
+   "pull": "stays",
+   "push": "moves",
+   "slimePull": "stays"
+  },
+  "blue_ice": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "blue_orchid": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "blue_shulker_box": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "blue_stained_glass": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "blue_stained_glass_pane": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "blue_terracotta": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "blue_wall_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "blue_wool": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "blue_wool_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "blue_wool_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "bone_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "bookshelf": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "brain_coral": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "brain_coral_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "brain_coral_fan": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "brain_coral_wall_fan": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "brewing_stand": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "brick_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "brick_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "brick_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "bricks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "brittle_ice": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "brown_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "brown_bed": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "brown_candle": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "brown_candle_cake": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "brown_carpet": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "brown_concrete": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "brown_concrete_powder": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "brown_concrete_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "brown_concrete_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "brown_glazed_terracotta": {
+   "pull": "stays",
+   "push": "moves",
+   "slimePull": "stays"
+  },
+  "brown_mushroom": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "brown_mushroom_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "brown_shulker_box": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "brown_stained_glass": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "brown_stained_glass_pane": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "brown_terracotta": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "brown_wall_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "brown_wool": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "brown_wool_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "brown_wool_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "bubble_column": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "bubble_coral": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "bubble_coral_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "bubble_coral_fan": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "bubble_coral_wall_fan": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "budding_amethyst": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "bush": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "cactus": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "cactus_flower": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "cake": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "calcite": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "calcite_pillar": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "calcite_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "calcite_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "calcite_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "calibrated_sculk_sensor": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "campfire": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "candle": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "candle_cake": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "carrots": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "cartography_table": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "carved_pumpkin": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "cauldron": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cave_air": {
+   "pull": "air",
+   "push": "air",
+   "slimePull": "air"
+  },
+  "cave_vines": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "cave_vines_plant": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "chain_command_block": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "cherry_button": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "cherry_door": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "cherry_fence": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cherry_fence_gate": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cherry_hanging_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "cherry_leaves": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "cherry_log": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cherry_planks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cherry_pressure_plate": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "cherry_sapling": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "cherry_shelf": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "cherry_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "cherry_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cherry_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cherry_trapdoor": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cherry_wall_hanging_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "cherry_wall_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "cherry_wood": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "chest": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "chipped_anvil": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "chiseled_bookshelf": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "chiseled_cinnabar": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "chiseled_copper": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "chiseled_deepslate": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "chiseled_nether_bricks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "chiseled_packed_ice": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "chiseled_polished_blackstone": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "chiseled_quartz_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "chiseled_red_sandstone": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "chiseled_resin_bricks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "chiseled_sandstone": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "chiseled_soulshale": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "chiseled_stone_bricks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "chiseled_sulfur": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "chiseled_tuff": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "chiseled_tuff_bricks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "chorus_flower": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "chorus_plant": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "cinnabar": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cinnabar_brick_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cinnabar_brick_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cinnabar_brick_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cinnabar_bricks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cinnabar_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cinnabar_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cinnabar_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "clay": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "closed_eyeblossom": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "coal_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "coal_ore": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "coarse_dirt": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cobbled_deepslate": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cobbled_deepslate_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cobbled_deepslate_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cobbled_deepslate_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cobblestone": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cobblestone_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cobblestone_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cobblestone_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cobweb": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "cocoa": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "command_block": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "comparator": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "composter": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "conduit": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "copper_bars": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "copper_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "copper_bulb": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "copper_chain": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "copper_chest": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "copper_door": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "copper_golem_statue": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "copper_grate": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "copper_lantern": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "copper_ore": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "copper_torch": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "copper_trapdoor": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "copper_wall_torch": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "cornflower": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "cracked_deepslate_bricks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cracked_deepslate_tiles": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cracked_nether_bricks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cracked_polished_blackstone_bricks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cracked_stone_bricks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "crafter": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "crafting_table": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "creaking_heart": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "creeper_head": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "creeper_wall_head": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "crimson_button": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "crimson_door": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "crimson_fence": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "crimson_fence_gate": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "crimson_fungus": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "crimson_hanging_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "crimson_hyphae": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "crimson_nylium": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "crimson_planks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "crimson_pressure_plate": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "crimson_roots": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "crimson_shelf": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "crimson_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "crimson_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "crimson_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "crimson_stem": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "crimson_trapdoor": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "crimson_wall_hanging_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "crimson_wall_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "crying_obsidian": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "cut_copper": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cut_copper_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cut_copper_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cut_red_sandstone": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cut_red_sandstone_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cut_sandstone": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cut_sandstone_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cyan_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "cyan_bed": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "cyan_candle": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "cyan_candle_cake": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "cyan_carpet": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cyan_concrete": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cyan_concrete_powder": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cyan_concrete_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cyan_concrete_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cyan_glazed_terracotta": {
+   "pull": "stays",
+   "push": "moves",
+   "slimePull": "stays"
+  },
+  "cyan_shulker_box": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "cyan_stained_glass": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cyan_stained_glass_pane": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cyan_terracotta": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cyan_wall_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "cyan_wool": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cyan_wool_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "cyan_wool_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "damaged_anvil": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "dandelion": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "dark_oak_button": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "dark_oak_door": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "dark_oak_fence": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dark_oak_fence_gate": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dark_oak_hanging_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "dark_oak_leaves": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "dark_oak_log": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dark_oak_planks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dark_oak_pressure_plate": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "dark_oak_sapling": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "dark_oak_shelf": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "dark_oak_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "dark_oak_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dark_oak_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dark_oak_trapdoor": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dark_oak_wall_hanging_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "dark_oak_wall_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "dark_oak_wood": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dark_prismarine": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dark_prismarine_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dark_prismarine_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "daylight_detector": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "dead_brain_coral": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dead_brain_coral_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dead_brain_coral_fan": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dead_brain_coral_wall_fan": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dead_bubble_coral": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dead_bubble_coral_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dead_bubble_coral_fan": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dead_bubble_coral_wall_fan": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dead_bush": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "dead_fire_coral": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dead_fire_coral_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dead_fire_coral_fan": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dead_fire_coral_wall_fan": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dead_horn_coral": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dead_horn_coral_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dead_horn_coral_fan": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dead_horn_coral_wall_fan": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dead_tube_coral": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dead_tube_coral_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dead_tube_coral_fan": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dead_tube_coral_wall_fan": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "decorated_pot": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "deepslate": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "deepslate_brick_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "deepslate_brick_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "deepslate_brick_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "deepslate_bricks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "deepslate_coal_ore": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "deepslate_copper_ore": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "deepslate_diamond_ore": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "deepslate_emerald_ore": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "deepslate_gold_ore": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "deepslate_iron_ore": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "deepslate_lapis_ore": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "deepslate_redstone_ore": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "deepslate_tile_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "deepslate_tile_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "deepslate_tile_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "deepslate_tiles": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "detector_rail": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "diamond_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "diamond_ore": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "diorite": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "diorite_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "diorite_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "diorite_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dirt": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dirt_path": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dispenser": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "dragon_egg": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "dragon_head": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "dragon_wall_head": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "dried_ghast": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dried_kelp_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dripstone_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "dropper": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "emerald_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "emerald_ore": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "enchanting_table": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "end_gateway": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "end_portal": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "end_portal_frame": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "end_rod": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "end_stone": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "end_stone_brick_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "end_stone_brick_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "end_stone_brick_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "end_stone_bricks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "ender_chest": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "exposed_chiseled_copper": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "exposed_copper": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "exposed_copper_bars": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "exposed_copper_bulb": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "exposed_copper_chain": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "exposed_copper_chest": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "exposed_copper_door": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "exposed_copper_golem_statue": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "exposed_copper_grate": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "exposed_copper_lantern": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "exposed_copper_trapdoor": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "exposed_cut_copper": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "exposed_cut_copper_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "exposed_cut_copper_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "exposed_lightning_rod": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "farmland": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "fern": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "fire": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "fire_coral": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "fire_coral_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "fire_coral_fan": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "fire_coral_wall_fan": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "firefly_bush": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "fletching_table": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "flower_pot": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "flowering_azalea": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "flowering_azalea_leaves": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "frogspawn": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "frosted_ice": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "furnace": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "gilded_blackstone": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "glass": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "glass_pane": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "glow_lichen": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "glowstone": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "gold_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "gold_ore": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "golden_dandelion": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "granite": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "granite_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "granite_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "granite_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "grass_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "gravel": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "gray_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "gray_bed": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "gray_candle": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "gray_candle_cake": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "gray_carpet": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "gray_concrete": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "gray_concrete_powder": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "gray_concrete_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "gray_concrete_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "gray_glazed_terracotta": {
+   "pull": "stays",
+   "push": "moves",
+   "slimePull": "stays"
+  },
+  "gray_shulker_box": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "gray_stained_glass": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "gray_stained_glass_pane": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "gray_terracotta": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "gray_wall_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "gray_wool": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "gray_wool_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "gray_wool_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "green_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "green_bed": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "green_candle": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "green_candle_cake": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "green_carpet": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "green_concrete": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "green_concrete_powder": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "green_concrete_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "green_concrete_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "green_glazed_terracotta": {
+   "pull": "stays",
+   "push": "moves",
+   "slimePull": "stays"
+  },
+  "green_shulker_box": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "green_stained_glass": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "green_stained_glass_pane": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "green_terracotta": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "green_wall_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "green_wool": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "green_wool_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "green_wool_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "grindstone": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "hanging_roots": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "hay_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "heavy_core": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "heavy_weighted_pressure_plate": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "honey_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "stays"
+  },
+  "honeycomb_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "hopper": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "horn_coral": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "horn_coral_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "horn_coral_fan": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "horn_coral_wall_fan": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "ice": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "ice_crystal": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "icicle": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "infested_chiseled_stone_bricks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "infested_cobblestone": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "infested_cracked_stone_bricks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "infested_deepslate": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "infested_mossy_stone_bricks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "infested_stone": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "infested_stone_bricks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "iron_bars": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "iron_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "iron_chain": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "iron_door": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "iron_ore": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "iron_trapdoor": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "jack_o_lantern": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "jigsaw": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "jukebox": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "jungle_button": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "jungle_door": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "jungle_fence": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "jungle_fence_gate": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "jungle_hanging_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "jungle_leaves": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "jungle_log": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "jungle_planks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "jungle_pressure_plate": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "jungle_sapling": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "jungle_shelf": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "jungle_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "jungle_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "jungle_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "jungle_trapdoor": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "jungle_wall_hanging_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "jungle_wall_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "jungle_wood": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "kelp": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "kelp_plant": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "ladder": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "lantern": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "lapis_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "lapis_ore": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "large_amethyst_bud": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "large_fern": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "lava": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "lava_cauldron": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "leaf_litter": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "lectern": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "lever": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "light": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "light_blue_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "light_blue_bed": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "light_blue_candle": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "light_blue_candle_cake": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "light_blue_carpet": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "light_blue_concrete": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "light_blue_concrete_powder": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "light_blue_concrete_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "light_blue_concrete_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "light_blue_glazed_terracotta": {
+   "pull": "stays",
+   "push": "moves",
+   "slimePull": "stays"
+  },
+  "light_blue_shulker_box": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "light_blue_stained_glass": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "light_blue_stained_glass_pane": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "light_blue_terracotta": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "light_blue_wall_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "light_blue_wool": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "light_blue_wool_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "light_blue_wool_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "light_gray_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "light_gray_bed": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "light_gray_candle": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "light_gray_candle_cake": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "light_gray_carpet": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "light_gray_concrete": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "light_gray_concrete_powder": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "light_gray_concrete_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "light_gray_concrete_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "light_gray_glazed_terracotta": {
+   "pull": "stays",
+   "push": "moves",
+   "slimePull": "stays"
+  },
+  "light_gray_shulker_box": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "light_gray_stained_glass": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "light_gray_stained_glass_pane": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "light_gray_terracotta": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "light_gray_wall_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "light_gray_wool": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "light_gray_wool_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "light_gray_wool_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "light_weighted_pressure_plate": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "lightning_rod": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "lilac": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "lily_of_the_valley": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "lily_pad": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "lime_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "lime_bed": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "lime_candle": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "lime_candle_cake": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "lime_carpet": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "lime_concrete": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "lime_concrete_powder": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "lime_concrete_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "lime_concrete_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "lime_glazed_terracotta": {
+   "pull": "stays",
+   "push": "moves",
+   "slimePull": "stays"
+  },
+  "lime_shulker_box": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "lime_stained_glass": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "lime_stained_glass_pane": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "lime_terracotta": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "lime_wall_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "lime_wool": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "lime_wool_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "lime_wool_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "lodestone": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "loom": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "magenta_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "magenta_bed": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "magenta_candle": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "magenta_candle_cake": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "magenta_carpet": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "magenta_concrete": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "magenta_concrete_powder": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "magenta_concrete_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "magenta_concrete_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "magenta_glazed_terracotta": {
+   "pull": "stays",
+   "push": "moves",
+   "slimePull": "stays"
+  },
+  "magenta_shulker_box": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "magenta_stained_glass": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "magenta_stained_glass_pane": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "magenta_terracotta": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "magenta_wall_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "magenta_wool": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "magenta_wool_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "magenta_wool_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "magma_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "mangrove_button": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "mangrove_door": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "mangrove_fence": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "mangrove_fence_gate": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "mangrove_hanging_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "mangrove_leaves": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "mangrove_log": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "mangrove_planks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "mangrove_pressure_plate": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "mangrove_propagule": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "mangrove_roots": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "mangrove_shelf": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "mangrove_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "mangrove_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "mangrove_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "mangrove_trapdoor": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "mangrove_wall_hanging_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "mangrove_wall_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "mangrove_wood": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "medium_amethyst_bud": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "melon": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "melon_stem": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "moss_block": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "moss_carpet": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "mossy_cobblestone": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "mossy_cobblestone_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "mossy_cobblestone_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "mossy_cobblestone_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "mossy_stone_brick_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "mossy_stone_brick_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "mossy_stone_brick_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "mossy_stone_bricks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "moving_piston": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "mud": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "mud_brick_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "mud_brick_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "mud_brick_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "mud_bricks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "muddy_mangrove_roots": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "mushroom_stem": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "mycelium": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "nether_brick_fence": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "nether_brick_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "nether_brick_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "nether_brick_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "nether_bricks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "nether_gold_ore": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "nether_portal": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "nether_quartz_ore": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "nether_sprouts": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "nether_wart": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "nether_wart_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "netherite_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "netherrack": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "note_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "oak_button": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "oak_door": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "oak_fence": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "oak_fence_gate": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "oak_hanging_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "oak_leaves": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "oak_log": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "oak_planks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "oak_pressure_plate": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "oak_sapling": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "oak_shelf": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "oak_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "oak_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "oak_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "oak_trapdoor": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "oak_wall_hanging_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "oak_wall_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "oak_wood": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "observer": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "obsidian": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "ochre_froglight": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "open_eyeblossom": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "orange_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "orange_bed": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "orange_candle": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "orange_candle_cake": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "orange_carpet": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "orange_concrete": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "orange_concrete_powder": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "orange_concrete_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "orange_concrete_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "orange_glazed_terracotta": {
+   "pull": "stays",
+   "push": "moves",
+   "slimePull": "stays"
+  },
+  "orange_poplar_leaves": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "orange_shulker_box": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "orange_stained_glass": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "orange_stained_glass_pane": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "orange_terracotta": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "orange_tulip": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "orange_wall_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "orange_wool": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "orange_wool_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "orange_wool_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "oxeye_daisy": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "oxidized_chiseled_copper": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "oxidized_copper": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "oxidized_copper_bars": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "oxidized_copper_bulb": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "oxidized_copper_chain": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "oxidized_copper_chest": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "oxidized_copper_door": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "oxidized_copper_golem_statue": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "oxidized_copper_grate": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "oxidized_copper_lantern": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "oxidized_copper_trapdoor": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "oxidized_cut_copper": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "oxidized_cut_copper_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "oxidized_cut_copper_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "oxidized_lightning_rod": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "packed_ice": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "packed_ice_brick_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "packed_ice_brick_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "packed_ice_brick_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "packed_ice_bricks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "packed_mud": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "pale_hanging_moss": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "pale_moss_block": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "pale_moss_carpet": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "pale_oak_button": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "pale_oak_door": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "pale_oak_fence": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "pale_oak_fence_gate": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "pale_oak_hanging_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "pale_oak_leaves": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "pale_oak_log": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "pale_oak_planks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "pale_oak_pressure_plate": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "pale_oak_sapling": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "pale_oak_shelf": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "pale_oak_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "pale_oak_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "pale_oak_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "pale_oak_trapdoor": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "pale_oak_wall_hanging_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "pale_oak_wall_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "pale_oak_wood": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "pearlescent_froglight": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "peony": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "petrified_oak_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "piglin_head": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "piglin_wall_head": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "pink_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "pink_bed": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "pink_candle": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "pink_candle_cake": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "pink_carpet": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "pink_concrete": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "pink_concrete_powder": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "pink_concrete_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "pink_concrete_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "pink_glazed_terracotta": {
+   "pull": "stays",
+   "push": "moves",
+   "slimePull": "stays"
+  },
+  "pink_petals": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "pink_shulker_box": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "pink_stained_glass": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "pink_stained_glass_pane": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "pink_terracotta": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "pink_tulip": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "pink_wall_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "pink_wool": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "pink_wool_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "pink_wool_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "piston": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "piston_head": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "pitcher_crop": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "pitcher_plant": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "player_head": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "player_wall_head": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "podzol": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "pointed_dripstone": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "polished_andesite": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_andesite_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_andesite_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_basalt": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_blackstone": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_blackstone_brick_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_blackstone_brick_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_blackstone_brick_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_blackstone_bricks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_blackstone_button": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "polished_blackstone_pressure_plate": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "polished_blackstone_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_blackstone_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_blackstone_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_calcite": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_calcite_brick_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_calcite_brick_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_calcite_brick_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_calcite_bricks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_calcite_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_calcite_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_calcite_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_cinnabar": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_cinnabar_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_cinnabar_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_cinnabar_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_deepslate": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_deepslate_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_deepslate_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_deepslate_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_diorite": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_diorite_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_diorite_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_granite": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_granite_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_granite_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_sulfur": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_sulfur_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_sulfur_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_sulfur_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_tuff": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_tuff_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_tuff_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "polished_tuff_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "poplar_button": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "poplar_door": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "poplar_fence": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "poplar_fence_gate": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "poplar_hanging_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "poplar_log": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "poplar_planks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "poplar_pressure_plate": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "poplar_sapling": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "poplar_shelf": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "poplar_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "poplar_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "poplar_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "poplar_trapdoor": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "poplar_wall_hanging_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "poplar_wall_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "poplar_wood": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "poppy": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potatoes": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potent_sulfur": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "potted_acacia_sapling": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_allium": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_azalea_bush": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_azure_bluet": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_bamboo": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_birch_sapling": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_blue_orchid": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_brown_mushroom": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_cactus": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_cherry_sapling": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_closed_eyeblossom": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_cornflower": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_crimson_fungus": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_crimson_roots": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_dandelion": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_dark_oak_sapling": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_dead_bush": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_fern": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_flowering_azalea_bush": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_golden_dandelion": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_jungle_sapling": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_lily_of_the_valley": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_mangrove_propagule": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_oak_sapling": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_open_eyeblossom": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_orange_tulip": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_oxeye_daisy": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_pale_oak_sapling": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_pink_tulip": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_poplar_sapling": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_poppy": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_red_mushroom": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_red_tulip": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_spruce_sapling": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_torchflower": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_warped_fungus": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_warped_roots": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_white_tulip": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "potted_wither_rose": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "powder_snow": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "powder_snow_cauldron": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "powered_rail": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "prismarine": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "prismarine_brick_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "prismarine_brick_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "prismarine_bricks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "prismarine_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "prismarine_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "prismarine_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "pumpkin": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "pumpkin_stem": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "purple_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "purple_bed": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "purple_candle": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "purple_candle_cake": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "purple_carpet": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "purple_concrete": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "purple_concrete_powder": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "purple_concrete_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "purple_concrete_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "purple_glazed_terracotta": {
+   "pull": "stays",
+   "push": "moves",
+   "slimePull": "stays"
+  },
+  "purple_shulker_box": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "purple_stained_glass": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "purple_stained_glass_pane": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "purple_terracotta": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "purple_wall_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "purple_wool": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "purple_wool_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "purple_wool_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "purpur_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "purpur_pillar": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "purpur_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "purpur_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "quartz_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "quartz_bricks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "quartz_pillar": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "quartz_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "quartz_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "rail": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "raw_copper_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "raw_gold_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "raw_iron_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "red_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "red_bed": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "red_candle": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "red_candle_cake": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "red_carpet": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "red_concrete": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "red_concrete_powder": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "red_concrete_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "red_concrete_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "red_glazed_terracotta": {
+   "pull": "stays",
+   "push": "moves",
+   "slimePull": "stays"
+  },
+  "red_mushroom": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "red_mushroom_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "red_nether_brick_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "red_nether_brick_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "red_nether_brick_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "red_nether_bricks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "red_poplar_leaves": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "red_sand": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "red_sandstone": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "red_sandstone_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "red_sandstone_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "red_sandstone_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "red_shrub": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "red_shulker_box": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "red_stained_glass": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "red_stained_glass_pane": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "red_terracotta": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "red_tulip": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "red_wall_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "red_wool": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "red_wool_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "red_wool_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "redstone_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "redstone_lamp": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "redstone_ore": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "redstone_torch": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "redstone_wall_torch": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "redstone_wire": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "reinforced_deepslate": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "repeater": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "repeating_command_block": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "resin_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "resin_brick_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "resin_brick_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "resin_brick_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "resin_bricks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "resin_clump": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "respawn_anchor": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "rooted_dirt": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "rose_bush": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "sand": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "sandstone": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "sandstone_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "sandstone_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "sandstone_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "scaffolding": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "sculk": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "sculk_catalyst": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "sculk_sensor": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "sculk_shrieker": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "sculk_vein": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "sea_lantern": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "sea_pickle": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "seagrass": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "shelf_mushroom": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "short_dry_grass": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "short_grass": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "shroomlight": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "shulker_box": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "skeleton_skull": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "skeleton_wall_skull": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "slime_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "small_amethyst_bud": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "small_dripleaf": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "smithing_table": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "smoker": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "smooth_basalt": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "smooth_quartz": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "smooth_quartz_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "smooth_quartz_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "smooth_red_sandstone": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "smooth_red_sandstone_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "smooth_red_sandstone_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "smooth_sandstone": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "smooth_sandstone_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "smooth_sandstone_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "smooth_stone": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "smooth_stone_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "sniffer_egg": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "snow": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "snow_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "snow_brick_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "snow_brick_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "snow_brick_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "snow_bricks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "soul_campfire": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "soul_fire": {
+   "pull": "unplaced",
+   "pullPlaced": "minecraft:air",
+   "push": "unplaced",
+   "pushPlaced": "minecraft:air",
+   "slimePull": "unplaced",
+   "slimePullPlaced": "minecraft:air"
+  },
+  "soul_lantern": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "soul_sand": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "soul_soil": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "soul_torch": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "soul_wall_torch": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "spawner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "sponge": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "spore_blossom": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "spruce_button": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "spruce_door": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "spruce_fence": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "spruce_fence_gate": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "spruce_hanging_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "spruce_leaves": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "spruce_log": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "spruce_planks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "spruce_pressure_plate": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "spruce_sapling": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "spruce_shelf": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "spruce_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "spruce_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "spruce_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "spruce_trapdoor": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "spruce_wall_hanging_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "spruce_wall_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "spruce_wood": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "sticky_piston": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stone": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stone_brick_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stone_brick_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stone_brick_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stone_bricks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stone_button": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "stone_pressure_plate": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "stone_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stone_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stonecutter": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "straw_bed": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "stripped_acacia_log": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stripped_acacia_wood": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stripped_bamboo_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stripped_birch_log": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stripped_birch_wood": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stripped_cherry_log": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stripped_cherry_wood": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stripped_crimson_hyphae": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stripped_crimson_stem": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stripped_dark_oak_log": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stripped_dark_oak_wood": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stripped_jungle_log": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stripped_jungle_wood": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stripped_mangrove_log": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stripped_mangrove_wood": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stripped_oak_log": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stripped_oak_wood": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stripped_pale_oak_log": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stripped_pale_oak_wood": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stripped_poplar_log": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stripped_poplar_wood": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stripped_spruce_log": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stripped_spruce_wood": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stripped_warped_hyphae": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "stripped_warped_stem": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "structure_block": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "structure_void": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "sugar_cane": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "sulfur": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "sulfur_brick_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "sulfur_brick_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "sulfur_brick_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "sulfur_bricks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "sulfur_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "sulfur_spike": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "sulfur_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "sulfur_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "sunflower": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "suspicious_gravel": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "suspicious_sand": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "sweet_berry_bush": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "tall_dry_grass": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "tall_grass": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "tall_seagrass": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "target": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "terracotta": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "test_block": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "test_instance_block": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "tinted_glass": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "tnt": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "torch": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "torchflower": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "torchflower_crop": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "trapped_chest": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "trial_spawner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "tripwire": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "tripwire_hook": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "tube_coral": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "tube_coral_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "tube_coral_fan": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "tube_coral_wall_fan": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "tuff": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "tuff_brick_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "tuff_brick_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "tuff_brick_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "tuff_bricks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "tuff_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "tuff_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "tuff_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "turtle_egg": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "twisting_vines": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "twisting_vines_plant": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "vault": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "verdant_froglight": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "vine": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "void_air": {
+   "pull": "air",
+   "push": "air",
+   "slimePull": "air"
+  },
+  "wall_torch": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "warped_button": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "warped_door": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "warped_fence": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "warped_fence_gate": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "warped_fungus": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "warped_hanging_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "warped_hyphae": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "warped_nylium": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "warped_planks": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "warped_pressure_plate": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "warped_roots": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "warped_shelf": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "warped_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "warped_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "warped_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "warped_stem": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "warped_trapdoor": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "warped_wall_hanging_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "warped_wall_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "warped_wart_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "water": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "water_cauldron": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_chiseled_copper": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_copper_bars": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_copper_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_copper_bulb": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_copper_chain": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_copper_chest": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "waxed_copper_door": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "waxed_copper_golem_statue": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "waxed_copper_grate": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_copper_lantern": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "waxed_copper_trapdoor": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_cut_copper": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_cut_copper_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_cut_copper_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_exposed_chiseled_copper": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_exposed_copper": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_exposed_copper_bars": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_exposed_copper_bulb": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_exposed_copper_chain": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_exposed_copper_chest": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "waxed_exposed_copper_door": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "waxed_exposed_copper_golem_statue": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "waxed_exposed_copper_grate": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_exposed_copper_lantern": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "waxed_exposed_copper_trapdoor": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_exposed_cut_copper": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_exposed_cut_copper_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_exposed_cut_copper_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_exposed_lightning_rod": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_lightning_rod": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_oxidized_chiseled_copper": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_oxidized_copper": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_oxidized_copper_bars": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_oxidized_copper_bulb": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_oxidized_copper_chain": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_oxidized_copper_chest": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "waxed_oxidized_copper_door": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "waxed_oxidized_copper_golem_statue": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "waxed_oxidized_copper_grate": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_oxidized_copper_lantern": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "waxed_oxidized_copper_trapdoor": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_oxidized_cut_copper": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_oxidized_cut_copper_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_oxidized_cut_copper_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_oxidized_lightning_rod": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_weathered_chiseled_copper": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_weathered_copper": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_weathered_copper_bars": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_weathered_copper_bulb": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_weathered_copper_chain": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_weathered_copper_chest": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "waxed_weathered_copper_door": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "waxed_weathered_copper_golem_statue": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "waxed_weathered_copper_grate": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_weathered_copper_lantern": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "waxed_weathered_copper_trapdoor": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_weathered_cut_copper": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_weathered_cut_copper_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_weathered_cut_copper_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "waxed_weathered_lightning_rod": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "weathered_chiseled_copper": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "weathered_copper": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "weathered_copper_bars": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "weathered_copper_bulb": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "weathered_copper_chain": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "weathered_copper_chest": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "weathered_copper_door": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "weathered_copper_golem_statue": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "weathered_copper_grate": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "weathered_copper_lantern": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "weathered_copper_trapdoor": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "weathered_cut_copper": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "weathered_cut_copper_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "weathered_cut_copper_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "weathered_lightning_rod": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "weeping_vines": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "weeping_vines_plant": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "wet_sponge": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "wheat": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "white_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "white_bed": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "white_candle": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "white_candle_cake": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "white_carpet": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "white_concrete": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "white_concrete_powder": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "white_concrete_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "white_concrete_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "white_glazed_terracotta": {
+   "pull": "stays",
+   "push": "moves",
+   "slimePull": "stays"
+  },
+  "white_shulker_box": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "white_stained_glass": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "white_stained_glass_pane": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "white_terracotta": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "white_tulip": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "white_wall_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "white_wool": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "white_wool_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "white_wool_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "wildflowers": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "wither_rose": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "wither_skeleton_skull": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "wither_skeleton_wall_skull": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "yellow_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "yellow_bed": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "yellow_candle": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "yellow_candle_cake": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "yellow_carpet": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "yellow_concrete": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "yellow_concrete_powder": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "yellow_concrete_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "yellow_concrete_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "yellow_glazed_terracotta": {
+   "pull": "stays",
+   "push": "moves",
+   "slimePull": "stays"
+  },
+  "yellow_poplar_leaves": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "yellow_shulker_box": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "yellow_stained_glass": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "yellow_stained_glass_pane": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "yellow_terracotta": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "yellow_wall_banner": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "yellow_wool": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "yellow_wool_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "yellow_wool_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "zombie_head": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "zombie_wall_head": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  }
+ },
+ "count": 1311,
+ "counts": {
+  "pull": {
+   "air": 3,
+   "moves": 760,
+   "stays": 547,
+   "unplaced": 1
+  },
+  "push": {
+   "air": 3,
+   "breaks": 369,
+   "moves": 776,
+   "stays": 162,
+   "unplaced": 1
+  },
+  "slimePull": {
+   "air": 3,
+   "moves": 759,
+   "stays": 548,
+   "unplaced": 1
+  }
+ },
+ "exceptions": {
+  "breaks": [
+   "acacia_button",
+   "acacia_door",
+   "acacia_leaves",
+   "acacia_pressure_plate",
+   "acacia_sapling",
+   "allium",
+   "amethyst_cluster",
+   "attached_melon_stem",
+   "attached_pumpkin_stem",
+   "azalea",
+   "azalea_leaves",
+   "azure_bluet",
+   "bamboo",
+   "bamboo_button",
+   "bamboo_door",
+   "bamboo_pressure_plate",
+   "bamboo_sapling",
+   "beetroots",
+   "bell",
+   "big_dripleaf",
+   "big_dripleaf_stem",
+   "birch_button",
+   "birch_door",
+   "birch_leaves",
+   "birch_pressure_plate",
+   "birch_sapling",
+   "black_bed",
+   "black_candle",
+   "black_candle_cake",
+   "black_shulker_box",
+   "blue_bed",
+   "blue_candle",
+   "blue_candle_cake",
+   "blue_orchid",
+   "blue_shulker_box",
+   "brain_coral",
+   "brain_coral_fan",
+   "brain_coral_wall_fan",
+   "brittle_ice",
+   "brown_bed",
+   "brown_candle",
+   "brown_candle_cake",
+   "brown_mushroom",
+   "brown_shulker_box",
+   "bubble_column",
+   "bubble_coral",
+   "bubble_coral_fan",
+   "bubble_coral_wall_fan",
+   "budding_amethyst",
+   "bush",
+   "cactus",
+   "cactus_flower",
+   "cake",
+   "candle",
+   "candle_cake",
+   "carrots",
+   "carved_pumpkin",
+   "cave_vines",
+   "cave_vines_plant",
+   "cherry_button",
+   "cherry_door",
+   "cherry_leaves",
+   "cherry_pressure_plate",
+   "cherry_sapling",
+   "chorus_flower",
+   "chorus_plant",
+   "closed_eyeblossom",
+   "cobweb",
+   "cocoa",
+   "comparator",
+   "copper_door",
+   "copper_golem_statue",
+   "copper_lantern",
+   "copper_torch",
+   "copper_wall_torch",
+   "cornflower",
+   "creeper_head",
+   "creeper_wall_head",
+   "crimson_button",
+   "crimson_door",
+   "crimson_fungus",
+   "crimson_pressure_plate",
+   "crimson_roots",
+   "cyan_bed",
+   "cyan_candle",
+   "cyan_candle_cake",
+   "cyan_shulker_box",
+   "dandelion",
+   "dark_oak_button",
+   "dark_oak_door",
+   "dark_oak_leaves",
+   "dark_oak_pressure_plate",
+   "dark_oak_sapling",
+   "dead_bush",
+   "decorated_pot",
+   "dragon_egg",
+   "dragon_head",
+   "dragon_wall_head",
+   "exposed_copper_door",
+   "exposed_copper_golem_statue",
+   "exposed_copper_lantern",
+   "fern",
+   "fire",
+   "fire_coral",
+   "fire_coral_fan",
+   "fire_coral_wall_fan",
+   "firefly_bush",
+   "flower_pot",
+   "flowering_azalea",
+   "flowering_azalea_leaves",
+   "frogspawn",
+   "glow_lichen",
+   "golden_dandelion",
+   "gray_bed",
+   "gray_candle",
+   "gray_candle_cake",
+   "gray_shulker_box",
+   "green_bed",
+   "green_candle",
+   "green_candle_cake",
+   "green_shulker_box",
+   "hanging_roots",
+   "heavy_weighted_pressure_plate",
+   "horn_coral",
+   "horn_coral_fan",
+   "horn_coral_wall_fan",
+   "ice_crystal",
+   "icicle",
+   "iron_door",
+   "jack_o_lantern",
+   "jungle_button",
+   "jungle_door",
+   "jungle_leaves",
+   "jungle_pressure_plate",
+   "jungle_sapling",
+   "kelp",
+   "kelp_plant",
+   "ladder",
+   "lantern",
+   "large_amethyst_bud",
+   "large_fern",
+   "lava",
+   "leaf_litter",
+   "lever",
+   "light_blue_bed",
+   "light_blue_candle",
+   "light_blue_candle_cake",
+   "light_blue_shulker_box",
+   "light_gray_bed",
+   "light_gray_candle",
+   "light_gray_candle_cake",
+   "light_gray_shulker_box",
+   "light_weighted_pressure_plate",
+   "lilac",
+   "lily_of_the_valley",
+   "lily_pad",
+   "lime_bed",
+   "lime_candle",
+   "lime_candle_cake",
+   "lime_shulker_box",
+   "magenta_bed",
+   "magenta_candle",
+   "magenta_candle_cake",
+   "magenta_shulker_box",
+   "mangrove_button",
+   "mangrove_door",
+   "mangrove_leaves",
+   "mangrove_pressure_plate",
+   "mangrove_propagule",
+   "medium_amethyst_bud",
+   "melon",
+   "melon_stem",
+   "moss_block",
+   "moss_carpet",
+   "nether_sprouts",
+   "nether_wart",
+   "oak_button",
+   "oak_door",
+   "oak_leaves",
+   "oak_pressure_plate",
+   "oak_sapling",
+   "open_eyeblossom",
+   "orange_bed",
+   "orange_candle",
+   "orange_candle_cake",
+   "orange_poplar_leaves",
+   "orange_shulker_box",
+   "orange_tulip",
+   "oxeye_daisy",
+   "oxidized_copper_door",
+   "oxidized_copper_golem_statue",
+   "oxidized_copper_lantern",
+   "pale_hanging_moss",
+   "pale_moss_block",
+   "pale_moss_carpet",
+   "pale_oak_button",
+   "pale_oak_door",
+   "pale_oak_leaves",
+   "pale_oak_pressure_plate",
+   "pale_oak_sapling",
+   "peony",
+   "piglin_head",
+   "piglin_wall_head",
+   "pink_bed",
+   "pink_candle",
+   "pink_candle_cake",
+   "pink_petals",
+   "pink_shulker_box",
+   "pink_tulip",
+   "pitcher_crop",
+   "pitcher_plant",
+   "player_head",
+   "player_wall_head",
+   "pointed_dripstone",
+   "polished_blackstone_button",
+   "polished_blackstone_pressure_plate",
+   "poplar_button",
+   "poplar_door",
+   "poplar_pressure_plate",
+   "poplar_sapling",
+   "poppy",
+   "potatoes",
+   "potted_acacia_sapling",
+   "potted_allium",
+   "potted_azalea_bush",
+   "potted_azure_bluet",
+   "potted_bamboo",
+   "potted_birch_sapling",
+   "potted_blue_orchid",
+   "potted_brown_mushroom",
+   "potted_cactus",
+   "potted_cherry_sapling",
+   "potted_closed_eyeblossom",
+   "potted_cornflower",
+   "potted_crimson_fungus",
+   "potted_crimson_roots",
+   "potted_dandelion",
+   "potted_dark_oak_sapling",
+   "potted_dead_bush",
+   "potted_fern",
+   "potted_flowering_azalea_bush",
+   "potted_golden_dandelion",
+   "potted_jungle_sapling",
+   "potted_lily_of_the_valley",
+   "potted_mangrove_propagule",
+   "potted_oak_sapling",
+   "potted_open_eyeblossom",
+   "potted_orange_tulip",
+   "potted_oxeye_daisy",
+   "potted_pale_oak_sapling",
+   "potted_pink_tulip",
+   "potted_poplar_sapling",
+   "potted_poppy",
+   "potted_red_mushroom",
+   "potted_red_tulip",
+   "potted_spruce_sapling",
+   "potted_torchflower",
+   "potted_warped_fungus",
+   "potted_warped_roots",
+   "potted_white_tulip",
+   "potted_wither_rose",
+   "pumpkin",
+   "pumpkin_stem",
+   "purple_bed",
+   "purple_candle",
+   "purple_candle_cake",
+   "purple_shulker_box",
+   "red_bed",
+   "red_candle",
+   "red_candle_cake",
+   "red_mushroom",
+   "red_poplar_leaves",
+   "red_shrub",
+   "red_shulker_box",
+   "red_tulip",
+   "redstone_torch",
+   "redstone_wall_torch",
+   "redstone_wire",
+   "repeater",
+   "resin_clump",
+   "rose_bush",
+   "scaffolding",
+   "sculk_vein",
+   "sea_pickle",
+   "seagrass",
+   "shelf_mushroom",
+   "short_dry_grass",
+   "short_grass",
+   "shulker_box",
+   "skeleton_skull",
+   "skeleton_wall_skull",
+   "small_amethyst_bud",
+   "small_dripleaf",
+   "snow",
+   "soul_lantern",
+   "soul_torch",
+   "soul_wall_torch",
+   "spore_blossom",
+   "spruce_button",
+   "spruce_door",
+   "spruce_leaves",
+   "spruce_pressure_plate",
+   "spruce_sapling",
+   "stone_button",
+   "stone_pressure_plate",
+   "straw_bed",
+   "structure_void",
+   "sugar_cane",
+   "sulfur_spike",
+   "sunflower",
+   "suspicious_gravel",
+   "suspicious_sand",
+   "sweet_berry_bush",
+   "tall_dry_grass",
+   "tall_grass",
+   "tall_seagrass",
+   "torch",
+   "torchflower",
+   "torchflower_crop",
+   "tripwire",
+   "tripwire_hook",
+   "tube_coral",
+   "tube_coral_fan",
+   "tube_coral_wall_fan",
+   "turtle_egg",
+   "twisting_vines",
+   "twisting_vines_plant",
+   "vine",
+   "wall_torch",
+   "warped_button",
+   "warped_door",
+   "warped_fungus",
+   "warped_pressure_plate",
+   "warped_roots",
+   "water",
+   "waxed_copper_door",
+   "waxed_copper_golem_statue",
+   "waxed_copper_lantern",
+   "waxed_exposed_copper_door",
+   "waxed_exposed_copper_golem_statue",
+   "waxed_exposed_copper_lantern",
+   "waxed_oxidized_copper_door",
+   "waxed_oxidized_copper_golem_statue",
+   "waxed_oxidized_copper_lantern",
+   "waxed_weathered_copper_door",
+   "waxed_weathered_copper_golem_statue",
+   "waxed_weathered_copper_lantern",
+   "weathered_copper_door",
+   "weathered_copper_golem_statue",
+   "weathered_copper_lantern",
+   "weeping_vines",
+   "weeping_vines_plant",
+   "wheat",
+   "white_bed",
+   "white_candle",
+   "white_candle_cake",
+   "white_shulker_box",
+   "white_tulip",
+   "wildflowers",
+   "wither_rose",
+   "wither_skeleton_skull",
+   "wither_skeleton_wall_skull",
+   "yellow_bed",
+   "yellow_candle",
+   "yellow_candle_cake",
+   "yellow_poplar_leaves",
+   "yellow_shulker_box",
+   "zombie_head",
+   "zombie_wall_head"
+  ],
+  "notPulled": [
+   "black_glazed_terracotta",
+   "blue_glazed_terracotta",
+   "brown_glazed_terracotta",
+   "cyan_glazed_terracotta",
+   "gray_glazed_terracotta",
+   "green_glazed_terracotta",
+   "light_blue_glazed_terracotta",
+   "light_gray_glazed_terracotta",
+   "lime_glazed_terracotta",
+   "magenta_glazed_terracotta",
+   "orange_glazed_terracotta",
+   "pink_glazed_terracotta",
+   "purple_glazed_terracotta",
+   "red_glazed_terracotta",
+   "white_glazed_terracotta",
+   "yellow_glazed_terracotta"
+  ],
+  "notSticky": [
+   "black_glazed_terracotta",
+   "blue_glazed_terracotta",
+   "brown_glazed_terracotta",
+   "cyan_glazed_terracotta",
+   "gray_glazed_terracotta",
+   "green_glazed_terracotta",
+   "honey_block",
+   "light_blue_glazed_terracotta",
+   "light_gray_glazed_terracotta",
+   "lime_glazed_terracotta",
+   "magenta_glazed_terracotta",
+   "orange_glazed_terracotta",
+   "pink_glazed_terracotta",
+   "purple_glazed_terracotta",
+   "red_glazed_terracotta",
+   "white_glazed_terracotta",
+   "yellow_glazed_terracotta"
+  ],
+  "notTried": [
+   "air",
+   "cave_air",
+   "soul_fire",
+   "void_air"
+  ],
+  "stays": [
+   "acacia_hanging_sign",
+   "acacia_shelf",
+   "acacia_sign",
+   "acacia_wall_hanging_sign",
+   "acacia_wall_sign",
+   "anvil",
+   "bamboo_hanging_sign",
+   "bamboo_shelf",
+   "bamboo_sign",
+   "bamboo_wall_hanging_sign",
+   "bamboo_wall_sign",
+   "barrel",
+   "barrier",
+   "beacon",
+   "bedrock",
+   "bee_nest",
+   "beehive",
+   "birch_hanging_sign",
+   "birch_shelf",
+   "birch_sign",
+   "birch_wall_hanging_sign",
+   "birch_wall_sign",
+   "black_banner",
+   "black_wall_banner",
+   "blast_furnace",
+   "blue_banner",
+   "blue_wall_banner",
+   "brewing_stand",
+   "brown_banner",
+   "brown_wall_banner",
+   "calibrated_sculk_sensor",
+   "campfire",
+   "chain_command_block",
+   "cherry_hanging_sign",
+   "cherry_shelf",
+   "cherry_sign",
+   "cherry_wall_hanging_sign",
+   "cherry_wall_sign",
+   "chest",
+   "chipped_anvil",
+   "chiseled_bookshelf",
+   "command_block",
+   "conduit",
+   "copper_chest",
+   "crafter",
+   "creaking_heart",
+   "crimson_hanging_sign",
+   "crimson_shelf",
+   "crimson_sign",
+   "crimson_wall_hanging_sign",
+   "crimson_wall_sign",
+   "crying_obsidian",
+   "cyan_banner",
+   "cyan_wall_banner",
+   "damaged_anvil",
+   "dark_oak_hanging_sign",
+   "dark_oak_shelf",
+   "dark_oak_sign",
+   "dark_oak_wall_hanging_sign",
+   "dark_oak_wall_sign",
+   "daylight_detector",
+   "dispenser",
+   "dropper",
+   "enchanting_table",
+   "end_gateway",
+   "end_portal",
+   "end_portal_frame",
+   "ender_chest",
+   "exposed_copper_chest",
+   "furnace",
+   "gray_banner",
+   "gray_wall_banner",
+   "green_banner",
+   "green_wall_banner",
+   "grindstone",
+   "hopper",
+   "jigsaw",
+   "jukebox",
+   "jungle_hanging_sign",
+   "jungle_shelf",
+   "jungle_sign",
+   "jungle_wall_hanging_sign",
+   "jungle_wall_sign",
+   "lectern",
+   "light",
+   "light_blue_banner",
+   "light_blue_wall_banner",
+   "light_gray_banner",
+   "light_gray_wall_banner",
+   "lime_banner",
+   "lime_wall_banner",
+   "lodestone",
+   "magenta_banner",
+   "magenta_wall_banner",
+   "mangrove_hanging_sign",
+   "mangrove_shelf",
+   "mangrove_sign",
+   "mangrove_wall_hanging_sign",
+   "mangrove_wall_sign",
+   "moving_piston",
+   "nether_portal",
+   "oak_hanging_sign",
+   "oak_shelf",
+   "oak_sign",
+   "oak_wall_hanging_sign",
+   "oak_wall_sign",
+   "obsidian",
+   "orange_banner",
+   "orange_wall_banner",
+   "oxidized_copper_chest",
+   "pale_oak_hanging_sign",
+   "pale_oak_shelf",
+   "pale_oak_sign",
+   "pale_oak_wall_hanging_sign",
+   "pale_oak_wall_sign",
+   "pink_banner",
+   "pink_wall_banner",
+   "piston_head",
+   "poplar_hanging_sign",
+   "poplar_shelf",
+   "poplar_sign",
+   "poplar_wall_hanging_sign",
+   "poplar_wall_sign",
+   "potent_sulfur",
+   "purple_banner",
+   "purple_wall_banner",
+   "red_banner",
+   "red_wall_banner",
+   "reinforced_deepslate",
+   "repeating_command_block",
+   "respawn_anchor",
+   "sculk_catalyst",
+   "sculk_sensor",
+   "sculk_shrieker",
+   "smoker",
+   "soul_campfire",
+   "spawner",
+   "spruce_hanging_sign",
+   "spruce_shelf",
+   "spruce_sign",
+   "spruce_wall_hanging_sign",
+   "spruce_wall_sign",
+   "structure_block",
+   "test_block",
+   "test_instance_block",
+   "trapped_chest",
+   "trial_spawner",
+   "vault",
+   "warped_hanging_sign",
+   "warped_shelf",
+   "warped_sign",
+   "warped_wall_hanging_sign",
+   "warped_wall_sign",
+   "waxed_copper_chest",
+   "waxed_exposed_copper_chest",
+   "waxed_oxidized_copper_chest",
+   "waxed_weathered_copper_chest",
+   "weathered_copper_chest",
+   "white_banner",
+   "white_wall_banner",
+   "yellow_banner",
+   "yellow_wall_banner"
+  ]
+ },
+ "format": 1,
+ "missingFromSweep": [],
+ "notInRegistry": [],
+ "pops": {
+  "pull": [
+   "attached_melon_stem",
+   "attached_pumpkin_stem",
+   "beetroots",
+   "brain_coral_wall_fan",
+   "bubble_column",
+   "bubble_coral_wall_fan",
+   "cactus",
+   "carrots",
+   "chorus_flower",
+   "chorus_plant",
+   "fire_coral_wall_fan",
+   "frogspawn",
+   "glow_lichen",
+   "horn_coral_wall_fan",
+   "lily_pad",
+   "melon_stem",
+   "nether_portal",
+   "nether_wart",
+   "pale_hanging_moss",
+   "pitcher_crop",
+   "potatoes",
+   "pumpkin_stem",
+   "resin_clump",
+   "sculk_vein",
+   "small_dripleaf",
+   "sugar_cane",
+   "torchflower_crop",
+   "tube_coral_wall_fan",
+   "vine",
+   "wheat"
+  ],
+  "slimePull": [
+   "acacia_button",
+   "acacia_sapling",
+   "allium",
+   "attached_melon_stem",
+   "attached_pumpkin_stem",
+   "azalea",
+   "azure_bluet",
+   "bamboo",
+   "bamboo_button",
+   "bamboo_sapling",
+   "beetroots",
+   "birch_button",
+   "birch_sapling",
+   "blue_orchid",
+   "brain_coral_wall_fan",
+   "bubble_column",
+   "bubble_coral_wall_fan",
+   "bush",
+   "cactus",
+   "carrots",
+   "cherry_button",
+   "cherry_sapling",
+   "chorus_flower",
+   "chorus_plant",
+   "closed_eyeblossom",
+   "copper_wall_torch",
+   "cornflower",
+   "crimson_button",
+   "crimson_fungus",
+   "crimson_roots",
+   "dandelion",
+   "dark_oak_button",
+   "dark_oak_sapling",
+   "dead_bush",
+   "fern",
+   "fire_coral_wall_fan",
+   "firefly_bush",
+   "flowering_azalea",
+   "frogspawn",
+   "glow_lichen",
+   "golden_dandelion",
+   "horn_coral_wall_fan",
+   "jungle_button",
+   "jungle_sapling",
+   "ladder",
+   "large_fern",
+   "lever",
+   "lilac",
+   "lily_of_the_valley",
+   "lily_pad",
+   "mangrove_button",
+   "mangrove_propagule",
+   "melon_stem",
+   "nether_sprouts",
+   "nether_wart",
+   "oak_button",
+   "oak_sapling",
+   "open_eyeblossom",
+   "orange_tulip",
+   "oxeye_daisy",
+   "pale_hanging_moss",
+   "pale_oak_button",
+   "pale_oak_sapling",
+   "peony",
+   "pink_petals",
+   "pink_tulip",
+   "piston_head",
+   "pitcher_crop",
+   "pitcher_plant",
+   "polished_blackstone_button",
+   "poplar_button",
+   "poplar_sapling",
+   "poppy",
+   "potatoes",
+   "pumpkin_stem",
+   "red_shrub",
+   "red_tulip",
+   "redstone_wall_torch",
+   "resin_clump",
+   "rose_bush",
+   "sculk_vein",
+   "shelf_mushroom",
+   "short_dry_grass",
+   "short_grass",
+   "small_dripleaf",
+   "soul_wall_torch",
+   "spruce_button",
+   "spruce_sapling",
+   "stone_button",
+   "sugar_cane",
+   "sunflower",
+   "sweet_berry_bush",
+   "tall_dry_grass",
+   "tall_grass",
+   "torchflower",
+   "torchflower_crop",
+   "tripwire_hook",
+   "tube_coral_wall_fan",
+   "vine",
+   "wall_torch",
+   "warped_button",
+   "warped_fungus",
+   "warped_roots",
+   "wheat",
+   "white_tulip",
+   "wildflowers",
+   "wither_rose"
+  ]
+ },
+ "registryCount": 1311,
+ "target": "mc-26.4"
+}

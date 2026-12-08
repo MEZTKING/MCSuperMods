@@ -1,0 +1,4010 @@
+{
+ "about": "B1076 cases of the subject \"timing\" in the parity fixture's case format 1 (fixtures/redstone-parity/README.md), from spike-src/cases.py; group \"B1076\". `variants` (when present) names the [place, turn] runs the tracer made; `measured` is this target's result over those runs.",
+ "cases": [
+  {
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      0,
+      1,
+      0
+     ],
+     "minecraft:redstone_torch"
+    ],
+    [
+     [
+      1,
+      1,
+      0
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      0,
+      0,
+      3
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      0,
+      1,
+      3
+     ],
+     "minecraft:redstone_torch"
+    ],
+    [
+     [
+      1,
+      1,
+      3
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      0,
+      0,
+      6
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      0,
+      1,
+      6
+     ],
+     "minecraft:redstone_torch"
+    ],
+    [
+     [
+      1,
+      1,
+      6
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      0,
+      0,
+      9
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      0,
+      1,
+      9
+     ],
+     "minecraft:redstone_torch"
+    ],
+    [
+     [
+      1,
+      1,
+      9
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      0,
+      0,
+      12
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      0,
+      1,
+      12
+     ],
+     "minecraft:redstone_torch"
+    ],
+    [
+     [
+      1,
+      1,
+      12
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      0,
+      0,
+      15
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      0,
+      1,
+      15
+     ],
+     "minecraft:redstone_torch"
+    ],
+    [
+     [
+      1,
+      1,
+      15
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      0,
+      0,
+      18
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      0,
+      1,
+      18
+     ],
+     "minecraft:redstone_torch"
+    ],
+    [
+     [
+      1,
+      1,
+      18
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      0,
+      0,
+      21
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      0,
+      1,
+      21
+     ],
+     "minecraft:redstone_torch"
+    ],
+    [
+     [
+      1,
+      1,
+      21
+     ],
+     "minecraft:redstone_lamp"
+    ]
+   ],
+   "cap": 400,
+   "group": "B1076",
+   "hi": [
+    3,
+    4,
+    23
+   ],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "measured": {
+    "placeSensitive": false,
+    "runs": 8,
+    "sameBlockTrace": 8,
+    "sameTrace": 8
+   },
+   "meta": [
+    {
+     "on": 2,
+     "period": 4,
+     "z": 0
+    },
+    {
+     "on": 3,
+     "period": 6,
+     "z": 3
+    },
+    {
+     "on": 3,
+     "period": 7,
+     "z": 6
+    },
+    {
+     "on": 4,
+     "period": 8,
+     "z": 9
+    },
+    {
+     "on": 4,
+     "period": 9,
+     "z": 12
+    },
+    {
+     "on": 5,
+     "period": 10,
+     "z": 15
+    },
+    {
+     "on": 6,
+     "period": 12,
+     "z": 18
+    },
+    {
+     "on": 8,
+     "period": 16,
+     "z": 21
+    }
+   ],
+   "name": "burnout_window",
+   "quiet": 200,
+   "steps": [
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 2,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 4,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 6,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 8,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 10,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 12,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 14,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 16,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 18,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 20,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 22,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 24,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 26,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 28,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 30,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 32,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 34,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 36,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 38,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 40,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 42,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 44,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 46,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 3,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 6,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 9,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 12,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 15,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 18,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 21,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 24,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 27,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 30,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 33,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 36,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 39,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 42,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 45,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 48,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 51,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 54,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 57,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 60,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 63,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 66,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 69,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 3,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 7,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 10,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 14,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 17,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 21,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 24,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 28,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 31,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 35,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 38,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 42,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 45,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 49,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 52,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 56,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 59,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 63,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 66,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 70,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 73,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 77,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 80,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 4,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 8,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 12,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 16,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 20,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 24,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 28,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 32,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 36,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 40,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 44,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 48,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 52,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 56,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 60,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 64,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 68,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 72,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 76,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 80,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 84,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 88,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 92,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 4,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 9,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 13,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 18,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 22,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 27,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 31,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 36,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 40,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 45,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 49,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 54,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 58,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 63,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 67,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 72,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 76,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 81,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 85,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 90,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 94,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 99,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 103,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 5,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 10,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 15,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 20,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 25,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 30,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 35,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 40,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 45,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 50,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 55,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 60,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 65,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 70,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 75,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 80,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 85,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 90,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 95,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 100,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 105,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 110,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 115,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      18
+     ]
+    },
+    {
+     "at": 6,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      18
+     ]
+    },
+    {
+     "at": 12,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      18
+     ]
+    },
+    {
+     "at": 18,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      18
+     ]
+    },
+    {
+     "at": 24,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      18
+     ]
+    },
+    {
+     "at": 30,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      18
+     ]
+    },
+    {
+     "at": 36,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      18
+     ]
+    },
+    {
+     "at": 42,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      18
+     ]
+    },
+    {
+     "at": 48,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      18
+     ]
+    },
+    {
+     "at": 54,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      18
+     ]
+    },
+    {
+     "at": 60,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      18
+     ]
+    },
+    {
+     "at": 66,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      18
+     ]
+    },
+    {
+     "at": 72,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      18
+     ]
+    },
+    {
+     "at": 78,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      18
+     ]
+    },
+    {
+     "at": 84,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      18
+     ]
+    },
+    {
+     "at": 90,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      18
+     ]
+    },
+    {
+     "at": 96,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      18
+     ]
+    },
+    {
+     "at": 102,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      18
+     ]
+    },
+    {
+     "at": 108,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      18
+     ]
+    },
+    {
+     "at": 114,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      18
+     ]
+    },
+    {
+     "at": 120,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      18
+     ]
+    },
+    {
+     "at": 126,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      18
+     ]
+    },
+    {
+     "at": 132,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      18
+     ]
+    },
+    {
+     "at": 138,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      18
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      21
+     ]
+    },
+    {
+     "at": 8,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      21
+     ]
+    },
+    {
+     "at": 16,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      21
+     ]
+    },
+    {
+     "at": 24,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      21
+     ]
+    },
+    {
+     "at": 32,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      21
+     ]
+    },
+    {
+     "at": 40,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      21
+     ]
+    },
+    {
+     "at": 48,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      21
+     ]
+    },
+    {
+     "at": 56,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      21
+     ]
+    },
+    {
+     "at": 64,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      21
+     ]
+    },
+    {
+     "at": 72,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      21
+     ]
+    },
+    {
+     "at": 80,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      21
+     ]
+    },
+    {
+     "at": 88,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      21
+     ]
+    },
+    {
+     "at": 96,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      21
+     ]
+    },
+    {
+     "at": 104,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      21
+     ]
+    },
+    {
+     "at": 112,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      21
+     ]
+    },
+    {
+     "at": 120,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      21
+     ]
+    },
+    {
+     "at": 128,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      21
+     ]
+    },
+    {
+     "at": 136,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      21
+     ]
+    },
+    {
+     "at": 144,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      21
+     ]
+    },
+    {
+     "at": 152,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      21
+     ]
+    },
+    {
+     "at": 160,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      21
+     ]
+    },
+    {
+     "at": 168,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      21
+     ]
+    },
+    {
+     "at": 176,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      21
+     ]
+    },
+    {
+     "at": 184,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      21
+     ]
+    }
+   ],
+   "subject": "timing"
+  },
+  {
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      0,
+      1,
+      0
+     ],
+     "minecraft:redstone_torch"
+    ],
+    [
+     [
+      1,
+      1,
+      0
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      0,
+      0,
+      3
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      0,
+      1,
+      3
+     ],
+     "minecraft:redstone_torch"
+    ],
+    [
+     [
+      1,
+      1,
+      3
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      0,
+      0,
+      6
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      0,
+      1,
+      6
+     ],
+     "minecraft:redstone_torch"
+    ],
+    [
+     [
+      1,
+      1,
+      6
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      0,
+      0,
+      9
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      0,
+      1,
+      9
+     ],
+     "minecraft:redstone_torch"
+    ],
+    [
+     [
+      1,
+      1,
+      9
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      0,
+      0,
+      12
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      0,
+      1,
+      12
+     ],
+     "minecraft:redstone_torch"
+    ],
+    [
+     [
+      1,
+      1,
+      12
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      0,
+      0,
+      15
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      0,
+      1,
+      15
+     ],
+     "minecraft:redstone_torch"
+    ],
+    [
+     [
+      1,
+      1,
+      15
+     ],
+     "minecraft:redstone_lamp"
+    ]
+   ],
+   "cap": 400,
+   "group": "B1076",
+   "hi": [
+    3,
+    4,
+    17
+   ],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "measured": {
+    "placeSensitive": false,
+    "runs": 8,
+    "sameBlockTrace": 8,
+    "sameTrace": 8
+   },
+   "name": "burnout_recovery",
+   "quiet": 250,
+   "steps": [
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 2,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 4,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 6,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 8,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 10,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 12,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 14,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 16,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 18,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 20,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 22,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 24,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 26,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 28,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 30,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 32,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 34,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 36,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 38,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 2,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 4,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 6,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 8,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 10,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 12,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 14,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 16,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 18,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 20,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 22,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 24,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 26,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 28,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 30,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 32,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 34,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 36,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 38,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 60,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      1,
+      4
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 2,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 4,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 6,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 8,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 10,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 12,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 14,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 16,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 18,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 20,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 22,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 24,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 26,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 28,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 30,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 32,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 34,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 36,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 38,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 100,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      1,
+      7
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 2,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 4,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 6,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 8,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 10,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 12,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 14,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 16,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 18,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 20,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 22,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 24,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 26,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 28,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 30,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 32,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 34,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 36,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 38,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      9
+     ]
+    },
+    {
+     "at": 140,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      1,
+      10
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 2,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 4,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 6,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 8,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 10,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 12,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 14,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 16,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 18,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 20,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 22,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 24,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 26,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 28,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 30,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 32,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 34,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 36,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 38,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 190,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      1,
+      13
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 2,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 4,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 6,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 8,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 10,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 12,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 14,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 16,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 18,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 20,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 22,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 24,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 26,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 28,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 30,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 32,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 34,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 36,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 38,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 210,
+     "block": "minecraft:stone",
+     "do": "place",
+     "pos": [
+      0,
+      1,
+      16
+     ]
+    }
+   ],
+   "subject": "timing"
+  },
+  {
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:repeater[facing=west,delay=1]"
+    ],
+    [
+     [
+      2,
+      0,
+      0
+     ],
+     "minecraft:repeater[facing=west,delay=2]"
+    ],
+    [
+     [
+      3,
+      0,
+      0
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      0,
+      0,
+      1
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      2
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      1,
+      0,
+      2
+     ],
+     "minecraft:repeater[facing=west,delay=2]"
+    ],
+    [
+     [
+      2,
+      0,
+      2
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      2,
+      0,
+      1
+     ],
+     "minecraft:repeater[facing=south,delay=1]"
+    ],
+    [
+     [
+      0,
+      0,
+      6
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      1,
+      0,
+      6
+     ],
+     "minecraft:repeater[facing=west,delay=1]"
+    ],
+    [
+     [
+      2,
+      0,
+      6
+     ],
+     "minecraft:repeater[facing=west,delay=2]"
+    ],
+    [
+     [
+      3,
+      0,
+      6
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      0,
+      0,
+      7
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      8
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      1,
+      0,
+      8
+     ],
+     "minecraft:repeater[facing=west,delay=2]"
+    ],
+    [
+     [
+      2,
+      0,
+      8
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      2,
+      0,
+      7
+     ],
+     "minecraft:comparator[facing=south]"
+    ],
+    [
+     [
+      0,
+      0,
+      12
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      1,
+      0,
+      12
+     ],
+     "minecraft:repeater[facing=west,delay=1]"
+    ],
+    [
+     [
+      2,
+      0,
+      12
+     ],
+     "minecraft:repeater[facing=west,delay=2]"
+    ],
+    [
+     [
+      3,
+      0,
+      12
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      0,
+      0,
+      13
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      14
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      1,
+      0,
+      14
+     ],
+     "minecraft:repeater[facing=west,delay=2]"
+    ],
+    [
+     [
+      2,
+      0,
+      14
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      2,
+      0,
+      13
+     ],
+     "minecraft:repeater[facing=south,delay=1]"
+    ],
+    [
+     [
+      3,
+      0,
+      12
+     ],
+     "minecraft:repeater[facing=north,delay=1]"
+    ],
+    [
+     [
+      4,
+      0,
+      12
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      0,
+      0,
+      18
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      1,
+      0,
+      18
+     ],
+     "minecraft:repeater[facing=west,delay=1]"
+    ],
+    [
+     [
+      2,
+      0,
+      18
+     ],
+     "minecraft:comparator[facing=west]"
+    ],
+    [
+     [
+      3,
+      0,
+      18
+     ],
+     "minecraft:redstone_lamp"
+    ],
+    [
+     [
+      0,
+      0,
+      19
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      20
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      1,
+      0,
+      20
+     ],
+     "minecraft:repeater[facing=west,delay=2]"
+    ],
+    [
+     [
+      2,
+      0,
+      20
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      2,
+      0,
+      19
+     ],
+     "minecraft:repeater[facing=south,delay=1]"
+    ]
+   ],
+   "cap": 120,
+   "group": "B1076",
+   "hi": [
+    6,
+    3,
+    22
+   ],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "measured": {
+    "placeSensitive": false,
+    "runs": 8,
+    "sameBlockTrace": 8,
+    "sameTrace": 8
+   },
+   "name": "priority_race",
+   "steps": [
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 40,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 40,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 40,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      12
+     ]
+    },
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      18
+     ]
+    },
+    {
+     "at": 40,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      18
+     ]
+    }
+   ],
+   "subject": "timing"
+  }
+ ],
+ "format": 1
+}

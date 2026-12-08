@@ -1,0 +1,4338 @@
+{
+ "about": "B1076 cases of the subject \"attached\" in the parity fixture's case format 1 (fixtures/redstone-parity/README.md), from spike-src/cases.py; group \"B1076\". `variants` (when present) names the [place, turn] runs the tracer made; `measured` is this target's result over those runs.",
+ "cases": [
+  {
+   "build": [
+    [
+     [
+      0,
+      2,
+      0
+     ],
+     "minecraft:piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      3,
+      0
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      4
+     ],
+     "minecraft:piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      4
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      2,
+      3
+     ],
+     "minecraft:lever[face=wall,facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      8
+     ],
+     "minecraft:piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      8
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      1,
+      8
+     ],
+     "minecraft:lever[face=ceiling,facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      12
+     ],
+     "minecraft:piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      12
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      2,
+      2,
+      12
+     ],
+     "minecraft:lever[face=wall,facing=east]"
+    ],
+    [
+     [
+      0,
+      2,
+      16
+     ],
+     "minecraft:piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      16
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      3,
+      16
+     ],
+     "minecraft:stone_button[face=floor,facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      20
+     ],
+     "minecraft:piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      20
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      2,
+      19
+     ],
+     "minecraft:stone_button[face=wall,facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      24
+     ],
+     "minecraft:piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      24
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      1,
+      24
+     ],
+     "minecraft:stone_button[face=ceiling,facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      28
+     ],
+     "minecraft:piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      28
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      2,
+      2,
+      28
+     ],
+     "minecraft:stone_button[face=wall,facing=east]"
+    ],
+    [
+     [
+      -1,
+      2,
+      32
+     ],
+     "minecraft:piston[facing=east]"
+    ],
+    [
+     [
+      0,
+      2,
+      32
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      2,
+      32
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      3,
+      32
+     ],
+     "minecraft:redstone_torch"
+    ],
+    [
+     [
+      0,
+      2,
+      36
+     ],
+     "minecraft:piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      36
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      2,
+      35
+     ],
+     "minecraft:redstone_wall_torch[facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      40
+     ],
+     "minecraft:piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      40
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      2,
+      2,
+      40
+     ],
+     "minecraft:redstone_wall_torch[facing=east]"
+    ],
+    [
+     [
+      0,
+      2,
+      44
+     ],
+     "minecraft:piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      44
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      3,
+      44
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      2,
+      48
+     ],
+     "minecraft:piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      48
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      3,
+      48
+     ],
+     "minecraft:repeater[facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      52
+     ],
+     "minecraft:piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      52
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      3,
+      52
+     ],
+     "minecraft:comparator[facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      56
+     ],
+     "minecraft:piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      56
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      3,
+      56
+     ],
+     "minecraft:rail"
+    ],
+    [
+     [
+      0,
+      2,
+      60
+     ],
+     "minecraft:piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      60
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      3,
+      60
+     ],
+     "minecraft:stone_pressure_plate"
+    ],
+    [
+     [
+      0,
+      2,
+      64
+     ],
+     "minecraft:piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      64
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      3,
+      64
+     ],
+     "minecraft:white_carpet"
+    ],
+    [
+     [
+      0,
+      2,
+      68
+     ],
+     "minecraft:piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      68
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      3,
+      68
+     ],
+     "minecraft:oak_door[half=lower,facing=north]"
+    ],
+    [
+     [
+      1,
+      4,
+      68
+     ],
+     "minecraft:oak_door[half=upper,facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      72
+     ],
+     "minecraft:piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      72
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      2,
+      71
+     ],
+     "minecraft:ladder[facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      76
+     ],
+     "minecraft:piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      76
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      2,
+      2,
+      76
+     ],
+     "minecraft:ladder[facing=east]"
+    ],
+    [
+     [
+      0,
+      2,
+      80
+     ],
+     "minecraft:piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      80
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      2,
+      79
+     ],
+     "minecraft:tripwire_hook[facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      84
+     ],
+     "minecraft:piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      84
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      2,
+      2,
+      84
+     ],
+     "minecraft:tripwire_hook[facing=east]"
+    ],
+    [
+     [
+      0,
+      2,
+      88
+     ],
+     "minecraft:piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      88
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      3,
+      88
+     ],
+     "minecraft:oak_sign"
+    ],
+    [
+     [
+      0,
+      2,
+      92
+     ],
+     "minecraft:piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      92
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      2,
+      91
+     ],
+     "minecraft:oak_wall_sign[facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      96
+     ],
+     "minecraft:piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      96
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      1,
+      96
+     ],
+     "minecraft:oak_hanging_sign"
+    ],
+    [
+     [
+      0,
+      2,
+      100
+     ],
+     "minecraft:piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      100
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      2,
+      2,
+      100
+     ],
+     "minecraft:oak_wall_sign[facing=east]"
+    ],
+    [
+     [
+      0,
+      2,
+      104
+     ],
+     "minecraft:piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      104
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      3,
+      104
+     ],
+     "minecraft:lantern[hanging=false]"
+    ],
+    [
+     [
+      0,
+      2,
+      108
+     ],
+     "minecraft:piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      108
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      1,
+      108
+     ],
+     "minecraft:lantern[hanging=true]"
+    ]
+   ],
+   "cap": 80,
+   "group": "B1076",
+   "hi": [
+    4,
+    7,
+    110
+   ],
+   "lo": [
+    -3,
+    -1,
+    -2
+   ],
+   "measured": {
+    "placeSensitive": false,
+    "runs": 8,
+    "sameBlockTrace": 8,
+    "sameTrace": 8
+   },
+   "meta": [
+    {
+     "family": "lever",
+     "part": [
+      1,
+      3,
+      0
+     ],
+     "where": "top",
+     "z": 0
+    },
+    {
+     "family": "lever",
+     "part": [
+      1,
+      2,
+      3
+     ],
+     "where": "side",
+     "z": 4
+    },
+    {
+     "family": "lever",
+     "part": [
+      1,
+      1,
+      8
+     ],
+     "where": "bottom",
+     "z": 8
+    },
+    {
+     "family": "lever",
+     "part": [
+      2,
+      2,
+      12
+     ],
+     "where": "front",
+     "z": 12
+    },
+    {
+     "family": "button",
+     "part": [
+      1,
+      3,
+      16
+     ],
+     "where": "top",
+     "z": 16
+    },
+    {
+     "family": "button",
+     "part": [
+      1,
+      2,
+      19
+     ],
+     "where": "side",
+     "z": 20
+    },
+    {
+     "family": "button",
+     "part": [
+      1,
+      1,
+      24
+     ],
+     "where": "bottom",
+     "z": 24
+    },
+    {
+     "family": "button",
+     "part": [
+      2,
+      2,
+      28
+     ],
+     "where": "front",
+     "z": 28
+    },
+    {
+     "family": "torch",
+     "part": [
+      1,
+      3,
+      32
+     ],
+     "where": "top",
+     "z": 32
+    },
+    {
+     "family": "torch",
+     "part": [
+      1,
+      2,
+      35
+     ],
+     "where": "side",
+     "z": 36
+    },
+    {
+     "family": "torch",
+     "part": [
+      2,
+      2,
+      40
+     ],
+     "where": "front",
+     "z": 40
+    },
+    {
+     "family": "dust",
+     "part": [
+      1,
+      3,
+      44
+     ],
+     "where": "top",
+     "z": 44
+    },
+    {
+     "family": "repeater",
+     "part": [
+      1,
+      3,
+      48
+     ],
+     "where": "top",
+     "z": 48
+    },
+    {
+     "family": "comparator",
+     "part": [
+      1,
+      3,
+      52
+     ],
+     "where": "top",
+     "z": 52
+    },
+    {
+     "family": "rail",
+     "part": [
+      1,
+      3,
+      56
+     ],
+     "where": "top",
+     "z": 56
+    },
+    {
+     "family": "plate",
+     "part": [
+      1,
+      3,
+      60
+     ],
+     "where": "top",
+     "z": 60
+    },
+    {
+     "family": "carpet",
+     "part": [
+      1,
+      3,
+      64
+     ],
+     "where": "top",
+     "z": 64
+    },
+    {
+     "family": "door",
+     "part": [
+      1,
+      3,
+      68
+     ],
+     "where": "top",
+     "z": 68
+    },
+    {
+     "family": "ladder",
+     "part": [
+      1,
+      2,
+      71
+     ],
+     "where": "side",
+     "z": 72
+    },
+    {
+     "family": "ladder",
+     "part": [
+      2,
+      2,
+      76
+     ],
+     "where": "front",
+     "z": 76
+    },
+    {
+     "family": "tripwire_hook",
+     "part": [
+      1,
+      2,
+      79
+     ],
+     "where": "side",
+     "z": 80
+    },
+    {
+     "family": "tripwire_hook",
+     "part": [
+      2,
+      2,
+      84
+     ],
+     "where": "front",
+     "z": 84
+    },
+    {
+     "family": "sign",
+     "part": [
+      1,
+      3,
+      88
+     ],
+     "where": "top",
+     "z": 88
+    },
+    {
+     "family": "sign",
+     "part": [
+      1,
+      2,
+      91
+     ],
+     "where": "side",
+     "z": 92
+    },
+    {
+     "family": "sign",
+     "part": [
+      1,
+      1,
+      96
+     ],
+     "where": "bottom",
+     "z": 96
+    },
+    {
+     "family": "sign",
+     "part": [
+      2,
+      2,
+      100
+     ],
+     "where": "front",
+     "z": 100
+    },
+    {
+     "family": "lantern",
+     "part": [
+      1,
+      3,
+      104
+     ],
+     "where": "top",
+     "z": 104
+    },
+    {
+     "family": "lantern",
+     "part": [
+      1,
+      1,
+      108
+     ],
+     "where": "bottom",
+     "z": 108
+    }
+   ],
+   "name": "attached_stone",
+   "steps": [
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      0
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      4
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      8
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      12
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      16
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      20
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      24
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      28
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -2,
+      2,
+      32
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      36
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      40
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      44
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      48
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      52
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      56
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      60
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      64
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      68
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      72
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      76
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      80
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      84
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      88
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      92
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      96
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      100
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      104
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      108
+     ]
+    }
+   ],
+   "subject": "attached"
+  },
+  {
+   "build": [
+    [
+     [
+      0,
+      2,
+      0
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      0
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      1,
+      3,
+      0
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      4
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      4
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      1,
+      2,
+      3
+     ],
+     "minecraft:lever[face=wall,facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      8
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      8
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      1,
+      1,
+      8
+     ],
+     "minecraft:lever[face=ceiling,facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      12
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      12
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      2,
+      2,
+      12
+     ],
+     "minecraft:lever[face=wall,facing=east]"
+    ],
+    [
+     [
+      0,
+      2,
+      16
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      16
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      1,
+      3,
+      16
+     ],
+     "minecraft:stone_button[face=floor,facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      20
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      20
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      1,
+      2,
+      19
+     ],
+     "minecraft:stone_button[face=wall,facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      24
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      24
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      1,
+      1,
+      24
+     ],
+     "minecraft:stone_button[face=ceiling,facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      28
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      28
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      2,
+      2,
+      28
+     ],
+     "minecraft:stone_button[face=wall,facing=east]"
+    ],
+    [
+     [
+      -1,
+      2,
+      32
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      0,
+      2,
+      32
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      2,
+      32
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      1,
+      3,
+      32
+     ],
+     "minecraft:redstone_torch"
+    ],
+    [
+     [
+      0,
+      2,
+      36
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      36
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      1,
+      2,
+      35
+     ],
+     "minecraft:redstone_wall_torch[facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      40
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      40
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      2,
+      2,
+      40
+     ],
+     "minecraft:redstone_wall_torch[facing=east]"
+    ],
+    [
+     [
+      0,
+      2,
+      44
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      44
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      1,
+      3,
+      44
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      2,
+      48
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      48
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      1,
+      3,
+      48
+     ],
+     "minecraft:repeater[facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      52
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      52
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      1,
+      3,
+      52
+     ],
+     "minecraft:comparator[facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      56
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      56
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      1,
+      3,
+      56
+     ],
+     "minecraft:rail"
+    ],
+    [
+     [
+      0,
+      2,
+      60
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      60
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      1,
+      3,
+      60
+     ],
+     "minecraft:stone_pressure_plate"
+    ],
+    [
+     [
+      0,
+      2,
+      64
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      64
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      1,
+      3,
+      64
+     ],
+     "minecraft:white_carpet"
+    ],
+    [
+     [
+      0,
+      2,
+      68
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      68
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      1,
+      3,
+      68
+     ],
+     "minecraft:oak_door[half=lower,facing=north]"
+    ],
+    [
+     [
+      1,
+      4,
+      68
+     ],
+     "minecraft:oak_door[half=upper,facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      72
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      72
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      1,
+      2,
+      71
+     ],
+     "minecraft:ladder[facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      76
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      76
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      2,
+      2,
+      76
+     ],
+     "minecraft:ladder[facing=east]"
+    ],
+    [
+     [
+      0,
+      2,
+      80
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      80
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      1,
+      2,
+      79
+     ],
+     "minecraft:tripwire_hook[facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      84
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      84
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      2,
+      2,
+      84
+     ],
+     "minecraft:tripwire_hook[facing=east]"
+    ],
+    [
+     [
+      0,
+      2,
+      88
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      88
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      1,
+      3,
+      88
+     ],
+     "minecraft:oak_sign"
+    ],
+    [
+     [
+      0,
+      2,
+      92
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      92
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      1,
+      2,
+      91
+     ],
+     "minecraft:oak_wall_sign[facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      96
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      96
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      1,
+      1,
+      96
+     ],
+     "minecraft:oak_hanging_sign"
+    ],
+    [
+     [
+      0,
+      2,
+      100
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      100
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      2,
+      2,
+      100
+     ],
+     "minecraft:oak_wall_sign[facing=east]"
+    ],
+    [
+     [
+      0,
+      2,
+      104
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      104
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      1,
+      3,
+      104
+     ],
+     "minecraft:lantern[hanging=false]"
+    ],
+    [
+     [
+      0,
+      2,
+      108
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      108
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      1,
+      1,
+      108
+     ],
+     "minecraft:lantern[hanging=true]"
+    ]
+   ],
+   "cap": 80,
+   "group": "B1076",
+   "hi": [
+    4,
+    7,
+    110
+   ],
+   "lo": [
+    -3,
+    -1,
+    -2
+   ],
+   "measured": {
+    "placeSensitive": false,
+    "runs": 8,
+    "sameBlockTrace": 8,
+    "sameTrace": 4
+   },
+   "meta": [
+    {
+     "family": "lever",
+     "part": [
+      1,
+      3,
+      0
+     ],
+     "where": "top",
+     "z": 0
+    },
+    {
+     "family": "lever",
+     "part": [
+      1,
+      2,
+      3
+     ],
+     "where": "side",
+     "z": 4
+    },
+    {
+     "family": "lever",
+     "part": [
+      1,
+      1,
+      8
+     ],
+     "where": "bottom",
+     "z": 8
+    },
+    {
+     "family": "lever",
+     "part": [
+      2,
+      2,
+      12
+     ],
+     "where": "front",
+     "z": 12
+    },
+    {
+     "family": "button",
+     "part": [
+      1,
+      3,
+      16
+     ],
+     "where": "top",
+     "z": 16
+    },
+    {
+     "family": "button",
+     "part": [
+      1,
+      2,
+      19
+     ],
+     "where": "side",
+     "z": 20
+    },
+    {
+     "family": "button",
+     "part": [
+      1,
+      1,
+      24
+     ],
+     "where": "bottom",
+     "z": 24
+    },
+    {
+     "family": "button",
+     "part": [
+      2,
+      2,
+      28
+     ],
+     "where": "front",
+     "z": 28
+    },
+    {
+     "family": "torch",
+     "part": [
+      1,
+      3,
+      32
+     ],
+     "where": "top",
+     "z": 32
+    },
+    {
+     "family": "torch",
+     "part": [
+      1,
+      2,
+      35
+     ],
+     "where": "side",
+     "z": 36
+    },
+    {
+     "family": "torch",
+     "part": [
+      2,
+      2,
+      40
+     ],
+     "where": "front",
+     "z": 40
+    },
+    {
+     "family": "dust",
+     "part": [
+      1,
+      3,
+      44
+     ],
+     "where": "top",
+     "z": 44
+    },
+    {
+     "family": "repeater",
+     "part": [
+      1,
+      3,
+      48
+     ],
+     "where": "top",
+     "z": 48
+    },
+    {
+     "family": "comparator",
+     "part": [
+      1,
+      3,
+      52
+     ],
+     "where": "top",
+     "z": 52
+    },
+    {
+     "family": "rail",
+     "part": [
+      1,
+      3,
+      56
+     ],
+     "where": "top",
+     "z": 56
+    },
+    {
+     "family": "plate",
+     "part": [
+      1,
+      3,
+      60
+     ],
+     "where": "top",
+     "z": 60
+    },
+    {
+     "family": "carpet",
+     "part": [
+      1,
+      3,
+      64
+     ],
+     "where": "top",
+     "z": 64
+    },
+    {
+     "family": "door",
+     "part": [
+      1,
+      3,
+      68
+     ],
+     "where": "top",
+     "z": 68
+    },
+    {
+     "family": "ladder",
+     "part": [
+      1,
+      2,
+      71
+     ],
+     "where": "side",
+     "z": 72
+    },
+    {
+     "family": "ladder",
+     "part": [
+      2,
+      2,
+      76
+     ],
+     "where": "front",
+     "z": 76
+    },
+    {
+     "family": "tripwire_hook",
+     "part": [
+      1,
+      2,
+      79
+     ],
+     "where": "side",
+     "z": 80
+    },
+    {
+     "family": "tripwire_hook",
+     "part": [
+      2,
+      2,
+      84
+     ],
+     "where": "front",
+     "z": 84
+    },
+    {
+     "family": "sign",
+     "part": [
+      1,
+      3,
+      88
+     ],
+     "where": "top",
+     "z": 88
+    },
+    {
+     "family": "sign",
+     "part": [
+      1,
+      2,
+      91
+     ],
+     "where": "side",
+     "z": 92
+    },
+    {
+     "family": "sign",
+     "part": [
+      1,
+      1,
+      96
+     ],
+     "where": "bottom",
+     "z": 96
+    },
+    {
+     "family": "sign",
+     "part": [
+      2,
+      2,
+      100
+     ],
+     "where": "front",
+     "z": 100
+    },
+    {
+     "family": "lantern",
+     "part": [
+      1,
+      3,
+      104
+     ],
+     "where": "top",
+     "z": 104
+    },
+    {
+     "family": "lantern",
+     "part": [
+      1,
+      1,
+      108
+     ],
+     "where": "bottom",
+     "z": 108
+    }
+   ],
+   "name": "attached_slime",
+   "steps": [
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      0
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      0
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      4
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      4
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      8
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      8
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      12
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      12
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      16
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      16
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      20
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      20
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      24
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      24
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      28
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      28
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -2,
+      2,
+      32
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -2,
+      2,
+      32
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      36
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      36
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      40
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      40
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      44
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      44
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      48
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      48
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      52
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      52
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      56
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      56
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      60
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      60
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      64
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      64
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      68
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      68
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      72
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      72
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      76
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      76
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      80
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      80
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      84
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      84
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      88
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      88
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      92
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      92
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      96
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      96
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      100
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      100
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      104
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      104
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      108
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      108
+     ]
+    }
+   ],
+   "subject": "attached"
+  },
+  {
+   "build": [
+    [
+     [
+      0,
+      2,
+      0
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      0
+     ],
+     "minecraft:honey_block"
+    ],
+    [
+     [
+      1,
+      3,
+      0
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      4
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      4
+     ],
+     "minecraft:honey_block"
+    ],
+    [
+     [
+      1,
+      2,
+      3
+     ],
+     "minecraft:lever[face=wall,facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      8
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      8
+     ],
+     "minecraft:honey_block"
+    ],
+    [
+     [
+      1,
+      1,
+      8
+     ],
+     "minecraft:lever[face=ceiling,facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      12
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      12
+     ],
+     "minecraft:honey_block"
+    ],
+    [
+     [
+      2,
+      2,
+      12
+     ],
+     "minecraft:lever[face=wall,facing=east]"
+    ],
+    [
+     [
+      0,
+      2,
+      16
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      16
+     ],
+     "minecraft:honey_block"
+    ],
+    [
+     [
+      1,
+      3,
+      16
+     ],
+     "minecraft:stone_button[face=floor,facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      20
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      20
+     ],
+     "minecraft:honey_block"
+    ],
+    [
+     [
+      1,
+      2,
+      19
+     ],
+     "minecraft:stone_button[face=wall,facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      24
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      24
+     ],
+     "minecraft:honey_block"
+    ],
+    [
+     [
+      1,
+      1,
+      24
+     ],
+     "minecraft:stone_button[face=ceiling,facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      28
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      28
+     ],
+     "minecraft:honey_block"
+    ],
+    [
+     [
+      2,
+      2,
+      28
+     ],
+     "minecraft:stone_button[face=wall,facing=east]"
+    ],
+    [
+     [
+      -1,
+      2,
+      32
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      0,
+      2,
+      32
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      2,
+      32
+     ],
+     "minecraft:honey_block"
+    ],
+    [
+     [
+      1,
+      3,
+      32
+     ],
+     "minecraft:redstone_torch"
+    ],
+    [
+     [
+      0,
+      2,
+      36
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      36
+     ],
+     "minecraft:honey_block"
+    ],
+    [
+     [
+      1,
+      2,
+      35
+     ],
+     "minecraft:redstone_wall_torch[facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      40
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      40
+     ],
+     "minecraft:honey_block"
+    ],
+    [
+     [
+      2,
+      2,
+      40
+     ],
+     "minecraft:redstone_wall_torch[facing=east]"
+    ],
+    [
+     [
+      0,
+      2,
+      44
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      44
+     ],
+     "minecraft:honey_block"
+    ],
+    [
+     [
+      1,
+      3,
+      44
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      2,
+      48
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      48
+     ],
+     "minecraft:honey_block"
+    ],
+    [
+     [
+      1,
+      3,
+      48
+     ],
+     "minecraft:repeater[facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      52
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      52
+     ],
+     "minecraft:honey_block"
+    ],
+    [
+     [
+      1,
+      3,
+      52
+     ],
+     "minecraft:comparator[facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      56
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      56
+     ],
+     "minecraft:honey_block"
+    ],
+    [
+     [
+      1,
+      3,
+      56
+     ],
+     "minecraft:rail"
+    ],
+    [
+     [
+      0,
+      2,
+      60
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      60
+     ],
+     "minecraft:honey_block"
+    ],
+    [
+     [
+      1,
+      3,
+      60
+     ],
+     "minecraft:stone_pressure_plate"
+    ],
+    [
+     [
+      0,
+      2,
+      64
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      64
+     ],
+     "minecraft:honey_block"
+    ],
+    [
+     [
+      1,
+      3,
+      64
+     ],
+     "minecraft:white_carpet"
+    ],
+    [
+     [
+      0,
+      2,
+      68
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      68
+     ],
+     "minecraft:honey_block"
+    ],
+    [
+     [
+      1,
+      3,
+      68
+     ],
+     "minecraft:oak_door[half=lower,facing=north]"
+    ],
+    [
+     [
+      1,
+      4,
+      68
+     ],
+     "minecraft:oak_door[half=upper,facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      72
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      72
+     ],
+     "minecraft:honey_block"
+    ],
+    [
+     [
+      1,
+      2,
+      71
+     ],
+     "minecraft:ladder[facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      76
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      76
+     ],
+     "minecraft:honey_block"
+    ],
+    [
+     [
+      2,
+      2,
+      76
+     ],
+     "minecraft:ladder[facing=east]"
+    ],
+    [
+     [
+      0,
+      2,
+      80
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      80
+     ],
+     "minecraft:honey_block"
+    ],
+    [
+     [
+      1,
+      2,
+      79
+     ],
+     "minecraft:tripwire_hook[facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      84
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      84
+     ],
+     "minecraft:honey_block"
+    ],
+    [
+     [
+      2,
+      2,
+      84
+     ],
+     "minecraft:tripwire_hook[facing=east]"
+    ],
+    [
+     [
+      0,
+      2,
+      88
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      88
+     ],
+     "minecraft:honey_block"
+    ],
+    [
+     [
+      1,
+      3,
+      88
+     ],
+     "minecraft:oak_sign"
+    ],
+    [
+     [
+      0,
+      2,
+      92
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      92
+     ],
+     "minecraft:honey_block"
+    ],
+    [
+     [
+      1,
+      2,
+      91
+     ],
+     "minecraft:oak_wall_sign[facing=north]"
+    ],
+    [
+     [
+      0,
+      2,
+      96
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      96
+     ],
+     "minecraft:honey_block"
+    ],
+    [
+     [
+      1,
+      1,
+      96
+     ],
+     "minecraft:oak_hanging_sign"
+    ],
+    [
+     [
+      0,
+      2,
+      100
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      100
+     ],
+     "minecraft:honey_block"
+    ],
+    [
+     [
+      2,
+      2,
+      100
+     ],
+     "minecraft:oak_wall_sign[facing=east]"
+    ],
+    [
+     [
+      0,
+      2,
+      104
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      104
+     ],
+     "minecraft:honey_block"
+    ],
+    [
+     [
+      1,
+      3,
+      104
+     ],
+     "minecraft:lantern[hanging=false]"
+    ],
+    [
+     [
+      0,
+      2,
+      108
+     ],
+     "minecraft:sticky_piston[facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      108
+     ],
+     "minecraft:honey_block"
+    ],
+    [
+     [
+      1,
+      1,
+      108
+     ],
+     "minecraft:lantern[hanging=true]"
+    ]
+   ],
+   "cap": 80,
+   "group": "B1076",
+   "hi": [
+    4,
+    7,
+    110
+   ],
+   "lo": [
+    -3,
+    -1,
+    -2
+   ],
+   "measured": {
+    "placeSensitive": false,
+    "runs": 8,
+    "sameBlockTrace": 8,
+    "sameTrace": 8
+   },
+   "meta": [
+    {
+     "family": "lever",
+     "part": [
+      1,
+      3,
+      0
+     ],
+     "where": "top",
+     "z": 0
+    },
+    {
+     "family": "lever",
+     "part": [
+      1,
+      2,
+      3
+     ],
+     "where": "side",
+     "z": 4
+    },
+    {
+     "family": "lever",
+     "part": [
+      1,
+      1,
+      8
+     ],
+     "where": "bottom",
+     "z": 8
+    },
+    {
+     "family": "lever",
+     "part": [
+      2,
+      2,
+      12
+     ],
+     "where": "front",
+     "z": 12
+    },
+    {
+     "family": "button",
+     "part": [
+      1,
+      3,
+      16
+     ],
+     "where": "top",
+     "z": 16
+    },
+    {
+     "family": "button",
+     "part": [
+      1,
+      2,
+      19
+     ],
+     "where": "side",
+     "z": 20
+    },
+    {
+     "family": "button",
+     "part": [
+      1,
+      1,
+      24
+     ],
+     "where": "bottom",
+     "z": 24
+    },
+    {
+     "family": "button",
+     "part": [
+      2,
+      2,
+      28
+     ],
+     "where": "front",
+     "z": 28
+    },
+    {
+     "family": "torch",
+     "part": [
+      1,
+      3,
+      32
+     ],
+     "where": "top",
+     "z": 32
+    },
+    {
+     "family": "torch",
+     "part": [
+      1,
+      2,
+      35
+     ],
+     "where": "side",
+     "z": 36
+    },
+    {
+     "family": "torch",
+     "part": [
+      2,
+      2,
+      40
+     ],
+     "where": "front",
+     "z": 40
+    },
+    {
+     "family": "dust",
+     "part": [
+      1,
+      3,
+      44
+     ],
+     "where": "top",
+     "z": 44
+    },
+    {
+     "family": "repeater",
+     "part": [
+      1,
+      3,
+      48
+     ],
+     "where": "top",
+     "z": 48
+    },
+    {
+     "family": "comparator",
+     "part": [
+      1,
+      3,
+      52
+     ],
+     "where": "top",
+     "z": 52
+    },
+    {
+     "family": "rail",
+     "part": [
+      1,
+      3,
+      56
+     ],
+     "where": "top",
+     "z": 56
+    },
+    {
+     "family": "plate",
+     "part": [
+      1,
+      3,
+      60
+     ],
+     "where": "top",
+     "z": 60
+    },
+    {
+     "family": "carpet",
+     "part": [
+      1,
+      3,
+      64
+     ],
+     "where": "top",
+     "z": 64
+    },
+    {
+     "family": "door",
+     "part": [
+      1,
+      3,
+      68
+     ],
+     "where": "top",
+     "z": 68
+    },
+    {
+     "family": "ladder",
+     "part": [
+      1,
+      2,
+      71
+     ],
+     "where": "side",
+     "z": 72
+    },
+    {
+     "family": "ladder",
+     "part": [
+      2,
+      2,
+      76
+     ],
+     "where": "front",
+     "z": 76
+    },
+    {
+     "family": "tripwire_hook",
+     "part": [
+      1,
+      2,
+      79
+     ],
+     "where": "side",
+     "z": 80
+    },
+    {
+     "family": "tripwire_hook",
+     "part": [
+      2,
+      2,
+      84
+     ],
+     "where": "front",
+     "z": 84
+    },
+    {
+     "family": "sign",
+     "part": [
+      1,
+      3,
+      88
+     ],
+     "where": "top",
+     "z": 88
+    },
+    {
+     "family": "sign",
+     "part": [
+      1,
+      2,
+      91
+     ],
+     "where": "side",
+     "z": 92
+    },
+    {
+     "family": "sign",
+     "part": [
+      1,
+      1,
+      96
+     ],
+     "where": "bottom",
+     "z": 96
+    },
+    {
+     "family": "sign",
+     "part": [
+      2,
+      2,
+      100
+     ],
+     "where": "front",
+     "z": 100
+    },
+    {
+     "family": "lantern",
+     "part": [
+      1,
+      3,
+      104
+     ],
+     "where": "top",
+     "z": 104
+    },
+    {
+     "family": "lantern",
+     "part": [
+      1,
+      1,
+      108
+     ],
+     "where": "bottom",
+     "z": 108
+    }
+   ],
+   "name": "attached_honey",
+   "steps": [
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      0
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      0
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      4
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      4
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      8
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      8
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      12
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      12
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      16
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      16
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      20
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      20
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      24
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      24
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      28
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      28
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -2,
+      2,
+      32
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -2,
+      2,
+      32
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      36
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      36
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      40
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      40
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      44
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      44
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      48
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      48
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      52
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      52
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      56
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      56
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      60
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      60
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      64
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      64
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      68
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      68
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      72
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      72
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      76
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      76
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      80
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      80
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      84
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      84
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      88
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      88
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      92
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      92
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      96
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      96
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      100
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      100
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      104
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      104
+     ]
+    },
+    {
+     "at": 0,
+     "block": "minecraft:redstone_block",
+     "do": "place",
+     "pos": [
+      -1,
+      2,
+      108
+     ]
+    },
+    {
+     "at": 10,
+     "do": "break",
+     "pos": [
+      -1,
+      2,
+      108
+     ]
+    }
+   ],
+   "subject": "attached"
+  }
+ ],
+ "format": 1
+}

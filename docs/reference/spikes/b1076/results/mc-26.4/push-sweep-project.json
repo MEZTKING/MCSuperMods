@@ -1,0 +1,278 @@
+{
+ "about": "B1076 R30, project blocks: the sweep run again with msm_runtime 1.5.27 and a content jar (fixtures/redstone-parity/r18's four b900 blocks: crate = container, press = machine, emitter, listener; and one b1076:t_<type> block for each of the runtime's 43 block types, minimal definitions; spike-src/r18-types/). Ids with their namespace. \"stays (pops)\": it popped off the moved block. The vanilla blocks gave the same results as without the runtime.",
+ "blocks": {
+  "b1076:t_bed": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "b1076:t_berry_bush": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays (pops)"
+  },
+  "b1076:t_block": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "b1076:t_button": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays (pops)"
+  },
+  "b1076:t_cake": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "b1076:t_candle": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "b1076:t_carpet": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "b1076:t_chain": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "b1076:t_cocoa": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "b1076:t_column_plant": {
+   "pull": "stays (pops)",
+   "push": "breaks",
+   "slimePull": "stays (pops)"
+  },
+  "b1076:t_crop": {
+   "pull": "stays (pops)",
+   "push": "breaks",
+   "slimePull": "stays (pops)"
+  },
+  "b1076:t_directional": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "b1076:t_door": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "b1076:t_dripleaf": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "b1076:t_dripleaf_stem": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "b1076:t_fence": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "b1076:t_fence_gate": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "b1076:t_flower_pot": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "b1076:t_flower_pot_poppy": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "b1076:t_growing_plant": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "b1076:t_growing_plant_plant": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "b1076:t_hanging_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "b1076:t_hanging_sign_wall": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "b1076:t_horizontal": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "b1076:t_ladder": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays (pops)"
+  },
+  "b1076:t_lantern": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "b1076:t_layers": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "b1076:t_leaves": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "b1076:t_multiface": {
+   "pull": "stays (pops)",
+   "push": "breaks",
+   "slimePull": "stays (pops)"
+  },
+  "b1076:t_pane": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "b1076:t_pillar": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "b1076:t_portal": {
+   "pull": "stays (pops)",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "b1076:t_potted_plant": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "b1076:t_pressure_plate": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "b1076:t_rod": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "b1076:t_sapling": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays (pops)"
+  },
+  "b1076:t_scaffolding": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "b1076:t_sea_pickle": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "b1076:t_sign": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "b1076:t_sign_wall": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "b1076:t_slab": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "b1076:t_stairs": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "b1076:t_stem": {
+   "pull": "stays (pops)",
+   "push": "breaks",
+   "slimePull": "stays (pops)"
+  },
+  "b1076:t_stem_attached": {
+   "pull": "stays (pops)",
+   "push": "breaks",
+   "slimePull": "stays (pops)"
+  },
+  "b1076:t_tall_plant": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays (pops)"
+  },
+  "b1076:t_torch": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays"
+  },
+  "b1076:t_torch_wall": {
+   "pull": "stays",
+   "push": "breaks",
+   "slimePull": "stays (pops)"
+  },
+  "b1076:t_trapdoor": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "b1076:t_vine": {
+   "pull": "stays (pops)",
+   "push": "breaks",
+   "slimePull": "stays (pops)"
+  },
+  "b1076:t_wall": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "b900:crate": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  },
+  "b900:emitter": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "b900:listener": {
+   "pull": "moves",
+   "push": "moves",
+   "slimePull": "moves"
+  },
+  "b900:press": {
+   "pull": "stays",
+   "push": "stays",
+   "slimePull": "stays"
+  }
+ },
+ "count": 54,
+ "format": 1,
+ "target": "mc-26.4"
+}

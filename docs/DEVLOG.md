@@ -17463,3 +17463,16 @@ The preview engine lays the same block on 97.5 to 100 % of those floors. Over a 
 **Next**
 - Notes for the plan (orchestrator files): `packages/sim/CLAUDE.md`'s redstone lines (QC and sticking run, the lever limit gone, `not-matched/`, 154 of 172 and 103 of 114, the stubs, the 12-block bar); ADR 0138 RL6 closed by B1079.
 - B1080 fills `frames.ts` and owns `harness.ts`; B1082 `flow.ts`; B1084 `things.ts` and `vibrations.ts`; B1083 replaces the guess by name in `pistonTreats`; B1085 draws the moved structures (already in `PistonMove.blocks`) and drops the copy of `partProperties`.
+## 2026-12-08 — executor — b1076 spike: what the game does, measured (redstone part 2)
+
+**What**
+- B1076 (`docs/PLAN-redstone-2.md` section 5): answered R25 to R40 of ADR 0138 Part 2 on 26.3 and 26.4-snapshot-7 with B900's tracer on Fabric dedicated servers (JDK 25), 50 cases and 388 runs a target, each at two places and in four turns; everything in `docs/reference/spikes/b1076/` (README, `spike-src/`, `results/`).
+- `results/<target>/cases-<subject>.json` and `traces-<subject>.json` (subjects qc, sticking, attached, frames, fluids, things, vibrations, contraptions, plus timing and commands), `push-sweep.json` (every block of the registry pushed, pulled and dragged by slime: 1286 on 26.3 and 1311 on 26.4, the vendored registries' counts), `push-sweep-project.json` (the R18 jar and one block of each of the runtime's 43 block types with `msm_runtime` loaded), `contraptions.json` (Flying machine, Slime door, Twelve and no more, Powered from above in the library's shape).
+- Findings that change the plan: droppers and dispensers have quasi-connectivity, the crafter does not; a torch relights by itself 160 ticks after burning out (B900's recovery words were wrong); a repeater facing a diode runs at priority -3 and that changes a trace; a frame placed by `place template` is not read until an update; fluid ticks run after block ticks; the sculk rows of `comparator_reads` and `piston_movers` are heard from the stand-in player, not from blocks; honey holds parts on 26.4 only (the one target difference besides 26.4's new blocks).
+
+**Decisions**
+- Traces recorded by the tracer, not through `RedstoneParityTest` (B1086 re-records them); the sweep ran in the tracer, not on a GameTest server; two subjects added (`timing`, `commands`). Flying machine design a kept (d also flies; b and c do not; e and f start themselves during the settle).
+- Verdicts: go for R25, R27, R28, R32, R34, R35, R36, R39; go with a change for R26, R29, R31, R33, R38; R37 go except TNT's crater and a mob's drops (random).
+
+**Next**
+- The orchestrator folds the answers into ADR 0138 Part 2 and the plan; B1083 takes the drafted facts and the sweep, B1081 the contraptions, B1086 re-records the cases on the parity server.
