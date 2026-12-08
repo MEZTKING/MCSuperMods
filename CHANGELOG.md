@@ -6,21 +6,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Redstone part 2.
+Nothing yet since 1.5.28.
+
+## [1.5.28] - 2026-12-08
+
+Redstone that behaves more like Minecraft's: pistons that carry slime and honey, flying machines, flowing water and lava, things on plates and sculk sensors.
 
 ### Added
 
 - **Four new contraptions in the Redstone showroom.** **Flying machine**: play its note block and two sticky pistons, two slime blocks and two observers carry it along until it meets an obsidian wall. **Slime door**: a sticky piston pushes slime blocks and the planks stuck to them close a doorway. **Twelve and no more**: one lever, two pistons; the row of 12 moves, the row of 13 does not. **Powered from above**: a piston that only the space above it powers waits until a block next to it changes. Search finds them by "flying machine", "slime door", "push limit" and "quasi connectivity".
-- **Water and lava flow.** Water and lava poured in Try it from Minecraft's buckets, and those in a building under **Run its redstone**, spread, fall and go again as in the game, at the game's speed, and wash away dust, torches and other parts in their way. Seas and lakes of a ground stay still.
+- **Water and lava flow.** Water and lava poured in Try it from Minecraft's buckets, and those in a building under **Run its redstone**, spread, fall and go again as in the game, at the game's speed, and wash away dust, torches and other parts in their way. Seas and lakes stay still: the land of a ground, and the land **My world generation** fills in stage by stage, is not a change, so its water does not start to flow.
 - **Things in the redstone.** Items and arrows fall onto pressure plates, an arrow holds a wooden button down and gives a target block its signal, a minecart powers a detector rail, lit TNT explodes when its fuse runs out, a lightning bolt powers a lightning rod (the **Lightning** tool too), and a killed mob's body presses a plate. Try it draws them.
 - **Sculk sensors** hear blocks placed and broken, levers, pistons, note blocks, doors and trapdoors, with the game's delay for the distance; wool stops the sound, and a calibrated sensor listens for what its back input picks.
-- **Item frames and comparators.** The redstone engine reads an item frame through the block it hangs on, by how far its item is turned.
+- **Item frames and comparators.** A comparator reads an item frame through the block it hangs on, by how far its item is turned, in Try it and under **Run its redstone**. Frames in Minecraft's buildings and in your mod's own buildings are hung and read, turned or mirrored with the building too, and Try it draws them.
 - **Plugin API 1.42.0**: the facts behind all of this (which blocks a piston pushes, breaks or cannot move, what sticks, power from above for droppers and dispensers, the water, lava, things and sculk numbers), measured on both versions of Minecraft.
 
 ### Changed
 
 - **Pistons move every block as Minecraft does.** Which blocks a piston pushes, breaks or cannot move now follows the game for every block of both versions, your own blocks included. A sign or banner on the face a piston pushes stops it.
 - **Droppers and dispensers are powered from above** as pistons are, and act on it when a block next to them changes.
+- **Commands act one at a time.** Several commands typed in Try it, or run from one function or command block chain in the same tick, now each change their blocks and wake the blocks around them before the next one runs, as in the game; a `/fill` still acts as one command.
 - **Try it and Run its redstone say more.** Pointing at a piston says what its push would carry ("carries 3 blocks") or why it cannot move; a piston, dropper or dispenser that only the space above powers says "powered from the block above it"; a slime or honey block says it takes the blocks touching it along. A push or flow that reaches the edge of the area reads "Keeps going in Minecraft". On 26.3, a part put down on a honey block says it cannot stand there.
 - **Redstone in this building** says when a piston, dropper or dispenser is powered from the block above it, and which blocks each slime or honey block carries.
 - **The AI helper** knows about sticky pistons, the push limit, power from above, flowing water and lava, things and sculk sensors.
