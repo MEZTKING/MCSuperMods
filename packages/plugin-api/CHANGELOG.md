@@ -2,6 +2,18 @@
 
 All changes to the `@msm/plugin-api` surface. The package follows semver; every breaking change is a major bump with a migration note.
 
+## 1.42.0 — 2026-12-08
+
+Redstone part 2, the facts part 2: the B1076 spike's push sweep and numbers as structured facts (ADR 0138 Part 2; plan brief B1083 of `docs/PLAN-redstone-2.md`; `docs/reference/spikes/b1076/`). `API_VERSION` is `1.42.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Ids and measured values only; every id is found in each target's vendored block registry by its test.
+
+- `RedstonePistonFacts.sweep?: RedstonePushSweepFacts`: how a piston treats every block of the registry, measured on the game (R30): `tried` (1286 on 26.3, 1311 on 26.4), `notTried`, `breaks` and `stays` (a block not named moves), `notPulled`, `notSticky`, `pops` (`RedstoneSweepPops`: `pull`, `slimePull`) and `project` (by MSM block type, plus `container` and `machine`, a `RedstoneProjectPushFacts` of `push`, `pull` and `slimePull`); `RedstonePushOutcome` (`moves`, `breaks`, `stays`), `RedstonePullOutcome` (`moves`, `stays`, `pops`). The lists differ between the targets where the game does: 26.4's new blocks, and brown and red mushrooms popping on a pull only on 26.3.
+- `RedstonePriorityFacts.rules?` (`RedstonePriorityRule`: `part?`, `when` as `RedstonePriorityCondition` `facing_diode`, `turning_on` or `otherwise`, `priority`): the diodes' tick priorities as rules (R34); `note` corrected.
+- `RedstoneTorchBurnoutFacts.windowTicks?` (60) and `relightsBySelf?` (true); `recovery` corrected: a burnt-out torch lights again by itself 160 ticks after the off that burnt it out, if its block is unpowered, and neighbour changes do not light it earlier (R33).
+- `RedstoneStickingFacts`: `immovableInTheWayStopsPush?`, `structureCountsTowardLimit?`, `breakingBlocksCount?`, `blockedByMovingBlockRetries?`, `pullDragsRetractedPistons?` (R27 to R29).
+- `RedstoneQuasiConnectivityFacts`: `parts` now `dispenser`, `dropper` and `piston` (R26); `wokenBy?` and `notWokenBy?` (`RedstoneQuasiWakeCause`, eight causes) and `headPassesUpdates?` (R25).
+- `RedstoneAttachedFacts.outcomes?` (by `RedstoneAttachedKind`, fifteen kinds, a `RedstoneAttachedKindFacts` of `blocks` and `places`: by `RedstoneAttachedPlace` `top`, `side`, `bottom`, `front` or `hanging_below`, by `RedstoneAttachedCarrier` `block`, `slime_block` or `honey_block`, a `RedstoneAttachedOutcome` `drops`, `breaks`, `moves`, `stays` or `stops_push`) and `honeyHoldsParts?` (false on 26.3, true on 26.4), from the `attached` traces (R31).
+- `RedstoneFacts.fluidFlow?: RedstoneFluidFlowFacts` (`water` and `lava` as `RedstoneFluidSpreadFacts`, `phase`, `after`, `infiniteWater`, `waterloggedAreSources`, `washesAway`, `stops`; R36), `things?: RedstoneThingFacts` (items, arrows, mobs, TNT and lightning timings and `itemsPress`; R37) and `vibrations?: RedstoneVibrationFacts` (`range` 8, `calibratedRange` 16, `powerByDistance`, the active and cooldown ticks, `heard` and `notHeard` as `RedstoneChangeCause`; R38). Declared for B1082 and B1084, which run them.
+
 ## 1.41.0 — 2026-12-08
 
 Redstone part 2, the facts part 1: the sticking and quasi-connectivity facts the B900 spike measured, as structured facts for the engine (ADR 0138 Part 2 D7, D8, D10 and D16; plan brief B1078 of `docs/PLAN-redstone-2.md`). `API_VERSION` is `1.41.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Ids and measured values only; the same on both built-in targets (B900 found no difference here). Part 2 (B1083) adds the B1076 spike's sweep and numbers.

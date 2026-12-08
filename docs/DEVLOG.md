@@ -17516,3 +17516,23 @@ The preview engine lays the same block on 97.5 to 100 % of those floors. Over a 
 
 **Next**
 - B1085 wires `framesFromTemplate` and `hangFrame(…, { quiet: true })` into Run its redstone, the showroom and Try it's building ground, and draws `frames()`. B1083 (or the orchestrator) can change `schema-walk.test.ts`'s `comparator.itemFrame` from "said" to `{ read: 'itemFrame' }`. `packages/sim/CLAUDE.md`'s redstone line ("item frames are no things in the sim, RL1") needs the orchestrator's update.
+## 2026-12-08 — executor — b1083 plugin API 1.42.0: the sweep and the spike's numbers
+
+**What**
+- Plugin API 1.42.0 (`API_VERSION`, `package.json`, CHANGELOG, the API stability tables of `@msm/plugin-kit` and the app): `RedstonePistonFacts.sweep` (`RedstonePushSweepFacts`: tried, notTried, breaks, stays, notPulled, notSticky, pops, project), `RedstonePriorityFacts.rules`, `RedstoneTorchBurnoutFacts.windowTicks` and `relightsBySelf`, five `RedstoneStickingFacts` members, `RedstoneQuasiConnectivityFacts.wokenBy`, `notWokenBy` and `headPassesUpdates`, `RedstoneAttachedFacts.outcomes` (fifteen kinds) and `honeyHoldsParts`, and `RedstoneFacts.fluidFlow`, `things` and `vibrations`; all optional and `@experimental`.
+- Both targets fill them from `docs/reference/spikes/b1076/results/`: the sweep and the attached outcomes in a new `redstone-sweep.ts` a target (id patterns by family and a base64url pop mask, decoded once at module load), the rest in `redstone.ts`. `torchBurnout.recovery` corrected (a burnt-out torch lights again by itself 160 ticks after the off that burnt it out; neighbour changes do not light it earlier); quasi-connectivity's `parts` now names dispensers and droppers (R26).
+- `@msm/sim` `facts.ts`: `pistonTreats` reads the sweep (no name guesses or family fallbacks left), with `pullTreats`, `slimePullTreats`, `projectOutcome` and readers for every new member. New `push-sweep.test.ts` checks every vendored block's default state against `push-sweep.json` on both targets; `targets/all/test/redstone.test.ts` checks the sweep equals the spike's files, the attached outcomes against the attached traces and the fluid lists against the fluid traces.
+- Parity unchanged: spike traces 154 of 172, parity 206 of 228; `not-matched/pistons.ts` stays empty.
+- First paint 5,667,979 to 5,683,525 bytes (+15,546), renderer 21,549,488 to 21,567,899 (+18,411), both measured from an empty `app/out`: over the plan's 6,000 cap, under the 16,000 the main session allowed. The sweep files minify to 5,940 and 5,972 bytes and each `redstone.ts` grows by about 2,000; the first build was +16,516 and was cut by one letter table, joined strings, tighter patterns, `notSticky` derived from `notPulled` and a shorter priority note.
+
+**Decisions**
+- The sweep is encoded by family patterns, not as exceptions against the vendored registry, because the registry is not in the renderer.
+- `tried` is the sweep's `count` (1286 on 26.3, 1311 on 26.4), not the count less `notTried`.
+- No `wall_torch` attached kind: the spike measured `redstone_wall_torch`, so its front row belongs to `redstone_torch`.
+- `pistons.test.ts` (B1092's in R3, unowned in R2) got a one-line change, as droppers are now named by the facts.
+- `fluidFlow`, `things` and `vibrations` are declared (schema walk: `said`) for B1082 and B1084 to run.
+
+**Next**
+- B1092: a `blockType` hook on `RedstoneProjectBlocks` and passing `project` from `piston-structure.ts` to `pistonTreats`.
+- The spike's R37 says a button lets go 4 ticks after the arrow is gone; B900's `buttons.releaseAfterArrowGone` says 1: settle it in B1082.
+- The sweep encoder was a throwaway script; a `tools/` generator is needed before a third target.

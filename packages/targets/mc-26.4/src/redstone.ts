@@ -10,12 +10,17 @@
  * placement of each fill reading (its `z`). Corrected by B909's measurements (plugin API 1.36.0,
  * plan brief B912; `fixtures/redstone-parity/README.md`, RL9): no `stone` line in
  * `comparator.otherBlocks` (that was the spike's chest read through stone), and `comparator.shelf`
- * and `comparator.itemFrame` in place of the spike's words in `comparator.notRead`.
+ * and `comparator.itemFrame` in place of the spike's words in `comparator.notRead`. Since plugin API
+ * 1.42.0 (plan brief B1083) also what the B1076 spike measured (`docs/reference/spikes/b1076/`,
+ * R25 to R40): the burnout window and the corrected recovery, the priority rules, droppers and
+ * dispensers quasi-connected with what wakes them, sticking's rules, the registry sweep and the
+ * attached parts (`redstone-sweep.ts`), water and lava, things and vibrations.
  *
  * @packageDocumentation
  */
 
 import type { RedstoneFacts } from '@msm/plugin-api';
+import { attachedOutcomes, pushSweep } from './redstone-sweep';
 
 /** The redstone facts of this target (see the file's comment). */
 export const redstoneFacts: RedstoneFacts = {
@@ -72,13 +77,25 @@ export const redstoneFacts: RedstoneFacts = {
     torch: 0,
     observer: 0,
     lamp: 0,
-    note: 'the values the game scheduled with (lower runs first among ticks due in the same game tick, then the order they were scheduled); which repeater or comparator gets which value was not worked out (verify at implementation)',
+    note: 'lower runs first among ticks due in the same game tick, then the order they were scheduled; the values are `rules` (B1076 R34)',
+    // Plugin API 1.42.0 (B1083): R34's `priority_race`, the first matching rule wins.
+    rules: [
+      { part: 'repeater', when: 'facing_diode', priority: -3 },
+      { part: 'repeater', when: 'turning_on', priority: -1 },
+      { part: 'comparator', when: 'facing_diode', priority: -1 },
+      { when: 'otherwise', priority: 0 },
+    ],
   },
   torchBurnout: {
     offsBeforeBurnout: 8,
     observedWithinTicks: 29,
     relightCheckAfter: 160,
-    recovery: 'lights again on the next neighbour change once the clock is broken',
+    // Corrected by B1083 from B1076's R33 (`burnout_recovery`): B900's words were wrong.
+    recovery:
+      'lights again by itself 160 ticks after the off that burnt it out, if its block is unpowered; neighbour changes do not light it earlier',
+    // Plugin API 1.42.0 (B1083): R33's `burnout_window` (8 offs over 56 ticks burn out, over 63 do not).
+    windowTicks: 60,
+    relightsBySelf: true,
   },
   dust: {
     loss: 1,
@@ -184,15 +201,37 @@ export const redstoneFacts: RedstoneFacts = {
       notTogether: [['honey_block', 'slime_block']],
       immovableNeighbourStopsPush: false,
       pullsGroundBelow: true,
+      // Plugin API 1.42.0 (B1083): B1076's R28 and R29.
+      immovableInTheWayStopsPush: true,
+      structureCountsTowardLimit: true,
+      breakingBlocksCount: false,
+      blockedByMovingBlockRetries: false,
+      pullDragsRetractedPistons: true,
     },
+    // Plugin API 1.42.0 (B1083): B1076's registry sweep (R30), `redstone-sweep.ts`.
+    sweep: pushSweep,
   },
   quasiConnectivity: {
     measured: true,
     pistonsPoweredFromAbove: true,
     actsOnlyOnANeighbourUpdate: true,
-    // Plugin API 1.41.0 (B1078): pistons only until droppers and dispensers are measured.
-    parts: ['piston'],
+    // Plugin API 1.41.0 (B1078) and 1.42.0 (B1083): droppers and dispensers by B1076's R26.
+    parts: ['dispenser', 'dropper', 'piston'],
     wakesOn: ['neighbour_update'],
+    // Plugin API 1.42.0 (B1083): B1076's R25 (`qc_wakes`, `qc_sources`).
+    wokenBy: [
+      'block_placed_or_broken_beside',
+      'block_placed_or_broken_above',
+      'dust_beside_changes',
+      'note_block_beside_played',
+    ],
+    notWokenBy: [
+      'block_beside_the_block_above',
+      'observer_beside_firing_elsewhere',
+      'lamp_beside',
+      'diagonal_block',
+    ],
+    headPassesUpdates: true,
   },
   comparator: {
     fillRule: 'floor(1 + 14 * sum(count / maxStack) / slots), 0 when empty',
@@ -916,5 +955,85 @@ export const redstoneFacts: RedstoneFacts = {
       dust: { faces: ['top'], drops: true, dropsAfterTicks: 0 },
       lever: { faces: ['side'], drops: true, dropsAfterTicks: 0 },
     },
+    // Plugin API 1.42.0 (B1083): B1076's R31 and R40, `redstone-sweep.ts`.
+    outcomes: attachedOutcomes,
+    honeyHoldsParts: true,
+  },
+  // Plugin API 1.42.0 (B1083): B1076's R36 (`cases-fluids.json`, the ids the spike placed).
+  fluidFlow: {
+    water: { delay: 5, levelStep: 1, reach: 7, fallingLevel: 8 },
+    lava: { delay: 30, levelStep: 2, reach: 3 },
+    phase: 'fluid_ticks',
+    after: 'scheduled_block_ticks',
+    infiniteWater: true,
+    waterloggedAreSources: true,
+    washesAway: [
+      'comparator',
+      'dandelion',
+      'lever',
+      'redstone_torch',
+      'redstone_wire',
+      'repeater',
+      'stone_button',
+      'tripwire',
+      'tripwire_hook',
+      'white_carpet',
+    ],
+    stops: [
+      'detector_rail',
+      'iron_chain',
+      'ladder',
+      'lantern',
+      'lightning_rod',
+      'oak_door',
+      'oak_sign',
+      'oak_trapdoor',
+      'observer',
+      'rail',
+      'scaffolding',
+      'sculk_sensor',
+      'stone_pressure_plate',
+    ],
+  },
+  // Plugin API 1.42.0 (B1083): B1076's R37, the parts that are the same in every run.
+  things: {
+    itemFallFrom2Ticks: 9,
+    arrowToPlateTicks: 3,
+    arrowToButtonTicks: 4,
+    arrowToTargetTicks: 2,
+    targetArrowTicks: 20,
+    plateRecheckTicks: 20,
+    buttonArrowRecheckTicks: 30,
+    mobBodyTicks: 20,
+    tntFuseTicks: 79,
+    lightningRodTicks: 8,
+    itemsPress: [
+      'heavy_weighted_pressure_plate',
+      'light_weighted_pressure_plate',
+      'oak_pressure_plate',
+    ],
+  },
+  // Plugin API 1.42.0 (B1083): B1076's R38.
+  vibrations: {
+    range: 8,
+    calibratedRange: 16,
+    delayAfterDistance: -1,
+    powerByDistance: [14, 12, 10, 8, 6, 4, 2, 1],
+    power: 'max(1, 15 - floor(distance * 15 / range))',
+    activeTicks: 30,
+    calibratedActiveTicks: 10,
+    cooldownTicks: 10,
+    woolOnLineBlocks: true,
+    heard: [
+      'block_destroy',
+      'block_place_by_player',
+      'lever',
+      'piston',
+      'note_block',
+      'door',
+      'trapdoor',
+    ],
+    notHeard: ['set_without_event', 'command', 'dust', 'lamp', 'repeater', 'dispenser'],
+    calibratedInputFrom: 'back',
   },
 };

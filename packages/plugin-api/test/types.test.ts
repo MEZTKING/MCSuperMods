@@ -65,15 +65,33 @@ import type {
   ProjectExpander,
   ProjectStarter,
   ProjectValidator,
+  RedstoneAttachedCarrier,
   RedstoneAttachedFace,
   RedstoneAttachedFacts,
+  RedstoneAttachedKind,
+  RedstoneAttachedKindFacts,
+  RedstoneAttachedOutcome,
   RedstoneAttachedPartFacts,
+  RedstoneAttachedPlace,
+  RedstoneChangeCause,
   RedstoneFacts,
+  RedstoneFluidFlowFacts,
+  RedstoneFluidSpreadFacts,
   RedstonePartFamily,
   RedstonePistonFacts,
+  RedstonePriorityFacts,
+  RedstonePriorityRule,
+  RedstoneProjectPushFacts,
+  RedstonePullOutcome,
+  RedstonePushOutcome,
+  RedstonePushSweepFacts,
   RedstoneQuasiConnectivityFacts,
   RedstoneQuasiConnectivityWake,
+  RedstoneQuasiWakeCause,
   RedstoneStickingFacts,
+  RedstoneThingFacts,
+  RedstoneTorchBurnoutFacts,
+  RedstoneVibrationFacts,
   ResourceFolderKey,
   RuntimeKeyFacts,
   ScoreboardFacts,
@@ -1556,7 +1574,16 @@ describe('1.41.0 additions', () => {
       RedstoneStickingFacts | undefined
     >();
     expectTypeOf<keyof RedstoneStickingFacts>().toEqualTypeOf<
-      'blocks' | 'notTogether' | 'immovableNeighbourStopsPush' | 'pullsGroundBelow'
+      | 'blocks'
+      | 'notTogether'
+      | 'immovableNeighbourStopsPush'
+      | 'pullsGroundBelow'
+      // Since 1.42.0.
+      | 'immovableInTheWayStopsPush'
+      | 'structureCountsTowardLimit'
+      | 'breakingBlocksCount'
+      | 'blockedByMovingBlockRetries'
+      | 'pullDragsRetractedPistons'
     >();
     expectTypeOf<RedstoneStickingFacts['notTogether']>().toEqualTypeOf<
       readonly (readonly [string, string])[]
@@ -1576,5 +1603,47 @@ describe('1.41.0 additions', () => {
     expectTypeOf<RedstoneAttachedFacts['parts']['lever']>().toEqualTypeOf<
       RedstoneAttachedPartFacts | undefined
     >();
+  });
+});
+
+describe('1.42.0 additions', () => {
+  it('types the sweep, the attached outcomes and the spike numbers and keeps them optional', () => {
+    expectTypeOf<RedstonePistonFacts['sweep']>().toEqualTypeOf<
+      RedstonePushSweepFacts | undefined
+    >();
+    expectTypeOf<RedstonePushOutcome>().toEqualTypeOf<'moves' | 'breaks' | 'stays'>();
+    expectTypeOf<RedstonePullOutcome>().toEqualTypeOf<'moves' | 'stays' | 'pops'>();
+    expectTypeOf<keyof RedstoneProjectPushFacts>().toEqualTypeOf<'push' | 'pull' | 'slimePull'>();
+    expectTypeOf<RedstonePushSweepFacts['project']>().toEqualTypeOf<
+      Readonly<Record<string, RedstoneProjectPushFacts>>
+    >();
+    expectTypeOf<RedstonePriorityFacts['rules']>().toEqualTypeOf<
+      readonly RedstonePriorityRule[] | undefined
+    >();
+    expectTypeOf<RedstoneTorchBurnoutFacts['windowTicks']>().toEqualTypeOf<number | undefined>();
+    expectTypeOf<RedstoneTorchBurnoutFacts['relightsBySelf']>().toEqualTypeOf<
+      boolean | undefined
+    >();
+    expectTypeOf<RedstoneQuasiConnectivityFacts['wokenBy']>().toEqualTypeOf<
+      readonly RedstoneQuasiWakeCause[] | undefined
+    >();
+    expectTypeOf<RedstoneAttachedPlace>().toEqualTypeOf<
+      'top' | 'side' | 'bottom' | 'front' | 'hanging_below'
+    >();
+    expectTypeOf<RedstoneAttachedCarrier>().toEqualTypeOf<
+      'block' | 'slime_block' | 'honey_block'
+    >();
+    expectTypeOf<RedstoneAttachedOutcome>().toEqualTypeOf<
+      'drops' | 'breaks' | 'moves' | 'stays' | 'stops_push'
+    >();
+    expectTypeOf<RedstoneAttachedFacts['outcomes']>().toEqualTypeOf<
+      Readonly<Partial<Record<RedstoneAttachedKind, RedstoneAttachedKindFacts>>> | undefined
+    >();
+    expectTypeOf<RedstoneAttachedFacts['honeyHoldsParts']>().toEqualTypeOf<boolean | undefined>();
+    expectTypeOf<RedstoneFacts['fluidFlow']>().toEqualTypeOf<RedstoneFluidFlowFacts | undefined>();
+    expectTypeOf<RedstoneFluidFlowFacts['water']>().toEqualTypeOf<RedstoneFluidSpreadFacts>();
+    expectTypeOf<RedstoneFacts['things']>().toEqualTypeOf<RedstoneThingFacts | undefined>();
+    expectTypeOf<RedstoneFacts['vibrations']>().toEqualTypeOf<RedstoneVibrationFacts | undefined>();
+    expectTypeOf<RedstoneVibrationFacts['heard']>().toEqualTypeOf<readonly RedstoneChangeCause[]>();
   });
 });

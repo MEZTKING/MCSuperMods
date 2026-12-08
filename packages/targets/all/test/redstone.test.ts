@@ -1,5 +1,14 @@
 import { readFile } from 'node:fs/promises';
-import type { RedstoneFacts } from '@msm/plugin-api';
+import type {
+  RedstoneAttachedCarrier,
+  RedstoneAttachedKind,
+  RedstoneAttachedPlace,
+  RedstoneFacts,
+  RedstoneProjectPushFacts,
+  RedstonePullOutcome,
+  RedstonePushOutcome,
+  RedstonePushSweepFacts,
+} from '@msm/plugin-api';
 import { describe, expect, it } from 'vitest';
 import { builtInTargets, readVendoredJson, targetFacts } from '../src/index';
 
@@ -44,7 +53,7 @@ function measuredOnly(spike: JsonObject): JsonObject {
   delete copy.conductors;
   delete copy.strongPower.notMeasured;
   for (const reading of copy.comparator.fillMeasured) delete reading.z;
-  return withB1078(withB909(copy));
+  return withB1083(withB1078(withB909(copy)));
 }
 
 /**
@@ -140,6 +149,228 @@ function withB1078(copy: JsonObject): JsonObject {
   return copy;
 }
 
+/**
+ * Plugin API 1.42.0 (B1083): what the B1076 spike measured (`docs/reference/spikes/b1076/`, R25 to
+ * R40; ADR 0138 "The spike's answers"), with B900's recovery words and priority note corrected
+ * (R33, R34). The sweep and the attached parts are checked against the spike's files below
+ * ({@link sweepFromFiles}, the attached traces); here they are taken from the facts.
+ */
+const B1083 = {
+  priorities: {
+    note: 'lower runs first among ticks due in the same game tick, then the order they were scheduled; the values are `rules` (B1076 R34)',
+    rules: [
+      { part: 'repeater', when: 'facing_diode', priority: -3 },
+      { part: 'repeater', when: 'turning_on', priority: -1 },
+      { part: 'comparator', when: 'facing_diode', priority: -1 },
+      { when: 'otherwise', priority: 0 },
+    ],
+  },
+  torchBurnout: {
+    recovery:
+      'lights again by itself 160 ticks after the off that burnt it out, if its block is unpowered; neighbour changes do not light it earlier',
+    windowTicks: 60,
+    relightsBySelf: true,
+  },
+  sticking: {
+    immovableInTheWayStopsPush: true,
+    structureCountsTowardLimit: true,
+    breakingBlocksCount: false,
+    blockedByMovingBlockRetries: false,
+    pullDragsRetractedPistons: true,
+  },
+  quasiConnectivity: {
+    parts: ['dispenser', 'dropper', 'piston'],
+    wokenBy: [
+      'block_placed_or_broken_beside',
+      'block_placed_or_broken_above',
+      'dust_beside_changes',
+      'note_block_beside_played',
+    ],
+    notWokenBy: [
+      'block_beside_the_block_above',
+      'observer_beside_firing_elsewhere',
+      'lamp_beside',
+      'diagonal_block',
+    ],
+    headPassesUpdates: true,
+  },
+  fluidFlow: {
+    water: { delay: 5, levelStep: 1, reach: 7, fallingLevel: 8 },
+    lava: { delay: 30, levelStep: 2, reach: 3 },
+    phase: 'fluid_ticks',
+    after: 'scheduled_block_ticks',
+    infiniteWater: true,
+    waterloggedAreSources: true,
+    washesAway: [
+      'comparator',
+      'dandelion',
+      'lever',
+      'redstone_torch',
+      'redstone_wire',
+      'repeater',
+      'stone_button',
+      'tripwire',
+      'tripwire_hook',
+      'white_carpet',
+    ],
+    stops: [
+      'detector_rail',
+      'iron_chain',
+      'ladder',
+      'lantern',
+      'lightning_rod',
+      'oak_door',
+      'oak_sign',
+      'oak_trapdoor',
+      'observer',
+      'rail',
+      'scaffolding',
+      'sculk_sensor',
+      'stone_pressure_plate',
+    ],
+  },
+  things: {
+    itemFallFrom2Ticks: 9,
+    arrowToPlateTicks: 3,
+    arrowToButtonTicks: 4,
+    arrowToTargetTicks: 2,
+    targetArrowTicks: 20,
+    plateRecheckTicks: 20,
+    buttonArrowRecheckTicks: 30,
+    mobBodyTicks: 20,
+    tntFuseTicks: 79,
+    lightningRodTicks: 8,
+    itemsPress: [
+      'heavy_weighted_pressure_plate',
+      'light_weighted_pressure_plate',
+      'oak_pressure_plate',
+    ],
+  },
+  vibrations: {
+    range: 8,
+    calibratedRange: 16,
+    delayAfterDistance: -1,
+    powerByDistance: [14, 12, 10, 8, 6, 4, 2, 1],
+    power: 'max(1, 15 - floor(distance * 15 / range))',
+    activeTicks: 30,
+    calibratedActiveTicks: 10,
+    cooldownTicks: 10,
+    woolOnLineBlocks: true,
+    heard: [
+      'block_destroy',
+      'block_place_by_player',
+      'lever',
+      'piston',
+      'note_block',
+      'door',
+      'trapdoor',
+    ],
+    notHeard: ['set_without_event', 'command', 'dust', 'lamp', 'repeater', 'dispenser'],
+    calibratedInputFrom: 'back',
+  },
+} as const;
+
+/** The facts of the target being compared, for the sweep and attached parts (checked below). */
+let compared: RedstoneFacts | undefined;
+
+/** The spike's facts with B1083's (see {@link B1083}). */
+function withB1083(copy: JsonObject): JsonObject {
+  const facts = copy as JsonObject & {
+    priorities: JsonObject;
+    torchBurnout: JsonObject & { recovery: string };
+    pistons: JsonObject & { sticking: JsonObject };
+    quasiConnectivity: JsonObject;
+    attached: JsonObject;
+  };
+  // B900's words that R33 and R34 found wrong or incomplete.
+  expect(facts.torchBurnout.recovery).toContain('next neighbour change');
+  expect(facts.priorities.note).toContain('verify at implementation');
+  Object.assign(facts.priorities, structuredClone(B1083.priorities));
+  Object.assign(facts.torchBurnout, structuredClone(B1083.torchBurnout));
+  Object.assign(facts.pistons.sticking, structuredClone(B1083.sticking));
+  facts.pistons.sweep = structuredClone(compared?.pistons.sweep) as unknown as JsonObject;
+  Object.assign(facts.quasiConnectivity, structuredClone(B1083.quasiConnectivity));
+  facts.attached.outcomes = structuredClone(compared?.attached?.outcomes) as unknown as JsonObject;
+  facts.attached.honeyHoldsParts = compared?.honeySupports;
+  facts.fluidFlow = structuredClone(B1083.fluidFlow) as unknown as JsonObject;
+  facts.things = structuredClone(B1083.things) as unknown as JsonObject;
+  facts.vibrations = structuredClone(B1083.vibrations) as unknown as JsonObject;
+  return copy;
+}
+
+const SPIKE_RESULTS = new URL('../../../../docs/reference/spikes/b1076/results/', import.meta.url);
+
+async function spikeResult<T>(target: string, file: string): Promise<T> {
+  return JSON.parse(await readFile(new URL(`${target}/${file}`, SPIKE_RESULTS), 'utf8')) as T;
+}
+
+type SweepOutcome = 'moves' | 'breaks' | 'stays' | 'stays (pops)' | 'air' | 'unplaced';
+
+/** The sweep as the spike's two files give it, in the facts' shape (R30). */
+async function sweepFromFiles(target: string): Promise<RedstonePushSweepFacts> {
+  const sweep = await spikeResult<{
+    count: number;
+    registryCount: number;
+    exceptions: Record<'breaks' | 'stays' | 'notPulled' | 'notSticky' | 'notTried', string[]>;
+    pops: { pull: string[]; slimePull: string[] };
+  }>(target, 'push-sweep.json');
+  const project = await spikeResult<{
+    blocks: Record<string, Record<'push' | 'pull' | 'slimePull', SweepOutcome>>;
+  }>(target, 'push-sweep-project.json');
+  expect(sweep.count).toBe(sweep.registryCount);
+  const pull = (outcome: SweepOutcome) => (outcome === 'stays (pops)' ? 'pops' : outcome);
+  const byType: Record<string, RedstoneProjectPushFacts> = {};
+  for (const [name, one] of Object.entries(project.blocks)) {
+    // The runtime's block types (`b1076:t_<type>`) and the R18 jar's container and machine; its
+    // emitter and listener are plain blocks.
+    const type =
+      name === 'b900:crate'
+        ? 'container'
+        : name === 'b900:press'
+          ? 'machine'
+          : name.startsWith('b1076:t_')
+            ? name.slice('b1076:t_'.length)
+            : undefined;
+    if (type === undefined) {
+      expect(one, name).toEqual({ push: 'moves', pull: 'moves', slimePull: 'moves' });
+      continue;
+    }
+    byType[type] = {
+      push: one.push as RedstonePushOutcome,
+      pull: pull(one.pull) as RedstonePullOutcome,
+      slimePull: pull(one.slimePull) as RedstonePullOutcome,
+    };
+  }
+  return {
+    tried: sweep.count,
+    notTried: sweep.exceptions.notTried,
+    breaks: sweep.exceptions.breaks,
+    stays: sweep.exceptions.stays,
+    notPulled: sweep.exceptions.notPulled,
+    notSticky: sweep.exceptions.notSticky,
+    pops: { pull: [...sweep.pops.pull].sort(), slimePull: [...sweep.pops.slimePull].sort() },
+    project: byType,
+  };
+}
+
+/** The attached families of the spike's cases by the facts' kinds and places (R31). */
+const CASE_KIND: Readonly<Record<string, RedstoneAttachedKind>> = {
+  lever: 'lever',
+  button: 'button',
+  torch: 'redstone_torch',
+  dust: 'dust',
+  repeater: 'repeater',
+  comparator: 'comparator',
+  rail: 'rail',
+  plate: 'plate',
+  carpet: 'carpet',
+  door: 'door',
+  ladder: 'ladder',
+  tripwire_hook: 'tripwire_hook',
+  sign: 'sign',
+  lantern: 'lantern',
+};
+
 /** `cake[bites=3]` as its block id and properties. */
 function parseState(text: string): { id: string; properties: Record<string, string> } {
   const match = /^([a-z0-9_]+)(?:\[(.*)\])?$/.exec(text);
@@ -167,6 +398,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
     it('are what the B900 spike measured, but for what it did not and B909 corrected', async () => {
       const spike = (await spikeFacts()).targets[SPIKE_VERSION[id] ?? ''] as JsonObject;
       expect(spike).toBeDefined();
+      compared = facts;
       expect(facts).toEqual(measuredOnly(spike));
       // What was left out is unmeasured in the spike's own words.
       const left = spike as {
@@ -241,6 +473,185 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       }
     });
 
+    it('hold the B1076 registry sweep as push-sweep.json and push-sweep-project.json give it', async () => {
+      expect(facts.pistons.sweep).toEqual(await sweepFromFiles(id));
+      const blocks = (await readVendoredJson(
+        bundle,
+        'mcmetaBlocks',
+        nodeReadFile,
+      )) as VendoredBlocks;
+      const sweep = facts.pistons.sweep as RedstonePushSweepFacts;
+      expect(sweep.tried).toBe(Object.keys(blocks).length);
+      for (const list of [
+        sweep.notTried,
+        sweep.breaks,
+        sweep.stays,
+        sweep.notPulled,
+        sweep.notSticky,
+        sweep.pops.pull,
+        sweep.pops.slimePull,
+      ]) {
+        expect([...list].sort()).toEqual(list);
+        for (const block of list) expect(blocks[block], block).toBeDefined();
+      }
+      for (const block of [...sweep.pops.pull, ...sweep.pops.slimePull]) {
+        expect([...sweep.breaks, ...sweep.stays], block).toContain(block);
+      }
+      // The blocks B900 tried agree with the sweep (D9).
+      for (const block of facts.pistons.breaks) expect(sweep.breaks, block).toContain(block);
+      for (const block of facts.pistons.willNotMove) expect(sweep.stays, block).toContain(block);
+      for (const block of facts.pistons.moves) {
+        expect([...sweep.breaks, ...sweep.stays], block).not.toContain(block);
+      }
+    });
+
+    it('hold what parts on a moved block, slime and honey did in the B1076 attached cases', async () => {
+      const outcomes = facts.attached?.outcomes ?? {};
+      const blocks = (await readVendoredJson(
+        bundle,
+        'mcmetaBlocks',
+        nodeReadFile,
+      )) as VendoredBlocks;
+      for (const [kind, one] of Object.entries(outcomes)) {
+        expect([...(one?.blocks ?? [])].sort(), kind).toEqual(one?.blocks);
+        for (const block of one?.blocks ?? [])
+          expect(blocks[block], `${kind}: ${block}`).toBeDefined();
+      }
+      const cases = await spikeResult<{
+        cases: {
+          name: string;
+          build: [number[], string][];
+          meta: { family: string; part: [number, number, number]; where: string }[];
+        }[];
+      }>(id, 'cases-attached.json');
+      const traces = await spikeResult<{
+        targets: Record<string, Record<string, { trace: Record<string, Record<string, string>> }>>;
+      }>(id, 'traces-attached.json');
+      const carriers: Record<string, RedstoneAttachedCarrier> = {
+        attached_stone: 'block',
+        attached_slime: 'slime_block',
+        attached_honey: 'honey_block',
+      };
+      const found: Record<string, Record<string, Record<string, string>>> = {};
+      let lanes = 0;
+      for (const one of cases.cases) {
+        const carrier = carriers[one.name];
+        if (carrier === undefined) continue;
+        const trace = traces.targets[id]?.[one.name]?.trace ?? {};
+        const ticks = Object.keys(trace)
+          .map(Number)
+          .sort((a, b) => a - b);
+        const at = (tick: number, pos: string): string | undefined => {
+          let state: string | undefined;
+          for (const t of ticks) if (t <= tick) state = trace[String(t)]?.[pos] ?? state;
+          return state;
+        };
+        const built = new Map(one.build.map(([pos, block]) => [pos.join(','), block]));
+        for (const lane of one.meta) {
+          const [x, y, z] = lane.part;
+          const pos = `${x},${y},${z}`;
+          const before = at(-1, pos) ?? built.get(pos)?.replace('minecraft:', '');
+          const kind =
+            lane.family === 'sign' && lane.where === 'bottom'
+              ? 'hanging_sign'
+              : (CASE_KIND[lane.family] as string);
+          const place =
+            lane.where === 'bottom' && (lane.family === 'sign' || lane.family === 'lantern')
+              ? 'hanging_below'
+              : lane.where;
+          const id0 = before?.split('[')[0];
+          let outcome: string | undefined;
+          if (id0 === undefined || id0 === 'air') {
+            outcome = undefined; // It could not stand there (it dropped when built).
+          } else {
+            expect(outcomes[kind as RedstoneAttachedKind]?.blocks, `${kind}: ${id0}`).toContain(
+              id0,
+            );
+            const gone = at(0, pos)?.split('[')[0] === 'air';
+            const after = at(5, pos)?.split('[')[0];
+            const ahead = at(5, `${x + 1},${y},${z}`)?.split('[')[0];
+            if (place === 'front') outcome = after === id0 ? 'stops_push' : 'breaks';
+            else if (!gone) outcome = 'stays';
+            else outcome = ahead === id0 ? 'moves' : 'drops';
+          }
+          lanes++;
+          found[kind] ??= {};
+          (found[kind] as Record<string, Record<string, string>>)[place] ??= {};
+          if (outcome !== undefined) {
+            (
+              (found[kind] as Record<string, Record<string, string>>)[place] as Record<
+                string,
+                string
+              >
+            )[carrier] = outcome;
+          }
+        }
+      }
+      expect(lanes).toBe(84);
+      const said = Object.fromEntries(
+        Object.entries(outcomes).map(([kind, one]) => [kind, one?.places]),
+      );
+      expect(said).toEqual(found);
+      expect(facts.attached?.honeyHoldsParts).toBe(facts.honeySupports);
+    });
+
+    it('wash away and stop at the parts water and lava did in water_parts and lava_parts', async () => {
+      const fluid = facts.fluidFlow;
+      if (fluid === undefined) throw new Error('no fluid facts');
+      const cases = await spikeResult<{
+        cases: { name: string; meta: { part: string; z: number }[] | null }[];
+      }>(id, 'cases-fluids.json');
+      const traces = await spikeResult<{
+        targets: Record<string, Record<string, { trace: Record<string, Record<string, string>> }>>;
+      }>(id, 'traces-fluids.json');
+      for (const name of ['water_parts', 'lava_parts']) {
+        const lanes = cases.cases.find((one) => one.name === name)?.meta ?? [];
+        const trace = traces.targets[id]?.[name]?.trace ?? {};
+        const last: Record<string, string> = {};
+        for (const tick of Object.keys(trace)
+          .map(Number)
+          .sort((a, b) => a - b)) {
+          Object.assign(last, trace[String(tick)]);
+        }
+        const washed: string[] = [];
+        const stayed: string[] = [];
+        for (const lane of lanes) {
+          const part = lane.part.split('[')[0] as string;
+          const now = last[`1,0,${lane.z}`]?.split('[')[0];
+          if (now === part) stayed.push(part);
+          else {
+            expect(now, `${name}: ${part}`).toBe(name === 'water_parts' ? 'water' : 'lava');
+            washed.push(part);
+          }
+        }
+        expect(washed.sort(), name).toEqual(fluid.washesAway);
+        expect(stayed.sort(), name).toEqual(fluid.stops);
+      }
+    });
+
+    it('keep the spike numbers on their measured rules', () => {
+      // R33: 8 offs over 56 ticks burn a torch out, over 63 do not.
+      expect(facts.torchBurnout.windowTicks).toBeGreaterThan(56);
+      expect(facts.torchBurnout.windowTicks).toBeLessThan(63);
+      // R38: the power by distance follows the words' rule.
+      const vibrations = facts.vibrations;
+      expect(vibrations?.powerByDistance).toHaveLength(vibrations?.range ?? 0);
+      vibrations?.powerByDistance.forEach((power, i) => {
+        expect(power).toBe(Math.max(1, 15 - Math.floor(((i + 1) * 15) / vibrations.range)));
+      });
+      // R26: droppers and dispensers, not the crafter.
+      expect(facts.quasiConnectivity.parts).not.toContain('crafter');
+      for (const family of facts.quasiConnectivity.parts ?? []) {
+        expect(facts.parts[family], family).toBeDefined();
+      }
+      for (const block of [
+        ...(facts.things?.itemsPress ?? []),
+        ...(facts.fluidFlow?.washesAway ?? []),
+      ]) {
+        expect(block).not.toContain(':');
+      }
+    });
+
     it("keeps the comparator's fill readings on its rule", () => {
       expect(facts.comparator.fillMeasured.length).toBeGreaterThan(0);
       for (const reading of facts.comparator.fillMeasured) {
@@ -258,6 +669,44 @@ describe('redstone facts across the targets', () => {
     const [newer, older] = builtInTargets.map((bundle) => bundle.target.redstone);
     expect(newer?.honeySupports).toBe(true);
     expect(older?.honeySupports).toBe(false);
+    // B1083: honey holds parts on the newer target only (R40), and its sweep has the 25 blocks new
+    // in it (22 move; three break) and two mushrooms that no longer pop off when pulled.
+    expect(newer?.attached?.honeyHoldsParts).toBe(true);
+    expect(older?.attached?.honeyHoldsParts).toBe(false);
+    const newerSweep = newer?.pistons.sweep as RedstonePushSweepFacts;
+    const olderSweep = older?.pistons.sweep as RedstonePushSweepFacts;
+    expect(newerSweep.tried - olderSweep.tried).toBe(25);
+    expect(newerSweep.breaks.filter((one) => !olderSweep.breaks.includes(one))).toEqual([
+      'brittle_ice',
+      'ice_crystal',
+      'icicle',
+    ]);
+    expect(olderSweep.breaks.filter((one) => !newerSweep.breaks.includes(one))).toEqual([]);
+    expect(newerSweep.stays).toEqual(olderSweep.stays);
+    for (const mode of ['pull', 'slimePull'] as const) {
+      expect(olderSweep.pops[mode].filter((one) => !newerSweep.pops[mode].includes(one))).toEqual([
+        'brown_mushroom',
+        'red_mushroom',
+      ]);
+    }
+    // On honey, where a part cannot stand on the older target, the newer has it do what it does
+    // on a moved block; nothing else differs.
+    const honeyless = structuredClone(newer?.attached?.outcomes ?? {});
+    let standsOnlyOnNewer = 0;
+    for (const [kind, one] of Object.entries(honeyless)) {
+      for (const [place, outcomes] of Object.entries(one?.places ?? {})) {
+        const was =
+          older?.attached?.outcomes?.[kind as RedstoneAttachedKind]?.places[
+            place as RedstoneAttachedPlace
+          ];
+        if (was?.honey_block !== undefined) continue;
+        const now = outcomes as Partial<Record<RedstoneAttachedCarrier, string>>;
+        expect(now.honey_block, `${kind} ${place}`).toBe(now.block);
+        delete now.honey_block;
+        standsOnlyOnNewer++;
+      }
+    }
+    expect(standsOnlyOnNewer).toBeGreaterThan(0);
     expect(newer?.parts.jukebox.properties.playlist_mode).toEqual(['true', 'false']);
     expect(older?.parts.jukebox.properties.playlist_mode).toBeUndefined();
     const { playlist_mode: _mode, ...jukebox } = newer?.parts.jukebox.properties ?? {};
@@ -265,6 +714,8 @@ describe('redstone facts across the targets', () => {
       ...newer,
       honeySupports: false,
       parts: { ...newer?.parts, jukebox: { ...newer?.parts.jukebox, properties: jukebox } },
+      pistons: { ...newer?.pistons, sweep: olderSweep },
+      attached: { ...newer?.attached, honeyHoldsParts: false, outcomes: honeyless },
     }).toEqual(older);
     expect(spike.differences.map((difference) => difference.where)).toEqual([
       'parts.jukebox.properties',

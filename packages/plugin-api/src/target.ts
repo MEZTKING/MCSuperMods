@@ -1619,25 +1619,77 @@ export interface RedstonePriorityFacts {
   observer: number;
   /** A lamp's. */
   lamp: number;
-  /** The rule above in words, as the spike wrote it. */
+  /** The rule in words (since 1.42.0 the B1076 spike's R34, as {@link rules} gives it). */
   note: string;
+  /**
+   * Which diode is scheduled with which priority, as the B1076 spike's R34 (`priority_race`)
+   * measured it, in order: the first rule whose `part` and `when` match gives the priority. A
+   * repeater facing a repeater or comparator -3, a repeater turning on -1, a comparator facing a
+   * diode -1, otherwise 0; ticks of equal priority run in the order they were scheduled. The -2 a
+   * repeater was seen with in B900 is not assigned (verify at implementation). Since 1.42.0.
+   *
+   * @experimental
+   */
+  rules?: readonly RedstonePriorityRule[];
 }
 
 /**
- * A torch clocking itself burns out (the B900 spike's R4). The window in which the changes are
- * counted was not measured (verify at implementation). Since 1.35.0.
+ * When a {@link RedstonePriorityRule} applies: `facing_diode` (the part's output points into a
+ * repeater or comparator), `turning_on` (the scheduled change turns the part on) or `otherwise`
+ * (always). Since 1.42.0.
+ *
+ * @experimental
+ */
+export type RedstonePriorityCondition = 'facing_diode' | 'turning_on' | 'otherwise';
+
+/**
+ * One rule of {@link RedstonePriorityFacts.rules}. Since 1.42.0.
+ *
+ * @experimental
+ */
+export interface RedstonePriorityRule {
+  /** The part family the rule is for (`repeater` or `comparator`); absent for every part. */
+  part?: 'repeater' | 'comparator';
+  /** When it applies. */
+  when: RedstonePriorityCondition;
+  /** The priority the tick is scheduled with. */
+  priority: number;
+}
+
+/**
+ * A torch clocking itself burns out (the B900 spike's R4; the window and the recovery measured
+ * by the B1076 spike's R33, `burnout_window` and `burnout_recovery`). Since 1.35.0.
  *
  * @experimental
  */
 export interface RedstoneTorchBurnoutFacts {
   /** The torch turned off this many times before it stayed off. */
   offsBeforeBurnout: number;
-  /** Those changes happened within this many ticks. */
+  /** Those changes happened within this many ticks (B900's clock). */
   observedWithinTicks: number;
-  /** A burnt-out torch rechecks this many ticks later. */
+  /**
+   * A burnt-out torch lights again by itself this many ticks after the off that burnt it out, if
+   * its block is unpowered (R33: 160).
+   */
   relightCheckAfter: number;
   /** How it recovers, in words. */
   recovery: string;
+  /**
+   * The window the offs are counted over: a torch burns out on an off with
+   * `offsBeforeBurnout - 1` offs before it within this many ticks (R33: 8 offs over 56 ticks burn
+   * it out, over 63 do not; 60 fits both, verify at implementation for a clock in between). Since
+   * 1.42.0.
+   *
+   * @experimental
+   */
+  windowTicks?: number;
+  /**
+   * Whether a burnt-out torch lights again by itself after `relightCheckAfter` ticks, with no
+   * neighbour change needed and none lighting it earlier (R33: yes). Since 1.42.0.
+   *
+   * @experimental
+   */
+  relightsBySelf?: boolean;
 }
 
 /**
@@ -1729,6 +1781,93 @@ export interface RedstonePistonFacts {
    * @experimental
    */
   sticking?: RedstoneStickingFacts;
+  /**
+   * What a piston does to every block of the target's registry, measured (ADR 0138 D9; the B1076
+   * spike's R30): the exceptions to "moves, is pulled and sticks". `moves`, `breaks` and
+   * `willNotMove` above stay the blocks B900 tried and agree with it. Since 1.42.0.
+   *
+   * @experimental
+   */
+  sweep?: RedstonePushSweepFacts;
+}
+
+/**
+ * What a piston does to a block it pushes: `moves`, `breaks` (the piston extends without it) or
+ * `stays` (the piston does not extend). Since 1.42.0.
+ *
+ * @experimental
+ */
+export type RedstonePushOutcome = 'moves' | 'breaks' | 'stays';
+
+/**
+ * What a pull does to a block (a sticky piston retracting, or a slime block a piston pushes
+ * dragging the block beside it): `moves`, `stays`, or `pops` (it stays because it lost its
+ * support and popped off, counted as `stays` in the sweep's counts). Since 1.42.0.
+ *
+ * @experimental
+ */
+export type RedstonePullOutcome = 'moves' | 'stays' | 'pops';
+
+/**
+ * One project block type's outcomes in the sweep (R30's project part, measured through the
+ * runtime with a content jar). Since 1.42.0.
+ *
+ * @experimental
+ */
+export interface RedstoneProjectPushFacts {
+  /** A piston pushing it. */
+  push: RedstonePushOutcome;
+  /** An extended sticky piston holding it, retracting. */
+  pull: RedstonePullOutcome;
+  /** A slime block a piston pushes, with this block beside it. */
+  slimePull: RedstonePullOutcome;
+}
+
+/**
+ * The blocks of a sweep that popped off instead of being pulled, counted as `stays` (R30), each
+ * list sorted. Since 1.42.0.
+ *
+ * @experimental
+ */
+export interface RedstoneSweepPops {
+  /** Popped when an extended sticky piston holding them retracted. */
+  pull: readonly string[];
+  /** Popped when a slime block beside them was pushed. */
+  slimePull: readonly string[];
+}
+
+/**
+ * The registry sweep of the B1076 spike (R30; ADR 0138 D9): every block of the target's vendored
+ * registry in its default state, pushed by a piston, pulled by an extended sticky piston and
+ * dragged by a slime block a piston pushes. A block in none of the lists moves, is pulled and
+ * sticks. Ids without `minecraft:`, each list sorted. A block in another state (an extended
+ * piston) can behave otherwise (R29). Since 1.42.0.
+ *
+ * @experimental
+ */
+export interface RedstonePushSweepFacts {
+  /** The blocks of the registry the sweep went through (its whole block registry). */
+  tried: number;
+  /** The blocks it could not place where it tried (the air blocks, and soul fire on grass). */
+  notTried: readonly string[];
+  /** Blocks that break when pushed (and are neither pulled nor dragged). */
+  breaks: readonly string[];
+  /** Blocks a piston will not move (they stop a push). */
+  stays: readonly string[];
+  /** Blocks a piston pushes but a sticky piston does not pull: the glazed terracottas. */
+  notPulled: readonly string[];
+  /** Blocks a slime block does not drag: the glazed terracottas and `honey_block`. */
+  notSticky: readonly string[];
+  /** The blocks of `breaks` and `stays` that popped off instead. */
+  pops: RedstoneSweepPops;
+  /**
+   * The project blocks by the runtime's block type (`block`, `slab`, `torch`, ... and `container`
+   * and `machine`); a type with a second block of its own also has that block, by the type and
+   * the block's word (`torch_wall`, `sign_wall`, `hanging_sign_wall`, `stem_attached`,
+   * `dripleaf_stem`, `growing_plant_plant`, `flower_pot_poppy`). Each matches its vanilla
+   * counterpart.
+   */
+  project: Readonly<Record<string, RedstoneProjectPushFacts>>;
 }
 
 /**
@@ -1758,6 +1897,41 @@ export interface RedstoneStickingFacts {
    * and honey on grass pulled the ground, which stopped the push in `piston_sticking`).
    */
   pullsGroundBelow: boolean;
+  /**
+   * Whether a block that will not move in front of any moved block stops the push: yes (the
+   * B1076 spike's R28, `limit_in_the_way`). Since 1.42.0.
+   *
+   * @experimental
+   */
+  immovableInTheWayStopsPush?: boolean;
+  /**
+   * Whether every block of the structure counts toward the push limit, pushing and pulling: yes
+   * (R28: 12 move, 13 do not, over the whole structure). Since 1.42.0.
+   *
+   * @experimental
+   */
+  structureCountsTowardLimit?: boolean;
+  /**
+   * Whether a block that breaks in the way counts toward the limit: no (R28: a cobweb after 12
+   * counted blocks breaks). Since 1.42.0.
+   *
+   * @experimental
+   */
+  breakingBlocksCount?: boolean;
+  /**
+   * Whether a push blocked by a block that is moving there is tried again later: no (R29: the
+   * piston stays powered and unextended and nothing wakes it). Since 1.42.0.
+   *
+   * @experimental
+   */
+  blockedByMovingBlockRetries?: boolean;
+  /**
+   * Whether a pull drags a retracted piston that sticks to the structure, with what sticks to it:
+   * yes (R29, `structures_meet`). Since 1.42.0.
+   *
+   * @experimental
+   */
+  pullDragsRetractedPistons?: boolean;
 }
 
 /**
@@ -1769,9 +1943,29 @@ export interface RedstoneStickingFacts {
 export type RedstoneQuasiConnectivityWake = 'neighbour_update';
 
 /**
- * Quasi-connectivity (the B900 spike's R8): a piston powered from the block above its top acts
- * only when a neighbour changes. Measured, but left to a later brief (B913); whether droppers and
- * dispensers do the same was not measured (verify at implementation). Since 1.35.0.
+ * A change near a quasi-connected part, as the B1076 spike's R25 (`qc_wakes`) tried them:
+ * `block_placed_or_broken_beside` (beside the part), `block_placed_or_broken_above` (in the
+ * space above it), `dust_beside_changes` (dust beside it changing strength),
+ * `note_block_beside_played`, `block_beside_the_block_above` (placed or broken beside the space
+ * above, not beside the part), `observer_beside_firing_elsewhere` (an observer beside it with its
+ * output elsewhere), `lamp_beside` (a lamp beside it lighting) and `diagonal_block` (a block
+ * placed diagonally). Since 1.42.0.
+ *
+ * @experimental
+ */
+export type RedstoneQuasiWakeCause =
+  | 'block_placed_or_broken_beside'
+  | 'block_placed_or_broken_above'
+  | 'dust_beside_changes'
+  | 'note_block_beside_played'
+  | 'block_beside_the_block_above'
+  | 'observer_beside_firing_elsewhere'
+  | 'lamp_beside'
+  | 'diagonal_block';
+
+/**
+ * Quasi-connectivity (the B900 spike's R8; the B1076 spike's R25 and R26): a part powered from
+ * the block above its top acts only when it is woken. Since 1.35.0.
  *
  * @experimental
  */
@@ -1784,8 +1978,8 @@ export interface RedstoneQuasiConnectivityFacts {
   actsOnlyOnANeighbourUpdate: boolean;
   /**
    * The part families that are also powered by what would power a part in the block above them,
-   * sorted: `piston` (B900). Droppers, dispensers and the crafter are left out until they are
-   * measured (verify at implementation). Since 1.41.0.
+   * sorted: `piston` (sticky pistons are in the family; B900), and since 1.42.0 `dispenser` and
+   * `dropper` (R26; not the crafter, which does not have it). Since 1.41.0.
    *
    * @experimental
    */
@@ -1797,6 +1991,29 @@ export interface RedstoneQuasiConnectivityFacts {
    * @experimental
    */
   wakesOn?: readonly RedstoneQuasiConnectivityWake[];
+  /**
+   * The changes that wake such a part, in the same tick (R25): a block placed or broken beside it
+   * or in the space above it, dust beside it changing strength, a note block beside it played.
+   * Since 1.42.0.
+   *
+   * @experimental
+   */
+  wokenBy?: readonly RedstoneQuasiWakeCause[];
+  /**
+   * The changes that do not wake it (R25): a block placed or broken beside the space above, an
+   * observer beside it firing elsewhere, a lamp beside it lighting, a block placed diagonally.
+   * Since 1.42.0.
+   *
+   * @experimental
+   */
+  notWokenBy?: readonly RedstoneQuasiWakeCause[];
+  /**
+   * Whether an upward piston's head passes the updates it gets to its base (R25: yes; it
+   * retracts at once when the power beside its front block goes). Since 1.42.0.
+   *
+   * @experimental
+   */
+  headPassesUpdates?: boolean;
 }
 
 /**
@@ -1825,17 +2042,237 @@ export interface RedstoneAttachedPartFacts {
 }
 
 /**
+ * Where a part is on a moved block (the B1076 spike's R31): on its `top`, on a `side`, under it
+ * (`bottom`), on the face the piston pushes (`front`, in the way of the move) or hanging below it
+ * (`hanging_below`, a hanging sign or a hanging lantern). Since 1.42.0.
+ *
+ * @experimental
+ */
+export type RedstoneAttachedPlace = 'top' | 'side' | 'bottom' | 'front' | 'hanging_below';
+
+/**
+ * The moved block a part is on (R31): a `block` a piston pushes (stone), a `slime_block` or a
+ * `honey_block` (pushed and pulled back). Since 1.42.0.
+ *
+ * @experimental
+ */
+export type RedstoneAttachedCarrier = 'block' | 'slime_block' | 'honey_block';
+
+/**
+ * What a part does when the block it is on moves (R31): `drops` (it becomes air in the tick the
+ * move starts), `breaks` (pushed into, it breaks), `moves` (it rides the block, and back),
+ * `stays` (it stays where it is: a carpet on the piston head, a sign) or `stops_push` (the piston
+ * does not move). Since 1.42.0.
+ *
+ * @experimental
+ */
+export type RedstoneAttachedOutcome = 'drops' | 'breaks' | 'moves' | 'stays' | 'stops_push';
+
+/**
+ * The kinds of attached part R31 measured. Since 1.42.0.
+ *
+ * @experimental
+ */
+export type RedstoneAttachedKind =
+  | 'lever'
+  | 'button'
+  | 'redstone_torch'
+  | 'dust'
+  | 'repeater'
+  | 'comparator'
+  | 'plate'
+  | 'door'
+  | 'rail'
+  | 'carpet'
+  | 'ladder'
+  | 'tripwire_hook'
+  | 'sign'
+  | 'hanging_sign'
+  | 'lantern';
+
+/**
+ * One kind of attached part (R31): its blocks and, by place and carrier, what it does. A place
+ * or carrier left out was not measured, or the part cannot stand there (on honey where
+ * {@link RedstoneAttachedFacts.honeyHoldsParts} is false). Since 1.42.0.
+ *
+ * @experimental
+ */
+export interface RedstoneAttachedKindFacts {
+  /** The kind's block ids without `minecraft:`, sorted, from the target's vendored registry. */
+  blocks: readonly string[];
+  /** What it does, by place and carrier. */
+  places: Readonly<
+    Partial<
+      Record<
+        RedstoneAttachedPlace,
+        Readonly<Partial<Record<RedstoneAttachedCarrier, RedstoneAttachedOutcome>>>
+      >
+    >
+  >;
+}
+
+/**
  * Parts attached to a block a piston moves (ADR 0138 D10, D16), by part family. Part 1 (B1078)
  * declares the families the `conductors_lever` trace of `fixtures/redstone-parity/` shows on both
  * targets: a lever on the side of a piston and dust on its top drop in the tick the piston starts
- * moving. The other families and faces, and parts on a moved slime or honey block, come from the
- * B1076 spike's R31 (verify at implementation). Since 1.41.0.
+ * moving. Since 1.42.0 the B1076 spike's R31 by kind, place and carrier in `outcomes`. Since
+ * 1.41.0.
  *
  * @experimental
  */
 export interface RedstoneAttachedFacts {
   /** The families measured; a family left out was not measured. */
   parts: Readonly<Partial<Record<RedstonePartFamily, RedstoneAttachedPartFacts>>>;
+  /**
+   * What each kind of part does on a moved block, a moved slime block and a moved honey block
+   * (R31). Since 1.42.0.
+   *
+   * @experimental
+   */
+  outcomes?: Readonly<Partial<Record<RedstoneAttachedKind, RedstoneAttachedKindFacts>>>;
+  /**
+   * Whether levers, buttons, torches, dust, repeaters, comparators, plates, doors, ladders,
+   * tripwire hooks, rails and standing lanterns stand on a honey block (R40: no on some targets,
+   * where they drop when built). Since 1.42.0.
+   *
+   * @experimental
+   */
+  honeyHoldsParts?: boolean;
+}
+
+/**
+ * How one vanilla fluid spreads on flat ground (the B1076 spike's R36). Since 1.42.0.
+ *
+ * @experimental
+ */
+export interface RedstoneFluidSpreadFacts {
+  /** It spreads one block every this many ticks (water 5, lava 30). */
+  delay: number;
+  /** Its level grows by this much a block from the source (water 1, lava 2). */
+  levelStep: number;
+  /** It reaches this many blocks from the source on flat ground (water 7, lava 3). */
+  reach: number;
+  /** The level of a falling column (water 8); absent where not measured. */
+  fallingLevel?: number;
+}
+
+/**
+ * Vanilla water and lava in the redstone area (ADR 0138 D12; the B1076 spike's R36). Block ids
+ * are those the spike placed, without `minecraft:`. Since 1.42.0.
+ *
+ * @experimental
+ */
+export interface RedstoneFluidFlowFacts {
+  /** Water. */
+  water: RedstoneFluidSpreadFacts;
+  /** Lava. */
+  lava: RedstoneFluidSpreadFacts;
+  /** The tick phase fluids run in: `fluid_ticks`. */
+  phase: RedstonePhaseName;
+  /** The phase they run after in the same game tick: `scheduled_block_ticks`. */
+  after: RedstonePhaseName;
+  /** Whether two water sources with a gap of one make a third: yes. */
+  infiniteWater: boolean;
+  /** Whether a waterlogged block is a source water flows out of: yes. */
+  waterloggedAreSources: boolean;
+  /** The blocks water and lava replace when they reach them (the same list for both). */
+  washesAway: readonly string[];
+  /** The blocks that stop water and lava and stay. */
+  stops: readonly string[];
+}
+
+/**
+ * Simple things that press plates and buttons (ADR 0138 D13 as accepted after the spike; the
+ * B1076 spike's R37), in game ticks. TNT's crater and a killed mob's drops differ between runs in
+ * the game and are not facts. Since 1.42.0.
+ *
+ * @experimental
+ */
+export interface RedstoneThingFacts {
+  /** An item dropped from 2 blocks above a plate presses it this many ticks later. */
+  itemFallFrom2Ticks: number;
+  /** An arrow falling onto a plate presses it this many ticks later. */
+  arrowToPlateTicks: number;
+  /** An arrow falling onto a wooden button presses it this many ticks later. */
+  arrowToButtonTicks: number;
+  /** An arrow falling onto a target block gives its signal this many ticks later. */
+  arrowToTargetTicks: number;
+  /** A target hit by an arrow gives 15 this long. */
+  targetArrowTicks: number;
+  /** Plates recheck what is on them this often. */
+  plateRecheckTicks: number;
+  /** A wooden button held by an arrow rechecks this often. */
+  buttonArrowRecheckTicks: number;
+  /** A killed mob's body stays this long. */
+  mobBodyTicks: number;
+  /** Lit TNT explodes this many ticks after it is powered. */
+  tntFuseTicks: number;
+  /** A lightning rod struck by a bolt gives 15 this long. */
+  lightningRodTicks: number;
+  /** The plates items press (the stone plate and the wooden button ignore them). */
+  itemsPress: readonly string[];
+}
+
+/**
+ * A change in the world, as the vibration facts and the engine's callers name it (ADR 0138 D14;
+ * the B1076 spike's R38): `block_destroy` (a block broken), `block_place_by_player`, `lever`,
+ * `piston` (a piston moving), `note_block`, `door`, `trapdoor`, `set_without_event` (a block set
+ * with no game event: a build, `setblock`), `dust`, `lamp`, `repeater`, `dispenser` (firing),
+ * `player` (a player's change, heard as what it is) and `command` (a block set by `setblock` or
+ * `fill`). Since 1.42.0.
+ *
+ * @experimental
+ */
+export type RedstoneChangeCause =
+  | 'block_destroy'
+  | 'block_place_by_player'
+  | 'lever'
+  | 'piston'
+  | 'note_block'
+  | 'door'
+  | 'trapdoor'
+  | 'set_without_event'
+  | 'dust'
+  | 'lamp'
+  | 'repeater'
+  | 'dispenser'
+  | 'player'
+  | 'command';
+
+/**
+ * Sculk sensors hearing the changes of the redstone area (ADR 0138 D14 as accepted after the
+ * spike; the B1076 spike's R38). Ticks as the parity fixture counts them. Since 1.42.0.
+ *
+ * @experimental
+ */
+export interface RedstoneVibrationFacts {
+  /** A sculk sensor hears this many blocks away (9 is out of range). */
+  range: number;
+  /** A calibrated sculk sensor's range. */
+  calibratedRange: number;
+  /**
+   * The sensor turns active `distance + delayAfterDistance` ticks after the change (-1: the same
+   * tick at 1 block, 7 ticks later at 8).
+   */
+  delayAfterDistance: number;
+  /** Its power by distance, 1 to `range` blocks, as measured: 14, 12, 10, 8, 6, 4, 2, 1. */
+  powerByDistance: readonly number[];
+  /** The power rule in words: `max(1, 15 - floor(distance * 15 / range))`. */
+  power: string;
+  /** A sculk sensor stays active this long. */
+  activeTicks: number;
+  /** A calibrated sculk sensor stays active this long. */
+  calibratedActiveTicks: number;
+  /** Both then cool down this long; changes while active or cooling down are lost. */
+  cooldownTicks: number;
+  /** Whether a wool block on the line between stops the vibration (beside the line it does not). */
+  woolOnLineBlocks: boolean;
+  /** The changes a sensor hears (a piston one tick later than the rest). */
+  heard: readonly RedstoneChangeCause[];
+  /** The changes it does not hear. */
+  notHeard: readonly RedstoneChangeCause[];
+  /** Where a calibrated sculk sensor reads its frequency from: `back` (not its sides). */
+  calibratedInputFrom: 'back';
 }
 
 /**
@@ -2004,8 +2441,9 @@ export interface RedstoneDaylightDetectorFacts {
  * Redstone facts of a target (ADR 0138 D3; plan brief B901): what the B900 spike measured on
  * this version's dedicated server (`docs/reference/spikes/b900/facts.json`), so a signal engine
  * holds no number of its own. Block ids are without `minecraft:`. Where the spike measured
- * nothing the fact is left out and its JSDoc says "(verify at implementation)": the torch
- * burnout window, quasi-connectivity of droppers and dispensers, the full list of conductors
+ * nothing the fact is left out and its JSDoc says "(verify at implementation)" (since 1.42.0 the
+ * B1076 spike measured the torch burnout window and the quasi-connectivity of droppers and
+ * dispensers, `docs/reference/spikes/b1076/`): the full list of conductors
  * (blocks whose full face is solid and which are not glass-like; measured cases only), and which
  * comparators, observers, buttons, plates and hooks strongly power a block. Since 1.35.0.
  *
@@ -2053,6 +2491,25 @@ export interface RedstoneFacts {
    * @experimental
    */
   attached?: RedstoneAttachedFacts;
+  /**
+   * Vanilla water and lava flowing in the redstone area (ADR 0138 D12, the B1076 spike's R36).
+   * Since 1.42.0.
+   *
+   * @experimental
+   */
+  fluidFlow?: RedstoneFluidFlowFacts;
+  /**
+   * Things that press plates and buttons (ADR 0138 D13, R37). Since 1.42.0.
+   *
+   * @experimental
+   */
+  things?: RedstoneThingFacts;
+  /**
+   * Sculk sensors hearing the area's changes (ADR 0138 D14, R38). Since 1.42.0.
+   *
+   * @experimental
+   */
+  vibrations?: RedstoneVibrationFacts;
 }
 
 /**

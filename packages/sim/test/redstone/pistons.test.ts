@@ -243,7 +243,11 @@ describe('quasi-connectivity (D7)', () => {
       for (const named of [false, true]) {
         const quasi = {
           ...facts.quasiConnectivity,
-          parts: [...(facts.quasiConnectivity.parts ?? []), ...(named ? ['dropper' as const] : [])],
+          // Since plugin API 1.42.0 the targets name droppers (R26); without them here for `false`.
+          parts: [
+            ...(facts.quasiConnectivity.parts ?? []).filter((part) => part !== 'dropper'),
+            ...(named ? ['dropper' as const] : []),
+          ],
         };
         const a = area({ ...facts, quasiConnectivity: quasi });
         a.put(at(5, 1, 5), 'dropper', { facing: 'east', triggered: 'false' });

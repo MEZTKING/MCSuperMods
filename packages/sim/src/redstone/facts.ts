@@ -13,11 +13,60 @@
  * is clearly not a full cube by its id. The host can answer for project blocks
  * (`RedstoneEngineOptions.isConductor`).
  *
+ * Since plugin API 1.42.0 (plan brief B1083) what a piston does to a block comes from the B1076
+ * registry sweep (`pistons.sweep`, ADR 0138 D9) in place of a guess by name, and this file has a
+ * reader for each of the spike's other facts (attached parts, what wakes a quasi-connected part,
+ * the torch's burnout window and relight, the priority rules, water and lava, things, vibrations)
+ * for the briefs that run them (B1092, B1082, B1084).
+ *
  * @packageDocumentation
  */
 
-import type { RedstoneAttachedPartFacts, RedstoneFacts, RedstonePartFamily } from '@msm/plugin-api';
+import type {
+  RedstoneAttachedCarrier,
+  RedstoneAttachedKind,
+  RedstoneAttachedOutcome,
+  RedstoneAttachedPartFacts,
+  RedstoneAttachedPlace,
+  RedstoneChangeCause,
+  RedstoneFacts,
+  RedstoneFluidFlowFacts,
+  RedstonePartFamily,
+  RedstoneProjectPushFacts,
+  RedstonePullOutcome,
+  RedstonePushOutcome,
+  RedstoneQuasiWakeCause,
+  RedstoneThingFacts,
+  RedstoneVibrationFacts,
+} from '@msm/plugin-api';
 import type { BlockState } from '../types.js';
+
+/**
+ * What the host can say of a project block for {@link RedstoneFactsIndex.pistonTreats} (ADR 0138
+ * D9): its runtime block type (a key of `pistons.sweep.project`, such as `slab` or `torch_wall`),
+ * or whether it is a container or a machine. The engine's `RedstoneProjectBlocks` answers the last
+ * two; a block it says nothing of moves.
+ */
+export interface ProjectPushAnswers {
+  /** The block's runtime type, as `pistons.sweep.project` names it, or `undefined`. */
+  blockType?(state: BlockState): string | undefined;
+  /** A project container's slots (`undefined` for none). */
+  containerSlots?(state: BlockState): number | undefined;
+  /** Whether the block is a machine. */
+  machine?(state: BlockState): boolean;
+}
+
+/** A project block the host says nothing of: it moves, is pulled and sticks (D9). */
+const PLAIN_PROJECT_BLOCK: RedstoneProjectPushFacts = {
+  push: 'moves',
+  pull: 'moves',
+  slimePull: 'moves',
+};
+
+/** Whether a block id is Minecraft's own (the sweep's) rather than a project's. */
+function isVanilla(name: string): boolean {
+  return name.startsWith('minecraft:') || !name.includes(':');
+}
 
 /** A block id without `minecraft:` (the facts' form), or the full id for another namespace. */
 export function factId(name: string): string {
@@ -152,6 +201,15 @@ export class RedstoneFactsIndex {
   private readonly apart: ReadonlySet<string>;
   /** The families of `quasiConnectivity.parts` (none without the facts). */
   private readonly quasiFamilies: ReadonlySet<RedstonePartFamily>;
+  /** The sweep's lists (`pistons.sweep`, plugin API 1.42.0), empty without it. */
+  private readonly sweepBreaks: ReadonlySet<string>;
+  private readonly sweepStays: ReadonlySet<string>;
+  private readonly notPulled: ReadonlySet<string>;
+  private readonly notSticky: ReadonlySet<string>;
+  private readonly popsPull: ReadonlySet<string>;
+  private readonly popsSlimePull: ReadonlySet<string>;
+  /** The attached kinds of `attached.outcomes` by block id. */
+  private readonly attachedKinds = new Map<string, RedstoneAttachedKind>();
 
   constructor(facts: RedstoneFacts) {
     this.facts = facts;
@@ -175,6 +233,17 @@ export class RedstoneFactsIndex {
     this.apart = new Set((sticking?.notTogether ?? []).map((pair) => [...pair].sort().join('|')));
     const quasi = facts.quasiConnectivity;
     this.quasiFamilies = new Set(quasi.pistonsPoweredFromAbove ? (quasi.parts ?? []) : []);
+    const sweep = facts.pistons.sweep;
+    this.sweepBreaks = new Set(sweep?.breaks ?? []);
+    this.sweepStays = new Set(sweep?.stays ?? []);
+    this.notPulled = new Set(sweep?.notPulled ?? []);
+    this.notSticky = new Set(sweep?.notSticky ?? []);
+    this.popsPull = new Set(sweep?.pops.pull ?? []);
+    this.popsSlimePull = new Set(sweep?.pops.slimePull ?? []);
+    for (const [kind, one] of Object.entries(facts.attached?.outcomes ?? {})) {
+      for (const block of one?.blocks ?? [])
+        this.attachedKinds.set(block, kind as RedstoneAttachedKind);
+    }
   }
 
   /**
@@ -218,9 +287,123 @@ export class RedstoneFactsIndex {
     return quasi.actsOnlyOnANeighbourUpdate && wakes.includes('neighbour_update');
   }
 
+  /**
+   * Whether a change wakes a quasi-connected part (`quasiConnectivity.wokenBy` and `notWokenBy`,
+   * R25). A change the facts name in neither list, or a target without them, wakes it (B1079's
+   * rule: any neighbour update).
+   */
+  quasiWakes(cause: RedstoneQuasiWakeCause): boolean {
+    const quasi = this.facts.quasiConnectivity;
+    if (quasi.wokenBy?.includes(cause) === true) return true;
+    return quasi.notWokenBy?.includes(cause) !== true;
+  }
+
+  /** Whether an upward piston's head passes its updates to its base (`headPassesUpdates`, R25). */
+  get quasiHeadPassesUpdates(): boolean {
+    return this.facts.quasiConnectivity.headPassesUpdates === true;
+  }
+
   /** What a part of this family does when the block it is on moves (`attached`, D10), if said. */
   attachedRule(family: RedstonePartFamily): RedstoneAttachedPartFacts | undefined {
     return this.facts.attached?.parts[family];
+  }
+
+  /** The kind of attached part a block is (`attached.outcomes`, R31), or `undefined`. */
+  attachedKindOf(state: BlockState): RedstoneAttachedKind | undefined {
+    return isVanilla(state.name) ? this.attachedKinds.get(factId(state.name)) : undefined;
+  }
+
+  /**
+   * What a part does at `place` on a moved `carrier` (`attached.outcomes`, R31), or `undefined`
+   * where it was not measured or cannot stand (on honey where {@link honeyHoldsParts} is false).
+   */
+  attachedOutcome(
+    state: BlockState,
+    place: RedstoneAttachedPlace,
+    carrier: RedstoneAttachedCarrier,
+  ): RedstoneAttachedOutcome | undefined {
+    const kind = this.attachedKindOf(state);
+    if (kind === undefined) return undefined;
+    return this.facts.attached?.outcomes?.[kind]?.places[place]?.[carrier];
+  }
+
+  /**
+   * Whether parts stand on a honey block (`attached.honeyHoldsParts`, R40; before plugin API
+   * 1.42.0 `honeySupports`).
+   */
+  honeyHoldsParts(): boolean {
+    return this.facts.attached?.honeyHoldsParts ?? this.facts.honeySupports;
+  }
+
+  /** The torch burnout window in ticks (`torchBurnout.windowTicks`, R33), if measured. */
+  burnoutWindowTicks(): number | undefined {
+    return this.facts.torchBurnout.windowTicks;
+  }
+
+  /**
+   * The ticks after the off that burnt it out that a burnt-out torch lights again by itself, if
+   * its block is unpowered (`torchBurnout.relightCheckAfter` where `relightsBySelf`, R33), or
+   * `undefined` where the facts do not say it does.
+   */
+  burnoutRelightTicks(): number | undefined {
+    const burnout = this.facts.torchBurnout;
+    return burnout.relightsBySelf === true ? burnout.relightCheckAfter : undefined;
+  }
+
+  /**
+   * The priority a diode's tick is scheduled with by `priorities.rules` (R34): the first rule for
+   * the part (or for every part) whose condition holds. `undefined` on a target without rules.
+   */
+  priorityFor(
+    part: RedstonePartFamily,
+    when: { readonly facingDiode: boolean; readonly turningOn: boolean },
+  ): number | undefined {
+    const rules = this.facts.priorities.rules;
+    if (rules === undefined) return undefined;
+    for (const rule of rules) {
+      if (rule.part !== undefined && rule.part !== part) continue;
+      if (rule.when === 'facing_diode' && !when.facingDiode) continue;
+      if (rule.when === 'turning_on' && !when.turningOn) continue;
+      return rule.priority;
+    }
+    return undefined;
+  }
+
+  /** Water and lava (`fluidFlow`, R36), if the target has them. */
+  fluidFlow(): RedstoneFluidFlowFacts | undefined {
+    return this.facts.fluidFlow;
+  }
+
+  /** Things on plates and buttons (`things`, R37), if the target has them. */
+  thingFacts(): RedstoneThingFacts | undefined {
+    return this.facts.things;
+  }
+
+  /** Sculk sensors (`vibrations`, R38), if the target has them. */
+  vibrationFacts(): RedstoneVibrationFacts | undefined {
+    return this.facts.vibrations;
+  }
+
+  /**
+   * Whether a sculk sensor hears a change (`vibrations.heard`, R38); `false` without the facts or
+   * for a change they do not list.
+   */
+  vibrationHeard(cause: RedstoneChangeCause): boolean {
+    return this.facts.vibrations?.heard.includes(cause) === true;
+  }
+
+  /**
+   * A sculk sensor's power for a change `distance` blocks away, or 0 out of range: the measured
+   * `vibrations.powerByDistance` for a sculk sensor, the words' rule
+   * (`max(1, 15 - floor(distance * 15 / range))`) for a calibrated one.
+   */
+  vibrationPower(distance: number, calibrated: boolean): number {
+    const facts = this.facts.vibrations;
+    if (facts === undefined) return 0;
+    const range = calibrated ? facts.calibratedRange : facts.range;
+    if (distance < 1 || distance > range) return 0;
+    const measured = calibrated ? undefined : facts.powerByDistance[Math.ceil(distance) - 1];
+    return measured ?? Math.max(1, 15 - Math.floor((distance * 15) / range));
   }
 
   /** The part family of a block, or `undefined` for a block that is no redstone part. */
@@ -284,49 +467,63 @@ export class RedstoneFactsIndex {
     return this.facts.dust.standsOn.includes(word);
   }
 
-  /** How a piston treats a block: it moves, breaks, or will not move (see `pistons`). */
-  pistonTreats(state: BlockState): 'moves' | 'breaks' | 'stays' {
+  /**
+   * How a piston pushing a block treats it: it moves, breaks, or will not move. Minecraft's blocks
+   * by the registry sweep (`pistons.sweep`, ADR 0138 D9, R30): a block in neither `stays` nor
+   * `breaks` moves; on a target without the sweep, the blocks B900 tried (`pistons.moves`,
+   * `breaks`, `willNotMove`), else it moves. An extended piston will not move (R29; the sweep
+   * tried default states). A project block takes its type's outcome (`sweep.project`) as
+   * `project` answers for it, and moves where it says nothing (D9).
+   */
+  pistonTreats(state: BlockState, project?: ProjectPushAnswers): RedstonePushOutcome {
     const id = factId(state.name);
+    if (state.properties.extended === 'true' && this.families.get(id) === 'piston') return 'stays';
+    if (!isVanilla(state.name)) return this.projectOutcome(state, project).push;
+    if (this.facts.pistons.sweep !== undefined) {
+      if (this.sweepStays.has(id)) return 'stays';
+      if (this.sweepBreaks.has(id)) return 'breaks';
+      return 'moves';
+    }
     if (this.willNotMove.has(id)) return 'stays';
     if (this.breaks.has(id)) return 'breaks';
     if (this.moves.has(id)) return 'moves';
-    if (id === 'moving_piston' || id === 'piston_head') return 'stays';
-    const family = this.families.get(id);
-    switch (family) {
-      case 'dust':
-      case 'torch':
-      case 'lever':
-      case 'button':
-      case 'plate':
-      case 'door':
-      case 'tripwire':
-      case 'rail':
-        return 'breaks';
-      case 'hopper':
-      case 'dropper':
-      case 'dispenser':
-      case 'trapped_chest':
-      case 'command_block':
-      case 'jukebox':
-      case 'daylight_detector':
-      case 'crafter':
-      case 'sculk_sensor':
-      case 'shelf':
-      case 'bell':
-        return 'stays';
-      case 'piston':
-        return state.properties.extended === 'true' ? 'stays' : 'moves';
-      default:
-        break;
-    }
-    const kind = this.blockKind(state);
-    if (
-      kind === 'other' &&
-      /flower|tulip|sapling|grass$|fern|carpet|torch|_head$|_skull$/.test(id)
-    ) {
-      return 'breaks';
-    }
     return 'moves';
+  }
+
+  /**
+   * What an extended sticky piston retracting does to the block it holds (`pistons.sweep`, R30):
+   * it moves, stays, or pops off (stays, having lost its support).
+   */
+  pullTreats(state: BlockState, project?: ProjectPushAnswers): RedstonePullOutcome {
+    if (!isVanilla(state.name)) return this.projectOutcome(state, project).pull;
+    const id = factId(state.name);
+    if (this.pistonTreats(state) !== 'moves') return this.popsPull.has(id) ? 'pops' : 'stays';
+    return this.notPulled.has(id) ? 'stays' : 'moves';
+  }
+
+  /**
+   * What a slime block a piston pushes does to the block beside it (`pistons.sweep`, R30): drags
+   * it (moves), leaves it (stays), or it pops off.
+   */
+  slimePullTreats(state: BlockState, project?: ProjectPushAnswers): RedstonePullOutcome {
+    if (!isVanilla(state.name)) return this.projectOutcome(state, project).slimePull;
+    const id = factId(state.name);
+    if (this.pistonTreats(state) !== 'moves') return this.popsSlimePull.has(id) ? 'pops' : 'stays';
+    return this.notSticky.has(id) ? 'stays' : 'moves';
+  }
+
+  /** A project block's outcomes by its type (`pistons.sweep.project`, D9). */
+  projectOutcome(state: BlockState, project?: ProjectPushAnswers): RedstoneProjectPushFacts {
+    const table = this.facts.pistons.sweep?.project;
+    if (table === undefined || project === undefined) return PLAIN_PROJECT_BLOCK;
+    const type =
+      project.blockType?.(state) ??
+      (project.containerSlots?.(state) !== undefined
+        ? 'container'
+        : project.machine?.(state) === true
+          ? 'machine'
+          : undefined);
+    return (type === undefined ? undefined : table[type]) ?? PLAIN_PROJECT_BLOCK;
   }
 
   /** The slots of a container the comparator fill rule was measured on, or `undefined`. */

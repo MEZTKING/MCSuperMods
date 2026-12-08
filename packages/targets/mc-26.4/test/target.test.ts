@@ -1235,7 +1235,7 @@ describe('redstone facts of mc-26.4, plugin API 1.41.0 part 1 (B1078)', () => {
     >;
     const sticking = redstoneFacts.pistons.sticking;
     if (sticking === undefined) throw new Error('no sticking facts');
-    expect(sticking).toEqual({
+    expect(sticking).toMatchObject({
       blocks: ['honey_block', 'slime_block'],
       notTogether: [['honey_block', 'slime_block']],
       immovableNeighbourStopsPush: false,
@@ -1256,7 +1256,8 @@ describe('redstone facts of mc-26.4, plugin API 1.41.0 part 1 (B1078)', () => {
 
   it('names the quasi-connected parts and what wakes them', () => {
     const qc = redstoneFacts.quasiConnectivity;
-    expect(qc.parts).toEqual(['piston']);
+    // Since plugin API 1.42.0 also droppers and dispensers (B1076's R26).
+    expect(qc.parts).toContain('piston');
     expect(qc.wakesOn).toEqual(['neighbour_update']);
     for (const family of qc.parts ?? []) expect(redstoneFacts.parts[family]).toBeDefined();
   });
@@ -1290,5 +1291,83 @@ describe('redstone facts of mc-26.4, plugin API 1.41.0 part 1 (B1078)', () => {
     for (const family of Object.keys(attached.parts)) {
       expect(redstoneFacts.parts[family as keyof typeof redstoneFacts.parts]).toBeDefined();
     }
+  });
+});
+
+describe('redstone facts of mc-26.4, plugin API 1.42.0 (B1083)', () => {
+  it('reads every new member, each id in the vendored block list', async () => {
+    const registries = (await readJson('../vendor/mcmeta/registries.json')) as Record<
+      string,
+      string[]
+    >;
+    const known = new Set(registries.block);
+    const facts = redstoneFacts;
+    expect(facts.priorities.rules?.map((rule) => rule.priority)).toEqual([-3, -1, -1, 0]);
+    expect(facts.priorities.rules?.at(-1)).toEqual({ when: 'otherwise', priority: 0 });
+    expect(facts.torchBurnout).toMatchObject({
+      relightCheckAfter: 160,
+      windowTicks: 60,
+      relightsBySelf: true,
+    });
+    expect(facts.torchBurnout.recovery).toContain('by itself');
+    expect(facts.pistons.sticking).toMatchObject({
+      immovableInTheWayStopsPush: true,
+      structureCountsTowardLimit: true,
+      breakingBlocksCount: false,
+      blockedByMovingBlockRetries: false,
+      pullDragsRetractedPistons: true,
+    });
+    const qc = facts.quasiConnectivity;
+    expect(qc.parts).toEqual(['dispenser', 'dropper', 'piston']);
+    expect(qc.wokenBy).toHaveLength(4);
+    expect(qc.notWokenBy).toHaveLength(4);
+    for (const cause of qc.wokenBy ?? []) expect(qc.notWokenBy).not.toContain(cause);
+    expect(qc.headPassesUpdates).toBe(true);
+    const sweep = facts.pistons.sweep;
+    if (sweep === undefined) throw new Error('no sweep');
+    expect(sweep.tried).toBe(registries.block?.length);
+    expect(sweep.notTried).toEqual(['air', 'cave_air', 'soul_fire', 'void_air']);
+    expect(sweep.notPulled).toHaveLength(16);
+    expect(sweep.notSticky).toEqual([...sweep.notPulled, 'honey_block'].sort());
+    for (const id of [
+      ...sweep.notTried,
+      ...sweep.breaks,
+      ...sweep.stays,
+      ...sweep.notPulled,
+      ...sweep.pops.pull,
+      ...sweep.pops.slimePull,
+    ]) {
+      expect(known.has(id), id).toBe(true);
+    }
+    expect(Object.keys(sweep.project)).toContain('container');
+    expect(sweep.project.slab).toEqual({ push: 'moves', pull: 'moves', slimePull: 'moves' });
+    expect(sweep.project.torch_wall).toEqual({ push: 'breaks', pull: 'stays', slimePull: 'pops' });
+    const attached = facts.attached;
+    expect(attached?.honeyHoldsParts).toBe(true);
+    expect(attached?.honeyHoldsParts).toBe(facts.honeySupports);
+    expect(Object.keys(attached?.outcomes ?? {})).toHaveLength(15);
+    for (const [kind, one] of Object.entries(attached?.outcomes ?? {})) {
+      expect(one?.blocks.length, kind).toBeGreaterThan(0);
+      for (const id of one?.blocks ?? []) expect(known.has(id), `${kind}: ${id}`).toBe(true);
+    }
+    expect(attached?.outcomes?.sign?.places.front).toEqual({
+      block: 'stops_push',
+      slime_block: 'stops_push',
+      honey_block: 'stops_push',
+    });
+    const fluid = facts.fluidFlow;
+    expect(fluid?.phase).toBe('fluid_ticks');
+    expect(facts.phases.indexOf(fluid?.after ?? 'network')).toBeLessThan(
+      facts.phases.indexOf(fluid?.phase ?? 'player_actions'),
+    );
+    for (const id of [...(fluid?.washesAway ?? []), ...(fluid?.stops ?? [])]) {
+      expect(known.has(id), id).toBe(true);
+    }
+    for (const id of facts.things?.itemsPress ?? []) expect(known.has(id), id).toBe(true);
+    expect(facts.things?.tntFuseTicks).toBe(79);
+    const vibrations = facts.vibrations;
+    expect(vibrations?.range).toBe(8);
+    expect(vibrations?.calibratedRange).toBe(16);
+    for (const cause of vibrations?.heard ?? []) expect(vibrations?.notHeard).not.toContain(cause);
   });
 });
