@@ -847,8 +847,9 @@ describe('examples', () => {
     }
     // Every contraption is a showroom example of a structure template, named in the showroom's
     // order, in one of the seven groups.
-    // B905's 25 contraptions from the B900 spike's builds (the flying machine dropped).
-    expect(redstoneExamples).toHaveLength(25);
+    // B905's 25 contraptions from the B900 spike's builds and B1081's from the B1076 spike's
+    // (the slime door, Twelve and no more, Powered from above; the flying machine waits for B1092).
+    expect(redstoneExamples).toHaveLength(28);
     expect(redstoneExamples.map((example) => example.id)).toEqual(REDSTONE_CONTRAPTION_IDS);
     for (const example of redstoneExamples) {
       expect(example.kind, example.id).toBe('minecraft:structure_template');

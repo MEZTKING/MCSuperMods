@@ -1,7 +1,9 @@
 /**
- * The Redstone showroom's Logic group (ADR 0138; plan brief B905): AND, OR, XOR, memory and a toggle, each built
- * from the B900 spike's block list (`docs/reference/spikes/b900/results/builds/`) as a template
- * on a smooth stone floor. Positions are template positions (`y = 0` is the floor); the
+ * The Redstone showroom's Logic group (ADR 0138; plan briefs B905 and B1081): AND, OR, XOR, memory
+ * and a toggle, each built from the B900 spike's block list
+ * (`docs/reference/spikes/b900/results/builds/`), and Powered from above from the B1076 spike's
+ * (R32, `docs/reference/spikes/b1076/results/contraptions.json`), as a template on a smooth stone
+ * floor. Positions are template positions (`y = 0` is the floor); the
  * expectations are what the game showed on both targets, counted from the first step.
  */
 
@@ -343,5 +345,83 @@ export const toggle = defineContraption({
   },
 });
 
+/**
+ * Powered from above (logic): a piston's quasi-connectivity, from the B1076 spike (R25, R32). The
+ * lever powers the space above the piston, which the piston feels but only looks at when a block
+ * beside it changes: the note block played beside it is that change.
+ */
+export const poweredFromAbove = defineContraption({
+  name: 'powered_from_above',
+  title: 'Powered from above',
+  group: 'logic',
+  sentence:
+    'The lever is beside the space above the piston, not beside the piston, yet it powers it: a piston feels power one block up. It only notices when something next to it changes, such as the note block.',
+  size: [9, 5, 6],
+  blocks: [
+    [2, 1, 2, 'minecraft:stone'],
+    [2, 2, 2, 'minecraft:stone'],
+    [3, 2, 2, 'minecraft:lever[face=wall,facing=east,powered=false]'],
+    [4, 1, 2, 'minecraft:piston[extended=false,facing=east]'],
+    [5, 1, 2, 'minecraft:gold_block'],
+    [4, 1, 3, 'minecraft:note_block[instrument=basedrum,note=0,powered=false]'],
+  ],
+  parts: [
+    {
+      pos: [3, 2, 2],
+      name: 'Lever',
+      explanation: 'It powers the space above the piston.',
+    },
+    {
+      pos: [4, 1, 2],
+      name: 'Piston',
+      explanation: 'It moves only when a block beside it changes.',
+    },
+    {
+      pos: [4, 1, 3],
+      name: 'Note block',
+      explanation: 'Playing it changes a block beside the piston, so the piston looks again.',
+    },
+  ],
+  steps: [
+    { do: 'use', pos: [3, 2, 2] },
+    { do: 'wait', ticks: 20 },
+    { do: 'use', pos: [4, 1, 3] },
+    { do: 'wait', ticks: 20 },
+    { do: 'use', pos: [3, 2, 2] },
+    { do: 'wait', ticks: 20 },
+    { do: 'use', pos: [4, 1, 3] },
+  ],
+  expect: [
+    { tick: 0, pos: [3, 2, 2], state: { face: 'wall', facing: 'east', powered: 'true' } },
+    { tick: 0, pos: [4, 1, 2], state: { extended: 'false', facing: 'east' } },
+    { tick: 20, pos: [4, 1, 2], state: { extended: 'true', facing: 'east' } },
+    {
+      tick: 20,
+      pos: [4, 1, 3],
+      state: { instrument: 'basedrum', note: '1', powered: 'false' },
+    },
+    { tick: 40, pos: [3, 2, 2], state: { face: 'wall', facing: 'east', powered: 'false' } },
+    { tick: 40, pos: [4, 1, 2], state: { extended: 'true', facing: 'east' } },
+    {
+      tick: 60,
+      pos: [4, 1, 3],
+      state: { instrument: 'basedrum', note: '2', powered: 'false' },
+    },
+    { tick: 62, pos: [4, 1, 2], state: { extended: 'false', facing: 'east' } },
+  ],
+  source: {
+    spikeCase: 'contraption_powered_from_above',
+    offset: [3, 1, 2],
+    buildTick: -20,
+  },
+});
+
 /** The group's contraptions, in the showroom's order. */
-export const LOGIC_CONTRAPTIONS = Object.freeze([andGate, orGate, xorSwitch, memoryLatch, toggle]);
+export const LOGIC_CONTRAPTIONS = Object.freeze([
+  andGate,
+  orGate,
+  xorSwitch,
+  memoryLatch,
+  toggle,
+  poweredFromAbove,
+]);

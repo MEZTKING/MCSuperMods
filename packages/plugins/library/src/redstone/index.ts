@@ -52,7 +52,9 @@ export const REDSTONE_SHOWROOM_GROUPS: readonly RedstoneShowroomGroup[] = Object
 /**
  * Every contraption with where it came from in the B900 spike, in the showroom's order: the
  * groups in {@link REDSTONE_SHOWROOM_GROUPS} order, each group's contraptions in the plan's order
- * (25 of the spike's builds; the flying machine was dropped, slime and honey sticking being B913's).
+ * (25 of the B900 spike's builds, then B1081's from the B1076 spike's R32 as the last of their
+ * groups: the slime door and Twelve and no more in Movement, Powered from above in Logic; the
+ * flying machine, defined in `movement.ts`, is listed once the engine plays it, after B1092).
  */
 export const REDSTONE_CONTRAPTIONS: readonly Contraption[] = Object.freeze([
   ...BASICS_CONTRAPTIONS,
@@ -81,8 +83,11 @@ export const REDSTONE_CONTRAPTION_IDS: readonly string[] = Object.freeze([
   'redstone_xor_switch',
   'redstone_memory_latch',
   'redstone_toggle',
+  'redstone_powered_from_above',
   'redstone_piston_door_2x2',
   'redstone_sticky_piston',
+  'redstone_slime_door',
+  'redstone_twelve_and_no_more',
   'redstone_hopper_meter',
   'redstone_item_sorter',
   'redstone_dropper_and_dispenser',
@@ -94,7 +99,8 @@ export const REDSTONE_CONTRAPTION_IDS: readonly string[] = Object.freeze([
 ]);
 
 /**
- * Where each contraption came from in the B900 spike, by example id: its case, the shift from
+ * Where each contraption came from in the B900 spike (or, for B1081's, the B1076 spike's
+ * `cases-contraptions.json`), by example id: its case, the shift from
  * the spike's positions to the template's and the tick it was built at, for the checks that
  * replay the spike's traces (B905's `showroom-plays.test.ts`, B909's fixture).
  */

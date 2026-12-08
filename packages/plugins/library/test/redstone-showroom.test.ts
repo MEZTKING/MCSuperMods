@@ -1,6 +1,7 @@
 /**
- * The Redstone showroom's contraptions (plan brief B905): 25 examples of a structure template
- * built from vanilla blocks, in the seven groups' order, each with its showroom entry. Every
+ * The Redstone showroom's contraptions (plan briefs B905 and B1081): 28 examples of a structure
+ * template built from vanilla blocks, in the seven groups' order, each with its showroom entry
+ * (B1081's from the B1076 spike's R32, each the last of its group). Every
  * block is a vanilla block whose redstone properties are the target's facts (B901), every part,
  * step and expectation names a block inside the template, every template fits Try it's area, and
  * the start button's command block runs the function its example brings.
@@ -18,10 +19,24 @@ import {
   REDSTONE_PLACE_SENSITIVE_IDS,
   REDSTONE_SHOWROOM_GROUPS,
 } from '../src/redstone/index';
+import { flyingMachine } from '../src/redstone/movement';
 import { REDSTONE_CONTRAPTION_KEYWORDS } from '../src/search/keywords';
 
 /** Try it's area (`AREA_SIZE_X`, `_Y`, `_Z` in `@msm/sim`, which the library may not import). */
 const AREA = [48, 32, 48] as const;
+
+/**
+ * The listed contraptions and the flying machine, which is checked here though not listed until
+ * the engine plays it (B1081, after B1092).
+ */
+const CHECKED = [...redstoneExamples, flyingMachine.example];
+
+/** B1081's contraptions (the B1076 spike's R32). */
+const B1081_IDS = [
+  'redstone_powered_from_above',
+  'redstone_slime_door',
+  'redstone_twelve_and_no_more',
+] as const;
 
 interface Template {
   size: [number, number, number];
@@ -31,7 +46,7 @@ interface Template {
 }
 
 async function built(id: string, targetIndex = 0): Promise<ContentBundle> {
-  const example = redstoneExamples.find((one) => one.id === id);
+  const example = CHECKED.find((one) => one.id === id);
   if (example === undefined) throw new Error(id);
   const target = builtInTargets[targetIndex]?.target;
   if (target === undefined) throw new Error('no target');
@@ -66,9 +81,9 @@ const inside = (template: Template, pos: ShowroomPos): boolean =>
   pos.every((value, axis) => value >= 0 && value < (template.size[axis] as number));
 
 describe("the Redstone showroom's contraptions (B905)", () => {
-  it('are 25 structure templates in the groups order, with search words of their own', () => {
+  it('are 28 structure templates in the groups order, with search words of their own', () => {
     expect(redstoneExamples.map((one) => one.id)).toEqual(REDSTONE_CONTRAPTION_IDS);
-    expect(REDSTONE_CONTRAPTION_IDS).toHaveLength(25);
+    expect(REDSTONE_CONTRAPTION_IDS).toHaveLength(28);
     const groups = REDSTONE_SHOWROOM_GROUPS.map((group) => group.id);
     const order = redstoneExamples.map((one) => groups.indexOf(one.showroom?.group ?? 'basics'));
     expect([...order].sort((a, b) => a - b)).toEqual(order);
@@ -100,19 +115,39 @@ describe("the Redstone showroom's contraptions (B905)", () => {
       'and gate',
       'item sorter',
       'doorbell',
+      'slime',
+      'honey',
+      'push limit',
+      'quasi-connectivity',
+      'bud',
     ]) {
       expect(words.has(query), query).toBe(true);
     }
     expect(Object.keys(REDSTONE_CONTRAPTION_SOURCES)).toEqual(REDSTONE_CONTRAPTION_IDS);
     expect(REDSTONE_PLACE_SENSITIVE_IDS).toEqual(['redstone_daylight_lamp']);
-    expect(REDSTONE_CONTRAPTIONS).toHaveLength(25);
+    expect(REDSTONE_CONTRAPTIONS).toHaveLength(28);
+    // B1081's are the last of their groups, from the B1076 spike's cases.
+    const ids = REDSTONE_CONTRAPTION_IDS;
+    const lastOf = (group: string): string | undefined =>
+      redstoneExamples.filter((one) => one.showroom?.group === group).at(-1)?.id;
+    expect(lastOf('logic')).toBe('redstone_powered_from_above');
+    expect(lastOf('movement')).toBe('redstone_twelve_and_no_more');
+    expect(
+      ids.slice(ids.indexOf('redstone_sticky_piston') + 1, ids.indexOf('redstone_hopper_meter')),
+    ).toEqual(['redstone_slime_door', 'redstone_twelve_and_no_more']);
+    // The flying machine is defined but waits for B1092 (the engine does not play it yet).
+    expect(ids).not.toContain(flyingMachine.example.id);
+    expect(flyingMachine.source.spikeCase).toBe('contraption_flying_machine_a');
+    for (const id of B1081_IDS) {
+      expect(REDSTONE_CONTRAPTION_SOURCES[id]?.spikeCase, id).toMatch(/^contraption_/);
+    }
   });
 
   it('are built from vanilla blocks with the facts’ properties, fit Try it’s area and name blocks in them', async () => {
     for (const [index, bundle] of builtInTargets.entries()) {
       const facts = bundle.target.redstone as RedstoneFacts;
       const families = Object.values(facts.parts);
-      for (const example of redstoneExamples) {
+      for (const example of CHECKED) {
         const template = templateOf(await built(example.id, index));
         template.size.forEach((value, axis) => {
           expect(value, example.id).toBeLessThanOrEqual(AREA[axis] as number);
@@ -142,14 +177,26 @@ describe("the Redstone showroom's contraptions (B905)", () => {
         for (const step of entry.steps) {
           if (!('pos' in step)) continue;
           expect(inside(template, step.pos), example.id).toBe(true);
-          const usable = /lever|button|pressure_plate|tripwire/;
+          // A note block is played by hand (the flying machine's start, Powered from above).
+          const usable = /lever|button|pressure_plate|tripwire|note_block/;
           expect(stateAt(template, step.pos), example.id).toMatch(usable);
         }
         expect(entry.expect?.length ?? 0, example.id).toBeGreaterThan(0);
+        const placed = template.palette.map((one) => parse(one));
         for (const one of entry.expect ?? []) {
           expect(inside(template, one.pos), example.id).toBe(true);
           const state = parse(stateAt(template, one.pos) ?? 'minecraft:air');
-          for (const key of Object.keys(one.state)) {
+          const keys = Object.keys(one.state);
+          if (example.id === 'redstone_flying_machine') {
+            // The machine flies: a block of the template moved there has every property the
+            // expectation reads.
+            expect(
+              placed.some((block) => keys.every((key) => key in block.properties)),
+              `${example.id} ${one.pos.join(',')}`,
+            ).toBe(true);
+            continue;
+          }
+          for (const key of keys) {
             expect(Object.keys(state.properties), `${example.id} ${key}`).toContain(key);
           }
         }
