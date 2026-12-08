@@ -24,7 +24,7 @@
  *    the nearest preset (Islands), draws the old world and the design side by side (two
  *    `terrain-compare-view`s, Biomes and Height), and **Open as a design** makes one design and
  *    opens it; **Undo** brings the old files back, byte for byte (D22).
- * 4. Home's Showcase card 14, **Design your own world** (D21): hovered, it draws the land of Four
+ * 4. Home's Showcase card 14 (through Featured's Show all), **Design your own world** (D21): hovered, it draws the land of Four
  *    Climes; **Make this** asks for "Climes Mod", then the Creator's World designer flow, whose
  *    **Create** opens the World designer on the new design.
  *
@@ -559,7 +559,9 @@ test('Home: the Showcase card Design your own world draws its land, and Make thi
   const showcase = home.getByTestId('home-showcase');
   await expect(showcase).toBeVisible();
 
-  // Card 14, the last of the Featured row. ---------------------------------------------------
+  // Card 14, the last of Featured, behind its Show all (a row shows only the cards that fit). --
+  await showcase.getByTestId('gallery-show-all-featured').click();
+  await expect(showcase.getByTestId('gallery-all')).toBeVisible();
   const cards = showcase.locator('[data-testid^="showcase-card-"]');
   await expect(cards).toHaveCount(14);
   await expect(cards.nth(13)).toHaveAttribute('data-testid', 'showcase-card-world-designer');

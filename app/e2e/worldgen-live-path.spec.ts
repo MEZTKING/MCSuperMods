@@ -520,6 +520,8 @@ test('Very easy: a world card draws, Make a world > Islands shows the Map tab an
 
   // A world card mounts a canvas with a picture drawn. -----------------------------------------
   const showcase = home.getByTestId('home-showcase');
+  // The world cards are behind Featured's Show all (a row shows only the cards that fit).
+  await showcase.getByTestId('gallery-show-all-featured').click();
   const islandsCard = showcase.getByTestId('showcase-card-world-islands');
   await islandsCard.getByTestId('showcase-picture-world-islands').hover();
   await expect(islandsCard.locator('canvas')).toHaveCount(1);

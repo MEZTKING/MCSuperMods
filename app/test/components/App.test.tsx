@@ -1980,6 +1980,8 @@ describe('App showcase (ADR 0118 D1, D10; B569)', () => {
     expect(within(showcase).getByTestId('gallery-group-featured')).toBeTruthy();
     expect(within(showcase).getAllByText('Featured').length).toBeGreaterThan(0);
     expect(within(showcase).getByTestId('showcase-card-wood-set')).toBeTruthy();
+    // A row shows only the cards that fit (ADR 0143 D2); later ones are behind Show all.
+    await user.click(within(showcase).getByTestId('gallery-show-all-featured'));
     expect(within(showcase).getByTestId('showcase-card-rules')).toBeTruthy();
     // The Rules card has See the example as its main button, no Make this.
     expect(within(showcase).queryByTestId('showcase-make-rules')).toBeNull();
@@ -1992,7 +1994,10 @@ describe('App showcase (ADR 0118 D1, D10; B569)', () => {
     const harness = await renderApp();
     const user = userEvent.setup();
     const gallery = await screen.findByTestId('home-gallery');
-    const games = within(gallery).getByTestId('gallery-group-games');
+    expect(within(gallery).getByTestId('gallery-group-games')).toBeTruthy();
+    // A row shows only the cards that fit (ADR 0143 D2): the deep card is behind Show all.
+    await user.click(within(gallery).getByTestId('gallery-show-all-games'));
+    const games = within(gallery).getByTestId('gallery-all-grid');
     const card = within(games)
       .getAllByTestId(/^gallery-make-flow-/)
       .at(-1);
@@ -2058,6 +2063,8 @@ describe('App showcase (ADR 0118 D1, D10; B569)', () => {
   it('See the example copies the Rules example into the open mod and shows its Rule book', async () => {
     const harness = await renderApp();
     const user = userEvent.setup();
+    // The Rules card is behind Featured's Show all (ADR 0143 D2).
+    await user.click(await screen.findByTestId('gallery-show-all-featured'));
     await user.click(await screen.findByTestId('showcase-example-rules'));
     await waitFor(() => expect(harness.session.snapshot.undoLabel).toMatch(/^Copy example /));
     await waitFor(() => {
@@ -2392,7 +2399,9 @@ describe('the Game and map Studio (ADR 0132 D1; B735)', () => {
     const harness = await renderApp();
     const user = userEvent.setup();
     const gallery = await screen.findByTestId('home-gallery');
-    const games = within(gallery).getByTestId('gallery-group-games');
+    // Spleef is behind the Games row's Show all (ADR 0143 D2).
+    await user.click(within(gallery).getByTestId('gallery-show-all-games'));
+    const games = within(gallery).getByTestId('gallery-all-grid');
     await user.click(within(games).getByTestId('gallery-make-starter-spleef'));
     const dialog = await screen.findByTestId('game-name-dialog');
     const field = within(dialog).getByTestId('game-name-field') as HTMLInputElement;
