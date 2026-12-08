@@ -118,6 +118,8 @@ test('minecraft textures: set up, change Stone, start a texture from Water still
   await picker.getByTestId('mc-texture-set-up').click();
   const settings = window.getByTestId('settings-dialog');
   await expect(settings).toBeVisible();
+  // Settings is a list of pages (ADR 0143 D18).
+  await settings.getByTestId('settings-page-vanilla-assets').click();
   await settings.getByTestId('settings-extract').click();
   await expect(settings.getByTestId('settings-status')).toContainText(
     `Vanilla assets for Minecraft ${version} are extracted`,

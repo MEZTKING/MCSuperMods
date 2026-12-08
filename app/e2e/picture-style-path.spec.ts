@@ -85,6 +85,8 @@ async function openMyStyle(window: Page): Promise<{ settings: Locator; section: 
   await toolbarMenu(window, 'toolbar-settings');
   const settings = window.getByTestId('settings-dialog');
   await expect(settings).toBeVisible();
+  // Settings is a list of pages (ADR 0143 D18).
+  await settings.getByTestId('settings-page-pictures').click();
   const section = settings.getByTestId('settings-my-style');
   await section.scrollIntoViewIfNeeded();
   await expect(section).toBeVisible();

@@ -220,6 +220,8 @@ test('launchers: Prism and CurseForge instances, extract from Prism, install pac
   await settings.getByTestId(`location-select-${PRISM_ID}`).click();
   await expect(settings.getByTestId(`location-select-${PRISM_ID}`)).toBeChecked();
   await expect(settings.getByTestId('settings-target-missing')).toHaveCount(0);
+  // Settings is a list of pages (ADR 0143 D18).
+  await settings.getByTestId('settings-page-vanilla-assets').click();
   const status = settings.getByTestId('settings-status');
   await expect(status).toContainText(`Client jar: Prism Launcher — ${version}`);
   const extract = settings.getByTestId('settings-extract');

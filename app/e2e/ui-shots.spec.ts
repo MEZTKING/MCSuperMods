@@ -560,6 +560,8 @@ test.describe('new install', () => {
           await toolbarMenu(window, 'toolbar-settings');
           await expect(dialog).toBeVisible();
         }
+        await dialog.getByTestId(`settings-page-${slug}`).click();
+        await window.mouse.move(2, 2);
         const title = dialog.getByRole('heading', { name: heading, exact: true }).first();
         await expect(title).toBeVisible({ timeout: 15_000 });
         await toTop(title);

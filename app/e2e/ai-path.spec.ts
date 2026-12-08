@@ -281,6 +281,8 @@ test('AI helper: build the ruby tools mod, apply, export, undo; Settings key sta
   await toolbarMenu(window, 'toolbar-settings');
   const settings = window.getByTestId('settings-dialog');
   await expect(settings).toBeVisible();
+  // Settings is a list of pages (ADR 0143 D18).
+  await settings.getByTestId('settings-page-ai-helper').click();
   await expect(settings.getByTestId('settings-ai-key-status')).toHaveText('Key set (…e2e!)');
   await expect(settings.getByTestId('settings-ai-privacy')).toBeVisible();
   await expect(settings.getByTestId('settings-ai-privacy')).not.toBeEmpty();

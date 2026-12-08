@@ -404,6 +404,8 @@ test('data pack: function, problem, load tag, recipe grid, rename, export, insta
   );
   await toolbarMenu(window, 'toolbar-settings');
   const settings = window.getByTestId('settings-dialog');
+  // Settings is a list of pages (ADR 0143 D18).
+  await settings.getByTestId('settings-page-world-backups').click();
   const backupsSection = settings.getByTestId('settings-world-backups');
   await expect(backupsSection.getByTestId('settings-backups-folder')).toHaveText(backupsDir);
   await expect(backupsSection.getByTestId('backup-group-0')).toContainText(WORLD);

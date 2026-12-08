@@ -168,6 +168,8 @@ test('upgrade: notice, report, Show me, before and after, move, undo, After movi
   await toolbarMenu(window, 'toolbar-settings');
   const settings = window.getByTestId('settings-dialog');
   await expect(settings).toBeVisible();
+  // Settings is a list of pages (ADR 0143 D18).
+  await settings.getByTestId('settings-page-updates').click();
   const testVersions = settings.getByTestId('settings-test-versions');
   await expect(testVersions).not.toBeChecked();
   await testVersions.check();

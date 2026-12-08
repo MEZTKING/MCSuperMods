@@ -203,6 +203,7 @@ test('app plugin: add from a file, command, Studio, sections, live view, fix, th
 
   // 6. Its theme in Settings > Looks.
   let plugins = await openPluginSettings(window);
+  await window.getByTestId('settings-page-looks').click();
   const sunrise = window.getByTestId(`settings-looks-theme-${WELCOME}.sunrise`);
   await sunrise.check();
   await expect(sunrise).toBeChecked();
@@ -217,6 +218,7 @@ test('app plugin: add from a file, command, Studio, sections, live view, fix, th
   expect(['#fdf6ec', '#1d1712']).toContain(background);
 
   // 7. Off for this mod: its commands leave the palette.
+  await window.getByTestId('settings-page-plugins').click();
   const offForMod = plugins.getByTestId(`plugin-${WELCOME}-off-for-mod`);
   // Checked once the plugin is stopped for this mod (the box follows the saved state).
   await offForMod.click();
@@ -239,6 +241,7 @@ test('app plugin: add from a file, command, Studio, sections, live view, fix, th
   await expect(plugins.getByTestId(`plugin-${STAMP}`)).toBeVisible();
   // Its theme went with it: MCSuperMods' own look, and Looks says why.
   await expect(window.locator('html')).not.toHaveAttribute('data-theme', /.+/);
+  await window.getByTestId('settings-page-looks').click();
   await expect(window.getByTestId('settings-looks-missing')).toContainText('is not available now');
   await closeSettings(window);
   await expect(window.getByTestId(`element-row-${WELCOME_ID}`)).toBeVisible();

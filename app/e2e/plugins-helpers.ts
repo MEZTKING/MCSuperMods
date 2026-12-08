@@ -51,6 +51,8 @@ export async function openPluginSettings(window: Page): Promise<Locator> {
   await toolbarMenu(window, 'toolbar-settings');
   const settings = window.getByTestId('settings-dialog');
   await expect(settings).toBeVisible();
+  // Settings is a list of pages (ADR 0143 D18).
+  await settings.getByTestId('settings-page-plugins').click();
   const section = settings.getByTestId('settings-plugins');
   await section.scrollIntoViewIfNeeded();
   await expect(section.getByTestId('plugins-page')).toBeVisible();

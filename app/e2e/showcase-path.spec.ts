@@ -326,6 +326,8 @@ test('showcase: the cards on Home, one clip at a time, reduced motion, the setti
   await toolbarMenu(window, 'toolbar-settings');
   const settings = window.getByTestId('settings-dialog');
   await expect(settings).toBeVisible();
+  // Settings is a list of pages (ADR 0143 D18).
+  await settings.getByTestId('settings-page-showcase').click();
   const setting = settings.getByTestId('settings-showcase-clips');
   await expect(setting).toBeChecked();
   await setting.uncheck();
