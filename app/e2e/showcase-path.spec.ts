@@ -3,7 +3,8 @@
  * Home and in the New project dialog.
  *
  * 1. Under SwiftShader WebGL, a brand-new install (`MSM_E2E_NEW_INSTALL`): Very easy's Home with
- *    no mod shows the cards (the ten, then the world cards). Each world card's still is its land
+ *    no mod shows the cards (the ten, then the world cards): its Featured row the whole cards that
+ *    fit, its Show all every card. Each world card's still is its land
  *    (ADR 0128 D3), never one grey colour, and each world card hovered draws its land with the
  *    still taken away. Hovering a card mounts exactly one canvas, in that card, and
  *    its picture has more than one colour (WebGL `readPixels`, as `tryit-path` reads it);
@@ -94,6 +95,12 @@ async function veryEasyHome(window: Page): Promise<Locator> {
   const home = window.getByTestId('home');
   await expect(home).toBeVisible();
   return home;
+}
+
+/** Featured's Show all on Home: every card in a grid (its row shows only the whole cards that fit). */
+async function showAllFeatured(showcase: Locator): Promise<void> {
+  await showcase.getByTestId('gallery-show-all-featured').click();
+  await expect(showcase.getByTestId('gallery-all')).toBeVisible();
 }
 
 /** The showcase's cards in `scope`. */
@@ -229,6 +236,15 @@ test('showcase: the cards on Home, one clip at a time, reduced motion, the setti
   await expect(showcase).toBeVisible();
   await expect(showcase.getByRole('heading', { name: /^Featured/ })).toBeVisible();
   const cards = cardsIn(showcase);
+  // The Featured row shows only whole cards, in the plan's order (ADR 0143 D2) ...
+  await expect.poll(() => cards.count()).toBeGreaterThan(1);
+  const inRow = await cards.count();
+  expect(inRow).toBeLessThan(CARD_IDS.length);
+  for (const [index, id] of CARD_IDS.slice(0, inRow).entries()) {
+    await expect(cards.nth(index)).toHaveAttribute('data-testid', `showcase-card-${id}`);
+  }
+  // ... and its Show all has every card.
+  await showAllFeatured(showcase);
   await expect(cards).toHaveCount(CARD_IDS.length);
   for (const [index, id] of CARD_IDS.entries()) {
     await expect(cards.nth(index)).toHaveAttribute('data-testid', `showcase-card-${id}`);
@@ -279,6 +295,7 @@ test('showcase: the cards on Home, one clip at a time, reduced motion, the setti
   await expect(showcase.locator('canvas')).toHaveCount(1);
   await expect.poll(() => pictureColours(mobCard), { timeout: 20_000 }).toBeGreaterThan(1);
   await home.getByTestId('gallery-chip-featured').click();
+  await showAllFeatured(showcase);
 
   // Reduced motion: stills and no canvas, hovered or not, until a play button is pressed. ------
   await window.emulateMedia({ reducedMotion: 'reduce' });
@@ -362,6 +379,7 @@ test('showcase without WebGL: drawn stills, sentences, the line, and Make this s
   const showcase = home.getByTestId('home-showcase');
   await expect(showcase).toBeVisible();
   const cards = cardsIn(showcase);
+  await showAllFeatured(showcase);
   await expect(cards).toHaveCount(CARD_IDS.length);
   for (const id of CARD_IDS) {
     const card = showcase.getByTestId(`showcase-card-${id}`);

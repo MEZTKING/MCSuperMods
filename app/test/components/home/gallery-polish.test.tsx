@@ -11,6 +11,7 @@
 import type { ProjectStarter, Target } from '@msm/plugin-api';
 import { libraryExamples, libraryStarters } from '@msm/plugin-library';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { type ReactNode, useEffect } from 'react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { forbiddenIn } from '../../../src/renderer/src/components/ai/ai-words';
@@ -31,12 +32,6 @@ import {
 } from '../../../src/renderer/src/components/home/gallery/HomeGallery';
 import { MoreIdeas } from '../../../src/renderer/src/components/home/MoreIdeas';
 import type { IdeasEnvironment } from '../../../src/renderer/src/ideas/IdeaList';
-import {
-  IDEA_ROW_AHEAD,
-  IDEA_ROW_FIRST,
-  IDEA_STEP,
-  ideasRowWindow,
-} from '../../../src/renderer/src/ideas/idea-seeds';
 import { clearIdeas } from '../../../src/renderer/src/ideas/ideas';
 import { builtInPlugins } from '../../../src/renderer/src/plugins/built-in';
 import type { ClipViewProps } from '../../../src/renderer/src/showcase/ClipView';
@@ -151,7 +146,7 @@ function gallery(extra: Partial<HomeGalleryProps> = {}) {
 }
 
 describe('the cards read FLOW_CARDS', () => {
-  it('names the flow card’s example on every card, See the example on every vehicle', () => {
+  it('names the flow card’s example on every card, See the example on every vehicle', async () => {
     for (const card of allCards) {
       // Games and maps' lead card shows its first type's picture and has no example (B735).
       if (card.lead !== undefined) continue;
@@ -164,6 +159,8 @@ describe('the cards read FLOW_CARDS', () => {
     gallery({ webgl: false });
     const vehicles = groups.find((group) => group.id === 'vehicles');
     expect(vehicles?.cards.length).toBeGreaterThan(1);
+    // Every vehicle, past the row's whole cards too: in its Show all.
+    await userEvent.setup().click(screen.getByTestId('gallery-show-all-vehicles'));
     for (const card of vehicles?.cards ?? []) {
       const button = screen.getByTestId(`gallery-example-${card.id}`);
       expect(button.getAttribute('aria-label')).toBe(`See the example: ${card.title}`);
@@ -176,13 +173,20 @@ describe('the cards read FLOW_CARDS', () => {
     // Night greeting (rules) has no pictures of its own; the pet's frost wolf has.
     const plain = allCards.find((card) => card.starterId === 'game-rule') as GalleryCard;
     const pictured = allCards.find((card) => card.starterId === 'pet') as GalleryCard;
+    const user = userEvent.setup();
+    // Each in its group's Show all, as a card past a row's whole cards is not drawn in the row.
+    await user.click(screen.getByTestId(`gallery-show-all-${pictured.group}`));
     await waitFor(
-      () => {
-        expect(screen.getByTestId(`gallery-picture-${plain.id}`).dataset.picture).toBe('look');
+      () =>
         expect(screen.getByTestId(`gallery-picture-${pictured.id}`).dataset.picture).toBe(
           'example',
-        );
-      },
+        ),
+      { timeout: 30_000 },
+    );
+    await user.click(screen.getByTestId('gallery-back'));
+    await user.click(screen.getByTestId(`gallery-show-all-${plain.group}`));
+    await waitFor(
+      () => expect(screen.getByTestId(`gallery-picture-${plain.id}`).dataset.picture).toBe('look'),
       { timeout: 30_000 },
     );
     // The look is drawn once the example is found to have no pictures (ADR 0143 D8's checks
@@ -274,23 +278,15 @@ describe('More ideas as the last row', () => {
     isKnownKind: (kind: string) => theRegistry().get(kind) !== undefined,
     rules: true,
   };
-  /** A row and a grid the test scrolls. */
+  /** The list's view: 1,258 pixels wide, five whole cards a row (ADR 0143 D1). */
   function views() {
-    let row: ((view: { left: number; width: number }) => void) | null = null;
     const env: IdeasEnvironment = {
       watchView(_element, listener) {
-        listener({ top: 0, height: 900, width: 1200 });
+        listener({ top: 0, height: 900, width: 1258 });
         return () => {};
       },
-      watchRow(_element, listener) {
-        row = listener;
-        listener({ left: 0, width: 1200 });
-        return () => {
-          row = null;
-        };
-      },
     };
-    return { env, scroll: (left: number) => act(() => row?.({ left, width: 1200 })) };
+    return { env };
   }
   function withIdeas(onShuffle = vi.fn()) {
     const scroller = views();
@@ -315,9 +311,9 @@ describe('More ideas as the last row', () => {
     return scroller;
   }
 
-  it('is the last row, with Shuffle, loading more as it scrolls sideways', async () => {
+  it('is the last row, with Shuffle, one row of whole cards', async () => {
     const onShuffle = vi.fn();
-    const scroller = withIdeas(onShuffle);
+    withIdeas(onShuffle);
     const gallerySections = screen
       .getByTestId('home-gallery')
       .querySelectorAll('[data-testid^="gallery-group-"]');
@@ -332,13 +328,10 @@ describe('More ideas as the last row', () => {
     const list = await row.findByTestId('ideas-list');
     expect(list.dataset.layout).toBe('row');
     expect(await row.findByTestId('idea-card-0')).toBeTruthy();
-    expect(row.queryByTestId('idea-card-40')).toBeNull();
-    scroller.scroll(40 * IDEA_STEP);
-    expect(row.getByTestId('idea-card-40')).toBeTruthy();
-    expect(row.queryByTestId('idea-card-0')).toBeNull();
-    await waitFor(() =>
-      expect(row.getByTestId('ideas-status').textContent).toMatch(/more ideas to the right/),
-    );
+    // As many whole cards as the row holds, and no more: no sideways scroll (ADR 0143 D2).
+    expect(row.getByTestId('idea-card-4')).toBeTruthy();
+    expect(row.queryByTestId('idea-card-5')).toBeNull();
+    expect(list.className).not.toMatch(/overflow-x/);
     // A chip jumps to it.
     expect(screen.getByTestId(`gallery-chip-${IDEAS_GROUP}`).textContent).toBe('More ideas');
   });
@@ -371,18 +364,6 @@ describe('More ideas as the last row', () => {
 });
 
 describe('pure parts', () => {
-  it('grows the ideas row as it scrolls and mounts only the cards near the view', () => {
-    const start = ideasRowWindow({ left: 0, width: 1000 }, IDEA_ROW_FIRST);
-    expect(start.first).toBe(0);
-    expect(start.count).toBeGreaterThanOrEqual(IDEA_ROW_FIRST);
-    const far = ideasRowWindow({ left: 100 * IDEA_STEP, width: 1000 }, start.count);
-    expect(far.first).toBeGreaterThan(90);
-    expect(far.last - far.first).toBeLessThan(12);
-    expect(far.count).toBe(far.last + 1 + IDEA_ROW_AHEAD);
-    // Never shrinks.
-    expect(ideasRowWindow({ left: 0, width: 1000 }, far.count).count).toBe(far.count);
-  });
-
   it('gives the one clip to the newest ask over a card playing by itself', () => {
     const claims = new Map<string, DatedClaim>([
       ['featured', { id: 'a', by: 'self', at: 1 }],

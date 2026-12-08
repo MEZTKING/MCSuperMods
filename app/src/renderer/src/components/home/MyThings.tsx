@@ -240,7 +240,7 @@ export function LookCards(props: {
   const opened = cards.find((card) => card.key === open);
   return (
     <section aria-labelledby="home-looks-heading" className="flex flex-col gap-2">
-      <h2 id="home-looks-heading" className="font-semibold text-base">
+      <h2 id="home-looks-heading" className="font-semibold text-xl">
         Particles and sounds
       </h2>
       <ul
@@ -299,7 +299,7 @@ export function MyThings(props: MyThingsProps) {
   return (
     <>
       <section aria-labelledby="home-things-heading" className="flex flex-col gap-2">
-        <h2 id="home-things-heading" className="font-semibold text-base">
+        <h2 id="home-things-heading" className="font-semibold text-xl">
           My things
         </h2>
         {props.cards.length === 0 ? (

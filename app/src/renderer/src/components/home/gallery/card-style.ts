@@ -15,36 +15,46 @@
  */
 export const STORE_CARD_WIDTH = 242;
 // The border, the picture box, the words and the actions in the app's 14-pixel rem (their line
-// heights are set by the classes, not the font), as `home-gallery-path` measures it: 286.75 since
-// the type scale and the 32-pixel buttons (B1052, measured on a gallery card of the built app
-// under xvfb; 272.25 before).
-export const STORE_CARD_HEIGHT = 286.75;
+// heights are set by the classes, not the font), as `home-gallery-path` measures it: 302.5 since
+// the card anatomy of ADR 0143 D5 (B1055: a two-line `text-lg` title, a `text-sm` sentence, no
+// kicker; measured on a gallery card of the built app under xvfb; 286.75 after B1052's type
+// scale, 272.25 before).
+export const STORE_CARD_HEIGHT = 302.5;
 /** The gap between cards (`gap-[12px]` in the rows and grids). */
 export const STORE_CARD_GAP = 12;
 
 /** The card's frame. */
 export const storeCardClass =
-  'group/card flex min-w-0 snap-start flex-col overflow-hidden rounded-lg border border-border bg-panel ' +
+  'group/card flex min-w-0 flex-col overflow-hidden rounded-card border border-border bg-panel ' +
   'transition-[border-color,transform] duration-150 hover:-translate-y-0.5 hover:border-accent ' +
   'focus-within:border-accent motion-reduce:transition-none motion-reduce:hover:translate-y-0';
 
 /** The picture's box: 16:10, no border radius of its own (the card clips it). */
 export const storePictureClass = 'relative block aspect-[16/10] w-full overflow-hidden bg-bg';
 
-/** The words and actions under the picture. */
-export const storeBodyClass = 'flex flex-1 flex-col gap-1 px-3 pt-2.5 pb-3';
+/** The words and actions under the picture (12 pixels round them, ADR 0143 D10). */
+export const storeBodyClass = 'flex flex-1 flex-col gap-1 p-3';
 
-/** The small group tag above the title, in sentence case (ADR 0143 D3). */
+/**
+ * The kicker above the title, in sentence case (ADR 0143 D3, D5): the card's own group, only
+ * where cards of several groups share one heading (Featured and its Show all).
+ */
 export const storeTagClass = 'font-semibold text-muted text-xs';
 
-/** The title. */
-export const storeTitleClass = 'truncate font-semibold text-sm';
+/**
+ * The title (ADR 0143 D5): `text-lg`, up to two lines and never cut; the two lines' space is kept
+ * so every card has one height (More ideas places its cards by {@link STORE_CARD_HEIGHT}).
+ */
+export const storeTitleClass = 'line-clamp-2 min-h-[2lh] break-words font-semibold text-lg';
 
-/** The sentence: two lines kept, so cards in a row line up. */
-export const storeSentenceClass = 'line-clamp-2 min-h-[2lh] text-muted text-xs';
+/**
+ * The sentence (ADR 0143 D5, D23): `text-sm`, two lines kept so cards in a row line up; the
+ * sentences are written to fit (`card-sentences.test.ts`).
+ */
+export const storeSentenceClass = 'line-clamp-2 min-h-[2lh] text-muted text-sm';
 
-/** The actions row. */
-export const storeActionsClass = 'mt-auto flex flex-wrap gap-1.5 pt-2';
+/** The actions row: one primary and at most one secondary, at the bottom (ADR 0143 D7). */
+export const storeActionsClass = 'mt-auto flex flex-wrap gap-2 pt-3';
 
 /**
  * The primary action (**Make this**) and the secondary one (**See the example**): the app's own
@@ -52,14 +62,18 @@ export const storeActionsClass = 'mt-auto flex flex-wrap gap-1.5 pt-2';
  */
 export { primaryButtonClass, secondaryButtonClass } from '../../ui/Button';
 
-/** A row of cards: one sideways-scrolling line that snaps to cards and shows part of the next. */
-export const railClass =
-  'm-0 grid list-none auto-cols-[242px] grid-flow-col gap-[12px] overflow-x-auto scroll-smooth p-0 pt-1 pb-2 ' +
-  'snap-x snap-mandatory [scrollbar-width:thin] motion-reduce:scroll-auto';
-
-/** A whole group as a grid (Show all). */
+/**
+ * A grid of cards that fills its box (the Game and map Studio's catalogue). Home's rows and Show
+ * all use the whole-card grid instead (`components/ui/CardGrid.tsx`, ADR 0143 D2).
+ */
 export const gridClass =
   'm-0 grid list-none grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-[12px] p-0';
+
+/** A row's or a section's heading on Home (ADR 0143 D3: `text-xl`). */
+export const rowHeadingClass = 'font-semibold text-xl';
+
+/** The count beside a row's heading. */
+export const rowCountClass = 'ml-2 font-normal text-muted text-sm';
 
 /** The picture of a card, drawn pixel for pixel. */
 export const pixelImageClass = 'block size-full object-cover [image-rendering:pixelated]';

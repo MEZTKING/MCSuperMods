@@ -23,7 +23,6 @@ import {
   CARD_STILL,
   checkScreen,
   drawScreen,
-  KNOWN_SAME_PICTURE,
   nodeCodec,
   nodeDecodeUrl,
   ROW_SPAN,
@@ -73,10 +72,6 @@ describe('card pictures are distinct on every screen (ADR 0143 D8)', () => {
     const lines = await breachesOf(twin);
     expect(lines.some((line) => line.startsWith('P2') && line.includes('flow-twin'))).toBe(true);
   }, 120_000);
-
-  it('names the one card left to B1055: the Game and map Studio lead shows Lifesteal’s picture', () => {
-    expect(KNOWN_SAME_PICTURE).toEqual(['lead-game-hub']);
-  });
 });
 
 describe('the run-time fallback (ADR 0143 D8 P2)', () => {

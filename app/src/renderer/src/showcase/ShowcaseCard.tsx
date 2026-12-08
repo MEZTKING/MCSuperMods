@@ -1,7 +1,8 @@
 /**
  * One showcase card (ADR 0118 D1, D9–D11; B568): the picture (a live clip or a still) with the
- * **Preview** tag and a Play or Pause chip, the title, the sentence, **Make this** and **See
- * the example**. The Rules card has no flow, so **See the example** is its main button.
+ * **Preview** tag and a Play or Pause mark (ADR 0143 D7, `CardBadges.tsx`), the title, the
+ * sentence, **Make this** and **See the example**. The Rules card has no flow, so **See the
+ * example** is its main button.
  *
  * The picture is a button named "Clip: <title>": a click, Space or Enter plays or pauses it.
  * Without WebGL it is a plain picture with the line "This computer cannot show moving pictures
@@ -17,8 +18,8 @@
  * @packageDocumentation
  */
 
-import { Pause, Play } from 'lucide-react';
 import type { ButtonHTMLAttributes, FocusEvent, ReactNode, Ref } from 'react';
+import { PlayBadge, PreviewTag } from '../components/home/gallery/CardBadges';
 import {
   pixelImageClass,
   primaryButtonClass,
@@ -62,7 +63,7 @@ export interface ShowcaseCardProps {
    * button); `plain` (the default) as in New project and the Examples gallery.
    */
   readonly look?: 'plain' | 'store';
-  /** The small tag above the title in the store look ("Featured"). */
+  /** The kicker above the title in the store look: the card's own group ("Blocks"). */
   readonly tag?: string;
 }
 
@@ -99,15 +100,8 @@ export function ShowcaseCard(props: ShowcaseCardProps) {
           data-testid={`showcase-still-${clip.id}`}
         />
       )}
-      <span className="pointer-events-none absolute top-1 left-1 rounded bg-black/70 px-1 py-0.5 font-medium text-xs text-white">
-        Preview
-      </span>
-      {webgl && (
-        <span className="pointer-events-none absolute top-1 right-1 inline-flex items-center gap-0.5 rounded bg-black/70 px-1 py-0.5 text-xs text-white">
-          {playing ? <Pause aria-hidden size={10} /> : <Play aria-hidden size={10} />}
-          {playing ? 'Pause' : 'Play'}
-        </span>
-      )}
+      <PreviewTag />
+      {webgl && <PlayBadge playing={playing} />}
     </>
   );
   const pictureClass = store
@@ -159,7 +153,7 @@ export function ShowcaseCard(props: ShowcaseCardProps) {
       type="button"
       aria-label={name}
       aria-pressed={playing}
-      className={`${pictureClass} cursor-pointer focus-visible:outline-2 focus-visible:outline-accent`}
+      className={`${pictureClass} cursor-pointer focus-visible:-outline-offset-2`}
       data-testid={`showcase-picture-${clip.id}`}
       onClick={() => props.onTogglePlay?.()}
     >
@@ -192,7 +186,9 @@ export function ShowcaseCard(props: ShowcaseCardProps) {
           <h3 className={storeTitleClass} title={clip.title}>
             {clip.title}
           </h3>
-          <p className={storeSentenceClass}>{clip.sentence}</p>
+          <p className={storeSentenceClass} title={clip.sentence}>
+            {clip.sentence}
+          </p>
           <div className={storeActionsClass}>
             {makeButton}
             {exampleButton}
@@ -204,7 +200,7 @@ export function ShowcaseCard(props: ShowcaseCardProps) {
   return (
     <li
       ref={props.cardRef}
-      className="flex w-64 shrink-0 flex-col gap-1.5 rounded-md border border-border bg-panel p-2"
+      className="group/card flex w-64 shrink-0 flex-col gap-1.5 rounded-md border border-border bg-panel p-2"
       data-testid={`showcase-card-${clip.id}`}
       data-showcase-card={clip.id}
       onFocus={() => props.onFocusChange?.(true)}

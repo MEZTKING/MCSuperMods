@@ -38,6 +38,8 @@ import {
 } from '../../../src/renderer/src/components/home/gallery/card-picture';
 import { exampleForStarter } from '../../../src/renderer/src/components/home/gallery/flow-examples';
 import {
+  GAME_HUB_LEAD_ID,
+  GAME_HUB_LEAD_LOOK,
   galleryGroups,
   starterAsExample,
 } from '../../../src/renderer/src/components/home/gallery/gallery-model';
@@ -212,7 +214,11 @@ export function screens(input: ScreensInput): Screen[] {
       cards: group.cards.map((card) => ({
         id: card.id,
         label: card.title,
-        source: cardSource(byId.get(card.starterId), card.starterId, card.exampleId, examples),
+        // Open the Game and map Studio shows a look of its own (`gallery-model.ts`).
+        source:
+          card.id === GAME_HUB_LEAD_ID
+            ? ({ type: 'look', look: GAME_HUB_LEAD_LOOK } as const)
+            : cardSource(byId.get(card.starterId), card.starterId, card.exampleId, examples),
       })),
     });
   }
@@ -446,14 +452,6 @@ export const PIXEL_DIFFERS = 0.02;
 /** Whether the recipe table says Blockloom draws a recipe (`artRecipeInfo(id).drawn`). */
 export type ArtLookCheck = (recipe: ArtRecipeId) => boolean;
 
-/**
- * Cards left out of the checks, with why: **Open the Game and map Studio** shows the picture of
- * its row's first game type by design (`gallery-model.ts`' `gameHubLeadCard`), so it is
- * Lifesteal's still; giving it a look of its own is `gallery-model.ts`' and `HomeGallery.tsx`'
- * (B1055).
- */
-export const KNOWN_SAME_PICTURE: readonly string[] = ['lead-game-hub'];
-
 /** One breach of P2, P3 or P5. */
 export interface Breach {
   readonly rule: 'P2' | 'P3' | 'P5';
@@ -535,8 +533,7 @@ export function checkScreen(
   drawn: ArtLookCheck,
 ): Breach[] {
   const breaches: Breach[] = [];
-  const kept = rows.map((row) => row.filter((card) => !KNOWN_SAME_PICTURE.includes(card.card.id)));
-  const cards = kept.flat();
+  const cards = rows.flat();
   const looks = (card: DrawnCard): CardPicture[] =>
     card.candidates.filter((one) => one.source === 'look');
   // P5.
@@ -573,7 +570,7 @@ export function checkScreen(
     }
   }
   // P2: the same lead slot in one row (any run of `span` cards), shown or a look.
-  for (const row of kept) {
+  for (const row of rows) {
     for (let i = 0; i < row.length; i += 1) {
       for (let j = i + 1; j < Math.min(row.length, i + span); j += 1) {
         const a = row[i] as DrawnCard;

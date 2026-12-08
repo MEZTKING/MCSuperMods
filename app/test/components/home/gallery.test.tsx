@@ -38,6 +38,7 @@ import {
 } from '../../../src/renderer/src/components/home/gallery/HomeGallery';
 import { Home, type HomeProps } from '../../../src/renderer/src/components/home/Home';
 import { shownTiles } from '../../../src/renderer/src/components/home/tiles';
+import { columnFor } from '../../../src/renderer/src/components/ui/layout';
 import { GAME_TYPES } from '../../../src/renderer/src/gamehub/catalogue-model';
 import type { StillCodec } from '../../../src/renderer/src/showcase/drawn-still';
 import { SHOWCASES, showcasesFor } from '../../../src/renderer/src/showcase/showcases';
@@ -267,9 +268,14 @@ describe('the gallery', () => {
     for (const clip of showcasesFor(TARGET, libraryExamples)) {
       expect(within(row).getByTestId(`showcase-card-${clip.id}`)).toBeTruthy();
     }
+    // One row of whole cards: as many as the window's page column holds (ADR 0143 D2).
+    const perRow = columnFor(window.innerWidth).cards;
     for (const group of groupsOn(TARGET)) {
       const list = screen.getByTestId(`gallery-row-${group.id}`);
-      expect(within(list).getAllByRole('listitem')).toHaveLength(group.cards.length);
+      expect(list.getAttribute('role')).toBe('list');
+      expect(within(list).getAllByRole('listitem')).toHaveLength(
+        Math.min(group.cards.length, perRow),
+      );
     }
     const chips = screen.getByRole('toolbar', { name: 'Jump to a group' });
     expect(within(chips).getAllByRole('button')[0]?.textContent).toBe('Featured');
@@ -332,13 +338,20 @@ describe('the gallery', () => {
     const { props } = gallery();
     const user = userEvent.setup();
     const groups = groupsOn(TARGET);
-    const deep = groups.at(-2)?.cards.at(-1);
-    if (deep === undefined) throw new Error('no card');
+    const group = groups.at(-2);
+    const deep = group?.cards.at(-1);
+    if (group === undefined || deep === undefined) throw new Error('no card');
+    // Past the row's whole cards: in its Show all.
+    expect(screen.queryByTestId(`gallery-make-${deep.id}`)).toBeNull();
+    await user.click(screen.getByTestId(`gallery-show-all-${group.id}`));
     const make = screen.getByTestId(`gallery-make-${deep.id}`);
     expect(make.getAttribute('aria-label')).toBe(`Make this: ${deep.title}`);
     await user.click(make);
     expect(props.onMake).toHaveBeenCalledWith(deep);
-    const withExample = groups.flatMap((group) => group.cards).find((card) => card.exampleId);
+    await user.click(screen.getByTestId('gallery-back'));
+    const withExample = groups
+      .flatMap((one) => one.cards.slice(0, 3))
+      .find((card) => card.exampleId);
     if (withExample === undefined) throw new Error('no card with an example');
     await user.click(screen.getByTestId(`gallery-example-${withExample.id}`));
     expect(props.onSeeExample).toHaveBeenCalledWith(withExample);

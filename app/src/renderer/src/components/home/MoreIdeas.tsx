@@ -6,9 +6,9 @@
  * at once where there is none).
  *
  * Two looks: `grid` (the default), the endless grid; `row` (ADR 0129 D5, layout A), Home's last
- * gallery row, the same cards in one line that keeps loading as it scrolls sideways, with the
- * gallery's **Show all** in its header (`headerEnd`) opening the grid. While the list's chunk
- * loads, the row shows skeleton cards of the cards' size, so nothing moves when they come.
+ * gallery row, the first cards in one row of whole cards (ADR 0143 D2), with the gallery's
+ * **Show all** in its header (`headerEnd`) opening the grid. While the list's chunk loads, the
+ * row shows skeleton cards of the cards' size, so nothing moves when they come.
  *
  * Test ids: `more-ideas`, `more-ideas-shuffle`, `more-ideas-loading`, and the list's
  * (`IdeaList.tsx`).
@@ -21,6 +21,8 @@ import { lazy, type ReactNode, Suspense, useEffect, useId, useRef, useState } fr
 import type { IdeaListProps } from '../../ideas/IdeaList';
 import { IDEA_CARD_HEIGHT, IDEA_CARD_WIDTH, IDEA_GAP } from '../../ideas/idea-seeds';
 import { Button } from '../ui/Button';
+import { usePageColumn } from '../ui/PageColumn';
+import { rowHeadingClass } from './gallery/card-style';
 
 const LazyIdeaList = lazy(() => import('../../ideas/IdeaList'));
 
@@ -44,17 +46,18 @@ export interface MoreIdeasProps extends Omit<IdeaListProps, 'layout'> {
 
 /** Skeleton cards of the row's size while its list loads (no layout shift). */
 function RowSkeleton() {
+  const cards = usePageColumn()?.cards ?? 7;
   return (
     <div
       aria-hidden
-      className="flex overflow-hidden pt-1 pb-2"
-      style={{ gap: IDEA_GAP, height: IDEA_CARD_HEIGHT + 12 }}
+      className="flex overflow-hidden"
+      style={{ gap: IDEA_GAP, height: IDEA_CARD_HEIGHT }}
       data-testid="more-ideas-loading"
     >
-      {[0, 1, 2, 3, 4, 5, 6].map((index) => (
+      {Array.from({ length: cards }, (_, index) => index).map((index) => (
         <span
           key={index}
-          className="block shrink-0 animate-pulse rounded-lg border border-border bg-border/30 motion-reduce:animate-none"
+          className="block shrink-0 animate-pulse rounded-card border border-border bg-border/30 motion-reduce:animate-none"
           style={{ width: IDEA_CARD_WIDTH, height: IDEA_CARD_HEIGHT }}
         />
       ))}
@@ -91,11 +94,11 @@ export function MoreIdeas(props: MoreIdeasProps) {
       ref={section}
       id="home-more-ideas"
       aria-labelledby={headingId}
-      className="flex w-full flex-col gap-2"
+      className="flex w-full flex-col gap-3"
       data-testid="more-ideas"
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <h2 id={headingId} className="font-semibold text-base">
+      <div className="flex flex-wrap items-baseline gap-2">
+        <h2 id={headingId} className={rowHeadingClass}>
           {MORE_IDEAS}
         </h2>
         <Button
@@ -113,7 +116,7 @@ export function MoreIdeas(props: MoreIdeasProps) {
           <span className="ml-auto">{headerEnd}</span>
         )}
       </div>
-      <p className="text-muted text-sm">
+      <p className="-mt-1 text-muted text-sm">
         Mods you could make, one after another. Make this starts a new mod from that idea.
       </p>
       {row ? (

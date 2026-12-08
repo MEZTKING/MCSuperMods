@@ -17145,3 +17145,26 @@ The preview engine lays the same block on 97.5 to 100 % of those floors. Over a 
 - The Function editor filling the height (D19): `ElementForm` and `FunctionEditor` (B1064) need a flex chain down from `editor-studio`.
 - B1066: the dock's note `dock-preview-in-centre` (App.tsx) still says "Use Preview in the editor's header"; it should say **Show preview**, or go with the dock's Preview tab while the pane shows.
 - B1062: labels changed: **Hide preview**, **Show preview**, **Ask about this**, the empty preview's sentence; the note as written now under Name's More options.
+## 2026-12-07 — executor — b1055 Home: the column, rows, cards, badges and tiles
+
+**What**
+- Home (with and without a mod) sits in the page column (`PageColumn`, ADR 0143 D1): 1,766 pixels and 7 cards at 1,920, 2,274 and 9 at 2,560 (checked in `home-gallery-path` at 900, 1,280, 1,920 and 2,560).
+- Every gallery row, Featured and More ideas is a one-row `CardGrid` (D2, D24): whole cards only, no sideways scroll, no side buttons, one Tab stop with a roving focus. `Rail` is gone from `gallery/Rail.tsx` (only `onCardArrows` is left, for the Catalogue, B1056's file); `railClass` and the snap are gone. More ideas' row no longer scrolls or loads sideways (`ideasRowWindow`, `IDEA_STEP` and the row watcher removed); its Show all is the endless grid as before.
+- Show all N sits at the column's right edge on the heading's baseline, 24 pixels high. Group chips are compact (28 pixels, `border-strong`, `on-accent` when current).
+- Card anatomy (D5): the kicker only on Featured's cards (the card's own group, `showcaseKicker`); titles `text-lg` on two lines, never cut; sentences `text-sm` on two lines with the whole sentence as the title. New `gallery/CardBadges.tsx`: the Preview tag and the round Play or Pause mark (D7) on Showcase cards, gallery cards with clips and idea cards. `STORE_CARD_HEIGHT` re-measured at 302.5.
+- Make tiles (Home with a mod) are picture cards (D25): the still of each tile's first flow look, sentence-case group headings, groups of one tile share a row.
+- The Game and map Studio's lead card has its own look (`GAME_HUB_LEAD_LOOK`, a trapdoor in teal and yellow) and no example still; `KNOWN_SAME_PICTURE` is gone from `card-pictures-model.ts` and its test.
+- Five app-owned sentences shortened to fit two lines (the lead card, the resource, combined and recipe packs, the custom biome). New `app/test/components/home/card-sentences.test.ts` holds app-owned sentences to 65 characters and lists the tiles and library sentences still too long.
+- e2e: `home-gallery-path` (layout at four widths, roving focus, the deep card through Show all), `home-ideas-path` (the row has whole cards, no sideways scroll), `showcase-path` (Featured's row shows whole cards in order, its Show all every card). Pictures in `docs/reference/ui-polish/B1055/` (before and after at 2,560 dark, home-top light, and home-top at Automatic, 2,327 CSS pixels and 8 cards).
+- Checks, before to after (both sizes, both looks): home-top cutCards and sidewaysScroll 1–2 to 0, smallTargets 1–2 to 0, focus walk 150 stops truncated to 51 not truncated; home-rows cutCards and sidewaysScroll 0–4 to 0, smallTargets 2–4 to 0; home-show-all 0 to 0 (focus 67 to 17 stops); home-with-mod: Home itself 0, the 6 or 8 small targets and 2 or 8 cut texts are the toolbar's play chip (B1060) and the element list (B1066). First paint 5,721,426 to 5,721,812 bytes (+386) on the first base; on the tip a437edff 5,722,657 to 5,722,661.
+
+**Decisions**
+- The lead card's look is a trapdoor: a crossbow failed P3 against the prison and boat cards.
+- The window clamps to a small X screen: `home-gallery-path` asserts 7 and 9 cards only when the window really is 1,920 or 2,560 wide (it is under `-screen 0 2600x1500x24`).
+- Make tiles' sentences are not shortened here: search indexes them and its golden queries are B1062's.
+
+**Next**
+- `e2e/world-designer-2-path.spec.ts` expects 14 cards in the Featured row (card 14 is now behind Show all) and `e2e/worldgen-live-path.spec.ts` hovers the islands card in the row: both need `gallery-show-all-featured` first (their owners; not run here).
+- `app/test/components/App.test.tsx` (not this brief's file) fails four tests that look for cards past a row's first three in jsdom (`showcase-card-rules`, `showcase-example-rules`, a Games row's `gallery-make-flow-*`, `gallery-make-starter-spleef`): each needs that group's `gallery-show-all-<group>` clicked first.
+- Library and tile sentences over 65 characters, listed in `card-sentences.test.ts`, for B1062.
+- `onCardArrows` and `gridClass` stay until the Catalogue (B1056) moves to `CardGrid`; then `Rail.tsx` goes.

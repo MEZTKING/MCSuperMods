@@ -21,6 +21,10 @@
  * The row **Learn** (B911, ADR 0132 D13; `gallery/LearnRow.tsx`): the Redstone showroom's card,
  * then **Your first mod**; without a mod under Your modpacks, with one under My things.
  *
+ * The page column (ADR 0143 D1, B1055): with and without a mod, Home's content is one centred
+ * column as wide as a whole number of cards (`PageColumn`), every row aligned to its edges; 24
+ * pixels between rows and sections, 40 above the first row (D10).
+ *
  * The plugins' rows (ADR 0137 D2 `homeRows`, B849) come last, with and without a mod: one row a
  * plugin, read from `plugin-rows-store.ts` and drawn by the lazy `PluginRows.tsx`
  * (`home-plugin-rows`).
@@ -39,9 +43,10 @@ import type {
 } from '../../../../shared/platform';
 import type { ThingPictures } from '../thing-picker/ThingPicker';
 import { Button } from '../ui/Button';
+import { PageColumn } from '../ui/PageColumn';
 import { storeTagClass } from './gallery/card-style';
 import { LearnRow } from './gallery/LearnRow';
-import { MakeTiles } from './MakeTiles';
+import { MakeTiles, type TileStill } from './MakeTiles';
 import { MyThings, type ThingPluginItem } from './MyThings';
 import { type PluginHomeCard, usePluginHomeRows } from './plugin-rows-store';
 import type { ThingCard } from './things';
@@ -102,6 +107,8 @@ export interface HomeProps {
   onOpenShowroom?(): void;
   /** The row **Learn**'s **Your first mod** (the Welcome dialog). */
   onFirstMod?(): void;
+  /** Test hook: how a Make tile's picture is drawn. */
+  tileStill?: TileStill;
 }
 
 /** The row **Learn**, when the host offers the showroom. */
@@ -191,16 +198,16 @@ export function Home(props: HomeProps) {
       <section
         aria-label="Home"
         data-testid="home"
-        className="flex min-h-0 flex-col items-center overflow-auto px-6 pb-10"
+        className="flex min-h-0 flex-col overflow-auto pb-10"
       >
-        <div className="flex w-full max-w-[100rem] min-w-0 flex-col gap-6 pt-4">
+        <PageColumn className="flex min-w-0 flex-col gap-6 pt-4">
           {props.search !== undefined && props.search !== null && (
             <div className="flex w-full justify-center" data-testid="home-search">
               {props.search}
             </div>
           )}
           <header
-            className="grid items-center gap-6 rounded-xl border border-border bg-panel p-6 [grid-template-columns:minmax(0,1.2fr)_minmax(0,1fr)] max-[1000px]:[grid-template-columns:minmax(0,1fr)]"
+            className="mb-4 grid items-center gap-6 rounded-xl border border-border bg-panel p-6 [grid-template-columns:minmax(0,1.2fr)_minmax(0,1fr)] max-[1000px]:[grid-template-columns:minmax(0,1fr)]"
             data-testid="home-hero"
           >
             <div className="flex min-w-0 flex-col gap-3">
@@ -267,7 +274,7 @@ export function Home(props: HomeProps) {
             </div>
           )}
           <PluginRowsSlot onOpen={props.onPluginCard} />
-        </div>
+        </PageColumn>
       </section>
     );
   }
@@ -275,29 +282,37 @@ export function Home(props: HomeProps) {
     <section
       aria-label="Home"
       data-testid="home"
-      className="flex min-h-0 flex-col gap-5 overflow-auto p-4"
+      className="flex min-h-0 flex-col overflow-auto pb-10"
     >
-      {props.search !== undefined && props.search !== null && (
-        <div className="flex w-full justify-center" data-testid="home-search">
-          {props.search}
-        </div>
-      )}
-      <MakeTiles tiles={props.tiles} onTile={props.onTile} />
-      <ModShowcase {...props} />
-      <MyThings
-        project={props.project}
-        cards={props.cards}
-        texturesFolder={props.texturesFolder}
-        pictures={props.pictures ?? null}
-        onOpen={props.onOpenThing}
-        {...(props.onEditInCreator === undefined ? {} : { onEditInCreator: props.onEditInCreator })}
-        onRename={props.onRenameThing}
-        onDuplicate={props.onDuplicateThing}
-        onDelete={props.onDeleteThing}
-        {...(props.thingPluginItems === undefined ? {} : { pluginItems: props.thingPluginItems })}
-      />
-      <Learn {...props} />
-      <PluginRowsSlot onOpen={props.onPluginCard} />
+      <PageColumn className="flex min-w-0 flex-col gap-6 pt-4">
+        {props.search !== undefined && props.search !== null && (
+          <div className="flex w-full justify-center" data-testid="home-search">
+            {props.search}
+          </div>
+        )}
+        <MakeTiles
+          tiles={props.tiles}
+          onTile={props.onTile}
+          {...(props.tileStill === undefined ? {} : { tileStill: props.tileStill })}
+        />
+        <ModShowcase {...props} />
+        <MyThings
+          project={props.project}
+          cards={props.cards}
+          texturesFolder={props.texturesFolder}
+          pictures={props.pictures ?? null}
+          onOpen={props.onOpenThing}
+          {...(props.onEditInCreator === undefined
+            ? {}
+            : { onEditInCreator: props.onEditInCreator })}
+          onRename={props.onRenameThing}
+          onDuplicate={props.onDuplicateThing}
+          onDelete={props.onDeleteThing}
+          {...(props.thingPluginItems === undefined ? {} : { pluginItems: props.thingPluginItems })}
+        />
+        <Learn {...props} />
+        <PluginRowsSlot onOpen={props.onPluginCard} />
+      </PageColumn>
     </section>
   );
 }

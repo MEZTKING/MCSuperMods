@@ -1,9 +1,11 @@
 /**
  * Home's gallery of everything that can be made (ADR 0129 D1, D5; the user's layout A, "Store
- * rows"): a sticky toolbar of group chips that jump between the groups, then one sideways row
- * per group with its name, its count and **Show all N** at the right: **Featured** first (the
- * Showcase, built by the host with its one live clip), then the groups of `gallery-model.ts`.
- * **Show all** opens the whole group as a grid in place of the rows, with **Back**.
+ * rows"): a sticky toolbar of group chips that jump between the groups, then one row per group
+ * with its name, its count and **Show all N** at the right: **Featured** first (the Showcase,
+ * built by the host with its one live clip), then the groups of `gallery-model.ts`. A row shows
+ * the page column's count of whole cards (`CardGrid` with one row, ADR 0143 D2): never a cut card
+ * or a sideways scrollbar. **Show all** opens the whole group as a grid in place of the rows,
+ * with **Back**.
  *
  * The last row is **More ideas** (layout A; built by the host, `MoreIdeas.tsx` as a row with
  * **Shuffle** in its header): its **Show all** opens the endless grid with **Back**.
@@ -13,19 +15,20 @@
  *
  * Cards read `showcase/flow-clips.ts`' `FLOW_CARDS` (ADR 0129 D2): a card's still is its
  * example's drawn still when the example has pictures of its own, else the card's drawn picture
- * (`card-picture.ts`), made only when the card comes near the view (lazy per row: a card off a
- * row's end is not near until the row scrolls), with a skeleton of the same size until then (no
+ * (`card-picture.ts`), made only when the card comes near the view (lazy per row: a card a row
+ * does not show is not drawn), with a skeleton of the same size until then (no
  * layout shift), drawn at the card's device pixels with whole-pixel scale and shown `pixelated`.
  * A card with a clip plays it while it is under the pointer or has keyboard focus, or once its
  * picture (a play button) is pressed, by the Showcase's rule (`chooseLiveClip`: reduced motion
  * and **Play showcase clips** respected); one clip plays on all of Home, shared with Featured
  * and More ideas (`showcase/home-live.ts`).
  *
- * Keyboard: the chips are a toolbar (one Tab stop, arrows move, Home and End); in a row the arrow
- * keys move between cards and the row follows; every button has a label naming its card.
+ * Keyboard: the chips are a toolbar (one Tab stop, arrows move, Home and End); a row or Show all's
+ * grid is one Tab stop with a roving focus (`CardGrid`, ADR 0143 D24: the arrow keys, Home and End
+ * move the current card, Tab reaches its controls); every button has a label naming its card.
  *
  * Test ids: `home-gallery`, `gallery-chips`, `gallery-chip-<group>`, `gallery-group-<group>`,
- * `gallery-row-<group>` (with `-left` and `-right`), `gallery-show-all-<group>`, `gallery-all`,
+ * `gallery-row-<group>`, `gallery-show-all-<group>`, `gallery-all`,
  * `gallery-all-grid`, `gallery-back`, `gallery-card-<card>`, `gallery-picture-<card>` (with
  * `data-loaded` and `data-picture`: `example` or `look`), `gallery-still-<card>`,
  * `gallery-make-<card>`, `gallery-example-<card>`; the More ideas row is
@@ -35,7 +38,7 @@
  */
 
 import type { ExampleProject, ProjectStarter, Target } from '@msm/plugin-api';
-import { ArrowLeft, Pause, Play } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import {
   type ComponentType,
   type FocusEvent,
@@ -75,31 +78,43 @@ import {
   subscribeStills,
   takenStill,
 } from '../../../showcase/still-cache';
+import { CardGrid } from '../../ui/CardGrid';
+import { usePageColumn } from '../../ui/PageColumn';
+import { PlayBadge, PreviewTag } from './CardBadges';
 import { type CardPictureSource, cardStill, type LookDrawer } from './card-picture';
 import {
-  gridClass,
   pixelImageClass,
   primaryButtonClass,
+  rowCountClass,
+  rowHeadingClass,
   secondaryButtonClass,
   storeActionsClass,
   storeBodyClass,
   storeCardClass,
   storePictureClass,
   storeSentenceClass,
-  storeTagClass,
   storeTitleClass,
 } from './card-style';
 import {
   FEATURED_GROUP,
   FEATURED_TITLE,
+  GAME_HUB_LEAD_ID,
+  GAME_HUB_LEAD_LOOK,
   GAME_HUB_LEAD_TITLE,
   type GalleryCard,
   type GalleryGroup,
   starterAsExample,
 } from './gallery-model';
-import { onCardArrows, Rail } from './Rail';
 
 const LazyClipView = lazy(() => import('../../../showcase/ClipView'));
+
+/** Open the Game and map Studio's picture: its own look, no example, no clip (ADR 0143 D8). */
+const GAME_HUB_LEAD_CARD: FlowCard = {
+  flowId: GAME_HUB_LEAD_ID,
+  exampleId: null,
+  clip: null,
+  picture: GAME_HUB_LEAD_LOOK,
+};
 
 /** The id of the More ideas row (its chip, section and Show all). */
 export const IDEAS_GROUP = 'ideas';
@@ -171,14 +186,14 @@ export type GalleryLayout = ComponentType<GalleryLayoutProps>;
 /** A group's heading id. */
 const headingId = (group: string): string => `home-gallery-${group}-heading`;
 
-/** The default layout (layout A): one sideways row per group, Featured first. */
+/** The default layout (layout A): one row of whole cards per group, Featured first. */
 export function RowsLayout(props: GalleryLayoutProps) {
   return (
     <>
       {props.featured !== null && (
         <section
           ref={props.sectionRef(FEATURED_GROUP)}
-          className="flex scroll-mt-16 flex-col gap-2"
+          className="flex scroll-mt-16 flex-col"
           data-testid={`gallery-group-${FEATURED_GROUP}`}
         >
           {props.featured('rail', null)}
@@ -189,27 +204,27 @@ export function RowsLayout(props: GalleryLayoutProps) {
           key={group.id}
           ref={props.sectionRef(group.id)}
           aria-labelledby={headingId(group.id)}
-          className="flex scroll-mt-16 flex-col gap-2"
+          className="flex scroll-mt-16 flex-col gap-3"
           data-testid={`gallery-group-${group.id}`}
         >
           <div className="flex items-baseline gap-2">
-            <h2 id={headingId(group.id)} className="font-semibold text-base">
+            <h2 id={headingId(group.id)} className={rowHeadingClass}>
               {group.title}
-              <span className="ml-2 font-normal text-muted text-sm">{group.cards.length}</span>
+              <span className={rowCountClass}>{group.cards.length}</span>
             </h2>
             <span className="ml-auto">
               {props.showAll(group.id, group.cards.length, group.title)}
             </span>
           </div>
-          <Rail label={group.title} testId={`gallery-row-${group.id}`}>
+          <CardGrid rows={1} label={group.title} testId={`gallery-row-${group.id}`}>
             {group.cards.map((card) => props.renderCard(card))}
-          </Rail>
+          </CardGrid>
         </section>
       ))}
       {props.ideas !== undefined && props.ideas !== null && (
         <div
           ref={props.sectionRef(IDEAS_GROUP)}
-          className="flex min-w-0 scroll-mt-16 flex-col gap-2"
+          className="flex min-w-0 scroll-mt-16 flex-col"
           data-testid={`gallery-group-${IDEAS_GROUP}`}
         >
           {props.ideas(props.showAll(IDEAS_GROUP, null, IDEAS_TITLE))}
@@ -299,10 +314,10 @@ function CardPicture(props: CardPictureProps) {
         />
       )}
       {props.playable && (
-        <span className="pointer-events-none absolute top-1 right-1 inline-flex items-center gap-0.5 rounded bg-black/70 px-1 py-0.5 text-xs text-white">
-          {playing ? <Pause aria-hidden size={10} /> : <Play aria-hidden size={10} />}
-          {playing ? 'Pause' : 'Play'}
-        </span>
+        <>
+          <PreviewTag />
+          <PlayBadge playing={playing} />
+        </>
       )}
     </>
   );
@@ -317,7 +332,7 @@ function CardPicture(props: CardPictureProps) {
         type="button"
         aria-label={`Clip: ${card.title}`}
         aria-pressed={playing}
-        className={`${storePictureClass} cursor-pointer p-0 focus-visible:outline-2 focus-visible:outline-accent focus-visible:-outline-offset-2`}
+        className={`${storePictureClass} cursor-pointer p-0 focus-visible:-outline-offset-2`}
         data-playing={playing ? 'true' : 'false'}
         onClick={props.onTogglePlay}
         {...shared}
@@ -465,7 +480,9 @@ export function HomeGallery(props: HomeGalleryProps) {
     [],
   );
   const [near, setNear] = useState<ReadonlySet<string>>(new Set());
-  const shownKey = `${allOf ?? ''}\n${groups.map((group) => group.id).join('\n')}`;
+  // A wider column shows more cards a row: those are watched too.
+  const page = usePageColumn();
+  const shownKey = `${allOf ?? ''}\n${page?.cards ?? 0}\n${groups.map((group) => group.id).join('\n')}`;
   // Watched again whenever the cards on the page change (`shownKey`).
   useEffect(() => {
     if (shownKey === '') return;
@@ -501,8 +518,11 @@ export function HomeGallery(props: HomeGalleryProps) {
     for (const id of near) {
       const card = cardsById.get(id);
       if (card === undefined) continue;
-      const flowCard = flowCards[card.starterId];
-      const exampleId = flowCard?.exampleId ?? card.exampleId;
+      // Open the Game and map Studio has a picture of its own (ADR 0143 D8 P2).
+      const flowCard =
+        card.id === GAME_HUB_LEAD_ID ? GAME_HUB_LEAD_CARD : flowCards[card.starterId];
+      const exampleId =
+        card.id === GAME_HUB_LEAD_ID ? undefined : (flowCard?.exampleId ?? card.exampleId);
       const starter = starters.get(card.starterId);
       cardStill({
         flowCard,
@@ -544,7 +564,7 @@ export function HomeGallery(props: HomeGalleryProps) {
   const clips = useMemo(() => {
     const out = new Map<string, { clip: ShowcaseClip; example: ExampleProject }>();
     for (const card of cardsById.values()) {
-      const clip = flowCards[card.starterId]?.clip ?? null;
+      const clip = card.id === GAME_HUB_LEAD_ID ? null : (flowCards[card.starterId]?.clip ?? null);
       const example = clip === null ? undefined : examples.get(clip.exampleId);
       if (clip !== null && example !== undefined) out.set(card.id, { clip, example });
     }
@@ -657,10 +677,6 @@ export function HomeGallery(props: HomeGalleryProps) {
     );
   };
 
-  const groupTitles = useMemo(
-    () => new Map(groups.map((group) => [group.id, group.title])),
-    [groups],
-  );
   const renderCard = (card: GalleryCard): ReactNode => {
     const entry = clips.get(card.id);
     const drawn = pictures.get(card.id);
@@ -693,11 +709,12 @@ export function HomeGallery(props: HomeGalleryProps) {
           onTogglePlay={() => toggle(card.id)}
         />
         <div className={storeBodyClass}>
-          <span className={storeTagClass}>{groupTitles.get(card.group) ?? ''}</span>
           <h3 className={storeTitleClass} title={card.title}>
             {card.title}
           </h3>
-          <p className={storeSentenceClass}>{card.sentence}</p>
+          <p className={storeSentenceClass} title={card.sentence}>
+            {card.sentence}
+          </p>
           <div className={storeActionsClass}>
             <button
               type="button"
@@ -730,7 +747,7 @@ export function HomeGallery(props: HomeGalleryProps) {
     <button
       type="button"
       aria-label={count === null ? `Show all: ${title}` : `Show all ${count}: ${title}`}
-      className="cursor-pointer rounded px-1 font-semibold text-accent text-sm underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-accent"
+      className="inline-flex min-h-[24px] cursor-pointer items-center rounded-control px-1 font-semibold text-accent text-sm underline-offset-2 hover:underline"
       data-testid={`gallery-show-all-${group}`}
       onClick={() => {
         setCurrent(group);
@@ -764,7 +781,7 @@ export function HomeGallery(props: HomeGalleryProps) {
       <div
         ref={root}
         id="home-gallery"
-        className="flex w-full min-w-0 scroll-mt-2 flex-col gap-7"
+        className="flex w-full min-w-0 scroll-mt-2 flex-col gap-6"
         data-testid="home-gallery"
       >
         <div
@@ -772,7 +789,7 @@ export function HomeGallery(props: HomeGalleryProps) {
           role="toolbar"
           aria-label="Jump to a group"
           aria-orientation="horizontal"
-          className="sticky top-0 z-20 flex flex-wrap gap-1.5 border-border border-b bg-bg/95 py-2 backdrop-blur"
+          className="sticky top-0 z-20 flex flex-wrap gap-2 bg-bg/95 py-2 backdrop-blur"
           data-testid="gallery-chips"
           onKeyDown={onChipKey}
         >
@@ -782,7 +799,7 @@ export function HomeGallery(props: HomeGalleryProps) {
               type="button"
               tabIndex={index === chipFocus ? 0 : -1}
               aria-current={current === chip.id ? 'true' : undefined}
-              className="cursor-pointer rounded-full border border-border bg-panel px-3 py-1 font-medium text-xs hover:border-accent focus-visible:outline-2 focus-visible:outline-accent aria-[current=true]:border-accent aria-[current=true]:bg-accent aria-[current=true]:text-panel"
+              className="inline-flex min-h-[28px] cursor-pointer items-center rounded-full border border-border-strong bg-panel px-3 font-medium text-sm hover:border-accent aria-[current=true]:border-accent aria-[current=true]:bg-accent aria-[current=true]:text-on-accent"
               data-testid={`gallery-chip-${chip.id}`}
               onFocus={() => setChipFocus(index)}
               onClick={() => jump(chip.id)}
@@ -816,7 +833,7 @@ export function HomeGallery(props: HomeGalleryProps) {
               </button>
               {/* More ideas' grid has its own heading with Shuffle. */}
               {allOf !== IDEAS_GROUP && (
-                <h2 id="home-gallery-all-heading" className="font-semibold text-lg">
+                <h2 id="home-gallery-all-heading" className={rowHeadingClass}>
                   {wholeTitle}
                 </h2>
               )}
@@ -826,9 +843,9 @@ export function HomeGallery(props: HomeGalleryProps) {
             ) : allOf === IDEAS_GROUP ? (
               ideas?.('grid', null)
             ) : (
-              <ul className={gridClass} data-testid="gallery-all-grid" onKeyDown={onCardArrows}>
+              <CardGrid rows="all" label={wholeTitle} testId="gallery-all-grid">
                 {(whole?.cards ?? []).map((card) => renderCard(card))}
-              </ul>
+              </CardGrid>
             )}
           </section>
         ) : (

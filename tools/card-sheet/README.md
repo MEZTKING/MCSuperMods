@@ -20,7 +20,7 @@ Each card shows its title, its lead slot and colours (`bottle #78b8f0`; `example
 - **P3**: two stills that differ in under 25 % of their pixels (a pixel differs at an OKLab distance of 0.02) and by a mean OKLab difference under 0.08.
 - **P5**: a look whose slot Blockloom does not draw (a placeholder).
 
-The checks also take the pictures a card may show at run time: a gallery card shows its example's own pictures unless they are alike to a still already shown, and then its look (`card-picture.ts`), so every look is checked against every other card's pictures. **Open the Game and map Studio** is left out of the checks (it shows Lifesteal's picture by design; `KNOWN_SAME_PICTURE`).
+The checks also take the pictures a card may show at run time: a gallery card shows its example's own pictures unless they are alike to a still already shown, and then its look (`card-picture.ts`), so every look is checked against every other card's pictures. **Open the Game and map Studio** has a look of its own (`gallery-model.ts`' `GAME_HUB_LEAD_LOOK`, B1055) and is checked like every other card.
 
 The screens, the drawing and the checks live in `app/test/components/ui/card-pictures-model.ts`, which `card-pictures-unique.test.ts` uses too; this tool only draws the sheet. The tool never fails on a breach (the test does). It takes about 20 s.
 

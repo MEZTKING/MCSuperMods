@@ -4,7 +4,7 @@
  * 1. A brand-new install (`MSM_E2E_NEW_INSTALL`), Very easy's Home with no mod: **More ideas**
  *    is the gallery's last row (ADR 0129 D5, layout A) and loads its cards as it comes into view,
  *    each named after its lead thing ("Frost Wolf", ADR 0129 D3) and its neighbour named
- *    otherwise; scrolled sideways, the row keeps bringing new cards. Its **Show all** opens the
+ *    otherwise; the row shows only the whole cards that fit, never scrolled sideways. Its **Show all** opens the
  *    endless grid: scrolling far down keeps bringing new cards (card numbers past 300) while the
  *    cards behind are unmounted, so the page's element count stays bounded. **Make this** on the
  *    30th card asks for the mod's name (the card's), makes the mod and fills it with the idea's
@@ -188,20 +188,18 @@ test('home ideas: endless idea cards, Make this on the 30th, Your mods opens the
   });
   expect(still.rendering).toBe('pixelated');
   expect(still.natural).toBe(still.shown);
-  // The row keeps loading as it is scrolled sideways. ------------------------------------------
+  // The row shows one row of whole cards and does not scroll sideways (ADR 0143 D2). --------
   const row = home.getByTestId('ideas-list');
   await expect(row).toHaveAttribute('data-layout', 'row');
-  for (let step = 0; step < 40 && (await lastCard(window)) < 30; step += 1) {
+  const shown = await home.getByTestId('more-ideas').locator('[data-testid^="idea-card-"]').count();
+  expect(shown).toBeGreaterThan(1);
+  await expect(home.getByTestId(`idea-card-${shown}`)).toHaveCount(0);
+  expect(
     await row.evaluate((element) => {
-      element.scrollLeft += 1200;
-    });
-    await window.waitForTimeout(120);
-  }
-  expect(await lastCard(window)).toBeGreaterThanOrEqual(30);
-  await expect(home.getByTestId('idea-card-0')).toHaveCount(0);
-  await row.evaluate((element) => {
-    element.scrollLeft = 0;
-  });
+      const box = element as unknown as { scrollWidth: number; clientWidth: number };
+      return box.scrollWidth - box.clientWidth;
+    }),
+  ).toBeLessThanOrEqual(1);
   if (SHOTS !== undefined) {
     await home.getByTestId('gallery-group-ideas').evaluate((element) => element.scrollIntoView());
     await window.mouse.move(2, 2);

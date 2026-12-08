@@ -20,7 +20,7 @@
  * @packageDocumentation
  */
 
-import type { ExampleProject, Target } from '@msm/plugin-api';
+import type { CreatorGroup, ExampleProject, Target } from '@msm/plugin-api';
 import {
   type ComponentType,
   lazy,
@@ -34,9 +34,11 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import { gridClass } from '../components/home/gallery/card-style';
-import { Rail } from '../components/home/gallery/Rail';
+import { CREATOR_GROUPS } from '../components/creator/creator-model';
+import { rowCountClass, rowHeadingClass } from '../components/home/gallery/card-style';
 import { Button } from '../components/ui/Button';
+import { CardGrid } from '../components/ui/CardGrid';
+import { usePageColumn } from '../components/ui/PageColumn';
 import type { VanillaAssetReader } from '../preview/model-chain';
 import { hasWebGL } from '../preview/webgl';
 import type { ClipViewProps } from './ClipView';
@@ -77,6 +79,34 @@ const lazyLandStill: LandStillMaker = async (clip, example, target, options) => 
   return module.landStill(clip, example, target, options);
 };
 
+/**
+ * The Creator group of each showcase card (its flow's group in the library; a test keeps the two
+ * in step), for the kicker Featured shows on each card: the card's own group, never "Featured"
+ * (ADR 0143 D5).
+ */
+export const SHOWCASE_GROUPS: Readonly<Record<string, CreatorGroup>> = {
+  'wood-set': 'blocks',
+  pet: 'mobs',
+  crop: 'blocks',
+  machine: 'blocks',
+  vehicle: 'vehicles',
+  portal: 'worlds',
+  sparkles: 'magic',
+  trader: 'mobs',
+  fluid: 'blocks',
+  rules: 'scripts',
+  'world-islands': 'worlds',
+  'world-mountains': 'worlds',
+  'world-caves': 'worlds',
+  'world-designer': 'worlds',
+};
+
+/** A showcase card's kicker: its group's heading, or `undefined` for a card with none. */
+export function showcaseKicker(clipId: string): string | undefined {
+  const group = SHOWCASE_GROUPS[clipId];
+  return CREATOR_GROUPS.find((one) => one.group === group)?.title;
+}
+
 /** Two sizes are the same. */
 const sameSize = (a: StillSize, b: StillSize): boolean =>
   a.width === b.width && a.height === b.height;
@@ -112,11 +142,14 @@ export interface ShowcaseGalleryProps {
   readonly landStill?: LandStillMaker | null;
   /**
    * How the cards are laid out: `wrap` (the default; New project, the Examples gallery), `rail`
-   * (Home's sideways row, ADR 0129 D5) or `grid` (Home's Show all). `rail` and `grid` draw the
-   * cards in Home's store look, with the count beside the heading.
+   * (Home's row: one row of whole cards, ADR 0143 D2) or `grid` (Home's Show all). `rail` and
+   * `grid` draw the cards in Home's store look, with the count beside the heading.
    */
   readonly variant?: 'wrap' | 'rail' | 'grid';
-  /** The small tag on each card in the store look ("Featured"). */
+  /**
+   * Given (Home's "Featured"), each card in the store look carries a kicker: its own group
+   * ({@link showcaseKicker}), never this heading (ADR 0143 D5).
+   */
   readonly tag?: string;
   /** Shown at the right of the heading (Home's **Show all**). */
   readonly headerEnd?: ReactNode;
@@ -198,7 +231,9 @@ export function ShowcaseGallery(props: ShowcaseGalleryProps) {
     },
     [],
   );
-  const idsKey = ids.join('\n');
+  // A wider page column shows more cards in the row: those are watched too.
+  const page = usePageColumn();
+  const idsKey = `${page?.cards ?? 0}\n${ids.join('\n')}`;
   // Watched again whenever the cards change (`idsKey`).
   useEffect(() => {
     const watched = new Map(elements.current);
@@ -206,10 +241,9 @@ export function ShowcaseGallery(props: ShowcaseGalleryProps) {
   }, [environment, idsKey]);
 
   // The size stills are drawn at: the first card's picture, in device pixels (ADR 0128 D3).
-  const list = useRef<HTMLUListElement | null>(null);
   const [size, setSize] = useState<StillSize>(DEFAULT_STILL_SIZE);
   useEffect(() => {
-    const host = list.current;
+    const host = root.current;
     if (host === null) return;
     const measure = (): void => {
       const picture = host.querySelector<HTMLElement>('[data-testid^="showcase-picture-"]');
@@ -358,6 +392,7 @@ export function ShowcaseGallery(props: ShowcaseGalleryProps) {
           />
         </Suspense>
       ) : undefined;
+    const kicker = showcaseKicker(clip.id);
     return (
       <ShowcaseCard
         key={clip.id}
@@ -380,7 +415,7 @@ export function ShowcaseGallery(props: ShowcaseGalleryProps) {
           setFocused((before) => (inside ? clip.id : before === clip.id ? null : before))
         }
         {...(store ? { look: 'store' as const } : {})}
-        {...(store && props.tag !== undefined ? { tag: props.tag } : {})}
+        {...(store && props.tag !== undefined && kicker !== undefined ? { tag: kicker } : {})}
       />
     );
   });
@@ -388,14 +423,14 @@ export function ShowcaseGallery(props: ShowcaseGalleryProps) {
     <section
       ref={root}
       aria-labelledby={headingId}
-      className="flex flex-col gap-2"
+      className={store ? 'flex flex-col gap-3' : 'flex flex-col gap-2'}
       data-testid="showcase-gallery"
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <Heading id={headingId} className="font-semibold text-base">
+      <div className={`flex flex-wrap gap-2 ${store ? 'items-baseline' : 'items-center'}`}>
+        <Heading id={headingId} className={store ? rowHeadingClass : 'font-semibold text-base'}>
           {props.heading}
           {store && (
-            <span className="ml-2 font-normal text-muted text-sm" data-testid="showcase-count">
+            <span className={rowCountClass} data-testid="showcase-count">
               {cards.length}
             </span>
           )}
@@ -416,14 +451,16 @@ export function ShowcaseGallery(props: ShowcaseGalleryProps) {
           <span className="ml-auto">{props.headerEnd}</span>
         )}
       </div>
-      {variant === 'rail' ? (
-        <Rail label={props.heading} testId="showcase-rail" listRef={list}>
+      {store ? (
+        <CardGrid
+          rows={variant === 'rail' ? 1 : 'all'}
+          label={props.heading}
+          {...(variant === 'rail' ? { testId: 'showcase-rail' } : {})}
+        >
           {items}
-        </Rail>
+        </CardGrid>
       ) : (
-        <ul ref={list} className={store ? gridClass : 'm-0 flex list-none flex-wrap gap-2 p-0'}>
-          {items}
-        </ul>
+        <ul className="m-0 flex list-none flex-wrap gap-2 p-0">{items}</ul>
       )}
     </section>
   );

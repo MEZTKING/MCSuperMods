@@ -24,6 +24,7 @@ import type {
   ProjectStarter,
   TargetFacts,
 } from '@msm/plugin-api';
+import type { ArtLook } from '@msm/plugin-library';
 import { forbiddenIn } from '../../ai/ai-words';
 import { CREATOR_GROUPS } from '../../creator/creator-model';
 import type { MakeTileAction } from '../tiles';
@@ -65,7 +66,7 @@ export interface GalleryCard {
   /**
    * The lead card of a row (B735): `game-hub` is **Open the Game and map Studio**, first in Games
    * and maps; it makes nothing, its **Make this** opens the Studio. Its `starterId` is the row's
-   * first game type, whose picture it shows.
+   * first game type; its picture is its own ({@link GAME_HUB_LEAD_LOOK}).
    */
   readonly lead?: 'game-hub';
 }
@@ -103,7 +104,17 @@ export const GAME_HUB_LEAD_ID = 'lead-game-hub';
 /** The lead card's words. */
 export const GAME_HUB_LEAD_TITLE = 'Open the Game and map Studio';
 export const GAME_HUB_LEAD_SENTENCE =
-  'Make a whole game in one place: pick a game type, then change its teams, timers, areas and map.';
+  'A whole game in one place: its teams, timers, areas and map.';
+
+/**
+ * The lead card's picture (ADR 0143 D8 P2): a trapdoor block (drawn as a cube, P4) in colours of
+ * its own, which no other card on Home leads with, rather than the first game type's picture.
+ */
+export const GAME_HUB_LEAD_LOOK: ArtLook = {
+  recipe: 'trapdoor',
+  colour: [0x2f, 0x9e, 0xc4],
+  accent: [0xf2, 0xc1, 0x4e],
+};
 
 /** One group of cards, in display order. */
 export interface GalleryGroup {
@@ -133,14 +144,14 @@ export interface GalleryInput {
  */
 export const PLAIN_STARTER_SENTENCES: Readonly<Record<string, string>> = {
   blank: 'An empty mod to fill in yourself.',
-  resource_pack: 'A small pack that changes how the stick looks and what it is called.',
+  resource_pack: 'A small pack that changes how the stick looks and is named.',
   data_pack: 'A small pack with a welcome message and a new recipe.',
-  combined: 'Both small packs in one: a new-looking stick, a message and a recipe.',
+  combined: 'Both packs in one: a new stick, a message and a recipe.',
   'custom-sword': 'A new sword with its own name, colour, strength and recipe.',
-  recipe_pack: 'Recipes of every sort: crafting, smelting, blasting and the stonecutter.',
+  recipe_pack: 'Recipes for crafting, smelting, blasting and the stonecutter.',
   music_disc: 'A music disc of your own that plays in a jukebox.',
   function_starter: 'Commands that run when the world loads and on every tick.',
-  custom_biome: 'A new biome, Amber Woods, with its own trees and ore, in a world type of its own.',
+  custom_biome: 'A new biome, Amber Woods, with its own trees and ore.',
   jigsaw_structure: 'A small hamlet of huts and streets that appears in forests.',
   worldgen_pack: 'The Amber Woods biome and the forest hamlets together.',
   scripted_ore: 'A ruby ore with scripts: a bonus ruby, healing and a greeting.',
@@ -194,7 +205,7 @@ export function galleryCard(
   };
 }
 
-/** Games and maps' lead card, showing the picture of the row's first card. */
+/** Games and maps' lead card ({@link GAME_HUB_LEAD_LOOK} is its picture). */
 export function gameHubLeadCard(first: GalleryCard): GalleryCard {
   return {
     id: GAME_HUB_LEAD_ID,

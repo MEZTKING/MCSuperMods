@@ -15,7 +15,6 @@ import { createElement, type ReactNode, useEffect } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   primaryButtonClass,
-  railClass,
   STORE_CARD_GAP,
   STORE_CARD_HEIGHT,
   STORE_CARD_WIDTH,
@@ -33,13 +32,13 @@ import {
   type WatchNear,
 } from '../../../src/renderer/src/components/home/gallery/HomeGallery';
 import { MoreIdeas } from '../../../src/renderer/src/components/home/MoreIdeas';
+import { columnFor } from '../../../src/renderer/src/components/ui/layout';
 import { IdeaCard } from '../../../src/renderer/src/ideas/IdeaCard';
 import type { IdeasEnvironment } from '../../../src/renderer/src/ideas/IdeaList';
 import {
   IDEA_CARD_HEIGHT,
   IDEA_CARD_WIDTH,
   IDEA_GAP,
-  IDEA_STEP,
 } from '../../../src/renderer/src/ideas/idea-seeds';
 import {
   clearIdeas,
@@ -95,10 +94,6 @@ function environment(inView: readonly string[] = []): LiveClipEnvironment {
 const ideasView: IdeasEnvironment = {
   watchView(_element, listener) {
     listener({ top: 0, height: 900, width: 1200 });
-    return () => {};
-  },
-  watchRow(_element, listener) {
-    listener({ left: 0, width: 1200 });
     return () => {};
   },
 };
@@ -166,10 +161,12 @@ describe('an idea card is a gallery card', () => {
       STORE_CARD_HEIGHT,
       STORE_CARD_GAP,
     ]);
-    expect(IDEA_STEP).toBe(STORE_CARD_WIDTH + STORE_CARD_GAP);
-    // The rows' columns and gap: whole pixels (rem is 14 pixels in the app).
-    expect(railClass).toContain(`auto-cols-[${STORE_CARD_WIDTH}px]`);
-    expect(railClass).toContain(`gap-[${STORE_CARD_GAP}px]`);
+    // The page column's cards and gap (ADR 0143 D1): whole pixels.
+    expect(columnFor(1920)).toEqual({
+      gutter: 24,
+      cards: 7,
+      column: 7 * STORE_CARD_WIDTH + 6 * STORE_CARD_GAP,
+    });
   });
 });
 

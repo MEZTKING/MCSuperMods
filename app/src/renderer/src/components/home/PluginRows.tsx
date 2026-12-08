@@ -305,7 +305,7 @@ export function PluginRows({ rows, onOpen }: PluginRowsProps) {
           data-testid={`home-plugin-row-${row.pluginId}`}
           className="flex flex-col gap-2"
         >
-          <h2 className="flex flex-wrap items-baseline gap-2 font-semibold text-base">
+          <h2 className="flex flex-wrap items-baseline gap-2 font-semibold text-xl">
             <span>{row.title ?? row.pluginName}</span>
             {row.title !== undefined && (
               <span className="font-normal text-muted text-xs">From {row.pluginName}</span>

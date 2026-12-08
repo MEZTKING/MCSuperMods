@@ -276,11 +276,11 @@ export function YourMods(props: YourModsProps) {
     <section
       id="home-your-mods"
       aria-labelledby={headingId}
-      className="flex w-full max-w-5xl flex-col gap-2"
+      className="flex w-full flex-col gap-3"
       data-testid="home-your-mods"
     >
       <div className="flex flex-wrap items-center gap-2">
-        <h2 id={headingId} className="font-semibold text-base">
+        <h2 id={headingId} className="font-semibold text-xl">
           {YOUR_MODS}
         </h2>
         {props.recent.length > YOUR_MODS_SHOWN && (

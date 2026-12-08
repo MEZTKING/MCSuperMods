@@ -4,9 +4,9 @@
  * the idea is being rolled the card shows a plain frame and "Thinking of an idea…".
  *
  * The card is the gallery's card (D7 of the plan after 1.5.8, `card-style.ts`): the same frame,
- * 240 by 150 picture box, tag, title and sentence type and the accent **Make this**, so a More
- * ideas row lines up with the gallery's rows; {@link IDEA_CARD_WIDTH} by
- * {@link IDEA_CARD_HEIGHT} is that card's size.
+ * 240 by 150 picture box, title and sentence type and the accent **Make this**, so a More ideas
+ * row lines up with the gallery's rows; {@link IDEA_CARD_WIDTH} by {@link IDEA_CARD_HEIGHT} is
+ * that card's size. No kicker: every card sits under **More ideas** (ADR 0143 D5).
  *
  * The picture is a button named "Clip: <name>" when the idea has a clip and clips can play
  * (WebGL): a click, Space or Enter plays or pauses it. The card's **Make this** carries the
@@ -19,8 +19,8 @@
  * @packageDocumentation
  */
 
-import { Pause, Play } from 'lucide-react';
 import type { CSSProperties, FocusEvent, KeyboardEvent, ReactNode } from 'react';
+import { PlayBadge, PreviewTag } from '../components/home/gallery/CardBadges';
 import {
   pixelImageClass,
   primaryButtonClass,
@@ -29,7 +29,6 @@ import {
   storeCardClass,
   storePictureClass,
   storeSentenceClass,
-  storeTagClass,
   storeTitleClass,
 } from '../components/home/gallery/card-style';
 import { IDEA_CARD_HEIGHT, IDEA_CARD_WIDTH } from './idea-seeds';
@@ -37,8 +36,6 @@ import { IDEA_PICTURE_HEIGHT, IDEA_PICTURE_WIDTH, type Idea, listInWords } from 
 
 /** The words of a card still being rolled. */
 export const IDEA_THINKING = 'Thinking of an idea…';
-/** The tag above an idea's name. */
-export const IDEA_TAG = 'Idea';
 /** At most this many thing names on a card. */
 const MAX_NAMES = 4;
 
@@ -95,10 +92,10 @@ export function IdeaCard(props: IdeaCardProps) {
         />
       )}
       {props.playable && (
-        <span className="pointer-events-none absolute top-1 right-1 inline-flex items-center gap-0.5 rounded bg-black/70 px-1 py-0.5 text-xs text-white">
-          {playing ? <Pause aria-hidden size={10} /> : <Play aria-hidden size={10} />}
-          {playing ? 'Pause' : 'Play'}
-        </span>
+        <>
+          <PreviewTag />
+          <PlayBadge playing={playing} />
+        </>
       )}
     </>
   );
@@ -119,7 +116,7 @@ export function IdeaCard(props: IdeaCardProps) {
           type="button"
           aria-label={`Clip: ${idea.name}`}
           aria-pressed={playing}
-          className={`${storePictureClass} shrink-0 cursor-pointer p-0 focus-visible:outline-2 focus-visible:outline-accent focus-visible:-outline-offset-2`}
+          className={`${storePictureClass} shrink-0 cursor-pointer p-0 focus-visible:-outline-offset-2`}
           data-testid={`idea-picture-${index}`}
           onClick={() => props.onTogglePlay?.()}
           onKeyDown={props.onKeyDown}
@@ -137,7 +134,6 @@ export function IdeaCard(props: IdeaCardProps) {
         </div>
       )}
       <div className={storeBodyClass}>
-        <span className={storeTagClass}>{IDEA_TAG}</span>
         <h3
           className={storeTitleClass}
           title={idea?.name}

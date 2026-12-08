@@ -15,7 +15,9 @@
  *    opens that flow in the Creator.
  *
  * Every card in a row has the same height, and a More ideas card the gallery cards' width and
- * height (B713); at 900, 1280 and 1920 pixels wide the page does not scroll sideways. With
+ * height (B713). At 900, 1280, 1920 and 2560 pixels wide (ADR 0143 D1, D2; B1055) Home's content
+ * is one page column of whole cards (7 at 1,920, 9 at 2,560), every row shows that many whole
+ * cards (or its group's count) and no more, no card is cut and nothing scrolls sideways. With
  * `GALLERY_SHOTS=<folder>` the window is drawn at device scale 2 and screenshots of Home's top,
  * the Vehicles and Mobs rows, the More ideas row under the row before it, a Show all and More
  * ideas' Show all are saved there at widths 1280 and 1920.
@@ -72,9 +74,65 @@ async function groupIds(home: Locator): Promise<string[]> {
     );
 }
 
-/** Every row's cards share one height; the page never scrolls sideways. */
+/** The page column's cards at a window this wide (ADR 0143 D1; `components/ui/layout.ts`). */
+function columnAt(width: number): { cards: number; column: number } {
+  const gutter = width < 1000 ? 16 : 24;
+  const cards = Math.min(10, Math.max(2, Math.floor((width - 2 * gutter + 12) / 254)));
+  return { cards, column: cards * 242 + (cards - 1) * 12 };
+}
+
+/**
+ * Every row's cards share one height; the page never scrolls sideways; the column holds whole
+ * cards and every row shows that many (or its group's count), none cut (ADR 0143 D1, D2).
+ */
 async function checkLayout(launched: LaunchedApp, home: Locator, width: number): Promise<void> {
   await sizeWindow(launched, width);
+  const column = await home.evaluate((element) => {
+    const box = element.querySelector('[data-page-cards]');
+    const inner = box?.firstElementChild?.getBoundingClientRect();
+    return {
+      // The box the column counts itself from (Home's width less its scrollbar).
+      width: box?.getBoundingClientRect().width ?? 0,
+      cards: Number(box?.getAttribute('data-page-cards') ?? 0),
+      column: inner?.width ?? 0,
+      left: inner?.left ?? 0,
+      right: inner?.right ?? 0,
+      window: (globalThis as unknown as { innerWidth: number }).innerWidth,
+    };
+  });
+  const wanted = columnAt(column.width);
+  const where = `${width}: ${JSON.stringify(column)}`;
+  expect(column.cards, where).toBe(wanted.cards);
+  expect(Math.abs(column.column - wanted.column), where).toBeLessThanOrEqual(0.5);
+  // The brief's widths, where the screen lets the window be that wide (a small X screen clamps it).
+  if (column.window === 1920) expect(column.cards, where).toBe(7);
+  if (column.window === 2560) {
+    expect([column.cards, Math.round(column.column)], where).toEqual([9, 2274]);
+  }
+  const rows = await home.locator('[data-testid^="gallery-row-"]').evaluateAll((lists) =>
+    lists
+      .filter((list) => list.tagName === 'UL')
+      .map((list) => {
+        const section = list.closest('section');
+        const counted = section?.querySelector('h2 span')?.textContent ?? '';
+        return {
+          id: list.getAttribute('data-testid') ?? '',
+          shown: list.children.length,
+          group: Number.parseInt(counted, 10),
+          lefts: [...list.children].map((card) => card.getBoundingClientRect().left),
+          rights: [...list.children].map((card) => card.getBoundingClientRect().right),
+          sideways: list.scrollWidth - list.clientWidth,
+        };
+      }),
+  );
+  expect(rows.length).toBeGreaterThan(6);
+  for (const row of rows) {
+    const one = `${width} ${row.id}: ${JSON.stringify(row)}`;
+    expect(row.shown, one).toBe(Math.min(row.group, column.cards));
+    expect(row.sideways, one).toBeLessThanOrEqual(0);
+    for (const left of row.lefts) expect(left, one).toBeGreaterThanOrEqual(column.left - 0.5);
+    for (const right of row.rights) expect(right, one).toBeLessThanOrEqual(column.right + 0.5);
+  }
   const heights = await home
     .locator('[data-testid^="gallery-row-"]')
     .evaluateAll((rows) =>
@@ -229,19 +287,25 @@ test('home gallery: every group, Show all, and Make this from a deep card', asyn
     await expect(picture).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });
   }
 
-  // The rows scroll sideways with their buttons. -----------------------------------------------
+  // A row shows whole cards only, with no buttons to scroll it (ADR 0143 D2). -----------------
   const blocksRow = gallery.getByTestId('gallery-row-blocks');
   await home.getByTestId('gallery-chip-blocks').click();
   await blocksRow.hover();
-  const right = gallery.getByTestId('gallery-row-blocks-right');
-  await expect(right).toBeVisible();
-  await right.click();
-  await expect
-    .poll(() => blocksRow.evaluate((element) => element.scrollLeft), { timeout: 5_000 })
-    .toBeGreaterThan(0);
+  await expect(gallery.getByTestId('gallery-row-blocks-right')).toHaveCount(0);
+  expect(await blocksRow.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+  // One Tab stop with a roving focus: the arrow keys move the current card (ADR 0143 D24).
+  const firstMake = blocksRow.locator('[data-testid^="gallery-make-"]').first();
+  await firstMake.focus();
+  await window.keyboard.press('ArrowRight');
+  await expect(blocksRow.locator(':scope > li').nth(1).locator(':focus')).toHaveCount(1);
+  await expect(firstMake).toHaveAttribute('tabindex', '-1');
 
   // Show all and Back. -----------------------------------------------------------------------
-  const count = await blocksRow.locator('li').count();
+  const count = Number.parseInt(
+    (await gallery.getByTestId('gallery-group-blocks').locator('h2 span').textContent()) ?? '',
+    10,
+  );
+  expect(count).toBeGreaterThan(await blocksRow.locator('li').count());
   await gallery.getByTestId('gallery-show-all-blocks').click();
   const all = gallery.getByTestId('gallery-all');
   await expect(all).toBeVisible();
@@ -266,9 +330,10 @@ test('home gallery: every group, Show all, and Make this from a deep card', asyn
   await expect(home.locator('canvas')).toHaveCount(1, { timeout: 30_000 });
   await window.mouse.move(2, 2);
   await expect(vehiclePicture).toHaveAttribute('data-playing', 'false', { timeout: 10_000 });
+  // Past the row's whole cards: in its Show all, it comes near and is drawn.
   await home.getByTestId('gallery-chip-scripts').click();
+  await gallery.getByTestId('gallery-show-all-scripts').click();
   const rule = gallery.getByTestId('gallery-picture-flow-game-rule');
-  // Off the row's end: scrolled to, it comes near and is drawn.
   await rule.scrollIntoViewIfNeeded();
   await expect(rule).toHaveAttribute('data-picture', 'look', { timeout: 30_000 });
   const ruleStill = await gallery.getByTestId('gallery-still-flow-game-rule').evaluate((image) => {
@@ -288,6 +353,7 @@ test('home gallery: every group, Show all, and Make this from a deep card', asyn
   });
   expect(ruleStill.rendering).toBe('pixelated');
   expect(Math.abs(ruleStill.natural - ruleStill.shown)).toBeLessThanOrEqual(1);
+  await gallery.getByTestId('gallery-back').click();
 
   // More ideas: the last row, Shuffle, Show all and Back. -------------------------------------
   await home.getByTestId('gallery-chip-ideas').click();
@@ -307,14 +373,15 @@ test('home gallery: every group, Show all, and Make this from a deep card', asyn
   await expect(ideasAll).toBeHidden();
   await expect(ideasRow).toBeVisible();
 
-  for (const width of [900, 1280, 1920]) await checkLayout(launched, home, width);
+  for (const width of [900, 1280, 1920, 2560]) await checkLayout(launched, home, width);
   await shots(launched, home, 1280);
   await shots(launched, home, 1920);
 
-  // Make this on the last card of the Games row. ---------------------------------------------
+  // Make this on the last card of the Games group, through its Show all. -------------------
   await home.getByTestId('gallery-chip-games').click();
+  await gallery.getByTestId('gallery-show-all-games').click();
   const make = gallery
-    .getByTestId('gallery-row-games')
+    .getByTestId('gallery-all-grid')
     .locator('[data-testid^="gallery-make-"]')
     .last();
   const label = (await make.getAttribute('aria-label')) ?? '';

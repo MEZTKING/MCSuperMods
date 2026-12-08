@@ -17,18 +17,16 @@
  *   (its lazy chunk) over the idea's bundle.
  * - The arrow keys move between cards (Up and Down by a row), Home and End to the first and
  *   the last card made; a polite line says when more ideas have come.
- * - `layout: 'row'` (Home's **More ideas** row, ADR 0129 D5 layout A): the same cards in one
- *   line that scrolls sideways, windowed and growing the same way (`ideasRowWindow`), with the
- *   gallery rows' **Scroll left** and **Scroll right** buttons. On Home the one clip is shared
- *   with Featured and the gallery's cards (`showcase/home-live.ts`).
+ * - `layout: 'row'` (Home's **More ideas** row, ADR 0129 D5 layout A, ADR 0143 D2): the first
+ *   cards in one row of as many whole cards as the list's width holds (the page column's count),
+ *   never a cut card or a sideways scrollbar; **Show all** opens the endless grid. On Home the
+ *   one clip is shared with Featured and the gallery's cards (`showcase/home-live.ts`).
  *
- * Test ids: `ideas-list`, `ideas-status`, `ideas-row-left`, `ideas-row-right`, and the card's
- * (`IdeaCard.tsx`).
+ * Test ids: `ideas-list`, `ideas-status`, and the card's (`IdeaCard.tsx`).
  *
  * @packageDocumentation
  */
 
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   type ComponentType,
   type KeyboardEvent,
@@ -41,7 +39,6 @@ import {
   useRef,
   useState,
 } from 'react';
-import { sideButton } from '../components/home/gallery/Rail';
 import type { VanillaAssetReader } from '../preview/model-chain';
 import { hasWebGL } from '../preview/webgl';
 import type { ClipViewProps } from '../showcase/ClipView';
@@ -62,12 +59,8 @@ import {
   IDEA_FIRST_ROWS,
   IDEA_GAP,
   IDEA_ROW,
-  IDEA_ROW_FIRST,
-  IDEA_STEP,
-  type IdeasRowView,
   type IdeasView,
   ideaColumns,
-  ideasRowWindow,
   ideasWindow,
 } from './idea-seeds';
 import {
@@ -85,37 +78,6 @@ const LazyClipView = lazy(() => import('../showcase/ClipView'));
 export interface IdeasEnvironment {
   /** Calls `listener` with the list's place now and whenever it changes; returns the stop. */
   watchView(element: HTMLElement, listener: (view: IdeasView) => void): () => void;
-  /**
-   * The row's: calls `listener` with the scroller's sideways place now and whenever it changes;
-   * returns the stop. Absent: the browser's.
-   */
-  watchRow?(element: HTMLElement, listener: (view: IdeasRowView) => void): () => void;
-}
-
-/** The browser's sideways watch of a row's scroller. */
-export function browserWatchRow(
-  element: HTMLElement,
-  listener: (view: IdeasRowView) => void,
-): () => void {
-  let frame = 0;
-  const read = (): void => {
-    frame = 0;
-    listener({ left: element.scrollLeft, width: element.clientWidth });
-  };
-  const schedule = (): void => {
-    if (frame === 0) frame = requestAnimationFrame(read);
-  };
-  read();
-  element.addEventListener('scroll', schedule, { passive: true });
-  window.addEventListener('resize', schedule);
-  const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule);
-  resize?.observe(element);
-  return () => {
-    if (frame !== 0) cancelAnimationFrame(frame);
-    element.removeEventListener('scroll', schedule);
-    window.removeEventListener('resize', schedule);
-    resize?.disconnect();
-  };
 }
 
 /** The nearest ancestor that scrolls, or `null` for the window. */
@@ -157,7 +119,6 @@ export function browserIdeasEnvironment(): IdeasEnvironment {
         resize?.disconnect();
       };
     },
-    watchRow: browserWatchRow,
   };
 }
 
@@ -185,7 +146,7 @@ export interface IdeaListProps {
   readonly codec?: StillCodec;
   /** Device pixels per CSS pixel for the drawn pictures (default the window's, as it changes). */
   readonly scale?: number;
-  /** `grid` (the default): the endless grid; `row`: one sideways row (Home's More ideas row). */
+  /** `grid` (the default): the endless grid; `row`: one row of whole cards (Home's row). */
   readonly layout?: 'grid' | 'row';
 }
 
@@ -297,16 +258,13 @@ export function IdeaList(props: IdeaListProps) {
   const isRow = props.layout === 'row';
   const host = useRef<HTMLDivElement | null>(null);
   const [view, setView] = useState<IdeasView | null>(null);
-  const [rowView, setRowView] = useState<IdeasRowView | null>(null);
   const [rows, setRows] = useState(IDEA_FIRST_ROWS);
-  const [count, setCount] = useState(IDEA_ROW_FIRST);
   const [status, setStatus] = useState('');
   useEffect(() => {
     const element = host.current;
     if (element === null) return;
-    if (isRow) return (environment.watchRow ?? browserWatchRow)(element, setRowView);
     return environment.watchView(element, setView);
-  }, [environment, isRow]);
+  }, [environment]);
 
   // Shuffle: every card a new seed (the list keeps its length).
   const seenBase = useRef(baseSeed);
@@ -317,12 +275,11 @@ export function IdeaList(props: IdeaListProps) {
   }, [baseSeed]);
 
   const gridWindow = isRow || view === null ? null : ideasWindow(view, rows);
-  const rowWindow = !isRow || rowView === null ? null : ideasRowWindow(rowView, count);
-  // The row is one row of `count` columns.
+  // The row is one row of the whole cards its width holds.
   const window_ =
-    rowWindow === null
-      ? gridWindow
-      : { columns: rowWindow.count, first: 0, last: 0, rows: 1, from: rowWindow.first };
+    isRow && view !== null
+      ? { columns: ideaColumns(view.width), first: 0, last: 0, rows: 1 }
+      : gridWindow;
   const columns = window_?.columns ?? ideaColumns(view?.width ?? 0);
   useEffect(() => {
     if (gridWindow === null || gridWindow.rows <= rows) return;
@@ -330,16 +287,6 @@ export function IdeaList(props: IdeaListProps) {
     setRows(gridWindow.rows);
     setStatus(`${added} more ideas below.`);
   }, [gridWindow, rows]);
-  useEffect(() => {
-    if (rowWindow === null || rowWindow.count <= count) return;
-    setStatus(`${rowWindow.count - count} more ideas to the right.`);
-    setCount(rowWindow.count);
-  }, [rowWindow, count]);
-  // Shuffle in the row goes back to its first card.
-  useEffect(() => {
-    if (!isRow || baseSeed === undefined) return;
-    host.current?.scrollTo?.({ left: 0 });
-  }, [isRow, baseSeed]);
 
   // Ideas of the mounted cards, by index.
   const [ready, setReady] = useState<ReadonlyMap<number, Idea>>(new Map());
@@ -480,10 +427,8 @@ export function IdeaList(props: IdeaListProps) {
 
   const slots: ReactNode[] = [];
   if (window_ !== null) {
-    const from = 'from' in window_ ? window_.from : 0;
-    const to = rowWindow === null ? columns - 1 : rowWindow.last;
     for (let row = window_.first; row <= window_.last; row += 1) {
-      for (let column = from; column <= to; column += 1) {
+      for (let column = 0; column < columns; column += 1) {
         const index = row * columns + column;
         const spec = plan(baseSeed, index);
         if (spec === null) continue;
@@ -512,57 +457,19 @@ export function IdeaList(props: IdeaListProps) {
   }
   const total = window_?.rows ?? rows;
   if (isRow) {
-    const shown = rowWindow?.count ?? count;
-    const left = (rowView?.left ?? 0) > 1;
-    const right =
-      rowView === null || rowView.left + rowView.width < shown * IDEA_STEP - IDEA_GAP - 1;
-    const page = (direction: 1 | -1): void => {
-      const element = host.current;
-      if (element === null) return;
-      const by = Math.max(IDEA_STEP, element.clientWidth * 0.8) * direction;
-      if (typeof element.scrollBy === 'function')
-        element.scrollBy({ left: by, behavior: 'smooth' });
-      else element.scrollLeft += by;
-    };
     return (
-      <div className="group/rail relative min-w-0">
-        {left && (
-          <button
-            type="button"
-            aria-label="Scroll More ideas left"
-            className={`${sideButton} -left-3`}
-            data-testid="ideas-row-left"
-            onClick={() => page(-1)}
-          >
-            <ChevronLeft size={18} aria-hidden />
-          </button>
-        )}
-        <div
-          ref={host}
-          className="w-full overflow-x-auto scroll-smooth pt-1 pb-2 [scrollbar-width:thin] motion-reduce:scroll-auto"
-          data-testid="ideas-list"
-          data-layout="row"
+      <div ref={host} className="w-full min-w-0" data-testid="ideas-list" data-layout="row">
+        <ul
+          ref={list}
+          aria-label="More ideas"
+          className="relative m-0 list-none p-0"
+          style={{
+            width: columns * (IDEA_CARD_WIDTH + IDEA_GAP) - IDEA_GAP,
+            height: IDEA_CARD_HEIGHT,
+          }}
         >
-          <ul
-            ref={list}
-            aria-label="More ideas"
-            className="relative m-0 list-none p-0"
-            style={{ width: shown * IDEA_STEP - IDEA_GAP, height: IDEA_CARD_HEIGHT }}
-          >
-            {slots}
-          </ul>
-        </div>
-        {right && (
-          <button
-            type="button"
-            aria-label="Scroll More ideas right"
-            className={`${sideButton} -right-3`}
-            data-testid="ideas-row-right"
-            onClick={() => page(1)}
-          >
-            <ChevronRight size={18} aria-hidden />
-          </button>
-        )}
+          {slots}
+        </ul>
         <p aria-live="polite" className="sr-only" data-testid="ideas-status">
           {status}
         </p>

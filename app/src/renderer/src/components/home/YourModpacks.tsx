@@ -49,11 +49,11 @@ export function YourModpacks(props: YourModpacksProps) {
   return (
     <section
       aria-labelledby={headingId}
-      className="flex w-full max-w-5xl flex-col gap-2"
+      className="flex w-full flex-col gap-3"
       data-testid="home-your-modpacks"
     >
       <div className="flex flex-wrap items-center gap-2">
-        <h2 id={headingId} className="font-semibold text-base">
+        <h2 id={headingId} className="font-semibold text-xl">
           {YOUR_MODPACKS_WORDS.heading}
         </h2>
         {props.modpacks.length > 0 && (
