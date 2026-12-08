@@ -17750,3 +17750,21 @@ Next: the orchestrator's lines: `packages/sim/CLAUDE.md` could name `commandDone
 **Next**
 - The orchestrator decides on the 418 bytes over the share (drop the four extra forms, about 400 bytes, or accept).
 - `@msm/plugin-games` `test/game/mechanics/sim-b726.test.ts` "generators: an iron generator fills its pile to the cap and stops" fails on this worktree's base commit 20d1e358 too (expected 1 to be 48); not caused here.
+## 2026-12-08 — executor — b1097 the routes in the catalogue, `ruleRoutes` and the Rules profile
+
+What:
+- `@msm/plugin-rules` catalogue: every trigger, step, condition and value carries `paper` (`true` or `{ needs }`, plain words ending "needs MSM's Fabric mod."); steps, conditions, values, places and "who" carry `functionRoute` (ADR 0144 D2's table). Counts: 32 of 69 triggers, 63 of 70 steps, 26 of 27 conditions, 14 of 17 values on Paper; 49 steps and 18 conditions on the function route; values `score` and `timer_left` (in texts only); places `here` and `offset`; who `player`, `every_player`, `players_nearby`.
+- New `src/hosts.ts`: `ruleRoutes(books, elements, target, host)` with `RuleRoute`, `RuleRoutes`, `RuleRouteName`, `RuleHost` and `PAPER_COMMAND_EVENT_ACTIONS` (ADR 0144 D5's twelve actions, read from the catalogue). Pure.
+- New `api/rules-script-profile.json` (format 1: 23 events, the global `msm`, 37 types' members), written by `test/rules-profile.test.ts` from about 30,000 generated rules that run on Paper, read through the TypeScript checker against the Script API typings; every name checked against `script-api-v1.json`.
+- Search words: the group "server rules" (rules on paper, paper rules, rules without mods, ...).
+- No compiler change; every golden unchanged (rules 816 tests, exporters 2,793).
+
+Decisions:
+- The user's word of 2026-12-08 ("for now use paper for whatever fabric cant do"): `ruleRoutes` takes the host. On Fabric every rule keeps today's route (event or script), the function route is never chosen, and `hosts.test.ts` pins that against the compiler for every sample and for a function-shaped hook; the function route is chosen only for `paper` and `vanilla`. This vetoes ADR 0144's vetoable default 1 (the function route on Fabric too) for now.
+- "Catalogue order" for `needs`: the trigger (and a project subject only the Fabric mod carries), then steps, conditions and values, each in catalogue order.
+- D2's "the player's name" text piece has no reading in rule book format 1; only `score` and `timer_left` are function-route readings.
+
+Next:
+- The fold: amend ADR 0144 D1 and D2 for the host-dependent route; B1099 makes the compiler use `ruleRoutes` with the host.
+- Compiler gap found by the profile generator (for B1099): `mob_is` and `is_riding` with "every player nearby" pass the check, and the script then names an actor the trigger lacks (`other` or `player`): a type error in the generated script. The profile test skips that shape.
+- `packages/plugins/games` `sim-b726.test.ts` "generators" fails at the base commit too (48 expected, 1 found); not touched here.

@@ -7,6 +7,7 @@
 import type {
   ActionTarget,
   Actor,
+  PaperSupport,
   SlotSpec,
   TriggerComponent,
   TriggerEntry,
@@ -130,6 +131,31 @@ interface Spec {
   signal?: TriggerEntry['signal'];
 }
 
+/**
+ * What a trigger about a project thing needs on a Paper server, by its group (ADR 0144 D6): the
+ * blocks, containers, machines, portals, items, thrown items, mobs, effects, keys and vehicles
+ * of a project live only in MSM's Fabric mod (and keys on the player's own game). The player,
+ * world and `any_` triggers run, and so do the games triggers whatever their group.
+ */
+const PAPER_NEEDS: Readonly<Partial<Record<TriggerGroup, string>>> = {
+  blocks: "A rule about your own blocks needs MSM's Fabric mod.",
+  containers: "A rule about your own containers needs MSM's Fabric mod.",
+  machines: "A rule about your own machines needs MSM's Fabric mod.",
+  portals: "A rule about your own portals needs MSM's Fabric mod.",
+  items: "A rule about your own items needs MSM's Fabric mod.",
+  thrown: "A rule about your own thrown items needs MSM's Fabric mod.",
+  mobs: "A rule about your own mobs needs MSM's Fabric mod.",
+  effects: "A rule about your own effects needs MSM's Fabric mod.",
+  keys: "A rule about your own keys needs MSM's Fabric mod.",
+  vehicles: "A rule about your own vehicles needs MSM's Fabric mod.",
+};
+
+/** Whether a trigger runs on a Paper server: by its group, and always for a games trigger. */
+const paperOf = (spec: Spec): PaperSupport => {
+  const needs = PAPER_NEEDS[spec.group];
+  return spec.signal !== undefined || needs === undefined ? true : Object.freeze({ needs });
+};
+
 const trigger = (spec: Spec): TriggerEntry =>
   Object.freeze({
     id: spec.id,
@@ -138,6 +164,7 @@ const trigger = (spec: Spec): TriggerEntry =>
     slots: Object.freeze([...spec.slots]),
     veryEasy: true,
     group: spec.group,
+    paper: paperOf(spec),
     subject: spec.subject ?? 'none',
     subjectOptional: spec.subjectOptional ?? false,
     subjectKinds: Object.freeze([...(spec.subjectKinds ?? [])]),

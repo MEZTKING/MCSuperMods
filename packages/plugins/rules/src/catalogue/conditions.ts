@@ -33,14 +33,24 @@ export const FACING_OF: SlotSpec = {
   ],
 };
 
+/** A condition; absent `paper` means it runs on a Paper server (ADR 0144 D6). */
 const condition = (
-  entry: Omit<ConditionEntry, 'veryEasy' | 'slots'> & { slots?: readonly SlotSpec[] },
+  entry: Omit<ConditionEntry, 'veryEasy' | 'slots' | 'paper'> & {
+    slots?: readonly SlotSpec[];
+    paper?: { readonly needs: string };
+  },
 ): ConditionEntry =>
-  Object.freeze({ ...entry, slots: Object.freeze([...(entry.slots ?? [])]), veryEasy: true });
+  Object.freeze({
+    ...entry,
+    slots: Object.freeze([...(entry.slots ?? [])]),
+    veryEasy: true,
+    paper: entry.paper === undefined ? true : Object.freeze({ ...entry.paper }),
+  });
 
 export const CONDITIONS: readonly ConditionEntry[] = Object.freeze([
   condition({
     id: 'player_sneaking',
+    functionRoute: true,
     label: 'The player is sneaking',
     sentence: 'the player is sneaking',
     notSentence: 'the player is not sneaking',
@@ -48,6 +58,7 @@ export const CONDITIONS: readonly ConditionEntry[] = Object.freeze([
   }),
   condition({
     id: 'player_in_creative',
+    functionRoute: true,
     label: 'The player is in Creative',
     sentence: 'the player is in Creative',
     notSentence: 'the player is not in Creative',
@@ -55,6 +66,7 @@ export const CONDITIONS: readonly ConditionEntry[] = Object.freeze([
   }),
   condition({
     id: 'player_holding',
+    functionRoute: true,
     label: 'The player holds an item',
     sentence: 'the player holds {item} {hand}',
     notSentence: 'the player does not hold {item} {hand}',
@@ -75,6 +87,7 @@ export const CONDITIONS: readonly ConditionEntry[] = Object.freeze([
   }),
   condition({
     id: 'player_has_item',
+    functionRoute: true,
     label: 'The player has an item',
     sentence: 'the player has at least {count} {item}',
     notSentence: 'the player has fewer than {count} {item}',
@@ -86,6 +99,7 @@ export const CONDITIONS: readonly ConditionEntry[] = Object.freeze([
   }),
   condition({
     id: 'player_health',
+    functionRoute: false,
     label: "The player's health",
     sentence: "the player's health is {compare} {number}",
     notSentence: "the player's health is not {compare} {number}",
@@ -94,6 +108,7 @@ export const CONDITIONS: readonly ConditionEntry[] = Object.freeze([
   }),
   condition({
     id: 'player_food',
+    functionRoute: false,
     label: "The player's food",
     sentence: "the player's food is {compare} {number}",
     notSentence: "the player's food is not {compare} {number}",
@@ -102,6 +117,7 @@ export const CONDITIONS: readonly ConditionEntry[] = Object.freeze([
   }),
   condition({
     id: 'player_level',
+    functionRoute: true,
     label: "The player's level",
     sentence: "the player's level is {compare} {number}",
     notSentence: "the player's level is not {compare} {number}",
@@ -110,6 +126,7 @@ export const CONDITIONS: readonly ConditionEntry[] = Object.freeze([
   }),
   condition({
     id: 'chance',
+    functionRoute: true,
     label: 'A chance',
     sentence: 'a {percent} chance comes up',
     notSentence: 'a {percent} chance does not come up',
@@ -117,30 +134,35 @@ export const CONDITIONS: readonly ConditionEntry[] = Object.freeze([
   }),
   condition({
     id: 'is_day',
+    functionRoute: true,
     label: 'It is day',
     sentence: 'it is day',
     notSentence: 'it is not day',
   }),
   condition({
     id: 'is_night',
+    functionRoute: true,
     label: 'It is night',
     sentence: 'it is night',
     notSentence: 'it is not night',
   }),
   condition({
     id: 'is_raining',
+    functionRoute: true,
     label: 'It is raining',
     sentence: 'it is raining',
     notSentence: 'it is not raining',
   }),
   condition({
     id: 'is_thundering',
+    functionRoute: true,
     label: 'It is thundering',
     sentence: 'it is thundering',
     notSentence: 'it is not thundering',
   }),
   condition({
     id: 'block_is',
+    functionRoute: true,
     label: 'A block is there',
     sentence: 'the block {where} is {block}',
     notSentence: 'the block {where} is not {block}',
@@ -151,6 +173,7 @@ export const CONDITIONS: readonly ConditionEntry[] = Object.freeze([
   }),
   condition({
     id: 'mob_is',
+    functionRoute: false,
     label: 'A mob is a kind',
     sentence: '{who} is {mob}',
     notSentence: '{who} is not {mob}',
@@ -162,6 +185,8 @@ export const CONDITIONS: readonly ConditionEntry[] = Object.freeze([
   // The mob's variant (ADR 0142 D12, Script API 1.9 `Entity.variant`).
   condition({
     id: 'mob_variant',
+    functionRoute: false,
+    paper: { needs: "Checking how a mob looks needs MSM's Fabric mod." },
     label: 'The mob looks like',
     sentence: 'the mob looks like the variant {variant}',
     notSentence: 'the mob does not look like the variant {variant}',
@@ -171,6 +196,7 @@ export const CONDITIONS: readonly ConditionEntry[] = Object.freeze([
   // Riding and facing (ADR 0096 D5, Script API 1.6 `Entity.vehicle`).
   condition({
     id: 'is_riding',
+    functionRoute: true,
     label: 'Someone is riding',
     sentence: '{who} is riding {mount}',
     notSentence: '{who} is not riding {mount}',
@@ -181,6 +207,7 @@ export const CONDITIONS: readonly ConditionEntry[] = Object.freeze([
   }),
   condition({
     id: 'is_facing',
+    functionRoute: false,
     label: 'Something is facing a way',
     sentence: '{of} is facing {direction}',
     notSentence: '{of} is not facing {direction}',
@@ -195,6 +222,7 @@ export const CONDITIONS: readonly ConditionEntry[] = Object.freeze([
   }),
   condition({
     id: 'caused_by',
+    functionRoute: false,
     label: 'What caused it',
     sentence: 'it was caused by {cause}',
     notSentence: 'it was not caused by {cause}',
@@ -203,6 +231,7 @@ export const CONDITIONS: readonly ConditionEntry[] = Object.freeze([
   }),
   condition({
     id: 'dimension_is',
+    functionRoute: true,
     label: 'The dimension is',
     sentence: 'this is in {dimension}',
     notSentence: 'this is not in {dimension}',
@@ -211,6 +240,7 @@ export const CONDITIONS: readonly ConditionEntry[] = Object.freeze([
   // Game rules and statistics (ADR 0111 D5, D6; Script API 1.7 `World.gameRule`, `Player.stat`).
   condition({
     id: 'game_rule',
+    functionRoute: false,
     label: 'The game rule is',
     sentence: 'the game rule {game_rule} is {compare} {value}',
     notSentence: 'the game rule {game_rule} is not {compare} {value}',
@@ -222,6 +252,7 @@ export const CONDITIONS: readonly ConditionEntry[] = Object.freeze([
   }),
   condition({
     id: 'stat_at_least',
+    functionRoute: false,
     label: 'The statistic is at least',
     sentence: "the player's {stat} is at least {number}",
     notSentence: "the player's {stat} is less than {number}",
@@ -231,6 +262,7 @@ export const CONDITIONS: readonly ConditionEntry[] = Object.freeze([
   // Areas, teams, scores and timers (ADR 0115 D2).
   condition({
     id: 'in_area',
+    functionRoute: true,
     label: 'The player is in the area',
     sentence: 'the player is in {area}',
     notSentence: 'the player is not in {area}',
@@ -239,6 +271,7 @@ export const CONDITIONS: readonly ConditionEntry[] = Object.freeze([
   }),
   condition({
     id: 'on_team',
+    functionRoute: true,
     label: 'The player is on the team',
     sentence: '{who} is on {team}',
     notSentence: '{who} is not on {team}',
@@ -249,6 +282,7 @@ export const CONDITIONS: readonly ConditionEntry[] = Object.freeze([
   }),
   condition({
     id: 'score_at_least',
+    functionRoute: true,
     label: 'The score is at least',
     sentence: 'the {objective} score of {who} is at least {number}',
     notSentence: 'the {objective} score of {who} is less than {number}',
@@ -260,6 +294,7 @@ export const CONDITIONS: readonly ConditionEntry[] = Object.freeze([
   }),
   condition({
     id: 'timer_running',
+    functionRoute: true,
     label: 'The timer is running',
     sentence: '{timer} is running',
     notSentence: '{timer} is not running',
@@ -268,6 +303,7 @@ export const CONDITIONS: readonly ConditionEntry[] = Object.freeze([
   // A game's round (ADR 0132; B729): the players still in it, by B724's tag `in`.
   condition({
     id: 'only_one_left',
+    functionRoute: true,
     label: 'Only one is left',
     sentence: 'only one player is left in {game}',
     notSentence: 'more than one player, or nobody, is left in {game}',
@@ -275,6 +311,7 @@ export const CONDITIONS: readonly ConditionEntry[] = Object.freeze([
   }),
   condition({
     id: 'counter',
+    functionRoute: false,
     label: 'A counter',
     sentence: '{counter} is {compare} {number}',
     notSentence: '{counter} is not {compare} {number}',

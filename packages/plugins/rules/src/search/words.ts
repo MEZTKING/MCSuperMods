@@ -3,7 +3,7 @@
  * of a trigger, step, condition or value label, whose `idea` is a word of that label, so a query
  * in other words ("mines", "kills", "tp", "xp", "countdown ends") reaches the Rule book's "When"
  * and "Do" lines; the 25 entries of Rules 3 for games (B553) and the ten of Rules 4 (B729)
- * included. Plain data.
+ * included, and where rules play (ADR 0144). Plain data.
  */
 
 import type { SearchWordGroup } from '@msm/plugin-api';
@@ -464,5 +464,22 @@ const CONDITION_WORDS: SearchWordGroup[] = [
   },
 ];
 
+/**
+ * Where rules play (ADR 0144; B1097): on a Paper server through the plugin, and from the data
+ * pack alone on any server.
+ */
+const HOST_WORDS: SearchWordGroup[] = [
+  {
+    idea: 'server rules',
+    same: ['rules on paper', 'paper rules', 'rules on a server', 'rules on my server'],
+    near: ['rules without mods', 'rules in a data pack', 'rules in a map', 'paper plugin rules'],
+  },
+];
+
 /** Every word group of the Rules plugin. */
-export const RULES_WORDS: SearchWordGroup[] = [...TRIGGER_WORDS, ...STEP_WORDS, ...CONDITION_WORDS];
+export const RULES_WORDS: SearchWordGroup[] = [
+  ...TRIGGER_WORDS,
+  ...STEP_WORDS,
+  ...CONDITION_WORDS,
+  ...HOST_WORDS,
+];

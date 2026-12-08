@@ -20,6 +20,14 @@ export {
   type RuleBookCopyResult,
 } from './copy';
 export { expandRules, RULES_EXPANDER_ID, RULES_EXPANDER_KINDS, rulesExpander } from './expander';
+export {
+  PAPER_COMMAND_EVENT_ACTIONS,
+  type RuleHost,
+  type RuleRoute,
+  type RuleRouteName,
+  type RuleRoutes,
+  ruleRoutes,
+} from './hosts';
 export * from './kinds';
 export * from './lowering';
 export {

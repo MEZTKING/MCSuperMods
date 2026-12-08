@@ -188,6 +188,12 @@ export interface TriggerOptionMapping {
   readonly max?: number;
 }
 
+/**
+ * Whether an entry runs on a Paper server (ADR 0144 D6): `true`, or what it needs in plain words,
+ * ending "needs MSM's Fabric mod." (the sidecar's and the export card's `needs`).
+ */
+export type PaperSupport = true | { readonly needs: string };
+
 /** A catalogue entry: id, words and Very easy visibility. */
 export interface CatalogueEntry {
   /** The id in the rule book format. */
@@ -205,6 +211,11 @@ export interface CatalogueEntry {
 /** A trigger (ADR 0082 D4). */
 export interface TriggerEntry extends CatalogueEntry {
   readonly group: TriggerGroup;
+  /**
+   * Whether the trigger runs on a Paper server (ADR 0144 D6): the player, command, games, world
+   * and `any_` triggers do; the others are about a project thing only MSM's Fabric mod carries.
+   */
+  readonly paper: PaperSupport;
   /** What `subject` names. */
   readonly subject: SubjectSort;
   /** Whether `subject` may be absent (the `any_` triggers). */
@@ -276,6 +287,15 @@ export type StepGroup = 'players' | 'world' | 'sounds' | 'mobs' | 'logic' | 'cou
 /** A step (ADR 0082 D5). */
 export interface StepEntry extends CatalogueEntry {
   readonly group: StepGroup;
+  /** Whether the step runs on a Paper server (ADR 0144 D6). */
+  readonly paper: PaperSupport;
+  /**
+   * Whether the step can be a data pack function's commands (ADR 0144 D2's function table):
+   * a rule on a games trigger made only of such steps (and of conditions and values that are
+   * too) compiles to a function in the games kind's hook tag. Some shapes of a function step
+   * still need the script (`teleport` to where the player looks; see `ruleRoutes`).
+   */
+  readonly functionRoute: boolean;
   /**
    * "(A)" in ADR 0082 D5: the format action the step compiles to when its target matches and
    * its numbers are plain (no readings); absent means script only.
@@ -304,6 +324,10 @@ export interface StepEntry extends CatalogueEntry {
 export interface ConditionEntry extends CatalogueEntry {
   /** The sentence when `not` is set. */
   readonly notSentence: string;
+  /** Whether the condition runs on a Paper server (ADR 0144 D6). */
+  readonly paper: PaperSupport;
+  /** Whether the condition can be a data pack function's `execute if` (ADR 0144 D2). */
+  readonly functionRoute: boolean;
   /** The actor the condition reads. */
   readonly needsActor?: Actor;
   /** The only triggers the condition works on ("caused by" on an explosion); absent means all. */
@@ -314,6 +338,13 @@ export interface ConditionEntry extends CatalogueEntry {
 export interface ValueEntry extends CatalogueEntry {
   /** The actor the reading needs. */
   readonly needsActor?: Actor;
+  /** Whether the reading runs on a Paper server (ADR 0144 D6). */
+  readonly paper: PaperSupport;
+  /**
+   * Whether the reading can be a piece of a function's text (ADR 0144 D2: a score or selector
+   * text component). Only in a text: a reading in a number slot always needs the script.
+   */
+  readonly functionRoute: boolean;
   /** Whether it may appear inside `math` (every reading but `math` and the word readings). */
   readonly plain: boolean;
   /**
@@ -334,6 +365,8 @@ export interface PlaceEntry extends CatalogueEntry {
   readonly needsActor?: Actor;
   /** Whether the place is relative to "here". */
   readonly needsHere: boolean;
+  /** Whether a function's commands can name the place (ADR 0144 D2: here and offsets). */
+  readonly functionRoute: boolean;
 }
 
 /** A named "who" or the nearby-players object (ADR 0082 D5). */
@@ -342,4 +375,9 @@ export interface WhoEntry extends CatalogueEntry {
   readonly needsHere: boolean;
   /** Whether it means several entities. */
   readonly many: boolean;
+  /**
+   * Whether a function's commands can name it (ADR 0144 D2: the player, every player and every
+   * player nearby, as selectors).
+   */
+  readonly functionRoute: boolean;
 }

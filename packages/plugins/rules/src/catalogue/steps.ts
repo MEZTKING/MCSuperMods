@@ -24,6 +24,10 @@ interface Spec {
   veryEasy?: boolean;
   triggers?: readonly string[];
   changesBlocks?: boolean;
+  /** ADR 0144 D2's function table. */
+  functionRoute: boolean;
+  /** Absent: the step runs on a Paper server (ADR 0144 D6). */
+  paper?: { readonly needs: string };
 }
 
 const step = (spec: Spec): StepEntry =>
@@ -40,6 +44,8 @@ const step = (spec: Spec): StepEntry =>
     ...(spec.defaultWho === undefined ? {} : { defaultWho: spec.defaultWho }),
     ...(spec.triggers === undefined ? {} : { triggers: Object.freeze([...spec.triggers]) }),
     ...(spec.changesBlocks === true ? { changesBlocks: true } : {}),
+    paper: spec.paper === undefined ? true : Object.freeze({ ...spec.paper }),
+    functionRoute: spec.functionRoute,
   });
 
 const COUNT: SlotSpec = { name: 'count', type: 'number', optional: true, min: 1, whole: true };
@@ -63,6 +69,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   // Players
   step({
     id: 'give_item',
+    functionRoute: true,
     label: 'Give an item',
     sentence: 'give {who} {count} {item}',
     group: 'players',
@@ -72,6 +79,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'take_item',
+    functionRoute: true,
     label: 'Take an item away',
     sentence: 'take {count} {item} from {who}',
     group: 'players',
@@ -80,6 +88,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'heal',
+    functionRoute: false,
     label: 'Heal',
     sentence: 'heal {who} by {amount} half hearts',
     group: 'players',
@@ -89,6 +98,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'hurt',
+    functionRoute: true,
     label: 'Hurt',
     sentence: 'hurt {who} by {amount} half hearts',
     group: 'players',
@@ -98,6 +108,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'feed',
+    functionRoute: false,
     label: 'Feed',
     sentence: 'feed {who} {food} food',
     group: 'players',
@@ -110,6 +121,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'give_experience',
+    functionRoute: true,
     label: 'Give experience',
     sentence: 'give {who} {amount} experience {levels}',
     group: 'players',
@@ -130,6 +142,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'set_game_mode',
+    functionRoute: true,
     label: 'Set the game mode',
     sentence: 'put {who} in {mode} mode',
     group: 'players',
@@ -150,6 +163,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'teleport',
+    functionRoute: true,
     label: 'Teleport',
     sentence: 'teleport {who} {to}',
     group: 'players',
@@ -158,6 +172,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'launch',
+    functionRoute: false,
     label: 'Launch',
     sentence: 'launch {who} {direction} with strength {strength}',
     group: 'players',
@@ -181,6 +196,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'show_message',
+    functionRoute: true,
     label: 'Show a chat message',
     sentence: 'show {who} the message {text}',
     group: 'players',
@@ -189,6 +205,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'show_title',
+    functionRoute: true,
     label: 'Show a title',
     sentence: 'show {who} the title {title}',
     group: 'players',
@@ -201,6 +218,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'show_action_bar',
+    functionRoute: true,
     label: 'Show text above the hotbar',
     sentence: 'show {who} {text} above the hotbar',
     group: 'players',
@@ -209,6 +227,8 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'show_hud',
+    functionRoute: false,
+    paper: { needs: "Showing something on the screen needs MSM's Fabric mod." },
     label: 'Show on screen',
     sentence: 'show {hud} to {who}',
     group: 'players',
@@ -218,6 +238,8 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'hide_hud',
+    functionRoute: false,
+    paper: { needs: "Hiding something on the screen needs MSM's Fabric mod." },
     label: 'Hide from the screen',
     sentence: 'hide {hud} from {who}',
     group: 'players',
@@ -227,6 +249,8 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'set_hud',
+    functionRoute: false,
+    paper: { needs: "Changing what the screen shows needs MSM's Fabric mod." },
     label: 'Show a number on screen',
     sentence: 'set {hud} to {value} {text} for {who}',
     group: 'players',
@@ -241,6 +265,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'give_effect',
+    functionRoute: true,
     label: 'Give an effect',
     sentence: 'give {who} {effect} {level} for {seconds}',
     group: 'players',
@@ -255,6 +280,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'remove_effect',
+    functionRoute: true,
     label: 'Remove an effect',
     sentence: 'remove {effect} from {who}',
     group: 'players',
@@ -264,6 +290,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   // Dialogs and statistics (ADR 0111 D4, D6; Script API 1.7 `Player.openDialog`, `addStat`).
   step({
     id: 'open_dialog',
+    functionRoute: true,
     label: 'Open a dialog',
     sentence: 'open the dialog {dialog} for {who}',
     group: 'players',
@@ -273,6 +300,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'add_to_stat',
+    functionRoute: false,
     label: 'Add to a statistic',
     sentence: 'add {amount} to {stat} for {who}',
     group: 'players',
@@ -286,6 +314,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   // Loot, teams and spawn points (ADR 0115 D1): commands of `TargetFacts.commands.forms`.
   step({
     id: 'give_loot',
+    functionRoute: true,
     label: 'Give from a loot table',
     sentence: 'give {who} what {loot_table} rolls',
     group: 'players',
@@ -294,6 +323,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'join_team',
+    functionRoute: true,
     label: 'Join a team',
     sentence: 'put {who} on {team}',
     group: 'players',
@@ -302,6 +332,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'leave_team',
+    functionRoute: true,
     label: 'Leave the team',
     sentence: 'take {who} off their team',
     group: 'players',
@@ -311,6 +342,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   // Games (ADR 0132; B729): hearts, kits and a round, through the games kinds' functions.
   step({
     id: 'set_most_hearts',
+    functionRoute: true,
     label: 'Set most hearts',
     sentence: 'set the most hearts of {who} to {hearts} {game}',
     group: 'players',
@@ -319,6 +351,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'add_most_hearts',
+    functionRoute: true,
     label: 'Add to most hearts',
     sentence: 'add {hearts} to the most hearts of {who} {game}',
     group: 'players',
@@ -327,6 +360,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'give_kit',
+    functionRoute: true,
     label: 'Give a kit',
     sentence: 'give {who} {kit}',
     group: 'players',
@@ -335,6 +369,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'take_out_of_game',
+    functionRoute: true,
     label: 'Take out of the game',
     sentence: 'take {who} out of {game}',
     group: 'players',
@@ -343,6 +378,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'set_spawn_point',
+    functionRoute: true,
     label: "Set the player's spawn point",
     sentence: 'set the spawn point of {who} {where}',
     group: 'players',
@@ -352,6 +388,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   // World
   step({
     id: 'place_block',
+    functionRoute: true,
     label: 'Place a block',
     sentence: 'place {block} {where}',
     group: 'world',
@@ -361,6 +398,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'remove_block',
+    functionRoute: true,
     label: 'Remove a block',
     sentence: 'remove the block {where}',
     group: 'world',
@@ -380,6 +418,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'spawn_mob',
+    functionRoute: true,
     label: 'Spawn a mob',
     sentence: 'spawn {count} {mob} {where}',
     group: 'world',
@@ -387,6 +426,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'drop_item',
+    functionRoute: true,
     label: 'Drop an item',
     sentence: 'drop {count} {item} {where}',
     group: 'world',
@@ -394,6 +434,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'explode',
+    functionRoute: false,
     label: 'Make an explosion',
     sentence: 'make an explosion of power {power} {where}',
     group: 'world',
@@ -424,6 +465,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'set_weather',
+    functionRoute: true,
     label: 'Set the weather',
     sentence: 'set the weather to {weather} {seconds}',
     group: 'world',
@@ -443,6 +485,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   // A game rule of the world (ADR 0111 D5; Script API 1.7 `World.setGameRule`).
   step({
     id: 'set_game_rule',
+    functionRoute: true,
     label: 'Set a game rule',
     sentence: 'set the game rule {game_rule} to {value}',
     group: 'world',
@@ -453,6 +496,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'run_function',
+    functionRoute: true,
     label: 'Run a function',
     sentence: 'run the function {function}',
     group: 'world',
@@ -461,6 +505,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'run_command',
+    functionRoute: true,
     label: 'Run a command',
     sentence: 'run the command {command}',
     group: 'world',
@@ -469,6 +514,8 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'light_portal',
+    functionRoute: false,
+    paper: { needs: "Lighting a portal needs MSM's Fabric mod." },
     label: 'Light a portal',
     sentence: 'light {portal} {where}',
     group: 'world',
@@ -478,6 +525,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   // Loot, structures, areas, the world spawn and border (ADR 0115 D1).
   step({
     id: 'drop_loot',
+    functionRoute: true,
     label: 'Drop from a loot table',
     sentence: 'drop what {loot_table} rolls {where}',
     group: 'world',
@@ -485,6 +533,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'place_structure',
+    functionRoute: true,
     label: 'Place a structure',
     sentence: 'place the structure {structure} {where} {rotation} {mirror}',
     group: 'world',
@@ -517,6 +566,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'reset_area',
+    functionRoute: true,
     label: 'Reset an area',
     sentence: 'reset {area}',
     group: 'world',
@@ -525,6 +575,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'set_world_spawn',
+    functionRoute: true,
     label: 'Set the world spawn',
     sentence: 'set the world spawn {where}',
     group: 'world',
@@ -532,6 +583,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'set_world_border',
+    functionRoute: true,
     label: 'Set the world border',
     sentence: 'set the world border to {width} blocks wide {seconds} {center}',
     group: 'world',
@@ -544,6 +596,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   // Sounds and particles
   step({
     id: 'play_sound',
+    functionRoute: true,
     label: 'Play a sound',
     sentence: 'play {sound} {where}',
     group: 'sounds',
@@ -557,6 +610,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'spawn_particles',
+    functionRoute: true,
     label: 'Spawn particles',
     sentence: 'spawn {count} {particle} {where}',
     group: 'sounds',
@@ -572,6 +626,8 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   // Mobs
   step({
     id: 'play_animation',
+    functionRoute: false,
+    paper: { needs: "Playing an animation needs MSM's Fabric mod." },
     label: 'Play an animation',
     sentence: 'play the animation {animation} on the mob',
     group: 'mobs',
@@ -586,6 +642,8 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   // the block's `msm:display` model.
   step({
     id: 'set_variant',
+    functionRoute: false,
+    paper: { needs: "Changing how a mob looks needs MSM's Fabric mod." },
     label: 'Change how the mob looks',
     sentence: 'change how the mob looks {variant}',
     group: 'mobs',
@@ -595,6 +653,8 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'play_block_animation',
+    functionRoute: false,
+    paper: { needs: "Playing a block's animation needs MSM's Fabric mod." },
     label: "Play the block's animation",
     sentence: "play the block's animation {animation} {where}",
     group: 'world',
@@ -603,6 +663,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'remove_mob',
+    functionRoute: false,
     label: 'Remove the mob',
     sentence: 'remove {who}',
     group: 'mobs',
@@ -613,6 +674,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   // as no command can light a player.
   step({
     id: 'set_on_fire',
+    functionRoute: true,
     label: 'Set on fire',
     sentence: 'set {who} on fire for {seconds}',
     group: 'mobs',
@@ -622,6 +684,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   // Riding (Script API 1.6 `Entity.ride` and `dismount`, B458); nothing rides a player.
   step({
     id: 'ride',
+    functionRoute: true,
     label: 'Ride something',
     sentence: 'make {who} ride {mount}',
     group: 'mobs',
@@ -630,6 +693,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'dismount',
+    functionRoute: true,
     label: 'Get off',
     sentence: 'make {who} get off what they ride',
     group: 'mobs',
@@ -638,6 +702,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'show_boss_bar',
+    functionRoute: true,
     label: 'Show a boss bar',
     sentence: 'show the boss bar {bar} to {who}',
     group: 'mobs',
@@ -671,6 +736,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   // Logic
   step({
     id: 'if',
+    functionRoute: true,
     label: 'If ... otherwise ...',
     sentence: 'if these hold, then these steps, otherwise those',
     group: 'logic',
@@ -679,6 +745,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'repeat',
+    functionRoute: true,
     label: 'Repeat',
     sentence: 'repeat {times} times',
     group: 'logic',
@@ -687,6 +754,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'for_each_player',
+    functionRoute: true,
     label: 'For each player',
     sentence: 'for each player {radius}',
     group: 'logic',
@@ -696,6 +764,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   // Weighted choices, compiled in the script (ADR 0115 D1): each step of `do` is one choice.
   step({
     id: 'pick_random',
+    functionRoute: true,
     label: 'Pick one at random',
     sentence: 'pick one of these at random',
     group: 'logic',
@@ -704,6 +773,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'wait',
+    functionRoute: false,
     label: 'Wait',
     sentence: 'wait {seconds}',
     group: 'logic',
@@ -711,6 +781,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'stop_normal_action',
+    functionRoute: false,
     label: 'Stop the normal action',
     sentence: 'stop the normal action',
     group: 'logic',
@@ -719,6 +790,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   // The placing and explosion events' own stops (ADR 0096 D3, D5).
   step({
     id: 'stop_placing',
+    functionRoute: false,
     label: 'Stop the placing',
     sentence: 'stop the placing',
     group: 'logic',
@@ -727,6 +799,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'stop_explosion',
+    functionRoute: false,
     label: 'Stop the explosion',
     sentence: 'stop the explosion',
     group: 'logic',
@@ -735,6 +808,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'keep_blocks_safe',
+    functionRoute: false,
     label: 'Keep the blocks safe',
     sentence: 'keep the blocks safe',
     group: 'logic',
@@ -744,6 +818,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   // Counters
   step({
     id: 'set_counter',
+    functionRoute: false,
     label: 'Set a counter',
     sentence: 'set {counter} to {amount}',
     group: 'counters',
@@ -754,6 +829,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'add_to_counter',
+    functionRoute: false,
     label: 'Add to a counter',
     sentence: 'add {amount} to {counter}',
     group: 'counters',
@@ -764,6 +840,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'take_from_counter',
+    functionRoute: false,
     label: 'Take from a counter',
     sentence: 'take {amount} from {counter}',
     group: 'counters',
@@ -775,6 +852,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   // Scores and timers (ADR 0115 D1, D6): scoreboard scores, apart from the counters.
   step({
     id: 'set_score',
+    functionRoute: true,
     label: 'Set a score',
     sentence: 'set the {objective} score of {who} to {amount}',
     group: 'counters',
@@ -783,6 +861,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'add_to_score',
+    functionRoute: true,
     label: 'Add to a score',
     sentence: 'add {amount} to the {objective} score of {who}',
     group: 'counters',
@@ -791,6 +870,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'start_timer',
+    functionRoute: true,
     label: 'Start a timer',
     sentence: 'start {timer}',
     group: 'counters',
@@ -798,6 +878,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'stop_timer',
+    functionRoute: true,
     label: 'Stop a timer',
     sentence: 'stop {timer}',
     group: 'counters',
@@ -806,6 +887,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   // A game's round (ADR 0132 D1; B724's `start` and `end`).
   step({
     id: 'start_game',
+    functionRoute: true,
     label: 'Start the game',
     sentence: 'start a round of {game}',
     group: 'counters',
@@ -813,6 +895,7 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
   }),
   step({
     id: 'end_game',
+    functionRoute: true,
     label: 'End the game',
     sentence: 'end the round of {game} {winners}',
     group: 'counters',
