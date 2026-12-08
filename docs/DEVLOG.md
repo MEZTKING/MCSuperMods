@@ -17353,3 +17353,22 @@ The preview engine lays the same block on 97.5 to 100 % of those floors. Over a 
 **Next**
 - Part a (e2e and the shots) may want a palette check of Bigger in `toolbar-path` or `one-mode-path`.
 - The catalogue's own game-type sentences could be brought into line with the library's shorter ones (B1056's files).
+## 2026-12-08 — executor — B1062a e2e sweep
+
+**What**
+- The full e2e suite green: 153 passed of 153 (79 spec files, 33.6 minutes under xvfb at 2,600 by 1,500). The first run on the tip failed three: `ai-clarity-path` (no key), `live-views-structures-path` (the Jigsaw flow card) and `targets-path` (the wizard label); `particles-path`, `portals-path` and `picture-style-path` passed in that run but are the same Creator bug as the Jigsaw card.
+- Product fixes, each with a unit test:
+  - Card pictures take no pointer (`components/wizard/LookPicture.tsx`, `components/home/MakeTiles.tsx`; `test/components/card-picture-pointer.test.tsx`). Cause of the Creator flow cards that "did not open their questions": a card's picture is a skeleton (or the tile's icon) swapped for the drawn still while the cards draw (up to a second after the Creator opens, longer under load); Playwright presses at the card's centre, which is in the picture, and a press whose node is swapped out before its release is no click in Chromium. Recorded in the page: the card took focus (`[active]` in the failure's snapshot) but no click came. A user clicking while the pictures draw lost the click the same way. Home's Make tiles had the same swap.
+  - The status toast's corner (`components/StatusToast.tsx`; `test/components/status-toast.test.tsx`): the viewport was placed with 16 pixels of padding, so with no toast it was a 452 by 32 pixel box over the bottom right of the window that took clicks from the dock's last buttons (it blocked **All AI helper settings**). It is now placed by its offsets (`right-4 bottom-12`, the toasts where they were) with the width cap moved from the toast to it, so empty it has no box.
+  - The dock's AI helper tab scrolls (`components/RightDock.tsx`; a line in `test/components/RightDock.test.tsx`): B1061's larger AI key card is taller than a short dock and ran under the status bar, where its last button could not be reached.
+- Spec changes: `e2e/targets-path.spec.ts` reads the card's facts word **Asks a few questions** (B1057's label for the old **Wizard**); `e2e/home-gallery-path.spec.ts`'s `sizeWindow` waits for the page to take the new width (the window's content width at its zoom) and for Home's column and rows to read the same over a quarter second, in place of a fixed 400 ms pause: under load the column was read at one width and the rows at the next (reproduced with three busy cores: "900 gallery-row-gear" lefts outside the column; then 4 of 4 green under the same load). No assertion changed.
+- The 2,560 layout check and the idea card's "not stable" did not fail in either full run; the only load failure seen was the resize above.
+- The last `ui-shots` run (1,920 and 2,560, both looks, 47 tests): `docs/reference/ui-polish/after/checks-after.json` and the 2,560 dark pictures in `after/` replaced (pngquant); `AUDIT.md` "After U3": small targets 205/281 to 11/17, ids 11 to 5, truncated with a title 36/45 to 12/20, sideways scroll 1 to 0, no focus stop without a ring; what is left listed with its file and B1073 as the proposed owner.
+- `readme-shots` re-run into `docs/images/` (nine pictures, pngquant, 3.2 MB to 1.4 MB).
+
+**Decisions**
+- First paint 5,697,990 to 5,697,907 bytes (−83): the toast's redundant `max-w-[100vw]`, `m-0` and `list-none` (Tailwind's preflight) went with the padding, which pays for the two `pointer-events-none` and the dock's `overflow-auto`.
+- The pictures' `pointer-events-none` is on the two swapped pictures only, not on `storePictureClass`: Home's and the ideas' pictures are buttons.
+
+**Next**
+- B1073 (or B1063's list): the small targets and ids in `AUDIT.md` "After U3" (Pick from pictures, the Mob Studio's checkboxes, the compact sound Play, Show what you can make, the Game Studio's Got it, the seed select, the appearance warning's id, My things' names without a `title`).

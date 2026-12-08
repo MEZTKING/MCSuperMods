@@ -367,3 +367,37 @@ Files are under `app/src/renderer/src/` unless named; each is read-only to every
 - **B1058** (Settings, dialogs, the Studios' shell and lists): `components/SettingsDialog.tsx`, `components/settings-catalogue.ts` (layout only; B1051 owns its lines in U0), `components/ui/DialogContent.tsx`, `components/ElementSidebar.tsx` (the list, its sub-headings, its search box, its actions), `components/EditorArea.tsx` (the Studio header, New here?, Notes, Where it goes, the frame), `components/RightDock.tsx`, `components/ProblemsPanel.tsx`, `components/ThingsToFix.tsx`, `studios/section-why.ts`, `studios/ElementForm.tsx` (the section frame), `components/ui/MoreOptions.tsx` (after B1052), `gamehub/tabs/shared/TabIntro.tsx` (New here? in the Game and map Studio, classes only), `app/e2e/settings-over-dialog-path.spec.ts`, and `app/e2e/ui-shots.spec.ts` in U2.
 - **B1060** (the toolbar, the status bar, search and Try it's chrome): `components/Toolbar.tsx`, `components/play/PlayControls.tsx` (the Prism pill), `components/StatusBar.tsx`, `components/StatusToast.tsx`, `search/` (the panel's classes and its preview), `tryit/TryItView.tsx` (chrome only), `tryit/WhatHappened.tsx`, `tryit/games/GamesPanel.tsx` (the overlay's scrim, not the HUD), the Try it picker's file (named at the fold), `app/e2e/toolbar-path.spec.ts`, `tryit-path.spec.ts`, `search-path.spec.ts`.
 - **B1061** (the World designer, the Modpack Studio and the rest): `studios/world-designer/` (layout classes, the duplicated map and Name), `modpacks/ModpackStudio.tsx`, `studios/RecipeStudio.tsx` and `components/recipe-grid/RecipeGridView.tsx` (ids and the preview's labels), `studios/entities/EntityStudio.tsx` and `studios/entities/mob-kinds.ts` (the Category's words, the animation selects), `studios/structures/StructureStudio.tsx` (the palette's words), `studios/FunctionEditor.tsx` (its height), `studios/rules/` (the step controls' sizes, after B1052's button sizes), `studios/blocks-items/` (Rarity's placeholder), `components/instances/ServerPanel.tsx` (Play with friends) and `components/ExportPaperDialog.tsx` (classes only), and `app/e2e/ui-shots.spec.ts` in U3.
+
+## After U3
+
+The full run after waves U1 to U3 and B1062a's fixes (`app/e2e/ui-shots.spec.ts`, 47 tests, 50 screen ids, 1,920 by 1,080 and 2,560 by 1,440 in both looks; `after/checks-after.json`, the 2,560 dark pictures in `after/`), beside B1061's full run on its tip (`after/checks-after.json` before this run, U3's other briefs not merged then). Totals over every screen; dark and light are the same in both runs.
+
+| Check | B1061's run, 1,920 / 2,560 | After U3, 1,920 / 2,560 |
+|---|---|---|
+| Small text | 0 / 0 | 0 / 0 |
+| Low contrast | 0 / 0 | 0 / 0 |
+| Text over a picture | 1 / 1 | 1 / 1 |
+| Sideways scroll | 1 / 1 | 0 / 0 |
+| Cut cards | 0 / 0 | 0 / 0 |
+| Truncated text (with a `title`) | 36 / 45 | 12 / 20 |
+| Truncated text without a `title` | 3 / 7 | 4 / 7 |
+| Small targets | 205 / 281 | 11 / 17 |
+| Ids in the default view | 11 / 11 | 5 / 5 |
+| Page overflow | 0 | 0 |
+| Focus walks: stops with no visible focus | 0 | 0 |
+
+What is left, with the file that holds it and a proposed owner (none of it is in a file B1062 may touch; the orchestrator decides between a reserve brief, B1073, and the list B1063 closes with):
+
+| Screens | Check | What | File | Owner |
+|---|---|---|---|---|
+| `studio-block`, `ai-panel`, `problems` (the Block Studio beside them) | Small target | **Pick from pictures**' summary, 16 px high | `studios/blocks-items/BlockTypeSection.tsx` | B1073 |
+| `studio-block`, `ai-panel`, `problems` | Id | the appearance list's warning names `msm_examples:block/curio_block` | `studios/blocks-items/BlockStudio.tsx` (the appearance list) | B1073 |
+| `studio-mob` | Small target | the Shoulder, Bucket, Trader and Boss bar checkboxes (13 px) and the preview's animation select (22.5 px) | `studios/entities/` | B1073 |
+| `studio-item` (2,560) | Small target | the inventory's **Holds** select, 23.5 px | `studios/blocks-items/ItemInventorySection.tsx` | B1073 |
+| `studio-rules`, `studio-empty-preview`, `studio-preview-in-dock`, `things-to-fix` | Small target | the compact sound **Play** button, 21 px (`size-6` at the 14-pixel root) | `audio/SoundPlayButton.tsx` | B1073 |
+| `things-to-fix` | Small target | **Show what you can make**, 18 px | `components/home/Home.tsx` (the Showcase toggle) | B1073 |
+| `game-game` | Small target | New here?'s **Got it**, 19.5 px | `studios/games/GameStudio.tsx` | B1073 |
+| `world-designer` | Small target | **Seed of one of my worlds**' select, 20 px | `terrain/controls.tsx` | B1073 |
+| `studio-function` | Id | the function live view's note names `/function msm_examples:check_sky` | `liveviews/` | B1073 or kept (it is the command to type) |
+| `tryit-scene` | Id; over a picture | the log's storage line names `msm_examples:msm_games`; the cross-hair `+` over the scene | `tryit/WhatHappened.tsx`; the cross-hair by design | kept (the log reads what the game says; the cross-hair is drawn over the world) |
+| `home-with-mod`, `things-to-fix` | Truncated | long element and asset names in the list (with their `title`) and My things' names without a `title` (4 at 1,920, 7 at 2,560) | `components/ElementSidebar.tsx`, `components/home/MyThings.tsx` | B1073 (a `title` on My things' names) |
