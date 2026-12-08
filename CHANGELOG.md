@@ -36,6 +36,8 @@ A tidier, easier-to-read app.
 - **Try it's block picker** is a sheet along the left of the scene, and the side panel is wider.
 - **The Modpack Studio** with no modpack offers one large **Make a modpack** button.
 - **Easier to read everywhere.** Text is at least 12 pixels, small buttons are bigger, colours have more contrast (in the light look too), dialogs come in three sizes, long names wrap instead of being cut, and the keyboard always shows where it is with a clear outline. With **reduce motion** turned on in your system, nothing slides or moves.
+- **Try it's pistons** act as in Minecraft in two more ways: a piston is also powered through the block above it, and a slime or honey block moves the blocks stuck to it, up to twelve in all. A lever or dust on a moved block drops off.
+- **Cards keep one height.** On computers with a wider system font, **Make this** and **See the example** stay on one line, and **See the example** is shortened rather than making the card taller.
 
 ## [1.5.26] - 2026-12-07
 

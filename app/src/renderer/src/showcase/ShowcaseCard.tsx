@@ -131,7 +131,9 @@ export function ShowcaseCard(props: ShowcaseCardProps) {
       data-testid={`showcase-example-${clip.id}`}
       onClick={() => props.onSeeExample()}
     >
-      See the example
+      <span className="truncate" title="See the example">
+        See the example
+      </span>
     </Action>
   );
   const notes = (

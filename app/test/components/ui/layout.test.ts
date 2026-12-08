@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   STORE_CARD_GAP,
   STORE_CARD_WIDTH,
+  storeActionsClass,
 } from '../../../src/renderer/src/components/home/gallery/card-style';
 import {
   cardsIn,
@@ -49,5 +50,14 @@ describe('the dialog widths (ADR 0143 D17)', () => {
     expect(dialogSmallClass).toBe('w-[min(90vw,440px)]');
     expect(dialogMediumClass).toBe('w-[min(94vw,640px)]');
     expect(dialogLargeClass).toBe('w-[min(94vw,1200px)]');
+  });
+});
+
+describe('the card actions row (ADR 0143 D7)', () => {
+  it('never wraps, so a wide font cannot make a card taller than its row', () => {
+    // CI's fonts wrapped Make this and See the example onto two lines (release 1.5.27).
+    expect(storeActionsClass.split(' ')).not.toContain('flex-wrap');
+    expect(storeActionsClass).toContain('[&>*]:min-w-0');
+    expect(storeActionsClass).toContain('[&>*:first-child]:shrink-0');
   });
 });

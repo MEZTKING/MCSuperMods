@@ -53,8 +53,14 @@ export const storeTitleClass = 'line-clamp-2 min-h-[2lh] break-words font-semibo
  */
 export const storeSentenceClass = 'line-clamp-2 min-h-[2lh] text-muted text-sm';
 
-/** The actions row: one primary and at most one secondary, at the bottom (ADR 0143 D7). */
-export const storeActionsClass = 'mt-auto flex flex-wrap gap-2 pt-3';
+/**
+ * The actions row: one primary and at most one secondary, at the bottom (ADR 0143 D7). It never
+ * wraps, since a second line would make the card taller than {@link STORE_CARD_HEIGHT} (More ideas
+ * places its cards by it): with a wider system font the primary keeps its size and the secondary
+ * shrinks, its words cut with an ellipsis in a `truncate` span that carries a `title`.
+ */
+export const storeActionsClass =
+  'mt-auto flex min-w-0 gap-2 pt-3 [&>*:first-child]:shrink-0 [&>*]:min-w-0';
 
 /**
  * The primary action (**Make this**) and the secondary one (**See the example**): the app's own

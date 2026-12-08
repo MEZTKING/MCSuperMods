@@ -735,7 +735,9 @@ export function HomeGallery(props: HomeGalleryProps) {
                 data-testid={`gallery-example-${card.id}`}
                 onClick={() => props.onSeeExample(card)}
               >
-                See the example
+                <span className="truncate" title="See the example">
+                  See the example
+                </span>
               </button>
             )}
           </div>
