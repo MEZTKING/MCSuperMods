@@ -57,6 +57,8 @@ Reviewed against the merged code of B553, the B557 follow-up and the fix "Rules 
 
 ## Status
 
+Amendment proposed (2026-12-08): [ADR 0144](0144-rules-on-paper.md) D2 adds a function route to D5's bridge: a hook whose enabled rules are all made of commands gets one data pack function a rule in its hook tag instead of the signal function, on every host.
+
 Accepted with findings (2026-11-23, close B562; brief B553, the B557 follow-up and the block_broken fix). Vetoable defaults:
 
 - the bridge as a hidden project command reached through optional entries in the games kinds' hook tags;

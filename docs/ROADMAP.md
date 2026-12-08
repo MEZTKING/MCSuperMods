@@ -1182,7 +1182,7 @@ To be planned by the orchestrator with an ADR before any code; one target at a t
 - [x] B790 The games' parity on Paper: the 40 community checks (wave C4; Opus, high)
 - [x] B791 e2e, guide, AI helper lines and changelog (wave C4)
 - [x] B792 Close (wave C5; main session): ADR 0134 accepted with findings (F1 to F25), plan deleted, ADRs 0113 and 0133 amended, DESIGN section 21, the coverage audit's Paper notes; released in 1.5.21
-- Reserves: B793 Rules on Paper, B794 a lobby across servers, B795 Paper facts for mc-26.4 once 26.4 is released, B796 the community checks B790 could not replay (none: not needed), B797 to B799 free; none run at the close.
+- Reserves: B793 Rules on Paper (planned 2026-12-08 as ADR 0144 and `docs/PLAN-rules-on-paper.md`, briefs B1096 to B1108), B794 a lobby across servers, B795 Paper facts for mc-26.4 once 26.4 is released, B796 the community checks B790 could not replay (none: not needed), B797 to B799 free; none run at the close.
 - Follow-ups (ADR 0134 "Follow-ups"): `fresh_world`'s put-back spread over ticks; a cause field or three codes for `export.paper.fabric-only`; the buy and choose function ids and a command's `feedback` in the Paper files; `paperApiVersion` removed from `engine-paper/build.gradle.kts`; a Paper value for `ExportedVia`; `paper` as a group in `tools/new-target/verify.ts`; why `tools/run-paper-server` ignores SIGINT and SIGTERM in a multi-suite run; the first GitHub run of `engine-paper.yml` on the 1.5.21 release commit.
 
 ### Blockloom block pictures (ADR 0135, 2026-11-24)
@@ -1407,3 +1407,22 @@ Quasi-connectivity, slime and honey sticking counted against the push limit, wha
 **Closed 2026-12-08 (B1088):** ADR 0138 Part 2 accepted with findings, the plan deleted (each decision's outcome, the spike's answers as found, the limits, parity counts, budgets, findings F1 to F13 and the plan's notes in the ADR's "Close (B1088)"). Quasi-connectivity for pistons, droppers and dispensers; slime and honey structures counted against the push limit; what a piston does to every block from a measured sweep, checked on the game by a push sweep GameTest on both versions; parts dropping off a moved block by a measured table; item frames read by comparators; vanilla water and lava flowing; items, arrows, minecarts, bodies, lit TNT's fuse and lightning bolts; sculk sensors; the torch's relight and the measured priorities; a tick's commands one at a time; four new contraptions (29, 317 examples); plugin API 1.41.0 and 1.42.0. `fixtures/redstone-parity` at 163 cases a version on the game, the preview 311 of 326 runs (15 named); the B900 traces 162 of 172; the B1076 engine cases 53 of 58, fluids 54 of 54; 110 sim-parity scenarios; e2e `redstone-2-path` (80 spec files). First paint 5,674,364 bytes (925 under the batch's ceiling); renderer 21,622,882 bytes. Released as 1.5.28. Awaiting the user's in-game checks and questions (HANDOFF "Waiting on the user" item 47).
 
 **Next batches, in order:** Rules on Paper (reserve B793; ADR 0134), then the Try it follow-ups ("Add-on after 1.0 — Try it, the in-app test area" above and ADR 0085's findings).
+
+### Rules on Paper (ADR 0144 proposed, `docs/PLAN-rules-on-paper.md`, 2026-12-08; reserve B793 of ADR 0134)
+
+Rules act on a Paper server: the Paper runtime runs the Rules' generated scripts on Rhino over Paper's API and a project command's event; rules made only of commands on the six games triggers compile into the bridge's hook tags as data pack functions, on every host, so they also play in vanilla packs and Maps; a rule that cannot run on Paper is refused by its sentence (`export.paper.rule-needs-mod`) and `export.paper.rules-not-run` is retired. 32 of 69 triggers, 63 of 70 steps, 26 of 27 conditions and 14 of 17 values run on Paper; hand-written scripts stay with MSM's mod. Plugin API 1.43.0 (command forms); Script API stays 1.9; no new kind.
+
+- [ ] B1096 Spike: rules on a real Paper server, measured (wave P0; high; Gradle and Paper)
+- [ ] B1097 The routes in the catalogue, `ruleRoutes` and the Rules profile (wave P0; medium)
+- [ ] B1098 Plugin API 1.43.0: the command forms of the function route (wave P0; medium)
+- [ ] B1099 The function route and the sidecar in the compiler (wave P1; high)
+- [ ] B1100 The Paper script host (wave P1; high; Gradle)
+- [ ] B1102 The exporter: rule scripts, Rhino, the sidecar, the new codes (wave P1; high)
+- [ ] B1101 The Paper runtime: commands' events, signals into scripts, reload (wave P2; high; Gradle)
+- [ ] B1103 The app's staging and session (wave P2; medium)
+- [ ] B1104 The live views and the words (wave P2; medium)
+- [ ] B1105 The fixture `fixtures/sample-rules-paper` and Fabric parity (wave P2; high; Gradle)
+- [ ] B1106 Parity on Paper and the workflow (wave P3; high; Gradle and Paper)
+- [ ] B1107 e2e `rules-paper-path`, guide, search, AI helper lines, changelog (wave P3; medium)
+- [ ] B1108 Close (wave P4; main session)
+- Reserves: B1109 hand-written scripts on Paper, B1110 more triggers on the function route through advancements and scores, B1111 free.

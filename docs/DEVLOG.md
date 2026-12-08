@@ -17712,3 +17712,22 @@ Next: the orchestrator's lines: `packages/sim/CLAUDE.md` could name `commandDone
 **Next**
 - The main session pushes, runs CI on the release commit and publishes 1.5.28 on the standing word; then asks the user HANDOFF item 47.
 - Rules on Paper (reserve B793), then the Try it follow-ups. Redstone follow-ups F1 to F13 and reserves B1089 to B1091 on the main session's or the user's word.
+
+## 2026-12-08 — orchestrator — Rules on Paper plan
+
+**What**
+- `docs/adr/0144-rules-on-paper.md` (Proposed): Rules on Paper, taking ADR 0134's reserve B793. Three routes from one compiler for every host (D1: event, function, script; one pure answer `ruleRoutes` for the lowering, the sidecar, the card and the Rule book Studio); the new function route (D2: a games hook whose enabled rules are all made of commands gets one data pack function a rule in its hook tag, on Fabric too, so those rules also play in vanilla packs and Maps; 49 steps, 18 conditions and literal or score values qualify); the Paper runtime's script host on Rhino 1.9.2 over Paper's API, implementing exactly the Rules profile (`packages/plugins/rules/api/rules-script-profile.json`, generated from the compiler and pinned on both sides) and 23 events (D3); hand-written scripts stay refused on Paper (D4, reserve B1109); a project command's event runs on Paper and the index goes to format 2 (D5); what runs on Paper: 32 of 69 triggers, 63 of 70 steps, 26 of 27 conditions, 14 of 17 values, the rest through refused things or the new error `export.paper.rule-needs-mod`, with `export.paper.rules-not-run` retired for the info `export.paper.rules-run` (D6); Rhino only in jars with scripts (D7); a Paper-only sidecar per rule book `msm/<ns>/paper/rules/<book>.json` (D8); `rules.needs-jar` narrowed (D9); the card's **Your rules**, the pill and **What this becomes**' two lines as live views, first-paint ceiling 5,676,364 bytes (D10); `fixtures/sample-rules-paper` with one scenario file measured on Fabric, on Paper and as a data pack (D11); plugin API 1.43.0 for the function route's command forms, Script API unchanged, no new kind (D12); a 1 ms tick bar for the host (D13). Spike questions PR1 to PR16, limits RP1 to RP8, five vetoable defaults.
+- `docs/PLAN-rules-on-paper.md`: briefs B1096 to B1108 in waves P0 to P4 (P0: the spike B1096, the catalogue and profile B1097, plugin API 1.43.0 B1098; P1 after the fold: the compiler's function route and sidecar B1099, the Paper script host B1100, the exporter B1102; P2: the runtime's commands' events and signals B1101, the app's staging B1103, the live views B1104, the fixture and Fabric parity B1105; P3: Paper parity B1106, e2e `rules-paper-path`, guide, search, prompt and changelog B1107; P4: close B1108), the file-ownership table, at most two Gradle briefs at once, reserves B1109 to B1111, three questions for the user.
+- ROADMAP section "Rules on Paper" and the Paper section's reserve line; HANDOFF Next item 0; ADR 0134 and ADR 0115 Status lines naming the proposed amendment; DESIGN section 21's "What goes where" line; `docs/CLAUDE.md`'s open plans.
+
+**Decisions**
+- A new ADR (0144) rather than a part of 0134: the function route changes how Rules compile on every host (ADR 0115's bridge), not only Paper.
+- The function route runs on Fabric too (one behaviour everywhere); the spike's PR5 checks the Fabric parity of `fixtures/sample-game-modes` with it, and the fold may narrow it.
+- One route a hook, as one route a subject and trigger today, so rules on one hook keep book order on every host.
+- Counters, waits and the `stop_*` steps stay on the script route; counters on Paper live in the server's persistent data and are not carried between hosts.
+- A rule that cannot run on Paper refuses the export by its sentence (vetoable), consistent with ADR 0134 D4's "never trimmed silently".
+- No plugin API change beyond command forms: what Paper can run is MSM's own runtime's capability, pinned in the Rules catalogue and the profile file, not a Minecraft version fact.
+
+**Next**
+- Launch wave P0 (B1096, B1097, B1098); fold B1096's answers into ADR 0144 and the briefs before wave P1.
+- Questions for the user at the close: hand-written scripts on Paper (B1109), more triggers in the data pack alone (B1110), refusal or warning for a rule that cannot run on Paper.
