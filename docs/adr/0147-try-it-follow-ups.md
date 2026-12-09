@@ -1,8 +1,8 @@
 # ADR 0147: Try it follow-ups: closer to the game and to the user's own project
 
-Drafted by the orchestrator on 2026-12-09, from the user's standing order of batches (Rules on Paper, Copy a building, Convert a world, **the Try it follow-ups**, then the Redstone follow-ups B1091 and B1089) and their words "do all the recommended" and "keep going and publishing". The plan is `docs/PLAN-try-it-follow-ups.md` (briefs B1156 to B1178, reserves B1179 to B1183). It amends [ADR 0085](0085-try-it-in-app-test-area.md) (Try it) and [ADR 0087](0087-try-it-worlds.md) (its grounds); where this ADR and those differ, this one stands once accepted.
+Drafted by the orchestrator on 2026-12-09, from the user's standing order of batches (Rules on Paper, Copy a building, Convert a world, **the Try it follow-ups**, then the Redstone follow-ups B1091 and B1089) and their words "do all the recommended" and "keep going and publishing". The plan was `docs/PLAN-try-it-follow-ups.md` (briefs B1156 to B1178, reserves B1179 to B1183), deleted at the close (B1178). It amends [ADR 0085](0085-try-it-in-app-test-area.md) (Try it) and [ADR 0087](0087-try-it-worlds.md) (its grounds); where this ADR and those differ, this one stands once accepted.
 
-**Status: Proposed (2026-12-09); the spikes folded in on 2026-12-09.** The spikes B1156 (on the game, `docs/reference/spikes/b1156/`) and B1157 (in the app, `docs/reference/spikes/b1157/`) answered TQ1 to TQ18; their answers and what they change are the section "Amendment after the spikes (B1156 and B1157)" (A1 to A20), which stands wherever it and D1 to D20 differ. D18 is a no-go (A12): B1176 does not run.
+**Status: Accepted with findings at close B1178 (2026-12-09); the spikes folded in on 2026-12-09; the plan deleted.** What shipped, the answers as they held, budgets, parity counts, frame rates, open findings and the named follow-ups are in "Close (B1178)" at the end. The spikes B1156 (on the game, `docs/reference/spikes/b1156/`) and B1157 (in the app, `docs/reference/spikes/b1157/`) answered TQ1 to TQ18; their answers and what they change are the section "Amendment after the spikes (B1156 and B1157)" (A1 to A20), which stands wherever it and D1 to D20 differ. D18 is a no-go (A12): B1176 does not run.
 
 ## Context
 
@@ -309,6 +309,142 @@ Folded by the orchestrator on 2026-12-09 from `docs/reference/spikes/b1156/READM
 - Wave T5 holds only B1177; B1176's owner files return to no one (a brief that needs `session-source.ts` after B1160 asks the orchestrator).
 - Findings for the close, not for a brief: why the project recipe wins the 2 by 2 stone lookup (B1175's scenario pins the behaviour, not the reason); powder snow with leather boots (A1); rails' placement replacement (A5); the Windows behaviour of the SwiftShader switches (A14); the cost of the expansion on a big project (A12).
 
+## Close (B1178)
+
+Closed by the orchestrator on 2026-12-09. Every brief merged on the session branch `ccr-d077e76e-4gnbx2`; `docs/PLAN-try-it-follow-ups.md` is deleted and what it held that still matters is below (its rules, waves and owner table are history in the DEVLOG entries of 2026-12-09). The guide's [Try it](../guide/try-it.md) page, rewritten by B1177 and B1181, says all of this in plain words.
+
+### What shipped, by brief
+
+| Brief | What | Commit |
+|---|---|---|
+| B1156 | Spike on the game: TQ1 to TQ10 on both targets (`docs/reference/spikes/b1156/`) | `2ac45121` |
+| B1157 | Spike in the app: TQ11 to TQ18 (`docs/reference/spikes/b1157/`); D18 a no-go | `1fc05f48` |
+| B1158 | Plugin API **1.47.0** (`Target.loadPreviewFacts?`, `PreviewFacts` and its parts, `@experimental`); `BlockStateSweepParityTest` in `engine-mod/parity` (every state, the hand, items and fuels; `-PupdateBlockStates`; green twice on each target); `tools/measure-block-states` (`--check` byte for byte); 941 shapes (the spike's 966 counted occlusion shapes); `PlantOffsetFacts.outline` (22 of 39 offset blocks move their outline) | `353d4728` |
+| B1159 | **Draw without the graphics card** (Settings > Looks, main-only `softwareDrawing`, `main/drawing.ts` appends `--use-angle=swiftshader --enable-unsafe-swiftshader` before `ready`, the status read after `gpu-info-update`), **Use software drawing** under every no-WebGL message, channels `msm:v1:app:drawing` and `msm:v1:app:setSoftwareDrawing`; checked in the packaged Linux build | `e7dcbce9` |
+| B1160 | The scaffold: `blocks/state-facts.ts` and the seams for light, sounds, screens, held items, travel, ground extras, mob life, goals and trees; the four empty panels; the skipped `tryit-2-path`; Turbo inputs for `@msm/sim#test` | `8ae576f8` |
+| B1161 | Measured collision and outlines for vanilla states (B910's part shapes corrected to the sweep and kept only for an area without facts), offset plants at MSM's own hash, scaffolding by who meets it, placing by `replaceableClicked` and `replaceableBeside`, surfaces, sprinting, sneaking stopping at an edge, swimming | `530f9dcb` |
+| B1162 | The light engine (`packages/sim/src/light/`): the flood fill with the face rule and the "sky passes down" flag, incremental at the end of the tick; all 65 layouts of TQ3 on both targets | `724f1197`, `2de9b198` |
+| B1163 | Light drawn as smooth vertex colours through deepslate's `finishChunkMesh`, night by the area's clock, a Sky's ambient light; **Light and night** and "Light here: N from blocks, M from the sky"; relit in place, not rebuilt | `12b2d820` |
+| B1164 | Minecraft's sounds by the measured sound types, doors and levers by their flips, containers on open and close, footsteps and landings, mob ambient sounds; the **Sounds** switch and the line when the Minecraft folder is not set up | `cb300d20` |
+| B1165, B1165b | Working screens for project containers, machines and bags and for vanilla chests, barrels, shulker boxes, hoppers, dispensers, droppers, furnaces, smokers, blast furnaces and the crafting table; recipes by the measured clicks, project recipes first; `recipe` in the asset cache (one re-extract); the wiring of wave T2 (the sprint key R, `block.place` at the replaced block, the machine triggers fired) | `6b7796c5`, `1b46bad8`, `4e4e3ea2` |
+| B1166 | `msm:while_held` and `msm:while_worn` on the game's phase, the off hand on F, four worn slots and **Wear**; `key.*` and `vehicle.*` events to scripts; `TriggerEngine.dispose()` | `3fa7b141`, `3e88549f` |
+| B1167 | Mobs with health, the hurt window's difference, the attack cooldown, death with the events in order, the loot roll listed ("Would drop ..."), removal 20 ticks after; `entity.hurt`, `entity.damaged`, `msm:on_hurt` fired | `21e9490c` |
+| B1168 | Goals by priority (panic, flee, melee and leap, ranged, tempt, follow, wander, looks) over MSM's own A* on the measured shapes within 1,024 nodes a tick; blows and shots as chips; the habits said | `db1ae0ec` |
+| B1169, B1169b | Portal frames light and refuse as the runtime does, `light_portal` runs, travel after the wait to a window of the destination, the exit portal or the surface, **Back**; the wiring of wave T3 (mob life hooks, goals, the igniter in the hand, travel's land maker, From my world's extras before the redstone settles) | `ee889570`, `82a5afbd` |
+| B1170 | LZ4 chunks (`@msm/interop` `world/lz4.ts` with its XXH32; external `.mcc`), the single player of a save (`world/player.ts`), From my world in any dimension through `readWorldBox` with block entities, frames and the project's mobs, **Dimension** and **Where I last stood** | `68378325`, `c1afa3b4`, `62d5be67` |
+| B1171 | Try it's own atlas: pictures at their size, animated by their `.png.mcmeta` with interpolation, only changed tiles uploaded, paused with the clock | `b9ad7dd7` |
+| B1172 | Saplings grow into trees: `placeFeatureAt` in `@msm/terrain`, a `featureAt` worker message, the tree grower over the area's window; huge mushrooms and fungi said | `890dee86` |
+| B1173 | Practice players drawn, held items at the hand bones with the aim pose, `msm:display` items, trails, light and hurt tints, plates with health and the goal, chips over the mob; the geo renderer's `CULL_FACE` restored and real opacity in the structure preview | `4066993e`, `9d37729c`, `37462bfb` |
+| B1174 | Doors age together; support by type for twenty types and vanilla families; scaffolding falls at 7; `knows item` reads berries; door lines in What happened; the click's own look; the look kept after a Studio; the picker's search over every vanilla block; vanilla double chests open with six rows; slot pictures | `e73a9867`, `ab7b5e03` |
+| B1175 | `fixtures/sim-parity` from 110 to 163 scenarios (53 played in Try it's own `LocalWorldSource` with the facts), recorded on both targets; the required GameTests from 918 to 971 a version; the `known` list | `676845e1`, `31265ee6` |
+| B1176 | Not run (D18 a no-go, below) | |
+| B1177 | e2e `tryit-2-path` (green three times), the guide (Limits as TL1 to TL17 and ADR 0085's that stand, new sections), search words and 27 golden queries (509 of 520 first, 97.9 %), CHANGELOG `[Unreleased]`, the AI prompt's Try it lines (110,295 of 110,300 characters) | `bc5827e8`, `d61ed9ec` |
+| B1179 (reserve) | Ten of the eleven known parity gaps closed: props' properties from the measured rows (the light block's level, stairs' facing, a furnace's `lit`), the wall hanging sign's facing, travel on the 81st tick, block items named differently, candles by flint and steel, the potted plant taken out, the cooldown from the hotbar's main hand, a vanilla double chest's halves 27 each | `543f9955`, `f0bb36bf` |
+| B1180 (reserve) | Particles lit, a fixed time drawn at its time, offset plants drawn at their offset (the outline only where `outline` is set), the mobs' boxes, plates, practice players and items in one batched draw after the mobs (A15's one draw a bone for mobs kept) | `449f6250` |
+| B1181 (reserve) | Sky light follows the ground's dimension (a save's Nether reads 0 from the sky), portal igniters in the picker, the worn slots in a column above the hotbar, the e2e's loose ends | `9cd498e7` |
+| B1178 | This close | |
+
+### The spikes' answers as they held
+
+- **A1 shapes:** held. 941 shapes in `PreviewFacts` (occlusion shapes left out); the round trip and the sweep are green on both targets. Offset plants at MSM's own hash (TL17), drawn there since B1180. Powder snow with leather boots stays unmeasured (said once in What happened).
+- **A2 sound types:** held; 26.4's types come from `soundSetEvents` (no second copy). The set and wood types' use events are found by the game's naming in the user's `sounds.json` (`tryit/sounds/names.ts`), about right.
+- **A3 light levels:** held; every cell of the 65 layouts matches on both targets, applied at the end of the tick, read after a settle. The light block's level and the stairs' face rule matched only after B1179 gave props their measured properties.
+- **A4 light drawn:** held, relit in place (9 to 27 ms for a lamp touching 29 chunks under load 11, median about 18 against the 16 ms bar; rebuilding meshes cost 39 to 79 ms).
+- **A5 surfaces and replacing:** held. Rails' placement replacement (16 of 24 states read on the reshaped state) is applied from the facts as measured, not checked again.
+- **A6 mobs' health:** held; every reading of TQ5 is a test, and the cooldown follows the item seen in the main hand a tick before (B1179).
+- **A7 screens and recipes:** held. Project recipes are matched first; why the game's lookup prefers them stays unobservable (a scenario pins it with the fixture's own `sim_parity:bricks`).
+- **A8 portals:** held but for the wait: the game travels on the **81st** tick standing in a portal (the scenario `portal_travel_after_the_wait`), so Try it waits the delay plus 1 (B1179), not plus 2.
+- **A9 LZ4:** held; 529 chunks of a server-made LZ4 world decoded with every checksum matching.
+- **A10 `level.dat` and the player:** held (`world/player.ts`).
+- **A11 held and worn:** held; `SIM_PLAYER_ID` is 7, scenarios compare counts and phase.
+- **A12 lowering:** held; B1176 not run (below).
+- **A13 pictures:** held (B1171's numbers are in its DEVLOG entry).
+- **A14 software drawing:** held on Linux; Windows is on the user's check list.
+- **A15 frame rate and the mob draw:** one draw a bone for mobs is kept; B1180 batched everything else drawn after the mobs into the particles' batch. The frame rates are below.
+- **A16 a bigger area:** not built. The reserve id B1180 that A16 named went to drawing and frame rate, so the bigger area is a named follow-up without an id (the user's question 3).
+- **A17 trees:** held (`placeFeatureAt`, 0.16 to 0.93 ms median a vanilla tree).
+- **A18 `PreviewFacts`:** held. The facts chunks are 47,560 (26.3) and 50,933 bytes (26.4), 98,493 together (ceiling 120 KB); 26.4's base is a copy of 26.3's (46 KB), since targets may not import each other.
+- **A19 budgets:** below.
+- **A20:** its findings are below.
+
+### B1176 not run
+
+D18's bar was 150 ms median for a whole-project lowering on a large project. B1157 measured in the renderer, as Try it runs it: `fixtures/sample-mod` (94 elements) 4.0 ms median, worst 41.4; `game-night` (33 elements, 323 files) 48.9 ms, worst 57.1; a made project of 297 elements and 1,107 files 30.7 ms median, worst 275.2; the cold path 101.8 ms median. On the large project the expansion (83.9 ms after an edit) costs more than the lowering (22.5 ms). Per-element lowering is not built and TL16 stands. **Follow-up** (outside this batch): if edits ever need to be faster, cache each project expander's output by its inputs.
+
+### Limits as found (TL1 to TL17)
+
+TL1 to TL17 stand as written above, with these readings: TL7's wait is the game's (81 ticks standing in a vanilla portal, A8 as corrected); TL10's Bedrock worlds are a named follow-up, not reserve B1179 (that id went to the parity fixes); TL13's sprint is R held or W twice (Ctrl is passed on by the view); TL14's worn slots stand in one column above the hotbar. The guide's Limits table says them in plain words, beside ADR 0085's limits that stand (L1, L4 to L6, L8, L10 narrowed, L15 to L19, L21, L22, L24).
+
+### Budgets
+
+- **First paint:** 5,622,072 bytes in 135 files at the close (from an empty `app/out` at `9cd498e7`), against the ceiling of 5,622,230 (158 bytes left) and the stop line of 5,767,168. Shares as used: B1158 +336 (the two loader lines), B1159 +299, B1160 +73, B1164 +22, B1177 +112; every other brief 0.
+- **Renderer:** 22,206,048 bytes in 519 files, +296,137 since the fold (21,909,911), against the stop line of 21.8 MiB (22,858,957 bytes): 652,909 bytes left. The batch's allowance was the facts chunks (at most 120 KB; 98,493 used) and 200 KB of Try it's chunks (197,644 bytes used, with B1159's offer and the terrain worker's `placeFeatureAt`). Briefs over their share, accepted: B1160 (the sim chunk +6.8 KB of 5), B1164 (+12.1 of 10), B1169 (+24.8 of 15), B1172 (+8.1 of 6), B1173 (+16.2 of 15), B1174 (+12.9 of 8); the shared sim chunk counts in Try it's share.
+- **`app.asar`:** 34,008,580 bytes (32.4 MiB, from `dist:dir` at `9cd498e7`), +421,079 since the fold's 33,587,501 (the batch's allowance 550 KB: the facts, Try it's chunks and B1170's interop code), against the stop line of 33 MiB (34,603,008 bytes): 594,428 bytes left.
+- **Frame rate:** below.
+
+### Parity counts
+
+- `fixtures/sim-parity`: 163 scenarios (110 before), 53 of them played in Try it's own `LocalWorldSource` with the facts; recorded on 26.3 and 26.4 with the same values; required GameTests 971 a version (918 before). **One** scenario is still `known`: `type_stem_needs_farmland` (Try it plants a stem on any block; the soil tag's members only the jar gives).
+- `BlockStateSweepParityTest`: green twice on each target; a changed line fails it.
+- The light layouts: 65 of 65 on both targets. TQ5's mob readings, TQ6's grids, cook times and clicks, TQ7's frames and TQ10's phases: every reading a test in `packages/sim/test/`.
+- e2e: `tryit-2-path` green three times; `tryit-path`, `redstone-path` and `redstone-2-path` green.
+
+### Frame rates
+
+Measured at the close on a quieter machine, B1173's and B1180's method: `fixtures/sample-client` with 24 camp archers holding bows and 7 practice players placed ahead of the player, 640 by 360 under SwiftShader (`--use-angle=swiftshader --enable-unsafe-swiftshader`, `xvfb-run -a`), **Smaller picture** off, everything of the batch on (light, real shapes, the atlas, held items, plates, the batched draw), the built app at `9cd498e7`, three runs, frames a second as the median with the range:
+
+| Ground | Median | Range |
+|---|---|---|
+| Grid | 38.3 | 37.6 to 41.7 |
+| Flat world | 38.7 | 36.2 to 39.2 |
+| From my world (a vanilla 26.3 server world of seed 3141592, made in the scratch folder for B1163 and never committed) | 45.5 | 39.2 to 46.0 |
+
+The 1-minute load average was 2.09 when the runs started (it had been 4 to 6 for the hour before; the runs waited until it fell under 3) and 5.05 when they ended, the runs' own load included, on 4 cores. Every median is about twice ADR 0085 D11's bar of 20. Under the load of the briefs' own runs the same scene had read below the bar: B1173 grid 15.7, Flat 12.1, From my world 13.5 (load 3 to 14); B1180 before grid 19.8, Flat 16.2, From my world 19.4, and after 18.7 (15.9 to 22.9), 21.0 (18.3 to 21.9) and 23.4 (16.6 to 34.0) (load 5.8 to 13.2). The shortfall was the shared machine, not the drawing, and B1173's fallback (the practice players' and items' quads batched, hand bones read only for a mob holding something) is already B1180's. Only the after state was run at the close. B1161's and B1171's before and after runs (every median at or above 20) and B1163's (Light on equal to Light off within noise) are in their DEVLOG entries; a hardware GPU's frame rate is on the user's check list.
+
+### Open findings
+
+- **F1** Why a project recipe wins vanilla's 2 by 2 stone lookup is not observable; the scenario pins the behaviour (A7).
+- **F2** Powder snow with leather boots is not measured (A1); said once.
+- **F3** Rails' placement replacement is applied from the sweep's reading on the reshaped state, unchecked by a scenario (A5).
+- **F4** The SwiftShader switches on Windows, with and without a working GPU, and whether Windows ships the library (A14): the user's check.
+- **F5** The expansion's cost on a big project (A12): the follow-up to cache each expander's output.
+- **F6** `type_stem_needs_farmland` stays known: a target fact with the stem soil tag's members, or the scenario marked `vanilla_data`.
+- **F7** A vanilla double chest shows its right half's 27 items first, as the game's compound container orders them: unmeasured, on the user's check list. Project double chests (`storage.double`) still keep 54 slots in the half opened.
+- **F8** The player's chips (`Chips.tsx`, `bottom-16`) can cover the worn row while it shows (visual only).
+- **F9** A From my world ground's corner is (0, 0, 0), so scaled portal travel ignores where the area sits in the save.
+- **F10** When a ground changes, the light floods once with the old Sky setting a microtask before the right one (B1181).
+- **F11** `realBlockFlags` (the structure preview's opacity) reads deepslate's private fields by a cast: check it at every deepslate upgrade.
+- **F12** [ADR 0142](0142-client-batch.md) CL14 is partly superseded: Try it now draws held items at the hand bones, `msm:display` items and trails.
+- **F13** `on_trade` and vehicles' events have no scenario yet (each needs a trader or a ridden vehicle driven by the mock player).
+- **F14** On a portal trip: no `on_travel` events, no travel sound, portals do not link across trips, one area is kept; signs' text and banners' patterns from a save are not drawn.
+- **F15** Facts that belong in `packages/targets`: the smoker's and blast furnace's double speed, vanilla stack sizes and crafting remainders (in `screens/cooking.ts`), and the set and wood types' sound events (`tryit/sounds/names.ts`).
+- **F16** 26.4's facts carry a copy of 26.3's base module (46 KB): a shared base needs a rule for targets importing each other.
+- **F17** A vanilla tree's logs and leaves each say once that they are props (`quietProps` could take them).
+- **F18** Tests that cram many cases into one `it` time out under load (redstone `flow`, `frames`, `spike-traces`): split one test a case. The engine-mod fluid GameTests failed once in an update run: watch them.
+- **F19** First paint is 158 bytes under the ceiling: the next app batch measures its own.
+
+### Named follow-ups
+
+The stem soil tag fact (F6); the double chest order checked in the game (F7); the chips over the worn row (F8); the From my world corner in scaled travel (F9); `on_trade` and vehicles' events scenarios (F13); a bigger area (64 by 64 by 48, A16; no reserve id); Bedrock worlds in From my world (no reserve id; beside ADR 0146's B1155); **Play here** from From my world (the plan's B1181 idea; no id); Minecraft's mobs in the picker with stand-in bodies and the story's person to talk to with a scenario (the plan's reserves B1182 and B1183, not run, on the user's word); deepslate's private fields in `realBlockFlags` (F11); ADR 0142 CL14 (F12); a re-measure on a hardware GPU (the user's check list); Surprise me's items (ADR 0085's follow-up: My things cards for sets without a block, item or mob, `applyChangeset` changing an element made earlier in the same change set, recipes for the later batches' flows); the expander cache (F5); the facts of F15 and F16.
+
+### From the plan
+
+- **Waves:** T0 the spikes (B1156, B1157); the fold (A1 to A20); T1 B1158 to B1160; T2 B1161 to B1165; T3 B1166 to B1170; T4 B1171 to B1175; T5 B1177 with the reserves; T6 this close. A scaffold brief (B1160) wrote every seam in the hot files (`local-source.ts`, `TryItView.tsx`, `session-source.ts`, `TryItCanvas.tsx`) first, and the later briefs left the lines those files needed in their reports for the main session's wiring briefs (B1165b, B1169b) and merges: no two executors touched one file.
+- **Rules that held and are worth keeping:** every first-level behaviour names its scenario or the sweep, everything else says "about right" where the user sees it; `@msm/sim` takes version facts as arguments; frame rates are the median of three interleaved runs with the range (one scene read one to two times faster across runs on a shared machine); first paint is measured before and after on each brief's own base from an empty `app/out`, and a new Tailwind utility class, even in lazy code, grows `index.css` (first paint), so briefs reuse the classes in use; a test that times things on a loaded machine reads each tick's quickest of three runs, and one that crams many cases into one `it` is split, never given a longer timeout alone.
+- **Reserves as the plan named them:** B1179 Bedrock worlds in From my world, B1180 a bigger area, B1181 Play here, B1182 Minecraft's mobs in the picker, B1183 the story's person to talk to. The first three ids were taken by the main session for the parity gaps, drawing and the e2e's loose ends; their plan items are named follow-ups without an id.
+
+### Vetoable defaults as built
+
+All built as written, none vetoed: mobs have health and die with drops listed, not given, and the cooldown scales a hit; mob blows are chips; **Light and night** on by default; **Sounds** on by default; one area kept to come back to; **Where I last stood** beside the spawn, the spawn still the default; vanilla recipes from the user's jar, read once into the asset cache (one re-extract); **Use software drawing** offered, never automatic; the off hand on F and four worn slots; the picker lists 60 with nothing typed and searches all; sprint on W twice or R held (not the game's Ctrl, which the view passes on); travel after the survival wait (81 ticks standing, A8 as corrected); offset plants by MSM's own hash; no bigger area.
+
+### The user's questions
+
+1. Mobs in Try it now have health, get hurt and die, with their drops listed rather than given (ADR 0085 D6 said no damage at all). Is that right, or should a hit still only remove a mob?
+2. When a PC's graphics card is blocked, Try it and the previews offer **Use software drawing** (slower) rather than turning it on by themselves. Is the offer enough? (HANDOFF question 6.)
+3. Should Try it's area grow to 64 by 64 by 48? The spike drew it at 26.2 frames a second with light and a full build of 0.3 to 0.5 s (A16). It has no brief id now.
+
+The in-game checks are in `docs/HANDOFF.md` "Waiting on the user", item 52.
+
 ## Status
 
-Proposed (2026-12-09). Work goes ahead on the user's word "do all the recommended". The spikes' answers were folded in on 2026-12-09 as "Amendment after the spikes (B1156 and B1157)" (A1 to A20); wave T1 may start.
+**Accepted with findings at close B1178 (2026-12-09)**: briefs B1156 to B1175 and B1177, with the main session's wiring briefs B1165b and B1169b and the reserves B1179, B1180 and B1181 used for other work than the plan named (see "Close (B1178)"); B1176 not run; reserves B1182 and B1183 not run. `docs/PLAN-try-it-follow-ups.md` is deleted. Amends [ADR 0085](0085-try-it-in-app-test-area.md) D6 (for mobs) and its limits L2, L3, L7, L9, L11, L12, L13, L14, L20 and L23, and [ADR 0087](0087-try-it-worlds.md) D1 and D3 to D5. Unreleased; awaiting the user's checks and answers. Earlier: proposed (2026-12-09). Work goes ahead on the user's word "do all the recommended". The spikes' answers were folded in on 2026-12-09 as "Amendment after the spikes (B1156 and B1157)" (A1 to A20); wave T1 may start.

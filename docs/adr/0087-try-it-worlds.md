@@ -74,4 +74,6 @@ Recorded 2026-11-21 at the close of the Try it plan (B403) from the code at dac9
 
 ## Status
 
+**Amended by [ADR 0147](0147-try-it-follow-ups.md)** (accepted with findings at B1178, 2026-12-09): D1 and D3 to D5 widened by its D10. From my world reads any dimension of the save through Copy a building's `readWorldBox`, with block entities, item frames and the project's own mobs, LZ4 chunks, and **Where I last stood** from `players/data/<singleplayer_uuid>.dat`; `Data.spawn`'s field names are settled. The area reader stays for anything else that uses it.
+
 Accepted (2026-11-14) as briefed (B404, B405); **accepted with findings at close B403 (2026-11-21)**, unreleased until the 1.5.2 draft and awaiting the user's check with a real save on Windows. The user may still veto the defaults: four grounds with the grid as default, the flat preset's layers, Quick world's shapes, presets and trees, the user's presets in local storage, the spawn as the default centre, 8 blocks below the surface, Overworld only, and old saves refused rather than upgraded.

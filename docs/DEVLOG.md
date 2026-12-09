@@ -19719,3 +19719,25 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Next**
 - The player's chips (`Chips.tsx`, `bottom-16`) can sit over the worn row while it shows; they take no clicks.
 - A From my world ground's corner is still (0, 0, 0) for portal travel's scaled position.
+
+## 2026-12-09 — orchestrator — B1178 Try it follow-ups close
+
+**What**
+- `docs/adr/0147-try-it-follow-ups.md`: Status **accepted with findings at close B1178**; new section "Close (B1178)": what shipped by brief with commits (B1156 to B1175, B1177, the wiring briefs B1165b and B1169b, the reserves B1179 to B1181), the spikes' answers A1 to A20 as they held (A8 corrected: travel on the 81st tick standing; A16's reserve id went elsewhere), B1176 not run with A12's numbers and the expander-cache follow-up, limits TL1 to TL17 as they stand, budgets, parity counts, frame rates, open findings F1 to F19, named follow-ups, "From the plan" (waves, the rules worth keeping, the reserves as named), the vetoable defaults as built and the user's three questions. ADR 0085's Status: D6 for mobs and limits L2, L3, L7, L9, L11 to L14, L20 and L23 amended; ADR 0087's Status: D1 and D3 to D5 widened.
+- `docs/PLAN-try-it-follow-ups.md` deleted; links to it made plain text in `docs/HANDOFF.md` and the ADR. Left as history: earlier DEVLOG entries, `packages/plugin-api/CHANGELOG.md` 1.47.0 and the comment at the top of `app/e2e/tryit-2-path.spec.ts`.
+- DESIGN section 8 "Try it" brought up to date (the facts, movement, shapes, light, sounds, working screens, mobs' life and goals, held and worn items, travel, trees, the atlas, From my world in any dimension, software drawing, 163 scenarios with the `known` list); 24 H2 headings, none renamed.
+- ROADMAP: T5 and the close ticked, the reserves line, a follow-ups line, the "Closed 2026-12-09 (B1178)" paragraph, the heading and "Next batches" say closed, the old Try it section's follow-ups line says what ADR 0147 took; a Milestone Log row. LIVE-VIEW-AUDIT: a count paragraph (131 kinds unchanged) and a "Try it itself" row under "Surfaces that are not kinds".
+- HANDOFF: a State line, item 0 "Next" now the Redstone follow-ups and a "Try it follow-ups: closed" item, item 6 (WebGL) built as a vetoable default, "Waiting on the user" item 52 (the three questions, the vetoable defaults and the Windows checks: a real save's Nether, light at night, sounds, a machine, a mob fight, a portal trip, software drawing without a GPU and unchanged with one, a hardware GPU's frame rate, a double chest's half order), the open follow-ups.
+- Scoped guides: `docs/CLAUDE.md` status line (the plan closed, three open plans); root `CLAUDE.md` (70 lines, edited in place) a Try it follow-ups entry and 971 required GameTests with 163 scenarios; `packages/sim/CLAUDE.md` a Contents line for ADR 0147's modules in place of B910's part shapes, three pairs of lines joined and the scenario count (59 to 55 lines); `app/CLAUDE.md` 85 e2e spec files with `tryit-2-path` (55 lines).
+- Measured from an empty `app/out` at `9cd498e7`: first paint 5,622,072 bytes in 135 files (ceiling 5,622,230); renderer 22,206,048 bytes in 519 files (stop line 22,858,957). `app.asar` 34,008,580 bytes from `dist:dir` (+421,079 since the fold, allowance 550 KB; stop line 34,603,008).
+- Frame rate on a quieter machine (the 1-minute load waited under 3: 2.09 at the start, 5.05 at the end with the runs' own load; B1173's method, 24 archers and 7 practice players, 640 by 360 under SwiftShader, Smaller picture off, three runs, median and range): grid 38.3 (37.6 to 41.7), Flat world 38.7 (36.2 to 39.2), From my world 45.5 (39.2 to 46.0). The throwaway spec and `app/out` and `app/dist` deleted after.
+
+**Decisions**
+- The reserve ids B1179, B1180 and B1181 went to other work than the plan named; the plan's Bedrock worlds in From my world, bigger area and Play here are named follow-ups without an id, and the user's question 3 says the bigger area has no brief id now.
+- The briefs over their renderer share (B1160, B1164, B1169, B1172, B1173, B1174) are accepted: the batch used 197,644 bytes of its 200 KB for Try it's chunks and 98,493 of 120 KB for the facts; the shared sim chunk counts in Try it's share.
+- D19's frame-rate bar of 20 holds with everything on: the medians under 20 in B1173's and B1180's runs were the shared machine's load (3 to 14), not the drawing; no further batching is needed.
+
+**Next**
+- The Redstone follow-ups (B1091, B1089).
+- After the next release: ask the user HANDOFF item 52 (three questions, the defaults, the Windows checks).
+- Try it follow-ups: ADR 0147's open findings F1 to F19 and the named follow-ups (ROADMAP "Try it follow-ups"); reserves B1182 and B1183 on the user's word.
