@@ -4,7 +4,7 @@
  *   - the window holds no line of `@msm/buildings` or of `@msm/plugin-structures/formats`: both
  *     run in main's worker, and the window only names their types;
  *   - the worker's entry reaches no `electron` and no `platform/` module but itself, so its
- *     chunk shares nothing with main that would pull Electron into a thread;
+ *     bundle (a utility process of its own) holds nothing of main's services;
  *   - a box read from a save and a copy read from a file are one shape, each way.
  *
  * The sources are read as text, whatever their line endings.
@@ -242,21 +242,35 @@ describe('the worker runs without Electron', () => {
     }
   });
 
-  it('main starts it as a node worker, with its heap limit, and stops it with terminate', () => {
+  it('main starts it as a utility process with its heap cap, and stops it with kill', () => {
     const service = readFileSync(
       join(app, 'src', 'main', 'platform', 'copy-building.ts'),
       'utf8',
     ).replace(/\r\n/g, '\n');
-    expect(service).toContain("import('./copy-building-worker?nodeWorker')");
-    expect(service).toMatch(/maxOldGenerationSizeMb:\s*COPY_BUILDING_WORKER_HEAP_MB/);
-    expect(service).toMatch(/\.terminate\(\)/);
-    const types = readFileSync(
-      join(app, 'src', 'main', 'platform', 'copy-building-node-worker.d.ts'),
+    // The entry is main's second entry, started by its path beside main's own files.
+    expect(service).toContain("COPY_BUILDING_WORKER_ENTRY = 'copy-building-worker.js'");
+    expect(service).toContain('join(import.meta.dirname, COPY_BUILDING_WORKER_ENTRY)');
+    expect(service).toContain('utilityProcess.fork(entry');
+    // V8's own flag: a utility process ignores a plain `--max-old-space-size`.
+    expect(service).toMatch(
+      /execArgv: \[`--js-flags=--max-old-space-size=\$\{options\.heapMb\}`\]/,
+    );
+    expect(service).toMatch(/heapMb:\s*COPY_BUILDING_WORKER_HEAP_MB/);
+    expect(service).toMatch(/terminate: \(\) => child\.kill\(\)/);
+    expect(service).not.toContain('?nodeWorker');
+    const config = readFileSync(join(app, 'electron.vite.config.ts'), 'utf8').replace(
+      /\r\n/g,
+      '\n',
+    );
+    expect(config).toContain("'copy-building-worker': 'src/main/platform/copy-building-worker.ts'");
+    // The entry takes the process's port, not a thread's.
+    const entry = readFileSync(
+      join(app, 'src', 'main', 'platform', 'copy-building-worker.ts'),
       'utf8',
     );
-    expect(types).toContain('/// <reference types="electron-vite/node" />');
-    // Its chunk is minified with the two other large chunks of main.
-    const config = readFileSync(join(app, 'electron.vite.config.ts'), 'utf8');
+    expect(entry).toContain('process.parentPort');
+    expect(entry).not.toContain('worker_threads');
+    // Its file is minified with the two other large chunks of main.
     expect(config).toMatch(/MINIFIED_CHUNK_PREFIXES = \[[^\]]*'copy-building-worker'[^\]]*\]/);
   });
 });

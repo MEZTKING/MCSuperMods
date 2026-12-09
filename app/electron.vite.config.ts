@@ -247,6 +247,17 @@ export default defineConfig({
   main: {
     build: {
       externalizeDeps: false,
+      // Two entries: the app's, and Copy a building's worker, which main starts by path as an
+      // Electron utility process (`out/main/copy-building-worker.js`; ADR 0145's amendment of
+      // 2026-12-09, B1123b). One build, so the code both use is one shared chunk, as it was
+      // for the worker thread (electron-vite's `?modulePath` builds the entry apart and would
+      // copy every chunk it needs: about 1.5 MB more of `app.asar`, measured).
+      lib: {
+        entry: {
+          index: 'src/main/index.ts',
+          'copy-building-worker': 'src/main/platform/copy-building-worker.ts',
+        },
+      },
       // TypeScript only requires `source-map-support` from `tryEnableSourceMapsForHost`, which
       // MSM never calls; left external, the guarded `require` simply fails if ever reached.
       rolldownOptions: {

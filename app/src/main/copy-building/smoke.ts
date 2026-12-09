@@ -1,20 +1,29 @@
 /**
- * The smoke run's check of Copy a building (B1123): the bundled worker starts and answers, from
- * the built app and from `app.asar`. When `MSM_SMOKE_COPY_BUILDING` names a building file, that
- * file also goes through `readFile`, `mesh` and `makePieces` while the delay of main's event
- * loop is measured: the figures B1123's exit criteria ask for.
+ * The smoke run's check of Copy a building (B1123, B1123b): the bundled worker starts as a
+ * utility process and answers, from the built app and from `app.asar`; a job that runs the
+ * worker past its heap cap is refused in plain words while the app lives, and the next job
+ * answers from a fresh process. When `MSM_SMOKE_COPY_BUILDING` names a building file, that file
+ * also goes through `readFile`, `mesh` and `makePieces` while the delay of main's event loop is
+ * measured: the figures B1123's exit criteria ask for.
  */
 import { readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import { monitorEventLoopDelay, performance } from 'node:perf_hooks';
 import { defaultTargetId } from '@msm/targets';
 import type { CopyBuildingPlatform } from '../../shared/copy-building';
-import { COPY_BUILDING_WORKER_HEAP_MB } from '../platform/copy-building';
+import {
+  COPY_BUILDING_TOO_LARGE,
+  COPY_BUILDING_WORKER_HEAP_MB,
+  type CopyBuildingPing,
+} from '../platform/copy-building';
 
 /** What the smoke run needs of the service. */
 export interface SmokeCopyBuilding extends CopyBuildingPlatform {
-  ping(): Promise<{ startMs: number; heapLimitMb: number }>;
+  ping(options?: { session?: string; runaway?: boolean }): Promise<CopyBuildingPing>;
 }
+
+/** V8's limit may pass the cap by the young generation's share, not by more. */
+const YOUNG_GENERATION_MAX_MB = 256;
 
 const whole = (value: number): string => Math.round(value).toLocaleString('en-GB');
 
@@ -38,9 +47,21 @@ export async function smokeCopyBuilding(
       `the worker's heap cap is ${ping.heapLimitMb} MB, not ${COPY_BUILDING_WORKER_HEAP_MB} MB.`,
     );
   }
+  const v8Limit = ping.heapSizeLimitMb ?? 0;
+  if (
+    v8Limit < COPY_BUILDING_WORKER_HEAP_MB ||
+    v8Limit > COPY_BUILDING_WORKER_HEAP_MB + YOUNG_GENERATION_MAX_MB
+  ) {
+    throw new Error(`the worker's process did not take its heap cap (V8's limit ${v8Limit} MB).`);
+  }
+  if (ping.pid === undefined || ping.pid === process.pid) {
+    throw new Error('the worker did not answer from a process of its own.');
+  }
   const lines = [
-    `copy building worker answered in ${ping.startMs} ms (heap cap ${ping.heapLimitMb} MB).`,
+    `copy building worker answered in ${ping.startMs} ms from its own process ` +
+      `(heap cap ${ping.heapLimitMb} MB, V8's limit ${v8Limit} MB; ${ping.entry ?? 'no entry named'}).`,
   ];
+  lines.push(await runaway(service));
   if (file === undefined || file === '') return lines;
   const session = 'smoke';
   const targetId = defaultTargetId;
@@ -127,4 +148,41 @@ export async function smokeCopyBuilding(
     await service.cancel({ session, forget: true });
   }
   return lines;
+}
+
+/**
+ * A job past the worker's heap cap: refused in plain words, the app lives (this code runs on
+ * after it), and the session's next job answers from a fresh process.
+ */
+async function runaway(service: SmokeCopyBuilding): Promise<string> {
+  const session = 'smoke-runaway';
+  try {
+    const first = await service.ping({ session });
+    const delay = monitorEventLoopDelay({ resolution: 5 });
+    delay.enable();
+    const began = performance.now();
+    let refusal = '';
+    try {
+      await service.ping({ session, runaway: true });
+      refusal = 'it answered';
+    } catch (error) {
+      refusal = error instanceof Error ? error.message : String(error);
+    }
+    const refusedMs = performance.now() - began;
+    delay.disable();
+    if (refusal !== COPY_BUILDING_TOO_LARGE) {
+      throw new Error(
+        `a job past the worker's heap cap was not refused as it should be: ${refusal}`,
+      );
+    }
+    const next = await service.ping({ session });
+    if (next.pid === first.pid) throw new Error('the next job did not start a fresh process.');
+    return (
+      `copy building job past the heap cap refused after ${whole(refusedMs)} ms ("${refusal}"); ` +
+      `the app lives (main's loop held at most ${whole(delay.max / 1e6)} ms meanwhile) and the next job ` +
+      `answered from a fresh process in ${next.startMs} ms.`
+    );
+  } finally {
+    await service.cancel({ session, forget: true });
+  }
 }

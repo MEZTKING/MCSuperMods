@@ -493,7 +493,8 @@ function runSmoke(window: BrowserWindow): void {
     ready = true;
     check();
   });
-  // B1123: Copy a building's worker chunk starts and answers, from the build and from app.asar.
+  // B1123, B1123b: Copy a building's worker starts as a utility process and answers, from the
+  // build and from app.asar; a job past its heap cap is refused and the app lives.
   smokeCopyBuilding(platform.copyBuilding, process.env.MSM_SMOKE_COPY_BUILDING, started).then(
     (lines) => {
       for (const line of lines) console.log(`MSM smoke: ${line}`);

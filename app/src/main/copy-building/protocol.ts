@@ -1,12 +1,13 @@
 /**
  * What main and its Copy a building worker say to each other (ADR 0145 D10, A6). One job at a
  * time, each with a number; every answer, failure and question names its job, so nothing of a
- * job that was cancelled (the worker is terminated) is ever taken for a later one. Large things
- * cross as typed arrays in the transfer list.
+ * job that was cancelled (the worker's process is killed) is ever taken for a later one. Large
+ * things cross as typed arrays, named in a transfer list; between processes (the worker is an
+ * Electron utility process, the amendment of 2026-12-09) they are copied.
  *
  * The worker keeps what a session has (its copies, its model, its land, the meshes) only as a
  * cache: main keeps each copy as well, and hands it over again with the next job after a worker
- * was terminated.
+ * was stopped.
  */
 import type { BuildingSource } from '@msm/buildings';
 import type { VoxelSettings } from '@msm/buildings/models';
@@ -28,9 +29,9 @@ import type {
 import type { WorldPaths } from './world-files';
 
 /**
- * A copy as it crosses between the threads and as main keeps it: `CopiedBlocks` with its block
- * entities and entities packed into a few typed arrays, so handing it over copies bytes and
- * builds no objects.
+ * A copy as it crosses between main and the worker and as main keeps it: `CopiedBlocks` with
+ * its block entities and entities packed into a few typed arrays, so handing it over copies
+ * bytes and builds no objects.
  */
 export interface PackedCopy {
   id: string;
@@ -87,7 +88,11 @@ export interface ModelFile {
 }
 
 export type WorkerRequest =
-  | { type: 'ping' }
+  | {
+      type: 'ping';
+      /** The smoke run's check: the worker fills its heap until its process ends. */
+      runaway?: boolean;
+    }
   | { type: 'readFile'; copyId: string; file: ModelFile }
   | {
       type: 'readWorldBox';
@@ -184,7 +189,16 @@ export type PlaceResult =
   | ({ ok: false } & CopyBuildingPlaceRefusal);
 
 export interface WorkerResults {
-  ping: { ok: true; heapLimitMb: number };
+  ping: {
+    ok: true;
+    /** The cap the worker was started with, in megabytes. */
+    heapLimitMb: number;
+    /** V8's own limit in the worker's process (the cap and the young generation). */
+    heapSizeLimitMb?: number;
+    /** The file the process runs. */
+    entry?: string;
+    pid?: number;
+  };
   readFile: SourceResult | Refused;
   readWorldBox:
     | (SourceResult & { report: CopyBuildingWorldReport })

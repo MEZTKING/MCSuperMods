@@ -1,8 +1,9 @@
 /**
- * Copy a building's worker without a thread, for main's tests (B1123): the same jobs
- * (`serveJobs`), with every message cloned and its transfer list honoured as a real
- * `worker_threads` port does, so a buffer that was handed over is gone on the sender's side
- * and nothing is shared by accident. `terminate()` cuts the line: nothing is delivered after.
+ * Copy a building's worker without a process, for main's tests (B1123, B1123b): the same jobs
+ * (`serveJobs`), with every message cloned. Its transfer list is honoured as a port in one
+ * process honours it, so a buffer that was handed over is gone on the sender's side: stricter
+ * than the utility process (which copies every message), so nothing that is still used after it
+ * was handed over passes here. `terminate()` cuts the line: nothing is delivered after.
  */
 
 import type { FromWorker, ToWorker } from '../../src/main/copy-building/protocol';

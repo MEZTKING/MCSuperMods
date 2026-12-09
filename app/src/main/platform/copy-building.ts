@@ -1,10 +1,11 @@
 /**
  * Copy a building's main service (ADR 0145 D10, D11 as amended by A6, A7 and A8; B1123): what
  * the `copyBuilding:*` channels do. Everything heavy (the readers, the voxeliser, the plan
- * generator, the mesher, the colour table, a save's region files) runs in a worker thread,
- * `./copy-building-worker.ts`, one a dialog session; this file owns what only main may do: the
- * open dialogs, which folders are worlds, whether the game has a world open, the backup before
- * a write, a model's pictures, and the worker's life.
+ * generator, the mesher, the colour table, a save's region files) runs in a worker of its own,
+ * an Electron utility process started from `./copy-building-worker.ts` (the amendment of
+ * 2026-12-09), one a dialog session; this file owns what only main may do: the open dialogs,
+ * which folders are worlds, whether the game has a world open, the backup before a write, a
+ * model's pictures, and the worker's life.
  *
  * Rules kept here:
  * - A world is named only by the id this service gave it. It is a folder inside the `saves/`
@@ -13,9 +14,12 @@
  * - A save is written only by `placeInSave` and `takeBackOut`, after the world was found closed
  *   and backed up (this backup cannot be switched off), and the box that is covered was kept as
  *   `<msmHome>/backups/<location>/<world>/placed-<stamp>.nbt`.
- * - One job at a time a session, each with a number; `cancel` terminates the session's worker.
+ * - One job at a time a session, each with a number; `cancel` kills the session's worker.
  *   A write that has begun is not stopped half way: `cancel` waits for it.
- * - Main keeps each session's copies as packed typed arrays, so a worker that was terminated
+ * - A worker that ends before it answers (past its heap cap, or killed by the system) refuses
+ *   its job in plain words ({@link COPY_BUILDING_TOO_LARGE}); the app goes on, and the
+ *   session's next job starts a fresh one.
+ * - Main keeps each session's copies as packed typed arrays, so a worker that was stopped
  *   gets them again with its next job and nothing has to be read twice.
  *
  * @packageDocumentation
@@ -24,7 +28,6 @@
 import { randomBytes } from 'node:crypto';
 import { mkdir, readdir, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { basename, dirname, join, normalize } from 'node:path';
-import type { WorkerOptions } from 'node:worker_threads';
 import {
   dimensionFolders,
   FIRST_FLAT_CHUNK_DATA_VERSION,
@@ -83,14 +86,17 @@ const LEVEL_DAT_MAX_BYTES = 16 * 1024 * 1024;
 /** The game folder id of the managed Play instance when discovery did not already list it. */
 const MANAGED_GAME_FOLDER_ID = 'msm-play';
 /**
- * The worker's heap limit in megabytes (ADR 0145 A6). It bounds the JavaScript heap only: the
- * typed arrays the readers and the mesher work on live outside it. A thread that passes it ends
- * as `ERR_WORKER_OUT_OF_MEMORY` in Node, which the service says in plain words; in Electron
- * 45.2.2 the same runaway usually stopped the whole app instead (ten of eleven scratch runs,
- * measured by B1123), so the sizes checked before any work (file bytes, the formats' block and
- * volume limits, a building's limits) are what keep a job small, not this.
+ * The worker's heap limit in megabytes (ADR 0145 A6 and the amendment of 2026-12-09). It bounds
+ * the JavaScript heap only: the typed arrays the readers and the mesher work on live outside it.
+ * The worker is a process of its own because a worker thread past its cap stopped the whole app
+ * in Electron 45.2.2 (ten of eleven scratch runs, measured by B1123); a process past it ends
+ * alone, and its job is refused. The sizes checked before any work (file bytes, the formats'
+ * block and volume limits, a building's limits) still keep a job small.
  */
 export const COPY_BUILDING_WORKER_HEAP_MB = 1024;
+/** The refusal of a job whose worker ended before it answered. */
+export const COPY_BUILDING_TOO_LARGE =
+  'This was too large for MCSuperMods to work on at once. Try a smaller part or a lower size.';
 /** The copies main keeps for a session (the newest stay); the worker keeps as many. */
 const SESSION_COPIES_MAX = 4;
 /** The sessions kept at once; the one used longest ago is let go beyond it. */
@@ -103,6 +109,8 @@ const PLACED_RECORDS_MAX = 20;
 const PLACED_NAME = /^placed-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}(?:-\d{1,4})?$/;
 /** The session the channels without one share (the colour table for a Studio). */
 const SHARED_SESSION = '*';
+/** The session of `ping` when it is given none (no id from the window has a `~`). */
+const PING_SESSION = '~ping';
 
 /** Past this many bytes of decoded pictures, a model's later pictures are at most 1024 px a side. */
 const PICTURES_SMALLER_ABOVE_BYTES = 64 * 1024 * 1024;
@@ -120,13 +128,84 @@ export class CopyBuildingCancelled extends Error {
   }
 }
 
-/** The part of a `worker_threads` Worker the service uses (a test gives its own). */
+/**
+ * The part of a worker the service uses: the utility process by default, through
+ * {@link startUtilityWorker} (a test gives its own). `terminate` ends it at once.
+ */
 export interface CopyBuildingWorker {
   postMessage(message: ToWorker, transfer?: readonly ArrayBuffer[]): void;
   on(event: 'message', listener: (message: FromWorker) => void): unknown;
   on(event: 'error', listener: (error: Error) => void): unknown;
   on(event: 'exit', listener: (code: number) => void): unknown;
   terminate(): unknown;
+}
+
+/** What a worker is started with. */
+export interface CopyBuildingWorkerOptions {
+  /** Its name in the system's list of processes. */
+  name: string;
+  /** Its JavaScript heap cap, in megabytes. */
+  heapMb: number;
+}
+
+/** What `ping` answers. */
+export interface CopyBuildingPing {
+  /** From asking to the answer, the start of a process included when one was started. */
+  startMs: number;
+  /** The cap the worker was started with, in megabytes. */
+  heapLimitMb: number;
+  /** V8's own limit in the worker's process, in megabytes (the cap and the young generation). */
+  heapSizeLimitMb?: number;
+  /** The file the worker's process runs. */
+  entry?: string;
+  pid?: number;
+}
+
+/**
+ * The worker's entry as built: main's second entry (`electron.vite.config.ts`), beside the
+ * chunk this file is bundled into, in `app.asar` when packaged.
+ */
+export const COPY_BUILDING_WORKER_ENTRY = 'copy-building-worker.js';
+
+/**
+ * Starts the bundled entry as an Electron utility process, and resolves once it runs. Its
+ * messages are copied across, not transferred: Electron's ports transfer only ports.
+ */
+export async function startUtilityWorker(
+  options: CopyBuildingWorkerOptions,
+): Promise<CopyBuildingWorker> {
+  // Loaded when the first worker is wanted: a test that never starts one needs no Electron.
+  const { utilityProcess } = await import('electron');
+  const entry = join(import.meta.dirname, COPY_BUILDING_WORKER_ENTRY);
+  const child = utilityProcess.fork(entry, [], {
+    serviceName: options.name,
+    // V8's own flag: a utility process ignores a plain `--max-old-space-size` (its heap limit
+    // stayed at 4192 MB, measured by B1123b) and takes this one (1120 MB with a cap of 1024).
+    execArgv: [`--js-flags=--max-old-space-size=${options.heapMb}`],
+  });
+  await new Promise<void>((resolve, reject) => {
+    const ended = (code: number): void => {
+      reject(new Error(`The worker's process ended as it started (code ${code}).`));
+    };
+    child.once('exit', ended);
+    child.once('spawn', () => {
+      child.off('exit', ended);
+      resolve();
+    });
+  });
+  return {
+    postMessage: (message) => child.postMessage(message),
+    on: (event: 'message' | 'error' | 'exit', listener: (value: never) => void) => {
+      if (event === 'error') {
+        child.on('error', (type, location) => {
+          listener(new Error(`${type} at ${location}`) as never);
+        });
+      } else {
+        child.on(event as 'message', listener as (value: unknown) => void);
+      }
+    },
+    terminate: () => child.kill(),
+  };
 }
 
 /** One picture of a model as main decoded it: BGRA with the alpha multiplied in. */
@@ -165,8 +244,10 @@ export interface CopyBuildingDeps {
     bytes: Uint8Array,
     maxSide: number,
   ): DecodedImage | null | Promise<DecodedImage | null>;
-  /** Starts the worker; the bundled `worker_threads` chunk by default. */
-  createWorker?(options: WorkerOptions): CopyBuildingWorker | Promise<CopyBuildingWorker>;
+  /** Starts a worker; the bundled entry as a utility process by default. */
+  createWorker?(
+    options: CopyBuildingWorkerOptions,
+  ): CopyBuildingWorker | Promise<CopyBuildingWorker>;
   /** How the machine tells whether the game has a world open; Node's file system by default. */
   lock?: WorldLockFileSystem;
   /** The current time (stamps). */
@@ -177,8 +258,13 @@ export interface CopyBuildingDeps {
 
 /** The service the IPC layer serves `copyBuilding:*` from. */
 export interface CopyBuildingService extends CopyBuildingPlatform {
-  /** Starts a worker, asks it one thing and stops it again (the smoke run's check). */
-  ping(): Promise<{ startMs: number; heapLimitMb: number }>;
+  /**
+   * Asks a worker one thing (the smoke run's check). Without a session, a worker is started for
+   * it and stopped again; with one, the session's worker answers and stays. `runaway` has the
+   * worker fill its heap until its process ends, so the answer is a rejection with
+   * {@link COPY_BUILDING_TOO_LARGE} (the smoke run's check that the app outlives it).
+   */
+  ping(options?: { session?: string; runaway?: boolean }): Promise<CopyBuildingPing>;
   /** Stops every worker (the app is quitting). */
   dispose(): void;
 }
@@ -377,13 +463,7 @@ export function createCopyBuildingService(deps: CopyBuildingDeps): CopyBuildingS
   const now = deps.now ?? (() => new Date());
   const idleMs = deps.idleMs ?? WORKER_IDLE_MS;
   const lock = deps.lock ?? nodeLockFileSystem;
-  // electron-vite bundles the worker as a chunk of its own and gives a function that starts it
-  // (B1113). Imported when the first worker is wanted, so nothing of it loads with the app, and
-  // a test that never starts one needs no bundler.
-  const createWorker =
-    deps.createWorker ??
-    (async (options: WorkerOptions): Promise<CopyBuildingWorker> =>
-      (await import('./copy-building-worker?nodeWorker')).default(options));
+  const createWorker = deps.createWorker ?? startUtilityWorker;
   const backups = createWorldBackupService({
     msmHome: deps.msmHome,
     settings: deps.settings,
@@ -409,10 +489,7 @@ export function createCopyBuildingService(deps: CopyBuildingDeps): CopyBuildingS
   const facts = new Map<string, Promise<BuildingFacts>>();
 
   const startWorker = async (): Promise<CopyBuildingWorker> =>
-    createWorker({
-      name: 'copy-building',
-      resourceLimits: { maxOldGenerationSizeMb: COPY_BUILDING_WORKER_HEAP_MB },
-    });
+    createWorker({ name: 'MCSuperMods Copy a building', heapMb: COPY_BUILDING_WORKER_HEAP_MB });
 
   // -------------------------------------------------------------------------------------------
   // The target
@@ -567,24 +644,18 @@ export function createCopyBuildingService(deps: CopyBuildingDeps): CopyBuildingS
       if (message.kind === 'done') running.resolve(message.result);
       else running.reject(new Error(message.message));
     });
-    const lost = (error: Error): void => {
+    // The process ended without an answer (past its heap cap, or killed by the system): the
+    // job is refused, and the session's next job starts a fresh process. A worker that main
+    // stopped itself is no longer the session's, so its end says nothing.
+    const lost = (): void => {
       if (session.worker !== worker) return;
       const { running } = session;
       session.running = null;
       stopWorker(session);
-      running?.reject(error);
+      running?.reject(new Error(COPY_BUILDING_TOO_LARGE));
     };
-    worker.on('error', (error) => {
-      const code = (error as { code?: unknown }).code;
-      lost(
-        code === 'ERR_WORKER_OUT_OF_MEMORY'
-          ? new Error(
-              'This is too large for MCSuperMods to work on at once. Try a smaller part or a lower size.',
-            )
-          : error,
-      );
-    });
-    worker.on('exit', () => lost(new Error('The work stopped before it was finished.')));
+    worker.on('error', lost);
+    worker.on('exit', lost);
     return worker;
   };
 
@@ -1841,31 +1912,23 @@ export function createCopyBuildingService(deps: CopyBuildingDeps): CopyBuildingS
       }
     },
 
-    async ping() {
-      const started = performance.now();
-      const worker = await startWorker();
+    async ping(options = {}) {
+      const id = options.session ?? PING_SESSION;
+      const session = sessionOf(id);
       try {
-        const result = await new Promise<WorkerResults['ping']>((resolve, reject) => {
-          worker.on('message', (message) => {
-            if (message.kind === 'done') resolve(message.result as WorkerResults['ping']);
-            else if (message.kind === 'failed') reject(new Error(message.message));
+        return await inLine(session, async () => {
+          const started = performance.now();
+          const { ok: _ok, ...answer } = await exchange(session, '', {
+            type: 'ping',
+            ...(options.runaway === true ? { runaway: true } : {}),
           });
-          worker.on('error', reject);
-          worker.on('exit', () => reject(new Error('The worker stopped before it answered.')));
-          worker.postMessage({
-            kind: 'job',
-            job: 0,
-            targetId: '',
-            colours: null,
-            request: { type: 'ping' },
-          });
+          return { startMs: Math.round(performance.now() - started), ...answer };
         });
-        return {
-          startMs: Math.round(performance.now() - started),
-          heapLimitMb: result.heapLimitMb,
-        };
       } finally {
-        void Promise.resolve(worker.terminate()).catch(() => undefined);
+        if (options.session === undefined) {
+          stopWorker(session);
+          if (sessions.get(id) === session) sessions.delete(id);
+        }
       }
     },
 

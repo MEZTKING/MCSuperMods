@@ -1,8 +1,9 @@
 /**
  * Copy a building's main service (B1123) over a scratch `saves/`: every `copyBuilding:*`
  * channel and every refusal, through the IPC handlers and their request schemas. The worker's
- * jobs run in this thread behind a port that clones and transfers as a thread's does
- * (`helpers/copy-building-worker.ts`); the bundled thread itself is run by `smoke` and
+ * jobs run in this thread behind a port that clones every message and detaches what it names
+ * for transfer (`helpers/copy-building-worker.ts`); the worker's process is in
+ * `copy-building-process.test.ts`, and the bundled utility process is run by `smoke` and
  * `smoke:packaged`. Every world here is made by the test; no save of the game is used.
  */
 import { existsSync } from 'node:fs';
@@ -43,6 +44,7 @@ import type { JobEnvelope } from '../../src/main/copy-building/protocol';
 import { createIpcHandlers } from '../../src/main/ipc';
 import {
   COPY_BUILDING_CANCELLED,
+  COPY_BUILDING_TOO_LARGE,
   COPY_BUILDING_WORKER_HEAP_MB,
   type CopyBuildingDeps,
   type CopyBuildingService,
@@ -465,7 +467,7 @@ afterEach(async () => {
 // ---------------------------------------------------------------------------------------------
 
 describe('copyBuilding:readFile', () => {
-  it('reads a file the window hands over, in a worker with a 1 GB heap', async () => {
+  it('reads a file the window hands over, in a worker capped at a 1 GB heap', async () => {
     const options: unknown[] = [];
     const { call, workers } = await rig({
       createWorker: (given) => {
@@ -491,9 +493,7 @@ describe('copyBuilding:readFile', () => {
       { block: STONE, count: 28 },
       { block: PLANKS, count: 20 },
     ]);
-    expect(options).toEqual([
-      { name: 'copy-building', resourceLimits: { maxOldGenerationSizeMb: 1024 } },
-    ]);
+    expect(options).toEqual([{ name: 'MCSuperMods Copy a building', heapMb: 1024 }]);
     expect(COPY_BUILDING_WORKER_HEAP_MB).toBe(1024);
     expect(workers).toHaveLength(0);
   });
@@ -780,7 +780,7 @@ describe('copyBuilding:cancel', () => {
     expect(new Set(jobs).size).toBe(jobs.length);
   });
 
-  it('stops a worker that sat idle, and says a worker that ran out of memory in plain words', async () => {
+  it('stops a worker that sat idle, and refuses a job whose worker ended in plain words', async () => {
     const listeners: Record<string, ((value: never) => void)[]> = {};
     let terminated = 0;
     const scripted: CopyBuildingWorker = {
@@ -809,13 +809,16 @@ describe('copyBuilding:cancel', () => {
       await new Promise((resolve) => setTimeout(resolve, 5));
     }
     expect(listeners.error).toHaveLength(1);
-    const error = Object.assign(new Error('Worker terminated due to reaching memory limit'), {
-      code: 'ERR_WORKER_OUT_OF_MEMORY',
-    });
-    for (const listener of listeners.error ?? []) listener(error as never);
+    expect(listeners.exit).toHaveLength(1);
+    // The process ended past its heap cap: Electron says a fatal error, then the exit.
+    for (const listener of listeners.error ?? []) {
+      listener(new Error('FatalError at OOM error in V8') as never);
+    }
+    for (const listener of listeners.exit ?? []) listener(5 as never);
     const read = await reading;
-    expect(!read.ok && read.problems[0]?.message).toBe(
-      'This is too large for MCSuperMods to work on at once. Try a smaller part or a lower size.',
+    expect(!read.ok && read.problems[0]?.message).toBe(COPY_BUILDING_TOO_LARGE);
+    expect(COPY_BUILDING_TOO_LARGE).toBe(
+      'This was too large for MCSuperMods to work on at once. Try a smaller part or a lower size.',
     );
     expect(terminated).toBe(1);
 
