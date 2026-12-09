@@ -36,13 +36,6 @@ export type {
   SurfaceFacts,
 } from '@msm/plugin-api';
 
-/**
- * The scaffold's name for plugin API 1.47.0's `PreviewFacts` (B1160), kept for its callers.
- *
- * @deprecated Use `PreviewFacts` from `@msm/plugin-api`.
- */
-export type PreviewFactsShape = PreviewFacts;
-
 /** The bits of `BlockStateRows.flags`, low first. */
 export const STATE_FLAG = Object.freeze({
   skyPassesDown: 1,

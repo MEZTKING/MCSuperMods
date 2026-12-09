@@ -313,7 +313,8 @@ export class SimEntity {
   }
 
   /** The snapshot the view draws (pitch is always level). */
-  snapshot(): EntitySnapshot {
+  /** What the view draws; `now` (the source's tick) gives the hurt flag while `hurtUntil` lasts. */
+  snapshot(now?: number): EntitySnapshot {
     return {
       id: this.id,
       type: this.kindNow.id,
@@ -324,6 +325,10 @@ export class SimEntity {
       walking: this.walkingNow,
       ...(this.variantId === undefined ? {} : { variant: this.variantId }),
       ...(this.plate === undefined ? {} : { plate: this.plate }),
+      ...(this.health === undefined ? {} : { health: this.health }),
+      ...(now !== undefined && this.hurtUntil !== undefined && this.hurtUntil > now
+        ? { hurt: true }
+        : {}),
       ...(this.kindNow.client === undefined ||
       (this.kindNow.client.held.main === undefined && this.kindNow.client.held.off === undefined)
         ? {}

@@ -54,7 +54,7 @@ describe.each(targets.map((target) => [target.id, target] as const))(
       expect(catalogue.get(`${C}:fish`)).toMatchObject({ mode: 'swim' });
       expect(catalogue.get(`${C}:boss`)?.model?.scale).toBe(1.5);
       expect(catalogue.get(`${C}:mount`)?.stepHeight).toBe(1);
-      expect(catalogue.get(`${C}:archer`)?.onlyInMinecraft).toContain('ranged attacks');
+      expect(catalogue.get(`${C}:archer`)?.onlyInMinecraft).not.toContain('ranged attacks');
     });
 
     it('spawns every mob from its egg and keeps them in the area', () => {

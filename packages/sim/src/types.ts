@@ -84,8 +84,12 @@ export interface EntitySnapshot {
   readonly variant?: string;
   /** The items in its hands (ADR 0142 D6, B1011), when its type has `msm:held_items`. */
   readonly held?: { readonly main?: string; readonly off?: string };
-  /** Its name plate's text when it has one to show (health while hurt, B1160's seam). */
+  /** Its name plate's text when it has one to show: its health once hit, `12 of 20` (B1167). */
   readonly plate?: string;
+  /** Its health once it has been hit (B1167); absent before. */
+  readonly health?: number;
+  /** True during its hurt time after a hit that landed (B1167): the view's red flash. */
+  readonly hurt?: boolean;
 }
 
 /** A visible or audible effect the simulation asks the view to show. */

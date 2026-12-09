@@ -3,15 +3,17 @@
  * lowered files the game would get (ADR 0085 D3): the `msm/<ns>/entity/<path>.json` definitions
  * (ADR 0028 D1) and the `en_us` names. Only what Try it uses is kept: the hitbox, the model's
  * render scale, the movement mode and speeds, and the model, texture and animation ids the view
- * draws with. Everything else a definition holds (goals, attacks, taming, breeding, riding,
- * variants, boss bars, natural spawning) is listed in plain words so the first spawn of
- * the mob can say it works only in Minecraft (ADR 0085 D5, limit L3).
+ * draws with. Its health and events are read by the mobs' life (B1167, `life.ts`), its goals
+ * and attacks by the goals (B1168, `goals/`), and its variants, held items and particles are
+ * drawn (B1011). Everything else a definition holds (taming, breeding, riding, boss bars,
+ * natural spawning) is listed in plain words so the first spawn of the mob can say it works
+ * only in Minecraft (ADR 0085 D5, limit L3).
  *
  * Batch 2 (B540, ADR 0109): the movement modes `hover` (with `hover_height`, default 4) and
  * `phase`, `msm:bucketable` on a swimming mob (its bucket `<ns>:<path>_bucket`) and
  * `msm:shoulder_riding`'s `sides` (default `either`) are read for `mobs2.ts`; the new goals
- * (`swoop`, `roost`, `collect_items`, `dig_items`, `play_dead`, `barter`) and the ride's `dash`
- * stay in the list of what only the game does.
+ * (`swoop`, `roost`, `collect_items`, `dig_items`, `play_dead`, `barter`) are said by `goals/`
+ * and the ride's `dash` stays in the list of what only the game does.
  */
 import type { Json, JsonObject, TargetFacts } from '@msm/plugin-api';
 import { readJsonFile } from '../blocks/catalogue.js';
@@ -146,8 +148,6 @@ export function plainList(items: readonly string[]): string {
 
 /** Plain words for the components Try it does not run, in the definition's component order. */
 const COMPONENT_WORDS: Readonly<Record<string, string>> = {
-  'msm:attack': 'melee attacks',
-  'msm:ranged_attack': 'ranged attacks',
   'msm:tameable': 'taming',
   'msm:breedable': 'breeding and babies',
   'msm:rideable': 'riding',
@@ -159,9 +159,10 @@ const COMPONENT_WORDS: Readonly<Record<string, string>> = {
 };
 
 /**
- * Components Try it uses, or that are about survival and say so when the mob is hit. The event
- * components are the triggers' (B396, `events/triggers.ts`): `msm:on_spawn`, `msm:on_interact`,
- * `msm:on_tick` and `msm:on_death` fire, and `msm:on_hurt` is said when the mob is first hit.
+ * Components Try it uses. The event components are the triggers' (B396, `events/triggers.ts`):
+ * `msm:on_spawn`, `msm:on_interact`, `msm:on_tick`, `msm:on_hurt` and `msm:on_death` fire
+ * (`msm:on_hurt` from a hit that lands, B1167); `msm:health` is the mobs' life's, and the goals
+ * with `msm:attack` and `msm:ranged_attack` are the goals' (B1168, `goals/`).
  */
 const HANDLED_COMPONENTS = new Set([
   'msm:animated_model',
@@ -172,6 +173,9 @@ const HANDLED_COMPONENTS = new Set([
   'msm:on_interact',
   'msm:on_tick',
   'msm:on_spawn',
+  // The goals run them (B1168).
+  'msm:attack',
+  'msm:ranged_attack',
   // Trading is the merchant mock-up's (B483, `traders/`).
   'msm:trader',
   // Fish buckets and shoulders are `mobs2.ts`'s (B540).
@@ -184,24 +188,12 @@ const HANDLED_COMPONENTS = new Set([
   'msm:particles',
 ]);
 
-/** `ranged_attack` as `ranged attack`. */
-const goalWords = (type: string): string => type.replaceAll('_', ' ');
-
 /** The plain-words list of what a definition asks for that only the game does. */
 function unhandledFeatures(definition: JsonObject): string[] {
   const out: string[] = [];
   const components = isRecord(definition.components) ? definition.components : {};
-  const goals = components['msm:ai_goals'];
-  if (isRecord(goals) && Array.isArray(goals.goals)) {
-    const list: readonly Json[] = goals.goals;
-    const types = list
-      .map((goal: Json) => (isRecord(goal) ? nonEmpty(goal.type) : undefined))
-      .filter(
-        (type: string | undefined): type is string => type !== undefined && type !== 'wander',
-      );
-    const unique = [...new Set(types)];
-    if (unique.length > 0) out.push(`goals (${unique.map(goalWords).join(', ')})`);
-  }
+  // The goals (`msm:ai_goals`) run in the preview (B1168); the ones they leave out are said by
+  // `goals/` once a mob type.
   for (const key of Object.keys(components)) {
     if (key === 'msm:ai_goals' || HANDLED_COMPONENTS.has(key)) continue;
     out.push(COMPONENT_WORDS[key] ?? `${key} component`);

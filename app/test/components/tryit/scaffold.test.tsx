@@ -3,8 +3,8 @@
  * source, and every seam the later waves fill in place with today's behaviour (nothing drawn,
  * nothing heard, nothing travels).
  */
-import type { Target } from '@msm/plugin-api';
-import { NO_STATE_FACTS, type PreviewFactsShape } from '@msm/sim';
+import type { PreviewFacts, Target } from '@msm/plugin-api';
+import { NO_STATE_FACTS } from '@msm/sim';
 import { describe, expect, it, vi } from 'vitest';
 import { TravelBar } from '../../../src/renderer/src/tryit/panels/TravelBar';
 import { WornSlots } from '../../../src/renderer/src/tryit/panels/WornSlots';
@@ -23,7 +23,7 @@ import { useTryItStore } from '../../../src/renderer/src/tryit/tryit-store';
 import { demoOutputs, TARGET } from './tryit-fixture';
 
 /** The smallest facts: one glowing block. */
-const FACTS: PreviewFactsShape = {
+const FACTS: PreviewFacts = {
   blockStates: {
     shapes: [[], [[0, 0, 0, 16, 16, 16]]],
     blocks: {

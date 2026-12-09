@@ -4,11 +4,11 @@
  * Every cell of all 65 layouts' slices is compared, with the wall broken and the lamp switched;
  * the lava layout is laid with the lava as it had flowed when read (see `LAVA_FLOWED`).
  */
+import type { PreviewFacts } from '@msm/plugin-api';
 import { describe, expect, it } from 'vitest';
 import {
   factsLightRules,
   fromPreviewFacts,
-  type PreviewFactsShape,
   VanillaLight,
   type VanillaStateFacts,
 } from '../../src/index.js';
@@ -87,7 +87,7 @@ describe('the light layouts of B1156 (TQ3) on both targets', async () => {
   for (const target of targets) {
     describe(target.id, async () => {
       const loaded = await (
-        target as unknown as { loadPreviewFacts: () => Promise<PreviewFactsShape> }
+        target as unknown as { loadPreviewFacts: () => Promise<PreviewFacts> }
       ).loadPreviewFacts();
       const facts = fromPreviewFacts(loaded);
       const spike = readSpikeLight(target.id);

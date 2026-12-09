@@ -4,7 +4,8 @@
  * seed and the same actions always give the same walk. Each tick returns the snapshots the view
  * draws; `boxes()` gives `BlockTimers.tick` the mobs' boxes for pressure plates.
  *
- * Mobs only wander (limit L3). Everything else a definition asks for is said once per type, on
+ * Mobs live (B1167, `life.ts`) and follow their goals (B1168, `goals/`); a dying mob stands
+ * still until it is removed. Everything else a definition asks for is said once per type, on
  * its first spawn, through `SimLog.onlyInMinecraft` (ADR 0085 D5).
  */
 import type { BlockLookup, WorldBox } from '../player/collide.js';
@@ -48,6 +49,8 @@ export class EntityWorld {
   private readonly said = new Set<string>();
   private nextId = 1;
   private ticks = 0;
+  /** The source's tick, for a snapshot's hurt flag; the mobs' own count without hooks. */
+  private readonly now: () => number;
   /** The mobs' health and death (B1160's seam, B1167's). */
   readonly life: MobLife;
   /** The mobs' goals (B1160's seam, B1168's). */
@@ -68,6 +71,7 @@ export class EntityWorld {
     this.seed = (options.seed ?? 1) >>> 0;
     this.cap = options.cap ?? ENTITY_CAP;
     const hooks = options.hooks === undefined ? {} : { hooks: options.hooks };
+    this.now = options.hooks === undefined ? () => this.ticks : () => options.hooks?.now() ?? 0;
     this.life = new MobLife({
       log,
       remove: (id) => this.mobs.delete(id),
@@ -137,7 +141,7 @@ export class EntityWorld {
     this.mobs.set(id, mob);
     this.log.info(`You spawned ${kind.displayName}.`, kind.origin);
     this.sayFirstSpawn(kind);
-    return { spawned: true, entity: mob.snapshot() };
+    return { spawned: true, entity: mob.snapshot(this.now()) };
   }
 
   private refuse(reason: string): SpawnResult {
@@ -188,7 +192,7 @@ export class EntityWorld {
     if (kind.onlyInMinecraft.length > 0) {
       this.sayOnce(
         `features:${kind.id}`,
-        `${kind.displayName}'s ${plainList(kind.onlyInMinecraft)}; in the preview it only wanders`,
+        `${kind.displayName}'s ${plainList(kind.onlyInMinecraft)}; the preview leaves these out`,
         kind,
       );
     }
@@ -218,6 +222,7 @@ export class EntityWorld {
   clear(): void {
     this.mobs.clear();
     this.goals.clear();
+    this.life.clear();
   }
 
   /**
@@ -243,11 +248,12 @@ export class EntityWorld {
 
   /**
    * Steps every mob one tick, in id order, and returns their snapshots: their life first, then
-   * each mob's goals or, when they want nothing (always until B1168), its wander.
+   * each mob's goals or, when they want nothing, its wander. A dying mob does not move.
    */
   step(context?: GoalContext): EntitySnapshot[] {
     this.life.tick();
     for (const mob of this.mobs.values()) {
+      if (this.life.dying(mob.id)) continue;
       const steer = context === undefined ? false : this.goals.step(mob, context);
       mob.step(this.lookup, this.shapes, steer === false ? undefined : steer);
     }
@@ -257,7 +263,8 @@ export class EntityWorld {
 
   /** The snapshots of every mob now, in id order. */
   snapshots(): EntitySnapshot[] {
-    return [...this.mobs.values()].map((mob) => mob.snapshot());
+    const now = this.now();
+    return [...this.mobs.values()].map((mob) => mob.snapshot(now));
   }
 
   /** The mobs' collision boxes in world coordinates, for `BlockTimers.tick`. */

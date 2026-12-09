@@ -53,7 +53,6 @@ describe('entity catalogue', () => {
 
   it('lists in plain words what only the game does', () => {
     expect(catalogue.get(mob('cow'))?.onlyInMinecraft).toEqual([
-      'goals (panic, look around)',
       'breeding and babies',
       'natural spawning',
     ]);

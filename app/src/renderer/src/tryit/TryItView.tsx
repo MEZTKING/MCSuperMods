@@ -44,6 +44,7 @@ import {
   type GamesGroundMade,
   type GamesProject,
   type GroundBlocks,
+  type GroundExtras,
   type GroundKind,
   type PointedAt,
   pick as pickBlock,
@@ -78,7 +79,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import type { TryItWorldArea, TryItWorldsPlatform } from '../../../shared/platform';
+import type { TryItWorldsPlatform } from '../../../shared/platform';
 import { Button, iconButtonClass } from '../components/ui/Button';
 import type { ResourceFolders, VanillaAssetReader } from '../preview/model-chain';
 import { useUiStore } from '../store/ui-store';
@@ -91,7 +92,7 @@ import { commandBlockChip, templateDataOf, thingsOutline } from './command-block
 import { webAudioOut } from './effects';
 import { fluidLooks } from './fluids/fluid-pass';
 import { bucketThings } from './fluids/things';
-import { GroundPicker, useGeneratedGround } from './GroundPicker';
+import { type GeneratedGroundOutput, GroundPicker, useGeneratedGround } from './GroundPicker';
 import {
   assembledGamesGround,
   describeGround,
@@ -102,10 +103,8 @@ import {
   groundBlocksFor,
   jigsawStructures,
   projectHasGames,
+  readWorldGround,
   withAreaOutline,
-  worldAreaLine,
-  worldErrorText,
-  worldGround,
 } from './grounds';
 import {
   blockTexture,
@@ -426,11 +425,21 @@ export default function TryItView(props: TryItViewProps) {
   const light = useTryItStore((state) => state.light);
   const [error, setError] = useState<string | null>(null);
   const [, rerender] = useReducer((count: number) => count + 1, 0);
+  // My world generation's land maker, set once `useGeneratedGround` below has run: a portal's
+  // destination is made with it (B1169).
+  const generatedRef = useRef<GeneratedGroundOutput | null>(null);
   // B1160's seams: portal travel (B1169) and the tree grower (B1172) follow the area.
   useEffect(() => {
     if (area === null) return;
     area.source.setTreeGrower(treeGrowerFor(area));
-    return followTravel(area);
+    return followTravel(area, {
+      land: () => {
+        const g = generatedRef.current;
+        return g === null || g.picker === null
+          ? null
+          : { sources: g.picker.sources, seed: g.picker.seed, apply: g.apply };
+      },
+    });
   }, [area]);
   // The plugins' Try it tools (B856): one use at a time.
   const pluginToolList = useTryItPluginTools(props.pluginTools);
@@ -960,6 +969,7 @@ export default function TryItView(props: TryItViewProps) {
     openElement: (elementId) => (props.onOpenElement ?? openElement)(elementId, null),
     ...(props.onSetUpVanilla === undefined ? {} : { onSetUp: props.onSetUpVanilla }),
   });
+  generatedRef.current = generated;
 
   /**
    * A jigsaw structure's assembly as the ground (B642, ADR 0122 D8): assembled in the structures
@@ -1021,6 +1031,8 @@ export default function TryItView(props: TryItViewProps) {
       return;
     }
     let ground: GroundBlocks | undefined;
+    // A save's block entities, frames and mobs (B1170).
+    let extras: GroundExtras | undefined;
     const lines: string[] = [];
     if (choice.kind === 'void' || choice.kind === 'structure') {
       // The games grounds (B558): the plan sets the area's corner and the mock first join.
@@ -1040,14 +1052,10 @@ export default function TryItView(props: TryItViewProps) {
     } else if (choice.kind === 'world') {
       if (worlds === null) throw new Error('Your worlds cannot be read in this window.');
       progress(`Reading the area of ${choice.worldName}…`);
-      let read: TryItWorldArea;
-      try {
-        read = await worlds.readArea({ worldId: choice.worldId, centre: choice.centre });
-      } catch (failure) {
-        throw new Error(worldErrorText(failure));
-      }
-      ground = worldGround(read);
-      lines.push(worldAreaLine(read), ...read.warnings);
+      const read = await readWorldGround(worlds, choice);
+      ground = read.ground;
+      extras = read.extras;
+      lines.push(...read.lines);
     } else {
       progress('Making the ground…');
       ground = groundBlocksFor(choice);
@@ -1059,7 +1067,7 @@ export default function TryItView(props: TryItViewProps) {
     progress('Filling the area…');
     // Let the words show before the fill takes the thread.
     await new Promise((done) => setTimeout(done, 0));
-    area.loadGround(choice.kind, ground, describeGround(choice), lines);
+    area.loadGround(choice.kind, ground, describeGround(choice), lines, extras);
     if (choice.kind === 'quick') setLastQuick(choice.options);
     look.current = { yaw: look.current.yaw, pitch: 0 };
     wrapperRef.current?.focus({ preventScroll: true });

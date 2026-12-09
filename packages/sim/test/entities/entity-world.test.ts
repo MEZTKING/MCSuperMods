@@ -160,7 +160,7 @@ describe('spawning and hitting', () => {
       'You spawned Buzzy Bee.',
     ]);
     expect(log.only).toEqual([
-      "Moo Cow's goals (panic, look around), breeding and babies and natural spawning; in the preview it only wanders",
+      "Moo Cow's breeding and babies and natural spawning; the preview leaves these out",
     ]);
   });
 });

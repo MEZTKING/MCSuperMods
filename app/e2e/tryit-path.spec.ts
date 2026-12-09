@@ -348,11 +348,18 @@ test('Try it: place, break, open a door, spawn, hit, keep the area through edits
   await expect(state).toHaveAttribute('data-entities', '1');
   await expect(state).toHaveAttribute('data-pointed', /^mob /);
 
-  // 7. Hit it. ----------------------------------------------------------------------------------
+  // 7. Hit it: it has its definition's 40 health (B1167, wired by B1169b), so the hand's hit
+  // hurts it; "Clear the area" then takes it out.
   await press(canvas, 'KeyX');
-  await expect(state).toHaveAttribute('data-entities', '0');
-  await expect(window.getByTestId('tryit-log')).toContainText('You hit Glow Golem');
+  // The attack cooldown scales the hand's 1 by how long since the held item changed.
+  await expect(window.getByTestId('tryit-log')).toContainText(
+    /You hit Glow Golem for [\d.]+; it has [\d.]+ of 40 health\./,
+  );
+  await expect(window.getByTestId('tryit-log')).toContainText('Glow Golem was hurt');
   await expect(window.getByTestId('tryit-log-only').first()).toContainText('Only in Minecraft:');
+  await expect(state).toHaveAttribute('data-entities', '1');
+  await window.getByTestId('tryit-clear').click();
+  await expect(state).toHaveAttribute('data-entities', '0');
 
   if (SHOT !== undefined) {
     // A picture for the report: a row of blocks with their dust and a mob in front, the clock

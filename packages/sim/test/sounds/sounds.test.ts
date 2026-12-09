@@ -3,6 +3,7 @@
  * sounds by the state's sound type, silent events, doors by their flips, footsteps by distance,
  * landings, and a project mob's own sounds.
  */
+import type { PreviewFacts } from '@msm/plugin-api';
 import { describe, expect, it } from 'vitest';
 import {
   BlockSoundBook,
@@ -12,7 +13,6 @@ import {
   LocalWorldSource,
   MobSounds,
   NO_STATE_FACTS,
-  type PreviewFactsShape,
   STEP_VOLUME,
   StepSounds,
   type UseSoundName,
@@ -29,8 +29,7 @@ async function targetsFacts(): Promise<{ id: string; facts: VanillaStateFacts }[
   const { builtInTargets } = await import('../lower-fixture.js');
   const out: { id: string; facts: VanillaStateFacts }[] = [];
   for (const target of await builtInTargets()) {
-    const load = (target as { loadPreviewFacts?: () => Promise<PreviewFactsShape> })
-      .loadPreviewFacts;
+    const load = (target as { loadPreviewFacts?: () => Promise<PreviewFacts> }).loadPreviewFacts;
     if (load === undefined) continue;
     out.push({ id: target.id, facts: fromPreviewFacts(await load.call(target)) });
   }

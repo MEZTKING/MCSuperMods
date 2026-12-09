@@ -19523,3 +19523,25 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Next**
 - The main session: connect `held`, the key engine and the vehicles in `LocalWorldSource`'s constructor and dispose the trigger engine; pass `held={held1}` to `WornSlots` and swap the hands on F in `TryItView` (the exact lines are in the report).
 - B1175: scenarios for the held and worn counts and phase; B1177: "armour slots", "off hand" in the command sentences and the guide's keys (F swaps, fly is Space twice).
+
+## 2026-12-09 — executor — b1169b wiring wave T3 into Try it
+
+**What**
+- `LocalWorldSource` gives the mobs' life its hooks (B1167): the area's files (a mob's `msm:health`, a project item's damage), the held item (the attack cooldown restarting on a change), the hurt and death sounds as effects, and `mobHurt` firing the mob's `entity:msm:on_hurt` with the player as `other`. The goals (B1168) are connected in the constructor (`goals.setFiles`, `goals.connect` with the log, effects and the area's own tag resolver) and take new files in `setFiles`. `useNow` lets a portal's igniter light its frame, or flint and steel make a fire, before the item's other uses (B1169).
+- `EntityWorld.step` leaves a dying mob where it is; `clear()` forgets the dying too. `EntitySnapshot` gains `health` and `hurt` (true while `hurtUntil` is ahead of the source's tick); `plate` was already there. The drawing is B1173's.
+- `catalogue.ts`: `msm:attack` and `msm:ranged_attack` are handled (the goals run them), the goals are no longer listed as only in the game, and the comments say what each part of a definition now does; `entity-world.ts`'s first-spawn line ends "the preview leaves these out". `entities/index.ts` exports `paths.ts`.
+- `TryItView`: travel gets the view's land maker (`followTravel(area, { land })` through a ref to `useGeneratedGround`'s result), and From my world reads through `readWorldGround` (the chosen dimension, its block entities, frames and mobs) into `loadGround(..., extras)`.
+- `loadGround` puts a save's block entities and mobs in before the redstone settles, then tells the engine each one's data changed, so a comparator whose saved output is out of date reads its chest on its own timing (before, it never did until something else changed).
+- `PreviewFactsShape` is gone; its users import `PreviewFacts` from `@msm/plugin-api`.
+- Tests: `packages/sim/test/tryit-wiring-t3.test.ts` (the sample pet's 10 health and the ruby sword's 6 through `act({ type: 'hit' })`, the snapshot's `health`, plate and `hurt`; a mob with `tempt` following an item of its tag; flint and steel lighting an obsidian frame from the hand; a comparator reading a save's chest within its delay; a saved `OutputSignal` kept). Pinned words updated in `catalogue.test.ts`, `entity-world.test.ts`, `sample-creatures.test.ts`; the seams test's wander check uses the bee.
+- Sizes (empty `app/out`, parent then this): first paint 5,621,960 bytes both (135 files); renderer 22,142,531 to 22,144,203 (+1,672).
+- Checks: `@msm/sim` 117 files, 2,020 tests; the app's vitest 689 files green after the showcase fix; e2e `tryit-path` (8) and `redstone-path` green; lint and typecheck clean.
+
+**Decisions**
+- A loaded comparator is not evaluated by the engine's settle (a save's states are taken as they are), so "reads it at once" is done by a data change per block entity after the settle rather than by changing the engine (`redstone/` is not this brief's).
+- `app/test/components/tryit/scaffold.test.tsx` imported the alias too; its import moved to `PreviewFacts` with the others.
+- Two tests outside the brief pinned the old behaviour and were brought along: `app/e2e/tryit-path.spec.ts` step 7 (a hit now hurts the Glow Golem, 40 health, and `msm:on_hurt` runs; Clear the area takes it out) and `app/test/components/showcase/showcases.test.ts`'s allowed lines for the pet and trader clips (the goals' own line in place of "goals").
+
+**Next**
+- B1166: `definitions.ts` `spec('entity', c('msm:on_hurt'), false, ...)` to `true`, so `msm:on_hurt` is said as fired.
+- B1173: draw `snapshot.plate`, the `hurt` flash, and the goals' words.

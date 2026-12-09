@@ -620,7 +620,36 @@ export class LocalWorldSource implements WorldSource {
         scriptEvent: (name, payload) => this.scriptEvent(name, payload),
         rollLoot: (id, situation) => this.rollTable(id, situation),
         stateFacts: () => this.stateFactsNow,
+        // The mobs' life (B1167): a definition's health, a project item's damage, the hurt and
+        // death sounds and `msm:on_hurt` from a hit that lands.
+        files: () => this.files,
+        heldItem: () => this.heldNow,
+        effect: (effect) => this.emit({ type: 'effect', effect }),
+        mobHurt: (mob) => {
+          const at = mob.position;
+          this.triggers.fireTrigger(
+            'entity',
+            mob.kind.id,
+            'entity:msm:on_hurt',
+            {
+              source: 'entity',
+              base: { x: Math.floor(at.x), y: Math.floor(at.y), z: Math.floor(at.z) },
+              origin: at,
+              player: true,
+              entity: mob.id,
+              other: PLAYER,
+            },
+            `${mob.kind.displayName} was hurt`,
+          );
+        },
       },
+    });
+    // The mobs' goals (B1168) read the definitions and tags and show their chips and shots.
+    this.entities.goals.setFiles(this.files);
+    this.entities.goals.connect({
+      log: this.log,
+      effect: (effect) => this.emit({ type: 'effect', effect }),
+      resolveTag: (registry, id) => this.evalContext().resolveTag(registry, id),
     });
     // The working screens' host (B1165): the area's blocks, the hotbar, the project's recipes and
     // machines, vanilla's tags and fuel, comparators and the machines' own triggers.
@@ -1322,26 +1351,38 @@ export class LocalWorldSource implements WorldSource {
       if (id.startsWith('minecraft:') && id !== GROUND_AIR) ids.add(id);
     }
     this.groundIds = ids;
-    const result = this.fillGround();
-    this.traceNow.clear();
-    if (extras !== undefined) {
-      applyGroundExtras(
-        {
-          log: this.log,
-          setBlockEntity: (pos, data) => this.world.setBlockEntity(pos, data),
-          spawnMob: (mob) =>
-            this.entities.spawn(mob.type, {
-              pos: {
-                x: Math.floor(mob.position.x),
-                y: Math.floor(mob.position.y) - 1,
-                z: Math.floor(mob.position.z),
+    // A save's block entities and mobs go in before the redstone settles, so the parts read
+    // them as they settle (a comparator's saved `OutputSignal` among them, B1169b).
+    const result = this.fillGround(
+      extras === undefined
+        ? undefined
+        : () =>
+            applyGroundExtras(
+              {
+                log: this.log,
+                setBlockEntity: (pos, data) => this.world.setBlockEntity(pos, data),
+                spawnMob: (mob) =>
+                  this.entities.spawn(mob.type, {
+                    pos: {
+                      x: Math.floor(mob.position.x),
+                      y: Math.floor(mob.position.y) - 1,
+                      z: Math.floor(mob.position.z),
+                    },
+                    face: 'up',
+                  }).spawned,
               },
-              face: 'up',
-            }).spawned,
-        },
-        extras,
-      );
+              extras,
+            ),
+    );
+    // The redstone settles a loaded ground as it stands (comparators keep their saved output),
+    // so each container brought in is a change of its data: a comparator beside a chest whose
+    // saved output is out of date reads it on its own timing, as after an item put in by hand.
+    if (extras !== undefined) {
+      this.withRedstone((engine) => {
+        for (const { pos } of extras.blockEntities) engine.dataChanged?.(pos);
+      });
     }
+    this.traceNow.clear();
     if (kind !== 'grid') {
       if (result.props > 0) {
         this.log.onlyInMinecraft(
@@ -1360,13 +1401,17 @@ export class LocalWorldSource implements WorldSource {
     return result;
   }
 
-  /** Empties the area and fills it with the current ground. */
-  private fillGround(): GroundLoadResult {
+  /**
+   * Empties the area and fills it with the current ground; `extras` (a save's block entities and
+   * mobs) runs once the blocks are in, before the redstone settles.
+   */
+  private fillGround(extras?: () => void): GroundLoadResult {
     // The engine is not told block by block: the ground settles once when it is in (B902).
     this.filling = true;
     let result: GroundLoadResult;
     try {
       result = this.fillGroundNow();
+      extras?.();
     } finally {
       this.filling = false;
     }
@@ -2203,6 +2248,7 @@ export class LocalWorldSource implements WorldSource {
       });
     }
     this.entities.setCatalogue(this.entityCatalogue, this.shapes);
+    this.entities.goals.setFiles(files);
     this.vehicles.setCatalogue(this.vehicleTypes());
     this.timers.setCatalogue(this.blockCatalogue);
     this.triggers.setDefinitions(readEventDefinitions(files, target));
@@ -2359,6 +2405,8 @@ export class LocalWorldSource implements WorldSource {
       if (taken) return;
     }
     if (item === undefined) return;
+    // A portal's igniter lights its frame, or flint and steel a fire (B1169).
+    if (this.travel.useIgniter({ pos: action.pos, face: action.face, item })) return;
     const point = {
       x: action.pos.x + action.hit.x,
       y: action.pos.y + action.hit.y,

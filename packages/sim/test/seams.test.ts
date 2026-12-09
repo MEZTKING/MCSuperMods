@@ -86,7 +86,7 @@ describe('the scaffold (B1160)', () => {
     const a = source().s;
     const b = source().s;
     for (const one of [a, b]) {
-      one.act({ type: 'use', pos: floor(30, 30), face: 'up', hit: up, item: 'zoo:cow_spawn_egg' });
+      one.act({ type: 'use', pos: floor(30, 30), face: 'up', hit: up, item: 'zoo:bee_spawn_egg' });
     }
     for (let i = 0; i < 200; i += 1) {
       a.tick();

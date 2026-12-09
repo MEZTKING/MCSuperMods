@@ -3,12 +3,12 @@
  * that block light every way the facts know (full, one level, by face shape, sources), and a
  * Try it sized hills ground with caves and torches for the cost.
  */
+import type { PreviewFacts } from '@msm/plugin-api';
 import {
   type BlockPos,
   type BlockState,
   fromPreviewFacts,
   groundState,
-  type PreviewFactsShape,
   quickWorld,
   SimWorld,
   type VanillaStateFacts,
@@ -19,8 +19,7 @@ import { builtInTargets } from '../lower-fixture.js';
 export async function measuredFacts(): Promise<Map<string, VanillaStateFacts>> {
   const out = new Map<string, VanillaStateFacts>();
   for (const target of await builtInTargets()) {
-    const load = (target as { loadPreviewFacts?: () => Promise<PreviewFactsShape> })
-      .loadPreviewFacts;
+    const load = (target as { loadPreviewFacts?: () => Promise<PreviewFacts> }).loadPreviewFacts;
     if (load !== undefined) out.set(target.id, fromPreviewFacts(await load.call(target)));
   }
   return out;

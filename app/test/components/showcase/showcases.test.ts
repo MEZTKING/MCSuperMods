@@ -49,13 +49,14 @@ import { filesOf, TARGETS } from './showcase-fixture';
 /** The "Only in Minecraft" lines each clip may give (parts of the line), from B565's runs. */
 const ONLY_IN_MINECRAFT: Readonly<Record<string, readonly string[]>> = {
   'wood-set': [],
-  pet: ["Ember Fox's goals"],
+  // The goals run since B1168 (B1169b): what they leave out, and the rest of the definition.
+  pet: ['Ember Fox opening doors on its way', "Ember Fox's breeding and babies"],
   crop: ['the preview plants it on anything'],
   machine: [],
   vehicle: ['Tank'],
   portal: ['the vanilla particle minecraft:dust'],
   sparkles: ['firefly_glow stopping on blocks', 'the vanilla particle minecraft:dust'],
-  trader: ["Roadside Merchant's goals"],
+  trader: ['Roadside Merchant opening doors on its way'],
   fluid: ['in the preview it stays where you pour it', 'Bucket of Oil empties'],
   rules: ['World.dropItem', 'Player.showActionBar'],
   'world-islands': [],
