@@ -33,6 +33,7 @@ import {
   VANILLA_NAMES_MAX,
   WORLDGEN_FILES_MAX,
 } from '../src/shared/ipc-contract';
+import { convertWorldSamples } from './helpers/convert-world-samples';
 import { copyBuildingSamples } from './helpers/copy-building-samples';
 
 const bytes = new Uint8Array([1, 2, 3]);
@@ -1312,6 +1313,13 @@ const samples: Record<
   [InvokeChannels.copyBuildingTakeBackOut]: copyBuildingSamples.takeBackOut,
   [InvokeChannels.copyBuildingInstallForGame]: copyBuildingSamples.installForGame,
   [InvokeChannels.copyBuildingCancel]: copyBuildingSamples.cancel,
+  [InvokeChannels.convertWorldListSources]: convertWorldSamples.listSources,
+  [InvokeChannels.convertWorldPlan]: convertWorldSamples.plan,
+  [InvokeChannels.convertWorldStart]: convertWorldSamples.start,
+  [InvokeChannels.convertWorldProgress]: convertWorldSamples.progress,
+  [InvokeChannels.convertWorldCancel]: convertWorldSamples.cancel,
+  [InvokeChannels.convertWorldReport]: convertWorldSamples.report,
+  [InvokeChannels.convertWorldOpenResult]: convertWorldSamples.openResult,
   [InvokeChannels.worldBackupsList]: {
     request: [undefined, { all: true }],
     response: [

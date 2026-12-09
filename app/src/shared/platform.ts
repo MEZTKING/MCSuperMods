@@ -23,6 +23,7 @@ import type {
 import type { McfunctionCompletion, McfunctionProblem } from '@msm/schemas/mcfunction';
 // Type-only: the AI helper's protocol (ADR 0041); the SDK itself runs only in main.
 import type { AiPicturesPlatform } from './ai-pictures';
+import type { ConvertWorldPlatform } from './convert-world';
 import type { CopyBuildingPlatform } from './copy-building';
 
 /** The mcfunction IPC's payload types, for the renderer (which may not import Spyglass). */
@@ -2483,6 +2484,12 @@ export interface PlatformAdapter {
    * doubles written before it may omit it.
    */
   copyBuilding?: CopyBuildingPlatform;
+  /**
+   * Convert a world (ADR 0146 D8): Java and Bedrock both ways and between versions, main doing
+   * every step. The preload always provides it; optional so that test doubles written before
+   * it may omit it.
+   */
+  convertWorld?: ConvertWorldPlatform;
   /**
    * World backups (ADR 0102). The preload always provides it; optional so that test doubles
    * written before it may omit it.

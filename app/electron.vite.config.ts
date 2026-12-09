@@ -104,10 +104,17 @@ function dropVendoredDataFromRenderer(): Plugin {
 /**
  * Lazy main chunks that are minified: `scripting-engine-*.js` (ADR 0031 D2) bundles `typescript`
  * (about 8 MB as written, about 3.5 MB minified), and `ai-client-*.js` (ADR 0041 D2) bundles the
- * Claude SDK. Unminified they would push `app.asar` over its budget. The rest of main stays
- * unminified for readable stack traces.
+ * Claude SDK. Unminified they would push `app.asar` over its budget. `copy-building-worker-*.js`
+ * (B1123) and `convert-world-process-*.js` (B1145, Convert a world's jobs process, which bundles
+ * the world readers with their own copies of pako and fflate) are separate bundles. The rest of
+ * main stays unminified for readable stack traces.
  */
-const MINIFIED_CHUNK_PREFIXES = ['scripting-engine', 'ai-client', 'copy-building-worker'] as const;
+const MINIFIED_CHUNK_PREFIXES = [
+  'scripting-engine',
+  'ai-client',
+  'copy-building-worker',
+  'convert-world-process',
+] as const;
 
 function minifyLazyChunks(prefixes: readonly string[] = MINIFIED_CHUNK_PREFIXES): Plugin {
   return {

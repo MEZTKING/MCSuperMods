@@ -180,6 +180,14 @@ export const InvokeChannels = {
   copyBuildingTakeBackOut: 'msm:v1:copyBuilding:takeBackOut',
   copyBuildingInstallForGame: 'msm:v1:copyBuilding:installForGame',
   copyBuildingCancel: 'msm:v1:copyBuilding:cancel',
+  // ADR 0146 D8: Convert a world. Main does every step; its heavy reads run in a process.
+  convertWorldListSources: 'msm:v1:convertWorld:listSources',
+  convertWorldPlan: 'msm:v1:convertWorld:plan',
+  convertWorldStart: 'msm:v1:convertWorld:start',
+  convertWorldProgress: 'msm:v1:convertWorld:progress',
+  convertWorldCancel: 'msm:v1:convertWorld:cancel',
+  convertWorldReport: 'msm:v1:convertWorld:report',
+  convertWorldOpenResult: 'msm:v1:convertWorld:openResult',
   /** World backups (ADR 0102 D3). */
   worldBackupsList: 'msm:v1:worldBackups:list',
   worldBackupsRestore: 'msm:v1:worldBackups:restore',
@@ -268,6 +276,11 @@ export const EventChannels = {
   playStatusChanged: 'msm:v1:play:statusChanged',
   /** Main to renderer: the local server's status changed (ADR 0133 D7), payload `LocalServerStatus`. */
   localServerStatusChanged: 'msm:v1:localServer:statusChanged',
+  /**
+   * Main to renderer: a conversion's or a plan's survey's progress (ADR 0146 D8, at most ten a
+   * second), payload `ConvertWorldProgress`.
+   */
+  convertWorldProgress: 'msm:v1:convertWorld:progressChanged',
 } as const;
 
 /** The name of an invoke channel. */
@@ -494,6 +507,31 @@ export function isLocalServerStatusPayload(value: unknown): value is {
     Number.isInteger(record.logSeq) &&
     record.logSeq >= 0 &&
     Array.isArray(record.addresses)
+  );
+}
+
+/**
+ * Whether a convert-world progress payload has the fields the window reads (main builds it;
+ * the preload checks it before handing it on).
+ */
+export function isConvertWorldProgressPayload(value: unknown): value is {
+  id: string;
+  step: string;
+  message: string;
+  percent: number | null;
+  beat: number;
+} {
+  if (typeof value !== 'object' || value === null) return false;
+  const record = value as Record<string, unknown>;
+  return (
+    typeof record.id === 'string' &&
+    typeof record.step === 'string' &&
+    typeof record.message === 'string' &&
+    (record.percent === null || typeof record.percent === 'number') &&
+    (record.run === null || typeof record.run === 'number') &&
+    typeof record.elapsedMs === 'number' &&
+    typeof record.quietMs === 'number' &&
+    typeof record.beat === 'number'
   );
 }
 

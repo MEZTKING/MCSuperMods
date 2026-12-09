@@ -7,10 +7,12 @@
  */
 
 import { contextBridge, type IpcRendererEvent, ipcRenderer, webUtils } from 'electron';
+import type { ConvertWorldProgress } from '../shared/convert-world';
 import {
   EventChannels,
   InvokeChannels,
   isAiEventPayload,
+  isConvertWorldProgressPayload,
   isLocalServerStatusPayload,
   isMenuCommand,
   isMenuOpenRecent,
@@ -506,6 +508,35 @@ const bridge: MsmBridge = {
     installForGame: (request) =>
       ipcRenderer.invoke(InvokeChannels.copyBuildingInstallForGame, request),
     cancel: (request) => ipcRenderer.invoke(InvokeChannels.copyBuildingCancel, request),
+  },
+  // ADR 0146 D8: requests name ids main gave; main checks every field.
+  convertWorld: {
+    listSources: (request) =>
+      ipcRenderer.invoke(
+        InvokeChannels.convertWorldListSources,
+        request?.choose === undefined ? undefined : { choose: request.choose },
+      ),
+    plan: (request) => ipcRenderer.invoke(InvokeChannels.convertWorldPlan, request),
+    start: (request) => ipcRenderer.invoke(InvokeChannels.convertWorldStart, request),
+    progress: (request) =>
+      ipcRenderer.invoke(InvokeChannels.convertWorldProgress, { id: request.id }),
+    cancel: (request) => ipcRenderer.invoke(InvokeChannels.convertWorldCancel, { id: request.id }),
+    report: (request) =>
+      ipcRenderer.invoke(InvokeChannels.convertWorldReport, { run: request.run }),
+    openResult: (request) =>
+      ipcRenderer.invoke(InvokeChannels.convertWorldOpenResult, {
+        run: request.run,
+        what: request.what,
+      }),
+    onProgress(listener) {
+      const handler = (_event: IpcRendererEvent, progress: unknown): void => {
+        if (isConvertWorldProgressPayload(progress)) listener(progress as ConvertWorldProgress);
+      };
+      ipcRenderer.on(EventChannels.convertWorldProgress, handler);
+      return () => {
+        ipcRenderer.removeListener(EventChannels.convertWorldProgress, handler);
+      };
+    },
   },
   updates: {
     check: () => ipcRenderer.invoke(InvokeChannels.updatesCheck),

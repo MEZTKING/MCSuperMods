@@ -42,6 +42,7 @@ import {
   AI_PICTURES_PROMPT_MAX,
   AI_PICTURES_REFERENCE_MAX_EDGE,
 } from './ai-pictures';
+import { convertWorldContract } from './convert-world-contract';
 import { copyBuildingContract } from './copy-building-contract';
 import {
   BROKER_REFUSALS,
@@ -2656,6 +2657,13 @@ export const ipcContract = {
   [InvokeChannels.copyBuildingTakeBackOut]: copyBuildingContract.takeBackOut,
   [InvokeChannels.copyBuildingInstallForGame]: copyBuildingContract.installForGame,
   [InvokeChannels.copyBuildingCancel]: copyBuildingContract.cancel,
+  [InvokeChannels.convertWorldListSources]: convertWorldContract.listSources,
+  [InvokeChannels.convertWorldPlan]: convertWorldContract.plan,
+  [InvokeChannels.convertWorldStart]: convertWorldContract.start,
+  [InvokeChannels.convertWorldProgress]: convertWorldContract.progress,
+  [InvokeChannels.convertWorldCancel]: convertWorldContract.cancel,
+  [InvokeChannels.convertWorldReport]: convertWorldContract.report,
+  [InvokeChannels.convertWorldOpenResult]: convertWorldContract.openResult,
   [InvokeChannels.worldBackupsList]: { request: noRequest, response: worldBackupList },
   [InvokeChannels.worldBackupsRestore]: {
     request: z

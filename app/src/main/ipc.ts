@@ -336,6 +336,13 @@ export function createIpcHandlers(
     [InvokeChannels.copyBuildingTakeBackOut]: (req) => platform.copyBuilding.takeBackOut(req),
     [InvokeChannels.copyBuildingInstallForGame]: (req) => platform.copyBuilding.installForGame(req),
     [InvokeChannels.copyBuildingCancel]: (req) => platform.copyBuilding.cancel(req),
+    [InvokeChannels.convertWorldListSources]: (req) => platform.convertWorld.listSources(req),
+    [InvokeChannels.convertWorldPlan]: (req) => platform.convertWorld.plan(req),
+    [InvokeChannels.convertWorldStart]: (req) => platform.convertWorld.start(req),
+    [InvokeChannels.convertWorldProgress]: (req) => platform.convertWorld.progress(req),
+    [InvokeChannels.convertWorldCancel]: (req) => platform.convertWorld.cancel(req),
+    [InvokeChannels.convertWorldReport]: (req) => platform.convertWorld.report(req),
+    [InvokeChannels.convertWorldOpenResult]: (req) => platform.convertWorld.openResult(req),
     [InvokeChannels.worldBackupsList]: () => platform.worldBackups.list(),
     [InvokeChannels.worldBackupsRestore]: (req) => platform.worldBackups.restore(req),
     [InvokeChannels.worldBackupsOpenFolder]: () => platform.worldBackups.openFolder(),
@@ -556,6 +563,25 @@ export function registerLocalServerEvents(
     });
   });
   processLike.on('exit', () => localServer.killNow());
+}
+
+/**
+ * Pushes Convert a world's progress to every window (ADR 0146 D8; the service sends at most
+ * ten a second) and stops a running conversion when the app quits. Call once, after
+ * `app.whenReady()`.
+ */
+export function registerConvertWorldEvents(
+  convertWorld: Pick<MainPlatform['convertWorld'], 'onProgress' | 'dispose'>,
+  electronApp: Pick<Electron.App, 'on'>,
+): void {
+  convertWorld.onProgress((progress) => {
+    for (const window of BrowserWindow.getAllWindows()) {
+      if (!window.webContents.isDestroyed()) {
+        window.webContents.send(EventChannels.convertWorldProgress, progress);
+      }
+    }
+  });
+  electronApp.on('will-quit', () => convertWorld.dispose());
 }
 
 function isTrustedSender(event: IpcMainInvokeEvent): boolean {

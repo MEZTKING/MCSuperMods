@@ -27,6 +27,7 @@ import { createAiService } from './ai/ai-service';
 import { aiPicturesKeyFile, createAiPicturesService } from './ai-pictures/ai-pictures-service';
 import { fakeProvider } from './ai-pictures/fake';
 import { registerAppSchemePrivileges } from './app-scheme';
+import { smokeConvertWorld } from './convert-world/smoke';
 import { smokeCopyBuilding } from './copy-building/smoke';
 import { type CrashRecovery, createCrashRecovery, withCrashRecovery } from './crash-recovery';
 import {
@@ -37,9 +38,15 @@ import {
   readE2eNewInstall,
   readE2eRuntimeDir,
 } from './e2e-hooks';
-import { registerIpc, registerLocalServerEvents, registerPlayEvents } from './ipc';
+import {
+  registerConvertWorldEvents,
+  registerIpc,
+  registerLocalServerEvents,
+  registerPlayEvents,
+} from './ipc';
 import { installMenu, registerMenuIpc } from './menu';
 import { appOrigins, installPermissionHandlers } from './permissions';
+import { CONVERT_JOBS_HEAP_MB } from './platform/convert-world';
 import { processJavaEnv } from './platform/local-server';
 import { createNodePlatform, type NativeDialogs } from './platform/node-platform';
 import { createPluginCatalogue } from './platform/plugin-catalogue';
@@ -495,15 +502,19 @@ function runSmoke(window: BrowserWindow): void {
   });
   // B1123, B1123b: Copy a building's worker starts as a utility process and answers, from the
   // build and from app.asar; a job past its heap cap is refused and the app lives.
-  smokeCopyBuilding(platform.copyBuilding, process.env.MSM_SMOKE_COPY_BUILDING, started).then(
-    (lines) => {
-      for (const line of lines) console.log(`MSM smoke: ${line}`);
+  // B1145: Convert a world's channels and its jobs process, from the build and from app.asar.
+  Promise.all([
+    smokeCopyBuilding(platform.copyBuilding, process.env.MSM_SMOKE_COPY_BUILDING, started),
+    smokeConvertWorld(platform.convertWorld, CONVERT_JOBS_HEAP_MB),
+  ]).then(
+    (groups) => {
+      for (const line of groups.flat()) console.log(`MSM smoke: ${line}`);
       worker = true;
       check();
     },
     (error: unknown) => {
       console.error(
-        `MSM smoke: the copy building worker failed: ${error instanceof Error ? error.message : String(error)}`,
+        `MSM smoke: a worker failed: ${error instanceof Error ? error.message : String(error)}`,
       );
       app.exit(1);
     },
@@ -517,6 +528,7 @@ void app.whenReady().then(() => {
   registerIpc(platform, updater, plugins, aiService, aiPictures);
   registerPlayEvents(platform.play, app);
   registerLocalServerEvents(platform.localServer, app);
+  registerConvertWorldEvents(platform.convertWorld, app);
   registerMenuIpc();
   // ADR 0143 D11: Size of everything follows the stored setting in every window.
   registerZoom(platform.settings);

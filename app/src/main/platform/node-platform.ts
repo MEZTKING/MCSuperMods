@@ -34,6 +34,7 @@ import {
   type RootResult,
 } from '../../shared/platform';
 import { createArtStyleService } from './art-style';
+import { type ConvertWorldService, createConvertWorldService } from './convert-world';
 import {
   type CopyBuildingDeps,
   type CopyBuildingService,
@@ -299,6 +300,8 @@ export interface MainPlatform
   tryItWorlds: TryItWorldsService;
   /** Copy a building (ADR 0145 D10, D11); served as `copyBuilding:*`, stopped when the app quits. */
   copyBuilding: CopyBuildingService;
+  /** Convert a world (ADR 0146 D8); served as `convertWorld:*`, stopped when the app quits. */
+  convertWorld: ConvertWorldService;
   /** World backups (ADR 0102 D3); the IPC layer serves `worldBackups:*` from it. */
   worldBackups: NonNullable<PlatformAdapter['worldBackups']>;
   /** My style (ADR 0140 D4), `<msmHome>/art/my-style.json`; served as `artStyle:*`. */
@@ -516,6 +519,23 @@ export function createNodePlatform(deps: NodePlatformDeps): MainPlatform {
       ? {}
       : { quitTimeoutMs: serverOptions.quitTimeoutMs }),
     ...(serverOptions.targetFacts === undefined ? {} : { targetFacts: serverOptions.targetFacts }),
+  });
+  // ADR 0146 D8: Convert a world; its heavy reads run in a utility process, the converter and
+  // the game's server in child processes.
+  const convertWorld = createConvertWorldService({
+    msmHome: deps.msmHome,
+    cacheDir: downloadsDir,
+    locations,
+    managedGameDir: () => playGameDir,
+    settings,
+    dialogs: deps.dialogs,
+    showItemInFolder: (path) => deps.showItemInFolder(path),
+    ...(deps.openPath === undefined ? {} : { openPath: deps.openPath }),
+    javaEnv: { ...deps.installEnv, ...serverOptions.javaEnv },
+    ...(serverOptions.probe === undefined ? {} : { probe: serverOptions.probe }),
+    ...(testOptions.download === undefined
+      ? {}
+      : { download: testOptions.download, serverDownload: testOptions.download }),
   });
   // ADR 0133 D1 to D5: the managed instances of every purpose, in Prism Launcher for now.
   const instances = createInstancesService({
@@ -765,6 +785,7 @@ export function createNodePlatform(deps: NodePlatformDeps): MainPlatform {
     play,
     tryItWorlds,
     copyBuilding,
+    convertWorld,
     instances,
     localServer,
     modpacks,
