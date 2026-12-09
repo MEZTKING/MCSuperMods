@@ -337,7 +337,12 @@ export function createIpcHandlers(
     [InvokeChannels.aiPicturesCancel]: (req) => aiPictures.cancel(req.requestId),
     [InvokeChannels.aiPicturesCost]: (req) => aiPictures.cost(req),
     [InvokeChannels.tryItListWorlds]: () => platform.tryItWorlds.listWorlds(),
-    [InvokeChannels.tryItReadArea]: (req) => platform.tryItWorlds.readArea(req),
+    [InvokeChannels.tryItReadArea]: (req) =>
+      platform.tryItWorlds.readArea({
+        worldId: req.worldId,
+        centre: req.centre,
+        ...(req.dimension === undefined ? {} : { dimension: req.dimension }),
+      }),
     [InvokeChannels.copyBuildingReadFile]: (req) => platform.copyBuilding.readFile(req),
     [InvokeChannels.copyBuildingListWorldBox]: (req) => platform.copyBuilding.listWorldBox(req),
     [InvokeChannels.copyBuildingReadWorldBox]: (req) => platform.copyBuilding.readWorldBox(req),

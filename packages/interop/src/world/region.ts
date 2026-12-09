@@ -5,12 +5,14 @@
  * chunk was too large for the region and lives in `c.<x>.<z>.mcc` beside it (ADR 0087 D4).
  *
  * Pure: bytes in, bytes out. Decompression goes through an injected {@link Inflate} so the main
- * process can use Node's zlib; the default uses `fflate`.
+ * process can use Node's zlib; the default uses `fflate`. LZ4 chunks (type 4, in the region or
+ * in an external `.mcc` file) are read by MSM's own decoder (`lz4.ts`, ADR 0147 A9).
  *
  * @packageDocumentation
  */
 
 import { gunzipSync, unzlibSync } from 'fflate';
+import { decodeLz4BlockStream } from './lz4';
 
 /** The size of one region sector in bytes. */
 export const REGION_SECTOR_BYTES = 4096;
@@ -107,8 +109,8 @@ export function locateChunk(
 /**
  * Decompresses a chunk payload into raw NBT bytes.
  *
- * @throws RegionFormatError for LZ4 (type 4), custom (127) or unknown compression, and for
- *   data that does not inflate.
+ * @throws RegionFormatError for custom (127) or unknown compression, and for data that does not
+ *   inflate or, for LZ4, fails a frame's checksum.
  */
 export function decompressChunk(
   compression: number,
@@ -128,9 +130,13 @@ export function decompressChunk(
     case ChunkCompression.none:
       return payload;
     case ChunkCompression.lz4:
-      throw new RegionFormatError(
-        'A chunk is LZ4 compressed (region-file-compression=lz4 on a server), which MSM cannot read yet.',
-      );
+      try {
+        return decodeLz4BlockStream(payload);
+      } catch (error) {
+        throw new RegionFormatError(
+          `An LZ4 chunk does not decompress: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
     case ChunkCompression.custom:
       throw new RegionFormatError('A chunk uses a custom compression MSM cannot read.');
     default:

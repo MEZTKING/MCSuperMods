@@ -1,6 +1,8 @@
 /**
  * A save's worlds: read-only access to the Overworld for Try it (ADR 0087: Anvil region files,
- * 1.18+ chunk sections and palettes, `level.dat` facts, and {@link readWorldArea}), and Copy a
+ * 1.18+ chunk sections and palettes, `level.dat` facts, and {@link readWorldArea}; LZ4 chunks and
+ * the single player's file, ADR 0147 A9 and A10: {@link decodeLz4BlockStream},
+ * {@link readSinglePlayer}), and Copy a
  * building's box of any dimension, its top-down map, the region writer and the world lock check
  * (ADR 0145 D4, D11: {@link readWorldBox}, {@link readWorldHeights}, {@link writeWorldBox},
  * {@link isWorldOpen}).
@@ -70,6 +72,20 @@ export {
   type WorldOpenState,
 } from './lock';
 export {
+  decodeLz4Block,
+  decodeLz4BlockStream,
+  LZ4_BLOCK_MAGIC,
+  LZ4_CHECKSUM_MASK,
+  LZ4_CHECKSUM_SEED,
+  LZ4_FRAME_HEADER_BYTES,
+  LZ4_METHOD_LZ4,
+  LZ4_METHOD_RAW,
+  LZ4_STREAM_MAX_BYTES,
+  Lz4FormatError,
+  lz4FrameChecksum,
+  xxh32,
+} from './lz4';
+export {
   isMapFolderName,
   isMapJarFileName,
   isMapPackFileName,
@@ -92,6 +108,18 @@ export {
   mapFolderName,
   planMapEntries,
 } from './map-export';
+export {
+  PLAYER_DATA_FOLDER,
+  PLAYER_FILE_MAX_BYTES,
+  type PlayerPlace,
+  playerFile,
+  playerPlaceOf,
+  readPlayerPlace,
+  readSinglePlayer,
+  type SinglePlayer,
+  singlePlayerOf,
+  uuidOfInts,
+} from './player';
 export {
   ChunkCompression,
   decompressChunk,

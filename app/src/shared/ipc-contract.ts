@@ -1901,6 +1901,12 @@ export const TRYIT_ICON_MAX_BYTES = 256 * 1024;
 export const TRYIT_AREA_CELLS = 48 * 32 * 48;
 /** Block X and Z a typed centre may name (the world border's reach). */
 export const TRYIT_COORDINATE_MAX = 30_000_000;
+/** The most block entities an area brings (mirrors the service's cap; ADR 0147 D10). */
+export const TRYIT_AREA_BLOCK_ENTITIES_MAX = 4096;
+/** The most entities an area brings (mirrors the service's cap). */
+export const TRYIT_AREA_ENTITIES_MAX = 1024;
+/** The most dimensions a listed world names. */
+export const TRYIT_DIMENSIONS_MAX = 256;
 
 /** A Try it world id: `<game folder id>/<world folder>` (the service checks it again). */
 const tryItWorldId = z
@@ -1912,6 +1918,11 @@ const tryItWorldId = z
     message: 'Not a world id',
   });
 const tryItCoordinate = z.number().int().min(-TRYIT_COORDINATE_MAX).max(TRYIT_COORDINATE_MAX);
+/** A dimension's id (`minecraft:the_nether`, `mymod:sky`). */
+const tryItDimension = z
+  .string()
+  .max(256)
+  .regex(/^[a-z0-9_.-]+:[a-z0-9_./-]+$/);
 const tryItWorldInfo = z
   .object({
     id: tryItWorldId,
@@ -1930,17 +1941,27 @@ const tryItWorldInfo = z
       .string()
       .regex(/^-?[0-9]{1,19}$/)
       .nullable(),
+    dimensions: z.array(tryItDimension).max(TRYIT_DIMENSIONS_MAX).optional(),
+    singlePlayer: z.object({ dimension: tryItDimension }).strict().nullable().optional(),
   })
   .strict();
 const tryItAreaRequest = z
   .object({
     worldId: tryItWorldId,
+    dimension: tryItDimension.optional(),
     centre: z.union([
       z.literal('spawn'),
+      z.literal('lastStood'),
       z.object({ x: tryItCoordinate, z: tryItCoordinate }).strict(),
     ]),
   })
   .strict();
+const tryItAreaCell = z.tuple([
+  z.number().int().min(0).max(47),
+  z.number().int().min(0).max(31),
+  z.number().int().min(0).max(47),
+]);
+const tryItJsonObject = z.record(z.string(), z.json());
 const uint16Array = z.custom<Uint16Array>((value) => value instanceof Uint16Array, {
   message: 'Expected a Uint16Array',
 });
@@ -1949,12 +1970,35 @@ const tryItWorldArea = z
     format: z.literal(1),
     world: z.string().max(1024),
     dataVersion: z.number().int(),
+    dimension: tryItDimension.optional(),
     origin: z.object({ x: z.number().int(), y: z.number().int(), z: z.number().int() }).strict(),
     size: z.object({ x: z.literal(48), y: z.literal(32), z: z.literal(48) }).strict(),
     palette: z.array(z.string().min(1).max(4096)).min(1).max(65_536),
     blocks: uint16Array.refine((value) => value.length === TRYIT_AREA_CELLS, {
       message: 'Wrong cell count',
     }),
+    blockEntities: z
+      .array(z.object({ pos: tryItAreaCell, data: tryItJsonObject }).strict())
+      .max(TRYIT_AREA_BLOCK_ENTITIES_MAX)
+      .optional(),
+    entities: z
+      .array(
+        z
+          .object({
+            id: z.string().min(1).max(256),
+            pos: z.tuple([
+              z.number().min(0).max(48),
+              z.number().min(0).max(32),
+              z.number().min(0).max(48),
+            ]),
+            yaw: z.number(),
+            kind: z.enum(['frame', 'stand', 'mob']),
+            data: tryItJsonObject.optional(),
+          })
+          .strict(),
+      )
+      .max(TRYIT_AREA_ENTITIES_MAX)
+      .optional(),
     skipped: z
       .object({
         blockEntities: z.number().int().min(0),

@@ -502,7 +502,11 @@ const bridge: MsmBridge & { drawing: DrawingBridge } = {
     readArea: (request) =>
       ipcRenderer.invoke(InvokeChannels.tryItReadArea, {
         worldId: request.worldId,
-        centre: request.centre === 'spawn' ? 'spawn' : { x: request.centre.x, z: request.centre.z },
+        ...(request.dimension === undefined ? {} : { dimension: request.dimension }),
+        centre:
+          request.centre === 'spawn' || request.centre === 'lastStood'
+            ? request.centre
+            : { x: request.centre.x, z: request.centre.z },
       }),
   },
   // ADR 0145 D10: a request crosses as it is; main checks every field of it.

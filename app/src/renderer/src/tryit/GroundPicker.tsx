@@ -59,6 +59,8 @@ import {
   ASSEMBLED_WORDS,
   DEFAULT_QUICK_OPTIONS,
   defaultGeneratedSource,
+  defaultWorldDimension,
+  dimensionWords,
   GENERATED_WORDS,
   type GeneratedSourceChoice,
   GROUND_CHOICES,
@@ -69,6 +71,7 @@ import {
   lastOpenElementId,
   NO_GENERATED_HERE,
   NO_GENERATED_SOURCE,
+  NO_SINGLE_PLAYER,
   newSeed,
   parseCentre,
   SHAPE_LABELS,
@@ -79,6 +82,7 @@ import {
   useGroundPresets,
   voidGroundWords,
   WORLD_DESIGN_KIND,
+  worldDimensions,
 } from './grounds';
 import {
   assembleForGround,
@@ -175,7 +179,9 @@ export function GroundPicker(props: GroundPickerProps) {
   const [worldList, setWorldList] = useState<TryItWorldInfo[] | null>(null);
   const [worldsError, setWorldsError] = useState<string | null>(null);
   const [worldId, setWorldId] = useState<string | null>(null);
-  const [centreMode, setCentreMode] = useState<'spawn' | 'xz'>('spawn');
+  const [centreMode, setCentreMode] = useState<'spawn' | 'lastStood' | 'xz'>('spawn');
+  // B1170: the dimension chosen; `null` starts on the world's own (its single player's).
+  const [dimensionChoice, setDimensionChoice] = useState<string | null>(null);
   const [centreX, setCentreX] = useState('0');
   const [centreZ, setCentreZ] = useState('0');
 
@@ -261,7 +267,23 @@ export function GroundPicker(props: GroundPickerProps) {
   const stretch = stretchLayerIndex(quick.layers);
 
   const selectedWorld = worldList?.find((world) => world.id === worldId) ?? null;
-  const centre = centreMode === 'spawn' ? 'spawn' : parseCentre(centreX, centreZ);
+  const playerDimension = selectedWorld?.singlePlayer?.dimension ?? null;
+  // Where I last stood is offered only with a single player (ADR 0147 TL10).
+  const worldCentreMode =
+    centreMode === 'lastStood' && playerDimension === null ? 'spawn' : centreMode;
+  const centre =
+    worldCentreMode === 'xz'
+      ? parseCentre(centreX, centreZ)
+      : (worldCentreMode as 'spawn' | 'lastStood');
+  const worldDimensionList = selectedWorld === null ? [] : worldDimensions(selectedWorld);
+  const worldDimension =
+    selectedWorld === null
+      ? null
+      : worldCentreMode === 'lastStood' && playerDimension !== null
+        ? playerDimension
+        : dimensionChoice !== null && worldDimensionList.includes(dimensionChoice)
+          ? dimensionChoice
+          : defaultWorldDimension(selectedWorld);
 
   const choice = (): GroundChoice | string => {
     switch (kind) {
@@ -277,12 +299,15 @@ export function GroundPicker(props: GroundPickerProps) {
         };
       case 'world':
         if (selectedWorld === null || !selectedWorld.readable) return 'Choose one of your worlds.';
-        if (centre !== 'spawn' && typeof centre === 'string') return centre;
+        if (centre !== 'spawn' && centre !== 'lastStood' && typeof centre === 'string') {
+          return centre;
+        }
         return {
           kind: 'world',
           worldId: selectedWorld.id,
           worldName: selectedWorld.name,
           centre,
+          ...(worldDimension === null ? {} : { dimension: worldDimension }),
         };
       case 'generated': {
         if (generated === null) return NO_GENERATED_HERE;
@@ -624,7 +649,10 @@ export function GroundPicker(props: GroundPickerProps) {
                 disabled={!world.readable}
                 title={world.readable ? undefined : unreadableReason(world)}
                 className={`flex w-full items-center gap-2 rounded border px-1 py-0.5 text-left ${world.id === worldId ? 'border-accent' : 'border-border'} ${world.readable ? 'cursor-pointer hover:bg-bg' : 'opacity-50'}`}
-                onClick={() => setWorldId(world.id)}
+                onClick={() => {
+                  setWorldId(world.id);
+                  setDimensionChoice(null);
+                }}
               >
                 {world.icon === null ? (
                   <span className="size-8 shrink-0 rounded bg-bg" aria-hidden />
@@ -656,6 +684,26 @@ export function GroundPicker(props: GroundPickerProps) {
           ))}
         </ul>
       )}
+      <label className="flex items-center gap-1">
+        Dimension
+        <select
+          data-testid="tryit-world-dimension"
+          className="rounded border border-border bg-bg px-1"
+          value={worldDimension ?? ''}
+          disabled={
+            selectedWorld === null ||
+            worldCentreMode === 'lastStood' ||
+            worldDimensionList.length < 2
+          }
+          onChange={(event) => setDimensionChoice(event.target.value)}
+        >
+          {worldDimensionList.map((id) => (
+            <option key={id} value={id}>
+              {dimensionWords(id)}
+            </option>
+          ))}
+        </select>
+      </label>
       <fieldset className="flex flex-wrap items-center gap-2 rounded border border-border p-1">
         <legend className="px-1 text-xs text-muted">Centre of the area</legend>
         <label className="flex items-center gap-1">
@@ -663,17 +711,29 @@ export function GroundPicker(props: GroundPickerProps) {
             type="radio"
             name="tryit-world-centre"
             data-testid="tryit-world-centre-spawn"
-            checked={centreMode === 'spawn'}
+            checked={worldCentreMode === 'spawn'}
             onChange={() => setCentreMode('spawn')}
           />
           The world spawn
         </label>
+        {selectedWorld !== null && playerDimension !== null && (
+          <label className="flex items-center gap-1">
+            <input
+              type="radio"
+              name="tryit-world-centre"
+              data-testid="tryit-world-centre-last"
+              checked={worldCentreMode === 'lastStood'}
+              onChange={() => setCentreMode('lastStood')}
+            />
+            Where I last stood
+          </label>
+        )}
         <label className="flex items-center gap-1">
           <input
             type="radio"
             name="tryit-world-centre"
             data-testid="tryit-world-centre-xz"
-            checked={centreMode === 'xz'}
+            checked={worldCentreMode === 'xz'}
             onChange={() => setCentreMode('xz')}
           />
           Here:
@@ -685,7 +745,7 @@ export function GroundPicker(props: GroundPickerProps) {
             inputMode="numeric"
             className="w-24 rounded border border-border bg-bg px-1"
             value={centreX}
-            disabled={centreMode !== 'xz'}
+            disabled={worldCentreMode !== 'xz'}
             onChange={(event) => setCentreX(event.target.value)}
           />
         </label>
@@ -696,14 +756,20 @@ export function GroundPicker(props: GroundPickerProps) {
             inputMode="numeric"
             className="w-24 rounded border border-border bg-bg px-1"
             value={centreZ}
-            disabled={centreMode !== 'xz'}
+            disabled={worldCentreMode !== 'xz'}
             onChange={(event) => setCentreZ(event.target.value)}
           />
         </label>
       </fieldset>
+      {selectedWorld !== null && playerDimension === null && (
+        <p className="text-xs text-muted" data-testid="tryit-world-no-player">
+          {NO_SINGLE_PLAYER}
+        </p>
+      )}
       <p className="text-xs text-muted">
-        The Overworld only, saved by Minecraft 1.18 or later. Chests’ contents, signs and mobs are
-        not copied.
+        Any dimension of a world saved by Minecraft 1.18 or later. Chests’ items, signs, banners,
+        command blocks, item frames and your project’s own mobs come along; Minecraft’s mobs and
+        armour stands are counted, not placed.
       </p>
     </div>
   );

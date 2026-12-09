@@ -15,6 +15,7 @@ import {
   type NbtTag,
 } from 'deepslate/nbt';
 import { gzipSync, zlibSync } from 'fflate';
+import { encodeLz4BlockStream } from './lz4-encoder';
 
 /**
  * The three palette entry forms of the reference pack's `region.state()`: `{ Name, Properties }`
@@ -145,7 +146,11 @@ export function entityChunkNbt(positions: [number, number, number][]): Uint8Arra
 /** A stored chunk: NBT bytes and how to compress them. */
 export interface StoredSpec {
   nbt: Uint8Array;
-  compression?: 'gzip' | 'zlib' | 'none' | 'lz4';
+  /**
+   * `lz4`: type 4 over the plain bytes, which are not an LZ4Block stream (a chunk that cannot be
+   * read, as other tests rely on); `lz4-stream`: type 4 over a real lz4-java block stream.
+   */
+  compression?: 'gzip' | 'zlib' | 'none' | 'lz4' | 'lz4-stream';
   /** Store in `c.<x>.<z>.mcc` (the returned `external` map holds its bytes). */
   external?: boolean;
 }
@@ -162,13 +167,15 @@ export function buildRegion(chunks: Map<string, StoredSpec>): {
   for (const [key, spec] of chunks) {
     const [cx, cz] = key.split(',').map(Number) as [number, number];
     const compression = spec.compression ?? 'zlib';
-    const type = { gzip: 1, zlib: 2, none: 3, lz4: 4 }[compression];
+    const type = { gzip: 1, zlib: 2, none: 3, lz4: 4, 'lz4-stream': 4 }[compression];
     const data =
       compression === 'gzip'
         ? gzipSync(spec.nbt)
         : compression === 'zlib'
           ? zlibSync(spec.nbt)
-          : spec.nbt;
+          : compression === 'lz4-stream'
+            ? encodeLz4BlockStream(spec.nbt)
+            : spec.nbt;
     let stored: Uint8Array;
     if (spec.external) {
       external.set(`c.${cx}.${cz}.mcc`, data);

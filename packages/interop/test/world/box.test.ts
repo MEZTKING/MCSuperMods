@@ -425,6 +425,38 @@ describe('readWorldBox', () => {
       expect(world.files.has(`/saves/world/${OVERWORLD}/region/c.0.0.mcc`)).toBe(true);
       expect((await read(world, [0, 63, 0], [1, 63, 1])).blocks.length).toBe(16);
     });
+
+    it('reads an LZ4 chunk kept in its own file (type 4 + 128)', async () => {
+      const world = new MemoryWorld();
+      world.addChunks(
+        `${OVERWORLD}/region`,
+        new Map([
+          ['0,0', { nbt: chunkBytes(0, 0, flat(63)), compression: 'lz4-stream', external: true }],
+        ]),
+      );
+      const region = world.files.get(`/saves/world/${OVERWORLD}/region/r.0.0.mca`) as Uint8Array;
+      expect(region[8192 + 4]).toBe(4 + 128);
+      const box = await read(world, [0, 62, 0], [1, 63, 1]);
+      expect(box.blocks.length).toBe(8 * 4);
+      expect(boxStateAt(box, 1, 1, 1)).toBe(GRASS);
+    });
+
+    it('reads the Nether and a custom dimension of a save', async () => {
+      const world = new MemoryWorld();
+      world.addLand('dimensions/minecraft/the_nether/region', [0, 0], [0, 0], flat(40));
+      world.addLand('dimensions/mymod/sky_islands/region', [0, 0], [0, 0], flat(90));
+      const nether = await read(world, [0, 39, 0], [3, 41, 3], {
+        dimension: 'minecraft:the_nether',
+      });
+      expect(boxStateAt(nether, 0, 1, 0)).toBe(GRASS);
+      expect(nether.report.chunks.read).toBe(1);
+      const custom = await read(world, [0, 89, 0], [3, 91, 3], { dimension: 'mymod:sky_islands' });
+      expect(boxStateAt(custom, 2, 1, 2)).toBe(GRASS);
+      // The Overworld of the same save has no land there.
+      const overworld = await read(world, [0, 39, 0], [3, 41, 3]);
+      expect(overworld.blocks.length).toBe(0);
+      expect(overworld.report.chunks.missing).toEqual([[0, 0]]);
+    });
   });
 
   describe('refusals', () => {
@@ -511,13 +543,24 @@ describe('readWorldBox', () => {
       expect((await refusal(read(world, [0, -64, 0], [3, 80, 3]))).code).toBe('world.unreadable');
     });
 
-    it('refuses an LZ4 chunk with the reason', async () => {
+    it('reads an LZ4 chunk and refuses a damaged one with the reason', async () => {
       const world = new MemoryWorld();
       world.addChunks(
         `${OVERWORLD}/region`,
-        new Map([['0,0', { nbt: chunkBytes(0, 0, flat(63)), compression: 'lz4' }]]),
+        new Map([['0,0', { nbt: chunkBytes(0, 0, flat(63)), compression: 'lz4-stream' }]]),
       );
-      const error = await refusal(read(world, [0, 62, 0], [3, 64, 3]));
+      const box = await read(world, [0, 62, 0], [3, 64, 3]);
+      expect(boxStateAt(box, 0, 1, 0)).toBe(GRASS);
+      const damaged = new MemoryWorld();
+      damaged.addChunks(
+        `${OVERWORLD}/region`,
+        new Map([['0,0', { nbt: chunkBytes(0, 0, flat(63)), compression: 'none' }]]),
+      );
+      // A chunk whose type says LZ4 but whose bytes are not an LZ4Block stream.
+      const file = `/saves/world/${OVERWORLD}/region/r.0.0.mca`;
+      const bytes = damaged.files.get(file) as Uint8Array;
+      bytes[8192 + 4] = 4;
+      const error = await refusal(read(damaged, [0, 62, 0], [3, 64, 3]));
       expect(error.code).toBe('world.unreadable');
       expect(error.message).toContain('LZ4');
     });

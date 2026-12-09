@@ -185,7 +185,7 @@ describe('region files', () => {
         ['1,2', { nbt, compression: 'gzip' }],
         ['2,2', { nbt, compression: 'none' }],
         ['3,2', { nbt, compression: 'zlib', external: true }],
-        ['4,2', { nbt, compression: 'lz4' }],
+        ['4,2', { nbt, compression: 'lz4-stream' }],
       ]),
     );
     expect(locateChunk(region, 0, 0)).toBeNull();
@@ -198,9 +198,10 @@ describe('region files', () => {
     expect(ext).toMatchObject({ external: true, compression: 2 });
     expect(decompressChunk(2, external.get('c.3.2.mcc') ?? new Uint8Array())).toEqual(nbt);
     const lz4 = locateChunk(region, 4, 2);
-    expect(() => decompressChunk(lz4?.compression ?? 0, lz4?.payload ?? new Uint8Array())).toThrow(
-      /LZ4/,
-    );
+    expect(lz4?.compression).toBe(4);
+    expect(decompressChunk(4, lz4?.payload ?? new Uint8Array())).toEqual(nbt);
+    // A chunk marked LZ4 that is not an LZ4Block stream is refused with the reason.
+    expect(() => decompressChunk(4, nbt)).toThrow(/LZ4 chunk does not decompress: .*LZ4Block/);
     expect(locateChunk(new Uint8Array(), 0, 0)).toBeNull();
     expect(() => locateChunk(new Uint8Array(100), 0, 0)).toThrow(RegionFormatError);
     expect(() => locateChunk(region.subarray(0, 8192 + 10), 1, 2)).toThrow(RegionFormatError);
@@ -325,25 +326,35 @@ describe('readWorldArea', () => {
     expect(stateAt(area, -10, 59, -10)).toBe('minecraft:stone');
   });
 
-  it('reads gzip, uncompressed and external chunks, and warns about LZ4', async () => {
+  it('reads gzip, uncompressed, external and LZ4 chunks, and warns about a damaged one', async () => {
     const kinds: Record<string, Partial<StoredSpec>> = {
       '-1,-1': { compression: 'gzip' },
       '0,-1': { compression: 'none' },
       '-1,0': { external: true },
-      '1,1': { compression: 'lz4' },
+      '0,0': { compression: 'lz4-stream' },
+      '1,0': { compression: 'lz4-stream', external: true },
+      '1,1': { compression: 'lz4-stream' },
     };
     const save = flatSave([-2, 1], [-2, 1], {
       marks: [{ x: -5, y: 61, z: 3, state: 'minecraft:glass' }],
       stored: (key) => kinds[key] ?? {},
     });
     expect(save.files.has('region/c.-1.0.mcc')).toBe(true);
+    expect(save.files.has('region/c.1.0.mcc')).toBe(true);
+    // Damage the LZ4 chunk 1, 1: one byte of its first frame's checksum.
+    const region = save.files.get('region/r.0.0.mca') as Uint8Array;
+    const stored = locateChunk(region, 1, 1);
+    const payloadAt = (stored?.payload.byteOffset ?? 0) - region.byteOffset;
+    region[payloadAt + 17] = ((region[payloadAt + 17] as number) + 1) & 0xff;
     const area = await readWorldArea(save.read, save.dir, { centre: 'spawn' });
     expect(stateAt(area, -5, 61, 3)).toBe('minecraft:glass');
     expect(stateAt(area, -5, 55, -5)).toBe('minecraft:stone');
     expect(stateAt(area, 5, 55, -5)).toBe('minecraft:stone');
+    expect(stateAt(area, 5, 55, 5)).toBe('minecraft:stone');
+    expect(stateAt(area, 20, 55, 5)).toBe('minecraft:stone');
     expect(stateAt(area, 20, 55, 20)).toBe(AIR);
     expect(area.skipped.missingChunks).toBe(1);
-    expect(area.warnings.join('\n')).toMatch(/Chunk 1, 1 reads as air: .*LZ4/);
+    expect(area.warnings.join('\n')).toMatch(/Chunk 1, 1 reads as air: .*fails its checksum/);
   });
 
   it('refuses a world saved before 1.18 and warns about old chunks in a newer one', async () => {

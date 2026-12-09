@@ -812,30 +812,80 @@ export interface TryItWorldInfo {
    * WS17), or `null` when that file is missing, of an older layout or unreadable.
    */
   seed: string | null;
+  /**
+   * The dimensions the save holds land of (ADR 0147 D10): the Overworld, the Nether and the End
+   * first, then a data pack's own by id. Absent from test doubles and older answers, which mean
+   * the Overworld only.
+   */
+  dimensions?: string[];
+  /**
+   * The single player `level.dat` names and the dimension it last stood in (ADR 0147 A10), or
+   * `null` for a save that names none (a server's save) or whose player file has no place.
+   * Absent from test doubles and older answers, which mean none.
+   */
+  singlePlayer?: { dimension: string } | null;
 }
 
-/** Where a Try it area is centred: the world spawn, or a typed block X and Z. */
-export type TryItAreaCentre = 'spawn' | { x: number; z: number };
+/**
+ * Where a Try it area is centred: the world spawn, where the save's single player last stood
+ * (ADR 0147 D10), or a typed block X and Z.
+ */
+export type TryItAreaCentre = 'spawn' | 'lastStood' | { x: number; z: number };
 
 /** What {@link TryItWorldsPlatform.readArea} takes. */
 export interface TryItAreaRequest {
   worldId: string;
+  /**
+   * The dimension's id; when absent, the single player's for `lastStood`, else the Overworld.
+   */
+  dimension?: string;
   centre: TryItAreaCentre;
 }
 
+/** A block entity of a Try it area: its cell in the area and its saved data as JSON. */
+export interface TryItAreaBlockEntity {
+  pos: [number, number, number];
+  /** The block entity's compound as plain JSON (`id`, `Items`, `Command`, ...), without x, y, z. */
+  data: Record<string, Json>;
+}
+
 /**
- * Mirrors `WorldArea` in `@msm/interop` (ADR 0087 D5): a 48 x 32 x 48 area of a save's
- * Overworld. `palette[0]` is `minecraft:air`; `blocks` is indexed
- * `(y * size.z + z) * size.x + x`.
+ * An entity of a Try it area: an item frame, an armour stand, a painting or a mob. `pos` is in
+ * the area's blocks (fractions kept); `data` is the saved compound for item frames and mobs that
+ * are not Minecraft's own (a project's mobs), else absent.
+ */
+export interface TryItAreaEntity {
+  id: string;
+  pos: [number, number, number];
+  /** Degrees, from `Rotation`. */
+  yaw: number;
+  /** `frame`, `stand` (armour stands and paintings, which are counted) or `mob`. */
+  kind: 'frame' | 'stand' | 'mob';
+  data?: Record<string, Json>;
+}
+
+/**
+ * A 48 x 32 x 48 area of a save's dimension (ADR 0087 D5, widened by ADR 0147 D10).
+ * `palette[0]` is `minecraft:air`; `blocks` is indexed `(y * size.z + z) * size.x + x`.
  */
 export interface TryItWorldArea {
   format: 1;
   world: string;
   dataVersion: number;
+  /** The dimension the area was read from. */
+  dimension?: string;
   origin: { x: number; y: number; z: number };
   size: { x: 48; y: 32; z: 48 };
   palette: string[];
   blocks: Uint16Array;
+  /** Chests' items, signs' text, banners, command blocks' commands (ADR 0147 D10). */
+  blockEntities?: TryItAreaBlockEntity[];
+  /** Item frames, armour stands, paintings and mobs in the area. */
+  entities?: TryItAreaEntity[];
+  /**
+   * What did not come along: block entities and entities past the limits or of no kind the
+   * preview takes (dropped items, arrows, minecarts and the like), and the chunks that read as air.
+   */
   skipped: { blockEntities: number; entities: number; missingChunks: number };
   warnings: string[];
 }
@@ -847,7 +897,7 @@ export interface TryItWorldsPlatform {
   /**
    * Reads the area of a listed world. Rejects with a message containing
    * `tryit.<code>: <sentence>`; codes `unknown-world`, `no-level-dat`, `unreadable-level-dat`,
-   * `old-format`, `read-failed`, `too-many-states`.
+   * `old-format`, `read-failed`, `unreadable`, `too-new`, `no-player`, `too-many-states`.
    */
   readArea(request: TryItAreaRequest): Promise<TryItWorldArea>;
 }

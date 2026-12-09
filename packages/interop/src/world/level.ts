@@ -1,6 +1,7 @@
 /**
  * The parts of a save's `level.dat` that Try it needs (ADR 0087 D3): the world name, its data
- * version and version name, when it was last played and the world spawn.
+ * version and version name, when it was last played and the world spawn. The single player's
+ * file `level.dat` names is read by `player.ts` (ADR 0147 A10).
  *
  * @packageDocumentation
  */
@@ -18,9 +19,10 @@ export interface LevelSummary {
   /** `Data.LastPlayed` in milliseconds since 1970, or `null`. */
   lastPlayed: number | null;
   /**
-   * The world spawn: `Data.spawn { dimension, pos: [I; x, y, z] }` (1.21.9 and later; field
-   * names verify at implementation against a 26.x save), else `Data.SpawnX/SpawnY/SpawnZ`.
-   * `null` when neither is present.
+   * The world spawn: `Data.spawn { pos: [I; x, y, z], dimension, yaw, pitch }` (1.21.9 and
+   * later; measured on single-player saves of both 26.x targets, B1156 TQ9, which have no
+   * `SpawnX`), else `Data.SpawnX/SpawnY/SpawnZ` of older saves. `null` when neither is present.
+   * Where the single player last stood is not here: see `player.ts`.
    */
   spawn: { x: number; y: number; z: number; dimension: string } | null;
 }

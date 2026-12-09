@@ -969,6 +969,18 @@ describe('writeWorldBox', () => {
       });
     });
 
+    it('writes into an LZ4 chunk of a server save and stores it as zlib', async () => {
+      const world = new MemoryWorld();
+      world.addChunks(
+        REGION,
+        new Map([['0,0', { nbt: chunkBytes(0, 0, land), compression: 'lz4-stream' as const }]]),
+      );
+      await written(write(world, boxOf([1, 1, 1], [[0, 0, 0, STONE]]), [3, 70, 4]));
+      const region = world.files.get(`${world.dir}/${REGION}/r.0.0.mca`) as Uint8Array;
+      expect(region[8192 + 4]).toBe(2);
+      expect(treeStates(world, REGION)(3, 70, 4)).toBe(STONE);
+    });
+
     it('lists every chunk that refuses, each with its reason', async () => {
       const world = worldWith((cx, cz) =>
         cx === 0 && cz === 0 ? {} : cx === 1 && cz === 1 ? null : { dataVersion: TARGET - 5 },

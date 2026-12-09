@@ -18,6 +18,10 @@
  * My world generation the pieces stand where the markers are (`piecesOnLand`); the words here say
  * what is left out (limits 4L1, 4L5, 4L7, 4L8).
  *
+ * B1170 widens From my world (ADR 0147 D10): any dimension of the save, the spawn, **Where I last
+ * stood** or typed coordinates, and the area's extras ({@link worldGroundExtras}: block entities,
+ * item frames, the project's own mobs, the rest counted), read by {@link readWorldGround}.
+ *
  * B1128 adds copied buildings (ADR 0145 D2): "One of my buildings" lists each `msm:building`
  * instead of its pieces, and makes the ground from the part around the building's origin that
  * fits the test area (`aroundOrigin`), saying "Keeps going in Minecraft" when it is larger.
@@ -31,12 +35,15 @@ import {
   AREA_KIND,
   type AssembledGround,
   flatGround,
+  framesFromTemplate,
   GAME_KIND,
   type GamesElement,
   type GamesGroundMade,
   type GamesProject,
   type GroundBlocks,
+  type GroundExtras,
   type GroundKind,
+  type GroundMob,
   type GroundWithFrames,
   idWords,
   KIT_KIND,
@@ -57,7 +64,12 @@ import {
   WORLD_SETUP_KIND,
 } from '@msm/sim';
 import { create } from 'zustand';
-import type { TryItAreaCentre, TryItWorldArea, TryItWorldInfo } from '../../../shared/platform';
+import type {
+  TryItAreaCentre,
+  TryItWorldArea,
+  TryItWorldInfo,
+  TryItWorldsPlatform,
+} from '../../../shared/platform';
 import { thingWords } from '../components/thing-picker/thing-sources';
 import { mineTemplatesOf, withMineCorners } from '../gamehub/rounds/prison';
 import { useUiStore } from '../store/ui-store';
@@ -81,6 +93,8 @@ export type GroundChoice =
       readonly worldId: string;
       readonly worldName: string;
       readonly centre: TryItAreaCentre;
+      /** B1170: the dimension's id; the Overworld when absent. */
+      readonly dimension?: string;
     }
   | {
       readonly kind: 'generated';
@@ -182,8 +196,14 @@ export function describeGround(choice: GroundChoice): string {
       const where =
         choice.centre === 'spawn'
           ? 'around the spawn'
-          : `around X ${choice.centre.x}, Z ${choice.centre.z}`;
-      return `${choice.worldName}, ${where}`;
+          : choice.centre === 'lastStood'
+            ? 'where you last stood'
+            : `around X ${choice.centre.x}, Z ${choice.centre.z}`;
+      const dimension =
+        choice.dimension === undefined || choice.dimension === OVERWORLD
+          ? ''
+          : `, ${dimensionWords(choice.dimension)}`;
+      return `${choice.worldName}${dimension}, ${where}`;
     }
     case 'generated':
       return `${choice.world.label}, seed ${choice.seed}`;
@@ -213,6 +233,112 @@ export function groundBlocksFor(
 /** A world area main read, as a ground. */
 export function worldGround(area: TryItWorldArea): GroundBlocks {
   return { size: area.size, palette: area.palette, blocks: area.blocks };
+}
+
+const OVERWORLD = 'minecraft:overworld';
+
+/** A dimension in plain words: "The Overworld", "The Nether", "The End", or a pack's own by name. */
+export function dimensionWords(id: string): string {
+  switch (id) {
+    case OVERWORLD:
+      return 'The Overworld';
+    case 'minecraft:the_nether':
+      return 'The Nether';
+    case 'minecraft:the_end':
+      return 'The End';
+    default:
+      return idWords(id);
+  }
+}
+
+/** The dimensions a listed world offers; the Overworld when main did not say. */
+export function worldDimensions(world: TryItWorldInfo): readonly string[] {
+  return world.dimensions !== undefined && world.dimensions.length > 0
+    ? world.dimensions
+    : [OVERWORLD];
+}
+
+/** The dimension the picker starts on: where the single player last stood, else the Overworld. */
+export function defaultWorldDimension(world: TryItWorldInfo): string {
+  const dimensions = worldDimensions(world);
+  const player = world.singlePlayer?.dimension;
+  return player !== undefined && dimensions.includes(player) ? player : OVERWORLD;
+}
+
+/** The line the picker shows when a world names no single player (ADR 0147 TL10). */
+export const NO_SINGLE_PLAYER = 'This world has no single player: use its spawn or type where.';
+
+/**
+ * What a world area brings besides its blocks (ADR 0147 D10): its block entities, its item
+ * frames (for the redstone engine, by `@msm/sim`'s template reading) and its mobs, for
+ * `LocalWorldSource.loadGround`; armour stands and paintings are counted.
+ */
+export function worldGroundExtras(area: TryItWorldArea): GroundExtras {
+  const blockEntities = (area.blockEntities ?? []).map(({ pos, data }) => ({
+    pos: { x: pos[0], y: pos[1], z: pos[2] },
+    data,
+  }));
+  const entities = area.entities ?? [];
+  const inArea = (pos: { x: number; y: number; z: number }): boolean =>
+    pos.x >= 0 &&
+    pos.y >= 0 &&
+    pos.z >= 0 &&
+    pos.x < area.size.x &&
+    pos.y < area.size.y &&
+    pos.z < area.size.z;
+  const frames = framesFromTemplate({
+    entities: entities
+      .filter((one) => one.kind === 'frame' && one.data !== undefined)
+      .map((one) => {
+        // A hanging thing's own cell: `block_pos`, which main gives in the area like `pos`.
+        const blockPos = one.data?.block_pos;
+        return {
+          nbt: one.data,
+          blockPos: Array.isArray(blockPos) ? blockPos : one.pos.map((value) => Math.floor(value)),
+        };
+      }),
+  }).filter((frame) => inArea(frame.pos));
+  const mobs: GroundMob[] = entities
+    .filter((one) => one.kind === 'mob')
+    .map((one) => ({
+      type: one.id,
+      position: { x: one.pos[0], y: one.pos[1], z: one.pos[2] },
+      yaw: one.yaw,
+      ...(one.data === undefined ? {} : { data: one.data }),
+    }));
+  const counted: Record<string, number> = {};
+  for (const one of entities) {
+    if (one.kind === 'stand') counted[one.id] = (counted[one.id] ?? 0) + 1;
+  }
+  return { blockEntities, frames, mobs, counted };
+}
+
+/**
+ * Reads a world choice's area through main and makes its ground, its lines for "What happened"
+ * and its extras. A failed read rejects with main's plain sentence.
+ */
+export async function readWorldGround(
+  worlds: TryItWorldsPlatform,
+  choice: Extract<GroundChoice, { kind: 'world' }>,
+): Promise<{ ground: GroundBlocks; lines: string[]; extras: GroundExtras }> {
+  let area: TryItWorldArea;
+  try {
+    area = await worlds.readArea({
+      worldId: choice.worldId,
+      centre: choice.centre,
+      // The Overworld is the service's own default, so it is left out of the request.
+      ...(choice.dimension === undefined || choice.dimension === OVERWORLD
+        ? {}
+        : { dimension: choice.dimension }),
+    });
+  } catch (failure) {
+    throw new Error(worldErrorText(failure));
+  }
+  return {
+    ground: worldGround(area),
+    lines: [worldAreaLine(area), ...area.warnings],
+    extras: worldGroundExtras(area),
+  };
 }
 
 // ---- The games grounds (B558) ------------------------------------------------------------------
@@ -482,7 +608,11 @@ export function withAreaOutline(
 export function worldAreaLine(area: TryItWorldArea): string {
   const x = area.origin.x;
   const z = area.origin.z;
-  return `Copied an area of ${area.world}: X ${x} to ${x + area.size.x - 1}, Z ${z} to ${z + area.size.z - 1}, heights ${area.origin.y} to ${area.origin.y + area.size.y - 1}.`;
+  const where =
+    area.dimension === undefined || area.dimension === OVERWORLD
+      ? area.world
+      : `${area.world} (${dimensionWords(area.dimension)})`;
+  return `Copied an area of ${where}: X ${x} to ${x + area.size.x - 1}, Z ${z} to ${z + area.size.z - 1}, heights ${area.origin.y} to ${area.origin.y + area.size.y - 1}.`;
 }
 
 /**
