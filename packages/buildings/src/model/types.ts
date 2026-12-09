@@ -7,25 +7,10 @@
 export type Vec3 = [number, number, number];
 
 /**
- * The shape every source of Copy a building ends in (ADR 0145 A5). Declared here word for word as
- * `@msm/plugin-structures/formats` declares it; B1119 swaps this declaration for the import.
+ * The shape every source of Copy a building ends in (ADR 0145 A5), as
+ * `@msm/plugin-structures/formats` declares it.
  */
-export interface CopiedBlocks {
-  /** Box size in blocks: x, y, z. */
-  size: [number, number, number];
-  /** Block states as strings (`minecraft:oak_stairs[facing=east,half=bottom]`), properties sorted by name; no air entry. */
-  palette: string[];
-  /** Four ints a block: x, y, z, palette index. Air is left out. Sorted by y, then z, then x. */
-  blocks: Int32Array;
-  /** Block entities: position in the box and the compound as binary NBT (uncompressed, unnamed root), without x, y, z. */
-  blockEntities: { pos: [number, number, number]; nbt: Uint8Array }[];
-  /** Entities: position in the box (fractions kept) and the compound as binary NBT, without `Pos` and `UUID`. */
-  entities: { pos: [number, number, number]; nbt: Uint8Array }[];
-  /** The source's data version, when it carries one. */
-  dataVersion?: number;
-  name?: string;
-  author?: string;
-}
+export type { CopiedBlocks } from '@msm/plugin-structures/formats';
 
 /** Why a block of a copy was changed (ADR 0145 D7, A4). */
 export type ReplacedReason =
