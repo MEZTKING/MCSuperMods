@@ -1,7 +1,8 @@
 /**
- * Block light and sky light in the Try it area (ADR 0147 D7, A3). B1160's scaffold: the seam the
- * light engine (B1162) fills and the view (B1163) reads. Until then every cell reads full light
- * (15 from blocks and the sky), which is how the area is drawn today, and no change is kept.
+ * Block light and sky light in the Try it area (ADR 0147 D7, A3). B1160's seam: the interface
+ * the engine fills and the view (B1163) reads. The engine is `VanillaLight` (`flood.ts`,
+ * B1162); {@link FullLight} stays as "no light": every cell reads full light (15 from blocks and
+ * the sky), which is how the area was drawn before, and no change is kept.
  *
  * The source tells the engine of every block change ({@link LightEngine.changed}) and calls
  * {@link LightEngine.endOfTick} once a tick, where the measured game applies a tick's changes
@@ -29,6 +30,10 @@ export interface LightEngine {
   changedSince(version: number): readonly BlockPos[] | 'all';
   /** Forgets everything ("Clear the area", a new ground). */
   reset(): void;
+  /** Whether the dimension has sky light (`has_skylight`; B1162); absent in the stub. */
+  setSkylight?(skylight: boolean): void;
+  /** Whether the area's sides let the sky in (a ground's edge is open; B1162); absent in the stub. */
+  setEdges?(edges: 'open' | 'closed'): void;
 }
 
 /** The stub: full light everywhere, nothing ever changes (today's look). */
