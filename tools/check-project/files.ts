@@ -35,6 +35,9 @@ export const SHARING_FILES: ReadonlySet<string> = new Set([
   'LICENSE.md',
   'LICENSE.txt',
   'picture.png',
+  // A fixture's parity scenarios (`fixtures/sample-rules-paper`, B1105 and B1106): read by the
+  // parity GameTests and the Paper checks, never by MSM.
+  'scenarios.json',
 ]);
 
 /** The project file. */
