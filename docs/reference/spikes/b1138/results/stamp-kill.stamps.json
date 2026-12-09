@@ -1,0 +1,25 @@
+{
+ "format": "BEDROCK_R26_60",
+ "exit": 143,
+ "signal": null,
+ "wallSeconds": 5.974,
+ "peakRssMb": 357,
+ "killedAtSeconds": 5.866,
+ "leftBehind": true,
+ "progressLines": 34,
+ "firstProgressAt": 1.589,
+ "longestGapSeconds": 0.34099999999999997,
+ "secondsAtEachTenth": {
+  "10%": 2.258,
+  "20%": 2.717,
+  "30%": 5.866
+ },
+ "otherLines": [
+  "1.5 Converting from Java 26.3.0 to Bedrock 1.26.60",
+  "3.4 Missing entity mapping for RABBIT",
+  "3.6 Missing entity mapping for CHEST_MINECART",
+  "3.7 Missing entity mapping for CAMEL",
+  "4.3 23.54",
+  "4.3 %"
+ ]
+}

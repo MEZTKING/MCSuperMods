@@ -1,0 +1,15 @@
+{
+ "folder": "big100-bedrock-java/dimensions/minecraft/overworld/region",
+ "files": 20,
+ "fileMb": 96.3,
+ "chunks": 10500,
+ "finishedByScan": 10500,
+ "finishedByParse": 10500,
+ "inflatedMb": 1645.1,
+ "seconds": {
+  "readFiles": 0.12,
+  "inflate": 2.49,
+  "statusByScan": 0.183,
+  "parseNbt": 59.82
+ }
+}

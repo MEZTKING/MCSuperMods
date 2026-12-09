@@ -1,0 +1,48 @@
+Converting from Java 26.3.0 to Java 26.3.0
+1.07%
+2.98%
+4.47%
+4.47%
+18.11%
+18.32%
+Missing entity mapping for CAMEL
+Missing entity mapping for RABBIT
+18.47%
+Missing entity mapping for CHEST_MINECART
+18.62%
+18.85%
+18.99%
+19.10%
+19.23%
+19.41%
+20.40%
+20.75%
+20.97%
+21.07%
+21.22%
+24.03%
+26.93%
+28.25%
+28.42%
+Missing entity mapping for END_CRYSTAL
+31.38%
+39.08%
+46.63%
+48.90%
+53.01%
+54.57%
+Missing entity mapping for FALLING_BLOCK
+58.62%
+59.70%
+60.98%
+62.33%
+63.55%
+63.92%
+65.36%
+66.23%
+66.42%
+66.45%
+69.14%
+75.76%
+100.00%
+Conversion complete! Took 0h 0m 5s 672ms

@@ -1,0 +1,316 @@
+{
+ "version": "26.3",
+ "started": true,
+ "startSeconds": 12.777,
+ "exhibitsAsked": 67,
+ "exhibitsWithBlockData": 59,
+ "without": [
+  "bed (foot) @ 5 201 8: The target block is not a block entity",
+  "bed (head) @ 8 201 8: The target block is not a block entity",
+  "comparator @ 26 201 8: The target block is not a block entity",
+  "test block @ 8 201 11: The target block is not a block entity",
+  "flower pot with a plant @ 14 201 11: The target block is not a block entity",
+  "note block @ 17 201 11: The target block is not a block entity",
+  "water cauldron @ 20 201 11: The target block is not a block entity",
+  "piston (extended) @ 23 201 11: The target block is not a block entity"
+ ],
+ "entities": {
+  "paintings": "Test passed. Count: 4",
+  "itemFrames": "Test passed. Count: 5",
+  "glowItemFrames": "Test passed. Count: 1",
+  "everything": "Test passed. Count: 10"
+ },
+ "blocks": {
+  "platform": "Test passed",
+  "testBlock": [
+   "test block @ 8 201 11"
+  ]
+ },
+ "dataVersion": "Found no elements matching DataVersion",
+ "problemLines": 17,
+ "problems": [
+  "[Minecraft Services Discovery/WARN]: Failed to connect",
+  "com.mojang.authlib.exceptions.MinecraftClientException: Failed to read from https://discovery.minecraftservices.com/minecraft/client due to (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requeste",
+  "Caused by: javax.net.ssl.SSLHandshakeException: (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target",
+  "\tat java.base/sun.security.ssl.Alert.createSSLException(Alert.java:130)",
+  "Caused by: sun.security.validator.ValidatorException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target",
+  "Caused by: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target",
+  "[Minecraft Services Discovery/WARN]: Services are unavailable, unable to fetch uri for AUTHENTICATION/getPublicKeys",
+  "com.mojang.authlib.exceptions.MinecraftClientException: Services are unavailable",
+  "[Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!",
+  "[Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.",
+  "[Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.",
+  "[Server thread/WARN]: To change this, set \"online-mode\" to \"true\" in the server.properties file.",
+  "[Server thread/WARN]: Can't keep up! Is the server overloaded? Running 3389ms or 67 ticks behind"
+ ],
+ "exhibits": {
+  "chest, 27 kinds of item @ 2 201 2": {
+   "hasData": true,
+   "answer": "2, 201, 2 has the following block data: {components: {}, x: 2, y: 201, Items: [{count: 64, Slot: 0b, id: \"minecraft:stone\"}, {components: {\"minecraft:enchantments\": {\"minecraft:sharpness\": 5, \"minecraft:unbreaking\": 3}, \"minecraft:damage\": 10, \"minecraft:custom_name\": \"Spike Sword\"}, count: 1, Slot: 1b, id: \"minecraft:diamond_sword\"}, {components: {\"minecraft:potion_contents\": {potion: \"minecraft:strong_healing\"}}, count: 1, Slot: 2b, id: \"minecraft:potion\"}, {components: {\"minecraft:written_book_content\": {pages: [{raw: \"Page one\"}, {raw: \"Page two\"}], author: \"Spike\", title: {raw: \"Spike Boo"
+  },
+  "double chest @ 5 201 2": {
+   "hasData": true,
+   "answer": "5, 201, 2 has the following block data: {components: {}, x: 5, y: 201, Items: [{count: 10, Slot: 0b, id: \"minecraft:iron_ingot\"}], z: 2, id: \"minecraft:chest\"}"
+  },
+  "trapped chest @ 11 201 2": {
+   "hasData": true,
+   "answer": "11, 201, 2 has the following block data: {components: {}, x: 11, y: 201, Items: [{count: 5, Slot: 0b, id: \"minecraft:redstone\"}], z: 2, id: \"minecraft:trapped_chest\"}"
+  },
+  "chest with a loot table @ 14 201 2": {
+   "hasData": true,
+   "answer": "14, 201, 2 has the following block data: {LootTable: \"minecraft:chests/simple_dungeon\", components: {}, x: 14, y: 201, z: 2, id: \"minecraft:chest\"}"
+  },
+  "named chest @ 17 201 2": {
+   "hasData": true,
+   "answer": "17, 201, 2 has the following block data: {components: {}, CustomName: \"Spike Chest\", x: 17, y: 201, Items: [{count: 3, Slot: 0b, id: \"minecraft:apple\"}], z: 2, id: \"minecraft:chest\"}"
+  },
+  "barrel @ 20 201 2": {
+   "hasData": true,
+   "answer": "20, 201, 2 has the following block data: {components: {}, x: 20, y: 201, Items: [{count: 9, Slot: 0b, id: \"minecraft:cod\"}, {count: 4, Slot: 1b, id: \"minecraft:salmon\"}], z: 2, id: \"minecraft:barrel\"}"
+  },
+  "shulker box @ 23 201 2": {
+   "hasData": true,
+   "answer": "23, 201, 2 has the following block data: {components: {}, x: 23, y: 201, Items: [{count: 12, Slot: 0b, id: \"minecraft:lapis_lazuli\"}], z: 2, id: \"minecraft:shulker_box\"}"
+  },
+  "red shulker box @ 26 201 2": {
+   "hasData": true,
+   "answer": "26, 201, 2 has the following block data: {components: {}, x: 26, y: 201, Items: [{count: 2, Slot: 0b, id: \"minecraft:redstone_block\"}, {components: {\"minecraft:written_book_content\": {pages: [{raw: \"Page one\"}, {raw: \"Page two\"}], author: \"Spike\", title: {raw: \"Spike Book\"}}}, count: 1, Slot: 1b, id: \"minecraft:written_book\"}], z: 2, id: \"minecraft:shulker_box\"}"
+  },
+  "sign, both sides @ 29 201 2": {
+   "hasData": true,
+   "answer": "29, 201, 2 has the following block data: {back_text: {has_glowing_text: 0b, color: \"blue\", messages: [\"Back 1\", \"\", \"\", \"Back 4\"]}, components: {}, allow_op_features: 1b, is_waxed: 1b, x: 29, y: 201, z: 2, id: \"minecraft:sign\", front_text: {has_glowing_text: 1b, color: \"red\", messages: [\"Front 1\", \"Front 2\", \"\", \"\"]}}"
+  },
+  "wall sign @ 32 201 2": {
+   "hasData": true,
+   "answer": "32, 201, 2 has the following block data: {back_text: {has_glowing_text: 0b, color: \"black\", messages: [\"\", \"\", \"\", \"\"]}, components: {}, allow_op_features: 1b, is_waxed: 0b, x: 32, y: 201, z: 2, id: \"minecraft:sign\", front_text: {has_glowing_text: 0b, color: \"black\", messages: [\"Wall\", \"sign\", \"\", \"\"]}}"
+  },
+  "hanging sign @ 35 201 2": {
+   "hasData": true,
+   "answer": "35, 201, 2 has the following block data: {back_text: {has_glowing_text: 0b, color: \"black\", messages: [\"Behind\", \"\", \"\", \"\"]}, components: {}, allow_op_features: 1b, is_waxed: 0b, x: 35, y: 201, z: 2, id: \"minecraft:hanging_sign\", front_text: {has_glowing_text: 0b, color: \"black\", messages: [\"Hanging\", \"\", \"\", \"\"]}}"
+  },
+  "banner with patterns @ 38 201 2": {
+   "hasData": true,
+   "answer": "38, 201, 2 has the following block data: {components: {}, patterns: [{color: \"black\", pattern: \"minecraft:creeper\"}, {color: \"white\", pattern: \"minecraft:stripe_top\"}, {color: \"yellow\", pattern: \"minecraft:border\"}], x: 38, y: 201, z: 2, id: \"minecraft:banner\"}"
+  },
+  "named banner @ 41 201 2": {
+   "hasData": true,
+   "answer": "41, 201, 2 has the following block data: {components: {}, patterns: [{color: \"white\", pattern: \"minecraft:cross\"}], x: 41, y: 201, z: 2, id: \"minecraft:banner\"}"
+  },
+  "wall banner @ 44 201 2": {
+   "hasData": true,
+   "answer": "44, 201, 2 has the following block data: {components: {}, patterns: [{color: \"black\", pattern: \"minecraft:skull\"}], x: 44, y: 201, z: 2, id: \"minecraft:banner\"}"
+  },
+  "lectern with a book @ 47 201 2": {
+   "hasData": true,
+   "answer": "47, 201, 2 has the following block data: {components: {}, Book: {components: {\"minecraft:written_book_content\": {pages: [{raw: \"Page one\"}, {raw: \"Page two\"}, {raw: \"Page three\"}], author: \"Spike\", title: {raw: \"Spike Book\"}}}, count: 1, id: \"minecraft:written_book\"}, x: 47, y: 201, Page: 0, z: 2, id: \"minecraft:lectern\"}"
+  },
+  "command block @ 50 201 2": {
+   "hasData": true,
+   "answer": "50, 201, 2 has the following block data: {auto: 0b, components: {}, powered: 0b, SuccessCount: 0, UpdateLastExecution: 1b, conditionMet: 0b, CustomName: \"Spike Command\", Command: \"say hello from a command block\", x: 50, y: 201, z: 2, id: \"minecraft:command_block\", TrackOutput: 1b}"
+  },
+  "chain command block @ 53 201 2": {
+   "hasData": true,
+   "answer": "53, 201, 2 has the following block data: {conditionMet: 0b, auto: 1b, components: {}, powered: 0b, Command: \"give @p minecraft:diamond 1\", x: 53, y: 201, z: 2, id: \"minecraft:command_block\", SuccessCount: 0, TrackOutput: 1b, UpdateLastExecution: 1b}"
+  },
+  "repeating command block @ 56 201 2": {
+   "hasData": true,
+   "answer": "56, 201, 2 has the following block data: {conditionMet: 0b, auto: 0b, components: {}, powered: 0b, Command: \"execute as @a at @s run particle minecraft:flame ~ ~ ~\", x: 56, y: 201, z: 2, id: \"minecraft:command_block\", SuccessCount: 0, TrackOutput: 1b, UpdateLastExecution: 1b}"
+  },
+  "spawner @ 59 201 2": {
+   "hasData": true,
+   "answer": "59, 201, 2 has the following block data: {components: {}, MaxNearbyEntities: 6s, RequiredPlayerRange: 1s, SpawnCount: 4s, SpawnData: {entity: {id: \"minecraft:zombie\"}}, MaxSpawnDelay: 800s, Delay: 20000s, x: 59, y: 201, z: 2, id: \"minecraft:mob_spawner\", SpawnRange: 4s, MinSpawnDelay: 200s, SpawnPotentials: [{data: {entity: {id: \"minecraft:zombie\"}}, weight: 1}]}"
+  },
+  "spawner (skeleton) @ 2 201 5": {
+   "hasData": true,
+   "answer": "2, 201, 5 has the following block data: {components: {}, MaxNearbyEntities: 6s, RequiredPlayerRange: 1s, SpawnCount: 4s, SpawnData: {entity: {id: \"minecraft:skeleton\"}}, MaxSpawnDelay: 800s, Delay: 20000s, x: 2, y: 201, z: 5, id: \"minecraft:mob_spawner\", SpawnRange: 4s, MinSpawnDelay: 200s, SpawnPotentials: [{data: {entity: {id: \"minecraft:skeleton\"}}, weight: 1}]}"
+  },
+  "trial spawner @ 5 201 5": {
+   "hasData": true,
+   "answer": "5, 201, 5 has the following block data: {components: {}, x: 5, y: 201, spawn_data: {entity: {}}, z: 5, id: \"minecraft:trial_spawner\"}"
+  },
+  "vault @ 8 201 5": {
+   "hasData": true,
+   "answer": "8, 201, 5 has the following block data: {components: {}, server_data: {state_updating_resumes_at: 1133L}, x: 8, y: 201, z: 5, id: \"minecraft:vault\", config: {key_item: {count: 1, id: \"minecraft:trial_key\"}}, shared_data: {}}"
+  },
+  "bee nest with bees @ 11 201 5": {
+   "hasData": true,
+   "answer": "11, 201, 5 has the following block data: {components: {}, x: 11, y: 201, z: 5, id: \"minecraft:beehive\", bees: []}"
+  },
+  "beehive @ 14 201 5": {
+   "hasData": true,
+   "answer": "14, 201, 5 has the following block data: {components: {}, x: 14, y: 201, z: 5, id: \"minecraft:beehive\", bees: []}"
+  },
+  "decorated pot @ 17 201 5": {
+   "hasData": true,
+   "answer": "17, 201, 5 has the following block data: {item: {count: 3, id: \"minecraft:emerald\"}, components: {}, sherds: {left: {id: \"minecraft:arms_up_pottery_sherd\"}, back: {id: \"minecraft:angler_pottery_sherd\"}, right: {id: \"minecraft:brick\"}, front: {id: \"minecraft:skull_pottery_sherd\"}}, x: 17, y: 201, z: 5, id: \"minecraft:decorated_pot\"}"
+  },
+  "furnace @ 20 201 5": {
+   "hasData": true,
+   "answer": "20, 201, 5 has the following block data: {lit_total_time: 1600, components: {}, cooking_time_spent: 103, speed_multiplier: 1.0f, x: 20, y: 201, cooking_total_time: 200, Items: [{count: 3, Slot: 0b, id: \"minecraft:raw_iron\"}, {count: 2, Slot: 1b, id: \"minecraft:coal\"}, {count: 7, Slot: 2b, id: \"minecraft:iron_ingot\"}], z: 5, id: \"minecraft:furnace\", lit_time_remaining: 1071, RecipesUsed: {\"minecraft:iron_ingot_from_smelting_raw_iron\": 1}}"
+  },
+  "blast furnace @ 23 201 5": {
+   "hasData": true,
+   "answer": "23, 201, 5 has the following block data: {lit_total_time: 0, components: {}, cooking_time_spent: 0, speed_multiplier: 1.0f, x: 23, y: 201, cooking_total_time: 0, Items: [{count: 3, Slot: 0b, id: \"minecraft:raw_gold\"}], z: 5, id: \"minecraft:blast_furnace\", lit_time_remaining: 0, RecipesUsed: {}}"
+  },
+  "smoker @ 26 201 5": {
+   "hasData": true,
+   "answer": "26, 201, 5 has the following block data: {lit_total_time: 0, components: {}, cooking_time_spent: 0, speed_multiplier: 1.0f, x: 26, y: 201, cooking_total_time: 0, Items: [{count: 3, Slot: 0b, id: \"minecraft:beef\"}], z: 5, id: \"minecraft:smoker\", lit_time_remaining: 0, RecipesUsed: {}}"
+  },
+  "brewing stand @ 29 201 5": {
+   "hasData": true,
+   "answer": "29, 201, 5 has the following block data: {components: {}, Fuel: 19, speed_multiplier: 1.0f, x: 29, y: 201, Items: [{components: {\"minecraft:potion_contents\": {potion: \"minecraft:awkward\"}}, count: 1, Slot: 0b, id: \"minecraft:potion\"}, {components: {\"minecraft:potion_contents\": {potion: \"minecraft:awkward\"}}, count: 1, Slot: 1b, id: \"minecraft:potion\"}, {count: 2, Slot: 3b, id: \"minecraft:nether_wart\"}, {count: 1, Slot: 4b, id: \"minecraft:blaze_powder\"}], z: 5, id: \"minecraft:brewing_stand\", BrewTime: 0, total_brew_time: 400, total_fuel: 20}"
+  },
+  "hopper @ 32 201 5": {
+   "hasData": true,
+   "answer": "32, 201, 5 has the following block data: {components: {}, TransferCooldown: 0, x: 32, y: 201, Items: [{count: 5, Slot: 0b, id: \"minecraft:wheat\"}], z: 5, id: \"minecraft:hopper\"}"
+  },
+  "dispenser @ 35 201 5": {
+   "hasData": true,
+   "answer": "35, 201, 5 has the following block data: {components: {}, x: 35, y: 201, Items: [{count: 32, Slot: 0b, id: \"minecraft:arrow\"}], z: 5, id: \"minecraft:dispenser\"}"
+  },
+  "dropper @ 38 201 5": {
+   "hasData": true,
+   "answer": "38, 201, 5 has the following block data: {components: {}, x: 38, y: 201, Items: [{count: 3, Slot: 0b, id: \"minecraft:cobblestone\"}], z: 5, id: \"minecraft:dropper\"}"
+  },
+  "crafter @ 41 201 5": {
+   "hasData": true,
+   "answer": "41, 201, 5 has the following block data: {components: {}, crafting_ticks_remaining: 0, triggered: 0, x: 41, disabled_slots: [I;], y: 201, Items: [{count: 4, Slot: 0b, id: \"minecraft:oak_planks\"}], z: 5, id: \"minecraft:crafter\"}"
+  },
+  "jukebox with a disc @ 44 201 5": {
+   "hasData": true,
+   "answer": "44, 201, 5 has the following block data: {components: {}, x: 44, y: 201, z: 5, id: \"minecraft:jukebox\", RecordItem: {count: 1, id: \"minecraft:music_disc_cat\"}}"
+  },
+  "campfire with food @ 47 201 5": {
+   "hasData": true,
+   "answer": "47, 201, 5 has the following block data: {components: {}, x: 47, y: 201, Items: [{count: 1, Slot: 0b, id: \"minecraft:beef\"}, {count: 1, Slot: 1b, id: \"minecraft:porkchop\"}], z: 5, CookingTimes: [I; 0, 0, 0, 0], CookingTotalTimes: [I; 0, 0, 0, 0], id: \"minecraft:campfire\"}"
+  },
+  "chiseled bookshelf @ 50 201 5": {
+   "hasData": true,
+   "answer": "50, 201, 5 has the following block data: {last_interacted_slot: -1, components: {}, x: 50, y: 201, Items: [{count: 1, Slot: 0b, id: \"minecraft:book\"}, {components: {\"minecraft:written_book_content\": {pages: [{raw: \"Page one\"}, {raw: \"Page two\"}], author: \"Spike\", title: {raw: \"Spike Book\"}}}, count: 1, Slot: 1b, id: \"minecraft:written_book\"}, {components: {\"minecraft:stored_enchantments\": {\"minecraft:mending\": 1}}, count: 1, Slot: 2b, id: \"minecraft:enchanted_book\"}], z: 5, id: \"minecraft:chiseled_bookshelf\"}"
+  },
+  "suspicious sand @ 53 201 5": {
+   "hasData": true,
+   "answer": "53, 201, 5 has the following block data: {item: {count: 1, id: \"minecraft:emerald\"}, components: {}, x: 53, y: 201, z: 5, id: \"minecraft:brushable_block\"}"
+  },
+  "player head @ 56 201 5": {
+   "hasData": true,
+   "answer": "56, 201, 5 has the following block data: {components: {}, x: 56, y: 201, z: 5, id: \"minecraft:skull\"}"
+  },
+  "skeleton skull @ 59 201 5": {
+   "hasData": true,
+   "answer": "59, 201, 5 has the following block data: {components: {}, x: 59, y: 201, z: 5, id: \"minecraft:skull\"}"
+  },
+  "dragon wall head @ 2 201 8": {
+   "hasData": true,
+   "answer": "2, 201, 8 has the following block data: {components: {}, x: 2, y: 201, z: 8, id: \"minecraft:skull\"}"
+  },
+  "bed (foot) @ 5 201 8": {
+   "hasData": false,
+   "answer": "The target block is not a block entity"
+  },
+  "bed (head) @ 8 201 8": {
+   "hasData": false,
+   "answer": "The target block is not a block entity"
+  },
+  "bell @ 11 201 8": {
+   "hasData": true,
+   "answer": "11, 201, 8 has the following block data: {components: {}, x: 11, y: 201, z: 8, id: \"minecraft:bell\"}"
+  },
+  "enchanting table @ 14 201 8": {
+   "hasData": true,
+   "answer": "14, 201, 8 has the following block data: {components: {}, CustomName: \"Spike Table\", x: 14, y: 201, z: 8, id: \"minecraft:enchanting_table\"}"
+  },
+  "ender chest @ 17 201 8": {
+   "hasData": true,
+   "answer": "17, 201, 8 has the following block data: {components: {}, x: 17, y: 201, z: 8, id: \"minecraft:ender_chest\"}"
+  },
+  "beacon @ 20 201 8": {
+   "hasData": true,
+   "answer": "20, 201, 8 has the following block data: {components: {}, x: 20, Levels: 0, y: 201, z: 8, id: \"minecraft:beacon\", primary_effect: \"minecraft:speed\"}"
+  },
+  "conduit @ 23 201 8": {
+   "hasData": true,
+   "answer": "23, 201, 8 has the following block data: {components: {}, x: 23, y: 201, z: 8, id: \"minecraft:conduit\"}"
+  },
+  "comparator @ 26 201 8": {
+   "hasData": false,
+   "answer": "The target block is not a block entity"
+  },
+  "daylight detector @ 29 201 8": {
+   "hasData": true,
+   "answer": "29, 201, 8 has the following block data: {components: {}, x: 29, y: 201, z: 8, id: \"minecraft:daylight_detector\"}"
+  },
+  "structure block @ 32 201 8": {
+   "hasData": true,
+   "answer": "32, 201, 8 has the following block data: {metadata: \"\", mirror: \"NONE\", components: {}, ignoreEntities: 1b, powered: 0b, seed: 0L, author: \"\", rotation: \"NONE\", posX: 0, mode: \"SAVE\", posY: 1, sizeX: 3, posZ: 0, integrity: 1.0f, showair: 0b, name: \"spike:thing\", x: 32, y: 201, z: 8, id: \"minecraft:structure_block\", strict: 0b, sizeY: 3, sizeZ: 3, showboundingbox: 1b}"
+  },
+  "jigsaw @ 35 201 8": {
+   "hasData": true,
+   "answer": "35, 201, 8 has the following block data: {components: {}, joint: \"rollable\", name: \"spike:a\", pool: \"minecraft:empty\", final_state: \"minecraft:air\", placement_priority: 0, x: 35, selection_priority: 0, y: 201, z: 8, id: \"minecraft:jigsaw\", target: \"spike:b\"}"
+  },
+  "end gateway @ 38 201 8": {
+   "hasData": true,
+   "answer": "38, 201, 8 has the following block data: {components: {}, x: 38, y: 201, z: 8, id: \"minecraft:end_gateway\", exit_portal: [I; 100, 70, 100], Age: 1340L}"
+  },
+  "end portal @ 41 201 8": {
+   "hasData": true,
+   "answer": "41, 201, 8 has the following block data: {components: {}, x: 41, y: 201, z: 8, id: \"minecraft:end_portal\"}"
+  },
+  "sculk sensor @ 44 201 8": {
+   "hasData": true,
+   "answer": "44, 201, 8 has the following block data: {components: {}, last_vibration_frequency: 0, listener: {selector: {tick: -1L}, event_delay: 0}, x: 44, y: 201, z: 8, id: \"minecraft:sculk_sensor\"}"
+  },
+  "calibrated sculk sensor @ 47 201 8": {
+   "hasData": true,
+   "answer": "47, 201, 8 has the following block data: {components: {}, last_vibration_frequency: 0, listener: {selector: {tick: -1L}, event_delay: 0}, x: 47, y: 201, z: 8, id: \"minecraft:calibrated_sculk_sensor\"}"
+  },
+  "sculk catalyst @ 50 201 8": {
+   "hasData": true,
+   "answer": "50, 201, 8 has the following block data: {cursors: [], components: {}, x: 50, y: 201, z: 8, id: \"minecraft:sculk_catalyst\"}"
+  },
+  "sculk shrieker @ 53 201 8": {
+   "hasData": true,
+   "answer": "53, 201, 8 has the following block data: {warning_level: 0, components: {}, listener: {selector: {tick: -1L}, event_delay: 0}, x: 53, y: 201, z: 8, id: \"minecraft:sculk_shrieker\"}"
+  },
+  "copper chest @ 56 201 8": {
+   "hasData": true,
+   "answer": "56, 201, 8 has the following block data: {components: {}, x: 56, y: 201, Items: [{count: 6, Slot: 0b, id: \"minecraft:copper_ingot\"}], z: 8, id: \"minecraft:chest\"}"
+  },
+  "shelf @ 59 201 8": {
+   "hasData": true,
+   "answer": "59, 201, 8 has the following block data: {components: {}, align_items_to_bottom: 0b, x: 59, y: 201, Items: [{count: 1, Slot: 0b, id: \"minecraft:clock\"}], z: 8, id: \"minecraft:shelf\"}"
+  },
+  "copper golem statue @ 2 201 11": {
+   "hasData": true,
+   "answer": "2, 201, 11 has the following block data: {components: {}, x: 2, y: 201, z: 11, id: \"minecraft:copper_golem_statue\"}"
+  },
+  "creaking heart @ 5 201 11": {
+   "hasData": true,
+   "answer": "5, 201, 11 has the following block data: {components: {}, x: 5, y: 201, z: 11, id: \"minecraft:creaking_heart\"}"
+  },
+  "test block @ 8 201 11": {
+   "hasData": false,
+   "answer": "The target block is not a block entity"
+  },
+  "potent sulfur @ 11 201 11": {
+   "hasData": true,
+   "answer": "11, 201, 11 has the following block data: {components: {}, countdown: -1, x: 11, y: 201, z: 11, id: \"minecraft:potent_sulfur\"}"
+  },
+  "flower pot with a plant @ 14 201 11": {
+   "hasData": false,
+   "answer": "The target block is not a block entity"
+  },
+  "note block @ 17 201 11": {
+   "hasData": false,
+   "answer": "The target block is not a block entity"
+  },
+  "water cauldron @ 20 201 11": {
+   "hasData": false,
+   "answer": "The target block is not a block entity"
+  },
+  "piston (extended) @ 23 201 11": {
+   "hasData": false,
+   "answer": "The target block is not a block entity"
+  }
+ }
+}

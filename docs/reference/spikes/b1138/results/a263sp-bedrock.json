@@ -1,0 +1,600 @@
+{
+ "world": "out/a263sp-bedrock",
+ "seconds": 0.375,
+ "records": 24862,
+ "totals": {
+  "chunks": 827,
+  "blockEntities": 114,
+  "entities": 5,
+  "players": 1,
+  "maps": 1
+ },
+ "level": {
+  "header": {
+   "version": 10,
+   "length": 1652,
+   "fileLength": 1660
+  },
+  "keys": 78,
+  "LevelName": "world",
+  "StorageVersion": 10,
+  "NetworkVersion": 2223,
+  "lastOpenedWithVersion": [
+   1,
+   26,
+   60,
+   0,
+   0
+  ],
+  "MinimumCompatibleClientVersion": [
+   1,
+   26,
+   60,
+   0,
+   0
+  ],
+  "RandomSeed": "1138",
+  "SpawnX": 0,
+  "SpawnY": 71,
+  "SpawnZ": 0,
+  "GameType": 0,
+  "Difficulty": 1,
+  "Time": "1010",
+  "Generator": 1,
+  "commandsEnabled": 0,
+  "hasBeenLoadedInCreative": 1
+ },
+ "localPlayer": {
+  "keys": [
+   "Armor",
+   "Attributes",
+   "DimensionId",
+   "Inventory",
+   "Motion",
+   "Offhand",
+   "PlayerGameMode",
+   "Pos",
+   "Rotation"
+  ],
+  "Pos": [
+   50.5,
+   202.62001037597656,
+   30.5
+  ],
+  "DimensionId": 0,
+  "PlayerGameMode": 0,
+  "Inventory": [
+   {
+    "Name": "minecraft:filled_map",
+    "Damage": 0,
+    "Count": 1,
+    "Slot": 0
+   },
+   {
+    "Name": "minecraft:diamond_sword",
+    "Damage": 0,
+    "Count": 1,
+    "tag": {
+     "Damage": 10,
+     "display": {
+      "Name": "Spike Sword"
+     },
+     "ench": [
+      {
+       "id": 9,
+       "lvl": 5
+      },
+      {
+       "id": 17,
+       "lvl": 3
+      }
+     ]
+    },
+    "Slot": 1
+   },
+   {
+    "Name": "minecraft:bread",
+    "Damage": 0,
+    "Count": 12,
+    "Slot": 2
+   },
+   {
+    "Block": {
+     "name": "minecraft:oak_log",
+     "version": 18496512,
+     "states": {
+      "pillar_axis": "y"
+     }
+    },
+    "Name": "minecraft:oak_log",
+    "Damage": 0,
+    "Count": 64,
+    "Slot": 3
+   },
+   {
+    "Block": {
+     "name": "minecraft:red_shulker_box",
+     "version": 18496512,
+     "states": {}
+    },
+    "Name": "minecraft:red_shulker_box",
+    "Damage": 0,
+    "Count": 1,
+    "tag": {
+     "Items": [
+      {
+       "Name": "minecraft:emerald",
+       "Damage": 0,
+       "Count": 5,
+       "Slot": 0
+      },
+      {
+       "Name": "minecraft:diamond_pickaxe",
+       "Damage": 0,
+       "Count": 1,
+       "Slot": 1
+      }
+     ]
+    },
+    "Slot": 4
+   },
+   {
+    "Name": "minecraft:ender_pearl",
+    "Damage": 0,
+    "Count": 16,
+    "Slot": 8
+   },
+   {
+    "Block": {
+     "name": "minecraft:cobblestone",
+     "version": 18496512,
+     "states": {}
+    },
+    "Name": "minecraft:cobblestone",
+    "Damage": 0,
+    "Count": 64,
+    "Slot": 9
+   },
+   {
+    "Name": "minecraft:written_book",
+    "Damage": 0,
+    "Count": 1,
+    "tag": {
+     "title": "Spike Book",
+     "author": "Spike",
+     "pages": [
+      {
+       "photoname": "",
+       "text": "Page one"
+      },
+      {
+       "photoname": "",
+       "text": "Page two"
+      }
+     ]
+    },
+    "Slot": 10
+   },
+   {
+    "Name": "minecraft:potion",
+    "Damage": 22,
+    "Count": 1,
+    "Slot": 22
+   },
+   {
+    "Name": "minecraft:diamond",
+    "Damage": 0,
+    "Count": 5,
+    "Slot": 35
+   }
+  ],
+  "Armor": [
+   {
+    "Name": "minecraft:diamond_helmet",
+    "Damage": 0,
+    "Count": 1,
+    "tag": {
+     "ench": [
+      {
+       "id": 0,
+       "lvl": 4
+      }
+     ]
+    }
+   },
+   {
+    "Name": "minecraft:netherite_chestplate",
+    "Damage": 0,
+    "Count": 1,
+    "tag": {
+     "Trim": {
+      "Material": "gold",
+      "Pattern": "coast"
+     }
+    }
+   },
+   {
+    "Name": "minecraft:iron_leggings",
+    "Damage": 0,
+    "Count": 1
+   },
+   {
+    "Name": "minecraft:golden_boots",
+    "Damage": 0,
+    "Count": 1,
+    "tag": {
+     "Damage": 20
+    }
+   }
+  ],
+  "Offhand": [
+   {
+    "Name": "minecraft:shield",
+    "Damage": 0,
+    "Count": 1,
+    "tag": {
+     "Base": 4,
+     "Patterns": []
+    }
+   }
+  ]
+ },
+ "otherPlayers": [],
+ "maps": [
+  {
+   "key": "map_0",
+   "mapId": "0",
+   "parentMapId": "-1",
+   "decorations": [],
+   "scale": 4,
+   "dimension": 0,
+   "width": 128,
+   "height": 128,
+   "xCenter": 0,
+   "zCenter": 0,
+   "unlimitedTracking": 0,
+   "mapLocked": 0,
+   "colors": {
+    "byteArray": 65536,
+    "sum": 11690544,
+    "notZero": 63478
+   }
+  }
+ ],
+ "otherKeys": {
+  "PosTrackDB-0x<n>": 1,
+  "PositionTrackDB-LastId": 1,
+  "digp": 827
+ },
+ "dimensions": {
+  "overworld": {
+   "chunks": 729,
+   "subChunks": 17496,
+   "subChunkVersions": {
+    "9": 17496
+   },
+   "blocks": {
+    "minecraft:air": 48736489,
+    "minecraft:amethyst_block": 11353,
+    "minecraft:amethyst_cluster": 37,
+    "minecraft:andesite": 670343,
+    "minecraft:azalea": 3,
+    "minecraft:azalea_leaves": 83,
+    "minecraft:azalea_leaves_flowered": 37,
+    "minecraft:barrel": 1,
+    "minecraft:beacon": 1,
+    "minecraft:bed": 4,
+    "minecraft:bedrock": 559059,
+    "minecraft:bee_nest": 1,
+    "minecraft:beehive": 1,
+    "minecraft:beetroot": 4,
+    "minecraft:bell": 1,
+    "minecraft:big_dripleaf": 15,
+    "minecraft:birch_wall_sign": 1,
+    "minecraft:blast_furnace": 2,
+    "minecraft:bone_block": 918,
+    "minecraft:brewing_stand": 1,
+    "minecraft:brown_mushroom": 41,
+    "minecraft:bubble_column": 2002,
+    "minecraft:budding_amethyst": 1030,
+    "minecraft:bush": 2,
+    "minecraft:cactus": 262,
+    "minecraft:cactus_flower": 47,
+    "minecraft:calcite": 14433,
+    "minecraft:calibrated_sculk_sensor": 1,
+    "minecraft:campfire": 1,
+    "minecraft:cauldron": 1,
+    "minecraft:cave_vines": 322,
+    "minecraft:cave_vines_body_with_berries": 60,
+    "minecraft:cave_vines_head_with_berries": 25,
+    "minecraft:chain_command_block": 1,
+    "minecraft:chest": 23,
+    "minecraft:chiseled_bookshelf": 1,
+    "minecraft:clay": 7226,
+    "minecraft:coal_ore": 48448,
+    "minecraft:cobblestone": 1028,
+    "minecraft:command_block": 1,
+    "minecraft:composter": 2,
+    "minecraft:conduit": 1,
+    "minecraft:copper_chest": 1,
+    "minecraft:copper_golem_statue": 1,
+    "minecraft:copper_ore": 62211,
+    "minecraft:crafter": 1,
+    "minecraft:creaking_heart": 1,
+    "minecraft:cut_sandstone": 94,
+    "minecraft:dandelion": 8,
+    "minecraft:daylight_detector": 1,
+    "minecraft:deadbush": 1054,
+    "minecraft:decorated_pot": 1,
+    "minecraft:deepslate": 9335028,
+    "minecraft:deepslate_coal_ore": 419,
+    "minecraft:deepslate_copper_ore": 7520,
+    "minecraft:deepslate_diamond_ore": 16816,
+    "minecraft:deepslate_gold_ore": 14940,
+    "minecraft:deepslate_iron_ore": 17058,
+    "minecraft:deepslate_lapis_ore": 9303,
+    "minecraft:deepslate_redstone_ore": 23082,
+    "minecraft:diamond_ore": 345,
+    "minecraft:diorite": 646904,
+    "minecraft:dirt": 192312,
+    "minecraft:dirt_with_roots": 506,
+    "minecraft:dispenser": 1,
+    "minecraft:dragon_head": 1,
+    "minecraft:dripstone_block": 45280,
+    "minecraft:dropper": 1,
+    "minecraft:enchanting_table": 1,
+    "minecraft:end_gateway": 1,
+    "minecraft:end_portal": 1,
+    "minecraft:ender_chest": 1,
+    "minecraft:farmland": 16,
+    "minecraft:firefly_bush": 13,
+    "minecraft:flower_pot": 1,
+    "minecraft:frame": 5,
+    "minecraft:glow_frame": 1,
+    "minecraft:glow_lichen": 2288,
+    "minecraft:gold_ore": 2660,
+    "minecraft:granite": 619721,
+    "minecraft:granite_stairs": 2,
+    "minecraft:granite_wall": 2,
+    "minecraft:grass_block": 2670,
+    "minecraft:gravel": 299587,
+    "minecraft:hanging_roots": 11,
+    "minecraft:hardened_clay": 11,
+    "minecraft:hay_block": 12,
+    "minecraft:hopper": 1,
+    "minecraft:iron_chain": 29,
+    "minecraft:iron_ore": 34016,
+    "minecraft:jigsaw": 1,
+    "minecraft:jukebox": 1,
+    "minecraft:jungle_door": 4,
+    "minecraft:jungle_fence": 2,
+    "minecraft:jungle_fence_gate": 2,
+    "minecraft:lapis_ore": 6932,
+    "minecraft:large_amethyst_bud": 52,
+    "minecraft:lava": 45571,
+    "minecraft:lectern": 1,
+    "minecraft:lit_furnace": 1,
+    "minecraft:magma": 786,
+    "minecraft:medium_amethyst_bud": 45,
+    "minecraft:melon_stem": 1,
+    "minecraft:mob_spawner": 18,
+    "minecraft:moss_block": 1806,
+    "minecraft:moss_carpet": 27,
+    "minecraft:mossy_cobblestone": 450,
+    "minecraft:noteblock": 1,
+    "minecraft:oak_fence": 2818,
+    "minecraft:oak_hanging_sign": 1,
+    "minecraft:oak_log": 61,
+    "minecraft:oak_planks": 4507,
+    "minecraft:oak_shelf": 1,
+    "minecraft:obsidian": 58,
+    "minecraft:player_head": 1,
+    "minecraft:pointed_dripstone": 9368,
+    "minecraft:poppy": 13,
+    "minecraft:potent_sulfur": 1,
+    "minecraft:rail": 1136,
+    "minecraft:raw_copper_block": 58,
+    "minecraft:raw_iron_block": 23,
+    "minecraft:red_mushroom": 35,
+    "minecraft:red_shulker_box": 1,
+    "minecraft:redstone_ore": 1799,
+    "minecraft:reeds": 147,
+    "minecraft:repeating_command_block": 1,
+    "minecraft:sand": 631433,
+    "minecraft:sandstone": 2115853,
+    "minecraft:sandstone_wall": 41,
+    "minecraft:sculk_catalyst": 1,
+    "minecraft:sculk_sensor": 1,
+    "minecraft:sculk_shrieker": 1,
+    "minecraft:seagrass": 2257,
+    "minecraft:short_dry_grass": 1190,
+    "minecraft:short_grass": 87,
+    "minecraft:skeleton_skull": 1,
+    "minecraft:small_amethyst_bud": 47,
+    "minecraft:small_dripleaf_block": 4,
+    "minecraft:smoker": 1,
+    "minecraft:smooth_basalt": 17500,
+    "minecraft:smooth_sandstone": 546,
+    "minecraft:smooth_sandstone_double_slab": 7,
+    "minecraft:smooth_sandstone_slab": 59,
+    "minecraft:smooth_sandstone_stairs": 44,
+    "minecraft:smooth_stone": 4096,
+    "minecraft:spore_blossom": 1,
+    "minecraft:standing_banner": 2,
+    "minecraft:standing_sign": 1,
+    "minecraft:sticky_piston": 1,
+    "minecraft:stone": 6072777,
+    "minecraft:stone_button": 3,
+    "minecraft:structure_block": 1,
+    "minecraft:suspicious_sand": 1,
+    "minecraft:tall_dry_grass": 1227,
+    "minecraft:tall_grass": 10,
+    "minecraft:torch": 57,
+    "minecraft:trapped_chest": 1,
+    "minecraft:trial_spawner": 1,
+    "minecraft:tuff": 759406,
+    "minecraft:undyed_shulker_box": 1,
+    "minecraft:vault": 1,
+    "minecraft:vine": 8,
+    "minecraft:wall_banner": 1,
+    "minecraft:water": 593258,
+    "minecraft:web": 695,
+    "minecraft:wheat": 11,
+    "minecraft:white_glazed_terracotta": 2
+   },
+   "blockStates": 303,
+   "secondLayer": {
+    "minecraft:air": 2013002,
+    "minecraft:water": 6326
+   },
+   "blockEntities": {
+    "Banner": 3,
+    "Barrel": 1,
+    "Beacon": 1,
+    "Bed": 4,
+    "Beehive": 2,
+    "Bell": 1,
+    "BlastFurnace": 2,
+    "BrewingStand": 1,
+    "BrushableBlock": 1,
+    "CalibratedSculkSensor": 1,
+    "Campfire": 1,
+    "Cauldron": 1,
+    "Chest": 25,
+    "ChiseledBookshelf": 1,
+    "CommandBlock": 3,
+    "Conduit": 1,
+    "CopperGolemStatue": 1,
+    "Crafter": 1,
+    "CreakingHeart": 1,
+    "DaylightDetector": 1,
+    "DecoratedPot": 1,
+    "Dispenser": 1,
+    "Dropper": 1,
+    "EnchantTable": 1,
+    "EndGateway": 1,
+    "EndPortal": 1,
+    "EnderChest": 1,
+    "FlowerPot": 1,
+    "Furnace": 1,
+    "GlowItemFrame": 1,
+    "HangingSign": 1,
+    "Hopper": 1,
+    "ItemFrame": 5,
+    "JigsawBlock": 1,
+    "Jukebox": 1,
+    "Lectern": 1,
+    "MobSpawner": 18,
+    "Music": 1,
+    "PistonArm": 1,
+    "PotentSulfurBlock": 1,
+    "SculkCatalyst": 1,
+    "SculkSensor": 1,
+    "SculkShrieker": 1,
+    "Shelf": 1,
+    "ShulkerBox": 2,
+    "Sign": 2,
+    "Skull": 3,
+    "Smoker": 1,
+    "SporeBlossom": 1,
+    "StructureBlock": 1,
+    "TrialSpawner": 1,
+    "Vault": 1
+   },
+   "entities": {
+    "minecraft:painting": 4
+   },
+   "chunkTags": {
+    "118 LegacyVersion": 729,
+    "43 Data3D": 729,
+    "44 Version": 729,
+    "47 SubChunkPrefix": 17496,
+    "49 BlockEntity": 729,
+    "61 MetaDataHash": 729,
+    "64 BlendingData": 729
+   }
+  },
+  "the_nether": {
+   "chunks": 49,
+   "subChunks": 784,
+   "subChunkVersions": {
+    "9": 784
+   },
+   "blocks": {
+    "minecraft:air": 1988324,
+    "minecraft:ancient_debris": 86,
+    "minecraft:basalt": 256067,
+    "minecraft:bedrock": 75029,
+    "minecraft:blackstone": 52235,
+    "minecraft:bone_block": 47,
+    "minecraft:brown_mushroom": 9,
+    "minecraft:chest": 1,
+    "minecraft:fire": 1,
+    "minecraft:glowstone": 97,
+    "minecraft:gravel": 5773,
+    "minecraft:lava": 63976,
+    "minecraft:magma": 10658,
+    "minecraft:nether_gold_ore": 1997,
+    "minecraft:netherrack": 710925,
+    "minecraft:obsidian": 257,
+    "minecraft:quartz_ore": 5372,
+    "minecraft:red_mushroom": 20,
+    "minecraft:soul_fire": 19,
+    "minecraft:soul_sand": 24972,
+    "minecraft:soul_soil": 15398,
+    "minecraft:standing_sign": 1
+   },
+   "blockStates": 27,
+   "secondLayer": {},
+   "blockEntities": {
+    "Chest": 1,
+    "Sign": 1
+   },
+   "entities": {},
+   "chunkTags": {
+    "118 LegacyVersion": 49,
+    "43 Data3D": 49,
+    "44 Version": 49,
+    "47 SubChunkPrefix": 784,
+    "49 BlockEntity": 49,
+    "61 MetaDataHash": 49,
+    "64 BlendingData": 49
+   }
+  },
+  "the_end": {
+   "chunks": 49,
+   "subChunks": 784,
+   "subChunkVersions": {
+    "9": 784
+   },
+   "blocks": {
+    "minecraft:air": 2648566,
+    "minecraft:bedrock": 10,
+    "minecraft:chest": 1,
+    "minecraft:end_stone": 521774,
+    "minecraft:fire": 10,
+    "minecraft:iron_bars": 146,
+    "minecraft:obsidian": 40756,
+    "minecraft:standing_sign": 1
+   },
+   "blockStates": 18,
+   "secondLayer": {},
+   "blockEntities": {
+    "Chest": 1,
+    "Sign": 1
+   },
+   "entities": {
+    "minecraft:painting": 1
+   },
+   "chunkTags": {
+    "118 LegacyVersion": 49,
+    "43 Data3D": 49,
+    "44 Version": 49,
+    "47 SubChunkPrefix": 784,
+    "49 BlockEntity": 49,
+    "61 MetaDataHash": 49,
+    "64 BlendingData": 49
+   }
+  }
+ }
+}

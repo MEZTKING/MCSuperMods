@@ -1,0 +1,28 @@
+Failed to parse converter settings.
+java.lang.RuntimeException: com.google.gson.JsonSyntaxException: java.io.EOFException: End of input at line 1 column 21 path $.enableCompact
+	at com.hivemc.chunker.cli.CLI.run(CLI.java:363)
+	at picocli.CommandLine.executeUserObject(CommandLine.java:2045)
+	at picocli.CommandLine.access$1500(CommandLine.java:148)
+	at picocli.CommandLine$RunLast.executeUserObjectOfLastSubcommandWithSameParent(CommandLine.java:2469)
+	at picocli.CommandLine$RunLast.handle(CommandLine.java:2461)
+	at picocli.CommandLine$RunLast.handle(CommandLine.java:2423)
+	at picocli.CommandLine$AbstractParseResultHandler.execute(CommandLine.java:2277)
+	at picocli.CommandLine$RunLast.execute(CommandLine.java:2425)
+	at picocli.CommandLine.execute(CommandLine.java:2174)
+	at com.hivemc.chunker.cli.CLI.main(CLI.java:147)
+Caused by: com.google.gson.JsonSyntaxException: java.io.EOFException: End of input at line 1 column 21 path $.enableCompact
+	at com.google.gson.Gson.fromJson(Gson.java:1101)
+	at com.google.gson.Gson.fromJson(Gson.java:981)
+	at com.google.gson.Gson.fromJson(Gson.java:891)
+	at com.google.gson.Gson.fromJson(Gson.java:828)
+	at com.hivemc.chunker.cli.CLI.run(CLI.java:340)
+	... 9 more
+Caused by: java.io.EOFException: End of input at line 1 column 21 path $.enableCompact
+	at com.google.gson.stream.JsonReader.nextNonWhitespace(JsonReader.java:1605)
+	at com.google.gson.stream.JsonReader.doPeek(JsonReader.java:604)
+	at com.google.gson.stream.JsonReader.hasNext(JsonReader.java:536)
+	at com.google.gson.internal.bind.JsonElementTypeAdapter.read(JsonElementTypeAdapter.java:95)
+	at com.google.gson.internal.bind.JsonElementTypeAdapter.read(JsonElementTypeAdapter.java:35)
+	at com.google.gson.internal.bind.TypeAdapters$33$1.read(TypeAdapters.java:1060)
+	at com.google.gson.Gson.fromJson(Gson.java:1080)
+	... 13 more

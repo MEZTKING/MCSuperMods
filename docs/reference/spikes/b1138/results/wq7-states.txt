@@ -1,0 +1,124 @@
+== source
+msm_sample_mod:maple_door
+msm_sample_mod:maple_door[facing=north,half=upper,hinge=left,open=false,powered=false]
+msm_sample_mod:maple_log
+msm_sample_mod:maple_log[axis=x]
+msm_sample_mod:maple_stairs
+msm_sample_mod:maple_stairs[facing=east,half=top,shape=straight,waterlogged=false]
+msm_sample_mod:ruby_berries_crop
+msm_sample_mod:ruby_berries_crop[age=7]
+msm_sample_mod:ruby_bricks_slab
+msm_sample_mod:ruby_bricks_slab[type=double,waterlogged=false]
+msm_sample_mod:stripped_maple_log
+== Bedrock and back, no mapping
+msm_sample_mod:maple_door
+msm_sample_mod:maple_door[facing=north,half=upper,hinge=left,open=false,powered=false]
+msm_sample_mod:maple_log
+msm_sample_mod:maple_log[axis=x]
+msm_sample_mod:maple_stairs
+msm_sample_mod:maple_stairs[facing=east,half=top,shape=straight]
+msm_sample_mod:ruby_berries_crop
+msm_sample_mod:ruby_berries_crop[age=7]
+msm_sample_mod:ruby_bricks_slab
+msm_sample_mod:ruby_bricks_slab[type=double]
+msm_sample_mod:stripped_maple_log
+== straight to JAVA_26_3 with maps/named.json
+minecraft:brick_slab[type=bottom,waterlogged=false]
+minecraft:bricks
+minecraft:oak_log[axis=y]
+minecraft:oak_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]
+minecraft:redstone_ore[lit=false]
+== straight to JAVA_26_3 with maps/catchall.json
+minecraft:bricks
+minecraft:glass
+== straight to JAVA_26_3 with maps/star.json (state_list "*")
+minecraft:brick_slab[type=bottom,waterlogged=false]
+minecraft:brick_slab[type=double,waterlogged=false]
+minecraft:bricks
+minecraft:oak_log[axis=x]
+minecraft:oak_log[axis=y]
+minecraft:oak_stairs[facing=east,half=top,shape=straight,waterlogged=false]
+minecraft:oak_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]
+minecraft:wheat[age=0]
+minecraft:wheat[age=7]
+== Bedrock result fab-bedrock
+msm_sample_mod:maple_door
+msm_sample_mod:maple_door[facing=north,half=upper,hinge=left,open=false,powered=false]
+msm_sample_mod:maple_log
+msm_sample_mod:maple_log[axis=x]
+msm_sample_mod:maple_stairs
+msm_sample_mod:maple_stairs[facing=east,half=top,shape=straight]
+msm_sample_mod:ruby_berries_crop
+msm_sample_mod:ruby_berries_crop[age=7]
+msm_sample_mod:ruby_bricks
+msm_sample_mod:ruby_bricks_slab
+msm_sample_mod:ruby_bricks_slab[type=double]
+msm_sample_mod:ruby_bricks_stairs
+msm_sample_mod:ruby_bricks_wall
+msm_sample_mod:stripped_maple_log
+== Bedrock result fab-named
+minecraft:brick_slab[minecraft:vertical_half=bottom]
+minecraft:bricks
+minecraft:oak_log[pillar_axis=y]
+minecraft:oak_stairs[minecraft:corner=none,upside_down_bit=0,weirdo_direction=3]
+msm_sample_mod:maple_door
+msm_sample_mod:maple_door[facing=north,half=upper,hinge=left,open=false,powered=false]
+msm_sample_mod:ruby_berries_crop
+msm_sample_mod:ruby_berries_crop[age=7]
+msm_sample_mod:ruby_bricks_stairs
+msm_sample_mod:ruby_bricks_wall
+msm_sample_mod:stripped_maple_log
+== Bedrock result fab-star
+minecraft:brick_slab[minecraft:vertical_half=bottom,type=double]
+minecraft:brick_slab[minecraft:vertical_half=bottom]
+minecraft:bricks
+minecraft:oak_log[axis=x,pillar_axis=y]
+minecraft:oak_log[pillar_axis=y]
+minecraft:oak_stairs[facing=east,half=top,minecraft:corner=none,shape=straight,upside_down_bit=0,weirdo_direction=3]
+minecraft:oak_stairs[minecraft:corner=none,upside_down_bit=0,weirdo_direction=3]
+minecraft:wheat[age=7,growth=0]
+minecraft:wheat[growth=0]
+msm_sample_mod:maple_door
+msm_sample_mod:maple_door[facing=north,half=upper,hinge=left,open=false,powered=false]
+msm_sample_mod:ruby_bricks_stairs
+msm_sample_mod:ruby_bricks_wall
+msm_sample_mod:stripped_maple_log
+== Bedrock result fab-bedrockwords
+minecraft:brick_block
+minecraft:oak_log[pillar_axis=x]
+minecraft:oak_log[pillar_axis=y]
+minecraft:oak_stairs[minecraft:corner=none,upside_down_bit=0,weirdo_direction=3]
+minecraft:oak_stairs[minecraft:corner=none,upside_down_bit=1,weirdo_direction=0]
+msm_sample_mod:maple_door
+msm_sample_mod:maple_door[facing=north,half=upper,hinge=left,open=false,powered=false]
+msm_sample_mod:ruby_berries_crop
+msm_sample_mod:ruby_berries_crop[age=7]
+msm_sample_mod:ruby_bricks_slab
+msm_sample_mod:ruby_bricks_slab[type=double]
+msm_sample_mod:ruby_bricks_stairs
+msm_sample_mod:ruby_bricks_wall
+msm_sample_mod:stripped_maple_log
+== fab-bedrockwords converted back to JAVA_26_3
+minecraft:bricks
+minecraft:oak_log[axis=x]
+minecraft:oak_log[axis=y]
+minecraft:oak_stairs[facing=east,half=top,shape=straight,waterlogged=false]
+minecraft:oak_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]
+msm_sample_mod:ruby_bricks_slab
+msm_sample_mod:ruby_bricks_slab[type=double]
+msm_sample_mod:ruby_bricks_stairs
+msm_sample_mod:ruby_bricks_wall
+msm_sample_mod:stripped_maple_log
+== two passes: maps/star.json to JAVA_26_3, then that result to BEDROCK_R26_60
+minecraft:brick_block
+minecraft:brick_double_slab[minecraft:vertical_half=bottom]
+minecraft:brick_slab[minecraft:vertical_half=bottom]
+minecraft:oak_log[pillar_axis=x]
+minecraft:oak_log[pillar_axis=y]
+minecraft:oak_stairs[minecraft:corner=none,upside_down_bit=0,weirdo_direction=3]
+minecraft:oak_stairs[minecraft:corner=none,upside_down_bit=1,weirdo_direction=0]
+minecraft:wheat[growth=0]
+minecraft:wheat[growth=7]
+msm_sample_mod:ruby_bricks_stairs
+msm_sample_mod:ruby_bricks_wall
+msm_sample_mod:stripped_maple_log

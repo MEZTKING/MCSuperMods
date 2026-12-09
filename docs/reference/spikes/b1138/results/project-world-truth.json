@@ -1,0 +1,318 @@
+{
+ "runtime": [
+  "\t   \\-- msm_runtime 1.5.25+mc26.3",
+  "[msm_runtime] registered 0 particle type(s)",
+  "[msm_runtime] registered 3 potion(s)",
+  "[msm_runtime] registered 0 portal block(s)",
+  "[msm_runtime] registered blocks by type: block 13, pillar 4, slab 2, stairs 2, wall 1, fence 1, fence_gate 1, door 1, trapdoor 1, button 1, pressure_plate 1, crop 1, sapling 1, leaves 1",
+  "[msm_runtime] registered 0 block entity type(s) and 0 machine recipe type(s)",
+  "[msm_runtime] registered 2 biome addition(s) and 1 loot addition(s)",
+  "[msm_runtime] registered 0 screen(s)",
+  "[msm_runtime] registered 31 block(s) and 48 item(s) from 57 definition file(s); 0 error(s), 0 warning(s)",
+  "[msm_runtime] registered 0 entity type(s) and 2 mob effect(s)",
+  "[msm_runtime] registered 2 sound event(s)",
+  "[msm_runtime] registered 0 vehicle type(s)",
+  "[msm_runtime] registered 0 key bind(s)",
+  "[msm_runtime] registered 0 HUD element(s)",
+  "[msm_runtime] registered 0 command(s)",
+  "[msm_runtime] registered 0 creative tab(s)",
+  "[msm_runtime] registered 0 fluid(s)",
+  "[msm_runtime] registered 0 villager profession(s)",
+  "[msm_runtime] registered 0 fluid cauldron(s) and 0 fluid bottle(s)",
+  "[msm_runtime] registered 0 villager type(s)",
+  "[msm_runtime] registered 0 boat type(s)",
+  "[msm_runtime] registered 0 game rule(s)",
+  "[msm_runtime] registered 0 statistic(s)",
+  "[msm_runtime] 0 block(s) open a screen of their own",
+  "[msm_runtime] registered 0 display block(s)",
+  "[msm_runtime] registered 0 vanilla block rule(s) from 0 file(s)",
+  "[msm_runtime] loaded 0 script(s); 0 error(s)"
+ ],
+ "blocks": 31,
+ "placedOk": 31,
+ "failed": [],
+ "placed": {
+  "chime_block": {
+   "at": [
+    2,
+    -59,
+    2
+   ],
+   "state": "msm_sample_mod:chime_block",
+   "ok": true
+  },
+  "glow_stone": {
+   "at": [
+    5,
+    -59,
+    2
+   ],
+   "state": "msm_sample_mod:glow_stone",
+   "ok": true
+  },
+  "maple_button": {
+   "at": [
+    8,
+    -59,
+    2
+   ],
+   "state": "msm_sample_mod:maple_button",
+   "ok": true
+  },
+  "maple_door": {
+   "at": [
+    11,
+    -59,
+    2
+   ],
+   "state": "msm_sample_mod:maple_door[half=lower]",
+   "ok": true
+  },
+  "maple_fence": {
+   "at": [
+    14,
+    -59,
+    2
+   ],
+   "state": "msm_sample_mod:maple_fence",
+   "ok": true
+  },
+  "maple_fence_gate": {
+   "at": [
+    17,
+    -59,
+    2
+   ],
+   "state": "msm_sample_mod:maple_fence_gate",
+   "ok": true
+  },
+  "maple_leaves": {
+   "at": [
+    20,
+    -59,
+    2
+   ],
+   "state": "msm_sample_mod:maple_leaves",
+   "ok": true
+  },
+  "maple_log": {
+   "at": [
+    23,
+    -59,
+    2
+   ],
+   "state": "msm_sample_mod:maple_log",
+   "ok": true
+  },
+  "maple_planks": {
+   "at": [
+    26,
+    -59,
+    2
+   ],
+   "state": "msm_sample_mod:maple_planks",
+   "ok": true
+  },
+  "maple_pressure_plate": {
+   "at": [
+    29,
+    -59,
+    2
+   ],
+   "state": "msm_sample_mod:maple_pressure_plate",
+   "ok": true
+  },
+  "maple_sapling": {
+   "at": [
+    32,
+    -59,
+    2
+   ],
+   "state": "msm_sample_mod:maple_sapling",
+   "ok": true
+  },
+  "maple_slab": {
+   "at": [
+    35,
+    -59,
+    2
+   ],
+   "state": "msm_sample_mod:maple_slab",
+   "ok": true
+  },
+  "maple_stairs": {
+   "at": [
+    2,
+    -59,
+    5
+   ],
+   "state": "msm_sample_mod:maple_stairs",
+   "ok": true
+  },
+  "maple_trapdoor": {
+   "at": [
+    5,
+    -59,
+    5
+   ],
+   "state": "msm_sample_mod:maple_trapdoor",
+   "ok": true
+  },
+  "maple_wood": {
+   "at": [
+    8,
+    -59,
+    5
+   ],
+   "state": "msm_sample_mod:maple_wood",
+   "ok": true
+  },
+  "ruby_beacon": {
+   "at": [
+    11,
+    -59,
+    5
+   ],
+   "state": "msm_sample_mod:ruby_beacon",
+   "ok": true
+  },
+  "ruby_berries_crop": {
+   "at": [
+    14,
+    -59,
+    5
+   ],
+   "state": "msm_sample_mod:ruby_berries_crop",
+   "ok": true
+  },
+  "ruby_bloom": {
+   "at": [
+    17,
+    -59,
+    5
+   ],
+   "state": "msm_sample_mod:ruby_bloom",
+   "ok": true
+  },
+  "ruby_bricks": {
+   "at": [
+    20,
+    -59,
+    5
+   ],
+   "state": "msm_sample_mod:ruby_bricks",
+   "ok": true
+  },
+  "ruby_bricks_slab": {
+   "at": [
+    23,
+    -59,
+    5
+   ],
+   "state": "msm_sample_mod:ruby_bricks_slab",
+   "ok": true
+  },
+  "ruby_bricks_stairs": {
+   "at": [
+    26,
+    -59,
+    5
+   ],
+   "state": "msm_sample_mod:ruby_bricks_stairs",
+   "ok": true
+  },
+  "ruby_bricks_wall": {
+   "at": [
+    29,
+    -59,
+    5
+   ],
+   "state": "msm_sample_mod:ruby_bricks_wall",
+   "ok": true
+  },
+  "ruby_cache": {
+   "at": [
+    32,
+    -59,
+    5
+   ],
+   "state": "msm_sample_mod:ruby_cache",
+   "ok": true
+  },
+  "ruby_glass": {
+   "at": [
+    35,
+    -59,
+    5
+   ],
+   "state": "msm_sample_mod:ruby_glass",
+   "ok": true
+  },
+  "ruby_mist": {
+   "at": [
+    2,
+    -59,
+    8
+   ],
+   "state": "msm_sample_mod:ruby_mist",
+   "ok": true
+  },
+  "ruby_ore": {
+   "at": [
+    5,
+    -59,
+    8
+   ],
+   "state": "msm_sample_mod:ruby_ore",
+   "ok": true
+  },
+  "ruby_slab": {
+   "at": [
+    8,
+    -59,
+    8
+   ],
+   "state": "msm_sample_mod:ruby_slab",
+   "ok": true
+  },
+  "ruby_spring": {
+   "at": [
+    11,
+    -59,
+    8
+   ],
+   "state": "msm_sample_mod:ruby_spring",
+   "ok": true
+  },
+  "ruby_sprout": {
+   "at": [
+    14,
+    -59,
+    8
+   ],
+   "state": "msm_sample_mod:ruby_sprout",
+   "ok": true
+  },
+  "stripped_maple_log": {
+   "at": [
+    17,
+    -59,
+    8
+   ],
+   "state": "msm_sample_mod:stripped_maple_log",
+   "ok": true
+  },
+  "stripped_maple_wood": {
+   "at": [
+    20,
+    -59,
+    8
+   ],
+   "state": "msm_sample_mod:stripped_maple_wood",
+   "ok": true
+  }
+ },
+ "chest": [
+  "2, -59, 30 has the following block data: {components: {}, x: 2, y: -59, Items: [{count: 16, Slot: 0b, id: \"msm_sample_mod:ruby\"}, {count: 1, Slot: 1b, id: \"msm_sample_mod:ruby_pickaxe\"}, {count: 32, Slot: 2b, id: \"msm_sample_mod:ruby_bricks\"}, {count: 5, Slot: 3b, id: \"minecraft:diamond\"}, {components: {\"minecraft:container\": [{item: {count: 3, id: \"msm_sample_mod:ruby_apple\"}, slot: 0}]}, count: 1, Slot: 4b, id: \"minecraft:shulker_box\"}], z: 30, id: \"minecraft:chest\"}"
+ ]
+}

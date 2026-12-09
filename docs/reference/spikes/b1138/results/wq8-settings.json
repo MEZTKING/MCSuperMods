@@ -1,0 +1,271 @@
+{
+ "note": "the exhibit world (26.3, with singleplayer_uuid set) to BEDROCK_R26_60; each run compared with the default run",
+ "default": {
+  "run": "a263sp-bedrock",
+  "totals": {
+   "chunks": 827,
+   "blockEntities": 114,
+   "entities": 5,
+   "players": 1,
+   "maps": 1
+  },
+  "chunksByDimension": {
+   "overworld": 729,
+   "the_nether": 49,
+   "the_end": 49
+  },
+  "airBlocksCounted": 53373379,
+  "outMb": 4,
+  "playerInventoryStacks": 10
+ },
+ "converterSettings": [
+  {
+   "run": "c-nomaps",
+   "setting": {
+    "mapConversion": false
+   },
+   "totals": {
+    "chunks": 827,
+    "blockEntities": 114,
+    "entities": 5,
+    "players": 1,
+    "maps": 0
+   },
+   "chunksByDimension": {
+    "overworld": 729,
+    "the_nether": 49,
+    "the_end": 49
+   },
+   "airBlocksCounted": 53373379,
+   "outMb": 4,
+   "blockEntityFieldsThatDifferFromTheDefaultRun": {
+    "Chest.Items": 1,
+    "ItemFrame.Item": 1
+   },
+   "playerInventoryStacks": 10
+  },
+  {
+   "run": "c-noloot",
+   "setting": {
+    "lootTableConversion": false
+   },
+   "totals": {
+    "chunks": 827,
+    "blockEntities": 114,
+    "entities": 5,
+    "players": 1,
+    "maps": 1
+   },
+   "chunksByDimension": {
+    "overworld": 729,
+    "the_nether": 49,
+    "the_end": 49
+   },
+   "airBlocksCounted": 53373379,
+   "outMb": 4,
+   "blockEntityFieldsThatDifferFromTheDefaultRun": {
+    "Chest.LootTable": 19
+   },
+   "playerInventoryStacks": 10
+  },
+  {
+   "run": "c-noitems",
+   "setting": {
+    "itemConversion": false
+   },
+   "totals": {
+    "chunks": 827,
+    "blockEntities": 114,
+    "entities": 5,
+    "players": 1,
+    "maps": 1
+   },
+   "chunksByDimension": {
+    "overworld": 729,
+    "the_nether": 49,
+    "the_end": 49
+   },
+   "airBlocksCounted": 53373379,
+   "outMb": 4,
+   "blockEntityFieldsThatDifferFromTheDefaultRun": {
+    "Chest.Items": 8,
+    "Barrel.Items": 1,
+    "DecoratedPot.sherds": 1,
+    "DecoratedPot.item": 1,
+    "ShulkerBox.Items": 2,
+    "Furnace.Items": 1,
+    "BlastFurnace.Items": 1,
+    "Smoker.Items": 1,
+    "BrewingStand.Items": 1,
+    "ItemFrame.Item": 4,
+    "GlowItemFrame.Item": 1,
+    "Dropper.Items": 1,
+    "Crafter.Items": 1,
+    "Lectern.hasBook": 1,
+    "Lectern.book": 1,
+    "Lectern.totalPages": 1,
+    "Jukebox.RecordItem": 1,
+    "Campfire.Item1": 1,
+    "Campfire.Item2": 1,
+    "Hopper.Items": 1,
+    "Dispenser.Items": 1,
+    "BrushableBlock.item": 1,
+    "Shelf.Items": 1,
+    "ChiseledBookshelf.Items": 1
+   },
+   "playerInventoryStacks": 0
+  },
+  {
+   "run": "c-noconn",
+   "setting": {
+    "blockConnections": false
+   },
+   "totals": {
+    "chunks": 827,
+    "blockEntities": 114,
+    "entities": 5,
+    "players": 1,
+    "maps": 1
+   },
+   "chunksByDimension": {
+    "overworld": 729,
+    "the_nether": 49,
+    "the_end": 49
+   },
+   "airBlocksCounted": 53373379,
+   "outMb": 4,
+   "blockEntityFieldsThatDifferFromTheDefaultRun": {},
+   "playerInventoryStacks": 10
+  },
+  {
+   "run": "c-nocompact",
+   "setting": {
+    "enableCompact": false
+   },
+   "totals": {
+    "chunks": 827,
+    "blockEntities": 114,
+    "entities": 5,
+    "players": 1,
+    "maps": 1
+   },
+   "chunksByDimension": {
+    "overworld": 729,
+    "the_nether": 49,
+    "the_end": 49
+   },
+   "airBlocksCounted": 53373379,
+   "outMb": 35,
+   "blockEntityFieldsThatDifferFromTheDefaultRun": {},
+   "playerInventoryStacks": 10
+  },
+  {
+   "run": "c-discard",
+   "setting": {
+    "discardEmptyChunks": true
+   },
+   "totals": {
+    "chunks": 827,
+    "blockEntities": 114,
+    "entities": 5,
+    "players": 1,
+    "maps": 1
+   },
+   "chunksByDimension": {
+    "overworld": 729,
+    "the_nether": 49,
+    "the_end": 49
+   },
+   "airBlocksCounted": 5233091,
+   "outMb": 4,
+   "blockEntityFieldsThatDifferFromTheDefaultRun": {},
+   "playerInventoryStacks": 10
+  }
+ ],
+ "pruning": [
+  {
+   "run": "c-prune-in",
+   "setting": {
+    "configs": {
+     "minecraft:overworld": {
+      "include": true,
+      "regions": [
+       {
+        "minChunkX": 0,
+        "minChunkZ": 0,
+        "maxChunkX": 3,
+        "maxChunkZ": 7
+       }
+      ]
+     }
+    }
+   },
+   "totals": {
+    "chunks": 130,
+    "blockEntities": 77,
+    "entities": 5,
+    "players": 1,
+    "maps": 1
+   },
+   "chunksByDimension": {
+    "overworld": 32,
+    "the_nether": 49,
+    "the_end": 49
+   },
+   "airBlocksCounted": 6722654,
+   "outMb": 1,
+   "blockEntityFieldsThatDifferFromTheDefaultRun": {},
+   "playerInventoryStacks": 10
+  },
+  {
+   "run": "c-prune-out",
+   "setting": {
+    "configs": {
+     "minecraft:overworld": {
+      "include": false,
+      "regions": [
+       {
+        "minChunkX": 0,
+        "minChunkZ": 0,
+        "maxChunkX": 3,
+        "maxChunkZ": 7
+       }
+      ]
+     },
+     "minecraft:the_nether": {
+      "include": true,
+      "regions": []
+     }
+    }
+   },
+   "format": "JAVA_26_3",
+   "chunksByDimension": {
+    "overworld": 697,
+    "the_end": 49,
+    "the_nether": 49
+   }
+  }
+ ],
+ "badSetting": {
+  "run": "c-bad",
+  "setting": "{\"enableCompact\":\"x\"  (broken JSON)",
+  "wall_seconds": 1.6,
+  "peak_rss_mb": 83,
+  "exit": 1,
+  "log_lines": 28,
+  "progress_lines": 0,
+  "out_mb": 1,
+  "firstLine": "Failed to parse converter settings."
+ },
+ "dbFilesWithoutCompaction": [
+  "000003.log",
+  "CURRENT",
+  "MANIFEST-000002"
+ ],
+ "dbFilesDefault": [
+  "000005.ldb",
+  "000007.log",
+  "CURRENT",
+  "MANIFEST-000006"
+ ]
+}

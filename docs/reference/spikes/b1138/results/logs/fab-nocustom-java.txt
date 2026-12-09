@@ -1,0 +1,48 @@
+Converting from Java 26.3.0 to Java 26.3.0
+0.00%
+67.07%
+Missing block mapping for {id:"msm_sample_mod:maple_sapling"}
+Missing block mapping for {id:"msm_sample_mod:maple_slab"}
+Missing block mapping for {id:"msm_sample_mod:ruby_cache"}
+Missing block mapping for {id:"msm_sample_mod:ruby_glass"}
+71.45%
+Missing block mapping for {id:"msm_sample_mod:maple_fence_gate"}
+Missing block mapping for {id:"msm_sample_mod:maple_leaves"}
+Missing block mapping for {id:"msm_sample_mod:maple_log"}
+Missing block mapping for {id:"msm_sample_mod:maple_planks"}
+Missing block mapping for {id:"msm_sample_mod:maple_pressure_plate"}
+Missing block mapping for {id:"msm_sample_mod:ruby_bloom"}
+Missing block mapping for {id:"msm_sample_mod:ruby_bricks"}
+Missing block mapping for {id:"msm_sample_mod:ruby_bricks_slab"}
+Missing block mapping for {id:"msm_sample_mod:ruby_bricks_stairs"}
+Missing block mapping for {id:"msm_sample_mod:ruby_bricks_wall"}
+Missing block mapping for {id:"msm_sample_mod:stripped_maple_log"}
+Missing block mapping for {id:"msm_sample_mod:stripped_maple_wood"}
+Missing block mapping for {id:"msm_sample_mod:maple_stairs",properties:{waterlogged:"false",half:"top",shape:"straight",facing:"east"}}
+Missing block mapping for {id:"msm_sample_mod:maple_log",properties:{axis:"x"}}
+Missing block mapping for {id:"msm_sample_mod:ruby_bricks_slab",properties:{waterlogged:"false",type:"double"}}
+Missing block mapping for {id:"msm_sample_mod:ruby_berries_crop",properties:{age:"7"}}
+Missing block mapping for msm_sample_mod:ruby[data=0]
+Missing block mapping for msm_sample_mod:ruby_pickaxe[data=0]
+Missing block mapping for msm_sample_mod:ruby_bricks[data=0]
+Missing block mapping for msm_sample_mod:ruby_apple[data=0]
+77.32%
+Missing block mapping for {id:"msm_sample_mod:chime_block"}
+Missing block mapping for {id:"msm_sample_mod:glow_stone"}
+Missing block mapping for {id:"msm_sample_mod:maple_button"}
+Missing block mapping for {id:"msm_sample_mod:maple_door"}
+Missing block mapping for {id:"msm_sample_mod:maple_fence"}
+Missing block mapping for {id:"msm_sample_mod:maple_stairs"}
+Missing block mapping for {id:"msm_sample_mod:maple_trapdoor"}
+Missing block mapping for {id:"msm_sample_mod:maple_wood"}
+Missing block mapping for {id:"msm_sample_mod:ruby_beacon"}
+Missing block mapping for {id:"msm_sample_mod:ruby_berries_crop"}
+Missing block mapping for {id:"msm_sample_mod:ruby_mist"}
+Missing block mapping for {id:"msm_sample_mod:ruby_ore"}
+Missing block mapping for {id:"msm_sample_mod:ruby_slab"}
+Missing block mapping for {id:"msm_sample_mod:ruby_spring"}
+Missing block mapping for {id:"msm_sample_mod:ruby_sprout"}
+Missing block mapping for {id:"msm_sample_mod:maple_door",properties:{hinge:"left",half:"upper",powered:"false",facing:"north",open:"false"}}
+83.61%
+100.00%
+Conversion complete! Took 0h 0m 0s 729ms

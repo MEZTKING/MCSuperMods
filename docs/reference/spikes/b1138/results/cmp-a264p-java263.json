@@ -1,0 +1,2255 @@
+{
+ "source": "a264p",
+ "result": "out/a264p-java263",
+ "layoutOfResult": "26.x (dimensions/minecraft/<dimension>/)",
+ "level": {
+  "source": {
+   "keys": [
+    "DataPacks",
+    "DataVersion",
+    "GameType",
+    "LastPlayed",
+    "LevelName",
+    "ServerBrands",
+    "Time",
+    "Version",
+    "WasModded",
+    "allowCommands",
+    "difficulty_settings",
+    "initialized",
+    "spawn",
+    "version",
+    "version_history"
+   ],
+   "LevelName": "world",
+   "DataVersion": 5127,
+   "Version": {
+    "Snapshot": 1,
+    "Series": "main",
+    "Id": 5127,
+    "Name": "26.4 Snapshot 7"
+   },
+   "spawn": {
+    "pos": [
+     0,
+     71,
+     0
+    ],
+    "pitch": 0,
+    "dimension": "minecraft:overworld",
+    "yaw": 0
+   },
+   "GameType": 0,
+   "difficulty": {
+    "difficulty": "easy",
+    "hardcore": 0,
+    "locked": 0
+   },
+   "Time": 984,
+   "hasPlayer": false
+  },
+  "result": {
+   "keys": [
+    "DataVersion",
+    "GameType",
+    "LastPlayed",
+    "LevelName",
+    "Time",
+    "Version",
+    "allowCommands",
+    "difficulty_settings",
+    "initialized",
+    "spawn",
+    "version"
+   ],
+   "LevelName": "world",
+   "DataVersion": 5017,
+   "Version": {
+    "Id": 5017,
+    "Name": "26.3.0",
+    "Snapshot": 0
+   },
+   "spawn": {
+    "pos": [
+     0,
+     71,
+     0
+    ],
+    "pitch": 0,
+    "yaw": 0,
+    "dimension": "minecraft:overworld"
+   },
+   "GameType": 0,
+   "difficulty": {
+    "difficulty": "easy",
+    "locked": 0,
+    "hardcore": 0
+   },
+   "Time": 984,
+   "hasPlayer": false
+  }
+ },
+ "totals": {
+  "source": {
+   "chunks": 827,
+   "fullChunks": 827,
+   "blockEntities": 100,
+   "entities": 405,
+   "players": 1,
+   "maps": 1
+  },
+  "result": {
+   "chunks": 827,
+   "fullChunks": 827,
+   "blockEntities": 99,
+   "entities": 11,
+   "players": 0,
+   "maps": 1
+  }
+ },
+ "byDimension": {
+  "overworld": {
+   "chunks": {
+    "sourceAll": 729,
+    "sourceFinished": 729,
+    "result": 729,
+    "resultStatuses": {
+     "full": 729
+    },
+    "resultDataVersions": {
+     "5017": 729
+    }
+   },
+   "blocks": {
+    "kinds": 193,
+    "kindsSame": 167,
+    "totalSource": 71663616,
+    "totalResult": 71663616,
+    "lost": {
+     "minecraft:brittle_ice": 1,
+     "minecraft:calcite_pillar": 1,
+     "minecraft:calcite_slab": 1,
+     "minecraft:calcite_stairs": 1,
+     "minecraft:calcite_wall": 1,
+     "minecraft:chiseled_packed_ice": 1,
+     "minecraft:chiseled_soulshale": 1,
+     "minecraft:ice_crystal": 1,
+     "minecraft:icicle": 1,
+     "minecraft:packed_ice_brick_slab": 1,
+     "minecraft:packed_ice_brick_stairs": 1,
+     "minecraft:packed_ice_brick_wall": 1,
+     "minecraft:packed_ice_bricks": 1,
+     "minecraft:polished_calcite": 1,
+     "minecraft:polished_calcite_brick_slab": 1,
+     "minecraft:polished_calcite_brick_stairs": 1,
+     "minecraft:polished_calcite_brick_wall": 1,
+     "minecraft:polished_calcite_bricks": 1,
+     "minecraft:polished_calcite_slab": 1,
+     "minecraft:polished_calcite_stairs": 1,
+     "minecraft:polished_calcite_wall": 1,
+     "minecraft:snow_brick_slab": 1,
+     "minecraft:snow_brick_stairs": 1,
+     "minecraft:snow_brick_wall": 1,
+     "minecraft:snow_bricks": 1
+    },
+    "gained": {},
+    "changed": {
+     "minecraft:air": [
+      48693184,
+      48693209
+     ]
+    }
+   },
+   "biomes": {
+    "kinds": 4,
+    "kindsSame": 0,
+    "totalSource": 1119744,
+    "totalResult": 1119744,
+    "lost": {},
+    "gained": {},
+    "changed": {
+     "minecraft:desert": [
+      1000929.5625,
+      996480
+     ],
+     "minecraft:dripstone_caves": [
+      36120.625,
+      39232
+     ],
+     "minecraft:lush_caves": [
+      1808.328125,
+      2304
+     ],
+     "minecraft:river": [
+      80885.484375,
+      81728
+     ]
+    }
+   },
+   "blockEntities": {
+    "kinds": 46,
+    "kindsSame": 45,
+    "totalSource": 96,
+    "totalResult": 95,
+    "lost": {
+     "minecraft:test_block": 1
+    },
+    "gained": {},
+    "changed": {}
+   },
+   "entities": {
+    "kinds": 156,
+    "kindsSame": 3,
+    "totalSource": 394,
+    "totalResult": 10,
+    "lost": {
+     "minecraft:acacia_boat": 1,
+     "minecraft:acacia_chest_boat": 1,
+     "minecraft:allay": 1,
+     "minecraft:area_effect_cloud": 1,
+     "minecraft:armadillo": 1,
+     "minecraft:armor_stand": 1,
+     "minecraft:arrow": 1,
+     "minecraft:axolotl": 1,
+     "minecraft:bamboo_chest_raft": 1,
+     "minecraft:bamboo_raft": 1,
+     "minecraft:bat": 1,
+     "minecraft:bee": 1,
+     "minecraft:birch_boat": 1,
+     "minecraft:birch_chest_boat": 1,
+     "minecraft:blaze": 1,
+     "minecraft:block_display": 1,
+     "minecraft:bogged": 1,
+     "minecraft:breeze": 1,
+     "minecraft:breeze_wind_charge": 1,
+     "minecraft:camel": 6,
+     "minecraft:camel_husk": 1,
+     "minecraft:cat": 1,
+     "minecraft:cave_spider": 1,
+     "minecraft:cherry_boat": 1,
+     "minecraft:cherry_chest_boat": 1,
+     "minecraft:chest_minecart": 17,
+     "minecraft:chicken": 1,
+     "minecraft:cod": 1,
+     "minecraft:command_block_minecart": 1,
+     "minecraft:copper_golem": 1,
+     "minecraft:cow": 1,
+     "minecraft:creaking": 1,
+     "minecraft:creeper": 1,
+     "minecraft:dark_oak_boat": 1,
+     "minecraft:dark_oak_chest_boat": 1,
+     "minecraft:dolphin": 1,
+     "minecraft:donkey": 1,
+     "minecraft:dragon_fireball": 1,
+     "minecraft:drowned": 1,
+     "minecraft:egg": 1,
+     "minecraft:elder_guardian": 1,
+     "minecraft:end_crystal": 1,
+     "minecraft:ender_dragon": 1,
+     "minecraft:ender_pearl": 1,
+     "minecraft:enderman": 2,
+     "minecraft:endermite": 1,
+     "minecraft:evoker": 1,
+     "minecraft:evoker_fangs": 1,
+     "minecraft:experience_bottle": 1,
+     "minecraft:experience_orb": 1,
+     "minecraft:falling_block": 121,
+     "minecraft:fireball": 1,
+     "minecraft:firework_rocket": 1,
+     "minecraft:fox": 1,
+     "minecraft:frog": 1,
+     "minecraft:frostbite": 1,
+     "minecraft:furnace_minecart": 1,
+     "minecraft:ghast": 1,
+     "minecraft:giant": 1,
+     "minecraft:glow_squid": 1,
+     "minecraft:goat": 1,
+     "minecraft:guardian": 1,
+     "minecraft:happy_ghast": 1,
+     "minecraft:hoglin": 1,
+     "minecraft:hopper_minecart": 1,
+     "minecraft:horse": 1,
+     "minecraft:husk": 1,
+     "minecraft:ice_ball": 1,
+     "minecraft:illusioner": 1,
+     "minecraft:interaction": 1,
+     "minecraft:iron_golem": 1,
+     "minecraft:item": 1,
+     "minecraft:item_display": 1,
+     "minecraft:jungle_boat": 1,
+     "minecraft:jungle_chest_boat": 1,
+     "minecraft:lingering_potion": 1,
+     "minecraft:llama": 1,
+     "minecraft:llama_spit": 1,
+     "minecraft:magma_cube": 1,
+     "minecraft:mangrove_boat": 1,
+     "minecraft:mangrove_chest_boat": 1,
+     "minecraft:mannequin": 1,
+     "minecraft:marker": 1,
+     "minecraft:minecart": 1,
+     "minecraft:mooshroom": 1,
+     "minecraft:mule": 1,
+     "minecraft:nautilus": 1,
+     "minecraft:oak_boat": 1,
+     "minecraft:oak_chest_boat": 1,
+     "minecraft:ocelot": 1,
+     "minecraft:pale_oak_boat": 1,
+     "minecraft:pale_oak_chest_boat": 1,
+     "minecraft:panda": 1,
+     "minecraft:parched": 1,
+     "minecraft:parrot": 1,
+     "minecraft:phantom": 1,
+     "minecraft:pig": 1,
+     "minecraft:piglin": 1,
+     "minecraft:piglin_brute": 1,
+     "minecraft:pillager": 1,
+     "minecraft:polar_bear": 1,
+     "minecraft:poplar_boat": 1,
+     "minecraft:poplar_chest_boat": 1,
+     "minecraft:pufferfish": 1,
+     "minecraft:rabbit": 88,
+     "minecraft:ravager": 1,
+     "minecraft:salmon": 1,
+     "minecraft:sheep": 1,
+     "minecraft:shulker": 1,
+     "minecraft:shulker_bullet": 1,
+     "minecraft:silverfish": 1,
+     "minecraft:skeleton": 3,
+     "minecraft:skeleton_horse": 1,
+     "minecraft:slime": 1,
+     "minecraft:small_fireball": 1,
+     "minecraft:sniffer": 1,
+     "minecraft:snow_golem": 1,
+     "minecraft:snowball": 1,
+     "minecraft:spawner_minecart": 1,
+     "minecraft:spectral_arrow": 1,
+     "minecraft:spider": 1,
+     "minecraft:splash_potion": 1,
+     "minecraft:spruce_boat": 1,
+     "minecraft:spruce_chest_boat": 1,
+     "minecraft:squid": 1,
+     "minecraft:stray": 1,
+     "minecraft:strider": 1,
+     "minecraft:sulfur_cube": 1,
+     "minecraft:tadpole": 1,
+     "minecraft:text_display": 1,
+     "minecraft:tnt": 1,
+     "minecraft:tnt_minecart": 1,
+     "minecraft:trader_llama": 1,
+     "minecraft:trident": 1,
+     "minecraft:tropical_fish": 1,
+     "minecraft:turtle": 1,
+     "minecraft:vex": 1,
+     "minecraft:villager": 1,
+     "minecraft:vindicator": 1,
+     "minecraft:wandering_trader": 1,
+     "minecraft:warden": 1,
+     "minecraft:wind_charge": 1,
+     "minecraft:witch": 1,
+     "minecraft:wither": 1,
+     "minecraft:wither_skeleton": 1,
+     "minecraft:wither_skull": 1,
+     "minecraft:wolf": 1,
+     "minecraft:zoglin": 1,
+     "minecraft:zombie": 1,
+     "minecraft:zombie_horse": 1,
+     "minecraft:zombie_nautilus": 1,
+     "minecraft:zombie_villager": 1,
+     "minecraft:zombified_piglin": 1
+    },
+    "gained": {},
+    "changed": {}
+   },
+   "structureStarts": {
+    "source": 2,
+    "result": 0
+   }
+  },
+  "the_end": {
+   "chunks": {
+    "sourceAll": 49,
+    "sourceFinished": 49,
+    "result": 49,
+    "resultStatuses": {
+     "full": 49
+    },
+    "resultDataVersions": {
+     "5017": 49
+    }
+   },
+   "blocks": {
+    "kinds": 8,
+    "kindsSame": 8,
+    "totalSource": 3211264,
+    "totalResult": 3211264,
+    "lost": {},
+    "gained": {},
+    "changed": {}
+   },
+   "biomes": {
+    "kinds": 1,
+    "kindsSame": 1,
+    "totalSource": 50176,
+    "totalResult": 50176,
+    "lost": {},
+    "gained": {},
+    "changed": {}
+   },
+   "blockEntities": {
+    "kinds": 2,
+    "kindsSame": 2,
+    "totalSource": 2,
+    "totalResult": 2,
+    "lost": {},
+    "gained": {},
+    "changed": {}
+   },
+   "entities": {
+    "kinds": 2,
+    "kindsSame": 1,
+    "totalSource": 11,
+    "totalResult": 1,
+    "lost": {
+     "minecraft:end_crystal": 10
+    },
+    "gained": {},
+    "changed": {}
+   },
+   "structureStarts": {
+    "source": 0,
+    "result": 0
+   }
+  },
+  "the_nether": {
+   "chunks": {
+    "sourceAll": 49,
+    "sourceFinished": 49,
+    "result": 49,
+    "resultStatuses": {
+     "full": 49
+    },
+    "resultDataVersions": {
+     "5017": 49
+    }
+   },
+   "blocks": {
+    "kinds": 22,
+    "kindsSame": 22,
+    "totalSource": 3211264,
+    "totalResult": 3211264,
+    "lost": {},
+    "gained": {},
+    "changed": {}
+   },
+   "biomes": {
+    "kinds": 3,
+    "kindsSame": 0,
+    "totalSource": 50176,
+    "totalResult": 50176,
+    "lost": {},
+    "gained": {},
+    "changed": {
+     "minecraft:basalt_deltas": [
+      19877.453125,
+      23808
+     ],
+     "minecraft:nether_wastes": [
+      5817.125,
+      6912
+     ],
+     "minecraft:soul_sand_valley": [
+      24481.421875,
+      19456
+     ]
+    }
+   },
+   "blockEntities": {
+    "kinds": 2,
+    "kindsSame": 2,
+    "totalSource": 2,
+    "totalResult": 2,
+    "lost": {},
+    "gained": {},
+    "changed": {}
+   },
+   "entities": {
+    "kinds": 0,
+    "kindsSame": 0,
+    "totalSource": 0,
+    "totalResult": 0,
+    "lost": {},
+    "gained": {},
+    "changed": {}
+   },
+   "structureStarts": {
+    "source": 1,
+    "result": 0
+   }
+  }
+ },
+ "blockEntitiesOneByOne": {
+  "source": 100,
+  "cameBack": 99,
+  "withItems": 27,
+  "itemsTheSame": 25,
+  "appearedOnlyInResult": []
+ },
+ "exhibits": [
+  {
+   "at": "overworld 2 201 8",
+   "label": "dragon wall head",
+   "id": "minecraft:skull",
+   "back": "minecraft:skull",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 5 201 5",
+   "label": "trial spawner",
+   "id": "minecraft:trial_spawner",
+   "back": "minecraft:trial_spawner",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 8 201 5",
+   "label": "vault",
+   "id": "minecraft:vault",
+   "back": "minecraft:vault",
+   "itemsSource": [
+    "trial_key x1"
+   ],
+   "itemsBack": [],
+   "lostPaths": [
+    "server_data.state_updating_resumes_at",
+    "config.key_item.count",
+    "config.key_item.id"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 2 201 11",
+   "label": "copper golem statue",
+   "id": "minecraft:copper_golem_statue",
+   "back": "minecraft:copper_golem_statue",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 11 201 2",
+   "label": "trapped chest",
+   "id": "minecraft:trapped_chest",
+   "back": "minecraft:trapped_chest",
+   "itemsSource": [
+    "redstone x5"
+   ],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 5 201 11",
+   "label": "creaking heart",
+   "id": "minecraft:creaking_heart",
+   "back": "minecraft:creaking_heart",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 11 201 5",
+   "label": "bee nest with bees",
+   "id": "minecraft:beehive",
+   "back": "minecraft:beehive",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "bees[0].ticks_in_hive",
+    "bees[0].entity_data.id",
+    "bees[0].min_ticks_in_hive",
+    "bees[1].ticks_in_hive",
+    "bees[1].entity_data.id",
+    "bees[1].min_ticks_in_hive"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 14 201 2",
+   "label": "chest with a loot table",
+   "id": "minecraft:chest",
+   "back": "minecraft:chest",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "LootTableSeed"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 11 201 8",
+   "label": "bell",
+   "id": "minecraft:bell",
+   "back": "minecraft:bell",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 14 201 5",
+   "label": "beehive",
+   "id": "minecraft:beehive",
+   "back": "minecraft:beehive",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 8 201 11",
+   "label": "test block",
+   "id": "minecraft:test_block",
+   "back": null,
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "mode",
+    "powered",
+    "id",
+    "message"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 14 201 8",
+   "label": "enchanting table",
+   "id": "minecraft:enchanting_table",
+   "back": "minecraft:enchanting_table",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "CustomName"
+   ],
+   "changedPaths": [],
+   "newPaths": [
+    "CustomName.text"
+   ]
+  },
+  {
+   "at": "overworld 11 201 11",
+   "label": "potent sulfur",
+   "id": "minecraft:potent_sulfur",
+   "back": "minecraft:potent_sulfur",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "countdown"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 2 201 2",
+   "label": "chest, 27 kinds of item",
+   "id": "minecraft:chest",
+   "back": "minecraft:chest",
+   "itemsSource": [
+    "axolotl_bucket x1",
+    "bundle x1 {bundle_contents}",
+    "compass x1 {lodestone_tracker}",
+    "cow_spawn_egg x1",
+    "crossbow x1 {charged_projectiles}",
+    "diamond x3 {custom_data,lore}",
+    "diamond_sword x1 {custom_name,damage,enchantments}",
+    "elytra x1 {damage}",
+    "emerald x5",
+    "enchanted_book x1 {stored_enchantments}",
+    "filled_map x1 {map_id}",
+    "firework_rocket x8 {fireworks}",
+    "goat_horn x1",
+    "golden_apple x7",
+    "leather_chestplate x1 {dyed_color}",
+    "music_disc_cat x1",
+    "netherite_chestplate x1 {trim}",
+    "player_head x1",
+    "potion x1 {potion_contents}",
+    "red_shulker_box x1 {container}",
+    "shield x1 {base_color}",
+    "stick x3",
+    "stone x64",
+    "string x2",
+    "suspicious_stew x1 {suspicious_stew_effects}",
+    "tipped_arrow x16 {potion_contents}",
+    "totem_of_undying x1",
+    "white_banner x1 {banner_patterns}",
+    "writable_book x1 {writable_book_content}",
+    "written_book x1 {written_book_content}"
+   ],
+   "itemsBack": [
+    "axolotl_bucket x1",
+    "bundle x1 {bundle_contents}",
+    "compass x1 {lodestone_tracker}",
+    "cow_spawn_egg x1 {entity_data}",
+    "crossbow x1",
+    "diamond x3 {lore}",
+    "diamond_pickaxe x1",
+    "diamond_sword x1 {custom_name,damage,enchantments}",
+    "elytra x1 {damage}",
+    "emerald x5",
+    "enchanted_book x1 {stored_enchantments}",
+    "filled_map x1 {map_id}",
+    "firework_rocket x8 {fireworks}",
+    "goat_horn x1",
+    "golden_apple x7",
+    "leather_chestplate x1 {dyed_color}",
+    "music_disc_cat x1",
+    "netherite_chestplate x1 {trim}",
+    "player_head x1",
+    "potion x1 {potion_contents}",
+    "red_shulker_box x1 {container}",
+    "shield x1 {base_color}",
+    "stick x3",
+    "stone x64",
+    "string x2",
+    "suspicious_stew x1 {suspicious_stew_effects}",
+    "tipped_arrow x16 {potion_contents}",
+    "totem_of_undying x1",
+    "white_banner x1 {banner_patterns}",
+    "writable_book x1 {writable_book_content}",
+    "written_book x1 {written_book_content}"
+   ],
+   "lostPaths": [
+    "Items[1].components.minecraft:custom_name",
+    "Items[3].components.minecraft:written_book_content.pages[0].raw",
+    "Items[3].components.minecraft:written_book_content.pages[1].raw",
+    "Items[17].components.minecraft:charged_projectiles[0].id",
+    "Items[25].components.minecraft:lore[0]",
+    "Items[25].components.minecraft:custom_data.spike"
+   ],
+   "changedPaths": [
+    "Items[13].components.minecraft:dyed_color: 16711680 -> -65536"
+   ],
+   "newPaths": [
+    "Items[1].components.minecraft:custom_name.text",
+    "Items[3].components.minecraft:written_book_content.pages[0].raw.text",
+    "Items[3].components.minecraft:written_book_content.pages[1].raw.text",
+    "Items[5].components.minecraft:container[1].item.count",
+    "Items[7].components.minecraft:fireworks.explosions[0].has_trail",
+    "Items[7].components.minecraft:fireworks.explosions[0].has_twinkle",
+    "Items[19].components.minecraft:entity_data.id",
+    "Items[23].components.minecraft:lodestone_tracker.tracked",
+    "Items[25].components.minecraft:lore[0].text"
+   ]
+  },
+  {
+   "at": "overworld 2 201 5",
+   "label": "spawner (skeleton)",
+   "id": "minecraft:mob_spawner",
+   "back": "minecraft:mob_spawner",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "SpawnPotentials[0].data.entity.id",
+    "SpawnPotentials[0].weight"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 5 201 2",
+   "label": "double chest",
+   "id": "minecraft:chest",
+   "back": "minecraft:chest",
+   "itemsSource": [
+    "iron_ingot x10"
+   ],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 17 201 2",
+   "label": "named chest",
+   "id": "minecraft:chest",
+   "back": "minecraft:chest",
+   "itemsSource": [
+    "apple x3"
+   ],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "CustomName"
+   ],
+   "changedPaths": [],
+   "newPaths": [
+    "CustomName.text"
+   ]
+  },
+  {
+   "at": "overworld 20 201 2",
+   "label": "barrel",
+   "id": "minecraft:barrel",
+   "back": "minecraft:barrel",
+   "itemsSource": [
+    "cod x9",
+    "salmon x4"
+   ],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 17 201 5",
+   "label": "decorated pot",
+   "id": "minecraft:decorated_pot",
+   "back": "minecraft:decorated_pot",
+   "itemsSource": [
+    "emerald x3"
+   ],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 23 201 2",
+   "label": "shulker box",
+   "id": "minecraft:shulker_box",
+   "back": "minecraft:shulker_box",
+   "itemsSource": [
+    "lapis_lazuli x12"
+   ],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 20 201 5",
+   "label": "furnace",
+   "id": "minecraft:furnace",
+   "back": "minecraft:furnace",
+   "itemsSource": [
+    "coal x2",
+    "iron_ingot x6",
+    "raw_iron x4"
+   ],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "speed_multiplier",
+    "cooking_total_time",
+    "RecipesUsed.minecraft:iron_ingot_from_smelting_raw_iron"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 17 201 8",
+   "label": "ender chest",
+   "id": "minecraft:ender_chest",
+   "back": "minecraft:ender_chest",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 26 201 2",
+   "label": "red shulker box",
+   "id": "minecraft:shulker_box",
+   "back": "minecraft:shulker_box",
+   "itemsSource": [
+    "redstone_block x2",
+    "written_book x1 {written_book_content}"
+   ],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "Items[1].components.minecraft:written_book_content.pages[0].raw",
+    "Items[1].components.minecraft:written_book_content.pages[1].raw"
+   ],
+   "changedPaths": [],
+   "newPaths": [
+    "Items[1].components.minecraft:written_book_content.pages[0].raw.text",
+    "Items[1].components.minecraft:written_book_content.pages[1].raw.text"
+   ]
+  },
+  {
+   "at": "overworld 20 201 8",
+   "label": "beacon",
+   "id": "minecraft:beacon",
+   "back": "minecraft:beacon",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "Levels"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 23 201 5",
+   "label": "blast furnace",
+   "id": "minecraft:blast_furnace",
+   "back": "minecraft:blast_furnace",
+   "itemsSource": [
+    "raw_gold x3"
+   ],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "speed_multiplier",
+    "cooking_total_time"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 23 201 8",
+   "label": "conduit",
+   "id": "minecraft:conduit",
+   "back": "minecraft:conduit",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 29 201 2",
+   "label": "sign, both sides",
+   "id": "minecraft:sign",
+   "back": "minecraft:sign",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "back_text.messages[0]",
+    "back_text.messages[1]",
+    "back_text.messages[2]",
+    "back_text.messages[3]",
+    "front_text.messages[0]",
+    "front_text.messages[1]",
+    "front_text.messages[2]",
+    "front_text.messages[3]"
+   ],
+   "changedPaths": [],
+   "newPaths": [
+    "allow_op_features",
+    "front_text.messages[0].text",
+    "front_text.messages[1].text",
+    "front_text.messages[2].text",
+    "front_text.messages[3].text",
+    "back_text.messages[0].text",
+    "back_text.messages[1].text",
+    "back_text.messages[2].text",
+    "back_text.messages[3].text"
+   ]
+  },
+  {
+   "at": "overworld 26 201 5",
+   "label": "smoker",
+   "id": "minecraft:smoker",
+   "back": "minecraft:smoker",
+   "itemsSource": [
+    "beef x3"
+   ],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "speed_multiplier",
+    "cooking_total_time"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 29 201 5",
+   "label": "brewing stand",
+   "id": "minecraft:brewing_stand",
+   "back": "minecraft:brewing_stand",
+   "itemsSource": [
+    "blaze_powder x1",
+    "nether_wart x2",
+    "potion x1 {potion_contents}",
+    "potion x1 {potion_contents}"
+   ],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "speed_multiplier",
+    "total_brew_time"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 29 201 8",
+   "label": "daylight detector",
+   "id": "minecraft:daylight_detector",
+   "back": "minecraft:daylight_detector",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 41 201 2",
+   "label": "named banner",
+   "id": "minecraft:banner",
+   "back": "minecraft:banner",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "CustomName"
+   ],
+   "changedPaths": [],
+   "newPaths": [
+    "CustomName.text"
+   ]
+  },
+  {
+   "at": "overworld 38 201 5",
+   "label": "dropper",
+   "id": "minecraft:dropper",
+   "back": "minecraft:dropper",
+   "itemsSource": [
+    "cobblestone x3"
+   ],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 35 201 8",
+   "label": "jigsaw",
+   "id": "minecraft:jigsaw",
+   "back": "minecraft:jigsaw",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 41 201 5",
+   "label": "crafter",
+   "id": "minecraft:crafter",
+   "back": "minecraft:crafter",
+   "itemsSource": [
+    "oak_planks x4"
+   ],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "triggered"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 44 201 2",
+   "label": "wall banner",
+   "id": "minecraft:banner",
+   "back": "minecraft:banner",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 38 201 8",
+   "label": "end gateway",
+   "id": "minecraft:end_gateway",
+   "back": "minecraft:end_gateway",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "ExactTeleport"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 47 201 2",
+   "label": "lectern with a book",
+   "id": "minecraft:lectern",
+   "back": "minecraft:lectern",
+   "itemsSource": [
+    "written_book x1 {written_book_content}"
+   ],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "Book.components.minecraft:written_book_content.pages[0].raw",
+    "Book.components.minecraft:written_book_content.pages[1].raw",
+    "Book.components.minecraft:written_book_content.pages[2].raw",
+    "Book.components.minecraft:written_book_content.resolved"
+   ],
+   "changedPaths": [],
+   "newPaths": [
+    "Book.components.minecraft:written_book_content.pages[0].raw.text",
+    "Book.components.minecraft:written_book_content.pages[1].raw.text",
+    "Book.components.minecraft:written_book_content.pages[2].raw.text"
+   ]
+  },
+  {
+   "at": "overworld 41 201 8",
+   "label": "end portal",
+   "id": "minecraft:end_portal",
+   "back": "minecraft:end_portal",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 44 201 5",
+   "label": "jukebox with a disc",
+   "id": "minecraft:jukebox",
+   "back": "minecraft:jukebox",
+   "itemsSource": [
+    "music_disc_cat x1"
+   ],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "ticks_since_song_started"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 44 201 8",
+   "label": "sculk sensor",
+   "id": "minecraft:sculk_sensor",
+   "back": "minecraft:sculk_sensor",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 47 201 5",
+   "label": "campfire with food",
+   "id": "minecraft:campfire",
+   "back": "minecraft:campfire",
+   "itemsSource": [
+    "beef x1",
+    "porkchop x1"
+   ],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "CookingTotalTimes[0]",
+    "CookingTotalTimes[1]",
+    "CookingTotalTimes[2]",
+    "CookingTotalTimes[3]"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 47 201 8",
+   "label": "calibrated sculk sensor",
+   "id": "minecraft:calibrated_sculk_sensor",
+   "back": "minecraft:calibrated_sculk_sensor",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [
+    "last_vibration_frequency: 10 -> 0"
+   ],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 32 201 2",
+   "label": "wall sign",
+   "id": "minecraft:sign",
+   "back": "minecraft:sign",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "back_text.messages[0]",
+    "back_text.messages[1]",
+    "back_text.messages[2]",
+    "back_text.messages[3]",
+    "front_text.messages[0]",
+    "front_text.messages[1]",
+    "front_text.messages[2]",
+    "front_text.messages[3]"
+   ],
+   "changedPaths": [],
+   "newPaths": [
+    "allow_op_features",
+    "front_text.messages[0].text",
+    "front_text.messages[1].text",
+    "front_text.messages[2].text",
+    "front_text.messages[3].text",
+    "back_text.messages[0].text",
+    "back_text.messages[1].text",
+    "back_text.messages[2].text",
+    "back_text.messages[3].text"
+   ]
+  },
+  {
+   "at": "overworld 32 201 5",
+   "label": "hopper",
+   "id": "minecraft:hopper",
+   "back": "minecraft:hopper",
+   "itemsSource": [
+    "wheat x5"
+   ],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "TransferCooldown"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 35 201 2",
+   "label": "hanging sign",
+   "id": "minecraft:hanging_sign",
+   "back": "minecraft:hanging_sign",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "back_text.messages[0]",
+    "back_text.messages[1]",
+    "back_text.messages[2]",
+    "back_text.messages[3]",
+    "front_text.messages[0]",
+    "front_text.messages[1]",
+    "front_text.messages[2]",
+    "front_text.messages[3]"
+   ],
+   "changedPaths": [],
+   "newPaths": [
+    "allow_op_features",
+    "front_text.messages[0].text",
+    "front_text.messages[1].text",
+    "front_text.messages[2].text",
+    "front_text.messages[3].text",
+    "back_text.messages[0].text",
+    "back_text.messages[1].text",
+    "back_text.messages[2].text",
+    "back_text.messages[3].text"
+   ]
+  },
+  {
+   "at": "overworld 35 201 5",
+   "label": "dispenser",
+   "id": "minecraft:dispenser",
+   "back": "minecraft:dispenser",
+   "itemsSource": [
+    "arrow x32"
+   ],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 38 201 2",
+   "label": "banner with patterns",
+   "id": "minecraft:banner",
+   "back": "minecraft:banner",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 32 201 8",
+   "label": "structure block",
+   "id": "minecraft:structure_block",
+   "back": "minecraft:structure_block",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 53 201 5",
+   "label": "suspicious sand",
+   "id": "minecraft:brushable_block",
+   "back": "minecraft:brushable_block",
+   "itemsSource": [
+    "emerald x1"
+   ],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 50 201 8",
+   "label": "sculk catalyst",
+   "id": "minecraft:sculk_catalyst",
+   "back": "minecraft:sculk_catalyst",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 56 201 2",
+   "label": "repeating command block",
+   "id": "minecraft:command_block",
+   "back": "minecraft:command_block",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "powered",
+    "SuccessCount",
+    "UpdateLastExecution",
+    "conditionMet"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 59 201 2",
+   "label": "spawner",
+   "id": "minecraft:mob_spawner",
+   "back": "minecraft:mob_spawner",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "SpawnPotentials[0].data.entity.id",
+    "SpawnPotentials[0].weight"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 56 201 5",
+   "label": "player head",
+   "id": "minecraft:skull",
+   "back": "minecraft:skull",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "custom_name"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 53 201 8",
+   "label": "sculk shrieker",
+   "id": "minecraft:sculk_shrieker",
+   "back": "minecraft:sculk_shrieker",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "warning_level",
+    "listener.selector.tick",
+    "listener.event_delay"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 56 201 8",
+   "label": "copper chest",
+   "id": "minecraft:chest",
+   "back": "minecraft:chest",
+   "itemsSource": [
+    "copper_ingot x6"
+   ],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 59 201 5",
+   "label": "skeleton skull",
+   "id": "minecraft:skull",
+   "back": "minecraft:skull",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 59 201 8",
+   "label": "shelf",
+   "id": "minecraft:shelf",
+   "back": "minecraft:shelf",
+   "itemsSource": [
+    "clock x1"
+   ],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "align_items_to_bottom"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 50 201 2",
+   "label": "command block",
+   "id": "minecraft:command_block",
+   "back": "minecraft:command_block",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "powered",
+    "SuccessCount",
+    "UpdateLastExecution",
+    "conditionMet",
+    "CustomName"
+   ],
+   "changedPaths": [],
+   "newPaths": [
+    "CustomName.text"
+   ]
+  },
+  {
+   "at": "overworld 50 201 5",
+   "label": "chiseled bookshelf",
+   "id": "minecraft:chiseled_bookshelf",
+   "back": "minecraft:chiseled_bookshelf",
+   "itemsSource": [
+    "book x1",
+    "enchanted_book x1 {stored_enchantments}",
+    "written_book x1 {written_book_content}"
+   ],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "last_interacted_slot",
+    "Items[1].components.minecraft:written_book_content.pages[0].raw",
+    "Items[1].components.minecraft:written_book_content.pages[1].raw"
+   ],
+   "changedPaths": [],
+   "newPaths": [
+    "Items[1].components.minecraft:written_book_content.pages[0].raw.text",
+    "Items[1].components.minecraft:written_book_content.pages[1].raw.text"
+   ]
+  },
+  {
+   "at": "overworld 53 201 2",
+   "label": "chain command block",
+   "id": "minecraft:command_block",
+   "back": "minecraft:command_block",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "powered",
+    "SuccessCount",
+    "UpdateLastExecution",
+    "conditionMet"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  }
+ ],
+ "naturalBlockEntities": [
+  {
+   "at": "overworld -1 -12 -131",
+   "id": "minecraft:mob_spawner",
+   "back": "minecraft:mob_spawner",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld -55 -46 -73",
+   "id": "minecraft:chest",
+   "back": "minecraft:chest",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "LootTableSeed"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld -52 -46 -76",
+   "id": "minecraft:chest",
+   "back": "minecraft:chest",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "LootTableSeed"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld -53 -46 -74",
+   "id": "minecraft:mob_spawner",
+   "back": "minecraft:mob_spawner",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld -15 53 30",
+   "id": "minecraft:mob_spawner",
+   "back": "minecraft:mob_spawner",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld -16 53 32",
+   "id": "minecraft:chest",
+   "back": "minecraft:chest",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "LootTableSeed"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld -102 -16 78",
+   "id": "minecraft:chest",
+   "back": "minecraft:chest",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "LootTableSeed"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld -100 -16 79",
+   "id": "minecraft:mob_spawner",
+   "back": "minecraft:mob_spawner",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld -98 -16 79",
+   "id": "minecraft:chest",
+   "back": "minecraft:chest",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "LootTableSeed"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld -208 2 168",
+   "id": "minecraft:mob_spawner",
+   "back": "minecraft:mob_spawner",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 11 71 -194",
+   "id": "minecraft:chest",
+   "back": "minecraft:chest",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "LootTableSeed"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 59 63 -199",
+   "id": "minecraft:blast_furnace",
+   "back": "minecraft:blast_furnace",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "speed_multiplier",
+    "cooking_total_time"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 20 17 -149",
+   "id": "minecraft:chest",
+   "back": "minecraft:chest",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "LootTableSeed"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 20 17 -147",
+   "id": "minecraft:mob_spawner",
+   "back": "minecraft:mob_spawner",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 20 17 -145",
+   "id": "minecraft:chest",
+   "back": "minecraft:chest",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "LootTableSeed"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 27 2 -123",
+   "id": "minecraft:mob_spawner",
+   "back": "minecraft:mob_spawner",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 12 47 -66",
+   "id": "minecraft:chest",
+   "back": "minecraft:chest",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "LootTableSeed"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 222 -51 -71",
+   "id": "minecraft:mob_spawner",
+   "back": "minecraft:mob_spawner",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 219 -51 -71",
+   "id": "minecraft:chest",
+   "back": "minecraft:chest",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "LootTableSeed"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 13 47 -63",
+   "id": "minecraft:mob_spawner",
+   "back": "minecraft:mob_spawner",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 72 -12 -35",
+   "id": "minecraft:mob_spawner",
+   "back": "minecraft:mob_spawner",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 223 -14 -5",
+   "id": "minecraft:chest",
+   "back": "minecraft:chest",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "LootTableSeed"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 221 -14 -5",
+   "id": "minecraft:chest",
+   "back": "minecraft:chest",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "LootTableSeed"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 220 -14 -7",
+   "id": "minecraft:mob_spawner",
+   "back": "minecraft:mob_spawner",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 6 201 2",
+   "id": "minecraft:chest",
+   "back": "minecraft:chest",
+   "itemsSource": [
+    "gold_ingot x20"
+   ],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 19 -27 59",
+   "id": "minecraft:mob_spawner",
+   "back": "minecraft:mob_spawner",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 111 -20 87",
+   "id": "minecraft:mob_spawner",
+   "back": "minecraft:mob_spawner",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 112 -20 85",
+   "id": "minecraft:chest",
+   "back": "minecraft:chest",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "LootTableSeed"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 112 -20 84",
+   "id": "minecraft:chest",
+   "back": "minecraft:chest",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "LootTableSeed"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 29 -41 166",
+   "id": "minecraft:mob_spawner",
+   "back": "minecraft:mob_spawner",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 128 -1 190",
+   "id": "minecraft:mob_spawner",
+   "back": "minecraft:mob_spawner",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 127 -1 193",
+   "id": "minecraft:chest",
+   "back": "minecraft:chest",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "LootTableSeed"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 125 -1 192",
+   "id": "minecraft:chest",
+   "back": "minecraft:chest",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "LootTableSeed"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 131 -9 199",
+   "id": "minecraft:mob_spawner",
+   "back": "minecraft:mob_spawner",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 128 -9 199",
+   "id": "minecraft:chest",
+   "back": "minecraft:chest",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "LootTableSeed"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "overworld 134 -9 198",
+   "id": "minecraft:chest",
+   "back": "minecraft:chest",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "LootTableSeed"
+   ],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "the_end 4 101 4",
+   "id": "minecraft:chest",
+   "back": "minecraft:chest",
+   "itemsSource": [
+    "end_stone x16"
+   ],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "the_end 6 101 4",
+   "id": "minecraft:sign",
+   "back": "minecraft:sign",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "back_text.messages[0]",
+    "back_text.messages[1]",
+    "back_text.messages[2]",
+    "back_text.messages[3]",
+    "front_text.messages[0]",
+    "front_text.messages[1]",
+    "front_text.messages[2]",
+    "front_text.messages[3]"
+   ],
+   "changedPaths": [],
+   "newPaths": [
+    "allow_op_features",
+    "front_text.messages[0].text",
+    "front_text.messages[1].text",
+    "front_text.messages[2].text",
+    "front_text.messages[3].text",
+    "back_text.messages[0].text",
+    "back_text.messages[1].text",
+    "back_text.messages[2].text",
+    "back_text.messages[3].text"
+   ]
+  },
+  {
+   "at": "the_nether 4 101 4",
+   "id": "minecraft:chest",
+   "back": "minecraft:chest",
+   "itemsSource": [
+    "netherrack x16"
+   ],
+   "itemsBack": "the same",
+   "lostPaths": [],
+   "changedPaths": [],
+   "newPaths": []
+  },
+  {
+   "at": "the_nether 6 101 4",
+   "id": "minecraft:sign",
+   "back": "minecraft:sign",
+   "itemsSource": [],
+   "itemsBack": "the same",
+   "lostPaths": [
+    "back_text.messages[0]",
+    "back_text.messages[1]",
+    "back_text.messages[2]",
+    "back_text.messages[3]",
+    "front_text.messages[0]",
+    "front_text.messages[1]",
+    "front_text.messages[2]",
+    "front_text.messages[3]"
+   ],
+   "changedPaths": [],
+   "newPaths": [
+    "allow_op_features",
+    "front_text.messages[0].text",
+    "front_text.messages[1].text",
+    "front_text.messages[2].text",
+    "front_text.messages[3].text",
+    "back_text.messages[0].text",
+    "back_text.messages[1].text",
+    "back_text.messages[2].text",
+    "back_text.messages[3].text"
+   ]
+  }
+ ],
+ "players": {
+  "source": [
+   {
+    "file": "players/data/49f1ffad-7dc1-39e1-9f34-0b6860adf8a4.dat",
+    "pos": [
+     50.5,
+     201,
+     30.5
+    ],
+    "dimension": "minecraft:overworld",
+    "gameType": 0,
+    "inventory": [
+     {
+      "components": {
+       "minecraft:map_id": 0
+      },
+      "count": 1,
+      "Slot": 0,
+      "id": "minecraft:filled_map"
+     },
+     {
+      "components": {
+       "minecraft:enchantments": {
+        "minecraft:sharpness": 5,
+        "minecraft:unbreaking": 3
+       },
+       "minecraft:damage": 10,
+       "minecraft:custom_name": "Spike Sword"
+      },
+      "count": 1,
+      "Slot": 1,
+      "id": "minecraft:diamond_sword"
+     },
+     {
+      "count": 12,
+      "Slot": 2,
+      "id": "minecraft:bread"
+     },
+     {
+      "count": 64,
+      "Slot": 3,
+      "id": "minecraft:oak_log"
+     },
+     {
+      "components": {
+       "minecraft:container": [
+        {
+         "item": {
+          "count": 5,
+          "id": "minecraft:emerald"
+         },
+         "slot": 0
+        },
+        {
+         "item": {
+          "id": "minecraft:diamond_pickaxe"
+         },
+         "slot": 1
+        }
+       ]
+      },
+      "count": 1,
+      "Slot": 4,
+      "id": "minecraft:red_shulker_box"
+     },
+     {
+      "count": 16,
+      "Slot": 8,
+      "id": "minecraft:ender_pearl"
+     },
+     {
+      "count": 64,
+      "Slot": 9,
+      "id": "minecraft:cobblestone"
+     },
+     {
+      "components": {
+       "minecraft:written_book_content": {
+        "pages": [
+         {
+          "raw": "Page one"
+         },
+         {
+          "raw": "Page two"
+         }
+        ],
+        "author": "Spike",
+        "title": {
+         "raw": "Spike Book"
+        }
+       }
+      },
+      "count": 1,
+      "Slot": 10,
+      "id": "minecraft:written_book"
+     },
+     {
+      "components": {
+       "minecraft:potion_contents": {
+        "potion": "minecraft:strong_healing"
+       }
+      },
+      "count": 1,
+      "Slot": 22,
+      "id": "minecraft:potion"
+     },
+     {
+      "count": 5,
+      "Slot": 35,
+      "id": "minecraft:diamond"
+     }
+    ],
+    "equipment": {
+     "head": {
+      "components": {
+       "minecraft:enchantments": {
+        "minecraft:protection": 4
+       }
+      },
+      "count": 1,
+      "id": "minecraft:diamond_helmet"
+     },
+     "feet": {
+      "components": {
+       "minecraft:damage": 20
+      },
+      "count": 1,
+      "id": "minecraft:golden_boots"
+     },
+     "chest": {
+      "components": {
+       "minecraft:trim": {
+        "material": "minecraft:gold",
+        "pattern": "minecraft:coast"
+       }
+      },
+      "count": 1,
+      "id": "minecraft:netherite_chestplate"
+     },
+     "legs": {
+      "count": 1,
+      "id": "minecraft:iron_leggings"
+     },
+     "offhand": {
+      "components": {
+       "minecraft:base_color": "blue"
+      },
+      "count": 1,
+      "id": "minecraft:shield"
+     }
+    },
+    "enderItems": [
+     {
+      "count": 4,
+      "Slot": 0,
+      "id": "minecraft:netherite_ingot"
+     },
+     {
+      "components": {
+       "minecraft:container": [
+        {
+         "item": {
+          "count": 5,
+          "id": "minecraft:emerald"
+         },
+         "slot": 0
+        },
+        {
+         "item": {
+          "id": "minecraft:diamond_pickaxe"
+         },
+         "slot": 1
+        }
+       ]
+      },
+      "count": 1,
+      "Slot": 13,
+      "id": "minecraft:red_shulker_box"
+     },
+     {
+      "count": 64,
+      "Slot": 26,
+      "id": "minecraft:emerald_block"
+     }
+    ],
+    "respawn": {
+     "pos": [
+      52,
+      201,
+      32
+     ],
+     "forced": 1,
+     "pitch": 0,
+     "dimension": "minecraft:overworld",
+     "yaw": 0
+    },
+    "xpLevel": 30,
+    "effects": 1,
+    "keys": [
+     "AbsorptionAmount",
+     "Air",
+     "Brain",
+     "DataVersion",
+     "DeathTime",
+     "Dimension",
+     "EnderItems",
+     "FallFlying",
+     "Fire",
+     "Health",
+     "HurtTime",
+     "Inventory",
+     "Invulnerable",
+     "Motion",
+     "OnGround",
+     "PortalCooldown",
+     "Pos",
+     "Rotation",
+     "Score",
+     "SelectedItemSlot",
+     "SleepTimer",
+     "UUID",
+     "XpLevel",
+     "XpP",
+     "XpSeed",
+     "XpTotal",
+     "abilities",
+     "active_effects",
+     "attributes",
+     "current_impulse_context_reset_grace_time",
+     "equipment",
+     "fall_distance",
+     "foodExhaustionLevel",
+     "foodLevel",
+     "foodSaturationLevel",
+     "foodTickTimer",
+     "playerGameType",
+     "post_effects",
+     "recipeBook",
+     "respawn",
+     "seenCredits",
+     "spawn_extra_particles_on_fall",
+     "warden_spawn_tracker"
+    ]
+   }
+  ],
+  "result": [],
+  "levelDatPlayerInResult": false
+ },
+ "maps": {
+  "source": [
+   {
+    "file": "data/minecraft/maps/0.dat",
+    "dataVersion": 5127,
+    "keys": [
+     "colors",
+     "dimension",
+     "frames",
+     "xCenter",
+     "zCenter"
+    ],
+    "scale": null,
+    "dimension": "minecraft:overworld",
+    "xCenter": 0,
+    "zCenter": 0,
+    "locked": null,
+    "colours": 16384,
+    "coloursNotZero": 15875,
+    "distinctColours": 29,
+    "colourSum": 310466
+   }
+  ],
+  "result": [
+   {
+    "file": "data/minecraft/maps/0.dat",
+    "dataVersion": 5017,
+    "keys": [
+     "banners",
+     "colors",
+     "dimension",
+     "height",
+     "locked",
+     "scale",
+     "trackingPosition",
+     "unlimitedTracking",
+     "width",
+     "xCenter",
+     "zCenter"
+    ],
+    "scale": 0,
+    "dimension": "minecraft:overworld",
+    "xCenter": 0,
+    "zCenter": 0,
+    "locked": 0,
+    "colours": 16384,
+    "coloursNotZero": 15875,
+    "distinctColours": 29,
+    "colourSum": 310466
+   }
+  ]
+ }
+}

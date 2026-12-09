@@ -1,0 +1,15 @@
+{
+ "folder": "big100/dimensions/minecraft/overworld/region",
+ "files": 20,
+ "fileMb": 111.3,
+ "chunks": 15300,
+ "finishedByScan": 10500,
+ "finishedByParse": 10500,
+ "inflatedMb": 484.4,
+ "seconds": {
+  "readFiles": 0.05,
+  "inflate": 1.52,
+  "statusByScan": 0.085,
+  "parseNbt": 11.88
+ }
+}

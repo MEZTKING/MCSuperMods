@@ -1,0 +1,45 @@
+Chunker release measured by B1138 (2026-12-09)
+
+tag                 1.21.0 (the newest tag listed by: git ls-remote --tags https://github.com/HiveGamesOSS/Chunker)
+tag commit          50aaf6d82e8b68929279161b790d95fdddfe0a40 (2026-10-02T12:48:29+01:00)
+asset               chunker-cli-1.21.0.jar
+url                 https://github.com/HiveGamesOSS/Chunker/releases/download/1.21.0/chunker-cli-1.21.0.jar
+size                31883497 bytes
+sha256              63148e587f5ee5a2ca7ebae1079b235c82ae4d1eff8f7a8a8a3398332513dda6
+how                 a plain HTTPS download of the url above (it redirects to release-assets.githubusercontent.com), done twice, the same digest both times
+release's digest    not read: api.github.com and the release pages answered 403 through this machine's proxy (verify at implementation)
+zip entries         18052
+class file version  61 (Java 17) for com/hivemc/chunker/cli/CLI.class
+
+META-INF/MANIFEST.MF:
+  Manifest-Version: 1.0
+  Main-Class: com.hivemc.chunker.cli.CLI
+  Chunker-Version: 1.21.0
+  Implementation-Title: Chunker
+  Implementation-Version: 1.21.0
+  Git-Version: main-50aaf6d
+  Build-Timestamp: 2026-10-02T12:04:45Z
+  Multi-Release: true
+
+LICENSE at the tag    MIT, 'Copyright (c) 2024 Hive Games', sha256 c6ca7f62565b630e6104b47800aadfa37f160a5baf7d043c0bea236342c9fd2f
+META-INF/LICENSE      in the jar: the Apache License 2.0 text of a bundled library, 11358 bytes, sha256 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
+
+bundled libraries (gradle/libs.versions.toml at the tag):
+  picocli = "4.7.7"
+  caffeine = "3.3.0"
+  gson = "2.14.0"
+  guava = "33.7.1-jre"
+  leveldb = "1.1.0"
+  leveldb-api = "1.1.0"
+  fastutil = "8.5.19"
+  lz4 = "1.3.0"
+  jetbrains-annotations = "26.1.0"
+
+java                'Java 17 or higher' (README at the tag). Ran here on:
+  openjdk version "21.0.13.1" 2026-11-17
+  openjdk version "25.0.5.1" 2026-11-17 LTS
+
+the release jar against a build of the tag's source (javac --release 17, 988 files, the jar's own libraries on the class path):
+  exhibit world to BEDROCK_R26_60: LevelDB records identical, 35447272 bytes of keys and values, sha256 a35ac511b48adfbf82c9383c766606f1b1997f097b811d314b47b3584d3cf9ad for both
+  level.dat: 2 bytes differ (the time)
+  both results converted back to JAVA_26_3: the same counts and the same block entity details

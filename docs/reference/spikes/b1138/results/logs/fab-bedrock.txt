@@ -1,0 +1,14 @@
+Converting from Java 26.3.0 to Bedrock 1.26.60
+2.98%
+4.47%
+66.93%
+69.41%
+73.82%
+76.31%
+78.00%
+83.17%
+86.62%
+Compacting world, this may take a while...
+Finished compacting world.
+100.00%
+Conversion complete! Took 0h 0m 1s 476ms

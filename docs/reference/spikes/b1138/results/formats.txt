@@ -1,0 +1,164 @@
+java -jar chunker-cli-1.21.0.jar -f ?   (the README's way to list the formats: an invalid value makes picocli print them)
+
+Invalid value for option '--outputFormat': Invalid value 't'
+  should be one of the following values:
+  INPUT
+  JAVA_1_8_8
+  JAVA_1_9
+  JAVA_1_9_1
+  JAVA_1_9_2
+  JAVA_1_9_3
+  JAVA_1_9_4
+  JAVA_1_10
+  JAVA_1_10_1
+  JAVA_1_10_2
+  JAVA_1_11
+  JAVA_1_11_1
+  JAVA_1_11_2
+  JAVA_1_12
+  JAVA_1_12_1
+  JAVA_1_12_2
+  JAVA_1_13
+  JAVA_1_13_1
+  JAVA_1_13_2
+  JAVA_1_14
+  JAVA_1_14_1
+  JAVA_1_14_2
+  JAVA_1_14_3
+  JAVA_1_14_4
+  JAVA_1_15
+  JAVA_1_15_1
+  JAVA_1_15_2
+  JAVA_1_16
+  JAVA_1_16_1
+  JAVA_1_16_2
+  JAVA_1_16_3
+  JAVA_1_16_4
+  JAVA_1_16_5
+  JAVA_1_17
+  JAVA_1_17_1
+  JAVA_1_18
+  JAVA_1_18_1
+  JAVA_1_18_2
+  JAVA_1_19
+  JAVA_1_19_1
+  JAVA_1_19_2
+  JAVA_1_19_3
+  JAVA_1_19_4
+  JAVA_1_20
+  JAVA_1_20_1
+  JAVA_1_20_2
+  JAVA_1_20_3
+  JAVA_1_20_4
+  JAVA_1_20_5
+  JAVA_1_20_6
+  JAVA_1_21
+  JAVA_1_21_1
+  JAVA_1_21_2
+  JAVA_1_21_3
+  JAVA_1_21_4
+  JAVA_1_21_5
+  JAVA_1_21_6
+  JAVA_1_21_7
+  JAVA_1_21_8
+  JAVA_1_21_9
+  JAVA_1_21_10
+  JAVA_1_21_11
+  JAVA_26_1
+  JAVA_26_1_1
+  JAVA_26_1_2
+  JAVA_26_2
+  JAVA_26_3
+  BEDROCK_R12
+  BEDROCK_R13
+  BEDROCK_R14
+  BEDROCK_R14_20
+  BEDROCK_R14_30
+  BEDROCK_R14_60
+  BEDROCK_R16
+  BEDROCK_R16_20
+  BEDROCK_R16_40
+  BEDROCK_R16_100
+  BEDROCK_R16_200
+  BEDROCK_R16_210
+  BEDROCK_R16_220
+  BEDROCK_R17
+  BEDROCK_R17_10
+  BEDROCK_R17_30
+  BEDROCK_R17_40
+  BEDROCK_R18
+  BEDROCK_R18_10
+  BEDROCK_R18_30
+  BEDROCK_R19
+  BEDROCK_R19_10
+  BEDROCK_R19_20
+  BEDROCK_R19_30
+  BEDROCK_R19_40
+  BEDROCK_R19_50
+  BEDROCK_R19_60
+  BEDROCK_R19_70
+  BEDROCK_R19_80
+  BEDROCK_R20
+  BEDROCK_R20_10
+  BEDROCK_R20_30
+  BEDROCK_R20_40
+  BEDROCK_R20_50
+  BEDROCK_R20_60
+  BEDROCK_R20_70
+  BEDROCK_R20_80
+  BEDROCK_R21
+  BEDROCK_R21_20
+  BEDROCK_R21_30
+  BEDROCK_R21_40
+  BEDROCK_R21_50
+  BEDROCK_R21_60
+  BEDROCK_R21_70
+  BEDROCK_R21_80
+  BEDROCK_R21_90
+  BEDROCK_R21_93
+  BEDROCK_R21_100
+  BEDROCK_R21_110
+  BEDROCK_R21_120
+  BEDROCK_R21_130
+  BEDROCK_R26
+  BEDROCK_R26_10
+  BEDROCK_R26_20
+  BEDROCK_R26_30
+  BEDROCK_R26_40
+  BEDROCK_R26_50
+  BEDROCK_R26_60
+  PREVIEW
+  SETTINGS
+
+Usage: Chunker [-hkV] [-b=<biomeMappings>] [-c=<converterSettings>]
+               [-d=<dimensionMappings>] -f=<format> -i=<inputDirectory>
+               [-m=<blockMappings>] -o=<outputDirectory> [-p=<pruningSettings>]
+               [-r=<dimensionRegistry>] [-s=<worldSettings>]
+  -b, --biomeMappings=<biomeMappings>
+                          A JSON file/object containing biome mappings.
+  -c, --converterSettings=<converterSettings>
+                          A JSON file/object containing converter settings.
+  -d, --dimensionMappings=<dimensionMappings>
+                          A JSON file/object containing dimension mappings.
+  -f, --outputFormat=<format>
+                          The format to convert the world to. Use INPUT to
+                            match the detected input format (with
+                            --keepOriginalNBT to keep retain NBT where
+                            possible).
+  -h, --help              Show this help message and exit.
+  -i, --inputDirectory=<inputDirectory>
+                          Directory to read the world from.
+  -k, --keepOriginalNBT   Whether original NBT should be kept and written to
+                            the output world (only works if the output is the
+                            same as the input).
+  -m, --blockMappings=<blockMappings>
+                          A JSON file/object containing block mappings.
+  -o, --outputDirectory=<outputDirectory>
+                          Directory to write the world to.
+  -p, --pruning=<pruningSettings>
+                          A JSON file/object containing pruning settings.
+  -r, --dimensionRegistry=<dimensionRegistry>
+                          A JSON file/object containing dimension information.
+  -s, --worldSettings=<worldSettings>
+                          A JSON file/object containing world settings.
+  -V, --version           Print version information and exit.

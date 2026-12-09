@@ -18106,3 +18106,34 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 - B1123: an adapter from B1115's `BuildingFacts` (`renames`, `buildingBlocks`) and the target's vendored block states to `replaceBlocks`' options; the worker's bundle then carries the structure plugin's main entry (report its size).
 - To verify on the game (B1130): an item frame's `Facing` and a painting's `facing` numbers and the yaw after **Turn** and **Mirror**, and whether the game reads a hanging entity's `block_pos` from a placed template at all.
 - For the plan: `buildings.copy-*` are this package's refusal codes, apart from B1121's validator codes; the `source` shapes for `model` and `plan` hold their settings as open records until B1119 and B1120 declare them.
+
+## 2026-12-09 — executor — b1138 spike: Chunker on MSM's targets
+
+**What**
+- Answered ADR 0146's WQ1 to WQ8, WQ11, WQ12 and WQ15 with runs of Chunker 1.21.0's command-line jar on worlds made by the 26.3 and 26.4-snapshot-7 servers, a Fabric 26.3 server with `fixtures/sample-mod`'s content jar, and worlds of 100 MB and 1 GB. Everything is in `docs/reference/spikes/b1138/`: a README with one section per question, the facts B1140 needs, "What this changes in each brief" and "Whether D2 stands"; `results/` (counts, comparisons, 47 console logs); `scratch/` (the throwaway scripts).
+- Measured:
+  - The jar: tag `1.21.0`, 31,883,497 bytes, SHA-256 `63148e58...3dda6` on the downloaded asset, MIT, the same output as a build of the tag's source. Its newest Java is 26.3 (listed as data version 5017) and its newest Bedrock is 1.26.60, not 1.26.70; there is no 26.4 format.
+  - 26.3 to Bedrock and back: every finished chunk (729, 49 and 49), 165 of 170 block names with the same count, every biome, 99 of 100 block entities, one player's inventory, the map's picture; opened by the real 26.3 and 26.4 servers without a complaint.
+  - A 26.4-snapshot-7 world is read as 26.3 with three faults: unfinished chunks taken for finished ones (the status key is `status`), biomes misread (one entry a block there), and the 25 new blocks turned to air.
+  - Entities: only paintings and item frames are carried, in every direction, Java to Java included (324 in, 10 out).
+  - Players: one "local player", and only when `level.dat` names it; a server world's players are not carried.
+  - Other namespaces' blocks and items are kept under their own names by default, in a Bedrock world too; a `-m` mapping is written in the output edition's words.
+  - Time and memory: 100 MB in 37 to 47 s to Bedrock (1.7 GB peak) and 25 s back; 1 GB in 474 s (3.1 GB peak) and 210 s back. A 1 GB heap fails on the 1 GB world after four minutes; 2 GB carries it. The progress figure stands still for 214 s while Bedrock's database is compacted. A cancelled or failed run leaves its folder behind.
+  - The report: counting every chunk with today's tag-building reader costs 173 s for the 1 GB source and 583 s for its Java result; a counter that skips what it does not count gives the same numbers in 34 s and 43 s.
+  - 26.4-snapshot-7 rewrites every older chunk when it opens a world and re-makes its biomes from the generator, with or without `--forceUpgrade`.
+  - The source folder's hash was the same before and after the runs.
+
+**Decisions**
+- D2 stands: Chunker as a child process from the pinned release jar. Five corrections to D2 and D3 are listed in the README (the versions, the pin's digest and redirect host, "a blocks converter", MSM controls the run, the log is not the report).
+- WQ5 is a no-go beyond paintings and item frames; WQ15 is a no-go for CI (no Bedrock Dedicated Server; MSM's reader in CI, the user on a real Bedrock). The other questions are a go or a go with a change.
+- Recommended facts for B1140: `JAVA_26_3`, `BEDROCK_R26_60`, a fixed child heap (2 GB up to 1 GB of world), every chunk counted up to 100,000 finished chunks a side and 100,000 chunk positions above it.
+
+**Next**
+- The orchestrator folds the answers into ADR 0146 and the briefs B1140 to B1149.
+- To verify at implementation:
+  - the release page's own digest for the jar (the release pages and API were refused in this container);
+  - what a single-player 26.x world's `level.dat` holds for its player, and who gets the all-zero player file of a back-converted world;
+  - Windows: the exit status of a killed run and the console's line ends;
+  - the times on the CI machine, and the size at which a 2 GB heap fails;
+  - what the 26.4 game makes of a Bedrock world's biomes.
+- Deviations: this entry is the one file outside `docs/reference/spikes/b1138/`. The project block test used an `msm_runtime` jar (1.5.25) that was already built on this machine and the content jar the golden test exports, with no Gradle build. WQ15 was answered from public pages, with nothing downloaded. The jar came from the release's asset address, as the orchestrator decided; the scratch folder with the worlds, the servers and the jar was deleted.

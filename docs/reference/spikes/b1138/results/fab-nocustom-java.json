@@ -1,0 +1,199 @@
+{
+ "world": "out/fab-nocustom-java",
+ "layout": "26.x (dimensions/minecraft/<dimension>/)",
+ "seconds": 0.449,
+ "blockBiomeSections": 0,
+ "totals": {
+  "chunks": 81,
+  "fullChunks": 81,
+  "blockEntities": 1,
+  "entities": 1,
+  "players": 0,
+  "maps": 0
+ },
+ "level": {
+  "keys": [
+   "DataVersion",
+   "GameType",
+   "LastPlayed",
+   "LevelName",
+   "Time",
+   "Version",
+   "allowCommands",
+   "difficulty_settings",
+   "initialized",
+   "spawn",
+   "version"
+  ],
+  "LevelName": "world",
+  "DataVersion": 5017,
+  "Version": {
+   "Id": 5017,
+   "Name": "26.3.0",
+   "Snapshot": 0
+  },
+  "spawn": {
+   "pos": [
+    0,
+    -60,
+    0
+   ],
+   "pitch": 0,
+   "yaw": 0,
+   "dimension": "minecraft:overworld"
+  },
+  "GameType": 0,
+  "difficulty": {
+   "difficulty": "peaceful",
+   "locked": 0,
+   "hardcore": 0
+  },
+  "Time": 256,
+  "hasPlayer": false
+ },
+ "extra": {
+  "worldGenSettings": {
+   "data": {
+    "bonus_chest": 0,
+    "seed": 1138,
+    "dimensions": {
+     "minecraft:overworld": {
+      "generator": {
+       "type": "minecraft:flat",
+       "settings": {
+        "structures": {
+         "structures": {}
+        },
+        "biome": "minecraft:plains",
+        "layers": [
+         {
+          "block": "minecraft:bedrock",
+          "height": 1
+         },
+         {
+          "block": "minecraft:dirt",
+          "height": 2
+         },
+         {
+          "block": "minecraft:grass_block",
+          "height": 1
+         }
+        ]
+       }
+      },
+      "type": "minecraft:overworld"
+     },
+     "minecraft:the_end": {
+      "generator": {
+       "type": "minecraft:noise",
+       "settings": "minecraft:end",
+       "seed": 1138,
+       "biome_source": {
+        "type": "minecraft:the_end",
+        "seed": 1138
+       }
+      },
+      "type": "minecraft:the_end"
+     },
+     "minecraft:the_nether": {
+      "generator": {
+       "type": "minecraft:noise",
+       "settings": "minecraft:nether",
+       "seed": 1138,
+       "biome_source": {
+        "preset": "minecraft:nether",
+        "type": "minecraft:multi_noise"
+       }
+      },
+      "type": "minecraft:the_nether"
+     }
+    },
+    "generate_structures": 0
+   },
+   "DataVersion": 5017
+  },
+  "gameRules": {
+   "data": {
+    "minecraft:show_advancement_messages": 1,
+    "minecraft:command_block_output": 1,
+    "minecraft:advance_time": 1,
+    "minecraft:entity_drops": 1,
+    "minecraft:limited_crafting": 0,
+    "minecraft:mob_drops": 1,
+    "minecraft:spawn_mobs": 1,
+    "minecraft:block_drops": 1,
+    "minecraft:advance_weather": 1,
+    "minecraft:keep_inventory": 0,
+    "minecraft:log_admin_commands": 1,
+    "minecraft:mob_griefing": 1,
+    "minecraft:natural_health_regeneration": 1,
+    "minecraft:reduced_debug_info": 0,
+    "minecraft:send_command_feedback": 1,
+    "minecraft:show_death_messages": 1,
+    "minecraft:spectators_generate_chunks": 1,
+    "minecraft:elytra_movement_check": 1,
+    "minecraft:max_entity_cramming": 24,
+    "minecraft:max_command_sequence_length": 65536,
+    "minecraft:random_tick_speed": 3,
+    "minecraft:respawn_radius": 10
+   },
+   "DataVersion": 5017
+  },
+  "weather": {
+   "data": {
+    "clear_weather_time": 0,
+    "rain_time": 88838,
+    "thunder_time": 171981,
+    "raining": 0,
+    "thundering": 0
+   },
+   "DataVersion": 5017
+  },
+  "clocks": {
+   "data": {
+    "minecraft:overworld": {
+     "total_ticks": 256,
+     "paused": 0
+    }
+   },
+   "DataVersion": 5017
+  }
+ },
+ "players": [],
+ "maps": [],
+ "dimensions": {
+  "overworld": {
+   "chunks": 81,
+   "fullChunks": 81,
+   "chunkDataVersions": {
+    "5017": 81
+   },
+   "chunkStatuses": {
+    "full": 81
+   },
+   "sections": 1945,
+   "blocks": {
+    "minecraft:air": 7881438,
+    "minecraft:bedrock": 20736,
+    "minecraft:chest": 1,
+    "minecraft:dirt": 41747,
+    "minecraft:farmland": 2,
+    "minecraft:gold_block": 31,
+    "minecraft:grass_block": 20464,
+    "minecraft:stone": 2301
+   },
+   "blockStates": 8,
+   "biomes": {
+    "minecraft:plains": 124480
+   },
+   "blockEntities": {
+    "minecraft:chest": 1
+   },
+   "entityChunks": 1,
+   "entities": {
+    "minecraft:item_frame": 1
+   },
+   "structureStarts": {}
+  }
+ }
+}

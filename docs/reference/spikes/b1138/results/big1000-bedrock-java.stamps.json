@@ -1,0 +1,27 @@
+{
+ "format": "JAVA_26_3",
+ "exit": 0,
+ "signal": null,
+ "wallSeconds": 210.056,
+ "peakRssMb": 2668,
+ "leftBehind": true,
+ "progressLines": 1755,
+ "firstProgressAt": 1.428,
+ "longestGapSeconds": 25.688,
+ "secondsAtEachTenth": {
+  "10%": 27.66,
+  "20%": 27.66,
+  "30%": 57.441,
+  "40%": 92.548,
+  "50%": 133.134,
+  "60%": 172.513,
+  "70%": 207.251,
+  "80%": 209.831,
+  "90%": 209.831,
+  "100%": 209.831
+ },
+ "otherLines": [
+  "1.4 Converting from Bedrock 1.26.60 to Java 26.3.0",
+  "209.9 Conversion complete! Took 0h 3m 28s 849ms"
+ ]
+}

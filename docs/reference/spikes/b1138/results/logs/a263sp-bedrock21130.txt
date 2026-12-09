@@ -1,0 +1,204 @@
+Converting from Java 26.3.0 to Bedrock 1.21.130
+0.35%
+4.47%
+4.47%
+18.01%
+Missing entity mapping for CAMEL
+Missing entity mapping for CHEST_MINECART
+Missing entity mapping for RABBIT
+18.39%
+18.71%
+18.79%
+18.86%
+19.02%
+20.26%
+Missing entity mapping for END_CRYSTAL
+Missing entity mapping for ENDER_DRAGON
+Missing entity mapping for ENDER_PEARL
+Missing entity mapping for FOX
+Missing entity mapping for FROG
+Missing entity mapping for HORSE
+Missing entity mapping for HUSK
+Missing entity mapping for ILLUSIONER
+Missing entity mapping for LLAMA_SPIT
+Missing entity mapping for MAGMA_CUBE
+Missing entity mapping for MANGROVE_BOAT
+Missing entity mapping for FIREWORK_ROCKET
+Missing entity mapping for OCELOT
+Missing entity mapping for PALE_OAK_BOAT
+Missing entity mapping for POLAR_BEAR
+Missing entity mapping for POPLAR_BOAT
+Missing entity mapping for POPLAR_CHEST_BOAT
+Missing entity mapping for SKELETON_HORSE
+Missing entity mapping for SLIME
+Missing entity mapping for SMALL_FIREBALL
+Missing entity mapping for SQUID
+Missing entity mapping for STRAY
+Missing entity mapping for STRIDER
+Missing entity mapping for WANDERING_TRADER
+Missing entity mapping for WARDEN
+Missing entity mapping for WIND_CHARGE
+Missing entity mapping for ZOMBIE_VILLAGER
+Missing entity mapping for ZOMBIFIED_PIGLIN
+Missing entity mapping for FALLING_BLOCK
+21.07%
+Missing entity mapping for DOLPHIN
+Missing entity mapping for DONKEY
+Missing entity mapping for DRAGON_FIREBALL
+Missing entity mapping for EVOKER_FANGS
+Missing entity mapping for EXPERIENCE_BOTTLE
+Missing entity mapping for EXPERIENCE_ORB
+Missing entity mapping for GLOW_SQUID
+Missing entity mapping for GOAT
+Missing entity mapping for GUARDIAN
+Missing entity mapping for ITEM_DISPLAY
+Missing entity mapping for JUNGLE_BOAT
+Missing entity mapping for JUNGLE_CHEST_BOAT
+Missing entity mapping for TRIDENT
+Missing entity mapping for TROPICAL_FISH
+Missing entity mapping for TURTLE
+Missing entity mapping for WITHER_SKULL
+Missing entity mapping for WOLF
+Missing entity mapping for ZOGLIN
+Missing entity mapping for TNT
+Missing entity mapping for TNT_MINECART
+Missing entity mapping for TRADER_LLAMA
+Missing entity mapping for WITCH
+Missing entity mapping for WITHER
+Missing entity mapping for WITHER_SKELETON
+Missing entity mapping for ENDERMAN
+Missing entity mapping for ENDERMITE
+Missing entity mapping for EVOKER
+Missing entity mapping for FURNACE_MINECART
+Missing entity mapping for GHAST
+Missing entity mapping for GIANT
+Missing entity mapping for INTERACTION
+Missing entity mapping for IRON_GOLEM
+Missing entity mapping for ITEM
+Missing entity mapping for MANGROVE_CHEST_BOAT
+Missing entity mapping for MANNEQUIN
+Missing entity mapping for MARKER
+Missing entity mapping for VEX
+Missing entity mapping for VILLAGER
+Missing entity mapping for VINDICATOR
+Missing entity mapping for ZOMBIE
+Missing entity mapping for ZOMBIE_HORSE
+Missing entity mapping for ZOMBIE_NAUTILUS
+Missing entity mapping for DROWNED
+Missing entity mapping for EGG
+Missing entity mapping for ELDER_GUARDIAN
+Missing entity mapping for FIREBALL
+Missing entity mapping for HAPPY_GHAST
+Missing entity mapping for HOGLIN
+Missing entity mapping for HOPPER_MINECART
+Missing entity mapping for LINGERING_POTION
+Missing entity mapping for LLAMA
+21.75%
+Missing entity mapping for CREEPER
+Missing entity mapping for SPIDER
+22.54%
+Missing entity mapping for ACACIA_BOAT
+Missing entity mapping for ACACIA_CHEST_BOAT
+Missing entity mapping for ALLAY
+Missing entity mapping for BIRCH_BOAT
+Missing entity mapping for BIRCH_CHEST_BOAT
+Missing entity mapping for BLAZE
+Missing entity mapping for CHERRY_CHEST_BOAT
+Missing entity mapping for CHICKEN
+Missing entity mapping for MINECART
+Missing entity mapping for MOOSHROOM
+Missing entity mapping for MULE
+Missing entity mapping for PARROT
+Missing entity mapping for PHANTOM
+Missing entity mapping for PIG
+Missing entity mapping for SALMON
+Missing entity mapping for SHEEP
+Missing entity mapping for SHULKER
+Missing entity mapping for SPAWNER_MINECART
+Missing entity mapping for SPECTRAL_ARROW
+23.34%
+23.47%
+Missing entity mapping for PALE_OAK_CHEST_BOAT
+Missing entity mapping for PANDA
+Missing entity mapping for PARCHED
+Missing entity mapping for PUFFERFISH
+Missing entity mapping for RAVAGER
+Missing entity mapping for SNIFFER
+Missing entity mapping for SNOW_GOLEM
+Missing entity mapping for SNOWBALL
+Missing entity mapping for SULFUR_CUBE
+Missing entity mapping for TADPOLE
+Missing entity mapping for TEXT_DISPLAY
+Missing entity mapping for NAUTILUS
+Missing entity mapping for OAK_BOAT
+Missing entity mapping for OAK_CHEST_BOAT
+Missing entity mapping for PIGLIN
+Missing entity mapping for PIGLIN_BRUTE
+Missing entity mapping for PILLAGER
+Missing entity mapping for SHULKER_BULLET
+Missing entity mapping for SILVERFISH
+Missing entity mapping for SKELETON
+Missing entity mapping for POTION
+Missing entity mapping for SPRUCE_BOAT
+Missing entity mapping for SPRUCE_CHEST_BOAT
+23.61%
+23.64%
+Missing entity mapping for BAMBOO_RAFT
+Missing entity mapping for BAT
+Missing entity mapping for BEE
+Missing entity mapping for CAT
+Missing entity mapping for CAVE_SPIDER
+Missing entity mapping for CHERRY_BOAT
+Missing entity mapping for DARK_OAK_BOAT
+Missing entity mapping for DARK_OAK_CHEST_BOAT
+Missing entity mapping for AREA_EFFECT_CLOUD
+Missing entity mapping for ARMADILLO
+Missing entity mapping for ARMOR_STAND
+Missing entity mapping for BLOCK_DISPLAY
+Missing entity mapping for BOGGED
+Missing entity mapping for BREEZE
+Missing entity mapping for COD
+Missing entity mapping for COMMAND_BLOCK_MINECART
+Missing entity mapping for COPPER_GOLEM
+Missing entity mapping for ARROW
+Missing entity mapping for AXOLOTL
+Missing entity mapping for BAMBOO_CHEST_RAFT
+Missing entity mapping for BREEZE_WIND_CHARGE_PROJECTILE
+Missing entity mapping for CAMEL_HUSK
+Missing entity mapping for COW
+Missing entity mapping for CREAKING
+23.78%
+23.82%
+26.27%
+Missing block entity mapping for minecraft:test_block
+27.75%
+28.89%
+29.81%
+30.04%
+30.15%
+30.73%
+31.89%
+33.15%
+33.29%
+34.01%
+34.27%
+34.72%
+Missing block mapping for ChunkerBlockIdentifier{type=TEST_BLOCK, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=POTENT_SULFUR, states=waterlogged=FALSE}
+35.52%
+35.83%
+35.92%
+36.08%
+41.21%
+41.72%
+41.87%
+44.78%
+46.82%
+52.70%
+75.18%
+84.61%
+Compacting world, this may take a while...
+94.42%
+Finished compacting world.
+100.00%
+Conversion complete! Took 0h 0m 5s 553ms

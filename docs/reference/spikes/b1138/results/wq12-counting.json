@@ -1,0 +1,34 @@
+{
+ "note": "One thread each, on the 4-core, 16 GB shared Linux machine of results/runs.json, with other work running (load 5 to 11). Overworld only for the two fast counts; the full counts are every dimension (the large worlds have only an Overworld).",
+ "counters": {
+  "full": "scratch/count-java.ts: every chunk inflated and built into tags with deepslate's NBT reader (as @msm/interop's world/ reads a chunk today), then counted",
+  "skipping": "scratch/count-fast.ts: every chunk inflated, the NBT bytes walked once, only the status, the sections' block and biome palettes and data, and the block entities' ids read; everything else skipped by its length",
+  "bedrock": "scratch/bedrock-count.sh: the jar's own LevelDB library dumps every record (DumpDb.java), then scratch/count-bedrock.ts counts sub-chunks, biomes and block entities"
+ },
+ "world100MB": {
+  "sourceMb": 110, "chunks": 15300, "finishedChunks": 10500,
+  "chunkerSeconds": { "toBedrock": [46.6, 45.1, 36.9], "backToJava": 24.9 },
+  "javaSource": { "fullSeconds": 14.4, "fullSecondsWithFflate": 16.8, "skippingSeconds": 3.1 },
+  "bedrockResult": { "dumpSeconds": 4.8, "countSeconds": 4.7, "totalSeconds": 9.5 },
+  "javaResult": { "fullSeconds": 51.5, "skippingSeconds": 5.0 }
+ },
+ "world1GB": {
+  "sourceMb": 1008, "chunks": 119108, "finishedChunks": 105348,
+  "chunkerSeconds": { "toBedrock": 473.8, "backToJava": 210.1 },
+  "javaSource": { "fullSeconds": 172.6, "skippingSeconds": 33.7, "skippingChunksPerSecond": 3534 },
+  "bedrockResult": { "dumpSeconds": 60.5, "countSeconds": 82.8, "totalSeconds": 143.3, "chunksPerSecond": 735 },
+  "javaResult": { "fullSeconds": 583.2, "skippingSeconds": 43.1, "skippingChunksPerSecond": 2442 }
+ },
+ "skippingAgreesWithFull": {
+  "what": "blocks by name, biome cells by name, block entities by id and finished chunks of the Overworld, the skipping counter against the full counter",
+  "100 MB source": "0 of 350 block names, 0 of 21 biomes, 0 of 23 block entity ids differ; 10,500 finished chunks both",
+  "100 MB Java result": "0 of 349, 0 of 21, 0 of 22; 10,500 both",
+  "1 GB source": "0 of 470, 0 of 44, 0 of 27; 105,348 both",
+  "1 GB Java result": "0 of 469, 0 of 44, 0 of 26; 105,348 both"
+ },
+ "whereTheFullCountSpendsItsTime": "results/wq12-phases-*.json: reading the files and inflating are 1 to 17 s; building the tags is 12 s (100 MB source), 60 s (100 MB Java result) and 133 s (1 GB source). A Java result inflates to 15.8 GB for the 1 GB world (4.6 GB for its source) because every section carries two zero-filled light arrays.",
+ "roundTripOfTheLargeWorlds": {
+  "100 MB": "346 of 350 block names with the same count (air and cave_air, cave_vines and cave_vines_plant); 21 of 21 biomes; every block entity with a real id (the 93 not carried are the game's own DUMMY stand-ins)",
+  "1 GB": "464 of 470 block names (the same four, and 2 blocks between kelp and kelp_plant); 43 of 44 biomes (plains gains 1,920 cells: the result has 30 sections the source's chunks did not have, all air); every block entity with a real id (202 DUMMY stand-ins not carried)"
+ }
+}

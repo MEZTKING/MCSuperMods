@@ -1,0 +1,28 @@
+== the result of 26.3 to Bedrock and back (a263sp-bedrock-java), as Chunker wrote it
+full {"chunks":729,"sections":17496,"nonAirSections":6702,"palette":75310,"retro":"","biomeLongs":[[0,15286],[1,2166],[2,44]]}
+== the same result after the 26.3 server opened and saved it
+full {"chunks":633,"sections":15192,"nonAirSections":5808,"palette":65159,"retro":"","biomeLongs":[[0,13174],[1,1974],[2,44]]}
+minecraft:full {"chunks":96,"sections":2305,"nonAirSections":894,"palette":10150,"retro":"","biomeLongs":[[0,2112],[1,192]]}
+== the same result after the 26.4-snapshot-7 server opened and saved it
+minecraft:noise_biomes +retrogen {"chunks":550,"sections":13200,"nonAirSections":5044,"palette":56310,"retro":"{\"statuses_to_rerun\":[\"minecraft:biomes\"],\"target_status\":\"minecraft:full\"}","biomeLongs":[[0,13200]]}
+minecraft:full {"chunks":179,"sections":4297,"nonAirSections":1658,"palette":18999,"retro":"","biomeLongs":[[0,3620],[64,676]]}
+minecraft:structure_starts {"chunks":278,"sections":6672,"nonAirSections":0,"palette":6672,"retro":"","biomeLongs":[[0,6672]]}
+== control: the 26.3 exhibit world itself (written by the 26.3 server) after the 26.4-snapshot-7 server opened and saved it
+minecraft:structure_starts {"chunks":1248,"sections":29952,"nonAirSections":0,"palette":29952,"retro":"","biomeLongs":[[0,29952]]}
+minecraft:biomes {"chunks":63,"sections":1512,"nonAirSections":0,"palette":1512,"retro":"","biomeLongs":[[0,1261],[1,241],[2,10]]}
+minecraft:terrain {"chunks":57,"sections":1368,"nonAirSections":544,"palette":3075,"retro":"","biomeLongs":[[0,1164],[1,192],[2,12]]}
+minecraft:noise_biomes +retrogen {"chunks":592,"sections":14208,"nonAirSections":5408,"palette":57672,"retro":"{\"statuses_to_rerun\":[\"minecraft:biomes\"],\"target_status\":\"minecraft:initialize_light\"}","biomeLongs":[[0,14208]]}
+minecraft:full {"chunks":192,"sections":4608,"nonAirSections":1774,"palette":20489,"retro":"","biomeLongs":[[0,3836],[64,772]]}
+minecraft:noise_biomes {"chunks":57,"sections":1368,"nonAirSections":0,"palette":1368,"retro":"","biomeLongs":[[0,1368]]}
+
+== biome palettes by status, the result after the 26.4-snapshot-7 server (count x palette, first five)
+minecraft:noise_biomes +retrogen 13200x ["minecraft:plains"]
+minecraft:full 3572x ["minecraft:desert"] | 373x ["minecraft:desert","minecraft:river"] | 303x ["minecraft:river","minecraft:desert"] | 48x ["minecraft:river"] | 1x (no biomes key)
+minecraft:structure_starts 6672x ["minecraft:plains"]
+
+== the same result after the 26.4-snapshot-7 server was started with --forceUpgrade ("World optimization finished after 5 seconds", 827 chunks) and stopped
+minecraft:noise_biomes +retrogen {"chunks":728,"sections":17472,"nonAirSections":6693,"palette":75207,"retro":"{\"statuses_to_rerun\":[\"minecraft:biomes\"],\"target_status\":\"minecraft:full\"}","biomeLongs":[]}
+full {"chunks":1,"sections":24,"nonAirSections":9,"palette":103,"retro":"","biomeLongs":[[0,24]]}
+== biome palettes by status after --forceUpgrade
+minecraft:noise_biomes +retrogen 17472x (no biomes key)
+full 24x ["minecraft:desert"]

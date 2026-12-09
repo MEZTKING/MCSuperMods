@@ -1,0 +1,295 @@
+Converting from Java 26.3.0 to Bedrock 1.26.60
+0.00%
+4.47%
+66.94%
+Missing entity mapping for RABBIT
+66.98%
+67.05%
+67.11%
+Missing entity mapping for CAMEL
+67.21%
+67.27%
+Missing block entity mapping for minecraft:dummy
+Missing entity mapping for PIG
+67.37%
+67.43%
+67.46%
+67.51%
+Missing entity mapping for CHEST_MINECART
+67.54%
+67.62%
+67.69%
+67.76%
+Missing entity mapping for CHICKEN
+67.83%
+67.89%
+Missing entity mapping for FALLING_BLOCK
+67.93%
+Missing entity mapping for SHEEP
+Missing entity mapping for ARMADILLO
+Missing entity mapping for COW
+Missing entity mapping for ITEM
+68.00%
+Missing entity mapping for VILLAGER
+68.09%
+68.12%
+68.16%
+68.21%
+Missing entity mapping for CAT
+Missing entity mapping for IRON_GOLEM
+68.29%
+68.33%
+68.36%
+68.40%
+68.42%
+68.43%
+68.45%
+68.48%
+68.50%
+68.54%
+68.56%
+68.58%
+68.59%
+68.60%
+68.62%
+68.63%
+68.63%
+68.64%
+68.66%
+68.67%
+Missing entity mapping for ALLAY
+68.71%
+68.75%
+68.78%
+68.79%
+68.81%
+68.83%
+68.86%
+68.91%
+68.93%
+69.22%
+69.28%
+69.33%
+69.36%
+69.38%
+69.41%
+69.44%
+69.48%
+69.51%
+69.54%
+69.55%
+69.56%
+69.58%
+69.59%
+69.61%
+69.63%
+69.65%
+70.13%
+70.19%
+70.22%
+70.24%
+70.27%
+70.28%
+70.29%
+70.31%
+70.32%
+70.32%
+70.39%
+70.47%
+70.55%
+70.57%
+70.59%
+70.61%
+71.37%
+Missing entity mapping for DROWNED
+71.76%
+71.97%
+72.61%
+73.14%
+73.38%
+73.50%
+73.69%
+74.00%
+74.13%
+74.20%
+74.31%
+74.37%
+74.58%
+Missing entity mapping for WOLF
+74.64%
+74.68%
+74.76%
+74.81%
+74.85%
+74.89%
+74.97%
+75.01%
+75.05%
+75.08%
+75.11%
+75.12%
+75.15%
+75.17%
+Missing entity mapping for BEE
+75.20%
+75.22%
+75.25%
+75.27%
+75.30%
+75.31%
+75.32%
+75.35%
+75.47%
+75.52%
+75.60%
+75.63%
+75.64%
+76.08%
+76.11%
+76.14%
+76.15%
+76.17%
+76.19%
+76.20%
+76.22%
+76.23%
+76.86%
+Missing entity mapping for PANDA
+Missing entity mapping for PARROT
+77.16%
+77.20%
+77.31%
+77.40%
+77.44%
+77.49%
+77.57%
+77.80%
+77.95%
+77.96%
+78.12%
+78.20%
+78.25%
+78.28%
+78.35%
+78.47%
+78.47%
+78.51%
+78.54%
+78.59%
+78.60%
+78.63%
+78.83%
+78.85%
+78.88%
+78.90%
+79.23%
+79.33%
+79.38%
+79.85%
+80.48%
+Missing entity mapping for FROG
+81.01%
+81.23%
+81.27%
+81.39%
+81.46%
+81.50%
+81.52%
+81.55%
+81.57%
+81.62%
+81.66%
+81.69%
+81.72%
+81.85%
+82.15%
+82.22%
+82.26%
+82.69%
+82.84%
+82.95%
+82.96%
+82.99%
+83.02%
+83.04%
+83.05%
+83.05%
+83.06%
+83.06%
+83.07%
+83.07%
+83.07%
+83.07%
+83.07%
+83.07%
+83.07%
+83.07%
+83.07%
+83.07%
+83.08%
+83.08%
+83.09%
+83.09%
+83.09%
+java.lang.OutOfMemoryError: Java heap space
+	at it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap.<init>(Object2ObjectLinkedOpenHashMap.java:143)
+	at it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap.<init>(Object2ObjectLinkedOpenHashMap.java:152)
+	at com.hivemc.chunker.nbt.tags.collection.CompoundTag.decodeValue(CompoundTag.java:102)
+	at com.hivemc.chunker.nbt.tags.collection.ListTag.decodeValue(ListTag.java:165)
+	at com.hivemc.chunker.nbt.tags.collection.CompoundTag.decodeValue(CompoundTag.java:111)
+	at com.hivemc.chunker.nbt.tags.collection.CompoundTag.decodeValue(CompoundTag.java:111)
+	at com.hivemc.chunker.nbt.tags.collection.ListTag.decodeValue(ListTag.java:165)
+	at com.hivemc.chunker.nbt.tags.collection.CompoundTag.decodeValue(CompoundTag.java:111)
+	at com.hivemc.chunker.nbt.tags.Tag.decodeNamed(Tag.java:598)
+	at com.hivemc.chunker.nbt.tags.Tag.readZLibJavaNBT(Tag.java:513)
+	at com.hivemc.chunker.conversion.encoding.java.base.reader.util.MCAReader.decompressColumn(MCAReader.java:123)
+	at com.hivemc.chunker.conversion.encoding.java.base.reader.util.MCAReader.lambda$readColumn$0(MCAReader.java:104)
+	at com.hivemc.chunker.conversion.encoding.java.base.reader.util.MCAReader$$Lambda/0x00007fec7818b000.get(Unknown Source)
+	at com.hivemc.chunker.scheduling.function.ThrowableSupplier.invoke(ThrowableSupplier.java:20)
+	at com.hivemc.chunker.scheduling.task.WrappedTask.apply(WrappedTask.java:84)
+	at com.hivemc.chunker.scheduling.task.WrappedTask.get(WrappedTask.java:77)
+	at com.hivemc.chunker.scheduling.task.executor.TaskExecutorSupplier.run(TaskExecutorSupplier.java:47)
+	at com.hivemc.chunker.scheduling.task.executor.TaskExecutor.threadLoop(TaskExecutor.java:177)
+	at com.hivemc.chunker.scheduling.task.executor.TaskExecutor$$Lambda/0x00007fec7817f0a8.run(Unknown Source)
+	at java.base/java.lang.Thread.runWith(Thread.java:1596)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+java.lang.OutOfMemoryError: Java heap space
+	at com.hivemc.chunker.scheduling.task.TrackedTask.onSelfFail(TrackedTask.java:137)
+	at com.hivemc.chunker.scheduling.task.WrappedTask.apply(WrappedTask.java:87)
+	at com.hivemc.chunker.scheduling.task.WrappedTask$WrappedTaskConstant.apply(WrappedTask.java:129)
+	at com.hivemc.chunker.scheduling.task.WrappedTask.get(WrappedTask.java:77)
+	at com.hivemc.chunker.scheduling.task.executor.TaskExecutorSupplier.run(TaskExecutorSupplier.java:47)
+	at com.hivemc.chunker.scheduling.task.executor.TaskExecutor.threadLoop(TaskExecutor.java:177)
+	at com.hivemc.chunker.scheduling.task.executor.TaskExecutor$$Lambda/0x00007fec7817f0a8.run(Unknown Source)
+	at java.base/java.lang.Thread.runWith(Thread.java:1596)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Failed with exception
+java.util.concurrent.CompletionException: java.lang.OutOfMemoryError: Java heap space
+	at java.base/java.util.concurrent.CompletableFuture.encodeThrowable(CompletableFuture.java:315)
+	at java.base/java.util.concurrent.CompletableFuture.completeThrowable(CompletableFuture.java:320)
+	at java.base/java.util.concurrent.CompletableFuture.uniHandle(CompletableFuture.java:936)
+	at java.base/java.util.concurrent.CompletableFuture$UniHandle.tryFire(CompletableFuture.java:911)
+	at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510)
+	at java.base/java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2194)
+	at com.hivemc.chunker.scheduling.task.Environment.cancel(Environment.java:85)
+	at com.hivemc.chunker.conversion.WorldConverter.cancel(WorldConverter.java:651)
+	at com.hivemc.chunker.conversion.WorldConverter.logFatalException(WorldConverter.java:483)
+	at com.hivemc.chunker.scheduling.task.executor.TaskExecutor.handleException(TaskExecutor.java:109)
+	at com.hivemc.chunker.scheduling.task.WrappedTask.lambda$setupFuture$0(WrappedTask.java:57)
+	at java.base/java.util.concurrent.CompletableFuture.uniHandle(CompletableFuture.java:934)
+	at java.base/java.util.concurrent.CompletableFuture$UniHandle.tryFire(CompletableFuture.java:911)
+	at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510)
+	at java.base/java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2194)
+	at com.hivemc.chunker.scheduling.task.executor.TaskExecutorSupplier.run(TaskExecutorSupplier.java:49)
+	at com.hivemc.chunker.scheduling.task.executor.TaskExecutor.threadLoop(TaskExecutor.java:177)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.lang.OutOfMemoryError: Java heap space
+	at com.hivemc.chunker.scheduling.task.TrackedTask.onSelfFail(TrackedTask.java:137)
+	at com.hivemc.chunker.scheduling.task.WrappedTask.apply(WrappedTask.java:87)
+	at com.hivemc.chunker.scheduling.task.WrappedTask$WrappedTaskConstant.apply(WrappedTask.java:129)
+	at com.hivemc.chunker.scheduling.task.WrappedTask.get(WrappedTask.java:77)
+	at com.hivemc.chunker.scheduling.task.executor.TaskExecutorSupplier.run(TaskExecutorSupplier.java:47)
+	at com.hivemc.chunker.scheduling.task.executor.TaskExecutor.threadLoop(TaskExecutor.java:177)
+	at com.hivemc.chunker.scheduling.task.executor.TaskExecutor$$Lambda/0x00007fec7817f0a8.run(Unknown Source)
+	at java.base/java.lang.Thread.runWith(Thread.java:1596)
+	... 1 more
