@@ -1,8 +1,13 @@
+import { createHash } from 'node:crypto';
 import { delimiter } from 'node:path';
+import type { ConvertCommand } from '@msm/interop';
 import { describe, expect, it } from 'vitest';
 import {
   applyE2eHooks,
+  E2E_CONVERTER_JAR,
+  e2eConverterDeps,
   readE2eCatalogue,
+  readE2eConverter,
   readE2eHooks,
   readE2eNewInstall,
   readE2eRuntimeDir,
@@ -125,5 +130,50 @@ describe('e2e hooks', () => {
         ),
       ).toThrow(/MSM_E2E_CATALOGUE/);
     }
+  });
+
+  it('stand in for the world converter only in e2e mode (B1149)', async () => {
+    expect(readE2eConverter({ MSM_E2E_CONVERTER: '/c.mjs' })).toBeNull();
+    const on = { MSM_E2E_PROJECT_DIR: '/p' };
+    expect(readE2eConverter(on)).toBeNull();
+    expect(readE2eConverter({ ...on, MSM_E2E_CONVERTER: '/e2e/c.mjs' })).toBe('/e2e/c.mjs');
+    expect(() => readE2eConverter({ ...on, MSM_E2E_CONVERTER: 'c.mjs' })).toThrow(
+      /MSM_E2E_CONVERTER/,
+    );
+
+    const started: ConvertCommand[] = [];
+    const deps = e2eConverterDeps('/e2e/c.mjs', '/electron', (command) => {
+      started.push(command);
+      return {
+        onOutput() {},
+        exited: Promise.resolve({ code: 0 }),
+        write() {},
+        kill() {},
+      };
+    });
+    expect(await deps.download('https://example.invalid/x.jar')).toBe(E2E_CONVERTER_JAR);
+    const sha = createHash('sha256').update(E2E_CONVERTER_JAR).digest('hex');
+    const targets = await deps.targets();
+    expect(targets.length).toBeGreaterThan(0);
+    for (const target of targets) {
+      expect(target.facts.chunker.sha256).toBe(sha);
+      expect(target.facts.chunker.size).toBe(E2E_CONVERTER_JAR.length);
+    }
+    const java = await deps.findJava(17);
+    expect(java.ok && java.java.program).toBe('/electron');
+    await deps.start({
+      program: '/java',
+      args: ['-Xmx2048m', '-jar', '/c.jar', '-i', '/in'],
+      cwd: '/scratch',
+      env: { A: '1' },
+    });
+    expect(started).toEqual([
+      {
+        program: '/electron',
+        args: ['/e2e/c.mjs', '-Xmx2048m', '-jar', '/c.jar', '-i', '/in'],
+        cwd: '/scratch',
+        env: { A: '1', ELECTRON_RUN_AS_NODE: '1' },
+      },
+    ]);
   });
 });

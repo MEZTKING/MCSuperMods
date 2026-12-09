@@ -3709,6 +3709,110 @@
       "mode": "easy",
       "expect": "command:convertWorld",
       "reason": "B1131 (ADR 0146, Convert a world): Home's tile Convert a world runs the palette's Convert a world…, found by its own words."
+    },
+    {
+      "q": "convert a world",
+      "class": "command",
+      "mode": "very-easy",
+      "expect": "command:convertWorld",
+      "same": ["guide:convert-a-world#convert-a-world"],
+      "reason": "B1149 (ADR 0146, Convert a world): the palette's Convert a world… and its guide page are found by the words players use for moving a world between Java and Bedrock or between versions."
+    },
+    {
+      "q": "convert world",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:convertWorld",
+      "same": ["guide:convert-a-world#convert-a-world"],
+      "reason": "B1149 (ADR 0146, Convert a world): the palette's Convert a world… and its guide page are found by the words players use for moving a world between Java and Bedrock or between versions."
+    },
+    {
+      "q": "java to bedrock",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:convertWorld",
+      "same": ["guide:convert-a-world#convert-a-world"],
+      "reason": "B1149 (ADR 0146, Convert a world): the palette's Convert a world… and its guide page are found by the words players use for moving a world between Java and Bedrock or between versions."
+    },
+    {
+      "q": "bedrock to java",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:convertWorld",
+      "same": ["guide:convert-a-world#convert-a-world"],
+      "reason": "B1149 (ADR 0146, Convert a world): the palette's Convert a world… and its guide page are found by the words players use for moving a world between Java and Bedrock or between versions."
+    },
+    {
+      "q": "world converter",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:convertWorld",
+      "same": ["guide:convert-a-world#convert-a-world"],
+      "reason": "B1149 (ADR 0146, Convert a world): the palette's Convert a world… and its guide page are found by the words players use for moving a world between Java and Bedrock or between versions."
+    },
+    {
+      "q": "mcworld",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:convertWorld",
+      "same": ["guide:convert-a-world#convert-a-world"],
+      "reason": "B1149 (ADR 0146, Convert a world): the palette's Convert a world… and its guide page are found by the words players use for moving a world between Java and Bedrock or between versions."
+    },
+    {
+      "q": "chunker",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:convert-a-world#chunker-the-converter",
+      "same": ["command:convertWorld"],
+      "reason": "B1149 (ADR 0146, Convert a world): the palette's Convert a world… and its guide page are found by the words players use for moving a world between Java and Bedrock or between versions."
+    },
+    {
+      "q": "downgrade world",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:convertWorld",
+      "same": ["guide:convert-a-world#convert-a-world"],
+      "reason": "B1149 (ADR 0146, Convert a world): the palette's Convert a world… and its guide page are found by the words players use for moving a world between Java and Bedrock or between versions."
+    },
+    {
+      "q": "upgrade world",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:convertWorld",
+      "same": ["guide:convert-a-world#convert-a-world"],
+      "reason": "B1149 (ADR 0146, Convert a world): the palette's Convert a world… and its guide page are found by the words players use for moving a world between Java and Bedrock or between versions."
+    },
+    {
+      "q": "old world",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:convertWorld",
+      "same": ["guide:convert-a-world#convert-a-world"],
+      "reason": "B1149 (ADR 0146, Convert a world): the palette's Convert a world… and its guide page are found by the words players use for moving a world between Java and Bedrock or between versions."
+    },
+    {
+      "q": "put my world on bedrock",
+      "class": "how-to",
+      "mode": "very-easy",
+      "expect": "command:convertWorld",
+      "same": ["guide:convert-a-world#convert-a-world"],
+      "reason": "B1149 (ADR 0146, Convert a world): the palette's Convert a world… and its guide page are found by the words players use for moving a world between Java and Bedrock or between versions."
+    },
+    {
+      "q": "convert a wrold",
+      "class": "misspelt",
+      "mode": "easy",
+      "expect": "command:convertWorld",
+      "same": ["guide:convert-a-world#convert-a-world"],
+      "reason": "B1149 (ADR 0146, Convert a world): the palette's Convert a world… and its guide page are found by the words players use for moving a world between Java and Bedrock or between versions."
+    },
+    {
+      "q": "mcstructure",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:convertWorld",
+      "same": ["guide:convert-a-world#convert-a-world", "command:copyBuilding"],
+      "reason": "B1149 (ADR 0146, Convert a world): the palette's Convert a world… and its guide page are found by the words players use for moving a world between Java and Bedrock or between versions."
     }
   ]
 }

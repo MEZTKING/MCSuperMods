@@ -27,13 +27,16 @@ import { createAiService } from './ai/ai-service';
 import { aiPicturesKeyFile, createAiPicturesService } from './ai-pictures/ai-pictures-service';
 import { fakeProvider } from './ai-pictures/fake';
 import { registerAppSchemePrivileges } from './app-scheme';
+import { nodeStartProcess } from './convert-world/node';
 import { smokeConvertWorld } from './convert-world/smoke';
 import { smokeCopyBuilding } from './copy-building/smoke';
 import { type CrashRecovery, createCrashRecovery, withCrashRecovery } from './crash-recovery';
 import {
   applyE2eHooks,
+  e2eConverterDeps,
   readE2eAiScript,
   readE2eCatalogue,
+  readE2eConverter,
   readE2eHooks,
   readE2eNewInstall,
   readE2eRuntimeDir,
@@ -293,6 +296,7 @@ function watchWindow(window: BrowserWindow): void {
   });
 }
 
+const e2eConverter = readE2eConverter(process.env);
 const platform = createNodePlatform({
   async info() {
     return {
@@ -359,6 +363,10 @@ const platform = createNodePlatform({
   },
   // ADR 0133 D9: the local server's Java search reads JAVA_HOME, PATH and LOCALAPPDATA.
   localServer: { javaEnv: processJavaEnv(process.env) },
+  // B1149: an e2e run's stand-in converter (`MSM_E2E_CONVERTER`), run with Electron's Node.
+  ...(e2eConverter === null
+    ? {}
+    : { convertWorld: e2eConverterDeps(e2eConverter, process.execPath, nodeStartProcess) }),
 });
 
 // ADR 0041: the AI helper. The key is encrypted with `safeStorage` in `<msmHome>/ai-key.bin`;

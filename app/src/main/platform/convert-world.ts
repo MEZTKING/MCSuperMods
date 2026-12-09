@@ -462,7 +462,7 @@ class RunFailure extends Error {
 }
 
 /** The built-in targets that can convert worlds. */
-async function builtInRouteTargets(): Promise<RouteTarget[]> {
+export async function builtInRouteTargets(): Promise<RouteTarget[]> {
   const out: RouteTarget[] = [];
   for (const { target } of builtInTargets) {
     if (target.loadConversionFacts === undefined || target.fabric === undefined) continue;

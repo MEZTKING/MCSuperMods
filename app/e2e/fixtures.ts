@@ -75,6 +75,11 @@ export interface LaunchOptions {
    */
   aiScript?: string;
   /**
+   * Absolute path of a Node script run in place of the world converter (`MSM_E2E_CONVERTER`,
+   * B1149): Convert a world then needs neither Java nor the network.
+   */
+  converter?: string;
+  /**
    * Whether every More options never opened starts open (ADR 0130): `'open'` by default, so the
    * specs written before one mode find each field; `'closed'` is what people see.
    */
@@ -209,6 +214,7 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
   const delimiter = process.platform === 'win32' ? ';' : ':';
   if (options.pickFiles !== undefined) env.MSM_E2E_PICK_FILES = options.pickFiles.join(delimiter);
   if (options.aiScript !== undefined) env.MSM_E2E_AI_SCRIPT = options.aiScript;
+  if (options.converter !== undefined) env.MSM_E2E_CONVERTER = options.converter;
   if ((options.moreOptions ?? 'open') === 'open') env.MSM_E2E_MORE_OPTIONS = 'open';
 
   const app = await _electron.launch({

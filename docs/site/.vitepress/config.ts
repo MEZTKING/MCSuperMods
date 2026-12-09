@@ -55,6 +55,8 @@ export default defineConfig({
           { text: 'Structures', link: '/structures' },
           { text: 'Copy a building', link: '/copy-a-building' },
           { text: 'Checking Copy a building', link: '/copy-a-building-check' },
+          { text: 'Convert a world', link: '/convert-a-world' },
+          { text: 'Checking Convert a world', link: '/convert-a-world-check' },
           { text: 'Worldgen', link: '/worldgen' },
           { text: 'The World designer', link: '/world-designer' },
           { text: 'The live world map', link: '/live-world' },

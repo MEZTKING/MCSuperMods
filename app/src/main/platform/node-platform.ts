@@ -34,7 +34,11 @@ import {
   type RootResult,
 } from '../../shared/platform';
 import { createArtStyleService } from './art-style';
-import { type ConvertWorldService, createConvertWorldService } from './convert-world';
+import {
+  type ConvertWorldDeps,
+  type ConvertWorldService,
+  createConvertWorldService,
+} from './convert-world';
 import {
   type CopyBuildingDeps,
   type CopyBuildingService,
@@ -275,6 +279,11 @@ export interface NodePlatformDeps {
   > & { javaEnv?: Partial<JavaSearchEnv> };
   /** The recipe facts of a target for the instances service (tests). */
   instanceTargetFacts?: LocalServerDeps['targetFacts'];
+  /**
+   * Convert a world's doubles (`MSM_E2E_CONVERTER`, B1149): the converter's download, its
+   * targets' facts, Java and the process start.
+   */
+  convertWorld?: Partial<Pick<ConvertWorldDeps, 'download' | 'findJava' | 'start' | 'targets'>>;
 }
 
 /**
@@ -536,6 +545,7 @@ export function createNodePlatform(deps: NodePlatformDeps): MainPlatform {
     ...(testOptions.download === undefined
       ? {}
       : { download: testOptions.download, serverDownload: testOptions.download }),
+    ...deps.convertWorld,
   });
   // ADR 0133 D1 to D5: the managed instances of every purpose, in Prism Launcher for now.
   const instances = createInstancesService({

@@ -35,15 +35,26 @@
  *   127.0.0.1 and only they may. The catalogue then reads the network in that run. Production
  *   paths never read it.
  *
+ * One more, read only while `MSM_E2E_PROJECT_DIR` is set (ADR 0146, B1149):
+ *
+ * - `MSM_E2E_CONVERTER` (absolute, optional): a Node script that Convert a world runs in place of
+ *   the world converter, with Electron's own Node (`ELECTRON_RUN_AS_NODE=1`) and the converter's
+ *   arguments after it. The converter's jar is then a stand-in made here (its size and SHA-256
+ *   replace the pinned ones in the targets' facts, so nothing is downloaded) and Java is a stand-in
+ *   too, so the run needs neither Java nor the network. Production paths never read it.
+ *
  * Combine with `MSM_HOME` (see `platform/settings.ts`) so settings and the asset cache live
  * in a temporary folder. The hooks are inert unless `MSM_E2E_PROJECT_DIR` is set.
  *
  * @packageDocumentation
  */
 
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { delimiter, isAbsolute, join } from 'node:path';
 import { type AiModelScript, aiModelScriptSchema } from '@msm/ai';
+import type { ConvertWorldDeps } from './platform/convert-world';
+import { builtInRouteTargets } from './platform/convert-world';
 import type { NativeDialogs } from './platform/node-platform';
 import type { PluginCatalogueDeps } from './platform/plugin-catalogue';
 import { cataloguePublicKey } from './platform/plugin-catalogue-facts';
@@ -190,5 +201,66 @@ export function readE2eCatalogue(
       throw error;
     },
     isForbiddenAddress: (_address, hostname) => !names.includes(hostname),
+  };
+}
+
+/**
+ * The script named by `MSM_E2E_CONVERTER`, or `null` when it is unset or e2e mode is off
+ * (`MSM_E2E_PROJECT_DIR` unset). Throws when the path is relative.
+ */
+export function readE2eConverter(env: Readonly<Record<string, string | undefined>>): string | null {
+  const script = env.MSM_E2E_CONVERTER;
+  if (script === undefined || script === '' || readE2eHooks(env) === null) return null;
+  if (!isAbsolute(script)) throw new Error('MSM_E2E_CONVERTER must be an absolute path.');
+  return script;
+}
+
+/** The stand-in converter jar of `MSM_E2E_CONVERTER`: a zip's first bytes, then a name. */
+export const E2E_CONVERTER_JAR = new Uint8Array([
+  0x50,
+  0x4b,
+  0x03,
+  0x04,
+  ...new TextEncoder().encode('msm e2e stand-in converter'),
+]);
+
+/**
+ * Convert a world's doubles for `MSM_E2E_CONVERTER`: the stand-in jar as the download, the
+ * targets' facts with its size and SHA-256, a stand-in Java, and a start that runs `script` with
+ * `node` (Electron's own program) and `ELECTRON_RUN_AS_NODE=1` in place of `java -jar`.
+ */
+export function e2eConverterDeps(
+  script: string,
+  node: string,
+  start: NonNullable<ConvertWorldDeps['start']>,
+): Required<Pick<ConvertWorldDeps, 'download' | 'findJava' | 'start' | 'targets'>> {
+  const sha256 = createHash('sha256').update(E2E_CONVERTER_JAR).digest('hex');
+  return {
+    download: async () => E2E_CONVERTER_JAR,
+    targets: async () =>
+      (await builtInRouteTargets()).map((target) => ({
+        ...target,
+        facts: {
+          ...target.facts,
+          chunker: { ...target.facts.chunker, size: E2E_CONVERTER_JAR.length, sha256 },
+        },
+      })),
+    findJava: async (wanted) => {
+      const java = {
+        home: node,
+        program: node,
+        major: Math.max(wanted, 25),
+        version: String(Math.max(wanted, 25)),
+        source: 'path' as const,
+      };
+      return { ok: true, java, candidates: [java] };
+    },
+    start: (command) =>
+      start({
+        ...command,
+        program: node,
+        args: [script, ...command.args],
+        env: { ...command.env, ELECTRON_RUN_AS_NODE: '1' },
+      }),
   };
 }

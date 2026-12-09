@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Copy a building, finished: its guide pages, a Home tile, export to Bedrock and Put it in my world from the Building Studio.
+Copy a building, finished: its guide pages, a Home tile, export to Bedrock and Put it in my world from the Building Studio. Convert a world, finished: the whole dialog with its report, and its guide pages.
 
 ### Added
 
@@ -16,6 +16,8 @@ Copy a building, finished: its guide pages, a Home tile, export to Bedrock and P
 - **Put it in my world.** From the Building Studio: pick a world, a spot and a turn, see the land around the spot with the building in it, and **Show what it replaces**. **In the game** asks Play's game to build it, or gives the line to type in any other world (every exported building has `build/` functions, so it needs no mod). **Straight into the save**, only with Minecraft closed, backs the world up first and offers **Take it back out**.
 - **Convert a world** has a tile on Home under Worlds.
 - The guide has **Copy a building** and **Checking Copy a building** (the steps to try with your own photos, Litematica, WorldEdit and a world); search finds Copy a building by "copy a building", "litematica", "worldedit", "mcedit", "import a build", "copy from my world", "paste build", "voxel", "photo of a building" and "put it in my world".
+- **Convert a world, finished.** **File**, **Convert a world…** (also Home's tile, Play's menu, the palette and search) turns a Java world into a Bedrock one, a Bedrock world (one of Bedrock's own worlds on Windows, a world folder or a `.mcworld` file) into a Java one, and a Java world into an older or newer Java version, 26.4 included (through 26.3, with what that costs said first). Before **Convert**, **What will not come along** lists what this world loses, with counts, and a server's world asks **Which player is you?**. While it runs, the steps fill in with a **Still working** sign, and **Cancel** leaves nothing behind. Afterwards the report shows the counts before and after, the blocks that became others and what was left out, and is saved beside the new world as `MSM conversion report.txt`. Your world is backed up first and never changed.
+- The guide has **Convert a world** (what converts, that mobs are left behind, also when a Java world goes back a version, Java 26.4, the converter Chunker and its licence, backups, a building for Bedrock, and every limit) and **Checking Convert a world** (eight steps to try on your own computer, in Bedrock on Windows and on a phone); search finds Convert a world by "convert a world", "java to bedrock", "bedrock to java", "world converter", "mcworld", "chunker", "downgrade world", "upgrade world" and "old world".
 
 ### Fixed
 
