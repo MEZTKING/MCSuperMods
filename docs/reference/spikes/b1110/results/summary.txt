@@ -1,0 +1,39 @@
+## paper 26.3
+rule_joined: 4 firings for 4 joinings, each on the tick the player is first listed: True
+rule_joined_book_two: 4 firings for 4 joinings, each on the tick the player is first listed: True
+rule_died: 5 firings for 5 deaths, each on the server tick after the kill: True
+rule_respawned: 5 firings for 5 deaths, each after its death's firing: True; on the tick the probe saw the player alive again (2 seen): True
+rule_every_3s: 13 firings on ticks [120, 180, 240, 300, 360, 420, 540, 600, 660, 720]; all on a multiple of 60: True; at most once a player a tick: True
+rule_every_5s: 9 firings on ticks [100, 200, 300, 400, 500, 600, 700]; all on a multiple of 100: True; at most once a player a tick: True
+firings of a joining in the two seconds after the reload at tick 565: 0
+note: scoreboard players get Pat b1110.msm_rules_left -> System chat: Pat has 1 [b1110.msm_rules_left]
+note: scoreboard players get Pat b1110.msm_rules_died -> System chat: Pat has 0 [b1110.msm_rules_died]
+note: problem lines: 1
+note:   [04:48:49 ERROR]: No key layers in MapLike[{}]
+
+## vanilla 26.3
+rule_joined: 4 firings for 4 joinings, each on the tick the player is first listed: True
+rule_joined_book_two: 4 firings for 4 joinings, each on the tick the player is first listed: True
+rule_died: 5 firings for 5 deaths, each on the server tick after the kill: True
+rule_respawned: 5 firings for 5 deaths, each after its death's firing: True; on the tick the probe saw the player alive again (2 seen): True
+rule_every_3s: 16 firings on ticks [120, 180, 240, 300, 360, 420, 480, 540, 600, 660, 720, 780]; all on a multiple of 60: True; at most once a player a tick: True
+rule_every_5s: 8 firings on ticks [200, 300, 400, 600, 700, 800]; all on a multiple of 100: True; at most once a player a tick: True
+firings of a joining in the two seconds after the reload at tick 599: 0
+note: scoreboard players get Pat b1110.msm_rules_left -> System chat: Pat has 1 [b1110.msm_rules_left]
+note: scoreboard players get Pat b1110.msm_rules_died -> System chat: Pat has 0 [b1110.msm_rules_died]
+note: problem lines: 1
+note:   [04:49:55] [Worker-Main-1/ERROR]: No key layers in MapLike[{}]
+
+## vanilla 26.4
+rule_joined: 4 firings for 4 joinings, each on the tick the player is first listed: True
+rule_joined_book_two: 4 firings for 4 joinings, each on the tick the player is first listed: True
+rule_died: 5 firings for 5 deaths, each on the server tick after the kill: True
+rule_respawned: 5 firings for 5 deaths, each after its death's firing: True; on the tick the probe saw the player alive again (3 seen): True
+rule_every_3s: 15 firings on ticks [120, 180, 240, 300, 360, 420, 540, 600, 660, 720, 780]; all on a multiple of 60: True; at most once a player a tick: True
+rule_every_5s: 9 firings on ticks [100, 200, 300, 400, 500, 600, 700]; all on a multiple of 100: True; at most once a player a tick: True
+firings of a joining in the two seconds after the reload at tick 560: 0
+note: scoreboard players get Pat b1110.msm_rules_left -> System chat: Pat has 1 [b1110.msm_rules_left]
+note: scoreboard players get Pat b1110.msm_rules_died -> System chat: Pat has 0 [b1110.msm_rules_died]
+note: problem lines: 1
+note:   [04:50:54] [Worker-Main-1/ERROR]: No key layers in MapLike[{}]
+

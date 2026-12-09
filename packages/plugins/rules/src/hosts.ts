@@ -18,6 +18,10 @@
  *   D2's condition 4 counts only the hook's rules that run on a Paper server (A1): a rule left
  *   out there is in no script and no function, so it does not hold the others on the script.
  *   The function hooks are the same on Paper and in a vanilla export (one sidecar, A3).
+ *   Four player triggers are hooks too (A9, B1110): a player joining, dying, respawning and
+ *   "every few seconds for each player", each one hook across every book, fired by the
+ *   overlay's tick function from scores (`compile/players.ts`) on a target that has the
+ *   criteria.
  *
  * `runs` says whether the rule plays on the host asked for: always with the Fabric mod; on a
  * Paper server unless a part of it needs the mod (`needs`); in a vanilla export only on the
@@ -62,6 +66,7 @@ import {
 import { hasFunctionForms } from './compile/games';
 import { namesFromElements } from './compile/index';
 import { plainActions } from './compile/plain';
+import { hasPlayerHookFacts, playerHook } from './compile/players';
 import { ruleSentence } from './sentence';
 
 /** The three routes of ADR 0144 D1. */
@@ -363,13 +368,17 @@ export function ruleRoutes(
 
   // A games hook (subject, trigger and one block phase) takes the function route only when every
   // enabled rule on it that runs on a Paper server, in every book, fits (ADR 0144 D2, condition
-  // 4, as A1 counts it); never on Fabric, and never on a target without the forms.
+  // 4, as A1 counts it); never on Fabric, and never on a target without the forms. So does each
+  // of the four player triggers the overlay's tick function fires (A9), which has no subject.
   const forms = hasFunctionForms(target);
+  const playerHooks = forms && hasPlayerHookFacts(target);
+  const onHook = (trigger: TriggerEntry): boolean =>
+    trigger.signal !== undefined || (playerHooks && playerHook(trigger.id) !== undefined);
   const hookKey = (entry: ReadRule): string =>
     `${entry.trigger.id}|${entry.subjectId ?? ''}|${num(asObject(asObject(entry.rule.when)?.options), 'phase') ?? ''}`;
   const hookFits = new Map<string, boolean>();
   for (const entry of read) {
-    if (entry.trigger.signal === undefined || entry.needs !== undefined) continue;
+    if (!onHook(entry.trigger) || entry.needs !== undefined) continue;
     const key = hookKey(entry);
     hookFits.set(key, (hookFits.get(key) ?? true) && entry.parts.functionRoute);
   }
@@ -388,7 +397,7 @@ export function ruleRoutes(
 
   const routeOf = (entry: ReadRule): RuleRouteName => {
     const { trigger } = entry;
-    if (trigger.signal !== undefined) {
+    if (onHook(trigger)) {
       return host !== 'fabric' &&
         forms &&
         entry.needs === undefined &&

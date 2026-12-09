@@ -575,10 +575,11 @@ describe('routes by host (ADR 0144 A1)', () => {
   });
 
   it('leaves a rule that needs the mod out of the Paper script and keeps the others in it', () => {
+    // A trigger only a script hears (a player joining is a function's, B1110).
     const join = (key: string, steps: Json[]) => ({
       do: steps,
       key,
-      when: { trigger: 'player_joined' },
+      when: { trigger: 'player_changed_dimension' },
     });
     const rules = [join('hello', [SAY]), join('hud', [{ hud: 'demo:mana', step: 'show_hud' }])];
     const { byPath } = lowered(rules);

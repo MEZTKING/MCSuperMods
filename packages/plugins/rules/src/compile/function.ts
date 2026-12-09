@@ -11,7 +11,9 @@
  *   numbers, text components and inline predicates (keyed by `type`; a time check names its
  *   clock).
  * - A games function runs a hook as the player (an area) or as the server (the others), at the
- *   world's spawn. A rule on a player's trigger that uses a place runs `at @s` first.
+ *   world's spawn. A rule on a player's trigger that uses a place runs `at @s` first. The four
+ *   player triggers of `players.ts` (A9) are run by the overlay's tick function, as the player
+ *   and at them already.
  * - A condition list is checked once, before its steps: a line each that leaves the function
  *   (`return`) when the list fails, so a step cannot change what its own "if" asked.
  * - Scores of its own (a random pick, a count, a sum) are kept on `<book ns>.msm_rules`, made by

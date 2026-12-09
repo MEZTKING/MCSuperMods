@@ -1,0 +1,532 @@
+{
+ "server": "vanilla 26.4",
+ "notes": [
+  "vanilla 26.4 b1110-mc-26.4.zip",
+  "datapack list enabled -> System chat: There are 3 data pack(s) enabled: [vanilla (built-in)], [file/a-probe (world)], [file/b1110.zip (world)]",
+  "datapack disable \"file/a-probe\" -> System chat: Disabling data pack [file/a-probe (world)]",
+  "datapack enable \"file/a-probe\" first -> System chat: Enabling data pack [file/a-probe (world)]",
+  "datapack list enabled -> System chat: There are 3 data pack(s) enabled: [file/a-probe (world)], [vanilla (built-in)], [file/b1110.zip (world)]",
+  "function b1110p:log {what:\"step_pat_joined_first\"} -> System chat: Running function b1110p:log",
+  "function b1110p:log {what:\"step_kill_1\"} -> System chat: Running function b1110p:log",
+  "execute as Pat run function b1110p:kill -> System chat: Running function b1110p:kill",
+  "death screens 1",
+  "function b1110p:log {what:\"step_respawn_1\"} -> System chat: Running function b1110p:log",
+  "function b1110p:log {what:\"step_kill_2_respawn_at_once\"} -> System chat: Running function b1110p:log",
+  "function b1110p:log {what:\"step_pat_leaves\"} -> System chat: Running function b1110p:log",
+  "scoreboard players get Pat b1110.msm_rules_left -> System chat: Pat has 1 [b1110.msm_rules_left]",
+  "scoreboard players get Pat b1110.msm_rules_died -> System chat: Pat has 0 [b1110.msm_rules_died]",
+  "function b1110p:log {what:\"step_sam_joins_first\"} -> System chat: Running function b1110p:log",
+  "function b1110p:log {what:\"step_pat_returns\"} -> System chat: Running function b1110p:log",
+  "function b1110p:log {what:\"step_reload\"} -> System chat: Running function b1110p:log",
+  "reload -> System chat: Reloading!",
+  "function b1110p:log {what:\"step_kill_3_leave_dead\"} -> System chat: Running function b1110p:log",
+  "execute as Pat run function b1110p:kill -> System chat: Running function b1110p:kill",
+  "function b1110p:log {what:\"step_pat_returns_dead\"} -> System chat: Running function b1110p:log",
+  "function b1110p:log {what:\"step_respawn_3\"} -> System chat: Running function b1110p:log",
+  "function b1110p:log {what:\"step_kill_both\"} -> System chat: Running function b1110p:log",
+  "function b1110p:log {what:\"step_end\"} -> System chat: Running function b1110p:log",
+  "Pat's unread packets: []",
+  "scoreboard objectives list -> System chat: There are 7 objective(s): [b1110.msm_rules], [b1110.msm_rules_respawn], [b1110p.dead], [b1110p.var], [b1110.msm_rules_died], [b1110.msm_rules_left], [b1110p.last]",
+  "data get storage b1110p:log events -> System chat: Storage b1110p:log has the following contents: [{what: \"probe_load\", tick: 0, gt: 0, who: \"-\"}, {what: \"probe_load\", tick: 2, gt: 2, who: \"-\"}, {what: \"seen_listed\", health: 20.0f, tick: 71, gt: 70, who: \"Pat\"}, {what: \"rule_joined_book_two\", health: 20.0f, tick: 71, gt: 70, who: \"Pat\"}…",
+  "problem lines: 1",
+  "  [04:50:54] [Worker-Main-1/ERROR]: No key layers in MapLike[{}]",
+  "exit 0"
+ ],
+ "events": [
+  {
+   "what": "probe_load",
+   "who": "-",
+   "gt": 0,
+   "tick": 0
+  },
+  {
+   "what": "probe_load",
+   "who": "-",
+   "gt": 2,
+   "tick": 2
+  },
+  {
+   "what": "seen_listed",
+   "who": "Pat",
+   "gt": 70,
+   "tick": 71,
+   "health": 20
+  },
+  {
+   "what": "rule_joined_book_two",
+   "who": "Pat",
+   "gt": 70,
+   "tick": 71,
+   "health": 20
+  },
+  {
+   "what": "rule_joined",
+   "who": "Pat",
+   "gt": 70,
+   "tick": 71,
+   "health": 20
+  },
+  {
+   "what": "step_pat_joined_first",
+   "who": "-",
+   "gt": 71,
+   "tick": 71
+  },
+  {
+   "what": "rule_every_5s",
+   "who": "Pat",
+   "gt": 99,
+   "tick": 100,
+   "health": 20
+  },
+  {
+   "what": "rule_every_3s",
+   "who": "Pat",
+   "gt": 119,
+   "tick": 120,
+   "health": 20
+  },
+  {
+   "what": "rule_every_3s",
+   "who": "Pat",
+   "gt": 179,
+   "tick": 180,
+   "health": 20
+  },
+  {
+   "what": "rule_every_5s",
+   "who": "Pat",
+   "gt": 199,
+   "tick": 200,
+   "health": 20
+  },
+  {
+   "what": "rule_every_3s",
+   "who": "Pat",
+   "gt": 239,
+   "tick": 240,
+   "health": 20
+  },
+  {
+   "what": "rule_every_5s",
+   "who": "Pat",
+   "gt": 299,
+   "tick": 300,
+   "health": 20
+  },
+  {
+   "what": "rule_every_3s",
+   "who": "Pat",
+   "gt": 299,
+   "tick": 300,
+   "health": 20
+  },
+  {
+   "what": "step_kill_1",
+   "who": "-",
+   "gt": 301,
+   "tick": 301
+  },
+  {
+   "what": "kill_command",
+   "who": "Pat",
+   "gt": 302,
+   "tick": 302,
+   "health": 20
+  },
+  {
+   "what": "seen_dead",
+   "who": "Pat",
+   "gt": 302,
+   "tick": 303,
+   "health": 0
+  },
+  {
+   "what": "rule_died",
+   "who": "Pat",
+   "gt": 302,
+   "tick": 303,
+   "health": 0
+  },
+  {
+   "what": "rule_every_3s",
+   "who": "Pat",
+   "gt": 359,
+   "tick": 360,
+   "health": 0
+  },
+  {
+   "what": "step_respawn_1",
+   "who": "-",
+   "gt": 363,
+   "tick": 363
+  },
+  {
+   "what": "seen_alive",
+   "who": "Pat",
+   "gt": 363,
+   "tick": 364,
+   "health": 20
+  },
+  {
+   "what": "rule_respawned",
+   "who": "Pat",
+   "gt": 363,
+   "tick": 364,
+   "health": 20
+  },
+  {
+   "what": "rule_every_5s",
+   "who": "Pat",
+   "gt": 399,
+   "tick": 400,
+   "health": 20
+  },
+  {
+   "what": "step_kill_2_respawn_at_once",
+   "who": "-",
+   "gt": 402,
+   "tick": 402
+  },
+  {
+   "what": "kill_command",
+   "who": "Pat",
+   "gt": 403,
+   "tick": 403,
+   "health": 20
+  },
+  {
+   "what": "seen_dead",
+   "who": "Pat",
+   "gt": 403,
+   "tick": 404,
+   "health": 0
+  },
+  {
+   "what": "rule_died",
+   "who": "Pat",
+   "gt": 403,
+   "tick": 404,
+   "health": 0
+  },
+  {
+   "what": "seen_alive",
+   "who": "Pat",
+   "gt": 404,
+   "tick": 405,
+   "health": 20
+  },
+  {
+   "what": "rule_respawned",
+   "who": "Pat",
+   "gt": 404,
+   "tick": 405,
+   "health": 20
+  },
+  {
+   "what": "rule_every_3s",
+   "who": "Pat",
+   "gt": 419,
+   "tick": 420,
+   "health": 20
+  },
+  {
+   "what": "step_pat_leaves",
+   "who": "-",
+   "gt": 446,
+   "tick": 446
+  },
+  {
+   "what": "step_sam_joins_first",
+   "who": "-",
+   "gt": 490,
+   "tick": 490
+  },
+  {
+   "what": "seen_listed",
+   "who": "Sam",
+   "gt": 494,
+   "tick": 495,
+   "health": 20
+  },
+  {
+   "what": "rule_joined_book_two",
+   "who": "Sam",
+   "gt": 494,
+   "tick": 495,
+   "health": 20
+  },
+  {
+   "what": "rule_joined",
+   "who": "Sam",
+   "gt": 494,
+   "tick": 495,
+   "health": 20
+  },
+  {
+   "what": "rule_every_5s",
+   "who": "Sam",
+   "gt": 499,
+   "tick": 500,
+   "health": 20
+  },
+  {
+   "what": "step_pat_returns",
+   "who": "-",
+   "gt": 526,
+   "tick": 526
+  },
+  {
+   "what": "seen_listed",
+   "who": "Pat",
+   "gt": 528,
+   "tick": 529,
+   "health": 20
+  },
+  {
+   "what": "rule_joined_book_two",
+   "who": "Pat",
+   "gt": 528,
+   "tick": 529,
+   "health": 20
+  },
+  {
+   "what": "rule_joined",
+   "who": "Pat",
+   "gt": 528,
+   "tick": 529,
+   "health": 20
+  },
+  {
+   "what": "rule_every_3s",
+   "who": "Sam",
+   "gt": 539,
+   "tick": 540,
+   "health": 20
+  },
+  {
+   "what": "rule_every_3s",
+   "who": "Pat",
+   "gt": 539,
+   "tick": 540,
+   "health": 20
+  },
+  {
+   "what": "step_reload",
+   "who": "-",
+   "gt": 560,
+   "tick": 560
+  },
+  {
+   "what": "probe_load",
+   "who": "-",
+   "gt": 561,
+   "tick": 561
+  },
+  {
+   "what": "rule_every_5s",
+   "who": "Sam",
+   "gt": 599,
+   "tick": 600,
+   "health": 20
+  },
+  {
+   "what": "rule_every_5s",
+   "who": "Pat",
+   "gt": 599,
+   "tick": 600,
+   "health": 20
+  },
+  {
+   "what": "rule_every_3s",
+   "who": "Sam",
+   "gt": 599,
+   "tick": 600,
+   "health": 20
+  },
+  {
+   "what": "rule_every_3s",
+   "who": "Pat",
+   "gt": 599,
+   "tick": 600,
+   "health": 20
+  },
+  {
+   "what": "step_kill_3_leave_dead",
+   "who": "-",
+   "gt": 622,
+   "tick": 622
+  },
+  {
+   "what": "kill_command",
+   "who": "Pat",
+   "gt": 623,
+   "tick": 623,
+   "health": 20
+  },
+  {
+   "what": "seen_dead",
+   "who": "Pat",
+   "gt": 623,
+   "tick": 624,
+   "health": 0
+  },
+  {
+   "what": "rule_died",
+   "who": "Pat",
+   "gt": 623,
+   "tick": 624,
+   "health": 0
+  },
+  {
+   "what": "rule_every_3s",
+   "who": "Sam",
+   "gt": 659,
+   "tick": 660,
+   "health": 20
+  },
+  {
+   "what": "step_pat_returns_dead",
+   "who": "-",
+   "gt": 674,
+   "tick": 674
+  },
+  {
+   "what": "seen_listed",
+   "who": "Pat",
+   "gt": 677,
+   "tick": 678,
+   "health": 0
+  },
+  {
+   "what": "rule_joined_book_two",
+   "who": "Pat",
+   "gt": 677,
+   "tick": 678,
+   "health": 0
+  },
+  {
+   "what": "rule_joined",
+   "who": "Pat",
+   "gt": 677,
+   "tick": 678,
+   "health": 0
+  },
+  {
+   "what": "rule_every_5s",
+   "who": "Sam",
+   "gt": 699,
+   "tick": 700,
+   "health": 20
+  },
+  {
+   "what": "rule_every_5s",
+   "who": "Pat",
+   "gt": 699,
+   "tick": 700,
+   "health": 0
+  },
+  {
+   "what": "step_respawn_3",
+   "who": "-",
+   "gt": 712,
+   "tick": 712
+  },
+  {
+   "what": "seen_alive",
+   "who": "Pat",
+   "gt": 712,
+   "tick": 713,
+   "health": 20
+  },
+  {
+   "what": "rule_respawned",
+   "who": "Pat",
+   "gt": 712,
+   "tick": 713,
+   "health": 20
+  },
+  {
+   "what": "rule_every_3s",
+   "who": "Sam",
+   "gt": 719,
+   "tick": 720,
+   "health": 20
+  },
+  {
+   "what": "rule_every_3s",
+   "who": "Pat",
+   "gt": 719,
+   "tick": 720,
+   "health": 20
+  },
+  {
+   "what": "step_kill_both",
+   "who": "-",
+   "gt": 753,
+   "tick": 753
+  },
+  {
+   "what": "kill_command",
+   "who": "Sam",
+   "gt": 754,
+   "tick": 754,
+   "health": 20
+  },
+  {
+   "what": "kill_command",
+   "who": "Pat",
+   "gt": 754,
+   "tick": 754,
+   "health": 20
+  },
+  {
+   "what": "rule_died",
+   "who": "Sam",
+   "gt": 754,
+   "tick": 755,
+   "health": 20
+  },
+  {
+   "what": "rule_died",
+   "who": "Pat",
+   "gt": 754,
+   "tick": 755,
+   "health": 20
+  },
+  {
+   "what": "rule_respawned",
+   "who": "Sam",
+   "gt": 754,
+   "tick": 755,
+   "health": 20
+  },
+  {
+   "what": "rule_respawned",
+   "who": "Pat",
+   "gt": 754,
+   "tick": 755,
+   "health": 20
+  },
+  {
+   "what": "rule_every_3s",
+   "who": "Sam",
+   "gt": 779,
+   "tick": 780,
+   "health": 20
+  },
+  {
+   "what": "rule_every_3s",
+   "who": "Pat",
+   "gt": 779,
+   "tick": 780,
+   "health": 20
+  },
+  {
+   "what": "step_end",
+   "who": "-",
+   "gt": 795,
+   "tick": 795
+  }
+ ]
+}

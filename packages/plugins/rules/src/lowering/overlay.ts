@@ -8,7 +8,8 @@
  *   signal function the run functions stand in for;
  * - the data pack files `datapack/<data pack path>`: the run functions (`language:
  *   'mcfunction'`), and, when a rule keeps a score of its own, the book's load function with its
- *   `minecraft:load` tag entry (`merge: 'tag'`);
+ *   `minecraft:load` tag entry (`merge: 'tag'`); on the one book that hosts the four player
+ *   triggers of ADR 0144 A9, also the tick function with its `minecraft:tick` tag entry;
  * - the Paper script `script/<book path>.ts` (`language: 'typescript'`), as the book's own
  *   script is.
  *
@@ -30,6 +31,7 @@ export const FUNCTION_TAG_SCHEMA = 'tag:function';
 export interface GeneratedOverlay {
   readonly functions: ReadonlyMap<string, readonly string[]>;
   readonly load?: string;
+  readonly tick?: string;
   readonly objective: readonly string[];
   readonly bossbar: readonly string[];
   readonly script?: readonly string[];
@@ -66,10 +68,15 @@ export function generatedOverlay(data: Json): GeneratedOverlay | undefined {
   }
   const names = isObject(field.names) ? field.names : {};
   const script = lines(field.script);
-  const load = typeof field.load === 'string' && functions.has(field.load) ? field.load : undefined;
+  // A tagged function is one of the overlay's own.
+  const own = (id: Json | undefined): string | undefined =>
+    typeof id === 'string' && functions.has(id) ? id : undefined;
+  const load = own(field.load);
+  const tick = own(field.tick);
   return {
     functions,
     ...(load === undefined ? {} : { load }),
+    ...(tick === undefined ? {} : { tick }),
     objective: lines(names.objective) ?? [],
     bossbar: lines(names.bossbar) ?? [],
     ...(script === undefined || script.length === 0 ? {} : { script }),
@@ -123,10 +130,12 @@ export function lowerOverlay(
       language: 'mcfunction',
     });
   }
-  if (overlay.load !== undefined) {
+  for (const name of ['load', 'tick'] as const) {
+    const id = overlay[name];
+    if (id === undefined) continue;
     files.push({
-      path: `${folder}/datapack/data/minecraft/${tags}/${functionFolder}/load.json`,
-      contents: { values: [overlay.load] },
+      path: `${folder}/datapack/data/minecraft/${tags}/${functionFolder}/${name}.json`,
+      contents: { values: [id] },
       layer: 'msm',
       schema: FUNCTION_TAG_SCHEMA,
       merge: 'tag',

@@ -14,6 +14,11 @@
  *   (the hook as the signal function names it), written by `FunctionWriter`; and the book's
  *   load function `<book ns>:msm_rules/load/<book path>`, only when a rule keeps a score of its
  *   own, which makes the objective `<book ns>.msm_rules`.
+ * - **The four player triggers** (A9; `players.ts`): a rule on a player joining, dying,
+ *   respawning or "every few seconds for each player" has the run function
+ *   `<book ns>:msm_rules/run/<book path>/player/<hook>/<rule key>`, and the first book with one
+ *   (the host) also carries the tick function that fires them all from scores, listed in
+ *   `#minecraft:tick`, and the load function's lines that make those scores.
  * - **The Paper script**: the book's script with only the rules that run on a Paper server and
  *   are not functions there, from the same compiler (`compileRuleBooks` with `keep`).
  *
@@ -36,6 +41,13 @@ import {
   signalTagId,
 } from './games';
 import { compileRuleBooks, gamesContext } from './index';
+import {
+  everyTicks,
+  type PlayerHookRules,
+  playerHook,
+  playerRunFunctionId,
+  writePlayerHooks,
+} from './players';
 
 /** The sidecar's format (ADR 0144 A3). */
 export const RULES_SIDECAR_FORMAT = 1;
@@ -46,6 +58,8 @@ export interface BookOverlay {
   readonly functions: Record<string, string[]>;
   /** The id of the load function among them, when a rule keeps a score of its own. */
   readonly load?: string;
+  /** The id of the tick function among them, on the book that hosts the player triggers. */
+  readonly tick?: string;
   /** The objectives and boss bars the functions name, for the function checker. */
   readonly names: { readonly objective: string[]; readonly bossbar: string[] };
   /** The Paper script's lines, when a rule runs from the script on a Paper server. */
@@ -103,16 +117,32 @@ export function compileOverlays(
   const byId = new Map(elements.map((element) => [element.id as string, element]));
   const games = gamesContext(byId, target);
   const overlays = new Map<ResourceLocation, BookOverlay>();
+  // The four player triggers (A9): every book's run functions, fired by the host's tick function.
+  const players = {
+    joined: [] as string[],
+    died: [] as string[],
+    respawned: [] as string[],
+    every: [] as { book: string; ticks: number; functions: string[] }[],
+  } satisfies PlayerHookRules;
+  let playersHost: ResourceLocation | undefined;
   for (const book of books) {
     const writer = new FunctionWriter(target, games, namespaceOf(book.id));
     const hooks = new Map<string, { functions: string[]; signal: string; tag: string }>();
     const rules: JsonObject[] = [];
+    // The interval the book's "every few seconds" rules share: its first rule's (R16).
+    let everyInterval: number | undefined;
     for (const { rule, index } of bookRules(asObject(book.data) ?? {})) {
       const key = rowKey(book.id, index);
       const onPaper = paper.get(key);
       const onFabric = fabric.get(key);
       const inPack = vanilla.get(key);
       if (onPaper === undefined || onFabric === undefined || inPack === undefined) continue;
+      const playerOn = playerHook(str(asObject(rule.when), 'trigger') ?? '');
+      if (playerOn === 'every' && accepted.has(key)) {
+        everyInterval ??= everyTicks(
+          num(asObject(asObject(rule.when)?.options), 'interval_seconds'),
+        );
+      }
       const needs = onPaper.runs ? (inPack.runs ? undefined : DATAPACK_NEEDS) : onPaper.needs;
       rules.push({
         datapack: inPack.runs ? inPack.route : 'left_out',
@@ -123,6 +153,27 @@ export function compileOverlays(
         sentence: onPaper.sentence,
       });
       if (onPaper.route !== 'function' || !accepted.has(key)) continue;
+      if (playerOn !== undefined) {
+        // Run as the player at their place by the tick function, so "here" needs no line.
+        const id = playerRunFunctionId(book.id, playerOn, onPaper.key);
+        writer.rule(id, rule, onPaper.sentence, false);
+        playersHost ??= book.id;
+        if (playerOn !== 'every') {
+          players[playerOn].push(id);
+          continue;
+        }
+        const last = players.every[players.every.length - 1];
+        if (last?.book === book.id) {
+          last.functions.push(id);
+        } else {
+          players.every.push({
+            book: book.id,
+            ticks: everyInterval ?? everyTicks(undefined),
+            functions: [id],
+          });
+        }
+        continue;
+      }
       const when = asObject(rule.when);
       const trigger = triggerById(str(when, 'trigger') ?? '');
       const subject = str(when, 'subject');
@@ -185,6 +236,27 @@ export function compileOverlays(
         hooks: [...hooks.values()].map((hook) => ({ ...hook })),
         rules,
       } satisfies Record<string, Json>,
+    });
+  }
+
+  // The host of the player triggers: its tick function, and its load function's first lines.
+  const host = playersHost === undefined ? undefined : overlays.get(playersHost);
+  const hosted =
+    playersHost === undefined ? undefined : writePlayerHooks(target, playersHost, players);
+  if (playersHost !== undefined && host !== undefined && hosted !== undefined) {
+    const functions = { ...host.functions };
+    for (const [id, lines] of hosted.functions) functions[id] = lines;
+    const load = host.load ?? loadFunctionId(playersHost);
+    functions[load] = [...new Set([...hosted.load, ...(functions[load] ?? [])])];
+    overlays.set(playersHost, {
+      ...host,
+      functions,
+      load,
+      tick: hosted.tick,
+      names: {
+        ...host.names,
+        objective: [...new Set([...host.names.objective, ...hosted.objective])].sort(),
+      },
     });
   }
   return overlays;

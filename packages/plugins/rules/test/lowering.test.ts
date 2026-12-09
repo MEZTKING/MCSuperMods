@@ -72,11 +72,26 @@ describe('rule book lowering', () => {
     describe(target.id, () => {
       it('lowers the generated script of an expanded book', async () => {
         const files = await rulesKind.lower(expanded(book(RULES, COUNTERS), target), target);
-        // The script, then the Paper-only sidecar and Paper script (ADR 0144 A2, A3).
+        // The script, then the Paper-only files (ADR 0144 A2, A3): the sidecar and, for the
+        // rule on a player joining, the functions a data pack plays it from (A9). The rule on
+        // the project's wand is left out without the mod, so there is no Paper script.
+        const pack = 'msm/demo/paper/rules/datapack/data';
+        const functions = `${pack}/demo/${target.folders.data.function}/msm_rules`;
+        const tags = `${pack}/minecraft/${target.folders.data.tags}/${target.folders.data.function}`;
         expect(files.map((f) => [f.path, f.layer, f.language, f.schema])).toEqual([
           ['msm/demo/script/rules/rules.ts', 'msm', 'typescript', undefined],
           ['msm/demo/paper/rules/rules.json', 'msm', undefined, undefined],
-          ['msm/demo/paper/rules/script/rules.ts', 'msm', 'typescript', undefined],
+          [`${functions}/load/rules.mcfunction`, 'msm', 'mcfunction', undefined],
+          [
+            `${functions}/run/rules/player/joined/welcome.mcfunction`,
+            'msm',
+            'mcfunction',
+            undefined,
+          ],
+          [`${functions}/tick/rules.mcfunction`, 'msm', 'mcfunction', undefined],
+          [`${functions}/tick/rules.joined.mcfunction`, 'msm', 'mcfunction', undefined],
+          [`${tags}/load.json`, 'msm', undefined, 'tag:function'],
+          [`${tags}/tick.json`, 'msm', undefined, 'tag:function'],
         ]);
         const [file] = files;
         if (file === undefined) return;

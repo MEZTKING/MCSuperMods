@@ -17,7 +17,8 @@
  *
  * Every book with an enabled rule also lowers what the hosts without the mod read (ADR 0144 A2,
  * A3), from {@link RULES_OVERLAY_FIELD} on its copy (`overlay.ts`): the sidecar, the run
- * functions and the Paper script, all Paper-only files that no Fabric output carries.
+ * functions, the tick function of the four player triggers (A9) and the Paper script, all
+ * Paper-only files that no Fabric output carries.
  */
 import type { Element, Json, OutputFile, TargetFacts } from '@msm/plugin-api';
 import { generatedOverlay, lowerOverlay } from './overlay';

@@ -76,8 +76,9 @@ export function generatedSignals(data: Json): { namespace: string; signals: Sign
  * it lowers (`function`, for the registry view, as the games kinds' hook tags name them) and the
  * signal command's literal (`command`, for the mcfunction checker, which knows only vanilla's
  * commands). With them, what the book's overlay for the hosts without the mod adds (ADR 0144
- * A2): its run and load functions (`function`), and the objective and boss bars those functions
- * name (`objective`, `bossbar`, plain checker categories). Read from the expander's own output,
+ * A2): its run and load functions and, for the four player triggers (A9), the tick function and
+ * its parts (`function`), and the objectives and boss bars those functions name (`objective`,
+ * `bossbar`, plain checker categories). Read from the expander's own output,
  * so the host keeps no list of its own; empty lists for a book without them. Sorted, without
  * duplicates.
  */
