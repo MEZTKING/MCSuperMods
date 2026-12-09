@@ -1,0 +1,695 @@
+{
+  "version": "26.4",
+  "fChunk": {
+    "cx": 13,
+    "cz": 0,
+    "status": "minecraft:initialize_light"
+  },
+  "f2Chunk": {
+    "cx": 15,
+    "cz": 0,
+    "status": "minecraft:noise_biomes"
+  },
+  "statusCounts": {
+    "minecraft:full": 135,
+    "minecraft:initialize_light": 52,
+    "minecraft:terrain": 60,
+    "minecraft:noise_biomes": 68,
+    "minecraft:structure_starts": 832
+  },
+  "denseWriteMs": 74,
+  "run1Warnings": [],
+  "checks": {
+    "A": {
+      "blocks": "1152 of 1152",
+      "failedSample": [],
+      "entities": [
+        "[00:27:05] [Server thread/INFO]: System chat: Test passed. Count: 1",
+        "[00:27:05] [Server thread/INFO]: System chat: Test passed. Count: 1",
+        "[00:27:05] [Server thread/INFO]: System chat: Test passed. Count: 1"
+      ],
+      "chest": "[00:27:05] [Server thread/INFO]: System chat: 21, -60, 21 has the following block data: [{count: 3, Slot: 0b, id: \"minecraft:diamond\"}, {count: 64, Slot: 5b, id: \"minecraft:red_wool\"}]",
+      "sign": "[00:27:05] [Server thread/INFO]: System chat: 22, -60, 21 has the following block data: [\"Hello\", \"from\", \"the\", \"game\"]",
+      "heightmapTopIsRoof": [
+        "[00:27:05] [Server thread/INFO]: System chat: Test failed",
+        "[00:27:05] [Server thread/INFO]: System chat: Test failed"
+      ]
+    },
+    "B": {
+      "blocks": "1152 of 1152",
+      "failedSample": [],
+      "entities": [
+        "[00:27:05] [Server thread/INFO]: System chat: Test passed. Count: 1",
+        "[00:27:05] [Server thread/INFO]: System chat: Test passed. Count: 1",
+        "[00:27:05] [Server thread/INFO]: System chat: Test passed. Count: 1"
+      ],
+      "chest": "[00:27:05] [Server thread/INFO]: System chat: 37, -60, 21 has the following block data: [{count: 3, Slot: 0b, id: \"minecraft:diamond\"}, {count: 64, Slot: 5b, id: \"minecraft:red_wool\"}]",
+      "sign": "[00:27:05] [Server thread/INFO]: System chat: 38, -60, 21 has the following block data: [\"Hello\", \"from\", \"the\", \"game\"]",
+      "heightmapTopIsRoof": [
+        "[00:27:05] [Server thread/INFO]: System chat: Test passed",
+        "[00:27:05] [Server thread/INFO]: System chat: Test passed"
+      ]
+    },
+    "C": {
+      "blocks": "1152 of 1152",
+      "failedSample": [],
+      "entities": [
+        "[00:27:06] [Server thread/INFO]: System chat: Test passed. Count: 1",
+        "[00:27:06] [Server thread/INFO]: System chat: Test passed. Count: 1",
+        "[00:27:06] [Server thread/INFO]: System chat: Test passed. Count: 1"
+      ],
+      "chest": "[00:27:06] [Server thread/INFO]: System chat: 53, -60, 21 has the following block data: [{count: 3, Slot: 0b, id: \"minecraft:diamond\"}, {count: 64, Slot: 5b, id: \"minecraft:red_wool\"}]",
+      "sign": "[00:27:06] [Server thread/INFO]: System chat: 54, -60, 21 has the following block data: [\"Hello\", \"from\", \"the\", \"game\"]",
+      "heightmapTopIsRoof": [
+        "[00:27:06] [Server thread/INFO]: System chat: Test passed",
+        "[00:27:06] [Server thread/INFO]: System chat: Test passed"
+      ]
+    },
+    "D": {
+      "blocks": "1152 of 1152",
+      "failedSample": [],
+      "entities": [
+        "[00:27:06] [Server thread/INFO]: System chat: Test passed. Count: 1",
+        "[00:27:06] [Server thread/INFO]: System chat: Test passed. Count: 1",
+        "[00:27:06] [Server thread/INFO]: System chat: Test passed. Count: 1"
+      ],
+      "chest": "[00:27:06] [Server thread/INFO]: System chat: 69, -60, 21 has the following block data: [{count: 3, Slot: 0b, id: \"minecraft:diamond\"}, {count: 64, Slot: 5b, id: \"minecraft:red_wool\"}]",
+      "sign": "[00:27:06] [Server thread/INFO]: System chat: 70, -60, 21 has the following block data: [\"Hello\", \"from\", \"the\", \"game\"]",
+      "heightmapTopIsRoof": [
+        "[00:27:06] [Server thread/INFO]: System chat: Test passed",
+        "[00:27:06] [Server thread/INFO]: System chat: Test passed"
+      ]
+    },
+    "E": {
+      "blocks": "1152 of 1152",
+      "failedSample": [],
+      "entities": [
+        "[00:27:06] [Server thread/INFO]: System chat: Test passed. Count: 1",
+        "[00:27:06] [Server thread/INFO]: System chat: Test passed. Count: 1",
+        "[00:27:06] [Server thread/INFO]: System chat: Test passed. Count: 1"
+      ],
+      "chest": "[00:27:07] [Server thread/INFO]: System chat: 85, -60, 21 has the following block data: [{count: 3, Slot: 0b, id: \"minecraft:diamond\"}, {count: 64, Slot: 5b, id: \"minecraft:red_wool\"}]",
+      "sign": "[00:27:07] [Server thread/INFO]: System chat: 86, -60, 21 has the following block data: [\"Hello\", \"from\", \"the\", \"game\"]",
+      "heightmapTopIsRoof": [
+        "[00:27:07] [Server thread/INFO]: System chat: Test passed",
+        "[00:27:07] [Server thread/INFO]: System chat: Test passed"
+      ]
+    },
+    "S": {
+      "blocks": "1152 of 1152",
+      "failedSample": [],
+      "entities": [
+        "[00:27:07] [Server thread/INFO]: System chat: Test passed. Count: 1",
+        "[00:27:07] [Server thread/INFO]: System chat: Test passed. Count: 1",
+        "[00:27:07] [Server thread/INFO]: System chat: Test passed. Count: 1"
+      ],
+      "chest": "[00:27:07] [Server thread/INFO]: System chat: 101, -60, 21 has the following block data: [{count: 3, Slot: 0b, id: \"minecraft:diamond\"}, {count: 64, Slot: 5b, id: \"minecraft:red_wool\"}]",
+      "sign": "[00:27:07] [Server thread/INFO]: System chat: 102, -60, 21 has the following block data: [\"Hello\", \"from\", \"the\", \"game\"]",
+      "heightmapTopIsRoof": [
+        "[00:27:07] [Server thread/INFO]: System chat: Test passed",
+        "[00:27:07] [Server thread/INFO]: System chat: Test passed"
+      ]
+    },
+    "H": {
+      "blocks": "1152 of 1152",
+      "failedSample": [],
+      "entities": [
+        "[00:27:07] [Server thread/INFO]: System chat: Test passed. Count: 1",
+        "[00:27:07] [Server thread/INFO]: System chat: Test passed. Count: 1",
+        "[00:27:07] [Server thread/INFO]: System chat: Test passed. Count: 1"
+      ],
+      "chest": "[00:27:07] [Server thread/INFO]: System chat: 21, -60, 37 has the following block data: [{count: 3, Slot: 0b, id: \"minecraft:diamond\"}, {count: 64, Slot: 5b, id: \"minecraft:red_wool\"}]",
+      "sign": "[00:27:07] [Server thread/INFO]: System chat: 22, -60, 37 has the following block data: [\"Hello\", \"from\", \"the\", \"game\"]",
+      "heightmapTopIsRoof": [
+        "[00:27:07] [Server thread/INFO]: System chat: Test passed",
+        "[00:27:07] [Server thread/INFO]: System chat: Test passed"
+      ]
+    },
+    "I": {
+      "blocks": "1152 of 1152",
+      "failedSample": [],
+      "entities": [
+        "[00:27:08] [Server thread/INFO]: System chat: Test passed. Count: 1",
+        "[00:27:08] [Server thread/INFO]: System chat: Test passed. Count: 1",
+        "[00:27:08] [Server thread/INFO]: System chat: Test passed. Count: 1"
+      ],
+      "chest": "[00:27:08] [Server thread/INFO]: System chat: 37, -60, 37 has the following block data: [{count: 3, Slot: 0b, id: \"minecraft:diamond\"}, {count: 64, Slot: 5b, id: \"minecraft:red_wool\"}]",
+      "sign": "[00:27:08] [Server thread/INFO]: System chat: 38, -60, 37 has the following block data: [\"Hello\", \"from\", \"the\", \"game\"]",
+      "heightmapTopIsRoof": [
+        "[00:27:08] [Server thread/INFO]: System chat: Test failed",
+        "[00:27:08] [Server thread/INFO]: System chat: Test failed"
+      ]
+    },
+    "K": {
+      "blocks": "1152 of 1152",
+      "failedSample": [],
+      "entities": [
+        "[00:27:08] [Server thread/INFO]: System chat: Test passed. Count: 1",
+        "[00:27:08] [Server thread/INFO]: System chat: Test passed. Count: 1",
+        "[00:27:08] [Server thread/INFO]: System chat: Test passed. Count: 1"
+      ],
+      "chest": "[00:27:08] [Server thread/INFO]: System chat: 21, -60, 69 has the following block data: [{count: 3, Slot: 0b, id: \"minecraft:diamond\"}, {count: 64, Slot: 5b, id: \"minecraft:red_wool\"}]",
+      "sign": "[00:27:08] [Server thread/INFO]: System chat: 22, -60, 69 has the following block data: [\"Hello\", \"from\", \"the\", \"game\"]",
+      "heightmapTopIsRoof": [
+        "[00:27:08] [Server thread/INFO]: System chat: Test passed",
+        "[00:27:08] [Server thread/INFO]: System chat: Test passed"
+      ]
+    },
+    "L": {
+      "blocks": "1152 of 1152",
+      "failedSample": [],
+      "entities": [
+        "[00:27:08] [Server thread/INFO]: System chat: Test passed. Count: 1",
+        "[00:27:08] [Server thread/INFO]: System chat: Test passed. Count: 1",
+        "[00:27:08] [Server thread/INFO]: System chat: Test passed. Count: 1"
+      ],
+      "chest": "[00:27:08] [Server thread/INFO]: System chat: 69, -60, 69 has the following block data: [{count: 3, Slot: 0b, id: \"minecraft:diamond\"}, {count: 64, Slot: 5b, id: \"minecraft:red_wool\"}]",
+      "sign": "[00:27:09] [Server thread/INFO]: System chat: 70, -60, 69 has the following block data: [\"Hello\", \"from\", \"the\", \"game\"]",
+      "heightmapTopIsRoof": [
+        "[00:27:09] [Server thread/INFO]: System chat: Test passed",
+        "[00:27:09] [Server thread/INFO]: System chat: Test passed"
+      ]
+    },
+    "M": {
+      "blocks": "144 of 144",
+      "failedSample": [],
+      "entities": [
+        "[00:27:09] [Server thread/INFO]: System chat: Test failed",
+        "[00:27:09] [Server thread/INFO]: System chat: Test failed",
+        "[00:27:09] [Server thread/INFO]: System chat: Test failed"
+      ],
+      "chest": "[00:27:09] [Server thread/INFO]: System chat: The target block is not a block entity",
+      "sign": "[00:27:09] [Server thread/INFO]: System chat: The target block is not a block entity",
+      "heightmapTopIsRoof": [
+        "[00:27:09] [Server thread/INFO]: System chat: Test failed",
+        "[00:27:09] [Server thread/INFO]: System chat: Test failed"
+      ]
+    },
+    "N": {
+      "blocks": "144 of 144",
+      "failedSample": [],
+      "entities": [
+        "[00:27:09] [Server thread/INFO]: System chat: Test failed",
+        "[00:27:09] [Server thread/INFO]: System chat: Test failed",
+        "[00:27:09] [Server thread/INFO]: System chat: Test failed"
+      ],
+      "chest": "[00:27:09] [Server thread/INFO]: System chat: The target block is not a block entity",
+      "sign": "[00:27:09] [Server thread/INFO]: System chat: The target block is not a block entity",
+      "heightmapTopIsRoof": [
+        "[00:27:09] [Server thread/INFO]: System chat: Test failed",
+        "[00:27:09] [Server thread/INFO]: System chat: Test failed"
+      ]
+    },
+    "F": {
+      "blocks": "1152 of 1152",
+      "failedSample": [],
+      "entities": [
+        "[00:27:10] [Server thread/INFO]: System chat: Test passed. Count: 1",
+        "[00:27:10] [Server thread/INFO]: System chat: Test passed. Count: 1",
+        "[00:27:10] [Server thread/INFO]: System chat: Test passed. Count: 1"
+      ],
+      "chest": "[00:27:10] [Server thread/INFO]: System chat: 213, -60, 5 has the following block data: [{count: 3, Slot: 0b, id: \"minecraft:diamond\"}, {count: 64, Slot: 5b, id: \"minecraft:red_wool\"}]",
+      "sign": "[00:27:10] [Server thread/INFO]: System chat: 214, -60, 5 has the following block data: [\"Hello\", \"from\", \"the\", \"game\"]",
+      "heightmapTopIsRoof": [
+        "[00:27:10] [Server thread/INFO]: System chat: Test passed",
+        "[00:27:10] [Server thread/INFO]: System chat: Test passed"
+      ]
+    },
+    "F2": {
+      "blocks": "1152 of 1152",
+      "failedSample": [],
+      "entities": [
+        "[00:27:10] [Server thread/INFO]: System chat: Test passed. Count: 1",
+        "[00:27:10] [Server thread/INFO]: System chat: Test passed. Count: 1",
+        "[00:27:10] [Server thread/INFO]: System chat: Test passed. Count: 1"
+      ],
+      "chest": "[00:27:10] [Server thread/INFO]: System chat: 245, -60, 5 has the following block data: [{count: 3, Slot: 0b, id: \"minecraft:diamond\"}, {count: 64, Slot: 5b, id: \"minecraft:red_wool\"}]",
+      "sign": "[00:27:10] [Server thread/INFO]: System chat: 246, -60, 5 has the following block data: [\"Hello\", \"from\", \"the\", \"game\"]",
+      "heightmapTopIsRoof": [
+        "[00:27:10] [Server thread/INFO]: System chat: Test passed",
+        "[00:27:10] [Server thread/INFO]: System chat: Test passed"
+      ]
+    },
+    "G": {
+      "blocks": "1152 of 1152",
+      "failedSample": [],
+      "entities": [
+        "[00:27:10] [Server thread/INFO]: System chat: Test passed. Count: 1",
+        "[00:27:10] [Server thread/INFO]: System chat: Test passed. Count: 1",
+        "[00:27:10] [Server thread/INFO]: System chat: Test passed. Count: 1"
+      ],
+      "chest": "[00:27:10] [Server thread/INFO]: System chat: 645, -60, 645 has the following block data: [{count: 3, Slot: 0b, id: \"minecraft:diamond\"}, {count: 64, Slot: 5b, id: \"minecraft:red_wool\"}]",
+      "sign": "[00:27:10] [Server thread/INFO]: System chat: 646, -60, 645 has the following block data: [\"Hello\", \"from\", \"the\", \"game\"]",
+      "heightmapTopIsRoof": [
+        "[00:27:11] [Server thread/INFO]: System chat: Test passed",
+        "[00:27:11] [Server thread/INFO]: System chat: Test passed"
+      ]
+    },
+    "dense": "2011 of 2011 sampled blocks"
+  },
+  "compare": {
+    "A": {
+      "status": "minecraft:full",
+      "isLightOn": "1b",
+      "skyLightDiffers": "1152 of 6656",
+      "blockLightDiffers": "1436 of 6656",
+      "diffs": [
+        "block 0,-60,0: 0 vs 1",
+        "block 6,-60,0: 0 vs 1",
+        "block 7,-60,0: 0 vs 2",
+        "block 8,-60,0: 0 vs 1"
+      ],
+      "heightmapsSaved": 4,
+      "heightmapsEqualReference": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "poi": "{-4:{Valid:1b,Records:[{pos:[I;27,-60,27],free_tickets:32,type:\"minecraft:meeting\"},{pos:[I;25,-60,23],free_tickets:1,type:\"minecraft:home\"}]}}",
+      "blockEntities": 3
+    },
+    "B": {
+      "status": "minecraft:full",
+      "isLightOn": "1b",
+      "skyLightDiffers": "0 of 6656",
+      "blockLightDiffers": "242 of 6656",
+      "diffs": [
+        "block 0,-60,0: 0 vs 1",
+        "block 0,-60,1: 0 vs 2",
+        "block 1,-60,1: 0 vs 1",
+        "block 0,-60,2: 0 vs 3"
+      ],
+      "heightmapsSaved": 4,
+      "heightmapsEqualReference": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "poi": "{-4:{Valid:1b,Records:[{pos:[I;43,-60,27],free_tickets:32,type:\"minecraft:meeting\"},{pos:[I;41,-60,23],free_tickets:1,type:\"minecraft:home\"}]}}",
+      "blockEntities": 3
+    },
+    "C": {
+      "status": "minecraft:full",
+      "isLightOn": "1b",
+      "skyLightDiffers": "2612 of 6656",
+      "blockLightDiffers": "1200 of 6656",
+      "diffs": [
+        "sky 0,-60,0: 0 vs 15",
+        "sky 1,-60,0: 0 vs 15",
+        "sky 2,-60,0: 0 vs 15",
+        "sky 3,-60,0: 0 vs 15"
+      ],
+      "heightmapsSaved": 4,
+      "heightmapsEqualReference": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "poi": "{-4:{Valid:1b,Records:[{pos:[I;59,-60,27],free_tickets:32,type:\"minecraft:meeting\"},{pos:[I;57,-60,23],free_tickets:1,type:\"minecraft:home\"}]}}",
+      "blockEntities": 3
+    },
+    "D": {
+      "status": "minecraft:full",
+      "isLightOn": "1b",
+      "skyLightDiffers": "0 of 6656",
+      "blockLightDiffers": "246 of 6656",
+      "diffs": [
+        "block 0,-60,0: 0 vs 1",
+        "block 0,-60,1: 0 vs 2",
+        "block 1,-60,1: 0 vs 1",
+        "block 0,-60,2: 0 vs 3"
+      ],
+      "heightmapsSaved": 4,
+      "heightmapsEqualReference": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "poi": "{-4:{Valid:1b,Records:[{pos:[I;70,-60,23],free_tickets:1,type:\"minecraft:home\"}]}}",
+      "blockEntities": 3
+    },
+    "E": {
+      "status": "minecraft:full",
+      "isLightOn": "1b",
+      "skyLightDiffers": "0 of 6656",
+      "blockLightDiffers": "0 of 6656",
+      "diffs": [],
+      "heightmapsSaved": 4,
+      "heightmapsEqualReference": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "poi": "{-4:{Valid:1b,Records:[{pos:[I;91,-60,27],free_tickets:32,type:\"minecraft:meeting\"},{pos:[I;89,-60,23],free_tickets:1,type:\"minecraft:home\"}]}}",
+      "blockEntities": 3
+    },
+    "S": {
+      "status": "minecraft:full",
+      "isLightOn": "1b",
+      "skyLightDiffers": "0 of 6656",
+      "blockLightDiffers": "0 of 6656",
+      "diffs": [],
+      "heightmapsSaved": 4,
+      "heightmapsEqualReference": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "poi": "{-4:{Valid:1b,Records:[{pos:[I;107,-60,27],free_tickets:32,type:\"minecraft:meeting\"},{pos:[I;105,-60,23],free_tickets:1,type:\"minecraft:home\"}]}}",
+      "blockEntities": 3
+    },
+    "H": {
+      "status": "minecraft:full",
+      "isLightOn": "1b",
+      "skyLightDiffers": "1152 of 6656",
+      "blockLightDiffers": "246 of 6656",
+      "diffs": [
+        "block 0,-60,0: 0 vs 1",
+        "block 0,-60,1: 0 vs 2",
+        "block 1,-60,1: 0 vs 1",
+        "block 0,-60,2: 0 vs 3"
+      ],
+      "heightmapsSaved": 4,
+      "heightmapsEqualReference": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "poi": "{-4:{Valid:1b,Records:[{pos:[I;27,-60,43],free_tickets:32,type:\"minecraft:meeting\"},{pos:[I;25,-60,39],free_tickets:1,type:\"minecraft:home\"}]}}",
+      "blockEntities": 3
+    },
+    "I": {
+      "status": "minecraft:full",
+      "isLightOn": "1b",
+      "skyLightDiffers": "0 of 6656",
+      "blockLightDiffers": "0 of 6656",
+      "diffs": [],
+      "heightmapsSaved": 4,
+      "heightmapsEqualReference": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "poi": "{-4:{Valid:1b,Records:[{pos:[I;43,-60,43],free_tickets:32,type:\"minecraft:meeting\"},{pos:[I;41,-60,39],free_tickets:1,type:\"minecraft:home\"}]}}",
+      "blockEntities": 3
+    },
+    "K": {
+      "status": "minecraft:full",
+      "isLightOn": "1b",
+      "skyLightDiffers": "0 of 6656",
+      "blockLightDiffers": "0 of 6656",
+      "diffs": [],
+      "heightmapsSaved": 4,
+      "heightmapsEqualReference": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "poi": "{-4:{Valid:1b,Records:[{pos:[I;27,-60,75],free_tickets:32,type:\"minecraft:meeting\"},{pos:[I;25,-60,71],free_tickets:1,type:\"minecraft:home\"}]}}",
+      "blockEntities": 3
+    },
+    "L": {
+      "status": "minecraft:full",
+      "isLightOn": "1b",
+      "skyLightDiffers": "0 of 6656",
+      "blockLightDiffers": "0 of 6656",
+      "diffs": [],
+      "heightmapsSaved": 4,
+      "heightmapsEqualReference": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "poi": "{-4:{Valid:1b,Records:[{pos:[I;75,-60,75],free_tickets:32,type:\"minecraft:meeting\"},{pos:[I;73,-60,71],free_tickets:1,type:\"minecraft:home\"}]}}",
+      "blockEntities": 3
+    },
+    "M": {
+      "status": "minecraft:full",
+      "isLightOn": "1b",
+      "skyLightDiffers": "1728 of 6656",
+      "blockLightDiffers": "28 of 6656",
+      "diffs": [
+        "block 8,-60,0: 1 vs 0",
+        "block 14,-60,0: 1 vs 0",
+        "sky 2,-60,2: 15 vs 14",
+        "sky 3,-60,2: 15 vs 14"
+      ],
+      "heightmapsSaved": 4,
+      "heightmapsEqualReference": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "poi": "none",
+      "blockEntities": 0
+    },
+    "N": {
+      "status": "minecraft:full",
+      "isLightOn": "1b",
+      "skyLightDiffers": "0 of 6656",
+      "blockLightDiffers": "0 of 6656",
+      "diffs": [],
+      "heightmapsSaved": 4,
+      "heightmapsEqualReference": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "poi": "none",
+      "blockEntities": 0
+    },
+    "F": {
+      "status": "minecraft:full",
+      "isLightOn": "1b",
+      "skyLightDiffers": "0 of 6656",
+      "blockLightDiffers": "246 of 6656",
+      "diffs": [
+        "block 0,-60,0: 0 vs 1",
+        "block 0,-60,1: 0 vs 2",
+        "block 1,-60,1: 0 vs 1",
+        "block 0,-60,2: 0 vs 3"
+      ],
+      "heightmapsSaved": 4,
+      "heightmapsEqualReference": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "poi": "{-4:{Valid:1b,Records:[{pos:[I;219,-60,11],free_tickets:32,type:\"minecraft:meeting\"},{pos:[I;217,-60,7],free_tickets:1,type:\"minecraft:home\"}]}}",
+      "blockEntities": 3
+    },
+    "F2": {
+      "status": "minecraft:full",
+      "isLightOn": "1b",
+      "skyLightDiffers": "0 of 6656",
+      "blockLightDiffers": "246 of 6656",
+      "diffs": [
+        "block 0,-60,0: 0 vs 1",
+        "block 0,-60,1: 0 vs 2",
+        "block 1,-60,1: 0 vs 1",
+        "block 0,-60,2: 0 vs 3"
+      ],
+      "heightmapsSaved": 4,
+      "heightmapsEqualReference": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "poi": "{-4:{Valid:1b,Records:[{pos:[I;251,-60,11],free_tickets:32,type:\"minecraft:meeting\"},{pos:[I;249,-60,7],free_tickets:1,type:\"minecraft:home\"}]}}",
+      "blockEntities": 3
+    },
+    "G": {
+      "status": "minecraft:full",
+      "isLightOn": "1b",
+      "skyLightDiffers": "0 of 6656",
+      "blockLightDiffers": "246 of 6656",
+      "diffs": [
+        "block 0,-60,0: 0 vs 1",
+        "block 0,-60,1: 0 vs 2",
+        "block 1,-60,1: 0 vs 1",
+        "block 0,-60,2: 0 vs 3"
+      ],
+      "heightmapsSaved": 4,
+      "heightmapsEqualReference": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "poi": "{-4:{Valid:1b,Records:[{pos:[I;651,-60,651],free_tickets:32,type:\"minecraft:meeting\"},{pos:[I;649,-60,647],free_tickets:1,type:\"minecraft:home\"}]}}",
+      "blockEntities": 3
+    },
+    "K-east (relit)": {
+      "status": "minecraft:full",
+      "isLightOn": "1b",
+      "skyLightDiffers": "0 of 6656",
+      "blockLightDiffers": "0 of 6656",
+      "diffs": [],
+      "heightmapsSaved": 4,
+      "heightmapsEqualReference": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "poi": "none",
+      "blockEntities": 0
+    },
+    "L-east (left alone)": {
+      "status": "minecraft:full",
+      "isLightOn": "1b",
+      "skyLightDiffers": "0 of 6656",
+      "blockLightDiffers": "0 of 6656",
+      "diffs": [],
+      "heightmapsSaved": 4,
+      "heightmapsEqualReference": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "poi": "none",
+      "blockEntities": 0
+    },
+    "REF": {
+      "poi": "{-4:{Valid:1b,Records:[{pos:[I;123,-60,27],free_tickets:32,type:\"minecraft:meeting\"},{pos:[I;121,-60,23],free_tickets:1,type:\"minecraft:home\"}]}}",
+      "hms": 4
+    }
+  },
+  "run2": {
+    "A": {
+      "blocks": "1152 of 1152",
+      "entities": [
+        "Test passed. Count: 1",
+        "Test passed. Count: 1",
+        "Test passed. Count: 1"
+      ]
+    },
+    "B": {
+      "blocks": "1152 of 1152",
+      "entities": [
+        "Test passed. Count: 1",
+        "Test passed. Count: 1",
+        "Test passed. Count: 1"
+      ]
+    },
+    "C": {
+      "blocks": "1152 of 1152",
+      "entities": [
+        "Test passed. Count: 1",
+        "Test passed. Count: 1",
+        "Test passed. Count: 1"
+      ]
+    },
+    "D": {
+      "blocks": "1152 of 1152",
+      "entities": [
+        "Test passed. Count: 1",
+        "Test passed. Count: 1",
+        "Test passed. Count: 1"
+      ]
+    },
+    "E": {
+      "blocks": "1152 of 1152",
+      "entities": [
+        "Test passed. Count: 1",
+        "Test passed. Count: 1",
+        "Test passed. Count: 1"
+      ]
+    },
+    "S": {
+      "blocks": "1152 of 1152",
+      "entities": [
+        "Test passed. Count: 1",
+        "Test passed. Count: 1",
+        "Test passed. Count: 1"
+      ]
+    },
+    "H": {
+      "blocks": "1152 of 1152",
+      "entities": [
+        "Test passed. Count: 1",
+        "Test passed. Count: 1",
+        "Test passed. Count: 1"
+      ]
+    },
+    "I": {
+      "blocks": "1152 of 1152",
+      "entities": [
+        "Test passed. Count: 1",
+        "Test passed. Count: 1",
+        "Test passed. Count: 1"
+      ]
+    },
+    "K": {
+      "blocks": "1152 of 1152",
+      "entities": [
+        "Test passed. Count: 1",
+        "Test passed. Count: 1",
+        "Test passed. Count: 1"
+      ]
+    },
+    "L": {
+      "blocks": "1152 of 1152",
+      "entities": [
+        "Test passed. Count: 1",
+        "Test passed. Count: 1",
+        "Test passed. Count: 1"
+      ]
+    },
+    "M": {
+      "blocks": "144 of 144",
+      "entities": [
+        "Test failed",
+        "Test failed",
+        "Test failed"
+      ]
+    },
+    "N": {
+      "blocks": "144 of 144",
+      "entities": [
+        "Test failed",
+        "Test failed",
+        "Test failed"
+      ]
+    },
+    "F": {
+      "blocks": "1152 of 1152",
+      "entities": [
+        "Test passed. Count: 1",
+        "Test passed. Count: 1",
+        "Test passed. Count: 1"
+      ]
+    },
+    "F2": {
+      "blocks": "1152 of 1152",
+      "entities": [
+        "Test passed. Count: 1",
+        "Test passed. Count: 1",
+        "Test passed. Count: 1"
+      ]
+    },
+    "G": {
+      "blocks": "1152 of 1152",
+      "entities": [
+        "Test passed. Count: 1",
+        "Test passed. Count: 1",
+        "Test passed. Count: 1"
+      ]
+    }
+  }
+}

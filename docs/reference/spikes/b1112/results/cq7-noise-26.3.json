@@ -1,0 +1,76 @@
+{
+ "version": "26.3",
+ "statusCounts": {
+  "terrain": 16,
+  "biomes": 24,
+  "structure_starts": 480,
+  "initialize_light": 8,
+  "full": 1
+ },
+ "results": {
+  "terrain": {
+   "chunk": [
+    0,
+    0
+   ],
+   "high": {
+    "kept": "1152 of 1152",
+    "notAirLost": 0,
+    "airFilled": 0
+   },
+   "low": {
+    "kept": "1151 of 1152",
+    "notAirLost": 0,
+    "airFilled": 1
+   }
+  },
+  "biomes": {
+   "chunk": [
+    1,
+    0
+   ],
+   "high": {
+    "kept": "896 of 1152",
+    "notAirLost": 256,
+    "airFilled": 0
+   },
+   "low": {
+    "kept": "0 of 1152",
+    "notAirLost": 459,
+    "airFilled": 693
+   }
+  },
+  "structure_starts": {
+   "chunk": [
+    2,
+    0
+   ],
+   "high": {
+    "kept": "913 of 1152",
+    "notAirLost": 239,
+    "airFilled": 0
+   },
+   "low": {
+    "kept": "0 of 1152",
+    "notAirLost": 459,
+    "airFilled": 693
+   }
+  },
+  "initialize_light": {
+   "chunk": [
+    -3,
+    0
+   ],
+   "high": {
+    "kept": "1152 of 1152",
+    "notAirLost": 0,
+    "airFilled": 0
+   },
+   "low": {
+    "kept": "1152 of 1152",
+    "notAirLost": 0,
+    "airFilled": 0
+   }
+  }
+ }
+}

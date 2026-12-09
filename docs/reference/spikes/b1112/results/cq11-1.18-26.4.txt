@@ -1,0 +1,72 @@
+== 1.18 world files:
+DIM-1/entities/r.-1.-1.mca
+DIM-1/entities/r.-1.0.mca
+DIM-1/entities/r.0.-1.mca
+DIM-1/entities/r.0.0.mca
+DIM-1/region/r.-1.-1.mca
+DIM-1/region/r.-1.0.mca
+DIM-1/region/r.0.-1.mca
+DIM-1/region/r.0.0.mca
+DIM1/entities/r.-1.-1.mca
+DIM1/entities/r.-1.0.mca
+DIM1/entities/r.0.-1.mca
+DIM1/entities/r.0.0.mca
+DIM1/region/r.-1.-1.mca
+DIM1/region/r.-1.0.mca
+DIM1/region/r.0.-1.mca
+DIM1/region/r.0.0.mca
+entities/r.-1.-1.mca
+entities/r.-1.0.mca
+entities/r.0.-1.mca
+entities/r.0.0.mca
+level.dat
+region/r.-1.-1.mca
+region/r.-1.0.mca
+region/r.0.-1.mca
+region/r.0.0.mca
+interop reads minecraft:overworld as written by 1.18: DataVersion 2860, Status full, block minecraft:gold_block
+interop reads minecraft:the_nether as written by 1.18: DataVersion 2860, Status full, block minecraft:gold_block
+interop reads minecraft:the_end as written by 1.18: DataVersion 2860, Status full, block minecraft:gold_block
+26.4 done [00:16:16] [Server thread/INFO]: Done (8.527s)! For help, type "help" Unpacking com/mojang/datafixerupper/11.0.22/datafixerupper-11.0.22.jar (libraries:com.mojang:datafixerupper:11.0.22) to libraries/com/mojang/datafixerupper/11.0.22/datafixerupper-11.0.22.jar
+[00:16:02] [ServerMain/INFO]: Starting upgrade for world "world"
+[00:16:02] [ServerMain/INFO]: Upgrading progress: 0%
+[00:16:03] [ServerMain/INFO]: Upgrading progress: 37%
+[00:16:03] [ServerMain/INFO]: File system capabilities: FileSystemCapabilities[atomicMove=true, hardLinks=true]
+[00:16:03] [ServerMain/INFO]: Moving new hardlinked world to top level
+[00:16:03] [ServerMain/INFO]: Moving out old world folder
+[00:16:03] [ServerMain/INFO]: Moving in new world folder
+[00:16:03] [ServerMain/INFO]: Upgrade done for world "world"
+minecraft:overworld [00:16:18] [Server thread/INFO]: System chat: Test passed
+minecraft:the_nether [00:16:21] [Server thread/INFO]: System chat: Test passed
+minecraft:the_end [00:16:23] [Server thread/INFO]: System chat: Test passed
+[00:16:23] [Server thread/INFO]: System chat: Saving the game (this may take a moment!)
+exit 0
+== after 26.4:
+dimensions/minecraft/overworld/entities/r.-1.-1.mca
+dimensions/minecraft/overworld/entities/r.-1.0.mca
+dimensions/minecraft/overworld/entities/r.0.-1.mca
+dimensions/minecraft/overworld/entities/r.0.0.mca
+dimensions/minecraft/overworld/region/r.-1.-1.mca
+dimensions/minecraft/overworld/region/r.-1.0.mca
+dimensions/minecraft/overworld/region/r.0.-1.mca
+dimensions/minecraft/overworld/region/r.0.0.mca
+dimensions/minecraft/the_end/entities/r.-1.-1.mca
+dimensions/minecraft/the_end/entities/r.-1.0.mca
+dimensions/minecraft/the_end/entities/r.0.-1.mca
+dimensions/minecraft/the_end/entities/r.0.0.mca
+dimensions/minecraft/the_end/region/r.-1.-1.mca
+dimensions/minecraft/the_end/region/r.-1.0.mca
+dimensions/minecraft/the_end/region/r.0.-1.mca
+dimensions/minecraft/the_end/region/r.0.0.mca
+dimensions/minecraft/the_nether/entities/r.-1.-1.mca
+dimensions/minecraft/the_nether/entities/r.-1.0.mca
+dimensions/minecraft/the_nether/entities/r.0.-1.mca
+dimensions/minecraft/the_nether/entities/r.0.0.mca
+dimensions/minecraft/the_nether/region/r.-1.-1.mca
+dimensions/minecraft/the_nether/region/r.-1.0.mca
+dimensions/minecraft/the_nether/region/r.0.-1.mca
+dimensions/minecraft/the_nether/region/r.0.0.mca
+level.dat
+old folder region gone
+old folder DIM-1 gone
+old folder DIM1 gone

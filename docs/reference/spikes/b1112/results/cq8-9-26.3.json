@@ -1,0 +1,154 @@
+{
+  "version": "26.3",
+  "packs": "[00:43:12] [Server thread/INFO]: System chat: There are 2 data pack(s) enabled: [vanilla (built-in)], [file/b1112 (world)]",
+  "unloaded": {
+    "answer": "System chat: Running function b:unloaded",
+    "ms": 21
+  },
+  "flSame": {
+    "answer": "System chat: Running function b:fl_same",
+    "ms": 3
+  },
+  "flSameBlock": {
+    "answer": "System chat: Test passed",
+    "ms": 38
+  },
+  "flSched": {
+    "answer": "System chat: Running function b:fl_sched",
+    "ms": 1
+  },
+  "flSchedSaid": "[Not Secure] [Server] placed7000",
+  "flSchedBlock": {
+    "answer": "System chat: Test passed",
+    "ms": 6
+  },
+  "flSched20": {
+    "answer": "System chat: Running function b:fl_sched20",
+    "ms": 1
+  },
+  "flSched20Said": "[Not Secure] [Server] placed7100",
+  "flSched20Block": {
+    "answer": "System chat: Test passed",
+    "ms": 51
+  },
+  "halfLoaded": {
+    "answer": "System chat: Running function b:half_loaded",
+    "ms": 45
+  },
+  "wide": {
+    "answer": "System chat: Running function b:wide",
+    "ms": 45
+  },
+  "wideBlocks": [
+    "[00:43:24] [Server thread/INFO]: System chat: Test passed",
+    "[00:43:24] [Server thread/INFO]: System chat: Test passed",
+    "[00:43:24] [Server thread/INFO]: System chat: Test passed"
+  ],
+  "turns": {
+    "answer": "System chat: Running function b:turns",
+    "ms": 50
+  },
+  "mirrors": {
+    "answer": "System chat: Running function b:mirrors",
+    "ms": 2
+  },
+  "turnCells": {
+    "180": [
+      "lime@0,-1",
+      "blue@-2,0",
+      "red@0,0"
+    ],
+    "none": [
+      "red@0,0",
+      "blue@2,0",
+      "lime@0,1"
+    ],
+    "clockwise_90": [
+      "lime@-1,0",
+      "red@0,0",
+      "blue@0,2"
+    ],
+    "counterclockwise_90": [
+      "blue@0,-2",
+      "red@0,0",
+      "lime@1,0"
+    ]
+  },
+  "mirrorCells": {
+    "none": [
+      "red@0,0",
+      "blue@2,0",
+      "lime@0,1"
+    ],
+    "left_right": [
+      "lime@0,-1",
+      "red@0,0",
+      "blue@2,0"
+    ],
+    "front_back": [
+      "blue@-2,0",
+      "red@0,0",
+      "lime@0,1"
+    ]
+  },
+  "airLeftAlone": [
+    "[00:43:25] [Server thread/INFO]: System chat: Test passed",
+    "[00:43:25] [Server thread/INFO]: System chat: Test passed",
+    "[00:43:25] [Server thread/INFO]: System chat: Test passed",
+    "[00:43:25] [Server thread/INFO]: System chat: Test passed"
+  ],
+  "ent": {
+    "chest": {
+      "answer": "System chat: -169, -60, -169 has the following block data: [{count: 2, Slot: 0b, id: \"minecraft:diamond\"}]",
+      "ms": 18
+    },
+    "sign": {
+      "answer": "System chat: -168, -60, -169 has the following block data: [\"a\", \"b\", \"c\", \"d\"]",
+      "ms": 43
+    },
+    "frame": {
+      "answer": "System chat: Test passed. Count: 1",
+      "ms": 52
+    },
+    "stand": {
+      "answer": "System chat: Test passed. Count: 1",
+      "ms": 49
+    }
+  },
+  "unloadedBlock": {
+    "answer": "System chat: Test failed",
+    "ms": 17
+  },
+  "halfLoadedBlocks": [
+    "[00:43:27] [Server thread/INFO]: System chat: Test failed",
+    "[00:43:27] [Server thread/INFO]: System chat: Test failed"
+  ],
+  "baseline": {
+    "ms": 50,
+    "lines": [
+      "[Not Secure] [Server] nothing"
+    ]
+  },
+  "one": {
+    "ms": 1182,
+    "lines": [
+      "System chat: Running function b:one"
+    ]
+  },
+  "oneCheck": "1141 of 1141",
+  "loadAll990Ms": 2509,
+  "all": {
+    "ms": 4729,
+    "lines": [
+      "System chat: Running function b:all"
+    ]
+  },
+  "allLag": [
+    "Can't keep up! Is the server overloaded? Running 4651ms or 93 ticks behind"
+  ],
+  "allCheck": "1100 of 1100",
+  "problems": [
+    "No key layers in MapLike[{}]",
+    "Can't keep up! Is the server overloaded? Running 4651ms or 93 ticks behind"
+  ]
+}

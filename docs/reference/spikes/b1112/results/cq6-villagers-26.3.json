@@ -1,0 +1,59 @@
+{
+ "version": "26.3",
+ "beds": {
+  "D": "bed head 73 -60 23, bell 75 -60 27",
+  "E": "bed head 89 -60 23, bell 91 -60 27",
+  "S": "bed head 105 -60 23, bell 107 -60 27",
+  "REF": "bed head 121 -60 23, bell 123 -60 27"
+ },
+ "memories": {
+  "after 20 s": {
+   "D home": "D has the following entity data: [I; 57, -60, 23]",
+   "D meeting": "D has the following entity data: [I; 59, -60, 27]",
+   "D at": "D has the following entity data: [74.18067417233397d, -60.0d, 28.592796663274378d]",
+   "E home": "E has the following entity data: [I; 89, -60, 23]",
+   "E meeting": "E has the following entity data: [I; 91, -60, 27]",
+   "E at": "E has the following entity data: [80.72346297381401d, -60.0d, 29.483835481475605d]",
+   "S home": "S has the following entity data: [I; 105, -60, 23]",
+   "S meeting": "S has the following entity data: [I; 107, -60, 27]",
+   "S at": "S has the following entity data: [112.70131738609595d, -60.0d, 25.162328938045547d]",
+   "REF home": "REF has the following entity data: [I; 121, -60, 23]",
+   "REF meeting": "REF has the following entity data: [I; 123, -60, 27]",
+   "REF at": "REF has the following entity data: [111.68665416816327d, -60.0d, 30.499912786087634d]"
+  },
+  "after 40 s": {
+   "D home": "D has the following entity data: [I; 57, -60, 23]",
+   "D meeting": "D has the following entity data: [I; 59, -60, 27]",
+   "D at": "D has the following entity data: [85.08174529511977d, -60.0d, 28.500999136586696d]",
+   "E home": "E has the following entity data: [I; 89, -60, 23]",
+   "E meeting": "E has the following entity data: [I; 91, -60, 27]",
+   "E at": "E has the following entity data: [75.53318676082745d, -60.0d, 10.699466567204562d]",
+   "S home": "S has the following entity data: [I; 105, -60, 23]",
+   "S meeting": "S has the following entity data: [I; 107, -60, 27]",
+   "S at": "S has the following entity data: [114.10474134473648d, -60.0d, 32.113716988615195d]",
+   "REF home": "REF has the following entity data: [I; 121, -60, 23]",
+   "REF meeting": "REF has the following entity data: [I; 123, -60, 27]",
+   "REF at": "REF has the following entity data: [107.1015835824239d, -59.0d, 27.827817790458003d]"
+  },
+  "after 60 s": {
+   "D home": "D has the following entity data: [I; 57, -60, 23]",
+   "D meeting": "D has the following entity data: [I; 59, -60, 27]",
+   "D at": "D has the following entity data: [74.53993496658234d, -60.0d, 38.28158940769262d]",
+   "E home": "E has the following entity data: [I; 89, -60, 23]",
+   "E meeting": "E has the following entity data: [I; 91, -60, 27]",
+   "E at": "E has the following entity data: [83.08028254231466d, -60.0d, -0.07803584127456746d]",
+   "S home": "S has the following entity data: [I; 105, -60, 23]",
+   "S meeting": "S has the following entity data: [I; 107, -60, 27]",
+   "S at": "S has the following entity data: [120.72928518349303d, -60.0d, 34.53229279103347d]",
+   "REF home": "REF has the following entity data: [I; 121, -60, 23]",
+   "REF meeting": "REF has the following entity data: [I; 123, -60, 27]",
+   "REF at": "REF has the following entity data: [103.00892932023126d, -60.0d, 28.502771250433035d]"
+  }
+ },
+ "poiAfter": {
+  "D": "{-4:{Valid:1b,Records:[{pos:[I;70,-60,23],free_tickets:1,type:\"minecraft:home\"}]}}",
+  "E": "{-4:{Valid:1b,Records:[{pos:[I;91,-60,27],free_tickets:31,type:\"minecraft:meeting\"},{pos:[I;89,-60,23],type:\"minecraft:home\"}]}}",
+  "S": "{-4:{Valid:1b,Records:[{pos:[I;107,-60,27],free_tickets:31,type:\"minecraft:meeting\"},{pos:[I;105,-60,23],type:\"minecraft:home\"}]}}",
+  "REF": "{-4:{Valid:1b,Records:[{pos:[I;123,-60,27],free_tickets:31,type:\"minecraft:meeting\"},{pos:[I;121,-60,23],type:\"minecraft:home\"}]}}"
+ }
+}

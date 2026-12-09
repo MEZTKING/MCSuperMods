@@ -17860,3 +17860,35 @@ Next:
 **Next**
 - The fold: B1116 decodes every big array (and writes) on typed arrays instead of "calling the existing code"; B1121's render-time lowering cost needs an orchestrator decision (it touches `App.tsx`); B1128's view and its 15 KB share; `app.asar` is 32,410,604 bytes (30.9 MiB), 95,252 bytes under a 31 MiB stop line, so the batch's +800 KB does not fit under it.
 - Deviation: this entry is the one file outside `docs/reference/spikes/b1113/`, written because every executor appends one.
+## 2026-12-09 — executor — b1112 formats, saves and place template spike
+
+**What**
+- Answered ADR 0145's CQ1 to CQ11 on the vanilla 26.3 and 26.4-snapshot-7 dedicated servers, with throwaway scripts, a throwaway region writer and the 1.18 and 1.21.11 servers for old worlds. Everything is in `docs/reference/spikes/b1112/`: a README with one section per question and "What this changes in each brief", `results/` and `scratch/`.
+- Measured:
+  - Litematica 7.1 written and read, then placed through a template block for block (3,276 of 3,276).
+  - Both servers still upgrade 1.12.2 chunks: 4,032 of 4,096 pairs give a block, and the old block entity ids come out right.
+  - Renames found: `grass_path`, `grass`, `chain`, 1.13's `sign`, `wall_sign` and the reused `stone_slab`.
+  - A written house survives two restarts.
+  - Light is right when `SkyLight` and `BlockLight` are removed from every section and `isLightOn` is set to 0. Height maps are rebuilt when removed.
+  - POI is rebuilt when the section is marked `Valid` 0 or removed; villagers then claim the written bed and bell.
+  - Part-made chunks of a noise world lose the write.
+  - `place template` has no size limit. It fails silently when the area is not loaded, and works after a forceload in the same function.
+  - One dense 48-cube takes 0.7 to 1.2 s; 220 pieces with 500,060 blocks take 3.1 to 4.7 s.
+  - The session lock is a POSIX write lock, seen in `/proc/locks`.
+  - 26.x converts old layouts on open, and the chunks keep their old data version.
+
+**Decisions**
+- The legacy format stays in the batch.
+- The rename table must feed every name of every release, through a chunk stamped with the old data version in the `{Name, Properties}` palette form, or through a template for releases before 1.18.
+- Writes are refused unless every chunk is `full` and at the target's data version.
+- `place template` lowering forceloads first and spreads pieces over ticks.
+
+**Next**
+- The orchestrator folds the answers into ADR 0145 and the briefs B1115 to B1130.
+- To verify at implementation:
+  - Windows's lock read (EBUSY);
+  - the macOS lock check;
+  - Litematica entity positions in negative-size regions, against a mod-saved file;
+  - the Bukkit-style server folders;
+  - removing the forceload in the last tick.
+- Deviation: this entry is the one file outside `docs/reference/spikes/b1112/`.

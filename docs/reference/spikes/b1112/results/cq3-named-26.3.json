@@ -1,0 +1,147 @@
+{
+ "version": "26.3",
+ "groups": [
+  {
+   "label": "1.12.2 named states",
+   "dataVersion": 1343,
+   "placed": "System chat: Loaded template \"b:n0\" at 0, -60, 0",
+   "map": [
+    [
+     "minecraft:stone[variant=granite]",
+     "minecraft:granite"
+    ],
+    [
+     "minecraft:log[axis=x,variant=birch]",
+     "minecraft:birch_log[axis=x]"
+    ],
+    [
+     "minecraft:log2[axis=y,variant=dark_oak]",
+     "minecraft:dark_oak_log"
+    ],
+    [
+     "minecraft:planks[variant=spruce]",
+     "minecraft:spruce_planks"
+    ],
+    [
+     "minecraft:wool[color=red]",
+     "minecraft:red_wool"
+    ],
+    [
+     "minecraft:stained_hardened_clay[color=blue]",
+     "minecraft:blue_terracotta"
+    ],
+    [
+     "minecraft:stone_slab[half=bottom,variant=stone]",
+     "minecraft:smooth_stone_slab"
+    ],
+    [
+     "minecraft:stone_slab[half=top,variant=cobblestone]",
+     "minecraft:cobblestone_slab[type=top,waterlogged=false]"
+    ],
+    [
+     "minecraft:double_stone_slab[seamless=false,variant=stone]",
+     "minecraft:smooth_stone_slab[type=double,waterlogged=false]"
+    ],
+    [
+     "minecraft:red_flower[type=allium]",
+     "minecraft:allium"
+    ],
+    [
+     "minecraft:tallgrass[type=tall_grass]",
+     "minecraft:short_grass"
+    ],
+    [
+     "minecraft:grass[snowy=false]",
+     "minecraft:grass_block"
+    ],
+    [
+     "minecraft:lit_furnace[facing=east]",
+     "minecraft:furnace[facing=east,lit=true]"
+    ],
+    [
+     "minecraft:wooden_door[facing=east,half=lower,hinge=left,open=false,powered=false]",
+     "minecraft:air"
+    ],
+    [
+     "minecraft:fence[east=false,north=false,south=false,west=false]",
+     "minecraft:oak_fence"
+    ],
+    [
+     "minecraft:stained_glass[color=lime]",
+     "minecraft:lime_stained_glass"
+    ],
+    [
+     "minecraft:leaves[check_decay=false,decayable=true,variant=jungle]",
+     "minecraft:jungle_leaves"
+    ],
+    [
+     "minecraft:monster_egg[variant=stone_brick]",
+     "minecraft:infested_stone_bricks"
+    ],
+    [
+     "minecraft:standing_sign[rotation=4]",
+     "minecraft:oak_sign[rotation=4,waterlogged=false]"
+    ],
+    [
+     "minecraft:double_plant[facing=north,half=lower,variant=paeonia]",
+     "minecraft:air"
+    ],
+    [
+     "minecraft:quartz_block[variant=chiseled]",
+     "minecraft:chiseled_quartz_block"
+    ],
+    [
+     "minecraft:sandstone[type=smooth_sandstone]",
+     "minecraft:cut_sandstone"
+    ],
+    [
+     "minecraft:silver_glazed_terracotta[facing=north]",
+     "minecraft:light_gray_glazed_terracotta"
+    ]
+   ]
+  },
+  {
+   "label": "1.13.2 names later given to another block",
+   "dataVersion": 1631,
+   "placed": "System chat: Loaded template \"b:n1\" at 0, -60, 4",
+   "map": [
+    [
+     "minecraft:stone_slab[type=bottom,waterlogged=false]",
+     "minecraft:smooth_stone_slab"
+    ],
+    [
+     "minecraft:stone_slab[type=double,waterlogged=false]",
+     "minecraft:smooth_stone_slab[type=double,waterlogged=false]"
+    ],
+    [
+     "minecraft:sign[rotation=4,waterlogged=false]",
+     "minecraft:oak_sign[rotation=4,waterlogged=false]"
+    ],
+    [
+     "minecraft:wall_sign[facing=east,waterlogged=false]",
+     "minecraft:air"
+    ]
+   ]
+  },
+  {
+   "label": "1.14.4 names",
+   "dataVersion": 1976,
+   "placed": "System chat: Loaded template \"b:n2\" at 0, -60, 8",
+   "map": [
+    [
+     "minecraft:stone_slab[type=bottom,waterlogged=false]",
+     "minecraft:stone_slab"
+    ],
+    [
+     "minecraft:smooth_stone_slab[type=bottom,waterlogged=false]",
+     "minecraft:smooth_stone_slab"
+    ],
+    [
+     "minecraft:oak_sign[rotation=4,waterlogged=false]",
+     "minecraft:oak_sign[rotation=4,waterlogged=false]"
+    ]
+   ]
+  }
+ ],
+ "problems": []
+}

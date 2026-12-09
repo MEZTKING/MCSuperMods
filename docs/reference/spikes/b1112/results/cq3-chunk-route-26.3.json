@@ -1,0 +1,66 @@
+{
+ "version": "26.3",
+ "results": [
+  {
+   "release": "1.18.2",
+   "dataVersion": 2975,
+   "checks": [
+    {
+     "written": "minecraft:grass_path",
+     "expected": "minecraft:dirt_path",
+     "answer": "Test failed"
+    },
+    {
+     "written": "minecraft:grass",
+     "expected": "minecraft:short_grass",
+     "answer": "Test passed"
+    },
+    {
+     "written": "minecraft:oak_door[facing=north,half=lower,hinge=left,open=false,powered=false]",
+     "expected": "minecraft:oak_door[facing=north,half=lower,hinge=left,open=false,powered=false]",
+     "answer": "Test passed"
+    },
+    {
+     "written": "minecraft:stone_slab[type=bottom,waterlogged=false]",
+     "expected": "minecraft:stone_slab[type=bottom,waterlogged=false]",
+     "answer": "Test passed"
+    }
+   ]
+  },
+  {
+   "release": "1.20.2",
+   "dataVersion": 3578,
+   "checks": [
+    {
+     "written": "minecraft:grass",
+     "expected": "minecraft:short_grass",
+     "answer": "Test passed"
+    },
+    {
+     "written": "minecraft:chain[axis=y,waterlogged=false]",
+     "expected": "minecraft:iron_chain[axis=y,waterlogged=false]",
+     "answer": "Test passed"
+    }
+   ]
+  },
+  {
+   "release": "1.21.8",
+   "dataVersion": 4440,
+   "checks": [
+    {
+     "written": "minecraft:chain[axis=x,waterlogged=false]",
+     "expected": "minecraft:iron_chain[axis=x,waterlogged=false]",
+     "answer": "Test passed"
+    },
+    {
+     "written": "minecraft:short_grass",
+     "expected": "minecraft:short_grass",
+     "answer": "Test passed"
+    }
+   ]
+  }
+ ],
+ "problems": [
+  "Recoverable errors when loading section [1, -4, 4]: (Failed to parse either. First: Not a string; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: minecraft:grass_path -> using default)"
+ ]
+}

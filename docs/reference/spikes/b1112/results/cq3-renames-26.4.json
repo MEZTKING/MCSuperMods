@@ -1,0 +1,150 @@
+{
+ "version": "26.4",
+ "groups": [
+  {
+   "label": "1.13.2 (flattening table)",
+   "dataVersion": 1631,
+   "names": 79,
+   "placed": "System chat: Loaded template \"b:g0\" at 0, -60, 0"
+  },
+  {
+   "label": "1.16.5",
+   "dataVersion": 2586,
+   "names": 1,
+   "placed": "System chat: Loaded template \"b:g1\" at 0, -60, 4"
+  },
+  {
+   "label": "1.20.2",
+   "dataVersion": 3578,
+   "names": 1,
+   "placed": "System chat: Loaded template \"b:g2\" at 0, -60, 8"
+  },
+  {
+   "label": "1.21.8",
+   "dataVersion": 4440,
+   "names": 1,
+   "placed": "System chat: Loaded template \"b:g3\" at 0, -60, 12"
+  }
+ ],
+ "renames": {
+  "1.13.2 (flattening table)": [
+   {
+    "from": "minecraft:grass",
+    "to": "minecraft:short_grass",
+    "stampedAt": "1631"
+   },
+   {
+    "from": "minecraft:grass_path",
+    "to": "minecraft:dirt_path",
+    "stampedAt": "1631"
+   },
+   {
+    "from": "minecraft:sign",
+    "to": "minecraft:oak_sign",
+    "stampedAt": "1631"
+   }
+  ],
+  "1.16.5": [
+   {
+    "from": "minecraft:grass_path",
+    "to": "minecraft:dirt_path",
+    "stampedAt": "2586"
+   }
+  ],
+  "1.20.2": [
+   {
+    "from": "minecraft:grass",
+    "to": "minecraft:short_grass",
+    "stampedAt": "3578"
+   }
+  ],
+  "1.21.8": [
+   {
+    "from": "minecraft:chain",
+    "to": "minecraft:iron_chain",
+    "stampedAt": "4440"
+   }
+  ]
+ },
+ "gone": {
+  "1.13.2 (flattening table)": [
+   "minecraft:acacia_bark",
+   "minecraft:bed",
+   "minecraft:birch_bark",
+   "minecraft:brick_block",
+   "minecraft:carpet",
+   "minecraft:concrete",
+   "minecraft:concrete_powder",
+   "minecraft:dark_oak_bark",
+   "minecraft:daylight_detector_inverted",
+   "minecraft:deadbush",
+   "minecraft:double_plant",
+   "minecraft:double_stone_slab",
+   "minecraft:double_stone_slab2",
+   "minecraft:double_wooden_slab",
+   "minecraft:end_bricks",
+   "minecraft:fence",
+   "minecraft:fence_gate",
+   "minecraft:flowing_lava",
+   "minecraft:flowing_water",
+   "minecraft:golden_rail",
+   "minecraft:hardened_clay",
+   "minecraft:jungle_bark",
+   "minecraft:leaves",
+   "minecraft:leaves2",
+   "minecraft:lit_furnace",
+   "minecraft:lit_pumpkin",
+   "minecraft:lit_redstone_lamp",
+   "minecraft:lit_redstone_ore",
+   "minecraft:log",
+   "minecraft:log2",
+   "minecraft:magma",
+   "minecraft:melon_block",
+   "minecraft:mob_spawner",
+   "minecraft:monster_egg",
+   "minecraft:nether_brick",
+   "minecraft:noteblock",
+   "minecraft:oak_bark",
+   "minecraft:piston_extension",
+   "minecraft:planks",
+   "minecraft:portal",
+   "minecraft:powered_comparator",
+   "minecraft:powered_repeater",
+   "minecraft:purpur_double_slab",
+   "minecraft:quartz_ore",
+   "minecraft:red_flower",
+   "minecraft:red_nether_brick",
+   "minecraft:reeds",
+   "minecraft:sapling",
+   "minecraft:silver_glazed_terracotta",
+   "minecraft:silver_shulker_box",
+   "minecraft:skull",
+   "minecraft:slime",
+   "minecraft:snow_layer",
+   "minecraft:spruce_bark",
+   "minecraft:stained_glass",
+   "minecraft:stained_glass_pane",
+   "minecraft:stained_hardened_clay",
+   "minecraft:standing_banner",
+   "minecraft:standing_sign",
+   "minecraft:stone_slab2",
+   "minecraft:stonebrick",
+   "minecraft:tallgrass",
+   "minecraft:trapdoor",
+   "minecraft:unlit_redstone_torch",
+   "minecraft:unpowered_comparator",
+   "minecraft:unpowered_repeater",
+   "minecraft:wall_banner",
+   "minecraft:wall_sign",
+   "minecraft:waterlily",
+   "minecraft:web",
+   "minecraft:wooden_button",
+   "minecraft:wooden_door",
+   "minecraft:wooden_pressure_plate",
+   "minecraft:wooden_slab",
+   "minecraft:wool",
+   "minecraft:yellow_flower"
+  ]
+ },
+ "problems": []
+}

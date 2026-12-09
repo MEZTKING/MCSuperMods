@@ -1,0 +1,149 @@
+{
+ "version": "26.4",
+ "vector": {
+  "entries": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   0,
+   1,
+   2,
+   3,
+   4,
+   0,
+   1,
+   2,
+   3,
+   4,
+   0,
+   1,
+   2,
+   3,
+   4,
+   0,
+   1
+  ],
+  "bits": 3,
+  "longs": [
+   "-8588063626344774008",
+   "0"
+  ],
+  "readBack": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   0,
+   1,
+   2,
+   3,
+   4,
+   0,
+   1,
+   2,
+   3,
+   4,
+   0,
+   1,
+   2,
+   3,
+   4,
+   0,
+   1
+  ]
+ },
+ "file": {
+  "bytes": 5112,
+  "version": 7,
+  "subVersion": 1,
+  "dataVersion": 5127,
+  "regions": [
+   {
+    "name": "main",
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "size": [
+     20,
+     6,
+     15
+    ],
+    "min": [
+     0,
+     0,
+     0
+    ],
+    "paletteBits": 3,
+    "blocks": 1443
+   },
+   {
+    "name": "negative sizes",
+    "position": [
+     30,
+     5,
+     25
+    ],
+    "size": [
+     -7,
+     -3,
+     -9
+    ],
+    "min": [
+     24,
+     3,
+     17
+    ],
+    "paletteBits": 5,
+    "blocks": 139
+   },
+   {
+    "name": "big",
+    "position": [
+     0,
+     10,
+     0
+    ],
+    "size": [
+     13,
+     9,
+     11
+    ],
+    "min": [
+     0,
+     10,
+     0
+    ],
+    "paletteBits": 9,
+    "blocks": 1230
+   }
+  ]
+ },
+ "roundTrip": "2812 of 2812 blocks; region count 3",
+ "template": {
+  "size": [
+   31,
+   19,
+   26
+  ],
+  "blocks": 3276,
+  "entities": 1,
+  "entityPositions": [
+   [
+    27.5,
+    4,
+    21.5
+   ]
+  ]
+ },
+ "place": "System chat: Loaded template \"b:lit\" at 100, -50, 100",
+ "blocks": "3276 of 3276 (air included)",
+ "failedSample": [],
+ "chest": "126, -46, 120 has the following block data: [{count: 7, Slot: 4b, id: \"minecraft:gold_ingot\"}]",
+ "stand": "Test passed. Count: 1",
+ "problems": []
+}
