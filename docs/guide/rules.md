@@ -4,7 +4,22 @@ Rules say what your blocks, items, mobs and effects do when something happens, i
 
 Rules are for people who do not want to code, and they are as strong as most small scripts: conditions, chances, counters, repeats and waits are all there. When you need more than the catalogue offers, use a [script](scripting.md) instead.
 
-Rules are part of the Fabric mod jar. Export the **Fabric mod jar** ([Blocks and items](blocks-and-items.md#export-a-fabric-mod-jar)), press **Play** ([Playing and testing](playing-and-testing.md)) or use **Share my mod** ([Plain words and More options](more-options.md)).
+Rules are part of the Fabric mod jar. Export the **Fabric mod jar** ([Blocks and items](blocks-and-items.md#export-a-fabric-mod-jar)), press **Play** ([Playing and testing](playing-and-testing.md)) or use **Share my mod** ([Plain words and More options](more-options.md)). Many rules also run on a Paper server, and some from a data pack alone: see [Where rules run](#where-rules-run).
+
+## Where rules run
+
+Rules play with MSM's mod, and many also play without mods: on a Paper server, and from a data pack or a Map.
+
+| Where | Which rules |
+|---|---|
+| MSM's mod on Fabric | Every rule, as always: nothing changes for a Fabric world. |
+| A Paper server, with your game's plugin | Rules about players, the world, any block, item or mob of Minecraft's, your commands and your games. Rules about your own blocks, items, mobs, effects, keys and vehicles, steps on the screen, animations and mob looks, and rules about your own statistics are left out, each named with its reason ([Paper servers](paper.md#rules-on-a-paper-server)). |
+| A data pack, on any server | Rules made only of commands on your game's moments (**The game starts**, **A player enters the area** and the others of the game) and on **A player joins**, **A player dies**, **A player respawns** and **Every few seconds for each player**. Exporting a data pack counts them: "Rules that need MSM’s Fabric mod: 2 of 5. Rules that play from the data pack: 3." |
+| A Map | The same rules as a data pack. |
+
+"Made only of commands" means every step, check and reading of the rule is one a data pack function can do, and every rule on the same moment is too. The Rule book shows where each rule plays under **More options** > **What this becomes**: "On a Paper server: …" and "In a data pack or a Map: …".
+
+From a data pack alone, the four player moments act on the server tick after the moment ([Paper servers](paper.md#the-four-player-moments-from-the-data-pack)).
 
 ## Where rules live
 
@@ -126,7 +141,7 @@ Rules 3 gave rules what games need ([Game modes](game-modes.md)). They work with
 
 Scores are not counters. A counter belongs to your rules and is kept by the mod; a score is Minecraft's own scoreboard, which the sidebar, functions and commands can see. Use **Set a score** and **Add to a score** for anything players should see on the sidebar.
 
-Every one of these is a rule with logic (it runs a command through the script), so it needs the Fabric mod jar. Rules on an area, a timer or a magic block reach the rules through a small command of the mod's own, run by your game's functions only when a rule listens. In a vanilla data pack the game skips those few functions and everything else of the game still works. In Try it, a step it cannot run is said as "Only in Minecraft" ([Try it](try-it.md#games)).
+With the Fabric mod jar every one of these is a rule with logic (it runs a command through the script); on a Paper server they run too, and those made only of commands play from the data pack ([Where rules run](#where-rules-run)). Rules on an area, a timer or a magic block reach the rules through a small command of the mod's own, run by your game's functions only when a rule listens. In a vanilla data pack the game skips those few functions and everything else of the game still works. In Try it, a step it cannot run is said as "Only in Minecraft" ([Try it](try-it.md#games)).
 
 ## Games 2: deaths, rounds, hearts and kits
 
@@ -136,7 +151,7 @@ Rules 4 gives rules what the games of the [Game and map Studio](game-studio.md) 
 - Steps: **Set most hearts** and **Add to most hearts** change how many hearts a player can have (in a game that keeps hearts, through the game's own count, never below one); **Give a kit** gives one of your kits; **Take out of the game** takes a player out of your game; **Start the game** starts a round, and **End the game** ends it, naming who won if you like.
 - Check: **Only one is left** is true when one player is still in your game.
 
-Like the other game steps, these are rules with logic, so they need the Fabric mod jar; the game itself still plays without mods. Scripts see the killer too: `EntityDeathEvent.killer` (Script API 1.8, [Scripting](scripting.md)).
+Like the other game steps, these run with the Fabric mod jar and on a Paper server, and from a data pack when the rule is made only of commands; the game itself still plays without mods. Scripts see the killer too: `EntityDeathEvent.killer` (Script API 1.8, [Scripting](scripting.md)).
 
 ## Counters
 
@@ -183,7 +198,8 @@ A hand-made event whose actions can all be written as steps has **Turn into rule
 ## What the game needs to know
 
 - **A new moment needs a restart.** The first rule that gives a block, say, "A player breaks the block" changes the block itself, so Minecraft must start again to read it. Editing rules on a moment the thing already has reloads in the running game. See [Playing and testing](playing-and-testing.md).
-- **Rules need the Fabric mod jar.** Vanilla packs carry no rules. Exporting a resource or data pack says: "Rules are not in vanilla packs: they need the Fabric mod jar. Export the Fabric mod jar to play with your rules."
+- **Vanilla packs carry only some rules.** A data pack carries the rules made only of commands on the moments in [Where rules run](#where-rules-run); the rest need the Fabric mod jar or a Paper server. Exporting a pack says "Some rules need MSM’s Fabric mod." with how many of each.
+- **A rule fired by a command, with the Fabric mod.** The commands the rule runs wait until the rule has finished (each answers 0), so a reading in the same rule still sees the game as it was before them.
 - **Rules in the Java project.** The [Java eject](eject.md) carries plain rules as events and rules with logic as their scripts, with a copy of MCSuperMods' script engine; the Export Java project dialog lists the rules that go in as scripts. Rules on placing, explosions, crafting, picking up, eating, sleeping, waking and advancements go in too, with the small hooks they listen to. Rules on keys, the screen and vehicles do nothing there, because key binds, on-screen elements and vehicles are not in the Java project.
 - **Pictures and sounds.** Pictures of Minecraft's own things need your Minecraft files (Settings, Game locations). Minecraft's sounds cannot be played in the editor; you see their names. Sounds of your own project play.
 - **Time limits.** One script call may run for two seconds; a very long repeat or a long chain of waits is stopped.

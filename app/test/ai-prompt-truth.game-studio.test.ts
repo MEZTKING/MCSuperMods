@@ -314,13 +314,13 @@ describe('the Game and map Studio topic against the code (B738)', () => {
       'unless a main lobby lists them, so with a game already it asks "Add it to this mod"',
       'one game plays at a time, the others wait',
       'two games never play at once in one world',
-      '(offered only while the game needs no mod)',
+      '(only while the game needs no mod)',
       '"Command blocks" shows the mod\'s command block chains',
       'only an operator in creative places one',
-      'rules still need the jar',
       'adventure mode does not stop thrown things',
       "you cannot press the Studio's buttons",
-      'Rules do not run there yet',
+      'rules run there',
+      'is left out with a warning',
     ]) {
       expect(text, words).toContain(words);
     }
@@ -403,9 +403,9 @@ describe('the Game and map Studio checks bite (B738)', () => {
     expect(
       checkPaperCodes(paragraphs, {
         ...sources,
-        exportCodes: sources.exportCodes.filter((code) => code !== 'export.paper.rules-not-run'),
+        exportCodes: sources.exportCodes.filter((code) => code !== 'export.paper.rule-needs-mod'),
       }),
-    ).toEqual(['export.paper.rules-not-run is no export problem code']);
+    ).toEqual(['export.paper.rule-needs-mod is no export problem code']);
   });
 
   it('a Paper problem code quoted but not listed', () => {

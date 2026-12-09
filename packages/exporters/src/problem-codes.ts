@@ -150,17 +150,6 @@ export const ExportProblemCodes = {
    */
   paperFabricOnly: 'export.paper.fabric-only',
   /**
-   * Paper plugin, retired by ADR 0144 D6 (B1102): Rules run on a Paper server now, so the
-   * exporter reports this only for output that holds a rule script and no sidecar saying what
-   * its rules do there (the Rules plugin writes one for every book with a rule, so no project
-   * meets it). The name stays until the app's words and the AI helper's prompt, which still
-   * name it, are changed (B1104, B1107); then it goes. One warning; the export goes ahead.
-   *
-   * @deprecated Use {@link ExportProblemCodes.paperRuleNeedsMod} and
-   *   {@link ExportProblemCodes.paperRulesRun}.
-   */
-  paperRulesNotRun: 'export.paper.rules-not-run',
-  /**
    * Paper plugin (ADR 0144 A5): a rule that cannot run on a Paper server (its sidecar says
    * `paper: "left_out"`) is left out: it is in neither the Paper script nor the data pack's
    * functions. One warning a rule, with its sentence and what it needs; the export goes ahead.

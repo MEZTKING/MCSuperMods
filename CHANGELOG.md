@@ -6,7 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.28.
+Rules on a Paper server: your game's rules now run on Paper servers, and some play from the data pack alone.
+
+### Added
+
+- **Rules run on a Paper server.** **Export as a Paper plugin** carries your rules about players, the world, any block, item or mob, your commands and your games. The card **What your server gets** has a new part, **Your rules**: every rule with what your server does with it ("Runs on your server", "Plays from the data pack, even without the plugin" or "Left out on your server" with the reason), and a count above them. A plugin that runs a rule's script carries the script engine with its licence.
+- **Rules from the data pack alone.** Rules made only of commands on your game's moments, and on a player joining, dying, respawning or every few seconds, play from the data pack: on any server, in a Map, and on Paper even without the plugin.
+- **Your own scripts on Paper.** A script of your own goes into a Paper plugin when it uses only what a Paper server has. The Script Studio says so under **More options** ("On a Paper server: runs." or what it uses that a server lacks).
+- **What this becomes** in the Rule book says for each rule "On a Paper server: …" and "In a data pack or a Map: …".
+- Search finds all this by "rules on paper", "paper rules", "server rules" and "rules without mods"; the guide has **Rules on a Paper server** and **Your own scripts on Paper** on the Paper servers page and **Where rules run** on the Rules page.
+
+### Changed
+
+- **A rule that cannot run on a server no longer stops the plugin.** A rule about your own blocks, items or mobs, or one that shows something on the screen or plays an animation, is left out with a warning and named on the card and in the Test and share row ("Works on Paper servers, but one rule is left out: …"); the plugin is still made. The old sentence "Rules do not run on a Paper server yet" is gone.
+- **Exporting a data pack** counts the rules that play from it and the ones that need MSM's Fabric mod.
+- **The AI helper** knows that rules run on Paper servers and which play from a data pack alone.
+- Mods on Fabric run their rules exactly as before.
 
 ## [1.5.28] - 2026-12-08
 

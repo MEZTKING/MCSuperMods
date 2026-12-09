@@ -7,8 +7,10 @@ Many game servers run Paper, and their players have no mods at all. A game made 
 | Where | What it carries |
 |---|---|
 | Any server, as a data pack | A game made of the Game tab's own pieces: rounds, scores, teams, timers, kits, shops as dialogs, functions, advancements, loot and recipes. **Export as a data pack** on Test and share ([Test and share](game-studio.md#test-and-share)). |
-| A Paper server, as a plugin | All of the above, your mod's commands as real server commands, and the five Paper settings below. Players need no mods. |
-| MSM's mod on Fabric | Everything, including blocks, items and mobs of your own, fluids, particles, vehicles, keys, the screen, scripts and Rules. Players need your mod and Fabric. |
+| A Paper server, as a plugin | All of the above, your mod's commands as real server commands, your rules about players, the world, any block, item or mob, your commands and your games, scripts of your own that use only what a Paper server has, and the five Paper settings below. Players need no mods. |
+| MSM's mod on Fabric | Everything, including blocks, items and mobs of your own, fluids, particles, vehicles, keys, the screen, every script and every rule. Players need your mod and Fabric. Rules play there as they always did. |
+
+Rules made only of commands on a game's moments and on a player joining, dying, respawning or every few seconds also play from the data pack alone: on any server, in a Map, and on a Paper server even without the plugin ([Rules](rules.md#where-rules-run)).
 
 ## Export as a Paper plugin
 
@@ -16,31 +18,81 @@ Find it in three places:
 
 - **More > Export > Paper server plugin (.jar)…** in the toolbar;
 - the palette (Ctrl+K) and search: type "paper plugin", "server plugin", "paper" or "spigot" and choose **Export as a Paper plugin…**;
-- the row **Export as a Paper plugin** on the Game and map Studio's **Test and share** tab, which says "Works on Paper servers." or the first reason it does not.
+- the row **Export as a Paper plugin** on the Game and map Studio's **Test and share** tab, which says "Works on Paper servers.", the first reason it does not, or, when a rule is left out, "Works on Paper servers, but one rule is left out:" and the rule.
 
 It opens the card **What your server gets** before anything is written. The card follows your edits while it is open:
 
 - **Commands**: the commands players can type, and who may use each one.
 - **What the plugin does beyond the data pack**: the Paper settings that will act, one line each.
+- **Your rules**: every rule that is turned on, with what your server does with it ([Rules on a Paper server](#rules-on-a-paper-server)).
 - **What stays as the data pack does it**: rounds, scores, teams and timers, and how many data pack files the plugin carries.
-- **Good to know**: the sentences below about Rules, resource pack files and plain arguments.
+- **Good to know**: the sentences below about resource pack files and plain arguments.
 - **Why this mod cannot be a Paper plugin yet**: what only MSM's Fabric mod can carry, each thing by its name, when there is any.
 
 Press **Export…** and choose where to save the file. It is named `<mod id>-<version>-paper.jar`. Put this file in your server's `plugins` folder, then start the server again.
 
-A Paper plugin is never made with something quietly left out: a mod with things only the Fabric mod can carry is refused with the list, and you choose what to take out.
+A Paper plugin is never made with something quietly left out: a mod with things only the Fabric mod can carry is refused with the list, and you choose what to take out. A rule that cannot run on a server is the one exception: it is left out with a warning, named on the card, and the plugin is still made.
 
 ### What is refused
 
-- Blocks, items and mobs of a mod's own refuse the export, and so do fluids, particles, vehicles, keys, things on the screen and scripts. Take them out of the mod, or share it as a Fabric mod instead.
-- A command that starts an event or runs a script. Make it run commands instead.
+- Blocks, items and mobs of a mod's own refuse the export, and so do fluids, particles, vehicles, keys and things on the screen. Take them out of the mod, or share it as a Fabric mod instead.
+- A script of your own that uses something a Paper server does not have ([Your own scripts on Paper](#your-own-scripts-on-paper)).
+- A command that runs a script, or whose event has an action a Paper server cannot do. A command whose event only does what a rule step on Paper can do goes in.
 - A data pack file that uses something only MSM's mod adds, such as a block or item of your own.
 
 ### What exports with a sentence
 
-- **Rules** do not run on a Paper server yet. The game plays from its data pack, but nothing acts on its Rules until a later version of MCSuperMods. Until then a game for Paper is made of the Game tab's own pieces.
 - **Resource pack files** (pictures, sounds and words) are left out of the plugin: a plugin cannot carry them. Export the resource pack too and set it as your server's resource pack.
 - **Plain arguments.** For 11 kinds of words after a command (objectives, score holders, teams, slots, NBT, biomes, structures, loot tables, advancements and recipes among them), the player's Minecraft shows plain text with no suggestions; the server checks them when the command runs.
+
+## Rules on a Paper server
+
+Your rules run on a Paper server. On a Fabric world nothing changes: rules play there as they always did. Each rule on the card's **Your rules** says what your server does with it:
+
+- **Plays from the data pack, even without the plugin**: a rule made only of commands on one of your game's moments, or on a player joining, dying, respawning or every few seconds. It becomes a data pack function.
+- **Runs on your server**: the plugin runs it, as its script or as its command's event. A plugin that runs a script also carries the script engine (Rhino, with its licence, MPL 2.0), which makes the file larger.
+- **Left out on your server**, with the reason, such as "This rule needs MSM's Fabric mod." The export still goes ahead: the rule is in neither the data pack nor the plugin.
+
+Above the list the card counts them, for example "2 rules run on your server: 1 from the data pack and 1 by the plugin. 1 rule is left out, named below." In the Rule book, **More options** > **What this becomes** says the same for each rule after "On a Paper server:" and "In a data pack or a Map:".
+
+What is left out on a Paper server:
+
+- rules about your own blocks, items, mobs, effects, keys and vehicles: the things themselves need MSM's mod;
+- steps that show or hide something on the screen, play an animation, change how a mob looks, play a block's animation or light a portal;
+- rules about your own statistics.
+
+Rules about players, the world, any block, item or mob of Minecraft's, your commands and your games run.
+
+Good to know:
+
+- **Counters** kept by rules on a Paper server stay on that server; they are not the counters of a world played with MSM's mod.
+- **Order.** In a rule fired by a function or a command, a step that acts through the server takes effect at once, and a step written as a command once the rule has finished, before the function goes on.
+- **Chat.** A rule on a chat message runs as the message is sent and can stop it; the message waits about a tick.
+- **Crafting** counts only the crafting grid and the crafting table, not the furnace, smithing table or stonecutter.
+- **Explosions.** "Stop the explosion" and "Keep blocks safe" see only an explosion that would break a block: a gust of wind that breaks nothing is not seen.
+- **Placing.** A rule about a block being placed happens once the new block is already in place.
+- **A new export needs a restart.** A Paper server cannot reload a plugin: put the new file in and start the server again.
+
+### The four player moments from the data pack
+
+A player joining, dying, respawning or every few seconds, in a rule made only of commands, is watched by the data pack itself, so it acts at the start of the server tick after the moment (a twentieth of a second later). Also:
+
+- "Every few seconds" comes on the same tick for every player, and also while a player looks at the death screen.
+- Leaving the End is not a respawn.
+- With immediate respawn on, the dying rule already sees the player at the respawn place.
+- A player who dies and leaves before respawning is told about at their next joining.
+- A server that stops without its players leaving first tells no joining for them when it starts again.
+
+## Your own scripts on Paper
+
+A script of your own goes into the plugin when everything it uses is something a Paper server has. The Script Studio says so under **More options**, after "On a Paper server:": "runs.", "checking…", or the reason, such as "The script my_mod:greeter uses Entity.setVariant, which needs MSM's Fabric mod." The card then says "Take that out of the script to make a Paper plugin." A script that asks for another script which cannot go is refused the same way ("uses another script").
+
+**Copy as my own script** in the Rule book says what the copy costs: "A script of your own runs with MSM's Fabric mod, and on a Paper server only when it uses nothing but what a Paper server has: the script's More options say so. It never plays from a data pack or a Map, where rules made only of commands do."
+
+Limits:
+
+- The check reads the names your script writes. A name reached through a value of type `any` is not seen; on the server that script is then stopped, with a line in the server's log.
+- A Paper server has the part of the Script API that rules need, not all of it: `msm.log.info` and some other members are outside it.
 
 ## The five Paper settings
 
@@ -93,7 +145,9 @@ PaperMC makes Paper only for released Minecraft versions, never for test version
 | Versions | Paper exists only for released Minecraft versions, not snapshots. |
 | Command names | A command whose name another plugin also uses may be taken by that plugin. The form `<mod id>:<command>` always works. |
 | Plain arguments | 11 kinds of words after a command appear as plain text in the player's Minecraft; the server checks them when the command runs. |
-| Rules | Rules run with MSM's mod; on Paper they come in a later version. |
+| Rules about your own things | Rules about your own blocks, items, mobs, effects, keys and vehicles need MSM's mod on Fabric; on Paper, rules about players, the world, any block, item or mob, your commands and your games run. |
+| Scripts you write yourself | They run on a Paper server only when they use what a Paper server has ([Your own scripts on Paper](#your-own-scripts-on-paper)). |
+| Rules from the data pack alone | Rules made only of commands on a game's moments and on a player joining, dying, respawning or every few seconds also play from the data pack alone, in a Map and on any server. |
 | Resource packs | A plugin cannot carry a resource pack: export it too and set it as the server's. |
 | A fresh world each round | Not offered with islands players own, kept changes or a main lobby. Mobs killed in a round are not brought back, and mobs that appeared during it are removed. |
 | A ban for real time | It outlasts the plugin: a player banned by it stays banned until the time is up or an operator pardons them. |

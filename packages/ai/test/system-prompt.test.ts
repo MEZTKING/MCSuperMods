@@ -1018,7 +1018,11 @@ describe('the prompt in topic files (B681)', () => {
   // menu's Copy a building, its four sources, photos read only through Read my photos in a run
   // with a tool of its own), paid for by trims of wording in the app map, how to speak, the core's
   // rules, the data views and the moving topic (B1124's report); the budget unchanged.
-  const PINNED = '1482a1d82e25879f6f71e71a5063de183ccd6fef16a4ada51129223a2f57014d';
+  // B1107 moved it for Rules on Paper (ADR 0144): rules run in a Paper plugin, four player
+  // triggers play from a data pack alone, the Paper codes export.paper.rules-run and
+  // export.paper.rule-needs-mod in place of the retired one, paid for by trims of wording in the
+  // Rules and games topics (110,230 characters).
+  const PINNED = '51d00fc5aa3693275f6578dda0385b09a2e9c47422f12d3718958d51772ce9be';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

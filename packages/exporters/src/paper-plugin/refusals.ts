@@ -561,7 +561,6 @@ export function checkPaperPlugin(input: PaperCheckInput): PaperCheck {
   // ADR 0144 A2: the rules made only of commands play from the pack's own functions.
   const overlay = applyNoModRules(input.files);
   const files = [...overlay.files].sort((a, b) => comparePaths(a.path, b.path));
-  const books = new Set(overlay.books.map((book) => book.book));
   const refusals = new Map<string, Refusal>();
   const refuse = (path: string, words: string, key: string, message?: string): void => {
     const elementId = elementOf(path);
@@ -581,8 +580,6 @@ export function checkPaperPlugin(input: PaperCheckInput): PaperCheck {
   const commands: PaperCommand[] = [];
   const games: OutputFile[] = [];
   const ruleScripts: string[] = [];
-  /** Rule scripts of a book without a sidecar: nothing says what its rules do on a server. */
-  let unknownRuleScripts = 0;
   let modJson: OutputFile | undefined;
   let resourcePackFiles = 0;
   // ADR 0144 A8: the project's own scripts the host checked against the Paper typings.
@@ -608,13 +605,9 @@ export function checkPaperPlugin(input: PaperCheckInput): PaperCheck {
       modJson = file;
       continue;
     }
-    const ruleScript = RULES_SCRIPT.exec(file.path);
-    if (ruleScript !== null) {
+    if (RULES_SCRIPT.test(file.path)) {
       // Fabric's rule script is never carried: the book's Paper script stands in for it.
       ruleScripts.push(file.path);
-      if (!books.has(`${ruleScript[1]}:${withoutExtension(ruleScript[2] as string)}`)) {
-        unknownRuleScripts++;
-      }
       continue;
     }
     const match = MSM_PATH.exec(file.path);
@@ -742,17 +735,6 @@ export function checkPaperPlugin(input: PaperCheckInput): PaperCheck {
       severity: 'info',
       code: ExportProblemCodes.paperRulesRun,
       message: `${running === 1 ? '1 rule runs' : `${running} rules run`} on your server: ${asFunctions} as ${asFunctions === 1 ? 'a data pack function' : 'data pack functions'}, ${byPlugin} by the plugin.`,
-    });
-  }
-  if (unknownRuleScripts > 0) {
-    // Retired by ADR 0144 D6: the Rules plugin writes a sidecar for every book with a rule, so
-    // only output made without one (an older lowering, a hand-made file set) still meets this.
-    problems.push({
-      severity: 'warning',
-      code: ExportProblemCodes.paperRulesNotRun,
-      file: ruleScripts[0] as string,
-      message:
-        'Rules do not run on a Paper server yet. The game itself plays from its data pack, and the plugin passes the Rules’ signals on, but nothing acts on them until a later version of MCSuperMods.',
     });
   }
   if (resourcePackFiles > 0) {

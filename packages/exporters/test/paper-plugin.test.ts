@@ -1075,19 +1075,15 @@ describe('the paper-plugin exporter (B786)', () => {
       expect(check.problems[0]?.message).toContain('The script msm_sample:hello');
     });
 
-    it('says the retired sentence only for a rule script that no sidecar speaks for', () => {
+    it('says nothing of a rule script no sidecar speaks for: the retired code is gone (ADR 0144 D6)', () => {
       const legacy = checkPaperPlugin({
         files: [SIGNAL_COMMAND, script('msm/msm_sample/script/rules/old.ts', '// rules\n')],
         target: paperTarget,
       });
-      expect(above(legacy.problems).map((problem) => [problem.code, problem.file])).toEqual([
-        ['export.paper.rules-not-run', 'msm/msm_sample/script/rules/old.ts'],
-      ]);
+      expect(above(legacy.problems)).toEqual([]);
       expect(legacy.ok).toBe(true);
-      for (const files of [gameFiles(), functionFiles()]) {
-        const check = checkPaperPlugin({ files, target: paperTarget });
-        expect(codes(check.problems)).not.toContain('export.paper.rules-not-run');
-      }
+      expect(legacy.ruleScripts).toEqual(['msm/msm_sample/script/rules/old.ts']);
+      expect(Object.values(ExportProblemCodes)).not.toContain('export.paper.rules-not-run');
     });
 
     it('refuses with export.conflict an overlay file at a path the data pack already has', async () => {

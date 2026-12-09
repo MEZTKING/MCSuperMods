@@ -20,6 +20,7 @@ import {
   PAPER_WORDS,
   paperCard,
   paperPill,
+  refusalWords,
   ruleLimitWords,
   rulesCountWords,
   ruleWords,
@@ -482,6 +483,37 @@ describe('the Paper export problems in plain words', () => {
       const words = PLAIN_PROBLEMS[code]?.words('Ruby block');
       expect(words, code).toBeTruthy();
     }
+  });
+});
+
+describe('a refused script in the card’s words (ADR 0144 A8)', () => {
+  const script: Element = {
+    formatVersion: 1,
+    id: 'arena:greeter' as ResourceLocation,
+    kind: 'msm:script',
+    data: {},
+    meta: {},
+  } as unknown as Element;
+  const refusal = (uses: string) => ({
+    severity: 'error' as const,
+    code: 'export.paper.fabric-only',
+    elementId: script.id,
+    message: `The script arena:greeter uses ${uses}, which needs MSM's Fabric mod. Take that out of the script to export for Paper, or export the Fabric mod jar.`,
+  });
+
+  it('keeps the name the script uses, and names the script by its name', () => {
+    const words = refusalWords(refusal('Entity.setVariant'), projectWith(script));
+    expect(words).toBe(
+      'The script Greeter uses Entity.setVariant, which needs MSM’s Fabric mod. Take that out of the script to make a Paper plugin.',
+    );
+  });
+
+  it('says a script it asks for in plain words, with no id', () => {
+    const words = refusalWords(refusal('the script arena:helper'), projectWith(script));
+    expect(words).toBe(
+      'The script Greeter uses another script, which needs MSM’s Fabric mod. Take that out of the script to make a Paper plugin.',
+    );
+    expect(words).not.toContain('arena:');
   });
 });
 

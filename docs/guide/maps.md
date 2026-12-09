@@ -21,6 +21,7 @@ The message says where it was saved, for example "Saved the map as … (unzip it
 What the file holds:
 
 - A project without the mod gives a world `.zip`: the world folder with your data pack in its `datapacks/` folder and your resource pack as `resources.zip`, replacing older copies of them.
+- A map carries the rules made only of commands on your game's moments and on a player joining, dying, respawning or every few seconds; they play with no mod ([Where rules run](rules.md#where-rules-run)).
 - A project that needs the mod (blocks, items, mobs, rules and the rest of the Fabric mod jar) gives a Modrinth modpack, `.mrpack`, with Fabric, Fabric API, your mod and the world inside. Import it in Prism Launcher or the Modrinth app; the world is in the new instance's saves. A vanilla world cannot carry mods, which is why it is a modpack.
 
 What is left out:

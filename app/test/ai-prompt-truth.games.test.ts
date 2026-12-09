@@ -247,8 +247,9 @@ describe('the games topic against the code (B561)', () => {
   it('states the limits M1 to M16 in plain words', () => {
     const text = paragraphs.join('\n');
     for (const words of [
-      // M1, M12: Rules and the lucky block need the jar, and such a map is a modpack.
-      'rule books still need the jar',
+      // M1 (amended by ADR 0144: rules play on Paper and some from the data pack, said in the
+      // Rules topic), M12: the lucky block needs the jar, and such a map is a modpack.
+      "Rules reach them by the catalogue's games ids.",
       'the only one that needs the Fabric mod jar',
       'a project that needs the jar becomes a .mrpack',
       // M2, M3, M4.

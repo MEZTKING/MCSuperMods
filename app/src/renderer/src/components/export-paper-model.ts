@@ -138,6 +138,15 @@ export function refusalWords(problem: Problem, project: Project | null): string 
     return 'One of your commands could not be read. Open it and check it.';
   }
   const thing = capitalise(problemThingName(project, problem));
+  // A script of the mod's own that names something a Paper server lacks (ADR 0144 A8): the
+  // exporter's sentence carries the name, a member or "the script <id>" it asks for.
+  const uses = /^The script \S+ uses (.+?), which needs MSM's Fabric mod\./.exec(
+    problem.message,
+  )?.[1];
+  if (uses !== undefined) {
+    const what = uses.startsWith('the script ') ? 'another script' : uses;
+    return `The script ${thing} uses ${what}, which needs MSM’s Fabric mod. Take that out of the script to make a Paper plugin.`;
+  }
   if (/^The (data pack file|tag) /.test(problem.message)) {
     return `${thing} uses something only MSM’s Fabric mod adds, such as a block or item of your own.`;
   }

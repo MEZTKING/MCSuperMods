@@ -74,9 +74,10 @@ describe('Copy as my own script through the session', () => {
     );
     if (!plan.ok) throw new Error(plan.reason);
     expect(plan.scriptId).toBe('demo:rules_script');
-    // ADR 0144 D4: the copy says, with its other notes, that a script of your own needs the mod.
+    // ADR 0144 D4, A8: the copy says, with its other notes, where a script of your own runs.
     expect(plan.warnings).toContain(COPY_NEEDS_MOD_WORDS);
-    expect(COPY_NEEDS_MOD_WORDS).toContain('needs MSM’s Fabric mod');
+    expect(COPY_NEEDS_MOD_WORDS).toContain('runs with MSM’s Fabric mod');
+    expect(COPY_NEEDS_MOD_WORDS).toContain('on a Paper server only when');
     expect(plan.items.map((item) => [item.op, item.elementId, item.kind])).toEqual([
       ['create', 'demo:rules_script', SCRIPT_KIND],
       ['update', 'demo:ruby_block', 'msm:block'],

@@ -3,8 +3,8 @@
  * tabs, the catalogue and Make this, one game per mod unless a main lobby lists them (batch 3,
  * B893), the kinds `msm:game`, `msm:kit`, `msm:story` and `msm:main_lobby` with their Studios,
  * the thirty mechanics, testing and sharing (Play with friends, Export as a data pack only when
- * the game needs no mod, Export as a Paper plugin with what it refuses, ADR 0134, B791), the
- * eighteen types, Rules 4 for games and Script API 1.8.
+ * the game needs no mod, Export as a Paper plugin with what it refuses and its rules, ADR 0134,
+ * B791, ADR 0144), the eighteen types, Rules 4 for games and Script API 1.8.
  * The six older games kinds, the game flows and Play my game are the games topic (`games.ts`).
  *
  * The app's truth test (`app/test/ai-prompt-truth.game-studio.test.ts`) pins the kinds both ways
@@ -97,12 +97,14 @@ export const GAME_STUDIO_PROMPT_RULES = Object.freeze([
 
 /**
  * The problem codes of the Paper plugin exporter (`ExportProblemCodes` of `@msm/exporters`,
- * ADR 0134 D4, B791) the testing paragraph quotes: what it refuses, test versions, Rules.
+ * ADR 0134 D4, B791; ADR 0144 A5, B1107) the testing paragraph quotes: what it refuses, test
+ * versions, the rules that run and a rule left out.
  */
 export const GAME_STUDIO_PROMPT_PAPER_CODES = Object.freeze([
   'export.paper.fabric-only',
   'export.no-paper-target',
-  'export.paper.rules-not-run',
+  'export.paper.rules-run',
+  'export.paper.rule-needs-mod',
 ]);
 
 /** Every label the paragraphs quote, as the app shows it. */
@@ -155,7 +157,7 @@ const L = GAME_STUDIO_PROMPT_LABELS;
 const T = GAME_STUDIO_PROMPT_TYPES;
 const types = andList(Object.entries(T).map(([id, title]) => `${title} (${id})`));
 const [tryIt, watch, playGame, friends, dataPack, map, modpack] = L.share;
-const [fabricOnly, noPaper, rulesNotRun] = GAME_STUDIO_PROMPT_PAPER_CODES;
+const [fabricOnly, noPaper, rulesRun, ruleNeedsMod] = GAME_STUDIO_PROMPT_PAPER_CODES;
 const [chain, toFunction, give] = L.commandBlocks;
 /** Batch 3's mechanics with the types that use them. */
 const BATCH_3_USES: Readonly<Record<string, string>> = {
@@ -170,4 +172,4 @@ const mechanics = GAME_STUDIO_PROMPT_MECHANICS.map(
 
 export const GAME_STUDIO = `- The ${L.studio} holds a whole game. It opens from More > "${L.moreEntry}", Home's "${L.homeRow}", the palette and a game's row. Tabs ${quoted(L.tabs)}: a list tab shows the mod's things beside a Studio; "Map" is a checklist; "Command blocks" shows the mod's command block chains, with "${chain}", "${toFunction}" and "${give}" (only an operator in creative places one); "Lobby" has team areas, ready by /trigger, a board and "${L.makeMainLobby}". With no game the "Game" tab is the catalogue, "${L.catalogue}", ${GAME_STUDIO_PROMPT_TYPE_COUNT} types, each a starter making a vanilla data pack game (game_name and a few answers): ${types}. "${L.makeThis}" asks the name ("Try it" plays the example); a mod holds one game ("games.too-many-games") unless a main lobby lists them, so with a game already it asks "${L.addHere}" (adds a main lobby) or "${L.newMod}"; a row above the tabs picks the game. "${L.emptyGame}" makes a bare game, "${L.intoGame}" one from a world setup. You make a type with add_starter.
 - "msm:game": type, name, players { min, max }, round { kind "endless" or "rounds", start, countdown, length, play_area, win (such as "last_standing", "role_dies", "timer_ends", "first_to_finish", "most_points"), after "lobby", "stay" or "next_round" }, lobby { spawn, area, teams, team_areas, ready, board }, roles, mechanics (each with a type: ${mechanics}), behind (set from the main lobby), keeps (what a round may leave changed, such as "border"; the rest is put back). "msm:kit": name, items, armour, off_hand, effects, clear_first. "msm:story": name, tab, start "first_join", "game_start" or "command", people, steps { id, title, after, hidden, when (type "enters_area", "talks_to", "has_item", "defeats", "finishes_step" or "given"), does (type "say", "dialog", "give", "teleport", "run_function", "loot" and more) }; each step is an advancement. "msm:main_lobby" (one per mod) lists 2 to 12 games { game, icon, pad }, choose "walk" (pads), "menu", "vote" or "in_order", after_round "back_here" or "next_in_order"; one game plays at a time, the others wait; the "${L.mainLobbyStudio}" plays a visit live. Read kind_schema before writing these. The Game Studio has a part per mechanic, then "${L.rounds}" and "${L.addSomething}"; its live view "${L.roundView}" plays a round of practice players after each edit, and "${L.madeOf}" says "${L.withoutMods}" or "${L.needsMod}". The "${L.kitStudio}" draws the kit on a player; the "${L.storyStudio}" charts the steps and "${L.playFromHere}" starts it in Try it.
-- Testing and sharing a game ("${L.tabs[8]}"): "${tryIt}", "${watch}" (a round in Try it with practice players), "${playGame}", "${friends}", "${dataPack}" (offered only while the game needs no mod), "${map}", "${modpack}" and "${L.paper}" (one jar for Paper servers, no mods needed; "${fabricOnly}" refuses blocks, items, mobs and other mod-only things, "${noPaper}" test versions; Rules do not run there yet, "${rulesNotRun}"). Rules for games: "player_died" has the killer as an actor, "game_started" and "game_ended" take the project's game, "give_kit", the hearts steps and "only_one_left" use its kits and game, and rules still need the jar. Script API 1.8 adds EntityDeathEvent.killer (a knock into the void counts). Limits: a mine is at most 32 by 32 by 32 blocks; two games never play at once in one world; adventure mode does not stop thrown things (pearls, snowballs); time kept out counts only while the server runs; disguises, displays, dialogs and a command block's output show only in Minecraft, and Try it powers a command block only from next to it; you cannot press the Studio's buttons, so name them for the user.`;
+- Testing and sharing a game ("${L.tabs[8]}"): "${tryIt}", "${watch}" (a round in Try it with practice players), "${playGame}", "${friends}", "${dataPack}" (only while the game needs no mod), "${map}", "${modpack}" and "${L.paper}" (one jar for Paper servers, no mods; "${fabricOnly}" refuses blocks, items, mobs and other mod-only things, "${noPaper}" test versions; rules run there, "${rulesRun}", but one needing the mod is left out with a warning, "${ruleNeedsMod}"). Rules for games: "player_died" has the killer as an actor, "game_started" and "game_ended" take the project's game, "give_kit", the hearts steps and "only_one_left" use its kits and game. Script API 1.8 adds EntityDeathEvent.killer (a knock into the void counts). Limits: a mine is at most 32 by 32 by 32 blocks; two games never play at once in one world; adventure mode does not stop thrown things (pearls, snowballs); time kept out counts only while the server runs; disguises, displays, dialogs and a command block's output show only in Minecraft, and Try it powers a command block only from next to it; you cannot press the Studio's buttons, so name them for the user.`;

@@ -189,7 +189,7 @@ The [AI helper](ai-helper.md) knows the Game and map Studio by its labels. It ca
 | Practice players are stand-ins | They walk, hit, break the block under someone and leave, as the round's script says; they are not real players. |
 | Adventure mode does not stop thrown things | Ender pearls, snowballs, eggs, splash potions and wind charges still work. |
 | Lifesteal's time kept out counts game time | It counts only while the server runs. For a real timed ban, turn on **Ban for real time** under More options of When someone has no hearts left and play the game as a Paper plugin ([Paper servers](paper.md#the-five-paper-settings)). |
-| Rules need the jar | A rule for a game (**A player dies**, **The game starts**, **Give a kit**) makes the game need MSM's mod; the game itself does not. |
+| Rules on a server | A rule for a game (**A player dies**, **The game starts**, **Give a kit**) runs with MSM's mod and on a Paper server; one made only of commands also plays from the data pack ([Where rules run](rules.md#where-rules-run)). The game itself needs no mod. |
 | A start building is at most 48 blocks a side | So the Bed Wars-style arena is 47 blocks wide ([Game modes](game-modes.md#limits)). |
 | Hide and seek's disguises | A hider's armour and what they hold would show to seekers, so the game keeps them empty. A hider disguised as a mob can still be hit. How smooth a disguise block looks on a seeker's screen is checked only in the game. |
 | Secret roles stay secret by switching off messages | Advancement and death messages are off, and what players carry is kept or cleared at a death, or a role would show. A knife in someone's hand is seen by everyone. |

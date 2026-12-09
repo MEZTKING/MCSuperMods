@@ -37,6 +37,7 @@ import {
   type PromptFlow,
   projectContextBlock,
   RULES_PROMPT_LIMITS,
+  RULES_PROMPT_NO_MOD_TRIGGERS,
   RULES_PROMPT_TEMPLATES,
   SCRIPT_API_PROMPT_VERSIONS,
   type ScriptApiPromptVersion,
@@ -56,7 +57,9 @@ import {
   VILLAGERS_FLUIDS_PROMPT_TEMPLATES,
   WORLD_FLOW_ANSWERS,
 } from '@msm/ai';
-import type { ProjectStarter } from '@msm/plugin-api';
+import type { Element, ProjectStarter } from '@msm/plugin-api';
+import { ruleRoutes } from '@msm/plugin-rules';
+import { defaultTargetId, targetById } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import { MAKE_TILES, MAKE_WORLD_PICKS } from '../src/renderer/src/components/home/tiles';
 import {
@@ -1215,5 +1218,43 @@ describe('the redstone line (B911, ADR 0138)', () => {
     expect(line).toContain(`${R.pushLimit}-block push limit`);
     // Water and lava flow in Try it since B1082: the paragraph no longer says they do not.
     expect(text).not.toContain('flowing liquids');
+  });
+});
+
+describe('the Rules line on the hosts without the mod (ADR 0144 A1, A9; B1107)', () => {
+  /** A book whose one rule on `trigger` shows a chat message: made only of commands. */
+  const bookOn = (trigger: string): Element =>
+    ({
+      formatVersion: 1,
+      id: 'demo:rules',
+      kind: 'msm:rules',
+      data: {
+        counters: [],
+        format: 1,
+        rules: [{ do: [{ step: 'show_message', text: ['Hi'] }], key: 'one', when: { trigger } }],
+      },
+      meta: {},
+    }) as unknown as Element;
+  const routeOn = (trigger: string): string | undefined => {
+    const target = targetById(defaultTargetId)?.target;
+    if (target === undefined) throw new Error('no default target');
+    const book = bookOn(trigger);
+    return ruleRoutes([book], [book], target, 'vanilla').rules[0]?.route;
+  };
+
+  it('names the player triggers that play from a data pack alone, and no others', () => {
+    for (const trigger of RULES_PROMPT_NO_MOD_TRIGGERS)
+      expect(routeOn(trigger), trigger).toBe('function');
+    for (const trigger of ['player_left', 'player_chatted', 'player_crafted']) {
+      expect(routeOn(trigger), trigger).toBe('script');
+    }
+  });
+
+  it('says rules run in a Paper plugin, and no longer that vanilla packs carry none', () => {
+    const text = systemPrompt();
+    expect(text).toContain('rules run in the Fabric mod jar and a Paper plugin');
+    for (const trigger of RULES_PROMPT_NO_MOD_TRIGGERS) expect(text).toContain(`"${trigger}"`);
+    expect(text).not.toContain('vanilla packs carry none');
+    expect(text).not.toContain('Rules do not run there yet');
   });
 });

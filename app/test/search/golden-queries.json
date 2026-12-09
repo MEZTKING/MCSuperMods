@@ -3562,6 +3562,42 @@
       "expect": "vanilla:thing:slime_block",
       "top3": ["example:redstone_slime_door"],
       "reason": "B1087 (ADR 0138 Part 2, redstone part 2; the notes of B1081 and B1085): the four new contraptions, quasi-connectivity, the push limit and slime blocks are found by the words people use."
+    },
+    {
+      "q": "rules on paper",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:paper#rules-on-a-paper-server",
+      "same": ["guide:rules#where-rules-run"],
+      "top3": ["guide:paper#what-works-where"],
+      "reason": "B1107 (ADR 0144, Rules on Paper): where rules run without MSM's Fabric mod, on a Paper server and from a data pack, is found by the words server owners use."
+    },
+    {
+      "q": "paper rules",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:paper#rules-on-a-paper-server",
+      "same": ["guide:rules#where-rules-run"],
+      "top3": ["guide:paper#what-works-where"],
+      "reason": "B1107 (ADR 0144, Rules on Paper): where rules run without MSM's Fabric mod, on a Paper server and from a data pack, is found by the words server owners use."
+    },
+    {
+      "q": "server rules",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:paper#rules-on-a-paper-server",
+      "same": ["guide:rules#where-rules-run"],
+      "top3": ["guide:paper#what-works-where"],
+      "reason": "B1107 (ADR 0144, Rules on Paper): where rules run without MSM's Fabric mod, on a Paper server and from a data pack, is found by the words server owners use."
+    },
+    {
+      "q": "rules without mods",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:rules#where-rules-run",
+      "same": ["guide:paper#rules-on-a-paper-server"],
+      "top3": ["guide:paper#what-works-where"],
+      "reason": "B1107 (ADR 0144, Rules on Paper): where rules run without MSM's Fabric mod, on a Paper server and from a data pack, is found by the words server owners use."
     }
   ]
 }

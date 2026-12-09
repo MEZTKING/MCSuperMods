@@ -4,7 +4,7 @@
  * `copyRuleBookAsScript` in `@msm/plugin-rules` (the book's generated script becomes a normal
  * `msm:script`, its generated events hand-made events on its things, and its rules are turned
  * off); this file only turns that into change items, and says what the copy costs on the hosts
- * without the mod (ADR 0144 D4).
+ * without the mod (ADR 0144 D4, A8).
  *
  * @packageDocumentation
  */
@@ -18,12 +18,14 @@ import type { ChangeItem } from '../../changeset/changeset';
 export const SCRIPT_KIND = 'msm:script';
 
 /**
- * What a copy that makes a script costs (ADR 0144 D4): rules run on a Paper server and, when made
- * only of commands, from a data pack; a script of the user's own is MSM's Fabric mod's. Shown
- * with the copy's other notes, under **More options**.
+ * What a copy that makes a script costs (ADR 0144 D4, A8): rules run on a Paper server and, when
+ * made only of commands, from a data pack; a script of the user's own runs with MSM's Fabric mod,
+ * on a Paper server only when it uses what a Paper server has (the Script Studio's line under
+ * More options says which), and never from a data pack. Shown with the copy's other notes, under
+ * **More options**.
  */
 export const COPY_NEEDS_MOD_WORDS =
-  'A script of your own needs MSM’s Fabric mod. As rules, these could also run on a Paper server, and the ones made only of commands in a data pack or a Map; as your script they run only with the mod.';
+  'A script of your own runs with MSM’s Fabric mod, and on a Paper server only when it uses nothing but what a Paper server has: the script’s More options say so. It never plays from a data pack or a Map, where rules made only of commands do.';
 
 /** The outcome of {@link planCopyAsScript}. */
 export type CopyAsScriptPlan =
