@@ -35,20 +35,12 @@
       "reason": "Taking the plant out of a project potted plant in vanilla's flower pot is said to be only in the game; the game leaves an empty flower pot."
     },
     {
-      "scenario": "type_carpet_goes_with_the_block_below",
-      "reason": "Try it keeps a carpet where it was put when the block under it goes (said); support by type is B1174's (what holds torches, lanterns, carpets and plants)."
-    },
-    {
       "scenario": "type_candles_stack_light_and_go_out",
       "reason": "Try it lights a candle by hand and not with flint and steel (said); the game lights it with flint and steel and puts it out by hand."
     },
     {
       "scenario": "hanging_sign_under_a_block_and_on_a_wall",
       "reason": "A hanging sign placed on a block's east face while looking south faces north in the game and south in Try it: B1174 matches the wall facing to this scenario."
-    },
-    {
-      "scenario": "type_scaffolding_builds_out_six_and_falls",
-      "reason": "Breaking a scaffolding column's foot brings the column and its arm down in the game; Try it keeps them: B1174 makes scaffolding fall beyond its distance as the runtime does."
     },
     {
       "scenario": "portal_travel_after_the_wait",
