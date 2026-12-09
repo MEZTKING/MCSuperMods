@@ -2190,6 +2190,10 @@ export const ipcContract = {
     request: z.object({ targetId }).strict(),
     response: bytes.nullable(),
   },
+  [InvokeChannels.exportsPaperRhinoJar]: {
+    request: z.object({ targetId }).strict(),
+    response: bytes.nullable(),
+  },
   [InvokeChannels.exportsGeckolibJar]: {
     request: z.object({ targetId }).strict(),
     response: bytes.nullable(),

@@ -288,6 +288,8 @@ const bridge: MsmBridge = {
     runtimeJar: (targetId) => ipcRenderer.invoke(InvokeChannels.exportsRuntimeJar, { targetId }),
     paperRuntimeJar: (targetId) =>
       ipcRenderer.invoke(InvokeChannels.exportsPaperRuntimeJar, { targetId }),
+    paperRhinoJar: (targetId) =>
+      ipcRenderer.invoke(InvokeChannels.exportsPaperRhinoJar, { targetId }),
     geckolibJar: (targetId) => ipcRenderer.invoke(InvokeChannels.exportsGeckolibJar, { targetId }),
     writeTree: (folder, files) =>
       ipcRenderer.invoke(InvokeChannels.exportsWriteTree, {

@@ -1035,6 +1035,11 @@ export class ProjectSession {
   #patchedSignatures = new Map<string, string>();
   /** The generated rule scripts of the export running now, by lowered path. */
   #ruleScripts = new Map<string, RuleScriptSource>();
+  /**
+   * The exporters' `transpileScript` option over the scripting service, empty without one (the
+   * exporters then say `export.transpiler-missing` or leave scripts out, each in its own words).
+   */
+  #transpileScript: { transpileScript?: ReturnType<typeof scriptTranspiler> } = {};
   /** Whether blocks, models or texture bytes changed since the last texture pass. */
   #texturesPending = false;
   /** The plugins' hooks and export steps (B855), or `null` before the plugins start. */
@@ -1101,6 +1106,13 @@ export class ProjectSession {
     this.#exporters = Object.freeze(
       dedupeById(this.#plugins.flatMap((plugin) => plugin.contributes.exporters ?? [])),
     );
+    // One transpiler for every exporter that carries scripts (the mod jar, the Java project,
+    // the Paper plugin): TypeScript in main, a generated rule script's errors on its rule.
+    if (options.scripting !== undefined) {
+      this.#transpileScript = {
+        transpileScript: scriptTranspiler(options.scripting, (file) => this.#ruleScripts.get(file)),
+      };
+    }
     // The runtime version defaults to `meta.msmVersion`, the app's version (ADR 0026 D4);
     // main finds the open project's target's jar (packaged resources or
     // `engine-mod/build/libs/`). GeckoLib (ADR 0029
@@ -1113,13 +1125,7 @@ export class ProjectSession {
         (await platform.exports.geckolibJar(this.target.id)) ?? undefined,
       // Scripts are transpiled by TypeScript in main (ADR 0031 D2), for export and Test in
       // Minecraft alike.
-      ...(options.scripting === undefined
-        ? {}
-        : {
-            transpileScript: scriptTranspiler(options.scripting, (file) =>
-              this.#ruleScripts.get(file),
-            ),
-          }),
+      ...this.#transpileScript,
     });
     // ADR 0033 D2: main serves the Gradle wrapper (packaged resources or `engine-mod/`).
     // ADR 0142 D10 (B1013, wired by B1016): scripts go into the Java project too, transpiled
@@ -1127,13 +1133,7 @@ export class ProjectSession {
     // `export.scripts-not-ejected`, as before.
     this.#javaProjectExporter = createJavaProjectExporter({
       loadGradleWrapper: async () => (await platform.exports.gradleWrapper()) ?? undefined,
-      ...(options.scripting === undefined
-        ? {}
-        : {
-            transpileScript: scriptTranspiler(options.scripting, (file) =>
-              this.#ruleScripts.get(file),
-            ),
-          }),
+      ...this.#transpileScript,
     });
   }
 
@@ -3483,6 +3483,11 @@ export class ProjectSession {
         const exporter = paper.createPaperPluginExporter({
           loadPaperRuntimeJar: async () =>
             (await platform.exports.paperRuntimeJar?.(target.id)) ?? undefined,
+          // ADR 0144 D7 (B1103): the script engine, read only when the jar carries a script;
+          // the rule scripts are transpiled as for the mod jar, their errors on their rule.
+          loadRhinoJar: async () =>
+            (await platform.exports.paperRhinoJar?.(target.id)) ?? undefined,
+          ...this.#transpileScript,
           modOnly: this.#modOnlyIds(project, target),
           elementOf: (path) => owners.get(path),
         });

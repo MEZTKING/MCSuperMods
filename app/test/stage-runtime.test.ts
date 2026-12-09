@@ -5,12 +5,15 @@ import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   listedVersions,
-  paperJarVersionKey,
-  stagedPaperJarName,
   stagePaperJars,
+  stageRhinoJar,
   stageRuntimeJars,
   // @ts-expect-error The staging script is plain JavaScript without declarations.
 } from '../scripts/stage-runtime.mjs';
+import {
+  paperRuntimeJarVersionKey as paperJarVersionKey,
+  stagedPaperRuntimeJarName as stagedPaperJarName,
+} from '../src/main/platform/runtime-jar';
 
 let temp: string;
 let libs: string;
@@ -148,7 +151,11 @@ describe('stage-runtime: the Paper runtime', () => {
     await mkdir(out, { recursive: true });
     await writeFile(join(out, 'msm_paper-mc-26.2.jar'), 'stale paper');
     await writeFile(join(out, 'msm_runtime-mc-26.3.jar'), 'fabric runtime');
-    const result = stagePaperJars({ libsDir: paperLibs, versionsDir: paperVersions, outDir: out });
+    const result = await stagePaperJars({
+      libsDir: paperLibs,
+      versionsDir: paperVersions,
+      outDir: out,
+    });
     expect(result.missing).toEqual([]);
     expect(result.staged.map((entry: { version: string }) => entry.version)).toEqual(['26.3']);
     expect((await readdir(out)).sort()).toEqual([
@@ -162,7 +169,7 @@ describe('stage-runtime: the Paper runtime', () => {
   it('is not removed by the Fabric runtime staging', async () => {
     await paperJar('msm_paper-0.6.1+mc26.3.jar', 1000, 'paper');
     await jar('msm_runtime-0.6.1+mc26.3.jar', 1000);
-    stagePaperJars({ libsDir: paperLibs, versionsDir: paperVersions, outDir: out });
+    await stagePaperJars({ libsDir: paperLibs, versionsDir: paperVersions, outDir: out });
     await stageRuntimeJars({ libsDir: libs, versionsDir: versions, outDir: out });
     expect((await readdir(out)).sort()).toEqual([
       'msm_paper-mc-26.3.jar',
@@ -172,10 +179,11 @@ describe('stage-runtime: the Paper runtime', () => {
 
   it('reports the listed versions without a jar, and none without a versions folder', async () => {
     expect(
-      stagePaperJars({ libsDir: paperLibs, versionsDir: paperVersions, outDir: out }).missing,
+      (await stagePaperJars({ libsDir: paperLibs, versionsDir: paperVersions, outDir: out }))
+        .missing,
     ).toEqual(['26.3']);
     expect(
-      stagePaperJars({
+      await stagePaperJars({
         libsDir: join(temp, 'missing', 'libs'),
         versionsDir: join(temp, 'missing', 'versions'),
         outDir: out,
@@ -217,6 +225,12 @@ describe('stage-runtime: the Paper runtime', () => {
     expect(lenient.stderr).toContain('no msm_paper jar for Minecraft 26.3');
     // A jar of another version than the app's is staged with a warning, as the Fabric runtime's.
     await paperJar('msm_paper-0.6.0+mc26.3.jar', 1000);
+    // The script engine is needed wherever a Paper runtime is (ADR 0144 D7; B1103).
+    const withoutRhino = run('--require');
+    expect(withoutRhino.status).toBe(1);
+    expect(withoutRhino.stderr).toContain('no rhino jar');
+    expect(run().status).toBe(0);
+    await paperJar('rhino-1.9.2.jar', 1000);
     const staged = run('--require');
     expect(staged.status).toBe(0);
     expect(staged.stderr).toContain('does not match the app version (msm_paper-0.6.1+mc26.3.jar)');
@@ -225,6 +239,45 @@ describe('stage-runtime: the Paper runtime', () => {
       'msm_paper-mc-26.3.jar',
       'msm_runtime-mc-26.3.jar',
       'msm_runtime-mc-26.4.jar',
+      'rhino-1.9.2.jar',
     ]);
+  });
+
+  // The script engine (ADR 0144 D7 and A7, B1103): engine-paper/build/libs/rhino-<version>.jar is
+  // staged under its own name, which neither runtime's staging removes or takes for its own.
+  it('stages the newest rhino-<version>.jar under its own name beside both runtimes', async () => {
+    await paperJar('rhino-1.9.1.jar', 1000, 'old rhino');
+    await paperJar('rhino-1.9.2.jar', 2000, 'rhino');
+    await paperJar('rhino-1.9.2-sources.jar', 3000);
+    await paperJar('msm_paper-0.6.1+mc26.3.jar', 1000, 'paper');
+    await jar('msm_runtime-0.6.1+mc26.3.jar', 1000, 'fabric');
+    await mkdir(out, { recursive: true });
+    await writeFile(join(out, 'rhino-1.8.0.jar'), 'stale rhino');
+    const result = await stageRhinoJar({ libsDir: paperLibs, outDir: out });
+    expect(result.staged).toEqual({
+      from: join(paperLibs, 'rhino-1.9.2.jar'),
+      to: join(out, 'rhino-1.9.2.jar'),
+    });
+    // Either runtime's staging, run afterwards, leaves it alone.
+    await stagePaperJars({ libsDir: paperLibs, versionsDir: paperVersions, outDir: out });
+    await stageRuntimeJars({ libsDir: libs, versionsDir: versions, outDir: out });
+    const names = (await readdir(out)).sort();
+    expect(names).toEqual(['msm_paper-mc-26.3.jar', 'msm_runtime-mc-26.3.jar', 'rhino-1.9.2.jar']);
+    expect(await readFile(join(out, 'rhino-1.9.2.jar'), 'utf8')).toBe('rhino');
+    const rhino = names.filter((name) => name.startsWith('rhino-'));
+    expect(rhino.some((name) => /^msm_(runtime|paper)/.test(name))).toBe(false);
+    // And it removes neither runtime.
+    await stageRhinoJar({ libsDir: paperLibs, outDir: out });
+    expect((await readdir(out)).sort()).toEqual(names);
+  });
+
+  it('stages no script engine when engine-paper has built none', async () => {
+    await mkdir(out, { recursive: true });
+    await writeFile(join(out, 'rhino-1.8.0.jar'), 'stale rhino');
+    expect(await stageRhinoJar({ libsDir: paperLibs, outDir: out })).toEqual({ staged: null });
+    expect(await readdir(out)).toEqual([]);
+    expect(await stageRhinoJar({ libsDir: join(temp, 'missing'), outDir: out })).toEqual({
+      staged: null,
+    });
   });
 });

@@ -6,15 +6,20 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createNodePlatform } from '../src/main/platform/node-platform';
 import {
   isPaperRuntimeJarName,
+  isRhinoJarName,
   isRuntimeJarName,
   newestPaperRuntimeJars,
+  newestRhinoJar,
   newestRuntimeJar,
   newestRuntimeJars,
   paperRuntimeJarVersionKey,
   readPaperRuntimeJar,
+  readRhinoJar,
   readRuntimeJar,
   resolvePaperRuntimeJarPath,
+  resolveRhinoJarPath,
   resolveRuntimeJarPath,
+  rhinoJarVersion,
   runtimeJarVersionKey,
   runtimeVersionKey,
   stagedPaperRuntimeJarName,
@@ -251,6 +256,53 @@ describe('the Paper runtime jar (B788)', () => {
     }
     expect(await located.exports.paperRuntimeJar?.('mc-0.0')).toBeNull();
     expect(await platform().exports.paperRuntimeJar?.('mc-26.3')).toBeNull();
+    // The script engine (B1103) is read from the same folder, for the same targets.
+    expect(await located.exports.paperRhinoJar?.('mc-26.3')).toBeNull();
+    await jar('rhino-1.9.2.jar', 1000, 'rhino');
+    for (const { target } of builtInTargets) {
+      const bytes = await located.exports.paperRhinoJar?.(target.id);
+      expect(decode(bytes ?? null), target.id).toBe(target.paper === undefined ? null : 'rhino');
+    }
+    expect(await located.exports.paperRhinoJar?.('mc-0.0')).toBeNull();
+    expect(await platform().exports.paperRhinoJar?.('mc-26.3')).toBeNull();
+  });
+
+  it('names the script engine rhino-<version>.jar, never a runtime name (B1103)', () => {
+    expect(rhinoJarVersion('rhino-1.9.2.jar')).toBe('1.9.2');
+    for (const other of [
+      'rhino-1.9.2-sources.jar',
+      'rhino.jar',
+      'rhino-runtime-1.9.2.jar',
+      'msm_paper-1.5.20+mc26.3.jar',
+      'msm_paper-mc-26.3.jar',
+      'msm_runtime-mc-26.3.jar',
+      'msm_runtime-1.5.20+mc26.3.jar',
+    ]) {
+      expect(isRhinoJarName(other), other).toBe(false);
+    }
+    expect(isRuntimeJarName('rhino-1.9.2.jar')).toBe(false);
+    expect(isPaperRuntimeJarName('rhino-1.9.2.jar')).toBe(false);
+  });
+
+  it('finds the script engine in development and in the packaged runtime folder (B1103)', async () => {
+    const dev = { isPackaged: false, resourcesPath: resources, devLibsDir: libs };
+    const packaged = { isPackaged: true, resourcesPath: resources, devLibsDir: libs };
+    expect(await newestRhinoJar(libs)).toBeNull();
+    expect(await newestRhinoJar(join(temp, 'missing'))).toBeNull();
+    expect(await readRhinoJar(dev)).toBeNull();
+    await jar('msm_paper-1.5.20+mc26.3.jar', 3000, 'paper');
+    await jar('rhino-1.9.1.jar', 1000, 'old rhino');
+    const newest = await jar('rhino-1.9.2.jar', 2000, 'rhino');
+    expect(await newestRhinoJar(libs)).toBe(newest);
+    expect(await resolveRhinoJarPath(dev)).toBe(newest);
+    expect(decode(await readRhinoJar(dev))).toBe('rhino');
+    // Packaged, only the staged jar beside the runtimes counts.
+    expect(await readRhinoJar(packaged)).toBeNull();
+    await writeFile(join(resources, 'runtime', 'msm_paper-mc-26.3.jar'), 'packaged paper');
+    await writeFile(join(resources, 'runtime', 'rhino-1.9.2.jar'), 'packaged rhino');
+    expect(await resolveRhinoJarPath(packaged)).toBe(join(resources, 'runtime', 'rhino-1.9.2.jar'));
+    expect(decode(await readRhinoJar(packaged))).toBe('packaged rhino');
+    expect(decode(await readPaperRuntimeJar(packaged, '26.3'))).toBe('packaged paper');
   });
 
   it('turns an absent jar into the plain sentence export.paper.runtime-missing', async () => {

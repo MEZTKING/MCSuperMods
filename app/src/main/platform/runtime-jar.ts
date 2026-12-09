@@ -20,6 +20,12 @@
  * runtime name is never taken for the Paper runtime, nor the other way round. A missing Paper jar
  * is `null`; the renderer then reports `export.paper.runtime-missing` in plain words.
  *
+ * And the script engine a Paper plugin with a rule script carries (ADR 0144 D7 and A7, B1103):
+ * `rhino-<version>.jar`, written by `engine-paper`'s build beside the Paper runtime and staged
+ * under the same name in `runtime/`. Its name never begins `msm_runtime` or `msm_paper`, so
+ * neither runtime's pattern takes it. A missing jar is `null`; the exporter then reports
+ * `export.paper.rhino-missing` when a script needs it.
+ *
  * Pure Node (no `@msm/targets`), so `scripts/stage-runtime.mjs` can import it.
  *
  * @packageDocumentation
@@ -268,6 +274,67 @@ export async function readPaperRuntimeJar(
   mcVersion: string,
 ): Promise<Uint8Array | null> {
   const path = await resolvePaperRuntimeJarPath(location, mcVersion);
+  if (path === null) return null;
+  try {
+    const info = await stat(path);
+    if (info.size > MAX_RUNTIME_JAR_BYTES) return null;
+    const buffer = await readFile(path);
+    return new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
+  } catch {
+    return null;
+  }
+}
+
+// The script engine of a Paper plugin (ADR 0144 D7, A7; B1103) -------------------------------
+
+/** The staged Rhino jar's name, in `engine-paper/build/libs/` and in `runtime/`: `rhino-<version>.jar`. */
+const RHINO_JAR_NAME = /^rhino-([0-9][0-9A-Za-z.]*)\.jar$/;
+
+/**
+ * The Rhino version of a staged Rhino jar name (`rhino-<version>.jar` → `<version>`), or `null`
+ * for anything else (a sources jar, either runtime's jar).
+ */
+export function rhinoJarVersion(name: string): string | null {
+  return RHINO_JAR_NAME.exec(name)?.[1] ?? null;
+}
+
+/** Whether `name` is a staged Rhino jar (`rhino-<version>.jar`). */
+export function isRhinoJarName(name: string): boolean {
+  return rhinoJarVersion(name) !== null;
+}
+
+/**
+ * The newest Rhino jar in `dir` (by modification time, then name), or `null` when there is none
+ * or `dir` is missing. `engine-paper` writes one (`rhino_version` in its `gradle.properties`);
+ * an older one may linger after that version moves.
+ *
+ * @param dir - `engine-paper/build/libs/`, or the packaged `runtime/` folder.
+ */
+export async function newestRhinoJar(dir: string): Promise<string | null> {
+  const jars = await newestJarsBy(dir, (name) => (isRhinoJarName(name) ? 'rhino' : null));
+  return jars.get('rhino') ?? null;
+}
+
+/**
+ * The Rhino jar's path for this run, or `null` when there is none: packaged,
+ * `<resourcesPath>/runtime/rhino-<version>.jar`; in development, the one in `devLibsDir`.
+ *
+ * @param location - Packaged or development facts; `devLibsDir` is `engine-paper/build/libs/`.
+ */
+export function resolveRhinoJarPath(location: RuntimeJarLocation): Promise<string | null> {
+  return newestRhinoJar(
+    location.isPackaged ? join(location.resourcesPath, PACKAGED_RUNTIME_DIR) : location.devLibsDir,
+  );
+}
+
+/**
+ * Reads the Rhino jar's bytes, or `null` when there is no jar or it cannot be read (the export
+ * then reports `export.paper.rhino-missing` when a rule script needs it).
+ *
+ * @param location - Packaged or development facts; `devLibsDir` is `engine-paper/build/libs/`.
+ */
+export async function readRhinoJar(location: RuntimeJarLocation): Promise<Uint8Array | null> {
+  const path = await resolveRhinoJarPath(location);
   if (path === null) return null;
   try {
     const info = await stat(path);

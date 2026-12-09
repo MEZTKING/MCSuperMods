@@ -53,6 +53,7 @@ import { readRecentSummary } from './recent-summary';
 import {
   type RuntimeJarLocation,
   readPaperRuntimeJar,
+  readRhinoJar,
   readRuntimeJar,
   runtimeVersionKey,
 } from './runtime-jar';
@@ -217,7 +218,8 @@ export interface NodePlatformDeps {
   /**
    * Where the `msm_paper` jars are (ADR 0134, B788): packaged, the same `resources/runtime/`
    * folder; from source, `engine-paper/build/libs/`. When absent,
-   * `exports.paperRuntimeJar(targetId)` returns `null`.
+   * `exports.paperRuntimeJar(targetId)` returns `null`. The same folder holds the script engine
+   * `rhino-<version>.jar` that `exports.paperRhinoJar(targetId)` reads (ADR 0144 D7).
    */
   paperRuntimeJar?: RuntimeJarLocation;
   /**
@@ -717,6 +719,12 @@ export function createNodePlatform(deps: NodePlatformDeps): MainPlatform {
         const target = targetById(targetId)?.target;
         if (deps.paperRuntimeJar === undefined || target?.paper === undefined) return null;
         return readPaperRuntimeJar(deps.paperRuntimeJar, target.mcVersion);
+      },
+      paperRhinoJar: async (targetId) => {
+        // ADR 0144 D7: Rhino is staged beside the Paper runtime, one jar for every version.
+        const target = targetById(targetId)?.target;
+        if (deps.paperRuntimeJar === undefined || target?.paper === undefined) return null;
+        return readRhinoJar(deps.paperRuntimeJar);
       },
       geckolibJar: (targetId) => geckolib.jar(targetId),
       // B822: an ejected Java project, only read, for its upgrade notes (ADR 0136 D8).

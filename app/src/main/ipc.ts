@@ -195,6 +195,10 @@ export function createIpcHandlers(
       platform.exports.paperRuntimeJar === undefined
         ? Promise.resolve(null)
         : platform.exports.paperRuntimeJar(req.targetId),
+    [InvokeChannels.exportsPaperRhinoJar]: (req) =>
+      platform.exports.paperRhinoJar === undefined
+        ? Promise.resolve(null)
+        : platform.exports.paperRhinoJar(req.targetId),
     [InvokeChannels.exportsGeckolibJar]: (req) => platform.exports.geckolibJar(req.targetId),
     [InvokeChannels.exportsWriteTree]: (req) => platform.exports.writeTree(req.folder, req.files),
     [InvokeChannels.exportsGradleWrapper]: () => platform.exports.gradleWrapper(),

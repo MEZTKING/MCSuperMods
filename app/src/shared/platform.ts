@@ -2277,6 +2277,15 @@ export interface PlatformAdapter {
      */
     paperRuntimeJar?(targetId: string): Promise<Uint8Array | null>;
     /**
+     * The script engine a Paper plugin with a rule script carries (ADR 0144 D7 and A7, B1103),
+     * for the target named by `targetId`: the packaged app's `resources/runtime/rhino-<version>.jar`,
+     * or in development the `rhino-<version>.jar` in `engine-paper/build/libs/` (Rhino's classes
+     * with its licence, as `engine-paper`'s build writes it). `null` when there is none, the
+     * target is unknown or has no Paper facts; the export then reports
+     * `export.paper.rhino-missing` when a script needs it. Optional, as `paperRuntimeJar`.
+     */
+    paperRhinoJar?(targetId: string): Promise<Uint8Array | null>;
+    /**
      * The GeckoLib jar the Fabric content jar nests for projects with entities (ADR 0029 D4),
      * for the target named by `targetId`: the cached copy in the download cache, or downloaded
      * once from the target's `geckolib.url` and checked against its SHA-512. `null` when it is

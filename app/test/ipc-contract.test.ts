@@ -704,6 +704,10 @@ const samples: Record<
     request: [{ targetId: 'mc-26.3' }, { targetId: '' }],
     response: [null, '/tmp/msm_paper.jar'],
   },
+  [InvokeChannels.exportsPaperRhinoJar]: {
+    request: [{ targetId: 'mc-26.3' }, { targetId: '' }],
+    response: [null, '/tmp/rhino.jar'],
+  },
   [InvokeChannels.exportsGeckolibJar]: {
     request: [{ targetId: 'mc-26.3' }, { targetId: '' }],
     response: [bytes, '/tmp/geckolib.jar'],
