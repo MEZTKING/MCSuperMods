@@ -3,6 +3,10 @@
  * textured bones (one draw call per bone with its world matrix) and the ground grid in a flat
  * colour. Textures use nearest filtering and clamp-to-edge, so any size works in WebGL 1;
  * texels with alpha below 0.1 are discarded, as Minecraft's cutout entity layer does.
+ *
+ * A draw may tint the model (Try it's light at the mob's cell, and the red of a hurt mob, ADR
+ * 0147 D13), and it puts back face culling as it found it (B1173): a pass drawn after it in the
+ * same context keeps its own state.
  */
 
 import { mat4 } from 'gl-matrix';
@@ -27,6 +31,8 @@ precision mediump float;
 uniform sampler2D uTexture;
 uniform int uMode;
 uniform vec4 uColour;
+uniform float uLight;
+uniform float uHurt;
 varying vec2 vUv;
 void main() {
   if (uMode == 1) {
@@ -35,14 +41,29 @@ void main() {
   }
   vec4 texel = texture2D(uTexture, vUv);
   if (texel.a < 0.1) discard;
-  gl_FragColor = texel;
+  vec3 lit = mix(texel.rgb * uLight, vec3(1.0, 0.0, 0.0), uHurt);
+  gl_FragColor = vec4(lit, texel.a);
 }
 `;
 
+/** How a draw tints the model: Try it's light and a hurt mob's red. */
+export interface GeoTint {
+  /** How bright the model is drawn, 0..1 (1: as its picture). */
+  readonly light?: number;
+  /** True: the red of a hurt mob over its picture. */
+  readonly hurt?: boolean;
+}
+
+/** How much of a hurt mob's picture turns red (MSM's own share; the game's overlay is about this). */
+export const HURT_RED = 0.4;
+
 /** A live renderer bound to one WebGL context. */
 export interface GeoRenderer {
-  /** Draws the grid (world units) and the bones with their world matrices (see `boneMatrices`). */
-  draw(projection: mat4, view: mat4, bones: readonly mat4[]): void;
+  /**
+   * Draws the grid (world units; none when its extent is 0) and the bones with their world
+   * matrices (see `boneMatrices`), tinted by `tint`.
+   */
+  draw(projection: mat4, view: mat4, bones: readonly mat4[], tint?: GeoTint): void;
   dispose(): void;
 }
 
@@ -101,6 +122,8 @@ export function createGeoRenderer(
   const uMode = gl.getUniformLocation(program, 'uMode');
   const uColour = gl.getUniformLocation(program, 'uColour');
   const uTexture = gl.getUniformLocation(program, 'uTexture');
+  const uLight = gl.getUniformLocation(program, 'uLight');
+  const uHurt = gl.getUniformLocation(program, 'uHurt');
 
   const buffer = (data: Float32Array): WebGLBuffer => {
     const b = gl.createBuffer();
@@ -138,25 +161,30 @@ export function createGeoRenderer(
 
   const identity = mat4.create();
   return {
-    draw(projection, view, bones) {
+    draw(projection, view, bones, tint) {
+      const culled = gl.isEnabled(gl.CULL_FACE);
       gl.enable(gl.DEPTH_TEST);
       gl.disable(gl.CULL_FACE);
       gl.useProgram(program);
       gl.uniformMatrix4fv(uProjection, false, projection);
       gl.uniformMatrix4fv(uView, false, view);
+      gl.enableVertexAttribArray(aPosition);
 
       // Grid.
-      gl.uniform1i(uMode, 1);
-      gl.uniform4f(uColour, 0.5, 0.5, 0.5, 0.6);
-      gl.uniformMatrix4fv(uModel, false, identity);
-      gl.bindBuffer(gl.ARRAY_BUFFER, gridBuffer);
-      gl.enableVertexAttribArray(aPosition);
-      gl.vertexAttribPointer(aPosition, 3, gl.FLOAT, false, 0, 0);
-      if (aUv >= 0) gl.disableVertexAttribArray(aUv);
-      gl.drawArrays(gl.LINES, 0, lines.length / 3);
+      if (grid.extent > 0) {
+        gl.uniform1i(uMode, 1);
+        gl.uniform4f(uColour, 0.5, 0.5, 0.5, 0.6);
+        gl.uniformMatrix4fv(uModel, false, identity);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gridBuffer);
+        gl.vertexAttribPointer(aPosition, 3, gl.FLOAT, false, 0, 0);
+        if (aUv >= 0) gl.disableVertexAttribArray(aUv);
+        gl.drawArrays(gl.LINES, 0, lines.length / 3);
+      }
 
       // Bones.
       gl.uniform1i(uMode, 0);
+      gl.uniform1f(uLight, Math.min(1, Math.max(0, tint?.light ?? 1)));
+      gl.uniform1f(uHurt, tint?.hurt === true ? HURT_RED : 0);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, texture);
       gl.uniform1i(uTexture, 0);
@@ -171,6 +199,7 @@ export function createGeoRenderer(
         gl.uniformMatrix4fv(uModel, false, matrix);
         gl.drawArrays(gl.TRIANGLES, bone.first, bone.count);
       });
+      if (culled) gl.enable(gl.CULL_FACE);
     },
     dispose() {
       gl.deleteBuffer(positions);

@@ -19623,3 +19623,23 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Next**
 - The owners of the `known` entries: B1166/B1167 (a held weapon and the hurt window), B1165 (the furnace's lit state), B1162 (the light block's level, the stairs face rule), companion items and candles lit by flint and steel, the potted plant, B1174 (support, the hanging sign's facing, scaffolding falling), B1169 (travel on the 81st tick, not the 82nd).
 - Scenarios for `on_trade` and vehicles' events.
+## 2026-12-09 — executor — b1173 Drawn in the 3D view
+
+**What**
+- Practice players are drawn in Try it as MSM's own blocky body (legs, body, arms, head; 32 pixels high) in their team's chat colour (no team: a slate blue), walking with swinging arms and legs, smoothed between ticks, with a plate "practice player" and their health within 24 blocks; dead or offline ones are not drawn (`tryit/render/players.ts`).
+- Mobs keep their one draw per bone (A15, no batched draw). They are now tinted by their cell's light (`brightnessAt` over `LightDrawing.current` when the canvas passes it) and flash red while `hurt`; the plate draws `EntitySnapshot.plate`'s health as a third, red line, and the second line reads "moves about right in the preview" (or "<goal>, about right" when the snapshot carries a goal). Plates are swept after 600 frames unused.
+- Held items are drawn at a mob's hand bones (`EntityClientLook.hands`), and a mob whose goal is "shoots at you" takes the target's aim pose on its arms (`withAim`, keeping the animation's position and scale). Items show their own picture (the item model's `layer0`, else its item or block texture), a grey square when none is found.
+- `msm:display` blocks show their items (`displaysIn` once per area and files, then kept by the world's changes; the items read again every 10 frames), offset, turned, spun, flat or as a cube as the look says; a display with a model is said once ("the preview draws only the items it shows").
+- `client-emitters.ts`: emitters anchored at a bone use the drawn bone (`boneAt`); a thrown thing (`ThrownThing`) with a `msm:throwable` trail leaves its trail.
+- `Chips.tsx`: a chip about a mob stands over that mob, projected through the camera of the last drawn frame (`MobField.frame`); others stay at the top. No new Tailwind classes.
+- The geo renderer restores `CULL_FACE` after drawing, draws no empty grid, and takes a light and hurt tint. The structure preview marks real opacity (`realBlockFlags`: opaque, semi-transparent, self-culling) as Try it does.
+- Tests: `app/test/components/tryit/drawn.test.ts` (projections, chip placement, plate words, light, aim, culling, player and item placement, team colours, block flags, trails and bones); the label pin in `mobs.test.ts`.
+- Measurements (sample-client, 24 camp archers and 7 practice players, 640 by 360 under SwiftShader, Smaller picture off, three interleaved runs, frames a second, median and range): parent grid 18.3 (11.9 to 19.6), Flat world 17.2 (10.1 to 19.9), From my world (B1163's server world, seed 3141592) 15.0 (12.8 to 22.4); this brief grid 15.7 (9.8 to 20.7), Flat 12.1 (10.7 to 15.0), world 13.5 (11.2 to 18.0); the machine's load was 3 to 14 on 4 cores. `readPixels`: a practice player changed 711 of 2,304 samples, a display 17, with no noise. First paint unchanged (135 files, equal bytes before and after); renderer +16,160 bytes, Try it's chunks about 14.1 KB (TryItCanvas +9,330, the geo renderer's chunk +2,429, TryItView +1,223, the rest shared), the structure preview +1,725.
+
+**Decisions**
+- The aim pose reaches `MobPass` through `MobField.aimPose` (set by `drawPlayers`) rather than the store, because importing the store into `mobs.ts` grew first paint by 12 bytes.
+- The display scan was made incremental after a first round of measurements; the whole-area scan every 10 frames was the largest new per-frame cost.
+
+**Next**
+- Below the bar of 20 on this machine, as was the parent on the same runs: a run on a quiet machine decides it.
+- Wiring outside this brief's files: the canvas passing `light` and `elapsedMs`, the session passing `boneAt` and `thrown` to the emitters, `EntitySnapshot.goal` in `@msm/sim`, particles tinted by light, offset plants.

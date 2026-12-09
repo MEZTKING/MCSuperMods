@@ -12,10 +12,15 @@
  * When a texture is animated (a `.png.mcmeta` sidecar), a frame scrubber steps through the
  * first animated texture's frames; every animated texture shows the frame of its own loop at
  * that step's start tick. Only the atlas is re-uploaded per step; the scene is kept.
+ *
+ * A structure marks each block's real opacity as Try it does (ADR 0147 D14, B1173): opaque when
+ * every model of its definition is an unturned full cube whose six faces use fully opaque
+ * pictures, see-through when a face uses a partly transparent picture, self-culling for a full
+ * cube that is not opaque (glass); so faces between solid blocks are not drawn.
  */
 
-import { Structure } from 'deepslate/core';
-import { ItemRenderer, StructureRenderer } from 'deepslate/render';
+import { Identifier, Structure } from 'deepslate/core';
+import { type BlockFlags, ItemRenderer, type Resources, StructureRenderer } from 'deepslate/render';
 import { mat4 } from 'gl-matrix';
 import { RotateCcw } from 'lucide-react';
 import {
@@ -137,6 +142,108 @@ function atlasUpdater(gl: WebGLRenderingContext, renderer: object): (image: Imag
   };
 }
 
+/** The six faces of a block model element. */
+const SIDES = ['down', 'up', 'north', 'south', 'west', 'east'] as const;
+
+type ModelInside = {
+  elements?: {
+    from: number[];
+    to: number[];
+    rotation?: { angle: number };
+    faces?: Record<string, { texture: string }>;
+  }[];
+  textures?: Record<string, string | { sprite: string }>;
+};
+type DefinitionInside = {
+  variants?: Record<string, { model: string } | { model: string }[]>;
+  multipart?: { apply: { model: string } | { model: string }[] }[];
+};
+
+/**
+ * Real flags for the blocks of a structure (see the module comment), read from deepslate's own
+ * definitions and flattened models and the atlas's pixels; a block with no definition is left
+ * see-through, as before.
+ */
+export function realBlockFlags(
+  resources: Resources,
+  names: Iterable<string>,
+): Map<string, BlockFlags> {
+  const out = new Map<string, BlockFlags>();
+  let image: ImageData | null = null;
+  try {
+    image = resources.getTextureAtlas();
+  } catch {
+    image = null;
+  }
+  const alphaOf = new Map<string, 'opaque' | 'cutout' | 'translucent'>();
+  const alpha = (texture: string): 'opaque' | 'cutout' | 'translucent' => {
+    let kind = alphaOf.get(texture);
+    if (kind !== undefined) return kind;
+    kind = 'opaque';
+    if (image !== null && image.data !== undefined) {
+      const [u0, v0, u1, v1] = resources.getTextureUV(Identifier.parse(texture));
+      for (let y = Math.round(v0 * image.height); y < Math.round(v1 * image.height); y += 1)
+        for (let x = Math.round(u0 * image.width); x < Math.round(u1 * image.width); x += 1) {
+          const a = image.data[(y * image.width + x) * 4 + 3] as number;
+          if (a === 0 && kind === 'opaque') kind = 'cutout';
+          else if (a > 0 && a < 255) kind = 'translucent';
+        }
+    }
+    alphaOf.set(texture, kind);
+    return kind;
+  };
+  const modelLight = (id: string): { opaque: boolean; full: boolean; translucent: boolean } => {
+    const model = resources.getBlockModel(Identifier.parse(id)) as unknown as ModelInside | null;
+    const light = { opaque: false, full: false, translucent: false };
+    const textures = model?.textures ?? {};
+    const resolve = (ref: string): string | null => {
+      let value: string | undefined = ref;
+      for (let i = 0; i < 8 && value?.startsWith('#'); i += 1) {
+        const next: string | { sprite: string } | undefined = textures[value.slice(1)];
+        value = typeof next === 'string' ? next : next?.sprite;
+      }
+      return value === undefined || value.startsWith('#') ? null : value;
+    };
+    for (const element of model?.elements ?? []) {
+      const kinds = SIDES.map((side) => {
+        const face = element.faces?.[side];
+        const texture = face === undefined ? null : resolve(face.texture);
+        return face === undefined ? undefined : texture === null ? 'opaque' : alpha(texture);
+      });
+      if (kinds.includes('translucent')) light.translucent = true;
+      const whole =
+        element.from.every((v) => v === 0) &&
+        element.to.every((v) => v === 16) &&
+        (element.rotation?.angle ?? 0) === 0 &&
+        kinds.every((kind) => kind !== undefined);
+      if (whole) {
+        light.full = true;
+        if (kinds.every((kind) => kind === 'opaque')) light.opaque = true;
+      }
+    }
+    return light;
+  };
+  for (const name of names) {
+    if (out.has(name)) continue;
+    const definition = resources.getBlockDefinition(
+      Identifier.parse(name),
+    ) as unknown as DefinitionInside | null;
+    const refs = [
+      ...Object.values(definition?.variants ?? {}),
+      ...(definition?.multipart ?? []).map((part) => part.apply),
+    ].flatMap((entry) => (Array.isArray(entry) ? entry : [entry]).map((one) => one.model));
+    if (refs.length === 0) continue;
+    const lights = refs.map(modelLight);
+    const opaque = lights.every((light) => light.opaque);
+    out.set(name, {
+      opaque,
+      ...(lights.some((light) => light.translucent) ? { semi_transparent: true } : {}),
+      ...(lights.every((light) => light.full) && !opaque ? { self_culling: true } : {}),
+    });
+  }
+  return out;
+}
+
 function createScene(prepared: PreviewResources): Scene | null {
   const canvas = document.createElement('canvas');
   canvas.className = 'block size-full';
@@ -177,7 +284,19 @@ function createScene(prepared: PreviewResources): Scene | null {
     template?.structure ??
     new Structure([1, 1, 1]).addBlock([0, 0, 0], prepared.block.name, prepared.block.properties);
   const framing = template === null ? BLOCK_FRAMING : framingFor(template.size);
-  const renderer = new StructureRenderer(gl, structure, prepared.resources, {
+  let resources: Resources = prepared.resources;
+  if (template !== null) {
+    const flags = realBlockFlags(
+      resources,
+      structure.getBlocks().map((block) => block.state.getName().toString()),
+    );
+    const base = resources;
+    resources = {
+      ...base,
+      getBlockFlags: (id) => flags.get(id.toString()) ?? base.getBlockFlags(id),
+    };
+  }
+  const renderer = new StructureRenderer(gl, structure, resources, {
     chunkSize: 16,
     useInvisibleBlockBuffer: false,
   });

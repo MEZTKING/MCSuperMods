@@ -2,10 +2,11 @@
  * Try it's emitters (ADR 0142 D8; B1011): every tick, the mobs' `msm:particles` and the held
  * item's `msm:held_particles` spawn particles into the particle field through the simulation's
  * `EmitterRunner`, capped by the target's `client.emitters.maxPerTick` over all of them, as the
- * game does. A mob's emitters start at its feet, or at the top of its hitbox when they follow a
- * bone (Try it does not pose bones); `when` reads the mob's walking (angry, in water and burning
- * are not simulated, so those emitters stay quiet). A held item's start at the player's right
- * hand. A thrown item's trail is not drawn: Try it has no thrown items in flight.
+ * game does. A mob's emitters start at its feet, or at the bone they follow where the view drew
+ * it last (`boneAt`, ADR 0147 D13, B1173), else at the top of its hitbox; `when` reads the mob's
+ * walking (angry, in water and burning are not simulated, so those emitters stay quiet). A held
+ * item's start at the player's right hand. A thrown thing in flight (`thrown`) gives off its
+ * item's `msm:throwable.trail` where it is each tick, as the game's trail does.
  *
  * @packageDocumentation
  */
@@ -19,6 +20,7 @@ import {
   type ItemClientLook,
   readItemClientLooks,
   type SimFiles,
+  type Vec3,
 } from '@msm/sim';
 import type { ParticleSink } from './render/particles';
 
@@ -34,6 +36,17 @@ export interface EmitterInputs {
   /** The player's eye and yaw (degrees). */
   readonly eye: { x: number; y: number; z: number };
   readonly yaw: number;
+  /** Where a mob's bone was drawn last (`MobField.boneAt`); absent: the top of its hitbox. */
+  readonly boneAt?: (entity: number, bone: string) => Vec3 | undefined;
+  /** Thrown things in flight now: a key that stays while it flies, its item and where it is. */
+  readonly thrown?: readonly ThrownThing[];
+}
+
+/** A thrown thing in flight (ADR 0142 D8: its item's trail). */
+export interface ThrownThing {
+  readonly key: string;
+  readonly item: string;
+  readonly position: Vec3;
 }
 
 /** The emitters of the test area; see the module comment. */
@@ -62,13 +75,24 @@ export class TryItEmitters {
       const kind = inputs.catalogue.get(entity.type);
       const look = kind?.client;
       if (kind === undefined || look === undefined || look.emitters.length === 0) continue;
+      const bone =
+        look.emitterBone === undefined ? undefined : inputs.boneAt?.(entity.id, look.emitterBone);
       const lift = look.emitterBone === undefined ? 0 : kind.height;
       out.push({
         key: `mob-${entity.id}`,
         emitters: look.emitters,
-        anchor: { x: entity.position.x, y: entity.position.y + lift, z: entity.position.z },
+        anchor: bone ?? {
+          x: entity.position.x,
+          y: entity.position.y + lift,
+          z: entity.position.z,
+        },
         state: { moving: entity.walking === true },
       });
+    }
+    for (const thing of inputs.thrown ?? []) {
+      const trail = this.items.get(thing.item)?.trail;
+      if (trail === undefined) continue;
+      out.push({ key: `thrown-${thing.key}`, emitters: [trail], anchor: thing.position });
     }
     const item = inputs.heldItem === undefined ? undefined : this.items.get(inputs.heldItem);
     const held = item?.held;

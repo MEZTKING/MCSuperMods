@@ -415,7 +415,7 @@ describe('MobPass', () => {
     await settle();
     const stats = h.pass.draw(field, frame());
     expect(stats).toMatchObject({ models: 2, plates: 1 });
-    expect(MOB_PLATE_LABEL).toBe('wanders only in the preview');
+    expect(MOB_PLATE_LABEL).toBe('moves about right in the preview');
   });
 
   it('starts the walk animation from its beginning when a mob starts walking', async () => {

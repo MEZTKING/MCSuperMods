@@ -16,14 +16,22 @@
  *   them (linear keyframes; Molang as 0).
  * - A `play_animation` action (B398) plays its animation once over the walk or idle one
  *   ({@link MobField.playOnce}); the controller is not modelled (one animation at a time).
- * - Above each mob near the player a name plate gives its name and the label
- *   {@link MOB_PLATE_LABEL} (ADR 0085 D7: mobs only wander here).
+ * - Above each mob near the player a name plate gives its name, the goal it follows in plain
+ *   words or the label {@link MOB_PLATE_LABEL}, and its health once hit (B1167, B1168; ADR 0147
+ *   D13, B1173).
+ * - Light (B1163, B1173): a mob is drawn as bright as its cell's light ({@link MobFrame.light});
+ *   a hurt mob turns red while it is hurt, as in the game.
+ * - Held items (ADR 0142 D6, ADR 0147 D13): a mob with hand bones notes where its items go each
+ *   frame ({@link MobField.frame}); `held.ts` draws them there. A mob shooting at you raises its
+ *   hand bones to the target's aiming pose, as the preview panel does.
+ * - Each frame the pass notes the camera on the field, so chips about a mob are placed over it
+ *   (`Chips.tsx`), and where the bones its emitters follow are ({@link MobField.boneAt}).
  * - A mob without a geo model (no `msm:animated_model`, or a model the lowered files do not
  *   hold) is drawn as a plain box of its hitbox, with one log line.
  *
  * The view draws mobs after the blocks and before the portal and particle passes, with the
- * depth buffer kept; the geo renderer turns face culling off, so the frame ends with
- * `resetGlForDeepslate` (B385, B394).
+ * depth buffer kept; the geo renderer puts face culling back, but the quads of the boxes and plates
+ * do not, so the frame ends with `resetGlForDeepslate` (B385, B394).
  *
  * Models are found where GeckoLib reads them (`assets/<ns>/geckolib/models/<path>.geo.json` and
  * `assets/<ns>/geckolib/animations/<path>.animation.json`, ADR 0029 D2), the same layout the
@@ -45,9 +53,10 @@ import {
   playbackTime,
   samplePose,
 } from '../../preview/geo/keyframes';
-import { createGeoRenderer, type GeoRenderer } from '../../preview/geo/renderer';
+import { createGeoRenderer, type GeoRenderer, HURT_RED } from '../../preview/geo/renderer';
 import { normaliseId } from '../../preview/model-chain';
 import { boxInFrustum } from './camera';
+import type { LightReader } from './light';
 import {
   cameraAxes,
   FLOATS_PER_VERTEX,
@@ -57,19 +66,89 @@ import {
 } from './particles';
 import { type PortalPictureSource, readTexture } from './portal';
 
-/** The label on every mob's name plate (ADR 0085 D7). */
-export const MOB_PLATE_LABEL = 'wanders only in the preview';
+/** The label on a mob's name plate while it follows no goal (ADR 0085 D7, ADR 0147 D13). */
+export const MOB_PLATE_LABEL = 'moves about right in the preview';
 
 /**
- * The plate's second line (B1011): {@link MOB_PLATE_LABEL}, and what the mob holds (ADR 0142 D6),
- * as Try it names held items rather than drawing them at the hand bones.
+ * The plate's second line (B1011, B1173): the goal the mob follows in plain words ("chases you",
+ * said to be about right) or {@link MOB_PLATE_LABEL}, and what it holds (ADR 0142 D6).
  */
-export function mobPlateLabel(held: { main?: string; off?: string } | undefined): string {
+export function mobPlateLabel(
+  held: { main?: string; off?: string } | undefined,
+  goal?: string,
+): string {
+  const first = goal === undefined ? MOB_PLATE_LABEL : `${goal}, about right`;
   const items = [held?.main, held?.off].filter((id): id is string => id !== undefined);
-  return items.length === 0 ? MOB_PLATE_LABEL : `${MOB_PLATE_LABEL}; holds ${items.join(' and ')}`;
+  return items.length === 0 ? first : `${first}; holds ${items.join(' and ')}`;
+}
+
+/** A snapshot as the pass reads it: B1168's goal words when the source hands them on. */
+type DrawnSnapshot = EntitySnapshot & { readonly goal?: string };
+
+/** The goal words of a mob shooting at you (B1168): its hand bones take the aiming pose. */
+export const AIMING_GOAL = 'shoots at you';
+
+/** The aiming pose of `TargetFacts.client.heldItems.aimPose` (radians, as the facts give it). */
+export interface AimArms {
+  readonly right: { readonly x: number; readonly y: number; readonly z: number };
+  readonly left: { readonly x: number; readonly y: number; readonly z: number };
+}
+
+/** An item a mob holds this frame, at its hand bone (model units through `matrix`). */
+export interface HandItem {
+  readonly item: string;
+  readonly matrix: mat4;
+  /** How bright it is drawn, 0..1. */
+  readonly light: number;
+}
+
+/** What the mob pass noted about the last frame it drew. */
+export interface MobFieldFrame {
+  /** Projection times view, and the picture's size in CSS pixels. */
+  readonly clip: mat4;
+  readonly width: number;
+  readonly height: number;
+  /** Where the pictures are read. */
+  readonly source: PortalPictureSource;
+  readonly hands: readonly HandItem[];
+  /** The light the frame was drawn with, if any. */
+  readonly light: LightReader | null;
+}
+
+/**
+ * Where a point lands on a picture `width` by `height` CSS pixels through `clip`, or `null` when it
+ * is behind the eye or off the picture.
+ */
+export function projectPoint(
+  clip: ArrayLike<number>,
+  pos: Vec3,
+  width: number,
+  height: number,
+): { x: number; y: number } | null {
+  const m = (i: number): number => clip[i] as number;
+  const x = m(0) * pos.x + m(4) * pos.y + m(8) * pos.z + m(12);
+  const y = m(1) * pos.x + m(5) * pos.y + m(9) * pos.z + m(13);
+  const w = m(3) * pos.x + m(7) * pos.y + m(11) * pos.z + m(15);
+  if (w <= 0.05) return null;
+  const nx = x / w;
+  const ny = y / w;
+  if (nx < -1 || nx > 1 || ny < -1 || ny > 1) return null;
+  return { x: ((nx + 1) / 2) * width, y: ((1 - ny) / 2) * height };
+}
+
+/** How bright something at `at` is drawn: the light of the cell its middle is in; 1 without light. */
+export function brightnessAt(light: LightReader | null | undefined, at: Vec3, height = 0): number {
+  if (light === null || light === undefined) return 1;
+  return light.brightness(
+    Math.floor(at.x),
+    Math.floor(at.y + Math.min(1, height) * 0.5),
+    Math.floor(at.z),
+  );
 }
 /** Name plates show for mobs within this many blocks of the eye. */
 export const PLATE_RANGE = 24;
+/** A plate not drawn for this many frames is let go of. */
+const PLATE_SWEEP_FRAMES = 600;
 /** Model units per block (Bedrock geometry). */
 export const UNITS_PER_BLOCK = 16;
 /** How long the drawn facing takes to close about two thirds of a turn, in milliseconds. */
@@ -120,6 +199,11 @@ export class MobField {
   private revisionCount = 0;
   private readonly oneShots = new Map<number, OneShot>();
   private oneShotSerial = 0;
+  private readonly bones = new Map<string, Vec3>();
+  /** What the pass drew last (camera, pictures, held items); `null` before a frame. */
+  frame: MobFieldFrame | null = null;
+  /** The target's aiming pose (`client.heldItems.aimPose`); absent: hands stay as animated. */
+  aimPose: AimArms | undefined;
 
   constructor(options: MobFieldOptions) {
     this.catalogue = options.catalogue;
@@ -147,6 +231,21 @@ export class MobField {
   clear(): void {
     this.live = [];
     this.oneShots.clear();
+    this.bones.clear();
+    this.frame = null;
+  }
+
+  /**
+   * Where a mob's bone was drawn in the last frame (the bone its emitters follow, ADR 0142 D8), in
+   * area blocks; `undefined` before it was drawn with its model.
+   */
+  boneAt(entity: number, bone: string): Vec3 | undefined {
+    return this.bones.get(`${entity}|${bone}`);
+  }
+
+  /** Notes where a bone was drawn (the pass). */
+  noteBone(entity: number, bone: string, at: Vec3): void {
+    this.bones.set(`${entity}|${bone}`, at);
   }
 
   /**
@@ -355,13 +454,17 @@ export interface PlatePicture {
   height: number;
 }
 
-/** Draws a name plate picture: the mob's name over the label; `null` without a 2D canvas. */
-export type MakePlate = (name: string, label: string) => PlatePicture | null;
+/**
+ * Draws a name plate picture: the mob's name over the label, and its health line when it has
+ * one; `null` without a 2D canvas.
+ */
+export type MakePlate = (name: string, label: string, health?: string) => PlatePicture | null;
 
 /** Blocks per pixel of a plate picture. */
 const PLATE_BLOCKS_PER_PIXEL = 1 / 96;
 
-const defaultMakePlate: MakePlate = (name, label) => {
+/** The name plate drawn on a 2D canvas (also the practice players', `players.ts`). */
+export const defaultMakePlate: MakePlate = (name, label, health) => {
   if (typeof document === 'undefined') return null;
   const canvas = document.createElement('canvas');
   let context: CanvasRenderingContext2D | null = null;
@@ -378,7 +481,7 @@ const defaultMakePlate: MakePlate = (name, label) => {
   context.font = labelFont;
   const labelWidth = context.measureText(label).width;
   const width = Math.ceil(Math.max(nameWidth, labelWidth) + 16);
-  const height = 52;
+  const height = health === undefined ? 52 : 74;
   canvas.width = width;
   canvas.height = height;
   context.fillStyle = 'rgba(0, 0, 0, 0.45)';
@@ -391,6 +494,10 @@ const defaultMakePlate: MakePlate = (name, label) => {
   context.font = labelFont;
   context.fillStyle = '#e8d9a8';
   context.fillText(label, width / 2, 38);
+  if (health !== undefined) {
+    context.fillStyle = '#ff8a80';
+    context.fillText(health, width / 2, 60);
+  }
   return {
     image: canvas,
     width: width * PLATE_BLOCKS_PER_PIXEL,
@@ -465,6 +572,13 @@ export interface MobFrame {
   /** Milliseconds drawn so far (animation time) and since the last frame. */
   nowMs: number;
   elapsedMs: number;
+  /** The area's light (`LightDrawing.current`); absent or `null`: drawn as their pictures. */
+  light?: LightReader | null;
+  /** The aiming pose; absent: the field's ({@link MobField.aimPose}). */
+  aimPose?: AimArms;
+  /** The picture's size in CSS pixels, for the chips; absent: the canvas's own. */
+  width?: number;
+  height?: number;
 }
 
 /** What the mob pass drew in a frame. */
@@ -534,7 +648,7 @@ export class MobPass {
   private readonly states = new Map<number, MobState>();
   private readonly plates = new Map<
     string,
-    { texture: WebGLTexture; picture: PlatePicture } | null
+    { texture: WebGLTexture; picture: PlatePicture; used: number } | null
   >();
   private frameNumber = 0;
   private vertices = new Float32Array(64 * 36 * FLOATS_PER_VERTEX);
@@ -689,24 +803,50 @@ export class MobPass {
         : null;
   }
 
-  private plateFor(entity: { id: string; displayName: string }, label = MOB_PLATE_LABEL) {
-    const key = `${entity.displayName}|${label}`;
-    if (this.plates.has(key)) return this.plates.get(key) ?? null;
-    const picture = this.makePlate(entity.displayName, label);
+  private plateFor(
+    entity: { id: string; displayName: string },
+    label = MOB_PLATE_LABEL,
+    health?: string,
+  ) {
+    const key = `${entity.displayName}|${label}|${health ?? ''}`;
+    if (this.plates.has(key)) {
+      const kept = this.plates.get(key) ?? null;
+      if (kept !== null) kept.used = this.frameNumber;
+      return kept;
+    }
+    const picture = this.makePlate(entity.displayName, label, health);
     const plate =
       picture === null
         ? null
-        : { texture: pixelTexture(this.batch.gl, 0, 0, picture.image), picture };
+        : {
+            texture: pixelTexture(this.batch.gl, 0, 0, picture.image),
+            picture,
+            used: this.frameNumber,
+          };
     this.plates.set(key, plate);
     return plate;
+  }
+
+  /** Lets go of plates not drawn for a while (health and goals change their words). */
+  private dropOldPlates(): void {
+    if (this.frameNumber % PLATE_SWEEP_FRAMES !== 0) return;
+    for (const [key, plate] of this.plates) {
+      if (plate !== null && this.frameNumber - plate.used > PLATE_SWEEP_FRAMES) {
+        this.batch.gl.deleteTexture(plate.texture);
+        this.plates.delete(key);
+      }
+    }
   }
 
   /** Draws the field's mobs; see the module comment. */
   draw(field: MobField, frame: MobFrame): MobFrameStats {
     const stats: MobFrameStats = { models: 0, boxes: 0, plates: 0 };
     this.frameNumber += 1;
-    const snapshots = field.snapshots();
-    const boxes: { feet: Vec3; width: number; height: number }[] = [];
+    const snapshots = field.snapshots() as readonly DrawnSnapshot[];
+    const light = frame.light ?? null;
+    const aimPose = frame.aimPose ?? field.aimPose;
+    const hands: HandItem[] = [];
+    const boxes: { feet: Vec3; width: number; height: number; rgba: Rgba }[] = [];
     const plates: {
       centre: Vec3;
       plate: { texture: WebGLTexture; picture: PlatePicture };
@@ -753,8 +893,9 @@ export class MobPass {
       );
       if (!inView) continue;
       const look = entity === undefined ? null : this.lookFor(field, entity);
+      const shade = brightnessAt(light, feet, height);
       if (look === null) {
-        boxes.push({ feet, width, height });
+        boxes.push({ feet, width, height, rgba: boxColour(shade, snapshot.hurt === true) });
         stats.boxes += 1;
       } else if (look.renderer !== null && look.model !== null) {
         let pose: ReadonlyMap<string, BonePose> = new Map();
@@ -790,9 +931,44 @@ export class MobPass {
             field.finishOneShot(snapshot.id, oneShot.serial);
           }
         }
+        const handBones = entity?.client?.hands;
+        if (
+          aimPose !== undefined &&
+          handBones !== undefined &&
+          snapshot.goal === AIMING_GOAL &&
+          (handBones.right !== undefined || handBones.left !== undefined)
+        ) {
+          pose = withAim(pose, look.model, handBones, aimPose);
+        }
         mobRootMatrix(feet, state.yaw, scale, this.root);
-        look.renderer.draw(frame.projection, frame.view, boneMatrices(look.model, pose, this.root));
+        const bones = boneMatrices(look.model, pose, this.root);
+        look.renderer.draw(frame.projection, frame.view, bones, {
+          light: shade,
+          hurt: snapshot.hurt === true,
+        });
         stats.models += 1;
+        if (handBones !== undefined && snapshot.held !== undefined) {
+          for (const [item, bone] of [
+            [snapshot.held.main, handBones.right],
+            [snapshot.held.off, handBones.left],
+          ] as const) {
+            const index = bone === undefined ? -1 : boneIndex(look.model, bone);
+            const matrix = bones[index];
+            if (item !== undefined && matrix !== undefined) {
+              hands.push({ item, matrix, light: shade });
+            }
+          }
+        }
+        const emitterBone = entity?.client?.emitterBone;
+        const at =
+          emitterBone === undefined ? undefined : bones[boneIndex(look.model, emitterBone)];
+        if (emitterBone !== undefined && at !== undefined) {
+          field.noteBone(snapshot.id, emitterBone, {
+            x: at[12] as number,
+            y: at[13] as number,
+            z: at[14] as number,
+          });
+        }
       }
       const distance = Math.hypot(
         feet.x - frame.eye.x,
@@ -802,7 +978,8 @@ export class MobPass {
       if (distance <= PLATE_RANGE) {
         const plate = this.plateFor(
           entity ?? { id: snapshot.type, displayName: snapshot.type },
-          mobPlateLabel(snapshot.held),
+          mobPlateLabel(snapshot.held, snapshot.goal),
+          snapshot.plate,
         );
         if (plate !== null) {
           plates.push({
@@ -817,13 +994,23 @@ export class MobPass {
     for (const [id, state] of this.states)
       if (state.seen !== this.frameNumber) this.states.delete(id);
     this.drawQuads(frame, boxes, plates);
+    this.dropOldPlates();
     stats.plates = plates.length;
+    const canvas = this.batch.gl.canvas as { clientWidth?: number; clientHeight?: number };
+    field.frame = {
+      clip: mat4.clone(frame.clip),
+      width: frame.width ?? canvas.clientWidth ?? 0,
+      height: frame.height ?? canvas.clientHeight ?? 0,
+      source: this.source,
+      hands,
+      light,
+    };
     return stats;
   }
 
   private drawQuads(
     frame: MobFrame,
-    boxes: readonly { feet: Vec3; width: number; height: number }[],
+    boxes: readonly { feet: Vec3; width: number; height: number; rgba: Rgba }[],
     plates: {
       centre: Vec3;
       plate: { texture: WebGLTexture; picture: PlatePicture };
@@ -837,7 +1024,7 @@ export class MobPass {
     let offset = 0;
     if (boxes.length > 0) {
       for (const box of boxes) {
-        offset = writeMobBox(this.vertices, offset, box.feet, box.width, box.height);
+        offset = writeMobBox(this.vertices, offset, box.feet, box.width, box.height, box.rgba);
       }
       runs.push({
         texture: this.batch.white,
@@ -883,4 +1070,52 @@ export class MobPass {
 
 function closeImage(image: TexImageSource | null): void {
   if (image !== null && 'close' in image && typeof image.close === 'function') image.close();
+}
+
+type Rgba = readonly [number, number, number, number];
+
+/** A box mob's colour: lit by its cell, red while hurt. */
+function boxColour(shade: number, hurt: boolean): Rgba {
+  const [r, g, b, a] = MOB_BOX_RGBA;
+  const red = hurt ? HURT_RED : 0;
+  return [r * shade * (1 - red) + red, g * shade * (1 - red), b * shade * (1 - red), a];
+}
+
+/** The index of a bone by name; -1 when the model has none. */
+function boneIndex(model: BakedModel, name: string): number {
+  return model.bones.findIndex((bone) => bone.name === name);
+}
+
+const DEGREES = 180 / Math.PI;
+
+/**
+ * The pose with the hand bones turned to the aiming pose (ADR 0142 D6), as the preview panel
+ * turns them (`preview/geo/subject.ts`): the arm's angles read as the game reads a GeckoLib bone,
+ * less the bone's rest rotation, over what the animation does.
+ */
+export function withAim(
+  pose: ReadonlyMap<string, BonePose>,
+  model: BakedModel,
+  hands: { readonly right?: string; readonly left?: string },
+  aim: AimArms,
+): ReadonlyMap<string, BonePose> {
+  const out = new Map(pose);
+  for (const side of ['right', 'left'] as const) {
+    const name = hands[side];
+    const bone = name === undefined ? undefined : model.bones[boneIndex(model, name)];
+    if (name === undefined || bone === undefined) continue;
+    const arm = aim[side];
+    const at = out.get(name);
+    const turn: [number, number, number] = [
+      -arm.x * DEGREES - bone.rotation[0],
+      -arm.y * DEGREES - bone.rotation[1],
+      arm.z * DEGREES - bone.rotation[2],
+    ];
+    out.set(name, {
+      rotation: turn,
+      position: at?.position ?? [0, 0, 0],
+      scale: at?.scale ?? [1, 1, 1],
+    });
+  }
+  return out;
 }
