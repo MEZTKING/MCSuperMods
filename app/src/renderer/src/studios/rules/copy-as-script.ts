@@ -3,7 +3,8 @@
  * book's output over as ordinary project content, as one undo step. The work is done by
  * `copyRuleBookAsScript` in `@msm/plugin-rules` (the book's generated script becomes a normal
  * `msm:script`, its generated events hand-made events on its things, and its rules are turned
- * off); this file only turns that into change items.
+ * off); this file only turns that into change items, and says what the copy costs on the hosts
+ * without the mod (ADR 0144 D4).
  *
  * @packageDocumentation
  */
@@ -15,6 +16,14 @@ import type { ChangeItem } from '../../changeset/changeset';
 
 /** The kind of the script the copy makes (`@msm/plugin-scripting`). */
 export const SCRIPT_KIND = 'msm:script';
+
+/**
+ * What a copy that makes a script costs (ADR 0144 D4): rules run on a Paper server and, when made
+ * only of commands, from a data pack; a script of the user's own is MSM's Fabric mod's. Shown
+ * with the copy's other notes, under **More options**.
+ */
+export const COPY_NEEDS_MOD_WORDS =
+  'A script of your own needs MSM’s Fabric mod. As rules, these could also run on a Paper server, and the ones made only of commands in a data pack or a Map; as your script they run only with the mod.';
 
 /** The outcome of {@link planCopyAsScript}. */
 export type CopyAsScriptPlan =
@@ -83,6 +92,6 @@ export function planCopyAsScript(
     label: `Copy ${bookId} as my own script`,
     scriptId: copy.scriptLines === null ? null : copy.scriptId,
     subjects: copy.subjects.map((subject) => subject.elementId),
-    warnings: copy.warnings,
+    warnings: copy.scriptLines === null ? copy.warnings : [...copy.warnings, COPY_NEEDS_MOD_WORDS],
   };
 }

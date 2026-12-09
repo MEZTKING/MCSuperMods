@@ -21,8 +21,8 @@ const PAPER_PILL_DEBOUNCE_MS = 500;
 
 /**
  * Export as a Paper plugin's state line (B788): "Works on Paper servers." or the first reason it
- * does not, from the exporter's own check, worked out again after edits; `undefined` without the
- * export or without a game.
+ * does not, or the first rule the server leaves out (ADR 0144 D10), from the exporter's own
+ * check, worked out again after edits; `undefined` without the export or without a game.
  */
 export function usePaperPill(hub: HubContextValue): string | undefined {
   const [pill, setPill] = useState<string | undefined>(undefined);

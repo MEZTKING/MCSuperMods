@@ -118,7 +118,10 @@ const BEGINNER_CODES: readonly string[] = [
   ExportProblemCodes.noPaperTarget,
   ExportProblemCodes.paperRuntimeMissing,
   ExportProblemCodes.paperFabricOnly,
-  ExportProblemCodes.paperRulesNotRun,
+  // Rules on Paper (ADR 0144 A5; B1102's codes, worded by B1104).
+  ExportProblemCodes.paperRuleNeedsMod,
+  ExportProblemCodes.paperRulesRun,
+  ExportProblemCodes.paperRhinoMissing,
   ExportProblemCodes.paperResourcePackApart,
   ExportProblemCodes.paperPlainArgument,
 ];
@@ -201,6 +204,34 @@ describe('plain-language problems', () => {
       text: 'Something in Spark needs fixing.',
       known: false,
     });
+  });
+
+  it('shows the problem’s own sentence where it carries a rule or counts (B1104)', () => {
+    for (const [code, message] of [
+      [
+        'rules.needs-jar',
+        'Rules that need MSM’s Fabric mod: 2 of 5. Rules that play from the data pack: 3.',
+      ],
+      [
+        'export.paper.rule-needs-mod',
+        "When a player uses any mob: play an animation. Playing an animation needs MSM's Fabric mod. It is left out on your server.",
+      ],
+      [
+        'export.paper.rules-run',
+        '3 rules run on your server: 2 as data pack functions, 1 by the plugin.',
+      ],
+    ] as const) {
+      expect(plainProblem({ severity: 'info', code, message }, 'Rules'), code).toEqual({
+        text: message,
+        known: true,
+      });
+      // The table's own line stays for a list that names only the code.
+      expect(PLAIN_PROBLEMS[code]?.words('Rules')).toMatch(/\.$/);
+    }
+    expect(plainProblem(problem('export.paper.rhino-missing'), 'your mod').text).toBe(
+      'MCSuperMods is missing the part it needs to make Paper server plugins. Reinstall MCSuperMods.',
+    );
+    expect(PLAIN_PROBLEMS['export.paper.rules-not-run']).toBeUndefined();
   });
 
   it('gives the Rule cards words only for known codes', () => {

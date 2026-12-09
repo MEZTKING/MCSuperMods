@@ -4,8 +4,8 @@
  * events Rules generate on it. Rule events are made at lowering time and never saved, so they
  * are read from an expansion of the project (`expandProject` of `@msm/core`), never from the
  * saved elements. Also the session's two Rules notes on exports: `rules.needs-jar` (a vanilla
- * pack carries no rules, R8) and `rules.not-in-eject` (rules that need a script are left out of
- * the Java eject, R9).
+ * pack carries only the rules made of commands, ADR 0144 D9; the note counts the others) and
+ * `rules.not-in-eject` (rules that need a script are left out of the Java eject, R9).
  *
  * @packageDocumentation
  */
@@ -27,7 +27,7 @@ import { ruleScriptSource } from './scripting-problems';
 
 /** Problem codes of the session's Rules notes on exports. */
 export const RulesSessionProblemCodes = {
-  /** A vanilla pack export of a project with rules: they need the Fabric mod jar (info). */
+  /** A vanilla pack export of a project with rules that need the Fabric mod jar (info). */
   needsJar: 'rules.needs-jar',
   /** A rule left out of the Java eject because it needs a script (warning). */
   notInEject: 'rules.not-in-eject',
@@ -209,18 +209,39 @@ export function hasRules(project: Project): boolean {
 }
 
 /**
- * The `rules.needs-jar` note (ADR 0082 D10, R8) for a vanilla pack export of `project`, or
- * `undefined` when it has no rules: packs carry no rules, which need the Fabric mod jar.
+ * The `rules.needs-jar` note (ADR 0082 D10, R8, narrowed by ADR 0144 D9) for a vanilla pack
+ * export of `project`, or `undefined` when no rule needs the mod: rules made only of commands
+ * play from the data pack, the others need the Fabric mod jar. The note says how many of each,
+ * read from the sidecar on each expanded book (`generated_overlay`, ADR 0144 A3: a row whose
+ * `datapack` is `function` plays from the pack); it points at the first book with a rule that
+ * needs the mod.
+ *
+ * @param project - The saved project.
+ * @param expanded - Its expanded copy, as the export lowers it; without it nothing can be
+ *   counted, every rule is taken to need the mod and the note is the general sentence.
  */
-export function rulesNeedJarProblem(project: Project): Problem | undefined {
-  const book = ruleBooks(project).find((entry) => bookRuleEntries(entry).length > 0);
+export function rulesNeedJarProblem(project: Project, expanded?: Project): Problem | undefined {
+  let total = 0;
+  let need = 0;
+  let book: Element | undefined;
+  for (const copy of ruleBooks(expanded ?? project)) {
+    const sidecar = asObject(asObject(asObject(copy.data)?.generated_overlay)?.sidecar)?.rules;
+    const rows: readonly unknown[] =
+      expanded === undefined ? bookRuleEntries(copy) : Array.isArray(sidecar) ? sidecar : [];
+    const needing = rows.filter((row) => (row as JsonObject).datapack !== 'function').length;
+    total += rows.length;
+    need += needing;
+    if (needing > 0) book ??= copy;
+  }
   if (book === undefined) return undefined;
   return {
     severity: 'info',
     code: RulesSessionProblemCodes.needsJar,
     elementId: book.id,
     message:
-      'Rules are not in vanilla packs: they need the Fabric mod jar. Export the Fabric mod jar to play with your rules.',
+      expanded === undefined
+        ? 'Some rules need MSM’s Fabric mod.'
+        : `Rules that need MSM’s Fabric mod: ${need} of ${total}. Rules that play from the data pack: ${total - need}.`,
   };
 }
 

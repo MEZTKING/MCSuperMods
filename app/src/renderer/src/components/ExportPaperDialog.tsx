@@ -2,8 +2,10 @@
  * **Export as a Paper plugin…** (ADR 0134; B788): the card **What your server gets**, shown
  * before anything is written, then **Export…**, which the host runs (the session's
  * `exportPaperPlugin`, which asks where to save the jar). The card lists the commands, the extras
- * that will act, what stays as the data pack does it, the warnings and, when the mod cannot be a
- * plugin, the refusal list; then where the file goes and the limit about world types.
+ * that will act, **Your rules** (each enabled rule with how it runs on the server, the counts and
+ * the limits they meet; ADR 0144 D10), what stays as the data pack does it, the warnings and,
+ * when the mod cannot be a plugin, the refusal list; then where the file goes and the limit about
+ * world types.
  *
  * The card is the export's live view (ADR 0119 D1): it reads the exporter's own check
  * ({@link PaperPluginPreview}) and checks again after each edit while the dialog is open. A
@@ -123,6 +125,27 @@ export function PaperCardView(props: { card: PaperCard }) {
           <List items={card.extras} testId="paper-card-extra-list" />
         )}
       </Part>
+      {card.rulesCount !== null && (
+        <Part heading={PAPER_WORDS.rulesHeading} testId="paper-card-rules">
+          <p className="text-sm" data-testid="paper-card-rules-count">
+            {card.rulesCount}
+          </p>
+          <ul className="list-disc pl-5 text-sm" data-testid="paper-card-rule-list">
+            {card.rules.map((rule, index) => (
+              // Two rules may read the same; their place in the list tells them apart.
+              <li key={index} data-runs={rule.runs}>
+                {rule.sentence}{' '}
+                <span className={rule.runs ? 'text-muted' : 'text-warning'}>{rule.state}</span>
+              </li>
+            ))}
+          </ul>
+          {card.ruleLimits.map((limit) => (
+            <p key={limit} className="text-muted text-xs" data-testid="paper-card-rule-limit">
+              {limit}
+            </p>
+          ))}
+        </Part>
+      )}
       <Part heading={PAPER_WORDS.dataPackHeading} testId="paper-card-data-pack">
         <p className="text-sm">{card.dataPack}</p>
       </Part>

@@ -118,9 +118,11 @@ export function projectObjectives(project: Project): string[] {
  * {@link KNOWN_FUNCTION_TAGS} under `tag/function` and, under `objective`, the scoreboard
  * objectives any project function creates ({@link projectObjectives}), so an objective made
  * in `load` does not warn in other functions, and the objectives, teams, entity tags and boss
- * bars the games kinds' lowered functions make ({@link gamesCheckerIds}, B551b). The games
- * kinds' functions and function tags come through {@link dataRegistryIds}. Sorted; ids
- * namespaced, objectives, teams and entity tags plain.
+ * bars the games kinds' lowered functions make ({@link gamesCheckerIds}, B551b), and the
+ * objective and boss bars the run functions of an expanded rule book name (`rulesGeneratedIds`,
+ * ADR 0144 A2; a saved book carries none). The games kinds' functions and function tags come
+ * through {@link dataRegistryIds}. Sorted; ids namespaced, objectives, teams and entity tags
+ * plain.
  */
 export function mcfunctionProjectIds(project: Project): Record<string, string[]> {
   const ids = dataRegistryIds(project);
@@ -128,13 +130,20 @@ export function mcfunctionProjectIds(project: Project): Record<string, string[]>
     ...new Set([...(ids['tag/function'] ?? []), ...KNOWN_FUNCTION_TAGS]),
   ].sort();
   const games = gamesCheckerIds(project);
+  for (const element of project.namespaces.flatMap((namespace) => namespace.elements)) {
+    if (element.kind !== RULES_KIND) continue;
+    for (const category of ['objective', 'bossbar'] as const) {
+      games[category] = [...(games[category] ?? []), ...rulesGeneratedIds(element.data)[category]];
+    }
+  }
   const objectives = [
     ...new Set([...projectObjectives(project), ...(games.objective ?? [])]),
   ].sort();
   if (objectives.length > 0) ids.objective = objectives;
   for (const category of ['team', 'tag', 'bossbar'] as const) {
     const names = games[category];
-    if (names !== undefined)
+    // A rule book that makes no boss bar leaves an empty list: no category for it.
+    if (names !== undefined && names.length > 0)
       ids[category] = [...new Set([...(ids[category] ?? []), ...names])].sort();
   }
   return ids;

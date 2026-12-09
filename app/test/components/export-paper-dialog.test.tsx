@@ -2,22 +2,27 @@
 /**
  * Export as a Paper plugin in the app (B788, ADR 0134): the card **What your server gets** from
  * the exporter's own check (a game exports; a mod with a block is refused with its name; a game
- * with Rules shows the sentence; a Minecraft without Paper shows the plain reason and no button),
+ * with Rules lists them under Your rules with how each runs, the counts and the limits they
+ * meet, ADR 0144 D10; a Minecraft without Paper shows the plain reason and no button),
  * the card following edits, the hub's pill on the Test and share tab, the five Paper settings
  * under More options, and every new sentence in plain words.
  */
 import type { Element, Json, Project } from '@msm/core';
 import { utf8 } from '@msm/core';
-import { checkPaperPlugin } from '@msm/exporters/paper-plugin';
+import { checkPaperPlugin, type PaperRule } from '@msm/exporters/paper-plugin';
 import type { OutputFile, ResourceLocation, Target } from '@msm/plugin-api';
 import { builtInTargets } from '@msm/targets';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import ExportPaperDialog from '../../src/renderer/src/components/ExportPaperDialog';
 import {
+  PAPER_CODES,
   PAPER_WORDS,
   paperCard,
   paperPill,
+  ruleLimitWords,
+  rulesCountWords,
+  ruleWords,
 } from '../../src/renderer/src/components/export-paper-model';
 import {
   type HubContextValue,
@@ -105,11 +110,65 @@ const previewOf = (files: OutputFile[], target: Target = paperTarget): PaperPlug
 
 const GAME = previewOf(GAME_FILES);
 const REFUSED = previewOf([...GAME_FILES, file('msm/arena/block/ruby_block.json', {}, 'msm')]);
+/** A rule book's sidecar (ADR 0144 A3) with a rule on each route, and one left out. */
 const RULES = previewOf([
   ...GAME_FILES,
-  file('msm/arena/command/msm_signal.json', { name: 'msm_signal_arena' }, 'msm'),
-  file('msm/arena/script/rules/book.ts', utf8.encode('// rules') as unknown as Json, 'msm'),
+  file(
+    'msm/arena/paper/rules/book.json',
+    {
+      format: 1,
+      hooks: [],
+      rules: [
+        {
+          datapack: 'function',
+          fabric: 'script',
+          key: 'join_red',
+          paper: 'function',
+          sentence: 'When a player enters the arena: join team Red.',
+        },
+        {
+          datapack: 'left_out',
+          fabric: 'script',
+          key: 'crafted',
+          needs: "This rule needs MSM's Fabric mod or a Paper server.",
+          paper: 'script',
+          sentence: 'When a player crafts something: say Well made.',
+        },
+        {
+          datapack: 'left_out',
+          fabric: 'script',
+          key: 'glow',
+          needs: "Playing an animation needs MSM's Fabric mod.",
+          paper: 'left_out',
+          sentence: 'When a player uses any mob: play an animation.',
+        },
+      ],
+    },
+    'msm',
+  ),
 ]);
+
+const rule = (key: string, trigger: string, steps: Json[], enabled = true): Json => ({
+  key,
+  enabled,
+  when: { trigger },
+  do: steps,
+});
+
+const book = (...rules: Json[]): Element =>
+  ({
+    formatVersion: 1,
+    id: 'arena:book' as ResourceLocation,
+    kind: 'msm:rules',
+    data: { rules },
+    meta: {},
+  }) as unknown as Element;
+
+const paperRule = (
+  key: string,
+  route: PaperRule['route'],
+  sentence = `When ${key} happens: do it.`,
+): PaperRule => ({ key, sentence, route });
 
 function openDialog(preview: () => Promise<PaperPluginPreview>, project = projectWith(block)) {
   const onExport = vi.fn();
@@ -160,18 +219,135 @@ describe('the card What your server gets', () => {
     expectPlain(screen.getByTestId('paper-dialog'));
   });
 
-  it('says a game with Rules does not run them on Paper yet', async () => {
+  it('lists Your rules: each rule with how it runs, the counts, and the export goes ahead', async () => {
     openDialog(async () => RULES);
     await card();
-    expect(screen.getByTestId('paper-card-warning-list').textContent).toContain(
-      'Rules do not run on a Paper server yet.',
+    expect(screen.getByTestId('paper-card-rules').textContent).toContain('Your rules');
+    expect(screen.getByTestId('paper-card-rules-count').textContent).toBe(
+      '2 rules run on your server: 1 from the data pack and 1 by the plugin. 1 rule is left out, named below.',
     );
-    // The signal command is carried but not listed as one players type.
-    expect(screen.getByTestId('paper-card-command-list').textContent).not.toContain('signal');
+    const lines = [...screen.getByTestId('paper-card-rule-list').querySelectorAll('li')].map(
+      (line) => line.textContent,
+    );
+    expect(lines).toEqual([
+      'When a player enters the arena: join team Red. Plays from the data pack, even without the plugin.',
+      'When a player crafts something: say Well made. Runs on your server.',
+      'When a player uses any mob: play an animation. Left out on your server: Playing an animation needs MSM’s Fabric mod.',
+    ]);
+    // A rule left out is named under Your rules, not again as a warning; the export still runs.
+    expect(screen.queryByTestId('paper-card-warnings')).toBeNull();
     expect(screen.getByTestId('paper-dialog-export')).toBeTruthy();
     expectPlain(screen.getByTestId('paper-dialog'));
   });
 
+  it('has no Your rules for a mod without rules', async () => {
+    openDialog(async () => GAME);
+    await card();
+    expect(screen.queryByTestId('paper-card-rules')).toBeNull();
+  });
+
+  it('says the limits of a Paper server under the rules that meet them', async () => {
+    const project = projectWith(
+      book(
+        rule('crafted', 'player_crafted', [{ step: 'say' }]),
+        rule('glow', 'any_block_placed', [{ step: 'say' }]),
+      ),
+    );
+    openDialog(async () => RULES, project);
+    await card();
+    // The crafting rule runs on the server; the placed-block rule ("glow") is left out there.
+    expect(screen.getAllByTestId('paper-card-rule-limit').map((line) => line.textContent)).toEqual([
+      PAPER_WORDS.craftingLimit,
+    ]);
+    expectPlain(screen.getByTestId('paper-dialog'));
+  });
+});
+
+describe('the words of Your rules', () => {
+  it('says each route in the card’s words', () => {
+    expect(ruleWords(paperRule('a', 'function')).state).toBe(
+      'Plays from the data pack, even without the plugin.',
+    );
+    expect(ruleWords(paperRule('a', 'script')).state).toBe('Runs on your server.');
+    expect(ruleWords(paperRule('a', 'event')).state).toBe('Runs on your server.');
+    expect(
+      ruleWords({ ...paperRule('a', 'left_out'), needs: "It needs MSM's Fabric mod." }),
+    ).toEqual({
+      sentence: 'When a happens: do it.',
+      runs: false,
+      state: 'Left out on your server: It needs MSM’s Fabric mod.',
+    });
+    expect(ruleWords(paperRule('a', 'left_out')).state).toBe(
+      'Left out on your server: This rule needs MSM’s Fabric mod.',
+    );
+  });
+
+  it('counts the rules that run, by how, and the ones left out', () => {
+    const fn = paperRule('f', 'function');
+    const script = paperRule('s', 'script');
+    const event = paperRule('e', 'event');
+    const out = paperRule('o', 'left_out');
+    expect(rulesCountWords([])).toBeNull();
+    expect(rulesCountWords([fn])).toBe('1 rule runs on your server, from the data pack.');
+    expect(rulesCountWords([fn, fn])).toBe('2 rules run on your server, from the data pack.');
+    expect(rulesCountWords([script, event])).toBe('2 rules run on your server, by the plugin.');
+    expect(rulesCountWords([fn, fn, script])).toBe(
+      '3 rules run on your server: 2 from the data pack and 1 by the plugin.',
+    );
+    expect(rulesCountWords([fn, out, out])).toBe(
+      '1 rule runs on your server, from the data pack. 2 rules are left out, named below.',
+    );
+    expect(rulesCountWords([out])).toBe(
+      'None of your rules runs on your server. 1 rule is left out, named below.',
+    );
+  });
+
+  it('agrees with the exporter’s own count (export.paper.rules-run)', () => {
+    const info = RULES.check.problems.find((one) => one.code === PAPER_CODES.rulesRun);
+    expect(info?.message).toContain('2 rules run on your server: 1 as');
+    expect(paperCard(RULES, null).rulesCount).toContain('2 rules run on your server: 1 from');
+    expect(
+      RULES.check.problems.filter((one) => one.code === PAPER_CODES.ruleNeedsMod),
+    ).toHaveLength(1);
+  });
+
+  it('names a limit only for a rule that runs on the server and is turned on', () => {
+    const rules = [
+      paperRule('craft', 'script'),
+      paperRule('boom', 'script'),
+      paperRule('put', 'event'),
+    ];
+    const all = projectWith(
+      book(
+        rule('craft', 'player_crafted', []),
+        rule('boom', 'explosion', [
+          { step: 'if', do: [{ step: 'say' }], else: [{ step: 'keep_blocks_safe' }] },
+        ]),
+        rule('put', 'any_block_placed', []),
+      ),
+    );
+    expect(ruleLimitWords(rules, all)).toEqual([
+      PAPER_WORDS.craftingLimit,
+      PAPER_WORDS.explosionLimit,
+      PAPER_WORDS.placedLimit,
+    ]);
+    expect(
+      ruleLimitWords(
+        rules,
+        projectWith(book(rule('boom', 'explosion', [{ step: 'stop_explosion' }]))),
+      ),
+    ).toEqual([PAPER_WORDS.explosionLimit]);
+    // Left out on the server, turned off, or no rules at all: nothing to say.
+    expect(ruleLimitWords([paperRule('craft', 'left_out')], all)).toEqual([]);
+    expect(
+      ruleLimitWords(rules, projectWith(book(rule('craft', 'player_crafted', [], false)))),
+    ).toEqual([]);
+    expect(ruleLimitWords(rules, null)).toEqual([]);
+    expect(ruleLimitWords([], all)).toEqual([]);
+  });
+});
+
+describe('the card without Paper', () => {
   it('shows a Minecraft without Paper the plain reason and no button', async () => {
     if (noPaperTarget === undefined) return;
     openDialog(async () => previewOf(GAME_FILES, noPaperTarget));
@@ -221,6 +397,28 @@ describe('the card What your server gets', () => {
 });
 
 describe('the pill', () => {
+  it('names the first rule left out when the plugin can still be made', () => {
+    expect(paperPill(RULES, projectWith())).toBe(
+      'Works on Paper servers, but one rule is left out: When a player uses any mob: play an animation.',
+    );
+    const two: PaperPluginPreview = {
+      ...RULES,
+      check: {
+        ...RULES.check,
+        rules: [...RULES.check.rules, { ...paperRule('late', 'left_out'), needs: 'It needs it.' }],
+      },
+    };
+    expect(paperPill(two, projectWith())).toBe(
+      'Works on Paper servers, but 2 rules are left out. The first: When a player uses any mob: play an animation.',
+    );
+    // Every rule running keeps the plain line.
+    const fine: PaperPluginPreview = {
+      ...RULES,
+      check: { ...RULES.check, rules: RULES.check.rules.filter((one) => one.route !== 'left_out') },
+    };
+    expect(paperPill(fine, projectWith())).toBe('Works on Paper servers.');
+  });
+
   it('is "Works on Paper servers." or the first reason it does not', () => {
     expect(paperPill(GAME, projectWith())).toBe('Works on Paper servers.');
     expect(paperPill(REFUSED, projectWith(block))).toBe(
@@ -274,7 +472,9 @@ describe('the Paper export problems in plain words', () => {
     for (const code of [
       'export.no-paper-target',
       'export.paper.fabric-only',
-      'export.paper.rules-not-run',
+      'export.paper.rule-needs-mod',
+      'export.paper.rules-run',
+      'export.paper.rhino-missing',
       'export.paper.resource-pack-apart',
       'export.paper.plain-argument',
       'export.paper.runtime-missing',

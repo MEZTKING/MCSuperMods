@@ -14,7 +14,11 @@ import {
   type ResourceLocation,
 } from '@msm/core';
 import { describe, expect, it } from 'vitest';
-import { planCopyAsScript, SCRIPT_KIND } from '../src/renderer/src/studios/rules/copy-as-script';
+import {
+  COPY_NEEDS_MOD_WORDS,
+  planCopyAsScript,
+  SCRIPT_KIND,
+} from '../src/renderer/src/studios/rules/copy-as-script';
 import { newSession } from './session-fixture';
 
 async function readAll(fs: MemoryFileSystem): Promise<Map<string, string>> {
@@ -70,6 +74,9 @@ describe('Copy as my own script through the session', () => {
     );
     if (!plan.ok) throw new Error(plan.reason);
     expect(plan.scriptId).toBe('demo:rules_script');
+    // ADR 0144 D4: the copy says, with its other notes, that a script of your own needs the mod.
+    expect(plan.warnings).toContain(COPY_NEEDS_MOD_WORDS);
+    expect(COPY_NEEDS_MOD_WORDS).toContain('needs MSM’s Fabric mod');
     expect(plan.items.map((item) => [item.op, item.elementId, item.kind])).toEqual([
       ['create', 'demo:rules_script', SCRIPT_KIND],
       ['update', 'demo:ruby_block', 'msm:block'],

@@ -28,12 +28,26 @@ export const PLAIN_FIX_LABELS: Readonly<Record<PlainFix, string>> = {
 export interface PlainProblemEntry {
   readonly words: (thing: string) => string;
   readonly fix?: PlainFix;
+  /**
+   * The problem's own message is already a plain sentence and carries what the table cannot (a
+   * rule's sentence, counts): {@link plainProblem} shows it; `words` is the line without them.
+   */
+  readonly own?: true;
 }
 
 export const entry = (words: (thing: string) => string, fix?: PlainFix): PlainProblemEntry =>
   fix === undefined ? { words } : { words, fix };
 
 const step = (words: (thing: string) => string): PlainProblemEntry => entry(words, 'remove-step');
+
+/** An entry whose problem says it best itself ({@link PlainProblemEntry.own}). */
+const own = (words: (thing: string) => string): PlainProblemEntry => ({ words, own: true });
+
+/** A missing part of the Paper export: the Paper runtime, or the script engine beside it. */
+const paperPart = entry(
+  () =>
+    'MCSuperMods is missing the part it needs to make Paper server plugins. Reinstall MCSuperMods.',
+);
 
 /** The table, keyed by problem code. */
 export const PLAIN_PROBLEMS: Readonly<Record<string, PlainProblemEntry>> = {
@@ -129,7 +143,7 @@ export const PLAIN_PROBLEMS: Readonly<Record<string, PlainProblemEntry>> = {
     (t) =>
       `A step in ${t} shows something on screen that is not in your mod any more. Pick another one.`,
   ),
-  'rules.needs-jar': entry(() => 'Rules only work in the Fabric mod jar. Share my mod makes one.'),
+  'rules.needs-jar': own(() => 'Some rules need MSM’s Fabric mod.'),
   'rules.not-in-eject': entry(
     (t) => `A rule in ${t} needs code, so it does nothing in the Java project.`,
   ),
@@ -945,10 +959,7 @@ export const PLAIN_PROBLEMS: Readonly<Record<string, PlainProblemEntry>> = {
   'export.runtime-missing': entry(
     () => 'MCSuperMods is missing a part it needs to build mods. Reinstall MCSuperMods.',
   ),
-  'export.paper.runtime-missing': entry(
-    () =>
-      'MCSuperMods is missing the part it needs to make Paper server plugins. Reinstall MCSuperMods.',
-  ),
+  'export.paper.runtime-missing': paperPart,
   // Export as a Paper plugin (B786's codes, worded by B788).
   'export.no-paper-target': entry(
     () =>
@@ -957,10 +968,11 @@ export const PLAIN_PROBLEMS: Readonly<Record<string, PlainProblemEntry>> = {
   'export.paper.fabric-only': entry(
     (t) => `${t} needs MSM’s Fabric mod, so it cannot go into a Paper plugin.`,
   ),
-  'export.paper.rules-not-run': entry(
-    () =>
-      'Rules do not run on a Paper server yet. Your game plays from its data pack, but nothing acts on its Rules until a later version of MCSuperMods.',
-  ),
+  // Rules on Paper (ADR 0144 A5; B1102's codes, worded by B1104). The script engine is a part
+  // of the Paper runtime's build, so its absence reads as the runtime's.
+  'export.paper.rule-needs-mod': own((t) => `A rule in ${t} is left out on your server.`),
+  'export.paper.rules-run': own(() => 'Your rules run on your server.'),
+  'export.paper.rhino-missing': paperPart,
   'export.paper.resource-pack-apart': entry(
     () =>
       'A plugin cannot carry pictures, sounds or words, so they were left out. Export the resource pack too and set it as your server’s resource pack.',
@@ -1055,9 +1067,8 @@ export function plainProblem(problem: Problem, thing: string): PlainProblem {
   if (known === undefined) {
     return { text: `Something in ${thing} needs fixing.`, known: false };
   }
-  return known.fix === undefined
-    ? { text: known.words(thing), known: true }
-    : { text: known.words(thing), known: true, fix: known.fix };
+  const text = known.own === true ? problem.message : known.words(thing);
+  return known.fix === undefined ? { text, known: true } : { text, known: true, fix: known.fix };
 }
 
 /**

@@ -543,7 +543,8 @@ export function shareRows(
       label: 'Export as a Paper plugin',
       sentence: 'Turns your game into a plugin for a Paper server.',
       // B788: "Works on Paper servers." or the first reason it does not, from the exporter's
-      // own check (`paperPill`); while it is worked out, it says so.
+      // own check (`paperPill`); while it is worked out, it says so. The reason may be a rule
+      // the server leaves out (ADR 0144 D10): the plugin is still made, and the pill names it.
       state:
         name === null ? 'Needs a game: pick a game type on the Game tab.' : (paper ?? 'Ready.'),
       ready: game !== null,
