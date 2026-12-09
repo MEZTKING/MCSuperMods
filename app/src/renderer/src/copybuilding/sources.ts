@@ -87,6 +87,6 @@ export const SOURCES: readonly SourceCard[] = [
     id: 'photos',
     title: 'From photos',
     sentence: `Photos of a real building. ${READ_MY_PHOTOS} asks the AI helper for a rough plan you fix by hand.`,
-    load: null,
+    load: () => import('./photos/FromPhotos'),
   },
 ];
