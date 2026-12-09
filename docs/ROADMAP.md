@@ -1439,10 +1439,10 @@ Rules act on a Paper server: the Paper runtime runs the Rules' generated scripts
 
 Inside MSM: **Copy a building** takes a building from a schematic file (`.litematic`, Sponge `.schem` v1 to v3, legacy `.schematic` through a legacy table measured on the game, vanilla `.nbt`), a box of one of the user's worlds (a server world folder the user points at included), a 3D model (glTF, OBJ, STL, `.bbmodel`) voxelised with block colours from the user's own jar, or photos read by the AI helper with the user's key into a building plan the user fixes by hand; the result is a new kind `msm:building` (131 kinds) made of 48-cube structure template pieces, with a live assembled view, Walk in it and Try it; **Put it in my world** places it through a data pack function in the game, or straight into a closed save of the target's version with a backup and **Take it back out**; **Export this building…** writes `.schem`, `.litematic` and `.nbt`. Plugin API 1.44.0 (`BuildingFacts`). User's answers of 2026-12-08 ("do all the recommended"): inside MSM; photos and worlds both in scope, server world folders included; straight into the save as ADR 0145 D11 guards it.
 
-- [ ] B1112 Spike: formats, saves and `place template` on the game (wave K0; high; Gradle)
-- [ ] B1113 Spike: the app side (wave K0; high)
-- [ ] B1114 Spike: the photo route's plans (wave K0; medium)
-- [ ] The orchestrator folds the spikes into ADR 0145 and the plan (before K1)
+- [x] B1112 Spike: formats, saves and `place template` on the game (wave K0; high; Gradle)
+- [x] B1113 Spike: the app side (wave K0; high)
+- [x] B1114 Spike: the photo route's plans (wave K0; medium)
+- [x] The orchestrator folds the spikes into ADR 0145 and the plan (before K1)
 - [ ] B1115 Facts and plugin API 1.44.0 (wave K1; medium; Gradle)
 - [ ] B1116 The formats (wave K1; medium)
 - [ ] B1117 World box, heights and the region writer (wave K1; high)
@@ -1462,6 +1462,7 @@ Inside MSM: **Copy a building** takes a building from a schematic file (`.litema
 - [ ] B1131 e2e, guide, search, changelog, the user's check list (wave K5; medium)
 - [ ] B1132 Close (wave K6; main session)
 - Reserves: B1133 Axiom `.bp`, B1134 Bedrock `.mcstructure` (or the converter's B1147), B1135 a selection wand in the game, B1136 a compact block layout for large templates, B1137 free.
+- **Folded on 2026-12-09** (ADR 0145 "Amendment after the spikes", A1 to A16; the plan's briefs rewritten; every brief on Fable). Two briefs added: - [ ] **B1121b** render-time lowering off the critical path (wave K1; medium) and - [ ] **B1119b** the building mesher (wave K2; high). Efforts changed: B1116, B1121 and B1125 high. Pieces are 32 cubed (not 48), at most 1,000 a copy; a whole building is drawn in block colours; reserve B1137 is now a trim of `app.asar`, run only if the user declines a larger budget (the plan's question 4). Wave K1 next: B1115, B1116, B1117, B1118, B1121b.
 
 ### Convert a world (ADR 0146 proposed, `docs/PLAN-world-converter.md`, 2026-12-09; user 2026-12-08: "also make a world convertor from java to bedrock, bedrock to java, and more")
 

@@ -2,7 +2,7 @@
 
 Drafted by the orchestrator on 2026-12-08 at commit `e6e1710f` (1.5.28 in CI), from the user's request of 2026-12-08 (their words): "make an application which is able to look at any building/structure and replicate it and is able to bring it straight to our minecraft world./ other schematics". The plan is `docs/PLAN-copy-a-building.md` (briefs B1112 to B1132, reserves B1133 to B1137).
 
-**Status: Proposed (2026-12-08).** The user's word of 2026-12-08 ("do all the recommended") answers the plan's three questions: inside MSM as **Copy a building**; photos and the user's own worlds both in scope, a server world folder the user points at included; **Straight into the save** offered as D11 guards it. The spikes B1112, B1113 and B1114 answer CQ1 to CQ18 below; the orchestrator folds their answers in before wave K1, and the decisions marked "after the spike" may change then. The vetoable defaults are listed at the end.
+**Status: Proposed (2026-12-08).** The user's word of 2026-12-08 ("do all the recommended") answers the plan's three questions: inside MSM as **Copy a building**; photos and the user's own worlds both in scope, a server world folder the user points at included; **Straight into the save** offered as D11 guards it. The spikes B1112, B1113 and B1114 answered CQ1 to CQ18 on 2026-12-09 (`docs/reference/spikes/b1112/`, `b1113/`, `b1114/`). **Amended from the spikes on 2026-12-09**: D2 to D11, D13, D14, the limits and the vetoable defaults, in the section "Amendment after the spikes (B1112 to B1114)" below (A1 to A16, the answers CQ1 to CQ18 and the twelve verdicts). Where a decision's text and the amendment differ, the amendment stands; the lines changed in place say "as amended". The amended decisions stand for implementation from wave K1. The vetoable defaults are listed at the end.
 
 ## Context
 
@@ -38,13 +38,13 @@ A new kind `msm:building` (131 kinds) in `@msm/plugin-structures`, folder `build
 }
 ```
 
-- **Pieces** are at most 48 by 48 by 48 (the structure block's limit, which keeps each template editable and its JSON at most a few MB). A copy that fits is one piece. Pieces are named `<building path>/piece_<i>_<j>_<k>` by their place in the grid; empty grid cells make no piece.
+- **Pieces** are at most **32 by 32 by 32** (as amended, A2: 48 was the structure block's limit, which `place template` does not have; a dense 32-cube is 32,768 blocks, about 2 MB of JSON, placed in about a third of a second and under one tick part's budget). A copy that fits is one piece. Pieces hold no air entries, so a placed building leaves the world's blocks where it has none (CL11). Pieces are named `<building path>/piece_<i>_<j>_<k>` by their place in the grid; empty grid cells make no piece.
 - `source` is one of `file` (file name, format, the file's data version and author when it carries one), `world` (world name, dimension, the two corners, the save's data version), `model` (the kept model asset `buildings/<name>.<ext>` and the voxel settings of D5) or `plan` (the building plan of D6). It records where the copy came from and lets **Make it again** rebuild the pieces (from a kept model or a plan; a file or world copy is rebuilt only by choosing the file or box again).
 - `replaced` is the report of D7, kept so the Studio can show it later and **Use instead** can change a choice.
 - `origin` is the block of the building that lands on the chosen spot (by default the middle of the bottom layer).
-- **Lowering** writes, besides the pieces' own `.nbt` files, four functions `data/<ns>/function/build/<path>.mcfunction`, `.../<path>/turned_90`, `_180` and `_270`, each one `place template` line a piece at its offset from the spot where the function runs (`~dx ~dy ~dz`, turned with the piece's rotation for the turned versions), plus whatever the spike says the area needs to be loaded first (after the spike, CQ8 and CQ9). So any copied building can be placed in any world with `/function ns:build/castle`, from a vanilla data pack, a Map, the Fabric mod or a Paper plugin, with no MSM code in the game.
-- **Validators:** `buildings.piece-missing` (error: a piece names a template that is not in the project), `buildings.piece-too-large` (error: a piece over 48 on an axis), `buildings.too-large` (warning past the limits of D9), `buildings.blocks-replaced` (info, the count of D7's replacements).
-- **Live view (ADR 0119 D1):** the building's pieces assembled in the structure preview (the assembly view of ADR 0122, fed the building's pieces and offsets instead of a jigsaw assembly), following every edit of a piece or the building; **Walk in it**; Try it's **One of my buildings** takes a building as well as a template (larger than the test area: the part around the origin, with "Keeps going in Minecraft" at the edge, as the redstone area says it). `docs/LIVE-VIEW-AUDIT.md` gains the row at the close.
+- **Lowering** writes, besides the pieces' own `.nbt` files, four functions `data/<ns>/function/build/<path>.mcfunction`, `.../<path>/turned_90`, `_180` and `_270`, each one `place template` line a piece at its offset from the spot where the function runs (`~dx ~dy ~dz`, turned with the piece's rotation for the turned versions), forceloading first and spread over ticks in parts (as amended, A3). So any copied building can be placed in any world with `/function ns:build/castle`, from a vanilla data pack, a Map, the Fabric mod or a Paper plugin, with no MSM code in the game.
+- **Validators:** `buildings.piece-missing` (error: a piece names a template that is not in the project), `buildings.piece-too-large` (error: a piece over 32 on an axis; as amended, A2), `buildings.too-large` (warning past the limits of D9), `buildings.blocks-replaced` (info, the count of D7's replacements).
+- **Live view (ADR 0119 D1):** the whole building drawn in block colours by a mesher of its own (as amended, A8: the structure preview's renderer cannot draw a large building), with each piece opened in the textured structure preview, following every edit of a piece or the building; **Walk in it**; Try it's **One of my buildings** takes a building as well as a template (larger than the test area: the part around the origin, with "Keeps going in Minecraft" at the edge, as the redstone area says it). `docs/LIVE-VIEW-AUDIT.md` gains the row at the close.
 
 ### D3. From a file: every common format, read in main
 
@@ -83,7 +83,7 @@ MSM does not reconstruct a building from photos. It offers an honest route in tw
 
 - The user is told, in the dialog and the guide, what this gives: the building's shape, size, roof and colours roughly, as a Minecraft builder would sketch it from a photo; not its exact details, ornaments or inside. Real size comes from the user ("about 12 metres wide"; one block is one metre) or from counting floors.
 - Photos go to Anthropic only when the user presses **Read my photos**, with their key, re-encoded first (no location or camera data), and are never kept in the project unless the user keeps one as a reference picture (an asset, never exported). MSM fetches nothing from the web and reads no map service.
-- The tool and its prompt topic follow ADR 0125: a topic file `packages/ai/src/prompt/buildings.md` pinned by a truth test, and a raise of the prompt budget recorded in ADR 0125 D7 (the prompt is full; after the spike, CQ17, about 2,500 characters).
+- The tool and its prompt topic follow ADR 0125: a topic file `packages/ai/src/prompt/buildings.md` pinned by a truth test, and no raise of the prompt budget (as amended, A12: the guidance travels with the photo run and the prompt gains one short paragraph paid for by a trim).
 - The photo route is measured only as far as a machine can measure it (CQ16 to CQ18: does the plan describe twelve kinds of building well enough to be recognised, and does a scripted plan come through the tool and the editor unchanged); how well the model reads real photos is the user's check with a real key, written in `docs/guide/copy-a-building-check.md`, never claimed in the guide.
 
 ### D7. The review step: what changes, said before anything is added
@@ -104,7 +104,7 @@ Blocks from other mods' namespaces are replaced the same way and named with thei
 
 ### D9. Limits of a copy
 
-- A copy is at most **512 by 384 by 512** blocks and **500,000** blocks that are not air (about 25 MB of project files at the current one-tuple-a-block layout, and up to about 220 pieces); past that, the dialog asks the user to copy a smaller box or a lower size and says why. These are vetoable defaults (vetoable default 4) and the spike measures load, save and the preview at the limit (CQ15) before they are fixed.
+- A copy is at most **512 by 384 by 512** blocks, **500,000** blocks that are not air and **1,000 pieces** (as amended, A2 and A9: about 32 MB of project files at the measured 63 bytes a block); past that, the dialog asks the user to copy a smaller box or a lower size and says why. These are vetoable defaults (vetoable default 4) and the spike measures load, save and the preview at the limit (CQ15) before they are fixed.
 - A compact block layout for large templates (a packed field in `minecraft:structure_template`) is not part of this ADR; it is reserve B1136, taken only if the spike shows the limits are too tight for real buildings.
 
 ### D10. Where the work runs
@@ -115,12 +115,12 @@ Blocks from other mods' namespaces are replaced the same way and named with thei
 
 ### D11. Put it in my world
 
-From the Building Studio, the review step and the palette: **Put it in my world…** picks the game location and world, the dimension, the spot (coordinates; **Where I stood when the game last saved**; **Where I am standing now** while Play runs), the turn, and shows a **preview**: Try it's **From my world** ground around the spot with the building drawn in it as a see-through ghost, **Show what it replaces** (the blocks inside its box that change, with a warning when a container with items or a block entity is among them), and the count. Then one of two ways, chosen for the user by the world's state:
+From the Building Studio, the review step and the palette: **Put it in my world…** picks the game location and world, the dimension, the spot (coordinates; **Where I stood when the game last saved**; **Where I am standing now** while Play runs), the turn, and shows a **preview** (as amended, A8: the land around the spot read from the save and drawn in block colours by the building view, with the building see-through in it), **Show what it replaces** (the blocks inside its box that change, with a warning when a container with items or a block entity is among them), and the count. Then one of two ways, chosen for the user by the world's state:
 
 1. **In the game** (the default whenever the game is or may be open, and the only way when the world's data version differs from the target's or the land at the spot is not made yet). MSM backs the world up (ADR 0102 D1, following `backups.beforeInstall`), installs the project's data pack into the world (`datapacks/`), and:
    - in Play's managed instance while it runs: asks the runtime to run the building's function at the spot (a new request action `run_function` with the dimension, position and function, allowed only for `build/` functions of the project's namespaces; the runtime answers in `status.json`, which also gains the player's dimension and position for **Where I am standing now**);
    - in any other world: shows the line to type, `/execute in <dim> positioned <x> <y> <z> run function ns:build/castle`, with **Copy**, and says that the world needs cheats on (or Open to LAN with cheats) for it.
-2. **Straight into the save** (only when the game is closed, the world's data version equals the target's, and every chunk the building touches already exists; after the spike, CQ4 to CQ7 and CQ10). MSM always backs the world up first (this cannot be switched off), saves the blocks the building will cover into `<msmHome>/backups/<location>/<world>/placed-<stamp>.nbt`, writes the blocks, block entities and entities into the region files (each file through a temporary file and one rename), marks what the game must work out again (light, height maps and anything else the spike names), and offers **Take it back out**, which writes the saved blocks back by the same rules. A world whose lock file is held is refused ("Close Minecraft first"); a building over land that is not made yet is refused ("Walk there in the game once, or use In the game").
+2. **Straight into the save** (only when the game is closed and every chunk the building touches exists, is `full` and is at the target's data version; as amended, A1). MSM always backs the world up first (this cannot be switched off), saves the blocks the building will cover into `<msmHome>/backups/<location>/<world>/placed-<stamp>.nbt`, writes the blocks, block entities and entities into the region files (each file through a temporary file and one rename), marks what the game must work out again (light, height maps and anything else the spike names), and offers **Take it back out**, which writes the saved blocks back by the same rules. A world whose lock file is held is refused ("Close Minecraft first"); a building over land that is not made yet is refused ("Walk there in the game once, or use In the game").
 
 A world folder the user chose (a server's world included) is treated as a world of a location: **In the game** installs into its `datapacks/` (for a server, the line is typed in the server console or by an operator), and **Straight into the save** needs the server stopped (its lock free). `@msm/interop` `world/` gains `writeWorldBox` (pure over the injected file system, like the readers) and `isWorldOpen` (the lock check, CQ10). Nothing outside the chosen world folder and MSM's own backups folder is written.
 
@@ -138,8 +138,8 @@ The Building Studio's **Export this building…** writes the whole building as o
 ### D14. Versions and cost
 
 - Plugin API 1.44.0 (D8). Script API unchanged. One new kind (131). One new package `@msm/buildings` (layers: `@msm/plugin-api` and `@msm/plugin-structures`; `tools/check-deps/layers.json` gains its line). No new third-party dependency: deepslate's NBT module and fflate are already in the catalogue, image decoding is Electron's, and glTF, OBJ and STL are read by our own small readers.
-- **First paint:** the batch's ceiling is Rules on Paper's ceiling plus 2,200 bytes (**5,678,564**), at most the plan's share a brief. **Renderer total:** the batch adds at most 110 KB and leaves the total at least 40 KB under the 20.8 MB stop line; a brief that would go past its share stops and reports, and the orchestrator asks the user before any raise of the stop line. **`app.asar`:** at most 800 KB for the batch (main code, the worker and the gzipped facts).
-- **Time:** a 48-cube file read and shown in at most 1 s; a 500,000-block file in at most 10 s with a progress line; a 32-block model voxelised in at most 2 s; a plan rebuilt in at most 300 ms; a straight-into-the-save write of a 48-cube building in at most 3 s on the CI machine (after the spike, CQ15).
+- **First paint:** the batch's ceiling is Rules on Paper's ceiling plus 2,200 bytes (**5,678,564**), at most the plan's share a brief. Rules on Paper's B1099 is bringing first paint down (to about 5,605,000); the ceiling is measured again after B1099 merges and stays the lower of the two (A15). **Renderer total:** the batch adds at most 110 KB and leaves the total at least 40 KB under the 20.8 MB stop line; a brief that would go past its share stops and reports, and the orchestrator asks the user before any raise of the stop line. **`app.asar`:** at most **450 KB** for the batch (as amended, A11; it was 800 KB).
+- **Time** (as amended, A9): a 32-cube file read and shown in at most 1 s (a dense one in at most 2.5 s); a 500,000-block file read in at most 1 s in the worker and its first picture in at most 5 s, with a progress line; a 32-block model voxelised in at most 2 s; a plan rebuilt in at most 300 ms; a straight-into-the-save write of a 48-cube building in at most 3 s on the CI machine (after the spike, CQ15).
 
 ### D15. What does not change
 
@@ -174,7 +174,172 @@ B1114 (the photo route):
 - **CQ17** The tool's input schema and the prompt topic's size in characters; a scripted model run through `propose_building_plan` into the tray and the editor, unchanged.
 - **CQ18** Which settings of the plan the user changes most in a by-hand session of five buildings (the editor puts those first).
 
-## Limits (said in the guide; CL1 to CL10, as proposed)
+## Amendment after the spikes (B1112 to B1114)
+
+2026-12-09, the orchestrator, at `290081d7`, from `docs/reference/spikes/b1112/README.md` (CQ1 to CQ11, on the vanilla 26.3 and 26.4-snapshot-7 dedicated servers), `b1113/README.md` (CQ12 to CQ15, in the built and the packaged app) and `b1114/README.md` (CQ16 to CQ18). No answer was a no-go. The legacy format stays in the batch. A1 to A16 amend the decisions; the plan's briefs are rewritten to match.
+
+### A1. Straight into the save: the refusal and the fields a write changes (D11, D8; CQ4 to CQ7, CQ11)
+
+- **Refused unless every chunk the building touches exists, has the status `minecraft:full` and carries the target's data version.** A part-made chunk of a noise world loses the write (0 of 1,152 blocks kept at `structure_starts` and `biomes`), and part-made chunks are the usual state at the edge of explored land (a fresh world: 1 `full` chunk among 529). An old world opened in 26.x keeps its chunks' old data versions until each is saved again, so the check is a chunk's, not the world's. The sentences: "This land is not finished yet. Walk there in the game once, or use In the game." and "This part of the world was last saved by an older Minecraft. Walk there in the game once, or use In the game." Each names the chunk's place, and the dialog shows it on the map.
+- **A write changes exactly this** in each chunk it touches, and nothing in a neighbour:
+  - the sections' block palettes and data (the 26.x form: a bare name only for a block's default state, `{id, properties}` with every property otherwise; bits `max(4, ceil(log2(palette size)))`, not spanning longs; no `data` for a one-entry palette);
+  - `SkyLight` and `BlockLight` **removed from every section of the chunk**, not only the touched ones (a floating building casts its shadow into sections below), and `isLightOn` set to `0b`;
+  - the `Heightmaps` compound removed (the game rebuilds all four);
+  - in the `poi` region file, every touched section's entry marked `Valid: 0b` (the game rebuilds the records from the blocks; villagers then claim a written bed and bell);
+  - `block_entities` and the entity file's `Entities` replaced within the box, block entities in the game's form (`components: {}` and `keepPacked` where the game writes them), entities with new UUIDs.
+- Each of the three region files (`region`, `entities`, `poi`) goes through a temporary file and one rename. **Take it back out** writes by the same rules.
+- The status key (`Status` on 26.3, `status` on 26.4), the full status's name and the list above are facts (`BuildingFacts.save`), never literals in the writer.
+
+### A2. Pieces are 32 cubed, and a copy has at most 1,000 of them (D2, D9; CQ8, CQ9, CQ15)
+
+The 48 limit belongs to the structure block; `place template` has none. A dense 48-cube takes 0.7 to 1.2 s to place (a visible stall), cannot be split across ticks, is 6.9 MB of JSON and takes 6.8 s to show. A 32-cube is at most 32,768 blocks: under one part's budget (A3), about 2 MB of JSON, about a third of the time to place and to show. So a piece is at most 32 by 32 by 32. The cost is more pieces (B1113's town of 221 pieces at 48 becomes several hundred), so a copy is also limited to **1,000 pieces**, the element list folds a building's pieces under its row, and the render-time cost of many pieces is removed (A10). Today's warning `structures.template-too-large` (an axis over 48) is unchanged for templates that are not pieces.
+
+### A3. Lowering: forceload, parts over ticks, a marker for the spot (D2; CQ8, CQ9)
+
+- `place template` fails whole, and silently inside a function, when any chunk under the piece is not loaded. So each function forceloads before it places: `forceload add` works in the same function, takes at most 256 chunks a command, and costs time itself (990 chunks: 2.5 s), so a part forceloads only its own pieces' chunks.
+- The pieces are grouped, in grid order, into **parts of at most 50,000 template entries** (about 0.3 to 0.5 s of server time; one 32-cube always fits). `build/<path>` is the first part; the others are `build/<path>/part_<n>`, and the turned versions `build/<path>/turned_90`, `turned_90/part_<n>` and so on. A part places its pieces and schedules the next one tick later; the part after it removes the forceload the earlier one added, and a last part removes the last.
+- A scheduled function does not keep the place it was run from. The first part therefore summons a marker entity at the spot, tagged for this building and its step; each scheduled part runs `as` and `at` the markers at its step, moves them to the next step, and the last part removes them. Two builds of the same building at once do not disturb each other (verify at implementation: B1121 against the function checker, B1130 on the game).
+- A chunk the map itself keeps forceloaded loses that when the building's last part removes its forceload, unless B1121 finds a guard that both targets accept; said in the guide (CL12).
+- Turns and mirrors are about the template's origin: `clockwise_90` maps (x, z) to (-z, x), `180` to (-x, -z), `counterclockwise_90` to (z, -x). A turned function places each piece at its offset turned the same way with the same rotation argument. These maps and the budget are `BuildingFacts.placeTemplate`.
+- **In the game** therefore finishes a few ticks after the function returns; the runtime's `run_function` answers when the first part has run, and the app says how long the rest takes.
+
+### A4. Facts: every name of every release, the block entity cases, the 1.12 named states (D8; CQ2, CQ3)
+
+- Both servers still upgrade 1.12.2 chunks (4,032 of 4,096 id and data pairs give a block, 1,581 distinct states) and chunks with no data version. One pair differs between the targets (the jukebox), which is why the tables are measured for each target.
+- `legacyBlocks` holds the id and data table and, beside it, the cases a block entity decides (bed colour, skull type and rotation, flower pot contents, banner base and patterns, note) and the old block entity ids (the 1.10 and the 1.11 forms) with their fields' new forms. An id above 255 (`Add`) is unknown and goes to D7's rule.
+- **`legacyNamedStates`** is new: every 1.12 named state (`log[axis=x,variant=birch]`) to the target's state, for Sponge v1 and for a Litematica file whose data version is missing or below 1451. Measured through a structure template stamped 1343, two-part blocks placed as both halves and wall-attached blocks with a wall behind them.
+- `renames` is measured by feeding **every name of every release at its own data version**, not only the names the target lacks, because a name can be given to another block later (`stone_slab` meant smooth stone until 1.14). Each entry carries the last data version at which the old name had the old meaning. Releases from 1.18 on go through a chunk stamped with the release's data version in the `{Name, Properties}` palette form (the 26.x form under an old data version is not fixed by the game); 1.13 to 1.17 through one template a release. The names come from mcmeta's per-release registries, fetched by the tool at run time and never vendored, and for 1.13 from the string constants of the flattening class in the target's own server jar.
+- `save` gains what A1 lists, both folder layouts for the three dimensions, and the data versions read: from **2844** (21w43a, the format's real start, which `@msm/interop` already uses; D4 and CL3 said 2860) up to the target's.
+- The game places a state whose property value the block does not have with the default value and only logs it. So every palette state of every source is checked against the target's block facts by MSM, and a bad one is listed in the review step with the reason `bad_state` (D7), never left to the game.
+
+### A5. Large files are read and written on typed arrays (D3, D10; CQ12)
+
+The plugin's tree reader (deepslate's NBT, then `structureTemplateFromSchem`) takes 10 to 13 s and up to 2.2 GB for a 500,000-block Sponge file and would pass the heap limit at D9's full box; its writer takes 9 to 24 s. A reader over the raw bytes takes 0.2 s and a few MB. So:
+
+- every large array (Sponge v1 to v3 `BlockData`, Litematica's `BlockStates`, the legacy `Blocks`, `Add` and `Data`, a chunk section's data) is decoded from the bytes into typed arrays, and the whole-building writers write varints and packed longs straight into a `Uint8Array`. deepslate's tree is used only for small compounds (palettes, block entities, entities, metadata), and copies go through the binary form (deepslate prints a long array as SNBT that cannot be read back);
+- **`CopiedBlocks.blocks` is an `Int32Array`** of `x, y, z, palette index` a block, air left out, so the worker hands it over without a copy. `CopiedBlocks` is declared in `@msm/plugin-structures/formats`; `@msm/interop`, which may not import a plugin, returns the same shape under its own name, and a type test in the app pins the two together;
+- the existing `.nbt` and `.schem` importers, which run in the renderer, keep the tree reader for small files; a file over 1 MB or larger than one piece goes to main's readers through the dialog.
+
+### A6. The worker, the lock and where each thing runs (D10, D11; CQ10, CQ12)
+
+- B1113's pattern is taken whole: one entry imported with `?nodeWorker` (no config line); the worker imports only pure code, never `electron` or a `platform/` module, held by a test; one worker a dialog session, one job at a time with a job id; **cancel is `terminate()`** and the next request makes a new worker; `resourceLimits.maxOldGenerationSizeMb` 1024, so a runaway file ends as a problem and not a crash; bytes in and typed arrays out through the transfer list; main checks every path first.
+- `isWorldOpen` never takes a lock and never trusts the file's presence (`session.lock` stays after the game closes). Linux: a POSIX write lock on the file's inode in `/proc/locks`. Windows: reading the file's three bytes fails with `EBUSY` or `EPERM` while the game holds it (verify at implementation and in the user's check list). macOS: no check exists yet, so the answer is "cannot tell" and **Straight into the save is not offered there**.
+- Bukkit-style server folders (`<name>_nether/DIM-1`, `<name>_the_end/DIM1`) were not measured; B1117 reads them from the documented layout and B1130 checks them on the Paper server `tools/run-paper-server` makes.
+
+### A7. Pictures: premultiplied alpha and EXIF orientation (D5, D6, D10; CQ13)
+
+- `nativeImage` is main's only (not in a worker); `toBitmap()` is BGRA with premultiplied alpha and honours `gAMA`. The worker turns pixels to RGBA and divides by alpha before sampling a colour; a texel with alpha below 8 has no colour and is skipped (the block takes the material's base colour, or its neighbours').
+- Textures are decoded one at a time with a yield between them (a 4096-pixel picture blocks main for 0.1 to 0.3 s); a texture over 4096 pixels a side is made smaller first.
+- `nativeImage` ignores a JPEG's EXIF orientation. **Photos are never decoded in main**: the photo route keeps them in the renderer, where the picture is decoded with its orientation applied (verify at implementation), for the helper's re-encode and for colour picking. Model textures are taken as stored, orientation ignored, as model viewers do (verify at implementation).
+- D5's 256 MB cap stands. Text formats (OBJ, text STL) are read into growable typed arrays, and the voxeliser walks the cells a triangle crosses, not its whole bounding box.
+
+### A8. The live view of a whole building: block colours from a mesher of our own, in main's worker (D2, D7, D11, D13; CQ15)
+
+Today's renderer (deepslate's `StructureRenderer`, behind the structure preview, the assembly view, Walk in it and Try it) took 120 s and 2.9 GB for 500,000 blocks. Two answers were open: a capped view, or a mesher of our own. A capped view shows a castle's gatehouse and outlines of the rest, which is not "everything visible live". A textured mesher in the renderer would cost 10 to 20 KB there, where the batch has none to spare. The decision:
+
+- **The building view** draws a whole building in **block colours** (D5's colour table: each block's average side and top colour, shaded by face). The mesh is built in main's worker by a mesher in `@msm/buildings` (`src/mesh/`): from a piece's typed-array blocks, only faces that touch air or a block that is not a full cube, same-coloured faces in a plane merged, blocks that are not full cubes drawn as their family's simple box. One set of buffers a piece, rebuilt only for an edited piece. The renderer gets typed arrays and only uploads and draws them: a small view (`copybuilding/view/`, a lazy chunk of at most 8 KB) used by the review step, the Building Studio and **Put it in my world**.
+- **Textures** stay where today's renderer is fast enough: each piece opens in the structure preview, and **Walk in it** and Try it's **One of my buildings** take the part around the origin (D2).
+- **Put it in my world's preview** is the same view: the land around the spot is read from the save (the building's box and 16 blocks around it, the top 48 blocks of each column) and drawn in block colours, with the building see-through in it and **Show what it replaces**. Try it gains no ghost.
+- Without Minecraft's files in the asset cache there is no colour table; the view then draws in greys and says "Colours need Minecraft's files".
+- **Budgets (B1119b, B1125, B1128):** the 500,000-block town meshed in at most 3 s in the worker; its first picture at most 5 s after the Studio opens; an edited piece redrawn within 300 ms; the mesh's buffers at most 160 MB and the renderer's working set at most 300 MB above its start, both at the limit; frame times are reported from the CI machine (SwiftShader) and not gated.
+
+### A9. D9's limits stand, with the numbers measured (D9, D14; CQ15)
+
+Reading (0.2 s), storing (31.6 MB for 500,000 blocks: 63 bytes a block, not 50), saving (1.0 s) and placing (3.1 to 4.7 s of server time, spread by A3) are fine at 500,000 blocks. Opening a project with such a building took 10.5 s against 3.7 to 5.1 s for a one-block project; A10 removes the larger part of the difference. Reserve B1136 (a compact block layout) stays a reserve.
+
+### A10. Render-time lowering must not encode every piece (a new brief, B1121b)
+
+About 3 s of opening B1113's town is the renderer lowering every structure template for its export-layer checks, building and gzipping each `.nbt` on the main thread. The fix is its own brief, **B1121b**, in `app/src/renderer/src/session/render-lowering.ts` (not `App.tsx`, which only calls it): a lowering known to be slow runs off the critical path, in idle slices, through the route that file already has for kinds that lower asynchronously, so the checks settle a little later and no task is long. No plugin API member is added for it. Bar: opening the town adds no task over 200 ms from render-time lowering, and the project opens within 4 s of the one-block baseline.
+
+### A11. `app.asar`: the share cut to 450 KB, and a question for the user (D14)
+
+`app.asar` is 32,410,604 bytes (30.9 MiB), not "about 29.9 MB": 95,252 bytes under the 31 MiB stop line the briefs keep, and 1,143,828 under `tools/check-size`'s 32 MiB budget. The batch's share is cut from 800 KB to **450 KB** (the worker chunk minified, the facts gzipped: the spike's whole worker was 45 KB). That still passes the stop line. The orchestrator does not raise a stop line by itself: **the user is asked** whether the budget may go to 34 MiB with the stop line at 33 (the cost is about 2 MB of download; nothing at run time). Until the answer: waves K1 and K2 run (packages that main does not import yet add nothing; B1115's facts take at most 90 KB), and B1123 does not start. If the answer is no, reserve **B1137** (a trim of `app.asar` of at least 400 KB, starting from ADR 0079 D4's reserve) runs before B1123.
+
+### A12. The AI prompt's budget is not raised (D6; CQ17)
+
+ADR 0125 D7's budget stays at 110,300 characters. The plan guidance (2,284 characters in the spike) does not go into the system prompt: it travels with the request MSM writes when the user presses **Read my photos** (`buildingPlanRequest()` in `@msm/ai`, pinned by a truth test like a topic), and the tool `propose_building_plan` is offered **only in that run**, appended after the catalogue as plugin tools are, in its lean form (about 7,300 characters; it would add 31 % to every run's tools otherwise). The system prompt gains one short paragraph (at most 450 characters: what Copy a building is and where it is), paid for by a trim of at least as many characters elsewhere, in the same brief. D6's "raise of the prompt budget" is withdrawn.
+
+### A13. The plan's schema and generator, after the twelve buildings (D6; CQ16, CQ18)
+
+- `floorHeight` goes up to **12** (a nave, a barn, a hall).
+- **`extras.sails`** (`length` 4 to 16, `face`) is added: without sails a windmill is a round tower.
+- **A `spire` roof shape** is added (a pyramid or cone two and a half times as tall as the footprint's shorter side, at most 24 blocks; it ignores `pitch`).
+- Generator rules: a mass standing on another cuts the lower roof flat under its floor (a pagoda's skirt roofs, a plant room, a lantern); the default overhang is 0 when the outline is under 5 blocks across.
+- **Walls come from every full building block** (D5's **Building blocks** list), preferring a block of a family with stairs and slabs when one is within a small colour distance (CIELAB distance 6; verify at implementation); **roofs come only from families with stairs and slabs**. Limited to stairs families, a lighthouse's red bands came out as acacia planks and white render as quartz.
+- The schema is built with `z.strictObject` throughout, so an unknown field is refused by the loop as the JSON Schema refuses it; a material with both a colour and a block is refused by the loop's check.
+- Said as limits, not added: tapering walls, arches, dormers, balconies and a gallery wider than its tower (CL13).
+- The editor's field order is CQ18's: size, floors, wall colour, roof (shape, colour, pitch), windows, doors, extras; the rest under **More options**.
+
+### A14. The twelve verdicts (CQ16)
+
+Judged by the orchestrator from both pictures of each plan in `docs/reference/spikes/b1114/results/pictures/`. The bar was ten of twelve.
+
+| # | Building | Verdict | Note |
+|---|---|---|---|
+| 1 | Gabled cottage | Recognisable | |
+| 2 | L-shaped farmhouse | Recognisable | Both wings gabled, the porch reads. |
+| 3 | Terrace of houses | Recognisable | Four fronts, chimneys on the party walls. |
+| 4 | Round tower, cone roof | Recognisable | The cone steps coarsely at 9 across. |
+| 5 | Church, nave and tower | Recognisable | The spire is a stepped cap; the `spire` shape is added for it. |
+| 6 | Flat-roofed modern box | Recognisable | |
+| 7 | Barn, gambrel roof | Recognisable | Reads as a barn by its colour and bulk; the gambrel's break is clear from the front only. |
+| 8 | Lighthouse | Recognisable | Banded tower and lantern; no gallery (CL13). |
+| 9 | Castle keep, battlements | Recognisable | |
+| 10 | Three-roof pagoda | Recognisable | |
+| 11 | Tall office block | Recognisable | |
+| 12 | Windmill's tower | **Not recognisable** without sails (a round tower) | With `sails` (12b): recognisable. |
+
+**Eleven of twelve as D6 stood; twelve of twelve with A13's `sails`.** The bar is met and the schema grows only by A13.
+
+### A15. Budgets (D14)
+
+- First paint: the ceiling stays as D14 says for now and is measured again after Rules on Paper's B1099 merges (expected near 5,605,000); the batch's shares do not change.
+- Renderer: the batch's 110 KB stands, with the building view's 8 KB inside B1125's 30 KB.
+- `app.asar`: A11.
+- Times: D14 as amended in place, with A8's and A10's bars.
+
+### A16. Formats in detail (D3; CQ1)
+
+Litematica writes `Version` 7 and `SubVersion` 1 on both targets; MSM writes that and reads versions 1 to 7. `BlockStates` is packed tightly at `max(2, ceil(log2(palette size)))` bits with entries **spanning longs**; a region's size may be negative on any axis and its blocks are indexed from its minimum corner (`y * sizeX * sizeZ + z * sizeX + x`); block entity positions are relative to the minimum corner, entity positions to the region's `Position` (verify at implementation against a file the mod saved; the spike had no client). Our own three-region file, converted and placed, matched the game block for block (3,276 of 3,276 on both targets). Vanilla structure files use `id`/`properties` palette keys from data version 5006 and `Name`/`Properties` below (ADR 0021's note).
+
+### The spikes' answers (CQ1 to CQ18, folded on 2026-12-09)
+
+| | Answer | Folded into |
+|---|---|---|
+| **CQ1** | Go. Litematica version 7, sub-version 1; the packing and corners of A16; a written file placed block for block on both targets. | A16 |
+| **CQ2** | Go: the legacy format stays. 4,032 of 4,096 pairs give a block on both servers; old block entity ids come out right; one pair differs between the targets. | A4 |
+| **CQ3** | Go with a change: every name of every release at its own data version, by two routes. Found: `grass_path`, `grass`, `chain`, 1.13's `sign`, `wall_sign` and the reused `stone_slab`. | A4 |
+| **CQ4** | Go. A written house with a chest, a sign, a bed, a bell, an item frame, an armour stand and a painting survives two restarts (1,152 of 1,152 blocks). | A1 |
+| **CQ5** | Go with a change: light removed from every section of the chunk and `isLightOn` 0; neighbours need nothing. | A1 |
+| **CQ6** | Go with a change: `Heightmaps` removed (stale ones are used if kept); the POI section marked `Valid` 0 or removed; villagers then claim the written bed and bell. | A1 |
+| **CQ7** | Go for the refusal: only `full` chunks at the target's data version. Part-made chunks of a noise world lose the write, and they are common. | A1 |
+| **CQ8** | Go with a change: no size limit; a place over land that is not loaded fails whole and silently in a function; `forceload add` in the same function works (256 chunks a command). | A2, A3 |
+| **CQ9** | Go with a change: a dense 48-cube 0.7 to 1.2 s; 220 pieces with 500,060 blocks 3.1 to 4.7 s in one function; spread over ticks. | A2, A3 |
+| **CQ10** | Go with a change: a POSIX write lock seen in `/proc/locks` on Linux; a failing read on Windows (from the code, to verify); nothing yet on macOS. | A6 |
+| **CQ11** | Go with a change: both folder layouts; chunks from data version 2844; 26.x converts an old world's folders on opening and the chunks keep their old data version. | A1, A4 |
+| **CQ12** | Go. `?nodeWorker` with no config line, from `app.asar`, started in 32 to 51 ms, cancelled by `terminate()` in 2 to 84 ms; 500,000 blocks in 0.2 s on typed arrays against 10 to 13 s and up to 2.2 GB on the tree. | A5, A6 |
+| **CQ13** | Go with changes: a 4096-pixel picture in 0.1 to 0.3 s on main's thread; BGRA, premultiplied, `gAMA` applied, EXIF orientation ignored; models up to 256 MB in 0.3 to 5 s; a 32-block voxelisation at most 0.5 s. | A7 |
+| **CQ14** | Our own cottage in eight files; fixtures written by the tests; CC0 models named with their pages (nothing downloaded); no CC0 schematic found or needed. | the briefs |
+| **CQ15** | The limits stand for reading, storing, saving and placing; not for the assembled view with today's renderer; 63 bytes a block; 3 s of opening is render-time lowering. | A8, A9, A10 |
+| **CQ16** | Eleven of twelve recognisable, twelve with `sails`. | A13, A14 |
+| **CQ17** | Schema 8,986 characters (lean 7,277), topic 2,284; a scripted call comes through unchanged; zod strips an unknown field unless strict. | A12, A13 |
+| **CQ18** | Most changed: wall colour, width and depth, roof colour, floors, window count. | A13 |
+
+### Limits added or changed
+
+- **CL3** (changed) Saves older than data version 2844 (the 1.18 snapshots' new layout) are not read; chunks from then on are, in either folder layout.
+- **CL4** (changed) **Straight into the save** only with the game closed, over land that is finished and was last saved by the target's version, chunk by chunk; not on macOS yet.
+- **CL9** (changed) At most D9's size and 1,000 pieces.
+- **CL11** A placed building does not clear the space inside its box: where it has no block, the world's block stays. Put it on open ground, or clear the space first. (A **Clear the space first** switch is a named follow-up with no brief id; the ids after B1137 belong to the world converter.)
+- **CL12** Placing in the game forceloads the building's chunks for a moment and then lets them go; a chunk a map keeps forceloaded itself must be forceloaded again afterwards.
+- **CL13** A plan has no tapering walls, arches, dormers, balconies or a gallery wider than its tower.
+- **CL14** A whole building is drawn in block colours; Minecraft's textures are shown a piece at a time, in Walk in it and in Try it.
+
+### To verify at implementation
+
+Windows's lock read (B1117, the user's check list); Litematica entity positions in negative-size regions against a mod-saved file (B1116, the user's check list); Bukkit-style folders on Paper (B1130); the marker and the removed forceload across scheduled parts (B1121, B1130); the renderer applying a photo's orientation (B1127); the wall colour distance (B1120); the transfer of large typed arrays from main to the renderer (B1123).
+
+## Limits (said in the guide; CL1 to CL10, as proposed; changed and added to by the amendment above)
 
 - **CL1** Photos give a building's shape, size, roof and colours roughly, not a copy: no ornaments, no inside, no exact windows. There is no photogrammetry and no 3D scan.
 - **CL2** MSM reads only the user's own files and saves. It does not fetch pictures, models or schematics from the web or any map service.
@@ -192,7 +357,7 @@ B1114 (the photo route):
 - Any schematic, world box, model or photo becomes ordinary structure templates and one small element, so every existing structure feature works on it, and the building plays in any world through one data pack function, with or without mods.
 - MSM writes into a user's save for the first time beyond `datapacks/`. That is guarded by the closed-game check, the target's data version, a backup that cannot be turned off, the saved covered blocks with **Take it back out**, and a writer checked on the game on every CI run.
 - The renderer stays near its stop line: the formats, voxeliser, plan generator and world I/O live in main, and the batch's renderer share is fixed.
-- The AI prompt budget rises once, by a line in ADR 0125 D7.
+- The AI prompt budget does not rise (A12).
 - DESIGN gains a section 23 at the close; section 13's Structures paragraph points to this ADR now.
 
 ## Vetoable defaults (for the user, at the close)
@@ -200,10 +365,14 @@ B1114 (the photo route):
 1. The feature lives inside MSM as **Copy a building**, not as a separate program.
 2. **In the game** is the default way to put a building into a world; **Straight into the save** is offered only when it is safe (D11).
 3. A world is always backed up before **Straight into the save**, and that backup cannot be switched off.
-4. Limits: 512 by 384 by 512 blocks and 500,000 blocks that are not air a copy, in pieces of 48 cubed (D9).
+4. Limits: 512 by 384 by 512 blocks, 500,000 blocks that are not air and 1,000 pieces a copy, in pieces of 32 cubed (D9, as amended).
 5. Out of worlds, mobs and dropped items are not copied; item frames, armour stands, paintings and chest contents are.
 6. A block the game lacks becomes the nearest block by D7's order, named in the review step.
 7. Models: hollow, 32 blocks on the longest side, **Building blocks**.
 8. Photos: read by the AI helper only when the user asks and has a key; otherwise the plan is made by hand.
 9. A building placed turned uses four functions (one a turn) rather than one function with a choice.
 10. Legacy ids and renames are measured on each target's game rather than taken from another tool's tables.
+11. A whole building is drawn in block colours; its pieces are drawn with Minecraft's textures one at a time (A8).
+12. A placed building does not clear the space inside its box (CL11).
+13. A plan's walls may be any full building block; only roofs are kept to the blocks that have stairs and slabs (A13).
+14. Where MSM cannot tell whether the game has a world open (macOS today), **Straight into the save** is not offered (A6).

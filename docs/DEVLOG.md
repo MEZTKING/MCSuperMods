@@ -17931,3 +17931,29 @@ Next:
 - B1102 writes format 2 and turns `paper-plugin.test.ts`'s two fixture ties green (they fail on this commit alone, as planned).
 - B1106 measures on a real server what MockBukkit cannot carry: `World.explode`, `Entity.heal`, `Entity.damage` with a type, `Player.addXp` below zero, `World.breakBlock` without drops, `Entity.raycast`, a title's text, a teleport to another dimension, a command's result number.
 - For the orchestrator: `engine-paper/CLAUDE.md` still says not to add Rhino; `engine-paper.yml`'s path filter lacks the profile, the Script API file and engine-mod's scripting helpers, which the new tests read by path; the profile file lacks the four extras and the member map lacks `Player.addXp`.
+## 2026-12-09 — orchestrator — Copy a building folded after wave K0
+
+**What**
+- Folded the three spikes (B1112, B1113, B1114) into ADR 0145 as "Amendment after the spikes (B1112 to B1114)": A1 to A16, the answers CQ1 to CQ18, the twelve verdicts, limits CL11 to CL14 and CL3, CL4, CL9 changed, vetoable defaults 11 to 14; the decisions' lines that changed are marked "as amended" in place.
+- Rewrote `docs/PLAN-copy-a-building.md` from section 3 on: the rules, the waves, the owner table and the briefs B1115 to B1131, with two new briefs, B1119b (the building mesher) and B1121b (render-time lowering off the critical path). Every brief runs on Fable (the user, 2026-12-09).
+- ROADMAP: K0 and the fold ticked, a fold line added. HANDOFF: a state line and one new question for the user.
+- Docs only; nothing built or run. The twelve verdicts were judged from both pictures of each plan.
+
+**Decisions**
+- **Straight into the save** is refused unless every touched chunk exists, is `full` and is at the target's data version; a write removes light from every section of the chunk, sets `isLightOn` 0, removes `Heightmaps` and marks the touched POI sections `Valid` 0. Not offered where MSM cannot tell that the game is closed (macOS today).
+- Pieces go from 48 to **32 cubed** (a dense 48-cube stalls the server for about a second and cannot be split across ticks; a 32-cube fits one part's budget), with at most 1,000 pieces a copy and a building's pieces folded in the element list.
+- Lowering forceloads a part's own chunks and places in parts of at most 50,000 template entries, one tick apart, with a marker entity carrying the spot across `schedule` (to verify on the game, B1121 and B1130).
+- Facts: every name of every release at its own data version, the block entity cases, a 1.12 named-state table for Sponge v1; the oldest data version read is 2844.
+- Large readers and writers work on typed arrays; `CopiedBlocks.blocks` is an `Int32Array`, block entities and entities binary NBT; the shape's text is in the plan's section 3.
+- B1113's worker pattern is taken whole.
+- `nativeImage`: the worker divides by alpha and skips nearly transparent texels; photos are never decoded in main (the renderer applies their orientation).
+- The live view of a whole building is drawn in block colours by a mesher of our own in main's worker (B1119b), shown by a small view in the renderer (inside B1125's 30 KB); textures a piece at a time. Chosen over a capped view (not "everything visible live") and over a textured mesher in the renderer (no room under the renderer's stop line). **Put it in my world**'s preview uses the same view; Try it gains no ghost. B1128's budget: first picture of the 500,000-block town within 5 s, an edited piece within 300 ms, at most 300 MB more working set.
+- The 3 s of render-time lowering is its own brief, B1121b, in `session/render-lowering.ts` (idle slices through the file's existing asynchronous route), not in `App.tsx`.
+- `app.asar`: the batch's share cut from 800 KB to 450 KB; that still passes the 31 MiB stop line, so the user is asked about the budget, and B1123 waits for the answer (or for reserve B1137, now a trim).
+- The photo route: `floorHeight` 12, `sails`, a `spire` roof, walls from every full building block, the lean tool schema offered only in a photo run, and **no raise of ADR 0125 D7's budget**: the guidance travels with the photo run's request, and the system prompt's one paragraph is paid for by a trim.
+- Verdicts: eleven of twelve recognisable as D6 stood (the windmill's tower is a round tower without sails), twelve with sails.
+- First paint: the batch's ceiling stays for now and is measured again after Rules on Paper's B1099.
+
+**Next**
+- Wave K1: B1115 (the dedicated server), B1116, B1117, B1118, B1121b. Then K2: B1119, B1119b, B1120, B1121, B1122 (Gradle).
+- The user's answer on `app.asar`'s limit before B1123.
