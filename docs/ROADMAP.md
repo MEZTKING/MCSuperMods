@@ -1470,9 +1470,9 @@ User's answers of 2026-12-09 ("do all the recommended"): Chunker, downloaded on 
 
 Inside MSM: **Convert a world** turns whole worlds Java to Bedrock and Bedrock to Java through Hive Games' Chunker (MIT, a command-line jar pinned by tag and SHA-256 in each target's facts, downloaded on first use, run with the user's Java), Java worlds forward through Minecraft's own upgrade (the target's server with `--forceUpgrade`) and backwards through Chunker, `.mcworld` in and out, and `.mcstructure` in Copy a building through block tables measured on each target. The source is backed up and never written; every run writes a plain-words report of what converted, became another block or was dropped. Bedrock facts live in `packages/targets`, paired with each Java target (plugin API 1.45.0, `ConversionFacts`); MSM reads Bedrock worlds (read-only LevelDB) for the report. `fixtures/world-converter-parity` converts worlds each way and back and pins the rates. Amulet (licence not confirmed) and GeyserMC's mappings (one Java version, one direction) are not used.
 
-- [ ] B1138 Spike: Chunker on MSM's targets (wave V0; high)
-- [ ] B1139 Spike: reading Bedrock in MSM (wave V0; high)
-- [ ] The orchestrator folds the spikes into ADR 0146 and the plan (before V1)
+- [x] B1138 Spike: Chunker on MSM's targets (wave V0; high)
+- [x] B1139 Spike: reading Bedrock in MSM (wave V0; high)
+- [x] The orchestrator folds the spikes into ADR 0146 and the plan (before V1)
 - [ ] B1140 Facts and plugin API 1.45.0 (wave V1; medium)
 - [ ] B1141 `@msm/interop` `bedrock/`: the reader and `.mcworld` (wave V1; high)
 - [ ] B1142 The runner: Chunker and the game's upgrade (wave V1; high)
@@ -1485,6 +1485,7 @@ Inside MSM: **Convert a world** turns whole worlds Java to Bedrock and Bedrock t
 - [ ] B1149 e2e, guide, search, changelog, the user's check list (wave V4; medium)
 - [ ] B1150 Close (wave V5; main session)
 - Reserves: B1151 entities Chunker leaves out, B1152 Bedrock Dedicated Server in CI, B1153 Java packs and mods to Bedrock add-ons, B1154 Java worlds older than 1.8.8, B1155 a box out of a Bedrock world in Copy a building.
+- **Folded on 2026-12-09** (ADR 0146 "Amendment after the spikes (B1138 and B1139)", A1 to A12, the answers WQ1 to WQ16, limits WL11 to WL21; the plan's briefs B1140 to B1150 rewritten; every brief on Fable). Chunker 1.21.0 is pinned (Java 26.3 and Bedrock 1.26.60, no 26.4 format): a 26.4 world is converted through 26.3 with its limits said first, not refused. Chunker carries blocks, biomes, block entities, the local player's inventory, maps' pictures, paintings and item frames; mobs and every other entity are lost in any run through it, a Java world going back a version included, and the dialog says so before a run. **B1140 takes plugin API 1.46.0** (not 1.45.0, which Copy a building's B1121 takes) and waits for B1121. The Bedrock reader is MSM's own (little-endian NBT and a read-only LevelDB reader); `.mcstructure`'s reader and writer live in `@msm/interop`; B1143 needs Gradle's slot for the server. `app.asar` share 500 KB (was 400), first paint under 5,620,000 bytes. No Bedrock Dedicated Server in CI (reserve B1152 is a script a person runs).
 
 ### Redstone follow-ups (queued 2026-12-08 on the user's word "do all the recommended"; after the Try it follow-ups)
 

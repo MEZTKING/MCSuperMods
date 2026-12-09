@@ -18202,3 +18202,33 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 - A dense 48-cube as the first slow element of a project is still lowered at once, one time (its kind is not known to be slow yet): seconds, not milliseconds. Remembering slow kinds across sessions would remove it; so would B1121's building kind never lowering a piece in the renderer.
 - Each check still lowers every quick element again (three to four times a project change). Keeping all synchronous results by element object would end that, at the cost of holding every lowered file in the renderer; not measured here.
 - `selected` is read from the UI store; if a later brief passes it from `App.tsx`, the option `RenderLoweringOptions.selected` is already there and `store/ui-store.ts` can leave `tsconfig.node.json` again.
+
+## 2026-12-09 — orchestrator — Convert a world folded after wave V0
+
+**What**
+- Folded the spikes B1138 (`docs/reference/spikes/b1138/`) and B1139 (`b1139/`) into [ADR 0146](adr/0146-convert-a-world.md) as "Amendment after the spikes (B1138 and B1139)": A1 to A12, the answers WQ1 to WQ16 in a table, limits WL2, WL7 and WL9 changed and WL11 to WL21 added, a "To verify at implementation" list, five more vetoable defaults. The Status line, D4's API version and D8's budget line are corrected in place; everything else is in the amendment, which wins where it differs.
+- Rewrote `docs/PLAN-world-converter.md` sections 3 to 5 (rules, waves, owners, the briefs B1140 to B1150), with rows W8 to W10 in section 1, the fold's decisions in section 2, two reserves reworded and the named follow-ups in section 7.
+- ROADMAP: B1138, B1139 and the fold ticked, a "Folded on" line. HANDOFF: a state line and item 49's additions.
+
+**Decisions**
+- **D2 stands:** Chunker 1.21.0 as a child process from the pinned release jar (commit `50aaf6d8`, 31,883,497 bytes, SHA-256 `63148e58...3dda6` measured on the asset).
+- **26.4 is not refused: it goes through 26.3 with its limits said first.** As a source, MSM prunes unfinished chunks in its copy and maps the 25 newer blocks to stand-ins; biome borders are approximate. As a result, Chunker writes 26.3 and the game upgrades it, re-making the biomes from the seed. Both targets pair with Bedrock 1.26.60.
+- **The dialog says what is lost before a run:** mobs and every entity but paintings and item frames, in any run through Chunker, Java to Java backwards included; one player; a map's zoom.
+- On a server world the dialog asks which player is "you"; MSM writes that into the copy.
+- `datapacks/` is copied on a Java to Java run only.
+- Unknown blocks: `customIdentifiers` off, a `-m` mapping in the output edition's words, a catch-all to a stand-in; to Bedrock in two runs (first to `JAVA_26_3` with Java-words rows), so B1142 does not wait for B1143's tables.
+- The child process: a fixed heap (2 GB up to 1 GB of world, 4 GB above with 8 GB of memory), `JAVA_TOOL_OPTIONS` and `_JAVA_OPTIONS` cleared, `*.chunker.json` removed from the copy, the output deleted on any end but exit 0, a still-working sign through the compaction, the redirect host allowed.
+- The report counts with a skipping NBT counter in `@msm/interop` (three palette spellings), every chunk up to 100,000 finished chunks a side, 100,000 positions above; the source is counted while Chunker runs.
+- The Bedrock reader is our own little-endian NBT (deepslate swaps the halves of longs) and our own read-only LevelDB reader with a "read a range" file call; heights found from the sub-chunks; `.mcworld` streamed with fflate.
+- `.mcstructure`: 26.3's table deflated and 26.4's as differences (cap 260 KB); a second measured table for the way back and a short hand list of block-entity kinds; Bedrock value types carried; a 62-pair biome id table in B1140's facts. **Its reader and writer move to `@msm/interop` `bedrock/`** (a built-in plugin may not import `@msm/interop`, and they need the little-endian NBT).
+- **Plugin API 1.46.0** for `ConversionFacts` (B1121 takes 1.45.0; the CHANGELOG is at 1.44.0 today). The handover facts (the status key, the biome storage, biomes re-made on opening) are `ConversionFacts.save`, for any feature that hands a world between the targets.
+- Budgets: `app.asar` share 500 KB (was 400) inside the 34 MB budget and 33 MB stop line; first paint shares unchanged (B1140 200, B1146 600), under 5,620,000 bytes at the close.
+- No Bedrock Dedicated Server in CI; reserve B1152 becomes a script a person runs.
+- Every brief on Fable.
+
+**Next**
+- Wave V1: launch B1141 and B1142 now (parallel, no Gradle, no shared file); launch B1140 when Copy a building's B1121 has merged. At V1's merge the orchestrator adds the `convert/index` export line to `packages/interop/src/index.ts`.
+- V2 after V1 and Copy a building's B1123: B1143 (Gradle's slot, downloads the jar), B1144, B1145.
+- The main session or the user reads the release page's digest for the jar once (cloud sessions are refused it).
+- Not done here: DESIGN.md is untouched (section 24 comes at the close, B1150); the two ROADMAP boxes and one fold box were ticked in place, the rest of ROADMAP and HANDOFF only added to.
+
