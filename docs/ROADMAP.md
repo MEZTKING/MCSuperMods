@@ -1513,7 +1513,7 @@ Design: [ADR 0147](adr/0147-try-it-follow-ups.md) (Proposed, folded after the sp
 - [x] Fold: ADR 0147 amended after the spikes (A1 to A20), the plan's briefs rewritten, first paint ceiling 5,622,230 bytes
 - [x] T1 B1158 facts and plugin API 1.47.0, B1159 software drawing, B1160 scaffold (merged 2026-12-09)
 - [x] T2 B1161 shapes, B1162 light engine, B1163 light drawn, B1164 sounds, B1165 screens (merged 2026-12-09)
-- [ ] T3 B1166 held and worn, B1167 mob life, B1168 goals, B1169 portals, B1170 From my world 2
+- [x] T3 B1166 held and worn, B1167 mob life, B1168 goals, B1169 portals, B1170 From my world 2 (merged and wired 2026-12-09, with the main session's wiring briefs B1165b and B1169b)
 - [ ] T4 B1171 pictures, B1172 trees, B1173 drawn, B1174 fixes, B1175 scenarios
 - [ ] T5 B1177 e2e and guide (B1176 not run: D18 a no-go, 30.7 ms median against 150 ms)
 - [ ] B1178 close
