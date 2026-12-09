@@ -82,7 +82,8 @@ import net.minecraft.world.scores.Scoreboard;
  * <p>One game a run, and one test of a game a batch: every game acts on every player ({@code @a}), so two games in one
  * world, or two tests of one game in one batch, would play each other's rounds. A game's second and third tests (Murder
  * mystery's story, each game's tick cost) are in test environments of their own ({@link #STORY}, {@link #COST}), which
- * run as batches of their own, one after the other. CI runs each test with its own game's jar and the
+ * run as batches of their own, one after the other; each game's first test is in {@link #GAMES}. All three environments
+ * turn off natural monster spawning (see {@link #GAMES}). CI runs each test with its own game's jar and the
  * filter {@code msm_parity_tests:sample_community_games_parity_test_<game>_*}, once on the content jar (the runtime
  * nested; the games need none of it) and once on the vanilla data pack as a mod of its own ({@code --no-runtime}): the
  * games are plain data pack files, so both runs expect the same. A test fails at once when its game is not loaded.
@@ -487,7 +488,9 @@ public final class SampleCommunityGamesParityTest {
 
     /**
      * A step that has {@code killer} land a killing blow on {@code victim} (a melee hit's damage source, K20), again each
-     * tick while the victim is still protected after joining or respawning.
+     * tick while the victim is still protected after joining or respawning. A victim already dead when the step starts
+     * fails the test at once: the blow would land on nobody and the step would pass with no death of the test's own (the
+     * Lifesteal flake of the 1.5.29 run, a creeper's kill, read as a wrong heart count later; {@link #GAMES}).
      */
     private static Step kill(GameTestHelper helper, StandIn killer, StandIn victim) {
         return kill(helper, () -> killer, () -> victim);
@@ -495,8 +498,14 @@ public final class SampleCommunityGamesParityTest {
 
     /** As {@link #kill(GameTestHelper, StandIn, StandIn)}, the players read when the step runs (roles dealt in the round). */
     private static Step kill(GameTestHelper helper, Supplier<StandIn> killer, Supplier<StandIn> victim) {
+        boolean[] started = {false};
         return within(helper, 100, "a killing blow", () -> {
             ServerPlayer target = victim.get().player();
+            if (!started[0]) {
+                started[0] = true;
+                helper.assertFalse(target.isDeadOrDying(),
+                        victim.get().name + " is already dead before the killing blow (a death the test did not make: see the server log)");
+            }
             ServerLevel level = (ServerLevel) target.level();
             target.hurtServer(level, level.damageSources().playerAttack(killer.get().player()), 1000.0f);
             return target.isDeadOrDying();
@@ -611,7 +620,7 @@ public final class SampleCommunityGamesParityTest {
      * 3 hearts and a most of 6, said in chat. Ben and Cat at one heart each are killed in turn: Amy is the last one with
      * hearts and wins; the round's end forgets the hearts (most health 20 again, no score) and the next round counts down.
      */
-    @GameTest(maxTicks = 1200)
+    @GameTest(environment = GAMES, maxTicks = 1200)
     public void lifestealAKillMovesAHeartAndAPlayerWithNoneIsKeptOutForATime(GameTestHelper helper) {
         Game game = LIFESTEAL;
         game.require(helper);
@@ -721,7 +730,7 @@ public final class SampleCommunityGamesParityTest {
      * second. The head start ends ("Go! Hunters can move.", speed back). The hunter kills the runner: the hunters win at
      * once, and after the ending everyone stays where they are with the round's tags gone.
      */
-    @GameTest(maxTicks = 1200)
+    @GameTest(environment = GAMES, maxTicks = 1200)
     public void manhuntTheCompassFollowsTheRunnerAndTheHuntEndsAtTheRunnersDeath(GameTestHelper helper) {
         Game game = MANHUNT;
         game.require(helper);
@@ -817,7 +826,7 @@ public final class SampleCommunityGamesParityTest {
      * ending everyone is back in the lobby in adventure mode and the islands are placed again: blue's bed stands, red's
      * bridge is gone and so are the generator's items.
      */
-    @GameTest(maxTicks = 1600)
+    @GameTest(environment = GAMES, maxTicks = 1600)
     public void bedWarsABrokenBedStopsRespawnsAndTheLastTeamWins(GameTestHelper helper) {
         Game game = BED_WARS;
         game.require(helper);
@@ -933,7 +942,7 @@ public final class SampleCommunityGamesParityTest {
      * is a spectator, Amy is the last one up and wins. After the ending both are back on the balcony, block drops are on
      * again, and the next round fills the hole Ben fell through.
      */
-    @GameTest(maxTicks = 1600)
+    @GameTest(environment = GAMES, maxTicks = 1600)
     public void spleefABrokenFloorDropsAPlayerOutAndTheLastOneWins(GameTestHelper helper) {
         Game game = SPLEEF;
         game.require(helper);
@@ -1028,11 +1037,23 @@ public final class SampleCommunityGamesParityTest {
     private static final Game BUILD_BATTLE = new Game("msm_sample_build_battle", "build_battle");
 
     /**
-     * A test environment of its own (no rules changed), so a second test of one game runs in a batch with no other test: a
-     * game acts on every player, so two tests of one game in one batch would play each other's rounds.
+     * The environment of each game's first test: the game rule {@code spawn_monsters} off. Three games (Lifesteal, Manhunt,
+     * UHC) leave natural monsters on, as a survival world has them, and their world setup sets normal difficulty, so a
+     * monster could spawn near a stand-in and kill it, a death the test did not make: Lifesteal's flake of the 1.5.29 release
+     * run on 26.4 ("ls_ben was blown up by Creeper" while Cat was kept out, so Ben lost a heart to the creeper, was dead when
+     * the test's next blow came and was never out). A test counts the deaths it makes, so none comes from elsewhere.
+     */
+    static final String GAMES = "msm_parity_tests:community_games";
+    /**
+     * A test environment of its own ({@code spawn_monsters} off, as {@link #GAMES}), so a second test of one game runs in a
+     * batch with no other test: a game acts on every player, so two tests of one game in one batch would play each other's
+     * rounds.
      */
     static final String STORY = "msm_parity_tests:community_games_story";
-    /** The tick cost tests' environment: a batch of its own, crowding off (16 stand-ins on one spot, K32, GL26). */
+    /**
+     * The tick cost tests' environment: a batch of its own, crowding off (16 stand-ins on one spot, K32, GL26) and
+     * {@code spawn_monsters} off, as {@link #GAMES}.
+     */
     static final String COST = "msm_parity_tests:community_games_cost";
 
     /** K19's bar: a whole game's tick takes less than this, in milliseconds; each cost is logged against it. */
@@ -1147,7 +1168,7 @@ public final class SampleCommunityGamesParityTest {
      * opens her island's chest and finds it filled, its loot table gone. Ben falls below the islands and dies there; with
      * one life he is out and Amy wins. After the ending both are back on the middle island and the islands are cleared.
      */
-    @GameTest(maxTicks = 1200)
+    @GameTest(environment = GAMES, maxTicks = 1200)
     public void skyBattlesIslandsArePlacedAndChestsRollWhenOpened(GameTestHelper helper) {
         Game game = SKY_BATTLES;
         game.require(helper);
@@ -1219,7 +1240,7 @@ public final class SampleCommunityGamesParityTest {
      * forward) the chest is emptied and given its loot table again and everyone is told. Amy kills Ben and wins, and the
      * {@code pvp} rule stays on after the round.
      */
-    @GameTest(maxTicks = 1200)
+    @GameTest(environment = GAMES, maxTicks = 1200)
     public void survivalGamesTheSafeStartStopsHitsAndTheChestsAreFilledAgain(GameTestHelper helper) {
         Game game = SURVIVAL_GAMES;
         game.require(helper);
@@ -1297,7 +1318,7 @@ public final class SampleCommunityGamesParityTest {
      * heart a block beyond a two-block buffer: Amy at 5 hearts with a full belly stays at 5 hearts for five seconds, and her
      * health score says so. Amy kills Ben and wins; the round's end turns natural healing back on.
      */
-    @GameTest(maxTicks = 1200)
+    @GameTest(environment = GAMES, maxTicks = 1200)
     public void uhcNoNaturalHealingInTheRound(GameTestHelper helper) {
         Game game = UHC;
         game.require(helper);
@@ -1354,7 +1375,7 @@ public final class SampleCommunityGamesParityTest {
      * Amy is the last one in and wins.
      * Back on the balcony the hole stays until the next round rebuilds the floors.
      */
-    @GameTest(maxTicks = 1600)
+    @GameTest(environment = GAMES, maxTicks = 1600)
     public void tntRunAStepRemovesTheBlockAndTheFloorsAreRebuilt(GameTestHelper helper) {
         Game game = TNT_RUN;
         game.require(helper);
@@ -1460,7 +1481,7 @@ public final class SampleCommunityGamesParityTest {
      * Amy reaches checkpoint 3 and the finish: everyone is told her time to the hundredth, it is her best time, and she wins
      * the round. In the next round she finishes slower, and her best time stays the first one.
      */
-    @GameTest(maxTicks = 2400)
+    @GameTest(environment = GAMES, maxTicks = 2400)
     public void parkourCheckpointsGoInOrderAndTheBestTimeIsKept(GameTestHelper helper) {
         Game game = PARKOUR;
         game.require(helper);
@@ -1561,7 +1582,7 @@ public final class SampleCommunityGamesParityTest {
      * (B753), again with no death
      * message. After the round the three rules are back as they were.
      */
-    @GameTest(maxTicks = 1200)
+    @GameTest(environment = GAMES, maxTicks = 1200)
     public void murderMysteryTheMurderersDeathByAnArrowEndsTheRoundQuietly(GameTestHelper helper) {
         Game game = MURDER_MYSTERY;
         game.require(helper);
@@ -1737,7 +1758,7 @@ public final class SampleCommunityGamesParityTest {
      * and seeks. That new seeker's arrow finds the other hider: every hider is found and the seekers win. In the next round
      * nobody is found before the time is up, and the hiders win.
      */
-    @GameTest(maxTicks = 2400)
+    @GameTest(environment = GAMES, maxTicks = 2400)
     public void hideAndSeekAHitOrAnArrowFindsAHiderAndTheRoundEndsBothWays(GameTestHelper helper) {
         Game game = HIDE_AND_SEEK;
         game.require(helper);
@@ -1833,7 +1854,7 @@ public final class SampleCommunityGamesParityTest {
      * votes (the builder's own vote is refused, {@code skip_own}) and the plot's builder gets the votes' sum. The most
      * points win the round. The next round clears the plots.
      */
-    @GameTest(maxTicks = 2400)
+    @GameTest(environment = GAMES, maxTicks = 2400)
     public void buildBattleBuildersStayOnTheirPlotsAndTheVotesAreAdded(GameTestHelper helper) {
         Game game = BUILD_BATTLE;
         game.require(helper);
@@ -2080,7 +2101,7 @@ public final class SampleCommunityGamesParityTest {
      * base but scores nothing while red's own flag is away. Red kills blue there: red's dropped flag is touched by red and
      * goes home at once, and the capture counts in the same tick; red's third capture wins the round for red.
      */
-    @GameTest(maxTicks = 1600)
+    @GameTest(environment = GAMES, maxTicks = 1600)
     public void captureTheFlagAFlagIsTakenDroppedSentHomeAndCapturedOnlyWithTheOwnFlagHome(GameTestHelper helper) {
         Game game = CAPTURE_THE_FLAG;
         game.require(helper);
@@ -2175,7 +2196,7 @@ public final class SampleCommunityGamesParityTest {
      * about five seconds, and blue none. Blue joins red on the hill: while both teams stand on it nobody scores for three
      * seconds. Blue walks off, and red's hundredth point wins the round.
      */
-    @GameTest(maxTicks = 1200)
+    @GameTest(environment = GAMES, maxTicks = 1200)
     public void kingOfTheHillTheOnlyTeamOnTheHillScoresAndAContestedHillScoresForNobody(GameTestHelper helper) {
         Game game = KING_OF_THE_HILL;
         game.require(helper);
@@ -2242,7 +2263,7 @@ public final class SampleCommunityGamesParityTest {
      * with the bow kit and Ben with the default sword kit, given again each round. Amy wins round 1, Ben round 2 and Amy
      * round 3: each round's win is counted and said, Amy wins the match 2 to 1, and everyone goes back to the lobby.
      */
-    @GameTest(maxTicks = 2400)
+    @GameTest(environment = GAMES, maxTicks = 2400)
     public void duelsABestOfThreeIsWonTwoToOneWithAChosenKitAndTheDefaultKit(GameTestHelper helper) {
         Game game = DUELS;
         game.require(helper);
@@ -2330,7 +2351,7 @@ public final class SampleCommunityGamesParityTest {
      * Ben sells 10 iron ore by walking onto the sell pad: 80. Amy's rank-up is refused below 250, then bought; at rank B
      * she may stand on Mine B, where Ben is still moved off.
      */
-    @GameTest(maxTicks = 1600)
+    @GameTest(environment = GAMES, maxTicks = 1600)
     public void prisonAMineRefillsAfterMovingPlayersOutSalesAndARankUpOpenTheNextMine(GameTestHelper helper) {
         Game game = PRISON;
         game.require(helper);
@@ -2448,7 +2469,7 @@ public final class SampleCommunityGamesParityTest {
      * leaves and Cat joins: Cat gets island 3, the next free place. Ben comes back: no new island is placed for him, his
      * island is still 2, {@code /trigger <ns>.msm_home} takes him to it, and after a death he respawns on it.
      */
-    @GameTest(maxTicks = 1200)
+    @GameTest(environment = GAMES, maxTicks = 1200)
     public void skyblockAnIslandEachOnTheGridAndTheSameIslandAfterLeavingAndJoining(GameTestHelper helper) {
         Game game = SKYBLOCK;
         game.require(helper);
@@ -2533,7 +2554,7 @@ public final class SampleCommunityGamesParityTest {
      * the phase's hundredth break next, the block broken once more brings the second phase (Underground), said in chat,
      * and a block of its own list.
      */
-    @GameTest(maxTicks = 800)
+    @GameTest(environment = GAMES, maxTicks = 800)
     public void oneBlockTheMagicBlockComesBackAndItsPhasesTurn(GameTestHelper helper) {
         Game game = ONE_BLOCK;
         game.require(helper);
@@ -2600,7 +2621,7 @@ public final class SampleCommunityGamesParityTest {
      * round plays while King of the hill and Duels stay held (not chosen, neither counting down nor playing). Ben falls
      * out and Amy wins; after the round everyone is back on the hall, Spleef is held again and nothing is chosen.
      */
-    @GameTest(maxTicks = 1600)
+    @GameTest(environment = GAMES, maxTicks = 1600)
     public void gameNightAGameChosenByItsPadPlaysWhileTheOthersAreHeldAndEveryoneComesBack(GameTestHelper helper) {
         Game game = NIGHT_SPLEEF;
         game.require(helper);
@@ -2666,7 +2687,7 @@ public final class SampleCommunityGamesParityTest {
      * 48 blocks east as its lobby's building and both are sent there. Its round plays with Spleef and Duels held; red's
      * hundredth point wins, everyone comes back to the hall and has the menu again.
      */
-    @GameTest(maxTicks = 1600)
+    @GameTest(environment = GAMES, maxTicks = 1600)
     public void menuNightASecondGameIsChosenByTheMenuAndEveryoneComesBack(GameTestHelper helper) {
         Game game = NIGHT_HILL;
         game.require(helper);

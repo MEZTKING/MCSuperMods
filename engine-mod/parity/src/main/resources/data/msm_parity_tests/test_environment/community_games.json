@@ -1,0 +1,6 @@
+{
+  "rules": {
+    "minecraft:spawn_monsters": false
+  },
+  "type": "minecraft:game_rules"
+}

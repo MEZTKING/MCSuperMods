@@ -19178,3 +19178,17 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Next**
 - The workflow has not run on GitHub yet (not pushed): its first runs give Java 17 and the CI machine's times; the close needs it green twice there.
 - The larger world for the heap rule (the size at which 2 GB fails) is not done: a pre-generated world of 1 GB or more would add several minutes; a `workflow_dispatch`-only job is the cheap way.
+
+## 2026-12-09 — executor — ls Lifesteal flake
+
+**What**
+- Root cause of `lifestealAKillMovesAHeartAndAPlayerWithNoneIsKeptOutForATime` failing on 26.4 in the 1.5.29 release run ("ben is not out at zero hearts on tick 142"): not the lowering and not the stand-ins' loading. The CI server log shows `ls_ben was blown up by Creeper` while Cat was kept out, between Ben's respawn and the test setting his hearts to 1. Lifesteal's world setup sets normal difficulty and, like a survival world, leaves `spawn_monsters` on (as Manhunt and UHC do; the other sixteen games turn it off), so a natural creeper could reach a stand-in. Ben's `died` took a heart for that death (9 to 8), the test then set 1, and `kill` found Ben already dead: `hurtServer` did nothing, `isDeadOrDying()` was true, the step passed with no death, so Ben was never out. A creeper summoned at Ben at that step gives the same failure on the same tick (142) every time.
+- `SampleCommunityGamesParityTest`: each game's first test moves to a new environment `msm_parity_tests:community_games` (`spawn_monsters` off); `community_games_story` and `community_games_cost` turn it off too. `kill` fails at once, with that said, when the victim is already dead before the blow. `fixtures/sample-community-games/README.md` says so.
+- Verified (this machine, 4 cores): all 40 community games tests green on the 26.4 content jar (each game alone, as CI runs them); Lifesteal's two tests green 11 times on the 26.4 content jar (10 of them beside three busy loops), once on the 26.4 data pack, three times on the 26.3 content jar and once on the 26.3 data pack. Before the fix the test had passed 9 times here too (5 beside four busy loops): the flake needs a monster to reach a stand-in. `pnpm lint` clean.
+
+**Decisions**
+- Fixed in the test, not the games: natural monsters belong in Lifesteal, Manhunt and UHC. A test counts the deaths it makes, so its environment keeps out the ones it does not.
+- Where the creeper spawned is not pinned down: on this machine no monster appeared near the stand-ins in 26,000 ticks of the same world in daylight; the CI run's weather and the machine's load are the likely difference.
+
+**Next**
+- None for this flake. The `Failed to deliver packet` warnings in that log are sixteen system chat lines, one for each of the tick cost test's stand-ins as they close, before Lifesteal's test starts; unrelated to it.
