@@ -18,19 +18,22 @@ describe('redstone engine determinism', () => {
     target = (await builtInTargets())[0] as Target;
   });
 
-  it('gives the same trace twice and at another place', () => {
-    const facts = target.redstone as RedstoneFacts;
-    const key = target.id.slice(3);
-    for (const one of loadSpikeCases()) {
-      if (one.targets[key] === undefined) continue;
+  // One test a case: the whole set played three times in one test outran the time limit on a
+  // loaded machine (B1167's merge), though every case alone takes a few milliseconds.
+  it.each(loadSpikeCases().map((one) => [one.name, one] as const))(
+    'gives the same trace twice and at another place: %s',
+    (_name, one) => {
+      const facts = target.redstone as RedstoneFacts;
+      const key = target.id.slice(3);
+      if (one.targets[key] === undefined) return;
       const first = playCase(one, key, facts);
       const again = playCase(one, key, facts);
       expect(again.trace, one.name).toBe(first.trace);
       const moved = playCase(one, key, facts, { shift: { x: 3, y: 2, z: 5 } });
       expect(moved.trace, one.name).toBe(first.trace);
       expect(moved.mismatches.length === 0, one.name).toBe(first.mismatches.length === 0);
-    }
-  });
+    },
+  );
 
   it('plays the matched cases turned a quarter the same', () => {
     const facts = target.redstone as RedstoneFacts;

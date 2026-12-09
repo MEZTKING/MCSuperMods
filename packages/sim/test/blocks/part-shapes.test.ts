@@ -274,19 +274,30 @@ describe('vanilla redstone part shapes', () => {
     }
   });
 
-  it("keeps B910's own boxes for an area without facts, agreeing with the sweep where it was wrong", () => {
-    for (const target of targets) {
-      const without = source(target.redstone);
-      const withFacts = measured(target);
-      for (const id of ['piston_head', 'lever', 'hopper', 'bell']) {
+  // One test a block, the differences gathered and checked once: one test of every state of all
+  // four blocks on both targets, each with its own expect, outran the time limit under load.
+  it.each(['piston_head', 'lever', 'hopper', 'bell'])(
+    "keeps B910's own boxes for an area without facts, agreeing with the sweep where it was wrong: %s",
+    (id) => {
+      const differ: string[] = [];
+      for (const target of targets) {
+        const without = source(target.redstone);
+        const withFacts = measured(target);
         for (const state of everyState(target.facts, id)) {
-          const name = `${target.id} ${id} ${JSON.stringify(state.properties)}`;
-          expect(filled(without.catalogue.outline(state)), name).toBe(
-            filled(withFacts.catalogue.outline(state)),
-          );
+          if (
+            filled(without.catalogue.outline(state)) !== filled(withFacts.catalogue.outline(state))
+          ) {
+            differ.push(`${target.id} ${id} ${JSON.stringify(state.properties)}`);
+          }
         }
       }
-      // Without the facts a shelf is a whole block, as before.
+      expect(differ).toEqual([]);
+    },
+  );
+
+  it('keeps a shelf a whole block without the facts, as before', () => {
+    for (const target of targets) {
+      const without = source(target.redstone);
       expect(
         px(without.catalogue.collision({ name: 'minecraft:oak_shelf', properties: {} })),
       ).toEqual([[0, 0, 0, 16, 16, 16]]);
