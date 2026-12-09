@@ -4,7 +4,9 @@
  * or a `<textarea>` when Monaco is disabled. Edits are debounced and reported as one `/lines`
  * change per pause, coalesced into one undo step while typing (`script-source`). Under the
  * editor: the session's problems for the script (line problems as buttons that move the caret
- * there) and an "Events and handlers" summary found textually.
+ * there) and an "Events and handlers" summary found textually. Under More options, for a
+ * Minecraft with a Paper version: whether the script runs on a Paper server (B1109, ADR 0144
+ * A8; `PaperScriptLine`, loaded on demand).
  *
  * @packageDocumentation
  */
@@ -21,12 +23,16 @@ import type {
   ScriptProblem,
   ScriptSourceEditorProps,
 } from '../../components/script-editor/types';
+import { InMore } from '../../components/ui/MoreOptions';
 import type { StudioProps } from '../types';
 import { useScriptStudioHost } from './host';
 import { scriptLinesOf, summariseScript } from './script-model';
 
 /** Monaco and the TypeScript language load on demand. */
 const MonacoScriptEditor = lazy(() => import('../../components/script-editor/MonacoScriptEditor'));
+
+/** "On a Paper server: …", with the check behind it, on demand. */
+const PaperScriptLine = lazy(() => import('./PaperScriptLine'));
 
 /** Pause after the last keystroke before the edit is reported. */
 export const SCRIPT_EDIT_DEBOUNCE_MS = 150;
@@ -213,6 +219,18 @@ function ScriptEditorView(props: ScriptEditorViewProps) {
           </ul>
         )}
       </section>
+      {props.target.paper !== undefined && (
+        <InMore fallbackKey="script-studio">
+          <Suspense fallback={null}>
+            <PaperScriptLine
+              project={props.project}
+              id={element.id}
+              source={draft}
+              typings={typings}
+            />
+          </Suspense>
+        </InMore>
+      )}
     </section>
   );
 }

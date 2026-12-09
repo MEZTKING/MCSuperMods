@@ -9,7 +9,11 @@
  * - `check`: a `ts.Program` over a virtual host holding the script, the generated
  *   `msm-runtime.d.ts` and the lib set Rhino implements (`noLib`, so nothing else is visible).
  *   Syntax diagnostics are errors, semantic ones warnings. Lib source files are parsed once;
- *   the typings are parsed once per distinct text.
+ *   the typings are parsed once per distinct text, and the last few texts are kept.
+ * - The engine's list of typings has one more file, `msm-runtime-paper.d.ts`: the part of the
+ *   API a Paper server has (ADR 0144 A8, B1109; generated and pinned by
+ *   `@msm/plugin-scripting`'s `paper-typings` test). `check` with `PAPER_TYPINGS_REQUEST` as its
+ *   `typings` checks the script against it, in turn with the live check.
  *
  * @packageDocumentation
  */
@@ -31,6 +35,9 @@ import libEs2016ArrayInclude from 'typescript/lib/lib.es2016.array.include.d.ts?
 import libEs2017Object from 'typescript/lib/lib.es2017.object.d.ts?raw';
 import libEs2017String from 'typescript/lib/lib.es2017.string.d.ts?raw';
 import libEs2018Regexp from 'typescript/lib/lib.es2018.regexp.d.ts?raw';
+// The Paper typings are the scripting plugin's generated file, bundled as text like the libs.
+import paperTypings from '../../../../packages/plugins/scripting/api/msm-runtime-paper.d.ts?raw';
+import { PAPER_TYPINGS_REQUEST } from '../../shared/paper-typings';
 import type { ScriptDiagnostic, ScriptTranspileOutcome } from '../../shared/platform';
 
 /**
@@ -82,6 +89,13 @@ export const CHECK_OPTIONS: ts.CompilerOptions = Object.freeze({
 
 const LIB_DIR = '/lib/';
 const TYPINGS_FILE = '/types/msm-runtime.d.ts';
+
+/** The text of `msm-runtime-paper.d.ts`, what {@link PAPER_TYPINGS_REQUEST} stands for. */
+export const PAPER_TYPINGS: string = paperTypings.replaceAll('\r\n', '\n');
+
+/** How many parsed typings texts the engine keeps (the full typings, the Paper ones, a spare). */
+export const TYPINGS_KEPT = 3;
+
 const SCRIPT_DIR = '/scripts/';
 
 /** The engine `scripting.ts` loads. */
@@ -156,7 +170,8 @@ export function toScriptDiagnostic(
 /** Creates the engine. Lib files are parsed on the first check and kept. */
 export function createScriptingEngine(): ScriptingEngine {
   let libFiles: Map<string, ts.SourceFile> | null = null;
-  let typingsFile: { text: string; file: ts.SourceFile } | null = null;
+  // Most recently used last.
+  const typingsFiles: { text: string; file: ts.SourceFile }[] = [];
 
   const libs = (): Map<string, ts.SourceFile> => {
     if (libFiles === null) {
@@ -171,13 +186,14 @@ export function createScriptingEngine(): ScriptingEngine {
   };
 
   const typingsFor = (text: string): ts.SourceFile => {
-    if (typingsFile === null || typingsFile.text !== text) {
-      typingsFile = {
-        text,
-        file: ts.createSourceFile(TYPINGS_FILE, text, ts.ScriptTarget.ES2018, false),
-      };
-    }
-    return typingsFile.file;
+    const at = typingsFiles.findIndex((entry) => entry.text === text);
+    const entry =
+      at === -1
+        ? { text, file: ts.createSourceFile(TYPINGS_FILE, text, ts.ScriptTarget.ES2018, false) }
+        : (typingsFiles.splice(at, 1)[0] as (typeof typingsFiles)[number]);
+    typingsFiles.push(entry);
+    if (typingsFiles.length > TYPINGS_KEPT) typingsFiles.shift();
+    return entry.file;
   };
 
   return {
@@ -205,7 +221,11 @@ export function createScriptingEngine(): ScriptingEngine {
       const fileName = scriptFileName(name);
       const script = ts.createSourceFile(fileName, source, ts.ScriptTarget.ES2018, true);
       const files = new Map<string, ts.SourceFile>(libs());
-      files.set(TYPINGS_FILE, typingsFor(typings));
+      // The Paper typings are asked for by name; anything else is the typings' own text.
+      files.set(
+        TYPINGS_FILE,
+        typingsFor(typings === PAPER_TYPINGS_REQUEST ? PAPER_TYPINGS : typings),
+      );
       files.set(fileName, script);
       const host: ts.CompilerHost = {
         getSourceFile: (path) => files.get(path),

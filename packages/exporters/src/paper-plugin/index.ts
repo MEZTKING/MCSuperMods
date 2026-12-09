@@ -2,9 +2,10 @@
  * The `paper-plugin` exporter (ADR 0134 D2, B786; Rules by ADR 0144, B1102): one self-contained
  * Paper plugin jar a server owner drops into `plugins/`, built by pure TypeScript from the
  * prebuilt Paper runtime (`msm_paper`, `engine-paper/`), the mod's data pack with the Rules'
- * no-mod overlay applied, its commands, the Rules' Paper scripts (transpiled, with the script
- * engine Rhino beside them only then), the games' Paper settings and a written
- * `paper-plugin.yml`. Nothing is compiled on the user's machine.
+ * no-mod overlay applied, its commands, the Rules' Paper scripts and the project's own scripts
+ * that name only what the Paper host has (ADR 0144 A8, B1109; transpiled, with the script engine
+ * Rhino beside them only then), the games' Paper settings and a written `paper-plugin.yml`.
+ * Nothing is compiled on the user's machine.
  *
  * This is the package entry `@msm/exporters/paper-plugin`, loaded by `import()` only: it is never
  * re-exported from `src/index.ts`, which the app's first paint reaches (ADR 0134,
@@ -41,7 +42,7 @@ import type { ModOnlyIds } from '../vanilla-packs/mod-only';
 import { comparePaths } from '../zip';
 import { PAPER_INDEX_PATH, PAPER_PACK_FOLDER, paperIndexJson, paperNamespaces } from './index-json';
 import { PAPER_PLUGIN_YML, paperPluginYml } from './plugin-yml';
-import { checkPaperPlugin, type PaperCheck } from './refusals';
+import { checkPaperPlugin, checkPaperScripts, type PaperCheck } from './refusals';
 
 export {
   PAPER_INDEX_FORMAT,
@@ -60,6 +61,7 @@ export {
 } from './plugin-yml';
 export {
   checkPaperPlugin,
+  checkPaperScripts,
   FABRIC_MOD_JSON_PATH,
   fabricOnlyMessage,
   PAPER_COMMAND_EVENT_ACTIONS,
@@ -70,6 +72,11 @@ export {
   type PaperCommandRuns,
   type PaperRule,
   PLAIN_ARGUMENT_TYPES,
+  paperOwnScripts,
+  paperScriptNeedsModMessage,
+  paperScriptNeedsModSentence,
+  paperScriptRequires,
+  paperScriptVerdicts,
 } from './refusals';
 
 /** The exporter's id. */
@@ -128,11 +135,21 @@ export interface PaperPluginOptions {
   /**
    * Transpiles one script to the ES5 JavaScript the runtime's Rhino runs, as for the Fabric
    * content jar (ADR 0031 D5). Called once per carried script, in path order; `name` is the
-   * script's TypeScript path as the Fabric jar has it (`msm/<ns>/script/rules/<book path>.ts`).
+   * script's TypeScript path as the Fabric jar has it (`msm/<ns>/script/rules/<book path>.ts`
+   * for a rule book, `msm/<ns>/script/<path>.ts` for a script of the project's own).
    * Without it, a project with a script to carry reports `export.transpiler-missing` and
    * writes nothing.
    */
   transpileScript?: (source: string, name: string) => Promise<ScriptTranspileResult>;
+  /**
+   * Checks one script of the project's own against the Paper typings (ADR 0144 A8, B1109):
+   * `path` is its TypeScript path (`msm/<ns>/script/<path>.ts`) and `source` its text; the
+   * answer names the Script API globals, members and events it uses that a Paper server does
+   * not have, in source order, and is empty for a script that may be carried. Called once per
+   * such script, in path order, before anything else. Without it (and for a script whose check
+   * throws) every script of the project's own is refused as before B1109.
+   */
+  checkPaperScript?: (path: string, source: string) => Promise<string[]>;
   /**
    * The project's mod-only ids, as the host computes them for the vanilla data pack
    * (`modOnlyIdsOf`): data pack files naming one are refused (ADR 0134 D4).
@@ -275,7 +292,7 @@ async function transpilePaperScripts(
     problems.report({
       severity: 'error',
       code: ExportProblemCodes.transpilerMissing,
-      message: `The project has ${check.scriptSources.length} rule script(s) for the Paper server, but this host cannot transpile scripts, so no Paper plugin was built.`,
+      message: `The project has ${check.scriptSources.length} script(s) for the Paper server, but this host cannot transpile scripts, so no Paper plugin was built.`,
     });
     return undefined;
   }
@@ -321,9 +338,11 @@ async function transpilePaperScripts(
  *
  * - Without `Target.paper`: `export.no-paper-target`, nothing written.
  * - Anything only MSM's Fabric mod can carry ({@link checkPaperPlugin}): one
- *   `export.paper.fabric-only` error per element, nothing written.
+ *   `export.paper.fabric-only` error per element, nothing written. A script of the project's
+ *   own is among them unless `checkPaperScript` finds it names only what a Paper server has
+ *   (ADR 0144 A8); its refusal then names the first thing it uses beyond that.
  * - Without the runtime's bytes: `export.paper.runtime-missing`, nothing written.
- * - With a rule script to carry (ADR 0144 D7): without `transpileScript`,
+ * - With a script to carry (ADR 0144 D7): without `transpileScript`,
  *   `export.transpiler-missing`; without Rhino's bytes, `export.paper.rhino-missing`; a script
  *   that does not transpile stops the export with its problems. Nothing written.
  * - Warnings, and the export goes ahead: `export.paper.rule-needs-mod` (one a rule left out),
@@ -334,12 +353,13 @@ async function transpilePaperScripts(
  * files), the data pack under `msm_pack/` with the Rules' no-mod overlay applied and a
  * `pack.mcmeta` (synthesised from the target's data pack format when the project has none),
  * `msm/paper/index.json` (format 2), the games' `msm/<ns>/paper/` files, the Rules' Paper
- * scripts as `msm/<ns>/script/rules/<book path>.js` and, only with one, Rhino's entries as the
- * staged jar has them, `paper-plugin.yml`, `LICENSE-MSM.txt` and `msm.export.json` last. The
- * books' sidecars and Fabric's own rule scripts are never in the jar.
+ * scripts as `msm/<ns>/script/rules/<book path>.js`, the project's own scripts that passed as
+ * `msm/<ns>/script/<path>.js` and, only with a script, Rhino's entries as the staged jar has
+ * them, `paper-plugin.yml`, `LICENSE-MSM.txt` and `msm.export.json` last. The books' sidecars
+ * and Fabric's own rule scripts are never in the jar.
  *
- * @param options - Where the runtime and Rhino jars come from, the script transpiler, and the
- *   host's mod-only ids.
+ * @param options - Where the runtime and Rhino jars come from, the script transpiler, the
+ *   check of the project's own scripts, and the host's mod-only ids.
  */
 export function createPaperPluginExporter(options: PaperPluginOptions = {}): Exporter {
   return {
@@ -353,6 +373,10 @@ export function createPaperPluginExporter(options: PaperPluginOptions = {}): Exp
         target: input.target,
         ...(options.modOnly === undefined ? {} : { modOnly: options.modOnly }),
         ...(options.elementOf === undefined ? {} : { elementOf: options.elementOf }),
+        // ADR 0144 A8: the project's own scripts, checked against the Paper typings first.
+        ...(options.checkPaperScript === undefined || paper === undefined
+          ? {}
+          : { scriptChecks: await checkPaperScripts(input.files, options.checkPaperScript) }),
       });
       for (const problem of check.problems) input.problems.report(problem);
       if (!check.ok || paper === undefined) return;
@@ -381,7 +405,7 @@ export function createPaperPluginExporter(options: PaperPluginOptions = {}): Exp
           input.problems.report({
             severity: 'error',
             code: ExportProblemCodes.paperRhinoMissing,
-            message: `The Paper plugin cannot be built: your rules need a script engine on the server, and ${rhino.reason}. Install a copy of MCSuperMods that includes it.`,
+            message: `The Paper plugin cannot be built: your rules or scripts need a script engine on the server, and ${rhino.reason}. Install a copy of MCSuperMods that includes it.`,
           });
           return;
         }

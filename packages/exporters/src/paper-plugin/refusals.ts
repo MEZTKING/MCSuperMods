@@ -6,15 +6,18 @@
  * - **Carried:** every data pack file (under `msm_pack/`) with the Rules' no-mod overlay applied
  *   (`applyNoModRules`, ADR 0144 A2: rules made only of commands play from the pack's own
  *   functions), the Rules' Paper scripts (transpiled by the exporter, run by the Paper runtime's
- *   script host), the mod's `msm:command`s (as commands of the Paper runtime: one that runs a
- *   function, one whose event holds only the actions of ADR 0144 D5, and the Rules signal
- *   command while a carried function still sends a signal) and the games' Paper settings
- *   (`isPaperOnlyFile`, ADR 0134 D10).
+ *   script host), a script of the project's own that names only what the Paper host has (ADR
+ *   0144 A8: the host's `checkPaperScript` found nothing beyond the Paper typings, and every
+ *   script it `require`s is carried too), the mod's `msm:command`s (as commands of the Paper
+ *   runtime: one that runs a function, one whose event holds only the actions of ADR 0144 D5,
+ *   and the Rules signal command while a carried function still sends a signal) and the games'
+ *   Paper settings (`isPaperOnlyFile`, ADR 0134 D10).
  * - **Refused** (`export.paper.fabric-only`, one error per element, nothing written): every other
- *   `msm`-layer file (blocks, items, mobs, fluids, particles, vehicles, keys, the screen,
- *   hand-written scripts and every other runtime definition), a command whose event holds
- *   another action or that needs a script of its own, and every data pack file that names a
- *   mod-only id, by the vanilla pack safety rule of `vanilla-packs/mod-only.ts` (reused, with
+ *   `msm`-layer file (blocks, items, mobs, fluids, particles, vehicles, keys, the screen and
+ *   every other runtime definition), a script of the project's own that was not checked or that
+ *   names something beyond the Paper typings (by the first such name), a command whose event
+ *   holds another action or that needs a script of its own, and every data pack file that names
+ *   a mod-only id, by the vanilla pack safety rule of `vanilla-packs/mod-only.ts` (reused, with
  *   the project's command literals taken out: the Paper runtime registers them).
  * - **Left out with a warning:** a rule that cannot run on a Paper server
  *   (`export.paper.rule-needs-mod`, one a rule, ADR 0144 A5), resource pack files
@@ -35,6 +38,7 @@ import type {
   ResourceLocation,
   Target,
 } from '@msm/plugin-api';
+import { outputFileBytes } from '../contents';
 import { ExportProblemCodes } from '../problem-codes';
 import { applyNoModRules, paperScriptTarget } from '../rules-overlay';
 import {
@@ -57,6 +61,9 @@ const SIGNAL_COMMAND_PATH = 'msm_signal';
 
 /** Fabric's generated rule scripts, `msm/<ns>/script/rules/<book path>.ts` (ADR 0082 D3). */
 const RULES_SCRIPT = /^msm\/([^/]+)\/script\/rules\/(.+)$/;
+
+/** Any script file of the `msm` layer, `msm/<ns>/script/<path>.ts`. */
+const SCRIPT_FILE = /^msm\/([^/]+)\/script\/(.+)\.ts$/;
 
 /**
  * The format actions a project command's event may hold on a Paper server (ADR 0144 D5): the
@@ -199,6 +206,13 @@ export interface PaperCheckInput {
   modOnly?: ModOnlyIds;
   /** The element that made a file, if known, so each refusal names its element. */
   elementOf?: (path: string) => ResourceLocation | undefined;
+  /**
+   * What each script of the project's own names beyond the Paper typings (ADR 0144 A8), by its
+   * path `msm/<ns>/script/<path>.ts`: the host's `checkPaperScript` answers, gathered by
+   * {@link checkPaperScripts}. A script with an empty list is carried; one with names is refused
+   * by the first; one without an entry (and every one without this map) is refused as before.
+   */
+  scriptChecks?: ReadonlyMap<string, readonly string[]>;
 }
 
 /** What {@link checkPaperPlugin} found. */
@@ -234,8 +248,9 @@ export interface PaperCheck {
    */
   rules: PaperRule[];
   /**
-   * The scripts the plugin carries, by their paths in the jar
-   * (`msm/<ns>/script/rules/<book path>.js`), in path order: the index's `scripts`.
+   * The scripts the plugin carries, by their paths in the jar, in path order: the index's
+   * `scripts`. The Rules' Paper scripts (`msm/<ns>/script/rules/<book path>.js`) and the
+   * project's own scripts that passed (`msm/<ns>/script/<path>.js`).
    */
   scripts: string[];
   /** The TypeScript source of each of {@link PaperCheck.scripts}, in the same order. */
@@ -270,6 +285,145 @@ function definitionName(path: string): { key: string; words: string } {
 export function fabricOnlyMessage(words: string, more = 0): string {
   const others = more === 0 ? '' : more === 1 ? ' (and 1 more file)' : ` (and ${more} more files)`;
   return `${words}${others} needs MSM's Fabric mod, so it cannot go into a Paper plugin. Take it out of the project to export for Paper, or export the Fabric mod jar.`;
+}
+
+/**
+ * The refusal of a script of the project's own that names something a Paper server does not have
+ * (ADR 0144 A8): its first sentence is the one the Script Studio shows under More options.
+ *
+ * @param id - The script's id, `<ns>:<path>`.
+ * @param uses - The first name beyond the Paper typings (`Entity.kill`, `the event key.pressed`),
+ *   or `the script <id>` for a script it needs that cannot be carried.
+ */
+export function paperScriptNeedsModMessage(id: string, uses: string): string {
+  return `${paperScriptNeedsModSentence(id, uses)} Take that out of the script to export for Paper, or export the Fabric mod jar.`;
+}
+
+/** "The script <id> uses <member>, which needs MSM's Fabric mod." */
+export function paperScriptNeedsModSentence(id: string, uses: string): string {
+  return `The script ${id} uses ${uses}, which needs MSM's Fabric mod.`;
+}
+
+/**
+ * The scripts of the project's own among `files`: `msm/<ns>/script/<path>.ts` of the `msm` layer
+ * but the Rules' generated ones (`script/rules/`), in path order.
+ */
+export function paperOwnScripts(files: readonly OutputFile[]): OutputFile[] {
+  return files
+    .filter(
+      (file) =>
+        file.layer === 'msm' && SCRIPT_FILE.test(file.path) && !RULES_SCRIPT.test(file.path),
+    )
+    .sort((a, b) => comparePaths(a.path, b.path));
+}
+
+/**
+ * Asks the host what each script of the project's own names beyond the Paper typings (ADR 0144
+ * A8), one call a script in path order, for {@link PaperCheckInput.scriptChecks}. A script whose
+ * check throws gets no entry, so it stays refused as without a check.
+ *
+ * @param files - The lowered files.
+ * @param checkPaperScript - The host's check: the script's path and TypeScript source in, the
+ *   globals, members and events outside the Paper typings out, in source order.
+ */
+export async function checkPaperScripts(
+  files: readonly OutputFile[],
+  checkPaperScript: (path: string, source: string) => Promise<string[]>,
+): Promise<Map<string, readonly string[]>> {
+  const out = new Map<string, readonly string[]>();
+  for (const file of paperOwnScripts(files)) {
+    try {
+      out.set(file.path, await checkPaperScript(file.path, scriptText(file)));
+    } catch {
+      // No answer: the script is refused as without a check.
+    }
+  }
+  return out;
+}
+
+/** The TypeScript source of a script file. */
+function scriptText(file: OutputFile): string {
+  return utf8.decode(outputFileBytes(file));
+}
+
+/**
+ * `require("./x")` with nothing but the id between its brackets, and `from "./x"` or
+ * `import "./x"`, each with a relative id, as written in a script.
+ */
+const RELATIVE_REQUIRE =
+  /\brequire\s*\(\s*(["'])(\.{1,2}\/[^"'\n]*)\1\s*\)|(?:\bfrom|\bimport)\s*(["'])(\.{1,2}\/[^"'\n]*)\3/g;
+
+/**
+ * The script paths (`msm/<ns>/script/<path>.ts`) a script asks for with a relative id, resolved
+ * as the runtime's `require` resolves them (with or without `.js` or `.ts`; never outside the
+ * namespace's script folder). Read from the text, so an id built at run time is not seen.
+ */
+export function paperScriptRequires(path: string, source: string): string[] {
+  const match = SCRIPT_FILE.exec(path);
+  if (match === null) return [];
+  const [, namespace, own] = match as unknown as [string, string, string];
+  const out = new Set<string>();
+  for (const found of source.matchAll(RELATIVE_REQUIRE)) {
+    const parts = own.split('/').slice(0, -1);
+    let outside = false;
+    const id = found[2] ?? (found[4] as string);
+    for (const part of id.replace(/\.(?:js|ts)$/, '').split('/')) {
+      if (part === '' || part === '.') continue;
+      if (part !== '..') parts.push(part);
+      else if (parts.pop() === undefined) outside = true;
+    }
+    if (!outside && parts.length > 0) out.add(`msm/${namespace}/script/${parts.join('/')}.ts`);
+  }
+  return [...out];
+}
+
+/** The id of a script file, `<ns>:<path>`. */
+function scriptId(path: string): string {
+  const match = SCRIPT_FILE.exec(path);
+  return match === null ? path : `${match[1]}:${match[2]}`;
+}
+
+/**
+ * Which of the checked scripts a Paper plugin carries (ADR 0144 A8): one that names nothing
+ * beyond the Paper typings and whose every relative `require` of another script of the project
+ * is carried too. For each script that is not: what it uses that a Paper server does not have,
+ * its own first name or `the script <id>` of the first script it needs that is refused.
+ *
+ * @param scripts - The project's own scripts ({@link paperOwnScripts}).
+ * @param checks - {@link PaperCheckInput.scriptChecks}; a script without an entry is left out
+ *   of the answer (it is refused as before, and so is a script that needs it).
+ * @returns By script path: `null` for a carried script, else what it uses.
+ */
+export function paperScriptVerdicts(
+  scripts: readonly OutputFile[],
+  checks: ReadonlyMap<string, readonly string[]>,
+): Map<string, string | null> {
+  const own = new Set(scripts.map((file) => file.path));
+  const verdicts = new Map<string, string | null>();
+  const needs = new Map<string, string[]>();
+  for (const file of scripts) {
+    const outside = checks.get(file.path);
+    if (outside === undefined) continue;
+    verdicts.set(file.path, outside[0] ?? null);
+    needs.set(
+      file.path,
+      paperScriptRequires(file.path, scriptText(file)).filter(
+        (path) => path !== file.path && own.has(path),
+      ),
+    );
+  }
+  // A script that needs one that is not carried is not carried either, however far the chain.
+  for (let changed = true; changed; ) {
+    changed = false;
+    for (const [path, verdict] of verdicts) {
+      if (verdict !== null) continue;
+      const blocked = (needs.get(path) ?? []).find((needed) => verdicts.get(needed) !== null);
+      if (blocked === undefined) continue;
+      verdicts.set(path, `the script ${scriptId(blocked)}`);
+      changed = true;
+    }
+  }
+  return verdicts;
 }
 
 /** The mod-only id a vanilla pack safety message names (`... names <id>, which ...`). */
@@ -431,6 +585,12 @@ export function checkPaperPlugin(input: PaperCheckInput): PaperCheck {
   let unknownRuleScripts = 0;
   let modJson: OutputFile | undefined;
   let resourcePackFiles = 0;
+  // ADR 0144 A8: the project's own scripts the host checked against the Paper typings.
+  const scriptVerdicts = paperScriptVerdicts(
+    paperOwnScripts(files),
+    input.scriptChecks ?? new Map<string, readonly string[]>(),
+  );
+  const ownScripts: OutputFile[] = [];
   for (const file of files) {
     if (file.layer === 'datapack') {
       pack.push(file);
@@ -466,7 +626,16 @@ export function checkPaperPlugin(input: PaperCheckInput): PaperCheck {
       continue;
     }
     const name = definitionName(file.path);
-    refuse(file.path, name.words, name.key);
+    const uses = scriptVerdicts.get(file.path);
+    if (uses === null) ownScripts.push(file);
+    else if (uses !== undefined) {
+      refuse(
+        file.path,
+        name.words,
+        name.key,
+        paperScriptNeedsModMessage(scriptId(file.path), uses),
+      );
+    } else refuse(file.path, name.words, name.key);
   }
 
   // The signal command is carried only while a carried function still sends a signal: a hook
@@ -486,15 +655,19 @@ export function checkPaperPlugin(input: PaperCheckInput): PaperCheck {
     if (!sent) commands.splice(signalAt, 1);
   }
 
-  // The Paper scripts, at the jar paths the runtime reads them from.
-  const scriptSources: OutputFile[] = [];
-  const scripts: string[] = [];
+  // The Paper scripts and the project's own that passed, at the jar paths the runtime reads
+  // them from, in path order.
+  const carried: { jar: string; source: OutputFile }[] = [];
   for (const file of overlay.scripts) {
     const target = paperScriptTarget(file.path);
-    if (target === undefined) continue;
-    scriptSources.push(file);
-    scripts.push(target.replace(/\.ts$/, '.js'));
+    if (target !== undefined) carried.push({ jar: target.replace(/\.ts$/, '.js'), source: file });
   }
+  for (const file of ownScripts) {
+    carried.push({ jar: file.path.replace(/\.ts$/, '.js'), source: file });
+  }
+  carried.sort((a, b) => comparePaths(a.jar, b.jar));
+  const scriptSources = carried.map((script) => script.source);
+  const scripts = carried.map((script) => script.jar);
 
   // Data pack files naming what only the mod jar adds: the vanilla pack safety rule, reused.
   // The project's command literals are no longer mod-only here: the Paper runtime adds them.

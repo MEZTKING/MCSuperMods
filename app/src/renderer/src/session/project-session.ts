@@ -1040,6 +1040,19 @@ export class ProjectSession {
    * exporters then say `export.transpiler-missing` or leave scripts out, each in its own words).
    */
   #transpileScript: { transpileScript?: ReturnType<typeof scriptTranspiler> } = {};
+  /**
+   * The Paper exporter's `checkPaperScript` (ADR 0144 A8, B1109): what a script of the project's
+   * own names beyond the Paper typings, asked of the scripting service; empty for a script that
+   * may go into a Paper plugin. It throws without a service, and the script is then refused as
+   * before. The check is loaded by `import()`, never at first paint.
+   */
+  readonly #checkPaperScript = async (path: string, source: string): Promise<string[]> =>
+    (await import('./paper-script')).paperScriptOutside(
+      this.#scripting,
+      source,
+      path,
+      this.#scriptTypings,
+    );
   /** Whether blocks, models or texture bytes changed since the last texture pass. */
   #texturesPending = false;
   /** The plugins' hooks and export steps (B855), or `null` before the plugins start. */
@@ -3433,7 +3446,8 @@ export class ProjectSession {
   /**
    * What a Paper plugin of the open mod would carry, refuse and leave out (ADR 0134 D4; B788):
    * the expanded project lowered in memory and checked by `checkPaperPlugin` with the mod-only
-   * ids the vanilla data pack uses, each file named by the element that made it. The card "What
+   * ids the vanilla data pack uses and the scripts of the project's own checked against the
+   * Paper typings (ADR 0144 A8), each file named by the element that made it. The card "What
    * your server gets" and the hub's pill read it; the export runs the same check. The Paper
    * exporter is loaded by `import()` here, never at first paint. Writes nothing.
    *
@@ -3456,6 +3470,10 @@ export class ProjectSession {
       target,
       modOnly: this.#modOnlyIds(project, target),
       elementOf: (path) => owners.get(path),
+      // ADR 0144 A8 (B1109): the scripts of the project's own, checked as the export checks them.
+      ...(target.paper === undefined
+        ? {}
+        : { scriptChecks: await paper.checkPaperScripts(files, this.#checkPaperScript) }),
     });
     const identity = paper.paperPluginIdentity({ projectName: project.name, files });
     return { check, fileName: paper.paperPluginFileName(identity) };
@@ -3488,6 +3506,9 @@ export class ProjectSession {
           loadRhinoJar: async () =>
             (await platform.exports.paperRhinoJar?.(target.id)) ?? undefined,
           ...this.#transpileScript,
+          // ADR 0144 A8 (B1109): a script of the project's own is carried when it names only
+          // what the Paper host has.
+          checkPaperScript: this.#checkPaperScript,
           modOnly: this.#modOnlyIds(project, target),
           elementOf: (path) => owners.get(path),
         });
