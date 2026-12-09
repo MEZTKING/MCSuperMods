@@ -1501,6 +1501,19 @@ Inside MSM: **Convert a world** turns whole worlds Java to Bedrock and Bedrock t
 - Reserves: B1151 entities Chunker leaves out, B1152 Bedrock Dedicated Server in CI, B1153 Java packs and mods to Bedrock add-ons, B1154 Java worlds older than 1.8.8, B1155 a box out of a Bedrock world in Copy a building.
 - **Folded on 2026-12-09** (ADR 0146 "Amendment after the spikes (B1138 and B1139)", A1 to A12, the answers WQ1 to WQ16, limits WL11 to WL21; the plan's briefs B1140 to B1150 rewritten; every brief on Fable). Chunker 1.21.0 is pinned (Java 26.3 and Bedrock 1.26.60, no 26.4 format): a 26.4 world is converted through 26.3 with its limits said first, not refused. Chunker carries blocks, biomes, block entities, the local player's inventory, maps' pictures, paintings and item frames; mobs and every other entity are lost in any run through it, a Java world going back a version included, and the dialog says so before a run. **B1140 takes plugin API 1.46.0** (not 1.45.0, which Copy a building's B1121 takes) and waits for B1121. The Bedrock reader is MSM's own (little-endian NBT and a read-only LevelDB reader); `.mcstructure`'s reader and writer live in `@msm/interop`; B1143 needs Gradle's slot for the server. `app.asar` share 500 KB (was 400), first paint under 5,620,000 bytes. No Bedrock Dedicated Server in CI (reserve B1152 is a script a person runs).
 
+### Try it follow-ups (queued 2026-12-09 on the user's word "do all the recommended"; after Convert a world)
+
+Design: [ADR 0147](adr/0147-try-it-follow-ups.md) (Proposed, folded after the spikes 2026-12-09: A1 to A20); plan [`PLAN-try-it-follow-ups.md`](PLAN-try-it-follow-ups.md), briefs B1156 to B1178, reserves B1179 to B1183.
+
+- [x] T0 spikes B1156 (on the game) and B1157 (in the app)
+- [x] Fold: ADR 0147 amended after the spikes (A1 to A20), the plan's briefs rewritten, first paint ceiling 5,622,230 bytes
+- [ ] T1 B1158 facts and plugin API 1.47.0, B1159 software drawing, B1160 scaffold
+- [ ] T2 B1161 shapes, B1162 light engine, B1163 light drawn, B1164 sounds, B1165 screens
+- [ ] T3 B1166 held and worn, B1167 mob life, B1168 goals, B1169 portals, B1170 From my world 2
+- [ ] T4 B1171 pictures, B1172 trees, B1173 drawn, B1174 fixes, B1175 scenarios
+- [ ] T5 B1177 e2e and guide (B1176 not run: D18 a no-go, 30.7 ms median against 150 ms)
+- [ ] B1178 close
+
 ### Redstone follow-ups (queued 2026-12-08 on the user's word "do all the recommended"; after the Try it follow-ups)
 
 - [ ] B1091 Item frames hung and turned by hand in Try it (reserve of ADR 0138 Part 2)

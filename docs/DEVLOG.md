@@ -19263,3 +19263,16 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Next**
 - The fold: TQ1 (take shapes from the sweep, drop B910's eyeballed ones), TQ3 (compare light after a settle tick), TQ4 (a block-level surface table) and TQ9 (read the player from `players/data/`) are "go with a change".
 - Not measured: powder snow's collision for a player in leather boots; why the project recipe wins the 2 by 2 stone lookup.
+
+## 2026-12-09 — orchestrator — Try it follow-ups planned and folded
+
+**What**
+- ADR 0147 (Proposed) and `docs/PLAN-try-it-follow-ups.md` written from the ROADMAP's Try it follow-ups, ADR 0085's and 0087's findings and the later ADRs' Try it lines, checked against the code (P1 to P28). Twenty decisions; briefs B1156 to B1178 in seven waves; reserves B1179 to B1183.
+- The spikes B1156 (on the game, both targets) and B1157 (in the app) folded into ADR 0147's "Amendment after the spikes (B1156 and B1157)", A1 to A20; limits TL3, TL5, TL7, TL9, TL10, TL16 amended and TL17 added; the vetoable defaults gain the cooldown, the survival wait, offset plants and the recipe re-extract; first paint measured 5,621,230 bytes, ceiling 5,622,230.
+
+**Decisions**
+- Facts measured on the game by a state sweep and loaded lazily (plugin API 1.47.0 `PreviewFacts`); mobs gain health and death (vetoable), the player does not; software drawing offered, never automatic; From my world moves onto Copy a building's `readWorldBox`; D18 a no-go (B1176 does not run); a scaffold brief owns the hotspot files first.
+
+**Next**
+- Wave T1 after Convert a world closes (B1150), which waits on the converter workflow green twice on GitHub after 1.5.29 is published.
+

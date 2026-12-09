@@ -2,7 +2,7 @@
 
 Drafted by the orchestrator on 2026-12-09, from the user's standing order of batches (Rules on Paper, Copy a building, Convert a world, **the Try it follow-ups**, then the Redstone follow-ups B1091 and B1089) and their words "do all the recommended" and "keep going and publishing". The plan is `docs/PLAN-try-it-follow-ups.md` (briefs B1156 to B1178, reserves B1179 to B1183). It amends [ADR 0085](0085-try-it-in-app-test-area.md) (Try it) and [ADR 0087](0087-try-it-worlds.md) (its grounds); where this ADR and those differ, this one stands once accepted.
 
-**Status: Proposed (2026-12-09).** The spikes B1156 (on the game) and B1157 (in the app) answer TQ1 to TQ18; the orchestrator folds their answers into an "Amendment after the spikes" section before wave 1.
+**Status: Proposed (2026-12-09); the spikes folded in on 2026-12-09.** The spikes B1156 (on the game, `docs/reference/spikes/b1156/`) and B1157 (in the app, `docs/reference/spikes/b1157/`) answered TQ1 to TQ18; their answers and what they change are the section "Amendment after the spikes (B1156 and B1157)" (A1 to A20), which stands wherever it and D1 to D20 differ. D18 is a no-go (A12): B1176 does not run.
 
 ## Context
 
@@ -27,6 +27,8 @@ Try it ([ADR 0085](0085-try-it-in-app-test-area.md), accepted with findings at B
 Facts the batch needs and does not have: the collision and outline shape, light emission, light blocking, sound type, friction, speed and jump factors and "can be replaced" of every block state of each target; light levels the game gives in known layouts; the damage a hand and each vanilla weapon deal to a mob and the time a mob stays hurt; how the game crafts and smelts a set of inputs; how a project portal's frame lights and fills; the LZ4 framing of a region chunk; the field names of `Data.spawn` and of a single-player player's position in a 26.x `level.dat`; the cost of drawing light, animated atlases and real shapes under SwiftShader; the cost of lowering a large project.
 
 ## Decision
+
+Read D1 to D20 with the "Amendment after the spikes (B1156 and B1157)" below; where they differ, the amendment stands.
 
 ### D1. What this batch is, and what does not change
 
@@ -146,28 +148,29 @@ No kind is added (130 stay). The live view audit's surface row for Try it gains 
 - The guide's limits table (`docs/guide/try-it.md#limits`) is rewritten at the end of the batch; the AI helper's Try it lines change with it.
 - DESIGN §8 "Try it" and the ROADMAP's Try it section change at the close.
 
-## Limits (TL1 to TL16, said in the guide)
+## Limits (TL1 to TL17, said in the guide)
 
 | # | Limit | Why |
 |---|---|---|
 | TL1 | A pass in Try it is still not a pass in the game. | MSM's own simulation (ADR 0085 L1). |
 | TL2 | You have no health, hunger or damage; a mob's blow is a chip. | ADR 0085 D6 for the player. |
-| TL3 | A mob's damage taken ignores armour, enchantments, the attack cooldown, critical hits and knock-back. | Combat beyond health is the game's. |
+| TL3 | A mob's damage taken ignores armour, enchantments, critical hits and knock-back (the hurt window and the attack cooldown are the game's, A6). | Combat beyond health is the game's. |
 | TL4 | Goals and paths are about right: MSM's own path search on the area's grid; no doors opened, no swimming paths, no group behaviour; the habits stay in the game. | Mob AI is vanilla's (ADR 0070). |
-| TL5 | Light levels are the game's; how bright they look is not (no smooth lighting, no shading by face, no entity shadows). | The brightness curve and smooth lighting are the client's. |
+| TL5 | Light levels are the game's; how bright they look is not: smooth light is MSM's own average of the four cells at a corner, with no shading by face and no entity shadows (A4). | The brightness curve, smooth lighting and ambient occlusion are the client's. |
 | TL6 | Minecraft's sounds need the Minecraft folder and are heard flat; footsteps are timed by distance, about right. | ADR 0121 D2. |
-| TL7 | Portals take you to a window of the destination; one area is kept to come back to; vanilla's dimensions need the Minecraft folder. | The area is one window (ADR 0119 WL8). |
+| TL7 | Portals take you to a window of the destination after the game's survival wait (A8); one area is kept to come back to; vanilla's dimensions need the Minecraft folder. | The area is one window (ADR 0119 WL8). |
 | TL8 | Special recipes, recipe unlocking and the recipe book are only in the game. | Built in the game's code. |
-| TL9 | Trees from saplings are about right. | `@msm/terrain` places features about right (ADR 0119 WL3). |
-| TL10 | From my world: 48 by 48 by 32; other mods' blocks are left out; mobs other than the project's are counted, not placed; Bedrock worlds are not read (reserve B1179). | ADR 0087; Copy a building's reader. |
+| TL9 | Trees from saplings are about right; huge mushrooms and huge fungi are said, not grown; mangrove roots and pale moss are left out (A17). | `@msm/terrain` places features about right (ADR 0119 WL3). |
+| TL10 | From my world: 48 by 48 by 32; other mods' blocks are left out; mobs other than the project's are counted, not placed; **Where I last stood** only for a single-player save (a server's save names no single player, A10); Bedrock worlds are not read (reserve B1179). | ADR 0087; Copy a building's reader. |
 | TL11 | Animated pictures play by the area's clock; there are no mipmaps. | Try it's own atlas. |
 | TL12 | Software drawing is slower; it is used only when asked. | SwiftShader. |
 | TL13 | Sprinting, sneaking and swimming are about right; no elytra, riptide or boats' physics beyond ADR 0109's. | MSM's own movement code (ADR 0085 L2). |
 | TL14 | Held and worn events tick by the area's clock; the off hand and four armour slots are all there is. | Creative-like hotbar. |
 | TL15 | The facts are measured for the two targets' vanilla states; a third-party plugin's block keeps a full cube unless it lowers to a known type. | D16, ADR 0085 D16. |
-| TL16 | Edits re-lower the whole project unless D18 is a go. | D18. |
+| TL16 | Edits re-lower the whole project (about 30 ms on a 300-element project, B1157). | D18 a no-go (A12). |
+| TL17 | Flowers, grasses and the other offset plants sit at offsets of MSM's own, in the game's sixteen steps but not at the game's spot for that position. | The game's formula is not observable from outside (A1). |
 
-ADR 0085's L2, L3, L7, L9, L11, L12, L13, L14, L20 and L23 are narrowed by TL2 to TL14; L1, L4, L5, L6, L8, L10 (narrowed by D2 and D3 for shapes and screens), L15 to L19, L21, L22 and L24 stand.
+ADR 0085's L2, L3, L7, L9, L11, L12, L13, L14, L20 and L23 are narrowed by TL2 to TL14 and TL17; L1, L4, L5, L6, L8, L10 (narrowed by D2 and D3 for shapes and screens), L15 to L19, L21, L22 and L24 stand.
 
 ## Questions the spikes must answer (TQ1 to TQ18)
 
@@ -197,8 +200,115 @@ ADR 0085's L2, L3, L7, L9, L11, L12, L13, L14, L20 and L23 are narrowed by TL2 t
 
 ## Vetoable defaults
 
-Mobs have health and die in Try it, with drops listed, not given (D4); mob blows are chips (D5); light drawn on by default with a **Light** switch (D7); Minecraft's sounds on by default with a **Sounds** switch (D8); one area kept to come back to from a portal (D9); **Where I last stood** offered beside the spawn, the spawn still the default (D10); vanilla recipes read from the user's jar (D3); **Use software drawing** offered, never automatic (D15); the off hand on `F` and four worn slots (D6); the picker's search instead of a longer list (D14); sprint on double-tapping forward and the sprint key (D2); a bigger area not in this batch.
+Mobs have health and die in Try it, with drops listed, not given (D4), and the attack cooldown scales a hit (A6); mob blows are chips (D5); light drawn on by default with a **Light** switch (D7); Minecraft's sounds on by default with a **Sounds** switch (D8); one area kept to come back to from a portal (D9); **Where I last stood** offered beside the spawn, the spawn still the default (D10); vanilla recipes read from the user's jar (D3); **Use software drawing** offered, never automatic (D15); the off hand on `F` and four worn slots (D6); the picker's search instead of a longer list (D14); sprint on double-tapping forward and the sprint key (D2); portal travel after the survival wait, 82 ticks by default (A8); offset plants by MSM's own hash (A1); vanilla recipes read once into the asset cache, which re-extracts itself once (A7); a bigger area not in this batch.
+
+## Amendment after the spikes (B1156 and B1157)
+
+Folded by the orchestrator on 2026-12-09 from `docs/reference/spikes/b1156/README.md` (TQ1 to TQ10, on both targets' real servers: a probe mod on Fabric dedicated servers, a client GameTest for TQ9; results per target in `results/mc-26.3/` and `results/mc-26.4/`) and `docs/reference/spikes/b1157/README.md` (TQ11 to TQ18, throwaway prototypes in the built app under SwiftShader at 640 by 360 on a loaded 4-core machine; frame rates are the median of three interleaved runs with their range), and their DEVLOG entries. Each item gives the answer, then what changes. The plan's briefs are rewritten to match (`docs/PLAN-try-it-follow-ups.md`, "Folded on 2026-12-09").
+
+### A1. Shapes (TQ1: go with a change; D2, D16)
+
+- **Answer.** 35,723 states on 26.3 and 37,840 on 26.4 (1,286 and 1,311 blocks) share 966 distinct shapes (collision, outline, face and occlusion shapes together); at most 15 boxes in one shape; 33 shapes, on 83 blocks (pressure plates, wall signs and banners, wall torches, chains, tripwire, the lily pad, the lectern and the offset plants), are not on a sixteenth of a block. Every shape is a function of the state alone (fences, walls, panes and stairs included, as their connections are properties) except: **39 offset plants** (flowers, grasses, ferns, roots, sprouts, bamboo, pointed dripstone, the sulfur spike, small dripleaf, tall seagrass and the like), moved by x and z in 16 steps an axis (plus or minus 0.25 of a block; 0.125 for pointed dripstone and the sulfur spike) and for short grass, the fern and short and tall dry grass down by up to 0.2 (0.1 for small dripleaf), with bamboo, pointed dripstone and the sulfur spike moving their collision too; and **scaffolding**, the only collision that depends on who collides (standing above: its top; sneaking above: nothing, or its two-pixel floor for a bottom piece; below or inside: nothing). B910's shapes by eye are right for 86.8 % of the redstone parts' 8,725 states and wrong for piston heads (the arm reaches 20 pixels, 16 when `short`; the sim has 16 and 12), levers on a wall (`[5, 4, 10, 11, 12, 16]`), the hopper's outline (the hollow bowl, as its collision), hung bells (three boxes) and shelves and copper golem statues (full cubes in the sim). A packed table (shapes in pixels, de-duplicated; per block its properties, default state and, per field, one value or a table over only the properties that field depends on) is 639,911 bytes plain and **40,560 deflated** for 26.3; 26.4 as differences is 40,841 plain and **4,324 deflated** (25 new blocks, 24 changed, no new shape); the round trip gives back every state of both sweeps.
+- **Change.** Every vanilla shape comes from the committed sweep (B1158) and B910's eyeballed part shapes go (B1161), with the redstone tests' expected boxes for the parts above corrected to the sweep's, never loosened. Offset plants are drawn and, for the three solid ones, collided at an offset from **a hash of MSM's own** over the game's 16 steps, because the game's formula for x and z cannot be observed from outside without reading its code (TL17). Scaffolding's collision by entity belongs to the real-shapes brief (B1161), not the smaller fixes (B1174 keeps only its falling). Powder snow's collision for a player in leather boots was not measured (verify at implementation; Try it's player wears no boots unless D6's slots hold some).
+
+### A2. Sound types (TQ2: go; D8)
+
+- **Answer.** 26.3 has 131 `SoundType` constants (130 used), equal to `packages/targets/mc-26.3/src/sound-types.ts`; volume or pitch other than 1 only for `anvil` (volume 0.3), `metal` (pitch 1.5) and `twisting_vines` (pitch 0.5). 26.4 has no `SoundType`: a state names a `minecraft:block_sound_set` entry, and the 137 entries equal `packages/targets/mc-26.4/src/sound-sets.ts` (`BlockFacts.soundSetEvents`) in every event, volume and pitch. Only the decorated pot changes its type by state (cracked). Water, lava and bubble columns have no set on 26.4 (`empty` on 26.3); an event a 26.4 set leaves out is absent, where 26.3 names `minecraft:intentionally_empty`.
+- **Change.** `PreviewFacts.soundTypes` is measured for 26.3 only; 26.4's is built by its loader from `blocks.soundSetEvents` (no second copy), and a target test checks the two agree with the sweep. `minecraft:intentionally_empty`, an absent event and a block with no set are silent. The state's sound type is a per-state field (for the pot).
+
+### A3. Light levels (TQ3: go with a change; D7, D17)
+
+- **Answer.** 109 blocks emit light on 26.3 (110 on 26.4), 60 of them by state. Light blocking takes only the values 0 (19,148 states), 1 (13,712: water and waterlogged states, leaves, ice, cobweb and the like) and 15 (2,863); 9,598 states block by their **face shapes** instead (`faceOcclusion`, six shapes a state). The twelve layouts behave as a flood fill: a level drops by one a block and by the next block's blocking; light does not cross between two cells whose touching face shapes together cover the face (a bottom slab passes block light sideways and stops sky light going down; bottom stairs pass light only where their full face is not); sky light goes straight down at 15 through cells that let it pass down (glass does; leaves and water take one level off each block; farmland, dirt paths and one snow layer stop sky light downwards but pass block light; eight layers, soul sand and tinted glass stop both); two sources meeting give each cell the higher. A light change is seen **one or two ticks after** the block changes (a lamp's light one tick after `lit` on 26.3 run A and 26.4, two on 26.3 run B), not at a fixed tick.
+- **Change.** B1162's engine is that flood fill with the face rule and the "sky passes down" flag, from the measured emission, blocking, face shapes and flags (A18), and a project block's own `luminance`. Try it applies a light change at the end of the tick in which the block changed. Light checks in scenarios (B1175) read only after a **settle**: two ticks in which nothing changed. The twelve layouts are B1162's tests on both targets.
+
+### A4. Light drawn (TQ12: go, as vertex colours, smooth; D7)
+
+- **Answer.** Multiplying each vertex colour of deepslate's chunk mesh by the light of the cell the face looks into (flat), or by the average of the four cells around the vertex on that side (smooth), costs 0.1 to 0.3 ms a chunk in a build and needs no shader change (deepslate's shader already multiplies the texture by the vertex colour). A light change touched 7 of 144 chunks on the From my world area (21,844 blocks), rebuilt in 6 to 12 ms. The frame rate with light could not be told apart from without it (vertex smooth 21.8, range 19.6 to 44.8; no light 31.2, range 24.4 to 48). The light-texture route was not better (20.6 with everything on, dipping to 15) and needs a shader of its own. The prototype flooded the whole area on each change (5 to 65 ms), too slow for a tick. Night with 16 torches drew a mean brightness of 89.5 against 155.8 by day.
+- **Change.** D7 is drawn as **smooth vertex colours** (B1163); flat is not offered. The light field is updated **incrementally** from the changed cell (removal and re-spread; B1162), and only the chunks whose light changed are rebuilt, within 16 ms (ADR 0085 D11). TL5 says smooth light is MSM's own average.
+
+### A5. Surfaces and replacing (TQ4: go with a change; D2)
+
+- **Answer.** Friction, speed factor and jump factor belong to the block, not the state; only seven blocks on 26.3 and eight on 26.4 differ from 0.6, 1 and 1 (ice, packed ice and frosted ice 0.98 friction, and 26.4's brittle ice; blue ice 0.989; the slime block 0.8; the honey block speed 0.4 and jump 0.5; soul sand speed 0.4). Thirty blocks are replaceable in every state (air, cave and void air, water, lava, bubble column, fire, soul fire, light, structure void, grasses, ferns, dry grass, bushes, roots, sprouts, seagrass, vines, glow lichen, hanging roots, leaf litter, resin clump, snow). Placing by clicking the block or the one beneath differs for snow (only one layer is replaced), vines (all but the state with every face), sculk veins (always replaced) and rails (16 of 24 states, read on the reshaped placed state: verify at implementation).
+- **Change.** `PreviewFacts.surfaces` is a per-block table of the blocks that differ, not a per-state field. Placing into a block uses the placement answers (`replaceableClicked`, `replaceableBeside`), not the plain flag.
+
+### A6. Mobs' health (TQ5: go; D4)
+
+- **Answer.** The bare hand deals 1, a project sword (`ruby_sword`) 6 and an iron sword 6 to a 20-health mob without armour. For 10 ticks after a hit (`hurtTime` 10 counting down) a weaker or equal hit does nothing and a **stronger hit deals the difference** (hand, then iron sword 5 ticks later: 0.576 more). The attack cooldown scales a player's damage as `damage * (0.2 + 0.8 * s * s)`, with `s = min(1, (ticks since the last swing + 0.5) / (20 / attack speed))`; the hand (speed 4) is charged after 5 ticks. A mob at 0 health is removed 20 ticks after the killing hit, and its drops appear at the killing hit. 42 vanilla items (swords, axes, pickaxes, shovels, hoes, spears, the mace, the trident) and three project items differ from the hand's damage 1 and speed 4; armour reduces the damage (a zombie with armour 2 took 0.94 from the hand), which Try it does not run.
+- **Change.** D4 runs the hurt window as measured (a hit while hurt deals only what it exceeds the last one by) and **the attack cooldown** by the formula above, with each item's damage and attack speed (a project item's from its lowered `attribute_modifiers`, a vanilla item's from the measured table, A18). The mob is removed 20 ticks after 0 health; "Would drop ..." is listed at the killing hit. TL3 loses the cooldown; armour, enchantments, critical hits and knock-back stay said.
+
+### A7. Screens and recipes (TQ6 and TQ18: go, with a change; D3)
+
+- **Answer, TQ18.** Section 1's P6 of the plan was wrong: `minecraft:dataFiles` serves only the folders the asset cache keeps (`LIVE_VIEW_DATA_FOLDERS` and `LOOKS_DATA_FOLDERS` in `app/src/shared/platform.ts`, and the target's terrain folders), and `recipe` is not among them, so the renderer gets no recipes today. With `recipe` added to a kept list the cache re-extracts itself once per target (11.9 s on 26.3, 14.2 s on 26.4; ADR 0119 D4), then `readDataFiles` of the 2,042 (26.3) or 2,107 (26.4) files takes 168 or 280 ms median. Recipe types: `crafting_shaped`, `crafting_shapeless`, `stonecutting`, `brewing` (data on 26.x), `smelting`, `crafting_transmute`, `blasting`, `smithing_trim`, `crafting_special_*`, `smithing_transform`, `campfire_cooking`, `smoking`, `crafting_dye`, `crafting_decorated_pot` and `crafting_imbue`. `DATA_FILES_MAX` (20,000) holds.
+- **Answer, TQ6.** The game's lookup matches shaped recipes anywhere in the grid and mirrored, tags with mixed items, shapeless in any order; an extra item gives nothing; remainders come back (buckets, bottles). **A project recipe with vanilla's pattern wins**: 2 by 2 stone gave the sample mod's `ruby_bricks`, not stone bricks (why is not observable). A furnace takes 200 ticks an item, a smoker and a blast furnace 100 (each recipe's `cookingtime`); coal lasts 1,600 ticks, planks 300; a lava bucket leaves its bucket; a blast furnace never lights for food and keeps the fuel. Project machines (ADR 0075) run at their own times and stay lit until their fuel is spent. Clicks through real menus: shift-click from a chest goes into the hotbar from its last slot and moves only what fits; from the inventory into the chest's first empty slot; a furnace's shift-click sends ore to the input and coal to the fuel; a right-click takes half rounded up and places one on an empty slot; the crafting result gives one craft a click and crafts until the ingredients run out on shift-click. 26.3 and 26.4 agree.
+- **Change.** B1165 adds `recipe` to `LIVE_VIEW_DATA_FOLDERS` (the one re-extract, 12 to 14 s a target, shows whatever the app already shows while the cache extracts; the first working screen waits for it) and corrects the `DATA_FILES_MAX` comment (about 7,600 files). Recipe matching runs `crafting_shaped`, `crafting_shapeless`, `crafting_transmute`, `crafting_dye` and `crafting_imbue` (their fields read from the jar's files; a field the matcher does not know makes that recipe said by name), and `smelting`, `blasting` and `smoking` in their blocks; `crafting_special_*` and `crafting_decorated_pot` (built in the game's code), `stonecutting`, `smithing_*`, `campfire_cooking` and `brewing` (no working screen for their blocks in this batch) are said. **Project recipes are matched before vanilla's**, as observed, and a scenario pins the 2 by 2 stone case (B1175). Fuel times are measured (A18: no data file holds them); cooking times come from each recipe. The clicks follow the measured orders for the slots Try it has (a hotbar, no main inventory).
+
+### A8. Portals (TQ7: go; D9)
+
+- **Answer.** A project frame (`fixtures/sample-portals`) fills from 2 by 3 to 21 by 21 inside, corners optional, fire inside allowed; anything else (1 by 3, 2 by 2, 22 by 3, 2 by 22, a block inside, the wrong frame block or igniter) is refused, and then the igniter's own use happens instead (flint and steel lights a fire). An igniter fills every frame of its tag; `light_portal` fills a frame beside the block, not two blocks away. A player standing in a portal travels after the portal's delay plus 2 ticks (82 ticks in survival by the game rule's default 80, 2 in creative), arrives with a 10-tick portal cooldown and the same yaw; `arrival: "portal"` builds a 2 by 3 exit portal of the frame block on the ground, `"surface"` puts the player on the surface; a portal into the Nether arrives near an eighth of the position (the coordinate scale). Both targets give the same results.
+- **Change.** B1169 follows these numbers, from the runtime's own code (`PortalFrame`, `PortalLighting`, `PortalTravel`, `ExitPortals`) and the game rule defaults already in `TargetFacts`; `PreviewFacts` gets no portal member. Travel waits the **survival** delay (the portal's `delay_ticks`, else the game rule's default plus 2), because that is what a player of the mod meets; the travel bar says "In creative it is at once." (vetoable). The destination window is centred on the position scaled by the two dimension types' coordinate scales. The igniter is not worn down (the hotbar stays creative-like).
+
+### A9. LZ4 chunks (TQ8: go; D10)
+
+- **Answer.** A type 4 chunk is an lz4-java block stream: frames of a 21-byte header (the magic `LZ4Block`; a token with the method in the high nibble, `0x10` raw or `0x20` LZ4, and the block size in the low, 6 for 64 KiB; compressed and decompressed lengths, little-endian; a checksum, the XXH32 of the decompressed bytes with seed `0x9747B28C` masked to 28 bits) and a raw LZ4 block, ending with an empty frame; chunks over 64 KiB take two data frames. A decoder of about 120 lines decoded all 12,850 (26.3) and 12,903 (26.4) chunks of 84 region files with every one of 26,996 frame checksums matching. An external chunk (type 4 + 128, `.mcc`) was not seen.
+- **Change.** B1170's `world/lz4.ts` reads that framing, checks each frame's checksum (an XXH32 of MSM's own, a few dozen lines; no new dependency), and reads an external `.mcc` chunk of type 4 the same way.
+
+### A10. `level.dat` and the player (TQ9: go with a change; D10)
+
+- **Answer.** `Data.spawn` is `{pos: int[3], dimension, yaw, pitch}` (no `SpawnX`) on both targets, as `packages/interop/src/world/level.ts` already reads it. A 26.x single-player save has **no `Data.Player`**: `Data.singleplayer_uuid` (four ints) names `players/data/<uuid>.dat`, which holds `Pos`, `Dimension`, `Rotation` and `respawn`; a dedicated server's save has `players/data/` but no `singleplayer_uuid`. Every dimension, the Overworld too, lives under `dimensions/<namespace>/<path>/`.
+- **Change.** D10's **Where I last stood** reads `players/data/<singleplayer_uuid>.dat` (`@msm/interop`'s convert code already pairs the two, `convert/copy.ts`), taking that file's dimension as the default dimension; it is offered only when the save names a single player (TL10). `level.ts` keeps its spawn reader; its "verify at implementation" comment is settled.
+
+### A11. Held and worn (TQ10: go; D6)
+
+- **Answer.** `while_held` fires in the main hand and the off hand, never in another hotbar slot or the inventory; `while_worn` fires only in the item's own armour slot (`MsmItem` compares the slot with the armour's); both on the ticks where `(gameTime + entity id) mod interval == 0`, so the first firing comes up to one interval after the item is put there. Both targets agree.
+- **Change.** B1166 uses the same phase with the area's clock and the sim player's id; **Wear** puts an item only into its own slot. Scenarios compare the count of firings in a window and their phase, not the absolute tick (B1175).
+
+### A12. Lowering (TQ11: D18 no-go)
+
+- **Answer.** In the renderer, as Try it runs it: `fixtures/sample-mod` (94 elements) 4.0 ms median, worst 41.4; `game-night` (33 elements, 323 files) 48.9 ms, worst 57.1; a made project of 297 elements and 1,107 files **30.7 ms median**, worst 275.2; the cold path (the edit, the expansion and the lowering at once) 101.8 ms median. On the large project the expansion (83.9 ms after an edit) costs more than the lowering (22.5 ms).
+- **Change.** **D18 is a no-go** against its 150 ms bar: per-element lowering is not built, B1176 does not run, and the close records these numbers. TL16 says edits re-lower the whole project. A named follow-up, outside this batch: if edits ever need to be faster, cache each project expander's output by its inputs.
+
+### A13. Pictures (TQ13: go; D11)
+
+- **Answer.** deepslate's chunk builder takes any rectangle's UVs (16, 32 and 64 pixel tiles drew at full size); copying an animation frame with `texSubImage2D` took 0.1 ms median (worst 3.7 ms for 23 tiles of 32 pixels); one frame a tile in the atlas is 64 KiB for 23 tiles of 16 pixels, 256 KiB at 32 and 1 MiB at 64, with the strips on the CPU 16 times that; frame rates with animated tiles stayed within the plain scene's spread.
+- **Change.** None: D11 as written (B1171).
+
+### A14. Software drawing (TQ14: go with a change; D15)
+
+- **Answer.** In the packaged Linux build (Electron 45.2.2, no GPU), `app.getGPUFeatureStatus().webgl` reads `disabled_off` at `ready` in every case and is right only after the first `gpu-info-update` (30 to 150 ms later): blocked `disabled_off`, the software fallback `unavailable_software`, SwiftShader as ANGLE's backend `enabled`. Either switch gives WebGL; `libvk_swiftshader.so` ships in `dist/linux-unpacked`. `--enable-unsafe-swiftshader` alone only allows the fallback when the GPU is blocked or missing; `--use-angle=swiftshader` makes SwiftShader the backend even when a GPU works (read from the table: there was no GPU to try).
+- **Change.** **Draw without the graphics card** relaunches with **`--use-angle=swiftshader --enable-unsafe-swiftshader`** (software always, which is what the setting says and why it is never automatic), appended in main before `ready`. Main reads the WebGL status only after `gpu-info-update`, never at `ready`; the renderer keeps learning of a blocked GPU from `getContext('webgl')` returning `null`. Whether a Windows build ships the same library and behaves the same with a working GPU is on the user's check list (verify at implementation).
+
+### A15. Frame rate and the mob draw (TQ15: go with conditions; D13, D19)
+
+- **Answer.** On a loaded 4-core machine (load 6.5 to 8.3; the same scene read 1 to 2 times faster across runs): full cubes 28.6 (22.4 to 39.4), the jar's real shapes 31.2 (24.4 to 48.0), 24 mobs with an A* each 27.2 (25.2 to 33.4) at 0.5 ms a tick (worst 9.2), everything with vertex light and today's mob draw 35.0 (16.6 to 38.6), with a batched mob draw 45.4 (23.0 to 47.4) but 25.2 against today's 27.2 with mobs alone. The batched draw shows no gain: under SwiftShader the cost is filling pixels, not draw calls.
+- **Change.** **D13 keeps today's mob draw**; no batched pass is built (B1173). Every frame-rate check in the batch is the median of three interleaved runs with the range, on the grid, a Flat world and a From my world area of a server-made world (seed 3141592, the method of `docs/reference/spikes/b1157/scratch/server-run.sh`, remade in a scratch folder and deleted after); the bar is 20 frames a second at the median. **Smaller picture** stays on under software drawing.
+
+### A16. A bigger area (TQ16: go for reserve B1180 only)
+
+- **Answer.** 64 by 64 by 48 (68,919 blocks, 384 chunks): 26.2 frames a second with everything and vertex light, 16.4 with light as a texture; a full build of 0.3 to 0.5 s.
+- **Change.** None in this batch. Reserve B1180 stays a question for the user; if taken, it uses vertex light, Smaller picture under software drawing and a loading message for the build.
+
+### A17. Trees (TQ17: go with a change; D12)
+
+- **Answer.** `@msm/terrain`'s own feature code (`placeConfigured` over a `FeatureLevel` window with a `FeatureRandom` seeded by the spot) placed 13 vanilla trees and the sample mod's maple on both targets in 0.12 to 1.83 ms median each (worst 9.9 ms, a mega spruce); building the level over a 48 by 32 by 48 window took about 50 ms once. A spot with no soil is refused. `huge_red_mushroom`, `huge_brown_mushroom` and `huge_fungus` are not among the engine's types; mangrove roots and the pale oak's pale moss are left out and noted. The package exports only `placeFeatures` today.
+- **Change.** B1172 adds an exported "one configured feature at a spot" entry to `@msm/terrain` and a worker message for it; the window is built from the area's blocks on the first Grow and kept in step; huge mushrooms and fungi are said (TL9).
+
+### A18. `PreviewFacts` as measured (D16)
+
+- **Answer.** From A1 to A8: the shape table is shared by every field; each field depends on few properties; surfaces are per block; light needs face shapes and flags; the sound sets of 26.4 already live in `packages/targets`; portals and cooking times need no facts (the runtime's code, the game rules and the recipes hold them); fuel times and items' attack speeds are not data on either target.
+- **Change.** Plugin API 1.47.0's `PreviewFacts` (the plan's B1158 gives the exact types) holds: `blockStates` (the shape table in pixels; per block its properties, default state and fields `collision`, `outline`, `lightEmission`, `lightBlock` (0, 1 or 15), `faceOcclusion` (six shape indices, where the state blocks by shape), `flags` (sky light passes down, can occlude, solid render, replaceable, replaceable when clicked, replaceable beside, sturdy top, air), `soundType` and `fluid`, each one value or a table over only the properties it depends on), `surfaces` (per block), `offsets` (the 39 offset plants' ranges), `soundTypes`, `mobLife` (the hand's damage and speed, the hurt window, the removal delay, the cooldown's floor 0.2, and each item's damage and attack speed) and `fuel` (each item's burn ticks and its remainder). The sweep (`BlockStateSweepParityTest`) also sweeps items for their attack damage, attack speed and fuel ticks through the game's public methods. 26.4's tables are differences, applied by its loader, so callers see full tables. The tables are stored as deflate-raw base64 and inflated with `DecompressionStream`, as `loadBuildingFacts` does (no new dependency). Expected size of the facts chunks: about 54 KB for 26.3 and 6 KB for 26.4 as base64, with the item and fuel tables a few KB more; ceiling **120 KB** for both targets together (the draft's 200 KB). `light` keeps `max` and `skyFull` only.
+
+### A19. Budgets measured at the fold (D19)
+
+- First paint, from an empty `app/out` on 2026-12-09 (commit `2ac45121`): **5,621,230 bytes** in 135 files. The ceiling is **5,622,230 bytes** (the draft's "about 5,625,000" is replaced); shares B1159 300 and B1177 600; stop line 5,767,168.
+- Renderer: 21,909,911 bytes in 516 files, against the stop line of 21.8 MiB (22,858,957 bytes; `tools/check-size` counts in MiB): room about 949 KB for the batch's 200 KB of Try it chunks (B1176's 10 KB gone) and the facts chunks (A18).
+- `app.asar`: 33,587,501 bytes at Copy a building's close (B1132, after Convert a world's code merged; not rebuilt at the fold), against the stop line of 33 MiB (34,603,008 bytes): room 1,015,507 bytes, so the batch's 550 KB fits and the plan's question to the user before wave T2 is not needed.
+
+### A20. What else moves
+
+- The table "What moves between levels" gains: the attack cooldown and the stronger hit while hurt, first level (scenarios); portal travel's wait, first level (a scenario), its destination still approximate; offset plants' positions approximate (TL17).
+- Wave T5 holds only B1177; B1176's owner files return to no one (a brief that needs `session-source.ts` after B1160 asks the orchestrator).
+- Findings for the close, not for a brief: why the project recipe wins the 2 by 2 stone lookup (B1175's scenario pins the behaviour, not the reason); powder snow with leather boots (A1); rails' placement replacement (A5); the Windows behaviour of the SwiftShader switches (A14); the cost of the expansion on a big project (A12).
 
 ## Status
 
-Proposed (2026-12-09). Work goes ahead on the user's word "do all the recommended". The fold writes the spikes' answers and any change to D2 to D18 into an "Amendment after the spikes" section before wave 1.
+Proposed (2026-12-09). Work goes ahead on the user's word "do all the recommended". The spikes' answers were folded in on 2026-12-09 as "Amendment after the spikes (B1156 and B1157)" (A1 to A20); wave T1 may start.
