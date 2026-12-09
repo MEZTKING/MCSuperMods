@@ -89,7 +89,13 @@ describe('the cost of the goals', () => {
     const medians = runs.map((r) => median(r.perTick));
     const worsts = runs.map((r) => Math.max(...r.perTick));
     const best = Math.min(...medians);
-    const bestWorst = Math.min(...worsts);
+    // The worst tick of a run is often a pause of the machine's (garbage collection, another
+    // process), not the goals' work: the runs play the same ticks, so each tick's cost is read as
+    // its quickest of the three, and the worst of those is the goals' own worst tick.
+    const perTickBest = (runs[0]?.perTick ?? []).map((_, i) =>
+      Math.min(...runs.map((r) => r.perTick[i] ?? Number.POSITIVE_INFINITY)),
+    );
+    const bestWorst = Math.max(...perTickBest);
     console.log(
       `B1168 goals: 24 mobs, median ${medians.map((m) => m.toFixed(3)).join(' / ')} ms a tick, ` +
         `worst ${worsts.map((w) => w.toFixed(2)).join(' / ')} ms, ` +
