@@ -352,9 +352,11 @@ describe('the Bedrock layout', () => {
     }
   });
 
-  it('loads empty block tables until they are measured, the same object every time', async () => {
+  it('loads the measured block tables, the same object every time', async () => {
     const tables = await facts.bedrock.loadBlockTables();
-    expect(tables).toEqual({ toBedrock: {}, toJava: {}, blockEntityKinds: [] });
+    expect(Object.keys(tables.toBedrock).length).toBeGreaterThan(30000);
+    expect(Object.keys(tables.toJava).length).toBeGreaterThan(30000);
+    expect(tables.blockEntityKinds.length).toBeGreaterThan(0);
     expect(await facts.bedrock.loadBlockTables()).toBe(tables);
   });
 });
