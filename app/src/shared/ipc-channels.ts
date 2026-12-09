@@ -166,6 +166,20 @@ export const InvokeChannels = {
   // ADR 0087: Try it's worlds, read-only.
   tryItListWorlds: 'msm:v1:tryit:listWorlds',
   tryItReadArea: 'msm:v1:tryit:readArea',
+  // ADR 0145 D10, D11: Copy a building. The heavy work runs in main's worker.
+  copyBuildingReadFile: 'msm:v1:copyBuilding:readFile',
+  copyBuildingListWorldBox: 'msm:v1:copyBuilding:listWorldBox',
+  copyBuildingReadWorldBox: 'msm:v1:copyBuilding:readWorldBox',
+  copyBuildingReadHeights: 'msm:v1:copyBuilding:readHeights',
+  copyBuildingVoxelise: 'msm:v1:copyBuilding:voxelise',
+  copyBuildingBuildPlan: 'msm:v1:copyBuilding:buildPlan',
+  copyBuildingBlockColours: 'msm:v1:copyBuilding:blockColours',
+  copyBuildingMesh: 'msm:v1:copyBuilding:mesh',
+  copyBuildingMakePieces: 'msm:v1:copyBuilding:makePieces',
+  copyBuildingPlaceInSave: 'msm:v1:copyBuilding:placeInSave',
+  copyBuildingTakeBackOut: 'msm:v1:copyBuilding:takeBackOut',
+  copyBuildingInstallForGame: 'msm:v1:copyBuilding:installForGame',
+  copyBuildingCancel: 'msm:v1:copyBuilding:cancel',
   /** World backups (ADR 0102 D3). */
   worldBackupsList: 'msm:v1:worldBackups:list',
   worldBackupsRestore: 'msm:v1:worldBackups:restore',

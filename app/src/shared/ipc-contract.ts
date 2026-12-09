@@ -42,6 +42,7 @@ import {
   AI_PICTURES_PROMPT_MAX,
   AI_PICTURES_REFERENCE_MAX_EDGE,
 } from './ai-pictures';
+import { copyBuildingContract } from './copy-building-contract';
 import {
   BROKER_REFUSALS,
   type InvokeChannel,
@@ -2640,6 +2641,19 @@ export const ipcContract = {
     response: z.array(tryItWorldInfo).max(TRYIT_WORLDS_MAX),
   },
   [InvokeChannels.tryItReadArea]: { request: tryItAreaRequest, response: tryItWorldArea },
+  [InvokeChannels.copyBuildingReadFile]: copyBuildingContract.readFile,
+  [InvokeChannels.copyBuildingListWorldBox]: copyBuildingContract.listWorldBox,
+  [InvokeChannels.copyBuildingReadWorldBox]: copyBuildingContract.readWorldBox,
+  [InvokeChannels.copyBuildingReadHeights]: copyBuildingContract.readHeights,
+  [InvokeChannels.copyBuildingVoxelise]: copyBuildingContract.voxelise,
+  [InvokeChannels.copyBuildingBuildPlan]: copyBuildingContract.buildPlan,
+  [InvokeChannels.copyBuildingBlockColours]: copyBuildingContract.blockColours,
+  [InvokeChannels.copyBuildingMesh]: copyBuildingContract.mesh,
+  [InvokeChannels.copyBuildingMakePieces]: copyBuildingContract.makePieces,
+  [InvokeChannels.copyBuildingPlaceInSave]: copyBuildingContract.placeInSave,
+  [InvokeChannels.copyBuildingTakeBackOut]: copyBuildingContract.takeBackOut,
+  [InvokeChannels.copyBuildingInstallForGame]: copyBuildingContract.installForGame,
+  [InvokeChannels.copyBuildingCancel]: copyBuildingContract.cancel,
   [InvokeChannels.worldBackupsList]: { request: noRequest, response: worldBackupList },
   [InvokeChannels.worldBackupsRestore]: {
     request: z

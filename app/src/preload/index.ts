@@ -490,6 +490,23 @@ const bridge: MsmBridge = {
         centre: request.centre === 'spawn' ? 'spawn' : { x: request.centre.x, z: request.centre.z },
       }),
   },
+  // ADR 0145 D10: a request crosses as it is; main checks every field of it.
+  copyBuilding: {
+    readFile: (request) => ipcRenderer.invoke(InvokeChannels.copyBuildingReadFile, request),
+    listWorldBox: (request) => ipcRenderer.invoke(InvokeChannels.copyBuildingListWorldBox, request),
+    readWorldBox: (request) => ipcRenderer.invoke(InvokeChannels.copyBuildingReadWorldBox, request),
+    readHeights: (request) => ipcRenderer.invoke(InvokeChannels.copyBuildingReadHeights, request),
+    voxelise: (request) => ipcRenderer.invoke(InvokeChannels.copyBuildingVoxelise, request),
+    buildPlan: (request) => ipcRenderer.invoke(InvokeChannels.copyBuildingBuildPlan, request),
+    blockColours: (request) => ipcRenderer.invoke(InvokeChannels.copyBuildingBlockColours, request),
+    mesh: (request) => ipcRenderer.invoke(InvokeChannels.copyBuildingMesh, request),
+    makePieces: (request) => ipcRenderer.invoke(InvokeChannels.copyBuildingMakePieces, request),
+    placeInSave: (request) => ipcRenderer.invoke(InvokeChannels.copyBuildingPlaceInSave, request),
+    takeBackOut: (request) => ipcRenderer.invoke(InvokeChannels.copyBuildingTakeBackOut, request),
+    installForGame: (request) =>
+      ipcRenderer.invoke(InvokeChannels.copyBuildingInstallForGame, request),
+    cancel: (request) => ipcRenderer.invoke(InvokeChannels.copyBuildingCancel, request),
+  },
   updates: {
     check: () => ipcRenderer.invoke(InvokeChannels.updatesCheck),
     install: () => ipcRenderer.invoke(InvokeChannels.updatesInstall),

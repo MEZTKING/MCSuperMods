@@ -27,6 +27,7 @@ import { createAiService } from './ai/ai-service';
 import { aiPicturesKeyFile, createAiPicturesService } from './ai-pictures/ai-pictures-service';
 import { fakeProvider } from './ai-pictures/fake';
 import { registerAppSchemePrivileges } from './app-scheme';
+import { smokeCopyBuilding } from './copy-building/smoke';
 import { type CrashRecovery, createCrashRecovery, withCrashRecovery } from './crash-recovery';
 import {
   applyE2eHooks,
@@ -152,6 +153,36 @@ function resizePng(png: Uint8Array, size: number): Uint8Array {
   return new Uint8Array(resized.toPNG());
 }
 
+/**
+ * Decodes a model's picture for Copy a building (ADR 0145 A7): PNG or JPEG to BGRA with the
+ * alpha multiplied in, made smaller when a side is longer than `maxSide`. `null` when Chromium
+ * cannot read it.
+ */
+async function decodePicture(
+  bytes: Uint8Array,
+  maxSide: number,
+): Promise<{ width: number; height: number; bgra: Uint8Array } | null> {
+  // Each of the three steps holds main for as long as the picture is large (about 100 ms for
+  // the decoding of 6000 by 3000 pixels, measured by B1123), so other work runs between them.
+  const turn = (): Promise<void> => new Promise((resolve) => setImmediate(resolve));
+  let image = nativeImage.createFromBuffer(
+    Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength),
+  );
+  if (image.isEmpty()) return null;
+  const { width, height } = image.getSize();
+  if (Math.max(width, height) > maxSide) {
+    await turn();
+    image = image.resize({
+      ...(width >= height ? { width: maxSide } : { height: maxSide }),
+      quality: 'good',
+    });
+  }
+  await turn();
+  const size = image.getSize();
+  // A copy over a buffer of its own, so it can be handed to the worker.
+  return { width: size.width, height: size.height, bgra: Uint8Array.from(image.toBitmap()) };
+}
+
 const msmHome = resolveMsmHome(process.env, app.getPath('home'));
 
 // ADR 0035: third-party plugin folders under `<msmHome>/plugins/`; main reads, never runs them.
@@ -269,6 +300,7 @@ const platform = createNodePlatform({
   trashItem: (path) => shell.trashItem(path),
   openPath: (path) => shell.openPath(path),
   resizePng,
+  decodePicture,
   msmHome,
   installEnv: nodeEnv(),
   // ADR 0083 D6: Very easy's new projects; test runs keep them under the MSM home.
@@ -416,12 +448,18 @@ const updater = createUpdater({
 function runSmoke(window: BrowserWindow): void {
   let loaded = false;
   let ready = false;
+  let worker = false;
   const timer = setTimeout(() => {
     console.error('MSM smoke: timed out after 30 s.');
     app.exit(1);
   }, 30_000);
+  let windowStarted: () => void = () => undefined;
+  const started = new Promise<void>((resolve) => {
+    windowStarted = resolve;
+  });
   const check = (): void => {
-    if (loaded && ready) {
+    if (loaded && ready) windowStarted();
+    if (loaded && ready && worker) {
       clearTimeout(timer);
       console.log('MSM smoke: renderer ready.');
       app.exit(0);
@@ -443,6 +481,20 @@ function runSmoke(window: BrowserWindow): void {
     ready = true;
     check();
   });
+  // B1123: Copy a building's worker chunk starts and answers, from the build and from app.asar.
+  smokeCopyBuilding(platform.copyBuilding, process.env.MSM_SMOKE_COPY_BUILDING, started).then(
+    (lines) => {
+      for (const line of lines) console.log(`MSM smoke: ${line}`);
+      worker = true;
+      check();
+    },
+    (error: unknown) => {
+      console.error(
+        `MSM smoke: the copy building worker failed: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      app.exit(1);
+    },
+  );
 }
 
 void app.whenReady().then(() => {
@@ -480,6 +532,7 @@ void app.whenReady().then(() => {
 app.on('will-quit', () => {
   safeMode.cleanQuit();
   pluginDev.closeDev();
+  platform.copyBuilding.dispose();
 });
 
 app.on('window-all-closed', () => {

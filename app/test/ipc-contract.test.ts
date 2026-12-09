@@ -33,6 +33,7 @@ import {
   VANILLA_NAMES_MAX,
   WORLDGEN_FILES_MAX,
 } from '../src/shared/ipc-contract';
+import { copyBuildingSamples } from './helpers/copy-building-samples';
 
 const bytes = new Uint8Array([1, 2, 3]);
 
@@ -1298,6 +1299,19 @@ const samples: Record<
     ],
     response: [tryItArea, { ...tryItArea, blocks: new Uint16Array(10) }],
   },
+  [InvokeChannels.copyBuildingReadFile]: copyBuildingSamples.readFile,
+  [InvokeChannels.copyBuildingListWorldBox]: copyBuildingSamples.listWorldBox,
+  [InvokeChannels.copyBuildingReadWorldBox]: copyBuildingSamples.readWorldBox,
+  [InvokeChannels.copyBuildingReadHeights]: copyBuildingSamples.readHeights,
+  [InvokeChannels.copyBuildingVoxelise]: copyBuildingSamples.voxelise,
+  [InvokeChannels.copyBuildingBuildPlan]: copyBuildingSamples.buildPlan,
+  [InvokeChannels.copyBuildingBlockColours]: copyBuildingSamples.blockColours,
+  [InvokeChannels.copyBuildingMesh]: copyBuildingSamples.mesh,
+  [InvokeChannels.copyBuildingMakePieces]: copyBuildingSamples.makePieces,
+  [InvokeChannels.copyBuildingPlaceInSave]: copyBuildingSamples.placeInSave,
+  [InvokeChannels.copyBuildingTakeBackOut]: copyBuildingSamples.takeBackOut,
+  [InvokeChannels.copyBuildingInstallForGame]: copyBuildingSamples.installForGame,
+  [InvokeChannels.copyBuildingCancel]: copyBuildingSamples.cancel,
   [InvokeChannels.worldBackupsList]: {
     request: [undefined, { all: true }],
     response: [

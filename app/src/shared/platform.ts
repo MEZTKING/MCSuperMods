@@ -23,6 +23,7 @@ import type {
 import type { McfunctionCompletion, McfunctionProblem } from '@msm/schemas/mcfunction';
 // Type-only: the AI helper's protocol (ADR 0041); the SDK itself runs only in main.
 import type { AiPicturesPlatform } from './ai-pictures';
+import type { CopyBuildingPlatform } from './copy-building';
 
 /** The mcfunction IPC's payload types, for the renderer (which may not import Spyglass). */
 export type { McfunctionCompletion, McfunctionProblem };
@@ -2476,6 +2477,12 @@ export interface PlatformAdapter {
    * written before it may omit it.
    */
   tryItWorlds?: TryItWorldsPlatform;
+  /**
+   * Copy a building (ADR 0145 D10, D11): files, worlds, models and plans read, meshed and put
+   * into a world by main's worker. The preload always provides it; optional so that test
+   * doubles written before it may omit it.
+   */
+  copyBuilding?: CopyBuildingPlatform;
   /**
    * World backups (ADR 0102). The preload always provides it; optional so that test doubles
    * written before it may omit it.

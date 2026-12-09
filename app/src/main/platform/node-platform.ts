@@ -11,12 +11,14 @@ import { randomBytes } from 'node:crypto';
 import { mkdir, readdir, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { basename, dirname, isAbsolute, join, normalize } from 'node:path';
 import type { ProjectFileSystem } from '@msm/core';
-import type {
-  Downloader,
-  InstallEnv,
-  InstallFileSystem,
-  JavaSearchEnv,
-  LauncherProgramEnv,
+import {
+  assetCacheDir,
+  type Downloader,
+  type InstallEnv,
+  type InstallFileSystem,
+  type JavaSearchEnv,
+  type LauncherProgramEnv,
+  readAssetCacheInfo,
 } from '@msm/interop';
 import { createNodeInstallFileSystem } from '@msm/interop/node';
 import { builtInTargets, targetById } from '@msm/targets';
@@ -32,6 +34,11 @@ import {
   type RootResult,
 } from '../../shared/platform';
 import { createArtStyleService } from './art-style';
+import {
+  type CopyBuildingDeps,
+  type CopyBuildingService,
+  createCopyBuildingService,
+} from './copy-building';
 import { createExportsService } from './exports';
 import { createGeckolibJarService } from './geckolib-jar';
 import { type GradleWrapperLocation, readGradleWrapper } from './gradle-wrapper';
@@ -181,6 +188,8 @@ export interface NodePlatformDeps {
   showItemInFolder(path: string): void;
   /** Scales PNG bytes so the longer edge is `size` pixels. */
   resizePng(png: Uint8Array, size: number): Uint8Array | Promise<Uint8Array>;
+  /** Decodes a model's picture for Copy a building (ADR 0145 A7); none decoded without it. */
+  decodePicture?: CopyBuildingDeps['decodePicture'];
   /** The MSM home directory (settings and the asset cache). */
   msmHome: string;
   /** Host facts used to detect the default Minecraft and launcher folders. */
@@ -288,6 +297,8 @@ export interface MainPlatform
   play: PlayService;
   /** Try it's worlds (ADR 0087), read-only; the IPC layer serves `tryit:*` from it. */
   tryItWorlds: TryItWorldsService;
+  /** Copy a building (ADR 0145 D10, D11); served as `copyBuilding:*`, stopped when the app quits. */
+  copyBuilding: CopyBuildingService;
   /** World backups (ADR 0102 D3); the IPC layer serves `worldBackups:*` from it. */
   worldBackups: NonNullable<PlatformAdapter['worldBackups']>;
   /** My style (ADR 0140 D4), `<msmHome>/art/my-style.json`; served as `artStyle:*`. */
@@ -439,6 +450,20 @@ export function createNodePlatform(deps: NodePlatformDeps): MainPlatform {
   const tryItWorlds = createTryItWorldsService({
     locations,
     managedGameDir: () => playGameDir,
+  });
+  // ADR 0145 D10, D11: Copy a building; its heavy work runs in a worker thread.
+  const copyBuilding = createCopyBuildingService({
+    msmHome: deps.msmHome,
+    locations,
+    managedGameDir: () => playGameDir,
+    settings,
+    dialogs: deps.dialogs,
+    assetCache: async (mcVersion) => {
+      const dir = assetCacheDir(deps.msmHome, mcVersion);
+      const info = await readAssetCacheInfo(installFs, dir);
+      return info === null ? null : { dir, jarSha1: info.jarSha1 };
+    },
+    ...(deps.decodePicture === undefined ? {} : { decodePicture: deps.decodePicture }),
   });
   // ADR 0116 D2, D3: maps from the managed instance's or a launcher's worlds; builds from the
   // managed instance's structure-block saves.
@@ -739,6 +764,7 @@ export function createNodePlatform(deps: NodePlatformDeps): MainPlatform {
     testInMinecraft,
     play,
     tryItWorlds,
+    copyBuilding,
     instances,
     localServer,
     modpacks,

@@ -107,7 +107,7 @@ function dropVendoredDataFromRenderer(): Plugin {
  * Claude SDK. Unminified they would push `app.asar` over its budget. The rest of main stays
  * unminified for readable stack traces.
  */
-const MINIFIED_CHUNK_PREFIXES = ['scripting-engine', 'ai-client'] as const;
+const MINIFIED_CHUNK_PREFIXES = ['scripting-engine', 'ai-client', 'copy-building-worker'] as const;
 
 function minifyLazyChunks(prefixes: readonly string[] = MINIFIED_CHUNK_PREFIXES): Plugin {
   return {
@@ -214,9 +214,17 @@ const DEEPSLATE_SIDE_EFFECTS = [
  * `platform/art-style.ts`. The package declares no `sideEffects`, so the bundler kept every
  * library module (the templates, starters and recipes, about 1.9 MB). In main nothing relies on
  * a library module's side effects, so a module is kept only when something uses it.
+ *
+ * The same for `@msm/plugin-structures` (B1123): main reaches it only through Copy a building's
+ * worker, which reads building files (`./formats`) and NBT (`@msm/buildings` imports the NBT
+ * helpers from the package root). Without the rule the root's plugin object stayed in the worker
+ * chunk with its templates and validators, and its lazy parts (the building kind, command
+ * blocks, the search words) became six chunks nothing in main loads: 94,560 bytes of `app/out`,
+ * measured. The package's modules only declare constants and functions.
  */
 const MAIN_LIBRARY_SIDE_EFFECTS = [
   { test: /[\\/]packages[\\/]plugins[\\/]library[\\/]src[\\/]/, sideEffects: false },
+  { test: /[\\/]packages[\\/]plugins[\\/]structures[\\/]src[\\/]/, sideEffects: false },
 ];
 
 /**

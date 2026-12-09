@@ -325,6 +325,9 @@ importers:
       '@msm/ai':
         specifier: workspace:*
         version: link:../packages/ai
+      '@msm/buildings':
+        specifier: workspace:*
+        version: link:../packages/buildings
       '@msm/core':
         specifier: workspace:*
         version: link:../packages/core
