@@ -33,7 +33,7 @@ Status: runtime 2 (B784, 2026-12-06; runtime 1 B783, scaffold B781): `mod_versio
 ## Do / Don't
 
 - Do keep the runtime free of any app dependency; it must work with hand-written `msm/` files in a plugin jar.
-- Don't add Kotlin, Rhino (before B793) or anything shaded without the licence notice of D9.
+- Don't add Kotlin or anything shaded without the licence notice of D9. Rhino (`rhino_version` in `gradle.properties`) is a compile-only dependency staged beside the runtime jar with its MPL-2.0 licence (B1100, ADR 0144 A7); never shade it into `msm_paper`.
 - Don't run `./gradlew --stop` (it stops every daemon of that Gradle version, other builds' too).
 
 ## Commands

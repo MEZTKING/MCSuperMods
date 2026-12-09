@@ -24,6 +24,10 @@ on:
       - "packages/exporters/test/sample-community-games.golden.test.ts"
       - "fixtures/sample-community-games/**"
       - ".github/workflows/engine-paper.yml"
+      - "packages/plugins/rules/api/**"
+      - "packages/plugins/scripting/api/**"
+      - "engine-mod/gradle.properties"
+      - "engine-mod/src/main/java/dev/mcsupermods/runtime/scripting/**"
   pull_request:
     paths:
       - "engine-paper/**"
@@ -35,6 +39,10 @@ on:
       - "packages/exporters/test/sample-community-games.golden.test.ts"
       - "fixtures/sample-community-games/**"
       - ".github/workflows/engine-paper.yml"
+      - "packages/plugins/rules/api/**"
+      - "packages/plugins/scripting/api/**"
+      - "engine-mod/gradle.properties"
+      - "engine-mod/src/main/java/dev/mcsupermods/runtime/scripting/**"
   workflow_dispatch:
 
 concurrency:
