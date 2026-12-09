@@ -7,7 +7,8 @@
  * by the target's version. In each chunk it touches it changes exactly ADR 0145 A1's list, read
  * from the target's facts: the touched sections' palettes and data; the light arrays of every
  * section and the light flag; the height maps; the touched sections' point-of-interest flag;
- * the block entities under the written blocks; the entities it adds. Nothing in a neighbour.
+ * the block entities under the written blocks; the entities it adds. Nothing in a neighbour,
+ * unless `relightBeside` asks for the chunks beside the box to be lit again (Take it back out).
  * Each region file is written to a temporary file and moved into place in one step.
  *
  * Pure over an injected file system, like the readers. It never checks whether the game has
@@ -128,6 +129,17 @@ export interface WriteWorldBoxOptions {
   randomBytes?: RandomBytes;
   /** The time stamped on the chunks written, in milliseconds since 1970; defaults to now. */
   now?: () => number;
+  /**
+   * Also marks the chunks beside the box for the game to light again (B1130b, finding F6): every
+   * chunk within one chunk of the box's that the write does not change itself, that is in the
+   * save, finished and of the target's data version, loses its light arrays and gets the light
+   * flag at 0, as a touched chunk does; its blocks, height maps and everything else stay. Block
+   * light reaches at most 15 blocks, so a light the box held or takes away can only have reached
+   * these. A neighbour that is not fit is left as it is and refuses nothing. For Take it back
+   * out, which takes the building's lights away again; off by default, when nothing in a
+   * neighbour changes.
+   */
+  relightBeside?: boolean;
 }
 
 /** What {@link writeWorldBox} answers. */
@@ -489,6 +501,47 @@ function editChunk(job: ChunkJob): { nbt: Uint8Array; sections: number[] } {
   if (!entitiesWritten) writeBlockEntities(sink);
   sink.u8(NbtType.end);
   return { nbt: sink.finish(), sections: [...edits.keys()] };
+}
+
+/**
+ * A chunk with only its light taken away: the light arrays of every section dropped and the
+ * facts' byte members (the light flag) set, as {@link editChunk} does to a touched chunk, so the
+ * game lights it again when it loads it. Blocks, height maps and the rest are copied as they are.
+ */
+function relightChunk(bytes: Uint8Array, write: WorldWriteFacts): Uint8Array {
+  const nbt = nbtBytes(bytes);
+  const lightRules = new Map<string, EntryRule>();
+  for (const key of write.removedFromEverySection) lightRules.set(key, 'drop');
+  const bytesWritten = new Set<string>();
+  const rules = new Map<string, EntryRule>();
+  for (const [key, value] of Object.entries(write.chunkBytes)) {
+    rules.set(key, (sink) => {
+      bytesWritten.add(key);
+      sink.byteEntry(key, value);
+    });
+  }
+  rules.set('sections', (sink, type, payload, start, end) => {
+    if (type !== NbtType.list || listAt(nbt, payload).item !== NbtType.compound) {
+      sink.copy(nbt.bytes, start, end);
+      return;
+    }
+    sink.head(NbtType.list, 'sections');
+    sink.list(NbtType.compound, listAt(nbt, payload).count);
+    walkCompoundList(nbt, payload, (item) => {
+      const after = copyCompound(nbt, item, sink, lightRules);
+      sink.u8(NbtType.end);
+      return after;
+    });
+  });
+  const sink = new NbtSink(nbt.bytes.length);
+  const root = rootPayload(nbt);
+  sink.copy(nbt.bytes, 0, root);
+  copyCompound(nbt, root, sink, rules);
+  for (const [key, value] of Object.entries(write.chunkBytes)) {
+    if (!bytesWritten.has(key)) sink.byteEntry(key, value);
+  }
+  sink.u8(NbtType.end);
+  return sink.finish();
 }
 
 /**
@@ -855,6 +908,34 @@ export async function writeWorldBox(
     const entityRegion = rebuilt === null ? null : await editOf('entities', x, z);
     if (rebuilt !== null && entityRegion !== null) {
       entityRegion.chunks.set(`${x},${z}`, deflate(rebuilt));
+    }
+  }
+
+  // The chunks beside the box, lit again by the game (Take it back out, B1130b).
+  if (options.relightBeside === true) {
+    const changed = edits.region;
+    const isChanged = (x: number, z: number): boolean => {
+      for (const edit of changed.values()) if (edit.chunks.has(`${x},${z}`)) return true;
+      return false;
+    };
+    for (let z = span.z0 - 1; z <= span.z1 + 1; z += 1) {
+      for (let x = span.x0 - 1; x <= span.x1 + 1; x += 1) {
+        if (isChanged(x, z)) continue;
+        let bytes: Uint8Array | null;
+        try {
+          bytes = await save.chunk('region', x, z);
+          if (bytes === null) continue;
+          const chunk = scanChunk(bytes, write.blockEntitiesKey);
+          if (chunkStateOf(chunk, facts.save, dataVersion, true) !== 'ok') continue;
+        } catch (error) {
+          if (error instanceof WorldBoxError) throw error;
+          continue;
+        }
+        const region = await editOf('region', x, z);
+        if (region === null) continue;
+        const relit = walking('A chunk', () => relightChunk(bytes as Uint8Array, write));
+        region.chunks.set(`${x},${z}`, deflate(relit));
+      }
     }
   }
 

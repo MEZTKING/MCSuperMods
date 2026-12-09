@@ -331,6 +331,46 @@ describe('writeWorldBox', () => {
     expect(after.length % 4096).toBe(0);
   });
 
+  it('marks the chunks beside the box to be lit again when asked, and changes nothing else in them', async () => {
+    // Take it back out (B1130b, F6): light the building shed beside its chunks goes.
+    const world = new MemoryWorld();
+    world.addLand(REGION, [-2, -2], [3, 3], land, (cx, cz) =>
+      cx === 2 && cz === -1 ? { status: 'minecraft:features' } : {},
+    );
+    const before = copyOf(world);
+    const result = await written(write(world, house(), [10, 64, 10], { relightBeside: true }));
+    expect(result.chunks).toBe(4);
+    for (let cz = -2; cz <= 3; cz += 1) {
+      for (let cx = -2; cx <= 3; cx += 1) {
+        const after = world.chunkTree(REGION, cx, cz) as NbtCompound;
+        const was = before.chunkTree(REGION, cx, cz) as NbtCompound;
+        const under = cx >= 0 && cx <= 1 && cz >= 0 && cz <= 1;
+        const beside = !under && cx >= -1 && cx <= 2 && cz >= -1 && cz <= 2;
+        // The unfinished chunk is left alone, as is every chunk further away.
+        const relit = beside && !(cx === 2 && cz === -1);
+        if (under) continue;
+        if (!relit) {
+          expect(after.toString(), `${cx},${cz}`).toBe(was.toString());
+          continue;
+        }
+        expect(after.getNumber('isLightOn'), `${cx},${cz}`).toBe(0);
+        for (const section of sectionsOf(after)) {
+          expect(section.has('SkyLight') || section.has('BlockLight')).toBe(false);
+        }
+        // Blocks and height maps stay: only the light goes.
+        expect(after.has('Heightmaps')).toBe(true);
+        for (const tree of [after, was]) {
+          tree.delete('isLightOn');
+          for (const section of sectionsOf(tree)) {
+            section.delete('SkyLight');
+            section.delete('BlockLight');
+          }
+        }
+        expect(after.toString(), `${cx},${cz}`).toBe(was.toString());
+      }
+    }
+  });
+
   it('marks the points of interest of the touched sections for rebuilding, and no others', async () => {
     const world = copyOf(plain);
     world.addChunks(

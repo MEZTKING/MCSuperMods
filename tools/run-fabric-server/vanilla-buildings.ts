@@ -20,7 +20,8 @@
  *    house claims its own bed and bell. After the save, the light and the height maps of B's
  *    chunks match A's.
  * 4. **Take it back out** (the `putBack` job with what the write covered); run 3 compares B with
- *    the untouched C, and B's light and height maps match C's.
+ *    the untouched C, and B's light and height maps match C's, the chunks beside the box's own
+ *    included (the job marks them for the game to light again, B1130b).
  *
  * Downloads are untrusted data: written to disk and run only as the server they claim to be.
  */
@@ -483,18 +484,24 @@ export async function runBuildingsCheck(options: BuildingsOptions): Promise<Buil
     ANY_ANSWER,
   );
   note(`run 1: ${COTTAGE.function} at A: ${built?.replace(/^.*System chat: /, '') ?? 'no answer'}`);
+  // The entry keeps the spot; the part runs a tick later and the last step a tick after that.
+  await new Promise((done) => setTimeout(done, 2000));
   const bedAtA = await first.ask(
     `execute if block ${plus(a, COTTAGE.bed).join(' ')} minecraft:red_bed[part=head]`,
     BLOCK_TEST,
   );
   if (!/Test passed/.test(bedAtA ?? ''))
     failures.push(`run 1: the game built no bed at A: ${bedAtA ?? 'no answer'}`);
-  // The function's last step runs a tick later; then whether A's chunk is still forceloaded.
-  await new Promise((done) => setTimeout(done, 2000));
+  // A's chunk was forceloaded before the function ran: its last step leaves it so (B1130b, F5).
   const forced = await first.ask(`forceload query ${SPOTS.a[0]} ${SPOTS.a[2]}`);
   note(
     `run 1: after the function, the chunk at A, forceloaded before it ran: ${forced?.replace(/^.*System chat: /, '') ?? 'no answer'}`,
   );
+  if (!/is marked for force loading/.test(forced ?? '')) {
+    failures.push(
+      `run 1: the building's last step let go of A's chunk, forceloaded before it ran: ${forced ?? 'no answer'}`,
+    );
+  }
   const whileOpen = await isWorldOpen(nodeLockFileSystem, worldDir);
   await first.ask('save-all flush', /Saved the game|System chat: /, 60);
   await first.stop();
@@ -739,11 +746,14 @@ export async function runBuildingsCheck(options: BuildingsOptions): Promise<Buil
     failures.push(
       `after run 3: B's light or height maps differ from C's: ${landC.differ.slice(0, 8).join('; ')}`,
     );
-  // Reported, not failed (B1130's finding): Take it back out relights the box's own chunks only,
-  // so block light the building shed into the chunks beside them stays.
+  // Take it back out marks the chunks beside the box for the game to light again (B1130b, F6),
+  // so no block light the building shed beside its chunks stays.
+  note(
+    `after run 3: block light beside the box's chunks against C: ${landC.beside.length} sections differ`,
+  );
   if (landC.beside.length > 0) {
-    note(
-      `after run 3: block light the building shed beside its chunks is still there: ${landC.beside.join('; ')}`,
+    failures.push(
+      `after run 3: block light the building shed beside its chunks is still there: ${landC.beside.slice(0, 8).join('; ')}`,
     );
   }
 

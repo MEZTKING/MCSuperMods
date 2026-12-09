@@ -1184,9 +1184,10 @@ const expectations = made.map((entry) => {
   const functions = (lowered[PROJECT_TARGET] as string[]).filter((path) =>
     path.match(new RegExp(`/build/${entry.name}(/|\\.mcfunction$)`)),
   );
-  const parts = functions.filter(
-    (path) => /\/part_\d+\.mcfunction$/.test(path) && !path.includes('/turned_'),
-  ).length;
+  // The steps after the entry are the parts and the last step (B1130b: the entry places nothing).
+  const parts =
+    functions.filter((path) => /\/part_\d+\.mcfunction$/.test(path) && !path.includes('/turned_'))
+      .length - 1;
   return {
     name: entry.name,
     building: entry.building.id,

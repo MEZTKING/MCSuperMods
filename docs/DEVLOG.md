@@ -19192,3 +19192,20 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - None for this flake. The `Failed to deliver packet` warnings in that log are sixteen system chat lines, one for each of the tick cost test's stand-ins as they close, before Lifesteal's test starts; unrelated to it.
+## 2026-12-09 — executor — b1130b Copy a building: the checked box, the marker, chunks forceloaded before, relight beside
+
+**What**
+- The building lowering (`packages/plugins/structures/src/lowering/building.ts`) now forceloads, for each piece, the union of the box it fills and the box `place template` checks: from `ChunkPos(pos)` to `ChunkPos(pos + template size)`, the size unturned whatever the rotation, so one block past the template's end on x and z (read from `PlaceCommand` in both targets' server classes; `PLACE_TEMPLATE_CHECK_PAST`) (F1).
+- The entry places nothing: it notes whether the spot's chunk was forceloaded, forceloads it, summons the marker and schedules step 2. Each later step takes one marker of its step and, when none is seen yet (its chunk's entities still loading), calls itself again a tick later, at most 1,200 ticks (`BUILDING_MARKER_WAIT`). A count of the markers waiting at a step lets two runs of a turn share a step's calls, because the game keeps one scheduled call of a function a tick (F2).
+- Each step asks `forceload query` for a column in every chunk of its areas and tags the marker for each chunk already forceloaded; the next step lets go of only the chunks it did not find forceloaded, and the last step lets go of the spot's chunk only when it was not forceloaded before (F5). A building of `n` parts now lowers to `n + 2` functions a turn, in the scoreboard objective `msm.build`.
+- `writeWorldBox` has `relightBeside`, which the `putBack` job uses: the finished chunks within one chunk of the box lose their light arrays, so the building's light beside the box goes on Take it back out (F6).
+- `SampleBuildingsParityTest` requires F1, F2 and F5 (the new `chunksForcedBefore`; done means the markers gone and no chunk of the runs left forceloaded); `vanilla-buildings.ts` requires A's chunk still forceloaded and no block light beside the box different after Take it back out. The fixture was regenerated (137 files a target, the same bytes twice; `expectations.json` unchanged). ADR 0145 A3 has an "As built (B1130b)" note.
+- Measured: parity 13 of 13 on 26.3 and 26.4, twice each; the vanilla check passes on both.
+
+**Decisions**
+- The marker and a retry, not storage: a function cannot learn its dimension, and what a step notes about its chunks stays on its marker.
+- `BUILDING_MARKER_WAIT` 1,200, not 200: on the GameTest server a building over land not yet made waited 16 to 562 ticks for its marker. The parity test's load wait went to 6,000 ticks for the same reason (ticks run faster than land is made).
+- A wait given up leaves the spot's chunk forceloaded; nothing knows where it is any more.
+
+**Next**
+- The guide's CL12 text and the app's "Built at" for a one-part building (B1129 and B1131 files) still describe the old timing: a building now starts a tick after the function and has one more step.

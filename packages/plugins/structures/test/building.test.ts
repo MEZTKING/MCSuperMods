@@ -124,6 +124,32 @@ interface Area {
 
 const FORCELOAD = /forceload (add|remove) ~(-?\d*) ~(-?\d*) ~(-?\d*) ~(-?\d*)$/;
 
+const QUERY = /forceload query ~(-?\d*) ~(-?\d*)$/;
+
+/** The columns a function asks `forceload query` about, in order. */
+function queried(source: string): [number, number][] {
+  const out: [number, number][] = [];
+  for (const line of source.split('\n')) {
+    const match = QUERY.exec(line);
+    if (match === null || !line.startsWith('execute as ')) continue;
+    out.push([Number(match[1]), Number(match[2])]);
+  }
+  return out;
+}
+
+const LET_GO = /unless entity @s\[tag=(\S+)\] run forceload remove ~(-?\d*) ~(-?\d*)$/;
+
+/** The chunks a function lets go of unless the marker is tagged, in order (not the spot's). */
+function letGo(source: string): { x: number; z: number; kept: string }[] {
+  const out: { x: number; z: number; kept: string }[] = [];
+  for (const line of source.split('\n')) {
+    const match = LET_GO.exec(line);
+    if (match === null || match[1] === 'msm.build.spot') continue;
+    out.push({ x: Number(match[2]), z: Number(match[3]), kept: match[1] as string });
+  }
+  return out;
+}
+
 /** The `forceload` areas a function adds or removes (not the spot's own column). */
 function areas(source: string, what: 'add' | 'remove'): Area[] {
   const out: Area[] = [];
@@ -226,11 +252,13 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
 
     it('writes three pieces in two parts, as the goldens have them', async () => {
       const files = await buildingKind.lower(CASTLE, target);
+      // The entry, the two parts and the last step, plain and turned three ways.
       expect(files.map((file) => file.path)).toEqual(
         ['', '/turned_90', '/turned_180', '/turned_270'].flatMap((turn) => [
           `data/example/${folder}/build/town/castle${turn}.mcfunction`,
           `data/example/${folder}/build/town/castle${turn}/part_2.mcfunction`,
           `data/example/${folder}/build/town/castle${turn}/part_3.mcfunction`,
+          `data/example/${folder}/build/town/castle${turn}/part_4.mcfunction`,
         ]),
       );
       for (const file of files) {
@@ -281,22 +309,24 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       // And the functions place exactly those pieces, part by part.
       const files = await buildingKind.lower(element, target);
       const bySource = new Map(files.map((file) => [functionId(file, target), text(file)]));
+      // The entry places nothing; step n + 1 places part n.
+      expect(placed(bySource.get(lazy.buildingFunctionId(element.id, 0, 1)) as string)).toEqual([]);
       parts.forEach((part, index) => {
-        const source = bySource.get(lazy.buildingFunctionId(element.id, 0, index + 1)) as string;
+        const source = bySource.get(lazy.buildingFunctionId(element.id, 0, index + 2)) as string;
         expect(placed(source).map((entry) => entry.structure)).toEqual(
           part.map((piece) => data.pieces[piece]?.structure),
         );
       });
-      expect(files).toHaveLength(4 * (parts.length + 1));
+      expect(files).toHaveLength(4 * (parts.length + 2));
     });
 
     it('counts a piece as a full one when nothing says how many entries it has', async () => {
       const { generated_entries: _entries, ...saved } = CASTLE.data as Record<string, Json>;
       const files = await buildingKind.lower(building(CASTLE.id, saved), target);
-      // Three parts and the last step, four turns.
-      expect(files).toHaveLength(16);
+      // The entry, three parts and the last step, four turns.
+      expect(files).toHaveLength(20);
       const wrong = building(CASTLE.id, { ...saved, generated_entries: [1, 2] });
-      expect(await buildingKind.lower(wrong, target)).toHaveLength(16);
+      expect(await buildingKind.lower(wrong, target)).toHaveLength(20);
     });
 
     it('places a turned building at the facts’ maps of the plain offsets', async () => {
@@ -335,7 +365,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       }
     });
 
-    it('keeps loaded the columns under a part’s own pieces, in areas the game takes', async () => {
+    it('keeps loaded the columns under a part’s pieces and the box the game checks, in areas the game takes', async () => {
       const side = lazy.forceloadSide(facts.maxChunksPerForceload);
       expect(side).toBe(241);
       expect(lazy.forceloadSide(1)).toBe(1);
@@ -344,32 +374,38 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       const parts = lazy.buildingParts(shape.entries, facts.entriesPerPart);
       const files = await buildingKind.lower(element, target);
       const bySource = new Map(files.map((file) => [functionId(file, target), text(file)]));
+      const chunk = (value: number): number => Math.floor(value / 16);
       for (const turn of lazy.BUILDING_TURNS) {
         const map = turn.rotation === undefined ? undefined : facts.rotations[turn.rotation];
         parts.forEach((part, index) => {
-          const added = areas(
-            bySource.get(lazy.buildingFunctionId(element.id, turn, index + 1)) as string,
-            'add',
-          );
+          const step = index + 2;
+          const source = bySource.get(lazy.buildingFunctionId(element.id, turn, step)) as string;
+          const added = areas(source, 'add');
           expect(added.length).toBeGreaterThan(0);
-          // The columns under the part's pieces, each a piece's size, cut at the building's.
+          // The columns under the part's pieces, each a piece's size, cut at the building's, and
+          // the box `place template` checks: from the piece's position by its size unturned, one
+          // block past its end (measured, B1130b).
           const key = (x: number, z: number): number => (x + 4096) * 8192 + (z + 4096);
           const wanted = new Set<number>();
           for (const at of part) {
             const piece = shape.pieces[at] as { offset: number[] };
             const fromX = (piece.offset[0] as number) - shape.origin[0];
             const fromZ = (piece.offset[2] as number) - shape.origin[2];
-            const toX = fromX + Math.min(32, shape.size[0] - (piece.offset[0] as number)) - 1;
-            const toZ = fromZ + Math.min(32, shape.size[2] - (piece.offset[2] as number)) - 1;
-            for (let x = fromX; x <= toX; x += 1) {
-              for (let z = fromZ; z <= toZ; z += 1) {
+            const sizeX = Math.min(32, shape.size[0] - (piece.offset[0] as number));
+            const sizeZ = Math.min(32, shape.size[2] - (piece.offset[2] as number));
+            for (let x = fromX; x < fromX + sizeX; x += 1) {
+              for (let z = fromZ; z < fromZ + sizeZ; z += 1) {
                 const [tx, tz] = map === undefined ? [x, z] : apply(map, x, z);
                 wanted.add(key(tx, tz));
               }
             }
+            const [px, pz] = map === undefined ? [fromX, fromZ] : apply(map, fromX, fromZ);
+            for (let x = px; x <= px + sizeX; x += 1) {
+              for (let z = pz; z <= pz + sizeZ; z += 1) wanted.add(key(x, z));
+            }
           }
-          // The columns the areas hold: none twice, none that is not under a piece of the part,
-          // and none of those left out.
+          // The columns the areas hold: none twice, none that is not wanted, and none of those
+          // left out.
           const held = new Set<number>();
           let twice = 0;
           let stray = 0;
@@ -380,10 +416,8 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
             // Wherever the spot lies in its chunk, the area is at most the game's count of chunks.
             for (let shiftX = 0; shiftX < 16; shiftX += 1) {
               for (let shiftZ = 0; shiftZ < 16; shiftZ += 1) {
-                const across =
-                  Math.floor((area.x2 + shiftX) / 16) - Math.floor((area.x1 + shiftX) / 16) + 1;
-                const deep =
-                  Math.floor((area.z2 + shiftZ) / 16) - Math.floor((area.z1 + shiftZ) / 16) + 1;
+                const across = chunk(area.x2 + shiftX) - chunk(area.x1 + shiftX) + 1;
+                const deep = chunk(area.z2 + shiftZ) - chunk(area.z1 + shiftZ) + 1;
                 mostChunks = Math.max(mostChunks, across * deep);
               }
             }
@@ -398,13 +432,50 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           expect(mostChunks).toBeLessThanOrEqual(facts.maxChunksPerForceload);
           expect([twice, stray]).toEqual([0, 0]);
           expect(held.size).toBe(wanted.size);
-          // The next step lets exactly these areas go.
+          // Before it loads them the step asks, for one column in every chunk of its areas
+          // wherever the spot lies, whether it is forceloaded already, and tags the marker if so.
+          const asked = queried(source);
+          expect(asked).toEqual(lazy.buildingForceloadSamples(added));
+          for (const [x, z] of asked) {
+            expect(added.some((a) => a.x1 <= x && x <= a.x2 && a.z1 <= z && z <= a.z2)).toBe(true);
+          }
+          for (let shiftX = 0; shiftX < 16; shiftX += 4) {
+            for (let shiftZ = 0; shiftZ < 16; shiftZ += 3) {
+              const seen = new Set(
+                asked.map(([x, z]) => key(chunk(x + shiftX), chunk(z + shiftZ))),
+              );
+              for (const area of added) {
+                for (let cx = chunk(area.x1 + shiftX); cx <= chunk(area.x2 + shiftX); cx += 1) {
+                  for (let cz = chunk(area.z1 + shiftZ); cz <= chunk(area.z2 + shiftZ); cz += 1) {
+                    expect(seen.has(key(cx, cz))).toBe(true);
+                  }
+                }
+              }
+            }
+          }
+          const lines = source.split('\n');
+          asked.forEach((_column, sample) => {
+            const at = lines.findIndex((line) =>
+              line.endsWith(` run tag @s add ${lazy.buildingKeptTag(step, sample)}`),
+            );
+            expect(at, `the tag of column ${sample}`).toBeGreaterThan(0);
+            expect(lines[at]).toContain(
+              ' run execute if score #msm.build.forced msm.build matches 1 run ',
+            );
+            expect(lines[at - 1]).toMatch(
+              /run execute store result score #msm\.build\.forced msm\.build run forceload query ~-?\d* ~-?\d*$/,
+            );
+          });
+          // The query comes before any chunk is added.
+          expect(lines.findLastIndex((line) => line.includes('forceload query'))).toBeLessThan(
+            lines.findIndex((line) => / run forceload add ~-?\d* /.test(line)),
+          );
+          // The next step lets go of exactly these columns' chunks, each unless it was kept.
           expect(
-            areas(
-              bySource.get(lazy.buildingFunctionId(element.id, turn, index + 2)) as string,
-              'remove',
-            ),
-          ).toEqual(added);
+            letGo(bySource.get(lazy.buildingFunctionId(element.id, turn, step + 1)) as string),
+          ).toEqual(
+            asked.map(([x, z], sample) => ({ x, z, kept: lazy.buildingKeptTag(step, sample) })),
+          );
         });
       }
     });
@@ -418,19 +489,42 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           { structure: 'example:b', offset: [32, 0, 0] },
         ],
       });
+      // The pieces and the box the game checks, one block past each piece's end.
       expect(lazy.buildingForceloadAreas(shape, [0, 1], undefined, 241)).toEqual([
-        { x1: 0, z1: 0, x2: 63, z2: 31 },
+        { x1: 0, z1: 0, x2: 64, z2: 32 },
       ]);
       // A side of 17 blocks: two chunks a side at most.
       expect(lazy.buildingForceloadAreas(shape, [0, 1], undefined, 17)).toEqual([
         { x1: 0, z1: 0, x2: 16, z2: 16 },
-        { x1: 0, z1: 17, x2: 16, z2: 31 },
-        { x1: 17, z1: 0, x2: 31, z2: 16 },
-        { x1: 17, z1: 17, x2: 31, z2: 31 },
-        { x1: 32, z1: 0, x2: 48, z2: 16 },
-        { x1: 32, z1: 17, x2: 48, z2: 31 },
-        { x1: 49, z1: 0, x2: 63, z2: 16 },
-        { x1: 49, z1: 17, x2: 63, z2: 31 },
+        { x1: 0, z1: 17, x2: 16, z2: 32 },
+        { x1: 17, z1: 0, x2: 33, z2: 16 },
+        { x1: 17, z1: 17, x2: 33, z2: 32 },
+        { x1: 34, z1: 0, x2: 50, z2: 16 },
+        { x1: 34, z1: 17, x2: 50, z2: 32 },
+        { x1: 51, z1: 0, x2: 64, z2: 16 },
+        { x1: 51, z1: 17, x2: 64, z2: 32 },
+      ]);
+      // Turned half way round, the piece fills (-31, -31) to (0, 0) but the game checks (0, 0)
+      // to (32, 32): both are kept loaded (B1130 F1).
+      const one = lazy.readBuilding({
+        size: [32, 1, 32],
+        origin: [0, 0, 0],
+        pieces: [{ structure: 'example:a', offset: [0, 0, 0] }],
+      });
+      expect(lazy.buildingForceloadAreas(one, [0], facts.rotations['180'], 241)).toEqual([
+        { x1: -31, z1: -31, x2: -1, z2: 0 },
+        { x1: 0, z1: -31, x2: 0, z2: 32 },
+        { x1: 1, z1: 0, x2: 32, z2: 32 },
+      ]);
+      expect(lazy.buildingForceloadSamples([{ x1: 0, z1: 0, x2: 40, z2: 3 }])).toEqual([
+        [0, 0],
+        [0, 3],
+        [16, 0],
+        [16, 3],
+        [32, 0],
+        [32, 3],
+        [40, 0],
+        [40, 3],
       ]);
     });
 
@@ -440,63 +534,99 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       const tags = new Set<string>();
       for (const turn of lazy.BUILDING_TURNS) {
         const step = (n: number): string => lazy.buildingStepTag(CASTLE.id, turn, n);
-        const marker = (n: number): string => `@e[type=minecraft:marker,tag=${step(n)}]`;
+        const now = (n: number): string =>
+          `@e[type=minecraft:marker,tag=${step(n)},tag=msm.build.now]`;
+        const fn = (n: number): string => lazy.buildingFunctionId(CASTLE.id, turn, n);
         const lines = (part: number): string[] =>
-          (bySource.get(lazy.buildingFunctionId(CASTLE.id, turn, part)) as string)
+          (bySource.get(fn(part)) as string)
             .trimEnd()
             .split('\n')
             .filter((line) => !line.startsWith('#'));
-        for (const n of [2, 3]) {
+        for (const n of [2, 3, 4]) {
           expect(step(n)).toMatch(/^[0-9A-Za-z_.+-]+$/);
           tags.add(step(n));
         }
-        // The entry is run at the spot, by whoever calls it: nothing in it asks for a marker.
-        const entry = lines(1);
-        expect(entry.some((line) => line.includes('@e['))).toBe(false);
-        expect(entry[0]).toBe('forceload add ~ ~');
-        expect(entry.at(-2)).toBe(
-          `summon minecraft:marker ~ ~ ~ {Tags:["msm.build","${step(2)}"]}`,
-        );
-        expect(entry.at(-1)).toBe(
-          `schedule function ${lazy.buildingFunctionId(CASTLE.id, turn, 2)} 1t append`,
-        );
-        // Chunks first, then the pieces.
-        expect(entry.findIndex((line) => line.startsWith('place template'))).toBeGreaterThan(
-          entry.findLastIndex((line) => line.startsWith('forceload add')),
-        );
-        // A later part: every command as and at the markers of its step, then the step moves on.
-        const second = lines(2);
-        const here = `execute as ${marker(2)} at @s run `;
-        const body = second.slice(0, -3);
-        expect(body.every((line) => line.startsWith(here))).toBe(true);
-        const commands = body.map((line) =>
-          line.slice(here.length).split(' ').slice(0, 2).join(' '),
-        );
-        expect(commands).toEqual([
-          'forceload remove',
-          'forceload add',
-          'forceload add',
-          'place template',
+        // The entry is run at the spot, by whoever calls it: it asks for no marker and places
+        // nothing; it notes whether the spot's chunk was forceloaded before, loads it and
+        // leaves the marker (tagged when the chunk was kept already) for the first part.
+        expect(lines(1)).toEqual([
+          'scoreboard objectives add msm.build dummy',
+          'execute store result score #msm.build.forced msm.build run forceload query ~ ~',
+          'forceload add ~ ~',
+          `execute unless score #msm.build.forced msm.build matches 1 run summon minecraft:marker ~ ~ ~ {Tags:["msm.build","${step(2)}"]}`,
+          `execute if score #msm.build.forced msm.build matches 1 run summon minecraft:marker ~ ~ ~ {Tags:["msm.build","${step(2)}","msm.build.spot"]}`,
+          `scoreboard players add #${step(2)}.n msm.build 1`,
+          `schedule function ${fn(2)} 1t append`,
         ]);
-        expect(body[1]).toBe(`${here}forceload add ~ ~`);
-        expect(second.slice(-3)).toEqual([
-          `tag ${marker(2)} add ${step(3)}`,
-          `tag ${marker(3)} remove ${step(2)}`,
-          `schedule function ${lazy.buildingFunctionId(CASTLE.id, turn, 3)} 1t append`,
-        ]);
-        // The last step lets everything go and removes the markers.
-        const last = lines(3);
-        const there = `execute as ${marker(3)} at @s run `;
-        expect(
-          last.slice(0, -1).every((line) => line.startsWith(`${there}forceload remove `)),
-        ).toBe(true);
-        expect(last.at(-2)).toBe(`${there}forceload remove ~ ~`);
-        expect(last.at(-1)).toBe(`kill ${marker(3)}`);
-        expect(last.some((line) => line.includes('schedule'))).toBe(false);
+        for (const n of [2, 3, 4]) {
+          const body = lines(n);
+          // One marker of the step a run; none seen (its chunk's entities not loaded yet): the
+          // same step again next tick, at most BUILDING_MARKER_WAIT times (B1130 F2), then the
+          // markers counted as waiting are let go and the wait starts afresh.
+          const giveUp = lazy.BUILDING_MARKER_WAIT + 1;
+          expect(body.slice(0, 8)).toEqual([
+            `tag @e[type=minecraft:marker,tag=${step(n)},limit=1] add msm.build.now`,
+            `execute store result score #msm.build.found msm.build if entity ${now(n)}`,
+            `execute if score #msm.build.found msm.build matches 0 run scoreboard players add #${step(n)} msm.build 1`,
+            `execute if score #msm.build.found msm.build matches 0 if score #${step(n)} msm.build matches ..${lazy.BUILDING_MARKER_WAIT} run schedule function ${fn(n)} 1t append`,
+            `execute if score #${step(n)} msm.build matches ${giveUp}.. run scoreboard players reset #${step(n)}.n msm.build`,
+            `execute if score #${step(n)} msm.build matches ${giveUp}.. run scoreboard players reset #${step(n)} msm.build`,
+            `execute if score #msm.build.found msm.build matches 1 run scoreboard players reset #${step(n)} msm.build`,
+            `execute if score #msm.build.found msm.build matches 1 run scoreboard players remove #${step(n)}.n msm.build 1`,
+          ]);
+          // The game keeps one call of a function a tick, so two runs of a turn at once share
+          // its calls: the step comes again while another marker waits at it.
+          const again = `execute if score #msm.build.found msm.build matches 1 if score #${step(n)}.n msm.build matches 1.. run schedule function ${fn(n)} 1t append`;
+          expect(body.at(-1)).toBe(again);
+          const here = `execute as ${now(n)} at @s run `;
+          if (n === 4) {
+            // The last step lets everything go, the spot's chunk unless it was kept, and
+            // removes the marker.
+            const rest = body.slice(8, -1);
+            expect(rest.slice(0, -1).every((line) => line.startsWith(here))).toBe(true);
+            expect(
+              rest.slice(0, -2).every((line) => / run forceload remove ~-?\d* ~-?\d*$/.test(line)),
+            ).toBe(true);
+            expect(rest.at(-2)).toBe(
+              `${here}execute as @s unless entity @s[tag=msm.build.spot] run forceload remove ~ ~`,
+            );
+            expect(rest.at(-1)).toBe(`kill ${now(4)}`);
+            expect(rest.some((line) => line.includes('schedule'))).toBe(false);
+            expect(body.filter((line) => line.includes('schedule'))).toHaveLength(2);
+            continue;
+          }
+          // A part: every command as and at the marker it took, then the step moves on.
+          const middle = body.slice(8, -6);
+          expect(middle.every((line) => line.startsWith(here))).toBe(true);
+          const kinds = [
+            ...new Set(
+              middle.map((line) => {
+                const command = line.slice(here.length);
+                if (command.includes(' run forceload remove ')) return 'let go';
+                if (command.includes(' run forceload query ')) return 'ask';
+                if (command.includes(' run tag @s add ')) return 'tag';
+                return command.split(' ').slice(0, 2).join(' ');
+              }),
+            ),
+          ];
+          expect(kinds).toEqual(
+            n === 2
+              ? ['ask', 'tag', 'forceload add', 'place template']
+              : ['let go', 'ask', 'tag', 'forceload add', 'place template'],
+          );
+          expect(body.slice(-6)).toEqual([
+            `tag ${now(n)} add ${step(n + 1)}`,
+            `tag ${now(n)} remove ${step(n)}`,
+            `tag ${now(n + 1)} remove msm.build.now`,
+            `execute if score #msm.build.found msm.build matches 1 run scoreboard players add #${step(n + 1)}.n msm.build 1`,
+            `execute if score #msm.build.found msm.build matches 1 run schedule function ${fn(n + 1)} 1t append`,
+            again,
+          ]);
+        }
       }
       // Two turns, or two steps, never share a tag; nor do two buildings whose ids differ only in
       // where a slash is.
-      expect(tags.size).toBe(8);
+      expect(tags.size).toBe(12);
       expect(lazy.buildingStepTag('a:b/c', 0, 2)).not.toBe(lazy.buildingStepTag('a:b_c', 0, 2));
       expect(lazy.buildingStepTag('a.b:c', 0, 2)).not.toBe(lazy.buildingStepTag('a:b/c', 0, 2));
     });
@@ -505,8 +635,18 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       const files = await buildingKind.lower(CASTLE, target);
       const ids = lazy.buildingGeneratedIds(CASTLE, target);
       expect(ids.function).toEqual(files.map((file) => functionId(file, target)).sort());
-      expect(ids.tag).toHaveLength(9);
+      // Every tag the functions name, and no other.
+      const named = new Set<string>();
+      for (const file of files) {
+        for (const match of text(file).matchAll(
+          /tag=([^,\]]+)|(?:add|remove) (msm\.build\S*)$|"(msm\.build[^"]*)"/gm,
+        )) {
+          named.add((match[1] ?? match[2] ?? match[3]) as string);
+        }
+      }
+      expect(ids.tag).toEqual([...named].sort());
       expect(ids.tag).toContain('msm.build');
+      expect(ids.objective).toEqual(['msm.build']);
       // The saved element with the pieces' counts gives the same.
       const { generated_entries: _entries, ...saved } = CASTLE.data as Record<string, Json>;
       expect(
@@ -517,6 +657,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       ).toEqual({
         function: [],
         tag: [],
+        objective: [],
       });
     });
 
@@ -566,6 +707,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         const projectIds = {
           function: ids.function,
           tag: ids.tag,
+          objective: ids.objective,
           structure: (element.data as { pieces: { structure: string }[] }).pieces.map(
             (piece) => piece.structure,
           ),

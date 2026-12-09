@@ -1,4 +1,66 @@
-# The last step of the building example:town/castle turned a quarter clockwise: lets the chunks go and removes the marker.
-execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3] at @s run forceload remove ~4 ~12 ~35 ~19
-execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3] at @s run forceload remove ~ ~
-kill @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3]
+# Part 2 of 2 of the building example:town/castle turned a quarter clockwise, run at the marker that keeps its spot.
+tag @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,limit=1] add msm.build.now
+execute store result score #msm.build.found msm.build if entity @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now]
+execute if score #msm.build.found msm.build matches 0 run scoreboard players add #msm.build+example+town+castle+T90+S3 msm.build 1
+execute if score #msm.build.found msm.build matches 0 if score #msm.build+example+town+castle+T90+S3 msm.build matches ..1200 run schedule function example:build/town/castle/turned_90/part_3 1t append
+execute if score #msm.build+example+town+castle+T90+S3 msm.build matches 1201.. run scoreboard players reset #msm.build+example+town+castle+T90+S3.n msm.build
+execute if score #msm.build+example+town+castle+T90+S3 msm.build matches 1201.. run scoreboard players reset #msm.build+example+town+castle+T90+S3 msm.build
+execute if score #msm.build.found msm.build matches 1 run scoreboard players reset #msm.build+example+town+castle+T90+S3 msm.build
+execute if score #msm.build.found msm.build matches 1 run scoreboard players remove #msm.build+example+town+castle+T90+S3.n msm.build 1
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute as @s unless entity @s[tag=msm.build.kept.2.0] run forceload remove ~-28 ~-20
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute as @s unless entity @s[tag=msm.build.kept.2.1] run forceload remove ~-28 ~-4
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute as @s unless entity @s[tag=msm.build.kept.2.2] run forceload remove ~-28 ~11
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute as @s unless entity @s[tag=msm.build.kept.2.3] run forceload remove ~-12 ~-20
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute as @s unless entity @s[tag=msm.build.kept.2.4] run forceload remove ~-12 ~-4
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute as @s unless entity @s[tag=msm.build.kept.2.5] run forceload remove ~-12 ~11
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute as @s unless entity @s[tag=msm.build.kept.2.6] run forceload remove ~2 ~-20
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute as @s unless entity @s[tag=msm.build.kept.2.7] run forceload remove ~2 ~-4
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute as @s unless entity @s[tag=msm.build.kept.2.8] run forceload remove ~2 ~11
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute as @s unless entity @s[tag=msm.build.kept.2.9] run forceload remove ~3 ~-20
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute as @s unless entity @s[tag=msm.build.kept.2.10] run forceload remove ~3 ~-4
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute as @s unless entity @s[tag=msm.build.kept.2.11] run forceload remove ~3 ~12
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute as @s unless entity @s[tag=msm.build.kept.2.12] run forceload remove ~19 ~-20
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute as @s unless entity @s[tag=msm.build.kept.2.13] run forceload remove ~19 ~-4
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute as @s unless entity @s[tag=msm.build.kept.2.14] run forceload remove ~19 ~12
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute as @s unless entity @s[tag=msm.build.kept.2.15] run forceload remove ~35 ~-20
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute as @s unless entity @s[tag=msm.build.kept.2.16] run forceload remove ~35 ~-4
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute as @s unless entity @s[tag=msm.build.kept.2.17] run forceload remove ~35 ~12
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute as @s unless entity @s[tag=msm.build.kept.2.18] run forceload remove ~51 ~-20
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute as @s unless entity @s[tag=msm.build.kept.2.19] run forceload remove ~51 ~-4
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute as @s unless entity @s[tag=msm.build.kept.2.20] run forceload remove ~51 ~12
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute as @s unless entity @s[tag=msm.build.kept.2.21] run forceload remove ~67 ~-20
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute as @s unless entity @s[tag=msm.build.kept.2.22] run forceload remove ~67 ~-4
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute as @s unless entity @s[tag=msm.build.kept.2.23] run forceload remove ~67 ~12
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute store result score #msm.build.forced msm.build run forceload query ~4 ~12
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute if score #msm.build.forced msm.build matches 1 run tag @s add msm.build.kept.3.0
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute store result score #msm.build.forced msm.build run forceload query ~4 ~19
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute if score #msm.build.forced msm.build matches 1 run tag @s add msm.build.kept.3.1
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute store result score #msm.build.forced msm.build run forceload query ~20 ~12
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute if score #msm.build.forced msm.build matches 1 run tag @s add msm.build.kept.3.2
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute store result score #msm.build.forced msm.build run forceload query ~20 ~19
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute if score #msm.build.forced msm.build matches 1 run tag @s add msm.build.kept.3.3
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute store result score #msm.build.forced msm.build run forceload query ~34 ~12
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute if score #msm.build.forced msm.build matches 1 run tag @s add msm.build.kept.3.4
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute store result score #msm.build.forced msm.build run forceload query ~34 ~19
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute if score #msm.build.forced msm.build matches 1 run tag @s add msm.build.kept.3.5
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute store result score #msm.build.forced msm.build run forceload query ~35 ~12
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute if score #msm.build.forced msm.build matches 1 run tag @s add msm.build.kept.3.6
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute store result score #msm.build.forced msm.build run forceload query ~35 ~28
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute if score #msm.build.forced msm.build matches 1 run tag @s add msm.build.kept.3.7
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute store result score #msm.build.forced msm.build run forceload query ~35 ~44
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute if score #msm.build.forced msm.build matches 1 run tag @s add msm.build.kept.3.8
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute store result score #msm.build.forced msm.build run forceload query ~43 ~12
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute if score #msm.build.forced msm.build matches 1 run tag @s add msm.build.kept.3.9
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute store result score #msm.build.forced msm.build run forceload query ~43 ~28
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute if score #msm.build.forced msm.build matches 1 run tag @s add msm.build.kept.3.10
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute store result score #msm.build.forced msm.build run forceload query ~43 ~44
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run execute if score #msm.build.forced msm.build matches 1 run tag @s add msm.build.kept.3.11
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run forceload add ~4 ~12 ~34 ~19
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run forceload add ~35 ~12 ~43 ~44
+execute as @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] at @s run place template example:town/castle/piece_1_0_0 ~35 ~ ~12 clockwise_90
+tag @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] add msm.build+example+town+castle+T90+S4
+tag @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S3,tag=msm.build.now] remove msm.build+example+town+castle+T90+S3
+tag @e[type=minecraft:marker,tag=msm.build+example+town+castle+T90+S4,tag=msm.build.now] remove msm.build.now
+execute if score #msm.build.found msm.build matches 1 run scoreboard players add #msm.build+example+town+castle+T90+S4.n msm.build 1
+execute if score #msm.build.found msm.build matches 1 run schedule function example:build/town/castle/turned_90/part_4 1t append
+execute if score #msm.build.found msm.build matches 1 if score #msm.build+example+town+castle+T90+S3.n msm.build matches 1.. run schedule function example:build/town/castle/turned_90/part_3 1t append

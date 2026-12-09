@@ -206,6 +206,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
               uri: `file:///msm/${file.path}`,
               projectIds: {
                 function: ids.function,
+                objective: ids.objective,
                 structure: PIECES.map((entry) => `town:${entry.path}`),
               },
             },
@@ -226,13 +227,14 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       const functions = Object.keys(entries)
         .filter((path) => path.endsWith('.mcfunction'))
         .sort();
-      // Two parts and the last step, plain and three turns.
+      // The entry, two parts and the last step, plain and three turns.
       expect(functions).toEqual(
         ['', '/turned_180', '/turned_270', '/turned_90']
           .flatMap((turn) => [
             `data/town/${folder}/build/keep${turn}.mcfunction`,
             `data/town/${folder}/build/keep${turn}/part_2.mcfunction`,
             `data/town/${folder}/build/keep${turn}/part_3.mcfunction`,
+            `data/town/${folder}/build/keep${turn}/part_4.mcfunction`,
           ])
           .sort(),
       );
@@ -240,11 +242,16 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       expect(
         functions.map((path) => `town:${path.slice(`data/town/${folder}/`.length, -11)}`),
       ).toEqual(ids.function);
+      // The entry keeps the spot and places nothing (B1130b); the first part places.
       const entry = utf8.decode(entries[`data/town/${folder}/build/keep.mcfunction`] as Uint8Array);
-      expect(entry).toContain('place template town:keep/piece_0_0_0 ~-16 ~ ~-32\n');
-      expect(entry).not.toContain('piece_0_0_1');
-      const second = utf8.decode(
+      expect(entry).not.toContain('place template');
+      const first = utf8.decode(
         entries[`data/town/${folder}/build/keep/part_2.mcfunction`] as Uint8Array,
+      );
+      expect(first).toContain('run place template town:keep/piece_0_0_0 ~-16 ~ ~-32\n');
+      expect(first).not.toContain('piece_0_0_1');
+      const second = utf8.decode(
+        entries[`data/town/${folder}/build/keep/part_3.mcfunction`] as Uint8Array,
       );
       expect(second).toContain('run place template town:keep/piece_0_0_1 ~-16 ~ ~\n');
       expect(second).toContain('run place template town:keep/piece_1_0_0 ~16 ~ ~-32\n');

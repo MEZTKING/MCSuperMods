@@ -1,8 +1,10 @@
 # msm:building {"id":"msm_sample_buildings:well","origin":[2,0,2],"parts":1,"size":[5,5,5]}
 # Places the building msm_sample_buildings:well, its origin block where this function is run.
-# Part 1 of 1; the rest follow one a tick, and a last step tidies up.
+# It keeps the spot with a marker; its 1 part follow one a tick from the next tick, and a last step tidies up.
+scoreboard objectives add msm.build dummy
+execute store result score #msm.build.forced msm.build run forceload query ~ ~
 forceload add ~ ~
-forceload add ~-2 ~-2 ~2 ~2
-place template msm_sample_buildings:well/piece_0_0_0 ~-2 ~ ~-2
-summon minecraft:marker ~ ~ ~ {Tags:["msm.build","msm.build+msm_sample_buildings+well+T0+S2"]}
+execute unless score #msm.build.forced msm.build matches 1 run summon minecraft:marker ~ ~ ~ {Tags:["msm.build","msm.build+msm_sample_buildings+well+T0+S2"]}
+execute if score #msm.build.forced msm.build matches 1 run summon minecraft:marker ~ ~ ~ {Tags:["msm.build","msm.build+msm_sample_buildings+well+T0+S2","msm.build.spot"]}
+scoreboard players add #msm.build+msm_sample_buildings+well+T0+S2.n msm.build 1
 schedule function msm_sample_buildings:build/well/part_2 1t append

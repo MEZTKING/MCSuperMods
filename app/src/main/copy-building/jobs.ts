@@ -1280,6 +1280,9 @@ export function createJobRunner(): JobRunner {
           inflate: nodeInflate,
           deflate: (data) => deflateSync(data),
           ...(removeEntities === undefined ? {} : { removeEntities }),
+          // Take it back out takes the building's lights away: the chunks beside it are lit
+          // again too (B1130b, F6).
+          relightBeside: request.type === 'putBack',
           beforeWrite: async (covered) => {
             if (check) {
               throw new WriteStopped({

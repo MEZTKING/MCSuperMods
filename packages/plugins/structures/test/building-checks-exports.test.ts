@@ -334,13 +334,14 @@ describe('the entry counts', () => {
       ],
       problems: [],
     });
-    // The lowered copy places all three pieces in one part; the saved one needs a part each.
+    // The lowered copy places all three pieces in one part; the saved one needs a part each
+    // (each turn: the entry, the parts and the last step).
     const patched = el(BUILDING_KIND, HALL.id, {
       ...(HALL.data as Record<string, Json>),
       generated_entries: result.patches[0]?.value as Json,
     });
-    expect(await buildingKind.lower(patched, target)).toHaveLength(4 * 2);
-    expect(await buildingKind.lower(HALL, target)).toHaveLength(4 * 4);
+    expect(await buildingKind.lower(patched, target)).toHaveLength(4 * 3);
+    expect(await buildingKind.lower(HALL, target)).toHaveLength(4 * 5);
   });
 });
 

@@ -28,7 +28,7 @@ Every source is read through the app's own copy-building jobs (`app/src/main/cop
 ## What is generated
 
 - `content/` and `msm.project.json`: the project (`keep` left out).
-- `lowered/<target id>/`: the project lowered for each target as a data pack (`pack.mcmeta`, the pieces, every building's function, its three turned ones and their parts), 97 files a target.
+- `lowered/<target id>/`: the project lowered for each target as a data pack (`pack.mcmeta`, the pieces, every building's function, its three turned ones and their parts), 137 files a target (each building's entry, its parts and its last step, plain and turned three ways).
 - `sources/`: the files above.
 - `expectations.json`: for every building and turn, the box `place template` of its pieces must give: `from` (the box's lowest corner from where the function runs), `size`, `palette` and `cells` (raw deflate of little-endian 16-bit numbers, `x + sx * (z + sz * y)`: 0 not checked, 1 air, then the palette), the block entities with their items, the entities, and `known`: game states that differ from the building's for a reason written beside them.
 
@@ -38,6 +38,6 @@ Every source is read through the app's own copy-building jobs (`app/src/main/cop
 
 ## Where it is checked
 
-- `engine-mod/parity`'s `SampleBuildingsParityTest` (`./gradlew -p parity sampleBuildingsParity -Pmc=<mc>`): every building's four functions on loaded land, every block, block entity and entity; `keep` twice at once; the cottage's four functions over land not loaded (`keep`'s beside them, reported).
-- `tools/run-fabric-server/vanilla-buildings.ts`: the cottage written into a closed save by the region writer, against the same cottage built by the game; the villagers; Take it back out.
+- `engine-mod/parity`'s `SampleBuildingsParityTest` (`./gradlew -p parity sampleBuildingsParity -Pmc=<mc>`): every building's four functions on loaded land, every block, block entity and entity; `keep` twice at once; the cottage's and `keep`'s four functions over land not loaded, built whole with no marker or forceloaded chunk left (B1130's F1 and F2, required since B1130b); `keep` plain and turned with chunks forceloaded before it ran, still forceloaded after (F5).
+- `tools/run-fabric-server/vanilla-buildings.ts`: the cottage written into a closed save by the region writer, against the same cottage built by the game (its spot's chunk, forceloaded before, still forceloaded after); the villagers; Take it back out, the light of the chunks beside the box included (F6, B1130b).
 - `tools/run-paper-server`'s `sample-buildings` suite: the well read back out of each dimension of a world a Paper server saved.

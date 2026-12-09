@@ -58,6 +58,12 @@ import net.minecraft.world.phys.AABB;
  *
  * <p>{@code keep} has two parts and a last step; {@link #twoRunsAtOnce} runs it at two spots in the same tick, so the
  * parts of both runs go by the same marker tags.
+ *
+ * <p>B1130b made three of B1130's findings required checks: a turned piece's {@code place template} checks the chunks
+ * from the piece's position by its unturned size, one block more, and the function keeps those loaded too (F1:
+ * {@link #overLandNotLoaded}, {@code keep}'s turns); a step finds its marker however long the game takes to load the
+ * entities of the chunk it was summoned into (F2: {@link #overLandNotLoaded}); and the last step lets go of no chunk
+ * that was forceloaded before the function ran (F5: {@link #chunksForcedBefore}).
  */
 public class SampleBuildingsParityTest {
     private static final String ARENA = "msm_parity_tests:arena";
@@ -66,9 +72,11 @@ public class SampleBuildingsParityTest {
     static final int FAR_UNLOADED = 60_000;
     static final int STEP = 128;
     static final int Y = 250;
-    static final int MAX_TICKS = 3_600;
-    static final int MARKER_TICKS = 200;
-    static final int LOAD_TICKS = 1_200;
+    static final int MAX_TICKS = 12_000;
+    /** More than the lowering's 1200 ticks of waiting for a marker to be seen, and the parts after it. */
+    static final int MARKER_TICKS = 2_400;
+    /** The GameTest server runs ticks as fast as it can while the land is made on other threads. */
+    static final int LOAD_TICKS = 6_000;
 
     /** One run of a building's function: where its box lands from the spot and what it holds. */
     record Turn(String function, int[] from, int[] size, String[] palette, short[] cells, List<Held> blockEntities,
@@ -244,11 +252,23 @@ public class SampleBuildingsParityTest {
 
         /** The chunks of the box and of the spot. */
         Set<Long> chunks() {
+            return chunks(0);
+        }
+
+        /**
+         * The chunks the run may forceload: the box and the spot, and past the box by a piece's size and one block, where
+         * the boxes {@code place template} checks for turned pieces reach.
+         */
+        Set<Long> reach() {
+            return chunks(33);
+        }
+
+        private Set<Long> chunks(int margin) {
             Set<Long> out = new HashSet<>();
             BlockPos a = min();
             BlockPos b = max();
-            for (int cx = Math.min(a.getX(), spot.getX()) >> 4; cx <= Math.max(b.getX(), spot.getX()) >> 4; cx++) {
-                for (int cz = Math.min(a.getZ(), spot.getZ()) >> 4; cz <= Math.max(b.getZ(), spot.getZ()) >> 4; cz++) {
+            for (int cx = (Math.min(a.getX(), spot.getX()) - margin) >> 4; cx <= (Math.max(b.getX(), spot.getX()) + margin) >> 4; cx++) {
+                for (int cz = (Math.min(a.getZ(), spot.getZ()) - margin) >> 4; cz <= (Math.max(b.getZ(), spot.getZ()) + margin) >> 4; cz++) {
                     out.add(ChunkPos.pack(cx, cz));
                 }
             }
@@ -313,98 +333,165 @@ public class SampleBuildingsParityTest {
      * every block, block entity and entity.
      */
     static void check(GameTestHelper helper, String label, List<Run> runs) {
+        check(helper, label, runs, true, Set.of());
+    }
+
+    /**
+     * Runs {@code runs} together and checks every one of them: the markers gone, no chunk of the runs left forceloaded but
+     * the ones forceloaded before ({@code forced}, forceloaded by the test just before the functions run, still
+     * forceloaded after), every block, block entity and entity. With {@code loadFirst} the land is loaded beforehand by a
+     * ticket of its own around each spot, as a player standing there keeps it; without it, the functions run over land
+     * nothing has loaded, and the test loads the land only afterwards to read it.
+     */
+    static void check(GameTestHelper helper, String label, List<Run> runs, boolean loadFirst, Set<Long> forced) {
         ServerLevel level = helper.getLevel();
         Set<Long> chunks = new HashSet<>();
         for (Run r : runs) {
-            chunks.addAll(r.chunks());
+            chunks.addAll(r.reach());
         }
         Set<Long> forcedBefore = new HashSet<>(level.getForceLoadedChunks());
+        forcedBefore.addAll(forced);
         int[] waited = {0};
         int[] loading = {0};
         List<String> found = new ArrayList<>();
+        Runnable hold = () -> {
+            for (Run r : runs) {
+                level.getChunkSource().addTicketWithRadius(TicketType.DRAGON, new ChunkPos(r.spot().getX() >> 4, r.spot().getZ() >> 4),
+                        radius(r));
+            }
+        };
         Runnable letGo = () -> {
             for (Run r : runs) {
                 level.getChunkSource().removeTicketWithRadius(TicketType.DRAGON, new ChunkPos(r.spot().getX() >> 4, r.spot().getZ() >> 4),
                         radius(r));
             }
+            for (long chunk : forced) {
+                ChunkPos p = ChunkPos.unpack(chunk);
+                level.setChunkForced(p.x(), p.z(), false);
+            }
         };
-        steps(helper, List.of(
-                once(() -> {
-                    for (Run r : runs) {
-                        level.getChunkSource().addTicketWithRadius(TicketType.DRAGON,
-                                new ChunkPos(r.spot().getX() >> 4, r.spot().getZ() >> 4), radius(r));
+        Step load = () -> {
+            loading[0]++;
+            for (Run r : runs) {
+                String missing = notReady(level, r);
+                if (missing != null) {
+                    helper.assertTrue(loading[0] < LOAD_TICKS,
+                            label + ": the land is not loaded after " + loading[0] + " ticks (" + missing + ")");
+                    return false;
+                }
+            }
+            return true;
+        };
+        List<Step> steps = new ArrayList<>();
+        if (loadFirst) {
+            steps.add(once(hold));
+            steps.add(load);
+        }
+        steps.add(once(() -> {
+            for (Run r : runs) {
+                if (!loadFirst) {
+                    helper.assertTrue(level.getChunkSource().getChunkNow(r.spot().getX() >> 4, r.spot().getZ() >> 4) == null,
+                            label + ": the spot of " + r.turn().function() + " is already loaded");
+                }
+                helper.assertTrue(level.getServer().getFunctions().get(Identifier.parse(r.turn().function())).isPresent(),
+                        label + ": no function " + r.turn().function());
+            }
+            for (long chunk : forced) {
+                ChunkPos p = ChunkPos.unpack(chunk);
+                helper.assertTrue(level.setChunkForced(p.x(), p.z(), true), label + ": could not forceload " + p);
+            }
+            for (Run r : runs) {
+                run(level, "execute in minecraft:overworld positioned " + r.spot().getX() + " " + r.spot().getY() + " "
+                        + r.spot().getZ() + " run function " + r.turn().function());
+            }
+        }));
+        // The building is done when its markers are gone and so are the forceloads of its runs: the spot's chunk is
+        // forceloaded from the entry to the last step, and a marker can be out of sight of the test while its chunk's
+        // entities load (F2).
+        steps.add(() -> {
+            waited[0]++;
+            if (waited[0] <= 1) {
+                return false;
+            }
+            List<String> left = markers(level, runs);
+            List<String> held = new ArrayList<>();
+            for (long chunk : level.getForceLoadedChunks()) {
+                if (chunks.contains(chunk) && !forcedBefore.contains(chunk)) {
+                    held.add(ChunkPos.unpack(chunk).toString());
+                }
+            }
+            boolean done = left.isEmpty() && held.isEmpty();
+            if (!done && waited[0] >= MARKER_TICKS) {
+                List<String> counters = new ArrayList<>();
+                for (net.minecraft.world.scores.Objective objective : level.getScoreboard().getObjectives()) {
+                    if (!objective.getName().equals("msm.build")) {
+                        continue;
                     }
-                }),
-                () -> {
-                    loading[0]++;
-                    for (Run r : runs) {
-                        String missing = notReady(level, r);
-                        if (missing != null) {
-                            helper.assertTrue(loading[0] < LOAD_TICKS,
-                                    label + ": the land is not loaded after " + loading[0] + " ticks (" + missing + ")");
-                            return false;
-                        }
+                    for (net.minecraft.world.scores.PlayerScoreEntry entry : level.getScoreboard().listPlayerScores(objective)) {
+                        counters.add(entry.owner() + "=" + entry.value());
                     }
-                    return true;
-                },
-                once(() -> {
-                    for (Run r : runs) {
-                        helper.assertTrue(level.getServer().getFunctions().get(Identifier.parse(r.turn().function())).isPresent(),
-                                label + ": no function " + r.turn().function());
-                        run(level, "execute in minecraft:overworld positioned " + r.spot().getX() + " " + r.spot().getY() + " "
-                                + r.spot().getZ() + " run function " + r.turn().function());
-                    }
-                }),
-                // The building is done when its markers are gone.
-                () -> {
-                    waited[0]++;
-                    if (waited[0] <= 1) {
-                        return false;
-                    }
-                    List<String> left = markers(level, runs);
-                    helper.assertTrue(left.isEmpty() || waited[0] < MARKER_TICKS,
-                            label + ": markers left after " + waited[0] + " ticks: " + left);
-                    return left.isEmpty();
-                },
-                once(() -> {
-                    try {
-                        List<String> left = new ArrayList<>();
-                        for (long chunk : level.getForceLoadedChunks()) {
-                            if (chunks.contains(chunk) && !forcedBefore.contains(chunk)) {
-                                left.add(ChunkPos.unpack(chunk).toString());
-                            }
-                        }
-                        helper.assertTrue(left.isEmpty(), label + ": chunks still forceloaded after the last step: " + left);
-                        for (Run r : runs) {
-                            found.addAll(compare(level, r));
-                        }
-                    } finally {
-                        letGo.run();
-                    }
-                    System.out.println("[sample_buildings] " + label + ": land loaded in " + loading[0] + " ticks, built in "
-                            + waited[0] + " ticks");
-                    helper.assertTrue(found.isEmpty(), label + ": " + String.join("; ", found.subList(0, Math.min(25, found.size())))
-                            + (found.size() > 25 ? "; and " + (found.size() - 25) + " more" : ""));
-                })));
+                }
+                helper.fail(label + ": not done after " + waited[0] + " ticks: markers " + left + "; forceloaded " + held
+                        + "; scores " + counters);
+            }
+            return done;
+        });
+        steps.add(once(() -> {
+            List<String> left = new ArrayList<>();
+            List<String> lost = new ArrayList<>();
+            Set<Long> now = new HashSet<>(level.getForceLoadedChunks());
+            for (long chunk : now) {
+                if (chunks.contains(chunk) && !forcedBefore.contains(chunk)) {
+                    left.add(ChunkPos.unpack(chunk).toString());
+                }
+            }
+            for (long chunk : forced) {
+                if (!now.contains(chunk)) {
+                    lost.add(ChunkPos.unpack(chunk).toString());
+                }
+            }
+            if (!left.isEmpty() || !lost.isEmpty()) {
+                letGo.run();
+            }
+            helper.assertTrue(left.isEmpty(), label + ": chunks still forceloaded after the last step: " + left);
+            helper.assertTrue(lost.isEmpty(), label + ": the last step let go of chunks forceloaded before the function ran: " + lost);
+            if (!loadFirst) {
+                hold.run();
+            }
+        }));
+        if (!loadFirst) {
+            steps.add(load);
+        }
+        steps.add(once(() -> {
+            try {
+                for (Run r : runs) {
+                    found.addAll(compare(level, r));
+                }
+            } finally {
+                letGo.run();
+            }
+            System.out.println("[sample_buildings] " + label + ": " + (loadFirst ? "land loaded first in " + loading[0] + " ticks, " : "over land not loaded, ")
+                    + "built in " + waited[0] + " ticks" + (loadFirst ? "" : ", read back after " + loading[0] + " ticks of loading")
+                    + (forced.isEmpty() ? "" : ", " + forced.size() + " chunks forceloaded before kept"));
+            helper.assertTrue(found.isEmpty(), label + ": " + String.join("; ", found.subList(0, Math.min(25, found.size())))
+                    + (found.size() > 25 ? "; and " + (found.size() - 25) + " more" : ""));
+        }));
+        steps(helper, steps);
     }
 
-    /** The markers of these runs' buildings still in the world. */
+    /** The markers of these runs still in the world (at their spots; other tests build the same buildings elsewhere). */
     static List<String> markers(ServerLevel level, List<Run> runs) {
-        Set<String> prefixes = new HashSet<>();
-        for (Run r : runs) {
-            String id = r.building().id();
-            prefixes.add("msm.build+" + id.replace(':', '+').replace('/', '+') + "+");
-        }
         List<String> out = new ArrayList<>();
         for (Entity e : level.getAllEntities()) {
-            if (e.getType() != EntityTypes.MARKER) {
+            if (e.getType() != EntityTypes.MARKER || !e.entityTags().contains("msm.build")) {
                 continue;
             }
-            for (String tag : e.entityTags()) {
-                for (String prefix : prefixes) {
-                    if (tag.startsWith(prefix)) {
-                        out.add(tag + " at " + e.blockPosition().toShortString());
-                    }
+            for (Run r : runs) {
+                if (e.blockPosition().distManhattan(r.spot()) <= 1) {
+                    out.add(new java.util.TreeSet<>(e.entityTags()) + " at " + e.blockPosition().toShortString()
+                            + (level.areEntitiesLoaded(ChunkPos.containing(e.blockPosition()).pack()) ? "" : " (entities not loaded)")
+                            + (level.isPositionEntityTicking(e.blockPosition()) ? "" : " (not ticking)"));
+                    break;
                 }
             }
         }
@@ -573,83 +660,49 @@ public class SampleBuildingsParityTest {
                 new Run(b, plain, new BlockPos(FAR + STEP * 10, Y, FAR + STEP))));
     }
 
-    private static void report(ServerLevel level, Run r) {
-        List<String> found = compare(level, r);
-        System.out.println("[sample_buildings] over land not loaded, " + r.turn().function() + ": "
-                + (found.isEmpty() ? "built"
-                        : String.join("; ", found.subList(0, Math.min(3, found.size()))) + "; " + found.get(found.size() - 1)));
-    }
-
     /**
-     * A run over land that is not loaded (ADR 0145 A3: the function's own {@code forceload} loads it). The cottage's plain
-     * function and its three turned ones run at spots nothing has loaded, and {@code keep}'s four beside them. What this
-     * asserts is what the game does the same way every time: the plain function's part, run in the tick it is called, builds
-     * every block of the cottage. What it
-     * only reports (B1130's findings) is what the game refuses here: a turned {@code place template} whose unturned box
-     * (from the piece's position by its size, one block more) reaches a chunk the function did not forceload fails as
-     * not loaded, and a marker summoned into a chunk the function has just loaded is not seen by {@code @e} until the
-     * chunk's entities are loaded, so the parts after the first and the last step can find no marker. The test then
-     * removes what the runs left: their markers and forceloaded chunks.
+     * Runs over land that is not loaded (ADR 0145 A3: the function's own {@code forceload} loads it). The cottage's plain
+     * function and its three turned ones, and {@code keep}'s four beside them, run in the same tick at spots nothing has
+     * loaded. Required (B1130b): every run builds every block, whatever the turn (F1: a turned piece's {@code place
+     * template} checks the chunks from the piece's position by its unturned size, one block more, which the function
+     * keeps loaded too), every step finds its marker although the marker was summoned into a chunk the function had just
+     * loaded and its entities were not loaded yet (F2: a step that sees no marker tries again a tick later), and no chunk
+     * is left forceloaded.
      */
     @GameTest(structure = ARENA, maxTicks = MAX_TICKS)
     public void overLandNotLoaded(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
         Building b = buildings().get("cottage");
-        helper.assertTrue(b != null, "no building cottage in the expectations");
+        Building keep = buildings().get("keep");
+        helper.assertTrue(b != null && keep != null, "no building cottage or keep in the expectations");
         List<Run> runs = new ArrayList<>();
         for (int i = 0; i < b.turns().size(); i++) {
             runs.add(new Run(b, b.turns().get(i), new BlockPos(FAR_UNLOADED, Y, FAR_UNLOADED + STEP * i)));
         }
-        // keep (two parts), only reported: its turned pieces reach past what the function forceloads.
-        Building keep = buildings().get("keep");
-        helper.assertTrue(keep != null, "no building keep in the expectations");
         for (int i = 0; i < keep.turns().size(); i++) {
             runs.add(new Run(keep, keep.turns().get(i), new BlockPos(FAR_UNLOADED + STEP, Y, FAR_UNLOADED + STEP * i)));
         }
-        Set<Long> forcedBefore = new HashSet<>(level.getForceLoadedChunks());
-        int[] waited = {0};
-        steps(helper, List.of(
-                once(() -> {
-                    for (Run r : runs) {
-                        helper.assertTrue(level.getChunkSource().getChunkNow(r.spot().getX() >> 4, r.spot().getZ() >> 4) == null,
-                                "the spot of " + r.turn().function() + " is already loaded");
-                    }
-                    for (Run r : runs) {
-                        run(level, "execute in minecraft:overworld positioned " + r.spot().getX() + " " + r.spot().getY() + " "
-                                + r.spot().getZ() + " run function " + r.turn().function());
-                    }
-                    // In the same tick: the plain function's part has built the cottage.
-                    List<String> plain = compare(level, runs.get(0));
-                    helper.assertTrue(plain.isEmpty(), "over land not loaded: " + String.join("; ", plain));
-                    for (Run r : runs.subList(1, b.turns().size())) {
-                        report(level, r);
-                    }
-                }),
-                () -> ++waited[0] >= 40,
-                once(() -> {
-                    // keep's second part runs a tick later: compared once every part has had its tick.
-                    for (Run r : runs.subList(b.turns().size(), runs.size())) {
-                        report(level, r);
-                    }
-                    List<String> left = markers(level, runs);
-                    List<String> forced = new ArrayList<>();
-                    for (long chunk : new ArrayList<>(level.getForceLoadedChunks())) {
-                        boolean ours = false;
-                        for (Run r : runs) {
-                            ours |= r.chunks().contains(chunk);
-                        }
-                        if (ours && !forcedBefore.contains(chunk)) {
-                            ChunkPos p = ChunkPos.unpack(chunk);
-                            forced.add(p.toString());
-                            level.setChunkForced(p.x(), p.z(), false);
-                        }
-                    }
-                    for (Run r : runs) {
-                        run(level, "kill @e[type=minecraft:marker,x=" + r.spot().getX() + ",y=" + r.spot().getY() + ",z=" + r.spot().getZ()
-                                + ",distance=..1,tag=msm.build]");
-                    }
-                    System.out.println("[sample_buildings] over land not loaded, after " + waited[0] + " ticks: markers left " + left
-                            + "; chunks left forceloaded " + forced);
-                })));
+        check(helper, "over land not loaded", runs, false, Set.of());
+    }
+
+    /**
+     * Chunks forceloaded before the function ran stay forceloaded (B1130b, F5): {@code keep} plain and turned half way
+     * round, with the spot's chunk, a chunk under the box and, for the turn, a chunk only the checked box of a turned
+     * piece reaches forceloaded by the test first. Every other chunk of the runs is let go of.
+     */
+    @GameTest(structure = ARENA, maxTicks = MAX_TICKS)
+    public void chunksForcedBefore(GameTestHelper helper) {
+        Building keep = buildings().get("keep");
+        helper.assertTrue(keep != null, "no building keep in the expectations");
+        Run plain = new Run(keep, keep.turns().get(0), new BlockPos(FAR + STEP * 11, Y, FAR));
+        Run half = new Run(keep, keep.turns().get(2), new BlockPos(FAR + STEP * 11, Y, FAR + STEP));
+        Set<Long> forced = new HashSet<>();
+        for (Run r : List.of(plain, half)) {
+            forced.add(ChunkPos.pack(r.spot().getX() >> 4, r.spot().getZ() >> 4));
+            forced.add(ChunkPos.pack(r.min().getX() >> 4, r.min().getZ() >> 4));
+        }
+        // Turned half way round, keep's pieces fill the box west and north of their positions, but the game checks the
+        // chunks east and south of them: (spot + 36, spot + 36) is outside the box and inside a checked one.
+        forced.add(ChunkPos.pack((half.spot().getX() + 36) >> 4, (half.spot().getZ() + 36) >> 4));
+        check(helper, "chunks forceloaded before", List.of(plain, half), true, forced);
     }
 }

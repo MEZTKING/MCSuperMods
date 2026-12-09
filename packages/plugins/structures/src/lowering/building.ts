@@ -9,17 +9,23 @@
  * lower by themselves). For the building `<ns>:<path>` and each of the four turns:
  *
  * - `<ns>:build/<path>` (turned: `<ns>:build/<path>/turned_90`, `turned_180`, `turned_270`): the
- *   entry and first part. It is run at the spot: it keeps the spot's chunk and its own pieces'
- *   chunks loaded, places its pieces, summons a marker at the spot tagged for the next step and
- *   schedules the next part one tick later.
- * - `.../part_<n>` for each further part: a scheduled function keeps neither place nor
- *   dimension, so every command of it runs `as` and `at` the markers of its step. It lets the
- *   earlier part's chunks go, loads its own, places its pieces, moves the markers to the next step
- *   and schedules the next part.
- * - a last `.../part_<n>` that lets the last chunks go and removes the markers.
+ *   entry. It is run at the spot: it notes whether the spot's chunk is forceloaded already, keeps
+ *   it loaded, summons a marker at the spot tagged for step 2 and schedules step 2 a tick later.
+ *   It places nothing (B1130b): a marker summoned into a chunk the function has just loaded may
+ *   not be seen by `@e` in its first ticks, so nothing that has to find it again runs before it
+ *   can be found, and what a step notes about its chunks is kept on the marker.
+ * - `.../part_<n>` for each part (`part_2` places the first): a scheduled function keeps neither
+ *   place nor dimension, so it takes one marker of its step (and tries again a tick later, a
+ *   bounded number of times, while it sees none) and runs every command `as` and `at` it. It lets
+ *   go of the chunks the step before added, notes which of its own chunks are forceloaded already,
+ *   loads its own (under its pieces and the box `place template` checks), places its pieces,
+ *   moves the marker to the next step and schedules it.
+ * - a last `.../part_<n>` that lets the last chunks and the spot's go and removes the marker.
  *
- * The spot's own chunk is kept loaded from the first part to the last step, so the marker is
- * there for the next part wherever the pieces being placed are.
+ * A chunk that was forceloaded before the build added it (by the map, or by another build) is
+ * never let go of: each step tags the marker for such a column, and the spot's chunk has a tag
+ * of its own. The spot's chunk is kept loaded from the entry to the last step, so the marker is
+ * there for the next step wherever the pieces being placed are.
  *
  * A part holds pieces in the building's own order whose template entries add up to at most
  * `placeTemplate.entriesPerPart`; a piece over the budget by itself is a part of its own. A piece
@@ -100,6 +106,45 @@ export const BUILDING_MARKER_TAG = 'msm.build';
 
 /** The entity that keeps a build's spot and dimension between ticks. */
 const MARKER = 'minecraft:marker';
+
+/**
+ * The tag of the one marker a step works for in this tick (B1130b): a part takes one marker of
+ * its step, so each scheduled run of a step serves one build, and gives the tag back before it
+ * ends.
+ */
+export const BUILDING_NOW_TAG = 'msm.build.now';
+
+/** The tag of a marker whose spot's chunk was forceloaded before its build began (B1130b, F5). */
+export const BUILDING_SPOT_KEPT_TAG = 'msm.build.spot';
+
+/** The scoreboard objective of the builds' answers and waits (B1130b). */
+export const BUILDING_OBJECTIVE = 'msm.build';
+
+/** The score holder that says whether this tick's step found its marker. */
+const FOUND = '#msm.build.found';
+
+/** The score holder that says whether a chunk was forceloaded before the build added it. */
+const FORCED = '#msm.build.forced';
+
+/**
+ * The ticks a step waits for its marker to be seen (B1130b, F2): a marker summoned into a chunk
+ * its function has just loaded is not seen by `@e` until the game has loaded the chunk's
+ * entities, so a step that finds none tries again a tick later, at most this many times a step:
+ * a minute on a server keeping time. A server that has to make new land there can take seconds,
+ * and the GameTest server runs ticks faster than that (SampleBuildingsParityTest).
+ */
+export const BUILDING_MARKER_WAIT = 1200;
+
+/**
+ * The tag a marker carries when the column `sample` of its step's areas was forceloaded before
+ * the step added it, so the next step leaves that chunk loaded (B1130b, F5).
+ *
+ * @param step - The function's step, from 2.
+ * @param sample - The column's index in {@link buildingForceloadSamples}.
+ */
+export function buildingKeptTag(step: number, sample: number): string {
+  return `msm.build.kept.${step}.${sample}`;
+}
 
 /** The comment that opens a plain entry function and tells the exporters what the building is. */
 const HEADER = '# msm:building ';
@@ -334,15 +379,61 @@ export function forceloadSide(maxChunks: number): number {
 }
 
 /**
- * The areas a part keeps loaded: the columns under its own pieces and no others, joined into as
- * few areas as the side allows. A piece's columns run from its offset for at most a piece's size
- * (cut at the building's size); turned, they are the same columns through the turn's map.
+ * The box `place template` checks before it places a piece (measured on both targets, B1130b,
+ * from the command's code and on the game): the chunks from the piece's position to that position
+ * plus the template's size, unturned whatever the rotation argument, so one block past the
+ * template's last block on x and z. A chunk of that box that is not loaded refuses the command
+ * whole, so a part keeps loaded both this box and the box the turned piece fills.
+ */
+export const PLACE_TEMPLATE_CHECK_PAST = 1;
+
+/** The columns of a disjoint union of column boxes, as disjoint boxes (slabs along x). */
+function unionOfColumns(boxes: readonly BuildingColumns[]): BuildingColumns[] {
+  const edges = [...new Set(boxes.flatMap((box) => [box.x1, box.x2 + 1]))].sort((a, b) => a - b);
+  const slabs: { x1: number; x2: number; runs: [number, number][] }[] = [];
+  for (let i = 0; i + 1 < edges.length; i += 1) {
+    const x1 = edges[i] as number;
+    const x2 = (edges[i + 1] as number) - 1;
+    const spans = boxes
+      .filter((box) => box.x1 <= x1 && box.x2 >= x2)
+      .map((box): [number, number] => [box.z1, box.z2])
+      .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const runs: [number, number][] = [];
+    for (const [z1, z2] of spans) {
+      const last = runs[runs.length - 1];
+      if (last !== undefined && z1 <= last[1] + 1) last[1] = Math.max(last[1], z2);
+      else runs.push([z1, z2]);
+    }
+    if (runs.length === 0) continue;
+    const before = slabs[slabs.length - 1];
+    if (
+      before !== undefined &&
+      before.x2 + 1 === x1 &&
+      before.runs.length === runs.length &&
+      before.runs.every((run, index) => run[0] === runs[index]?.[0] && run[1] === runs[index]?.[1])
+    ) {
+      before.x2 = x2;
+    } else {
+      slabs.push({ x1, x2, runs });
+    }
+  }
+  return slabs.flatMap((slab) =>
+    slab.runs.map(([z1, z2]) => ({ x1: slab.x1, z1, x2: slab.x2, z2 })),
+  );
+}
+
+/**
+ * The areas a part keeps loaded: the columns under its own pieces and the columns
+ * `place template` checks for each of them ({@link PLACE_TEMPLATE_CHECK_PAST}), and no others,
+ * joined into as few areas as the side allows. A piece's columns run from its offset for at most
+ * a piece's size (cut at the building's size); turned, they are the same columns through the
+ * turn's map, and the checked box runs from the turned piece's position by its unturned size.
  *
  * @param shape - The building.
  * @param part - The piece indexes of the part.
  * @param map - The turn's map, absent for the plain placement.
  * @param side - {@link forceloadSide}.
- * @returns The areas, sorted, as offsets from the spot.
+ * @returns The areas, sorted, as offsets from the spot; no column is in two.
  */
 export function buildingForceloadAreas(
   shape: BuildingShape,
@@ -350,37 +441,42 @@ export function buildingForceloadAreas(
   map: HorizontalMap | undefined,
   side: number,
 ): BuildingColumns[] {
-  const seen = new Set<string>();
-  const tiles: BuildingColumns[] = [];
+  const boxes: BuildingColumns[] = [];
   const extent = (axis: 0 | 2, piece: BuildingPiece): [number, number] => {
     const from = piece.offset[axis] - shape.origin[axis];
     const room = shape.size[axis] - piece.offset[axis];
-    return [from, from + Math.min(BUILDING_PIECE_SIZE, Math.max(1, room)) - 1];
+    return [from, Math.min(BUILDING_PIECE_SIZE, Math.max(1, room))];
   };
   for (const index of part) {
     const piece = shape.pieces[index] as BuildingPiece;
-    const [fromX, toX] = extent(0, piece);
-    const [fromZ, toZ] = extent(2, piece);
+    const [fromX, sizeX] = extent(0, piece);
+    const [fromZ, sizeZ] = extent(2, piece);
     const [ax, az] = turned(map, fromX, fromZ);
-    const [bx, bz] = turned(map, toX, toZ);
-    const [x1, x2, z1, z2] = [
-      Math.min(ax, bx),
-      Math.max(ax, bx),
-      Math.min(az, bz),
-      Math.max(az, bz),
-    ];
-    for (let x = x1; x <= x2; x += side) {
-      for (let z = z1; z <= z2; z += side) {
-        const tile = {
+    const [bx, bz] = turned(map, fromX + sizeX - 1, fromZ + sizeZ - 1);
+    boxes.push({
+      x1: Math.min(ax, bx),
+      x2: Math.max(ax, bx),
+      z1: Math.min(az, bz),
+      z2: Math.max(az, bz),
+    });
+    // The box the command checks: from the piece's position, by its size as it is saved.
+    boxes.push({
+      x1: ax,
+      z1: az,
+      x2: ax + sizeX - 1 + PLACE_TEMPLATE_CHECK_PAST,
+      z2: az + sizeZ - 1 + PLACE_TEMPLATE_CHECK_PAST,
+    });
+  }
+  const tiles: BuildingColumns[] = [];
+  for (const box of unionOfColumns(boxes)) {
+    for (let x = box.x1; x <= box.x2; x += side) {
+      for (let z = box.z1; z <= box.z2; z += side) {
+        tiles.push({
           x1: x,
           z1: z,
-          x2: Math.min(x2, x + side - 1),
-          z2: Math.min(z2, z + side - 1),
-        };
-        const key = `${tile.x1},${tile.z1},${tile.x2},${tile.z2}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        tiles.push(tile);
+          x2: Math.min(box.x2, x + side - 1),
+          z2: Math.min(box.z2, z + side - 1),
+        });
       }
     }
   }
@@ -422,6 +518,36 @@ export function buildingForceloadAreas(
   ).sort(byColumns);
 }
 
+/**
+ * One column in every chunk the areas cover, wherever the spot lies in its chunk: each area's
+ * corners and the columns every 16 blocks between them. Two columns may fall in one chunk; none
+ * of the chunks is missed. Sorted, without repeats.
+ *
+ * @param areas - {@link buildingForceloadAreas}.
+ * @returns Columns as offsets from the spot, `[x, z]`.
+ */
+export function buildingForceloadSamples(areas: readonly BuildingColumns[]): [number, number][] {
+  const along = (from: number, to: number): number[] => {
+    const out: number[] = [];
+    for (let at = from; at < to; at += 16) out.push(at);
+    out.push(to);
+    return out;
+  };
+  const seen = new Set<string>();
+  const out: [number, number][] = [];
+  for (const area of areas) {
+    for (const x of along(area.x1, area.x2)) {
+      for (const z of along(area.z1, area.z2)) {
+        const key = `${x},${z}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push([x, z]);
+      }
+    }
+  }
+  return out.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+}
+
 /** The `place template` facts of a target, or an error that names what is missing. */
 function placeFacts(target: TargetFacts): PlaceTemplateFacts {
   const facts = target.placeTemplate;
@@ -439,7 +565,18 @@ interface BuildingFunction {
   lines: string[];
 }
 
-/** The functions of one turn of a building with at least one piece. */
+/**
+ * The functions of one turn of a building with at least one piece: the entry (step 1), one step a
+ * part (steps 2 to `parts + 1`) and the last step (`parts + 2`).
+ *
+ * The entry only keeps the spot: it notes whether the spot's chunk was forceloaded already, loads
+ * it, summons the marker there and schedules step 2. Every later step first takes one marker of
+ * its step (`limit=1`) and tries again a tick later when it sees none ({@link
+ * BUILDING_MARKER_WAIT}); then, as and at that marker, it lets go of the chunks the step before
+ * it added, notes which of its own chunks are forceloaded already (a tag a column), loads them,
+ * places its pieces and moves the marker on. Nothing a step lets go of was forceloaded before
+ * the build added it.
+ */
 function turnFunctions(
   id: string,
   shape: BuildingShape,
@@ -451,6 +588,7 @@ function turnFunctions(
   const map = turn.rotation === undefined ? undefined : facts.rotations[turn.rotation];
   const side = forceloadSide(facts.maxChunksPerForceload);
   const areas = parts.map((part) => buildingForceloadAreas(shape, part, map, side));
+  const samples = areas.map((list) => buildingForceloadSamples(list));
   const columns = (area: BuildingColumns) => ({
     x1: relative(area.x1),
     z1: relative(area.z1),
@@ -475,18 +613,36 @@ function turnFunctions(
         rotation: turn.rotation,
       });
     });
-  const markers = (step: number): string =>
-    `@e[type=${MARKER},tag=${buildingStepTag(id, turn, step)}]`;
+  const now = (step: number): string =>
+    `@e[type=${MARKER},tag=${buildingStepTag(id, turn, step)},tag=${BUILDING_NOW_TAG}]`;
   const schedule = (step: number): string =>
     `${fillForm(target, 'schedule_function', {
       function: buildingFunctionId(id, turn, step),
       ticks: 1,
     })} append`;
+  const ifFound = (found: 0 | 1, command: string): string =>
+    fillForm(target, 'if_score_run', {
+      holder: FOUND,
+      objective: BUILDING_OBJECTIVE,
+      range: found,
+      command,
+    });
+  const marker = (tags: readonly string[]): string =>
+    fillForm(target, 'summon_with_data', {
+      entity_type: MARKER,
+      x: '~',
+      y: '~',
+      z: '~',
+      entity_data: `{Tags:[${tags.map((tag) => JSON.stringify(tag)).join(',')}]}`,
+    });
+  // How many markers wait at a step. The game keeps one scheduled call of a function a tick, so two runs of a turn
+  // at once share a step's calls, and a step calls itself again while a marker waits at it.
+  const pending = (step: number): string => `#${buildingStepTag(id, turn, step)}.n`;
   const count = parts.length;
-  const last = count + 1;
+  const last = count + 2;
   const functions: BuildingFunction[] = [];
 
-  // The entry and first part, run at the spot.
+  // The entry, run at the spot: the spot's chunk, the marker, the first part a tick later.
   const header =
     turn.rotation === undefined
       ? [`${HEADER}${JSON.stringify({ id, origin: shape.origin, parts: count, size: shape.size })}`]
@@ -496,61 +652,188 @@ function turnFunctions(
     lines: [
       ...header,
       `# Places the building ${id}${turn.words}, its origin block where this function is run.`,
-      `# Part 1 of ${count}; the rest follow one a tick, and a last step tidies up.`,
+      `# It keeps the spot with a marker; its ${count} part${count === 1 ? '' : 's'} follow one a tick from the next tick, and a last step tidies up.`,
+      fillForm(target, 'objective_add', { objective: BUILDING_OBJECTIVE, criterion: 'dummy' }),
+      fillForm(target, 'store_result_score_run', {
+        holder: FORCED,
+        objective: BUILDING_OBJECTIVE,
+        command: fillForm(target, 'forceload_query', spot),
+      }),
       fillForm(target, 'forceload_add_chunk', spot),
-      ...(areas[0] as BuildingColumns[]).map((area) =>
-        fillForm(target, 'forceload_add', columns(area)),
-      ),
-      ...places(parts[0] as readonly number[]),
-      fillForm(target, 'summon_with_data', {
-        entity_type: MARKER,
-        x: '~',
-        y: '~',
-        z: '~',
-        entity_data: `{Tags:["${BUILDING_MARKER_TAG}","${buildingStepTag(id, turn, 2)}"]}`,
+      fillForm(target, 'unless_score_run', {
+        holder: FORCED,
+        objective: BUILDING_OBJECTIVE,
+        range: 1,
+        command: marker([BUILDING_MARKER_TAG, buildingStepTag(id, turn, 2)]),
+      }),
+      fillForm(target, 'if_score_run', {
+        holder: FORCED,
+        objective: BUILDING_OBJECTIVE,
+        range: 1,
+        command: marker([
+          BUILDING_MARKER_TAG,
+          buildingStepTag(id, turn, 2),
+          BUILDING_SPOT_KEPT_TAG,
+        ]),
+      }),
+      fillForm(target, 'score_add', {
+        holders: pending(2),
+        objective: BUILDING_OBJECTIVE,
+        score: 1,
       }),
       schedule(2),
     ],
   });
 
-  // Every later part and the last step, each command as and at the markers of its step.
+  // Every part and the last step, each command as and at the one marker of its step it took.
   for (let step = 2; step <= last; step += 1) {
     const here = (command: string): string =>
-      fillForm(target, 'as_at_run', { entities: markers(step), anchor: '@s', command });
-    const lines = (areas[step - 2] as BuildingColumns[]).map((area) =>
-      here(fillForm(target, 'forceload_remove', columns(area))),
-    );
+      fillForm(target, 'as_at_run', { entities: now(step), anchor: '@s', command });
+    const unlessTagged = (tag: string, command: string): string =>
+      here(
+        fillForm(target, 'as_unless_entity_run', {
+          entities: '@s',
+          entities_2: `@s[tag=${tag}]`,
+          command,
+        }),
+      );
+    const wait = `#${buildingStepTag(id, turn, step)}`;
+    const find = [
+      fillForm(target, 'tag_add', {
+        entities: `@e[type=${MARKER},tag=${buildingStepTag(id, turn, step)},limit=1]`,
+        tag: BUILDING_NOW_TAG,
+      }),
+      fillForm(target, 'store_result_score_if_entity', {
+        holder: FOUND,
+        objective: BUILDING_OBJECTIVE,
+        entities: now(step),
+      }),
+      ifFound(
+        0,
+        fillForm(target, 'score_add', { holders: wait, objective: BUILDING_OBJECTIVE, score: 1 }),
+      ),
+      fillForm(target, 'if_score_if_score_run', {
+        holder: FOUND,
+        objective: BUILDING_OBJECTIVE,
+        range: 0,
+        holder_2: wait,
+        objective_2: BUILDING_OBJECTIVE,
+        range_2: `..${BUILDING_MARKER_WAIT}`,
+        command: schedule(step),
+      }),
+      // Given up: the markers counted as waiting are not coming, and the next run waits afresh.
+      fillForm(target, 'if_score_run', {
+        holder: wait,
+        objective: BUILDING_OBJECTIVE,
+        range: `${BUILDING_MARKER_WAIT + 1}..`,
+        command: fillForm(target, 'score_reset', {
+          holders: pending(step),
+          objective: BUILDING_OBJECTIVE,
+        }),
+      }),
+      fillForm(target, 'if_score_run', {
+        holder: wait,
+        objective: BUILDING_OBJECTIVE,
+        range: `${BUILDING_MARKER_WAIT + 1}..`,
+        command: fillForm(target, 'score_reset', { holders: wait, objective: BUILDING_OBJECTIVE }),
+      }),
+      ifFound(1, fillForm(target, 'score_reset', { holders: wait, objective: BUILDING_OBJECTIVE })),
+      ifFound(
+        1,
+        fillForm(target, 'score_remove', {
+          holders: pending(step),
+          objective: BUILDING_OBJECTIVE,
+          score: 1,
+        }),
+      ),
+    ];
+    // Another marker still waits at this step: this step again next tick.
+    const again = fillForm(target, 'if_score_if_score_run', {
+      holder: FOUND,
+      objective: BUILDING_OBJECTIVE,
+      range: 1,
+      holder_2: pending(step),
+      objective_2: BUILDING_OBJECTIVE,
+      range_2: '1..',
+      command: schedule(step),
+    });
+    // The chunks the step before added, but none that was forceloaded before it.
+    const letGo =
+      step < 3
+        ? []
+        : (samples[step - 3] as [number, number][]).map(([x, z], index) =>
+            unlessTagged(
+              buildingKeptTag(step - 1, index),
+              fillForm(target, 'forceload_remove_chunk', { x: relative(x), z: relative(z) }),
+            ),
+          );
     if (step === last) {
       functions.push({
         id: buildingFunctionId(id, turn, step),
         lines: [
           `# The last step of the building ${id}${turn.words}: lets the chunks go and removes the marker.`,
-          ...lines,
-          here(fillForm(target, 'forceload_remove_chunk', spot)),
-          fillForm(target, 'kill', { entities: markers(step) }),
+          ...find,
+          ...letGo,
+          unlessTagged(BUILDING_SPOT_KEPT_TAG, fillForm(target, 'forceload_remove_chunk', spot)),
+          fillForm(target, 'kill', { entities: now(step) }),
+          again,
         ],
       });
       break;
     }
+    const own = samples[step - 2] as [number, number][];
     functions.push({
       id: buildingFunctionId(id, turn, step),
       lines: [
-        `# Part ${step} of ${count} of the building ${id}${turn.words}, run at the marker that keeps its spot.`,
-        ...lines,
-        here(fillForm(target, 'forceload_add_chunk', spot)),
-        ...(areas[step - 1] as BuildingColumns[]).map((area) =>
+        `# Part ${step - 1} of ${count} of the building ${id}${turn.words}, run at the marker that keeps its spot.`,
+        ...find,
+        ...letGo,
+        ...own.flatMap(([x, z], index) => [
+          here(
+            fillForm(target, 'store_result_score_run', {
+              holder: FORCED,
+              objective: BUILDING_OBJECTIVE,
+              command: fillForm(target, 'forceload_query', { x: relative(x), z: relative(z) }),
+            }),
+          ),
+          here(
+            fillForm(target, 'if_score_run', {
+              holder: FORCED,
+              objective: BUILDING_OBJECTIVE,
+              range: 1,
+              command: fillForm(target, 'tag_add', {
+                entities: '@s',
+                tag: buildingKeptTag(step, index),
+              }),
+            }),
+          ),
+        ]),
+        ...(areas[step - 2] as BuildingColumns[]).map((area) =>
           here(fillForm(target, 'forceload_add', columns(area))),
         ),
-        ...places(parts[step - 1] as readonly number[]).map(here),
+        ...places(parts[step - 2] as readonly number[]).map(here),
         fillForm(target, 'tag_add', {
-          entities: markers(step),
+          entities: now(step),
           tag: buildingStepTag(id, turn, step + 1),
         }),
         fillForm(target, 'tag_remove', {
-          entities: markers(step + 1),
+          entities: now(step),
           tag: buildingStepTag(id, turn, step),
         }),
-        schedule(step + 1),
+        fillForm(target, 'tag_remove', {
+          entities: now(step + 1),
+          tag: BUILDING_NOW_TAG,
+        }),
+        ifFound(
+          1,
+          fillForm(target, 'score_add', {
+            holders: pending(step + 1),
+            objective: BUILDING_OBJECTIVE,
+            score: 1,
+          }),
+        ),
+        ifFound(1, schedule(step + 1)),
+        again,
       ],
     });
   }
@@ -600,8 +883,10 @@ export function lowerBuilding(element: Element, target: TargetFacts): OutputFile
 
 /**
  * The ids a building's lowering makes, for a host's function checker and registry view: its
- * functions (category `function`) and its markers' tags (category `tag`, plain names). Sorted.
- * Nothing for a building that cannot be lowered.
+ * functions (category `function`), its markers' tags (category `tag`, plain names: the step tags,
+ * the tags of {@link BUILDING_NOW_TAG}, {@link BUILDING_SPOT_KEPT_TAG} and every
+ * {@link buildingKeptTag}) and its scoreboard objective (category `objective`). Sorted. Nothing
+ * for a building that cannot be lowered.
  *
  * @param element - The building; give the lowered copy, or pass `entries`.
  * @param target - The target's facts.
@@ -613,27 +898,36 @@ export function buildingGeneratedIds(
   element: Element,
   target: TargetFacts,
   entries?: readonly number[],
-): { function: string[]; tag: string[] } {
-  const shape = readBuilding(element.data);
+): { function: string[]; tag: string[]; objective: string[] } {
+  const none = { function: [], tag: [], objective: [] };
+  const read = readBuilding(element.data);
   const facts = target.placeTemplate;
-  if (shape.bad.length > 0 || shape.pieces.length === 0 || facts === undefined) {
-    return { function: [], tag: [] };
-  }
-  const counted = entries?.length === shape.pieces.length ? entries : shape.entries;
-  const last = buildingParts(counted, facts.entriesPerPart).length + 1;
+  if (read.bad.length > 0 || read.pieces.length === 0 || facts === undefined) return none;
+  const counted = entries?.length === read.pieces.length ? entries : read.entries;
+  const shape: BuildingShape = { ...read, entries: [...counted] };
+  const parts = buildingParts(shape.entries, facts.entriesPerPart);
+  const last = parts.length + 2;
+  const side = forceloadSide(facts.maxChunksPerForceload);
   const functions: string[] = [];
-  const tags: string[] = [BUILDING_MARKER_TAG];
+  const tags = new Set<string>([BUILDING_MARKER_TAG, BUILDING_NOW_TAG, BUILDING_SPOT_KEPT_TAG]);
   try {
     for (const turn of BUILDING_TURNS) {
-      for (let part = 1; part <= last; part += 1) {
-        functions.push(buildingFunctionId(element.id, turn, part));
-        if (part > 1) tags.push(buildingStepTag(element.id, turn, part));
+      const map = turn.rotation === undefined ? undefined : facts.rotations[turn.rotation];
+      for (let step = 1; step <= last; step += 1) {
+        functions.push(buildingFunctionId(element.id, turn, step));
+        if (step > 1) tags.add(buildingStepTag(element.id, turn, step));
       }
+      parts.forEach((part, index) => {
+        const samples = buildingForceloadSamples(buildingForceloadAreas(shape, part, map, side));
+        samples.forEach((_sample, sample) => {
+          tags.add(buildingKeptTag(index + 2, sample));
+        });
+      });
     }
   } catch {
-    return { function: [], tag: [] };
+    return none;
   }
-  return { function: functions.sort(), tag: tags.sort() };
+  return { function: functions.sort(), tag: [...tags].sort(), objective: [BUILDING_OBJECTIVE] };
 }
 
 /** A building as the lowered functions describe it. */
@@ -690,10 +984,11 @@ export function loweredBuildings(
     const origin = vec3(head.origin);
     if (size === undefined || origin === undefined || !Number.isInteger(head.parts)) continue;
     const pieces: BuildingPiece[] = [];
+    // The pieces are placed by steps 2 to `parts + 1`; the entry only keeps the spot.
     for (let part = 1; part <= (head.parts as number); part += 1) {
       let lines: string | undefined;
       try {
-        lines = texts.get(functionPath(target, buildingFunctionId(head.id, 0, part)));
+        lines = texts.get(functionPath(target, buildingFunctionId(head.id, 0, part + 1)));
       } catch {
         // Not an id a building has: some other function that opens like one.
       }
