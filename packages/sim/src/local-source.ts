@@ -165,7 +165,9 @@ import {
   groundState,
 } from './grounds/ground.js';
 import { HeldItems } from './items/held.js';
-import { FullLight, type LightEngine } from './light/engine.js';
+import type { LightEngine } from './light/engine.js';
+import { VanillaLight } from './light/flood.js';
+import { catalogueLightRules } from './light/rules.js';
 import { applyItemModifier, rollLoot } from './loot/api.js';
 import type { BlockLookup } from './player/collide.js';
 import { REACH } from './player/constants.js';
@@ -544,7 +546,10 @@ export class LocalWorldSource implements WorldSource {
   /** Minecraft's measured state facts (B1160); none until the app hands them in. */
   private stateFactsNow: VanillaStateFacts = NO_STATE_FACTS;
   /** The area's light (B1160's seam; B1162's engine). */
-  readonly light: LightEngine = new FullLight();
+  readonly light: LightEngine = new VanillaLight({
+    cells: () => this.world,
+    rules: catalogueLightRules(() => this.blockCatalogue),
+  });
   /** The player's footsteps (B1160's seam; B1164's). */
   readonly steps = new StepSounds();
   /** Held and worn items' events (B1160's seam; B1166's). */

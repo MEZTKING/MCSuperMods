@@ -30,14 +30,16 @@ const floor = (x: number, z: number) => ({ x, y: -1, z });
 const up = { x: 0.5, y: 1, z: 0.5 };
 
 describe('the scaffold (B1160)', () => {
-  it('keeps full light everywhere and no light change', () => {
+  it("lights the area by the game's rules once B1162's engine is wired in", () => {
     const { s } = source();
+    s.tick();
+    // Open sky over the area reads full sky light; a placed cube shades the cell under it.
+    expect(s.light.skyLight({ x: 10, y: 1, z: 10 })).toBe(FULL_LIGHT);
+    const before = s.light.version;
     s.act({ type: 'place', pos: floor(10, 10), face: 'up', hit: up, block: 'test:cube' });
     s.tick();
-    expect(s.light.blockLight({ x: 10, y: 1, z: 10 })).toBe(FULL_LIGHT);
-    expect(s.light.skyLight({ x: 10, y: 0, z: 10 })).toBe(FULL_LIGHT);
-    expect(s.light.version).toBe(0);
-    expect(s.light.changedSince(0)).toEqual([]);
+    expect(s.light.version).toBeGreaterThan(before);
+    expect(s.light.changedSince(before)).not.toEqual([]);
   });
 
   it('sends a block sound on place, break and a door used, and nothing else changes', () => {
