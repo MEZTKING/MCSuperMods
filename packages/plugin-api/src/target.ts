@@ -4558,6 +4558,204 @@ export interface ConversionFacts {
 }
 
 /**
+ * What Try it needs to play vanilla blocks, items and mobs as the game does (ADR 0147 D16 as
+ * amended by A18): every block state's shapes, light, sounds and placement, the surfaces, the
+ * plants the game moves by position, the sound types, a mob's life and hits, and fuel. Measured
+ * on the target's own game by the parity sweep `BlockStateSweepParityTest` (the hurt window, the
+ * removal delay and the cooldown's floor by the B1156 spike), never read from the game's code.
+ * Large and needed only by the preview, so a target gives it through
+ * {@link Target.loadPreviewFacts}. Only the target's vanilla (`minecraft`) blocks and items are
+ * listed. Since 1.47.0.
+ *
+ * @experimental
+ */
+export interface PreviewFacts {
+  /** Every vanilla block's states. */
+  blockStates: BlockStateTable;
+  /** Per block id, only blocks whose friction, speed or jump factor differ from 0.6, 1 and 1. */
+  surfaces: Readonly<Record<string, SurfaceFacts>>;
+  /** Per block id, the plants the game offsets by position (39 on both built-in targets). */
+  offsets: Readonly<Record<string, PlantOffsetFacts>>;
+  /**
+   * Per sound type or sound set name (the names a state's {@link BlockStateRows.soundType}
+   * gives, those of {@link BlockFacts.soundTypes}); on a target whose blocks name sound sets,
+   * built from {@link BlockFacts.soundSetEvents}.
+   */
+  soundTypes: Readonly<Record<string, SoundTypeFacts>>;
+  /** A mob's health, hurt window and the damage of a player's hits. */
+  mobLife: MobLifeFacts;
+  /** Per item id, its burn time in a furnace and what it leaves in the fuel slot. */
+  fuel: Readonly<Record<string, FuelFacts>>;
+  /** What the light engine needs beyond the rows. */
+  light: LightFacts;
+}
+
+/**
+ * A box in pixels (sixteenths of a block; 33 shapes need decimals), `[x1, y1, z1, x2, y2, z2]`.
+ * Since 1.47.0.
+ *
+ * @experimental
+ */
+export type ShapeBox = readonly [number, number, number, number, number, number];
+
+/**
+ * One field over a block's states: one value for all, or a table over only the properties it
+ * depends on (`by`: indexes into {@link BlockStateRows.properties}; `values` counted with the
+ * last of them fastest). Since 1.47.0.
+ *
+ * @experimental
+ */
+export type StateField<T> = T | { readonly by: readonly number[]; readonly values: readonly T[] };
+
+/**
+ * The block states of {@link PreviewFacts}: a shared shape table and a row per block. Since
+ * 1.47.0.
+ *
+ * @experimental
+ */
+export interface BlockStateTable {
+  /** Shapes, de-duplicated, each a list of boxes; index 0 is empty, 1 the full cube. */
+  shapes: readonly (readonly ShapeBox[])[];
+  /** Per block id. */
+  blocks: Readonly<Record<string, BlockStateRows>>;
+}
+
+/**
+ * One block's states in {@link BlockStateTable}. A state is numbered by its properties' value
+ * indexes, the last property fastest, as the game counts states. Since 1.47.0.
+ *
+ * @experimental
+ */
+export interface BlockStateRows {
+  /** Each property's name and values, in the game's order. */
+  properties: readonly (readonly [string, readonly string[]])[];
+  /** The default state's index (the last property fastest, as the game counts states). */
+  defaultState: number;
+  /** The collision shape's index; a plant the game moves by position is given unmoved. */
+  collision: StateField<number>;
+  /** The outline shape's index; a plant the game moves by position is given unmoved. */
+  outline: StateField<number>;
+  /** The block light the state gives, 0 to 15. */
+  lightEmission: StateField<number>;
+  /** 0, 1 or 15; a state with `faceOcclusion` blocks by its face shapes instead. */
+  lightBlock: StateField<number>;
+  /**
+   * Shape indices of the six faces (down, up, north, south, west, east), for states that block
+   * light by shape; null for the others.
+   */
+  faceOcclusion?: StateField<readonly [number, number, number, number, number, number] | null>;
+  /**
+   * Bits, low first: sky light passes down, can occlude, solid render, replaceable, replaceable
+   * when clicked, replaceable beside, sturdy top, air.
+   */
+  flags: StateField<number>;
+  /**
+   * A sound type or set name; null for none (water, lava and bubble columns where blocks name
+   * sound sets).
+   */
+  soundType: StateField<string | null>;
+  /** The fluid in the state as `<fluid id>#<amount>` (`minecraft:water#8`); null for none. */
+  fluid?: StateField<string | null>;
+  /** Only scaffolding: its collision depends on who collides (A1). */
+  collisionByEntity?: true;
+  /** The block has a block entity. */
+  blockEntity?: true;
+}
+
+/**
+ * A block's walking surface where it differs from the default friction 0.6, speed factor 1 and
+ * jump factor 1 (a member left out has the default). Since 1.47.0.
+ *
+ * @experimental
+ */
+export interface SurfaceFacts {
+  friction?: number;
+  speedFactor?: number;
+  jumpFactor?: number;
+}
+
+/**
+ * How far the game moves a plant by its position. Offsets in blocks, in 16 steps an axis: x and
+ * z within plus or minus `xz`, y from `-y` to 0. The model always moves; `collision` and
+ * `outline` when that shape moves with it too (the shapes in {@link BlockStateRows} are given
+ * unmoved). Since 1.47.0.
+ *
+ * @experimental
+ */
+export interface PlantOffsetFacts {
+  xz: number;
+  y?: number;
+  collision?: true;
+  outline?: true;
+}
+
+/**
+ * One sound type or set: the namespaced sound event id of each event it has (an event left out
+ * is silent, as is `minecraft:intentionally_empty`), and its volume and pitch. Since 1.47.0.
+ *
+ * @experimental
+ */
+export interface SoundTypeFacts {
+  break?: string;
+  step?: string;
+  place?: string;
+  hit?: string;
+  fall?: string;
+  volume: number;
+  pitch: number;
+}
+
+/**
+ * An item's attack damage and attack speed in the main hand. Since 1.47.0.
+ *
+ * @experimental
+ */
+export interface ItemCombatFacts {
+  damage: number;
+  attackSpeed: number;
+}
+
+/**
+ * How a mob is hurt and dies, and how hard a player hits it (ADR 0147 A6). Since 1.47.0.
+ *
+ * @experimental
+ */
+export interface MobLifeFacts {
+  /** The bare hand. */
+  hand: ItemCombatFacts;
+  /** Ticks after a hit during which only a stronger hit lands, dealing the difference (10). */
+  hurtTicks: number;
+  /** Ticks from 0 health to removal (20). */
+  removeAfterDeathTicks: number;
+  /** The attack cooldown's floor (0.2): damage * (floor + (1 - floor) * s * s). */
+  cooldownFloor: number;
+  /** Per vanilla item that differs from the hand. */
+  items: Readonly<Record<string, ItemCombatFacts>>;
+}
+
+/**
+ * An item burnt in a furnace: its burn time and, when it leaves one, the id of what stays in
+ * the fuel slot. Since 1.47.0.
+ *
+ * @experimental
+ */
+export interface FuelFacts {
+  ticks: number;
+  remainder?: string;
+}
+
+/**
+ * The light levels' range: the brightest level and the sky light under an open sky. Since
+ * 1.47.0.
+ *
+ * @experimental
+ */
+export interface LightFacts {
+  max: number;
+  skyFull: number;
+}
+
+/**
  * One Minecraft version, contributed by a `@msm/target-mc-<version>` package: the
  * {@link TargetFacts} plus the hooks hosts and exporters call. A `Target` is assignable to
  * `TargetFacts`, so a host passes it to any plugin-facing function as it is.
@@ -4636,6 +4834,22 @@ export interface Target extends TargetFacts {
    * @experimental
    */
   loadConversionFacts?(): Promise<ConversionFacts>;
+  /**
+   * Loads the facts Try it plays vanilla blocks, items and mobs by (ADR 0147 D16) on first use,
+   * so a host keeps the tables out of its start-up bundle. Optional: a target without it leaves
+   * vanilla blocks full cubes in the preview, and a host says so. Every call resolves to the
+   * same facts; the promise rejects when they cannot be loaded. The hook is not part of
+   * {@link TargetFacts}, so a plugin's own code never sees it. Since 1.47.0.
+   *
+   * @example
+   * ```ts
+   * loadPreviewFacts: () => import('./preview-facts/index').then((m) => m.loadPreviewFacts()),
+   * ```
+   *
+   * @returns The target's facts.
+   * @experimental
+   */
+  loadPreviewFacts?(): Promise<PreviewFacts>;
   /**
    * Works out how to move a project written for `previous` to this target.
    *

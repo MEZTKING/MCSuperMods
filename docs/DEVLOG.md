@@ -19276,3 +19276,19 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Next**
 - Wave T1 after Convert a world closes (B1150), which waits on the converter workflow green twice on GitHub after 1.5.29 is published.
 
+
+## 2026-12-09 — executor — B1158 the preview facts, measured on the game
+
+**What**
+- Plugin API 1.47.0: `Target.loadPreviewFacts?(): Promise<PreviewFacts>` with `PreviewFacts`, `BlockStateTable`, `BlockStateRows`, `StateField`, `ShapeBox`, `SurfaceFacts`, `PlantOffsetFacts`, `SoundTypeFacts`, `MobLifeFacts`, `ItemCombatFacts`, `FuelFacts` and `LightFacts`, all `@experimental`; CHANGELOG, type tests and the version pins.
+- `BlockStateSweepParityTest` in `engine-mod/parity` (both versions, the sound seam `BlockStateSounds` per version, the `blockStateSweepParity` task with `-PupdateBlockStates`): every block state, the hand, items and fuels read on a server with no runtime and compared line for line with `packages/targets/mc-<v>/src/preview-facts/measured.jsonl`. Green twice on 26.3 and twice on 26.4; a changed line fails it.
+- `tools/measure-block-states` packs the sweeps (`--check` reproduces the committed modules byte for byte). 26.3: `measured.generated.ts` 46,299 bytes; 26.4: `base.generated.ts` (a copy of 26.3's) and `measured.generated.ts` 3,092 bytes of differences. Each target's `preview-facts/index.ts` inflates them with `DecompressionStream`; `unpack.ts` is one file in both.
+- Sizes: the renderer's facts chunks 47,560 (26.3) and 50,933 bytes (26.4), 98,493 together; first paint 5,621,230 to 5,621,566 bytes (+336, the two loader lines, under the 5,622,230 ceiling); `app.asar` 33,587,501 to 33,791,515 bytes.
+
+**Decisions**
+- 941 shapes, not 966: the spike's count included the occlusion shapes, which `PreviewFacts` leaves out.
+- `PlantOffsetFacts.outline` added: 22 of the 39 offset blocks move their outline and 17 do not, read at two spots; the spike had un-offset all of them.
+- 26.4's loader passes its sound sets in, so `sound-sets.ts` is not split into a first-paint chunk of its own (that cost 525 bytes).
+
+**Next**
+- A shared base for both targets' facts would save the 46 KB copy; it needs an orchestrator decision (targets may not import each other).

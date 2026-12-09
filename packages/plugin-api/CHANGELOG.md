@@ -2,6 +2,18 @@
 
 All changes to the `@msm/plugin-api` surface. The package follows semver; every breaking change is a major bump with a migration note.
 
+## 1.47.0 — 2026-12-09
+
+Try it follow-ups, the preview facts (ADR 0147 D16 as amended after the spikes B1156 and B1157, A18; plan brief B1158 of `PLAN-try-it-follow-ups.md`). `API_VERSION` is `1.47.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Facts only: nothing reads them yet, so no output changes. Both built-in targets give them, read on each target's own game by the parity GameTest `BlockStateSweepParityTest` and packed by `tools/measure-block-states`.
+
+- `Target.loadPreviewFacts?(): Promise<PreviewFacts>`: a hook like `loadConversionFacts` (1.46.0), so a host loads the facts on first use and keeps them out of its start-up bundle. Not part of `TargetFacts`. The built-in targets set it as a property that is not enumerable, in every bundle (the Try it preview runs in the window), and load the facts through a dynamic `import()`.
+- `PreviewFacts`: `blockStates`, `surfaces`, `offsets`, `soundTypes`, `mobLife`, `fuel` and `light`.
+- `BlockStateTable` (`shapes`, `blocks`), `BlockStateRows` and `StateField<T>`: every state of every block, with its properties in the game's order and the index of its default state; a field is one value or a table over only the properties it depends on (`by`, the last property counting fastest). Fields: `collision`, `outline` and `faceOcclusion` (indexes into `shapes`, each a list of `ShapeBox` in pixels), `lightEmission`, `lightBlock` (0, 1 or 15), `flags` (sky light down, can occlude, solid render, can be replaced, replaced by a click on it, placeable beneath, sturdy on top, air), `soundType`, `fluid` (`id#amount`), `collisionByEntity` and `blockEntity`. Occlusion shapes are left out, so the table holds 941 shapes where the B1156 spike counted 966.
+- `SurfaceFacts` (`friction`, `speedFactor`, `jumpFactor`, only where a block differs from the default).
+- `PlantOffsetFacts` (`xz`, `y`, `collision`, and `outline`, which the plan's shape did not have: of the 39 offset blocks, 22 move their outline with the offset and 17 do not, so the shapes in `blockStates` are the unmoved ones and the flag says which move).
+- `SoundTypeFacts` (`break`, `step`, `place`, `hit`, `fall`, `volume`, `pitch`): keyed by the target's own sound type names (`BlockFacts.soundTypes`, or `soundSetEvents` where blocks name sound sets).
+- `MobLifeFacts` (`hand`, `hurtTicks`, `removeAfterDeathTicks`, `cooldownFloor`, `items` of `ItemCombatFacts` where an item differs from the hand), `FuelFacts` (`ticks`, `remainder`) and `LightFacts` (`max`, `skyFull`).
+
 ## 1.46.0 — 2026-12-09
 
 Convert a world, the facts (ADR 0146 D4 as amended by A9; plan brief B1140 of `PLAN-world-converter.md`). `API_VERSION` is `1.46.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Facts only: nothing reads them yet, so no output changes. Both built-in targets give them, from the measurements of the spikes B1138 and B1139 (`docs/reference/spikes/`).

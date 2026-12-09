@@ -6,6 +6,8 @@ import type {
   BedrockFacts,
   BlockFacts,
   BlockRename,
+  BlockStateRows,
+  BlockStateTable,
   BuildingBlockLeftOutReason,
   BuildingFacts,
   ChunkerConsoleFacts,
@@ -47,6 +49,7 @@ import type {
   FabricFacts,
   FixedPlacementShapeFacts,
   FluidTagFacts,
+  FuelFacts,
   FunctionRouteCommandFormName,
   GameCategory,
   GameRuleFacts,
@@ -54,12 +57,14 @@ import type {
   GeckolibFacts,
   GeneratedFile,
   HorizontalMap,
+  ItemCombatFacts,
   JavaProjectGenerator,
   JavaProjectInput,
   Json,
   JsonObject,
   LegacyBlockEntityCase,
   LegacyBlockEntityFacts,
+  LightFacts,
   MaybePromise,
   MigrationChange,
   MigrationDetail,
@@ -68,6 +73,7 @@ import type {
   MigrationReport,
   MigrationReverse,
   MinecraftLandFamily,
+  MobLifeFacts,
   ModrinthFileFacts,
   NetherDesignerFacts,
   OutputFile,
@@ -75,9 +81,11 @@ import type {
   PaperFacts,
   ParticleFacts,
   PlaceTemplateFacts,
+  PlantOffsetFacts,
   PlantSoilFacts,
   PluginContributions,
   PluginSearchData,
+  PreviewFacts,
   Problem,
   Project,
   ProjectExpander,
@@ -118,10 +126,14 @@ import type {
   SearchEntryContribution,
   SearchQuestionHint,
   SearchWordGroup,
+  ShapeBox,
   SoundSetFacts,
+  SoundTypeFacts,
   StarterGameInfo,
+  StateField,
   StatFacts,
   StatFormatName,
+  SurfaceFacts,
   Target,
   TargetChange,
   TargetChangeArea,
@@ -2045,5 +2057,82 @@ describe('1.46.0 additions', () => {
       'x',
     ]);
     expect(loaded.toBedrock['minecraft:oak_log[axis=x]']?.layer2).toBeUndefined();
+  });
+});
+
+describe('1.47.0 additions', () => {
+  const facts: PreviewFacts = {
+    blockStates: {
+      shapes: [[], [[0, 0, 0, 16, 16, 16]], [[0, 0, 0, 16, 8, 16]]],
+      blocks: {
+        'minecraft:stone': {
+          properties: [],
+          defaultState: 0,
+          collision: 1,
+          outline: 1,
+          lightEmission: 0,
+          lightBlock: 15,
+          flags: 70,
+          soundType: 'stone',
+        },
+        'minecraft:oak_slab': {
+          properties: [
+            ['type', ['top', 'bottom', 'double']],
+            ['waterlogged', ['true', 'false']],
+          ],
+          defaultState: 3,
+          collision: { by: [0], values: [2, 2, 1] },
+          outline: { by: [0], values: [2, 2, 1] },
+          lightEmission: 0,
+          lightBlock: { by: [0, 1], values: [1, 0, 1, 0, 15, 15] },
+          flags: 0,
+          soundType: 'wood',
+          fluid: { by: [1], values: ['minecraft:water#8', null] },
+        },
+      },
+    },
+    surfaces: { 'minecraft:ice': { friction: 0.98 } },
+    offsets: { 'minecraft:bamboo': { xz: 0.25, collision: true, outline: true } },
+    soundTypes: { stone: { break: 'minecraft:block.stone.break', volume: 1, pitch: 1 } },
+    mobLife: {
+      hand: { damage: 1, attackSpeed: 4 },
+      hurtTicks: 10,
+      removeAfterDeathTicks: 20,
+      cooldownFloor: 0.2,
+      items: { 'minecraft:iron_sword': { damage: 6, attackSpeed: 1.6 } },
+    },
+    fuel: { 'minecraft:lava_bucket': { ticks: 20_000, remainder: 'minecraft:bucket' } },
+    light: { max: 15, skyFull: 15 },
+  };
+
+  it('lets a target load its preview facts on first use, outside the plugin-facing facts', async () => {
+    expectTypeOf<Target['loadPreviewFacts']>().toEqualTypeOf<
+      (() => Promise<PreviewFacts>) | undefined
+    >();
+    expectTypeOf<TargetFacts>().not.toHaveProperty('loadPreviewFacts');
+    const target: Target = { ...testTarget, loadPreviewFacts: async () => facts };
+    expect(await target.loadPreviewFacts?.()).toBe(facts);
+    const bare: Target = testTarget;
+    expect(bare.loadPreviewFacts).toBeUndefined();
+  });
+
+  it('types the parts of the preview facts', () => {
+    expectTypeOf<keyof PreviewFacts>().toEqualTypeOf<
+      'blockStates' | 'surfaces' | 'offsets' | 'soundTypes' | 'mobLife' | 'fuel' | 'light'
+    >();
+    expectTypeOf<PreviewFacts['blockStates']>().toEqualTypeOf<BlockStateTable>();
+    expectTypeOf<BlockStateTable['shapes'][number][number]>().toEqualTypeOf<ShapeBox>();
+    expectTypeOf<BlockStateRows['collision']>().toEqualTypeOf<StateField<number>>();
+    expectTypeOf<BlockStateRows['soundType']>().toEqualTypeOf<StateField<string | null>>();
+    expectTypeOf<PreviewFacts['surfaces'][string]>().toEqualTypeOf<SurfaceFacts>();
+    expectTypeOf<PreviewFacts['offsets'][string]>().toEqualTypeOf<PlantOffsetFacts>();
+    expectTypeOf<PreviewFacts['soundTypes'][string]>().toEqualTypeOf<SoundTypeFacts>();
+    expectTypeOf<MobLifeFacts['hand']>().toEqualTypeOf<ItemCombatFacts>();
+    expectTypeOf<PreviewFacts['fuel'][string]>().toEqualTypeOf<FuelFacts>();
+    expectTypeOf<PreviewFacts['light']>().toEqualTypeOf<LightFacts>();
+    // A field is one value, or a table over the properties it depends on, the last fastest.
+    const slab = facts.blockStates.blocks['minecraft:oak_slab'];
+    const light = slab?.lightBlock;
+    expect(typeof light === 'object' && light.values.length).toBe(6);
   });
 });

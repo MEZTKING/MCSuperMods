@@ -18,6 +18,14 @@ if ((import.meta as { env?: { SSR?: boolean } }).env?.SSR !== false) {
     value: () => import('./conversion-facts/index').then((module) => module.loadConversionFacts()),
   });
 }
+// The preview facts (ADR 0147 D16, plugin API 1.47.0): the same way, in every bundle, as Try it
+// runs in the window.
+Object.defineProperty(target, 'loadPreviewFacts', {
+  value: () =>
+    import('./preview-facts/index').then((module) =>
+      module.loadPreviewFacts(target.blocks?.soundSetEvents ?? {}),
+    ),
+});
 
 export { target } from './target';
 export { vendored } from './vendored';

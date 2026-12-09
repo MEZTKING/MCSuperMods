@@ -557,3 +557,57 @@ tasks.register<Exec>("pistonSweepParity") {
     })
     environment("MSM_PISTON_SWEEP", facts.absolutePath)
 }
+
+// The block state sweep (ADR 0147 D16 as amended by A18, B1158): a mod jar with nothing in it but its fabric.mod.json, the
+// mod under test of blockStateSweepParity, so the sweep reads vanilla alone.
+val blockStateSweepFixtureJar = tasks.register<Jar>("blockStateSweepFixtureJar") {
+    group = "build"
+    description = "An empty mod jar, the mod under test of blockStateSweepParity (vanilla alone)."
+    val version = project.version
+    archiveBaseName = "msm_block_state_sweep_fixture"
+    archiveVersion = version.toString()
+    destinationDirectory = layout.buildDirectory.dir("block-state-sweep-fixture")
+    inputs.property("version", version)
+    val manifest = """{"schemaVersion":1,"id":"msm_block_state_sweep_fixture","version":"$version",""" +
+        """"name":"MSM block state sweep fixture","license":"MIT","environment":"*"}"""
+    from(resources.text.fromString(manifest).asFile()) {
+        rename { "fabric.mod.json" }
+    }
+}
+
+// BlockStateSweepParityTest on a production GameTest server (B1158, ADR 0147 D16): every block state and item of the
+// registry read on the real game and compared line for line with this version's committed facts,
+// packages/targets/mc-<mc>/src/preview-facts/measured.jsonl; `-PupdateBlockStates` rewrites that file instead (then run
+// `node tools/measure-block-states/index.ts` to pack it). Needs node and JDK 25.
+tasks.register<Exec>("blockStateSweepParity") {
+    group = "verification"
+    description = "Reads every block state and item on the real game and checks (or with -PupdateBlockStates rewrites) the preview facts."
+    dependsOn(tasks.jar, blockStateSweepFixtureJar)
+    val jarFile = tasks.jar.flatMap { it.archiveFile }
+    val fixtureJarFile = blockStateSweepFixtureJar.flatMap { it.archiveFile }
+    val repository = layout.projectDirectory.dir("../..").asFile
+    val facts = File(repository, "packages/targets/mc-$mc/src/preview-facts/measured.jsonl")
+    val work = layout.buildDirectory.dir("block-state-sweep-server").get().asFile
+    val report = layout.buildDirectory.file("block-state-sweep-report.xml").get().asFile
+    val minecraft = fact("minecraft_version")
+    val loader = fact("loader_version")
+    val fabricApi = fact("fabric_api_version")
+    val update = providers.gradleProperty("updateBlockStates").isPresent
+    inputs.file(jarFile)
+    inputs.file(fixtureJarFile)
+    outputs.upToDateWhen { false }
+    workingDir = repository
+    executable = "node"
+    argumentProviders.add(CommandLineArgumentProvider {
+        listOf(
+            "tools/run-fabric-server/index.ts",
+            "--jar", fixtureJarFile.get().asFile.absolutePath, "--no-runtime",
+            "--gametest", jarFile.get().asFile.absolutePath,
+            "--gametest-filter", "msm_parity_tests:block_state_sweep_parity_test_*",
+            "--minecraft", minecraft, "--loader", loader, "--fabric-api", fabricApi,
+            "--work", work.absolutePath, "--report", report.absolutePath,
+        )
+    })
+    environment("MSM_BLOCK_STATES", facts.absolutePath)
+    if (update) environment("MSM_BLOCK_STATES_UPDATE", "1")
+}
