@@ -118,6 +118,8 @@ export const APP_MAP_TILES = Object.freeze([
   'Make a world',
   'Make a portal',
   'Make a building',
+  'Copy a building',
+  'Convert a world',
   'Change drops and trades',
   'Make a game',
   'Change how Minecraft looks',

@@ -289,7 +289,11 @@ import { setPluginViewApp } from './studios/plugin/view-app';
 import { type PlainProblemWords, PlainProblemWordsContext } from './studios/rules/problem-words';
 import { ScriptStudioHostContext } from './studios/scripting/host';
 import { projectScripts } from './studios/scripting/script-model';
-import { type StructureStudioHost, StructureStudioHostContext } from './studios/structures/host';
+import {
+  BUILDING_MCSTRUCTURE_EXPORT,
+  type StructureStudioHost,
+  StructureStudioHostContext,
+} from './studios/structures/host';
 import { templateContext, templatesFor } from './studios/templates';
 import { useSchemaContext } from './studios/use-schema-context';
 import { type WorldDesignerHost, WorldDesignerHostContext } from './studios/world-designer/host';
@@ -2652,6 +2656,11 @@ export function App({
   };
   const openTile = (shown: ShownTile): void => {
     const action = shown.tile.action;
+    // Convert a world needs no mod (ADR 0146; B1131).
+    if (action.type === 'convert-world') {
+      if (bridge.convertWorld !== undefined) handlers.convertWorld();
+      return;
+    }
     if (project === null) {
       setMessage({ kind: 'error', text: 'Start or open a mod first.' });
       return;
@@ -2679,6 +2688,9 @@ export function App({
         return;
       case 'minecraft-texture':
         setDialog({ type: 'minecraft-texture' });
+        return;
+      case 'copy-building':
+        handlers.copyBuilding();
         return;
       default:
         buildWithAi();
@@ -4561,9 +4573,37 @@ export function App({
       });
   }, [bridge, functionId, functionProjectIds, target]);
 
+  /** **Export this building…**'s Bedrock structure, written by main (ADR 0145 D12; B1131). */
+  const exportBuildingMcstructure = async (buildingId: string): Promise<void> => {
+    if (bridge.copyBuilding === undefined || project === null || exporting) return;
+    setExporting(true);
+    try {
+      const { exportBuildingAsMcstructure } = await import('./copybuilding/export-mcstructure');
+      const outcome = await exportBuildingAsMcstructure(
+        bridge.copyBuilding,
+        session.target.id,
+        project.namespaces.flatMap((namespace) => namespace.elements),
+        buildingId,
+      );
+      if (outcome === null) return;
+      setExportProblems(userFacingExportProblems(outcome.problems));
+      setMessage({ kind: outcome.kind, text: outcome.text });
+    } catch (error) {
+      setMessage({ kind: 'error', text: `Export failed: ${messageOf(error)}` });
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const structureHost: StructureStudioHost = {
     replaceFromFile: (id) => void replaceFromFile(id),
     exportStructures: (format) => (format === 'nbt' ? exportStructures() : exportSchematics()),
+    exportBuilding: (exporterId, buildingId) =>
+      void (exporterId === BUILDING_MCSTRUCTURE_EXPORT
+        ? exportBuildingMcstructure(buildingId)
+        : exporting
+          ? undefined
+          : runFolderExport(exporterId, 'file(s)')),
     openElement: (id) => select(id),
     putInWorld: (buildingId, onClose) => (
       <Suspense fallback={null}>

@@ -525,6 +525,37 @@ export type CopyBuildingInstallAnswer =
     }
   | { ok: false; message: string };
 
+/**
+ * `copyBuilding:exportMcstructure` (ADR 0145 D12 with ADR 0146 A8; B1147, B1131): a project
+ * building's pieces joined and written as one Bedrock structure (`.mcstructure`) into a file main
+ * asks for with its own save dialog after the file is made.
+ */
+export interface CopyBuildingExportMcstructureRequest {
+  session: string;
+  targetId: string;
+  context?: CopyBuildingContext;
+  what: Extract<CopyBuildingSubject, { type: 'pieces' }>;
+  /** The file name the save dialog offers, without its ending. */
+  name: string;
+}
+
+export type CopyBuildingExportMcstructureAnswer =
+  | {
+      ok: true;
+      /** Where the file went. */
+      path: string;
+      /** What changed on the way to Bedrock (warnings and notes). */
+      problems: Problem[];
+    }
+  | {
+      ok: false;
+      /** The user closed the save dialog: nothing was written. */
+      cancelled?: true;
+      /** Piece keys main has no contents for: send the call again with their `data`. */
+      missing?: string[];
+      problems: Problem[];
+    };
+
 /** `copyBuilding:cancel`. */
 export interface CopyBuildingCancelRequest {
   session: string;
@@ -546,5 +577,9 @@ export interface CopyBuildingPlatform {
   placeInSave(request: CopyBuildingPlaceRequest): Promise<CopyBuildingPlaceAnswer>;
   takeBackOut(request: CopyBuildingTakeBackOutRequest): Promise<CopyBuildingTakeBackOutAnswer>;
   installForGame(request: CopyBuildingInstallRequest): Promise<CopyBuildingInstallAnswer>;
+  /** Absent in an older preload: the Building Studio then leaves the Bedrock export off. */
+  exportMcstructure?(
+    request: CopyBuildingExportMcstructureRequest,
+  ): Promise<CopyBuildingExportMcstructureAnswer>;
   cancel(request: CopyBuildingCancelRequest): Promise<void>;
 }

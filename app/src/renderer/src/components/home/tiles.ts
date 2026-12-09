@@ -256,7 +256,11 @@ export type MakeTileAction =
   /** The AI helper's Build mode. */
   | { readonly type: 'ai' }
   /** Change a Minecraft texture (ADR 0129 D4): pick, paint and save as an override. */
-  | { readonly type: 'minecraft-texture' };
+  | { readonly type: 'minecraft-texture' }
+  /** Copy a building (ADR 0145 D1): the dialog of its four sources. */
+  | { readonly type: 'copy-building' }
+  /** Convert a world (ADR 0146): Java to Bedrock, Bedrock to Java, or another Java version. */
+  | { readonly type: 'convert-world' };
 
 /** The headings Home groups its tiles under, in order (ADR 0086 D8). */
 export const TILE_GROUPS = [
@@ -461,6 +465,20 @@ export const MAKE_TILES: readonly MakeTile[] = [
     sentence: 'A small village of huts and lamp posts that appears in forests.',
     group: 'worlds',
     action: flows('jigsaw_structure'),
+  },
+  {
+    id: 'copy-building',
+    label: 'Copy a building',
+    sentence: 'From a schematic, a world, a model or photos.',
+    group: 'worlds',
+    action: { type: 'copy-building' },
+  },
+  {
+    id: 'convert-world',
+    label: 'Convert a world',
+    sentence: 'Java to Bedrock, Bedrock to Java, or to another Java version.',
+    group: 'worlds',
+    action: { type: 'convert-world' },
   },
   {
     id: 'drops',

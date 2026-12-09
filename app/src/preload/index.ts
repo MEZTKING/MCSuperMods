@@ -514,6 +514,8 @@ const bridge: MsmBridge = {
     takeBackOut: (request) => ipcRenderer.invoke(InvokeChannels.copyBuildingTakeBackOut, request),
     installForGame: (request) =>
       ipcRenderer.invoke(InvokeChannels.copyBuildingInstallForGame, request),
+    exportMcstructure: (request) =>
+      ipcRenderer.invoke(InvokeChannels.copyBuildingExportMcstructure, request),
     cancel: (request) => ipcRenderer.invoke(InvokeChannels.copyBuildingCancel, request),
   },
   // ADR 0146 D8: requests name ids main gave; main checks every field.
@@ -678,6 +680,11 @@ const bridge: MsmBridge = {
                 taskBudget: request.limits.taskBudget,
               },
             }),
+        // Pictures (ADR 0048), plugins' skills (B854) and a photo run's plan tool (B1124): left
+        // out here before B1131, so main never saw them.
+        ...(request.images === undefined ? {} : { images: [...request.images] }),
+        ...(request.pluginTools === undefined ? {} : { pluginTools: [...request.pluginTools] }),
+        ...(request.photoRun === true ? { photoRun: true } : {}),
       }),
     cancel: (runId) => ipcRenderer.invoke(InvokeChannels.aiCancel, { runId }),
     toolResult: (runId, result) =>

@@ -53,6 +53,8 @@ export default defineConfig({
           { text: 'Try it', link: '/try-it' },
           { text: 'Getting started', link: '/getting-started' },
           { text: 'Structures', link: '/structures' },
+          { text: 'Copy a building', link: '/copy-a-building' },
+          { text: 'Checking Copy a building', link: '/copy-a-building-check' },
           { text: 'Worldgen', link: '/worldgen' },
           { text: 'The World designer', link: '/world-designer' },
           { text: 'The live world map', link: '/live-world' },

@@ -26,16 +26,20 @@ import type { StudioProps } from '../types';
 import { MeshLines, spotBox } from './building/BuildingLiveView';
 import { useBuildingMesh, windowPlatform } from './building/building-mesh';
 import { readBuilding, remakeItems, sourceWords, useInstead } from './building/model';
-import { useStructureStudioHost } from './host';
+import { BUILDING_MCSTRUCTURE_EXPORT, useStructureStudioHost } from './host';
 
 const BuildingView = lazy(() => import('../../copybuilding/view/BuildingView'));
 const CopyAgain = lazy(() => import('./building/CopyAgain'));
 
-/** The three exports of ADR 0145 D12, by the plugin's exporter ids. */
+/**
+ * The exports of ADR 0145 D12, by the plugin's exporter ids, and Bedrock's structure (B1147's
+ * writer, run by main for this building: `BUILDING_MCSTRUCTURE_EXPORT`).
+ */
 const EXPORTS = [
   ['building-sponge-schematic', 'WorldEdit schematic (.schem)'],
   ['building-litematic', 'Litematica schematic (.litematic)'],
   ['building-pieces-nbt', 'Its pieces as structure files (.nbt)'],
+  [BUILDING_MCSTRUCTURE_EXPORT, 'Bedrock structure (.mcstructure)'],
 ] as const;
 
 const n = (value: number) => value.toLocaleString('en-GB');
@@ -271,7 +275,7 @@ export default function BuildingStudio(props: StudioProps) {
             <Button
               key={id}
               disabled={host?.exportBuilding === undefined}
-              onClick={() => host?.exportBuilding?.(id)}
+              onClick={() => host?.exportBuilding?.(id, element.id)}
               data-testid={`building-export-${id}`}
             >
               {label}

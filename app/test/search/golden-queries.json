@@ -3598,6 +3598,117 @@
       "same": ["guide:paper#rules-on-a-paper-server"],
       "top3": ["guide:paper#what-works-where"],
       "reason": "B1107 (ADR 0144, Rules on Paper): where rules run without MSM's Fabric mod, on a Paper server and from a data pack, is found by the words server owners use."
+    },
+    {
+      "q": "copy a building",
+      "class": "command",
+      "mode": "very-easy",
+      "expect": "command:copyBuilding",
+      "same": ["guide:copy-a-building#copy-a-building"],
+      "reason": "B1131 (ADR 0145, Copy a building): the palette's Copy a building… and its guide page are found by the words builders use for schematics, worlds, models and photos."
+    },
+    {
+      "q": "copy a building",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:copyBuilding",
+      "same": ["guide:copy-a-building#copy-a-building"],
+      "reason": "B1131 (ADR 0145, Copy a building): the palette's Copy a building… and its guide page are found by the words builders use for schematics, worlds, models and photos."
+    },
+    {
+      "q": "copy building",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:copyBuilding",
+      "same": ["guide:copy-a-building#copy-a-building"],
+      "reason": "B1131 (ADR 0145, Copy a building): the palette's Copy a building… and its guide page are found by the words builders use for schematics, worlds, models and photos."
+    },
+    {
+      "q": "copy a bilding",
+      "class": "misspelt",
+      "mode": "very-easy",
+      "expect": "command:copyBuilding",
+      "same": ["guide:copy-a-building#copy-a-building"],
+      "reason": "B1131 (ADR 0145, Copy a building): the palette's Copy a building… and its guide page are found by the words builders use for schematics, worlds, models and photos."
+    },
+    {
+      "q": "litematica",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:copyBuilding",
+      "top3": ["guide:copy-a-building#from-a-file"],
+      "reason": "B1131 (ADR 0145, Copy a building): the palette's Copy a building… and its guide page are found by the words builders use for schematics, worlds, models and photos."
+    },
+    {
+      "q": "worldedit",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:copyBuilding",
+      "top3": ["guide:copy-a-building#from-a-file"],
+      "reason": "B1131 (ADR 0145, Copy a building): the palette's Copy a building… and its guide page are found by the words builders use for schematics, worlds, models and photos."
+    },
+    {
+      "q": "mcedit",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:copyBuilding",
+      "top3": ["guide:copy-a-building#from-a-file"],
+      "reason": "B1131 (ADR 0145, Copy a building): the palette's Copy a building… and its guide page are found by the words builders use for schematics, worlds, models and photos."
+    },
+    {
+      "q": "import a build",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:copyBuilding",
+      "same": ["guide:copy-a-building#copy-a-building"],
+      "reason": "B1131 (ADR 0145, Copy a building): the palette's Copy a building… and its guide page are found by the words builders use for schematics, worlds, models and photos."
+    },
+    {
+      "q": "copy from my world",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:copyBuilding",
+      "top3": ["guide:copy-a-building#from-one-of-my-worlds"],
+      "reason": "B1131 (ADR 0145, Copy a building): the palette's Copy a building… and its guide page are found by the words builders use for schematics, worlds, models and photos."
+    },
+    {
+      "q": "paste build",
+      "class": "slang",
+      "mode": "very-easy",
+      "expect": "command:copyBuilding",
+      "same": ["guide:copy-a-building#copy-a-building"],
+      "reason": "B1131 (ADR 0145, Copy a building): the palette's Copy a building… and its guide page are found by the words builders use for schematics, worlds, models and photos."
+    },
+    {
+      "q": "voxel",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:copyBuilding",
+      "top3": ["guide:copy-a-building#from-a-3d-model"],
+      "reason": "B1131 (ADR 0145, Copy a building): the palette's Copy a building… and its guide page are found by the words builders use for schematics, worlds, models and photos."
+    },
+    {
+      "q": "photo of a building",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:copyBuilding",
+      "same": ["guide:copy-a-building#from-photos"],
+      "reason": "B1131 (ADR 0145, Copy a building): the palette's Copy a building… and its guide page are found by the words builders use for schematics, worlds, models and photos."
+    },
+    {
+      "q": "put it in my world",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:copy-a-building#put-it-in-my-world",
+      "same": ["command:copyBuilding"],
+      "reason": "B1131 (ADR 0145, Copy a building): the palette's Copy a building… and its guide page are found by the words builders use for schematics, worlds, models and photos."
+    },
+    {
+      "q": "convert a world",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:convertWorld",
+      "reason": "B1131 (ADR 0146, Convert a world): Home's tile Convert a world runs the palette's Convert a world…, found by its own words."
     }
   ]
 }

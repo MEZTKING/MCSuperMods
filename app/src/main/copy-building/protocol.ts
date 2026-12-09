@@ -146,6 +146,7 @@ export type WorkerRequest =
       turns: 0 | 1 | 2 | 3;
       check: boolean;
     }
+  | { type: 'exportMcstructure'; what: Extract<CopyBuildingSubject, { type: 'pieces' }> }
   | {
       type: 'putBack';
       world: WorldPaths;
@@ -216,6 +217,10 @@ export interface WorkerResults {
   makePieces: CopyBuildingMakePiecesAnswer | { ok: false; needCopy: string };
   place: PlaceResult | { ok: false; needCopy: string };
   putBack: PlaceResult;
+  exportMcstructure:
+    | { ok: true; bytes: Uint8Array; problems: Problem[] }
+    | { ok: false; missing: string[]; problems: Problem[] }
+    | Refused;
 }
 
 /** What a job may ask main for while it runs. */

@@ -62,6 +62,7 @@ import {
   convertBbmodel,
   type DefaultStates,
   type Inflate,
+  MCSTRUCTURE_MAX_POSITIONS,
   readWorldBox,
   readWorldHeights,
   type WorldBox,
@@ -91,7 +92,7 @@ import {
   type CopyBuildingWorldReport,
 } from '../../shared/copy-building';
 import { buildColourTableFromAssets, parseColourTable, serialiseColourTable } from './colour-table';
-import { isMcstructureFile, readMcstructureCopy } from './mcstructure';
+import { isMcstructureFile, readMcstructureCopy, writeMcstructureOfCopy } from './mcstructure';
 import {
   type ColourSource,
   type JobEnvelope,
@@ -1376,6 +1377,46 @@ export function createJobRunner(): JobRunner {
     };
   };
 
+  /**
+   * A project building as one Bedrock structure (ADR 0145 D12; B1131 over B1147's writer): the
+   * pieces joined, then written with the target's measured tables. A box past the format's
+   * reading limit is refused, since every place of it is written, air included.
+   */
+  const exportMcstructureJob = async (
+    request: Extract<WorkerRequest, { type: 'exportMcstructure' }>,
+    base: Ground,
+    targetId: string,
+  ): Promise<JobOutcome> => {
+    const [sx, sy, sz] = request.what.size;
+    if (sx * sy * sz > MCSTRUCTURE_MAX_POSITIONS) {
+      return refused([
+        problem(
+          'error',
+          'buildings.mcstructure-too-large',
+          `A Bedrock structure holds at most ${MCSTRUCTURE_MAX_POSITIONS.toLocaleString('en-GB')} places, air included, and this building's box has ${(sx * sy * sz).toLocaleString('en-GB')}. Export it as a schematic instead.`,
+        ),
+      ]);
+    }
+    const found = piecesOf(request.what);
+    if ('problems' in found) return refused(found.problems);
+    if ('missing' in found)
+      return { result: { ok: false, missing: found.missing, problems: [] }, transfer: [] };
+    const blocks = joinPieceBlocks(
+      request.what.size,
+      found.inputs.map((piece, index) => ({
+        offset: piece.offset,
+        blocks: found.whole[index] as CopiedBlocks,
+      })),
+    );
+    blocks.dataVersion = base.target.dataVersion;
+    const written = await writeMcstructureOfCopy(blocks, targetId, base.defaultStates);
+    if (written.bytes === undefined) return refused(written.problems);
+    return {
+      result: { ok: true, bytes: written.bytes, problems: written.problems },
+      transfer: [written.bytes.buffer as ArrayBuffer],
+    };
+  };
+
   const putBackJob = async (
     request: Extract<WorkerRequest, { type: 'putBack' }>,
     base: Ground,
@@ -1454,6 +1495,8 @@ export function createJobRunner(): JobRunner {
           return placeJob(request, base, table, host);
         case 'putBack':
           return putBackJob(request, base, host);
+        case 'exportMcstructure':
+          return exportMcstructureJob(request, base, envelope.targetId);
       }
     },
   };

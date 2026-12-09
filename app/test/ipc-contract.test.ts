@@ -1336,6 +1336,7 @@ const samples: Record<
   [InvokeChannels.copyBuildingPlaceInSave]: copyBuildingSamples.placeInSave,
   [InvokeChannels.copyBuildingTakeBackOut]: copyBuildingSamples.takeBackOut,
   [InvokeChannels.copyBuildingInstallForGame]: copyBuildingSamples.installForGame,
+  [InvokeChannels.copyBuildingExportMcstructure]: copyBuildingSamples.exportMcstructure,
   [InvokeChannels.copyBuildingCancel]: copyBuildingSamples.cancel,
   [InvokeChannels.convertWorldListSources]: convertWorldSamples.listSources,
   [InvokeChannels.convertWorldPlan]: convertWorldSamples.plan,

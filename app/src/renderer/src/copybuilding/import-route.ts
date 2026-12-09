@@ -1,8 +1,8 @@
 /**
  * Import Structure…'s route to Copy a building (ADR 0145 D3; B1125): the plugin's importers in
- * the window keep the small structure files; a `.litematic` or `.schematic`, and a `.nbt` or
- * `.schem` over 1 MB or larger than one piece, go to main's worker through the Copy a building
- * dialog instead. A lazy chunk of its own, loaded when Import Structure… opens its file picker.
+ * the window keep the small structure files; a `.litematic`, `.schematic` or Bedrock
+ * `.mcstructure` (B1147), and a `.nbt` or `.schem` over 1 MB or larger than one piece, go to
+ * main's worker through the Copy a building dialog instead. A lazy chunk of its own, loaded when Import Structure… opens its file picker.
  *
  * @packageDocumentation
  */
@@ -17,7 +17,7 @@ import {
 import { overOnePiece } from './dialog-model';
 
 /** Files only Copy a building reads. */
-export const BUILDING_EXTENSIONS = ['litematic', 'schematic'] as const;
+export const BUILDING_EXTENSIONS = ['litematic', 'schematic', 'mcstructure'] as const;
 
 /** A structure file larger than this goes to main without being opened here. */
 export const LARGE_STRUCTURE_BYTES = 1024 * 1024;

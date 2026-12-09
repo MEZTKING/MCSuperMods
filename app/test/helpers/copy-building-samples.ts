@@ -313,6 +313,34 @@ export const copyBuildingSamples: Record<
       { ok: true, path: '', backup: null, line: null },
     ],
   },
+  exportMcstructure: {
+    request: [
+      {
+        session,
+        targetId,
+        what: {
+          type: 'pieces',
+          size: [40, 20, 40],
+          pieces: [{ key: '0:ruby:tower/piece_0_0_0', offset: [0, 0, 0], data: new Uint8Array(4) }],
+        },
+        name: 'tower',
+      },
+      {
+        session,
+        targetId,
+        what: { type: 'copy', copy: 'c1' },
+        name: 'tower',
+      },
+    ],
+    response: [
+      {
+        ok: true,
+        path: '/home/a/Bedrock/tower.mcstructure',
+        problems: [{ severity: 'info', code: 'buildings.bedrock-left-behind', message: 'Left.' }],
+      },
+      { ok: true, problems: [] },
+    ],
+  },
   cancel: {
     request: [{ session, forget: true }, { session: 'not a session' }],
     response: [undefined, 1],

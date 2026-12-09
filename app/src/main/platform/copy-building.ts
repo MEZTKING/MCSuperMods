@@ -50,6 +50,8 @@ import {
   COPY_BUILDING_PICTURE_MAX_SIDE,
   COPY_BUILDING_WORLDS_MAX,
   type CopyBuildingContext,
+  type CopyBuildingExportMcstructureAnswer,
+  type CopyBuildingExportMcstructureRequest,
   type CopyBuildingListWorldsAnswer,
   type CopyBuildingPlaceAnswer,
   type CopyBuildingPlaced,
@@ -232,6 +234,12 @@ export interface CopyBuildingDeps {
       filters?: { name: string; extensions: string[] }[];
     }): Promise<string[]>;
     pickDirectory(opts: { title: string }): Promise<string | null>;
+    /** The save dialog of **Export this building…**'s Bedrock structure; absent: refused. */
+    saveFilePath?(opts: {
+      title: string;
+      defaultName: string;
+      filters?: { name: string; extensions: string[] }[];
+    }): Promise<string | null>;
   };
   /** The valid asset cache of a Minecraft version (ADR 0005), or `null` without one. */
   assetCache(mcVersion: string): Promise<{ dir: string; jarSha1: string } | null>;
@@ -258,6 +266,9 @@ export interface CopyBuildingDeps {
 
 /** The service the IPC layer serves `copyBuilding:*` from. */
 export interface CopyBuildingService extends CopyBuildingPlatform {
+  exportMcstructure(
+    request: CopyBuildingExportMcstructureRequest,
+  ): Promise<CopyBuildingExportMcstructureAnswer>;
   /**
    * Asks a worker one thing (the smoke run's check). Without a session, a worker is started for
    * it and stopped again; with one, the session's worker answers and stays. `runaway` has the
@@ -1894,6 +1905,40 @@ export function createCopyBuildingService(deps: CopyBuildingDeps): CopyBuildingS
       } catch (error) {
         return { ok: false, message: messageOf(error) };
       }
+    },
+
+    exportMcstructure(request) {
+      const session = sessionOf(request.session);
+      useContext(session, request.context);
+      return inLine(session, async (): Promise<CopyBuildingExportMcstructureAnswer> => {
+        try {
+          const result = await exchange(session, request.targetId, {
+            type: 'exportMcstructure',
+            what: request.what,
+          });
+          if (!result.ok) return result;
+          const save = deps.dialogs.saveFilePath;
+          if (save === undefined) {
+            return {
+              ok: false,
+              problems: [
+                problem('error', 'buildings.failed', 'This window cannot ask where to save.'),
+              ],
+            };
+          }
+          const name = basename(request.name).replace(/[^A-Za-z0-9._ -]/g, '_') || 'building';
+          const path = await save({
+            title: 'Export as a Bedrock structure',
+            defaultName: `${name}.mcstructure`,
+            filters: [{ name: 'Bedrock structure', extensions: ['mcstructure'] }],
+          });
+          if (path === null) return { ok: false, cancelled: true, problems: [] };
+          await writeFile(path, result.bytes);
+          return { ok: true, path, problems: result.problems };
+        } catch (error) {
+          return failed(error);
+        }
+      });
     },
 
     async cancel(request) {

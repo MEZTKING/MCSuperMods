@@ -67,7 +67,7 @@ export const SOURCES: readonly SourceCard[] = [
     id: 'file',
     title: 'From a file',
     sentence:
-      'A schematic or structure file from another tool: .litematic, .schem, .schematic or .nbt.',
+      'A schematic or structure file from another tool: .litematic, .schem, .schematic, .nbt or Bedrock’s .mcstructure.',
     load: async () => fromFile,
   },
   {

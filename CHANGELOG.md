@@ -6,7 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.29.
+Copy a building, finished: its guide pages, a Home tile, export to Bedrock and Put it in my world from the Building Studio.
+
+### Added
+
+- **Copy a building.** **File**, **Copy a building…** (also a tile on Home under Worlds, the palette and search) opens one dialog with four cards. **From a file** reads Litematica (`.litematic`), WorldEdit (`.schem`, `.schematic`), Minecraft's structure files (`.nbt`) and Bedrock's `.mcstructure`. **From one of my worlds** copies a box out of one of your worlds or a server's world folder, around a spot or between two corners, over a map of the land seen from above, with **Where I stood when the game last saved** and, while Play has the world open, **Where I am standing now**. **From a 3D model** turns glTF, OBJ, STL and Blockbench models into blocks at the size you choose, hollow or solid, matched to Minecraft's own colours. **From photos** gives a rough building (shape, size, roof and colours, not its details) from a plan you fix by hand beside the photos; **Read my photos** has the AI helper fill the plan in with your own key.
+- **Check it before it is added.** Every copy ends on one step with the building drawn whole: **Turn**, **Mirror**, **Trim empty edges**, **Move the spot**, and **Blocks that change**, every block this Minecraft lacks with what is used instead and why, and **Use instead…** to pick another. **Add to project** adds it in one step that Undo takes back.
+- **Buildings of any size.** A building is split into pieces of at most 32 blocks a side, folded under it in My things, each an ordinary structure. The **Building Studio** shows the whole building, **Where it came from** with **Make it again**, **Blocks that change**, **Walk in it**, and **Export this building…** as one WorldEdit schematic, one Litematica schematic, its pieces as structure files, or a Bedrock structure. Try it's **One of my buildings** lists buildings too.
+- **Put it in my world.** From the Building Studio: pick a world, a spot and a turn, see the land around the spot with the building in it, and **Show what it replaces**. **In the game** asks Play's game to build it, or gives the line to type in any other world (every exported building has `build/` functions, so it needs no mod). **Straight into the save**, only with Minecraft closed, backs the world up first and offers **Take it back out**.
+- **Convert a world** has a tile on Home under Worlds.
+- The guide has **Copy a building** and **Checking Copy a building** (the steps to try with your own photos, Litematica, WorldEdit and a world); search finds Copy a building by "copy a building", "litematica", "worldedit", "mcedit", "import a build", "copy from my world", "paste build", "voxel", "photo of a building" and "put it in my world".
+
+### Fixed
+
+- **Pictures you give the AI helper reach it.** Screenshots and pictures sent with a message, plugins' skills, and **Read my photos** in Copy a building were left behind on the way to the helper, so it never saw them and never offered its plan of a building.
 
 ## [1.5.29] - 2026-12-09
 

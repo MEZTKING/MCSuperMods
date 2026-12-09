@@ -9,6 +9,9 @@
 import type { ResourceLocation } from '@msm/core';
 import { createContext, type ReactNode, useContext } from 'react';
 
+/** **Export this building…**'s Bedrock structure: not a plugin exporter, main writes it (B1131). */
+export const BUILDING_MCSTRUCTURE_EXPORT = 'building-mcstructure';
+
 /** The host actions of the structure Studios. */
 export interface StructureStudioHost {
   /** Picks a `.nbt` or `.schem` file and replaces the element's data with it (one undo step). */
@@ -18,12 +21,13 @@ export interface StructureStudioHost {
   /** Selects another element (go to definition). */
   openElement(id: ResourceLocation): void;
   /**
-   * The Building Studio's **Export this building…** (ADR 0145 D12; B1128): runs one of the
+   * The Building Studio's **Export this building…** (ADR 0145 D12; B1128, B1131): runs one of the
    * plugin's building exporters (`building-sponge-schematic`, `building-litematic`,
-   * `building-pieces-nbt`) into a folder the user chooses. Absent: the Studio says where the
-   * exports are instead.
+   * `building-pieces-nbt`) into a folder the user chooses, or, for
+   * {@link BUILDING_MCSTRUCTURE_EXPORT}, writes `buildingId` as one Bedrock structure through
+   * main. Absent: the Studio says where the exports are instead.
    */
-  exportBuilding?(exporterId: string): void;
+  exportBuilding?(exporterId: string, buildingId: string): void;
   /**
    * The Building Studio's **Put it in my world…** (ADR 0145 D11; B1129): the dialog for the
    * building, rendered by `App` with the session and the window's services. Absent: the button

@@ -25,6 +25,8 @@ import {
   type CopyBuildingBlockColoursRequest,
   type CopyBuildingBuildPlanRequest,
   type CopyBuildingCancelRequest,
+  type CopyBuildingExportMcstructureAnswer,
+  type CopyBuildingExportMcstructureRequest,
   type CopyBuildingInstallAnswer,
   type CopyBuildingInstallRequest,
   type CopyBuildingListWorldsAnswer,
@@ -746,6 +748,32 @@ export const copyBuildingContract = {
           })
           .strict(),
         z.object({ ok: z.literal(false), message: z.string().max(8192) }).strict(),
+      ]),
+    ),
+  },
+  exportMcstructure: {
+    request: typed<CopyBuildingExportMcstructureRequest>(
+      z
+        .object({
+          session,
+          targetId,
+          context: context.optional(),
+          what: piecesSubject,
+          name: z.string().min(1).max(255),
+        })
+        .strict(),
+    ),
+    response: typed<CopyBuildingExportMcstructureAnswer>(
+      z.union([
+        z.object({ ok: z.literal(true), path: z.string().min(1).max(4096), problems }).strict(),
+        z
+          .object({
+            ok: z.literal(false),
+            cancelled: z.literal(true).optional(),
+            missing: z.array(z.string().min(1).max(256)).max(COPY_BUILDING_PIECES_MAX).optional(),
+            problems,
+          })
+          .strict(),
       ]),
     ),
   },

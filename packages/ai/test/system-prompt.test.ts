@@ -1022,7 +1022,9 @@ describe('the prompt in topic files (B681)', () => {
   // triggers play from a data pack alone, the Paper codes export.paper.rules-run and
   // export.paper.rule-needs-mod in place of the retired one, paid for by trims of wording in the
   // Rules and games topics (110,230 characters).
-  const PINNED = '51d00fc5aa3693275f6578dda0385b09a2e9c47422f12d3718958d51772ce9be';
+  // B1131 moved it for Home's tiles Copy a building and Convert a world in the app map's tile
+  // list (110,268 characters); the budget unchanged.
+  const PINNED = 'ad8bcaf4cdae82f8eb2af793f82540ea0e891ab969f545cea6a5453d24073bd2';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

@@ -180,6 +180,7 @@ export const InvokeChannels = {
   copyBuildingPlaceInSave: 'msm:v1:copyBuilding:placeInSave',
   copyBuildingTakeBackOut: 'msm:v1:copyBuilding:takeBackOut',
   copyBuildingInstallForGame: 'msm:v1:copyBuilding:installForGame',
+  copyBuildingExportMcstructure: 'msm:v1:copyBuilding:exportMcstructure',
   copyBuildingCancel: 'msm:v1:copyBuilding:cancel',
   // ADR 0146 D8: Convert a world. Main does every step; its heavy reads run in a process.
   convertWorldListSources: 'msm:v1:convertWorld:listSources',

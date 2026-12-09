@@ -301,6 +301,10 @@ export function createIpcHandlers(
           text: req.text,
           contextBlocks: req.contextBlocks,
           ...(req.limits === undefined ? {} : { limits: req.limits }),
+          // Pictures, plugins' skills and a photo run's plan tool: dropped here before B1131.
+          ...(req.images === undefined ? {} : { images: req.images }),
+          ...(req.pluginTools === undefined ? {} : { pluginTools: req.pluginTools }),
+          ...(req.photoRun === true ? { photoRun: true } : {}),
         },
         context.sender,
       ),
@@ -335,6 +339,8 @@ export function createIpcHandlers(
     [InvokeChannels.copyBuildingPlaceInSave]: (req) => platform.copyBuilding.placeInSave(req),
     [InvokeChannels.copyBuildingTakeBackOut]: (req) => platform.copyBuilding.takeBackOut(req),
     [InvokeChannels.copyBuildingInstallForGame]: (req) => platform.copyBuilding.installForGame(req),
+    [InvokeChannels.copyBuildingExportMcstructure]: (req) =>
+      platform.copyBuilding.exportMcstructure(req),
     [InvokeChannels.copyBuildingCancel]: (req) => platform.copyBuilding.cancel(req),
     [InvokeChannels.convertWorldListSources]: (req) => platform.convertWorld.listSources(req),
     [InvokeChannels.convertWorldPlan]: (req) => platform.convertWorld.plan(req),

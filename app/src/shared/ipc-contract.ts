@@ -2683,6 +2683,7 @@ export const ipcContract = {
   [InvokeChannels.copyBuildingPlaceInSave]: copyBuildingContract.placeInSave,
   [InvokeChannels.copyBuildingTakeBackOut]: copyBuildingContract.takeBackOut,
   [InvokeChannels.copyBuildingInstallForGame]: copyBuildingContract.installForGame,
+  [InvokeChannels.copyBuildingExportMcstructure]: copyBuildingContract.exportMcstructure,
   [InvokeChannels.copyBuildingCancel]: copyBuildingContract.cancel,
   [InvokeChannels.convertWorldListSources]: convertWorldContract.listSources,
   [InvokeChannels.convertWorldPlan]: convertWorldContract.plan,

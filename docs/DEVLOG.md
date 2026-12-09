@@ -19097,3 +19097,30 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 - Copy a building and Convert a world in their plans' waves; then the Try it follow-ups and the Redstone follow-ups.
 - Rules on Paper follow-ups (ADR 0144 F1 to F18): the profile for hand-written scripts, an additive command `id` in the Paper index, a command's `feedback`, chest menu actions into the script host, the rules' objective paths reserved, the two stale README lines and a hand-check section for `fixtures/sample-rules-paper`.
 - Code comments still naming the deleted plan (not edited here, docs only): `engine-mod/parity/src/main/java/dev/mcsupermods/parity/SampleRulesPaperParityTest.java` and `packages/plugin-api/CHANGELOG.md` 1.43.0 (history).
+## 2026-12-09 — executor — B1131 Copy a building: e2e, guide, search, changelog, the user's check list
+
+**What**
+- **e2e `app/e2e/copy-a-building-path.spec.ts`** (3 tests, everything made by the spec: a `.litematic` by MCSuperMods' writer, an MCEdit `.schematic` by hand, a cube `.obj`, and a scratch save "Castle" in a Minecraft folder of the test's own, set in `settings.json`):
+  1. Ctrl+K "copy a building" selects `search-row-command:copyBuilding` first; Home's tile opens the dialog; From a file; the review step names `othermod:fancy_brick` ("From another mod"), **Use instead…** stone bricks, **Turn**, **Add to project**; the Building Studio; Export this building writes a `.schem` and a `.mcstructure`; **Put it in my world…** at 16 64 16 with **Show what it replaces**, **Straight into the save** (backup sentence, the region file changed) and **Take it back out**; **Walk in it** opens Try it; Home's **Convert a world** tile opens its dialog.
+  2. The old `.schematic`: a block numbered 513 (high bits in `AddBlocks`) is "An old number the game no longer knows", replaced by hand ("Your choice"), added. (Every id 0–255 with every data value is in the target's table, so only a number over 255 reaches that line.)
+  3. A model, a box of the scratch save, a plan made by hand ("Little house") and the scripted AI plan from a photo ("Gabled cottage", `app/test/fixtures/ai/building-plan.script.json`), each added.
+  Green three times in a row under `xvfb-run -a` (1.3–1.6 min a run), after one flake fixed (the spot typed before the save was read).
+- **A bug the e2e found, fixed:** `aiStart` dropped `images`, `pluginTools` and `photoRun` twice, in the preload and in main's handler (`app/src/preload/index.ts`, `app/src/main/ipc.ts`), so pictures sent to the AI helper, plugins' skills and **Read my photos** never reached the model (the tool was refused as unknown). The unit tests call the service with the contract's parse and missed both hops. New `app/test/main/ai-start-forwarding.test.ts` (2); a CHANGELOG Fixed line.
+- **Home:** B1125's Copy a building tile restored and a **Convert a world** tile beside it (Worlds; `openTile` opens the dialog before the project check); both names in `APP_MAP_TILES` (prompt 110,268 characters, budget 110,300 unchanged; the pin moved).
+- **Export this building:** `exportBuilding(exporterId, buildingId)` wired on the structure Studio host in `App.tsx`; **Bedrock structure (.mcstructure)** through B1147's `writeMcstructureOfCopy` in main's worker (job `exportMcstructure`, refused past `MCSTRUCTURE_MAX_POSITIONS`), the new channel `copyBuilding:exportMcstructure` (contract, preload, `ipc.ts`, samples) and a save dialog; the window's lazy `copybuilding/export-mcstructure.ts` sends every piece once in a fresh session and forgets it. Tests `app/test/main/copy-building-export-mcstructure.test.ts` (3), `app/test/components/copybuilding/export-mcstructure.test.ts` (3).
+- `BUILDING_EXTENSIONS` and From a file's sentence name `.mcstructure`.
+- **Docs:** `docs/guide/copy-a-building.md`, `docs/guide/copy-a-building-check.md` (six checks for the user), the guide index and the site sidebar; `docs/LIVE-VIEW-AUDIT.md` row for `msm:building`; CHANGELOG `[Unreleased]` Added lines.
+- **Search:** 14 golden queries (copy a building, misspellings, litematica, worldedit, mcedit, paste build, voxel, photo of a building, put it in my world, convert a world, …); all bars kept.
+
+**Measured** (from an empty `app/out`)
+- First paint 5,620,167 to 5,621,230 bytes (+1,063: the two tiles and their search words, App's tile cases and export wiring, the host constant). The renderer 21,899,459 to 21,905,034 (+5,575). New chunk `export-mcstructure` 1,480 bytes.
+
+**Decisions**
+- Building exporters (`.schem`, `.litematic`, `.nbt`) still export every building of the mod: there is no per-building option, so the Studio's buttons run the folder export.
+- The guide says "the review step" (the UI has no step named "Check it").
+- The `.mcstructure` export needs main (the writer and the save dialog); the window only gathers the pieces.
+
+**Next**
+- B1132: the LIVE-VIEW-AUDIT Count paragraph (the `msm:building` row is in, the totals are not).
+- Root `CLAUDE.md`'s e2e count (one more spec file, three more tests).
+- An e2e that sends a picture to the AI helper with a real check of what main received would have caught the `aiStart` hops earlier; `ai-pictures-path` uses the scripted client, which ignores pictures.

@@ -99,6 +99,8 @@ describe('Home tiles', () => {
       'worlds: Make a world',
       'worlds: Make a portal',
       'worlds: Make a building',
+      'worlds: Copy a building',
+      'worlds: Convert a world',
       'worlds: Change drops and trades',
       'games: Make a game',
       'looks: Change how Minecraft looks',

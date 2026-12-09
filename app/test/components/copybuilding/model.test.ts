@@ -200,6 +200,7 @@ describe('Import Structure…’s route', () => {
   it('sends other tools’ files and large structures to main', () => {
     expect(routeOf('castle.litematic', 10)).toBe('main');
     expect(routeOf('old.SCHEMATIC', 10)).toBe('main');
+    expect(routeOf('bedrock.mcstructure', 10)).toBe('main');
     expect(routeOf('big.nbt', 2 * 1024 * 1024)).toBe('main');
     expect(routeOf('small.schem', 1000)).toBe('check');
     expect(routeOf('model.bbmodel', 10)).toBe('importers');
@@ -212,7 +213,7 @@ describe('Import Structure…’s route', () => {
         { name: 'NBT', extensions: ['nbt'] },
       ]),
     ).toEqual([
-      { name: 'All', extensions: ['nbt', 'schem', 'litematic', 'schematic'] },
+      { name: 'All', extensions: ['nbt', 'schem', 'litematic', 'schematic', 'mcstructure'] },
       { name: 'NBT', extensions: ['nbt'] },
     ]);
   });

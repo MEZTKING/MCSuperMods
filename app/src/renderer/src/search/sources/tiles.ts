@@ -60,6 +60,10 @@ function otherAction(action: MakeTileAction): SearchActionDescriptor | undefined
       return { type: 'ai' };
     case 'minecraft-texture':
       return { type: 'command', command: MINECRAFT_TEXTURE_COMMAND };
+    case 'copy-building':
+      return { type: 'command', command: 'copyBuilding' };
+    case 'convert-world':
+      return { type: 'command', command: 'convertWorld' };
     default:
       return undefined;
   }
