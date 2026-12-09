@@ -169,14 +169,15 @@ describe('ProjectSession: Rules on areas, timers and one blocks (B557)', () => {
     const saved = calls.saved.at(-1);
     if (saved === undefined) throw new Error('nothing saved');
     const entries = unzipSync(saved.data);
-    // The optional entries keep each hook tag loading where the game skips the function.
+    // The optional entries keep each hook tag loading where the game skips the function;
+    // since B1102 the data pack carries the rule's own run function, not the signal.
     const tag = JSON.parse(
       new TextDecoder().decode(
         entries['data/demo/tags/function/msm_games/area/arena/entered.json'] as Uint8Array,
       ),
     ) as { values: Json[] };
     expect(tag.values).toContainEqual({
-      id: 'demo:msm_rules/signal/area/arena/entered',
+      id: 'demo:msm_rules/run/game_rules/area/arena/entered/a',
       required: false,
     });
   }, 120_000);
