@@ -11,8 +11,10 @@ import type {
   RedstoneChangeCause as ApiRedstoneChangeCause,
   Json,
   JsonObject,
+  PreviewFacts,
   RedstoneFacts,
   RedstonePhaseName,
+  VibrationEventName,
 } from '@msm/plugin-api';
 import type { Actor } from '../events/actions.js';
 import type { BlockPos, BlockState, Box, Vec3 } from '../types.js';
@@ -168,6 +170,47 @@ export interface RedstoneItemFrame {
   readonly rotation: number;
 }
 
+/**
+ * Who or what sent a game event (ADR 0138 D21 as amended; plan brief B1185, filled by B1089):
+ * the player (sneaking or not: a player who moves while sneaking sends nothing, and the events
+ * the facts mark `silencedBySneaking` are not heard from a sneaking source, the B1184 probe's
+ * R48), a mob, or a thing (an item, an arrow, TNT, a minecart, a bolt, an item frame; `item` the
+ * item a dropped item is, for the dampening items of R52). No source (`undefined`) is the world's
+ * own change: a block broken by the level, a lever, a piston, a frame falling at its check.
+ */
+export type RedstoneGameEventSource =
+  | { readonly kind: 'player'; readonly sneaking: boolean }
+  | { readonly kind: 'mob'; readonly id?: string; readonly type?: string }
+  | {
+      readonly kind: 'thing';
+      readonly thing?: RedstoneThingKind | 'item_frame' | 'glow_item_frame';
+      readonly item?: string;
+      readonly id?: string;
+    };
+
+/**
+ * A game event given at a game tick (D22 as replaced, the B1184 probe's R56): the harness gives
+ * the events a build sends before tick 0 through `Vibrations.preTick` (B1186), which runs the
+ * sensors' phases from them (B1089).
+ */
+export interface RedstoneTimedGameEvent {
+  /** The event's name, without `minecraft:` (`block_change`). */
+  readonly name: VibrationEventName;
+  /** Its exact point in area coordinates (a block's centre, or a thing's position). */
+  readonly at: Vec3;
+  /** The game tick it carries, as the probe labels it (the build is at -20). */
+  readonly tick: number;
+  /**
+   * When in the tick it was sent: `step` (while something acts, before the world's tick: it
+   * belongs to the tick before its label, R51) or `tick` (in the world's tick).
+   */
+  readonly phase: 'step' | 'tick';
+  /** Who or what sent it; none for the world's own change. */
+  readonly source?: RedstoneGameEventSource;
+  /** The block it concerns (a step's block below, a landing's block), for dampening (R52). */
+  readonly affected?: BlockState | null;
+}
+
 /** How a frame is hung or changed (see {@link RedstoneEngine.hangFrame}). */
 export interface HangFrameOptions {
   /**
@@ -203,6 +246,13 @@ export interface RedstoneEngineOptions {
   readonly positionOf?: (actor: Actor) => Vec3 | undefined;
   /** The project's own blocks (F10). */
   readonly project?: RedstoneProjectBlocks;
+  /**
+   * The target's preview facts, once the host has loaded them (`Target.loadPreviewFacts`): the
+   * collision shapes, flip list and item frame facts (`PreviewFacts.frames`) an item frame's
+   * check asks (`RedstoneFactsIndex.frameHangs`, the B1184 probe's R41 to R45). Without them a
+   * frame's check cannot be answered (B1091 says so).
+   */
+  readonly previewFacts?: () => PreviewFacts | undefined;
   /** At most this many trace entries are kept (20,000 by default). */
   readonly traceLimit?: number;
 }
@@ -304,6 +354,23 @@ export interface RedstoneEngine {
   takeFrame?(pos: BlockPos, facing?: RedstoneFrameFacing): RedstoneItemFrame | undefined;
   /** The item frames in the area, for the view to draw (B1085). */
   frames?(): readonly RedstoneItemFrame[];
+  /**
+   * The frame hanging in the cell `pos` facing `facing`, or the first there when `facing` is left
+   * out; `undefined` when none hangs there (plan brief B1185, for B1091's hand).
+   */
+  frameAt?(pos: BlockPos, facing?: RedstoneFrameFacing): RedstoneItemFrame | undefined;
+  /**
+   * A game event happened at the exact point `at` (area coordinates), sent by `source` (none for
+   * the world's own change), concerning the block `affected` where it has one (ADR 0138 D21 as
+   * amended; plan brief B1185's seam): the sensors in range hear it by the target's
+   * `vibrations.events` (B1089 fills the hearing; until then nothing is heard).
+   */
+  gameEvent?(
+    name: VibrationEventName,
+    at: Vec3,
+    source?: RedstoneGameEventSource,
+    affected?: BlockState | null,
+  ): void;
   /**
    * A thing comes into the area (ADR 0138 D13, R37: summoned by a command, dropped, or a step of
    * a case): an item or an arrow falls straight down and presses what it lands in, a minecart

@@ -19804,3 +19804,21 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - ADR 0145's close could note B1191 beside F2 (owner: docs).
+
+## 2026-12-09 — executor — b1185 facts, plugin API 1.48.0 and the engine's seams
+
+**What**
+- Plugin API 1.48.0 (`packages/plugin-api`): `VibrationEventName`, `RedstoneVibrationEventFacts`, `RedstoneCauseEventPair`, `RedstoneVibrationDampenerFacts`, `RedstoneComparatorSensorReading`, `RedstoneResonanceFacts`, `RedstoneStepCadenceFacts`, `RedstoneItemFrameAction`, `RedstoneItemFrameActionFacts`, `RedstoneItemFrameHandFacts`; `RedstoneVibrationFacts.events?`, `causeEvents?`, `occluders?`, `dampeners?`, `comparatorReads?`, `resonance?`, `stepCadence?`; `PreviewFacts.solidFlips?` and `PreviewFacts.frames?` (item frames by hand, lazy); `buttons.releaseAfterArrowGone` deprecated (F2). CHANGELOG, version, the API's tests (and the version line of `packages/core/test/registry.test.ts`).
+- Both targets: `redstone-vibrations.ts` (the 61-event table and the tags as patterns of the push sweep's encoding, decoded when the facts are built; the change-to-event map; the comparator, resonance and cadence members) ; in the lazy preview facts `preview-facts/frames.ts` (R41's numbers, the box, the check, each action's events and sounds, `takeDownDieSource` `player` on 26.3 and `frame` on 26.4) and `preview-facts/solid-flips.ts` (146 and 147 blocks, 792 and 799 characters, with its own small decoder), added by each `preview-facts/index.ts` as `frames` and `solidFlips`. `packages/targets/all/test/redstone-vibrations.test.ts` checks every member against the probe's results JSON; `redstone.test.ts` takes the new vibration members from the facts (as it does the sweep).
+- `@msm/sim`: `RedstoneFactsIndex.vibrationEvent`, `causeEvent`, `frameHandFacts(preview)`, `frameHangs` (R41's rule over `PreviewFacts`' collision shapes, flip list and frame facts), `frameBoxInCell`; the seams `RedstoneEngine.gameEvent` and `frameAt`, `RedstoneEngineOptions.previewFacts`, `RedstoneGameEventSource`, `RedstoneTimedGameEvent`, stubs `Vibrations.gameEvent` and `Vibrations.preTick`, `ItemFrames.tick` (called once a tick in the entities phase) with each frame's hang tick (`ItemFrames.hangTick`), `FrameTickContext` with the engine's `frameHandFacts()`. `test/redstone/facts-frames.test.ts`: `frameHangs` replays both targets' sweeps with 0 exceptions.
+- Verified: plugin API 211 tests, targets 361 + 240 + 132, core 251, sim 125 files (2,285 tests) green; typecheck, lint and check-deps green.
+
+**Decisions**
+- `causeEvents` values are an event, a pair `{ on, off }` (R47 gives two events for levers, pistons, doors and trapdoors) or `null`; `player` is left out (not settled by R47). An empty dispenser maps to `block_activate`; a dispenser firing an item was not measured.
+- `frames.actions.fall.events` is `['block_change']`: a frame falling at its check sends `block_change` only, as the results JSON records it.
+- `stepCadence` gains `mob` (1.65, R49) beside the brief's `walk`, `sprint` and `swim`.
+- The flip list's decoder is repeated in `solid-flips.ts`: importing `expandIds` into the lazy chunk split `redstone-sweep.ts` into chunks of its own and cost first paint about 1,800 bytes more.
+- The frame facts are `PreviewFacts.frames`, not `RedstoneFacts.frames` (the main session's decision after the first measurement, +4,025 bytes over the share): they are of no use without the preview facts' shapes. First paint measured from an empty `app/out`: 5,622,072 before, 5,624,984 after (+2,912, within the 3,500 share). Lazy: preview facts chunks +1,971 and +1,977, the sim's chunk +2,001; renderer 22,206,101 to 22,214,962.
+
+**Next**
+- B1091 fills `ItemFrames.tick` and hangs frames by hand; B1089 fills `Vibrations.gameEvent` and `preTick`.

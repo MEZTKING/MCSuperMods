@@ -2,6 +2,16 @@
 
 All changes to the `@msm/plugin-api` surface. The package follows semver; every breaking change is a major bump with a migration note.
 
+## 1.48.0 — 2026-12-09
+
+Redstone follow-ups, the facts (ADR 0138 D23 as amended after the probe B1184; plan brief B1185 of `PLAN-redstone-follow-ups.md`). `API_VERSION` is `1.48.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Facts only: no engine reads them yet (B1091 and B1089 do), so no output changes. Both built-in targets give them, from the probe's results (`docs/reference/spikes/b1184/results/`).
+
+- `VibrationEventName` (a string, not a union: the events are data) and `RedstoneVibrationEventFacts` (`name` without `minecraft:`, `frequency`, `radius`, `heard`, `silencedBySneaking`).
+- `RedstoneVibrationFacts` gains `events?` (the 61 game events of R46, sorted by name), `causeEvents?` (each `RedstoneChangeCause` to its event, a `RedstoneCauseEventPair` of `on` and `off` for a change that goes both ways, or `null`; R47; `player` left out, since a player's change sends the event of what it is; where it differs from `heard` and `notHeard` it stands: an empty dispenser fired sends `block_activate`), `occluders?` (the 16 wools), `dampeners?` (`RedstoneVibrationDampenerFacts`: 64 blocks and 64 items), `comparatorReads?` (`RedstoneComparatorSensorReading`, `from` 2 and `until` 2, R53), `resonance?` (`RedstoneResonanceFacts`, R55) and `stepCadence?` (`RedstoneStepCadenceFacts`: `walk`, `sprint`, `swim` and `mob`, R48 and R49, "about right"). `RedstoneChangeCause` is not widened.
+- `PreviewFacts.solidFlips?`: the blocks whose "counts as solid" answer is flipped against the bounds test (R41), namespaced as `blockStates.blocks` keys them; lazy with the rest of the preview facts.
+- `PreviewFacts.frames?` (`RedstoneItemFrameHandFacts`), item frames by hand: R41's hanging rule's numbers (`solidBoundsAverage`, `solidIfWholeHeight`, `sideOnly`), the frame's `box` and `offset`, `rotationSteps` (R45), `firstCheck` and `period` (R43), each `RedstoneItemFrameAction`'s events and sounds (`RedstoneItemFrameActionFacts`, R44; a frame falling at its check sends `block_change` alone) and `takeDownDieSource`. In the lazy preview facts, not in `RedstoneFacts`: the rule and the check need the preview facts' collision shapes anyway.
+- `RedstoneButtonFacts.releaseAfterArrowGone` is `@deprecated` (ADR 0138 Part 2's F2): no engine reads it; `RedstoneThingFacts.buttonArrowRecheckTicks` is the measured release. It stays until 2.0.
+
 ## 1.47.0 — 2026-12-09
 
 Try it follow-ups, the preview facts (ADR 0147 D16 as amended after the spikes B1156 and B1157, A18; plan brief B1158 of `PLAN-try-it-follow-ups.md`). `API_VERSION` is `1.47.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Facts only: nothing reads them yet, so no output changes. Both built-in targets give them, read on each target's own game by the parity GameTest `BlockStateSweepParityTest` and packed by `tools/measure-block-states`.

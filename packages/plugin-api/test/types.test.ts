@@ -99,10 +99,16 @@ import type {
   RedstoneAttachedOutcome,
   RedstoneAttachedPartFacts,
   RedstoneAttachedPlace,
+  RedstoneButtonFacts,
+  RedstoneCauseEventPair,
   RedstoneChangeCause,
+  RedstoneComparatorSensorReading,
   RedstoneFacts,
   RedstoneFluidFlowFacts,
   RedstoneFluidSpreadFacts,
+  RedstoneItemFrameAction,
+  RedstoneItemFrameActionFacts,
+  RedstoneItemFrameHandFacts,
   RedstonePartFamily,
   RedstonePistonFacts,
   RedstonePriorityFacts,
@@ -114,9 +120,13 @@ import type {
   RedstoneQuasiConnectivityFacts,
   RedstoneQuasiConnectivityWake,
   RedstoneQuasiWakeCause,
+  RedstoneResonanceFacts,
+  RedstoneStepCadenceFacts,
   RedstoneStickingFacts,
   RedstoneThingFacts,
   RedstoneTorchBurnoutFacts,
+  RedstoneVibrationDampenerFacts,
+  RedstoneVibrationEventFacts,
   RedstoneVibrationFacts,
   ResourceFolderKey,
   RuntimeKeyFacts,
@@ -153,6 +163,7 @@ import type {
   VanillaPairFacts,
   VanillaTradeSetFacts,
   VehicleFacts,
+  VibrationEventName,
   WorldDesignerFacts,
   WorldFacts,
   WorldgenFacts,
@@ -2118,7 +2129,15 @@ describe('1.47.0 additions', () => {
 
   it('types the parts of the preview facts', () => {
     expectTypeOf<keyof PreviewFacts>().toEqualTypeOf<
-      'blockStates' | 'surfaces' | 'offsets' | 'soundTypes' | 'mobLife' | 'fuel' | 'light'
+      | 'blockStates'
+      | 'surfaces'
+      | 'offsets'
+      | 'soundTypes'
+      | 'mobLife'
+      | 'fuel'
+      | 'light'
+      | 'solidFlips'
+      | 'frames'
     >();
     expectTypeOf<PreviewFacts['blockStates']>().toEqualTypeOf<BlockStateTable>();
     expectTypeOf<BlockStateTable['shapes'][number][number]>().toEqualTypeOf<ShapeBox>();
@@ -2134,5 +2153,111 @@ describe('1.47.0 additions', () => {
     const slab = facts.blockStates.blocks['minecraft:oak_slab'];
     const light = slab?.lightBlock;
     expect(typeof light === 'object' && light.values.length).toBe(6);
+  });
+});
+
+describe('1.48.0 additions', () => {
+  const frames: RedstoneItemFrameHandFacts = {
+    solidBoundsAverage: 0.7291666,
+    solidIfWholeHeight: true,
+    sideOnly: ['repeater', 'comparator'],
+    box: [2, 15, 2, 14, 16, 14],
+    offset: 0.031,
+    rotationSteps: 8,
+    firstCheck: 100,
+    period: 101,
+    actions: {
+      hang: {
+        events: ['entity_place'],
+        sound: 'entity.item_frame.place',
+        glowSound: 'entity.glow_item_frame.place',
+      },
+      fill: {
+        events: ['block_change'],
+        sound: 'entity.item_frame.add_item',
+        glowSound: 'entity.glow_item_frame.add_item',
+      },
+      turn: {
+        events: ['block_change'],
+        sound: 'entity.item_frame.rotate_item',
+        glowSound: 'entity.glow_item_frame.rotate_item',
+      },
+      empty: {
+        events: ['block_change'],
+        sound: 'entity.item_frame.remove_item',
+        glowSound: 'entity.glow_item_frame.remove_item',
+      },
+      take_down: {
+        events: ['entity_die', 'block_change'],
+        sound: 'entity.item_frame.break',
+        glowSound: 'entity.glow_item_frame.break',
+      },
+      fall: {
+        events: ['block_change'],
+        sound: 'entity.item_frame.break',
+        glowSound: 'entity.glow_item_frame.break',
+      },
+    },
+    takeDownDieSource: 'player',
+  };
+
+  it('types the game event table and what each change sends', () => {
+    expectTypeOf<VibrationEventName>().toEqualTypeOf<string>();
+    expectTypeOf<RedstoneVibrationFacts['events']>().toEqualTypeOf<
+      readonly RedstoneVibrationEventFacts[] | undefined
+    >();
+    expectTypeOf<keyof RedstoneVibrationEventFacts>().toEqualTypeOf<
+      'name' | 'frequency' | 'radius' | 'heard' | 'silencedBySneaking'
+    >();
+    expectTypeOf<keyof RedstoneCauseEventPair>().toEqualTypeOf<'on' | 'off'>();
+    const causes: NonNullable<RedstoneVibrationFacts['causeEvents']> = {
+      block_destroy: 'block_destroy',
+      lever: { on: 'block_activate', off: 'block_deactivate' },
+      dust: null,
+    };
+    expect(causes.player).toBeUndefined();
+    expectTypeOf<keyof typeof causes>().toEqualTypeOf<RedstoneChangeCause>();
+  });
+
+  it('types the tags, the comparator, resonance and the cadence as optional members', () => {
+    expectTypeOf<RedstoneVibrationFacts['occluders']>().toEqualTypeOf<
+      readonly string[] | undefined
+    >();
+    expectTypeOf<RedstoneVibrationFacts['dampeners']>().toEqualTypeOf<
+      RedstoneVibrationDampenerFacts | undefined
+    >();
+    expectTypeOf<RedstoneVibrationFacts['comparatorReads']>().toEqualTypeOf<
+      RedstoneComparatorSensorReading | undefined
+    >();
+    expectTypeOf<RedstoneVibrationFacts['resonance']>().toEqualTypeOf<
+      RedstoneResonanceFacts | undefined
+    >();
+    expectTypeOf<RedstoneVibrationFacts['stepCadence']>().toEqualTypeOf<
+      RedstoneStepCadenceFacts | undefined
+    >();
+    expectTypeOf<keyof RedstoneStepCadenceFacts>().toEqualTypeOf<
+      'walk' | 'sprint' | 'swim' | 'mob'
+    >();
+    const reads: RedstoneComparatorSensorReading = { from: 2, until: 2 };
+    expect(reads.from + reads.until).toBe(4);
+  });
+
+  it('types item frames by hand and the flip list of the preview facts', () => {
+    expectTypeOf<PreviewFacts['frames']>().toEqualTypeOf<RedstoneItemFrameHandFacts | undefined>();
+    expectTypeOf<RedstoneFacts>().not.toHaveProperty('frames');
+    expectTypeOf<RedstoneItemFrameHandFacts['box']>().toEqualTypeOf<ShapeBox>();
+    expectTypeOf<RedstoneItemFrameAction>().toEqualTypeOf<
+      'hang' | 'fill' | 'turn' | 'empty' | 'take_down' | 'fall'
+    >();
+    expectTypeOf<
+      RedstoneItemFrameHandFacts['actions'][RedstoneItemFrameAction]
+    >().toEqualTypeOf<RedstoneItemFrameActionFacts>();
+    expectTypeOf<PreviewFacts['solidFlips']>().toEqualTypeOf<readonly string[] | undefined>();
+    expect(Object.keys(frames.actions)).toHaveLength(6);
+  });
+
+  it('keeps the deprecated button member', () => {
+    const buttons: RedstoneButtonFacts = { arrowHoldsWooden: true, releaseAfterArrowGone: 1 };
+    expect(buttons.releaseAfterArrowGone).toBe(1);
   });
 });

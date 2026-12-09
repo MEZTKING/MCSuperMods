@@ -19,10 +19,17 @@
  * the torch's burnout window and relight, the priority rules, water and lava, things, vibrations)
  * for the briefs that run them (B1092, B1082, B1084).
  *
+ * Since plugin API 1.48.0 (plan brief B1185) it reads the B1184 probe's facts for the briefs that
+ * run them (B1091, B1089): the game event table ({@link RedstoneFactsIndex.vibrationEvent}), the
+ * event each engine change sends ({@link RedstoneFactsIndex.causeEvent}), item frames by hand
+ * ({@link RedstoneFactsIndex.frameHandFacts}, from the lazy preview facts) and R41's hanging rule
+ * over the preview facts' collision shapes and flip list ({@link RedstoneFactsIndex.frameHangs}).
+ *
  * @packageDocumentation
  */
 
 import type {
+  PreviewFacts,
   RedstoneAttachedCarrier,
   RedstoneAttachedKind,
   RedstoneAttachedOutcome,
@@ -31,15 +38,20 @@ import type {
   RedstoneChangeCause,
   RedstoneFacts,
   RedstoneFluidFlowFacts,
+  RedstoneItemFrameHandFacts,
   RedstonePartFamily,
   RedstoneProjectPushFacts,
   RedstonePullOutcome,
   RedstonePushOutcome,
   RedstoneQuasiWakeCause,
   RedstoneThingFacts,
+  RedstoneVibrationEventFacts,
   RedstoneVibrationFacts,
+  ShapeBox,
+  VibrationEventName,
 } from '@msm/plugin-api';
-import type { BlockState } from '../types.js';
+import { fieldAt, stateIndex } from '../blocks/state-facts.js';
+import type { BlockState, Face } from '../types.js';
 
 /**
  * What the host can say of a project block for {@link RedstoneFactsIndex.pistonTreats} (ADR 0138
@@ -182,6 +194,78 @@ const NOT_FULL_WORDS: readonly RegExp[] = [
   /^glowstone$/,
 ];
 
+/** Each face's axis (0 x, 1 y, 2 z) and the way along it, from the block to the cell in front. */
+const FACE_AXES: Readonly<Record<Face, readonly [axis: 0 | 1 | 2, sign: -1 | 1]>> = {
+  down: [1, -1],
+  up: [1, 1],
+  north: [2, -1],
+  south: [2, 1],
+  west: [0, -1],
+  east: [0, 1],
+};
+
+/**
+ * An item frame's box in pixels of its own cell when it hangs on `face` of the block behind it
+ * (so it faces `face`): `box` is the facts' box for a frame facing down
+ * (`RedstoneItemFrameHandFacts.box`), turned (the B1184 probe's R41, its sweep's
+ * `boxInPixelsOfItsCell` for each face).
+ */
+export function frameBoxInCell(box: ShapeBox, face: Face): ShapeBox {
+  const [axis, sign] = FACE_AXES[face];
+  const thick: readonly [number, number] = sign < 0 ? [box[1], box[4]] : [16 - box[4], 16 - box[1]];
+  const across: readonly (readonly [number, number])[] = [
+    [box[0], box[3]],
+    [box[2], box[5]],
+  ];
+  const out = [0, 0, 0, 0, 0, 0];
+  let k = 0;
+  for (let a = 0; a < 3; a += 1) {
+    const [lo, hi] = a === axis ? thick : (across[k++] as readonly [number, number]);
+    out[a] = lo;
+    out[a + 3] = hi;
+  }
+  return out as unknown as ShapeBox;
+}
+
+/** Whether two boxes in pixels overlap (touching faces do not). */
+function overlaps(a: ShapeBox, b: ShapeBox): boolean {
+  return a[0] < b[3] && b[0] < a[3] && a[1] < b[4] && b[1] < a[4] && a[2] < b[5] && b[2] < a[5];
+}
+
+/** The flip lists of the preview facts seen, as sets. */
+const FLIPS = new WeakMap<PreviewFacts, ReadonlySet<string>>();
+
+function flipsOf(preview: PreviewFacts): ReadonlySet<string> {
+  let flips = FLIPS.get(preview);
+  if (flips === undefined) {
+    flips = new Set(preview.solidFlips ?? []);
+    FLIPS.set(preview, flips);
+  }
+  return flips;
+}
+
+/**
+ * Whether a block with these collision boxes (pixels) counts as solid by the bounds test of R41:
+ * the bounds' average edge at least `solidBoundsAverage` of a block, or a whole block tall.
+ */
+function boundsSolid(boxes: readonly ShapeBox[], frames: RedstoneItemFrameHandFacts): boolean {
+  if (boxes.length === 0) return false;
+  const lo = [Infinity, Infinity, Infinity];
+  const hi = [-Infinity, -Infinity, -Infinity];
+  for (const box of boxes) {
+    for (let a = 0; a < 3; a += 1) {
+      lo[a] = Math.min(lo[a] as number, box[a] as number);
+      hi[a] = Math.max(hi[a] as number, box[a + 3] as number);
+    }
+  }
+  const edges = [0, 1, 2].map((a) => ((hi[a] as number) - (lo[a] as number)) / 16);
+  const average = ((edges[0] as number) + (edges[1] as number) + (edges[2] as number)) / 3;
+  return (
+    average >= frames.solidBoundsAverage ||
+    (frames.solidIfWholeHeight && (hi[1] as number) - (lo[1] as number) >= 16)
+  );
+}
+
 /** Every number and list the engine reads, indexed (see the file's comment). */
 export class RedstoneFactsIndex {
   readonly facts: RedstoneFacts;
@@ -210,6 +294,8 @@ export class RedstoneFactsIndex {
   private readonly popsSlimePull: ReadonlySet<string>;
   /** The attached kinds of `attached.outcomes` by block id. */
   private readonly attachedKinds = new Map<string, RedstoneAttachedKind>();
+  /** The game events of `vibrations.events` by name (plugin API 1.48.0), empty without them. */
+  private readonly gameEvents: ReadonlyMap<string, RedstoneVibrationEventFacts>;
 
   constructor(facts: RedstoneFacts) {
     this.facts = facts;
@@ -244,6 +330,74 @@ export class RedstoneFactsIndex {
       for (const block of one?.blocks ?? [])
         this.attachedKinds.set(block, kind as RedstoneAttachedKind);
     }
+    this.gameEvents = new Map((facts.vibrations?.events ?? []).map((one) => [one.name, one]));
+  }
+
+  /**
+   * A game event of the target by its name, with or without `minecraft:` (`vibrations.events`,
+   * the B1184 probe's R46): its frequency, radius, whether a sensor hears it and whether sneaking
+   * silences it. `undefined` for an event the facts do not list, or a target without the table.
+   */
+  vibrationEvent(name: VibrationEventName): RedstoneVibrationEventFacts | undefined {
+    return this.gameEvents.get(factId(name));
+  }
+
+  /**
+   * The game event an engine change sends (`vibrations.causeEvents`, the B1184 probe's R47):
+   * for a change that goes both ways, the `on` event (a lever on, a piston out, a door opened)
+   * or, with `on` false, the `off` one. `null` for a change that sends none; `undefined` where the
+   * facts do not settle it (a player's change, or a target without the table).
+   */
+  causeEvent(cause: RedstoneChangeCause, on = true): VibrationEventName | null | undefined {
+    const value = this.facts.vibrations?.causeEvents?.[cause];
+    if (value === undefined || value === null || typeof value === 'string') return value;
+    return on ? value.on : value.off;
+  }
+
+  /**
+   * Item frames by hand (`PreviewFacts.frames`, the B1184 probe's R41 to R45), from the target's
+   * lazy preview facts once the host has them (the engine passes its
+   * `RedstoneEngineOptions.previewFacts`); `undefined` before then or without them.
+   */
+  frameHandFacts(preview: PreviewFacts | undefined): RedstoneItemFrameHandFacts | undefined {
+    return preview?.frames;
+  }
+
+  /**
+   * Whether an item frame hangs on `face` of a block in `state` by R41's rule (the B1184 probe;
+   * no exception on any default state of either built-in target), with `preview.frames`: (1) the
+   * block counts as solid (its collision shape's bounds by `frames.solidBoundsAverage` and
+   * `solidIfWholeHeight`, the
+   * answer flipped for the blocks of `preview.solidFlips`), or it is one of `frames.sideOnly` and
+   * `face` is a side; (2) the frame's box in the cell in front does not cut into the block's
+   * collision shape; (3) the collision boxes `front` of the cell in front (pixels of that cell),
+   * when given, do not overlap the frame's box. Whether a frame already hangs on that face is the
+   * caller's question. `undefined` where it cannot be answered: no `frames` facts, no preview
+   * facts, or a block they do not measure (a project's block).
+   */
+  frameHangs(
+    state: BlockState,
+    face: Face,
+    preview: PreviewFacts | undefined,
+    front?: readonly ShapeBox[],
+  ): boolean | undefined {
+    const frames = preview?.frames;
+    const rows = preview?.blockStates.blocks[state.name];
+    if (frames === undefined || preview === undefined || rows === undefined) return undefined;
+    const shape = fieldAt(rows, rows.collision, stateIndex(rows, state));
+    const boxes = preview.blockStates.shapes[shape] ?? [];
+    let solid = boundsSolid(boxes, frames) !== flipsOf(preview).has(state.name);
+    if (face !== 'up' && face !== 'down' && frames.sideOnly.includes(factId(state.name))) {
+      solid = true;
+    }
+    if (!solid) return false;
+    const own = frameBoxInCell(frames.box, face);
+    const [axis, sign] = FACE_AXES[face];
+    const behind = [...own];
+    behind[axis] = (behind[axis] as number) + 16 * sign;
+    behind[axis + 3] = (behind[axis + 3] as number) + 16 * sign;
+    if (boxes.some((box) => overlaps(box, behind as unknown as ShapeBox))) return false;
+    return !(front ?? []).some((box) => overlaps(box, own));
   }
 
   /**

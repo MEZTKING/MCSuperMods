@@ -12,11 +12,15 @@
  * `unpack.ts` is the same file in every built-in target. The sound types are this target's sound
  * sets (`blocks.soundSetEvents`), which the sweep's sets equal (a target test checks them); the
  * loader in `../index.ts` passes them in, so `../sound-sets` stays in the target's own chunk and
- * is not split into one of its own beside this chunk.
+ * is not split into one of its own beside this chunk. Since plugin API 1.48.0 the facts also
+ * carry `solidFlips`, item frames' flip list (`solid-flips.ts`), and `frames`, item frames by
+ * hand (`frames.ts`).
  */
 import type { PreviewFacts, SoundSetFacts } from '@msm/plugin-api';
 import { MEASURED } from './base.generated';
+import { itemFrameHandFacts } from './frames';
 import { DIFFERENCES } from './measured.generated';
+import { expandFlips, SOLID_FLIPS } from './solid-flips';
 import {
   applyDifferences,
   inflateJson,
@@ -27,16 +31,27 @@ import {
 
 let loaded: Promise<PreviewFacts> | undefined;
 
+/**
+ * The flip list of item frames' hanging rule (`solid-flips.ts`, the B1184 probe's R41; plugin API
+ * 1.48.0), namespaced as the block rows are.
+ */
+function solidFlips(): string[] {
+  return expandFlips(SOLID_FLIPS).map((id) => `minecraft:${id}`);
+}
+
 /** This target's preview facts, with `soundSets` as their sound types; every call gives the same promise. */
 export function loadPreviewFacts(
   soundSets: Readonly<Record<string, SoundSetFacts>>,
 ): Promise<PreviewFacts> {
   loaded ??= Promise.all([inflateJson(MEASURED), inflateJson(DIFFERENCES)]).then(
-    ([base, differences]) =>
-      unpackPreviewFacts(
+    ([base, differences]) => ({
+      ...unpackPreviewFacts(
         applyDifferences(base as PackedPreviewFacts, differences as PackedPreviewDifferences),
         soundSets,
       ),
+      solidFlips: solidFlips(),
+      frames: itemFrameHandFacts,
+    }),
   );
   return loaded;
 }

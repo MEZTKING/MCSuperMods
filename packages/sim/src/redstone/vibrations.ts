@@ -27,12 +27,22 @@
  * and a comparator reading a sensor's last frequency (the cases `comparator_reads` and
  * `piston_movers` stay named in `test/redstone/not-matched/vibrations.ts`).
  *
+ * **Game events (ADR 0138 D21 and D22 as amended; plan brief B1185's seams, filled by B1089).**
+ * {@link Vibrations.gameEvent} takes a game event by its name at its exact point with its source
+ * (`RedstoneEngine.gameEvent`), and {@link Vibrations.preTick} the events a build sends before
+ * tick 0 (the B1184 probe's R56). Both are stubs: nothing is heard from them yet.
+ *
  * @packageDocumentation
  */
 
-import type { RedstoneChangeCause, RedstoneVibrationFacts } from '@msm/plugin-api';
-import type { BlockPos, BlockState } from '../types.js';
+import type {
+  RedstoneChangeCause,
+  RedstoneVibrationFacts,
+  VibrationEventName,
+} from '@msm/plugin-api';
+import type { BlockPos, BlockState, Vec3 } from '../types.js';
 import { dirOf, opposite, type PartContext, step } from './parts/part.js';
+import type { RedstoneGameEventSource, RedstoneTimedGameEvent } from './types.js';
 
 /** A calibrated sensor's frequencies for the kinds it can tell apart (the game's numbers). */
 const FREQUENCY: Partial<Record<RedstoneChangeCause, number>> = {
@@ -220,6 +230,27 @@ export class Vibrations {
     if (!ctx.facts.vibrationHeard(kind)) return;
     this.sent.push({ pos, kind, from: ctx.now });
   }
+
+  /**
+   * A game event at the exact point `at` (area coordinates) from `source` (none for the world's
+   * own change), concerning the block `affected` where it has one (ADR 0138 D21 as amended, the
+   * B1184 probe's R46 to R52). Plan brief B1185's seam: hears nothing yet (B1089 fills it).
+   */
+  gameEvent(
+    _ctx: PartContext,
+    _name: VibrationEventName,
+    _at: Vec3,
+    _source?: RedstoneGameEventSource,
+    _affected?: BlockState | null,
+  ): void {}
+
+  /**
+   * The game events a build sent before tick 0, with their ticks (D22 as replaced, the B1184
+   * probe's R56): the sensors' phases run from them, so a sensor is on or cooling down at tick 0
+   * as in the game. Plan brief B1185's seam for the parity harness (B1186): runs nothing yet
+   * (B1089 fills it).
+   */
+  preTick(_ctx: PartContext, _events: readonly RedstoneTimedGameEvent[]): void {}
 
   /** The engine has settled: the sensors in range hear the changes sent since. */
   settled(ctx: PartContext): void {

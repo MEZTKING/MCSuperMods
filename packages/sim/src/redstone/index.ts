@@ -11,10 +11,11 @@ import type { RedstoneEngine, RedstoneEngineOptions, RedstoneWorld } from './typ
 
 export { partProperties } from './defaults.js';
 export { RedstoneEngineImpl } from './engine.js';
-export { RedstoneFactsIndex } from './facts.js';
+export { frameBoxInCell, RedstoneFactsIndex } from './facts.js';
 export { RedstoneFlow } from './flow.js';
 export {
   type FramePlacing,
+  type FrameTickContext,
   frameSignal,
   frameSupport,
   framesFromTemplate,

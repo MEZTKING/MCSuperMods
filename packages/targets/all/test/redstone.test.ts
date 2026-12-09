@@ -295,6 +295,30 @@ function withB1083(copy: JsonObject): JsonObject {
   facts.fluidFlow = structuredClone(B1083.fluidFlow) as unknown as JsonObject;
   facts.things = structuredClone(B1083.things) as unknown as JsonObject;
   facts.vibrations = structuredClone(B1083.vibrations) as unknown as JsonObject;
+  return withB1185(copy);
+}
+
+/**
+ * The members plugin API 1.48.0 added from the B1184 probe (plan brief B1185): taken from the
+ * facts here, as the sweep is above, and checked against the probe's files in
+ * `redstone-vibrations.test.ts`.
+ */
+function withB1185(copy: JsonObject): JsonObject {
+  const facts = copy as JsonObject & { vibrations: JsonObject };
+  const { events, causeEvents, occluders, dampeners, comparatorReads, resonance, stepCadence } =
+    compared?.vibrations ?? {};
+  Object.assign(
+    facts.vibrations,
+    structuredClone({
+      events,
+      causeEvents,
+      occluders,
+      dampeners,
+      comparatorReads,
+      resonance,
+      stepCadence,
+    }),
+  );
   return copy;
 }
 

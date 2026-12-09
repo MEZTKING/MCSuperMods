@@ -16,18 +16,53 @@
  * hosts that place a template into the area (Run its redstone, the showroom, Try it's building
  * ground: B1085 wires them).
  *
+ * **Coming down (the B1184 probe's R43; plan brief B1185's seam, filled by B1091).** A frame
+ * keeps the tick it was hung ({@link ItemFrames.hangTick}: the engine's tick when it received the
+ * frame, for one from a template, a ground or From my world too, RL22); the engine calls
+ * {@link ItemFrames.tick} once a game tick, in the entities phase, for the checks due
+ * (`PreviewFacts.frames.firstCheck` after hanging, then every `period`). The stub checks nothing.
+ *
  * @packageDocumentation
  */
 
-import type { RedstoneFacts } from '@msm/plugin-api';
+import type {
+  PreviewFacts,
+  RedstoneFacts,
+  RedstoneItemFrameHandFacts,
+  VibrationEventName,
+} from '@msm/plugin-api';
 import type { TemplateMirror, TemplateRotation } from '../commands/placing.js';
 import { parseSnbt } from '../commands/vanilla.js';
-import type { BlockPos } from '../types.js';
+import type { BlockPos, BlockState, Vec3 } from '../types.js';
 import { DIR_NAMES, type Dir, dirOf, opposite, type PartContext, step } from './parts/part.js';
-import type { RedstoneFrameFacing, RedstoneItemFrame } from './types.js';
+import type { RedstoneFrameFacing, RedstoneGameEventSource, RedstoneItemFrame } from './types.js';
 
 function cellKey(pos: BlockPos): string {
   return `${pos.x},${pos.y},${pos.z}`;
+}
+
+/** A frame's key: its cell and its facing. */
+function frameKey(pos: BlockPos, facing: RedstoneFrameFacing): string {
+  return `${cellKey(pos)},${facing}`;
+}
+
+/**
+ * What {@link ItemFrames.tick} gets of the engine (plan brief B1185's seam): the part context,
+ * the game events (`RedstoneEngine.gameEvent`), taking a frame down (`RedstoneEngine.takeFrame`)
+ * and the preview facts the hanging rule and the frame facts come from
+ * (`RedstoneEngineOptions.previewFacts`).
+ */
+export interface FrameTickContext extends PartContext {
+  gameEvent(
+    name: VibrationEventName,
+    at: Vec3,
+    source?: RedstoneGameEventSource,
+    affected?: BlockState | null,
+  ): void;
+  takeFrame(pos: BlockPos, facing?: RedstoneFrameFacing): RedstoneItemFrame | undefined;
+  previewFacts(): PreviewFacts | undefined;
+  /** Item frames by hand (`PreviewFacts.frames`), once the host has the preview facts. */
+  frameHandFacts(): RedstoneItemFrameHandFacts | undefined;
 }
 
 /** The frame's facing as a direction (north when it names none). */
@@ -58,6 +93,8 @@ export function frameSignal(
 export class ItemFrames {
   /** By cell, then by facing (a cell may hold one frame on each of its faces). */
   private readonly byCell = new Map<string, Map<RedstoneFrameFacing, RedstoneItemFrame>>();
+  /** Each frame's hang tick, by {@link frameKey}. */
+  private readonly hung = new Map<string, number>();
 
   /**
    * What a comparator reads from an item frame hanging in the cell `pos`, read from the side
@@ -87,8 +124,13 @@ export class ItemFrames {
     return cell.values().next().value;
   }
 
-  /** Hangs a frame, or replaces the one on the same face of the same cell. */
-  put(frame: RedstoneItemFrame): void {
+  /**
+   * Hangs a frame, or replaces the one on the same face of the same cell. A new frame hangs from
+   * `hangTick` (0 when not given); a replaced one keeps its own (R43: the same frame changed).
+   */
+  put(frame: RedstoneItemFrame, hangTick = 0): void {
+    const hungAt = frameKey(frame.pos, frame.facing);
+    if (!this.hung.has(hungAt)) this.hung.set(hungAt, hangTick);
     const key = cellKey(frame.pos);
     let cell = this.byCell.get(key);
     if (cell === undefined) {
@@ -111,8 +153,24 @@ export class ItemFrames {
     if (cell === undefined || frame === undefined) return undefined;
     cell.delete(frame.facing);
     if (cell.size === 0) this.byCell.delete(key);
+    this.hung.delete(frameKey(frame.pos, frame.facing));
     return frame;
   }
+
+  /**
+   * The tick the frame on `facing` in the cell `pos` was hung (the trace's tick of the change
+   * that hung it, R43 and RL22), or `undefined` when none hangs there.
+   */
+  hangTick(pos: BlockPos, facing: RedstoneFrameFacing): number | undefined {
+    return this.hung.get(frameKey(pos, facing));
+  }
+
+  /**
+   * Once a game tick, in the entities phase, at game time `gameTime` (the B1184 probe's R43):
+   * the frames whose check is due and whose block no longer holds them come down. Plan brief
+   * B1185's seam: checks nothing yet (B1091 fills it).
+   */
+  tick(_ctx: FrameTickContext, _gameTime: number): void {}
 
   /** Every frame, in the order they were first hung. */
   list(): readonly RedstoneItemFrame[] {
@@ -131,6 +189,7 @@ export class ItemFrames {
   /** Forgets every frame (the engine is reset). */
   clear(): void {
     this.byCell.clear();
+    this.hung.clear();
   }
 }
 

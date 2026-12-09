@@ -14,13 +14,18 @@
  * 1.42.0 (plan brief B1083) also what the B1076 spike measured (`docs/reference/spikes/b1076/`,
  * R25 to R40): the burnout window and the corrected recovery, the priority rules, droppers and
  * dispensers quasi-connected with what wakes them, sticking's rules, the registry sweep and the
- * attached parts (`redstone-sweep.ts`), water and lava, things and vibrations.
+ * attached parts (`redstone-sweep.ts`), water and lava, things and vibrations. Since plugin API
+ * 1.48.0 (plan brief B1185) also what the B1184 probe measured (`docs/reference/spikes/b1184/`,
+ * R41 to R57): the game event table, what each change sends, the vibration tags, the comparator
+ * beside a sensor, resonance and the step cadence (`redstone-vibrations.ts`); item frames by hand
+ * are in the lazy preview facts (`preview-facts/frames.ts`).
  *
  * @packageDocumentation
  */
 
 import type { RedstoneFacts } from '@msm/plugin-api';
 import { attachedOutcomes, pushSweep } from './redstone-sweep';
+import { vibrationEventFacts } from './redstone-vibrations';
 
 /** The redstone facts of this target (see the file's comment). */
 export const redstoneFacts: RedstoneFacts = {
@@ -1035,5 +1040,8 @@ export const redstoneFacts: RedstoneFacts = {
     ],
     notHeard: ['set_without_event', 'command', 'dust', 'lamp', 'repeater', 'dispenser'],
     calibratedInputFrom: 'back',
+    // Plugin API 1.48.0 (B1185): the B1184 probe's R46 to R49, R53 and R55,
+    // `redstone-vibrations.ts`.
+    ...vibrationEventFacts,
   },
 };

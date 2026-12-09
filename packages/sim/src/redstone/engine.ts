@@ -28,14 +28,18 @@
  * **Item frames (D11, B1080).** Frames are held beside the blocks (`frames.ts`); a comparator
  * reads one through the block behind it. A frame hung or changed wakes the comparators by the
  * block it hangs on; one placed with a template (`placedQuietly`, `hangFrame` with `quiet`) wakes
- * nothing (B1076 R35).
+ * nothing (B1076 R35). Each frame keeps the tick it was hung (its `stamp`), and the engine
+ * calls `ItemFrames.tick` once a tick in the entities phase for the checks of R43 (plan brief
+ * B1185's seam, filled by B1091).
  *
  * **Things (D13, B1084).** Items, arrows, minecarts, lit TNT, lightning and a killed mob's body
  * move in the entities phase before the parts feel them (`things.ts`); with the host's own
  * entities they are what plates, buttons, strings and detector rails feel.
  *
  * **Vibrations (D14, B1084).** Every block change is told to `vibrations.ts`; a sculk sensor in
- * range that hears it turns on in the block-entities phase, after pistons finish moving.
+ * range that hears it turns on in the block-entities phase, after pistons finish moving. A
+ * game event the host or a part sends (`gameEvent`, ADR 0138 D21 as amended) goes to
+ * `Vibrations.gameEvent` (plan brief B1185's seam, filled by B1089).
  *
  * **Later work (ADR 0138 "Stubs first").** Water and lava in the fluid tick phase (`flow.ts`).
  *
@@ -45,12 +49,19 @@
  * @packageDocumentation
  */
 
-import type { Json, JsonObject, RedstonePhaseName } from '@msm/plugin-api';
+import type {
+  Json,
+  JsonObject,
+  PreviewFacts,
+  RedstoneItemFrameHandFacts,
+  RedstonePhaseName,
+  VibrationEventName,
+} from '@msm/plugin-api';
 import type { Actor } from '../events/actions.js';
 import type { BlockPos, BlockState, Box, Vec3 } from '../types.js';
 import { factId, RedstoneFactsIndex } from './facts.js';
 import { RedstoneFlow } from './flow.js';
-import { frameSupport, ItemFrames } from './frames.js';
+import { type FrameTickContext, frameSupport, ItemFrames } from './frames.js';
 import { type DustLink, dustLinks, dustShape, isDust } from './parts/dust.js';
 import { fillSignal, itemsAt, slotsAt } from './parts/hopper.js';
 import { PARTS, projectPart } from './parts/index.js';
@@ -79,6 +90,7 @@ import type {
   RedstoneEngineOptions,
   RedstoneEntity,
   RedstoneFrameFacing,
+  RedstoneGameEventSource,
   RedstoneItemFrame,
   RedstoneThingKind,
   RedstoneThingSummon,
@@ -156,7 +168,7 @@ function replacedBy(before: BlockState | null | undefined, after: BlockState | n
 }
 
 /** The engine (see the file's comment). */
-export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
+export class RedstoneEngineImpl implements RedstoneEngine, PartContext, FrameTickContext {
   readonly facts: RedstoneFactsIndex;
   private readonly world: RedstoneWorld;
   private readonly options: RedstoneEngineOptions;
@@ -301,6 +313,8 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
       case 'entities':
         this.things.tick(this);
         this.flush();
+        this.itemFrames.tick(this, this.time);
+        this.flush();
         this.runEach('entities');
         break;
       case 'block_entities':
@@ -391,7 +405,7 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
     if (!this.world.inBounds(frame.pos)) return;
     this.flush();
     const before = this.itemFrames.at(frame.pos, frame.facing);
-    this.itemFrames.put(frame);
+    this.itemFrames.put(frame, this.stamp);
     if (options.quiet === true) return;
     if (this.options.log !== undefined) {
       const line =
@@ -421,6 +435,29 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
 
   frames(): readonly RedstoneItemFrame[] {
     return this.itemFrames.list();
+  }
+
+  frameAt(pos: BlockPos, facing?: RedstoneFrameFacing): RedstoneItemFrame | undefined {
+    return this.itemFrames.at(pos, facing);
+  }
+
+  gameEvent(
+    name: VibrationEventName,
+    at: Vec3,
+    source?: RedstoneGameEventSource,
+    affected?: BlockState | null,
+  ): void {
+    this.vibrations.gameEvent(this, name, at, source, affected);
+  }
+
+  /** The target's preview facts, once the host has them (`RedstoneEngineOptions.previewFacts`). */
+  previewFacts(): PreviewFacts | undefined {
+    return this.options.previewFacts?.();
+  }
+
+  /** Item frames by hand (`PreviewFacts.frames`), once the host has the preview facts. */
+  frameHandFacts(): RedstoneItemFrameHandFacts | undefined {
+    return this.facts.frameHandFacts(this.previewFacts());
   }
 
   /**

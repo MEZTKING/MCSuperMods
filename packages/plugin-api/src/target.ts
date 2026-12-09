@@ -1782,7 +1782,14 @@ export interface RedstoneStrongPowerFacts {
 export interface RedstoneButtonFacts {
   /** Whether an arrow holds a wooden button down until it is gone: yes. */
   arrowHoldsWooden: boolean;
-  /** A held button releases this many ticks after the arrow is gone. */
+  /**
+   * A held button releases this many ticks after the arrow is gone.
+   *
+   * @deprecated Since 1.48.0 (ADR 0138 Part 2's finding F2): no engine reads it. The B1076
+   * spike's R37 measured the release by the button's own recheck,
+   * {@link RedstoneThingFacts.buttonArrowRecheckTicks}, which is what an engine follows; this
+   * member stays until 2.0 with the value B900 wrote.
+   */
   releaseAfterArrowGone: number;
 }
 
@@ -2307,8 +2314,248 @@ export interface RedstoneVibrationFacts {
   heard: readonly RedstoneChangeCause[];
   /** The changes it does not hear. */
   notHeard: readonly RedstoneChangeCause[];
-  /** Where a calibrated sculk sensor reads its frequency from: `back` (not its sides). */
+  /**
+   * Where a calibrated sculk sensor reads its frequency from: `back` (not its sides). Since
+   * 1.48.0 the rule is the B1184 probe's R54: back input k (1 to 15) hears frequency k only, 0
+   * hears every frequency, a side input is ignored.
+   */
   calibratedInputFrom: 'back';
+  /**
+   * Every game event of the target with its frequency, radius and tags (ADR 0138 D23 as
+   * amended; the B1184 probe's R46: 61 events on both built-in targets, read through the game's
+   * registry, its public frequency lookup and the tags `vibrations` and
+   * `ignore_vibrations_sneaking`). Sorted by name. The B1184 probe's R51 measured how far and how
+   * soon an event is heard: the strength by the distance `b` between the event's block (its
+   * position floored) and the sensor's, `max(1, 15 - floor(15 b / range))`; the delay by the
+   * exact distance `d` from the event's point to the sensor's centre, active at
+   * `E + max(1, floor(d))`. Since 1.48.0.
+   *
+   * @experimental
+   */
+  events?: readonly RedstoneVibrationEventFacts[];
+  /**
+   * The game event each change of the engine sends (the B1184 probe's R47), by
+   * {@link RedstoneChangeCause}: one event, a pair for a change that goes both ways (a lever on
+   * and off, a piston out and in, a door or trapdoor opened and shut), or `null` for a change
+   * that sends none. A cause the probe did not settle is left out (`player`: a player's change
+   * sends the event of what it is). Where it differs from {@link heard} and {@link notHeard},
+   * this stands: an empty dispenser fired sends `block_activate` (R47 corrects R38). Since
+   * 1.48.0.
+   *
+   * @experimental
+   */
+  causeEvents?: Readonly<
+    Partial<Record<RedstoneChangeCause, VibrationEventName | RedstoneCauseEventPair | null>>
+  >;
+  /**
+   * The blocks that stop a vibration when a whole one stands on the line from the event's point
+   * to the sensor's centre (the tag `occludes_vibration_signals`, the B1184 probe's R46 and R52:
+   * the 16 wools), without `minecraft:`. Since 1.48.0.
+   *
+   * @experimental
+   */
+  occluders?: readonly string[];
+  /**
+   * The blocks a step or a landing on which, and the items whose landing, is sent but not heard
+   * (the tag `dampens_vibrations` of blocks and of items, the B1184 probe's R46 and R52: 64
+   * each), without `minecraft:`. Since 1.48.0.
+   *
+   * @experimental
+   */
+  dampeners?: RedstoneVibrationDampenerFacts;
+  /**
+   * When a comparator beside a sculk sensor, or through a block from it, reads the last
+   * vibration's frequency (the B1184 probe's R53); 0 at any other time. Since 1.48.0.
+   *
+   * @experimental
+   */
+  comparatorReads?: RedstoneComparatorSensorReading;
+  /**
+   * Amethyst resonance (the B1184 probe's R55): a resonator beside a sensor that turns active
+   * sends `<eventPrefix><frequency>` from its own centre at that tick. A sensor turning on sends
+   * nothing another sensor hears. Since 1.48.0.
+   *
+   * @experimental
+   */
+  resonance?: RedstoneResonanceFacts;
+  /**
+   * Blocks moved between two `step` (or `swim`) events (the B1184 probe's R48 and R49). Whether
+   * an event is sent is measured; the moment a step falls is "about right" (its phase differs
+   * between runs). Since 1.48.0.
+   *
+   * @experimental
+   */
+  stepCadence?: RedstoneStepCadenceFacts;
+}
+
+/**
+ * A game event's name without `minecraft:` (`step`, `block_change`, `resonate_7`), as the
+ * target's game event registry names it (ADR 0138 D23; the B1184 probe's R46). A string, not a
+ * union: the events are data ({@link RedstoneVibrationFacts.events}), and widening a union would
+ * break a plugin's exhaustive switch. Since 1.48.0.
+ *
+ * @experimental
+ */
+export type VibrationEventName = string;
+
+/**
+ * One game event of the target (the B1184 probe's R46). Since 1.48.0.
+ *
+ * @experimental
+ */
+export interface RedstoneVibrationEventFacts {
+  /** The event's name, without `minecraft:`. */
+  name: VibrationEventName;
+  /** Its frequency by the game's frequency lookup, 0 to 15. */
+  frequency: number;
+  /** Its radius in blocks (16 but for the jukebox's two, 10, and `shriek`, 32). */
+  radius: number;
+  /** Whether a sculk sensor hears it (it is in the tag `vibrations`). */
+  heard: boolean;
+  /**
+   * Whether it is not heard when its source sneaks (the tag `ignore_vibrations_sneaking`). A
+   * player who moves while sneaking sends no event at all (R48).
+   */
+  silencedBySneaking: boolean;
+}
+
+/**
+ * The two events of a change that goes both ways (the B1184 probe's R47). Since 1.48.0.
+ *
+ * @experimental
+ */
+export interface RedstoneCauseEventPair {
+  /** Turned on, pushed out or opened: `block_activate` or `block_open`. */
+  on: VibrationEventName;
+  /** Turned off, pulled in or shut: `block_deactivate` or `block_close`. */
+  off: VibrationEventName;
+}
+
+/**
+ * The block and item tags `dampens_vibrations` (the B1184 probe's R46), without `minecraft:`.
+ * Since 1.48.0.
+ *
+ * @experimental
+ */
+export interface RedstoneVibrationDampenerFacts {
+  /** A step or a landing on one of these is not heard. */
+  blocks: readonly string[];
+  /** One of these landing anywhere is not heard. */
+  items: readonly string[];
+}
+
+/**
+ * When a comparator reads a sculk sensor's last frequency (the B1184 probe's R53, the same for a
+ * plain and a calibrated sensor and through a solid block). Since 1.48.0.
+ *
+ * @experimental
+ */
+export interface RedstoneComparatorSensorReading {
+  /** Ticks after the sensor turns active that the reading starts (2). */
+  from: number;
+  /** Ticks after the sensor's active phase ends that the reading stops (2). */
+  until: number;
+}
+
+/**
+ * Amethyst resonance (the B1184 probe's R55). Since 1.48.0.
+ *
+ * @experimental
+ */
+export interface RedstoneResonanceFacts {
+  /** The blocks that resonate (the tag `vibration_resonators`), without `minecraft:`. */
+  resonators: readonly string[];
+  /** The resonance event's name before its frequency (`resonate_`, for `resonate_1` to `resonate_15`). */
+  eventPrefix: string;
+}
+
+/**
+ * Blocks moved between two movement events (the B1184 probe's R48 and R49): nominal or measured
+ * averages, used "about right". Since 1.48.0.
+ *
+ * @experimental
+ */
+export interface RedstoneStepCadenceFacts {
+  /** A player walking (measured 1.51 to 1.73 blocks; nominal 1.67). */
+  walk: number;
+  /** A player sprinting (measured 1.40 to 1.68 blocks; nominal 1.67). */
+  sprint: number;
+  /** A player swimming, between `swim` events (about 1.65). */
+  swim: number;
+  /** A mob walking (a pig and a zombie, about 1.65). */
+  mob: number;
+}
+
+/**
+ * The hand actions on an item frame (the B1184 probe's R42 to R44): hung, an item put in, turned,
+ * taken out, the empty frame taken down, and falling at its check. Since 1.48.0.
+ *
+ * @experimental
+ */
+export type RedstoneItemFrameAction = 'hang' | 'fill' | 'turn' | 'empty' | 'take_down' | 'fall';
+
+/**
+ * What one hand action on an item frame sends (the B1184 probe's R44), at the frame's position.
+ * Since 1.48.0.
+ *
+ * @experimental
+ */
+export interface RedstoneItemFrameActionFacts {
+  /**
+   * The game events, in the order sent: from the player, but `take_down`'s `entity_die` (see
+   * {@link RedstoneItemFrameHandFacts.takeDownDieSource}) and `fall`'s, which has no source.
+   */
+  events: readonly VibrationEventName[];
+  /** An item frame's sound event, without `minecraft:` (`entity.item_frame.place`). */
+  sound: string;
+  /** A glow item frame's (`entity.glow_item_frame.place`). */
+  glowSound: string;
+}
+
+/**
+ * Item frames hung, used and hit by hand, and coming down (ADR 0138 D20 and D23 as amended; the
+ * B1184 probe's R41 to R45), given with the lazy {@link PreviewFacts.frames}. A frame hangs on a
+ * block's face when (1) the block counts as solid
+ * (its collision shape's bounds average at least {@link solidBoundsAverage} of a block an edge,
+ * or, with {@link solidIfWholeHeight}, are a whole block tall; the answer flipped for the blocks
+ * of {@link PreviewFacts.solidFlips}), or the block is one of {@link sideOnly} and the face is a
+ * side; (2) {@link box}, placed in the cell in front, does not cut into the block's collision
+ * shape; and (3) no frame hangs on that face already and nothing in the cell in front collides
+ * with the box. No exception on any block's default state of either built-in target. Since
+ * 1.48.0.
+ *
+ * @experimental
+ */
+export interface RedstoneItemFrameHandFacts {
+  /** The bounds' average edge, in blocks, at or above which a block counts as solid (0.7291666). */
+  solidBoundsAverage: number;
+  /** Whether bounds a whole block tall count as solid whatever their average (yes). */
+  solidIfWholeHeight: boolean;
+  /** Blocks that take a frame on their four sides only, without `minecraft:`. */
+  sideOnly: readonly string[];
+  /**
+   * The frame's box in pixels of its own cell for a frame facing down (hung under a block),
+   * `[x1, y1, z1, x2, y2, z2]`, turned for the other faces: 1 pixel thick, 12 by 12.
+   */
+  box: ShapeBox;
+  /**
+   * The frame's position, and every event's, is the face's plane plus this many blocks along the
+   * frame's facing (the box's centre, 0.031).
+   */
+  offset: number;
+  /** The steps an item turns through, 0 to `rotationSteps - 1`, for every item measured (8). */
+  rotationSteps: number;
+  /** A frame first checks whether its block still holds it this many ticks after it was hung (100). */
+  firstCheck: number;
+  /** Then every this many ticks (101); it comes down at the first check it is not held. */
+  period: number;
+  /** Each hand action's events and sounds. */
+  actions: Readonly<Record<RedstoneItemFrameAction, RedstoneItemFrameActionFacts>>;
+  /**
+   * The source of `entity_die` when the player takes a frame down: `player` or the `frame`
+   * itself (it differs between the built-in targets).
+   */
+  takeDownDieSource: 'player' | 'frame';
 }
 
 /**
@@ -4588,6 +4835,26 @@ export interface PreviewFacts {
   fuel: Readonly<Record<string, FuelFacts>>;
   /** What the light engine needs beyond the rows. */
   light: LightFacts;
+  /**
+   * The blocks (namespaced ids, as {@link BlockStateTable.blocks} keys them) whose "counts as
+   * solid" answer for hanging an item frame is the opposite of the bounds test of
+   * {@link RedstoneItemFrameHandFacts} (ADR 0138 D23 as amended; the B1184 probe's R41: the
+   * blocks whose game's own solid answer differs from the test, 146 and 147 on the built-in
+   * targets). Measured on default states; other states follow the same rule over their own
+   * collision shapes. Since 1.48.0.
+   *
+   * @experimental
+   */
+  solidFlips?: readonly string[];
+  /**
+   * Item frames hung, used and hit by hand, and coming down (ADR 0138 D20 and D23 as amended; the
+   * B1184 probe's R41 to R45). Here rather than in {@link RedstoneFacts}: the hanging rule and a
+   * frame's check need the collision shapes of {@link blockStates} anyway, so the numbers ride
+   * in the same lazy facts and cost the start-up bundle nothing. Since 1.48.0.
+   *
+   * @experimental
+   */
+  frames?: RedstoneItemFrameHandFacts;
 }
 
 /**
