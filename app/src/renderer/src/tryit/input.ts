@@ -34,6 +34,13 @@ export const HOTBAR_SIZE = 9;
  */
 export const SPRINT_CODE = 'KeyR';
 
+/**
+ * The game's key that swaps the main hand and the off hand (B1166, ADR 0147 D6): F. It is no
+ * command of {@link commandForKey}: the view swaps `area.source.held` itself. Flying is Space
+ * twice, as in the game.
+ */
+export const SWAP_HANDS_CODE = 'KeyF';
+
 /** The keys that are held for walking, by code. */
 export const MOVEMENT_CODES: ReadonlySet<string> = new Set([
   'KeyW',
@@ -61,8 +68,6 @@ export function commandForKey(code: string): TryItCommand | null {
       return { type: 'tool', tool: 'power' };
     case 'KeyE':
       return { type: 'picker' };
-    case 'KeyF':
-      return { type: 'toggleFly' };
     case 'ArrowLeft':
       return { type: 'turn', yaw: -TURN_STEP, pitch: 0 };
     case 'ArrowRight':
@@ -127,7 +132,7 @@ export const TRYIT_KEYS: readonly { readonly keys: string; readonly does: string
   { keys: 'W A S D', does: 'Walk' },
   { keys: 'R (held) or W twice', does: 'Sprint' },
   { keys: 'Space', does: 'Jump; in water or lava, swim up; while flying, go up' },
-  { keys: 'Space twice, or F', does: 'Fly, or stop flying' },
+  { keys: 'Space twice', does: 'Fly, or stop flying' },
   {
     keys: 'Shift',
     does: 'Sneak, which stops you at an edge; in water, sink; while flying, go down',
@@ -137,9 +142,13 @@ export const TRYIT_KEYS: readonly { readonly keys: string; readonly does: string
     does: 'Look around (click the picture first; Esc frees the mouse)',
   },
   { keys: 'Left click or X', does: 'Break a block or hit a mob' },
-  { keys: 'Right click or C', does: 'Place, open a door, press a button or hatch a spawn egg' },
+  {
+    keys: 'Right click or C',
+    does: 'Place, open a door, press a button, hatch a spawn egg or put on armour',
+  },
   { keys: '1 to 9', does: 'Choose a hotbar slot' },
   { keys: 'E', does: 'Choose what is in the slot' },
+  { keys: 'F', does: 'Swap the main hand and the off hand' },
   { keys: 'G', does: 'Grow the block you point at' },
   { keys: 'P', does: 'Power the block you point at' },
   { keys: 'T or /', does: 'Open the chat box to type a command' },

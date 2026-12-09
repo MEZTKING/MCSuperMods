@@ -220,7 +220,8 @@ describe('mob triggers', () => {
         controller: 'msm_triggered',
       }),
     );
-    expect(source.trace.map((entry) => entry.text)).toContain(
+    // on_hurt is fired since B1167 (the mob's hurt hook), so it is no longer said.
+    expect(source.trace.map((entry) => entry.text)).not.toContain(
       'Golem\'s event when the mob is hurt ("ouch")',
     );
 

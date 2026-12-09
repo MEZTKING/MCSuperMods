@@ -158,7 +158,8 @@ export function eggTexture(
 
 /**
  * The project's things: its blocks in id order, then its spawn eggs, then what its vanilla block
- * rules and block transformers are tried with ({@link ruleHotbarThings}).
+ * rules and block transformers are tried with ({@link ruleHotbarThings}), then its items that run
+ * while held or worn ({@link heldWornThings}).
  */
 export function projectThings(
   blocks: Pick<BlockCatalogue, 'ids' | 'get'> & Partial<Pick<BlockCatalogue, 'target'>>,
@@ -196,6 +197,48 @@ export function projectThings(
     blocks.target?.folders.data.block_transformer,
   )) {
     if (!shown.has(thing.id)) out.push(thing);
+  }
+  for (const thing of heldWornThings(files, folders)) {
+    if (!shown.has(thing.id)) out.push(thing);
+  }
+  return out;
+}
+
+/** A project item's definition path: `msm/<ns>/item/<path>.json`. */
+const ITEM_DEFINITION = /^msm\/([a-z0-9_.-]+)\/item\/([a-z0-9_./-]+)\.json$/;
+
+/**
+ * The project's items that do something while held or worn (B1166, ADR 0147 D6): those with
+ * `msm:while_held`, `msm:while_worn` or `msm:armor`, in id order, so they can be held in either
+ * hand or put on (**Wear**, or the use key on armour).
+ */
+export function heldWornThings(files: SimFiles, folders: ResourceFolders): TryItThing[] {
+  const out: TryItThing[] = [];
+  const ids = [...files.keys()]
+    .flatMap((path) => {
+      const match = ITEM_DEFINITION.exec(path);
+      return match === null ? [] : [`${match[1]}:${match[2]}`];
+    })
+    .sort();
+  for (const id of ids) {
+    const { namespace, path } = split(id);
+    const definition = readJsonFile(files, `msm/${namespace}/item/${path}.json`);
+    if (!isRecord(definition) || !isRecord(definition.components)) continue;
+    const components = definition.components;
+    if (
+      components['msm:while_held'] === undefined &&
+      components['msm:while_worn'] === undefined &&
+      components['msm:armor'] === undefined
+    ) {
+      continue;
+    }
+    const texture = blockTexture(files, folders, id);
+    out.push({
+      id,
+      name: itemName(files, id),
+      kind: 'item',
+      ...(texture === undefined ? {} : { texture }),
+    });
   }
   return out;
 }

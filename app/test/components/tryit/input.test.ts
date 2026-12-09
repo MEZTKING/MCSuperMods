@@ -4,6 +4,7 @@ import {
   commandForKey,
   inputFromHeld,
   isDoubleTap,
+  SWAP_HANDS_CODE,
   TRYIT_KEYS,
   turnLook,
 } from '../../../src/renderer/src/tryit/input';
@@ -19,7 +20,9 @@ describe('Try it keys', () => {
     expect(commandForKey('KeyG')).toEqual({ type: 'tool', tool: 'grow' });
     expect(commandForKey('KeyP')).toEqual({ type: 'tool', tool: 'power' });
     expect(commandForKey('KeyE')).toEqual({ type: 'picker' });
-    expect(commandForKey('KeyF')).toEqual({ type: 'toggleFly' });
+    // F swaps the hands (the view does it, B1166); it is no longer a fly key.
+    expect(commandForKey(SWAP_HANDS_CODE)).toBeNull();
+    expect(SWAP_HANDS_CODE).toBe('KeyF');
     expect(commandForKey('KeyZ')).toEqual({ type: 'pause' });
     expect(commandForKey('KeyN')).toEqual({ type: 'step' });
     expect(commandForKey('ArrowLeft')).toEqual({ type: 'turn', yaw: -15, pitch: 0 });
@@ -39,6 +42,9 @@ describe('Try it keys', () => {
     expect(listed).toContain('Left click or X');
     expect(listed).toContain('Right click or C');
     expect(listed).toContain('F6');
+    expect(TRYIT_KEYS.find((entry) => entry.keys === 'F')?.does).toBe(
+      'Swap the main hand and the off hand',
+    );
   });
 
   it('turns held keys into one tick of walking', () => {

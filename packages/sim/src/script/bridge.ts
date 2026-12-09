@@ -64,23 +64,31 @@ export const SIM_SCRIPT_EVENTS: readonly string[] = Object.freeze([
   'world.explosion',
   'command',
   'player.chat',
+  // ADR 0147 (B1166): key binds and vehicles send theirs; mobs' hurts (B1167) and crafting
+  // (B1165) through the source's `scriptEvent` route.
+  'key.pressed',
+  'key.released',
+  'vehicle.mounted',
+  'vehicle.dismounted',
+  'vehicle.destroyed',
+  'entity.hurt',
+  'entity.damaged',
+  'item.crafted',
 ]);
 
 /** Why an event the simulation never fires does not come, in words. */
 const NOT_FIRED: Readonly<Record<string, string>> = Object.freeze({
-  'entity.hurt': 'mobs have no health in the preview (a hit removes them)',
-  'entity.damaged': 'mobs have no health in the preview (a hit removes them)',
   'player.respawn': 'you never die in the preview',
   'player.leave': 'you never leave the preview',
   'player.changeDimension': 'the preview has one dimension',
   // Script API 1.7's events (B533, ADR 0111 D3; said by B540).
-  'item.crafted': 'the preview has no crafting',
   'item.picked_up': 'the preview has no items on the ground to pick up',
   'player.ate':
     "the preview has no eating; a fluid's bottle drunk in the preview runs only its own on_drink",
   'player.slept': 'the preview has no sleeping in beds',
   'player.woke': 'the preview has no sleeping in beds',
   'player.advancement': 'the preview has no advancements',
+  'vehicle.fired': "the preview does not run vehicles' weapons",
 });
 
 /** What the bridge works on: the local source's parts. */

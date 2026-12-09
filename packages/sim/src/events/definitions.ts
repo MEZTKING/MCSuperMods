@@ -104,18 +104,20 @@ export const TRIGGER_SPECS: readonly TriggerSpec[] = Object.freeze([
   spec('item', c('msm:on_use_on_block'), true, 'a player uses the item on a block', {
     cooldown: { field: 'cooldown_ticks', default: 0 },
   }),
-  spec('item', c('msm:while_held'), false, 'the item is held', {
+  // Held and worn items (B1166, ADR 0147 D6 and A11): fired by `items/held.ts`.
+  spec('item', c('msm:while_held'), true, 'the item is held', {
     interval: { field: 'interval_ticks', default: 20 },
     hand: 'hand',
   }),
-  spec('item', c('msm:while_worn'), false, 'the item is worn', {
+  spec('item', c('msm:while_worn'), true, 'the item is worn', {
     interval: { field: 'interval_ticks', default: 20 },
   }),
   spec('item', c('msm:item_inventory', 'on_open'), true, 'a player opens the bag'),
   spec('item', c('msm:item_inventory', 'on_close'), true, 'a player closes the bag'),
   // Mobs (ADR 0028, 0061, 0070, 0071).
   spec('entity', c('msm:attack', 'on_attack'), false, 'the mob hits something'),
-  spec('entity', c('msm:on_hurt'), false, 'the mob is hurt'),
+  // Fired by `entities/life.ts` through the mob's hurt hook (B1167).
+  spec('entity', c('msm:on_hurt'), true, 'the mob is hurt'),
   spec('entity', c('msm:on_death'), true, 'the mob dies'),
   spec('entity', c('msm:on_interact'), true, 'a player uses the mob'),
   spec('entity', c('msm:on_tick'), true, 'the mob is alive', {
@@ -173,6 +175,11 @@ export interface EventOwner {
   readonly triggers: ReadonlyMap<string, BoundTrigger>;
   /** `max_stack_size` of an item (the inventory reads it). */
   readonly maxStackSize?: number;
+  /**
+   * An item's `msm:armor` slot (`helmet`, `chestplate`, `leggings`, `boots`, `horse`, `wolf`):
+   * the slot it is worn in, where `msm:while_worn` fires (B1166).
+   */
+  readonly armourSlot?: string;
   /** Where log lines about it point. */
   readonly origin: SimOrigin;
 }
@@ -579,6 +586,9 @@ export function readEventDefinitions(files: SimFiles, target: DefinitionsTarget)
       (kind === 'block' ? nonEmpty(lang[`item.${namespace}.${ownerPath}`]) : undefined) ??
       plainName(id);
     const maxStack = wholeAtLeast(definition.max_stack_size, 1);
+    const components = isRecord(definition.components) ? definition.components : {};
+    const armour = isRecord(components['msm:armor']) ? components['msm:armor'] : {};
+    const armourSlot = kind === 'item' ? nonEmpty(armour.slot) : undefined;
     owners.push(
       Object.freeze({
         id,
@@ -587,6 +597,7 @@ export function readEventDefinitions(files: SimFiles, target: DefinitionsTarget)
         events: eventsOf(definition),
         triggers: bindTriggers(kind, definition),
         ...(kind === 'item' && maxStack !== undefined ? { maxStackSize: maxStack } : {}),
+        ...(armourSlot === undefined ? {} : { armourSlot }),
         origin: Object.freeze({ elementId: id }),
       }),
     );

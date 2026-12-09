@@ -60,9 +60,8 @@ describe('fixtures/sample-script in Try it', () => {
     expect(said).toContain(
       `player.respawn for the script ${S}:on_player_respawn (you never die in the preview)`,
     );
-    expect(said).toContain(
-      `entity.hurt for the script ${S}:on_entity_hurt (mobs have no health in the preview (a hit removes them))`,
-    );
+    // entity.hurt is sent since B1167 (mobs have health), so it is no longer said.
+    expect(said.some((line) => line.startsWith('entity.hurt for the script'))).toBe(false);
   });
 
   it('runs the spark ore: block.interact, its event and the run_script handler', () => {

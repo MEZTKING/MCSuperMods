@@ -43,6 +43,7 @@ import {
   type WorldBox,
 } from '../player/collide.js';
 import { type PlayerController, type PlayerInput, playerBox } from '../player/controller.js';
+import type { EncodedValue } from '../script/protocol.js';
 import type { BlockPos, BlockShapes, BlockState, Face, SimEffect, SimLog, Vec3 } from '../types.js';
 import type { SimWorld } from '../world/sim-world.js';
 import type { CatalogueVehicle, VehicleCatalogue } from './catalogue.js';
@@ -217,11 +218,26 @@ export class VehicleWorld {
   private lookTurn = 0;
   private descending = false;
   private readonly lookup: BlockLookup;
+  /** The Script API's `vehicle.*` events go here (B1166); none until the source connects it. */
+  private scripts:
+    | ((name: string, payload: Readonly<Record<string, EncodedValue>>) => void)
+    | undefined;
 
   constructor(host: VehicleHost, catalogue: VehicleCatalogue) {
     this.host = host;
     this.catalogue = catalogue;
     this.lookup = (x, y, z) => host.world.get({ x, y, z });
+  }
+
+  /**
+   * Sends the Script API's `vehicle.mounted`, `vehicle.dismounted` and `vehicle.destroyed` to
+   * `sink` (the source's `scriptEvent`, B1166), each after the vehicle's own event as the
+   * runtime's `VehicleEvents` does; `vehicle.fired` never comes (weapons are not run).
+   */
+  sendScriptEvents(
+    sink: ((name: string, payload: Readonly<Record<string, EncodedValue>>) => void) | undefined,
+  ): void {
+    this.scripts = sink;
   }
 
   /** The vehicle types of the current files. */
@@ -468,6 +484,7 @@ export class VehicleWorld {
       kind.origin,
     );
     this.fire(vehicle, kind.onMount, `You got into ${kind.displayName}`, true);
+    this.script('vehicle.mounted', vehicle, true);
     return true;
   }
 
@@ -480,6 +497,7 @@ export class VehicleWorld {
     this.host.player.teleport(this.dismountSpot(vehicle));
     this.host.log.info(`You got out of ${vehicle.kind.displayName}.`, vehicle.kind.origin);
     this.fire(vehicle, vehicle.kind.onDismount, `You got out of ${vehicle.kind.displayName}`, true);
+    this.script('vehicle.dismounted', vehicle, true);
   }
 
   /**
@@ -518,10 +536,13 @@ export class VehicleWorld {
     if (vehicle === undefined) return;
     const { kind } = vehicle;
     this.fire(vehicle, kind.onDestroy, `${kind.displayName} was destroyed`, byPlayer);
+    this.script('vehicle.destroyed', vehicle, byPlayer);
     if (this.find(id) === undefined) return;
     if (this.ridingId === id) {
       this.ridingId = null;
       this.host.player.teleport(this.dismountSpot(vehicle));
+      // The riders get out after `vehicle.destroyed` (the runtime's order).
+      this.script('vehicle.dismounted', vehicle, true);
     }
     this.remove(vehicle);
     this.host.log.info(
@@ -896,6 +917,23 @@ export class VehicleWorld {
       { source: 'entity', base: pos, origin: vehicle.position, player },
       sentence,
     );
+  }
+
+  /** One `vehicle.*` Script API event: the vehicle as plain fields, and the player when one. */
+  private script(name: string, vehicle: SimVehicle, player: boolean): void {
+    if (this.scripts === undefined) return;
+    const driven = this.ridingId === vehicle.id;
+    this.scripts(name, {
+      vehicle: {
+        id: vehicle.id,
+        type: vehicle.kind.id,
+        pos: { $pos: [vehicle.position.x, vehicle.position.y, vehicle.position.z] },
+        fuel: vehicle.fuel,
+        damageTaken: vehicle.damage,
+        driver: driven ? { $entity: { kind: 'player' } } : null,
+      },
+      player: player ? { $entity: { kind: 'player' } } : null,
+    });
   }
 
   private refuse(kind: CatalogueVehicle, reason: string): VehiclePlaceResult {

@@ -17,13 +17,16 @@
  *
  * Every event runs with the player's item context (the runtime's `EventContext.forItem`): the
  * block below the player is the base, effects happen at the player, the player is self and
- * other. The runtime's own vehicle keys (fire, second weapon, horn: R, V, H by default) are the
+ * other. The Script API's `key.pressed` follows a counted press's `msm:on_press` and
+ * `key.released` its `msm:on_release`, with the player and the key bind's id (B1166, through
+ * {@link KeyBindEngine.sendScriptEvents}). The runtime's own vehicle keys (fire, second weapon, horn: R, V, H by default) are the
  * game's: pressing one in a vehicle says so once (weapons and the horn are not simulated).
  */
 import type { RuntimeKeyFacts } from '@msm/plugin-api';
 import type { EventContext } from '../events/actions.js';
 import type { EventOwner } from '../events/definitions.js';
 import type { SimTrace } from '../events/trace.js';
+import type { EncodedValue } from '../script/protocol.js';
 import type { SimLog } from '../types.js';
 import type { CatalogueVehicle } from '../vehicles/catalogue.js';
 import type { CatalogueKeyBind, KeyBindCatalogue } from './key-binds.js';
@@ -64,6 +67,15 @@ interface Held {
   nextHold: number;
 }
 
+/** Where a Script API event goes (the source's `scriptEvent` route). */
+export type ScriptEventSink = (
+  name: string,
+  payload: Readonly<Record<string, EncodedValue>>,
+) => void;
+
+/** The preview player as scripts see it. */
+const PLAYER_VALUE: EncodedValue = Object.freeze({ $entity: { kind: 'player' } });
+
 /** What a press did. */
 export interface KeyPressResult {
   /** The key binds whose press fired, by id. */
@@ -89,10 +101,17 @@ export class KeyBindEngine {
   private readonly lastFired = new Map<string, number>();
   /** Keys (game key names) down now, whether or not a key bind fired. */
   private readonly down = new Set<string>();
+  /** The Script API's events go here (B1166); none until the source connects it. */
+  private scripts: ScriptEventSink | undefined;
 
   constructor(catalogue: KeyBindCatalogue, host: KeyHost) {
     this.catalogue = catalogue;
     this.host = host;
+  }
+
+  /** Sends `key.pressed` and `key.released` to `sink` (the source's `scriptEvent`). */
+  sendScriptEvents(sink: ScriptEventSink | undefined): void {
+    this.scripts = sink;
   }
 
   /** The key binds of the current files. */
@@ -225,6 +244,7 @@ export class KeyBindEngine {
         `You pressed ${this.words(bind)}`,
       );
     }
+    this.scripts?.('key.pressed', { player: PLAYER_VALUE, key: bind.id });
     return true;
   }
 
@@ -238,6 +258,7 @@ export class KeyBindEngine {
         `You let go of ${this.words(bind)}`,
       );
     }
+    this.scripts?.('key.released', { player: PLAYER_VALUE, key: bind.id });
   }
 
   private whenHolds(bind: CatalogueKeyBind, riding: KeyRiding | null): boolean {

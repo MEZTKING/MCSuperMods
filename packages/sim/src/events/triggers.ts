@@ -23,6 +23,8 @@
  *   block or leaves it (the redstone engine, B902, in the tick its power changes), and when the
  *   Power tool changes `powered` on a block the engine does not run.
  * - **Screens** (B398): a container's `on_close` when the player closes its mock-up screen.
+ * - **Held and worn items** (B1166): `items/held.ts` fires `msm:while_held` and `msm:while_worn`
+ *   through {@link TriggerEngine.fireTrigger}; a use of armour in the air puts it on first.
  *
  * Random ticks are approximate (limit L9): each block with `msm:on_random_tick` gets one with
  * the odds of the game's default (3 random ticks a tick per 16 by 16 by 16 blocks), then the
@@ -154,6 +156,10 @@ export class TriggerEngine {
   private readonly randomTicking = new Map<string, BlockPos>();
   private readonly said = new Set<string>();
   private readonly ruleCache = new Map<string, ReadonlyMap<number, readonly RuleRef[]>>();
+  /** Stops listening to the world's changes (B1166). */
+  private readonly unsubscribe: () => void;
+  /** A use of an item in the air tries this first: armour is put on (B1166, `items/held.ts`). */
+  private wearOnUse: ((item: string) => boolean) | undefined;
 
   constructor(definitions: EventDefinitions, options: TriggerEngineOptions) {
     this.definitions = definitions;
@@ -189,8 +195,21 @@ export class TriggerEngine {
       ...(options.scripts === undefined ? {} : { scripts: options.scripts }),
       ...(options.functions === undefined ? {} : { functions: options.functions }),
     };
-    options.world.onChange((change) => this.track(change.pos, change.state));
+    this.unsubscribe = options.world.onChange((change) => this.track(change.pos, change.state));
     this.sayScripts();
+  }
+
+  /**
+   * Stops listening to the world (B1166): the source calls it when it is disposed or replaces
+   * the engine, so no listener is left behind. Safe to call twice.
+   */
+  dispose(): void {
+    this.unsubscribe();
+  }
+
+  /** Takes the hook a use of an item in the air calls first (held items put armour on). */
+  setWearOnUse(hook: ((item: string) => boolean) | undefined): void {
+    this.wearOnUse = hook;
   }
 
   /** The inventory `give_item` fills. */
@@ -370,11 +389,14 @@ export class TriggerEngine {
 
   /** The player used `item` and nothing else took the click: `msm:on_use`. */
   itemUsed(item: string): FireResult {
+    // Armour used in the air is put on, as in the game (B1166); its own `msm:on_use` still runs.
+    const worn = this.wearOnUse?.(item) === true;
+    const taken = worn ? FIRED : NOT_FIRED;
     const owner = this.definitions.get('item', item);
-    if (owner === undefined) return NOT_FIRED;
+    if (owner === undefined) return taken;
     this.sayUnhandled(owner);
     const bound = owner.triggers.get(T.itemUse);
-    if (bound === undefined) return NOT_FIRED;
+    if (bound === undefined) return taken;
     if (this.onItemCooldown(owner)) return FIRED;
     const feet = this.options.player.position;
     const ctx: EventContext = {
