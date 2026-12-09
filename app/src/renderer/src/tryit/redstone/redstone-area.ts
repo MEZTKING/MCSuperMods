@@ -23,6 +23,7 @@ import {
   RedstoneFactsIndex,
   resolveStructure,
   type Vec3,
+  Vibrations,
 } from '@msm/sim';
 import {
   familiesOf,
@@ -32,7 +33,7 @@ import {
   partName,
   partWords,
 } from './redstone-things';
-import type { SignalLabel } from './SignalOverlay';
+import { type SignalLabel, sensorLabel } from './SignalOverlay';
 
 const keyOf = (pos: BlockPos): string => `${pos.x},${pos.y},${pos.z}`;
 
@@ -245,8 +246,8 @@ export class TryItRedstone {
 
   /**
    * The labels **Signal strength** draws near `eye`: each piece of dust's number (15 to 1; dust
-   * without a signal shows none) and a mark on each other part or block beside a part that gets
-   * a signal.
+   * without a signal shows none), each sculk sensor's last frequency (none before it heard one)
+   * and a mark on each other part or block beside a part that gets a signal.
    */
   labels(eye: Vec3, range = LABEL_RANGE, limit = LABEL_LIMIT): SignalLabel[] {
     const out: SignalLabel[] = [];
@@ -264,6 +265,12 @@ export class TryItRedstone {
       const state = world.get(pos);
       if (state === null) return;
       const family = this.familyOf(state);
+      // A sculk sensor shows the frequency of the last vibration it heard (B1089, R53).
+      if (family === 'sculk_sensor') {
+        const label = sensorLabel(pos, Vibrations.lastFrequency(world.blockEntity(pos)));
+        if (label !== null) out.push(label);
+        return;
+      }
       if (family === 'dust') {
         const strength = this.engine.strengthOf(pos);
         if (strength > 0) {

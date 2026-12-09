@@ -156,10 +156,14 @@ export const PART_COVERAGE: Readonly<Record<RedstonePartFamily, PartCoverage>> =
     kept: [],
     said: 'a minecart rolling along its rails, and what a cart holds read by a comparator (RL15)',
   },
+  // Runs every game event of the target's table by the probe's rules (R46 to R55): strength by
+  // floored block, delay by exact distance, ties to the higher frequency, wool occluding and
+  // dampening, the calibrated sensor's back input, resonance, the comparator reading the last
+  // frequency (B1089; the player's, mobs' and things' events wired by B1089b).
   sculk_sensor: {
     runs: ['power', 'sculk_sensor_phase'],
     kept: ['facing'],
-    said: 'vibrations of players, mobs and things, and the frequency a comparator reads (R38)',
+    said: 'sculk shriekers, catalysts and the warden, which hear nothing here (RL20)',
   },
   crafter: { runs: ['triggered'], kept: ['crafting', 'orientation'], said: 'crafting (RL1)' },
   bell: { runs: ['powered'], kept: ['attachment', 'facing'] },

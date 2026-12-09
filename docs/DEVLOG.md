@@ -19855,3 +19855,16 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Next**
 - Main session: apply the report's lines in `local-source.ts` and `redstone/types.ts` after B1091 merges, and the coverage words in `parts/index.ts`.
 - Follow-up: the comparator reads a composter only at the measured levels 4 and 8 (`comparator.otherBlocks`); the game reads its level.
+
+## 2026-12-09 — executor — b1089b vibration sources wired into Try it
+
+**What**
+- B1089b (ADR 0138 D21 as amended, R48 to R53): B1089's sources reach the sculk sensors through `@msm/sim` `local-source.ts`. The player's steps, landings, a splash and swimming go to the engine's `gameEvent` by the target's `stepCadence` (`StepSounds.setEvents`, wired again when the engine is remade), with `sneaking` and `inWater` (the block at the feet is water) in the steps' input; a move by `/tp` sends nothing (its tick counts as a sneaking one). Mobs' steps by `MobSteps` (`stepCadence.mob`, reset with the area), their hurt and death through `MobHooks.gameEvent`, each with the mob as source. Host events from the player: `container_open` and `container_close` at the centre of a chest of any kind, a barrel or a shulker box opened and closed by hand (both halves of a double chest); `drink` and `item_interact_finish` 31 ticks after a project bottle is drunk; `eat` from a project cake at once; `fluid_place` where a water, lava or project fluid bucket pours; `entity_place` at a spawn egg's mob. A summoned item passes its `Item.id` to the engine (`RedstoneThingSummon.item`, the local `SummonWithItem` in `things.ts` dropped). `PART_COVERAGE.sculk_sensor.said` keeps only shriekers, catalysts and the warden (RL20). The app's **Signal strength** labels show a sensor's last frequency (`sensorLabel`) in place of the powered mark.
+- Tests: `packages/sim/test/redstone/vibrations-source.test.ts` (8: steps heard, none sneaking, none for `/tp`, a cow's egg, steps, hurt and death, a chest opened and closed, drinking at 31 ticks, a cake slice, a water bucket); `app/test/components/tryit/redstone/sensor-label.test.ts` (2). Sim 129 files, 2,559 tests; the Try it app tests 70 files, 445 tests; lint and typecheck green; e2e `redstone-path` and `tryit-path` green (11). First paint 5,624,984 to 5,624,976 bytes (share 0, a chunk name); renderer 22,232,846 to 22,235,785 (+2,939). The b1184-engine and redstone parity not-matched lists unchanged.
+
+**Decisions**
+- Eating and drinking follow R48 as measured (both events 31 ticks after the use), not "the event when used" of the wiring lines; the preview still uses the bottle up at once.
+- Container events follow the game's openers counter (chests, barrels, shulker boxes; only the chest was measured); furnaces, crafting tables and other screens send none. Cauldrons filled or emptied by bucket or bottle, fish buckets and a bucket taking a source back (the preview does not) send nothing yet.
+
+**Next**
+- The Redstone group's "Only in Minecraft" line for the sculk sensor (`app/src/renderer/src/tryit/redstone/redstone-things.ts`, `ONLY_IN_MINECRAFT_LINES.sculk_sensor`) still says vibrations of players, mobs and things happen only in Minecraft; it belongs to B1187 with the guide lines.

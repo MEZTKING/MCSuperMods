@@ -47,12 +47,6 @@ import type {
 } from './types.js';
 import { sendGameEvent } from './vibrations.js';
 
-/**
- * A summon with the item a dropped item is (`minecraft:white_wool`), when the host knows it: a
- * dampening item's landing is not heard (R52).
- */
-type SummonWithItem = RedstoneThingSummon & { readonly item?: string };
-
 /** An item's fall a tick: gravity first, then drag (the game's item motion; approximations). */
 export const ITEM_GRAVITY = 0.04;
 export const ITEM_DRAG = 0.98;
@@ -148,7 +142,7 @@ export class RedstoneThings {
   }
 
   /** A thing comes into the area; returns its id, or `undefined` when none is run. */
-  summon(ctx: PartContext, summon: SummonWithItem): string | undefined {
+  summon(ctx: PartContext, summon: RedstoneThingSummon): string | undefined {
     this.host = ctx;
     const facts = this.factsOf(ctx);
     if (facts === undefined) {

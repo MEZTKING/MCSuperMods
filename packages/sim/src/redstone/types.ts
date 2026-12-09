@@ -79,6 +79,8 @@ export interface RedstoneThingSummon {
   readonly motion?: Vec3;
   /** Lit TNT's `fuse` in ticks, when the summon gave one. */
   readonly fuse?: number;
+  /** The item an `item` thing is (`minecraft:white_wool`), for dampening its landing (R52). */
+  readonly item?: string;
 }
 
 /** A thing the engine runs, for the view to draw (B1085) and the host to follow. */

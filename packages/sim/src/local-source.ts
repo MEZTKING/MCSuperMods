@@ -151,7 +151,7 @@ import {
 import { type RuleBookInfo, readEventDefinitions } from './events/definitions.js';
 import { SimTrace, type TraceEntry } from './events/trace.js';
 import { type ChanceMode, TriggerEngine } from './events/triggers.js';
-import { FluidArea } from './fluids/area.js';
+import { BOTTLE_DRINK_SECONDS, FluidArea } from './fluids/area.js';
 import { addFluidBlocks, readFluids } from './fluids/catalogue.js';
 import {
   BUCKET,
@@ -205,6 +205,7 @@ import type {
   RedstoneChangeCause,
   RedstoneEngine,
   RedstoneEntity,
+  RedstoneGameEventSource,
   RedstoneItemFrame,
   RedstoneProjectBlocks,
   RedstoneThingSummon,
@@ -224,6 +225,7 @@ import {
 import type { EncodedValue } from './script/protocol.js';
 import type { ScriptRunner } from './script/runner.js';
 import type { CompiledScript, ScriptProblem } from './script/sources.js';
+import { MobSteps } from './sounds/mobs.js';
 import { StepSounds } from './sounds/steps.js';
 import type { DataLookup } from './tags/api.js';
 import { filesLookup, layeredLookup } from './tags/lookup.js';
@@ -282,6 +284,36 @@ const ENGINE_THINGS: Readonly<Record<string, RedstoneThingSummon['kind']>> = {
 };
 
 /** A summoned thing's `Motion`, when it has three numbers. */
+/** The item a summoned `minecraft:item` is (`Item.id`), for dampening its landing (R52). */
+function itemOf(data: JsonObject): string | undefined {
+  const item = data.Item;
+  if (item === null || typeof item !== 'object' || Array.isArray(item)) return undefined;
+  const id = (item as JsonObject).id;
+  return typeof id === 'string' ? (id.includes(':') ? id : `minecraft:${id}`) : undefined;
+}
+
+/** A block's centre, where the game sends a block's game event from. */
+function centreOf(pos: BlockPos): Vec3 {
+  return { x: pos.x + 0.5, y: pos.y + 0.5, z: pos.z + 0.5 };
+}
+
+/**
+ * Whether a vanilla block sends `container_open` and `container_close` when its screen opens and
+ * closes (the game's openers counter, R48 measured on a chest): chests of every kind, the barrel
+ * and the shulker boxes.
+ */
+function sendsContainerEvents(name: string): boolean {
+  if (!name.startsWith('minecraft:')) return false;
+  const id = name.slice('minecraft:'.length);
+  return /(^|_)chest$/.test(id) || id === 'barrel' || /(^|_)shulker_box$/.test(id);
+}
+
+/**
+ * Ticks from the use of food or a drink to its `eat` or `drink` and `item_interact_finish`
+ * (R48: used at 10, finished at 41; the game's 1.6 seconds of use less the tick it starts in).
+ */
+const CONSUME_EVENT_TICKS = Math.round(BOTTLE_DRINK_SECONDS * 20) - 1;
+
 function motionOf(data: JsonObject): Vec3 | undefined {
   const motion = data.Motion;
   if (!Array.isArray(motion) || motion.length !== 3) return undefined;
@@ -575,6 +607,12 @@ export class LocalWorldSource implements WorldSource {
   private readonly engineThings = new Map<number, string>();
   /** The mobs' boxes at the last entities phase: a mob gone since leaves its body (R37). */
   private mobBoxes = new Map<number, Box>();
+  /** The mobs' steps for the sculk sensors (R49), counted by the target's cadence (B1089b). */
+  private mobSteps = new MobSteps(0);
+  /** The player moved by a command this tick (`/tp` sends no game event, R48). */
+  private teleported = false;
+  /** Game events the player's use sends later: eating and drinking finish (R48, B1089b). */
+  private laterEvents: { tick: number; name: string }[] = [];
   /** True while a ground fills the area: the engine settles it once afterwards. */
   private filling = false;
   /** What is changing blocks now, told to the engine with each change (R39). */
@@ -674,6 +712,13 @@ export class LocalWorldSource implements WorldSource {
             `${mob.kind.displayName} was hurt`,
           );
         },
+        // A mob hurt or killed is heard by the sculk sensors (R49, B1089b).
+        gameEvent: (name, mob) =>
+          this.redstoneNow.gameEvent?.(name, mob.position, {
+            kind: 'mob',
+            id: String(mob.id),
+            type: mob.kind.id,
+          }),
       },
     });
     // The mobs' goals (B1168) read the definitions and tags and show their chips and shots.
@@ -981,7 +1026,10 @@ export class LocalWorldSource implements WorldSource {
         return view?.min == null || view.max == null ? undefined : { min: view.min, max: view.max };
       },
       playerPosition: () => this.player.position,
-      teleportPlayer: (pos) => this.player.teleport(pos),
+      teleportPlayer: (pos) => {
+        this.player.teleport(pos);
+        this.teleported = true;
+      },
       blockName: (id) => this.nameOf(id),
       died: (victim, killer) => this.playerDeath(victim, killer),
     });
@@ -1009,6 +1057,7 @@ export class LocalWorldSource implements WorldSource {
     this.redstoneProject = this.readRedstoneProject();
     this.redstoneNow = this.makeRedstone();
     this.redstoneFacts = this.target.redstone;
+    this.wireGameEvents();
     this.setTemplateData(options.templateData ?? new Map());
     this.parity2.commands.useFunctions({
       runLine: (line) => this.functions.runChatLine(line),
@@ -1270,6 +1319,60 @@ export class LocalWorldSource implements WorldSource {
   }
 
   /** A redstone engine over the area with the target's facts (none without them). */
+  /**
+   * Hands the player's and the mobs' movement to the redstone engine's sculk sensors (R48, R49;
+   * B1089b), by the target's `vibrations.stepCadence`; again whenever the engine is remade.
+   */
+  private wireGameEvents(): void {
+    const cadence = this.target.redstone?.vibrations?.stepCadence;
+    this.steps.setEvents(
+      (name, at, under) => this.redstoneNow.gameEvent?.(name, at, this.playerSource(), under),
+      cadence === undefined ? undefined : { walk: cadence.walk, swim: cadence.swim },
+    );
+    this.mobSteps = new MobSteps(cadence?.mob ?? 0);
+  }
+
+  /** The player as the source of a game event (sneaking silences some, R48). */
+  private playerSource(): RedstoneGameEventSource {
+    return { kind: 'player', sneaking: this.player.sneaking };
+  }
+
+  /** A game event the player's use of a block or an item sends at `at` (R48, B1089b). */
+  private playerEvent(name: string, at: Vec3): void {
+    this.redstoneNow.gameEvent?.(name, at, this.playerSource());
+  }
+
+  /**
+   * A vanilla container opened or closed by hand (R48): a chest, a trapped, ender or copper
+   * chest, a barrel or a shulker box sends `container_open` or `container_close` at its centre,
+   * a double chest at both halves; other screens (a furnace, a crafting table) send none.
+   */
+  private containerEvent(name: 'container_open' | 'container_close', pos: BlockPos): void {
+    const state = this.world.get(pos);
+    if (state === null || !sendsContainerEvents(state.name)) return;
+    const halves = vanillaChestHalves(this.world, pos, state) ?? [pos];
+    for (const half of halves) this.playerEvent(name, centreOf(half));
+  }
+
+  /**
+   * Food or a drink used (R48): `eat` or `drink` and `item_interact_finish` go out
+   * {@link CONSUME_EVENT_TICKS} later from where the player is then (the preview uses it up at
+   * once).
+   */
+  private finishUse(name: 'eat' | 'drink'): void {
+    const tick = this.ticks + CONSUME_EVENT_TICKS;
+    this.laterEvents.push({ tick, name }, { tick, name: 'item_interact_finish' });
+  }
+
+  /** Sends the player's later events whose tick has come. */
+  private sendLaterEvents(): void {
+    if (this.laterEvents.length === 0) return;
+    const due = this.laterEvents.filter((one) => one.tick <= this.ticks);
+    if (due.length === 0) return;
+    this.laterEvents = this.laterEvents.filter((one) => one.tick > this.ticks);
+    for (const one of due) this.playerEvent(one.name, this.player.position);
+  }
+
   private makeRedstone(): RedstoneEngine {
     const project: RedstoneProjectBlocks = {
       emit: (state) => this.redstoneProject.emit?.(state),
@@ -1350,6 +1453,7 @@ export class LocalWorldSource implements WorldSource {
       if (kind === undefined || this.engineThings.has(thing.id)) continue;
       const motion = motionOf(thing.data);
       const fuse = thing.data.fuse;
+      const item = kind === 'item' ? itemOf(thing.data) : undefined;
       const made = this.withRedstone(() =>
         engine.summon?.({
           id: `thing-${thing.id}`,
@@ -1357,6 +1461,7 @@ export class LocalWorldSource implements WorldSource {
           pos: { ...thing.pos },
           ...(motion === undefined ? {} : { motion }),
           ...(typeof fuse === 'number' ? { fuse } : {}),
+          ...(item === undefined ? {} : { item }),
         }),
       );
       if (made !== undefined) this.engineThings.set(thing.id, made);
@@ -1986,6 +2091,7 @@ export class LocalWorldSource implements WorldSource {
       });
     }
     this.blockSound(this.world.get(screen.pos), 'close', screen.pos);
+    this.containerEvent('container_close', screen.pos);
     this.triggers.blockClosed(screen.pos);
   }
 
@@ -2037,6 +2143,9 @@ export class LocalWorldSource implements WorldSource {
   private resetSeams(): void {
     this.light.reset();
     this.steps.reset();
+    this.mobSteps.reset();
+    this.laterEvents = [];
+    this.teleported = false;
     this.held.clear();
     this.travel.clear();
     this.screenItems.clear();
@@ -2294,6 +2403,20 @@ export class LocalWorldSource implements WorldSource {
       held: this.heldNow,
     });
     this.emit({ type: 'entities', entities: snapshots });
+    // Each mob's steps are heard by the sculk sensors (R49, B1089b).
+    this.mobSteps.tick(snapshots, (mob) => {
+      const under = this.world.get({
+        x: Math.floor(mob.position.x),
+        y: Math.floor(mob.position.y - 0.2),
+        z: Math.floor(mob.position.z),
+      });
+      this.redstoneNow.gameEvent?.(
+        'step',
+        mob.position,
+        { kind: 'mob', id: String(mob.id), type: mob.type },
+        under,
+      );
+    });
     this.timers.tick([this.player.box, ...this.entities.boxes(), ...this.vehicles.boxes()]);
     // Plates and strings feel the boxes that moved; then pistons finish and hoppers move items.
     // Summoned things fall and press in the engine's entities phase (B1084).
@@ -2321,18 +2444,23 @@ export class LocalWorldSource implements WorldSource {
       y: Math.floor(feet.y - 0.2),
       z: Math.floor(feet.z),
     });
-    for (const effect of this.steps.tick({
-      position: feet,
-      onGround: this.player.onGround,
-      under,
-    })) {
-      this.emit({ type: 'effect', effect });
-    }
     const inside = this.world.get({
       x: Math.floor(feet.x),
       y: Math.floor(feet.y),
       z: Math.floor(feet.z),
     });
+    // A move by `/tp` sends no game event (R48): its tick is counted as a sneaking one.
+    for (const effect of this.steps.tick({
+      position: feet,
+      onGround: this.player.onGround,
+      under,
+      sneaking: this.player.sneaking || this.teleported,
+      inWater: inside?.name === 'minecraft:water',
+    })) {
+      this.emit({ type: 'effect', effect });
+    }
+    this.teleported = false;
+    this.sendLaterEvents();
     const travel = this.travel.tick({
       now: this.ticks,
       position: feet,
@@ -2399,7 +2527,10 @@ export class LocalWorldSource implements WorldSource {
    * bottle is drunk, a glass bottle fills from a source in sight. True when one did something.
    */
   private useBatch2Item(item: string): boolean {
-    if (this.fluids.drink(item, this.player.position)) return true;
+    if (this.fluids.drink(item, this.player.position)) {
+      this.finishUse('drink');
+      return true;
+    }
     if (item === GLASS_BOTTLE) {
       const pos = this.liquidInSight();
       if (pos !== null && this.fluids.fillBottle(item, pos)) return true;
@@ -2550,6 +2681,7 @@ export class LocalWorldSource implements WorldSource {
       this.redstoneNow = this.makeRedstone();
       this.redstoneFacts = target.redstone;
       this.engineThings.clear();
+      this.wireGameEvents();
     }
     const open = this.screenNow;
     if (open !== null) {
@@ -2663,6 +2795,8 @@ export class LocalWorldSource implements WorldSource {
         taken = true;
       } else if (block !== undefined && this.parity2.use(action.pos, target, block, item).taken) {
         taken = true;
+        // A slice of cake eaten sends `eat` from the cake at once (the game's cake).
+        if (block.type === 'cake') this.playerEvent('eat', centreOf(action.pos));
       }
       // A vanilla redstone part by hand goes through the redstone engine (B902).
       if (!taken && block?.prop === true) {
@@ -2735,6 +2869,7 @@ export class LocalWorldSource implements WorldSource {
         // The catalogue's own state (a target without a fluid's `level` keeps it plain).
         const state = this.blockCatalogue.normalise(pour.state) ?? pour.state;
         this.causedBy('player', () => this.world.set(pour.pos, state));
+        this.playerEvent('fluid_place', centreOf(pour.pos));
         this.log.info(pour.line);
       }
       return;
@@ -2751,7 +2886,10 @@ export class LocalWorldSource implements WorldSource {
     const fluid = this.fluids.bucketOf(item);
     if (fluid !== undefined) {
       const placed = this.place(action.pos, action.face, action.hit, fluid.id);
-      if (placed !== null) this.fluids.poured(fluid, placed);
+      if (placed !== null) {
+        this.fluids.poured(fluid, placed);
+        this.playerEvent('fluid_place', centreOf(placed));
+      }
       return;
     }
     if (this.vehicles.isVehicleItem(item)) {
@@ -2760,7 +2898,10 @@ export class LocalWorldSource implements WorldSource {
     }
     if (this.entityCatalogue.entityForEgg(item) !== undefined) {
       const spawned = this.entities.spawnFromEgg(item, { pos: action.pos, face: action.face });
-      if (spawned.spawned) this.triggers.mobSpawned(spawned.entity.id);
+      if (spawned.spawned) {
+        this.playerEvent('entity_place', spawned.entity.position);
+        this.triggers.mobSpawned(spawned.entity.id);
+      }
       return;
     }
     const placed = this.blockCatalogue.blockOfItem(item) ?? item;
@@ -2814,6 +2955,7 @@ export class LocalWorldSource implements WorldSource {
       this.world.set(pos, { name: state.name, properties: { ...state.properties, open: 'true' } });
     }
     this.blockSound(this.world.get(pos), 'open', pos);
+    this.containerEvent('container_open', pos);
     // The mock-up's line, only where items do not move (B1165's screens say their own).
     if (!this.screenItems.works)
       this.triggers.screenOpened({ id: state.name, displayName, origin });
