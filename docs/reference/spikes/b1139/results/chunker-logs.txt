@@ -1,0 +1,346 @@
+## java-a/world -> BEDROCK_1_26_60 (2.476 s)
+Converting from Java 26.3.0 to Bedrock 1.26.60
+Missing entity mapping for END_CRYSTAL
+Missing entity mapping for ARMOR_STAND
+Missing block entity mapping for minecraft:dummy
+Missing entity mapping for COW
+Missing entity mapping for VILLAGER
+Missing entity mapping for CHEST_MINECART
+Missing entity mapping for ITEM
+Compacting world, this may take a while...
+Finished compacting world.
+Conversion complete! Took 0h 0m 1s 863ms
+## java-a/world -> BEDROCK_1_21_130 (3.633 s)
+Converting from Java 26.3.0 to Bedrock 1.21.130
+Missing block entity mapping for minecraft:dummy
+Missing entity mapping for COW
+Missing entity mapping for VILLAGER
+Missing entity mapping for ARMOR_STAND
+Missing entity mapping for CHEST_MINECART
+Missing entity mapping for ITEM
+Missing entity mapping for END_CRYSTAL
+Compacting world, this may take a while...
+Finished compacting world.
+Conversion complete! Took 0h 0m 2s 603ms
+## java-a/world -> BEDROCK_1_18_30 (3.304 s)
+Converting from Java 26.3.0 to Bedrock 1.18.30
+Missing entity mapping for END_CRYSTAL
+Missing entity mapping for ARMOR_STAND
+Missing block mapping for ChunkerBlockIdentifier{type=DRIED_GHAST, states=facing=EAST,waterlogged=FALSE,rehydration_level=_0}
+Missing block mapping for ChunkerBlockIdentifier{type=BUSH, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=SOUTH,waterlogged=FALSE,segment_amount=_1}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=SOUTH,waterlogged=FALSE,segment_amount=_2}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=WEST,waterlogged=FALSE,segment_amount=_3}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=EAST,waterlogged=FALSE,segment_amount=_1}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=WEST,waterlogged=FALSE,segment_amount=_1}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=WEST,waterlogged=FALSE,segment_amount=_2}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=NORTH,waterlogged=FALSE,segment_amount=_3}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=EAST,waterlogged=FALSE,segment_amount=_2}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=SOUTH,waterlogged=FALSE,segment_amount=_4}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=NORTH,waterlogged=FALSE,segment_amount=_2}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=SOUTH,waterlogged=FALSE,segment_amount=_3}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=EAST,waterlogged=FALSE,segment_amount=_4}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=WEST,waterlogged=FALSE,segment_amount=_4}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=NORTH,waterlogged=FALSE,segment_amount=_4}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=EAST,waterlogged=FALSE,segment_amount=_3}
+70.38Missing block mapping for ChunkerBlockIdentifier{type=CHERRY_LEAVES, states=persistent=FALSE,update=FALSE,distance=_4,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=CHERRY_LEAVES, states=persistent=FALSE,update=FALSE,distance=_6,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=CHERRY_LEAVES, states=persistent=FALSE,update=FALSE,distance=_5,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=CHERRY_LEAVES, states=persistent=FALSE,update=FALSE,distance=_3,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=CHERRY_LEAVES, states=persistent=FALSE,update=FALSE,distance=_2,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=CHERRY_LEAVES, states=persistent=FALSE,update=FALSE,distance=_1,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=EAST,waterlogged=FALSE,flower_amount=_4}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=NORTH,waterlogged=FALSE,flower_amount=_3}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=NORTH,waterlogged=FALSE,flower_amount=_2}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=WEST,waterlogged=FALSE,flower_amount=_3}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=SOUTH,waterlogged=FALSE,flower_amount=_1}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=EAST,waterlogged=FALSE,flower_amount=_2}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=WEST,waterlogged=FALSE,flower_amount=_2}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=SOUTH,waterlogged=FALSE,flower_amount=_2}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=EAST,waterlogged=FALSE,flower_amount=_1}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=WEST,waterlogged=FALSE,flower_amount=_1}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=WEST,waterlogged=FALSE,flower_amount=_4}
+Missing block mapping for ChunkerBlockIdentifier{type=CHERRY_LOG, states=axis=X,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=CHERRY_LOG, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=SOUTH,waterlogged=FALSE,flower_amount=_3}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=SOUTH,waterlogged=FALSE,flower_amount=_4}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=EAST,waterlogged=FALSE,flower_amount=_3}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=NORTH,waterlogged=FALSE,flower_amount=_4}
+Missing biome mapping for DEEP_DARK
+Missing biome mapping for CHERRY_GROVE
+Missing block entity mapping for minecraft:dummy
+Missing block mapping for ChunkerBlockIdentifier{type=CHERRY_LOG, states=axis=Z,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=FIREFLY_BUSH, states=waterlogged=FALSE}
+Missing entity mapping for COW
+Missing entity mapping for VILLAGER
+Missing entity mapping for CHEST_MINECART
+75.83Missing entity mapping for ITEM
+Missing block mapping for ChunkerBlockIdentifier{type=DECORATED_POT, states=waterlogged=FALSE}
+Compacting world, this may take a while...
+Finished compacting world.
+Conversion complete! Took 0h 0m 2s 417ms
+## java-a/world -> BEDROCK_1_17_0 (3.568 s)
+Converting from Java 26.3.0 to Bedrock 1.17.0
+Missing block mapping for ChunkerBlockIdentifier{type=BUSH, states=waterlogged=FALSE}
+Missing biome mapping for DEEP_DARK
+Missing entity mapping for COW
+Missing entity mapping for VILLAGER
+Missing entity mapping for ARMOR_STAND
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=SOUTH,waterlogged=FALSE,flower_amount=_3}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=NORTH,waterlogged=FALSE,flower_amount=_3}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=SOUTH,waterlogged=FALSE,flower_amount=_4}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=WEST,waterlogged=FALSE,flower_amount=_4}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=EAST,waterlogged=FALSE,flower_amount=_2}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=NORTH,waterlogged=FALSE,flower_amount=_4}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=NORTH,waterlogged=FALSE,flower_amount=_2}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=EAST,waterlogged=FALSE,flower_amount=_1}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=SOUTH,waterlogged=FALSE,flower_amount=_1}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=EAST,waterlogged=FALSE,flower_amount=_3}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=WEST,waterlogged=FALSE,flower_amount=_1}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=SOUTH,waterlogged=FALSE,flower_amount=_2}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=EAST,waterlogged=FALSE,flower_amount=_4}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=WEST,waterlogged=FALSE,flower_amount=_3}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=WEST,waterlogged=FALSE,flower_amount=_2}
+Missing block mapping for ChunkerBlockIdentifier{type=CHERRY_LEAVES, states=persistent=FALSE,update=FALSE,distance=_3,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=CHERRY_LEAVES, states=persistent=FALSE,update=FALSE,distance=_4,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=CHERRY_LEAVES, states=persistent=FALSE,update=FALSE,distance=_5,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=CHERRY_LEAVES, states=persistent=FALSE,update=FALSE,distance=_6,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=CHERRY_LEAVES, states=persistent=FALSE,update=FALSE,distance=_2,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=CHERRY_LEAVES, states=persistent=FALSE,update=FALSE,distance=_1,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=CHERRY_LOG, states=axis=X,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=CHERRY_LOG, states=waterlogged=FALSE}
+Missing entity mapping for CHEST_MINECART
+Missing entity mapping for ITEM
+Missing block mapping for ChunkerBlockIdentifier{type=FIREFLY_BUSH, states=waterlogged=FALSE}
+Missing block entity mapping for minecraft:dummy
+Missing block mapping for ChunkerBlockIdentifier{type=DECORATED_POT, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=SCULK, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=SCULK_VEIN, states=west=TRUE,waterlogged=FALSE,up=FALSE,east=FALSE,south=FALSE,down=TRUE,north=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=SCULK_VEIN, states=west=FALSE,waterlogged=FALSE,up=FALSE,east=FALSE,south=TRUE,down=FALSE,north=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=SCULK_VEIN, states=west=FALSE,waterlogged=FALSE,up=FALSE,east=FALSE,south=FALSE,down=TRUE,north=TRUE}
+Missing block mapping for ChunkerBlockIdentifier{type=SCULK_VEIN, states=west=FALSE,waterlogged=FALSE,up=TRUE,east=FALSE,south=FALSE,down=FALSE,north=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=SCULK_VEIN, states=west=TRUE,waterlogged=FALSE,up=FALSE,east=FALSE,south=TRUE,down=FALSE,north=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=SCULK_VEIN, states=west=FALSE,waterlogged=FALSE,up=FALSE,east=FALSE,south=FALSE,down=TRUE,north=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=SCULK_VEIN, states=west=FALSE,waterlogged=FALSE,up=FALSE,east=FALSE,south=FALSE,down=FALSE,north=TRUE}
+Missing block mapping for ChunkerBlockIdentifier{type=SCULK_VEIN, states=west=FALSE,waterlogged=FALSE,up=FALSE,east=TRUE,south=FALSE,down=TRUE,north=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=SCULK_VEIN, states=west=FALSE,waterlogged=FALSE,up=FALSE,east=TRUE,south=FALSE,down=FALSE,north=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=SCULK_VEIN, states=west=FALSE,waterlogged=FALSE,up=FALSE,east=TRUE,south=FALSE,down=FALSE,north=TRUE}
+Missing block mapping for ChunkerBlockIdentifier{type=SCULK_VEIN, states=west=TRUE,waterlogged=FALSE,up=FALSE,east=FALSE,south=FALSE,down=FALSE,north=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=CHERRY_LOG, states=axis=Z,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=SCULK_VEIN, states=west=FALSE,waterlogged=FALSE,up=TRUE,east=FALSE,south=FALSE,down=FALSE,north=TRUE}
+Missing block mapping for ChunkerBlockIdentifier{type=SCULK_VEIN, states=west=FALSE,waterlogged=FALSE,up=FALSE,east=FALSE,south=TRUE,down=TRUE,north=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=SCULK_VEIN, states=west=TRUE,waterlogged=FALSE,up=TRUE,east=FALSE,south=FALSE,down=FALSE,north=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=SCULK_VEIN, states=west=FALSE,waterlogged=FALSE,up=TRUE,east=FALSE,south=TRUE,down=FALSE,north=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=SCULK_VEIN, states=west=FALSE,waterlogged=FALSE,up=FALSE,east=TRUE,south=TRUE,down=FALSE,north=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=SOUTH,waterlogged=FALSE,segment_amount=_1}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=WEST,waterlogged=FALSE,segment_amount=_1}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=NORTH,waterlogged=FALSE,segment_amount=_3}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=EAST,waterlogged=FALSE,segment_amount=_1}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=WEST,waterlogged=FALSE,segment_amount=_3}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=WEST,waterlogged=FALSE,segment_amount=_4}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=EAST,waterlogged=FALSE,segment_amount=_4}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=SOUTH,waterlogged=FALSE,segment_amount=_4}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=WEST,waterlogged=FALSE,segment_amount=_2}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=NORTH,waterlogged=FALSE,segment_amount=_4}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=EAST,waterlogged=FALSE,segment_amount=_2}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=NORTH,waterlogged=FALSE,segment_amount=_2}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=SOUTH,waterlogged=FALSE,segment_amount=_3}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=EAST,waterlogged=FALSE,segment_amount=_3}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=SOUTH,waterlogged=FALSE,segment_amount=_2}
+Missing block mapping for ChunkerBlockIdentifier{type=DRIED_GHAST, states=facing=EAST,waterlogged=FALSE,rehydration_level=_0}
+Missing entity mapping for END_CRYSTAL
+Compacting world, this may take a while...
+Finished compacting world.
+Conversion complete! Took 0h 0m 2s 689ms
+## java-a/world -> BEDROCK_1_12_0 (3.736 s)
+Converting from Java 26.3.0 to Bedrock 1.12.0
+Missing block mapping for ChunkerBlockIdentifier{type=BASALT, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=BLACKSTONE, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=NETHER_GOLD_ORE, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=ANCIENT_DEBRIS, states=waterlogged=FALSE}
+Missing biome mapping for BASALT_DELTAS
+Missing block mapping for ChunkerBlockIdentifier{type=SOUL_SOIL, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=SOUL_FIRE, states=age=_0,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=DRIED_GHAST, states=facing=EAST,waterlogged=FALSE,rehydration_level=_0}
+Missing biome mapping for SOUL_SAND_VALLEY
+Missing entity mapping for END_CRYSTAL
+Missing entity mapping for ARMOR_STAND
+Missing block mapping for ChunkerBlockIdentifier{type=COPPER_ORE, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=BUSH, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=DEEPSLATE, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=DRIPSTONE_BLOCK, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=POINTED_DRIPSTONE, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=POINTED_DRIPSTONE, states=waterlogged=FALSE,vertical_direction=DOWN,thickness=TIP}
+Missing block mapping for ChunkerBlockIdentifier{type=POINTED_DRIPSTONE, states=waterlogged=FALSE,vertical_direction=UP,thickness=TIP_MERGE}
+Missing block mapping for ChunkerBlockIdentifier{type=POINTED_DRIPSTONE, states=waterlogged=FALSE,vertical_direction=UP,thickness=MIDDLE}
+Missing block mapping for ChunkerBlockIdentifier{type=POINTED_DRIPSTONE, states=waterlogged=FALSE,vertical_direction=DOWN,thickness=TIP_MERGE}
+Missing block mapping for ChunkerBlockIdentifier{type=POINTED_DRIPSTONE, states=waterlogged=FALSE,vertical_direction=UP,thickness=FRUSTUM}
+Missing block mapping for ChunkerBlockIdentifier{type=POINTED_DRIPSTONE, states=waterlogged=FALSE,vertical_direction=DOWN,thickness=FRUSTUM}
+Missing block mapping for ChunkerBlockIdentifier{type=DEEPSLATE_REDSTONE_ORE, states=lit=FALSE,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=DEEPSLATE_IRON_ORE, states=waterlogged=FALSE}
+Missing entity mapping for COW
+Missing entity mapping for VILLAGER
+Missing block mapping for ChunkerBlockIdentifier{type=DEEPSLATE_GOLD_ORE, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=DEEPSLATE_LAPIS_ORE, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=GLOW_LICHEN, states=west=FALSE,waterlogged=TRUE,up=FALSE,east=FALSE,south=FALSE,down=FALSE,north=TRUE}
+Missing block mapping for ChunkerBlockIdentifier{type=GLOW_LICHEN, states=west=FALSE,waterlogged=FALSE,up=TRUE,east=TRUE,south=FALSE,down=FALSE,north=FALSE}
+Missing biome mapping for DEEP_DARK
+Missing block mapping for ChunkerBlockIdentifier{type=GLOW_LICHEN, states=west=FALSE,waterlogged=FALSE,up=FALSE,east=TRUE,south=FALSE,down=FALSE,north=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=GLOW_LICHEN, states=west=FALSE,waterlogged=FALSE,up=FALSE,east=FALSE,south=TRUE,down=FALSE,north=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=DEEPSLATE_COPPER_ORE, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=SOUTH,waterlogged=FALSE,flower_amount=_3}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=NORTH,waterlogged=FALSE,flower_amount=_3}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=SOUTH,waterlogged=FALSE,flower_amount=_4}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=WEST,waterlogged=FALSE,flower_amount=_4}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=EAST,waterlogged=FALSE,flower_amount=_2}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=NORTH,waterlogged=FALSE,flower_amount=_4}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=NORTH,waterlogged=FALSE,flower_amount=_2}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=EAST,waterlogged=FALSE,flower_amount=_1}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=SOUTH,waterlogged=FALSE,flower_amount=_1}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=EAST,waterlogged=FALSE,flower_amount=_3}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=WEST,waterlogged=FALSE,flower_amount=_1}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=SOUTH,waterlogged=FALSE,flower_amount=_2}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=EAST,waterlogged=FALSE,flower_amount=_4}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=WEST,waterlogged=FALSE,flower_amount=_3}
+Missing block mapping for ChunkerBlockIdentifier{type=PINK_PETALS, states=facing=WEST,waterlogged=FALSE,flower_amount=_2}
+Missing block mapping for ChunkerBlockIdentifier{type=CHERRY_LEAVES, states=persistent=FALSE,update=FALSE,distance=_3,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=CHERRY_LEAVES, states=persistent=FALSE,update=FALSE,distance=_4,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=CHERRY_LEAVES, states=persistent=FALSE,update=FALSE,distance=_5,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=CHERRY_LEAVES, states=persistent=FALSE,update=FALSE,distance=_6,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=CHERRY_LEAVES, states=persistent=FALSE,update=FALSE,distance=_2,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=CHERRY_LEAVES, states=persistent=FALSE,update=FALSE,distance=_1,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=CHERRY_LOG, states=axis=X,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=CHERRY_LOG, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=POINTED_DRIPSTONE, states=waterlogged=FALSE,vertical_direction=UP,thickness=BASE}
+Missing block mapping for ChunkerBlockIdentifier{type=TUFF, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=DEEPSLATE_DIAMOND_ORE, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=GLOW_LICHEN, states=west=FALSE,waterlogged=TRUE,up=TRUE,east=FALSE,south=FALSE,down=FALSE,north=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=GLOW_LICHEN, states=west=FALSE,waterlogged=TRUE,up=FALSE,east=FALSE,south=TRUE,down=FALSE,north=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=SMOOTH_BASALT, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=GLOW_LICHEN, states=west=FALSE,waterlogged=FALSE,up=TRUE,east=FALSE,south=FALSE,down=FALSE,north=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=CALCITE, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=GLOW_LICHEN, states=west=FALSE,waterlogged=FALSE,up=FALSE,east=FALSE,south=FALSE,down=FALSE,north=TRUE}
+Missing block mapping for ChunkerBlockIdentifier{type=GLOW_LICHEN, states=west=TRUE,waterlogged=FALSE,up=FALSE,east=FALSE,south=FALSE,down=FALSE,north=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=GLOW_LICHEN, states=west=FALSE,waterlogged=TRUE,up=FALSE,east=TRUE,south=FALSE,down=TRUE,north=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=GLOW_LICHEN, states=west=FALSE,waterlogged=TRUE,up=FALSE,east=TRUE,south=FALSE,down=FALSE,north=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=GLOW_LICHEN, states=west=FALSE,waterlogged=TRUE,up=FALSE,east=FALSE,south=FALSE,down=TRUE,north=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=POINTED_DRIPSTONE, states=waterlogged=FALSE,vertical_direction=DOWN,thickness=BASE}
+Missing block mapping for ChunkerBlockIdentifier{type=GLOW_LICHEN, states=west=TRUE,waterlogged=FALSE,up=TRUE,east=FALSE,south=FALSE,down=FALSE,north=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=AMETHYST_BLOCK, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=MEDIUM_AMETHYST_BUD, states=facing=NORTH,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=POINTED_DRIPSTONE, states=waterlogged=TRUE,vertical_direction=DOWN,thickness=FRUSTUM}
+Missing block mapping for ChunkerBlockIdentifier{type=POINTED_DRIPSTONE, states=waterlogged=TRUE,vertical_direction=DOWN,thickness=MIDDLE}
+Missing block mapping for ChunkerBlockIdentifier{type=POINTED_DRIPSTONE, states=waterlogged=TRUE,vertical_direction=DOWN,thickness=BASE}
+Missing block mapping for ChunkerBlockIdentifier{type=POINTED_DRIPSTONE, states=waterlogged=TRUE,vertical_direction=DOWN,thickness=TIP}
+Missing block mapping for ChunkerBlockIdentifier{type=POINTED_DRIPSTONE, states=waterlogged=TRUE,vertical_direction=UP,thickness=TIP}
+Missing block mapping for ChunkerBlockIdentifier{type=GLOW_LICHEN, states=west=TRUE,waterlogged=TRUE,up=FALSE,east=FALSE,south=FALSE,down=FALSE,north=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=POINTED_DRIPSTONE, states=waterlogged=TRUE,vertical_direction=UP,thickness=BASE}
+Missing block mapping for ChunkerBlockIdentifier{type=POINTED_DRIPSTONE, states=waterlogged=TRUE,vertical_direction=UP,thickness=FRUSTUM}
+Missing block mapping for ChunkerBlockIdentifier{type=POINTED_DRIPSTONE, states=waterlogged=TRUE,vertical_direction=UP,thickness=MIDDLE}
+Missing block mapping for ChunkerBlockIdentifier{type=POINTED_DRIPSTONE, states=waterlogged=FALSE,vertical_direction=DOWN,thickness=MIDDLE}
+Missing block mapping for ChunkerBlockIdentifier{type=GLOW_LICHEN, states=west=FALSE,waterlogged=FALSE,up=FALSE,east=FALSE,south=FALSE,down=TRUE,north=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=POINTED_DRIPSTONE, states=waterlogged=TRUE,vertical_direction=UP,thickness=TIP_MERGE}
+Missing block mapping for ChunkerBlockIdentifier{type=POINTED_DRIPSTONE, states=waterlogged=TRUE,vertical_direction=DOWN,thickness=TIP_MERGE}
+Missing block mapping for ChunkerBlockIdentifier{type=BUDDING_AMETHYST, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=SMALL_AMETHYST_BUD, states=facing=UP,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=AMETHYST_CLUSTER, states=facing=SOUTH,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=AMETHYST_CLUSTER, states=facing=DOWN,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=MEDIUM_AMETHYST_BUD, states=facing=UP,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=SMALL_AMETHYST_BUD, states=facing=NORTH,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=LARGE_AMETHYST_BUD, states=facing=WEST,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=DEEPSLATE_COAL_ORE, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=GLOW_LICHEN, states=west=FALSE,waterlogged=FALSE,up=TRUE,east=FALSE,south=TRUE,down=FALSE,north=FALSE}
+Missing entity mapping for CHEST_MINECART
+Missing block mapping for ChunkerBlockIdentifier{type=COPPER_BLOCK, states=waterlogged=FALSE}
+Missing entity mapping for ITEM
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=SOUTH,waterlogged=FALSE,segment_amount=_1}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=WEST,waterlogged=FALSE,segment_amount=_1}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=NORTH,waterlogged=FALSE,segment_amount=_3}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=EAST,waterlogged=FALSE,segment_amount=_1}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=SOUTH,waterlogged=FALSE,segment_amount=_2}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=WEST,waterlogged=FALSE,segment_amount=_2}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=EAST,waterlogged=FALSE,segment_amount=_2}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=SOUTH,waterlogged=FALSE,segment_amount=_4}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=NORTH,waterlogged=FALSE,segment_amount=_2}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=SOUTH,waterlogged=FALSE,segment_amount=_3}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=EAST,waterlogged=FALSE,segment_amount=_4}
+Missing block mapping for ChunkerBlockIdentifier{type=INFESTED_DEEPSLATE, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=WEST,waterlogged=FALSE,segment_amount=_3}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=WEST,waterlogged=FALSE,segment_amount=_4}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=NORTH,waterlogged=FALSE,segment_amount=_4}
+Missing block mapping for ChunkerBlockIdentifier{type=LEAF_LITTER, states=facing=EAST,waterlogged=FALSE,segment_amount=_3}
+Missing block mapping for ChunkerBlockIdentifier{type=GLOW_LICHEN, states=west=TRUE,waterlogged=FALSE,up=FALSE,east=FALSE,south=TRUE,down=FALSE,north=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=LARGE_AMETHYST_BUD, states=facing=DOWN,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=FIREFLY_BUSH, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=GLOW_LICHEN, states=west=FALSE,waterlogged=FALSE,up=FALSE,east=FALSE,south=TRUE,down=TRUE,north=FALSE}
+Missing block entity mapping for minecraft:dummy
+Missing block mapping for ChunkerBlockIdentifier{type=DEEPSLATE_EMERALD_ORE, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=GLOW_LICHEN, states=west=FALSE,waterlogged=FALSE,up=FALSE,east=TRUE,south=TRUE,down=FALSE,north=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=CHERRY_LOG, states=axis=Z,waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=BEE_NEST, states=facing=SOUTH,waterlogged=FALSE,honey_level=_0}
+Missing block mapping for ChunkerBlockIdentifier{type=GLOW_LICHEN, states=west=FALSE,waterlogged=FALSE,up=TRUE,east=FALSE,south=FALSE,down=FALSE,north=TRUE}
+Missing block mapping for ChunkerBlockIdentifier{type=GLOW_LICHEN, states=west=FALSE,waterlogged=TRUE,up=TRUE,east=FALSE,south=FALSE,down=FALSE,north=TRUE}
+Missing block mapping for ChunkerBlockIdentifier{type=GLOW_LICHEN, states=west=TRUE,waterlogged=FALSE,up=FALSE,east=FALSE,south=FALSE,down=FALSE,north=TRUE}
+Missing block mapping for ChunkerBlockIdentifier{type=GLOW_LICHEN, states=west=FALSE,waterlogged=FALSE,up=FALSE,east=TRUE,south=FALSE,down=TRUE,north=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=BEEHIVE, states=facing=SOUTH,waterlogged=FALSE,honey_level=_0}
+Missing block mapping for ChunkerBlockIdentifier{type=DECORATED_POT, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=GLOW_LICHEN, states=west=TRUE,waterlogged=TRUE,up=FALSE,east=FALSE,south=FALSE,down=FALSE,north=TRUE}
+Missing block mapping for ChunkerBlockIdentifier{type=GLOW_LICHEN, states=west=FALSE,waterlogged=TRUE,up=TRUE,east=FALSE,south=TRUE,down=FALSE,north=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=GLOW_LICHEN, states=west=TRUE,waterlogged=TRUE,up=TRUE,east=FALSE,south=FALSE,down=FALSE,north=FALSE}
+Compacting world, this may take a while...
+Finished compacting world.
+Conversion complete! Took 0h 0m 2s 771ms
+## java-b/world -> BEDROCK_1_26_60 (3.181 s)
+Converting from Java 26.3.0 to Bedrock 1.26.60
+Missing block entity mapping for minecraft:dummy
+Missing entity mapping for RABBIT
+Missing entity mapping for FALLING_BLOCK
+Missing entity mapping for BEE
+Missing biome mapping for THE_VOID
+Missing block entity mapping for minecraft:test_block
+Missing block entity mapping for minecraft:test_instance_block
+Missing block mapping for ChunkerBlockIdentifier{type=TEST_BLOCK, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=TEST_BLOCK, states=waterlogged=FALSE,mode=LOG}
+Missing block mapping for ChunkerBlockIdentifier{type=TEST_BLOCK, states=waterlogged=FALSE,mode=FAIL}
+Missing block mapping for ChunkerBlockIdentifier{type=TEST_BLOCK, states=waterlogged=FALSE,mode=ACCEPT}
+Missing block mapping for ChunkerBlockIdentifier{type=TEST_INSTANCE_BLOCK, states=waterlogged=FALSE}
+Missing biome mapping for SMALL_END_ISLANDS
+Missing biome mapping for END_BARRENS
+Missing biome mapping for END_HIGHLANDS
+Missing biome mapping for END_MIDLANDS
+Compacting world, this may take a while...
+Finished compacting world.
+Conversion complete! Took 0h 0m 2s 503ms
+## bedrock-b -> JAVA_26_3 (2.825 s)
+Converting from Bedrock 1.26.60 to Java 26.3.0
+Conversion complete! Took 0h 0m 2s 112ms
+## java-b/world -> BEDROCK_1_26_60 (3.071 s)
+Converting from Java 26.3.0 to Bedrock 1.26.60
+Missing block entity mapping for minecraft:dummy
+Missing entity mapping for RABBIT
+Missing entity mapping for FALLING_BLOCK
+Missing entity mapping for BEE
+Missing biome mapping for THE_VOID
+Missing block entity mapping for minecraft:test_block
+Missing block entity mapping for minecraft:test_instance_block
+Missing biome mapping for SMALL_END_ISLANDS
+Missing block mapping for ChunkerBlockIdentifier{type=TEST_BLOCK, states=waterlogged=FALSE}
+Missing block mapping for ChunkerBlockIdentifier{type=TEST_BLOCK, states=waterlogged=FALSE,mode=LOG}
+Missing block mapping for ChunkerBlockIdentifier{type=TEST_BLOCK, states=waterlogged=FALSE,mode=FAIL}
+Missing block mapping for ChunkerBlockIdentifier{type=TEST_BLOCK, states=waterlogged=FALSE,mode=ACCEPT}
+Missing block mapping for ChunkerBlockIdentifier{type=TEST_INSTANCE_BLOCK, states=waterlogged=FALSE}
+Missing biome mapping for END_BARRENS
+Missing biome mapping for END_HIGHLANDS
+Missing biome mapping for END_MIDLANDS
+Compacting world, this may take a while...
+Finished compacting world.
+Conversion complete! Took 0h 0m 2s 485ms
+## bedrock-b2 -> JAVA_26_3 (2.850 s)
+Converting from Bedrock 1.26.60 to Java 26.3.0
+Conversion complete! Took 0h 0m 2s 158ms

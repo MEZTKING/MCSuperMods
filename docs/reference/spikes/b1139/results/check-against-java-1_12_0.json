@@ -1,0 +1,488 @@
+{
+  "java": "java-a/world",
+  "bedrock": "bedrock-1_12_0",
+  "markers": [
+    {
+      "dimension": 0,
+      "x": 1,
+      "y": 100,
+      "z": 2,
+      "layer": 0,
+      "expected": "minecraft:gold_block",
+      "found": "minecraft:gold_block[data=0]",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 2,
+      "y": 100,
+      "z": 1,
+      "layer": 0,
+      "expected": "minecraft:iron_block",
+      "found": "minecraft:iron_block[data=0]",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 3,
+      "y": 101,
+      "z": 5,
+      "layer": 0,
+      "expected": "minecraft:emerald_block",
+      "found": "minecraft:emerald_block[data=0]",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 5,
+      "y": 103,
+      "z": 3,
+      "layer": 0,
+      "expected": "minecraft:lapis_block",
+      "found": "minecraft:lapis_block[data=0]",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 15,
+      "y": 100,
+      "z": 0,
+      "layer": 0,
+      "expected": "minecraft:redstone_block",
+      "found": "minecraft:redstone_block[data=0]",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 0,
+      "y": 100,
+      "z": 15,
+      "layer": 0,
+      "expected": "minecraft:coal_block",
+      "found": "minecraft:coal_block[data=0]",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 16,
+      "y": 100,
+      "z": 16,
+      "layer": 0,
+      "expected": "minecraft:copper_block",
+      "found": "minecraft:air[data=0]",
+      "ok": false
+    },
+    {
+      "dimension": 0,
+      "x": 4,
+      "y": -60,
+      "z": 4,
+      "layer": 0,
+      "expected": "minecraft:diamond_block",
+      "found": "(no sub-chunk or layer)",
+      "ok": false
+    },
+    {
+      "dimension": 0,
+      "x": 4,
+      "y": 310,
+      "z": 4,
+      "layer": 0,
+      "expected": "minecraft:netherite_block",
+      "found": "(no sub-chunk or layer)",
+      "ok": false
+    },
+    {
+      "dimension": 0,
+      "x": 7,
+      "y": 100,
+      "z": 7,
+      "layer": 0,
+      "expected": "minecraft:oak_stairs",
+      "found": "minecraft:oak_stairs[data=4]",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 7,
+      "y": 100,
+      "z": 7,
+      "layer": 1,
+      "expected": "minecraft:water",
+      "found": "minecraft:water[data=0]",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 8,
+      "y": 100,
+      "z": 7,
+      "layer": 0,
+      "expected": "minecraft:oak_stairs",
+      "found": "minecraft:oak_stairs[data=3]",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 8,
+      "y": 100,
+      "z": 7,
+      "layer": 1,
+      "expected": "minecraft:air",
+      "found": "minecraft:air[data=0]",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 12,
+      "y": 100,
+      "z": 7,
+      "layer": 0,
+      "expected": "minecraft:sea_pickle",
+      "found": "minecraft:sea_pickle[data=2]",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 12,
+      "y": 100,
+      "z": 7,
+      "layer": 1,
+      "expected": "minecraft:water",
+      "found": "minecraft:water[data=0]",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 2,
+      "y": 100,
+      "z": 10,
+      "layer": 0,
+      "expected": "minecraft:chest",
+      "found": "minecraft:chest[data=3]",
+      "ok": true
+    },
+    {
+      "dimension": 1,
+      "x": 3,
+      "y": 64,
+      "z": 5,
+      "layer": 0,
+      "expected": "minecraft:gold_block",
+      "found": "minecraft:gold_block[data=0]",
+      "ok": true
+    },
+    {
+      "dimension": 2,
+      "x": 3,
+      "y": 70,
+      "z": 5,
+      "layer": 0,
+      "expected": "minecraft:gold_block",
+      "found": "minecraft:gold_block[data=0]",
+      "ok": true
+    }
+  ],
+  "markersRight": 15,
+  "chunksCompared": 249,
+  "positions": 12681216,
+  "sameName": 10830935,
+  "sameNameShare": 0.8540927778534803,
+  "differentNames": [
+    [
+      "minecraft:deepslate -> minecraft:air",
+      1079231
+    ],
+    [
+      "minecraft:basalt -> minecraft:air",
+      245880
+    ],
+    [
+      "minecraft:tuff -> minecraft:air",
+      88637
+    ],
+    [
+      "minecraft:andesite -> minecraft:stone",
+      81143
+    ],
+    [
+      "minecraft:diorite -> minecraft:stone",
+      80477
+    ],
+    [
+      "minecraft:granite -> minecraft:stone",
+      74049
+    ],
+    [
+      "minecraft:bedrock -> minecraft:air",
+      62110
+    ],
+    [
+      "minecraft:blackstone -> minecraft:air",
+      38334
+    ],
+    [
+      "minecraft:gravel -> minecraft:air",
+      18876
+    ],
+    [
+      "minecraft:grass_block -> minecraft:grass",
+      18789
+    ],
+    [
+      "minecraft:copper_ore -> minecraft:air",
+      10798
+    ],
+    [
+      "minecraft:soul_soil -> minecraft:air",
+      8204
+    ],
+    [
+      "minecraft:dripstone_block -> minecraft:air",
+      4940
+    ],
+    [
+      "minecraft:andesite -> minecraft:air",
+      3380
+    ],
+    [
+      "minecraft:short_grass -> minecraft:tallgrass",
+      3239
+    ],
+    [
+      "minecraft:deepslate_redstone_ore -> minecraft:air",
+      2643
+    ],
+    [
+      "minecraft:cherry_leaves -> minecraft:air",
+      2298
+    ],
+    [
+      "minecraft:nether_quartz_ore -> minecraft:quartz_ore",
+      2220
+    ],
+    [
+      "minecraft:granite -> minecraft:air",
+      2149
+    ],
+    [
+      "minecraft:deepslate_diamond_ore -> minecraft:air",
+      2070
+    ],
+    [
+      "minecraft:lava -> minecraft:air",
+      2045
+    ],
+    [
+      "minecraft:deepslate_iron_ore -> minecraft:air",
+      1702
+    ],
+    [
+      "minecraft:deepslate_gold_ore -> minecraft:air",
+      1681
+    ],
+    [
+      "minecraft:magma_block -> minecraft:magma",
+      1614
+    ],
+    [
+      "minecraft:diorite -> minecraft:air",
+      1443
+    ],
+    [
+      "minecraft:smooth_basalt -> minecraft:air",
+      1407
+    ],
+    [
+      "minecraft:pointed_dripstone -> minecraft:air",
+      1265
+    ],
+    [
+      "minecraft:calcite -> minecraft:air",
+      1153
+    ],
+    [
+      "minecraft:cave_air -> minecraft:air",
+      1083
+    ],
+    [
+      "minecraft:deepslate_lapis_ore -> minecraft:air",
+      1065
+    ],
+    [
+      "minecraft:pink_petals -> minecraft:air",
+      917
+    ],
+    [
+      "minecraft:amethyst_block -> minecraft:air",
+      876
+    ],
+    [
+      "minecraft:nether_gold_ore -> minecraft:air",
+      796
+    ],
+    [
+      "minecraft:deepslate_copper_ore -> minecraft:air",
+      615
+    ],
+    [
+      "minecraft:dirt -> minecraft:air",
+      485
+    ],
+    [
+      "minecraft:tall_grass -> minecraft:double_plant",
+      362
+    ],
+    [
+      "minecraft:infested_deepslate -> minecraft:air",
+      292
+    ],
+    [
+      "minecraft:glow_lichen -> minecraft:air",
+      279
+    ],
+    [
+      "minecraft:oak_leaves -> minecraft:leaves",
+      252
+    ],
+    [
+      "minecraft:infested_stone -> minecraft:monster_egg",
+      205
+    ],
+    [
+      "minecraft:tall_seagrass -> minecraft:seagrass",
+      202
+    ],
+    [
+      "minecraft:sculk -> minecraft:air",
+      172
+    ],
+    [
+      "minecraft:cherry_log -> minecraft:air",
+      145
+    ],
+    [
+      "minecraft:water -> minecraft:air",
+      102
+    ],
+    [
+      "minecraft:budding_amethyst -> minecraft:air",
+      80
+    ],
+    [
+      "minecraft:ancient_debris -> minecraft:air",
+      59
+    ],
+    [
+      "minecraft:oak_fence -> minecraft:air",
+      56
+    ],
+    [
+      "minecraft:bush -> minecraft:air",
+      55
+    ],
+    [
+      "minecraft:iron_ore -> minecraft:air",
+      55
+    ],
+    [
+      "minecraft:dandelion -> minecraft:yellow_flower",
+      51
+    ],
+    [
+      "minecraft:deepslate_coal_ore -> minecraft:air",
+      49
+    ],
+    [
+      "minecraft:oak_planks -> minecraft:air",
+      46
+    ],
+    [
+      "minecraft:sculk_vein -> minecraft:air",
+      39
+    ],
+    [
+      "minecraft:rail -> minecraft:air",
+      25
+    ],
+    [
+      "minecraft:oak_log -> minecraft:log",
+      23
+    ],
+    [
+      "minecraft:lapis_ore -> minecraft:air",
+      17
+    ],
+    [
+      "minecraft:redstone_ore -> minecraft:air",
+      14
+    ],
+    [
+      "minecraft:gold_ore -> minecraft:air",
+      13
+    ],
+    [
+      "minecraft:azure_bluet -> minecraft:red_flower",
+      13
+    ],
+    [
+      "minecraft:oxeye_daisy -> minecraft:red_flower",
+      8
+    ]
+  ],
+  "differentNamePairs": 85,
+  "heights": {
+    "columns": 0,
+    "storedMinusHighestBlock": {}
+  },
+  "biomeCells": 198144,
+  "biomes": {
+    "minecraft:basalt_deltas": {
+      "8": 22400
+    },
+    "minecraft:cherry_grove": {
+      "1": 12915
+    },
+    "minecraft:deep_dark": {
+      "1": 1794
+    },
+    "minecraft:desert": {
+      "1": 64
+    },
+    "minecraft:dripstone_caves": {
+      "1": 4300,
+      "7": 543
+    },
+    "minecraft:nether_wastes": {
+      "8": 10112
+    },
+    "minecraft:plains": {
+      "1": 93727
+    },
+    "minecraft:river": {
+      "7": 11073
+    },
+    "minecraft:soul_sand_valley": {
+      "8": 4352
+    },
+    "minecraft:the_end": {
+      "9": 36864
+    }
+  },
+  "biomesOneToOne": false,
+  "javaBlockEntities": {
+    "minecraft:chest": 6,
+    "minecraft:banner": 1,
+    "minecraft:lectern": 1,
+    "minecraft:mob_spawner": 4,
+    "minecraft:barrel": 1,
+    "minecraft:shulker_box": 1,
+    "minecraft:sign": 1,
+    "minecraft:command_block": 1,
+    "minecraft:beehive": 3,
+    "minecraft:decorated_pot": 1,
+    "minecraft:furnace": 1,
+    "minecraft:sculk_sensor": 1,
+    "DUMMY": 4
+  }
+}

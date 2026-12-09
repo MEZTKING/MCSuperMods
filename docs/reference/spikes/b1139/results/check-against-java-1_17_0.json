@@ -1,0 +1,396 @@
+{
+  "java": "java-a/world",
+  "bedrock": "bedrock-1_17_0",
+  "markers": [
+    {
+      "dimension": 0,
+      "x": 1,
+      "y": 100,
+      "z": 2,
+      "layer": 0,
+      "expected": "minecraft:gold_block",
+      "found": "minecraft:gold_block",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 2,
+      "y": 100,
+      "z": 1,
+      "layer": 0,
+      "expected": "minecraft:iron_block",
+      "found": "minecraft:iron_block",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 3,
+      "y": 101,
+      "z": 5,
+      "layer": 0,
+      "expected": "minecraft:emerald_block",
+      "found": "minecraft:emerald_block",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 5,
+      "y": 103,
+      "z": 3,
+      "layer": 0,
+      "expected": "minecraft:lapis_block",
+      "found": "minecraft:lapis_block",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 15,
+      "y": 100,
+      "z": 0,
+      "layer": 0,
+      "expected": "minecraft:redstone_block",
+      "found": "minecraft:redstone_block",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 0,
+      "y": 100,
+      "z": 15,
+      "layer": 0,
+      "expected": "minecraft:coal_block",
+      "found": "minecraft:coal_block",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 16,
+      "y": 100,
+      "z": 16,
+      "layer": 0,
+      "expected": "minecraft:copper_block",
+      "found": "minecraft:copper_block",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 4,
+      "y": -60,
+      "z": 4,
+      "layer": 0,
+      "expected": "minecraft:diamond_block",
+      "found": "minecraft:diamond_block",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 4,
+      "y": 310,
+      "z": 4,
+      "layer": 0,
+      "expected": "minecraft:netherite_block",
+      "found": "minecraft:netherite_block",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 7,
+      "y": 100,
+      "z": 7,
+      "layer": 0,
+      "expected": "minecraft:oak_stairs",
+      "found": "minecraft:oak_stairs[upside_down_bit=1,weirdo_direction=0]",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 7,
+      "y": 100,
+      "z": 7,
+      "layer": 1,
+      "expected": "minecraft:water",
+      "found": "minecraft:water[liquid_depth=0]",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 8,
+      "y": 100,
+      "z": 7,
+      "layer": 0,
+      "expected": "minecraft:oak_stairs",
+      "found": "minecraft:oak_stairs[upside_down_bit=0,weirdo_direction=3]",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 8,
+      "y": 100,
+      "z": 7,
+      "layer": 1,
+      "expected": "minecraft:air",
+      "found": "minecraft:air",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 12,
+      "y": 100,
+      "z": 7,
+      "layer": 0,
+      "expected": "minecraft:sea_pickle",
+      "found": "minecraft:sea_pickle[cluster_count=2,dead_bit=0]",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 12,
+      "y": 100,
+      "z": 7,
+      "layer": 1,
+      "expected": "minecraft:water",
+      "found": "minecraft:water[liquid_depth=0]",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 2,
+      "y": 100,
+      "z": 10,
+      "layer": 0,
+      "expected": "minecraft:chest",
+      "found": "minecraft:chest[facing_direction=3]",
+      "ok": true
+    },
+    {
+      "dimension": 1,
+      "x": 3,
+      "y": 64,
+      "z": 5,
+      "layer": 0,
+      "expected": "minecraft:gold_block",
+      "found": "minecraft:gold_block",
+      "ok": true
+    },
+    {
+      "dimension": 2,
+      "x": 3,
+      "y": 70,
+      "z": 5,
+      "layer": 0,
+      "expected": "minecraft:gold_block",
+      "found": "minecraft:gold_block",
+      "ok": true
+    }
+  ],
+  "markersRight": 18,
+  "chunksCompared": 249,
+  "positions": 12681216,
+  "sameName": 12406753,
+  "sameNameShare": 0.9783567285660933,
+  "differentNames": [
+    [
+      "minecraft:andesite -> minecraft:stone",
+      84523
+    ],
+    [
+      "minecraft:diorite -> minecraft:stone",
+      81920
+    ],
+    [
+      "minecraft:granite -> minecraft:stone",
+      76198
+    ],
+    [
+      "minecraft:grass_block -> minecraft:grass",
+      18789
+    ],
+    [
+      "minecraft:short_grass -> minecraft:tallgrass",
+      3239
+    ],
+    [
+      "minecraft:cherry_leaves -> minecraft:air",
+      2298
+    ],
+    [
+      "minecraft:nether_quartz_ore -> minecraft:quartz_ore",
+      2220
+    ],
+    [
+      "minecraft:magma_block -> minecraft:magma",
+      1614
+    ],
+    [
+      "minecraft:cave_air -> minecraft:air",
+      1083
+    ],
+    [
+      "minecraft:pink_petals -> minecraft:air",
+      917
+    ],
+    [
+      "minecraft:tall_grass -> minecraft:double_plant",
+      362
+    ],
+    [
+      "minecraft:oak_leaves -> minecraft:leaves",
+      252
+    ],
+    [
+      "minecraft:infested_stone -> minecraft:monster_egg",
+      205
+    ],
+    [
+      "minecraft:tall_seagrass -> minecraft:seagrass",
+      202
+    ],
+    [
+      "minecraft:sculk -> minecraft:air",
+      172
+    ],
+    [
+      "minecraft:cherry_log -> minecraft:air",
+      145
+    ],
+    [
+      "minecraft:oak_fence -> minecraft:fence",
+      56
+    ],
+    [
+      "minecraft:bush -> minecraft:air",
+      55
+    ],
+    [
+      "minecraft:dandelion -> minecraft:yellow_flower",
+      51
+    ],
+    [
+      "minecraft:oak_planks -> minecraft:planks",
+      46
+    ],
+    [
+      "minecraft:sculk_vein -> minecraft:air",
+      39
+    ],
+    [
+      "minecraft:oak_log -> minecraft:log",
+      23
+    ],
+    [
+      "minecraft:azure_bluet -> minecraft:red_flower",
+      13
+    ],
+    [
+      "minecraft:oxeye_daisy -> minecraft:red_flower",
+      8
+    ],
+    [
+      "minecraft:cobweb -> minecraft:web",
+      8
+    ],
+    [
+      "minecraft:nether_portal -> minecraft:portal",
+      6
+    ],
+    [
+      "minecraft:poppy -> minecraft:red_flower",
+      6
+    ],
+    [
+      "minecraft:spawner -> minecraft:mob_spawner",
+      2
+    ],
+    [
+      "minecraft:firefly_bush -> minecraft:air",
+      2
+    ],
+    [
+      "minecraft:cornflower -> minecraft:red_flower",
+      2
+    ],
+    [
+      "minecraft:red_shulker_box -> minecraft:shulker_box",
+      1
+    ],
+    [
+      "minecraft:oak_sign -> minecraft:standing_sign",
+      1
+    ],
+    [
+      "minecraft:oak_slab -> minecraft:double_wooden_slab",
+      1
+    ],
+    [
+      "minecraft:red_banner -> minecraft:standing_banner",
+      1
+    ],
+    [
+      "minecraft:air -> minecraft:frame",
+      1
+    ],
+    [
+      "minecraft:decorated_pot -> minecraft:air",
+      1
+    ],
+    [
+      "minecraft:dried_ghast -> minecraft:air",
+      1
+    ]
+  ],
+  "differentNamePairs": 37,
+  "heights": {
+    "columns": 0,
+    "storedMinusHighestBlock": {}
+  },
+  "biomeCells": 198144,
+  "biomes": {
+    "minecraft:basalt_deltas": {
+      "181": 22400
+    },
+    "minecraft:cherry_grove": {
+      "1": 12915
+    },
+    "minecraft:deep_dark": {
+      "1": 1794
+    },
+    "minecraft:desert": {
+      "1": 64
+    },
+    "minecraft:dripstone_caves": {
+      "1": 4300,
+      "7": 543
+    },
+    "minecraft:nether_wastes": {
+      "8": 10112
+    },
+    "minecraft:plains": {
+      "1": 93727
+    },
+    "minecraft:river": {
+      "7": 11073
+    },
+    "minecraft:soul_sand_valley": {
+      "178": 4352
+    },
+    "minecraft:the_end": {
+      "9": 36864
+    }
+  },
+  "biomesOneToOne": false,
+  "javaBlockEntities": {
+    "minecraft:chest": 6,
+    "minecraft:banner": 1,
+    "minecraft:lectern": 1,
+    "minecraft:mob_spawner": 4,
+    "minecraft:barrel": 1,
+    "minecraft:shulker_box": 1,
+    "minecraft:sign": 1,
+    "minecraft:command_block": 1,
+    "minecraft:beehive": 3,
+    "minecraft:decorated_pot": 1,
+    "minecraft:furnace": 1,
+    "minecraft:sculk_sensor": 1,
+    "DUMMY": 4
+  }
+}

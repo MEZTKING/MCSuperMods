@@ -1,0 +1,51 @@
+{
+  "world": "bedrock-1_26_60",
+  "levelDat": {
+    "deepslateReadsWithBedrockHeader": true,
+    "deepslateHeader": 10,
+    "deepslateLittleEndian": true,
+    "keys": 78,
+    "deepslateKeys": 78,
+    "plainValuesCompared": 72,
+    "plainValuesSame": 72,
+    "longs": {
+      "RandomSeed": {
+        "bytesHex": "7304000000000000",
+        "own": "1139",
+        "deepslate": "4891967750144",
+        "deepslateSwapped": "1139"
+      },
+      "Time": {
+        "bytesHex": "6302000000000000",
+        "own": "611",
+        "deepslate": "2624225017856",
+        "deepslateSwapped": "611"
+      },
+      "worldStartCount": {
+        "bytesHex": "feffffff00000000",
+        "own": "4294967294",
+        "deepslate": "-8589934592",
+        "deepslateSwapped": "4294967294"
+      },
+      "LastPlayed": {
+        "bytesHex": "baa6186b00000000",
+        "own": "1796777658",
+        "deepslate": "7717101279293472768",
+        "deepslateSwapped": "1796777658"
+      }
+    },
+    "longsDeepslateRight": 0,
+    "longsRightAfterSwappingThePair": 4,
+    "deepslateWritesTheSameBytes": true,
+    "ownWriterWritesTheSameNbt": true
+  },
+  "sequences": {
+    "blockEntityValues": 11,
+    "sameCountWithBoth": 11
+  },
+  "speed": {
+    "paletteEntries": 19124,
+    "ownMilliseconds": 16,
+    "deepslateMilliseconds": 27
+  }
+}

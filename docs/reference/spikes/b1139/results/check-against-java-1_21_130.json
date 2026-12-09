@@ -1,0 +1,300 @@
+{
+  "java": "java-a/world",
+  "bedrock": "bedrock-1_21_130",
+  "markers": [
+    {
+      "dimension": 0,
+      "x": 1,
+      "y": 100,
+      "z": 2,
+      "layer": 0,
+      "expected": "minecraft:gold_block",
+      "found": "minecraft:gold_block",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 2,
+      "y": 100,
+      "z": 1,
+      "layer": 0,
+      "expected": "minecraft:iron_block",
+      "found": "minecraft:iron_block",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 3,
+      "y": 101,
+      "z": 5,
+      "layer": 0,
+      "expected": "minecraft:emerald_block",
+      "found": "minecraft:emerald_block",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 5,
+      "y": 103,
+      "z": 3,
+      "layer": 0,
+      "expected": "minecraft:lapis_block",
+      "found": "minecraft:lapis_block",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 15,
+      "y": 100,
+      "z": 0,
+      "layer": 0,
+      "expected": "minecraft:redstone_block",
+      "found": "minecraft:redstone_block",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 0,
+      "y": 100,
+      "z": 15,
+      "layer": 0,
+      "expected": "minecraft:coal_block",
+      "found": "minecraft:coal_block",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 16,
+      "y": 100,
+      "z": 16,
+      "layer": 0,
+      "expected": "minecraft:copper_block",
+      "found": "minecraft:copper_block",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 4,
+      "y": -60,
+      "z": 4,
+      "layer": 0,
+      "expected": "minecraft:diamond_block",
+      "found": "minecraft:diamond_block",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 4,
+      "y": 310,
+      "z": 4,
+      "layer": 0,
+      "expected": "minecraft:netherite_block",
+      "found": "minecraft:netherite_block",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 7,
+      "y": 100,
+      "z": 7,
+      "layer": 0,
+      "expected": "minecraft:oak_stairs",
+      "found": "minecraft:oak_stairs[upside_down_bit=1,weirdo_direction=0]",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 7,
+      "y": 100,
+      "z": 7,
+      "layer": 1,
+      "expected": "minecraft:water",
+      "found": "minecraft:water[liquid_depth=0]",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 8,
+      "y": 100,
+      "z": 7,
+      "layer": 0,
+      "expected": "minecraft:oak_stairs",
+      "found": "minecraft:oak_stairs[upside_down_bit=0,weirdo_direction=3]",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 8,
+      "y": 100,
+      "z": 7,
+      "layer": 1,
+      "expected": "minecraft:air",
+      "found": "minecraft:air",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 12,
+      "y": 100,
+      "z": 7,
+      "layer": 0,
+      "expected": "minecraft:sea_pickle",
+      "found": "minecraft:sea_pickle[cluster_count=2,dead_bit=0]",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 12,
+      "y": 100,
+      "z": 7,
+      "layer": 1,
+      "expected": "minecraft:water",
+      "found": "minecraft:water[liquid_depth=0]",
+      "ok": true
+    },
+    {
+      "dimension": 0,
+      "x": 2,
+      "y": 100,
+      "z": 10,
+      "layer": 0,
+      "expected": "minecraft:chest",
+      "found": "minecraft:chest[minecraft:cardinal_direction=south]",
+      "ok": true
+    },
+    {
+      "dimension": 1,
+      "x": 3,
+      "y": 64,
+      "z": 5,
+      "layer": 0,
+      "expected": "minecraft:gold_block",
+      "found": "minecraft:gold_block",
+      "ok": true
+    },
+    {
+      "dimension": 2,
+      "x": 3,
+      "y": 70,
+      "z": 5,
+      "layer": 0,
+      "expected": "minecraft:gold_block",
+      "found": "minecraft:gold_block",
+      "ok": true
+    }
+  ],
+  "markersRight": 18,
+  "chunksCompared": 249,
+  "positions": 12681216,
+  "sameName": 12676077,
+  "sameNameShare": 0.9995947549509447,
+  "differentNames": [
+    [
+      "minecraft:nether_quartz_ore -> minecraft:quartz_ore",
+      2220
+    ],
+    [
+      "minecraft:magma_block -> minecraft:magma",
+      1614
+    ],
+    [
+      "minecraft:cave_air -> minecraft:air",
+      1083
+    ],
+    [
+      "minecraft:tall_seagrass -> minecraft:seagrass",
+      202
+    ],
+    [
+      "minecraft:cobweb -> minecraft:web",
+      8
+    ],
+    [
+      "minecraft:nether_portal -> minecraft:portal",
+      6
+    ],
+    [
+      "minecraft:spawner -> minecraft:mob_spawner",
+      2
+    ],
+    [
+      "minecraft:oak_sign -> minecraft:standing_sign",
+      1
+    ],
+    [
+      "minecraft:oak_slab -> minecraft:oak_double_slab",
+      1
+    ],
+    [
+      "minecraft:red_banner -> minecraft:standing_banner",
+      1
+    ],
+    [
+      "minecraft:air -> minecraft:frame",
+      1
+    ]
+  ],
+  "differentNamePairs": 11,
+  "heights": {
+    "columns": 39168,
+    "storedMinusHighestBlock": {
+      "1": 7477,
+      "-95": 5846,
+      "-60": 2534,
+      "-59": 2493,
+      "-127": 1443,
+      "-58": 1309,
+      "-79": 1009,
+      "-57": 960
+    }
+  },
+  "biomeCells": 198144,
+  "biomes": {
+    "minecraft:basalt_deltas": {
+      "181": 22400
+    },
+    "minecraft:cherry_grove": {
+      "192": 12915
+    },
+    "minecraft:deep_dark": {
+      "190": 1794
+    },
+    "minecraft:desert": {
+      "2": 64
+    },
+    "minecraft:dripstone_caves": {
+      "188": 4843
+    },
+    "minecraft:nether_wastes": {
+      "8": 10112
+    },
+    "minecraft:plains": {
+      "1": 93727
+    },
+    "minecraft:river": {
+      "7": 11073
+    },
+    "minecraft:soul_sand_valley": {
+      "178": 4352
+    },
+    "minecraft:the_end": {
+      "9": 36864
+    }
+  },
+  "biomesOneToOne": true,
+  "javaBlockEntities": {
+    "minecraft:chest": 6,
+    "minecraft:banner": 1,
+    "minecraft:lectern": 1,
+    "minecraft:mob_spawner": 4,
+    "minecraft:barrel": 1,
+    "minecraft:shulker_box": 1,
+    "minecraft:sign": 1,
+    "minecraft:command_block": 1,
+    "minecraft:beehive": 3,
+    "minecraft:decorated_pot": 1,
+    "minecraft:furnace": 1,
+    "minecraft:sculk_sensor": 1,
+    "DUMMY": 4
+  }
+}

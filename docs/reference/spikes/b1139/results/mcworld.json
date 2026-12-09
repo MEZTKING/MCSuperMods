@@ -1,0 +1,68 @@
+{
+  "world": "bedrock-1_26_60",
+  "levelName": "world",
+  "chunkerWroteLevelNameTxt": false,
+  "folderFiles": [
+    "db/000004.log",
+    "db/000005.ldb",
+    "db/CURRENT",
+    "db/MANIFEST-000002",
+    "level.dat",
+    "levelname.txt"
+  ],
+  "folderBytes": 975116,
+  "dbKeys": 6706,
+  "variants": {
+    "deflate": {
+      "file": "spike-deflate.mcworld",
+      "bytes": 948604,
+      "packMilliseconds": 81,
+      "entries": [
+        "db/000004.log",
+        "db/000005.ldb",
+        "db/CURRENT",
+        "db/MANIFEST-000002",
+        "level.dat",
+        "levelname.txt"
+      ],
+      "readBackKeys": 6706,
+      "readBackSame": true,
+      "readMilliseconds": 105,
+      "levelName": "world"
+    },
+    "stored": {
+      "file": "spike-stored.mcworld",
+      "bytes": 975746,
+      "packMilliseconds": 3,
+      "entries": [
+        "db/000004.log",
+        "db/000005.ldb",
+        "db/CURRENT",
+        "db/MANIFEST-000002",
+        "level.dat",
+        "levelname.txt"
+      ],
+      "readBackKeys": 6706,
+      "readBackSame": true,
+      "readMilliseconds": 58,
+      "levelName": "world"
+    },
+    "nested": {
+      "file": "spike-nested.mcworld",
+      "bytes": 948676,
+      "packMilliseconds": 53,
+      "entries": [
+        "world/db/000004.log",
+        "world/db/000005.ldb",
+        "world/db/CURRENT",
+        "world/db/MANIFEST-000002",
+        "world/level.dat",
+        "world/levelname.txt"
+      ],
+      "readBackKeys": 6706,
+      "readBackSame": true,
+      "readMilliseconds": 69,
+      "levelName": "world"
+    }
+  }
+}

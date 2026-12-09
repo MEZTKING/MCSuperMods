@@ -1,0 +1,480 @@
+{
+  "world": "bedrock-1_18_30",
+  "files": [
+    "db",
+    "level.dat"
+  ],
+  "levelDat": {
+    "storageVersionHeader": 9,
+    "declaredLength": 1863,
+    "actualLength": 1863,
+    "fileBytes": 1871,
+    "summary": {
+      "name": "world",
+      "seed": "1139",
+      "spawn": [
+        8,
+        101,
+        8
+      ],
+      "gameType": 0,
+      "storageVersion": 9,
+      "networkVersion": 503,
+      "lastOpenedWithVersion": [
+        1,
+        18,
+        30,
+        0,
+        0
+      ],
+      "minimumCompatibleClientVersion": [
+        1,
+        18,
+        30,
+        0,
+        0
+      ]
+    },
+    "keys": 77
+  },
+  "levelNameTxt": null,
+  "db": {
+    "manifest": "MANIFEST-000002",
+    "comparator": "leveldb.BytewiseComparator",
+    "logNumber": 4,
+    "lastSequence": 6706,
+    "tables": [
+      {
+        "level": 2,
+        "number": 5,
+        "size": 972907
+      }
+    ],
+    "logs": [
+      {
+        "name": "000004.log",
+        "bytes": 0,
+        "batches": 0,
+        "records": 0
+      }
+    ],
+    "ignoredFiles": [],
+    "blocksByCompression": {
+      "4": 55
+    },
+    "blocksRead": 55,
+    "checksumsVerified": 0,
+    "cacheHits": 0
+  },
+  "milliseconds": 399,
+  "keys": 6706,
+  "keyAndValueBytes": 8908567,
+  "keysByKind": {
+    "chunk record": 6455,
+    "digp": 249,
+    "actorprefix": 1,
+    "text: portals": 1
+  },
+  "textKeys": {
+    "portals": 1
+  },
+  "unknownKeys": [],
+  "chunks": {
+    "0": 121,
+    "1": 64,
+    "2": 64
+  },
+  "chunkRecordsByDimension": {
+    "0": {
+      "43 Data3D": 121,
+      "44 Version": 121,
+      "47 SubChunkPrefix": 2913,
+      "49 BlockEntity": 121,
+      "61 GeneratedPreCavesAndCliffsBlending": 121,
+      "64 BlendingData": 121,
+      "118 LegacyVersion": 121
+    },
+    "1": {
+      "43 Data3D": 64,
+      "44 Version": 64,
+      "47 SubChunkPrefix": 1024,
+      "49 BlockEntity": 64,
+      "61 GeneratedPreCavesAndCliffsBlending": 64,
+      "64 BlendingData": 64,
+      "118 LegacyVersion": 64
+    },
+    "2": {
+      "43 Data3D": 64,
+      "44 Version": 64,
+      "47 SubChunkPrefix": 1024,
+      "49 BlockEntity": 64,
+      "61 GeneratedPreCavesAndCliffsBlending": 64,
+      "64 BlendingData": 64,
+      "118 LegacyVersion": 64
+    }
+  },
+  "valueBytes": {
+    "47 SubChunkPrefix": 6034100,
+    "43 Data3D": 2792045,
+    "49 BlockEntity": 3069,
+    "64 BlendingData": 498,
+    "118 LegacyVersion": 249,
+    "44 Version": 249,
+    "61 GeneratedPreCavesAndCliffsBlending": 249,
+    "portals": 96
+  },
+  "chunkVersions": {
+    "Version 40 (1 byte)": 249,
+    "LegacyVersion 7 (1 byte)": 249
+  },
+  "subChunkVersions": {
+    "9": 4961
+  },
+  "subChunkYRange": {
+    "0": [
+      -4,
+      20
+    ],
+    "1": [
+      0,
+      15
+    ],
+    "2": [
+      0,
+      15
+    ]
+  },
+  "layerCounts": {
+    "1": 4891,
+    "2": 70
+  },
+  "bitsPerBlock": {
+    "1": 3302,
+    "2": 163,
+    "3": 843,
+    "4": 601,
+    "5": 117,
+    "6": 5
+  },
+  "zeroBitPalettes": {},
+  "paletteVersions": {
+    "17964544": 19124
+  },
+  "blockNames": {
+    "0": 87,
+    "1": 21,
+    "2": 7
+  },
+  "blocksTop": {
+    "0": {
+      "minecraft:air": 7642650,
+      "minecraft:stone": 2048716,
+      "minecraft:deepslate": 1644039,
+      "minecraft:tuff": 129357,
+      "minecraft:dirt": 118060,
+      "minecraft:bedrock": 92873,
+      "minecraft:water": 71472,
+      "minecraft:gravel": 66555,
+      "minecraft:grass": 28143,
+      "minecraft:coal_ore": 17583,
+      "minecraft:copper_ore": 16691,
+      "minecraft:dripstone_block": 8531
+    },
+    "1": {
+      "minecraft:air": 2873981,
+      "minecraft:netherrack": 545128,
+      "minecraft:basalt": 460939,
+      "minecraft:bedrock": 98215,
+      "minecraft:lava": 79452,
+      "minecraft:blackstone": 73668,
+      "minecraft:soul_soil": 25156,
+      "minecraft:soul_sand": 21031,
+      "minecraft:magma": 5339,
+      "minecraft:gravel": 4927,
+      "minecraft:quartz_ore": 4436,
+      "minecraft:nether_gold_ore": 1582
+    },
+    "2": {
+      "minecraft:air": 3546024,
+      "minecraft:end_stone": 607614,
+      "minecraft:obsidian": 40499,
+      "minecraft:iron_bars": 146,
+      "minecraft:bedrock": 10,
+      "minecraft:fire": 10,
+      "minecraft:gold_block": 1
+    }
+  },
+  "secondLayerBlocks": {
+    "minecraft:water": 1115
+  },
+  "biomeSectionCounts": {
+    "16": 128,
+    "24": 112,
+    "25": 9
+  },
+  "biomeBits": {
+    "1": 4816,
+    "2": 145
+  },
+  "biomeIds": {
+    "0": {
+      "1": 10396032,
+      "2": 4096,
+      "4": 39936,
+      "7": 982848,
+      "188": 508736
+    },
+    "1": {
+      "8": 901120,
+      "178": 720896,
+      "181": 2572288
+    },
+    "2": {
+      "9": 4194304
+    }
+  },
+  "blockEntities": {
+    "0": {
+      "Banner": 1,
+      "Lectern": 1,
+      "MobSpawner": 4,
+      "Chest": 5,
+      "Barrel": 1,
+      "ShulkerBox": 1,
+      "Sign": 1,
+      "ItemFrame": 1,
+      "CommandBlock": 1,
+      "Beehive": 3,
+      "Furnace": 1,
+      "SculkSensor": 1
+    },
+    "1": {
+      "Chest": 1
+    }
+  },
+  "entities": {
+    "0": {
+      "minecraft:painting": 1
+    }
+  },
+  "entityStorage": {
+    "empty digp records": 248,
+    "actorprefix through digp": 1
+  },
+  "actorRecords": 1,
+  "digestIds": 1,
+  "digestIdsWithoutActor": 0,
+  "samples": {
+    "block entity Chest": {
+      "id": "Chest",
+      "x": 4,
+      "y": 64,
+      "z": 5,
+      "isMovable": 0,
+      "Items": [
+        {
+          "Name": "minecraft:gold_ingot",
+          "Damage": 0,
+          "Count": 1,
+          "Slot": 0
+        }
+      ]
+    },
+    "block entity Banner": {
+      "id": "Banner",
+      "x": 10,
+      "y": 100,
+      "z": 10,
+      "isMovable": 0,
+      "Base": 1,
+      "Patterns": [
+        {
+          "Color": 15,
+          "Pattern": "ts"
+        }
+      ]
+    },
+    "block entity Lectern": {
+      "id": "Lectern",
+      "x": 12,
+      "y": 100,
+      "z": 10,
+      "isMovable": 0,
+      "page": 0,
+      "hasBook": 1,
+      "book": {
+        "Name": "minecraft:written_book",
+        "Damage": 0,
+        "Count": 1,
+        "tag": {
+          "title": "Spike",
+          "author": "B1139",
+          "pages": [
+            {
+              "photoname": "",
+              "text": "Page one"
+            }
+          ]
+        }
+      },
+      "totalPages": 1
+    },
+    "block entity MobSpawner": {
+      "id": "MobSpawner",
+      "x": 14,
+      "y": 100,
+      "z": 10,
+      "isMovable": 0,
+      "Delay": 20,
+      "SpawnRange": 4,
+      "MaxSpawnDelay": 800,
+      "MinSpawnDelay": 200,
+      "SpawnCount": 4,
+      "RequiredPlayerRange": 16,
+      "MaxNearbyEntities": 6,
+      "EntityIdentifier": "minecraft:zombie"
+    },
+    "block entity Barrel": {
+      "id": "Barrel",
+      "x": 4,
+      "y": 100,
+      "z": 10,
+      "isMovable": 0,
+      "Items": [
+        {
+          "Name": "minecraft:bread",
+          "Damage": 0,
+          "Count": 5,
+          "Slot": 1
+        }
+      ]
+    },
+    "block entity ShulkerBox": {
+      "id": "ShulkerBox",
+      "x": 6,
+      "y": 100,
+      "z": 10,
+      "isMovable": 0,
+      "Items": [
+        {
+          "Name": "minecraft:iron_ingot",
+          "Damage": 0,
+          "Count": 9,
+          "Slot": 0
+        }
+      ],
+      "facing": 1
+    },
+    "block entity Sign": {
+      "id": "Sign",
+      "x": 8,
+      "y": 100,
+      "z": 10,
+      "isMovable": 0,
+      "Text": "Front one\nB1139\n\n\n",
+      "IgnoreLighting": 0,
+      "TextIgnoreLegacyBugResolved": 1,
+      "SignTextColor": -16777216
+    },
+    "block entity ItemFrame": {
+      "id": "ItemFrame",
+      "x": 10,
+      "y": 100,
+      "z": 20,
+      "isMovable": 0,
+      "Item": {
+        "Name": "minecraft:compass",
+        "Damage": 0,
+        "Count": 1
+      },
+      "ItemRotation": 0
+    },
+    "block entity CommandBlock": {
+      "id": "CommandBlock",
+      "x": 16,
+      "y": 100,
+      "z": 10,
+      "isMovable": 0,
+      "Command": "say spike",
+      "auto": 0,
+      "TrackOutput": 1
+    },
+    "block entity Beehive": {
+      "id": "Beehive",
+      "x": 18,
+      "y": 100,
+      "z": 10,
+      "isMovable": 0
+    },
+    "block entity Furnace": {
+      "id": "Furnace",
+      "x": 22,
+      "y": 100,
+      "z": 10,
+      "isMovable": 0,
+      "Items": [],
+      "BurnTime": 0,
+      "CookTime": 0,
+      "BurnDuration": 0
+    },
+    "entity minecraft:painting": {
+      "identifier": "minecraft:painting",
+      "Pos": [
+        14.5,
+        100.5,
+        20.96875
+      ],
+      "Motion": [
+        0,
+        0,
+        0
+      ],
+      "Rotation": [
+        180,
+        0
+      ],
+      "Motive": "Kebab",
+      "Direction": 2,
+      "UniqueID": "-4294967296L"
+    },
+    "digp": {
+      "records": 249,
+      "withEntities": [
+        {
+          "kind": "actorDigest",
+          "x": 0,
+          "z": 1,
+          "dimension": 0,
+          "ids": [
+            "0000000100000000"
+          ]
+        }
+      ]
+    },
+    "key portals": {
+      "data": {
+        "PortalRecords": [
+          {
+            "DimId": 0,
+            "Span": 2,
+            "TpX": 21,
+            "TpY": 101,
+            "TpZ": 26,
+            "Xa": 1,
+            "Za": 0
+          }
+        ]
+      }
+    },
+    "block entity SculkSensor": {
+      "id": "SculkSensor",
+      "x": -54,
+      "y": -51,
+      "z": 77,
+      "isMovable": 0,
+      "VibrationListener": {
+        "selector": {}
+      }
+    }
+  }
+}

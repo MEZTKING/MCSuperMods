@@ -1,0 +1,26 @@
+{
+ "reader (leveldb + bedrock + own NBT)": {
+  "minifiedBytes": 16872,
+  "gzipBytes": 6691
+ },
+ "leveldb.ts alone": {
+  "minifiedBytes": 8984,
+  "gzipBytes": 3537
+ },
+ "own NBT reader alone": {
+  "minifiedBytes": 1892,
+  "gzipBytes": 927
+ },
+ "own NBT reader and writer": {
+  "minifiedBytes": 3068,
+  "gzipBytes": 1276
+ },
+ "bedrock.ts without leveldb": {
+  "minifiedBytes": 7868,
+  "gzipBytes": 3396
+ },
+ ".mcstructure reader and writer (with NBT)": {
+  "minifiedBytes": 5460,
+  "gzipBytes": 2256
+ }
+}

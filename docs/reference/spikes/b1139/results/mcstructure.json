@@ -1,0 +1,73 @@
+{
+  "file": "spike-box.mcstructure",
+  "origin": [
+    0,
+    99,
+    0
+  ],
+  "size": [
+    24,
+    6,
+    28
+  ],
+  "positions": 4032,
+  "variants": {
+    "version 1": {
+      "bytes": 37390,
+      "formatVersion": 1,
+      "positionsSameAsTheWorld": 4032,
+      "secondLayerBlocks": 2,
+      "paletteEntries": 36,
+      "blockEntities": 12,
+      "entities": 1
+    },
+    "version 2": {
+      "bytes": 37388,
+      "formatVersion": 2,
+      "positionsSameAsTheWorld": 4032,
+      "secondLayerBlocks": 2,
+      "paletteEntries": 36,
+      "blockEntities": 12,
+      "entities": 1
+    },
+    "version 2, compressed": {
+      "bytes": 2106,
+      "formatVersion": 2,
+      "positionsSameAsTheWorld": 4032,
+      "secondLayerBlocks": 2,
+      "paletteEntries": 36,
+      "blockEntities": 12,
+      "entities": 1
+    }
+  },
+  "blockEntities": [
+    "374: Chest",
+    "710: Barrel",
+    "1046: ShulkerBox",
+    "1382: Sign",
+    "1718: Banner",
+    "1728: ItemFrame",
+    "2054: Lectern",
+    "2390: MobSpawner",
+    "2726: CommandBlock",
+    "3062: Beehive",
+    "3398: DecoratedPot",
+    "3734: Furnace"
+  ],
+  "entities": [
+    "minecraft:painting"
+  ],
+  "deepslateReadsVersion1": true,
+  "paletteSample": [
+    "minecraft:smooth_stone",
+    "minecraft:air",
+    "minecraft:water[liquid_depth=7]",
+    "minecraft:coal_block",
+    "minecraft:gold_block",
+    "minecraft:water[liquid_depth=6]",
+    "minecraft:iron_block",
+    "minecraft:water[liquid_depth=5]",
+    "minecraft:chest[minecraft:cardinal_direction=\"south\"]",
+    "minecraft:water[liquid_depth=4]"
+  ]
+}

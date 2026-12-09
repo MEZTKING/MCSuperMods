@@ -1,0 +1,7 @@
+{"mode":"scan","world":"bedrock-1_26_60","dbBytesOnDisk":973436,"milliseconds":91,"maxRssMegabytes":95,"keys":6706,"keyAndValueBytes":8891152,"tables":1,"blocksRead":55,"checksumsVerified":0}
+{"mode":"census","world":"bedrock-1_26_60","dbBytesOnDisk":973436,"milliseconds":385,"maxRssMegabytes":95,"keys":6706,"chunks":{"0":121,"1":64,"2":64},"blockNames":{"0":102,"1":22,"2":7}}
+{"mode":"box","world":"bedrock-1_26_60","dbBytesOnDisk":973436,"milliseconds":144,"maxRssMegabytes":90,"positions":884736,"notAir":313409,"blocksRead":7,"cacheHits":210}
+{"mode":"scan","world":"big","dbBytesOnDisk":153347165,"milliseconds":8397,"maxRssMegabytes":157,"keys":818775,"keyAndValueBytes":1326867075,"tables":73,"blocksRead":8061,"checksumsVerified":0}
+{"mode":"checked","world":"big","dbBytesOnDisk":153347165,"milliseconds":8718,"maxRssMegabytes":157,"keys":818775,"keyAndValueBytes":1326867075,"tables":73,"blocksRead":8061,"checksumsVerified":8061}
+{"mode":"census","world":"big","dbBytesOnDisk":153347165,"milliseconds":39481,"maxRssMegabytes":186,"keys":818775,"chunks":{"0":27225},"blockNames":{"0":102}}
+{"mode":"box","world":"big","dbBytesOnDisk":153347165,"milliseconds":130,"maxRssMegabytes":95,"positions":884736,"notAir":313409,"blocksRead":9,"cacheHits":209}

@@ -17892,3 +17892,18 @@ Next:
   - the Bukkit-style server folders;
   - removing the forceload in the last tick.
 - Deviation: this entry is the one file outside `docs/reference/spikes/b1112/`.
+## 2026-12-09 — executor — b1139 reading Bedrock in MSM spike
+
+**What**
+- B1139 (wave V0 of `docs/PLAN-world-converter.md`): answered WQ9, WQ10, WQ13, WQ14 and WQ16 of ADR 0146 in `docs/reference/spikes/b1139/` with throwaway code: a read-only LevelDB reader in TypeScript (manifest, tables, logs, raw deflate and zlib blocks, checksums), a little-endian NBT reader and writer, the Bedrock key classifier, sub-chunk (versions 1, 8, 9), Data3D, Data2D, block entity and actor decoders, `.mcworld` packing and reading, a `.mcstructure` writer and reader, and the every-state world for D7's table. Worlds: a Java 26.3 world made by the server in a scratch folder, converted by Chunker 1.21.0 to Bedrock 1.26.60, 1.21.130, 1.18.30, 1.17.0 and 1.12.0; nothing of them kept but the measured results.
+- Numbers: the reader against the Java LevelDB library on four played-in databases (tables on levels 0 to 2, a log with writes): every live key right, deleted keys absent, every checksum verified; 18 of 18 marker blocks and 99.96 % of 12,681,216 positions the same name as the Java world (the rest true renames); reader 16,872 bytes minified (6,691 gzip); a 153 MB database of 27,225 chunks scanned in 8.4 s and counted in 39.5 s at 186 MB; the every-state world: 35,723 of 35,723 Java states placed and read back as 30,157 Bedrock states, 73.2 % identical after the way back, the same table on a second run; 62 of 67 biomes with a Bedrock id of their own.
+
+**Decisions**
+- WQ9: a small NBT reader of our own, not deepslate: deepslate 0.27.3 reads little-endian NBT but swaps the two halves of every long (seed 1139 read as 4891967750144).
+- WQ10: go; the design for B1141 is in the README (manifest-driven, a merged scan for counts, cached point reads for boxes, heights computed and never read, both actor storages, text keys classified before chunk keys).
+- WQ16: the Java to Bedrock table can be measured as D7 says; the inverse needs Chunker's way back as a second table and a hand-written list of the kinds whose choice is in the block entity (banners, beds, chests, heads, pots). The table is 3.9 MB plain and about 204 KB deflated a target: over the batch's +400 KB for two targets, left for the orchestrator (the spike recommends 26.3 deflated and 26.4 as differences).
+- Chunker was built from its tag 1.21.0 with plain javac, because its release download was not reachable from the session; the pinned jar and its hash stay B1138's. No Gradle was run. No world written by the Bedrock game was read: what only the game writes (players, maps, zero-bit palettes, the Windows folders, importing a `.mcworld` or `.mcstructure`) is from public documentation and marked "(verify at implementation)".
+
+**Next**
+- The orchestrator folds the answers into ADR 0146 D4, D5 and D7 and the briefs B1140, B1141, B1143, B1144, B1145 and B1147 ("What this changes in each brief" in the README), and decides the table's storage before B1143.
+- Chunker 1.21.0's newest Bedrock is 1.26.60 and its newest Java 26.3 (the ADR's context says 1.26.70 and 26.4): for B1138's report to confirm.

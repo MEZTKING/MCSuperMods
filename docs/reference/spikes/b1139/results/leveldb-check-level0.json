@@ -1,0 +1,207 @@
+{
+ "db": "exercise-level0/db",
+ "plain": {
+  "verifyChecksums": false,
+  "cacheBlocks": 0,
+  "truthKeys": 7008,
+  "scanned": 7008,
+  "scanRight": 7008,
+  "scanMissing": 0,
+  "inOrder": true,
+  "getRight": 7008,
+  "deletedKeysChecked": 10,
+  "deletedAbsent": 10,
+  "scanMilliseconds": 187,
+  "getMilliseconds": 14386,
+  "stats": {
+   "manifest": "MANIFEST-000057",
+   "comparator": "leveldb.BytewiseComparator",
+   "logNumber": 59,
+   "lastSequence": 9631,
+   "tables": [
+    {
+     "level": 0,
+     "number": 52,
+     "size": 156175
+    },
+    {
+     "level": 0,
+     "number": 55,
+     "size": 890
+    },
+    {
+     "level": 0,
+     "number": 58,
+     "size": 884
+    },
+    {
+     "level": 1,
+     "number": 49,
+     "size": 2172887
+    },
+    {
+     "level": 1,
+     "number": 50,
+     "size": 787833
+    },
+    {
+     "level": 2,
+     "number": 5,
+     "size": 973323
+    }
+   ],
+   "logs": [
+    {
+     "name": "000059.log",
+     "bytes": 1659,
+     "batches": 40,
+     "records": 40
+    }
+   ],
+   "ignoredFiles": [],
+   "blocksByCompression": {
+    "0": 7116,
+    "4": 24843
+   },
+   "blocksRead": 31959,
+   "checksumsVerified": 0,
+   "cacheHits": 0
+  }
+ },
+ "checked": {
+  "verifyChecksums": true,
+  "cacheBlocks": 0,
+  "truthKeys": 7008,
+  "scanned": 7008,
+  "scanRight": 7008,
+  "scanMissing": 0,
+  "inOrder": true,
+  "getRight": 7008,
+  "deletedKeysChecked": 10,
+  "deletedAbsent": 10,
+  "scanMilliseconds": 134,
+  "getMilliseconds": 18054,
+  "stats": {
+   "manifest": "MANIFEST-000057",
+   "comparator": "leveldb.BytewiseComparator",
+   "logNumber": 59,
+   "lastSequence": 9631,
+   "tables": [
+    {
+     "level": 0,
+     "number": 52,
+     "size": 156175
+    },
+    {
+     "level": 0,
+     "number": 55,
+     "size": 890
+    },
+    {
+     "level": 0,
+     "number": 58,
+     "size": 884
+    },
+    {
+     "level": 1,
+     "number": 49,
+     "size": 2172887
+    },
+    {
+     "level": 1,
+     "number": 50,
+     "size": 787833
+    },
+    {
+     "level": 2,
+     "number": 5,
+     "size": 973323
+    }
+   ],
+   "logs": [
+    {
+     "name": "000059.log",
+     "bytes": 1659,
+     "batches": 40,
+     "records": 40
+    }
+   ],
+   "ignoredFiles": [],
+   "blocksByCompression": {
+    "0": 7116,
+    "4": 24843
+   },
+   "blocksRead": 31959,
+   "checksumsVerified": 31999,
+   "cacheHits": 0
+  }
+ },
+ "cached": {
+  "verifyChecksums": false,
+  "cacheBlocks": 16,
+  "truthKeys": 7008,
+  "scanned": 7008,
+  "scanRight": 7008,
+  "scanMissing": 0,
+  "inOrder": true,
+  "getRight": 7008,
+  "deletedKeysChecked": 10,
+  "deletedAbsent": 10,
+  "scanMilliseconds": 128,
+  "getMilliseconds": 1553,
+  "stats": {
+   "manifest": "MANIFEST-000057",
+   "comparator": "leveldb.BytewiseComparator",
+   "logNumber": 59,
+   "lastSequence": 9631,
+   "tables": [
+    {
+     "level": 0,
+     "number": 52,
+     "size": 156175
+    },
+    {
+     "level": 0,
+     "number": 55,
+     "size": 890
+    },
+    {
+     "level": 0,
+     "number": 58,
+     "size": 884
+    },
+    {
+     "level": 1,
+     "number": 49,
+     "size": 2172887
+    },
+    {
+     "level": 1,
+     "number": 50,
+     "size": 787833
+    },
+    {
+     "level": 2,
+     "number": 5,
+     "size": 973323
+    }
+   ],
+   "logs": [
+    {
+     "name": "000059.log",
+     "bytes": 1659,
+     "batches": 40,
+     "records": 40
+    }
+   ],
+   "ignoredFiles": [],
+   "blocksByCompression": {
+    "0": 16,
+    "4": 165
+   },
+   "blocksRead": 181,
+   "checksumsVerified": 0,
+   "cacheHits": 31778
+  }
+ }
+}
