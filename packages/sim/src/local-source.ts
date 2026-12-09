@@ -801,6 +801,10 @@ export class LocalWorldSource implements WorldSource {
             },
           }),
     });
+    // B1166: held and worn items fire through the trigger engine; key binds and vehicles reach scripts.
+    this.held.connect({ triggers: this.triggers, feet: () => this.player.position, log: this.log });
+    this.controls.keys.sendScriptEvents((name, payload) => this.scriptEvent(name, payload));
+    this.vehicles.sendScriptEvents((name, payload) => this.scriptEvent(name, payload));
     this.parity2 = new Types2Area(this.files, this.target, {
       world: this.world,
       catalogue: () => this.blockCatalogue,
@@ -2316,6 +2320,7 @@ export class LocalWorldSource implements WorldSource {
   /** Stops listening to the world; the source should not be used afterwards. */
   dispose(): void {
     this.unsubscribeWorld();
+    this.triggers.dispose();
     this.commandBlocksNow.dispose();
     this.scripts?.dispose();
     this.listeners.clear();

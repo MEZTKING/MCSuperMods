@@ -124,6 +124,7 @@ import {
   isDoubleTap,
   MOUSE_DEGREES_PER_PIXEL,
   MOVEMENT_CODES,
+  SWAP_HANDS_CODE,
   TRYIT_KEYS,
   type TryItCommand,
   turnLook,
@@ -866,6 +867,15 @@ export default function TryItView(props: TryItViewProps) {
         }
       }
       held.current.add(event.code);
+      return;
+    }
+    if (event.code === SWAP_HANDS_CODE && own === null && area !== null) {
+      // F swaps the main hand and the off hand, as in the game (B1166).
+      event.preventDefault();
+      if (!event.repeat) {
+        area.source.held.swapHands();
+        rerender();
+      }
       return;
     }
     const command = commandForKey(event.code);
@@ -1642,7 +1652,7 @@ export default function TryItView(props: TryItViewProps) {
                 </div>
               </div>
             )}
-            {area !== null && <WornSlots area={area} onChanged={rerender} />}
+            {area !== null && <WornSlots area={area} onChanged={rerender} held={held1} />}
             <ol
               aria-label="Hotbar"
               data-testid="tryit-hotbar"
