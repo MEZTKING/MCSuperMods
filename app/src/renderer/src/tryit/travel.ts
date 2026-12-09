@@ -105,13 +105,22 @@ const sameSource = (a: TerrainSource, b: TerrainSource): boolean =>
 
 const VANILLA_PRESET = 'minecraft:normal';
 
+/**
+ * Vanilla's dimension types without sky light (`has_skylight` false), read by name when the jar's
+ * files are not there (B1181); the jar's own type wins when it is.
+ */
+const NO_SKYLIGHT_TYPES: ReadonlySet<string> = new Set([
+  'minecraft:the_nether',
+  'minecraft:the_end',
+]);
+
 /** One area's travel: the host, the area kept and the bar's state. */
 class AreaTravel {
   private statusNow: TravelBarState['status'] = 'idle';
   private lineNow: string | null = null;
   private kept: KeptArea | null = null;
   private vanilla: VanillaLookup | null;
-  private seen: { kind: GroundKind; window: unknown } | null = null;
+  private seen: { kind: GroundKind; window: unknown; dimension: string | null } | null = null;
   private stateNow: TravelBarState | null = null;
   private readonly listeners = new Set<() => void>();
   private readonly stops: (() => void)[] = [];
@@ -125,7 +134,12 @@ class AreaTravel {
     this.attach();
     this.stops.push(area.source.onTravel((request) => void this.go(request)));
     this.stops.push(area.subscribe(() => this.groundChanged()));
-    this.stops.push(area.source.travel.onChange(() => this.changed()));
+    this.stops.push(
+      area.source.travel.onChange(() => {
+        this.tellSkylight();
+        this.changed();
+      }),
+    );
     this.groundChanged();
     if (options.vanilla === undefined) this.readVanilla();
   }
@@ -199,6 +213,7 @@ class AreaTravel {
           if (answer.status !== 'ready') return;
           this.vanilla = answer.lookup;
           this.attach();
+          this.tellSkylight();
         },
         () => {
           // Without the jar's files the project's own tags and scales are used.
@@ -306,23 +321,66 @@ class AreaTravel {
     return typeof scale === 'number' && scale > 0 ? scale : undefined;
   }
 
+  /**
+   * Whether a dimension has sky light (B1181): its dimension type's `has_skylight`, from the
+   * project's files or the jar's; without them, vanilla's own types by name (the Nether's and the
+   * End's have none). True when nothing says.
+   */
+  skylightOf(dimension: string): boolean {
+    const id = namespacedId(dimension);
+    const where = this.destination(id);
+    const json =
+      typeof where === 'string'
+        ? undefined
+        : 'preset' in where
+          ? this.presetDimension(where.preset, id)
+          : this.projectJson(this.area.target.folders.data.dimension, id);
+    // A dimension nobody describes (vanilla's without the jar) is taken to use its own-named type.
+    let type: unknown = isObject(json) ? json.type : id;
+    let typeId: string | null = null;
+    if (typeof type === 'string') {
+      typeId = namespacedId(type);
+      const folder = this.area.target.folders.data.dimension_type;
+      type = this.projectJson(folder, typeId) ?? this.vanilla?.(folder, typeId);
+    }
+    if (isObject(type)) return type.has_skylight !== false;
+    return typeId === null || !NO_SKYLIGHT_TYPES.has(typeId);
+  }
+
+  /** Tells the area whether the dimension it is a window of now has sky light (B1181). */
+  private tellSkylight(): void {
+    this.area.setGroundSkylight(this.skylightOf(this.area.source.travel.dimension));
+  }
+
   /** After a ground the user chose: which dimension the area is a window of, and its corner. */
   private groundChanged(): void {
     const { area } = this;
     const window = area.generatedWindow;
     if (this.statusNow !== 'idle') return;
-    if (this.seen !== null && this.seen.kind === area.ground && this.seen.window === window) return;
-    this.seen = { kind: area.ground, window };
+    const dimension = area.groundDimension;
+    if (
+      this.seen !== null &&
+      this.seen.kind === area.ground &&
+      this.seen.window === window &&
+      this.seen.dimension === dimension
+    ) {
+      return;
+    }
+    this.seen = { kind: area.ground, window, dimension };
     const controller = area.generated;
     area.source.travel.setPlace(
-      controller === null ? 'minecraft:overworld' : controller.spec.source.dimension,
+      controller !== null ? controller.spec.source.dimension : (dimension ?? 'minecraft:overworld'),
       window === null ? NO_CORNER : { x: window.x0, y: window.y0, z: window.z0 },
     );
   }
 
   /** Remembers the ground now as the one travel put in, so it is not taken for the user's. */
   private markSeen(): void {
-    this.seen = { kind: this.area.ground, window: this.area.generatedWindow };
+    this.seen = {
+      kind: this.area.ground,
+      window: this.area.generatedWindow,
+      dimension: this.area.groundDimension,
+    };
   }
 
   /** The window's corner now. */
@@ -456,7 +514,14 @@ class AreaTravel {
     this.set('back', `Going back to ${words}…`);
     try {
       if (kept.generated === null) {
-        area.loadGround(kept.kind, kept.blocks.ground, kept.description);
+        area.loadGround(
+          kept.kind,
+          kept.blocks.ground,
+          kept.description,
+          [],
+          undefined,
+          kept.kind === 'world' ? kept.dimension : undefined,
+        );
       } else {
         const { corner, ground } = kept.blocks;
         await this.makeLand(

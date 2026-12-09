@@ -19702,3 +19702,20 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Next**
 - `tryit-path` fails at its step 9 since B1174 kept the look after a Studio: the three ArrowDown presses at about line 421 should go (checked green on a copy).
 - Files not mine: the light engine takes no sky light from a ground's dimension (a From my world Nether area reads sky 15); hotbar.ts lists a portal igniter only when it has held or worn events; WornSlots overlaps the hotbar at the e2e window size.
+
+## 2026-12-09 — executor — b1181 Try it's loose ends found by the e2e
+
+**What**
+- Sky light follows the ground's dimension: `TryItArea.loadGround` takes the save's dimension (From my world; `groundDimension`), the travel follower (`travel.ts`) sets the travel's place from it and, after every ground and travel, tells the area the dimension type's `has_skylight` (`skylightOf`: the project's files, then the jar's, then vanilla's the_nether and the_end by name). The area weighs that with a chosen Sky (`setGroundSkylight`, `setChosenSkylight`), and `render/light.ts` says a chosen Sky through the area (`LightSource.chooseSkylight`), so neither gives back what the other took. A save's Nether reads "0 from the sky".
+- The picker lists a project item named as a portal block's igniter (`hotbar.ts` `portalIgniterThings`); the e2e's Sky Key lost its hum.
+- The worn slots stand in one column above the hotbar (`tryit-hand-row`, classes already in use), so they never overlap at any width; the e2e clicks **Wear**.
+- The e2e's light step reads the block light before the lamp (a burning furnace is lit since B1179) and checks the lamp's above it; the sky readout is checked in the Nether, in the flat dimension and back.
+- `app/CLAUDE.md`: B1159's `main/drawing.ts` line folded into the `src/main/` entry; five short lines folded to bring the file to 55 lines.
+- Unit tests in `app/test/components/tryit/loose-ends.test.tsx`; guide `try-it.md` four lines.
+
+**Decisions**
+- Vanilla's sky-less types are named in `travel.ts` only as the fallback without the jar (not a version fact: the jar's own type wins).
+
+**Next**
+- The player's chips (`Chips.tsx`, `bottom-16`) can sit over the worn row while it shows; they take no clicks.
+- A From my world ground's corner is still (0, 0, 0) for portal travel's scaled position.

@@ -446,6 +446,12 @@ export class TryItArea {
   private versionCount = 0;
   private readonly stop: () => void;
   private groundText = 'Grid';
+  /** The dimension a save's ground was read from (B1181); `null` for the other grounds. */
+  private groundDimensionNow: string | null = null;
+  /** Whether the ground's dimension has sky light (B1181: the travel follower says). */
+  private groundSkylightNow = true;
+  /** Whether the Sky chosen in the view leaves sky light (B1181: the canvas says). */
+  private chosenSkylightNow = true;
   private readonly scripts: TryItScripts | undefined;
   /** The lowered scripts last loaded (ids and sources), so an edit elsewhere reloads nothing. */
   private scriptKey = '';
@@ -770,6 +776,39 @@ export class TryItArea {
     return this.source.ground;
   }
 
+  /**
+   * The dimension a save's ground was read from (From my world, B1181), for the travel follower;
+   * `null` for every other ground (a generated ground's is its land's).
+   */
+  get groundDimension(): string | null {
+    return this.groundDimensionNow;
+  }
+
+  /** Whether the ground's dimension has sky light, as the travel follower last said (B1181). */
+  get groundSkylight(): boolean {
+    return this.groundSkylightNow;
+  }
+
+  /**
+   * The ground's dimension type's `has_skylight` (B1181): the travel follower says it after a
+   * ground and after each travel. The light engine has sky light only when both the ground and a
+   * chosen Sky ({@link setChosenSkylight}) have it, so neither undoes the other.
+   */
+  setGroundSkylight(skylight: boolean): void {
+    this.groundSkylightNow = skylight;
+    this.tellSkylight();
+  }
+
+  /** Whether the Sky chosen in the view leaves sky light (the canvas, each frame; B1181). */
+  setChosenSkylight(skylight: boolean): void {
+    this.chosenSkylightNow = skylight;
+    this.tellSkylight();
+  }
+
+  private tellSkylight(): void {
+    this.source.light.setSkylight?.(this.groundSkylightNow && this.chosenSkylightNow);
+  }
+
   /** The side panel's words for the current ground (`grounds.ts` `describeGround`). */
   get groundDescription(): string {
     return this.groundText;
@@ -792,8 +831,10 @@ export class TryItArea {
     description: string,
     lines: readonly string[] = [],
     extras?: GroundExtras,
+    dimension?: string,
   ): GroundLoadResult {
     if (kind !== 'generated') this.stopGenerated();
+    this.groundDimensionNow = dimension ?? null;
     this.loadingGround = true;
     let result: GroundLoadResult;
     try {

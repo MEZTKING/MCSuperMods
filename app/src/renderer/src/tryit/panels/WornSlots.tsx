@@ -1,5 +1,6 @@
 /**
- * The off hand and the four armour slots beside the hotbar (B1166, ADR 0147 D6). They show what
+ * The off hand and the four armour slots above the hotbar (B1166, ADR 0147 D6; the view stands
+ * them in one column with it, so they never overlap, B1181). They show what
  * `LocalWorldSource.held` keeps: `F` swaps the hands, **Wear** (or the use key on an armour item)
  * puts the held item into its own slot only, and a click on a slot empties it. Held and worn
  * items then run their `msm:while_held` and `msm:while_worn` as in the game, every interval. The
@@ -53,7 +54,7 @@ export function WornSlots({ area, onChanged, held }: WornSlotsProps) {
   };
   return (
     <div
-      className="absolute bottom-2 left-2 z-10 flex items-end gap-1 rounded bg-panel/90 p-1"
+      className="flex items-end gap-1 rounded bg-panel/90 p-1"
       data-testid="tryit-worn-slots"
       data-version={items.version}
     >

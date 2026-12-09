@@ -159,7 +159,8 @@ export function eggTexture(
 /**
  * The project's things: its blocks in id order, then its spawn eggs, then what its vanilla block
  * rules and block transformers are tried with ({@link ruleHotbarThings}), then its items that run
- * while held or worn ({@link heldWornThings}).
+ * while held or worn ({@link heldWornThings}), then its items that light a portal
+ * ({@link portalIgniterThings}, B1181).
  */
 export function projectThings(
   blocks: Pick<BlockCatalogue, 'ids' | 'get'> & Partial<Pick<BlockCatalogue, 'target'>>,
@@ -198,10 +199,44 @@ export function projectThings(
   )) {
     if (!shown.has(thing.id)) out.push(thing);
   }
-  for (const thing of heldWornThings(files, folders)) {
-    if (!shown.has(thing.id)) out.push(thing);
+  for (const thing of [...heldWornThings(files, folders), ...portalIgniterThings(files, folders)]) {
+    if (shown.has(thing.id)) continue;
+    shown.add(thing.id);
+    out.push(thing);
   }
   return out;
+}
+
+/** A project block's definition path: `msm/<ns>/block/<path>.json`. */
+const BLOCK_DEFINITION = /^msm\/([a-z0-9_.-]+)\/block\/([a-z0-9_./-]+)\.json$/;
+
+/**
+ * The project's items named as a portal block's igniter (B1181), in id order, so a portal of the
+ * project can be lit from the picker. A `#tag` igniter or one of Minecraft's items is left to the
+ * picker's other lists.
+ */
+export function portalIgniterThings(files: SimFiles, folders: ResourceFolders): TryItThing[] {
+  const ids = new Set<string>();
+  for (const path of files.keys()) {
+    if (!BLOCK_DEFINITION.test(path)) continue;
+    const definition = readJsonFile(files, path);
+    if (!isRecord(definition) || definition.type !== 'portal') continue;
+    const igniter = definition.igniter;
+    if (typeof igniter !== 'string' || igniter === '' || igniter.startsWith('#')) continue;
+    const id = igniter.includes(':') ? igniter : `minecraft:${igniter}`;
+    const { namespace, path: itemPath } = split(id);
+    if (!files.has(`msm/${namespace}/item/${itemPath}.json`)) continue;
+    ids.add(id);
+  }
+  return [...ids].sort().map((id) => {
+    const texture = blockTexture(files, folders, id);
+    return {
+      id,
+      name: itemName(files, id),
+      kind: 'item' as const,
+      ...(texture === undefined ? {} : { texture }),
+    };
+  });
 }
 
 /** A project item's definition path: `msm/<ns>/item/<path>.json`. */

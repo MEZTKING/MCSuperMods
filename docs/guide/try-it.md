@@ -115,7 +115,7 @@ A mob has the health its definition gives it. A hit deals the damage of what you
 
 ## Light and night
 
-The **Light and night** switch in the side panel ("Draws light from lamps and the sky, and night by the area's clock") draws the area lit as the game lights it: light spreads from lamps, torches and your glowing blocks, dropping by one a block, and sky light comes down from the open sky. Under it the panel says how much light reaches the spot you point at: "Light here: 12 from blocks, 15 from the sky". Night darkens the area by its clock, and a dimension type chosen as **Sky** brings its own ambient light and fixed time. Particles are dimmed by the light around them, and a fixed time of day is drawn at that time. Light blocks, stairs and furnaces keep the state a command gives them: a light block shines at its own level, stairs stop light at their full side, and a furnace shows lit while it burns. Turn the switch off for the plain look.
+The **Light and night** switch in the side panel ("Draws light from lamps and the sky, and night by the area's clock") draws the area lit as the game lights it: light spreads from lamps, torches and your glowing blocks, dropping by one a block, and sky light comes down from the open sky. Under it the panel says how much light reaches the spot you point at: "Light here: 12 from blocks, 15 from the sky". Night darkens the area by its clock, and a dimension type chosen as **Sky** brings its own ambient light and fixed time. A dimension without sky light, such as the Nether or the End of one of your worlds, has none: "0 from the sky". Particles are dimmed by the light around them, and a fixed time of day is drawn at that time. Light blocks, stairs and furnaces keep the state a command gives them: a light block shines at its own level, stairs stop light at their full side, and a furnace shows lit while it burns. Turn the switch off for the plain look.
 
 The light levels are the game's; how bright a level looks is about right. Smooth light is MCSuperMods' own average, and faces are not shaded.
 
@@ -168,7 +168,7 @@ The area is 48 by 48 around the centre and 32 high, from 8 blocks below the grou
 
 ## Portals
 
-A portal frame of your own lights as the game lights it: use the igniter on the frame, or let a rule light it. When the frame is whole and a size the portal allows, its inside fills with the portal block ("You lit Sky Portal (2 by 3)."); otherwise it says why ("Sky Portal did not light: the inside is lower than 3 blocks.").
+A portal frame of your own lights as the game lights it: use the igniter on the frame (an item of yours that lights a portal is in **Choose…**), or let a rule light it. When the frame is whole and a size the portal allows, its inside fills with the portal block ("You lit Sky Portal (2 by 3)."); otherwise it says why ("Sky Portal did not light: the inside is lower than 3 blocks.").
 
 Stand in a lit portal for its travel time (the panel counts it, for example "In Sky Portal: 30 of 81 ticks. In creative it is at once.") and it takes you to its dimension. A portal takes you after 81 ticks standing in it, as in the game. The area becomes a window of that dimension's land, made as [My world generation](#my-world-generation) makes it, with an exit portal or you on the surface as the portal says. A bar across the top says "You are in Sky Realm (a window of it)." with **Back**, which takes you to the area you left, as you left it. One area is kept to come back to. A Nether portal of obsidian takes you to Minecraft's Nether the same way, with your Minecraft folder set up.
 
@@ -182,8 +182,8 @@ Animated pictures play by their `.mcmeta` (frame time, frame order and blending 
 
 ## Held items, the off hand and armour slots
 
-- **The off hand.** F swaps the main hand and the off hand ("You swapped hands: Ruby Purse in the off hand"). The off hand shows beside the hotbar ("Off hand: empty (F swaps)").
-- **Armour.** Four slots beside the hotbar, **Head**, **Chest**, **Legs** and **Feet**, hold what you wear. **Wear** on an armour item, or the use key (C) pointed at nothing, puts it on ("You put on Ruby Crown (head)."); click a slot to take it off.
+- **The off hand.** F swaps the main hand and the off hand ("You swapped hands: Ruby Purse in the off hand"). The off hand shows above the hotbar ("Off hand: empty (F swaps)").
+- **Armour.** Four slots above the hotbar, **Head**, **Chest**, **Legs** and **Feet**, hold what you wear. **Wear** on an armour item, or the use key (C) pointed at nothing, puts it on ("You put on Ruby Crown (head)."); click a slot to take it off.
 - **While held** and **While worn** events run every interval, by the area's clock: "You held Ruby Purse in your off hand (every 0.5 seconds), so its event … ran." and "You wore Ruby Crown (every 0.5 seconds), so its event "…" ran."
 - Your keys and vehicles reach your scripts: `key.pressed`, `key.released` and the vehicle events fire in the sandbox.
 

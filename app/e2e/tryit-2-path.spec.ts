@@ -15,20 +15,17 @@
  * 2. Walking through the poppy and onto the slab, read from the position (real shapes, D2).
  * 3. The furnace has smelted the raw iron by the project's recipe; its working screen (no
  *    Mock-up label) shows the Ruby (D3).
- * 4. The lamp placed in front: "Light here" counts its block light; the **Light and night**
- *    switch turns the drawing off and on; broken, its light goes (D7).
+ * 4. The Nether has no sky light; the lamp placed in front: "Light here" counts its block light
+ *    above the lit furnace's; the **Light and night** switch turns the drawing off and on; broken,
+ *    its light goes (D7).
  * 5. **Sounds**: without the Minecraft folder they stay captions, and the panel says so (D8).
  * 6. The Glow Golem hatched and hit twice with the hand: hurt, then dead, its drops listed, and
  *    gone 20 ticks after (D4, A6).
  * 7. The portal's frame built with the chat box, lit with its key, stood in (the wait shown) and
  *    travelled through to its flat dimension; **Back** returns to the Nether (D9, A8).
- * 8. The Ruby Purse in the off hand (F) and the Ruby Crown put on with the use key: their events'
+ * 8. The Ruby Purse in the off hand (F) and the Ruby Crown put on with **Wear**: their events'
  *    lines (D6, A11).
  * 9. The Maple Sapling grown into a tree with **Grow** (D12).
- *
- * Three findings are worked around here and named where they are: the Nether area reads sky light
- * 15 (the light engine hears a Sky choice, not the ground's dimension); the picker lists a
- * portal's igniter only when it runs while held; the hotbar covers **Wear** at this window size.
  */
 
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -206,20 +203,10 @@ function makeProject(projectDir: string): void {
     kind: 'msm:block',
     meta: META,
   });
-  // The picker lists a project item only when it runs while held or worn (`hotbar.ts`
-  // `heldWornThings`), not when it is a portal's igniter: the key hums while held so it can be
-  // picked (a finding for the close; the line belongs in `hotbar.ts` `projectThings`).
+  // The key does nothing else: the picker lists it as the portal's igniter (B1181).
   writeElement(projectDir, MOD, 'item', 'sky_key', {
     data: {
-      components: {
-        'msm:while_held': { event: `${MOD}:sky_key_hum`, interval_ticks: 200 },
-      },
       creative_tab: 'minecraft:tools_and_utilities',
-      events: {
-        [`${MOD}:sky_key_hum`]: {
-          actions: [{ sound: 'minecraft:block.portal.ambient', type: 'play_sound' }],
-        },
-      },
       display_name: 'Sky Key',
       format: 1,
       model: 'minecraft:item/tripwire_hook',
@@ -600,10 +587,10 @@ test('Try it follow-ups: the Nether from my world, shapes, a furnace, light, sou
   await levelThenDown(canvas, 3);
   await expect(state).toHaveAttribute('data-pointed', /^minecraft:dirt/);
   const here = window.getByTestId('tryit-light-here');
-  // The Nether has no sky light in the game, but the area's light engine is told only by a
-  // chosen Sky (`setSkylight`), not by the ground's dimension, so the save's Nether reads sky 15
-  // here (a finding for the close; the line belongs in TryItView.tsx). Only block light is read.
-  await expect(here).toHaveAttribute('data-block', '0');
+  // The Nether's dimension type has no sky light, as in the game (B1181).
+  await expect(here).toHaveAttribute('data-sky', '0', { timeout: 10_000 });
+  // The furnace burning beside the spot is lit too (B1179), so the lamp is measured above it.
+  const furnaceLight = Number(await here.getAttribute('data-block'));
   await hold(window, LAMP);
   await canvas.focus();
   await press(canvas, 'KeyC');
@@ -611,7 +598,7 @@ test('Try it follow-ups: the Nether from my world, shapes, a furnace, light, sou
   await steps(canvas, 2);
   await expect
     .poll(async () => Number(await here.getAttribute('data-block')), { timeout: 10_000 })
-    .toBeGreaterThan(10);
+    .toBeGreaterThan(Math.max(10, furnaceLight));
   await expect(here).toContainText(/^Light here: \d+ from blocks, \d+ from the sky/);
   const lightSwitch = window.getByTestId('tryit-light');
   const lit = window.getByTestId('tryit-light-state');
@@ -626,7 +613,9 @@ test('Try it follow-ups: the Nether from my world, shapes, a furnace, light, sou
   await press(canvas, 'KeyX');
   await expect(state).toHaveAttribute('data-pointed', /^minecraft:dirt/);
   await steps(canvas, 2);
-  await expect(here).toHaveAttribute('data-block', '0', { timeout: 10_000 });
+  await expect
+    .poll(async () => Number(await here.getAttribute('data-block')), { timeout: 10_000 })
+    .toBeLessThanOrEqual(furnaceLight);
 
   // 5. Sounds: without Minecraft's sounds they stay captions, and the switch says so. ----------
   const sounds = window.getByTestId('tryit-sounds');
@@ -694,9 +683,15 @@ test('Try it follow-ups: the Nether from my world, shapes, a furnace, light, sou
   await expect(state).toHaveAttribute('data-paused', 'true');
   await expect(where).toHaveAttribute('data-dimension', `${MOD}:sky_realm`);
   await expect(where).toContainText('(a window of it).');
+  // The flat dimension's type is the Overworld's: the sky light comes back with it (B1181).
+  await expect
+    .poll(async () => Number(await here.getAttribute('data-sky')), { timeout: 10_000 })
+    .toBeGreaterThan(0);
   await window.getByTestId('tryit-travel-back').click();
   await expect(where).toBeHidden({ timeout: 60_000 });
   await expect(state).toHaveAttribute('data-ground', 'world');
+  // Back in the Nether, which has none again.
+  await expect(here).toHaveAttribute('data-sky', '0', { timeout: 10_000 });
   // Out of the portal again, backwards to where the area started.
   await canvas.focus();
   await window.keyboard.down('KeyS');
@@ -715,17 +710,10 @@ test('Try it follow-ups: the Nether from my world, shapes, a furnace, light, sou
   await expect(window.getByTestId('tryit-off-hand')).toHaveAttribute('data-thing', PURSE);
   await expect(log).toContainText('You swapped hands: Ruby Purse in the off hand');
   await hold(window, CROWN);
-  // **Wear** shows for an item that can be worn. At the test window's size the hotbar covers it
-  // (a finding for the close: `panels/WornSlots.tsx` and the hotbar share the bottom edge), so the
-  // crown goes on as the game puts armour on: the use key with nothing pointed at.
-  await expect(window.getByTestId('tryit-wear')).toHaveAttribute(
-    'title',
-    'Put Ruby Crown on (head)',
-  );
-  await canvas.focus();
-  await press(canvas, ...Array<string>(8).fill('ArrowUp'));
-  await expect(state).toHaveAttribute('data-pointed', 'nothing');
-  await press(canvas, 'KeyC');
+  // **Wear** shows for an item that can be worn, above the hotbar (B1181).
+  const wear = window.getByTestId('tryit-wear');
+  await expect(wear).toHaveAttribute('title', 'Put Ruby Crown on (head)');
+  await wear.click();
   await expect(window.getByTestId('tryit-worn-head')).toHaveAttribute('data-thing', CROWN);
   await expect(log).toContainText('You put on Ruby Crown');
   await canvas.focus();

@@ -200,6 +200,12 @@ export interface LightSource {
   timeOfDay(): number;
   /** True while the area's clock is paused: animated pictures stop with it (ADR 0147 D11). */
   paused?(): boolean;
+  /**
+   * Says whether the chosen Sky leaves sky light (B1181): the area weighs it with its ground's
+   * dimension, so a chosen Sky and a Nether ground never undo each other. Absent: the engine is
+   * told directly.
+   */
+  chooseSkylight?(skylight: boolean): void;
 }
 
 /**
@@ -215,6 +221,7 @@ export function lightSourceFor(grid: TryItGrid): LightSource | null {
     light: source.light,
     timeOfDay: () => source.traders.timeOfDay,
     paused: () => area.clock.paused,
+    chooseSkylight: (skylight) => area.setChosenSkylight(skylight),
   };
 }
 
@@ -314,7 +321,7 @@ export class LightDrawing {
   private readonly pos = { x: 0, y: 0, z: 0 };
   private look: LightLook = DAY_LOOK;
   /** The engine this drawing told there is no sky light (a chosen Sky without it), if any. */
-  private darkened: SkylightEngine | null = null;
+  private darkened: { readonly engine: LightEngine; readonly giveBack: () => void } | null = null;
   /** Meshes lit since made, for tests and measurements. */
   litMeshes = 0;
 
@@ -357,7 +364,7 @@ export class LightDrawing {
     const look = source === null ? DAY_LOOK : lightLookAt(source.timeOfDay(), input.sky);
     const key = source === null ? 'off' : `${look.darken}|${look.ambient}|${look.skylight ? 1 : 0}`;
     const engine = source?.light ?? null;
-    this.tellSkylight(input.source?.light ?? null, input.sky);
+    this.tellSkylight(input.source, input.sky);
     const newStructure = structure !== this.structure;
     this.structure = structure;
     if (key !== this.key || engine !== this.engine || newStructure) {
@@ -399,19 +406,25 @@ export class LightDrawing {
 
   /**
    * A chosen Sky whose dimension type has no sky light tells the engine (B1162's optional
-   * `setSkylight`); choosing another sky again gives back the sky light this drawing took away,
-   * and only that (a ground's own dimension keeps its say).
+   * `setSkylight`), through the area when the source can say it ({@link LightSource}
+   * `chooseSkylight`); choosing another sky again gives back the sky light this drawing took
+   * away, and only that (a ground's own dimension keeps its say, B1181).
    */
-  private tellSkylight(engine: LightEngine | null, sky: SkyLight | null): void {
-    const target = engine as SkylightEngine | null;
-    if (this.darkened !== null && (this.darkened !== target || sky?.skylight !== false)) {
-      this.darkened.setSkylight?.(true);
+  private tellSkylight(source: LightSource | null, sky: SkyLight | null): void {
+    const engine = (source?.light ?? null) as SkylightEngine | null;
+    const wants = sky?.skylight !== false;
+    if (this.darkened !== null && (this.darkened.engine !== engine || wants)) {
+      this.darkened.giveBack();
       this.darkened = null;
     }
-    if (target !== null && sky?.skylight === false && this.darkened === null) {
-      if (target.setSkylight === undefined) return;
-      target.setSkylight(false);
-      this.darkened = target;
+    if (engine === null || wants || this.darkened !== null) return;
+    const choose = source?.chooseSkylight;
+    if (choose !== undefined) {
+      choose(false);
+      this.darkened = { engine, giveBack: () => choose(true) };
+    } else if (engine.setSkylight !== undefined) {
+      engine.setSkylight(false);
+      this.darkened = { engine, giveBack: () => engine.setSkylight?.(true) };
     }
   }
 

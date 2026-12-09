@@ -1122,7 +1122,11 @@ export default function TryItView(props: TryItViewProps) {
     progress('Filling the area…');
     // Let the words show before the fill takes the thread.
     await new Promise((done) => setTimeout(done, 0));
-    area.loadGround(choice.kind, ground, describeGround(choice), lines, extras);
+    // A save's ground names its dimension: the travel follower tells the light whether it has
+    // sky light (B1181).
+    const dimension =
+      choice.kind === 'world' ? (choice.dimension ?? 'minecraft:overworld') : undefined;
+    area.loadGround(choice.kind, ground, describeGround(choice), lines, extras, dimension);
     if (choice.kind === 'quick') setLastQuick(choice.options);
     look.current = { yaw: look.current.yaw, pitch: 0 };
     wrapperRef.current?.focus({ preventScroll: true });
@@ -1717,34 +1721,41 @@ export default function TryItView(props: TryItViewProps) {
                 </div>
               </div>
             )}
-            {area !== null && <WornSlots area={area} onChanged={rerender} held={held1} />}
-            <ol
-              aria-label="Hotbar"
-              data-testid="tryit-hotbar"
-              className="absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 gap-1 rounded bg-panel/90 p-1"
+            {/* The worn slots stand in one column above the hotbar, so the two never overlap
+                at any width (B1181). */}
+            <div
+              data-testid="tryit-hand-row"
+              className="absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-1"
             >
-              {slots.map((thing, index) => (
-                <li key={`${index}-${thing?.id ?? ''}`}>
-                  <button
-                    type="button"
-                    tabIndex={-1}
-                    aria-pressed={index === selected}
-                    aria-label={`Slot ${index + 1}: ${thing?.name ?? 'empty'}`}
-                    title={thing === null ? `Slot ${index + 1}: empty` : thing.name}
-                    data-testid={`tryit-slot-${index + 1}`}
-                    data-thing={thing?.id ?? ''}
-                    className={`grid size-10 cursor-pointer place-items-center rounded border ${index === selected ? 'border-accent' : 'border-border'} bg-bg`}
-                    onMouseDown={(event) => event.stopPropagation()}
-                    onClick={() => {
-                      useTryItStore.getState().select(index);
-                      wrapperRef.current?.focus({ preventScroll: true });
-                    }}
-                  >
-                    <ThingIcon thing={thing} {...pictureProps} />
-                  </button>
-                </li>
-              ))}
-            </ol>
+              {area !== null && <WornSlots area={area} onChanged={rerender} held={held1} />}
+              <ol
+                aria-label="Hotbar"
+                data-testid="tryit-hotbar"
+                className="flex gap-1 rounded bg-panel/90 p-1"
+              >
+                {slots.map((thing, index) => (
+                  <li key={`${index}-${thing?.id ?? ''}`}>
+                    <button
+                      type="button"
+                      tabIndex={-1}
+                      aria-pressed={index === selected}
+                      aria-label={`Slot ${index + 1}: ${thing?.name ?? 'empty'}`}
+                      title={thing === null ? `Slot ${index + 1}: empty` : thing.name}
+                      data-testid={`tryit-slot-${index + 1}`}
+                      data-thing={thing?.id ?? ''}
+                      className={`grid size-10 cursor-pointer place-items-center rounded border ${index === selected ? 'border-accent' : 'border-border'} bg-bg`}
+                      onMouseDown={(event) => event.stopPropagation()}
+                      onClick={() => {
+                        useTryItStore.getState().select(index);
+                        wrapperRef.current?.focus({ preventScroll: true });
+                      }}
+                    >
+                      <ThingIcon thing={thing} {...pictureProps} />
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </div>
           <p className="truncate border-t border-border px-2 py-1 text-xs text-muted" aria-hidden>
             Holding {held1?.name ?? 'nothing'}
