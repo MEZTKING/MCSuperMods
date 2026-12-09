@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+Nothing yet since 1.5.29.
+
+## [1.5.29] - 2026-12-09
+
 Rules on a Paper server: your game's rules now run on Paper servers, and some play from the data pack alone.
 
 ### Added
@@ -22,6 +26,11 @@ Rules on a Paper server: your game's rules now run on Paper servers, and some pl
 - **Exporting a data pack** counts the rules that play from it and the ones that need MSM's Fabric mod.
 - **The AI helper** knows that rules run on Paper servers and which play from a data pack alone.
 - Mods on Fabric run their rules exactly as before.
+
+### Early, still being finished
+
+- **Copy a building…** (in the command palette): bring a building into your mod from a schematic or structure file (`.schem`, `.litematic`, `.nbt`, `.mcstructure` and older WorldEdit files), from a box of one of your worlds, from a 3D model, or from a plan you fill in yourself or with the AI helper reading your photos; check every block it replaces, then open it in the new **Building Studio** and **Put it in my world**. Its guide page and the last checks on the game come in the next version.
+- **File > Convert a world…**: turn a Java world into a Bedrock one, a Bedrock world into a Java one, or a Java world to another version, with a list of what will not come along before you start and a report after. It uses the free converter Chunker, downloaded the first time. Its guide page and the measured checks come in the next version; keep a backup of any world you convert.
 
 ## [1.5.28] - 2026-12-08
 
