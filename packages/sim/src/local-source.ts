@@ -345,7 +345,6 @@ export interface LocalSourceScripts {
 }
 
 // Item frames by hand for the view (B1091); `redstone/index.ts` is the place for them at merge.
-export { GLOW_ITEM_FRAME, type HandItemFrame, ITEM_FRAME, isGlowFrame } from './redstone/frames.js';
 
 /** The most log lines the source keeps. */
 export const LOG_LIMIT = 200;

@@ -14,12 +14,22 @@ export { RedstoneEngineImpl } from './engine.js';
 export { frameBoxInCell, RedstoneFactsIndex } from './facts.js';
 export { RedstoneFlow } from './flow.js';
 export {
+  type FrameHandOutcome,
   type FramePlacing,
   type FrameTickContext,
+  framePoint,
   frameSignal,
+  frameSound,
   frameSupport,
   framesFromTemplate,
+  GLOW_ITEM_FRAME,
+  type HandItemFrame,
+  hangFrameByHand,
+  hitFrameByHand,
+  ITEM_FRAME,
   ItemFrames,
+  isGlowFrame,
+  useFrameByHand,
 } from './frames.js';
 export { PART_COVERAGE, PARTS } from './parts/index.js';
 export {
