@@ -55,15 +55,22 @@ beforeAll(async () => {
 
 const nameOf = (state: string): string => state.split('[')[0] as string;
 
-function expectTyped(states: BedrockBlockState['states']): void {
+// One plain check a row, gathered and compared once: an `expect` on each of the 35,723 rows' values
+// took over vitest's five seconds on a loaded CI machine (2026-12-09).
+function typeProblems(where: string, states: BedrockBlockState['states']): string[] {
+  const problems: string[] = [];
   for (const [key, type, value] of states) {
-    expect(key).not.toBe('');
-    expect(['byte', 'int', 'string']).toContain(type);
-    expect(typeof value).toBe(type === 'string' ? 'string' : 'number');
-    if (type !== 'string') expect(Number.isInteger(value)).toBe(true);
+    if (key === '') problems.push(`${where}: an empty key`);
+    if (type !== 'byte' && type !== 'int' && type !== 'string')
+      problems.push(`${where} ${key}: type ${type}`);
+    if (typeof value !== (type === 'string' ? 'string' : 'number'))
+      problems.push(`${where} ${key}: value ${value}`);
+    if (type !== 'string' && !Number.isInteger(value))
+      problems.push(`${where} ${key}: not whole ${value}`);
   }
   const keys = states.map(([key]) => key);
-  expect(keys).toEqual([...keys].sort());
+  if (keys.join('\n') !== [...keys].sort().join('\n')) problems.push(`${where}: keys not sorted`);
+  return problems;
 }
 
 describe('the measured block tables', () => {
@@ -80,11 +87,14 @@ describe('the measured block tables', () => {
   });
 
   it('give every Bedrock state value a byte, an int or a string', () => {
-    for (const row of Object.values(tables.toBedrock)) {
-      expect(row.name.startsWith('minecraft:')).toBe(true);
-      expectTyped(row.states);
-      if (row.layer2 !== undefined) expectTyped(row.layer2.states);
+    const problems: string[] = [];
+    for (const [java, row] of Object.entries(tables.toBedrock)) {
+      if (!row.name.startsWith('minecraft:')) problems.push(`${java}: name ${row.name}`);
+      problems.push(...typeProblems(java, row.states));
+      if (row.layer2 !== undefined)
+        problems.push(...typeProblems(`${java} layer 2`, row.layer2.states));
     }
+    expect(problems).toEqual([]);
     const lever = tables.toBedrock['minecraft:lever[powered=true]'];
     expect(lever?.states.find(([key]) => key === 'open_bit')).toEqual(['open_bit', 'byte', 1]);
     const log = tables.toBedrock['minecraft:oak_log[axis=x]'];
@@ -172,9 +182,9 @@ describe('the measured block tables', () => {
       const key = bedrockTableKey(row);
       answers.set(key, (answers.get(key) ?? new Set()).add(unpacked.back[java] as string));
     }
-    for (const [key, java] of Object.entries(tables.toJava)) {
-      expect(answers.get(key)?.has(java)).toBe(true);
-    }
+    expect(
+      Object.entries(tables.toJava).filter(([key, java]) => answers.get(key)?.has(java) !== true),
+    ).toEqual([]);
   });
 
   it('take the answer nearest the defaults where a block entity decides', () => {
