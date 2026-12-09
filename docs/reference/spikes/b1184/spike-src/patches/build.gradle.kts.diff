@@ -1,0 +1,44 @@
+--- a/engine-mod/parity/build.gradle.kts
++++ b/engine-mod/parity/build.gradle.kts
+@@ -611,3 +611,41 @@
+     environment("MSM_BLOCK_STATES", facts.absolutePath)
+     if (update) environment("MSM_BLOCK_STATES_UPDATE", "1")
+ }
++
++// ---- B1184 probe (scratch copy only; never in engine-mod's own sources) --------------------------------------------
++// Runs the B1184 probe GameTests (`msm_parity_tests:b1184_*`, or `-Pb1184Filter=<selector>`) on a production GameTest
++// server with the empty fixture jar as the mod under test; `-Pb1184Out=<dir>` is where the probe writes its JSON.
++// tools/run-fabric-server is read from the B1184 worktree (`-Pb1184Repo=<dir>`).
++tasks.register<Exec>("b1184Probe") {
++    group = "verification"
++    description = "The B1184 probe: item frames by hand and vibrations, observed on the real game."
++    dependsOn(tasks.jar, blockStateSweepFixtureJar)
++    val jarFile = tasks.jar.flatMap { it.archiveFile }
++    val fixtureJarFile = blockStateSweepFixtureJar.flatMap { it.archiveFile }
++    val repository = File(providers.gradleProperty("b1184Repo").get())
++    val out = File(providers.gradleProperty("b1184Out").get())
++    val filter = providers.gradleProperty("b1184Filter").orNull ?: "msm_parity_tests:b1184_*"
++    val work = layout.buildDirectory.dir("b1184-server").get().asFile
++    val report = layout.buildDirectory.file("b1184-report.xml").get().asFile
++    val minecraft = fact("minecraft_version")
++    val loader = fact("loader_version")
++    val fabricApi = fact("fabric_api_version")
++    outputs.upToDateWhen { false }
++    workingDir = repository
++    executable = "node"
++    argumentProviders.add(CommandLineArgumentProvider {
++        listOf(
++            "tools/run-fabric-server/index.ts",
++            "--jar", fixtureJarFile.get().asFile.absolutePath, "--no-runtime",
++            "--gametest", jarFile.get().asFile.absolutePath,
++            "--gametest-filter", filter,
++            "--minecraft", minecraft, "--loader", loader, "--fabric-api", fabricApi,
++            "--work", work.absolutePath, "--report", report.absolutePath, "--timeout", "10800",
++        )
++    })
++    doFirst { out.mkdirs() }
++    environment("B1184_OUT", out.absolutePath)
++    environment("B1184_TARGET", "mc-$mc")
++    environment("MSM_REDSTONE_FIXTURE", File(repository, "fixtures/redstone-parity").absolutePath)
++    providers.gradleProperty("b1184Only").orNull?.let { environment("B1184_ONLY", it) }
++}

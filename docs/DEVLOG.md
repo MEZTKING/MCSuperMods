@@ -19760,3 +19760,17 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Next**
 - The probe B1184 (wave F0, Gradle), then the orchestrator's fold of R41 to R57 into ADR 0138 Part 3 and the plan before wave F1.
 - At the close: the three questions (creative-like frames, steps heard about right, reserve B1190) with the in-game checks.
+
+## 2026-12-09 — executor — b1184 the Redstone follow-ups probe
+
+**What**
+- B1184 (wave F0): R41 to R57 of ADR 0138 Part 3 answered from the game on 26.3 and 26.4-snapshot-7 in `docs/reference/spikes/b1184/` (README with the answers, `results/mc-26.3/` and `results/mc-26.4/`, `spike-src/`). A probe of seven GameTest classes in a scratch copy of `engine-mod/parity`, run through `tools/run-fabric-server`; every case at two places and four turns, Pat in creative and survival where it differs; clean room (public methods observed, javap of signatures only). Nothing in `engine-mod/`, `packages/` or `fixtures/` changed.
+- R41: 6,116 of 7,716 faces (26.3) and 6,255 of 7,866 (26.4) take a frame; the best `PreviewFacts` predicate leaves 884 (890) exceptions; a rule over the collision shape with a flip list of 146 (147) blocks leaves none, 792 (799) characters in the family encoding. R42 to R45: 8 turns for every item, the comparator at rotation + 1 one tick after each action, the frame coming down only at a check 100 ticks after hanging and every 101 after. R46: 61 events, identical on both targets. R47: the change-to-event table. R48 to R50: the player, mobs and things; sneaking sends nothing. R51 to R55: strength by block distance, delay by exact distance, the tie to the higher frequency, the comparator holding only while active plus 2, the calibrated table, resonance a go. R56: Pat sends nothing; the sensors hear the builds' own events before tick 0.
+
+**Decisions**
+- R56 is a no-go for D22 as written: there is no arrival to play. `comparator_reads` and `piston_movers` can match if the harness gives the engine the builds' own events (a setup `item replace`'s `block_change`, a cactus breaking at the build) before tick 0.
+- R43 is a go with a change: a frame comes down at a periodic check, not at the change; the comparator changes at the change.
+- Results kept as minified JSON (about 2 MB a target), as B1156 did.
+
+**Next**
+- The orchestrator folds R41 to R57 into ADR 0138 Part 3 and the plan before wave F1; B1185 picks the frame encoding (flip list, or a measured `solid` bit in `PreviewFacts`).

@@ -1,0 +1,77 @@
+--- a/engine-mod/parity/src/main/java/dev/mcsupermods/parity/RedstoneParityTest.java
++++ b/engine-mod/parity/src/main/java/dev/mcsupermods/parity/RedstoneParityTest.java
+@@ -387,31 +387,31 @@
+      * (before the levels tick), the stand-in player's client and the box's trace at its end.
+      */
+     static final class Driver {
+-        private static Driver instance;
+-        private final MinecraftServer server;
+-        private final ServerLevel level;
+-        private final Deque<Job> jobs = new ArrayDeque<>();
+-        private Pat pat;
+-        private Job cur;
+-        private int state;
+-        private int cursor = ORIGIN_X;
+-        private long serverTick;
+-        private long t0;
+-        private long readyAt;
+-        private int lastChange;
+-        private int lastAt;
+-        private BlockPos origin = BlockPos.ZERO;
+-        private int minX, minY, minZ, maxX, maxY, maxZ;
+-        private final List<ChunkPos> forced = new ArrayList<>();
+-        private final Map<String, String> last = new HashMap<>();
++        static Driver instance;
++        final MinecraftServer server;
++        final ServerLevel level;
++        final Deque<Job> jobs = new ArrayDeque<>();
++        Pat pat;
++        Job cur;
++        int state;
++        int cursor = ORIGIN_X;
++        long serverTick;
++        long t0;
++        long readyAt;
++        int lastChange;
++        int lastAt;
++        BlockPos origin = BlockPos.ZERO;
++        int minX, minY, minZ, maxX, maxY, maxZ;
++        final List<ChunkPos> forced = new ArrayList<>();
++        final Map<String, String> last = new HashMap<>();
+         /** The build's blocks: the build tick's trace names each of them, even one left as it was (a part that dropped). */
+-        private final Set<String> built = new HashSet<>();
+-        private int buildTick;
+-        private Trace trace;
+-        private boolean recording;
+-        private boolean beyondNoted;
++        final Set<String> built = new HashSet<>();
++        int buildTick;
++        Trace trace;
++        boolean recording;
++        boolean beyondNoted;
+ 
+-        private Driver(MinecraftServer server) {
++        Driver(MinecraftServer server) {
+             this.server = server;
+             this.level = server.overworld();
+         }
+@@ -786,8 +786,8 @@
+ 
+     /** The spike's stand-in, "Pat": a real player whose client the driver plays (answers keep-alives and teleports). */
+     static final class Pat {
+-        private final MinecraftServer server;
+-        private final EmbeddedChannel channel;
++        final MinecraftServer server;
++        final EmbeddedChannel channel;
+ 
+         Pat(MinecraftServer server, ServerLevel level) {
+             this.server = server;
+@@ -863,7 +863,7 @@
+             }
+         }
+ 
+-        private static void open(Packet<?> packet, List<Packet<?>> out) {
++        static void open(Packet<?> packet, List<Packet<?>> out) {
+             if (packet instanceof ClientboundBundlePacket bundle) {
+                 bundle.subPackets().forEach(p -> open(p, out));
+             } else {

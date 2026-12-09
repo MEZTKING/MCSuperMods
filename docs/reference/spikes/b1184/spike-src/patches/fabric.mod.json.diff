@@ -1,0 +1,18 @@
+--- a/engine-mod/parity/src/main/resources/fabric.mod.json
++++ b/engine-mod/parity/src/main/resources/fabric.mod.json
+@@ -40,7 +40,14 @@
+       "dev.mcsupermods.parity.RedstoneParityTest",
+       "dev.mcsupermods.parity.PistonSweepParityTest",
+       "dev.mcsupermods.parity.SampleBuildingsParityTest",
+-      "dev.mcsupermods.parity.BlockStateSweepParityTest"
++      "dev.mcsupermods.parity.BlockStateSweepParityTest",
++      "dev.mcsupermods.parity.B1184Registry",
++      "dev.mcsupermods.parity.B1184Frames",
++      "dev.mcsupermods.parity.B1184Events",
++      "dev.mcsupermods.parity.B1184Player",
++      "dev.mcsupermods.parity.B1184Mobs",
++      "dev.mcsupermods.parity.B1184Sensors",
++      "dev.mcsupermods.parity.B1184StandIn"
+     ]
+   },
+   "depends": {
