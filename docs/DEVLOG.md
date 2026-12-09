@@ -18007,3 +18007,29 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 - **B1107 (words to check):** `DATAPACK_NEEDS` "This rule needs MSM's Fabric mod or a Paper server."; the statistics sentence "A rule about your own statistics needs MSM's Fabric mod."; the checker's "... asks about one someone: pick the player, the mob or the other one, not several players."; the app's "A check in ... asks about one someone, but it is set to every player nearby. Pick the player, the mob or the other one."
 - **Known limits of the function route** (for the guide and the parity brief): `give_effect` rounds to whole seconds; `remove_block` without drops shows no break; boss bars are `<ns>:rules_<bar>` and their players are set, not added; `ride` names a player as the mount, which the game refuses as it does for the script; `add_most_hearts` without a game uses a macro function over the storage `<ns>:msm_rules`; particles default to count 1, no spread, speed 0.
 - Expansion now compiles the books twice (the Fabric script, the Paper script) and reads the routes three times; not measured as slow, worth a look if a large book feels it.
+## 2026-12-09 — executor — b1116 the formats
+
+**What**
+- New subpath `@msm/plugin-structures/formats` (`packages/plugins/structures/src/formats/`, ADR 0145 D3, A5, A16): `CopiedBlocks` as the plan's section 3 gives it, and readers and writers over bytes that never throw (problems with codes `structures.format-*`):
+  - `readLitematic` (versions 1 to 7, every region into one box, negative sizes, entries spanning longs) and `writeLitematic` (version 7, sub-version 1, one region), with `packLitematicStates`, `unpackLitematicStates` and `litematicBits`;
+  - `readSchem` (Sponge versions 1, 2 and 3; old names through the target's table of named states when the data version is missing or below 1451) and `writeSchem` (version 3, a whole building);
+  - `readLegacySchematic(bytes, legacyBlocks)` (`Blocks`, `Data`, `AddBlocks` or `Add`; block entity cases and old ids from the facts; an id over 255 or a pair without an entry kept as `msm:legacy/<id>_<data>`);
+  - `readStructureNbt` (a vanilla file of any size, both ways a palette names its blocks);
+  - `readBuildingFile` and `formatOfBuildingFile`, which tell the format from the contents. `FORMAT_PROBLEM_CODES` lists the nineteen codes for the app's plain words (B1125, B1131).
+- A byte walker and writer of our own (`nbt-bytes.ts`): the big arrays are read where they lie and written straight into the file's bytes, and a block entity's or entity's compound is copied entry by entry, never decoded. Nothing in the folder uses deepslate.
+- Tests in `test/formats/` (56, the plugin's suite 175): files built by the tests' own writers (deepslate trees, and a legacy, a version 1 and a version 2 file from literal bytes), the spike's `cottage.nbt` and `cottage.schem` against the plugin's tree importer, byte-stable round trips of both writable formats, CQ1's vector (`[-8588063626344774008, 0]`), the spike's three regions (2,812 of 2,812 in a box of 31 by 19 by 26, the chest at 26, 4, 20 and the armour stand at 27.5, 4, 21.5), 9,000 scribbled files and every cut of three good ones without an exception, and the limits in a Node process of their own.
+- Measured (this machine, Node 22, the 500,000-block town of 510 by 159 by 504, 297 KB as a file): written in 550 to 700 ms, read in 350 to 440 ms, the JavaScript heap growing by 1.4 and 2.6 MB (typed arrays outside it: 55 MB while reading). A box of 2,000,000 positions, every one a block, goes through all four formats under a 64 MB heap cap with about 1 MB of heap growth at most; deepslate's tree alone over the same Sponge file is 80 to 103 MB, and the plugin's tree reader runs out of memory under 256 MB (it needs about 700 MB).
+
+**Decisions**
+- The 2,000,000-position test runs under a 64 MB heap cap, not the brief's 256 MB: a bare tree over a byte array of that size fits in 256 MB, so only the tighter cap fails a reader that builds one. The test also measures the tree as its control.
+- `fflate` (already in the catalogue, ADR 0145 D14) is the plugin's new dependency for gzip both ways: level 6 with no time stamp, so a file's bytes are the same on every machine. A caller may pass its own `gunzip` and `gzip` (main: Node's zlib). A gzip file that claims to unpack to more than 512 MiB is refused before any memory is taken.
+- The legacy reader holds no knowledge of the old game. It takes `LegacyBlockFacts` (`table`, `blockEntityCases` as plain data rules, `blockEntityIds`), a shape declared here because B1115's `BuildingFacts` did not exist yet; the two need to be laid side by side.
+- Written files give a position without a block as air (other tools paste a missing entry as nothing only in a `.nbt`); read files leave out air of any kind and structure void.
+- A hanging entity's own block position moves with the entity when a region or a saved structure counts it from another corner, so it stays whole blocks beside the entity in the box.
+- A legacy file's entities are left out and said (their old form is not read), and its block entities come along as written, with today's id and the renamed fields the facts name.
+- The writer's buffer grew through a stale view (found by the walker's own test, fixed): room is now made before the write.
+
+**Next**
+- B1115's `BuildingFacts` against `LegacyBlockFacts` and `FormatReadOptions.legacyNamedStates` (an adapter at B1123's call site if they differ).
+- Unverified against a file saved by the mod itself: Litematica version 1's `TileNBT` and `EntityData` wrappers, entity positions in a region of negative size, and `AddBlocks`' half-byte order (the user's check list).
+- B1118's replace step checks every state against the target; nothing here does.
