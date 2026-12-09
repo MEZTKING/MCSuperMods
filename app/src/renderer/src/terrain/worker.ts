@@ -13,6 +13,10 @@
  *   synchronous); the client drops its answer. Worlds go first, then coarse passes, then fine.
  * - **Typed arrays are transferred** to the main thread, not copied: the engine must hand out
  *   fresh arrays (not ones it keeps in a cache), since a transferred buffer is emptied here.
+ * - **A feature at a spot** (B1172): a `featureAt` message places one configured feature over
+ *   the window it carries (Try it's sapling grown into a tree), with the project's files it
+ *   carries (kept under its hash, so the engine's form of them is made once) over vanilla's by
+ *   key. It needs no world and goes in the queue with the coarse passes.
  * - Vanilla's files arrive once per key (`vanilla`) and are kept, the last
  *   {@link VANILLA_KEPT} keys (the client sends them in the same order and keeps the same count);
  *   a world names them by key.
@@ -22,6 +26,9 @@ import * as terrain from '@msm/terrain';
 import type {
   ColumnStage,
   ColumnWindow,
+  FeatureAtSpotRequest,
+  FeatureAtSpotResult,
+  FeatureAtSpotWindow,
   MapRegion,
   SliceRegion,
   TerrainAnswer,
@@ -54,9 +61,15 @@ export const PROTOCOL_MATCHES_ENGINE: [
   Same<SliceRegion, terrain.SliceRegion>,
   Same<ColumnWindow, terrain.ColumnWindow>,
   Same<ColumnStage, terrain.ColumnStage>,
-] = [true, true, true, true, true, true, true, true, true, true];
+  Same<FeatureAtSpotRequest, terrain.FeatureAtSpotRequest>,
+  Same<FeatureAtSpotResult, terrain.FeatureAtSpotResult>,
+  Same<FeatureAtSpotWindow, terrain.FeatureAtSpotWindow>,
+] = [true, true, true, true, true, true, true, true, true, true, true, true, true];
 
-/** The engine functions the worker calls (tests pass a fake). */
+/**
+ * The engine functions the worker calls (tests pass a fake); `placeFeatureAt` (B1172) may be left
+ * out of a fake that never asks for a feature.
+ */
 export type TerrainEngine = Pick<
   typeof terrain,
   | 'createTerrainWorld'
@@ -66,14 +79,16 @@ export type TerrainEngine = Pick<
   | 'sampleValues'
   | 'buildColumns'
   | 'seedFromText'
->;
+> &
+  Partial<Pick<typeof terrain, 'placeFeatureAt'>>;
 
 /** Vanilla file sets kept by key, oldest dropped first (`client.ts` keeps the same count). */
 export const VANILLA_KEPT = 2;
 
 type WorldJob = Extract<WorkerInbound, { type: 'world' }>;
 type SampleJob = Extract<TerrainRequest, { pass: 'coarse' | 'fine' }>;
-type Job = WorldJob | SampleJob;
+type FeatureJob = Extract<WorkerInbound, { type: 'featureAt' }>;
+type Job = WorldJob | SampleJob | FeatureJob;
 
 /** What the worker's message handler calls. */
 export interface TerrainHost {
@@ -125,6 +140,8 @@ export function createTerrainHost(
   // Each client's world, by its owner number (B1039).
   const worlds = new Map<number, { hash: string; world: terrain.TerrainWorld }>();
   const vanilla = new Map<string, WorldgenFileMap>();
+  // The feature files last used (B1172), kept by hash so the engine reads them into its form once.
+  let featureFiles: { key: string; files: WorldgenFiles } | null = null;
   let queue: Job[] = [];
   let scheduled = false;
 
@@ -156,13 +173,18 @@ export function createTerrainHost(
     queue = queue.filter((job) =>
       job.type === 'world'
         ? ownerOf(job) !== owner
-        : !gone.has(job.filesHash) || others.has(job.filesHash),
+        : // A feature at a spot names no world: it stays.
+          job.type === 'featureAt' || !gone.has(job.filesHash) || others.has(job.filesHash),
     );
   };
 
   const next = (): Job | undefined => {
     let index = queue.findIndex((job) => job.type === 'world');
-    if (index < 0) index = queue.findIndex((job) => job.type !== 'world' && job.pass === 'coarse');
+    if (index < 0) {
+      index = queue.findIndex(
+        (job) => job.type === 'featureAt' || (job.type !== 'world' && job.pass === 'coarse'),
+      );
+    }
     if (index < 0) index = 0;
     const [job] = queue.splice(index, 1);
     return job;
@@ -288,11 +310,42 @@ export function createTerrainHost(
     }
   };
 
+  const placeFeature = (job: FeatureJob): void => {
+    const started = performance.now();
+    try {
+      if (engine.placeFeatureAt === undefined) throw new Error('Features are not placed here.');
+      let files: WorldgenFileMap | null = null;
+      if (job.vanillaKey !== null) {
+        const kept = vanilla.get(job.vanillaKey);
+        if (kept === undefined) throw new Error('The vanilla files for this tree were not sent.');
+        files = kept;
+      }
+      const key = `${job.filesHash} ${job.vanillaKey ?? ''}`;
+      if (featureFiles === null || featureFiles.key !== key) {
+        featureFiles = { key, files: { vanilla: files, project: job.project } };
+      }
+      const result = engine.placeFeatureAt({ ...job.request, files: featureFiles.files });
+      post({ type: 'featureAt', token: job.token, result, ms: performance.now() - started }, []);
+    } catch (error) {
+      post(
+        {
+          type: 'featureAt',
+          token: job.token,
+          result: null,
+          ms: performance.now() - started,
+          message: messageOf(error),
+        },
+        [],
+      );
+    }
+  };
+
   const run = (): void => {
     scheduled = false;
     const job = next();
     if (job !== undefined) {
       if (job.type === 'world') makeWorld(job);
+      else if (job.type === 'featureAt') placeFeature(job);
       else sample(job);
     }
     if (queue.length > 0 && !scheduled) {

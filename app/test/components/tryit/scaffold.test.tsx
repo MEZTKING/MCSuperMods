@@ -18,7 +18,6 @@ import {
   toSimFiles,
 } from '../../../src/renderer/src/tryit/session-source';
 import { followTravel } from '../../../src/renderer/src/tryit/travel';
-import { treeGrowerFor } from '../../../src/renderer/src/tryit/trees';
 import { useTryItStore } from '../../../src/renderer/src/tryit/tryit-store';
 import { demoOutputs, TARGET } from './tryit-fixture';
 
@@ -102,7 +101,6 @@ describe('the view seams (B1160)', () => {
     expect(new TryItAtlas(image).tick(1000)).toBe(false);
     const pass = { mobs: null, partialTick: 0 } as unknown as AfterMobsPass;
     expect(drawPlayers(pass) + drawHeld(pass)).toBe(0);
-    expect(treeGrowerFor(area)).toBeUndefined();
     const stop = followTravel(area);
     stop();
     await expect(

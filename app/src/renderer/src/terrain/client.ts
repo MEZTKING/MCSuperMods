@@ -18,6 +18,9 @@
  *   design it lends its worker ({@link lendMapWorker}) and the preview panel's map of that design
  *   asks through it ({@link mapClientFor}); the panel's own worker is parked
  *   ({@link TerrainClient.park}) and starts again on the panel's next request after the loan.
+ * - **A feature at a spot** (B1172): {@link TerrainClient.featureAt} asks the worker to place one
+ *   configured feature over a window of the caller's blocks (Try it's sapling grown into a tree);
+ *   it needs no world.
  * - **A small cache** keyed by the world's hash (the files' hash, the seed and the source), the
  *   kind and the region answers a repeated view without the worker.
  * - Typed arrays come back transferred, not copied. Views must not write into them: a cached
@@ -125,6 +128,71 @@ export interface ColumnsData {
   readonly notes: readonly Unsupported[];
 }
 
+/** A window of the caller's blocks (the engine's `FeatureAtSpotWindow`, B1172). */
+export interface FeatureAtSpotWindow {
+  readonly x0: number;
+  readonly y0: number;
+  readonly z0: number;
+  readonly sizeX: number;
+  readonly sizeY: number;
+  readonly sizeZ: number;
+  /** Block state strings; index 0 is air. */
+  readonly palette: readonly string[];
+  /** Palette indices in y, then z, then x order. */
+  readonly blocks: Uint16Array;
+}
+
+/** One configured feature at a spot (the engine's `FeatureAtSpotRequest`, B1172). */
+export interface FeatureAtSpotRequest {
+  readonly feature: string | Readonly<Record<string, unknown>>;
+  readonly spot: readonly [number, number, number];
+  readonly window: FeatureAtSpotWindow;
+  readonly files: WorldgenFiles;
+  readonly seed: number;
+  readonly floor?: string;
+  readonly biome?: string;
+}
+
+/** Why a feature was placed or not (the engine's `FeatureAtSpotOutcome`). */
+export type FeatureAtSpotOutcome = 'placed' | 'no_room' | 'no_feature' | 'not_drawn';
+
+/** One block a feature changed (the engine's `FeatureAtSpotChange`). */
+export interface FeatureAtSpotChange {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly state: string;
+}
+
+/** What placing a feature at a spot answers (the engine's `FeatureAtSpotResult`). */
+export interface FeatureAtSpotResult {
+  readonly placed: boolean;
+  readonly outcome: FeatureAtSpotOutcome;
+  readonly changes: readonly FeatureAtSpotChange[];
+  readonly notes: readonly Unsupported[];
+}
+
+/**
+ * A feature at a spot as the client asks it (B1172): the request without its files, which go as
+ * the project's (`project`, named by `filesHash`) and a vanilla key sent before.
+ */
+export interface FeatureAtQuery {
+  readonly request: Omit<FeatureAtSpotRequest, 'files'>;
+  readonly project: WorldgenFileMap;
+  /** A hash of `project` (and the vanilla key): the worker keeps the files under it. */
+  readonly filesHash: string;
+  /** Vanilla's files, or `null` without the Minecraft folder. */
+  readonly vanilla: WorldgenFileMap | null;
+  /** A key for {@link vanilla} (the version it came from); `null` with it. */
+  readonly vanillaKey: string | null;
+}
+
+/** What the worker answers a feature at a spot with, and how long it took there. */
+export interface FeatureAtAnswer {
+  readonly result: FeatureAtSpotResult;
+  readonly ms: number;
+}
+
 /** A pass: coarse (every 4th column) first, then fine. */
 export type TerrainPass = 'coarse' | 'fine';
 
@@ -215,6 +283,16 @@ export type WorkerInbound =
       readonly owner?: number;
     }
   | { readonly type: 'release'; readonly owner: number }
+  | {
+      /** One configured feature at a spot (B1172): a sapling's tree in Try it. */
+      readonly type: 'featureAt';
+      readonly token: number;
+      readonly request: Omit<FeatureAtSpotRequest, 'files'>;
+      readonly project: WorldgenFileMap;
+      readonly filesHash: string;
+      /** The key of the vanilla files sent before, or `null` for none. */
+      readonly vanillaKey: string | null;
+    }
   | Exclude<TerrainRequest, { readonly type: 'world' }>;
 
 /** Messages from the worker. */
@@ -232,6 +310,14 @@ export type WorkerOutbound =
       readonly request: TerrainRequest['type'];
       readonly pass: TerrainPass | null;
       readonly message: string;
+    }
+  | {
+      /** A feature at a spot (B1172): its result, or the message of what failed. */
+      readonly type: 'featureAt';
+      readonly token: number;
+      readonly result: FeatureAtSpotResult | null;
+      readonly ms: number;
+      readonly message?: string;
     };
 
 /** The part of a `Worker` the client uses (tests pass a fake). */
@@ -467,6 +553,11 @@ export class TerrainClient {
   readonly #lanes = new Map<string, number>();
   #world: { hash: string; summary: Promise<WorldSummary> } | null = null;
   #pendingWorld: PendingWorld | null = null;
+  /** Features at a spot awaited (B1172), by token. */
+  readonly #features = new Map<
+    number,
+    { resolve: (answer: FeatureAtAnswer | null) => void; reject: (error: Error) => void }
+  >();
   /** The world to send, and the worker it was last sent to. */
   #made: ClientWorld | null = null;
   #sentTo: WorkerLike | null = null;
@@ -522,7 +613,7 @@ export class TerrainClient {
   park(): boolean {
     this.#parkWhenIdle = false;
     if (this.#disposed || !this.#link.running || this.#link.clients !== 1) return false;
-    if (this.#pending.size > 0 || this.#pendingWorld !== null) {
+    if (this.#pending.size > 0 || this.#pendingWorld !== null || this.#features.size > 0) {
       this.#parkWhenIdle = true;
       return false;
     }
@@ -533,7 +624,14 @@ export class TerrainClient {
 
   /** Parks the worker asked to be parked once nothing is awaited. */
   #parkIfAsked(): void {
-    if (this.#parkWhenIdle && this.#pending.size === 0 && this.#pendingWorld === null) this.park();
+    if (
+      this.#parkWhenIdle &&
+      this.#pending.size === 0 &&
+      this.#pendingWorld === null &&
+      this.#features.size === 0
+    ) {
+      this.park();
+    }
   }
 
   /**
@@ -627,6 +725,37 @@ export class TerrainClient {
     return result;
   }
 
+  /**
+   * Places one configured feature at a spot over the caller's window (B1172: a sapling's tree in
+   * Try it). It needs no world: the files go with it, vanilla's once per key as for a world.
+   *
+   * @returns The engine's result and its time in the worker, or `null` once the client is
+   *   disposed; rejects with the engine's message when it fails.
+   */
+  featureAt(query: FeatureAtQuery): Promise<FeatureAtAnswer | null> {
+    if (this.#disposed) return Promise.resolve(null);
+    this.#parkWhenIdle = false;
+    const token = this.#link.token();
+    const answer = new Promise<FeatureAtAnswer | null>((resolve, reject) => {
+      this.#features.set(token, { resolve, reject });
+    });
+    void this.#post((worker) => {
+      if (!this.#features.has(token)) return;
+      if (query.vanilla !== null && query.vanillaKey !== null) {
+        this.#link.sendVanilla(worker, query.vanillaKey, query.vanilla);
+      }
+      worker.postMessage({
+        type: 'featureAt',
+        token,
+        request: query.request,
+        project: query.project,
+        filesHash: query.filesHash,
+        vanillaKey: query.vanilla === null ? null : query.vanillaKey,
+      });
+    });
+    return answer;
+  }
+
   /** Cancels the lane's request, if any (its promise resolves with `null`). */
   cancel(lane: string): void {
     const token = this.#lanes.get(lane);
@@ -646,6 +775,8 @@ export class TerrainClient {
     this.#disposed = true;
     this.#pendingWorld?.reject(new Error('The terrain client was closed.'));
     this.#pendingWorld = null;
+    for (const feature of this.#features.values()) feature.resolve(null);
+    this.#features.clear();
     this.#made = null;
     this.#link.detach(this.#owner);
   }
@@ -718,6 +849,8 @@ export class TerrainClient {
       pending.reject(error);
     }
     this.#lanes.clear();
+    for (const feature of this.#features.values()) feature.reject(error);
+    this.#features.clear();
     this.#pendingWorld?.reject(error);
     this.#pendingWorld = null;
     this.#world = null;
@@ -731,6 +864,14 @@ export class TerrainClient {
   }
 
   #receive(message: WorkerOutbound): void {
+    if (message.type === 'featureAt') {
+      const feature = this.#features.get(message.token);
+      if (feature === undefined) return;
+      this.#features.delete(message.token);
+      if (message.result === null) feature.reject(new Error(message.message ?? 'No answer.'));
+      else feature.resolve({ result: message.result, ms: message.ms });
+      return;
+    }
     if (message.type === 'world') {
       const pending = this.#pendingWorld;
       if (pending === null || pending.token !== message.token) return;

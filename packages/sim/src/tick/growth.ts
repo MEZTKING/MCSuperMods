@@ -1,8 +1,10 @@
 /**
  * The Grow tool (B391, ADR 0085 L9): steps a crop's `age` or a sapling's `stage` to the next
  * value. Nothing grows by itself: there are no random ticks and no light rules, and leaves do
- * not decay. A sapling at its last stage would become a tree in the game; here it stays a
- * sapling and says so.
+ * not decay. A sapling at its last stage asks the tree grower (B1172, ADR 0147 D12: the app
+ * places its tree feature through the terrain worker, about right); without one, or when the
+ * grower does not take it, it stays a sapling and says it grows into a tree in the game. A
+ * vanilla sapling (a prop) grows the same way while there is a grower (with the Minecraft folder).
  */
 import { type BlockCatalogue, readJsonFile } from '../blocks/catalogue.js';
 import type { BlockChange } from '../blocks/neighbours.js';
@@ -33,6 +35,19 @@ export function treeFeatureOf(catalogue: BlockCatalogue, id: string): string | u
       ? definition.tree
       : undefined;
   return typeof tree === 'string' && tree !== '' ? tree : undefined;
+}
+
+/**
+ * Whether a vanilla block is a sapling that grows into a tree (B1172): the `_sapling` blocks but
+ * bamboo's, the mangrove propagule and the two azaleas.
+ */
+export function isVanillaSapling(id: string): boolean {
+  if (!id.startsWith('minecraft:')) return false;
+  const name = id.slice('minecraft:'.length);
+  if (name === 'mangrove_propagule' || name === 'azalea' || name === 'flowering_azalea') {
+    return true;
+  }
+  return name.endsWith('_sapling') && name !== 'bamboo_sapling';
 }
 
 /** The id of the Grow tool in a `tool` action. */
@@ -82,6 +97,17 @@ export function growBlock(
   const name = block.displayName;
   const origin = block.origin;
   if (block.type === 'prop') {
+    if (growTree !== undefined && isVanillaSapling(block.id)) {
+      // A vanilla sapling with the tree grower (B1172): one stage up, then its tree.
+      const next = nextValue(block.properties.stage, state.properties.stage);
+      if (next !== undefined) {
+        const grown = catalogue.withProperties(state, { stage: next });
+        if (!world.set(pos, grown)) return NOTHING;
+        log.info(`${name} grew; one more Grow makes a tree`, origin);
+        return { changed: true, changes: [{ pos, state: world.get(pos) }] };
+      }
+      if (growTree(pos, undefined)) return NOTHING;
+    }
     log.onlyInMinecraft(`${name} grows only by the game's own rules`, origin);
     return NOTHING;
   }

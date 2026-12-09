@@ -19545,3 +19545,22 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Next**
 - B1166: `definitions.ts` `spec('entity', c('msm:on_hurt'), false, ...)` to `true`, so `msm:on_hurt` is said as fired.
 - B1173: draw `snapshot.plate`, the `hurt` flash, and the goals' words.
+
+## 2026-12-09 — executor — b1172 Trees
+
+**What**
+- `@msm/terrain` `features/at-spot.ts`: `placeFeatureAt(request)` places one configured feature (an id, a placed feature's id followed to its feature, or one written out) at a spot of the caller's window, by the engine's own `placeConfigured` over a `FeatureLevel` of the window alone (air around it, an optional `floor` row under it, the world's top at the window's top) with a `FeatureRandom` seeded by the caller's seed and the spot. The sapling is taken away first; the result is `placed`, an `outcome` (`placed`, `no_room`, `no_feature`, `not_drawn`), the block changes inside the window and the notes. Huge mushrooms and fungi answer `not_drawn` with "Huge mushrooms and fungi grow only in Minecraft." (`HUGE_WORDS`, TL9); mangrove roots and pale moss keep their notes. The engine's form of the files is kept per files object. Exported by one line in `src/index.ts`.
+- The terrain worker: a `featureAt` message (no world needed; queued with the coarse passes; the project's files kept by hash over vanilla's by key) and a `featureAt` answer; `worker.ts` checks the mirrored types against the engine's. `client.ts`: the mirrored types and `TerrainClient.featureAt(query)` (vanilla's files sent once per key, `null` once disposed).
+- `tryit/trees.ts` (B1160's stub filled): `treeGrowerFor(area, options?)` asks the trees' own terrain client (one worker for the run, made on the first Grow) for the sapling's tree over the project's worldgen files (the lowered files in the target's terrain preview folders) and vanilla's (`vanillaWorldgen`, the live map's read); the window is built from the area on the first Grow and kept in step by the world's change listener; the answer's blocks go in through `loadQuietly`, with "<sapling> grew into a tree (about right; the game's tree may differ)". No room, a missing feature and a type not drawn say so; a vanilla sapling without the Minecraft folder says it grows into a tree only in Minecraft. `VANILLA_TREES` maps each vanilla sapling to Minecraft's usual tree.
+- `@msm/sim` `tick/growth.ts`: a vanilla sapling (`isVanillaSapling`) with a tree grower steps its stage and then asks the grower (feature `undefined`); without a grower it says what it said before.
+- Measured: placing a tree in the engine (Loom jars, 26.3 and 26.4-snapshot-7), oak median 0.30 to 0.55 ms, worst (each run's quickest of three) 0.31 to 0.67 ms; every vanilla tree placed, median 0.16 to 0.93 ms, worst 3.65 ms (fancy oak). The area's window built in 8 to 15 ms with half the area filled; a snapshot 0.03 ms. Sizes (empty `app/out`, base then this): first paint 5,621,960 bytes both (135 files); renderer 22,151,761 to 22,159,890 (+8,129: Try it's view chunk +4,018 and the terrain client chunk +784, so +4.8 KB of Try it's 6 KB; the terrain worker's chunk +2,869 for the engine's `placeFeatureAt`).
+
+**Decisions**
+- The window is the app's (kept in step on the main thread) and sent with each Grow (about 150 KB, structured clone), rather than kept in the worker with diffs: simpler and well within the time.
+- `app/test/components/tryit/scaffold.test.tsx` lost its `treeGrowerFor(area)).toBeUndefined()` line, as B1163 and B1164 removed theirs.
+- New test files outside the owner row: `app/test/components/tryit/trees.test.ts`, `packages/sim/test/tick/growth-trees.test.ts`.
+
+**Next**
+- `TryItView` (B1174's): pass `{ beforePlace: (ids) => loadVanillaStates(ids) }` to `treeGrowerFor`, so a vanilla tree's logs and leaves take their real properties.
+- Logs and leaves of a vanilla tree each say once that they are props for looks only (the catalogue's line); `local-source.ts`'s `quietProps` could take the tree's blocks.
+- B1177: "grow a tree" words and the guide's limits line (TL9).
