@@ -22,6 +22,10 @@
  * `minecraft:block/cauldron_side`, a vanilla plant in a project pot) is a plain picture in the
  * colour MSM picks for `minecraft:<x>`.
  *
+ * Pictures go into Try it's own atlas (`atlas.ts`, ADR 0147 D11): each keeps its size, and a
+ * picture with a `.png.mcmeta` sidecar beside it (read from the same place as the picture) plays
+ * its animation.
+ *
  * Part of the lazy Try it chunk: it imports deepslate.
  */
 
@@ -33,7 +37,6 @@ import {
   type BlockFlags,
   BlockModel,
   type Resources,
-  TextureAtlas,
   type TextureAtlasProvider,
 } from 'deepslate/render';
 import { MISSING_BLOCK_MODEL, prepareBlockResources } from '../../preview/asset-source';
@@ -52,6 +55,7 @@ import {
   type VanillaAssetReader,
   vanillaJsonPath,
 } from '../../preview/model-chain';
+import { buildTryItAtlas } from './atlas';
 import {
   alwaysFallback,
   fallbackDefinition,
@@ -89,8 +93,14 @@ export interface TryItResourceOptions {
   /** Memoised vanilla JSON reads, shared across rebuilds; built from `vanilla` when omitted. */
   vanillaJson?: ((path: string) => Promise<JsonObject | null>) | null;
   fallbackModels?: Readonly<Record<string, JsonObject>>;
-  /** Builds the texture atlas (default `TextureAtlas.fromBlobs`); injectable for tests. */
-  createAtlas?: (textures: Record<string, Blob>) => Promise<TextureAtlasProvider>;
+  /**
+   * Builds the texture atlas from the pictures and their `.png.mcmeta` sidecars, both by texture
+   * id (default: Try it's own atlas, `buildTryItAtlas`); injectable for tests.
+   */
+  createAtlas?: (
+    textures: Record<string, Blob>,
+    sidecars: Record<string, Uint8Array | string>,
+  ) => Promise<TextureAtlasProvider>;
 }
 
 /** How a texture's pixels let light through. */
@@ -152,25 +162,11 @@ const MISSING_BLOCK_JSON: JsonObject = {
 
 const FACES = ['down', 'up', 'north', 'south', 'west', 'east'] as const;
 
-/** Drops textures the browser cannot decode, so one bad file does not fail the whole atlas. */
-async function decodableOnly(textures: Record<string, Blob>): Promise<Record<string, Blob>> {
-  const out: Record<string, Blob> = {};
-  await Promise.all(
-    Object.entries(textures).map(async ([id, blob]) => {
-      try {
-        const bitmap = await createImageBitmap(blob);
-        bitmap.close();
-        out[id] = blob;
-      } catch {
-        // Left out of the atlas: deepslate draws the missing-texture checker instead.
-      }
-    }),
-  );
-  return out;
-}
-
-const defaultCreateAtlas = async (textures: Record<string, Blob>): Promise<TextureAtlasProvider> =>
-  TextureAtlas.fromBlobs(await decodableOnly(textures));
+/** Try it's own atlas; a picture the browser cannot decode is left out (the missing checker). */
+const defaultCreateAtlas = (
+  textures: Record<string, Blob>,
+  sidecars: Record<string, Uint8Array | string>,
+): Promise<TextureAtlasProvider> => buildTryItAtlas(textures, sidecars);
 
 /**
  * How each texture's pixels let light through, read from the atlas image: `translucent` when a
@@ -404,6 +400,7 @@ export async function prepareTryItResources(
     for (const id of collectTextureIds(chainOf(root, resolved))) textureIds.add(id);
   }
   const blobs: Record<string, Blob> = {};
+  const sidecars: Record<string, Uint8Array | string> = {};
   const missingTextures: string[] = [];
   for (const id of [...textureIds].sort()) {
     const plain = await fallbackTexturePng(id);
@@ -414,12 +411,24 @@ export async function prepareTryItResources(
     const { namespace, projectPath, vanillaPath } = textureLocations(id, folders);
     const lowered = files.get(vanillaPath);
     let bytes: Uint8Array | null = lowered instanceof Uint8Array ? lowered : null;
-    if (bytes === null && options.readProjectAsset !== undefined) {
-      bytes = await options.readProjectAsset(namespace, projectPath).catch(() => null);
+    // The animation sidecar comes from the same place as the picture.
+    let sidecar: Uint8Array | string | null =
+      bytes === null ? null : (files.get(`${vanillaPath}.mcmeta`) ?? null);
+    const readProjectAsset = options.readProjectAsset;
+    if (bytes === null && readProjectAsset !== undefined) {
+      bytes = await readProjectAsset(namespace, projectPath).catch(() => null);
+      if (bytes !== null) {
+        sidecar = await readProjectAsset(namespace, `${projectPath}.mcmeta`).catch(() => null);
+      }
     }
-    if (bytes === null && options.vanilla !== null) {
-      bytes = await options.vanilla.readAsset(vanillaPath).catch(() => null);
+    const vanillaReader = options.vanilla;
+    if (bytes === null && vanillaReader !== null) {
+      bytes = await vanillaReader.readAsset(vanillaPath).catch(() => null);
+      if (bytes !== null) {
+        sidecar = await vanillaReader.readAsset(`${vanillaPath}.mcmeta`).catch(() => null);
+      }
     }
+    if (sidecar !== null && sidecar !== undefined) sidecars[id] = sidecar;
     if (bytes === null) {
       // A vanilla block picture a model names directly: MSM's plain colour for it (B540).
       const block = vanillaBlockOfAsset(id);
@@ -431,7 +440,7 @@ export async function prepareTryItResources(
     }
     blobs[id] = new Blob([bytes.slice()], { type: 'image/png' });
   }
-  const atlas = await (options.createAtlas ?? defaultCreateAtlas)(blobs);
+  const atlas = await (options.createAtlas ?? defaultCreateAtlas)(blobs, sidecars);
 
   // 5. Flags from geometry and texture pixels. Textures not in the atlas draw the opaque checker.
   const alphaById = textureAlphaFromAtlas(atlas, Object.keys(blobs));
