@@ -1,0 +1,39 @@
+MSM conversion report
+
+From: Snow Camp (Java 99.2)
+To: Snow Camp (Java 99.1) (Java 99.1)
+Backup of the old world: Snow Camp 2026-12-09 10.15.zip
+
+MSM counted every finished chunk of both worlds with its own readers.
+
+The Overworld
+  Chunks: 2 in the old world, 2 in the new one
+  Blocks, not counting air: 22,612 in the old world, 22,612 in the new one
+  Blocks that hold something (chests, signs and the like): 6 in the old world, 4 in the new one
+  Mobs and other entities: 6 in the old world, 3 in the new one
+
+The whole world
+  Players: 1 in the old world, 1 in the new one
+  Maps: 0 in the old world, 0 in the new one
+
+Became another block
+  Snow Bricks became Quartz Bricks: 40
+
+Biomes that changed
+  Ice Caves is not in the new world
+
+Left out
+  Mobs and other entities: 3
+    Armor Stand: 1
+    Villager: 2
+  Blocks that hold something (chests, signs and the like): 2
+    Test Instance Block: 2
+  The converter had no counterpart in Java for what these blocks hold: Test Instance Block
+  Buildings are there as blocks, but the game forgets they are structures: the mobs a structure spawns, finding it with a command and maps that point at it are gone. New land still gets structures.
+
+Good to know
+  The player keeps position, inventory, armour and off hand, but not the ender chest, the spawn point, experience, effects, health, hunger and the picture of a filled map held in the inventory.
+  The data packs are copied across as they are. An older game may refuse a newer pack.
+  Chests and other containers keep their items. Lost inside blocks: bees in a hive, a vault’s key, a spawner’s list of mobs and custom data. Command blocks keep their text; the commands are not translated.
+  Also not carried: boss bars, raids and blocks waiting for their next update (flowing water stops until something touches it).
+  This world is read as an older version than Java 99.2, so biome borders are approximate and its newest blocks become the nearest older ones.

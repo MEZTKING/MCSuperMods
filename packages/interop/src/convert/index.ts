@@ -2,7 +2,9 @@
  * Convert a world (ADR 0146): the runner. The pinned converter's download cache, command line,
  * heap and run (`chunker.ts`); the block and item mapping and the plan of runs (`mapping.ts`);
  * the copy a conversion works on, its pruning and its players (`copy.ts`); and the game's own
- * upgrade through a target's server (`upgrade.ts`). Pure over injected files, downloads and
+ * upgrade through a target's server (`upgrade.ts`); the report's side (B1144): what a world
+ * holds in one shape for both editions (`counts.ts`), the skipping counter of a Java world
+ * (`count-java.ts`) and the report in plain words (`report.ts`). Pure over injected files, downloads and
  * process starters; every version-shaped value is an argument from the target's conversion
  * facts. The app's main process owns the scratch folder, the backup and the processes.
  */
@@ -64,6 +66,31 @@ export {
   withLocalPlayer,
 } from './copy';
 export {
+  type CountJavaWorldOptions,
+  countJavaWorld,
+  JAVA_SIDE_FILES,
+  type JavaCountFacts,
+  type JavaCountResult,
+  type JavaDimensionFolders,
+  type JavaSideFiles,
+  type JavaWorldFiles,
+  javaWorldFiles,
+} from './count-java';
+export {
+  type BedrockCountTables,
+  type BlockNameTable,
+  bedrockWorldCounts,
+  blockNameTable,
+  type ChunkPosition,
+  COUNT_AIR,
+  type DimensionCounts,
+  emptyDimensionCounts,
+  NO_BLOCK_NAMES,
+  sampleChunkPositions,
+  sortedCounts,
+  type WorldCounts,
+} from './counts';
+export {
   type BlockMappingRow,
   CHUNKER_CATCH_ALL,
   type ChunkerMapping,
@@ -81,6 +108,21 @@ export {
   planRuns,
   type WorldEdition,
 } from './mapping';
+export {
+  type ConversionReportInput,
+  conversionReport,
+  REPORT_FILE,
+  REPORT_TITLES,
+  type ReportCount,
+  type ReportFacts,
+  type ReportLine,
+  type ReportPlan,
+  type ReportSummary,
+  type ReportWorld,
+  shownName,
+  type WillNotComeLine,
+  whatWillNotComeAlong,
+} from './report';
 export {
   UPGRADE_SERVER_OPTIONS,
   type UpgradeDeps,
