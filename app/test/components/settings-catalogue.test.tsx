@@ -380,8 +380,9 @@ describe('built-in command words (B662)', () => {
     // 53 with "Search everything" (B667); 55 with More ideas and Your mods (ADR 0128 D6); 52
     // without the four mode commands (ADR 0130 D1); 63 with the Game and map Studio's ten and
     // Play with friends (B735); 64 with the main lobby (B893); 65 with the Redstone showroom (B911); 66 with
-    // Export as a Paper plugin (B788); 67 with Open the World designer (B927).
-    expect(BUILT_IN_COMMAND_IDS).toHaveLength(70);
+    // Export as a Paper plugin (B788); 67 with Open the World designer (B927); 71 with Copy a
+    // building (B1125).
+    expect(BUILT_IN_COMMAND_IDS).toHaveLength(71);
     for (const id of BUILT_IN_COMMAND_IDS) {
       const command = BUILT_IN_COMMANDS[id];
       expect(command.sentence, id).toMatch(/^[A-Z].*\.$/);

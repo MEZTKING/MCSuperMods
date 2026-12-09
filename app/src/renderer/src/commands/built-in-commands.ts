@@ -30,6 +30,8 @@ export const BUILT_IN_COMMAND_IDS = [
   'importAssets',
   'importStructure',
   'importBlockbench',
+  // Copy a building (ADR 0145 D1; B1125).
+  'copyBuilding',
   'exportResourcePack',
   'exportDataPack',
   'exportCombined',
@@ -195,6 +197,12 @@ export const BUILT_IN_COMMANDS: Readonly<
     title: 'Import Blockbench model…',
     sentence: 'Bring a model made in Blockbench into the mod.',
     words: ['blockbench', 'bbmodel', 'model', '3d model', 'import model'],
+  },
+  copyBuilding: {
+    title: 'Copy a building…',
+    sentence: 'A schematic, a world, a 3D model or photos as a building.',
+    // The plugin's search doors carry the other words (litematica, worldedit, voxel, B1121).
+    words: ['litematic'],
   },
   exportResourcePack: {
     title: 'Export resource pack (.zip)…',

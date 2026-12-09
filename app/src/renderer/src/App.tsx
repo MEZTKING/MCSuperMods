@@ -364,6 +364,9 @@ const GameNameDialog = lazy(() => import('./gamehub/GameNameDialog'));
 const ExportMapDialog = lazy(() => import('./components/ExportMapDialog'));
 // Export as a Paper plugin (B788): the dialog and the Paper exporter are chunks of their own.
 const ExportPaperDialog = lazy(() => import('./components/ExportPaperDialog'));
+/** Copy a building (ADR 0145 D1; B1125), a lazy chunk with the building view in one of its own. */
+const copyBuilding = () => import('./copybuilding/Host');
+const CopyBuildingHost = lazy(copyBuilding);
 
 /** The search's actions (`run-action.ts`), loaded with the panel (ADR 0124 D9; B664). */
 let searchActions: typeof import('./search/run-action') | null = null;
@@ -614,6 +617,7 @@ type DialogState =
   | { type: 'make-choice'; title: string; choices: readonly MakeChoice[] }
   | { type: 'rename-thing'; id: ResourceLocation; name: string }
   | { type: 'import'; namespace?: string }
+  | { type: 'copy-building'; start?: import('./copybuilding/CopyBuildingDialog').CopyBuildingStart }
   | {
       type: 'import-files';
       mode: ImportMode;
@@ -1858,11 +1862,19 @@ export function App({
   /** Picks files for the `mode` importers and imports them into `namespace`. */
   const importFiles = async (namespace: string, mode: ImportMode): Promise<string | null> => {
     let files: Awaited<ReturnType<MsmBridge['dialogs']['pickFiles']>>;
+    // ADR 0145 D3: large structures and other tools' schematics go to Copy a building.
+    const route = mode === 'structure' && bridge.copyBuilding ? await copyBuilding() : null;
     try {
+      const filters = importerFileFilters(importersFor(mode));
       files = await bridge.dialogs.pickFiles({
         title: mode === 'blockbench' ? 'Import Blockbench models' : 'Import structures',
-        filters: importerFileFilters(importersFor(mode)),
+        filters: route?.withBuildingFilters(filters) ?? filters,
       });
+      const start = await route?.take(files, session, namespace);
+      if (start) {
+        setDialog({ type: 'copy-building', start });
+        return null;
+      }
     } catch (error) {
       return messageOf(error);
     }
@@ -3302,6 +3314,7 @@ export function App({
     importAssets: needsNamespace(() => setDialog({ type: 'import' })),
     importStructure: needsNamespace(() => setDialog({ type: 'import-files', mode: 'structure' })),
     importBlockbench: needsNamespace(() => setDialog({ type: 'import-files', mode: 'blockbench' })),
+    copyBuilding: needsNamespace(() => setDialog({ type: 'copy-building' })),
     exportResourcePack: exportResourceZip,
     exportDataPack: exportDataZip,
     exportCombined,
@@ -3417,6 +3430,7 @@ export function App({
       canAddElement && importersFor('structure').length > 0 ? handlers.importStructure : null,
     importBlockbench:
       canAddElement && importersFor('blockbench').length > 0 ? handlers.importBlockbench : null,
+    copyBuilding: canAddElement && bridge.copyBuilding ? handlers.copyBuilding : null,
     exportResourcePack: exportReason === null ? exportResourceZip : null,
     exportDataPack: dataExportReason === null ? exportDataZip : null,
     exportCombined: combinedReason === null ? exportCombined : null,
@@ -5816,6 +5830,16 @@ export function App({
                   onImport={importAssets}
                   onCancel={() => setDialog(null)}
                 />
+              )}
+              {dialog?.type === 'copy-building' && bridge.copyBuilding && (
+                <Suspense fallback={null}>
+                  <CopyBuildingHost
+                    session={session}
+                    platform={bridge.copyBuilding}
+                    start={dialog.start}
+                    onClose={() => setDialog(null)}
+                  />
+                </Suspense>
               )}
               {dialog?.type === 'import-files' && project !== null && (
                 <ImportFilesDialog

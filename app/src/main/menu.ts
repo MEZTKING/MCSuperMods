@@ -175,6 +175,8 @@ export function installMenu(recent: readonly RecentProject[] = currentRecent): v
         { label: 'Make something…', click: () => send('creator') },
         { label: 'Bring in pictures or sounds…', click: () => send('importAssets') },
         { label: 'Bring in a building…', click: () => send('importStructure') },
+        // ADR 0145 D1: a schematic, a box of a world, a 3D model or photos as a building.
+        { label: 'Copy a building…', click: () => send('copyBuilding') },
         { label: 'Bring in a Blockbench model…', click: () => send('importBlockbench') },
         // ADR 0048: a screenshot, image or skin as a picture.
         { label: 'Turn a photo into a picture…', click: () => send('pictureToTexture') },

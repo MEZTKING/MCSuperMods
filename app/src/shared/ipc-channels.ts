@@ -284,6 +284,8 @@ export const MENU_COMMANDS = [
   'importAssets',
   'importStructure',
   'importBlockbench',
+  // ADR 0145 D1: File > "Copy a building…".
+  'copyBuilding',
   'exportResourcePack',
   'exportDataPack',
   'exportCombined',
