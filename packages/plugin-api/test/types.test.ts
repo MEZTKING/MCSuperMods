@@ -1,6 +1,9 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import type {
   BlockFacts,
+  BlockRename,
+  BuildingBlockLeftOutReason,
+  BuildingFacts,
   ClientArmRotation,
   ClientFacts,
   ClientFluidFog,
@@ -40,10 +43,13 @@ import type {
   GameRuleKindName,
   GeckolibFacts,
   GeneratedFile,
+  HorizontalMap,
   JavaProjectGenerator,
   JavaProjectInput,
   Json,
   JsonObject,
+  LegacyBlockEntityCase,
+  LegacyBlockEntityFacts,
   MaybePromise,
   MigrationChange,
   MigrationDetail,
@@ -95,6 +101,7 @@ import type {
   RedstoneVibrationFacts,
   ResourceFolderKey,
   RuntimeKeyFacts,
+  SaveFolderLayout,
   ScoreboardFacts,
   SearchBehaviour,
   SearchEntryContribution,
@@ -1671,6 +1678,105 @@ describe('1.43.0 additions', () => {
     // `forms` stays optional: a target without it cannot lower the game kits or the route.
     expectTypeOf<CommandFacts['forms']>().toEqualTypeOf<
       Readonly<Record<CommandFormName, string>> | undefined
+    >();
+  });
+});
+
+describe('1.44.0 additions', () => {
+  it('lets a target load its building facts on first use, outside the plugin-facing facts', async () => {
+    expectTypeOf<Target['loadBuildingFacts']>().toEqualTypeOf<
+      (() => Promise<BuildingFacts>) | undefined
+    >();
+    expectTypeOf<TargetFacts>().not.toHaveProperty('loadBuildingFacts');
+    const facts: BuildingFacts = {
+      legacyBlocks: {
+        table: { '1:0': 'minecraft:stone' },
+        blockEntityCases: [
+          {
+            ids: [26],
+            fields: ['color'],
+            states: { '0|14': 'minecraft:red_bed[facing=south,occupied=false,part=foot]' },
+          },
+          { ids: [144], fields: ['SkullType'], states: {}, properties: { Rot: 'rotation' } },
+        ],
+        blockEntityIds: {
+          Chest: { id: 'minecraft:chest', forms: { Lock: { from: '"key"', to: '{lock:{}}' } } },
+          Music: {
+            id: null,
+            fields: { note: null },
+            forms: { note: { from: '3b', to: null, state: 'minecraft:x' } },
+          },
+        },
+      },
+      legacyNamedStates: { 'minecraft:stone[variant=granite]': 'minecraft:granite' },
+      renames: [{ from: 'minecraft:old', to: null, lastDataVersion: 100 }],
+      save: {
+        folders: {
+          current: { 'minecraft:overworld': { region: 'a/region', entities: 'a/e', poi: 'a/p' } },
+          older: { 'minecraft:overworld': { region: 'region', entities: 'e', poi: 'p' } },
+          bukkit: {
+            'minecraft:the_nether': {
+              worldSuffix: '_nether',
+              region: 'r',
+              entities: 'e',
+              poi: 'p',
+            },
+          },
+        },
+        oldestDataVersion: 1,
+        statusKey: 'Status',
+        fullStatus: 'minecraft:full',
+        heightmaps: ['WORLD_SURFACE'],
+        write: {
+          removedFromEverySection: ['SkyLight'],
+          removedFromChunk: ['Heightmaps'],
+          chunkBytes: { isLightOn: 0 },
+          poiSectionsKey: 'Sections',
+          poiSectionBytes: { Valid: 0 },
+          blockEntitiesKey: 'block_entities',
+          entitiesKey: 'Entities',
+          blockEntity: { emptyCompounds: ['components'], bytes: { keepPacked: 0 } },
+        },
+      },
+      placeTemplate: {
+        maxChunksPerForceload: 256,
+        entriesPerPart: 50_000,
+        needsLoadedChunks: true,
+        rotations: {
+          clockwise_90: { x: [0, -1], z: [1, 0] },
+          '180': { x: [-1, 0], z: [0, -1] },
+          counterclockwise_90: { x: [0, 1], z: [-1, 0] },
+        },
+        mirrors: { left_right: { x: [1, 0], z: [0, -1] }, front_back: { x: [-1, 0], z: [0, 1] } },
+      },
+      buildingBlocks: { blocks: ['minecraft:stone'], leftOut: { 'minecraft:sand': 'falls' } },
+    };
+    const target: Target = { ...testTarget, loadBuildingFacts: async () => facts };
+    expect(await target.loadBuildingFacts?.()).toBe(facts);
+  });
+
+  it('types the parts of the building facts', () => {
+    expectTypeOf<BlockRename['to']>().toEqualTypeOf<string | null>();
+    expectTypeOf<LegacyBlockEntityFacts['id']>().toEqualTypeOf<string | null>();
+    expectTypeOf<LegacyBlockEntityFacts['fields']>().toEqualTypeOf<
+      Readonly<Record<string, string | null>> | undefined
+    >();
+    expectTypeOf<BuildingFacts['legacyBlocks']['blockEntityCases']>().toEqualTypeOf<
+      readonly LegacyBlockEntityCase[]
+    >();
+    expectTypeOf<HorizontalMap['x']>().toEqualTypeOf<readonly [number, number]>();
+    expectTypeOf<SaveFolderLayout[string]['worldSuffix']>().toEqualTypeOf<string | undefined>();
+    const reasons: BuildingBlockLeftOutReason[] = [
+      'block_entity',
+      'glows',
+      'falls',
+      'needs_support',
+      'burns_out',
+      'not_obtainable',
+    ];
+    expect(reasons).toHaveLength(6);
+    expectTypeOf<BuildingFacts['buildingBlocks']['leftOut']>().toEqualTypeOf<
+      Readonly<Record<string, BuildingBlockLeftOutReason>>
     >();
   });
 });

@@ -3761,6 +3761,301 @@ export type DataFormName =
   | 'dialog_template_button';
 
 /**
+ * Why a full block is not one of {@link BuildingBlockFacts.blocks}: `block_entity` (it has a
+ * block entity), `glows` (it gives light), `falls` (it falls when nothing is under it),
+ * `needs_support` (it drops when nothing holds it), `burns_out` (it becomes another block by
+ * itself over time, as coral dies out of water and copper weathers) or `not_obtainable` (a
+ * silk touch pickaxe does not give the block in survival). Since 1.44.0.
+ *
+ * @experimental
+ */
+export type BuildingBlockLeftOutReason =
+  | 'block_entity'
+  | 'glows'
+  | 'falls'
+  | 'needs_support'
+  | 'burns_out'
+  | 'not_obtainable';
+
+/**
+ * The full blocks a building may be made of when its blocks are chosen by colour (ADR 0145
+ * D5's **Building blocks**), measured on the target's game. A full block is one that fills its
+ * cube and lets no sky light in. Since 1.44.0.
+ *
+ * @experimental
+ */
+export interface BuildingBlockFacts {
+  /** The namespaced block ids a building may use, sorted. */
+  blocks: readonly string[];
+  /** Every other full block of the target, by namespaced id, with the reason it is left out. */
+  leftOut: Readonly<Record<string, BuildingBlockLeftOutReason>>;
+}
+
+/**
+ * What the target's game made of one field of an old block entity when it was asked.
+ * Since 1.44.0.
+ *
+ * @experimental
+ */
+export interface LegacyBlockEntityField {
+  /** The old value the game was given, as SNBT. */
+  from: string;
+  /**
+   * The members of today's block entity that differ because of the old value, as the SNBT of a
+   * compound (the key may be another one, and one old field may become several); `null` when
+   * nothing differs: the field is gone, went into the block's state, or holds what the game
+   * writes anyway.
+   */
+  to: string | null;
+  /** The block's state, when the field changed the block instead (a bed's colour, a note). */
+  state?: string;
+}
+
+/**
+ * What the target's game makes of one old block entity id. Since 1.44.0.
+ *
+ * @experimental
+ */
+export interface LegacyBlockEntityFacts {
+  /** Today's block entity id; `null` when the block has no block entity any more. */
+  id: string | null;
+  /**
+   * Old field names to today's, for the fields that only changed their name or went into the
+   * block's state: a name renames the field with its value as it is, `null` drops it. A field
+   * not named stays as it is. Absent when there is none.
+   */
+  fields?: Readonly<Record<string, string | null>>;
+  /**
+   * Every old field that was asked about, by name, with what the game made of the value given.
+   * A field whose value changes its form (an item list, a spawner's mob) is only here.
+   */
+  forms: Readonly<Record<string, LegacyBlockEntityField>>;
+}
+
+/**
+ * An old block whose state its block entity decides: a bed's colour, a skull's type and
+ * rotation, a flower pot's contents, a banner's base, a note block's note. Since 1.44.0.
+ *
+ * @experimental
+ */
+export interface LegacyBlockEntityCase {
+  /** The numeric block ids the case covers. */
+  ids: readonly number[];
+  /** The block entity's fields that decide, in order. */
+  fields: readonly string[];
+  /**
+   * The state for each value. A key is the block's data value, `|`, and the fields' values
+   * joined by `,` (numbers in decimal, strings as they are, a missing field empty); `*` in
+   * place of the data value matches any. A value with no key keeps the state of
+   * {@link LegacyBlockFacts.table}.
+   */
+  states: Readonly<Record<string, string>>;
+  /**
+   * Fields whose number becomes the value of a property of the state, by field name, when the
+   * state has that property (a skull's rotation on the floor).
+   */
+  properties?: Readonly<Record<string, string>>;
+}
+
+/**
+ * Blocks as worlds and schematics stored them before the flattening (numeric ids with a data
+ * value), as the target's game upgrades them. Since 1.44.0.
+ *
+ * @experimental
+ */
+export interface LegacyBlockFacts {
+  /**
+   * `"<id>:<data>"` to the target's block state, for every id from 0 to 255 and data from 0 to
+   * 15 (4,096 entries). A pair the game has no block for is `minecraft:air`. The blocks a block
+   * entity decides are placed without one here; {@link LegacyBlockFacts.blockEntityCases} has
+   * them with it.
+   */
+  table: Readonly<Record<string, string>>;
+  /**
+   * The blocks an old block entity decides. A flower pot's `Item` is the old item name; a
+   * number there (files from before item names) is not covered.
+   */
+  blockEntityCases: readonly LegacyBlockEntityCase[];
+  /**
+   * Old block entity ids to today's, both the ids without a namespace (`Chest`, `MobSpawner`)
+   * and the namespaced ids that followed them, with what became of each field.
+   */
+  blockEntityIds: Readonly<Record<string, LegacyBlockEntityFacts>>;
+}
+
+/**
+ * A block name an older release used, and what the target's game makes of it. Since 1.44.0.
+ *
+ * @experimental
+ */
+export interface BlockRename {
+  /** The old namespaced block name. */
+  from: string;
+  /** The target's block; `null` when the game has no block for the old name. */
+  to: string | null;
+  /**
+   * The last data version at which `from` meant this: a file or chunk with a newer data version
+   * that uses the name means the target's own block of that name, if there is one.
+   */
+  lastDataVersion: number;
+}
+
+/**
+ * The folders of one dimension inside a world folder, with `/` between the parts.
+ * Since 1.44.0.
+ *
+ * @experimental
+ */
+export interface SaveDimensionFolders {
+  /**
+   * What is added to the world folder's name to find the folder these paths start from, on a
+   * server that keeps each dimension in a world folder of its own (`_nether`). Absent when the
+   * paths start from the world folder itself.
+   */
+  worldSuffix?: string;
+  /** The region files of the chunks. */
+  region: string;
+  /** The region files of the entities. */
+  entities: string;
+  /** The region files of the points of interest. */
+  poi: string;
+}
+
+/**
+ * One way a world folder is laid out: the folders of each dimension, by dimension id.
+ * Since 1.44.0.
+ *
+ * @experimental
+ */
+export type SaveFolderLayout = Readonly<Record<string, SaveDimensionFolders>>;
+
+/**
+ * The fields of a chunk that a write into a save changes besides the blocks (ADR 0145 A1), as
+ * data, so a writer holds no key of its own. Since 1.44.0.
+ *
+ * @experimental
+ */
+export interface SaveWriteFacts {
+  /** The keys removed from every section of a touched chunk (the light arrays). */
+  removedFromEverySection: readonly string[];
+  /** The keys removed from a touched chunk (the height maps, which the game rebuilds). */
+  removedFromChunk: readonly string[];
+  /** The byte members set in a touched chunk, by key (the light flag, to 0). */
+  chunkBytes: Readonly<Record<string, number>>;
+  /** The key of the sections compound of a chunk in the points of interest files. */
+  poiSectionsKey: string;
+  /** The byte members set in the points of interest entry of every touched section. */
+  poiSectionBytes: Readonly<Record<string, number>>;
+  /** The chunk's list of block entities, replaced within the written box. */
+  blockEntitiesKey: string;
+  /** The list of entities in a chunk of the entity files, replaced within the written box. */
+  entitiesKey: string;
+  /** The members the game writes in every block entity besides its id, place and own fields. */
+  blockEntity: {
+    /** Keys written as an empty compound. */
+    emptyCompounds: readonly string[];
+    /** Keys written as a byte, with the value. */
+    bytes: Readonly<Record<string, number>>;
+  };
+}
+
+/**
+ * What a reader or writer of the target's saves needs to know. Since 1.44.0.
+ *
+ * @experimental
+ */
+export interface BuildingSaveFacts {
+  /** The ways a world folder is laid out. A reader tries them in this order. */
+  folders: {
+    /** The layout the target's game writes. */
+    current: SaveFolderLayout;
+    /** The layout of older releases, which the target's game converts when it opens the world. */
+    older: SaveFolderLayout;
+    /**
+     * The older layout on servers that keep each dimension in a world folder of its own. Not
+     * measured (verify at implementation).
+     */
+    bukkit: SaveFolderLayout;
+  };
+  /** The oldest chunk data version a reader takes; an older chunk is refused. */
+  oldestDataVersion: number;
+  /** The key of a chunk's status, as the target's game writes it. */
+  statusKey: string;
+  /** The status of a finished chunk, as the target's game writes it. */
+  fullStatus: string;
+  /** The names of the height maps of a finished chunk, sorted. */
+  heightmaps: readonly string[];
+  /** What a write changes. */
+  write: SaveWriteFacts;
+}
+
+/**
+ * Where a block at `(x, z)` from a template's origin lands after a turn or a mirror: the new
+ * `x` is `x[0] * x + x[1] * z` and the new `z` is `z[0] * x + z[1] * z`. Since 1.44.0.
+ *
+ * @experimental
+ */
+export interface HorizontalMap {
+  /** The new `x` from the old `x` and `z`. */
+  x: readonly [number, number];
+  /** The new `z` from the old `x` and `z`. */
+  z: readonly [number, number];
+}
+
+/**
+ * How `place template` behaves on the target's game (ADR 0145 A3). Since 1.44.0.
+ *
+ * @experimental
+ */
+export interface PlaceTemplateFacts {
+  /** The most chunks one `forceload add` takes. */
+  maxChunksPerForceload: number;
+  /** The most template entries a function places in one tick part. */
+  entriesPerPart: number;
+  /** Whether every chunk under a template must be loaded, or the command places nothing. */
+  needsLoadedChunks: boolean;
+  /** The command's rotation arguments, each as the map about the template's origin. */
+  rotations: Readonly<Record<'clockwise_90' | '180' | 'counterclockwise_90', HorizontalMap>>;
+  /** The command's mirror arguments, each as the map about the template's origin. */
+  mirrors: Readonly<Record<'left_right' | 'front_back', HorizontalMap>>;
+}
+
+/**
+ * What copying a building into a project or a world needs to know about the target's game
+ * (ADR 0145 D8): old blocks, old names, the save format and `place template`. Large and rarely
+ * needed, so a target gives it through {@link Target.loadBuildingFacts}.
+ *
+ * A block state is written `minecraft:name[key=value,...]` with the properties sorted by key
+ * and every property at the block's default left out, so a block's default state is its bare
+ * name. Since 1.44.0.
+ *
+ * @experimental
+ */
+export interface BuildingFacts {
+  /** Numeric block ids and old block entities. */
+  legacyBlocks: LegacyBlockFacts;
+  /**
+   * Every named block state of the last release before the flattening
+   * (`minecraft:log[axis=x,variant=birch]`, properties sorted by key) to the target's state,
+   * for files that name blocks that way. The game answers without a block entity, so the
+   * blocks of {@link LegacyBlockFacts.blockEntityCases} come out as their first form or as
+   * `minecraft:air`.
+   */
+  legacyNamedStates: Readonly<Record<string, string>>;
+  /**
+   * The block names of every release since the flattening that the target's game takes for
+   * another block or for none, sorted by `from`.
+   */
+  renames: readonly BlockRename[];
+  /** The save format. */
+  save: BuildingSaveFacts;
+  /** The `place template` command. */
+  placeTemplate: PlaceTemplateFacts;
+  /** The blocks a building made by colour may use. */
+  buildingBlocks: BuildingBlockFacts;
+}
+
+/**
  * One Minecraft version, contributed by a `@msm/target-mc-<version>` package: the
  * {@link TargetFacts} plus the hooks hosts and exporters call. A `Target` is assignable to
  * `TargetFacts`, so a host passes it to any plugin-facing function as it is.
@@ -3806,6 +4101,22 @@ export interface Target extends TargetFacts {
    * @returns The target's generator.
    */
   loadJavaProject?(): Promise<JavaProjectGenerator>;
+  /**
+   * Loads the facts for copying a building (ADR 0145 D8) on first use: the tables are large,
+   * so a host keeps them out of its start-up bundle. Optional: a target without it cannot read
+   * files and worlds older than itself, and a host says so. Every call resolves to the same
+   * facts; the promise rejects when they cannot be loaded. The hook is not part of
+   * {@link TargetFacts}, so a plugin's own code never sees it. Since 1.44.0.
+   *
+   * @example
+   * ```ts
+   * loadBuildingFacts: () => import('./building-facts/index').then((m) => m.loadBuildingFacts()),
+   * ```
+   *
+   * @returns The target's facts.
+   * @experimental
+   */
+  loadBuildingFacts?(): Promise<BuildingFacts>;
   /**
    * Works out how to move a project written for `previous` to this target.
    *

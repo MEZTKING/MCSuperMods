@@ -4,6 +4,17 @@
 
 import { target } from './target';
 
+// The building facts (ADR 0145 D8, plugin API 1.44.0) load on first use, in a chunk of their own.
+// The hook is set here and is not enumerable: hosts copy a target's facts by spreading it and
+// cloning the rest (`targetFacts`), which a function member would break. A bundle built for a
+// browser window (Vite's `import.meta.env.SSR` is false there) leaves the hook and its chunk
+// out: buildings are read and written outside the window (ADR 0145 D10).
+if ((import.meta as { env?: { SSR?: boolean } }).env?.SSR !== false) {
+  Object.defineProperty(target, 'loadBuildingFacts', {
+    value: () => import('./building-facts/index').then((module) => module.loadBuildingFacts()),
+  });
+}
+
 export { target } from './target';
 export { vendored } from './vendored';
 export default target;
