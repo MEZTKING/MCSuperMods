@@ -1,7 +1,7 @@
 ---
 name: executor
 description: Implementer for MCSuperMods. Takes one brief from the orchestrator, works only within the files and packages the brief names, follows the scoped CLAUDE.md for that area, runs tests and lint, and reports results and deviations. Use for writing code, docs, and tests from a brief.
-model: opus
+model: fable
 effort: medium
 ---
 

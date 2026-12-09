@@ -51,8 +51,8 @@ Read only the one for the area you work in, plus docs/DESIGN.md sections it link
 
 ## Agent workflow
 
-- Fable = orchestrator/planner: reads DESIGN + ROADMAP, decides, writes briefs, reviews.
-- Every worker, review, root-cause and worldgen job runs on Opus (model: claude-opus-5-5) at medium effort; when a worker or review is stuck, rerun it on Opus at high effort. Sonnet (model: claude-sonnet-5-5) is still fine for the smaller or mechanical parts (docs, language files, one-file fixes, live checks, art-designer briefs).
+- Fable = orchestrator/planner (reads DESIGN + ROADMAP, decides, writes briefs, reviews) and every other role.
+- Every orchestrator, worker, review, spike, root-cause and worldgen job runs on Fable (user, 2026-12-09: "use fable from now on"), workers at medium effort; at high effort when a worker or review is stuck or a plan names high.
 - Commits carry no `Co-Authored-By`, `Claude-Session` or other credit lines (user's rule; see `docs/HANDOFF.md`).
 - Briefs name files, paths and exit criteria.
 - Executors do not change architecture without an ADR.
