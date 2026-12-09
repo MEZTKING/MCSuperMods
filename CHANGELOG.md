@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+Nothing yet since 1.5.30.
+
+## [1.5.30] - 2026-12-09
+
 Try it comes much closer to the game: Minecraft's blocks take their real shapes, screens work, mobs follow their goals and can be hurt, light and night are drawn, Minecraft's sounds play, portals take you somewhere, and From my world reads any dimension of a save.
 
 ### Added
