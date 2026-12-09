@@ -1,6 +1,6 @@
 # B1113 spike: the app side of Copy a building, measured
 
-Answers CQ12 to CQ15 of [ADR 0145](../../../adr/0145-copy-a-building.md) for `docs/PLAN-copy-a-building.md`, measured on 2026-12-09 at `5c59434f` on this cloud machine (4 cores, 15 GB, shared with other workers, so times are pessimistic) with Electron 45.2.2 (Node 24.22.2, V8 15.6), electron-vite 6.0.0 and Node 22.23.5 for the Node-only parts. Nothing here is built, linted or shipped (`docs/reference/spikes` is outside Biome and the type checks). The throwaway app build was made in the worktree, measured, and removed: no product file changed.
+Answers CQ12 to CQ15 of [ADR 0145](../../../adr/0145-copy-a-building.md) for the Copy a building plan (deleted at B1132; its notes are in ADR 0145 "Close (B1132)"), measured on 2026-12-09 at `5c59434f` on this cloud machine (4 cores, 15 GB, shared with other workers, so times are pessimistic) with Electron 45.2.2 (Node 24.22.2, V8 15.6), electron-vite 6.0.0 and Node 22.23.5 for the Node-only parts. Nothing here is built, linted or shipped (`docs/reference/spikes` is outside Biome and the type checks). The throwaway app build was made in the worktree, measured, and removed: no product file changed.
 
 Clean room: every input is MSM's own, made by the scripts in `spike-src/` (a made-up town at D9's limits, test pictures, spheres, the cottage samples). No Mojang file, no third-party schematic or model was downloaded or read. The structures plugin's own readers and writers were used as they are, by path.
 

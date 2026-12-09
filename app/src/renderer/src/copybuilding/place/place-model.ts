@@ -32,6 +32,14 @@ export const GROUND_MARGIN = 16;
 export const SPOT_REST_MS = 300;
 /** Server time a part of a building takes in the game (A3: 0.3 to 0.5 s), rounded up. */
 export const SECONDS_PER_PART = 0.5;
+/**
+ * Steps of a building's function besides its parts (A3 as built, B1130b): the entry only keeps
+ * the spot and places nothing, and a last step tidies up; every step runs a tick after the one
+ * before, so a building of `n` parts takes `n + 2` steps.
+ */
+export const STEPS_BESIDE_PARTS = 2;
+/** A game tick in seconds. */
+export const SECONDS_PER_TICK = 0.05;
 /** The most blocks the land under the preview may hold (the world reader's 500,000, kept clear of). */
 export const GROUND_BLOCKS_MAX = 400_000;
 /** How deep below the lowest column the land is read (A8: the top 48 blocks of each column). */
@@ -134,16 +142,22 @@ export function partsOf(entries: readonly number[], budget: number): number {
   return parts;
 }
 
-/** About how many seconds the game takes to place `parts` parts. */
+/** About how many seconds the game takes to place `parts` parts: `parts + 2` steps a tick apart. */
 export function buildingSeconds(parts: number): number {
-  return Math.max(1, Math.ceil(parts * SECONDS_PER_PART));
+  return Math.max(
+    1,
+    Math.ceil(parts * SECONDS_PER_PART + (parts + STEPS_BESIDE_PARTS) * SECONDS_PER_TICK),
+  );
 }
 
-/** What the game says while it builds, once the first part has run. */
+/**
+ * What the window says once the game has run the building's function. That function only keeps
+ * the spot (B1130b): the blocks come from the next tick on, so nothing is built yet.
+ */
 export function buildingLine(parts: number, spot: CopyBuildingVec3): string {
-  return parts <= 1
-    ? `Built at ${spot.join(' ')}.`
-    : `Building… about ${buildingSeconds(parts)} second${buildingSeconds(parts) === 1 ? '' : 's'}.`;
+  if (parts <= 1) return `Building at ${spot.join(' ')}: it appears in a moment.`;
+  const seconds = buildingSeconds(parts);
+  return `Building at ${spot.join(' ')}: about ${seconds} second${seconds === 1 ? '' : 's'}.`;
 }
 
 /** The area of the top-down map: the box and the margin around it, as main's `readHeights` takes it. */

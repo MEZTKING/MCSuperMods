@@ -1,6 +1,6 @@
 # B1114 spike: the photo route's plans (CQ16 to CQ18)
 
-Executor B1114, 2026-12-09, at `5c59434f`. ADR 0145 D6; plan `docs/PLAN-copy-a-building.md` B1114. Throwaway code only, in `spike-src/`; nothing outside this folder changed (but the DEVLOG entry every executor writes). No model was called; no photo was looked at: each building is a plain description the spike wrote itself and a plan written by hand from it.
+Executor B1114, 2026-12-09, at `5c59434f`. ADR 0145 D6; the Copy a building plan's B1114 (the plan deleted at B1132; its notes are in ADR 0145 "Close (B1132)"). Throwaway code only, in `spike-src/`; nothing outside this folder changed (but the DEVLOG entry every executor writes). No model was called; no photo was looked at: each building is a plain description the spike wrote itself and a plan written by hand from it.
 
 ## Summary
 

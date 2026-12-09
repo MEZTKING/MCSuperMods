@@ -8,7 +8,10 @@ It is heavy and runs in the app's main process, in its worker (ADR 0145 D10). **
 
 - `src/model/` (B1118): `types.ts` (`CopiedBlocks`, `BuildingData`, `Replaced`), `blocks.ts` (the order, a look-up by position, state strings, `canonicalBlocks` and `sameBlocks`), `limits.ts` (512 by 384 by 512, 500,000 blocks, 1,000 pieces of 32; `checkLimits` names the limit), `turn-state.ts` and `turn.ts` (Turn and Mirror), `trim.ts` (Trim empty edges, the origin), `split.ts` (`splitIntoPieces`, `joinPieceBlocks`, on typed arrays), `pieces.ts` (`makeBuilding`, `pieceTemplateData`, `joinBuilding`: the only place tuples and SNBT are written), `replace.ts` (`replaceBlocks`: D7's rule and A4's state check), `stats.ts`, `nbt.ts` (small compounds only).
 - `src/colours/` (B1118): `lab.ts` (CIELAB, D65), `table.ts` (`BlockColourTable` from RGBA texels), `match.ts` (`createBlockMatcher`, `nearestBlock`).
-- `src/models/` (B1119, export `./models`), `src/mesh/` (B1119b, `./mesh`), `src/plan/` (B1120, `./plan`): each brief fills only its own folder. `package.json` is not edited after B1118.
+- `src/models/` (B1119, export `./models`): `types.ts`, `codes.ts` (`MODEL_PROBLEM_CODES`), `read.ts` (`readModel`, `modelFileNeeds`), `gltf.ts`, `obj.ts`, `stl.ts`, `cubes.ts` (`meshFromCubes` for `.bbmodel`), `voxelise.ts`, `blocks.ts` (`modelBlockSet`), `pixels.ts` (`textureFromPremultipliedBgra`), with `scan.ts`, `grow.ts`, `matrix.ts`, `material.ts`. Pictures arrive decoded (RGBA, alpha divided out): nothing here decodes an image.
+- `src/mesh/` (B1119b, `./mesh`): `types.ts`, `families.ts` (`MESH_FAMILIES`: a new shape goes in by the end of its name), `colours.ts`, `piece.ts` (`meshPiece`), `building.ts` (`meshBuilding`, `meshBuildingPiece`, `meshGround`, `meshBuffers`). Block colours only; glass and leaves are cubes.
+- `src/plan/` (B1120, `./plan`): `types.ts`, `schema.ts` (the schema as plain data, `buildingPlanJsonSchema`, `buildingPlanProposalJsonSchema`), `check.ts`, `generate.ts` (`buildPlan`) with `footprint.ts`, `roof.ts`, `materials.ts`, `store.ts`. No zod.
+- `package.json` is not edited after B1118. Status: ADR 0145 accepted with findings at B1132 (2026-12-09); the follow-ups for this package are in its "Close (B1132)" (`BuildingSource`'s open records, `nbt.ts`'s import of the structure plugin's root, the plan's panes, see-through blocks).
 
 ## Rules
 

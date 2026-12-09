@@ -66,7 +66,7 @@ You should see **Straight into the save** offered. Quit Minecraft entirely and p
 1. Press **Play** in MCSuperMods and wait until you are in the test world. Note where you stand.
 2. Open a building, **Put it in my world…**, choose the test world and **Where I am standing now**, then **Put it in** with **In the game**.
 
-You should see "Built at x y z." (or "Building… about N seconds." for a large one), and the building should appear in the game around that spot. If it does not, see "When placing in the game seems to do nothing" in [Put it in my world](copy-a-building.md#put-it-in-my-world).
+You should see "Building at x y z: it appears in a moment." (or "Building at x y z: about N seconds." for a large one), and the building should appear in the game around that spot a moment later. If it does not, see "When placing in the game seems to do nothing" in [Put it in my world](copy-a-building.md#put-it-in-my-world).
 
 3. In a world outside Play (cheats on), choose **In the game** again: copy the line it gives, type `/reload` in the game, then paste the line into chat. The building should appear.
 

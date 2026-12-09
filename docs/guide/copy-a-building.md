@@ -119,7 +119,7 @@ A build you made yourself, or copied from your own world, is yours. A schematic 
 - **Size.** A copy is at most 512 by 384 by 512 blocks, 500,000 blocks that are not air, and 1,000 pieces; copy a larger build in several boxes (CL9).
 - **In the game** in a world without cheats needs Open to LAN with cheats, or an operator on a server (CL10).
 - **A placed building does not clear the space inside its box:** where the building has no block, the world's block stays. Put it on open ground, or clear the space first (CL11).
-- **Forceloading.** Placing in the game forceloads the building's chunks for a moment and then lets them go; a chunk your map keeps forceloaded itself must be forceloaded again afterwards (CL12).
+- **Placing in the game takes a moment.** The line you type, or Play's request, only marks the spot: the building appears from the next game tick, part by part (a large building takes a few seconds; MCSuperMods says about how long). If the land at the spot is not loaded yet, the game waits up to a minute for it. While it builds, the game forceloads the building's chunks and then lets go of the ones it forceloaded; a chunk your map already keeps forceloaded stays forceloaded. If the wait for the land is given up, the spot's chunk stays forceloaded: `/forceload remove <x> <z>` lets it go (CL12).
 - **Plans** have no tapering walls, arches, dormers, balconies, or a gallery wider than its tower (CL13).
 - **Pictures.** A whole building is drawn in block colours; Minecraft's textures are shown a piece at a time, in the Structure Studio, Walk in it and Try it (CL14).
 

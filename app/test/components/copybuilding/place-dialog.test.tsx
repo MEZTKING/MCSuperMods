@@ -334,7 +334,9 @@ describe('Put it in my world', () => {
     );
     await user.click(screen.getByTestId('place-put-in'));
     await waitFor(() =>
-      expect(screen.getByTestId('place-outcome').textContent).toBe('Building… about 1 second.'),
+      expect(screen.getByTestId('place-outcome').textContent).toBe(
+        'Building at 5 70 -9: about 2 seconds.',
+      ),
     );
     expect(play.runFunction).toHaveBeenCalledWith({
       targetId: 'mc-26.3',

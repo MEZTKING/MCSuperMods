@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   buildFunctionId,
   buildingLine,
+  buildingSeconds,
   chooseWays,
   chunkMarks,
   chunksUnder,
@@ -118,8 +119,12 @@ describe('the function, the line and the time', () => {
     expect(partsOf([60_000, 10, 10], 50_000)).toBe(2);
     // No budget known: a part a piece.
     expect(partsOf([5, 5, 5], 0)).toBe(3);
-    expect(buildingLine(1, [1, 2, 3])).toBe('Built at 1 2 3.');
-    expect(buildingLine(9, [1, 2, 3])).toBe('Building… about 5 seconds.');
+    // The entry only keeps the spot and a last step tidies up: n + 2 steps a tick apart (B1130b).
+    expect(buildingSeconds(1)).toBe(1);
+    expect(buildingSeconds(2)).toBe(2);
+    expect(buildingSeconds(9)).toBe(6);
+    expect(buildingLine(1, [1, 2, 3])).toBe('Building at 1 2 3: it appears in a moment.');
+    expect(buildingLine(9, [1, 2, 3])).toBe('Building at 1 2 3: about 6 seconds.');
   });
 });
 
