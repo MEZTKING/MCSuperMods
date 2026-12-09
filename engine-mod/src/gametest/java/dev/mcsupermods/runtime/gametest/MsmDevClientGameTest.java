@@ -26,8 +26,11 @@ import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.ReadOnlyScoreInfo;
@@ -45,6 +48,9 @@ import net.minecraft.world.scores.ScoreHolder;
  *       (setup and refill), and the status says {@code world} with the request handled;</li>
  *   <li>a reload request with assets runs {@code /reload} on the integrated server (one more
  *       {@code END_DATA_PACK_RELOAD}) and reloads the resource packs;</li>
+ *   <li>the status carries where the player stands; a {@code run_function} request (ADR 0145 D11, B1122) runs a build
+ *       function of the project at a spot and answers {@code started}, its scheduled part then runs by itself, and a
+ *       function outside {@code build/} is refused with the reason and not run;</li>
  *   <li>a reopen request leaves and opens the same world again, which refills (the refill section runs again);</li>
  *   <li>a quit request leaves the world and calls the stop action (replaced here: the test cannot stop its own game);</li>
  *   <li>a second play request opens the existing world (refill again, no second setup);</li>
@@ -108,34 +114,56 @@ public class MsmDevClientGameTest implements FabricClientGameTest {
             waitForStatus(context, dev, s -> handled(s, 2, true) && "world".equals(string(s, "state")), REQUEST_TICKS);
             check(RELOADS.get() == reloadsBefore + 1, "data pack reloads " + (RELOADS.get() - reloadsBefore) + ", expected 1");
 
+            // Where the player stands (B1122), then run_function: a build function of the project at a spot near the player
+            // answers started when it has returned, and the part it scheduled runs by itself.
+            BlockPos stood = context.computeOnClient(mc -> mc.player.blockPosition());
+            waitForStatus(context, dev, s -> s.get("player") instanceof JsonObject p && "minecraft:overworld".equals(string(p, "dimension"))
+                    && Math.abs(p.get("x").getAsDouble() - (stood.getX() + 0.5)) < 2 && Math.abs(p.get("y").getAsDouble() - stood.getY()) < 2
+                    && Math.abs(p.get("z").getAsDouble() - (stood.getZ() + 0.5)) < 2, 200);
+            BlockPos spot = stood.offset(2, 10, 2);
+            check(block(context, spot).isAir(), "the spot is taken by " + block(context, spot));
+            writeRunFunction(dev, 3, "msm_test:build/dev_spot", spot);
+            waitForStatus(context, dev, s -> handled(s, 3, true) && "started".equals(string(s.getAsJsonObject("handled"), "result")),
+                    REQUEST_TICKS);
+            context.waitFor(mc -> block(mc, spot).is(Blocks.GOLD_BLOCK), 100);
+            context.waitFor(mc -> block(mc, spot.above()).is(Blocks.DIAMOND_BLOCK), 100);
+
+            // A function outside build/ is refused with the reason and not run (it would put a diamond block three above).
+            BlockPos other = stood.offset(-2, 10, -2);
+            writeRunFunction(dev, 4, "msm_test:script_place", other);
+            waitForStatus(context, dev, s -> handled(s, 4, false) && string(s.getAsJsonObject("handled"), "message").contains("building functions")
+                    && !s.getAsJsonObject("handled").has("result"), REQUEST_TICKS);
+            context.waitTicks(5);
+            check(block(context, other.above(3)).isAir(), "the refused function ran: " + block(context, other.above(3)));
+
             // Reopen: the same world again, which refills.
-            writeRequest(dev, 3, "reopen", false, 1);
-            waitForStatus(context, dev, s -> handled(s, 3, true) && "world".equals(string(s, "state")), OPEN_TICKS);
+            writeRequest(dev, 5, "reopen", false, 1);
+            waitForStatus(context, dev, s -> handled(s, 5, true) && "world".equals(string(s, "state")), OPEN_TICKS);
             waitForWorld(context);
             waitForScore(context, "refills", 2);
             check(score(context, "setups") == 1, "setup ran again on reopen");
 
             // Quit: leaves the world and stops (here: counts).
-            writeRequest(dev, 4, "quit", false, 0);
+            writeRequest(dev, 6, "quit", false, 0);
             context.waitFor(mc -> stops.get() == 1 && mc.level == null && mc.getSingleplayerServer() == null, OPEN_TICKS);
-            waitForStatus(context, dev, s -> handled(s, 4, true) && s.get("world").isJsonNull(), 200);
+            waitForStatus(context, dev, s -> handled(s, 6, true) && s.get("world").isJsonNull() && !s.has("player"), 200);
             context.setScreen(TitleScreen::new);
 
             // Play again: the existing world opens.
-            write(dev.resolve("play.json"), "{\n  \"format\": 1,\n  \"seq\": 5,\n  \"world\": \"" + WORLD + "\"\n}\n");
+            write(dev.resolve("play.json"), "{\n  \"format\": 1,\n  \"seq\": 7,\n  \"world\": \"" + WORLD + "\"\n}\n");
             context.setScreen(TitleScreen::new);
             waitForWorld(context);
             waitForScore(context, "refills", 3);
             check(score(context, "setups") == 1, "setup ran again on a second Play");
-            waitForStatus(context, dev, s -> handled(s, 5, true) && "world".equals(string(s, "state")), 200);
+            waitForStatus(context, dev, s -> handled(s, 7, true) && "world".equals(string(s, "state")), 200);
 
-            writeRequest(dev, 6, "quit", false, 0);
+            writeRequest(dev, 8, "quit", false, 0);
             context.waitFor(mc -> stops.get() == 2 && mc.level == null && mc.getSingleplayerServer() == null, OPEN_TICKS);
             context.setScreen(TitleScreen::new);
 
             // A reload outside a world fails in plain words.
-            writeRequest(dev, 7, "reload", false, 1);
-            waitForStatus(context, dev, s -> handled(s, 7, false) && s.getAsJsonObject("handled").has("message"), 200);
+            writeRequest(dev, 9, "reload", false, 1);
+            waitForStatus(context, dev, s -> handled(s, 9, false) && s.getAsJsonObject("handled").has("message"), 200);
         } finally {
             DevClient.replaceStopAction(previousStop);
             context.runOnClient(mc -> {
@@ -162,6 +190,25 @@ public class MsmDevClientGameTest implements FabricClientGameTest {
     private static void writeRequest(Path dev, int seq, String action, boolean assets, int changes) {
         write(dev.resolve("request.json"), "{\n  \"action\": \"" + action + "\",\n  \"assets\": " + assets + ",\n  \"changes\": "
                 + changes + ",\n  \"format\": 1,\n  \"seq\": " + seq + "\n}\n");
+    }
+
+    /** A {@code run_function} request at the middle of {@code at}, in the Overworld, as the app's {@code nextRunFunctionRequest}. */
+    private static void writeRunFunction(Path dev, int seq, String function, BlockPos at) {
+        write(dev.resolve("request.json"), "{\n  \"action\": \"run_function\",\n  \"assets\": false,\n  \"changes\": 0,\n"
+                + "  \"dimension\": \"minecraft:overworld\",\n  \"format\": 1,\n  \"function\": \"" + function + "\",\n  \"position\": [\n    "
+                + (at.getX() + 0.5) + ",\n    " + at.getY() + ",\n    " + (at.getZ() + 0.5) + "\n  ],\n  \"seq\": " + seq + "\n}\n");
+    }
+
+    /**
+     * The block at {@code pos} as the player's own world shows it (the client's level, which the server's block changes
+     * reach a tick or two later). The server's chunks are not asked from here: the server waits while a test step runs.
+     */
+    private static BlockState block(ClientGameTestContext context, BlockPos pos) {
+        return context.computeOnClient(mc -> block(mc, pos));
+    }
+
+    private static BlockState block(Minecraft mc, BlockPos pos) {
+        return mc.level.getBlockState(pos);
     }
 
     /** Writes as the app does: a temporary file moved into place. */

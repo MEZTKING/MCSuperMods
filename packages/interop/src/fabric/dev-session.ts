@@ -7,8 +7,10 @@
  * - `play.json` ({@link PlayRequest}): a play request, handled once at the title screen: the
  *   test world (`msm-test-<ns>`), or Play my game (`msm-game-<ns>`, ADR 0116 D1) with the world
  *   setup's world preset, game mode and difficulty.
- * - `request.json` ({@link DevRequest}): a reload, reopen or quit request.
- * - `status.json` ({@link DevStatus}): written by the runtime, read by main.
+ * - `request.json` ({@link DevRequest}): a reload, reopen or quit request, or a request to run
+ *   one of the project's `build/` functions at a spot (`run_function`, ADR 0145 D11).
+ * - `status.json` ({@link DevStatus}): written by the runtime, read by main; in a world it
+ *   carries where the player stands.
  * - `installed.json` ({@link InstalledDevRecord}): what the installed jar holds, written by
  *   main at Play (and its overlay part at each Reload).
  * - `setup.mcfunction` (see `setup-function.ts`) and the folder `overlay/`.
@@ -113,7 +115,28 @@ export interface PlayRequest {
 }
 
 /** What a {@link DevRequest} asks for. */
-export type DevRequestAction = 'reload' | 'reopen' | 'quit';
+export type DevRequestAction = 'reload' | 'reopen' | 'quit' | 'run_function';
+
+/** The folder of a namespace's functions that `run_function` may run (ADR 0145 D11). */
+export const BUILD_FUNCTION_FOLDER = 'build';
+/**
+ * The furthest a `run_function` position may be from the world's centre on any axis, in blocks.
+ * The runtime refuses anything beyond it.
+ */
+export const RUN_FUNCTION_MAX_COORDINATE = 30_000_000;
+
+/** What a `run_function` request names (ADR 0145 D11). */
+export interface RunFunctionSpot {
+  /**
+   * The function to run, `<namespace>:build/<path>`. A turned building is another function
+   * (`<namespace>:build/<path>/turned_90`), not a field.
+   */
+  function: string;
+  /** The dimension to run it in, for example `minecraft:overworld`. */
+  dimension: string;
+  /** Where to run it: x, y, z in blocks (fractions allowed). */
+  position: [number, number, number];
+}
 
 /**
  * `request.json`.
@@ -122,6 +145,12 @@ export type DevRequestAction = 'reload' | 'reopen' | 'quit';
  * - `reopen`: save, leave and reopen the world (which loads every data pack afresh), then
  *   `reloadResourcePacks()` when `assets`.
  * - `quit`: save, leave the world and stop the game.
+ * - `run_function` (runtimes after 1.5.28, ADR 0145 D11): run `function` on the integrated
+ *   server, as the server at permission level 2, positioned at `position` in `dimension`. Only
+ *   `<namespace>:build/...` of one of `dev.json`'s namespaces is run; anything else is refused
+ *   with the reason in `handled.message`. The answer (`handled.result` `started`) comes when the
+ *   function has returned: a building's later parts then run by themselves over the next ticks
+ *   (ADR 0145 A3). An older runtime does not know the action and never answers.
  */
 export interface DevRequest {
   format: 1;
@@ -131,6 +160,12 @@ export interface DevRequest {
   assets: boolean;
   /** How many files changed, for the chat line "MCSuperMods: reloaded (N changes)". */
   changes: number;
+  /** `run_function` only: the function to run ({@link RunFunctionSpot.function}). */
+  function?: string;
+  /** `run_function` only: the dimension to run it in. */
+  dimension?: string;
+  /** `run_function` only: where to run it. */
+  position?: [number, number, number];
 }
 
 /** Where the game is, as the runtime reports it. */
@@ -142,6 +177,23 @@ export interface DevHandled {
   ok: boolean;
   /** A plain-language line when `ok` is false. */
   message?: string;
+  /**
+   * For a `run_function` request that was run: `started`, written when the function has
+   * returned (the first part of a building; the rest follows by itself).
+   */
+  result?: DevHandledResult;
+}
+
+/** What a handled `run_function` request reports beside `ok`. */
+export type DevHandledResult = 'started';
+
+/** Where the player stands, as the runtime reports it in `status.json`. */
+export interface DevPlayer {
+  /** The dimension's id, for example `minecraft:the_nether`. */
+  dimension: string;
+  x: number;
+  y: number;
+  z: number;
 }
 
 /** `status.json`, written by the runtime every {@link STATUS_WRITE_TICKS} ticks. */
@@ -161,6 +213,12 @@ export interface DevStatus {
    * later while in a world (B554); absent outside a world or from an older runtime.
    */
   seed?: string;
+  /**
+   * Where the player stands, written by runtimes after 1.5.28 while a player is in the world
+   * (ADR 0145 D11, "Where I am standing now"); absent outside a world or from an older runtime.
+   * As old as the status: up to {@link STATUS_WRITE_TICKS} ticks.
+   */
+  player?: DevPlayer;
 }
 
 /** One file of the installed jar or the overlay, by its jar path. */
@@ -268,6 +326,36 @@ export function isGameWorldFolder(world: string): boolean {
   );
 }
 
+/** A namespaced id as the request and the status carry it. */
+const RESOURCE_ID = /^[a-z0-9_.-]{1,64}:[a-z0-9_./-]{1,256}$/;
+
+function isResourceId(id: string): boolean {
+  return RESOURCE_ID.test(id) && !id.includes('//') && !id.endsWith('/') && !id.includes(':/');
+}
+
+/**
+ * Whether `id` is a function `run_function` runs: `<namespace>:build/<path>`, and, when
+ * `namespaces` is given, of one of them (the project's, as in `dev.json`).
+ */
+export function isBuildFunctionId(id: string, namespaces?: readonly string[]): boolean {
+  if (!isResourceId(id)) return false;
+  const colon = id.indexOf(':');
+  if (!id.startsWith(`${BUILD_FUNCTION_FOLDER}/`, colon + 1)) return false;
+  return namespaces === undefined || namespaces.includes(id.slice(0, colon));
+}
+
+function isCoordinate(value: unknown): value is number {
+  return (
+    typeof value === 'number' &&
+    Number.isFinite(value) &&
+    Math.abs(value) <= RUN_FUNCTION_MAX_COORDINATE
+  );
+}
+
+function isPosition(value: unknown): value is [number, number, number] {
+  return Array.isArray(value) && value.length === 3 && value.every(isCoordinate);
+}
+
 /** A world preset id as `play.json` carries it. */
 const PRESET_ID = /^[a-z0-9_.-]{1,64}:[a-z0-9_./-]{1,256}$/;
 
@@ -328,10 +416,13 @@ function nextSeq(current: DevSequence): number {
   );
 }
 
-/** The next `request.json`: its `seq` is one more than any written or handled. */
+/**
+ * The next `request.json`: its `seq` is one more than any written or handled. A `run_function`
+ * request is made by {@link nextRunFunctionRequest}.
+ */
 export function nextRequest(
   current: DevSequence,
-  action: DevRequestAction,
+  action: Exclude<DevRequestAction, 'run_function'>,
   options: { assets?: boolean; changes?: number } = {},
 ): DevRequest {
   const changes = options.changes ?? 0;
@@ -344,6 +435,40 @@ export function nextRequest(
     action,
     assets: options.assets ?? false,
     changes,
+  };
+}
+
+/**
+ * The next `request.json` asking the runtime to run a building's function at a spot (ADR 0145
+ * D11). Throws for a function that is not `<namespace>:build/...` (of `namespaces` when given),
+ * a dimension that is not an id, or a position that is not three numbers within
+ * {@link RUN_FUNCTION_MAX_COORDINATE}.
+ */
+export function nextRunFunctionRequest(
+  current: DevSequence,
+  spot: RunFunctionSpot,
+  namespaces?: readonly string[],
+): DevRequest {
+  if (!isBuildFunctionId(spot.function, namespaces)) {
+    throw new Error(
+      `${JSON.stringify(spot.function)} is not a build function of this project (<namespace>:${BUILD_FUNCTION_FOLDER}/...).`,
+    );
+  }
+  if (!isResourceId(spot.dimension)) {
+    throw new Error(`${JSON.stringify(spot.dimension)} is not a dimension id.`);
+  }
+  if (!isPosition(spot.position)) {
+    throw new Error('position must be three numbers inside the world.');
+  }
+  return {
+    format: DEV_FILE_FORMAT,
+    seq: nextSeq(current),
+    action: 'run_function',
+    assets: false,
+    changes: 0,
+    function: spot.function,
+    dimension: spot.dimension,
+    position: [spot.position[0], spot.position[1], spot.position[2]],
   };
 }
 
@@ -489,10 +614,25 @@ export function parseDevRequest(text: string | null): DevRequest | null {
   const obj = parseObject(text);
   if (obj === null || !isSeq(obj.seq)) return null;
   const { action, assets, changes } = obj;
-  if (action !== 'reload' && action !== 'reopen' && action !== 'quit') return null;
+  if (
+    action !== 'reload' &&
+    action !== 'reopen' &&
+    action !== 'quit' &&
+    action !== 'run_function'
+  ) {
+    return null;
+  }
   if (typeof assets !== 'boolean') return null;
   if (typeof changes !== 'number' || !Number.isSafeInteger(changes) || changes < 0) return null;
-  return { format: 1, seq: obj.seq, action, assets, changes };
+  const base: DevRequest = { format: 1, seq: obj.seq, action, assets, changes };
+  if (action !== 'run_function') return base;
+  // As the runtime: any function id parses (one outside `build/` is refused with a reason).
+  const { function: fn, dimension, position } = obj;
+  if (!isString(fn) || !isResourceId(fn) || !isString(dimension) || !isResourceId(dimension)) {
+    return null;
+  }
+  if (!isPosition(position)) return null;
+  return { ...base, function: fn, dimension, position: [position[0], position[1], position[2]] };
 }
 
 /** Parses `status.json`. */
@@ -511,11 +651,21 @@ export function parseDevStatus(text: string | null): DevStatus | null {
     const h = handled as Obj;
     if (!isSeq(h.seq) || typeof h.ok !== 'boolean') return null;
     if (h.message !== undefined && !isString(h.message)) return null;
+    if (h.result !== undefined && h.result !== 'started') return null;
     parsedHandled = {
       seq: h.seq,
       ok: h.ok,
       ...(isString(h.message) ? { message: h.message } : {}),
+      ...(h.result === 'started' ? { result: h.result } : {}),
     };
+  }
+  let player: DevPlayer | undefined;
+  if (obj.player !== undefined && obj.player !== null) {
+    if (typeof obj.player !== 'object' || Array.isArray(obj.player)) return null;
+    const p = obj.player as Obj;
+    if (!isString(p.dimension) || !isResourceId(p.dimension)) return null;
+    if (![p.x, p.y, p.z].every((n) => typeof n === 'number' && Number.isFinite(n))) return null;
+    player = { dimension: p.dimension, x: p.x as number, y: p.y as number, z: p.z as number };
   }
   return {
     format: 1,
@@ -525,6 +675,7 @@ export function parseDevStatus(text: string | null): DevStatus | null {
     time,
     runtime,
     ...(isString(seed) ? { seed } : {}),
+    ...(player === undefined ? {} : { player }),
   };
 }
 

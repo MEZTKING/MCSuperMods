@@ -8,6 +8,7 @@ import dev.mcsupermods.runtime.client.dev.DevClientFiles.GameState;
 import dev.mcsupermods.runtime.client.dev.DevClientFiles.Handled;
 import dev.mcsupermods.runtime.client.dev.DevClientFiles.PlayRequest;
 import dev.mcsupermods.runtime.dev.DevFiles;
+import dev.mcsupermods.runtime.dev.DevFunctions;
 import dev.mcsupermods.runtime.dev.DevSetup;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -58,11 +59,13 @@ import net.minecraft.world.level.storage.LevelResource;
  *       on the integrated server through its command dispatcher (the server side reloads the overlays and scripts, B369),
  *       waits for Fabric's {@code END_DATA_PACK_RELOAD}, then reloads the resource packs when {@code assets}; {@code reopen}
  *       saves, leaves and opens the same world again (the server side then refills the chests, as on every first join of
- *       a server run); {@code quit} saves, leaves and stops the game. Reload and reopen say
+ *       a server run); {@code quit} saves, leaves and stops the game; {@code run_function} (ADR 0145 D11, B1122) hands one
+ *       of the project's {@code build/} functions and a spot to the server thread ({@link DevFunctions}) and answers
+ *       {@code started}, or the reason it was refused, when the function has returned. Reload and reopen say
  *       {@code MCSuperMods: reloaded (N changes)} or {@code MCSuperMods: reopened the test world (N changes)} in chat.</li>
  *   <li>{@code status.json} is written every {@value DevWorldSettings#STATUS_WRITE_TICKS} ticks, at once when the state
  *       changes or a request is handled, and before the game stops on a quit request; in a world it carries the world's
- *       seed (B554).</li>
+ *       seed (B554) and, while a player is in it, the player's dimension and position (B1122).</li>
  * </ul>
  *
  * <p>Reload and reopen work the same in a test world and in a game world. Every request is handled once: the last handled {@code seq} starts from the previous run's {@code status.json}. All
@@ -78,7 +81,9 @@ public final class DevClient {
         /** {@code /reload} was sent; waiting for {@code END_DATA_PACK_RELOAD}. */
         RELOADING_DATA,
         /** {@code reloadResourcePacks()} is running. */
-        RELOADING_ASSETS
+        RELOADING_ASSETS,
+        /** A {@code run_function} request was handed to the server thread; waiting for its answer. */
+        RUNNING_FUNCTION
     }
 
     /** One request under way. */
@@ -95,6 +100,10 @@ public final class DevClient {
         int startTick;
         int reloadsBefore;
         CompletableFuture<Void> assetsReload;
+        /** The server thread's answer to a {@code run_function} request. */
+        CompletableFuture<DevFunctions.Result> functionRun;
+        /** {@code handled.result} when the request succeeds, else null. */
+        String result;
         boolean cancelled;
         /** The experimental settings screen was answered for this open (game worlds only). */
         boolean backupAnswered;
@@ -381,6 +390,24 @@ public final class DevClient {
                 MsmRuntime.LOGGER.info("[{}] dev: stopping the game (quit request)", MsmRuntime.MOD_ID);
                 stopAction.run();
             }
+            case RUN_FUNCTION -> {
+                pending = new Pending(request.seq(), Action.RUN_FUNCTION, false, 0, null, Phase.RUNNING_FUNCTION, tick);
+                if (!inWorld) {
+                    finish(mc, false, "No world is open, so nothing was placed.");
+                    return;
+                }
+                DevClientFiles.RunFunction run = request.run();
+                CompletableFuture<DevFunctions.Result> answer = new CompletableFuture<>();
+                pending.functionRun = answer;
+                server.execute(() -> {
+                    try {
+                        answer.complete(DevFunctions.run(server, run.function(), run.dimension(), run.x(), run.y(), run.z()));
+                    } catch (RuntimeException e) {
+                        MsmRuntime.LOGGER.error("[{}] dev: running {} failed", MsmRuntime.MOD_ID, run.function(), e);
+                        answer.completeExceptionally(e);
+                    }
+                });
+            }
         }
     }
 
@@ -450,6 +477,23 @@ public final class DevClient {
                     finish(mc, false, "The resource packs did not reload in time.");
                 }
             }
+            case RUNNING_FUNCTION -> {
+                if (p.functionRun.isDone()) {
+                    DevFunctions.Result result = p.functionRun.isCompletedExceptionally() ? null : p.functionRun.join();
+                    if (result == null) {
+                        finish(mc, false, "The building could not be placed; see the game log.");
+                    } else if (result.started()) {
+                        p.result = DevClientFiles.RESULT_STARTED;
+                        finish(mc, true, null);
+                    } else {
+                        finish(mc, false, result.message());
+                    }
+                } else if (mc.level == null) {
+                    finish(mc, false, "The world closed before the building was placed.");
+                } else if (elapsed > DevWorldSettings.RELOAD_TIMEOUT_TICKS) {
+                    finish(mc, false, "The building was not placed in time.");
+                }
+            }
         }
     }
 
@@ -500,7 +544,7 @@ public final class DevClient {
     private void finish(Minecraft mc, boolean ok, String message) {
         Pending p = pending;
         pending = null;
-        handled = new Handled(p.seq, ok, ok ? null : message);
+        handled = new Handled(p.seq, ok, ok ? null : message, ok ? p.result : null);
         lastHandledSeq = Math.max(lastHandledSeq, p.seq);
         statusDirty = true;
         if (ok) {
@@ -553,6 +597,16 @@ public final class DevClient {
         }
     }
 
+    /** Where the player stands, or null while no player is in a world. */
+    private static DevClientFiles.Player player(GameState state) {
+        Minecraft mc = Minecraft.getInstance();
+        if (state != GameState.WORLD || mc.player == null || mc.level == null) {
+            return null;
+        }
+        return DevClientFiles.Player.rounded(mc.level.dimension().identifier().toString(), mc.player.getX(), mc.player.getY(),
+                mc.player.getZ());
+    }
+
     private void writeStatus(GameState state, String world) {
         lastState = state;
         lastWorld = world;
@@ -562,7 +616,7 @@ public final class DevClient {
                     .map(m -> m.getMetadata().getVersion().getFriendlyString()).orElse("unknown");
         }
         String text = DevClientFiles.statusText(
-                new DevClientFiles.Status(state, world, handled, System.currentTimeMillis(), runtimeVersion, seed(world)));
+                new DevClientFiles.Status(state, world, handled, System.currentTimeMillis(), runtimeVersion, seed(world), player(state)));
         Path file = devDir.resolve(DevClientFiles.STATUS_FILE);
         Path temp = devDir.resolve(DevClientFiles.STATUS_FILE + ".tmp");
         try {

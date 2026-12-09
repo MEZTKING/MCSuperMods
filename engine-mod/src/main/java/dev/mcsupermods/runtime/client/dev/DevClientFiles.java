@@ -2,17 +2,20 @@ package dev.mcsupermods.runtime.client.dev;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import dev.mcsupermods.runtime.dev.DevFiles;
+import dev.mcsupermods.runtime.dev.DevFunctions;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 /**
  * The client's dev files (B366, {@code @msm/interop} {@code fabric/dev-session.ts}): {@code play.json} and
- * {@code request.json} read, {@code status.json} written. Pure: no file access, so JUnit covers it. Parsers follow the
+ * {@code request.json} read (with {@code run_function}, ADR 0145 D11), {@code status.json} written (with the player's place). Pure: no file access, so JUnit covers it. Parsers follow the
  * app's: anything missing, unreadable, of another format or invalid is empty.
  */
 public final class DevClientFiles {
@@ -22,6 +25,7 @@ public final class DevClientFiles {
 
     /** The largest safe JSON integer, as JavaScript's {@code Number.isSafeInteger}. */
     private static final double MAX_SAFE = 9_007_199_254_740_991d;
+    private static final Pattern ID = Pattern.compile("[a-z0-9_.-]{1,64}:[a-z0-9_./-]{1,256}");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().serializeNulls().disableHtmlEscaping().create();
 
     private DevClientFiles() {}
@@ -43,7 +47,9 @@ public final class DevClientFiles {
     public enum Action {
         RELOAD("reload"),
         REOPEN("reopen"),
-        QUIT("quit");
+        QUIT("quit"),
+        /** Run one of the project's {@code build/} functions at a spot (ADR 0145 D11, B1122). */
+        RUN_FUNCTION("run_function");
 
         private final String json;
 
@@ -65,8 +71,26 @@ public final class DevClientFiles {
         }
     }
 
-    /** {@code request.json}. */
-    public record DevRequest(long seq, Action action, boolean assets, int changes) {}
+    /**
+     * What a {@code run_function} request names. Any function id parses; the server side refuses one that is not a build
+     * function of the project ({@code DevFunctions}).
+     *
+     * @param function  the function's id
+     * @param dimension the dimension's id
+     */
+    public record RunFunction(String function, String dimension, double x, double y, double z) {}
+
+    /**
+     * {@code request.json}.
+     *
+     * @param run for {@link Action#RUN_FUNCTION}, what to run and where; else null
+     */
+    public record DevRequest(long seq, Action action, boolean assets, int changes, RunFunction run) {
+        /** A reload, reopen or quit request. */
+        public DevRequest(long seq, Action action, boolean assets, int changes) {
+            this(seq, action, assets, changes, null);
+        }
+    }
 
     /** Where the game is ({@code status.json} {@code state}). */
     public enum GameState {
@@ -89,8 +113,32 @@ public final class DevClientFiles {
      * The outcome of the last handled request.
      *
      * @param message a plain-language line when {@code ok} is false, else null
+     * @param result  {@value #RESULT_STARTED} for a {@code run_function} request whose function has returned, else null
      */
-    public record Handled(long seq, boolean ok, String message) {}
+    public record Handled(long seq, boolean ok, String message, String result) {
+        public Handled(long seq, boolean ok, String message) {
+            this(seq, ok, message, null);
+        }
+    }
+
+    /** {@code handled.result} of a {@code run_function} request that ran. */
+    public static final String RESULT_STARTED = "started";
+
+    /**
+     * Where the player stands ({@code status.json} {@code player}, ADR 0145 D11).
+     *
+     * @param dimension the dimension's id
+     */
+    public record Player(String dimension, double x, double y, double z) {
+        /** The same place with each number rounded to a thousandth of a block, so the file's text stays short. */
+        public static Player rounded(String dimension, double x, double y, double z) {
+            return new Player(dimension, round(x), round(y), round(z));
+        }
+
+        private static double round(double n) {
+            return Math.round(n * 1000d) / 1000d;
+        }
+    }
 
     /**
      * {@code status.json}.
@@ -101,11 +149,17 @@ public final class DevClientFiles {
      * @param runtime the runtime's version
      * @param seed    the open world's seed as a decimal string (B554: Play my game's random seed shown in the app), or
      *                null outside a world
+     * @param player  where the player stands, or null while no player is in a world
      */
-    public record Status(GameState state, String world, Handled handled, long time, String runtime, String seed) {
+    public record Status(GameState state, String world, Handled handled, long time, String runtime, String seed, Player player) {
         /** A status without a seed. */
         public Status(GameState state, String world, Handled handled, long time, String runtime) {
-            this(state, world, handled, time, runtime, null);
+            this(state, world, handled, time, runtime, null, null);
+        }
+
+        /** A status without a player. */
+        public Status(GameState state, String world, Handled handled, long time, String runtime, String seed) {
+            this(state, world, handled, time, runtime, seed, null);
         }
     }
 
@@ -154,7 +208,28 @@ public final class DevClientFiles {
         if (n < 0 || n != Math.floor(n) || n > Integer.MAX_VALUE) {
             return Optional.empty();
         }
-        return Optional.of(new DevRequest(seq.get(), action.get(), assets.getAsBoolean(), (int) n));
+        RunFunction run = null;
+        if (action.get() == Action.RUN_FUNCTION) {
+            Optional<String> function = string(o.get("function")).filter(DevClientFiles::isId);
+            Optional<String> dimension = string(o.get("dimension")).filter(DevClientFiles::isId);
+            if (function.isEmpty() || dimension.isEmpty() || !(o.get("position") instanceof JsonArray position) || position.size() != 3) {
+                return Optional.empty();
+            }
+            double[] at = new double[3];
+            for (int i = 0; i < 3; i++) {
+                if (!(position.get(i) instanceof JsonPrimitive c) || !c.isNumber() || !DevFunctions.isSpot(c.getAsDouble(), 0, 0)) {
+                    return Optional.empty();
+                }
+                at[i] = c.getAsDouble();
+            }
+            run = new RunFunction(function.get(), dimension.get(), at[0], at[1], at[2]);
+        }
+        return Optional.of(new DevRequest(seq.get(), action.get(), assets.getAsBoolean(), (int) n, run));
+    }
+
+    /** A namespaced id as the app writes one ({@code isResourceId} in {@code dev-session.ts}). */
+    private static boolean isId(String id) {
+        return ID.matcher(id).matches() && !id.contains("//") && !id.endsWith("/") && !id.contains(":/");
     }
 
     /**
@@ -170,7 +245,8 @@ public final class DevClientFiles {
         if (seq.isEmpty() || !(handled.get("ok") instanceof JsonPrimitive ok) || !ok.isBoolean()) {
             return Optional.empty();
         }
-        return Optional.of(new Handled(seq.get(), ok.getAsBoolean(), string(handled.get("message")).orElse(null)));
+        return Optional.of(new Handled(seq.get(), ok.getAsBoolean(), string(handled.get("message")).orElse(null),
+                string(handled.get("result")).filter(RESULT_STARTED::equals).orElse(null)));
     }
 
     /** {@code status.json} as the app's {@code devFileText}: sorted keys, 2-space indent, a final newline. */
@@ -185,8 +261,19 @@ public final class DevClientFiles {
                 handled.addProperty("message", status.handled().message());
             }
             handled.addProperty("ok", status.handled().ok());
+            if (status.handled().result() != null) {
+                handled.addProperty("result", status.handled().result());
+            }
             handled.addProperty("seq", status.handled().seq());
             obj.add("handled", handled);
+        }
+        if (status.player() != null) {
+            JsonObject player = new JsonObject();
+            player.addProperty("dimension", status.player().dimension());
+            player.addProperty("x", status.player().x());
+            player.addProperty("y", status.player().y());
+            player.addProperty("z", status.player().z());
+            obj.add("player", player);
         }
         obj.addProperty("runtime", status.runtime());
         if (status.seed() != null) {

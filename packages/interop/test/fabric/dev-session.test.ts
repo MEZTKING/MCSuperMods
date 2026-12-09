@@ -11,12 +11,14 @@ import {
   GAME_RUNNING_STALE_MS,
   gameWorldFolder,
   installedDevRecord,
+  isBuildFunctionId,
   isGameRunning,
   isGameWorldFolder,
   isHandled,
   isPresetId,
   nextPlayRequest,
   nextRequest,
+  nextRunFunctionRequest,
   oldWorldFolder,
   parseDevInfo,
   parseDevRequest,
@@ -24,6 +26,7 @@ import {
   parseInstalledDevRecord,
   parsePlayRequest,
   playWorldFolder,
+  RUN_FUNCTION_MAX_COORDINATE,
 } from '../../src/index';
 
 const HASH = 'a'.repeat(64);
@@ -279,5 +282,114 @@ describe('Play my game (ADR 0116 D1)', () => {
     expect(parseDevStatus(devFileText(withSeed))).toEqual(withSeed);
     expect(parseDevStatus(devFileText(status(5)))).toEqual(status(5));
     expect(parseDevStatus(devFileText({ ...status(5), seed: 'x' } as DevStatus))).toBeNull();
+  });
+});
+
+describe("run_function and the player's place (ADR 0145 D11)", () => {
+  const spot = {
+    function: 'ruby:build/castle/turned_90',
+    dimension: 'minecraft:the_nether',
+    position: [12, 64.5, -300] as [number, number, number],
+  };
+
+  it('builds a request on the shared sequence and reads it back', () => {
+    const request = nextRunFunctionRequest({ status: status(0, { seq: 8, ok: true }) }, spot, [
+      'ruby',
+      'ruby_extra',
+    ]);
+    expect(request).toEqual({
+      format: 1,
+      seq: 9,
+      action: 'run_function',
+      assets: false,
+      changes: 0,
+      ...spot,
+    });
+    expect(devFileText(request)).toBe(
+      '{\n  "action": "run_function",\n  "assets": false,\n  "changes": 0,\n  "dimension": "minecraft:the_nether",\n  "format": 1,\n  "function": "ruby:build/castle/turned_90",\n  "position": [\n    12,\n    64.5,\n    -300\n  ],\n  "seq": 9\n}\n',
+    );
+    expect(parseDevRequest(devFileText(request))).toEqual(request);
+    // The other actions carry no spot.
+    expect(parseDevRequest(devFileText(nextRequest({}, 'reload')))).toEqual(
+      nextRequest({}, 'reload'),
+    );
+  });
+
+  it('builds only for a build function of the project, a dimension id and a place in the world', () => {
+    expect(isBuildFunctionId('ruby:build/castle')).toBe(true);
+    expect(isBuildFunctionId('ruby:build/castle/part_2', ['ruby'])).toBe(true);
+    expect(isBuildFunctionId('ruby:build/castle', ['other'])).toBe(false);
+    for (const id of [
+      'ruby:setup',
+      'ruby:builds/castle',
+      'ruby:build',
+      'ruby:build/',
+      'ruby:other/build/castle',
+      'ruby:/build/castle',
+      'build/castle',
+      'Ruby:build/castle',
+      'ruby:build/../castle x',
+    ]) {
+      expect(isBuildFunctionId(id), id).toBe(false);
+      expect(() => nextRunFunctionRequest({}, { ...spot, function: id })).toThrow();
+    }
+    expect(() => nextRunFunctionRequest({}, spot, ['other'])).toThrow();
+    expect(() => nextRunFunctionRequest({}, { ...spot, dimension: 'the_nether' })).toThrow();
+    for (const position of [
+      [0, 0],
+      [0, Number.NaN, 0],
+      [0, 0, Number.POSITIVE_INFINITY],
+      [RUN_FUNCTION_MAX_COORDINATE + 1, 0, 0],
+    ]) {
+      expect(() =>
+        nextRunFunctionRequest({}, { ...spot, position: position as [number, number, number] }),
+      ).toThrow();
+    }
+    expect(
+      nextRunFunctionRequest({}, { ...spot, position: [-RUN_FUNCTION_MAX_COORDINATE, 0, 0] }).seq,
+    ).toBe(1);
+  });
+
+  it('parses a request as the runtime does', () => {
+    const text = (extra: string) =>
+      `{"format":1,"seq":2,"action":"run_function","assets":false,"changes":0${extra}}`;
+    const whole = ',"function":"ruby:build/a","dimension":"minecraft:overworld","position":[1,2,3]';
+    expect(parseDevRequest(text(whole))?.position).toEqual([1, 2, 3]);
+    // A function outside build/ still parses: the runtime answers it with the reason.
+    expect(parseDevRequest(text(whole.replace('build/a', 'setup')))?.function).toBe('ruby:setup');
+    expect(parseDevRequest(text(''))).toBeNull();
+    expect(parseDevRequest(text(whole.replace('[1,2,3]', '[1,2]')))).toBeNull();
+    expect(parseDevRequest(text(whole.replace('[1,2,3]', '[1,"2",3]')))).toBeNull();
+    expect(parseDevRequest(text(whole.replace('[1,2,3]', '[1,2,3e9]')))).toBeNull();
+    expect(parseDevRequest(text(whole.replace('minecraft:overworld', 'overworld')))).toBeNull();
+    expect(parseDevRequest(text(whole.replace('ruby:build/a', 'ruby build')))).toBeNull();
+  });
+
+  it('reads started and the refusal from the status', () => {
+    const started = status(5, { seq: 9, ok: true, result: 'started' });
+    expect(parseDevStatus(devFileText(started))).toEqual(started);
+    expect(isHandled(started, 9)).toBe(true);
+    const refused = status(5, { seq: 9, ok: false, message: 'Not a build function.' });
+    expect(parseDevStatus(devFileText(refused))?.handled).toEqual(refused.handled);
+    expect(parseDevStatus(devFileText(started).replace('"started"', '"finished"'))).toBeNull();
+  });
+
+  it('reads where the player stands', () => {
+    const withPlayer: DevStatus = {
+      ...status(5),
+      player: { dimension: 'minecraft:overworld', x: 8.5, y: -60, z: -1234.125 },
+    };
+    expect(devFileText(withPlayer)).toContain(
+      '"player": {\n    "dimension": "minecraft:overworld",\n    "x": 8.5,\n    "y": -60,\n    "z": -1234.125\n  }',
+    );
+    expect(parseDevStatus(devFileText(withPlayer))).toEqual(withPlayer);
+    // No player outside a world or from an older runtime.
+    expect(parseDevStatus(devFileText(status(5)))?.player).toBeUndefined();
+    const broken = (player: unknown) =>
+      parseDevStatus(devFileText({ ...status(5), player } as unknown as DevStatus));
+    expect(broken({ dimension: 'overworld', x: 0, y: 0, z: 0 })).toBeNull();
+    expect(broken({ dimension: 'minecraft:overworld', x: 0, y: 0 })).toBeNull();
+    expect(broken({ dimension: 'minecraft:overworld', x: '0', y: 0, z: 0 })).toBeNull();
+    expect(broken([])).toBeNull();
   });
 });

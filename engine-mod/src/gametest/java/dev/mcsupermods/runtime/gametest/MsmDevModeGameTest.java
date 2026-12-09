@@ -1,6 +1,7 @@
 package dev.mcsupermods.runtime.gametest;
 
 import dev.mcsupermods.runtime.dev.DevFiles;
+import dev.mcsupermods.runtime.dev.DevFunctions;
 import dev.mcsupermods.runtime.dev.DevMode;
 import dev.mcsupermods.runtime.dev.DevSetup;
 import dev.mcsupermods.runtime.dev.EventOverlay;
@@ -301,6 +302,69 @@ public class MsmDevModeGameTest {
                 throw new UncheckedIOException(e);
             }
         }
+        helper.succeed();
+    }
+
+    // ---- run_function ---------------------------------------------------------------------------------------
+
+    /**
+     * The request {@code run_function} (ADR 0145 D11, B1122): a build function of the project runs at the spot it was
+     * given, in the dimension it was given, and answers started when it has returned; the part it scheduled then runs by
+     * itself at the marker it left (ADR 0145 A3).
+     */
+    @GameTest(maxTicks = 100)
+    public void runFunctionPlacesAtTheSpot(GameTestHelper helper) {
+        devMode(helper);
+        MinecraftServer server = helper.getLevel().getServer();
+        String dimension = helper.getLevel().dimension().identifier().toString();
+        // Not at a block's corner, and not where the server's own command source stands.
+        Vec3 spot = helper.absoluteVec(new Vec3(2.5, 2.25, 2.5));
+        BlockPos at = new BlockPos(2, 2, 2);
+        helper.assertBlockPresent(Blocks.AIR, at);
+        DevFunctions.Result result = DevFunctions.run(server, "msm_test:build/dev_spot", dimension, spot.x, spot.y, spot.z);
+        helper.assertValueEqual(result, new DevFunctions.Result(true, null), "the run");
+        helper.assertBlockPresent(Blocks.GOLD_BLOCK, at);
+        helper.assertBlockPresent(Blocks.AIR, at.above());
+        helper.succeedWhen(() -> helper.assertBlockPresent(Blocks.DIAMOND_BLOCK, at.above()));
+    }
+
+    /**
+     * Refused, each with a reason and with nothing run: a function outside {@code build/}, a build function of a
+     * namespace that is not the project's, one that is not loaded, a dimension the world does not have, a spot outside
+     * the world, and any function at all while dev mode is off.
+     */
+    @GameTest
+    public void runFunctionRefusesAnythingButTheProjectsBuildFunctions(GameTestHelper helper) {
+        DevMode.State state = devMode(helper);
+        MinecraftServer server = helper.getLevel().getServer();
+        String dimension = helper.getLevel().dimension().identifier().toString();
+        Vec3 spot = helper.absoluteVec(new Vec3(1.5, 2, 1.5));
+        // msm_test:script_place exists and would put a diamond block three above the spot.
+        helper.assertTrue(server.getFunctions().get(Identifier.fromNamespaceAndPath("msm_test", "script_place")).isPresent(),
+                "msm_test:script_place is not loaded");
+        for (String function : List.of("msm_test:script_place", "msm_test:cmd/optional", "msm_test:build", "msm_test:build/",
+                "msm_test:builds/dev_spot", "minecraft:build/dev_spot", "msm_other:build/dev_spot", "build/dev_spot", "not an id")) {
+            DevFunctions.Result refused = DevFunctions.run(server, function, dimension, spot.x, spot.y, spot.z);
+            helper.assertTrue(!refused.started() && refused.message() != null && refused.message().contains("building functions"),
+                    function + ": " + refused);
+            helper.assertFalse(DevFunctions.isBuildFunction(function, state.info().namespaces()), function + " counts as a build function");
+        }
+        helper.assertBlockPresent(Blocks.AIR, new BlockPos(1, 5, 1));
+        helper.assertTrue(DevFunctions.isBuildFunction("msm_test:build/dev_spot", state.info().namespaces()), "the build function");
+        helper.assertFalse(DevFunctions.isBuildFunction("msm_test:build/dev_spot", List.of("other")), "another project's namespaces");
+
+        DevFunctions.Result missing = DevFunctions.run(server, "msm_test:build/no_such", dimension, spot.x, spot.y, spot.z);
+        helper.assertTrue(!missing.started() && missing.message().contains("does not have the function"), "missing: " + missing);
+        DevFunctions.Result nowhere = DevFunctions.run(server, "msm_test:build/dev_spot", "msm_test:no_such_dimension", spot.x, spot.y, spot.z);
+        helper.assertTrue(!nowhere.started() && nowhere.message().contains("no dimension"), "dimension: " + nowhere);
+        for (double[] bad : new double[][] {{Double.NaN, 0, 0}, {0, Double.POSITIVE_INFINITY, 0}, {0, 0, 30_000_001d}}) {
+            DevFunctions.Result outside = DevFunctions.run(server, "msm_test:build/dev_spot", dimension, bad[0], bad[1], bad[2]);
+            helper.assertTrue(!outside.started() && outside.message().contains("outside the world"), "spot: " + outside);
+        }
+        // Another project's session: the same function is no longer one of its own.
+        DevFunctions.Result other = DevFunctions.run(server, List.of("other"), "msm_test:build/dev_spot", dimension, spot.x, spot.y, spot.z);
+        helper.assertFalse(other.started(), "another project's namespaces: " + other);
+        helper.assertBlockPresent(Blocks.AIR, new BlockPos(1, 2, 1));
         helper.succeed();
     }
 

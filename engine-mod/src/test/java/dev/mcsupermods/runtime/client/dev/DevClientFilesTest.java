@@ -7,6 +7,8 @@ import dev.mcsupermods.runtime.client.dev.DevClientFiles.DevRequest;
 import dev.mcsupermods.runtime.client.dev.DevClientFiles.GameState;
 import dev.mcsupermods.runtime.client.dev.DevClientFiles.Handled;
 import dev.mcsupermods.runtime.client.dev.DevClientFiles.PlayRequest;
+import dev.mcsupermods.runtime.client.dev.DevClientFiles.Player;
+import dev.mcsupermods.runtime.client.dev.DevClientFiles.RunFunction;
 import dev.mcsupermods.runtime.client.dev.DevClientFiles.Status;
 import java.util.Optional;
 import net.minecraft.world.Difficulty;
@@ -116,6 +118,42 @@ class DevClientFilesTest {
         assertEquals(Optional.empty(), DevClientFiles.previousHandled(
                 DevClientFiles.statusText(new Status(GameState.TITLE, null, null, 1, "r"))));
         assertEquals(Optional.empty(), DevClientFiles.previousHandled("{\"format\":1,\"handled\":{\"seq\":3}}"));
+    }
+
+    private static final String RUN = "{\n  \"action\": \"run_function\",\n  \"assets\": false,\n  \"changes\": 0,\n"
+            + "  \"dimension\": \"minecraft:the_nether\",\n  \"format\": 1,\n  \"function\": \"ruby:build/castle/turned_90\",\n"
+            + "  \"position\": [\n    12,\n    64.5,\n    -300\n  ],\n  \"seq\": 9\n}\n";
+
+    @Test
+    void runFunctionRequestAsTheAppWritesIt() {
+        assertEquals(Optional.of(new DevRequest(9, Action.RUN_FUNCTION, false, 0,
+                new RunFunction("ruby:build/castle/turned_90", "minecraft:the_nether", 12, 64.5, -300))), DevClientFiles.parseRequest(RUN));
+        // Any function id parses: one outside build/ is answered with the reason, not ignored.
+        assertEquals("ruby:setup", DevClientFiles.parseRequest(RUN.replace("ruby:build/castle/turned_90", "ruby:setup")).get().run().function());
+    }
+
+    @Test
+    void invalidRunFunctionRequestsAreEmpty() {
+        assertEquals(Optional.empty(), DevClientFiles.parseRequest(RUN.replace("  \"function\": \"ruby:build/castle/turned_90\",\n", "")));
+        assertEquals(Optional.empty(), DevClientFiles.parseRequest(RUN.replace("ruby:build/castle/turned_90", "ruby build")));
+        assertEquals(Optional.empty(), DevClientFiles.parseRequest(RUN.replace("ruby:build/castle/turned_90", "ruby:/build")));
+        assertEquals(Optional.empty(), DevClientFiles.parseRequest(RUN.replace("minecraft:the_nether", "the_nether")));
+        assertEquals(Optional.empty(), DevClientFiles.parseRequest(RUN.replace("    64.5,\n", "")));
+        assertEquals(Optional.empty(), DevClientFiles.parseRequest(RUN.replace("64.5", "\"64.5\"")));
+        assertEquals(Optional.empty(), DevClientFiles.parseRequest(RUN.replace("-300", "-30000001")));
+        assertEquals(Optional.empty(), DevClientFiles.parseRequest(RUN.replace("-300", "1e999")));
+        assertEquals(Optional.empty(), DevClientFiles.parseRequest(RUN.replace("\"position\": [\n    12,\n    64.5,\n    -300\n  ]", "\"position\": 12")));
+    }
+
+    @Test
+    void statusTextWithStartedAndThePlayer() {
+        Handled started = new Handled(9, true, null, DevClientFiles.RESULT_STARTED);
+        String text = DevClientFiles.statusText(new Status(GameState.WORLD, "msm-test-ruby", started, 5, "1.8.0", "7",
+                Player.rounded("minecraft:overworld", 8.5, -60, -1234.12549)));
+        assertEquals("{\n  \"format\": 1,\n  \"handled\": {\n    \"ok\": true,\n    \"result\": \"started\",\n    \"seq\": 9\n  },\n"
+                + "  \"player\": {\n    \"dimension\": \"minecraft:overworld\",\n    \"x\": 8.5,\n    \"y\": -60.0,\n    \"z\": -1234.125\n  },\n"
+                + "  \"runtime\": \"1.8.0\",\n  \"seed\": \"7\",\n  \"state\": \"world\",\n  \"time\": 5,\n  \"world\": \"msm-test-ruby\"\n}\n", text);
+        assertEquals(Optional.of(started), DevClientFiles.previousHandled(text));
     }
 
     @Test
