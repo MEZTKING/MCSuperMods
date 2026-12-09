@@ -232,7 +232,7 @@ describe('Try it view: what happened, items, chips and screens (B398)', () => {
     return { onOpenElement };
   }
 
-  it('opens the mock-up screen of a container, fills the items row and closes it', async () => {
+  it('opens the working screen of a container, fills the items row and closes it', async () => {
     crateView();
     await ready();
     press('ArrowDown');
@@ -248,7 +248,9 @@ describe('Try it view: what happened, items, chips and screens (B398)', () => {
     press('KeyC');
     await waitFor(() => expect(screen.getByTestId('tryit-screen')).toBeTruthy());
     expect(readout().dataset.blocks).toBe('1');
-    expect(screen.getByTestId('tryit-screen-label').textContent).toBe('Mock-up');
+    // The screen works since B1165b: its slots, no mock-up label.
+    expect(screen.getByTestId('tryit-screen-working')).toBeTruthy();
+    expect(screen.queryByTestId('tryit-screen-label')).toBeNull();
     expect(screen.getAllByTestId('tryit-screen-slot')).toHaveLength(18);
     const slot = await screen.findByTestId('tryit-inventory-slot');
     expect(slot.dataset.item).toBe(`${NS}:ruby`);
@@ -259,7 +261,7 @@ describe('Try it view: what happened, items, chips and screens (B398)', () => {
     const log = screen.getByTestId('tryit-log');
     expect(log.textContent).toContain('You opened Crate, so its event "opened" ran.');
     expect(log.textContent).toContain('Gave you 2 Ruby.');
-    expect(screen.getAllByTestId('tryit-log-only').map((line) => line.textContent)).toContain(
+    expect(screen.queryAllByTestId('tryit-log-only').map((line) => line.textContent)).not.toContain(
       'Only in Minecraft: the screen of Crate with items you can move (the preview shows a mock-up of its slots)',
     );
     fireEvent.click(screen.getByTestId('tryit-screen-close'));

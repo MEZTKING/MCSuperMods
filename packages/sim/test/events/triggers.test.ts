@@ -92,7 +92,8 @@ describe('block triggers', () => {
     expect(source.world.get({ x: 5, y: 1, z: 5 })?.name).toBe(ev('chime'));
     expect(effects()).toContainEqual(expect.objectContaining({ kind: 'sound', id: 'ev:tick' }));
     const only = source.trace.filter((entry) => entry.kind === 'onlyInMinecraft');
-    expect(only.map((entry) => entry.text)).toContain(
+    // A machine's start runs since B1165b, so it is no longer said as unfired.
+    expect(only.map((entry) => entry.text)).not.toContain(
       'Trap\'s event when the machine starts a recipe ("tick")',
     );
     source.act({ type: 'break', pos });
@@ -160,9 +161,10 @@ describe('block triggers', () => {
     source.act({ type: 'use', pos, face: 'up', hit: UP });
     expect(fired(source.trace, 'block:msm:container.on_open')).toHaveLength(2);
     expect(effects().filter((effect) => effect.kind === 'sound')).toHaveLength(2);
+    // The screen works since B1165b, so its mock-up line is not said.
     expect(
       source.trace.filter((entry) => entry.text.startsWith('the screen of Crate')),
-    ).toHaveLength(1);
+    ).toHaveLength(0);
   });
 });
 
