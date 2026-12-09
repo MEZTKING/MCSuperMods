@@ -18467,3 +18467,32 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 - B1144: a foreign item without a mapping is logged as `Missing block mapping for <id>[data=0]`; a Java to Java run logs `Missing entity mapping for ARMADILLO` on a world with no armadillo.
 - B1145: the upgrade leaves `usercache.json` beside the world in the scratch folder and `level.dat_old` in the world, and through Fabric's launcher the result's `level.dat` says `ServerBrands: ["fabric"]`, `WasModded: 1`. A start of the game's own server jar would avoid that mark; it needs a piece `server/` does not have.
 - B1148: Windows (the kill status, inline JSON quoting), and the upgrade on 26.4.
+## 2026-12-09 — executor — B1141 the Bedrock reader and `.mcworld` in `@msm/interop` `bedrock/`
+
+**What**
+- New folder `packages/interop/src/bedrock/` (ADR 0146 D5, A7), exported from the package's entry; nothing imports it yet.
+  - `nbt.ts`: our own little-endian NBT reader and writer. Values keep their tag type, longs are `bigint`, `readNbt(bytes, offset)` says where it stopped, a depth limit of 512, every refusal a `bad-nbt`.
+  - `leveldb.ts`: a read-only LevelDB reader written from LevelDB's format documents. `LevelDb.open(files, { inflate, verifyChecksums?, cacheBlocks? })` over injected `{ list, read, readRange }`; `CURRENT`, the manifest, only the tables it lists, the logs at or after its log number with a torn or damaged stretch dropped; `get` with an LRU of blocks; `entries()` as a merge in key order; block types 0, 2 and 4; Snappy and any other key order refused by name; a table read by its footer, its index and one block at a time.
+  - `keys.ts`, `level.ts`, `chunk.ts`: the key classifier (actor and known text keys before chunk keys), `readBedrockLevel`, `openBedrockWorld`, `listBedrockChunks` from one pass, `readBedrockChunk` (both layers, biomes as numeric ids, block entities, entities of both storages), top blocks from the sub-chunks and never from the stored heights, the sub-chunk above the limit and the extra biome section ignored, the older tall world's shift by the facts.
+  - `count.ts`: `countBedrockWorld` in one `entries()` pass, with `positions`, `skipUnfinished`, progress and a stop signal.
+  - `mcworld.ts`: `readMcworld` and `writeMcworld`, both streaming; `level.dat` at the root or one folder down; `levelname.txt` added on writing; path, count and size limits checked before the first file is written.
+  - `locations.ts`: `findBedrockWorldFolders(env, files)`; every path constant says "(verify at implementation)".
+  - `errors.ts`: `BedrockReadError` and `BedrockResult`. `node.ts` (exported from `@msm/interop/node`): the folder adapter with `readRange` over a file handle, and the `.mcworld` file adapters.
+- Tests in `packages/interop/test/bedrock/` (10 files, 121 tests): a test-only LevelDB table, log and manifest writer and world record writers build four worlds at test time (converter-like, game-like, older tall, log-only), each beside a model of what was meant. No file from a converter, a server or the game is committed.
+- Measured: `bedrock/` is 44,746 bytes minified (fflate outside; bar 45 KB), 16,076 gzipped. An unrelated import of the package's entry is the same size with and without the new export under the app's bundler (+0 bytes).
+- One-off checks, not committed: a database written by a real LevelDB library (`classic-level`: 28,300 writes, 35 tables on levels 0 to 2, two logs, three left-over tables) read back equal by `entries()` and `get`, 57 MB in 0.45 s; the same library's Snappy database refused by name; the B1139 spike's `spike-box.mcstructure` read and written back to the same bytes.
+- `pnpm --filter @msm/interop test` 608 of 608, `pnpm lint` and `pnpm typecheck` green.
+
+**Decisions**
+- "Nothing throws to the caller": inside `bedrock/` a failure is a thrown `BedrockReadError`; the world-level calls (`readBedrockLevel`, `openBedrockWorld`, `listBedrockChunks`, `readBedrockChunk`, `readBedrockTopBlocks`, `countBedrockWorld`, `readMcworld`, `writeMcworld`) answer `{ ok, value } | { ok, error }` and never throw. `LevelDb` and `readNbt` throw only `BedrockReadError`.
+- Five codes beside the design's fifteen: `bad-chunk`, `bad-zip`, `unsafe-path`, `read-failed`, `cancelled`.
+- `readMcworld` does not use fflate's `Unzip`: for an entry whose sizes follow its data it searches the data for the next signature, and it holds files nobody has asked for in memory. The reader takes the zip's directory by ranges and inflates each entry with fflate's streaming `Inflate`, checking length and CRC-32. `writeMcworld` uses fflate's `Zip` as briefed: deflate level 1 by default (a stored entry whose sizes follow its data is refused by some streaming readers), `store` as an option, no 64-bit form, so a world of 4 GiB or more is `too-large` and stays a folder.
+- The facts the reader takes are the interface `BedrockLayoutFacts` in `keys.ts`, since B1140's shape did not exist yet: storage versions, chunk record tags and the known ones, the three sub-chunk layout versions, the shift rule, the "done" finalized state, each dimension's lowest sub-chunk and count, key prefixes and families, the name of air. The tests use made-up values in `test/bedrock/facts.ts`.
+- A palette of zero bits is read with its count and without it (a compound's tag byte cannot be the count 1). A sub-chunk in an unknown layout is `sub-chunk-version` for a chunk read and "unread" for the count; runtime ids refuse both.
+- An unfinished chunk (finalized state below "done") is counted apart; its contents are counted unless `skipUnfinished`.
+
+**Next**
+- The orchestrator fits `BedrockLayoutFacts` to B1140's `ConversionFacts.bedrock` (or B1140 to it) at V1's merge.
+- B1147 adds `mcstructure.ts` and `states.ts` here; B1146 calls the reader and `.mcworld` through `@msm/interop/node`.
+- Still "(verify at implementation)" on a world the game saved and on Windows: the one-layer sub-chunk, zero-bit palettes, the repeated biome section, 16-bit column biomes, the Windows folders, a written `.mcworld` imported into a real Bedrock.
+- `packages/interop/CLAUDE.md` has no line for `bedrock/` yet (not this brief's file).

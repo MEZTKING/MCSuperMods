@@ -104,3 +104,5 @@ export function nodeEnv(): InstallEnv {
     prismDataDirEnv: process.env.PRISMLAUNCHER_DATA_DIR,
   };
 }
+
+export * from './bedrock/node';
