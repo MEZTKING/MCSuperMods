@@ -19427,3 +19427,21 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Next**
 - `local-source.ts` (B1165b this wave): give the mob hooks `files`, `heldItem`, `effect` and `mobHurt` (the report's lines); until then a mob has 20 health, a project item hits as the hand, and no hurt sound or `msm:on_hurt` plays.
 - `entity-world.ts`: skip moving a mob while `life.dying(id)`, and call `life.clear()` in `clear()`; `types.ts` and `sim-entity.ts`: a `hurt` flag on the snapshot for the red flash; `render/mobs.ts` (B1173): draw `snapshot.plate` and the flash, and the label "moves about right in the preview" (B1168).
+
+## 2026-12-09 — executor — b1168 mob goals
+
+**What**
+- `@msm/sim` runs a mob's `msm:ai_goals` by priority in Try it (ADR 0147 D5, TL4): `entities/goals/definitions.ts` reads the goals with the format's defaults (`melee_attack` without `msm:attack` and `ranged_attack` without `msm:ranged_attack` add nothing, as in the runtime), `goals/index.ts` (`MobGoals`) picks the first goal that wants to move the mob: `panic` (B1167's `hurtUntil`), `flee`, `melee_attack` (a blow every 20 ticks is a chip "Would hit you for 3" over the mob and a line in What happened, no damage), `leap_at_target` during a chase, `ranged_attack` (approaches, keeps its distance, strafes, shoots after `charge_ticks` every `interval_ticks`: a trail of `minecraft:crit` particles for arrows, the item's look for any other projectile, and a chip), `tempt` (items and item tags; stops when the item is put away, then calms down 100 ticks), `follow` (the player or the project's own mobs), and `wander` while it walks; a standing mob may turn by `look_at_player` or `look_around`. Retaliation after a hurt; `must_see` by a line of sight through the collision shapes; targets other than the player and Minecraft's own mobs said once.
+- `entities/paths.ts`: MSM's own A* over the area's collision grid (B1161's measured shapes, scaffolding by who stands on it), the mob's width and height, a step up of one (the mob jumps when that is above its step height, with a little air control), a fall of three, no water or lava, diagonals only on level ground with both sides open; a partial path to the nearest node when the goal cannot be reached. `goals/steer.ts` follows it, re-planned at most once a second a mob, inside a budget of 1,024 nodes a tick for all mobs (a mob without a search this tick goes straight); flyers fly straight at their height; swimmers stand, as before.
+- A mob without `msm:ai_goals`, or with only a plain `wander`, keeps the preview's own wander exactly. The habits (swoop, roost, collecting, digging, playing dead, bartering) and doors, swimming paths and group behaviour are said once a mob type. `SimEntity.goal` holds the goal in plain words ("chases you", "follows your Carrot").
+- Tests: `test/entities/goals.test.ts` (17), `goals-paths.test.ts` (6), `goals-cost.test.ts` (1), helpers `goals-helpers.ts`.
+- Measured: 24 mobs (zombies, spiders, skeletons) chasing a player round a wall at 20 ticks a second, the goals alone: median 0.02 to 0.07 ms a tick, worst 2.3 to 9.7 ms in single runs (best of three under 10 ms; load average 7 to 13), about 215 searches and 38,000 nodes in 400 ticks. Renderer +19,500 bytes (the sim chunk 684,777 to 704,277), first paint 5,621,960 bytes before and after.
+
+**Decisions**
+- The source wires the goals with two calls (`goals.setFiles`, `goals.connect`) rather than the catalogue carrying goals, so `catalogue.ts`, `entity-world.ts` and `local-source.ts` (not this brief's) stay as they are; the lines are in the brief's report for the main session.
+- A mob with goals strolls by a wander of its own (seeded by its id and spawn place), so a look or a goal never freezes the shared walk of a mob without goals.
+- An unknown goal type is left out quietly (the validator and the runtime report it), to keep the share under 20 KB.
+
+**Next**
+- The main session applies the wiring in `local-source.ts` and the seams test's mob change (the report has both); `catalogue.ts` and `entity-world.ts` stop listing the goals Try it now runs ("in the preview it only wanders").
+- B1175: scenarios cannot check goals (approximate by ADR 0147's table); B1177: "mob chases" in the search words and the guide's limits (TL4).

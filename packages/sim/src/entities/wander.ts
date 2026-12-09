@@ -2,8 +2,10 @@
  * The mobs' wandering (B393, limit L3): a seeded random walk. A mob stands for a while, then walks
  * in a random direction for a while, and stops early when a wall, a block or the edge of the area
  * stops it. Flyers pick a height above the ground below them and hold it (hovering); swimmers
- * stand still. There are no targets, no pathfinding and no goals: that is the game's AI, which
- * Try it does not run. Pure and deterministic: the same seed gives the same walk.
+ * stand still. A mob with goals (B1168, `goals/`) strolls by a wander of its own when its
+ * `wander` goal wins, and chases, flees or follows by its goals' paths (`paths.ts`); a mob without
+ * goals, or with only a plain `wander`, keeps this walk unchanged. Pure and deterministic: the
+ * same seed gives the same walk.
  */
 import {
   HOVER_MAX,
