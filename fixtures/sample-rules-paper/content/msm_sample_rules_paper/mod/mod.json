@@ -1,0 +1,16 @@
+{
+  "data": {
+    "authors": [],
+    "description": "Rules that run on a Paper server, measured against Fabric.",
+    "licence": "MIT",
+    "mod_id": "msm_sample_rules_paper",
+    "name": "MSM Sample Rules Paper",
+    "version": "1.0.0"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_rules_paper:mod",
+  "kind": "msm:mod",
+  "meta": {
+    "createdAt": "2026-12-09T00:00:00.000Z"
+  }
+}

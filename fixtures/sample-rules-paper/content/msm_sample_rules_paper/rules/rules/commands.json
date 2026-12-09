@@ -1,0 +1,1305 @@
+{
+  "data": {
+    "counters": [
+      {
+        "name": "visits",
+        "scope": "player",
+        "start": 0
+      },
+      {
+        "name": "reports",
+        "scope": "world",
+        "start": 0
+      }
+    ],
+    "format": 1,
+    "rules": [
+      {
+        "do": [
+          {
+            "count": 3,
+            "item": "minecraft:diamond",
+            "step": "give_item"
+          },
+          {
+            "count": 1,
+            "item": "minecraft:diamond",
+            "step": "take_item"
+          },
+          {
+            "loot_table": "msm_sample_rules_paper:prize",
+            "step": "give_loot"
+          },
+          {
+            "kit": "msm_sample_rules_paper:starter",
+            "step": "give_kit"
+          },
+          {
+            "amount": 5,
+            "levels": true,
+            "step": "give_experience"
+          },
+          {
+            "amount": 3,
+            "step": "give_experience"
+          },
+          {
+            "command": [
+              "tag @s add cmd_items"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "cmd_items",
+        "name": "The items command",
+        "when": {
+          "subject": "msm_sample_rules_paper:rp_items",
+          "trigger": "command_used"
+        }
+      },
+      {
+        "do": [
+          {
+            "mode": "survival",
+            "step": "set_game_mode"
+          },
+          {
+            "effect": "minecraft:speed",
+            "level": 2,
+            "seconds": 30,
+            "step": "give_effect"
+          },
+          {
+            "effect": "minecraft:slowness",
+            "step": "remove_effect"
+          },
+          {
+            "step": "join_team",
+            "team": "msm_sample_rules_paper:red"
+          },
+          {
+            "amount": 7,
+            "objective": "msm_sample_rules_paper:points",
+            "step": "set_score"
+          },
+          {
+            "amount": 3,
+            "objective": "msm_sample_rules_paper:points",
+            "step": "add_to_score"
+          },
+          {
+            "hearts": 12,
+            "step": "set_most_hearts"
+          },
+          {
+            "hearts": 1,
+            "step": "add_most_hearts"
+          },
+          {
+            "step": "set_spawn_point"
+          },
+          {
+            "amount": 4,
+            "step": "hurt"
+          },
+          {
+            "command": [
+              "tag @s add cmd_state"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "cmd_state",
+        "name": "The state command",
+        "when": {
+          "subject": "msm_sample_rules_paper:rp_state",
+          "trigger": "command_used"
+        }
+      },
+      {
+        "do": [
+          {
+            "step": "show_message",
+            "text": [
+              "Hello from the rules."
+            ]
+          },
+          {
+            "step": "show_title",
+            "subtitle": [
+              "of rules"
+            ],
+            "title": [
+              "Sample"
+            ]
+          },
+          {
+            "step": "show_action_bar",
+            "text": [
+              "Ready"
+            ]
+          },
+          {
+            "dialog": "minecraft:server_links",
+            "step": "open_dialog"
+          },
+          {
+            "pitch": 1.2,
+            "sound": "minecraft:block.note_block.chime",
+            "step": "play_sound",
+            "volume": 0.8
+          },
+          {
+            "count": 4,
+            "particle": {
+              "type": "minecraft:flame"
+            },
+            "spread": 0.5,
+            "step": "spawn_particles"
+          },
+          {
+            "bar": "alert",
+            "color": "red",
+            "max": 10,
+            "step": "show_boss_bar",
+            "title": [
+              "Alert"
+            ],
+            "value": 3,
+            "who": "player"
+          },
+          {
+            "seconds": 5,
+            "step": "set_on_fire",
+            "who": "player"
+          },
+          {
+            "step": "show_message",
+            "text": [
+              "Points: ",
+              {
+                "objective": "msm_sample_rules_paper:points",
+                "value": "score"
+              },
+              ", seconds left: ",
+              {
+                "timer": "msm_sample_rules_paper:round",
+                "value": "timer_left"
+              },
+              "."
+            ]
+          },
+          {
+            "command": [
+              "tag @s add cmd_show"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "cmd_show",
+        "name": "The show command",
+        "when": {
+          "subject": "msm_sample_rules_paper:rp_show",
+          "trigger": "command_used"
+        }
+      },
+      {
+        "do": [
+          {
+            "block": "minecraft:gold_block",
+            "step": "place_block",
+            "where": {
+              "offset": [
+                0,
+                -1,
+                0
+              ],
+              "place": "offset"
+            }
+          },
+          {
+            "step": "remove_block",
+            "where": {
+              "offset": [
+                1,
+                -1,
+                0
+              ],
+              "place": "offset"
+            }
+          },
+          {
+            "drop_items": true,
+            "step": "remove_block",
+            "where": {
+              "offset": [
+                -3,
+                -1,
+                0
+              ],
+              "place": "offset"
+            }
+          },
+          {
+            "count": 2,
+            "mob": "minecraft:pig",
+            "step": "spawn_mob",
+            "where": {
+              "offset": [
+                0,
+                0,
+                1
+              ],
+              "place": "offset"
+            }
+          },
+          {
+            "count": 3,
+            "item": "minecraft:emerald",
+            "step": "drop_item"
+          },
+          {
+            "loot_table": "msm_sample_rules_paper:bonus",
+            "step": "drop_loot"
+          },
+          {
+            "step": "place_structure",
+            "structure": "msm_sample_rules_paper:marker",
+            "where": {
+              "offset": [
+                1,
+                0,
+                1
+              ],
+              "place": "offset"
+            }
+          },
+          {
+            "function": "msm_sample_rules_paper:reward",
+            "step": "run_function"
+          },
+          {
+            "step": "set_world_spawn"
+          },
+          {
+            "seconds": 600,
+            "step": "set_weather",
+            "weather": "rain"
+          },
+          {
+            "game_rule": "minecraft:keep_inventory",
+            "step": "set_game_rule",
+            "value": true
+          },
+          {
+            "step": "set_world_border",
+            "width": 2000
+          },
+          {
+            "command": [
+              "tag @s add cmd_world"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "cmd_world",
+        "name": "The world command",
+        "when": {
+          "subject": "msm_sample_rules_paper:rp_world",
+          "trigger": "command_used"
+        }
+      },
+      {
+        "do": [
+          {
+            "conditions": [
+              {
+                "condition": "player_sneaking"
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add cmd_sneaking"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "else": [
+              {
+                "command": [
+                  "tag @s add cmd_standing"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "do": [
+              {
+                "amount": 1,
+                "objective": "msm_sample_rules_paper:points",
+                "step": "add_to_score"
+              }
+            ],
+            "step": "repeat",
+            "times": 3
+          },
+          {
+            "do": [
+              {
+                "command": [
+                  "tag @s add cmd_each"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "step": "for_each_player"
+          },
+          {
+            "do": [
+              {
+                "command": [
+                  "tag @s add cmd_each_near"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "radius": 4,
+            "step": "for_each_player"
+          },
+          {
+            "do": [
+              {
+                "amount": 10,
+                "objective": "msm_sample_rules_paper:points",
+                "step": "add_to_score"
+              },
+              {
+                "amount": 20,
+                "objective": "msm_sample_rules_paper:points",
+                "step": "add_to_score"
+              }
+            ],
+            "step": "pick_random",
+            "weights": [
+              1,
+              1
+            ]
+          },
+          {
+            "count": 1,
+            "item": "minecraft:stick",
+            "step": "give_item",
+            "who": "every_player"
+          },
+          {
+            "count": 1,
+            "item": "minecraft:paper",
+            "step": "give_item",
+            "who": {
+              "radius": 4,
+              "who": "players_nearby"
+            }
+          },
+          {
+            "mount": "player",
+            "step": "ride"
+          },
+          {
+            "step": "dismount"
+          },
+          {
+            "step": "leave_team"
+          },
+          {
+            "command": [
+              "tag @s add cmd_logic"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "cmd_logic",
+        "name": "The logic command",
+        "when": {
+          "subject": "msm_sample_rules_paper:rp_logic",
+          "trigger": "command_used"
+        }
+      },
+      {
+        "do": [
+          {
+            "conditions": [
+              {
+                "condition": "player_sneaking",
+                "not": true
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add cmd_standing"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "player_in_creative"
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add cmd_creative"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "player_holding",
+                "hand": "main",
+                "item": "minecraft:stick"
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add cmd_holding"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "player_has_item",
+                "count": 2,
+                "item": "minecraft:diamond"
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add cmd_has_item"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "compare": "at_least",
+                "condition": "player_level",
+                "number": 3
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add cmd_level"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "chance",
+                "percent": 100
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add cmd_chance"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "chance",
+                "percent": 0
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add cmd_no_chance"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "is_day"
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add cmd_day"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "is_night"
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add cmd_night"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "is_raining"
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add cmd_raining"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "is_thundering",
+                "not": true
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add cmd_calm"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "block": "minecraft:stone",
+                "condition": "block_is",
+                "where": {
+                  "offset": [
+                    0,
+                    -1,
+                    0
+                  ],
+                  "place": "offset"
+                }
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add cmd_block"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "is_riding",
+                "not": true
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add cmd_on_foot"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "dimension_is",
+                "dimension": "minecraft:overworld"
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add cmd_overworld"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "area": "msm_sample_rules_paper:pad/checks",
+                "condition": "in_area"
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add cmd_in_area"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "on_team",
+                "team": "msm_sample_rules_paper:red"
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add cmd_on_team"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "score_at_least",
+                "number": 5,
+                "objective": "msm_sample_rules_paper:points"
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add cmd_score"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "timer_running",
+                "not": true,
+                "timer": "msm_sample_rules_paper:round"
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add cmd_timer_off"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "only_one_left",
+                "game": "msm_sample_rules_paper:skirmish",
+                "not": true
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add cmd_not_last"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "command": [
+              "tag @s add cmd_checks"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "cmd_check",
+        "name": "The check command",
+        "when": {
+          "subject": "msm_sample_rules_paper:rp_check",
+          "trigger": "command_used"
+        }
+      },
+      {
+        "do": [
+          {
+            "amount": 1,
+            "counter": "visits",
+            "scope": "player",
+            "step": "add_to_counter"
+          },
+          {
+            "conditions": [
+              {
+                "compare": "at_least",
+                "condition": "player_health",
+                "number": 10
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add cmd_healthy"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "compare": "at_least",
+                "condition": "player_food",
+                "number": 10
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add cmd_fed"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "mob_is",
+                "mob": "minecraft:player",
+                "who": "player"
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add cmd_is_player"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "is_facing",
+                "direction": "south",
+                "of": "player"
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add cmd_facing"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "compare": "equal_to",
+                "condition": "game_rule",
+                "game_rule": "minecraft:keep_inventory",
+                "value": false
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add cmd_rule"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "stat_at_least",
+                "number": 3,
+                "stat": "minecraft:jump"
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add cmd_stat"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "compare": "at_least",
+                "condition": "counter",
+                "counter": "visits",
+                "number": 1,
+                "scope": "player"
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add cmd_counter"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "command": [
+              "tag @s add cmd_script_checks"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "cmd_check_script",
+        "name": "The checks only a script can make",
+        "when": {
+          "subject": "msm_sample_rules_paper:rp_check",
+          "trigger": "command_used"
+        }
+      },
+      {
+        "do": [
+          {
+            "amount": 4,
+            "step": "heal"
+          },
+          {
+            "food": 4,
+            "saturation": 2,
+            "step": "feed"
+          },
+          {
+            "direction": "up",
+            "step": "launch",
+            "strength": 1
+          },
+          {
+            "amount": 3,
+            "stat": "minecraft:jump",
+            "step": "add_to_stat"
+          },
+          {
+            "power": 1,
+            "step": "explode",
+            "where": {
+              "offset": [
+                0,
+                -6,
+                0
+              ],
+              "place": "offset"
+            }
+          },
+          {
+            "command": [
+              "tag @s add cmd_script"
+            ],
+            "step": "run_command"
+          },
+          {
+            "seconds": 1,
+            "step": "wait"
+          },
+          {
+            "command": [
+              "tag @s add cmd_script_waited"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "cmd_script",
+        "name": "Steps only a script can do",
+        "when": {
+          "subject": "msm_sample_rules_paper:rp_script",
+          "trigger": "command_used"
+        }
+      },
+      {
+        "do": [
+          {
+            "command": [
+              "setblock ~ ~-1 ~ minecraft:gold_block"
+            ],
+            "step": "run_command"
+          },
+          {
+            "conditions": [
+              {
+                "block": "minecraft:gold_block",
+                "condition": "block_is",
+                "where": {
+                  "offset": [
+                    0,
+                    -1,
+                    0
+                  ],
+                  "place": "offset"
+                }
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add cmd_command_then_read_seen"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "else": [
+              {
+                "command": [
+                  "tag @s add cmd_command_then_read_not_yet"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "block": "minecraft:emerald_block",
+            "step": "place_block",
+            "where": {
+              "offset": [
+                1,
+                -1,
+                0
+              ],
+              "place": "offset"
+            }
+          },
+          {
+            "command": [
+              "execute if block ~1 ~-1 ~ minecraft:emerald_block run tag @s add cmd_step_then_command_seen"
+            ],
+            "step": "run_command"
+          },
+          {
+            "command": [
+              "execute unless block ~1 ~-1 ~ minecraft:emerald_block run tag @s add cmd_step_then_command_not_yet"
+            ],
+            "step": "run_command"
+          },
+          {
+            "command": [
+              "tag @s add cmd_order"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "cmd_order",
+        "name": "A command and a read, in order",
+        "when": {
+          "subject": "msm_sample_rules_paper:rp_order",
+          "trigger": "command_used"
+        }
+      },
+      {
+        "do": [
+          {
+            "count": 2,
+            "item": "minecraft:cookie",
+            "step": "give_item"
+          },
+          {
+            "amount": 2,
+            "step": "heal"
+          },
+          {
+            "effect": "minecraft:glowing",
+            "seconds": 10,
+            "step": "give_effect"
+          },
+          {
+            "function": "msm_sample_rules_paper:reward",
+            "step": "run_function"
+          },
+          {
+            "sound": "minecraft:block.note_block.chime",
+            "step": "play_sound"
+          }
+        ],
+        "key": "cmd_gift",
+        "name": "A plain gift",
+        "when": {
+          "subject": "msm_sample_rules_paper:rp_gift",
+          "trigger": "command_used"
+        }
+      },
+      {
+        "do": [
+          {
+            "amount": 1,
+            "counter": "reports",
+            "scope": "world",
+            "step": "add_to_counter"
+          },
+          {
+            "step": "show_message",
+            "text": [
+              "Typed ",
+              {
+                "name": "count",
+                "value": "command_argument"
+              },
+              "."
+            ]
+          },
+          {
+            "step": "show_message",
+            "text": [
+              "Health ",
+              {
+                "value": "player_health"
+              },
+              "."
+            ]
+          },
+          {
+            "step": "show_message",
+            "text": [
+              "Food ",
+              {
+                "value": "player_food"
+              },
+              "."
+            ]
+          },
+          {
+            "step": "show_message",
+            "text": [
+              "Level ",
+              {
+                "value": "player_level"
+              },
+              "."
+            ]
+          },
+          {
+            "step": "show_message",
+            "text": [
+              "Height ",
+              {
+                "axis": "y",
+                "value": "player_position"
+              },
+              "."
+            ]
+          },
+          {
+            "step": "show_message",
+            "text": [
+              "Players ",
+              {
+                "value": "player_count"
+              },
+              "."
+            ]
+          },
+          {
+            "step": "show_message",
+            "text": [
+              "Time ",
+              {
+                "value": "time_of_day"
+              },
+              "."
+            ]
+          },
+          {
+            "step": "show_message",
+            "text": [
+              "Facing ",
+              {
+                "of": "player",
+                "value": "facing"
+              },
+              "."
+            ]
+          },
+          {
+            "step": "show_message",
+            "text": [
+              "Points ",
+              {
+                "objective": "msm_sample_rules_paper:points",
+                "value": "score"
+              },
+              "."
+            ]
+          },
+          {
+            "step": "show_message",
+            "text": [
+              "Left ",
+              {
+                "timer": "msm_sample_rules_paper:round",
+                "value": "timer_left"
+              },
+              "."
+            ]
+          },
+          {
+            "step": "show_message",
+            "text": [
+              "Team ",
+              {
+                "team": "msm_sample_rules_paper:red",
+                "value": "team_size"
+              },
+              "."
+            ]
+          },
+          {
+            "step": "show_message",
+            "text": [
+              "Random ",
+              {
+                "max": 3,
+                "min": 3,
+                "value": "random"
+              },
+              "."
+            ]
+          },
+          {
+            "step": "show_message",
+            "text": [
+              "Sum ",
+              {
+                "a": {
+                  "value": "player_level"
+                },
+                "b": 10,
+                "op": "+",
+                "value": "math"
+              },
+              "."
+            ]
+          },
+          {
+            "step": "show_message",
+            "text": [
+              "Reports ",
+              {
+                "counter": "reports",
+                "scope": "world",
+                "value": "counter"
+              },
+              "."
+            ]
+          }
+        ],
+        "key": "cmd_report",
+        "name": "Report every reading",
+        "when": {
+          "subject": "msm_sample_rules_paper:rp_report",
+          "trigger": "command_used"
+        }
+      }
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_rules_paper:rules/commands",
+  "kind": "msm:rules",
+  "meta": {
+    "createdAt": "2026-12-09T00:00:00.000Z"
+  }
+}

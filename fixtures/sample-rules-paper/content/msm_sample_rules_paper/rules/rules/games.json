@@ -1,0 +1,991 @@
+{
+  "data": {
+    "counters": [],
+    "format": 1,
+    "rules": [
+      {
+        "do": [
+          {
+            "count": 3,
+            "item": "minecraft:diamond",
+            "step": "give_item"
+          },
+          {
+            "count": 1,
+            "item": "minecraft:diamond",
+            "step": "take_item"
+          },
+          {
+            "loot_table": "msm_sample_rules_paper:prize",
+            "step": "give_loot"
+          },
+          {
+            "kit": "msm_sample_rules_paper:starter",
+            "step": "give_kit"
+          },
+          {
+            "amount": 5,
+            "levels": true,
+            "step": "give_experience"
+          },
+          {
+            "amount": 3,
+            "step": "give_experience"
+          },
+          {
+            "command": [
+              "tag @s add pad_items"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "pad_items",
+        "name": "The items pad",
+        "when": {
+          "subject": "msm_sample_rules_paper:pad/items",
+          "trigger": "area_entered"
+        }
+      },
+      {
+        "do": [
+          {
+            "mode": "survival",
+            "step": "set_game_mode"
+          },
+          {
+            "effect": "minecraft:speed",
+            "level": 2,
+            "seconds": 30,
+            "step": "give_effect"
+          },
+          {
+            "effect": "minecraft:slowness",
+            "step": "remove_effect"
+          },
+          {
+            "step": "join_team",
+            "team": "msm_sample_rules_paper:red"
+          },
+          {
+            "amount": 7,
+            "objective": "msm_sample_rules_paper:points",
+            "step": "set_score"
+          },
+          {
+            "amount": 3,
+            "objective": "msm_sample_rules_paper:points",
+            "step": "add_to_score"
+          },
+          {
+            "hearts": 12,
+            "step": "set_most_hearts"
+          },
+          {
+            "hearts": 1,
+            "step": "add_most_hearts"
+          },
+          {
+            "step": "set_spawn_point"
+          },
+          {
+            "amount": 4,
+            "step": "hurt"
+          },
+          {
+            "command": [
+              "tag @s add pad_state"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "pad_state",
+        "name": "The state pad",
+        "when": {
+          "subject": "msm_sample_rules_paper:pad/state",
+          "trigger": "area_entered"
+        }
+      },
+      {
+        "do": [
+          {
+            "step": "show_message",
+            "text": [
+              "Hello from the rules."
+            ]
+          },
+          {
+            "step": "show_title",
+            "subtitle": [
+              "of rules"
+            ],
+            "title": [
+              "Sample"
+            ]
+          },
+          {
+            "step": "show_action_bar",
+            "text": [
+              "Ready"
+            ]
+          },
+          {
+            "dialog": "minecraft:server_links",
+            "step": "open_dialog"
+          },
+          {
+            "pitch": 1.2,
+            "sound": "minecraft:block.note_block.chime",
+            "step": "play_sound",
+            "volume": 0.8
+          },
+          {
+            "count": 4,
+            "particle": {
+              "type": "minecraft:flame"
+            },
+            "spread": 0.5,
+            "step": "spawn_particles"
+          },
+          {
+            "bar": "alert",
+            "color": "red",
+            "max": 10,
+            "step": "show_boss_bar",
+            "title": [
+              "Alert"
+            ],
+            "value": 3,
+            "who": "player"
+          },
+          {
+            "seconds": 5,
+            "step": "set_on_fire",
+            "who": "player"
+          },
+          {
+            "step": "show_message",
+            "text": [
+              "Points: ",
+              {
+                "objective": "msm_sample_rules_paper:points",
+                "value": "score"
+              },
+              ", seconds left: ",
+              {
+                "timer": "msm_sample_rules_paper:round",
+                "value": "timer_left"
+              },
+              "."
+            ]
+          },
+          {
+            "command": [
+              "tag @s add pad_show"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "pad_show",
+        "name": "The show pad",
+        "when": {
+          "subject": "msm_sample_rules_paper:pad/show",
+          "trigger": "area_entered"
+        }
+      },
+      {
+        "do": [
+          {
+            "block": "minecraft:gold_block",
+            "step": "place_block",
+            "where": {
+              "offset": [
+                0,
+                -1,
+                0
+              ],
+              "place": "offset"
+            }
+          },
+          {
+            "step": "remove_block",
+            "where": {
+              "offset": [
+                1,
+                -1,
+                0
+              ],
+              "place": "offset"
+            }
+          },
+          {
+            "drop_items": true,
+            "step": "remove_block",
+            "where": {
+              "offset": [
+                -3,
+                -1,
+                0
+              ],
+              "place": "offset"
+            }
+          },
+          {
+            "count": 2,
+            "mob": "minecraft:pig",
+            "step": "spawn_mob",
+            "where": {
+              "offset": [
+                0,
+                0,
+                1
+              ],
+              "place": "offset"
+            }
+          },
+          {
+            "count": 3,
+            "item": "minecraft:emerald",
+            "step": "drop_item"
+          },
+          {
+            "loot_table": "msm_sample_rules_paper:bonus",
+            "step": "drop_loot"
+          },
+          {
+            "step": "place_structure",
+            "structure": "msm_sample_rules_paper:marker",
+            "where": {
+              "offset": [
+                1,
+                0,
+                1
+              ],
+              "place": "offset"
+            }
+          },
+          {
+            "function": "msm_sample_rules_paper:reward",
+            "step": "run_function"
+          },
+          {
+            "step": "set_world_spawn"
+          },
+          {
+            "seconds": 600,
+            "step": "set_weather",
+            "weather": "rain"
+          },
+          {
+            "game_rule": "minecraft:keep_inventory",
+            "step": "set_game_rule",
+            "value": true
+          },
+          {
+            "step": "set_world_border",
+            "width": 2000
+          },
+          {
+            "command": [
+              "tag @s add pad_world"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "pad_world",
+        "name": "The world pad",
+        "when": {
+          "subject": "msm_sample_rules_paper:pad/world",
+          "trigger": "area_entered"
+        }
+      },
+      {
+        "do": [
+          {
+            "conditions": [
+              {
+                "condition": "player_sneaking"
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add pad_sneaking"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "else": [
+              {
+                "command": [
+                  "tag @s add pad_standing"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "do": [
+              {
+                "amount": 1,
+                "objective": "msm_sample_rules_paper:points",
+                "step": "add_to_score"
+              }
+            ],
+            "step": "repeat",
+            "times": 3
+          },
+          {
+            "do": [
+              {
+                "command": [
+                  "tag @s add pad_each"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "step": "for_each_player"
+          },
+          {
+            "do": [
+              {
+                "command": [
+                  "tag @s add pad_each_near"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "radius": 4,
+            "step": "for_each_player"
+          },
+          {
+            "do": [
+              {
+                "amount": 10,
+                "objective": "msm_sample_rules_paper:points",
+                "step": "add_to_score"
+              },
+              {
+                "amount": 20,
+                "objective": "msm_sample_rules_paper:points",
+                "step": "add_to_score"
+              }
+            ],
+            "step": "pick_random",
+            "weights": [
+              1,
+              1
+            ]
+          },
+          {
+            "count": 1,
+            "item": "minecraft:stick",
+            "step": "give_item",
+            "who": "every_player"
+          },
+          {
+            "count": 1,
+            "item": "minecraft:paper",
+            "step": "give_item",
+            "who": {
+              "radius": 4,
+              "who": "players_nearby"
+            }
+          },
+          {
+            "mount": "player",
+            "step": "ride"
+          },
+          {
+            "step": "dismount"
+          },
+          {
+            "step": "leave_team"
+          },
+          {
+            "command": [
+              "tag @s add pad_logic"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "pad_logic",
+        "name": "The logic pad",
+        "when": {
+          "subject": "msm_sample_rules_paper:pad/logic",
+          "trigger": "area_entered"
+        }
+      },
+      {
+        "do": [
+          {
+            "conditions": [
+              {
+                "condition": "player_sneaking",
+                "not": true
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add pad_standing"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "player_in_creative"
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add pad_creative"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "player_holding",
+                "hand": "main",
+                "item": "minecraft:stick"
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add pad_holding"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "player_has_item",
+                "count": 2,
+                "item": "minecraft:diamond"
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add pad_has_item"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "compare": "at_least",
+                "condition": "player_level",
+                "number": 3
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add pad_level"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "chance",
+                "percent": 100
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add pad_chance"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "chance",
+                "percent": 0
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add pad_no_chance"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "is_day"
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add pad_day"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "is_night"
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add pad_night"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "is_raining"
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add pad_raining"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "is_thundering",
+                "not": true
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add pad_calm"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "block": "minecraft:stone",
+                "condition": "block_is",
+                "where": {
+                  "offset": [
+                    0,
+                    -1,
+                    0
+                  ],
+                  "place": "offset"
+                }
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add pad_block"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "is_riding",
+                "not": true
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add pad_on_foot"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "dimension_is",
+                "dimension": "minecraft:overworld"
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add pad_overworld"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "area": "msm_sample_rules_paper:pad/checks",
+                "condition": "in_area"
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add pad_in_area"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "on_team",
+                "team": "msm_sample_rules_paper:red"
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add pad_on_team"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "score_at_least",
+                "number": 5,
+                "objective": "msm_sample_rules_paper:points"
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add pad_score"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "timer_running",
+                "not": true,
+                "timer": "msm_sample_rules_paper:round"
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add pad_timer_off"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "only_one_left",
+                "game": "msm_sample_rules_paper:skirmish",
+                "not": true
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add pad_not_last"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "command": [
+              "tag @s add pad_checks"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "pad_checks",
+        "name": "The checks pad",
+        "when": {
+          "subject": "msm_sample_rules_paper:pad/checks",
+          "trigger": "area_entered"
+        }
+      },
+      {
+        "do": [
+          {
+            "command": [
+              "tag @s add arena_in"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "arena_entered",
+        "name": "Walking into the arena",
+        "when": {
+          "subject": "msm_sample_rules_paper:arena",
+          "trigger": "area_entered"
+        }
+      },
+      {
+        "do": [
+          {
+            "step": "teleport",
+            "to": {
+              "offset": [
+                0,
+                5,
+                0
+              ],
+              "place": "offset"
+            }
+          },
+          {
+            "command": [
+              "tag @s add arena_out"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "arena_left",
+        "name": "Walking out of the arena",
+        "when": {
+          "subject": "msm_sample_rules_paper:arena",
+          "trigger": "area_left"
+        }
+      },
+      {
+        "do": [
+          {
+            "game": "msm_sample_rules_paper:skirmish",
+            "step": "start_game"
+          },
+          {
+            "command": [
+              "tag @s add pad_game"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "game_pad",
+        "name": "The game pad starts a round",
+        "when": {
+          "subject": "msm_sample_rules_paper:pad/game",
+          "trigger": "area_entered"
+        }
+      },
+      {
+        "do": [
+          {
+            "game": "msm_sample_rules_paper:skirmish",
+            "step": "take_out_of_game"
+          },
+          {
+            "command": [
+              "tag @s add pad_game_left"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "game_pad_left",
+        "name": "Leaving the game pad",
+        "when": {
+          "subject": "msm_sample_rules_paper:pad/game",
+          "trigger": "area_left"
+        }
+      },
+      {
+        "do": [
+          {
+            "command": [
+              "scoreboard players add #game_started msm_sample_rules_paper.checks 1"
+            ],
+            "step": "run_command"
+          },
+          {
+            "step": "start_timer",
+            "timer": "msm_sample_rules_paper:round"
+          }
+        ],
+        "key": "round_started",
+        "name": "A round starts its timer",
+        "when": {
+          "subject": "msm_sample_rules_paper:skirmish",
+          "trigger": "game_started"
+        }
+      },
+      {
+        "do": [
+          {
+            "command": [
+              "scoreboard players add #timer_ended msm_sample_rules_paper.checks 1"
+            ],
+            "step": "run_command"
+          },
+          {
+            "amount": 1,
+            "objective": "msm_sample_rules_paper:points",
+            "step": "add_to_score",
+            "who": "every_player"
+          },
+          {
+            "area": "msm_sample_rules_paper:arena",
+            "step": "reset_area"
+          },
+          {
+            "game": "msm_sample_rules_paper:skirmish",
+            "step": "end_game"
+          }
+        ],
+        "key": "round_over",
+        "name": "The timer ends the round",
+        "when": {
+          "subject": "msm_sample_rules_paper:round",
+          "trigger": "timer_ended"
+        }
+      },
+      {
+        "do": [
+          {
+            "command": [
+              "scoreboard players add #game_ended msm_sample_rules_paper.checks 1"
+            ],
+            "step": "run_command"
+          },
+          {
+            "step": "stop_timer",
+            "timer": "msm_sample_rules_paper:round"
+          }
+        ],
+        "key": "round_ended",
+        "name": "A round that ends stops its timer",
+        "when": {
+          "subject": "msm_sample_rules_paper:skirmish",
+          "trigger": "game_ended"
+        }
+      },
+      {
+        "do": [
+          {
+            "command": [
+              "scoreboard players add #one_block msm_sample_rules_paper.checks 1"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "any_break",
+        "name": "Count the one block",
+        "when": {
+          "subject": "msm_sample_rules_paper:magic_block",
+          "trigger": "one_block_broken"
+        }
+      },
+      {
+        "do": [
+          {
+            "step": "show_message",
+            "text": [
+              "Gold at last!"
+            ],
+            "who": "every_player"
+          },
+          {
+            "command": [
+              "scoreboard players add #one_block_gold msm_sample_rules_paper.checks 1"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "phase_two",
+        "name": "Say so when the one block turns to gold",
+        "when": {
+          "options": {
+            "phase": 2
+          },
+          "subject": "msm_sample_rules_paper:magic_block",
+          "trigger": "one_block_broken"
+        }
+      }
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_rules_paper:rules/games",
+  "kind": "msm:rules",
+  "meta": {
+    "createdAt": "2026-12-09T00:00:00.000Z"
+  }
+}

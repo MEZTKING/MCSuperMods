@@ -1,0 +1,34 @@
+{
+  "data": {
+    "dimension": "minecraft:overworld",
+    "from": [
+      0,
+      100,
+      0
+    ],
+    "name": "Arena",
+    "reset": {
+      "structures": [
+        {
+          "at": [
+            3,
+            100,
+            3
+          ],
+          "structure": "msm_sample_rules_paper:floor"
+        }
+      ]
+    },
+    "to": [
+      8,
+      104,
+      8
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_rules_paper:arena",
+  "kind": "msm:area",
+  "meta": {
+    "createdAt": "2026-12-09T00:00:00.000Z"
+  }
+}

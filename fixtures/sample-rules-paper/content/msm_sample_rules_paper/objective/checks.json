@@ -1,0 +1,14 @@
+{
+  "data": {
+    "criterion": "dummy",
+    "display": "none",
+    "name": "checks",
+    "render": "integer"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_rules_paper:checks",
+  "kind": "msm:objective",
+  "meta": {
+    "createdAt": "2026-12-09T00:00:00.000Z"
+  }
+}

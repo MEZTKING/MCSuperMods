@@ -1,0 +1,3159 @@
+{
+  "format": 1,
+  "namespace": "msm_sample_rules_paper",
+  "world": {
+    "setup": [
+      "forceload add -16 -16 95 47",
+      "setworldspawn 4 100 -12",
+      "difficulty easy",
+      "gamerule minecraft:natural_health_regeneration false",
+      "gamerule minecraft:spawn_mobs false",
+      "gamerule minecraft:advance_time false",
+      "time set 1000",
+      "weather clear"
+    ],
+    "ready": [
+      {
+        "test": "if loaded 4 100 -12"
+      },
+      {
+        "test": "if loaded 91 100 30"
+      },
+      {
+        "test": "if loaded 86 100 44"
+      },
+      {
+        "test": "if block 0 100 40 minecraft:stone"
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "players-join-and-every",
+      "name": "A player joins, is counted every two seconds, leaves and joins again",
+      "columns": [
+        "fabric",
+        "paper",
+        "datapack"
+      ],
+      "rules": [
+        "players/joined",
+        "players/every"
+      ],
+      "players": [
+        "RpJoin"
+      ],
+      "actions": [
+        {
+          "player": "RpJoin",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpJoin msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "expect": [
+            {
+              "heard": "Welcome to the sample.",
+              "by": "RpJoin"
+            },
+            {
+              "test": "if score RpJoin msm_sample_rules_paper.joins matches 1"
+            }
+          ]
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpJoin msm_sample_rules_paper.beats matches 1.."
+            }
+          ],
+          "within": 60
+        },
+        {
+          "player": "RpJoin",
+          "does": "leave"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "player": "RpJoin",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpJoin msm_sample_rules_paper.joins matches 2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "players-die-and-respawn",
+      "name": "A player dies and respawns with the kit",
+      "columns": [
+        "fabric",
+        "paper",
+        "datapack"
+      ],
+      "rules": [
+        "players/died",
+        "players/respawned"
+      ],
+      "players": [
+        "RpLife"
+      ],
+      "actions": [
+        {
+          "player": "RpLife",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpLife msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "kill RpLife"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpLife msm_sample_rules_paper.deaths matches 1"
+            }
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect": [
+            {
+              "test": "unless score RpLife msm_sample_rules_paper.respawns matches 1.."
+            }
+          ]
+        },
+        {
+          "player": "RpLife",
+          "does": "respawn"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpLife msm_sample_rules_paper.respawns matches 1"
+            },
+            {
+              "items": "minecraft:bread",
+              "of": "RpLife",
+              "is": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "players-every-on-the-death-screen",
+      "name": "Every two seconds also counts a player on the death screen",
+      "columns": [
+        "fabric",
+        "paper",
+        "datapack"
+      ],
+      "rules": [
+        "players/every",
+        "players/died"
+      ],
+      "players": [
+        "RpGhost"
+      ],
+      "actions": [
+        {
+          "player": "RpGhost",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpGhost msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "kill RpGhost"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpGhost msm_sample_rules_paper.deaths matches 1"
+            }
+          ]
+        },
+        {
+          "console": "scoreboard players set RpGhost msm_sample_rules_paper.beats 0"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpGhost msm_sample_rules_paper.beats matches 1.."
+            }
+          ],
+          "within": 60
+        },
+        {
+          "player": "RpGhost",
+          "does": "respawn"
+        }
+      ]
+    },
+    {
+      "id": "players-die-and-leave",
+      "name": "A death together with leaving is counted once, by the next joining at the latest",
+      "columns": [
+        "fabric",
+        "paper",
+        "datapack"
+      ],
+      "rules": [
+        "players/died",
+        "players/joined",
+        "players/respawned"
+      ],
+      "players": [
+        "RpGone"
+      ],
+      "actions": [
+        {
+          "player": "RpGone",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpGone msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "kill RpGone"
+        },
+        {
+          "player": "RpGone",
+          "does": "leave"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "player": "RpGone",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpGone msm_sample_rules_paper.deaths matches 1"
+            },
+            {
+              "test": "if score RpGone msm_sample_rules_paper.joins matches 2"
+            }
+          ]
+        },
+        {
+          "player": "RpGone",
+          "does": "respawn",
+          "columns": [
+            "paper"
+          ]
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpGone msm_sample_rules_paper.respawns matches 1"
+            }
+          ],
+          "columns": [
+            "paper"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpGone msm_sample_rules_paper.deaths matches 1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pad-items",
+      "name": "The items pad gives, takes, rolls loot, hands the kit and gives experience",
+      "columns": [
+        "fabric",
+        "paper",
+        "datapack"
+      ],
+      "rules": [
+        "games/pad_items"
+      ],
+      "players": [
+        "RpItems"
+      ],
+      "actions": [
+        {
+          "player": "RpItems",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpItems msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "tp RpItems 1.5 100 21.5"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpItems,tag=pad_items]"
+            },
+            {
+              "items": "minecraft:diamond",
+              "of": "RpItems",
+              "is": 2
+            },
+            {
+              "items": "minecraft:emerald",
+              "of": "RpItems",
+              "is": 1
+            },
+            {
+              "items": "minecraft:bread",
+              "of": "RpItems",
+              "is": 2
+            },
+            {
+              "test": "if entity @a[name=RpItems,level=5]"
+            }
+          ]
+        },
+        {
+          "console": "execute store result score #points msm_sample_rules_paper.checks run xp query RpItems points"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score #points msm_sample_rules_paper.checks matches 3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pad-state",
+      "name": "The state pad changes the player's mode, effects, team, score, hearts, spawn point and health",
+      "columns": [
+        "fabric",
+        "paper",
+        "datapack"
+      ],
+      "rules": [
+        "games/pad_state"
+      ],
+      "players": [
+        "RpState"
+      ],
+      "actions": [
+        {
+          "player": "RpState",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpState msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "wait": 70
+        },
+        {
+          "console": "effect give RpState minecraft:slowness 60"
+        },
+        {
+          "console": "tp RpState 11.5 100 21.5"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpState,tag=pad_state]"
+            },
+            {
+              "test": "if entity @a[name=RpState,gamemode=survival]"
+            },
+            {
+              "test": "if entity @a[name=RpState,team=msm_sample_rules_paper.red]"
+            },
+            {
+              "test": "if score RpState msm_sample_rules_paper.points matches 10"
+            },
+            {
+              "test": "if entity @a[name=RpState,nbt={active_effects:[{id:\"minecraft:speed\",amplifier:1b}]}]"
+            },
+            {
+              "test": "unless entity @a[name=RpState,nbt={active_effects:[{id:\"minecraft:slowness\"}]}]"
+            },
+            {
+              "test": "if entity @a[name=RpState,nbt={Health:16.0f}]"
+            },
+            {
+              "test": "if entity @a[name=RpState,nbt={respawn:{pos:[I;11,100,21]}}]"
+            }
+          ]
+        },
+        {
+          "console": "execute store result score #hearts msm_sample_rules_paper.checks run attribute RpState minecraft:max_health base get"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score #hearts msm_sample_rules_paper.checks matches 26",
+              "columns": [
+                "paper",
+                "datapack"
+              ]
+            },
+            {
+              "test": "if score #hearts msm_sample_rules_paper.checks matches 22",
+              "columns": [
+                "fabric"
+              ]
+            }
+          ]
+        }
+      ],
+      "cleanup": [
+        "team leave RpState"
+      ]
+    },
+    {
+      "id": "pad-show",
+      "name": "The show pad sends a message, a title, a dialog and the score in a sentence",
+      "columns": [
+        "fabric",
+        "paper",
+        "datapack"
+      ],
+      "rules": [
+        "games/pad_show"
+      ],
+      "players": [
+        "RpShow"
+      ],
+      "actions": [
+        {
+          "player": "RpShow",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpShow msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "scoreboard players set RpShow msm_sample_rules_paper.points 4"
+        },
+        {
+          "console": "tp RpShow 21.5 100 21.5"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpShow,tag=pad_show]"
+            },
+            {
+              "heard": "Hello from the rules.",
+              "by": "RpShow"
+            },
+            {
+              "title": "Sample",
+              "by": "RpShow"
+            },
+            {
+              "dialogs": 1,
+              "by": "RpShow"
+            },
+            {
+              "heard": "Points: 4, seconds left: ",
+              "by": "RpShow",
+              "columns": [
+                "paper",
+                "datapack"
+              ]
+            },
+            {
+              "heard": "Points: 0, seconds left: 0.",
+              "by": "RpShow",
+              "columns": [
+                "fabric"
+              ]
+            }
+          ]
+        },
+        {
+          "console": "execute store result score #bar msm_sample_rules_paper.checks run bossbar get msm_sample_rules_paper:rules_alert value",
+          "columns": [
+            "paper",
+            "datapack"
+          ]
+        },
+        {
+          "expect": [
+            {
+              "test": "if score #bar msm_sample_rules_paper.checks matches 300"
+            }
+          ],
+          "columns": [
+            "paper",
+            "datapack"
+          ]
+        }
+      ],
+      "cleanup": [
+        "bossbar remove msm_sample_rules_paper:rules_alert"
+      ]
+    },
+    {
+      "id": "pad-world",
+      "name": "The world pad places and removes blocks, spawns mobs, drops things and sets the world",
+      "columns": [
+        "fabric",
+        "paper",
+        "datapack"
+      ],
+      "rules": [
+        "games/pad_world"
+      ],
+      "players": [
+        "RpWorld"
+      ],
+      "actions": [
+        {
+          "player": "RpWorld",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpWorld msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "fill 27 98 19 34 99 24 minecraft:stone"
+        },
+        {
+          "console": "setblock 28 99 21 minecraft:dirt"
+        },
+        {
+          "console": "scoreboard players set #reward msm_sample_rules_paper.checks 0"
+        },
+        {
+          "console": "tp RpWorld 31.5 100 21.5"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpWorld,tag=pad_world]"
+            },
+            {
+              "test": "if block 31 99 21 minecraft:gold_block"
+            },
+            {
+              "test": "if block 32 99 21 minecraft:air"
+            },
+            {
+              "test": "if block 28 99 21 minecraft:air"
+            },
+            {
+              "test": "if entity @e[type=minecraft:item,nbt={Item:{id:\"minecraft:dirt\"}}]"
+            },
+            {
+              "count": "@e[type=minecraft:pig,x=31,y=100,z=21,distance=..8]",
+              "is": 2
+            },
+            {
+              "test": "if block 32 100 22 minecraft:emerald_block"
+            },
+            {
+              "test": "if score #reward msm_sample_rules_paper.checks matches 1"
+            }
+          ]
+        },
+        {
+          "expect": [
+            {
+              "items": "minecraft:emerald",
+              "of": "RpWorld",
+              "is": 3
+            },
+            {
+              "items": "minecraft:lapis_lazuli",
+              "of": "RpWorld",
+              "is": 1
+            }
+          ],
+          "within": 100
+        },
+        {
+          "console": "execute store result score #rule msm_sample_rules_paper.checks run gamerule minecraft:keep_inventory"
+        },
+        {
+          "console": "execute store result score #border msm_sample_rules_paper.checks run worldborder get"
+        },
+        {
+          "console": "summon minecraft:marker ~ ~ ~ {Tags:[\"rp_spawn\"]}"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score #rule msm_sample_rules_paper.checks matches 1"
+            },
+            {
+              "test": "if score #border msm_sample_rules_paper.checks matches 2000"
+            },
+            {
+              "test": "if entity @e[type=minecraft:marker,tag=rp_spawn,x=31,y=100,z=21,distance=..2]"
+            }
+          ]
+        },
+        {
+          "expect": [
+            {
+              "test": "if predicate {type:\"minecraft:weather_check\",raining:true}"
+            }
+          ],
+          "within": 200
+        }
+      ],
+      "cleanup": [
+        "kill @e[type=minecraft:pig]",
+        "kill @e[type=minecraft:item]",
+        "kill @e[type=minecraft:marker,tag=rp_spawn]",
+        "fill 27 98 19 34 100 24 minecraft:air",
+        "weather clear",
+        "gamerule minecraft:keep_inventory false",
+        "worldborder set 59999968",
+        "setworldspawn 4 100 -12"
+      ]
+    },
+    {
+      "id": "pad-logic",
+      "name": "The logic pad branches, repeats, picks at random and reaches every player and those nearby",
+      "columns": [
+        "fabric",
+        "paper",
+        "datapack"
+      ],
+      "rules": [
+        "games/pad_logic"
+      ],
+      "players": [
+        "RpLogicA",
+        "RpLogicB"
+      ],
+      "actions": [
+        {
+          "player": "RpLogicA",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpLogicA msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "player": "RpLogicB",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpLogicB msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "team join msm_sample_rules_paper.red RpLogicA"
+        },
+        {
+          "console": "scoreboard players set RpLogicA msm_sample_rules_paper.points 0"
+        },
+        {
+          "console": "tp RpLogicB 41.5 100 35.5"
+        },
+        {
+          "console": "tp RpLogicA 41.5 100 21.5"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpLogicA,tag=pad_logic]"
+            },
+            {
+              "test": "if entity @a[name=RpLogicA,tag=pad_standing]"
+            },
+            {
+              "test": "if entity @a[name=RpLogicA,tag=pad_each]"
+            },
+            {
+              "test": "if entity @a[name=RpLogicA,tag=pad_each_near]"
+            },
+            {
+              "test": "unless entity @a[name=RpLogicA,tag=pad_sneaking]"
+            },
+            {
+              "test": "if entity @a[name=RpLogicB,tag=pad_each]"
+            },
+            {
+              "test": "unless entity @a[name=RpLogicB,tag=pad_each_near]"
+            },
+            {
+              "test": "if score RpLogicA msm_sample_rules_paper.points matches 13..23"
+            },
+            {
+              "items": "minecraft:stick",
+              "of": "RpLogicA",
+              "is": 1
+            },
+            {
+              "items": "minecraft:stick",
+              "of": "RpLogicB",
+              "is": 1
+            },
+            {
+              "items": "minecraft:paper",
+              "of": "RpLogicA",
+              "is": 1
+            },
+            {
+              "items": "minecraft:paper",
+              "of": "RpLogicB",
+              "is": 0
+            },
+            {
+              "test": "unless entity @a[name=RpLogicA,team=msm_sample_rules_paper.red]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pad-checks",
+      "name": "The checks pad asks every condition a function can ask",
+      "columns": [
+        "fabric",
+        "paper",
+        "datapack"
+      ],
+      "rules": [
+        "games/pad_checks"
+      ],
+      "players": [
+        "RpChecks"
+      ],
+      "actions": [
+        {
+          "player": "RpChecks",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpChecks msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "gamemode creative RpChecks"
+        },
+        {
+          "console": "item replace entity RpChecks weapon.mainhand with minecraft:stick"
+        },
+        {
+          "console": "give RpChecks minecraft:diamond 2"
+        },
+        {
+          "console": "xp set RpChecks 3 levels"
+        },
+        {
+          "console": "team join msm_sample_rules_paper.red RpChecks"
+        },
+        {
+          "console": "scoreboard players set RpChecks msm_sample_rules_paper.points 5"
+        },
+        {
+          "console": "setblock 51 99 21 minecraft:stone"
+        },
+        {
+          "console": "weather rain"
+        },
+        {
+          "expect": [
+            {
+              "test": "if predicate {type:\"minecraft:weather_check\",raining:true}"
+            }
+          ],
+          "within": 200
+        },
+        {
+          "console": "tp RpChecks 51.5 100 21.5"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpChecks,tag=pad_checks]"
+            },
+            {
+              "test": "if entity @a[name=RpChecks,tag=pad_standing]"
+            },
+            {
+              "test": "if entity @a[name=RpChecks,tag=pad_creative]"
+            },
+            {
+              "test": "if entity @a[name=RpChecks,tag=pad_holding]"
+            },
+            {
+              "test": "if entity @a[name=RpChecks,tag=pad_has_item]"
+            },
+            {
+              "test": "if entity @a[name=RpChecks,tag=pad_level]"
+            },
+            {
+              "test": "if entity @a[name=RpChecks,tag=pad_chance]"
+            },
+            {
+              "test": "if entity @a[name=RpChecks,tag=pad_day]"
+            },
+            {
+              "test": "if entity @a[name=RpChecks,tag=pad_raining]"
+            },
+            {
+              "test": "if entity @a[name=RpChecks,tag=pad_calm]"
+            },
+            {
+              "test": "if entity @a[name=RpChecks,tag=pad_block]"
+            },
+            {
+              "test": "if entity @a[name=RpChecks,tag=pad_on_foot]"
+            },
+            {
+              "test": "if entity @a[name=RpChecks,tag=pad_overworld]"
+            },
+            {
+              "test": "if entity @a[name=RpChecks,tag=pad_timer_off]"
+            },
+            {
+              "test": "if entity @a[name=RpChecks,tag=pad_not_last]"
+            },
+            {
+              "test": "unless entity @a[name=RpChecks,tag=pad_no_chance]"
+            },
+            {
+              "test": "unless entity @a[name=RpChecks,tag=pad_night]"
+            },
+            {
+              "test": "if entity @a[name=RpChecks,tag=pad_on_team]",
+              "columns": [
+                "paper",
+                "datapack"
+              ]
+            },
+            {
+              "test": "if entity @a[name=RpChecks,tag=pad_score]",
+              "columns": [
+                "paper",
+                "datapack"
+              ]
+            },
+            {
+              "test": "if entity @a[name=RpChecks,tag=pad_in_area]",
+              "columns": [
+                "paper",
+                "datapack"
+              ]
+            },
+            {
+              "test": "unless entity @a[name=RpChecks,tag=pad_on_team]",
+              "columns": [
+                "fabric"
+              ]
+            },
+            {
+              "test": "unless entity @a[name=RpChecks,tag=pad_score]",
+              "columns": [
+                "fabric"
+              ]
+            },
+            {
+              "test": "unless entity @a[name=RpChecks,tag=pad_in_area]",
+              "columns": [
+                "fabric"
+              ]
+            }
+          ]
+        }
+      ],
+      "cleanup": [
+        "weather clear",
+        "setblock 51 99 21 minecraft:air",
+        "team leave RpChecks"
+      ]
+    },
+    {
+      "id": "arena-in-and-out",
+      "name": "Walking into the arena and out of it",
+      "columns": [
+        "fabric",
+        "paper",
+        "datapack"
+      ],
+      "rules": [
+        "games/arena_entered",
+        "games/arena_left"
+      ],
+      "players": [
+        "RpArena"
+      ],
+      "actions": [
+        {
+          "player": "RpArena",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpArena msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "tp RpArena 4.5 100 4.5"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpArena,tag=arena_in]"
+            }
+          ]
+        },
+        {
+          "console": "tp RpArena 20.5 100 4.5"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpArena,tag=arena_out]"
+            },
+            {
+              "test": "if entity @a[name=RpArena,x=20,y=104.5,z=4,dx=1,dy=1.5,dz=1]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "game-round",
+      "name": "A round started by a pad, its timer, its end and the arena put back",
+      "columns": [
+        "fabric",
+        "paper",
+        "datapack"
+      ],
+      "rules": [
+        "games/game_pad",
+        "games/game_pad_left",
+        "games/round_started",
+        "games/round_over",
+        "games/round_ended"
+      ],
+      "players": [
+        "RpRound"
+      ],
+      "actions": [
+        {
+          "player": "RpRound",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpRound msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "scoreboard players set #game_started msm_sample_rules_paper.checks 0"
+        },
+        {
+          "console": "scoreboard players set #timer_ended msm_sample_rules_paper.checks 0"
+        },
+        {
+          "console": "scoreboard players set #game_ended msm_sample_rules_paper.checks 0"
+        },
+        {
+          "console": "scoreboard players set RpRound msm_sample_rules_paper.points 0"
+        },
+        {
+          "console": "tp RpRound 61.5 100 21.5"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpRound,tag=pad_game]"
+            },
+            {
+              "test": "if entity @a[name=RpRound,tag=msm_sample_rules_paper.game.skirmish.in]"
+            },
+            {
+              "test": "if score #game_started msm_sample_rules_paper.checks matches 1"
+            },
+            {
+              "test": "if score #round.on msm_sample_rules_paper.msm_timers matches 1"
+            },
+            {
+              "heard": "Skirmish: the round has started.",
+              "by": "RpRound"
+            }
+          ]
+        },
+        {
+          "console": "tp RpRound 61.5 100 30.5"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpRound,tag=pad_game_left]"
+            },
+            {
+              "test": "if entity @a[name=RpRound,tag=msm_sample_rules_paper.game.skirmish.out]"
+            },
+            {
+              "test": "if entity @a[name=RpRound,gamemode=spectator]"
+            }
+          ]
+        },
+        {
+          "expect": [
+            {
+              "test": "if score #timer_ended msm_sample_rules_paper.checks matches 1"
+            },
+            {
+              "test": "if score #game_ended msm_sample_rules_paper.checks matches 1"
+            },
+            {
+              "test": "if score RpRound msm_sample_rules_paper.points matches 1"
+            },
+            {
+              "test": "if score #round.on msm_sample_rules_paper.msm_timers matches 0"
+            },
+            {
+              "test": "if block 4 100 4 minecraft:smooth_stone"
+            },
+            {
+              "heard": "Nobody won the round of Skirmish.",
+              "by": "RpRound"
+            }
+          ],
+          "within": 80
+        },
+        {
+          "expect": [
+            {
+              "test": "if score #skirmish.state msm_sample_rules_paper.msm_game matches 0"
+            }
+          ],
+          "within": 200
+        }
+      ],
+      "cleanup": [
+        "fill 3 100 3 5 100 5 minecraft:air"
+      ]
+    },
+    {
+      "id": "one-block",
+      "name": "The one block says so when it is broken in its second phase",
+      "columns": [
+        "fabric",
+        "paper",
+        "datapack"
+      ],
+      "rules": [
+        "games/phase_two"
+      ],
+      "players": [
+        "RpBlock"
+      ],
+      "actions": [
+        {
+          "player": "RpBlock",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpBlock msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "scoreboard players set #one_block_gold msm_sample_rules_paper.checks 0"
+        },
+        {
+          "expect": [
+            {
+              "test": "if block 0 100 40 minecraft:stone"
+            }
+          ]
+        },
+        {
+          "console": "setblock 0 100 40 minecraft:air"
+        },
+        {
+          "expect": [
+            {
+              "test": "if block 0 100 40 minecraft:stone"
+            }
+          ]
+        },
+        {
+          "console": "setblock 0 100 40 minecraft:air"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score #one_block_gold msm_sample_rules_paper.checks matches 0"
+            },
+            {
+              "test": "if block 0 100 40 minecraft:gold_block"
+            }
+          ]
+        },
+        {
+          "console": "setblock 0 100 40 minecraft:air"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score #one_block_gold msm_sample_rules_paper.checks matches 1"
+            },
+            {
+              "heard": "Gold at last!",
+              "by": "RpBlock"
+            },
+            {
+              "test": "if block 0 100 40 minecraft:gold_block"
+            }
+          ]
+        },
+        {
+          "console": "setblock 0 100 40 minecraft:air"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score #one_block_gold msm_sample_rules_paper.checks matches 2"
+            },
+            {
+              "test": "if block 0 100 40 minecraft:stone"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "porch-order",
+      "name": "The porch: a signal reaches the script, which keeps count and shows its order",
+      "columns": [
+        "fabric",
+        "paper"
+      ],
+      "rules": [
+        "events/porch"
+      ],
+      "players": [
+        "RpPorch"
+      ],
+      "actions": [
+        {
+          "player": "RpPorch",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpPorch msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "fill 70 99 20 73 99 22 minecraft:stone"
+        },
+        {
+          "console": "tp RpPorch 71.5 100 21.5"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpPorch,tag=porch_order]"
+            },
+            {
+              "heard": "Visits: 1.",
+              "by": "RpPorch"
+            },
+            {
+              "test": "if entity @a[name=RpPorch,tag=porch_command_then_read_not_yet]"
+            },
+            {
+              "test": "if entity @a[name=RpPorch,tag=porch_step_then_command_seen]"
+            }
+          ]
+        }
+      ],
+      "cleanup": [
+        "fill 70 99 20 73 99 22 minecraft:air"
+      ]
+    },
+    {
+      "id": "command-items",
+      "name": "The items command does what the items pad does",
+      "columns": [
+        "fabric",
+        "paper"
+      ],
+      "rules": [
+        "commands/cmd_items"
+      ],
+      "players": [
+        "RpCItems"
+      ],
+      "actions": [
+        {
+          "player": "RpCItems",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpCItems msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "tp RpCItems 1.5 100 30.5"
+        },
+        {
+          "player": "RpCItems",
+          "does": "command",
+          "text": "rp_items"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpCItems,tag=cmd_items]"
+            },
+            {
+              "items": "minecraft:diamond",
+              "of": "RpCItems",
+              "is": 2
+            },
+            {
+              "items": "minecraft:emerald",
+              "of": "RpCItems",
+              "is": 1
+            },
+            {
+              "items": "minecraft:bread",
+              "of": "RpCItems",
+              "is": 2
+            },
+            {
+              "test": "if entity @a[name=RpCItems,level=5]"
+            }
+          ]
+        },
+        {
+          "console": "execute store result score #points msm_sample_rules_paper.checks run xp query RpCItems points"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score #points msm_sample_rules_paper.checks matches 3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "command-state",
+      "name": "The state command does what the state pad does",
+      "columns": [
+        "fabric",
+        "paper"
+      ],
+      "rules": [
+        "commands/cmd_state"
+      ],
+      "players": [
+        "RpCState"
+      ],
+      "actions": [
+        {
+          "player": "RpCState",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpCState msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "wait": 70
+        },
+        {
+          "console": "effect give RpCState minecraft:slowness 60"
+        },
+        {
+          "console": "tp RpCState 11.5 100 30.5"
+        },
+        {
+          "player": "RpCState",
+          "does": "command",
+          "text": "rp_state"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpCState,tag=cmd_state]"
+            },
+            {
+              "test": "if entity @a[name=RpCState,gamemode=survival]"
+            },
+            {
+              "test": "if entity @a[name=RpCState,team=msm_sample_rules_paper.red]"
+            },
+            {
+              "test": "if score RpCState msm_sample_rules_paper.points matches 10"
+            },
+            {
+              "test": "if entity @a[name=RpCState,nbt={active_effects:[{id:\"minecraft:speed\",amplifier:1b}]}]"
+            },
+            {
+              "test": "unless entity @a[name=RpCState,nbt={active_effects:[{id:\"minecraft:slowness\"}]}]"
+            },
+            {
+              "test": "if entity @a[name=RpCState,nbt={Health:16.0f}]"
+            },
+            {
+              "test": "if entity @a[name=RpCState,nbt={respawn:{pos:[I;11,100,30]}}]"
+            }
+          ]
+        },
+        {
+          "console": "execute store result score #hearts msm_sample_rules_paper.checks run attribute RpCState minecraft:max_health base get"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score #hearts msm_sample_rules_paper.checks matches 22"
+            }
+          ]
+        }
+      ],
+      "cleanup": [
+        "team leave RpCState"
+      ]
+    },
+    {
+      "id": "command-show",
+      "name": "The show command does what the show pad does",
+      "columns": [
+        "fabric",
+        "paper"
+      ],
+      "rules": [
+        "commands/cmd_show"
+      ],
+      "players": [
+        "RpCShow"
+      ],
+      "actions": [
+        {
+          "player": "RpCShow",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpCShow msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "scoreboard players set RpCShow msm_sample_rules_paper.points 4"
+        },
+        {
+          "console": "tp RpCShow 21.5 100 30.5"
+        },
+        {
+          "player": "RpCShow",
+          "does": "command",
+          "text": "rp_show"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpCShow,tag=cmd_show]"
+            },
+            {
+              "heard": "Hello from the rules.",
+              "by": "RpCShow"
+            },
+            {
+              "title": "Sample",
+              "by": "RpCShow"
+            },
+            {
+              "dialogs": 1,
+              "by": "RpCShow"
+            },
+            {
+              "heard": "Points: 0, seconds left: 0.",
+              "by": "RpCShow"
+            }
+          ]
+        }
+      ],
+      "cleanup": [
+        "bossbar remove msm_sample_rules_paper:rules_alert"
+      ]
+    },
+    {
+      "id": "command-world",
+      "name": "The world command does what the world pad does",
+      "columns": [
+        "fabric",
+        "paper"
+      ],
+      "rules": [
+        "commands/cmd_world"
+      ],
+      "players": [
+        "RpCWorld"
+      ],
+      "actions": [
+        {
+          "player": "RpCWorld",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpCWorld msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "fill 27 98 28 34 99 33 minecraft:stone"
+        },
+        {
+          "console": "setblock 28 99 30 minecraft:dirt"
+        },
+        {
+          "console": "scoreboard players set #reward msm_sample_rules_paper.checks 0"
+        },
+        {
+          "console": "tp RpCWorld 31.5 100 30.5"
+        },
+        {
+          "player": "RpCWorld",
+          "does": "command",
+          "text": "rp_world"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpCWorld,tag=cmd_world]"
+            },
+            {
+              "test": "if block 31 99 30 minecraft:gold_block"
+            },
+            {
+              "test": "if block 32 99 30 minecraft:air"
+            },
+            {
+              "test": "if block 28 99 30 minecraft:air"
+            },
+            {
+              "test": "if entity @e[type=minecraft:item,nbt={Item:{id:\"minecraft:dirt\"}}]"
+            },
+            {
+              "count": "@e[type=minecraft:pig,x=31,y=100,z=30,distance=..8]",
+              "is": 2
+            },
+            {
+              "test": "if block 32 100 31 minecraft:emerald_block"
+            },
+            {
+              "test": "if score #reward msm_sample_rules_paper.checks matches 1"
+            }
+          ]
+        },
+        {
+          "expect": [
+            {
+              "items": "minecraft:emerald",
+              "of": "RpCWorld",
+              "is": 3
+            },
+            {
+              "items": "minecraft:lapis_lazuli",
+              "of": "RpCWorld",
+              "is": 1
+            }
+          ],
+          "within": 100
+        },
+        {
+          "console": "execute store result score #rule msm_sample_rules_paper.checks run gamerule minecraft:keep_inventory"
+        },
+        {
+          "console": "execute store result score #border msm_sample_rules_paper.checks run worldborder get"
+        },
+        {
+          "console": "summon minecraft:marker ~ ~ ~ {Tags:[\"rp_spawn\"]}"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score #rule msm_sample_rules_paper.checks matches 1"
+            },
+            {
+              "test": "if score #border msm_sample_rules_paper.checks matches 2000"
+            },
+            {
+              "test": "if entity @e[type=minecraft:marker,tag=rp_spawn,x=31,y=100,z=30,distance=..2]"
+            }
+          ]
+        },
+        {
+          "expect": [
+            {
+              "test": "if predicate {type:\"minecraft:weather_check\",raining:true}"
+            }
+          ],
+          "within": 200
+        }
+      ],
+      "cleanup": [
+        "kill @e[type=minecraft:pig]",
+        "kill @e[type=minecraft:item]",
+        "kill @e[type=minecraft:marker,tag=rp_spawn]",
+        "fill 27 98 28 34 100 33 minecraft:air",
+        "weather clear",
+        "gamerule minecraft:keep_inventory false",
+        "worldborder set 59999968",
+        "setworldspawn 4 100 -12"
+      ]
+    },
+    {
+      "id": "command-logic",
+      "name": "The logic command does what the logic pad does",
+      "columns": [
+        "fabric",
+        "paper"
+      ],
+      "rules": [
+        "commands/cmd_logic"
+      ],
+      "players": [
+        "RpCLogicA",
+        "RpCLogicB"
+      ],
+      "actions": [
+        {
+          "player": "RpCLogicA",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpCLogicA msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "player": "RpCLogicB",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpCLogicB msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "team join msm_sample_rules_paper.red RpCLogicA"
+        },
+        {
+          "console": "scoreboard players set RpCLogicA msm_sample_rules_paper.points 0"
+        },
+        {
+          "console": "tp RpCLogicB 41.5 100 44.5"
+        },
+        {
+          "console": "tp RpCLogicA 41.5 100 30.5"
+        },
+        {
+          "player": "RpCLogicA",
+          "does": "command",
+          "text": "rp_logic"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpCLogicA,tag=cmd_logic]"
+            },
+            {
+              "test": "if entity @a[name=RpCLogicA,tag=cmd_standing]"
+            },
+            {
+              "test": "if entity @a[name=RpCLogicA,tag=cmd_each]"
+            },
+            {
+              "test": "if entity @a[name=RpCLogicA,tag=cmd_each_near]"
+            },
+            {
+              "test": "unless entity @a[name=RpCLogicA,tag=cmd_sneaking]"
+            },
+            {
+              "test": "if entity @a[name=RpCLogicB,tag=cmd_each]"
+            },
+            {
+              "test": "unless entity @a[name=RpCLogicB,tag=cmd_each_near]"
+            },
+            {
+              "test": "if score RpCLogicA msm_sample_rules_paper.points matches 13..23"
+            },
+            {
+              "items": "minecraft:stick",
+              "of": "RpCLogicA",
+              "is": 1
+            },
+            {
+              "items": "minecraft:stick",
+              "of": "RpCLogicB",
+              "is": 1
+            },
+            {
+              "items": "minecraft:paper",
+              "of": "RpCLogicA",
+              "is": 1
+            },
+            {
+              "items": "minecraft:paper",
+              "of": "RpCLogicB",
+              "is": 0
+            },
+            {
+              "test": "unless entity @a[name=RpCLogicA,team=msm_sample_rules_paper.red]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "command-check",
+      "name": "The check command asks every condition, those only a script can ask among them",
+      "columns": [
+        "fabric",
+        "paper"
+      ],
+      "rules": [
+        "commands/cmd_check",
+        "commands/cmd_check_script"
+      ],
+      "players": [
+        "RpCCheck"
+      ],
+      "actions": [
+        {
+          "player": "RpCCheck",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpCCheck msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "gamemode creative RpCCheck"
+        },
+        {
+          "console": "item replace entity RpCCheck weapon.mainhand with minecraft:stick"
+        },
+        {
+          "console": "give RpCCheck minecraft:diamond 2"
+        },
+        {
+          "console": "xp set RpCCheck 3 levels"
+        },
+        {
+          "console": "team join msm_sample_rules_paper.red RpCCheck"
+        },
+        {
+          "console": "scoreboard players set RpCCheck msm_sample_rules_paper.points 5"
+        },
+        {
+          "console": "setblock 51 99 30 minecraft:stone"
+        },
+        {
+          "console": "weather rain"
+        },
+        {
+          "expect": [
+            {
+              "test": "if predicate {type:\"minecraft:weather_check\",raining:true}"
+            }
+          ],
+          "within": 200
+        },
+        {
+          "console": "tp RpCCheck 51.5 100 30.5 0 0"
+        },
+        {
+          "player": "RpCCheck",
+          "does": "command",
+          "text": "rp_check"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpCCheck,tag=cmd_checks]"
+            },
+            {
+              "test": "if entity @a[name=RpCCheck,tag=cmd_standing]"
+            },
+            {
+              "test": "if entity @a[name=RpCCheck,tag=cmd_creative]"
+            },
+            {
+              "test": "if entity @a[name=RpCCheck,tag=cmd_holding]"
+            },
+            {
+              "test": "if entity @a[name=RpCCheck,tag=cmd_has_item]"
+            },
+            {
+              "test": "if entity @a[name=RpCCheck,tag=cmd_level]"
+            },
+            {
+              "test": "if entity @a[name=RpCCheck,tag=cmd_chance]"
+            },
+            {
+              "test": "if entity @a[name=RpCCheck,tag=cmd_day]"
+            },
+            {
+              "test": "if entity @a[name=RpCCheck,tag=cmd_raining]"
+            },
+            {
+              "test": "if entity @a[name=RpCCheck,tag=cmd_calm]"
+            },
+            {
+              "test": "if entity @a[name=RpCCheck,tag=cmd_block]"
+            },
+            {
+              "test": "if entity @a[name=RpCCheck,tag=cmd_on_foot]"
+            },
+            {
+              "test": "if entity @a[name=RpCCheck,tag=cmd_overworld]"
+            },
+            {
+              "test": "if entity @a[name=RpCCheck,tag=cmd_timer_off]"
+            },
+            {
+              "test": "if entity @a[name=RpCCheck,tag=cmd_not_last]"
+            },
+            {
+              "test": "unless entity @a[name=RpCCheck,tag=cmd_no_chance]"
+            },
+            {
+              "test": "unless entity @a[name=RpCCheck,tag=cmd_night]"
+            },
+            {
+              "test": "unless entity @a[name=RpCCheck,tag=cmd_on_team]"
+            },
+            {
+              "test": "unless entity @a[name=RpCCheck,tag=cmd_score]"
+            },
+            {
+              "test": "unless entity @a[name=RpCCheck,tag=cmd_in_area]"
+            },
+            {
+              "test": "if entity @a[name=RpCCheck,tag=cmd_script_checks]"
+            },
+            {
+              "test": "if entity @a[name=RpCCheck,tag=cmd_healthy]"
+            },
+            {
+              "test": "if entity @a[name=RpCCheck,tag=cmd_fed]"
+            },
+            {
+              "test": "if entity @a[name=RpCCheck,tag=cmd_is_player]"
+            },
+            {
+              "test": "if entity @a[name=RpCCheck,tag=cmd_facing]"
+            },
+            {
+              "test": "if entity @a[name=RpCCheck,tag=cmd_rule]"
+            },
+            {
+              "test": "if entity @a[name=RpCCheck,tag=cmd_counter]"
+            },
+            {
+              "test": "unless entity @a[name=RpCCheck,tag=cmd_stat]"
+            }
+          ]
+        }
+      ],
+      "cleanup": [
+        "weather clear",
+        "setblock 51 99 30 minecraft:air",
+        "team leave RpCCheck"
+      ]
+    },
+    {
+      "id": "command-script",
+      "name": "The steps only a script can do: heal, feed, launch, a statistic, an explosion and a wait",
+      "columns": [
+        "fabric",
+        "paper"
+      ],
+      "rules": [
+        "commands/cmd_script",
+        "commands/cmd_check_script"
+      ],
+      "players": [
+        "RpCScript"
+      ],
+      "actions": [
+        {
+          "player": "RpCScript",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpCScript msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "wait": 70
+        },
+        {
+          "console": "damage RpCScript 6"
+        },
+        {
+          "console": "scoreboard players set #explosions msm_sample_rules_paper.checks 0"
+        },
+        {
+          "console": "tp RpCScript 61.5 100 30.5"
+        },
+        {
+          "player": "RpCScript",
+          "does": "command",
+          "text": "rp_script"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpCScript,tag=cmd_script]"
+            },
+            {
+              "test": "if entity @a[name=RpCScript,nbt={Health:18.0f}]"
+            },
+            {
+              "test": "if score RpCScript msm_sample_rules_paper.jumps matches 3"
+            },
+            {
+              "test": "if score #explosions msm_sample_rules_paper.checks matches 1.."
+            }
+          ]
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpCScript,tag=cmd_script_waited]"
+            }
+          ],
+          "within": 60
+        },
+        {
+          "player": "RpCScript",
+          "does": "command",
+          "text": "rp_check"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpCScript,tag=cmd_stat]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "command-order",
+      "name": "A command and a read in one rule, typed: what the rule sees of each",
+      "columns": [
+        "fabric",
+        "paper"
+      ],
+      "rules": [
+        "commands/cmd_order"
+      ],
+      "players": [
+        "RpCOrder"
+      ],
+      "actions": [
+        {
+          "player": "RpCOrder",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpCOrder msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "fill 70 99 29 73 99 31 minecraft:stone"
+        },
+        {
+          "console": "tp RpCOrder 71.5 100 30.5"
+        },
+        {
+          "player": "RpCOrder",
+          "does": "command",
+          "text": "rp_order"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpCOrder,tag=cmd_order]"
+            },
+            {
+              "test": "if entity @a[name=RpCOrder,tag=cmd_command_then_read_not_yet]"
+            },
+            {
+              "test": "if entity @a[name=RpCOrder,tag=cmd_step_then_command_seen]"
+            }
+          ]
+        }
+      ],
+      "cleanup": [
+        "fill 70 99 29 73 99 31 minecraft:air"
+      ]
+    },
+    {
+      "id": "command-gift",
+      "name": "The plain gift: the command's own event, with no script",
+      "columns": [
+        "fabric",
+        "paper"
+      ],
+      "rules": [
+        "commands/cmd_gift"
+      ],
+      "players": [
+        "RpCGift"
+      ],
+      "actions": [
+        {
+          "player": "RpCGift",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpCGift msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "wait": 70
+        },
+        {
+          "console": "damage RpCGift 6"
+        },
+        {
+          "console": "scoreboard players set #reward msm_sample_rules_paper.checks 0"
+        },
+        {
+          "console": "tp RpCGift 81.5 100 30.5"
+        },
+        {
+          "player": "RpCGift",
+          "does": "command",
+          "text": "rp_gift"
+        },
+        {
+          "expect": [
+            {
+              "items": "minecraft:cookie",
+              "of": "RpCGift",
+              "is": 2
+            },
+            {
+              "test": "if entity @a[name=RpCGift,nbt={active_effects:[{id:\"minecraft:glowing\"}]}]"
+            },
+            {
+              "test": "if entity @a[name=RpCGift,nbt={Health:16.0f}]"
+            },
+            {
+              "test": "if score #reward msm_sample_rules_paper.checks matches 1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "command-report",
+      "name": "Every reading, said back to the player who typed the command",
+      "columns": [
+        "fabric",
+        "paper"
+      ],
+      "rules": [
+        "commands/cmd_report"
+      ],
+      "players": [
+        "RpCReport"
+      ],
+      "actions": [
+        {
+          "player": "RpCReport",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpCReport msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "xp set RpCReport 4 levels"
+        },
+        {
+          "console": "scoreboard players set RpCReport msm_sample_rules_paper.points 6"
+        },
+        {
+          "console": "team join msm_sample_rules_paper.red RpCReport"
+        },
+        {
+          "console": "tp RpCReport 91.5 100 30.5 0 0"
+        },
+        {
+          "player": "RpCReport",
+          "does": "command",
+          "text": "rp_report 7"
+        },
+        {
+          "expect": [
+            {
+              "heard": "Typed 7.",
+              "by": "RpCReport"
+            },
+            {
+              "heard": "Health 20",
+              "by": "RpCReport"
+            },
+            {
+              "heard": "Food 20",
+              "by": "RpCReport"
+            },
+            {
+              "heard": "Level 4.",
+              "by": "RpCReport"
+            },
+            {
+              "heard": "Height 100",
+              "by": "RpCReport"
+            },
+            {
+              "heard": "Players 1.",
+              "by": "RpCReport"
+            },
+            {
+              "heard": "Time 1000.",
+              "by": "RpCReport"
+            },
+            {
+              "heard": "Facing south.",
+              "by": "RpCReport"
+            },
+            {
+              "heard": "Points 0.",
+              "by": "RpCReport"
+            },
+            {
+              "heard": "Left 0.",
+              "by": "RpCReport"
+            },
+            {
+              "heard": "Team 0.",
+              "by": "RpCReport"
+            },
+            {
+              "heard": "Random 3.",
+              "by": "RpCReport"
+            },
+            {
+              "heard": "Sum 14.",
+              "by": "RpCReport"
+            },
+            {
+              "heard": "Reports 1.",
+              "by": "RpCReport"
+            }
+          ]
+        }
+      ],
+      "cleanup": [
+        "team leave RpCReport"
+      ]
+    },
+    {
+      "id": "event-leave",
+      "name": "A player who leaves is counted",
+      "columns": [
+        "fabric",
+        "paper"
+      ],
+      "rules": [
+        "events/left"
+      ],
+      "players": [
+        "RpLeft"
+      ],
+      "actions": [
+        {
+          "player": "RpLeft",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpLeft msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "scoreboard players set #left msm_sample_rules_paper.checks 0"
+        },
+        {
+          "player": "RpLeft",
+          "does": "leave"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score #left msm_sample_rules_paper.checks matches 1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event-chat",
+      "name": "Chat lines with a word are counted in a counter, and one with another word is stopped",
+      "columns": [
+        "fabric",
+        "paper"
+      ],
+      "rules": [
+        "events/chatted",
+        "events/hushed"
+      ],
+      "players": [
+        "RpChat"
+      ],
+      "actions": [
+        {
+          "player": "RpChat",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpChat msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "player": "RpChat",
+          "does": "chat",
+          "text": "a sample line"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpChat,tag=chatted]"
+            },
+            {
+              "heard": "Chats: 1.",
+              "by": "RpChat"
+            }
+          ]
+        },
+        {
+          "player": "RpChat",
+          "does": "chat",
+          "text": "another sample line"
+        },
+        {
+          "expect": [
+            {
+              "heard": "Chats: 2.",
+              "by": "RpChat"
+            },
+            {
+              "heard": "That is twice.",
+              "by": "RpChat"
+            }
+          ]
+        },
+        {
+          "player": "RpChat",
+          "does": "chat",
+          "text": "hush now"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpChat,tag=hushed]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event-dimension",
+      "name": "A player goes to the Nether",
+      "columns": [
+        "fabric",
+        "paper"
+      ],
+      "rules": [
+        "events/travelled"
+      ],
+      "players": [
+        "RpTravel"
+      ],
+      "actions": [
+        {
+          "player": "RpTravel",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpTravel msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "execute in minecraft:the_nether run tp RpTravel 0.5 100 0.5"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpTravel,tag=travelled]"
+            },
+            {
+              "test": "if entity @a[name=RpTravel,tag=in_nether]"
+            }
+          ],
+          "within": 100
+        }
+      ],
+      "cleanup": [
+        "execute in minecraft:overworld run tp RpTravel 4.5 100 -11.5"
+      ]
+    },
+    {
+      "id": "event-mount",
+      "name": "A player gets on a pig and off it",
+      "columns": [
+        "fabric",
+        "paper"
+      ],
+      "rules": [
+        "events/mounted",
+        "events/dismounted"
+      ],
+      "players": [
+        "RpRider"
+      ],
+      "actions": [
+        {
+          "player": "RpRider",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpRider msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "summon minecraft:pig 4.5 100 44.5 {NoAI:1b,Tags:[\"rp_mount\"]}"
+        },
+        {
+          "console": "tp RpRider 4.5 100 45.5"
+        },
+        {
+          "console": "ride RpRider mount @e[type=minecraft:pig,tag=rp_mount,limit=1]"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpRider,tag=mounted]"
+            },
+            {
+              "test": "if entity @a[name=RpRider,tag=on_pig]"
+            },
+            {
+              "test": "if entity @a[name=RpRider,tag=mount_is_pig]"
+            }
+          ]
+        },
+        {
+          "console": "ride RpRider dismount"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpRider,tag=dismounted]"
+            }
+          ]
+        }
+      ],
+      "cleanup": [
+        "kill @e[type=minecraft:pig,tag=rp_mount]"
+      ]
+    },
+    {
+      "id": "event-craft",
+      "name": "A player crafts planks in the inventory",
+      "columns": [
+        "fabric",
+        "paper"
+      ],
+      "rules": [
+        "events/crafted"
+      ],
+      "players": [
+        "RpCraft"
+      ],
+      "actions": [
+        {
+          "player": "RpCraft",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpCraft msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "item replace entity RpCraft player.crafting.0 with minecraft:oak_log"
+        },
+        {
+          "player": "RpCraft",
+          "does": "click",
+          "slot": 0
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpCraft,tag=crafted]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event-pick-up",
+      "name": "A player picks up an emerald",
+      "columns": [
+        "fabric",
+        "paper"
+      ],
+      "rules": [
+        "events/picked_up"
+      ],
+      "players": [
+        "RpPick"
+      ],
+      "actions": [
+        {
+          "player": "RpPick",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpPick msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "tp RpPick 14.5 100 44.5"
+        },
+        {
+          "console": "summon minecraft:item 14.5 100 44.5 {Item:{id:\"minecraft:emerald\",count:1}}"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpPick,tag=picked_up]"
+            },
+            {
+              "items": "minecraft:emerald",
+              "of": "RpPick",
+              "is": 1
+            }
+          ],
+          "within": 60
+        }
+      ],
+      "cleanup": [
+        "kill @e[type=minecraft:item]"
+      ]
+    },
+    {
+      "id": "event-eat",
+      "name": "A player eats a golden apple",
+      "columns": [
+        "fabric",
+        "paper"
+      ],
+      "rules": [
+        "events/ate"
+      ],
+      "players": [
+        "RpEat"
+      ],
+      "actions": [
+        {
+          "player": "RpEat",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpEat msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "item replace entity RpEat weapon.mainhand with minecraft:golden_apple"
+        },
+        {
+          "player": "RpEat",
+          "does": "use_item"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpEat,tag=ate]"
+            }
+          ],
+          "within": 60
+        }
+      ]
+    },
+    {
+      "id": "event-sleep",
+      "name": "A player goes to sleep in a bed and wakes in the morning",
+      "columns": [
+        "fabric",
+        "paper"
+      ],
+      "rules": [
+        "events/slept",
+        "events/woke"
+      ],
+      "players": [
+        "RpSleep"
+      ],
+      "actions": [
+        {
+          "player": "RpSleep",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpSleep msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "setblock 24 100 44 minecraft:red_bed[part=foot,facing=south]"
+        },
+        {
+          "console": "setblock 24 100 45 minecraft:red_bed[part=head,facing=south]"
+        },
+        {
+          "console": "tp RpSleep 24.5 100 43.5"
+        },
+        {
+          "console": "time set 13000"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "player": "RpSleep",
+          "does": "use_on",
+          "at": [
+            24,
+            100,
+            44
+          ]
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpSleep,tag=slept]"
+            }
+          ]
+        },
+        {
+          "console": "time set 1000"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpSleep,tag=woke]"
+            }
+          ],
+          "within": 60
+        }
+      ],
+      "cleanup": [
+        "time set 1000",
+        "setblock 24 100 45 minecraft:air",
+        "setblock 24 100 44 minecraft:air"
+      ]
+    },
+    {
+      "id": "event-advancement",
+      "name": "A player gets an advancement",
+      "columns": [
+        "fabric",
+        "paper"
+      ],
+      "rules": [
+        "events/advanced"
+      ],
+      "players": [
+        "RpAdvance"
+      ],
+      "actions": [
+        {
+          "player": "RpAdvance",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpAdvance msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "advancement grant RpAdvance only minecraft:story/root"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpAdvance,tag=advanced]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "world-start-and-every",
+      "name": "The world started, and every two seconds the players are counted",
+      "columns": [
+        "fabric",
+        "paper"
+      ],
+      "rules": [
+        "events/started",
+        "events/world_beat"
+      ],
+      "players": [
+        "RpWorldBeat"
+      ],
+      "actions": [
+        {
+          "player": "RpWorldBeat",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpWorldBeat msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "expect": [
+            {
+              "test": "if data storage msm_sample_rules_paper:checks started"
+            }
+          ]
+        },
+        {
+          "console": "scoreboard players set #world_every msm_sample_rules_paper.checks 0"
+        },
+        {
+          "console": "scoreboard players set #players msm_sample_rules_paper.checks 0"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score #world_every msm_sample_rules_paper.checks matches 1.."
+            },
+            {
+              "test": "if score #players msm_sample_rules_paper.checks matches 1"
+            }
+          ],
+          "within": 60
+        }
+      ]
+    },
+    {
+      "id": "explosions",
+      "name": "TNT breaks no blocks, a creeper's explosion is stopped, and every explosion is counted",
+      "columns": [
+        "fabric",
+        "paper"
+      ],
+      "rules": [
+        "events/tnt_safe",
+        "events/creeper_stopped",
+        "events/explosions"
+      ],
+      "players": [],
+      "actions": [
+        {
+          "console": "setblock 34 100 44 minecraft:glass"
+        },
+        {
+          "console": "scoreboard players set #explosions msm_sample_rules_paper.checks 0"
+        },
+        {
+          "console": "scoreboard players set #explosion_tnt msm_sample_rules_paper.checks 0"
+        },
+        {
+          "console": "scoreboard players set #explosion_creeper msm_sample_rules_paper.checks 0"
+        },
+        {
+          "console": "summon minecraft:tnt 34.5 101 44.5 {fuse:0}"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score #explosion_tnt msm_sample_rules_paper.checks matches 1"
+            },
+            {
+              "test": "if score #explosions msm_sample_rules_paper.checks matches 1"
+            },
+            {
+              "test": "if block 34 100 44 minecraft:glass"
+            }
+          ]
+        },
+        {
+          "console": "summon minecraft:creeper 34.5 101 44.5 {NoAI:1b,Fuse:0s,ignited:1b}"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score #explosion_creeper msm_sample_rules_paper.checks matches 1"
+            },
+            {
+              "test": "if score #explosions msm_sample_rules_paper.checks matches 2"
+            },
+            {
+              "test": "if score #explosion_tnt msm_sample_rules_paper.checks matches 1"
+            },
+            {
+              "test": "if block 34 100 44 minecraft:glass"
+            }
+          ]
+        }
+      ],
+      "cleanup": [
+        "setblock 34 100 44 minecraft:air",
+        "kill @e[type=minecraft:creeper]",
+        "kill @e[type=minecraft:item]"
+      ]
+    },
+    {
+      "id": "event-use-block",
+      "name": "A player uses a lodestone",
+      "columns": [
+        "fabric",
+        "paper"
+      ],
+      "rules": [
+        "events/used_block"
+      ],
+      "players": [
+        "RpUse"
+      ],
+      "actions": [
+        {
+          "player": "RpUse",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpUse msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "setblock 44 100 44 minecraft:lodestone"
+        },
+        {
+          "console": "tp RpUse 44.5 100 42.5"
+        },
+        {
+          "player": "RpUse",
+          "does": "use_on",
+          "at": [
+            44,
+            100,
+            44
+          ]
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpUse,tag=used_block]"
+            }
+          ]
+        }
+      ],
+      "cleanup": [
+        "setblock 44 100 44 minecraft:air"
+      ]
+    },
+    {
+      "id": "event-break",
+      "name": "Glass a player breaks stays, and dirt a player breaks is counted",
+      "columns": [
+        "fabric",
+        "paper"
+      ],
+      "rules": [
+        "events/glass_stays",
+        "events/broke_dirt"
+      ],
+      "players": [
+        "RpBreak"
+      ],
+      "actions": [
+        {
+          "player": "RpBreak",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpBreak msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "gamemode creative RpBreak"
+        },
+        {
+          "console": "setblock 54 100 44 minecraft:glass"
+        },
+        {
+          "console": "setblock 55 100 44 minecraft:dirt"
+        },
+        {
+          "console": "tp RpBreak 54.5 100 42.5"
+        },
+        {
+          "player": "RpBreak",
+          "does": "break",
+          "at": [
+            54,
+            100,
+            44
+          ]
+        },
+        {
+          "expect": [
+            {
+              "heard": "This glass stays.",
+              "by": "RpBreak"
+            }
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect": [
+            {
+              "test": "if block 54 100 44 minecraft:glass"
+            }
+          ]
+        },
+        {
+          "player": "RpBreak",
+          "does": "break",
+          "at": [
+            55,
+            100,
+            44
+          ]
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpBreak,tag=broke_dirt]"
+            },
+            {
+              "test": "if block 55 100 44 minecraft:air"
+            }
+          ]
+        }
+      ],
+      "cleanup": [
+        "fill 54 100 44 55 100 44 minecraft:air"
+      ]
+    },
+    {
+      "id": "event-place",
+      "name": "TNT a player places is refused, and dirt a player places is counted",
+      "columns": [
+        "fabric",
+        "paper"
+      ],
+      "rules": [
+        "events/no_tnt",
+        "events/placed_dirt"
+      ],
+      "players": [
+        "RpPlace"
+      ],
+      "actions": [
+        {
+          "player": "RpPlace",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpPlace msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "gamemode creative RpPlace"
+        },
+        {
+          "console": "setblock 64 100 44 minecraft:stone"
+        },
+        {
+          "console": "setblock 66 100 44 minecraft:stone"
+        },
+        {
+          "console": "tp RpPlace 65.5 100 42.5"
+        },
+        {
+          "console": "item replace entity RpPlace weapon.mainhand with minecraft:tnt"
+        },
+        {
+          "player": "RpPlace",
+          "does": "use_on",
+          "at": [
+            64,
+            100,
+            44
+          ]
+        },
+        {
+          "expect": [
+            {
+              "heard": "Not here.",
+              "by": "RpPlace"
+            }
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect": [
+            {
+              "test": "unless block 64 101 44 minecraft:tnt"
+            }
+          ]
+        },
+        {
+          "console": "item replace entity RpPlace weapon.mainhand with minecraft:dirt"
+        },
+        {
+          "player": "RpPlace",
+          "does": "use_on",
+          "at": [
+            66,
+            100,
+            44
+          ]
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpPlace,tag=placed_dirt]"
+            },
+            {
+              "test": "if block 66 101 44 minecraft:dirt"
+            }
+          ]
+        }
+      ],
+      "cleanup": [
+        "fill 64 100 44 66 101 44 minecraft:air"
+      ]
+    },
+    {
+      "id": "event-use-item",
+      "name": "A player uses a stick",
+      "columns": [
+        "fabric",
+        "paper"
+      ],
+      "rules": [
+        "events/used_item"
+      ],
+      "players": [
+        "RpStick"
+      ],
+      "actions": [
+        {
+          "player": "RpStick",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpStick msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "item replace entity RpStick weapon.mainhand with minecraft:stick"
+        },
+        {
+          "player": "RpStick",
+          "does": "use_item"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpStick,tag=used_item]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event-pig-hurt-and-die",
+      "name": "A hurt pig catches fire, and a pig that dies leaves gold",
+      "columns": [
+        "fabric",
+        "paper"
+      ],
+      "rules": [
+        "events/pig_hurt",
+        "events/pig_died"
+      ],
+      "players": [],
+      "actions": [
+        {
+          "console": "summon minecraft:pig 74.5 100 44.5 {NoAI:1b,Tags:[\"rp_pig\"]}"
+        },
+        {
+          "console": "scoreboard players set #pig_hurt msm_sample_rules_paper.checks 0"
+        },
+        {
+          "console": "scoreboard players set #pig_died msm_sample_rules_paper.checks 0"
+        },
+        {
+          "console": "damage @e[type=minecraft:pig,tag=rp_pig,limit=1] 1"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score #pig_hurt msm_sample_rules_paper.checks matches 1.."
+            },
+            {
+              "test": "as @e[type=minecraft:pig,tag=rp_pig] if predicate {type:\"minecraft:entity_properties\",entity:\"this\",predicate:{flags:{is_on_fire:true}}}"
+            }
+          ]
+        },
+        {
+          "console": "kill @e[type=minecraft:pig,tag=rp_pig]"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score #pig_died msm_sample_rules_paper.checks matches 1"
+            },
+            {
+              "test": "if entity @e[type=minecraft:item,nbt={Item:{id:\"minecraft:gold_nugget\"}}]"
+            }
+          ]
+        }
+      ],
+      "cleanup": [
+        "kill @e[type=minecraft:pig,tag=rp_pig]",
+        "kill @e[type=minecraft:item]"
+      ]
+    },
+    {
+      "id": "event-use-mobs",
+      "name": "A cow a player uses goes away, and a player who uses a pig rides it",
+      "columns": [
+        "fabric",
+        "paper"
+      ],
+      "rules": [
+        "events/cow_used",
+        "events/pig_used"
+      ],
+      "players": [
+        "RpHerd"
+      ],
+      "actions": [
+        {
+          "player": "RpHerd",
+          "does": "join"
+        },
+        {
+          "expect": [
+            {
+              "test": "if score RpHerd msm_sample_rules_paper.msm_game matches 0.."
+            }
+          ]
+        },
+        {
+          "console": "summon minecraft:pig 84.5 100 44.5 {NoAI:1b,Tags:[\"rp_ride\"]}"
+        },
+        {
+          "console": "summon minecraft:cow 86.5 100 44.5 {NoAI:1b,Tags:[\"rp_cow\"]}"
+        },
+        {
+          "console": "tp RpHerd 85.5 100 43.5"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "player": "RpHerd",
+          "does": "interact",
+          "entity": "rp_cow"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpHerd,tag=used_cow]"
+            },
+            {
+              "count": "@e[type=minecraft:cow,tag=rp_cow]",
+              "is": 0
+            }
+          ]
+        },
+        {
+          "player": "RpHerd",
+          "does": "interact",
+          "entity": "rp_ride"
+        },
+        {
+          "expect": [
+            {
+              "test": "if entity @a[name=RpHerd,tag=used_pig]"
+            },
+            {
+              "test": "if entity @a[name=RpHerd,nbt={RootVehicle:{}}]"
+            }
+          ]
+        }
+      ],
+      "cleanup": [
+        "ride RpHerd dismount",
+        "kill @e[type=minecraft:pig,tag=rp_ride]",
+        "kill @e[type=minecraft:cow,tag=rp_cow]"
+      ]
+    }
+  ],
+  "not_played": [
+    {
+      "rule": "games/any_break",
+      "why": "A one block's rule for every phase and its rule for one phase share one hook tag, and the Rules keep one listener a tag: the tag holds only the second phase's function, so this rule is never run on any host (found by B1105; a follow-up for the Rules plugin)."
+    }
+  ]
+}

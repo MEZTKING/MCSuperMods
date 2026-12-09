@@ -1,0 +1,13 @@
+{
+  "data": {
+    "lines": [
+      "scoreboard players add #reward msm_sample_rules_paper.checks 1"
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_rules_paper:reward",
+  "kind": "minecraft:function",
+  "meta": {
+    "createdAt": "2026-12-09T00:00:00.000Z"
+  }
+}

@@ -1351,6 +1351,41 @@ jobs:
           --report "$RUNNER_TEMP/parity-reports/sample-game-modes-pack.xml"
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
+      # Rules on Paper (ADR 0144 D11, B1105): SampleRulesPaperParityTest plays the scenarios of
+      # fixtures/sample-rules-paper/scenarios.json (in the parity jar) with stand-in players: the
+      # `fabric` column on the content jar of every version (every rule book a script, the games
+      # triggers through the signal command), and the `datapack` column on the vanilla data pack
+      # as a mod of its own (--no-runtime; the function route alone) on the default version. The
+      # export is here too, so the fixture has one step. Without the fixture in the run the test
+      # passes at once (its name matches the filter sample_rules_* above), so each run must also
+      # log its count with every scenario green. The `paper` column is engine-paper.yml's (B1106).
+      - name: Parity GameTests (sample rules for Paper)
+        shell: bash
+        run: |
+          out="$RUNNER_TEMP/sample-rules-paper"
+          MSM_SAMPLE_RULES_PAPER_OUT="$out" \
+            pnpm --filter @msm/exporters exec vitest run test/sample-rules-paper.golden.test.ts
+          test -f "$out/msm_sample_rules_paper.jar"
+          test -f "$out/msm_sample_rules_paper_pack.jar"
+          cat "$out/fabric-facts.json"
+          play() {
+            local column="$1"
+            shift
+            node tools/run-fabric-server/index.ts "$@" \
+              --facts "$out/fabric-facts.json" \
+              --gametest "$MSM_PARITY_JAR" --gametest-filter 'msm_parity_tests:sample_rules_paper_parity_test_*' \
+              --report "$RUNNER_TEMP/parity-reports/sample-rules-paper-$column.xml" \
+              --work "$RUNNER_TEMP/fabric-server-parity" \
+              --cache ~/.cache/msm-fabric-server 2>&1 | tee "$out/$column.log"
+            if ! grep -Eq "\[msm_parity\] sample rules paper $column: ([0-9]+) of \1 scenarios green" "$out/$column.log"; then
+              echo "::error::The $column column of fixtures/sample-rules-paper did not play: no count line with every scenario green"
+              exit 1
+            fi
+          }
+          play fabric --jar "$out/msm_sample_rules_paper.jar"
+          if [ "${{ matrix.mc }}" = "26.3" ]; then
+            play datapack --jar "$out/msm_sample_rules_paper_pack.jar" --no-runtime
+          fi
       # Community games (ADR 0132, B736, B749): SampleCommunityGamesParityTest on the content jar
       # of every version and on the vanilla data pack as a mod of its own (--no-runtime), with the
       # stand-in players of the B720 spike. Every game acts on every player, so each game runs

@@ -1,0 +1,43 @@
+{
+  "data": {
+    "announce": false,
+    "at": [
+      0,
+      100,
+      40
+    ],
+    "loop": true,
+    "phases": [
+      {
+        "blocks": [
+          {
+            "block": "minecraft:stone",
+            "weight": 1
+          }
+        ],
+        "breaks": 2,
+        "chest_chance": 0,
+        "mob_chance": 0,
+        "name": "Stone"
+      },
+      {
+        "blocks": [
+          {
+            "block": "minecraft:gold_block",
+            "weight": 1
+          }
+        ],
+        "breaks": 2,
+        "chest_chance": 0,
+        "mob_chance": 0,
+        "name": "Gold"
+      }
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_rules_paper:magic_block",
+  "kind": "msm:one_block",
+  "meta": {
+    "createdAt": "2026-12-09T00:00:00.000Z"
+  }
+}

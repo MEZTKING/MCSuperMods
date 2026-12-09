@@ -1,0 +1,13 @@
+{
+  "data": {
+    "pack": {
+      "description": "MSM Sample Rules Paper: rules on Fabric, Paper and in a data pack"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_rules_paper:pack",
+  "kind": "minecraft:pack_mcmeta",
+  "meta": {
+    "createdAt": "2026-12-09T00:00:00.000Z"
+  }
+}

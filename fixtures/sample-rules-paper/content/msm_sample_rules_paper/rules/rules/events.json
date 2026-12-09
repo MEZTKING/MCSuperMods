@@ -1,0 +1,715 @@
+{
+  "data": {
+    "counters": [
+      {
+        "name": "chats",
+        "scope": "player",
+        "start": 0
+      },
+      {
+        "name": "porch_visits",
+        "scope": "player",
+        "start": 0
+      }
+    ],
+    "format": 1,
+    "rules": [
+      {
+        "do": [
+          {
+            "command": [
+              "scoreboard players add #left msm_sample_rules_paper.checks 1"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "left",
+        "name": "Count a player who leaves",
+        "when": {
+          "trigger": "player_left"
+        }
+      },
+      {
+        "do": [
+          {
+            "amount": 2,
+            "counter": "chats",
+            "scope": "player",
+            "step": "add_to_counter"
+          },
+          {
+            "amount": 1,
+            "counter": "chats",
+            "scope": "player",
+            "step": "take_from_counter"
+          },
+          {
+            "step": "show_message",
+            "text": [
+              "Chats: ",
+              {
+                "counter": "chats",
+                "scope": "player",
+                "value": "counter"
+              },
+              "."
+            ]
+          },
+          {
+            "conditions": [
+              {
+                "compare": "at_least",
+                "condition": "counter",
+                "counter": "chats",
+                "number": 2,
+                "scope": "player"
+              }
+            ],
+            "do": [
+              {
+                "step": "show_message",
+                "text": [
+                  "That is twice."
+                ]
+              },
+              {
+                "amount": 0,
+                "counter": "chats",
+                "scope": "player",
+                "step": "set_counter"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "command": [
+              "tag @s add chatted"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "chatted",
+        "name": "Count the chat lines with the word",
+        "when": {
+          "options": {
+            "message_contains": "sample"
+          },
+          "trigger": "player_chatted"
+        }
+      },
+      {
+        "do": [
+          {
+            "step": "stop_normal_action"
+          },
+          {
+            "command": [
+              "tag @s add hushed"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "hushed",
+        "name": "Stop a chat line with the other word",
+        "when": {
+          "options": {
+            "message_contains": "hush"
+          },
+          "trigger": "player_chatted"
+        }
+      },
+      {
+        "do": [
+          {
+            "command": [
+              "tag @s add travelled"
+            ],
+            "step": "run_command"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "dimension_is",
+                "dimension": "minecraft:the_nether"
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add in_nether"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          }
+        ],
+        "key": "travelled",
+        "name": "A player changes dimension",
+        "when": {
+          "trigger": "player_changed_dimension"
+        }
+      },
+      {
+        "do": [
+          {
+            "command": [
+              "tag @s add mounted"
+            ],
+            "step": "run_command"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "is_riding",
+                "mount": "minecraft:pig"
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add on_pig"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "conditions": [
+              {
+                "condition": "mob_is",
+                "mob": "minecraft:pig",
+                "who": "other"
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add mount_is_pig"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          }
+        ],
+        "key": "mounted",
+        "name": "A player gets on something",
+        "when": {
+          "trigger": "player_mounted"
+        }
+      },
+      {
+        "do": [
+          {
+            "command": [
+              "tag @s add dismounted"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "dismounted",
+        "name": "A player gets off something",
+        "when": {
+          "trigger": "player_dismounted"
+        }
+      },
+      {
+        "do": [
+          {
+            "command": [
+              "tag @s add crafted"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "crafted",
+        "name": "A player crafts",
+        "when": {
+          "trigger": "player_crafted"
+        }
+      },
+      {
+        "do": [
+          {
+            "command": [
+              "tag @s add picked_up"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "picked_up",
+        "name": "A player picks up an emerald",
+        "when": {
+          "subject": "minecraft:emerald",
+          "trigger": "player_picked_up"
+        }
+      },
+      {
+        "do": [
+          {
+            "command": [
+              "tag @s add ate"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "ate",
+        "name": "A player eats a golden apple",
+        "when": {
+          "subject": "minecraft:golden_apple",
+          "trigger": "player_ate"
+        }
+      },
+      {
+        "do": [
+          {
+            "command": [
+              "tag @s add slept"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "slept",
+        "name": "A player goes to sleep",
+        "when": {
+          "trigger": "player_slept"
+        }
+      },
+      {
+        "do": [
+          {
+            "command": [
+              "tag @s add woke"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "woke",
+        "name": "A player wakes up",
+        "when": {
+          "trigger": "player_woke"
+        }
+      },
+      {
+        "do": [
+          {
+            "command": [
+              "tag @s add advanced"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "advanced",
+        "name": "A player gets the first advancement",
+        "when": {
+          "subject": "minecraft:story/root",
+          "trigger": "player_advancement"
+        }
+      },
+      {
+        "do": [
+          {
+            "command": [
+              "data modify storage msm_sample_rules_paper:checks started set value 1b"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "started",
+        "name": "The world starts",
+        "when": {
+          "trigger": "world_started"
+        }
+      },
+      {
+        "do": [
+          {
+            "command": [
+              "scoreboard players add #world_every msm_sample_rules_paper.checks 1"
+            ],
+            "step": "run_command"
+          },
+          {
+            "command": [
+              "scoreboard players set #players msm_sample_rules_paper.checks ",
+              {
+                "value": "player_count"
+              }
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "world_beat",
+        "name": "Every two seconds",
+        "when": {
+          "options": {
+            "interval_seconds": 2
+          },
+          "trigger": "world_every"
+        }
+      },
+      {
+        "do": [
+          {
+            "step": "keep_blocks_safe"
+          },
+          {
+            "command": [
+              "scoreboard players add #explosion_tnt msm_sample_rules_paper.checks 1"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "tnt_safe",
+        "name": "TNT breaks no blocks",
+        "only_if": {
+          "conditions": [
+            {
+              "cause": "minecraft:tnt",
+              "condition": "caused_by"
+            }
+          ],
+          "match": "all"
+        },
+        "when": {
+          "trigger": "explosion"
+        }
+      },
+      {
+        "do": [
+          {
+            "step": "stop_explosion"
+          },
+          {
+            "command": [
+              "scoreboard players add #explosion_creeper msm_sample_rules_paper.checks 1"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "creeper_stopped",
+        "name": "Creepers do not explode",
+        "only_if": {
+          "conditions": [
+            {
+              "cause": "minecraft:creeper",
+              "condition": "caused_by"
+            }
+          ],
+          "match": "all"
+        },
+        "when": {
+          "trigger": "explosion"
+        }
+      },
+      {
+        "do": [
+          {
+            "command": [
+              "scoreboard players add #explosions msm_sample_rules_paper.checks 1"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "explosions",
+        "name": "Count every explosion",
+        "when": {
+          "trigger": "explosion"
+        }
+      },
+      {
+        "do": [
+          {
+            "command": [
+              "tag @s add used_block"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "used_block",
+        "name": "A player uses a lodestone",
+        "when": {
+          "subject": "minecraft:lodestone",
+          "trigger": "any_block_used"
+        }
+      },
+      {
+        "do": [
+          {
+            "step": "stop_normal_action"
+          },
+          {
+            "step": "show_message",
+            "text": [
+              "This glass stays."
+            ]
+          }
+        ],
+        "key": "glass_stays",
+        "name": "Glass cannot be broken",
+        "when": {
+          "subject": "minecraft:glass",
+          "trigger": "any_block_broken"
+        }
+      },
+      {
+        "do": [
+          {
+            "command": [
+              "tag @s add broke_dirt"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "broke_dirt",
+        "name": "A player breaks dirt",
+        "when": {
+          "subject": "minecraft:dirt",
+          "trigger": "any_block_broken"
+        }
+      },
+      {
+        "do": [
+          {
+            "step": "stop_placing"
+          },
+          {
+            "step": "show_message",
+            "text": [
+              "Not here."
+            ]
+          }
+        ],
+        "key": "no_tnt",
+        "name": "TNT cannot be placed",
+        "when": {
+          "subject": "minecraft:tnt",
+          "trigger": "any_block_placed"
+        }
+      },
+      {
+        "do": [
+          {
+            "command": [
+              "tag @s add placed_dirt"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "placed_dirt",
+        "name": "A player places dirt",
+        "when": {
+          "subject": "minecraft:dirt",
+          "trigger": "any_block_placed"
+        }
+      },
+      {
+        "do": [
+          {
+            "command": [
+              "tag @s add used_item"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "used_item",
+        "name": "A player uses a stick",
+        "when": {
+          "subject": "minecraft:stick",
+          "trigger": "any_item_used"
+        }
+      },
+      {
+        "do": [
+          {
+            "seconds": 5,
+            "step": "set_on_fire"
+          },
+          {
+            "command": [
+              "scoreboard players add #pig_hurt msm_sample_rules_paper.checks 1"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "pig_hurt",
+        "name": "A hurt pig catches fire",
+        "when": {
+          "subject": "minecraft:pig",
+          "trigger": "any_mob_hurt"
+        }
+      },
+      {
+        "do": [
+          {
+            "count": 2,
+            "item": "minecraft:gold_nugget",
+            "step": "drop_item",
+            "where": "mob"
+          },
+          {
+            "command": [
+              "scoreboard players add #pig_died msm_sample_rules_paper.checks 1"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "pig_died",
+        "name": "A pig that dies leaves gold",
+        "when": {
+          "subject": "minecraft:pig",
+          "trigger": "any_mob_died"
+        }
+      },
+      {
+        "do": [
+          {
+            "mount": "mob",
+            "step": "ride"
+          },
+          {
+            "command": [
+              "tag @s add used_pig"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "pig_used",
+        "name": "A player who uses a pig rides it",
+        "when": {
+          "subject": "minecraft:pig",
+          "trigger": "any_mob_used"
+        }
+      },
+      {
+        "do": [
+          {
+            "step": "remove_mob"
+          },
+          {
+            "command": [
+              "tag @s add used_cow"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "cow_used",
+        "name": "A cow a player uses goes away",
+        "when": {
+          "subject": "minecraft:cow",
+          "trigger": "any_mob_used"
+        }
+      },
+      {
+        "do": [
+          {
+            "amount": 1,
+            "counter": "porch_visits",
+            "scope": "player",
+            "step": "add_to_counter"
+          },
+          {
+            "command": [
+              "setblock ~ ~-1 ~ minecraft:gold_block"
+            ],
+            "step": "run_command"
+          },
+          {
+            "conditions": [
+              {
+                "block": "minecraft:gold_block",
+                "condition": "block_is",
+                "where": {
+                  "offset": [
+                    0,
+                    -1,
+                    0
+                  ],
+                  "place": "offset"
+                }
+              }
+            ],
+            "do": [
+              {
+                "command": [
+                  "tag @s add porch_command_then_read_seen"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "else": [
+              {
+                "command": [
+                  "tag @s add porch_command_then_read_not_yet"
+                ],
+                "step": "run_command"
+              }
+            ],
+            "match": "all",
+            "step": "if"
+          },
+          {
+            "block": "minecraft:emerald_block",
+            "step": "place_block",
+            "where": {
+              "offset": [
+                1,
+                -1,
+                0
+              ],
+              "place": "offset"
+            }
+          },
+          {
+            "command": [
+              "execute if block ~1 ~-1 ~ minecraft:emerald_block run tag @s add porch_step_then_command_seen"
+            ],
+            "step": "run_command"
+          },
+          {
+            "command": [
+              "execute unless block ~1 ~-1 ~ minecraft:emerald_block run tag @s add porch_step_then_command_not_yet"
+            ],
+            "step": "run_command"
+          },
+          {
+            "command": [
+              "tag @s add porch_order"
+            ],
+            "step": "run_command"
+          },
+          {
+            "step": "show_message",
+            "text": [
+              "Visits: ",
+              {
+                "counter": "porch_visits",
+                "scope": "player",
+                "value": "counter"
+              },
+              "."
+            ]
+          }
+        ],
+        "key": "porch",
+        "name": "The porch keeps count and checks the order",
+        "when": {
+          "subject": "msm_sample_rules_paper:pad/porch",
+          "trigger": "area_entered"
+        }
+      }
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_rules_paper:rules/events",
+  "kind": "msm:rules",
+  "meta": {
+    "createdAt": "2026-12-09T00:00:00.000Z"
+  }
+}

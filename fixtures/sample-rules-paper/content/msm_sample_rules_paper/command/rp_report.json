@@ -1,0 +1,20 @@
+{
+  "data": {
+    "arguments": [
+      {
+        "max": 64,
+        "min": 0,
+        "name": "count",
+        "type": "integer"
+      }
+    ],
+    "name": "rp_report",
+    "permission": 0
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_rules_paper:rp_report",
+  "kind": "msm:command",
+  "meta": {
+    "createdAt": "2026-12-09T00:00:00.000Z"
+  }
+}

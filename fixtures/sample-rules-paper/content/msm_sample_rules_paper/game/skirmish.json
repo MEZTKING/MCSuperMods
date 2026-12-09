@@ -1,0 +1,38 @@
+{
+  "data": {
+    "lobby": {
+      "spawn": [
+        4,
+        100,
+        -12
+      ],
+      "teams": "none"
+    },
+    "mechanics": [],
+    "name": "Skirmish",
+    "players": {
+      "max": 8,
+      "min": 1
+    },
+    "round": {
+      "after": "stay",
+      "countdown": 0,
+      "kind": "rounds",
+      "length": 600,
+      "start": "command",
+      "win": [
+        {
+          "type": "timer_ends",
+          "winner": "nobody"
+        }
+      ]
+    },
+    "type": "custom"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_rules_paper:skirmish",
+  "kind": "msm:game",
+  "meta": {
+    "createdAt": "2026-12-09T00:00:00.000Z"
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "data": {
+    "counters": [],
+    "format": 1,
+    "rules": [
+      {
+        "do": [
+          {
+            "step": "show_message",
+            "text": [
+              "Welcome to the sample."
+            ]
+          },
+          {
+            "command": [
+              "scoreboard players add @s msm_sample_rules_paper.joins 1"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "joined",
+        "name": "Welcome a player who joins",
+        "when": {
+          "trigger": "player_joined"
+        }
+      },
+      {
+        "do": [
+          {
+            "command": [
+              "scoreboard players add @s msm_sample_rules_paper.deaths 1"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "died",
+        "name": "Count a death",
+        "when": {
+          "trigger": "player_died"
+        }
+      },
+      {
+        "do": [
+          {
+            "kit": "msm_sample_rules_paper:starter",
+            "step": "give_kit"
+          },
+          {
+            "command": [
+              "scoreboard players add @s msm_sample_rules_paper.respawns 1"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "respawned",
+        "name": "A kit after a respawn",
+        "when": {
+          "trigger": "player_respawned"
+        }
+      },
+      {
+        "do": [
+          {
+            "command": [
+              "scoreboard players add @s msm_sample_rules_paper.beats 1"
+            ],
+            "step": "run_command"
+          }
+        ],
+        "key": "every",
+        "name": "Count every two seconds for each player",
+        "when": {
+          "options": {
+            "interval_seconds": 2
+          },
+          "trigger": "player_every"
+        }
+      }
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_rules_paper:rules/players",
+  "kind": "msm:rules",
+  "meta": {
+    "createdAt": "2026-12-09T00:00:00.000Z"
+  }
+}

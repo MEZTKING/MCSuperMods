@@ -1,0 +1,17 @@
+{
+  "data": {
+    "colour": "white",
+    "count": "down",
+    "name": "Round",
+    "repeat": false,
+    "seconds": 2,
+    "show": "none",
+    "starts": "manual"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_rules_paper:round",
+  "kind": "msm:timer",
+  "meta": {
+    "createdAt": "2026-12-09T00:00:00.000Z"
+  }
+}

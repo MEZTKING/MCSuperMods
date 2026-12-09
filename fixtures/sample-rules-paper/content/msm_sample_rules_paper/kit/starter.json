@@ -1,0 +1,18 @@
+{
+  "data": {
+    "clear_first": false,
+    "items": [
+      {
+        "count": 2,
+        "item": "minecraft:bread"
+      }
+    ],
+    "name": "Starter"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_rules_paper:starter",
+  "kind": "msm:kit",
+  "meta": {
+    "createdAt": "2026-12-09T00:00:00.000Z"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "data": {
+    "dimension": "minecraft:overworld",
+    "from": [
+      70,
+      100,
+      20
+    ],
+    "name": "Pad porch",
+    "to": [
+      72,
+      103,
+      22
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_rules_paper:pad/porch",
+  "kind": "msm:area",
+  "meta": {
+    "createdAt": "2026-12-09T00:00:00.000Z"
+  }
+}

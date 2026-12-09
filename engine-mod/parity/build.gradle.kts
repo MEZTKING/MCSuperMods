@@ -42,6 +42,9 @@ dependencies {
 // (among it its own values for the noise ids `minecraft:surface`, `surface_secondary` and
 // `clay_bands_offset`) is never active in any other parity run that uses this jar.
 val worldgenFixture: Directory = layout.projectDirectory.dir("../../fixtures/worldgen-parity")
+// The Rules on Paper fixture (ADR 0144 D11, B1105): its committed scenarios go into this jar, where
+// SampleRulesPaperParityTest reads them; the fixture's own jars come from the exporters' golden test.
+val rulesPaperFixture: Directory = layout.projectDirectory.dir("../../fixtures/sample-rules-paper")
 
 tasks.processResources {
     val worldgenTarget = "mc-$mc"
@@ -59,6 +62,10 @@ tasks.processResources {
     from(worldgenFixture) {
         include("expectations.json")
         into("worldgen_parity")
+    }
+    from(rulesPaperFixture) {
+        include("scenarios.json")
+        into("sample_rules_paper")
     }
 }
 
