@@ -17957,3 +17957,20 @@ Next:
 **Next**
 - Wave K1: B1115 (the dedicated server), B1116, B1117, B1118, B1121b. Then K2: B1119, B1119b, B1120, B1121, B1122 (Gradle).
 - The user's answer on `app.asar`'s limit before B1123.
+
+## 2026-12-09 — executor — b1099 stopped at step 0: first paint cannot be won back in the brief's files
+
+**What**
+- Stopped at B1099's step 0 ("First paint first"), as the brief says to when it cannot be done without app files. No product code changed; this entry is the only file in the commit.
+- Measured from an empty `app/out` at `a78a8c6a` with `firstPaintSet`: first paint **5,679,801 bytes** (129 files), renderer 21,629,510 (the fold's numbers). The whole Rules plugin is one first-paint chunk of 142,901 bytes: the catalogue, the sentences, the compiler (`compile/script.ts` alone is about 65 KB before minifying), `copy.ts` and what is left of `hosts.ts`.
+- The eager imports of `@msm/plugin-rules` in first-paint chunks: the plugin itself (`plugins/built-in.ts`, whose expander holds the compiler); `RULES_KIND` (`App.tsx`, `components/home/things.ts`, `session/project-session.ts`, `session/rules-view.ts`, `search/sources/project.ts`); `rulesGeneratedIds` (`session/mcfunction-problems.ts`, `session/schema-context.ts`); `generatedScript` and `ruleScriptPath` (`session/scripting-problems.ts`); `triggerById` (`studios/blocks-items/EventsEditor.tsx`); `TRIGGERS`, `STEPS`, `CONDITIONS`, `VALUES`, `PLACES`, `WHO` and their `...ById` lookups (`studios/rules/rules-model.ts`); and `handMadeEvents`, `plainActions`, `ruleEventId`, `stepById`, `TRIGGERS` with the plugin itself in `studios/rules/turn-into-rules.ts`.
+- Three trial builds (throwaway, reverted): an `expand` that imports the compiler by `import()` with nothing else changed: 5,680,154 (nothing leaves first paint); `"sideEffects": false` in the Rules plugin's `package.json` alone: 5,676,989; both together: **5,605,687** (74,114 under the base), renderer 21,636,730.
+
+**Decisions**
+- Two things stand in the way, and neither is in B1099's files. (1) The app calls the expander synchronously while a Studio draws: `subjectRules` in `app/src/renderer/src/studios/rules/turn-into-rules.ts` runs `expandProjectSync(project, [rulesPlugin], target)` for `RulesSection.tsx` and `EventsEditor.tsx` and keeps the answer for that project state. An `expand` that returns a Promise is a `core.expansion-failed` there: with the trial build, three tests of `app/test/components/RulesSection.test.tsx` fail. (2) The bundler keeps a module in first paint when it, or anything it imports, has a top-level statement it cannot prove free of effects; every compiler module imports the catalogue, whose tables are built by calls (`Object.freeze`, entry helpers), and the catalogue is read-only for this brief. So the compiler leaves first paint only with a flag: `"sideEffects": false` in `packages/plugins/rules/package.json` (not in the owner table) or a rule in `app/electron.vite.config.ts`, as B1034b did for the World designer.
+- The brief's other way, a lazy table of the `needs` sentences, does not reach the number: the 21 sentences are about 1.2 KB, the brief must win 4,019, and with the compiler eager the routes, the function route's text and the sidecar this brief adds would be eager too.
+- Not done on my own word: loading the compiler in the background at start-up so that `expand` is synchronous by the time a Studio draws. It needs no app file and would pass in practice, but the app would then be right only because one load wins a race, and it still needs the `package.json` line.
+
+**Next**
+- The orchestrator decides. The smallest sound grant I can see: the `sideEffects` line in the Rules plugin's `package.json`, and one awaited load in the app (the session awaits a new `loadRulesCompiler()` of the plugin when a project opens, as it awaits `loadWorldDesignLowering()`), with `expandRules` synchronous once loaded so every test that lowers synchronously stays as it is. With both, a trial build ends at 5,605,687, far under 5,675,782, and the overlay's compiler, `hosts.ts` and the sidecar can sit in the same lazy chunk.
+- Steps 1 to 6 of the brief are not started.
