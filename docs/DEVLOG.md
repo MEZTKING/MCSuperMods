@@ -19445,3 +19445,22 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Next**
 - The main session applies the wiring in `local-source.ts` and the seams test's mob change (the report has both); `catalogue.ts` and `entity-world.ts` stop listing the goals Try it now runs ("in the preview it only wanders").
 - B1175: scenarios cannot check goals (approximate by ADR 0147's table); B1177: "mob chases" in the search words and the guide's limits (TL4).
+## 2026-12-09 — executor — b1169 portals
+
+**What**
+- `@msm/sim` `travel/` (B1160's stub filled): frames found and filled as the runtime does it (`frame.ts`, a port of `PortalFrame`: an inside of 2 by 3 to 21 by 21, corners optional, fire inside allowed; the frame block and the igniter by the portal's ids or tags, tags read from the lowered files over vanilla's), the project's portal blocks read from `msm/<ns>/block/*.json` plus vanilla's Nether portal (obsidian, flint and steel, to `minecraft:the_nether`) (`portals.ts`), the exit portal of 2 by 3 with corners (6 portal and 14 frame blocks) or the player on the surface (`exit.ts`, after `ExitPortals`), and the area kept as a ground with its block entities (`keep.ts`).
+- `PortalTravel`: the igniter in the hand lights the first portal its frame fits ("You lit Sky Portal (2 by 3)."); a refused frame says why in one line ("Sky Portal did not light: the inside is lower than 3 blocks.") and flint and steel then lights a fire; the igniter is not worn down. Standing in a portal for its `delay_ticks`, else the target's `players_nether_portal_default_delay`, plus 2 (82 ticks) asks for the destination, centred on the position scaled by `travel.scale` or the two dimension types' coordinate scales; arrival with a 10-tick cooldown that standing in a portal sets again (vanilla's `setAsInsidePortal`), so the exit does not send the player straight back.
+- `events/actions.ts`: `light_portal` runs: it fills the portal's empty frame at the event's block or beside it (not two away); a portal the project does not have stays "Only in Minecraft".
+- `tryit/travel.ts`: `followTravel(area, options)` gives the source's travel its host (vanilla's tags, dimension types and world presets from the jar's cache), keeps the area left once, makes the destination's land as My world generation does (a project dimension, a design's or preset's own dimension, vanilla's Nether and End through `minecraft:normal`), waits for every stage, then arrives; **Back** (or a portal back to the kept dimension) loads the kept blocks again, generated land made again and laid over. A destination with no land says why.
+- `tryit/panels/TravelBar.tsx`: "You are in the Nether (a window of it)." with **Back**, the wait in a portal with "In creative it is at once.", and why lines. Test ids `tryit-travel-bar`, `-where`, `-back`, `-waiting`, `-line`.
+- Tests: `packages/sim/test/travel/portals.test.ts` (40, both targets over `fixtures/sample-portals`), `app/test/components/tryit/travel.test.tsx` (2).
+- Measured from an empty `app/out`, before then after: first paint 5,621,960 bytes both (135 files); the renderer 22,084,815 to 22,109,574 bytes, +24,759 (the sim's chunk +15,428, `TryItView`'s chunk +8,759, the sim worker +575), over the brief's share of 15 KB.
+
+**Decisions**
+- The host is attached by the view (`PortalTravel.attach`) because `local-source.ts` is not this brief's; the igniter in the hand needs one line there (the report gives it).
+- The cooldown is refreshed while standing in a portal, as vanilla does; B1156 measured only the 10 ticks.
+- A travel waits for the destination's land to be complete before building the exit, so later stages do not grow into it.
+
+**Next**
+- The main session: `useIgniter` in `local-source.ts` `useNow`; TryItView passing its `useGeneratedGround` result to `followTravel` (without it a travel needs generated land used once in the area).
+- `on_travel` events and the travel sound in Try it; portals linking across trips; more than one area kept.

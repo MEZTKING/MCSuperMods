@@ -14,7 +14,8 @@
  * | `run_function` | the project's function through the area's function engine (B613), as the event's player, else its mob, else the server, at the event's position; a function the project does not have is "Only in Minecraft" |
  * | `set_variant` | the mob's variant changes (ADR 0142 D12, B1011): the named one, or a random one of its type |
  * | `play_block_animation` | an effect for the view at the event's block (ADR 0142 D12, B1011) |
- * | `light_portal`, `open_dialog`, `explode` | "Only in Minecraft" |
+ * | `light_portal` | the portal's empty frame at the event's block or beside it fills, as the runtime lights it (B1169, ADR 0147 D9); none there, nothing happens; a portal the project does not have is "Only in Minecraft" |
+ * | `open_dialog`, `explode` | "Only in Minecraft" |
  * | `run_script` | the handler in the area's scripts when they run (B400), else "Only in Minecraft" |
  *
  * Whom an action affects follows the runtime's `self` and `other` (`EffectTarget`): `self` is
@@ -27,6 +28,7 @@ import type { EntityWorld } from '../entities/entity-world.js';
 import type { SimRandom } from '../entities/wander.js';
 import type { PlayerController } from '../player/controller.js';
 import { lookDirection } from '../player/pick.js';
+import { lightPortalNear } from '../travel/index.js';
 import type { BlockPos, BlockState, SimEffect, SimOrigin, Vec3 } from '../types.js';
 import { freezeState, type SimWorld } from '../world/sim-world.js';
 import { type EventOwner, plainName, pointerOf, type RuleRef } from './definitions.js';
@@ -52,7 +54,7 @@ export const SIM_ACTIONS: Readonly<Record<string, ActionHandling>> = Object.free
   launch: 'runs',
   damage: 'chip',
   heal: 'chip',
-  light_portal: 'onlyInMinecraft',
+  light_portal: 'runs',
   open_dialog: 'onlyInMinecraft',
   explode: 'onlyInMinecraft',
   show_hud: 'runs',
@@ -645,7 +647,22 @@ function runAction(
     }
     case 'light_portal': {
       const portal = str(action.portal) ?? '';
-      return [add('onlyInMinecraft', `light the frame of ${host.names.item(portal)}`)];
+      const lit = lightPortalNear(host.world, host.catalogue(), portal, ctx.base);
+      // A portal the preview does not know (not a portal block of the project) is the game's.
+      if (lit.kind === 'unknown') {
+        return [add('onlyInMinecraft', `light the frame of ${host.names.item(portal)}`)];
+      }
+      if (lit.kind === 'none') {
+        return [
+          add(
+            'skipped',
+            `No empty frame of ${lit.portal.displayName} at the block or beside it; nothing was lit.`,
+          ),
+        ];
+      }
+      return [
+        add('action', `Lit ${lit.portal.displayName} (${lit.frame.width} by ${lit.frame.height}).`),
+      ];
     }
     case 'explode':
       return [add('onlyInMinecraft', `make an explosion of power ${num(action.power, 0)}`)];
