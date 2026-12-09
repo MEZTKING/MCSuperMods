@@ -15,7 +15,11 @@
  *    are no workspace packages, so `layers.json` needs no entry for them.
  * 3. The shared migration engine (`packages/targets/migrate/`) imports no target package
  *    and no file outside its own folder, so it reaches no target fact.
- * 4. The Fabric version facts of `engine-mod/parity/gradle.properties` (a separate Gradle build
+ * 4. The same files, but for tests, hold no Bedrock version literal (`1.26.60` and the like) and
+ *    no Chunker format name (`BEDROCK_R26_60`, `JAVA_26_3`): the conversion facts of ADR 0146
+ *    A9 live only in the target packages and reach other code as arguments. Tests may use any
+ *    value; the same marker lets a line through.
+ * 5. The Fabric version facts of `engine-mod/parity/gradle.properties` (a separate Gradle build
  *    that reads only its own file) equal those of `engine-mod/gradle.properties`.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -41,7 +45,13 @@ export interface SourceFile {
 }
 
 export interface Violation {
-  kind: 'layer' | 'version-fact' | 'unknown-package' | 'gradle-facts' | 'engine-import';
+  kind:
+    | 'layer'
+    | 'version-fact'
+    | 'conversion-fact'
+    | 'unknown-package'
+    | 'gradle-facts'
+    | 'engine-import';
   message: string;
 }
 
@@ -139,6 +149,43 @@ export function findVersionFacts(files: readonly SourceFile[]): Violation[] {
         violations.push({
           kind: 'version-fact',
           message: `${file.path}:${index + 1}: version-specific literal outside the target packages: ${line.trim()}`,
+        });
+      }
+    });
+  }
+  return violations;
+}
+
+/**
+ * A conversion fact (ADR 0146 A9): a Chunker format name (`BEDROCK_R26_60`, `BEDROCK_1_26_60`,
+ * `JAVA_1_21_11`, `JAVA_26_3`: a Java format has at least two numbers, so a name such as
+ * `JAVA_25` is free) or a Bedrock version (`1.26.60`, `1.21.130`: from 1.12 on, with a patch of
+ * two digits or more). A patch of one digit cannot be told from the plugin API's own versions
+ * (`1.26.0`) and is not matched, and a Java release numbered the same way (`1.21.11`) is a
+ * version fact too.
+ */
+export const CONVERSION_FACT =
+  /\bBEDROCK_(?:R\d+(?:_\d+)?|\d+_\d+(?:_\d+)?)\b|\bJAVA_\d+_\d+(?:_\d+)?\b|(?<![0-9.])1\.(?:1[2-9]|2[0-9])\.[1-9][0-9]+(?![0-9.])/;
+
+/** Whether a checked file is a test: a `test` folder's file or a `.test.ts(x)` file. */
+export function isTestPath(path: string): boolean {
+  return /(?:^|\/)test\//.test(path) || /\.test\.tsx?$/.test(path);
+}
+
+/**
+ * Reports every line holding a Bedrock version or a Chunker format name outside the target
+ * packages and the tests.
+ */
+export function findConversionFacts(files: readonly SourceFile[]): Violation[] {
+  const violations: Violation[] = [];
+  for (const file of files) {
+    if (!isVersionCheckedPath(file.path) || isTestPath(file.path)) continue;
+    const lines = file.content.split(/\r?\n/);
+    lines.forEach((line, index) => {
+      if (CONVERSION_FACT.test(line) && !line.includes(ALLOW_MARKER)) {
+        violations.push({
+          kind: 'conversion-fact',
+          message: `${file.path}:${index + 1}: Bedrock version or Chunker format name outside the target packages: ${line.trim()}`,
         });
       }
     });
@@ -309,6 +356,7 @@ export function run(root: string): Violation[] {
   return [
     ...checkLayers(loadPackages(root), layers),
     ...findVersionFacts(sources),
+    ...findConversionFacts(sources),
     ...findEngineImports(sources),
     ...gradle,
   ];
@@ -323,7 +371,7 @@ function main(): void {
     process.exit(1);
   }
   console.log(
-    'check-deps: dependency direction, version facts, the migration engine and Gradle facts OK',
+    'check-deps: dependency direction, version facts, conversion facts, the migration engine and Gradle facts OK',
   );
 }
 

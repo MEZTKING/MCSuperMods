@@ -3,9 +3,11 @@ import { describe, expect, it } from 'vitest';
 import {
   checkLayers,
   compareGradleFacts,
+  findConversionFacts,
   findEngineImports,
   findVersionFacts,
   GRADLE_PROJECT_DIRS,
+  isTestPath,
   isVersionCheckedPath,
   type LayerMap,
   matchesPattern,
@@ -177,6 +179,50 @@ describe('findVersionFacts', () => {
       },
     ]);
     expect(violations).toEqual([]);
+  });
+});
+
+describe('findConversionFacts (ADR 0146 A9)', () => {
+  // Built at runtime so this file never holds the literals themselves.
+  const bedrock = ['1', '26', '60'].join('.');
+  const bedrockFormat = ['BEDROCK', 'R26', '60'].join('_');
+  const javaFormat = ['JAVA', '26', '3'].join('_');
+  const at = (content: string, path = 'packages/interop/src/convert/a.ts') =>
+    findConversionFacts([{ path, content }]);
+
+  it('flags a Bedrock version and a Chunker format name in package and app sources', () => {
+    expect(at(`const v = '${bedrock}';`)).toHaveLength(1);
+    expect(at(`const v = '${['1', '21', '130'].join('.')}';`)).toHaveLength(1);
+    expect(at(`run('-f', '${bedrockFormat}');`)).toHaveLength(1);
+    expect(at(`run('-f', '${['BEDROCK', 'R12'].join('_')}');`)).toHaveLength(1);
+    expect(at(`run('-f', '${['BEDROCK', '1', '26', '60'].join('_')}');`)).toHaveLength(1);
+    expect(at(`run('-f', '${javaFormat}');`)).toHaveLength(1);
+    expect(at(`run('-f', '${['JAVA', '1', '21', '11'].join('_')}');`)).toHaveLength(1);
+    const violations = at(`const ok = 1;\nconst f = '${javaFormat}';\n`, 'app/src/main/convert.ts');
+    expect(violations[0]?.kind).toBe('conversion-fact');
+    expect(violations[0]?.message).toContain('app/src/main/convert.ts:2');
+  });
+
+  it('leaves the target packages, the tests and marked lines free', () => {
+    const content = `const f = '${bedrockFormat}'; const v = '${bedrock}';`;
+    expect(at(content, 'packages/targets/mc-x/src/conversion-facts/shared.ts')).toEqual([]);
+    expect(at(content, 'packages/interop/test/convert/run.test.ts')).toEqual([]);
+    expect(at(content, 'app/src/main/services/convert.test.ts')).toEqual([]);
+    expect(at(content, 'app/src/renderer/src/test/setup.ts')).toEqual([]);
+    expect(at(content, 'docs/notes.ts')).toEqual([]);
+    expect(at(`${content} // msm-allow-version`)).toEqual([]);
+    expect(isTestPath('packages/interop/src/latest/a.ts')).toBe(false);
+    expect(isTestPath('packages/interop/src/contest.ts')).toBe(false);
+  });
+
+  it('does not flag other names and numbers', () => {
+    expect(
+      at(
+        "const a = '1.26.0'; const b = '1.46.0'; const c = '1.21.9'; const d = '11.26.60'; " +
+          'const JAVA_25 = 25; const JAVA_HOME = 1; const BEDROCK_READER = 2; ' +
+          "const e = 'MY_BEDROCK_R'; const f = '31.26.60'; const g = '1.26.60.1';",
+      ),
+    ).toEqual([]);
   });
 });
 

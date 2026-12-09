@@ -4067,6 +4067,497 @@ export interface BuildingFacts {
 }
 
 /**
+ * The pinned release of Chunker, the converter Convert a world runs as a child process (ADR
+ * 0146 D2 and A1). A host downloads the asset from `url`, following redirects, checks `size`
+ * and `sha256` before it keeps or runs the file, and never ships it. Since 1.46.0.
+ *
+ * @experimental
+ */
+export interface ChunkerReleaseFacts {
+  /** The release's tag. */
+  tag: string;
+  /** The commit the tag names, 40 hex digits. */
+  commit: string;
+  /** The asset's file name. */
+  asset: string;
+  /** The asset's address. It answers with a redirect. */
+  url: string;
+  /** Every host a download touches, the address's own first. */
+  hosts: readonly string[];
+  /** The asset's size in bytes. */
+  size: number;
+  /** The asset's SHA-256, 64 lower-case hex digits, measured on the downloaded asset. */
+  sha256: string;
+  /** The licence's name. */
+  licence: string;
+  /** The licence's copyright line, for a host's list of licences. */
+  copyright: string;
+  /** The oldest Java release that runs the asset. */
+  minJava: number;
+  /** The main class; the asset's manifest names it, so `java -jar` is enough. */
+  mainClass: string;
+}
+
+/**
+ * One world format Chunker reads or writes. Since 1.46.0.
+ *
+ * @experimental
+ */
+export interface ConversionFormat {
+  /** Chunker's name for the format, as its `-f` argument takes it. */
+  format: string;
+  /** The name a dialog shows. */
+  name: string;
+}
+
+/**
+ * What a host changes in its copy of a world before Chunker reads it as
+ * {@link ConversionFormatFacts.java}: `prune_unfinished_chunks` (the region header entry of
+ * every chunk with a status of {@link ChunkerRunFacts.skippedStatuses} is zeroed, since Chunker
+ * cannot read the target's status key) and `stand_in_blocks` (the blocks of
+ * {@link ConversionStandInFacts.blocks} are mapped). Since 1.46.0.
+ *
+ * @experimental
+ */
+export type ConversionCopyFix = 'prune_unfinished_chunks' | 'stand_in_blocks';
+
+/**
+ * The formats of a conversion and the target's route through them (ADR 0146 A1 and A2).
+ * Since 1.46.0.
+ *
+ * @experimental
+ */
+export interface ConversionFormatFacts {
+  /** The Java format Chunker reads the target's worlds as and writes a result for it as. */
+  java: ConversionFormat;
+  /**
+   * Whether {@link ConversionFormatFacts.java} is the target's own format. When it is not, the
+   * target's worlds go through the nearest format Chunker has, with the limits a host says
+   * before a run.
+   */
+  javaIsOwn: boolean;
+  /** What a host changes in its copy before a read; empty when the format is the target's own. */
+  copyFixes: readonly ConversionCopyFix[];
+  /**
+   * Whether a result written as {@link ConversionFormatFacts.java} is then opened once by the
+   * target's own game to become the target's format.
+   */
+  upgradeAfterWrite: boolean;
+  /** The Bedrock format paired with the target: the newest Chunker writes. */
+  bedrock: ConversionFormat;
+  /** The older Java formats offered as a result, oldest first. */
+  olderJava: readonly ConversionFormat[];
+  /** The older Bedrock formats offered as a result, oldest first. */
+  olderBedrock: readonly ConversionFormat[];
+  /** Chunker's name for "the same format as the input". */
+  input: string;
+}
+
+/**
+ * The lines Chunker prints, each the source of a regular expression matched against one line
+ * of its output without the line end. Since 1.46.0.
+ *
+ * @experimental
+ */
+export interface ChunkerConsoleFacts {
+  /**
+   * The first line: groups 1 and 2 are the edition and version Chunker detected, 3 and 4 the
+   * ones it writes.
+   */
+  firstLine: string;
+  /** A progress line; group 1 is the figure, 0 to 100 with two decimals. It is not time. */
+  progress: string;
+  /** The line before the quiet stretch in which a Bedrock result is packed. */
+  compactionStart: string;
+  /** The line after that stretch. */
+  compactionEnd: string;
+  /**
+   * The lines naming a kind Chunker had no mapping for, once a kind and with no count; group 1
+   * is what it names. Not anchored at the start: a progress figure can come before one on the
+   * same line. An item without a mapping is worded as a block.
+   */
+  missing: Readonly<Record<'block' | 'entity' | 'blockEntity' | 'biome', string>>;
+  /** The last line of a run that finished. With exit status 0 it is the only success. */
+  lastLine: string;
+  /** The line of a run that failed. */
+  failed: string;
+  /** A line that says the heap was too small. */
+  outOfMemory: string;
+  /** Lines that are no failure and no news (a newer Java's warnings about a library). */
+  ignored: string;
+}
+
+/**
+ * How Chunker is run and what a host's own counts may rely on (ADR 0146 A5 and A6).
+ * Since 1.46.0.
+ *
+ * @experimental
+ */
+export interface ChunkerRunFacts {
+  /** Every key of the `-c` converter settings with the value a run passes. */
+  settings: Readonly<Record<string, boolean>>;
+  /** The environment variables cleared for the child process. */
+  clearedEnvironment: readonly string[];
+  /** The ending of the settings files Chunker loads from the input folder; a host removes them. */
+  settingsFileSuffix: string;
+  /** In a block mapping, the old name that catches every block or item of another namespace. */
+  catchAll: string;
+  /** In a block mapping, the state list that passes every state through by name. */
+  everyState: string;
+  /**
+   * The statuses of a Java chunk Chunker does not convert, without `minecraft:`. A host's
+   * counts use the same list.
+   */
+  skippedStatuses: readonly string[];
+  /** The lines of the output. */
+  console: ChunkerConsoleFacts;
+  /**
+   * The exit statuses: `done`, `failed` (bad settings, out of memory, any error) and `stopped`
+   * (ended by a signal on Linux; another system's status is not measured, so a host takes
+   * anything but `done` for a run that did not finish).
+   */
+  exit: { done: number; failed: number; stopped: number };
+  /**
+   * The child's heap, set by the host: `megabytes` for a world of up to `worldBytes` on disk,
+   * and `largeMegabytes` above that when the computer has at least `largeNeedsMemoryBytes` of
+   * memory. Without that memory the host says the world may be too large and the user may
+   * still try.
+   */
+  heap: {
+    megabytes: number;
+    worldBytes: number;
+    largeMegabytes: number;
+    largeNeedsMemoryBytes: number;
+  };
+  /** How many times the world's size must be free on the disk before a run. */
+  freeSpaceFactor: number;
+  /** The most finished chunks a side whose blocks, biomes and block entities are all compared. */
+  everyChunkLimit: number;
+  /** Above that, the number of chunk positions compared. */
+  sampleSize: number;
+}
+
+/**
+ * The facts of handing a world from one target to another (ADR 0146 A2), for any feature that
+ * does so. Since 1.46.0.
+ *
+ * @experimental
+ */
+export interface ConversionSaveFacts {
+  /** The key of a chunk's status, as the target's game writes it. */
+  statusKey: string;
+  /**
+   * How a section's biomes are stored: `cells` (one entry a 4 by 4 by 4 cell, 64 a section) or
+   * `blocks` (one entry a block, 4,096 a section).
+   */
+  biomeStorage: 'cells' | 'blocks';
+  /**
+   * Whether the target's game re-makes the biomes of a chunk written at an older data version
+   * from the world's seed and generator when it next loads the chunk.
+   */
+  remakesOlderBiomes: boolean;
+  /** The data version Chunker writes for {@link ConversionFormatFacts.java}. */
+  chunkerDataVersion: number;
+  /** The data version the target's own game writes. */
+  dataVersion: number;
+}
+
+/**
+ * A block Chunker's Java format lacks and the block that stands in for it. Since 1.46.0.
+ *
+ * @experimental
+ */
+export interface ConversionBlockStandIn {
+  /** The stand-in, a namespaced block of {@link ConversionFormatFacts.java}'s release. */
+  to: string;
+  /**
+   * The properties both blocks have with the same values, sorted: they pass through by name.
+   * A property of the original that is not listed is dropped; the stand-in has no other
+   * property. The two blocks agree on the default of every property listed.
+   */
+  states: readonly string[];
+}
+
+/**
+ * The blocks and items a run replaces instead of leaving to Chunker (ADR 0146 A2 and A4).
+ * Since 1.46.0.
+ *
+ * @experimental
+ */
+export interface ConversionStandInFacts {
+  /**
+   * The target's blocks that {@link ConversionFormatFacts.java}'s release lacks, by namespaced
+   * id, sorted. Empty when the format is the target's own.
+   */
+  blocks: Readonly<Record<string, ConversionBlockStandIn>>;
+  /** The block for a block of a mod the host does not know. */
+  unknownBlock: string;
+  /** The item for an item of a mod the host does not know. */
+  unknownItem: string;
+}
+
+/**
+ * A Bedrock block state: the block's name and its states, each with the type Bedrock stores
+ * its value as (a writer that guesses the type from the text gets it wrong). Since 1.46.0.
+ *
+ * @experimental
+ */
+export interface BedrockBlockState {
+  /** The namespaced Bedrock block name. */
+  name: string;
+  /** The states, sorted by key: the key, the stored type and the value. */
+  states: readonly (readonly [
+    key: string,
+    type: 'byte' | 'int' | 'string',
+    value: number | string,
+  ])[];
+  /** The block of the second layer at the same place (a waterlogged block's water). */
+  layer2?: { name: string; states: BedrockBlockState['states'] };
+}
+
+/**
+ * The Java blocks that one kind of Bedrock block entity chooses between (ADR 0146 A8): several
+ * Java blocks share one Bedrock state and the block entity says which. Used both ways: a
+ * reader picks the Java block, a writer puts the fields into Bedrock's block entity.
+ * Since 1.46.0.
+ *
+ * @experimental
+ */
+export interface BedrockBlockEntityKind {
+  /** The Bedrock block entity's `id`. */
+  id: string;
+  /** The Bedrock block names it decides, sorted. */
+  blocks: readonly string[];
+  /** The block entity's fields that choose, in the order of the keys below. */
+  fields: readonly string[];
+  /**
+   * The Java block by `<Bedrock block name>|<the fields' values, joined by ":">`; `*` in place
+   * of the name is any of {@link BedrockBlockEntityKind.blocks}. The Java block takes the
+   * states {@link BedrockBlockTables.toJava} gives for the Bedrock state.
+   */
+  java: Readonly<Record<string, string>>;
+}
+
+/**
+ * The measured block tables between the target's Java states and the paired Bedrock version's
+ * (ADR 0146 A8), for single structures. A Java state is written as in {@link BuildingFacts}.
+ * A Bedrock state's key is `name[key=value,...]` with the states sorted by key, a byte or an
+ * int as its number, and the bare name when it has no states. Since 1.46.0.
+ *
+ * @experimental
+ */
+export interface BedrockBlockTables {
+  /** Every Java state of the target to its Bedrock state. */
+  toBedrock: Readonly<Record<string, BedrockBlockState>>;
+  /**
+   * Every Bedrock state key to the Java state that came back for it: a second measured table,
+   * not the first one turned round.
+   */
+  toJava: Readonly<Record<string, string>>;
+  /** The Bedrock states a block entity decides. */
+  blockEntityKinds: readonly BedrockBlockEntityKind[];
+}
+
+/**
+ * What a reader of Bedrock worlds needs to know (ADR 0146 A7 and A8): the layout of
+ * `level.dat` and of the LevelDB keys and records, and the tables between the editions'
+ * names. Since 1.46.0.
+ *
+ * @experimental
+ */
+export interface BedrockFacts {
+  /** The paired Bedrock version as `level.dat` holds it (five numbers). */
+  version: readonly number[];
+  /** The storage versions a reader takes (the first number of `level.dat`), newest first. */
+  storageVersions: readonly number[];
+  /** The names in `level.dat`, and the file beside it that holds the world's name. */
+  level: {
+    name: string;
+    nameFile: string;
+    version: string;
+    storageVersion: string;
+    seed: string;
+    spawn: readonly [x: string, y: string, z: string];
+  };
+  /** The dimension numbers in a chunk key; the Overworld has none. */
+  dimensions: Readonly<Record<string, number>>;
+  /**
+   * The sub-chunks and biome palettes of a chunk by dimension: the lowest index and how many.
+   * A record outside the range is ignored; a missing sub-chunk is air.
+   */
+  sections: Readonly<Record<string, { minIndex: number; count: number }>>;
+  /** The tag bytes of a chunk's records. */
+  tags: {
+    /** Heights, then one biome palette a sub-chunk. */
+    data3d: number;
+    /** One byte, one of {@link BedrockFacts.chunkVersions}. */
+    version: number;
+    /** Heights, then one biome a column: the older form. */
+    data2d: number;
+    /** One sub-chunk; its index follows the tag in the key. */
+    subChunk: number;
+    /** Block entities, compounds one after another. */
+    blockEntity: number;
+    /** Entities, compounds one after another: the older storage. */
+    entity: number;
+    /** One byte; the one record every chunk of every version has. */
+    legacyVersion: number;
+    /** Tags a reader knows for a chunk's and never decodes. */
+    other: readonly number[];
+  };
+  /** The values of a chunk's version record a reader takes, newest first. */
+  chunkVersions: readonly number[];
+  /** The sub-chunk layout. */
+  subChunk: {
+    /** The version bytes a reader takes, newest first. */
+    versions: readonly number[];
+    /** The version bytes followed by a layer count and then the index again. */
+    withIndex: readonly number[];
+    /** The version bytes with one layer and no layer count. */
+    withoutLayerCount: readonly number[];
+    /**
+     * The chunk version values at which the Overworld's stored indices start at 0: the stored
+     * index is the real one plus `shift`.
+     */
+    shiftedChunkVersions: readonly number[];
+    shift: number;
+  };
+  /** The text keys and prefixes of the records that are not a chunk's. */
+  keys: {
+    /** Before a chunk key: the ids of the chunk's actors, 8 bytes each. */
+    actorDigest: string;
+    /** Before an 8-byte actor id: one actor. */
+    actor: string;
+    localPlayer: string;
+    /** The prefixes of the other players' keys. */
+    players: readonly string[];
+    /** The prefix of a map's key. */
+    map: string;
+    portals: string;
+    /** Every other whole key a reader knows and never decodes. */
+    other: readonly string[];
+    /** Every other prefix a reader knows and never decodes. */
+    otherPrefixes: readonly string[];
+  };
+  /** The `version` number of a block palette entry by Bedrock version (`major.minor.patch`). */
+  paletteVersions: Readonly<Record<string, number>>;
+  /** The `version` number a writer puts in a palette entry: the paired version's. */
+  paletteVersion: number;
+  /** The Bedrock biome number of each Java biome that has one, by namespaced id, sorted. */
+  biomeIds: Readonly<Record<string, number>>;
+  /** The target's biomes without a Bedrock biome, sorted; each becomes `fallbackBiome`. */
+  biomesWithoutId: readonly string[];
+  /** What a biome without a Bedrock biome becomes, and what that comes back as. */
+  fallbackBiome: { id: number; java: string };
+  /**
+   * Loads the block tables on first use: they are the largest part of these facts. Every call
+   * resolves to the same tables.
+   *
+   * @returns The tables.
+   */
+  loadBlockTables(): Promise<BedrockBlockTables>;
+}
+
+/**
+ * Something of the one carried player that a run does not carry (ADR 0146 A3).
+ * Since 1.46.0.
+ *
+ * @experimental
+ */
+export type ConversionPlayerLoss =
+  | 'other_players'
+  | 'ender_chest'
+  | 'spawn_point'
+  | 'experience'
+  | 'effects'
+  | 'health_and_hunger'
+  | 'map_numbers';
+
+/**
+ * Something inside a carried block entity that a run does not carry (ADR 0146 A3).
+ * Since 1.46.0.
+ *
+ * @experimental
+ */
+export type ConversionBlockEntityLoss =
+  | 'hive_bees'
+  | 'vault_key_item'
+  | 'spawner_weighted_list'
+  | 'crossbow_loaded_arrow'
+  | 'loot_table_seed'
+  | 'furnace_recipes_used'
+  | 'custom_data'
+  | 'firework_star_colour'
+  | 'commands_not_translated';
+
+/**
+ * Something of a world that a run never carries (ADR 0146 A3). Since 1.46.0.
+ *
+ * @experimental
+ */
+export type ConversionNeverCarried =
+  | 'entities'
+  | 'scoreboard'
+  | 'boss_bars'
+  | 'scheduled_functions'
+  | 'force_loaded_chunks'
+  | 'raids'
+  | 'dragon_fight'
+  | 'advancements_and_statistics'
+  | 'data_packs'
+  | 'structure_knowledge'
+  | 'pending_ticks'
+  | 'inhabited_time'
+  | 'map_scale'
+  | 'map_marks';
+
+/**
+ * The fixed lists a dialog and a report name: what a run through Chunker leaves out in every
+ * direction, a Java to Java run included (ADR 0146 A3). Since 1.46.0.
+ *
+ * @experimental
+ */
+export interface ConversionLeftOutFacts {
+  /** What the one carried player loses. */
+  player: readonly ConversionPlayerLoss[];
+  /** What is lost inside a carried block entity. */
+  blockEntity: readonly ConversionBlockEntityLoss[];
+  /** What is never carried. */
+  never: readonly ConversionNeverCarried[];
+  /** The only entities that are carried, by namespaced id, sorted. */
+  carriedEntities: readonly string[];
+  /** The Java blocks counted as air on both sides, by namespaced id, sorted. */
+  countedAsAir: readonly string[];
+  /** The Java blocks that become air on the way to Bedrock, by namespaced id, sorted. */
+  becomeAir: readonly string[];
+}
+
+/**
+ * What converting a world between Java and Bedrock, or between versions, needs to know about
+ * the target's game and the pinned converter (ADR 0146 D4 as amended by A9). No Bedrock
+ * version, Chunker format name or console pattern lives outside a target: a host takes these
+ * through {@link Target.loadConversionFacts} and passes them on as arguments. Since 1.46.0.
+ *
+ * @experimental
+ */
+export interface ConversionFacts {
+  /** The pinned release of the converter. */
+  chunker: ChunkerReleaseFacts;
+  /** The formats and the target's route. */
+  formats: ConversionFormatFacts;
+  /** How the converter is run. */
+  run: ChunkerRunFacts;
+  /** The handover facts of the target's saves. */
+  save: ConversionSaveFacts;
+  /** The blocks and items a run replaces. */
+  standIns: ConversionStandInFacts;
+  /** The Bedrock layout and the tables between the editions. */
+  bedrock: BedrockFacts;
+  /** What a run leaves out. */
+  leftOut: ConversionLeftOutFacts;
+}
+
+/**
  * One Minecraft version, contributed by a `@msm/target-mc-<version>` package: the
  * {@link TargetFacts} plus the hooks hosts and exporters call. A `Target` is assignable to
  * `TargetFacts`, so a host passes it to any plugin-facing function as it is.
@@ -4128,6 +4619,23 @@ export interface Target extends TargetFacts {
    * @experimental
    */
   loadBuildingFacts?(): Promise<BuildingFacts>;
+  /**
+   * Loads the facts for converting a world (ADR 0146 D4 and A9) on first use, so a host keeps
+   * them out of its start-up bundle. Optional: a target without it cannot be converted to or
+   * from, and a host says so. Every call resolves to the same facts; the promise rejects when
+   * they cannot be loaded. The hook is not part of {@link TargetFacts}, so a plugin's own code
+   * never sees it. Since 1.46.0.
+   *
+   * @example
+   * ```ts
+   * loadConversionFacts: () =>
+   *   import('./conversion-facts/index').then((m) => m.loadConversionFacts()),
+   * ```
+   *
+   * @returns The target's facts.
+   * @experimental
+   */
+  loadConversionFacts?(): Promise<ConversionFacts>;
   /**
    * Works out how to move a project written for `previous` to this target.
    *

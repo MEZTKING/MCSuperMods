@@ -13,6 +13,10 @@ if ((import.meta as { env?: { SSR?: boolean } }).env?.SSR !== false) {
   Object.defineProperty(target, 'loadBuildingFacts', {
     value: () => import('./building-facts/index').then((module) => module.loadBuildingFacts()),
   });
+  // The conversion facts (ADR 0146 A9, plugin API 1.46.0): the same way, for the same reasons.
+  Object.defineProperty(target, 'loadConversionFacts', {
+    value: () => import('./conversion-facts/index').then((module) => module.loadConversionFacts()),
+  });
 }
 
 export { target } from './target';

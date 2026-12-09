@@ -18389,3 +18389,25 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 - **Release:** `stage-runtime.mjs --require` now needs `rhino-<version>.jar` in `engine-paper/build/libs/`. `release.yml` already runs `./gradlew build` in `engine-paper/` before staging, and `assemble` depends on B1100's `rhinoJar` task, so the workflow needs no new step (read, not run).
 - The renderer total on this brief's base (21,672,994 bytes) is 137,386 under the 20.8 MB stop line, less than the 150 KB the plan keeps; this brief adds 38 bytes.
 - Notes for the plan: `app/CLAUDE.md`'s `MSM_E2E_RUNTIME_DIR` line could say the folder also holds the Rhino jar; ADR 0134's follow-up list can lose the `stage-runtime.mjs` line.
+## 2026-12-09 — executor — B1140 conversion facts and plugin API 1.46.0
+
+**What**
+- Plugin API 1.46.0 (additive, `@experimental`): `Target.loadConversionFacts?()` and `ConversionFacts` with `chunker`, `formats`, `run`, `save`, `standIns`, `bedrock` and `leftOut` (18 new types; `CHANGELOG.md`, `test/types.test.ts`, both `api-stability.ts` tables).
+- Both built-in targets give the facts from `src/conversion-facts/`: `shared.ts` (the pinned Chunker 1.21.0, its formats, `-c` settings, console patterns, heap rule, limits, the Bedrock layout, the 62 biome numbers, what is left out), `index.ts` (the target's own route, handover facts and stand-ins), `tables/index.ts` and `block-entity-kinds.ts` (empty until B1143). The hook is set in each target's `src/index.ts` beside `loadBuildingFacts`: not enumerable, and left out of a bundle built for a window.
+- 26.4's 25 stand-ins, chosen by hand: the same shape first, then the nearest look (`snow_bricks` to `quartz_bricks` as the spike ran). `minecraft:stone` and `minecraft:paper` for an unknown mod's block and item.
+- `tools/check-deps`: a new check (`conversion-fact`) fails a Chunker format name or a Bedrock version literal outside the target packages and the tests.
+- Tests: 18 on 26.3, 21 on 26.4 (the 25 stand-ins are exactly the blocks 26.4 has and 26.3 lacks, each stand-in a 26.3 block with matching values and defaults for every state it has), 4 across the targets, 2 in the API, 3 in `check-deps`.
+
+**Decisions**
+- A target may not import another, and the migration engine holds no version fact, so the shared facts are one file kept byte for byte the same in both targets; `packages/targets/all/test/conversion-facts.test.ts` compares the two files.
+- Console patterns are the sources of regular expressions (plain text, so the facts can cross a process boundary but for the tables' loader). The four `Missing ...` patterns are not anchored at the start: the spike's logs hold one line where a progress figure runs into one.
+- A stand-in is `{ to, states }`: the properties that pass through by name. Every stand-in has only properties its original has, so nothing is left to a default; one property is dropped in all (an icicle's `attached`).
+- `ice_caves` (26.4's own biome) is listed with the biomes that have no Bedrock biome; the spikes did not run it (verify at implementation).
+- The facts' lists are written as words and their comments as line comments, because the main process's bundle is not minified and keeps block comments: the two chunks came down from 21.7 KB to 17.5 KB.
+- The Bedrock version check cannot tell a version with a one-digit patch from the API's own versions (`1.26.0`), so it matches patches of two digits or more; a Java format name needs two numbers, so `JAVA_25` stays free.
+
+**Next**
+- The release page's digest against the pinned hash: GitHub's API answered 403 from this session (one request, not retried). It is still to be read once by the main session or the user (verify at implementation).
+- B1143 fills `tables/` and `block-entity-kinds.ts`; `BedrockBlockEntityKind` (`id`, `blocks`, `fields`, `java` keyed `<Bedrock block name>|<values>`) is a guess at what its hand list needs: if a kind needs more (a chest's other half), that is an API change to ask for.
+- B1141 and B1142 take these shapes as arguments; their own argument types should be checked against `BedrockFacts` and `ChunkerRunFacts` when B1145 joins them. A Bedrock version or format literal in their sources now fails `pnpm lint`.
+- `packages/plugin-api/CLAUDE.md` and the root `CLAUDE.md` still name older API versions (not this brief's files).

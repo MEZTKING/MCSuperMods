@@ -1,9 +1,14 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import type {
+  BedrockBlockEntityKind,
+  BedrockBlockState,
+  BedrockBlockTables,
+  BedrockFacts,
   BlockFacts,
   BlockRename,
   BuildingBlockLeftOutReason,
   BuildingFacts,
+  ChunkerConsoleFacts,
   ClientArmRotation,
   ClientFacts,
   ClientFluidFog,
@@ -14,6 +19,11 @@ import type {
   CommandFormName,
   CommandFragmentName,
   ControlFacts,
+  ConversionBlockEntityLoss,
+  ConversionCopyFix,
+  ConversionFacts,
+  ConversionNeverCarried,
+  ConversionPlayerLoss,
   DataFolderKey,
   DataFormName,
   DefinitionInput,
@@ -1810,5 +1820,230 @@ describe('1.45.0 additions', () => {
     const { placeTemplate: _none, ...without } = facts;
     const bare: TargetFacts = without;
     expect(bare.placeTemplate).toBeUndefined();
+  });
+});
+
+describe('1.46.0 additions', () => {
+  const tables: BedrockBlockTables = {
+    toBedrock: {
+      'minecraft:oak_stairs[facing=east,half=top,waterlogged=true]': {
+        name: 'minecraft:oak_stairs',
+        states: [
+          ['upside_down_bit', 'byte', 1],
+          ['weirdo_direction', 'int', 0],
+        ],
+        layer2: { name: 'minecraft:water', states: [['liquid_depth', 'int', 0]] },
+      },
+      'minecraft:oak_log[axis=x]': {
+        name: 'minecraft:oak_log',
+        states: [['pillar_axis', 'string', 'x']],
+      },
+    },
+    toJava: { 'minecraft:oak_log[pillar_axis=x]': 'minecraft:oak_log[axis=x]' },
+    blockEntityKinds: [
+      {
+        id: 'Bed',
+        blocks: ['minecraft:bed'],
+        fields: ['color'],
+        java: { '*|14': 'minecraft:red_bed' },
+      },
+    ],
+  };
+  const facts: ConversionFacts = {
+    chunker: {
+      tag: '9.9.9',
+      commit: '0'.repeat(40),
+      asset: 'converter.jar',
+      url: 'https://example.invalid/converter.jar',
+      hosts: ['example.invalid'],
+      size: 1,
+      sha256: '0'.repeat(64),
+      licence: 'MIT',
+      copyright: 'Copyright (c) 2099 Example',
+      minJava: 17,
+      mainClass: 'example.Main',
+    },
+    formats: {
+      java: { format: 'J_NEW', name: 'Java new' },
+      javaIsOwn: false,
+      copyFixes: ['prune_unfinished_chunks', 'stand_in_blocks'],
+      upgradeAfterWrite: true,
+      bedrock: { format: 'B_NEW', name: 'Bedrock new' },
+      olderJava: [{ format: 'J_OLD', name: 'Java old' }],
+      olderBedrock: [],
+      input: 'INPUT',
+    },
+    run: {
+      settings: { mapConversion: true, customIdentifiers: false },
+      clearedEnvironment: ['JAVA_TOOL_OPTIONS'],
+      settingsFileSuffix: '.settings.json',
+      catchAll: '$any',
+      everyState: '*',
+      skippedStatuses: ['empty'],
+      console: {
+        firstLine: '^From (\\S+) (\\S+) to (\\S+) (\\S+)$',
+        progress: '^(\\d+)%$',
+        compactionStart: '^Packing$',
+        compactionEnd: '^Packed$',
+        missing: { block: 'no block (.+)$', entity: 'x', blockEntity: 'y', biome: 'z' },
+        lastLine: '^Done$',
+        failed: '^Failed$',
+        outOfMemory: 'OutOfMemory',
+        ignored: '^WARNING: ',
+      },
+      exit: { done: 0, failed: 1, stopped: 143 },
+      heap: { megabytes: 1, worldBytes: 2, largeMegabytes: 3, largeNeedsMemoryBytes: 4 },
+      freeSpaceFactor: 3,
+      everyChunkLimit: 10,
+      sampleSize: 10,
+    },
+    save: {
+      statusKey: 'status',
+      biomeStorage: 'blocks',
+      remakesOlderBiomes: true,
+      chunkerDataVersion: 1,
+      dataVersion: 2,
+    },
+    standIns: {
+      blocks: { 'minecraft:new_slab': { to: 'minecraft:old_slab', states: ['type'] } },
+      unknownBlock: 'minecraft:stone',
+      unknownItem: 'minecraft:paper',
+    },
+    bedrock: {
+      version: [9, 9, 9, 0, 0],
+      storageVersions: [10],
+      level: {
+        name: 'LevelName',
+        nameFile: 'levelname.txt',
+        version: 'lastOpenedWithVersion',
+        storageVersion: 'StorageVersion',
+        seed: 'RandomSeed',
+        spawn: ['SpawnX', 'SpawnY', 'SpawnZ'],
+      },
+      dimensions: { 'minecraft:the_nether': 1 },
+      sections: { 'minecraft:overworld': { minIndex: -4, count: 24 } },
+      tags: {
+        data3d: 43,
+        version: 44,
+        data2d: 45,
+        subChunk: 47,
+        blockEntity: 49,
+        entity: 50,
+        legacyVersion: 118,
+        other: [],
+      },
+      chunkVersions: [42],
+      subChunk: {
+        versions: [9],
+        withIndex: [9],
+        withoutLayerCount: [],
+        shiftedChunkVersions: [],
+        shift: 4,
+      },
+      keys: {
+        actorDigest: 'digp',
+        actor: 'actorprefix',
+        localPlayer: '~local_player',
+        players: ['player_'],
+        map: 'map_',
+        portals: 'portals',
+        other: [],
+        otherPrefixes: [],
+      },
+      paletteVersions: { '9.9.9': 1 },
+      paletteVersion: 1,
+      biomeIds: { 'minecraft:plains': 1 },
+      biomesWithoutId: ['minecraft:the_void'],
+      fallbackBiome: { id: 1, java: 'minecraft:plains' },
+      loadBlockTables: async () => tables,
+    },
+    leftOut: {
+      player: ['ender_chest'],
+      blockEntity: ['hive_bees'],
+      never: ['entities'],
+      carriedEntities: ['minecraft:painting'],
+      countedAsAir: ['minecraft:cave_air'],
+      becomeAir: ['minecraft:cave_air'],
+    },
+  };
+
+  it('lets a target load its conversion facts on first use, outside the plugin-facing facts', async () => {
+    expectTypeOf<Target['loadConversionFacts']>().toEqualTypeOf<
+      (() => Promise<ConversionFacts>) | undefined
+    >();
+    expectTypeOf<TargetFacts>().not.toHaveProperty('loadConversionFacts');
+    const target: Target = { ...testTarget, loadConversionFacts: async () => facts };
+    expect(await target.loadConversionFacts?.()).toBe(facts);
+    // A target without the hook is still a target.
+    const bare: Target = testTarget;
+    expect(bare.loadConversionFacts).toBeUndefined();
+    // The console lines are sources of regular expressions.
+    expect(new RegExp(facts.run.console.progress).exec('62%')?.[1]).toBe('62');
+  });
+
+  it('types the parts of the conversion facts', async () => {
+    expectTypeOf<keyof ConversionFacts>().toEqualTypeOf<
+      'chunker' | 'formats' | 'run' | 'save' | 'standIns' | 'bedrock' | 'leftOut'
+    >();
+    expectTypeOf<ConversionFacts['save']['biomeStorage']>().toEqualTypeOf<'cells' | 'blocks'>();
+    expectTypeOf<ConversionFacts['formats']['copyFixes']>().toEqualTypeOf<
+      readonly ConversionCopyFix[]
+    >();
+    expectTypeOf<ChunkerConsoleFacts['missing']>().toEqualTypeOf<
+      Readonly<Record<'block' | 'entity' | 'blockEntity' | 'biome', string>>
+    >();
+    expectTypeOf<BedrockBlockState['states'][number]>().toEqualTypeOf<
+      readonly [key: string, type: 'byte' | 'int' | 'string', value: number | string]
+    >();
+    expectTypeOf<BedrockFacts['loadBlockTables']>().toEqualTypeOf<
+      () => Promise<BedrockBlockTables>
+    >();
+    expectTypeOf<BedrockBlockTables['blockEntityKinds']>().toEqualTypeOf<
+      readonly BedrockBlockEntityKind[]
+    >();
+    const player: ConversionPlayerLoss[] = [
+      'other_players',
+      'ender_chest',
+      'spawn_point',
+      'experience',
+      'effects',
+      'health_and_hunger',
+      'map_numbers',
+    ];
+    const blockEntity: ConversionBlockEntityLoss[] = [
+      'hive_bees',
+      'vault_key_item',
+      'spawner_weighted_list',
+      'crossbow_loaded_arrow',
+      'loot_table_seed',
+      'furnace_recipes_used',
+      'custom_data',
+      'firework_star_colour',
+      'commands_not_translated',
+    ];
+    const never: ConversionNeverCarried[] = [
+      'entities',
+      'scoreboard',
+      'boss_bars',
+      'scheduled_functions',
+      'force_loaded_chunks',
+      'raids',
+      'dragon_fight',
+      'advancements_and_statistics',
+      'data_packs',
+      'structure_knowledge',
+      'pending_ticks',
+      'inhabited_time',
+      'map_scale',
+      'map_marks',
+    ];
+    expect([player.length, blockEntity.length, never.length]).toEqual([7, 9, 14]);
+    const loaded = await facts.bedrock.loadBlockTables();
+    expect(loaded.toBedrock['minecraft:oak_log[axis=x]']?.states[0]).toEqual([
+      'pillar_axis',
+      'string',
+      'x',
+    ]);
+    expect(loaded.toBedrock['minecraft:oak_log[axis=x]']?.layer2).toBeUndefined();
   });
 });
