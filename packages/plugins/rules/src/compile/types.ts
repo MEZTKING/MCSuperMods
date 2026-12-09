@@ -14,7 +14,11 @@ export interface CompiledSignals {
   readonly host: ResourceLocation;
   /** The namespace of the signal command `<namespace>:msm_signal`: the host book's. */
   readonly namespace: string;
-  /** Every signal a rule listens to, sorted by tag id, each once. */
+  /**
+   * Every signal a rule listens to, each once, sorted by its hook tag's id. Signals that share
+   * a tag (a one block's every phase and its single phases) follow each other in compile order:
+   * book order, then the order of each book's first rule on the signal.
+   */
   readonly signals: readonly Signal[];
 }
 

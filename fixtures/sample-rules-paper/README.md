@@ -71,12 +71,12 @@ The GameTest server's world is empty air at this height, so a scenario builds th
       "cleanup": ["<command>"]
     }
   ],
-  "not_played": [{ "rule": "games/any_break", "why": "<the cause>" }]
+  "not_played": [{ "rule": "<book without rules/>/<rule key>", "why": "<the cause>" }]
 }
 ```
 
 - **`columns`** on a scenario names the hosts that play it. An action or a read may carry `columns` of its own: it is then skipped on the other hosts. A scenario of the `datapack` column names only rules on the function route.
-- **`rules`** names the rules the scenario plays, as `<book without rules/>/<rule key>`. Every rule is in some scenario's list or under `not_played` with its cause.
+- **`rules`** names the rules the scenario plays, as `<book without rules/>/<rule key>`. Every rule is in some scenario's list or under `not_played` with its cause; the list is empty since B1105b.
 - **`players`** names the scenario's stand-ins: 3 to 16 letters, digits or underscores, and no name in two scenarios, so a score or a tag never passes from one scenario to the next. At the scenario's end the cleanup commands run and its players leave.
 - **An action** has exactly one of four keys:
   - `{ "console": "<command>" }`: a command run by the server's console at the world spawn.
@@ -114,7 +114,7 @@ A stand-in is a real player without a client: it does not walk or fall, so a sce
 |---|---|---|
 | `players-join-and-every`, `players-die-and-respawn`, `players-every-on-the-death-screen`, `players-die-and-leave` | all three | B1110's four player triggers: a welcome and a count at joining and again at joining again, a count at dying, the kit after a respawn, a count every two seconds that also runs on the death screen, and a death together with leaving counted once |
 | `pad-items`, `pad-state`, `pad-show`, `pad-world`, `pad-logic`, `pad-checks` | all three | a player walks onto a pad; its rule runs every step and condition a function can do, in six packs: items, the player's state, what a player sees, the world, the logic steps, the conditions |
-| `arena-in-and-out`, `game-round`, `one-block` | all three | the area entered and left; a round started by a pad, its timer, its end and the arena put back; the one block in its second phase |
+| `arena-in-and-out`, `game-round`, `one-block` | all three | the area entered and left; a round started by a pad, its timer, its end and the arena put back; the one block counted at every break and heard in its second phase |
 | `porch-order` | `fabric`, `paper` | a games trigger whose rule needs the script: a counter, and the order of a command and a read |
 | `command-items`, `-state`, `-show`, `-world`, `-logic`, `-check` | `fabric`, `paper` | the pads' twins typed as commands, run by the script; `command-check` also asks the seven conditions only a script can ask |
 | `command-script`, `command-order`, `command-gift`, `command-report` | `fabric`, `paper` | heal, feed, launch, a statistic, an explosion and a wait; the order of a command and a read; the plain gift (the command's own event); all fourteen readings said back |
@@ -131,6 +131,8 @@ A stand-in is a real player without a client: it does not walk or fall, so a sce
 | `fabric` (content jar) | 41 of 41 in each of four runs, 723 to 746 ticks | 41 of 41 in each of four runs, 736 to 747 ticks |
 | `datapack` (the pack as a mod, no runtime) | 13 of 13 in each of four runs, 339 to 374 ticks | 13 of 13 in one run, 373 ticks |
 
+With `games/any_break` played (B1105b, 2026-12-09), on the default version: `fabric` 41 of 41 in 757 ticks, `datapack` 13 of 13 in 387 ticks. The same scenarios on the jars built without the fix stop at `one-block` in both columns, on the first read of `#one_block`.
+
 The ticks differ from run to run because the rain and "every two seconds" come when they come. The same parity jar keeps `fixtures/sample-game-modes` at 7 of 7 on its content jar.
 
 The hosts differ in what a rule sees, and the file says so read by read (a read with `columns`):
@@ -142,9 +144,7 @@ The hosts differ in what a rule sees, and the file says so read by read (a read 
 - **The boss bar** of a function is `msm_sample_rules_paper:rules_alert` with 1000 steps (3 of 10 reads 300), read in the function columns only; the script's bar has no id a command can ask for.
 - **`players-die-and-leave`**: the GameTest's stand-in reads no saved player, so the one who comes back is a new, living player and has nothing to respawn from. The death and the second joining are read in every column; the respawn after coming back is an action and a read of the `paper` column alone.
 
-Not played on any host:
-
-- **`games/any_break`** (under `not_played`): a one block's rule for every phase and its rule for one phase share one hook tag (`msm_games/one_block/magic_block/broken`), and the Rules' compile keeps one signal a tag. The bridge writes only the second phase's signal function into the tag, and the function route puts its run functions in the place of a signal function the tag names, so the rule for every phase is never run, with the mod or without. The run function `msm_rules/run/rules/games/one_block/magic_block/broken/any_break` is in the pack, uncalled. A follow-up for the Rules plugin; when it is fixed, `one-block` gets the reads of `#one_block` on `checks` back (1, 2, 3 and 4 after the four breaks).
+Every rule is played (B1105b, 2026-12-09). `games/any_break` was not until then: a one block's rule for every phase and its rule for one phase share one hook tag (`msm_games/one_block/magic_block/broken`), and the Rules' compile kept one signal a tag, so the bridge wrote only the second phase's signal function into the tag and the rule for every phase never ran, with the mod or without. The compile now keeps one signal a signal function: the tag names both functions in rule order (`msm_rules/signal/one_block/magic_block/broken`, then `.../broken/2`), and the function route puts each one's run functions in its place. `one-block` reads `#one_block` on `checks` at 1, 2, 3 and 4 after the four breaks in all three columns, and the golden test checks that a tag or a function names every run function of the pack.
 
 Done by the rules but not read, because a command has no reading of it: the action bar line, the sound, the particles, the script's boss bar, the launch, the food given and the chat line that was stopped (its mark is read). In a function, "set on fire" and "ride" on a player do nothing (a function has no command for either on a player); neither is read on any host.
 

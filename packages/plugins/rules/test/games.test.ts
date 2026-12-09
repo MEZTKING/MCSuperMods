@@ -304,6 +304,73 @@ describe('the function bridge (ADR 0115 D5)', () => {
     expect(script).toContain('e.id !== "demo:msm_signal"');
   });
 
+  it("keeps every signal of one hook tag: a one block's rule for every phase beside its rules for one phase (B1105b)", () => {
+    const blockRule = (key: string, phase?: number): Json => ({
+      do: [{ seconds: 1, step: 'set_weather', weather: 'clear' }],
+      key,
+      when: {
+        ...(phase === undefined ? {} : { options: { phase } }),
+        subject: 'demo:magic_block',
+        trigger: 'one_block_broken',
+      },
+    });
+    // Three listeners of the one block's one hook tag, in an order no sorting would give, and
+    // an area's rule after them, whose tag sorts first.
+    const first = book([blockRule('second_phase', 2), blockRule('any_phase')], [], 'demo:a_rules');
+    const second = book(
+      [blockRule('first_phase', 1), blockRule('any_again'), areaRule('enter')],
+      [],
+      'demo:b_rules',
+    );
+    const elements = [...PROJECT, first, second];
+    expect(bridgeOf(elements, 'demo:a_rules')).toEqual({
+      namespace: 'demo',
+      signals: [
+        { on: 'enter', subject: 'demo:arena' },
+        // The tags in id order; the signals of one tag as the rules are compiled, each once.
+        { on: 'break', phase: 2, subject: 'demo:magic_block' },
+        { on: 'break', subject: 'demo:magic_block' },
+        { on: 'break', phase: 1, subject: 'demo:magic_block' },
+      ],
+    });
+    const expanded = applyPatches(elements, expandRules({ elements, target }).patches);
+    const files = expanded
+      .filter((e) => e.kind === 'msm:rules')
+      .flatMap((e) => lowerRuleBook(e, target))
+      .filter((file) => !file.path.startsWith('msm/demo/paper/'));
+    const hook = 'data/demo/tags/function/msm_games/one_block/magic_block/broken.json';
+    // Each signal writes the tag with its own function; the export merges them in this order.
+    expect(
+      files
+        .filter((file) => file.path === hook)
+        .flatMap((file) => (file.contents as { values: Json[] }).values),
+    ).toEqual([
+      { id: 'demo:msm_rules/signal/one_block/magic_block/broken/2', required: false },
+      { id: 'demo:msm_rules/signal/one_block/magic_block/broken', required: false },
+      { id: 'demo:msm_rules/signal/one_block/magic_block/broken/1', required: false },
+    ]);
+    const byPath = new Map(files.map((file) => [file.path, file]));
+    const signal = 'data/demo/function/msm_rules/signal/one_block/magic_block/broken';
+    expect(text(byPath.get(`${signal}.mcfunction`))).toBe(
+      'msm_signal_demo break+demo+magic_block\n',
+    );
+    expect(text(byPath.get(`${signal}/1.mcfunction`))).toBe(
+      'execute if score #magic_block.phase demo.msm_one_block matches 0 run msm_signal_demo break1+demo+magic_block\n',
+    );
+    expect(text(byPath.get(`${signal}/2.mcfunction`))).toBe(
+      'execute if score #magic_block.phase demo.msm_one_block matches 1 run msm_signal_demo break2+demo+magic_block\n',
+    );
+    // Every word a script listens for is sent by a function the tag names.
+    for (const [path, word] of [
+      ['msm/demo/script/rules/a_rules.ts', 'break+demo+magic_block'],
+      ['msm/demo/script/rules/a_rules.ts', 'break2+demo+magic_block'],
+      ['msm/demo/script/rules/b_rules.ts', 'break+demo+magic_block'],
+      ['msm/demo/script/rules/b_rules.ts', 'break1+demo+magic_block'],
+    ] as const) {
+      expect(text(byPath.get(path)), `${path} listens for ${word}`).toContain(`"${word}"`);
+    }
+  });
+
   it('names the functions and the command it adds for the host (B557 follow-up)', () => {
     const rules = book([
       areaRule('a'),

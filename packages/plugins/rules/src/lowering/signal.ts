@@ -9,7 +9,9 @@
  *   (layer `datapack`) whose one line sends the signal's word (for one phase of a one block,
  *   only `execute if score` it is in that phase), and the games kind's hook tag
  *   `#<subject ns>:msm_games/<kind>/<path>/<hook>` holding it as an optional entry
- *   (`merge: 'tag'`, schema `tag:function`), merged with the empty hook tag B552 writes.
+ *   (`merge: 'tag'`, schema `tag:function`), merged with the empty hook tag B552 writes. A one
+ *   block's signal for every phase and its signals for one phase share that tag: each writes
+ *   it with its own function, and the merge keeps them all, in the bridge's order.
  *
  * In a vanilla pack the game skips the function (it runs a command only the jar adds), and the
  * optional entry keeps the games kind's tag loading.

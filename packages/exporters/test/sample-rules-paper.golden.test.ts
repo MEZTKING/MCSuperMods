@@ -1909,6 +1909,62 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       expect(tickIds).toContain(`${NAMESPACE}:msm_rules/tick/rules/players`);
     });
 
+    it('reaches every rule of the one hook tag two listeners share (B1105b)', async () => {
+      const fn = target.folders.data.function;
+      const hookTag = `data/${NAMESPACE}/${target.folders.data.tags}/${fn}/msm_games/one_block/magic_block/broken.json`;
+      const valueIds = (bytes: Uint8Array | undefined): string[] =>
+        bytes === undefined
+          ? []
+          : (JSON.parse(utf8.decode(bytes)) as { values: (string | { id: string })[] }).values.map(
+              (value) => (typeof value === 'string' ? value : value.id),
+            );
+      const signal = `${NAMESPACE}:msm_rules/signal/one_block/magic_block/broken`;
+      const run = `${NAMESPACE}:msm_rules/run/rules/games/one_block/magic_block/broken`;
+
+      // With the mod: the one block's rule for every phase and its rule for the second phase
+      // each have a signal function in the tag, in rule order, and each sends the word the
+      // games' script listens for.
+      const jar = unzipSync(await exportJar());
+      expect(valueIds(jar[hookTag])).toEqual([signal, `${signal}/2`]);
+      const literal = `msm_signal_${NAMESPACE}`;
+      const sent = (id: string): string =>
+        utf8.decode(
+          jar[`data/${NAMESPACE}/${fn}/${id.slice(NAMESPACE.length + 1)}.mcfunction`] ??
+            new Uint8Array(),
+        );
+      expect(sent(signal)).toBe(`${literal} break+${NAMESPACE}+magic_block\n`);
+      expect(sent(`${signal}/2`)).toBe(
+        `execute if score #magic_block.phase ${NAMESPACE}.msm_one_block matches 1 run ${literal} break2+${NAMESPACE}+magic_block\n`,
+      );
+      const script = utf8.decode(
+        jar[ruleScriptPath(BOOKS.games).replace(/\.ts$/, '.js')] ?? new Uint8Array(),
+      );
+      expect(script).toContain(`"break+${NAMESPACE}+magic_block"`);
+      expect(script).toContain(`"break2+${NAMESPACE}+magic_block"`);
+
+      // Without it: the tag runs both run functions in their place, and no run function of the
+      // pack is left uncalled: a tag or another function names each.
+      const { files } = await exportDataPack();
+      expect(valueIds(files.get(hookTag))).toEqual([`${run}/any_break`, `${run}/2/phase_two`]);
+      const called = new Set<string>();
+      for (const [path, bytes] of files) {
+        if (path.endsWith('.json') && path.includes(`/${target.folders.data.tags}/${fn}/`)) {
+          for (const id of valueIds(bytes)) called.add(id);
+        } else if (path.endsWith('.mcfunction')) {
+          for (const match of utf8
+            .decode(bytes)
+            .matchAll(/\bfunction ([a-z0-9_.-]+:[a-z0-9_./-]+)/g)) {
+            called.add(match[1] as string);
+          }
+        }
+      }
+      expect(
+        RUN_FUNCTIONS.map((path) => `${NAMESPACE}:msm_rules/run/${path}`).filter(
+          (id) => !called.has(id),
+        ),
+      ).toEqual([]);
+    });
+
     it('leaves the rules out of the vanilla resource pack', async () => {
       const sink = createMemorySink();
       const report = await runExport({

@@ -1098,13 +1098,14 @@
     },
     {
       "id": "one-block",
-      "name": "The one block says so when it is broken in its second phase",
+      "name": "The one block counts every break and says so when it is broken in its second phase",
       "columns": [
         "fabric",
         "paper",
         "datapack"
       ],
       "rules": [
+        "games/any_break",
         "games/phase_two"
       ],
       "players": [
@@ -1123,6 +1124,9 @@
           ]
         },
         {
+          "console": "scoreboard players set #one_block msm_sample_rules_paper.checks 0"
+        },
+        {
           "console": "scoreboard players set #one_block_gold msm_sample_rules_paper.checks 0"
         },
         {
@@ -1138,6 +1142,9 @@
         {
           "expect": [
             {
+              "test": "if score #one_block msm_sample_rules_paper.checks matches 1"
+            },
+            {
               "test": "if block 0 100 40 minecraft:stone"
             }
           ]
@@ -1147,6 +1154,9 @@
         },
         {
           "expect": [
+            {
+              "test": "if score #one_block msm_sample_rules_paper.checks matches 2"
+            },
             {
               "test": "if score #one_block_gold msm_sample_rules_paper.checks matches 0"
             },
@@ -1160,6 +1170,9 @@
         },
         {
           "expect": [
+            {
+              "test": "if score #one_block msm_sample_rules_paper.checks matches 3"
+            },
             {
               "test": "if score #one_block_gold msm_sample_rules_paper.checks matches 1"
             },
@@ -1177,6 +1190,9 @@
         },
         {
           "expect": [
+            {
+              "test": "if score #one_block msm_sample_rules_paper.checks matches 4"
+            },
             {
               "test": "if score #one_block_gold msm_sample_rules_paper.checks matches 2"
             },
@@ -3150,10 +3166,5 @@
       ]
     }
   ],
-  "not_played": [
-    {
-      "rule": "games/any_break",
-      "why": "A one block's rule for every phase and its rule for one phase share one hook tag, and the Rules keep one listener a tag: the tag holds only the second phase's function, so this rule is never run on any host (found by B1105; a follow-up for the Rules plugin)."
-    }
-  ]
+  "not_played": []
 }

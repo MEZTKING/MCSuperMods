@@ -53,7 +53,14 @@ import {
 import { ruleSentence, whenSentence } from '../sentence';
 import { type CheckContext, checkRule, Reporter } from './check';
 import { handMadeEvents, ruleEventId, ruleHandlerId } from './events';
-import { commandForm, type Signal, signalCommandId, signalTagId, signalWord } from './games';
+import {
+  commandForm,
+  type Signal,
+  signalCommandId,
+  signalFunctionId,
+  signalTagId,
+  signalWord,
+} from './games';
 import { plainActions } from './plain';
 import { type GamesContext, ScriptBuilder, type ScriptRule } from './script';
 import {
@@ -419,6 +426,9 @@ export function compileRuleBooks(
     [...pass.scriptGroups.values()].some((group) => group.signal !== undefined),
   );
   const hostNamespace = host === undefined ? '' : namespaceOf(host.book.id);
+  // Every signal listened to, by its signal function, in compile order. A hook tag may have
+  // several: a one block's rule for every phase and its rules for one phase share its tag, and
+  // each has a function and a word of its own (B1105b: one a tag left all but the last unsent).
   const listened = new Map<string, Signal>();
   const scripts = new Map<ResourceLocation, string[]>();
   const problems: Problem[] = [];
@@ -432,7 +442,9 @@ export function compileRuleBooks(
           ? group.rules
           : group.rules.filter((compiled) => keep(pass.book.id, compiled.index));
       if (kept.length === 0) continue;
-      if (signal !== undefined) listened.set(signalTagId(signal), signal);
+      if (signal !== undefined && !listened.has(signalFunctionId(signal))) {
+        listened.set(signalFunctionId(signal), signal);
+      }
       pass.builder.addEventHandler(
         group.trigger,
         group.subject,
@@ -463,7 +475,12 @@ export function compileRuleBooks(
     signals = {
       host: host.book.id,
       namespace: hostNamespace,
-      signals: [...listened.keys()].sort().map((key) => listened.get(key) as Signal),
+      // By tag id; the signals of one tag stay in compile order (the sort is stable), which is
+      // the order the tag runs their functions in.
+      signals: [...listened.values()]
+        .map((signal) => ({ signal, tag: signalTagId(signal) }))
+        .sort((a, b) => (a.tag < b.tag ? -1 : a.tag > b.tag ? 1 : 0))
+        .map((entry) => entry.signal),
     };
   }
   return {
