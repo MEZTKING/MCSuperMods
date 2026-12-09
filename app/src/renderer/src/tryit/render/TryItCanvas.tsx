@@ -1058,9 +1058,12 @@ export default function TryItCanvas(props: TryItCanvasProps) {
             lightState.dataset.builds = String(Number(lightState.dataset.builds ?? '0') + 1);
           }
         }
-        scene.animationMs += elapsed;
-        // Animated pictures (B1160's seam, B1171): the atlas says when it changed.
-        if (scene.atlas?.tick(scene.animationMs) === true) uploadAtlas(scene, scene.atlas.image);
+        // Pictures stop while Try it is paused (ADR 0147 D11); elsewhere they always run.
+        if (lightSource?.paused?.() !== true) scene.animationMs += elapsed;
+        // Animated pictures (B1160's seam, B1171): only the tiles that changed are uploaded.
+        if (scene.atlas?.tick(scene.animationMs) === true && scene.internals !== null) {
+          scene.atlas.upload(scene.gl, scene.internals.atlasTexture);
+        }
         const pose = read(current.camera);
         const drawn = drawFrame(scene, structure, pose, read(current.picked ?? null), {
           grid: current.grid,

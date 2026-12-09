@@ -446,9 +446,10 @@ export default function TryItView(props: TryItViewProps) {
   useEffect(() => {
     if (area === null) return;
     // B1172's grower reads Minecraft's block states before a tree is placed, through the ref so
-    // the latest loader is used (at merge: `treeGrowerFor(area, { beforePlace: (ids) =>
-    // loadVanillaStatesRef.current(ids) })`).
-    area.source.setTreeGrower(treeGrowerFor(area));
+    // the latest loader is used.
+    area.source.setTreeGrower(
+      treeGrowerFor(area, { beforePlace: (ids) => loadVanillaStatesRef.current(ids) }),
+    );
     return followTravel(area, {
       land: () => {
         const g = generatedRef.current;
@@ -1194,6 +1195,14 @@ export default function TryItView(props: TryItViewProps) {
     picture: props.picture,
     revision,
   };
+  /** A slot's picture in the item screens (B1174): vanilla block, vanilla item or the project's. */
+  const slotIcon = (id: string): ReactNode =>
+    area === null || folders === null ? null : (
+      <ThingIcon
+        thing={slotThing(area.files, folders, id, area.source.itemName(id), vanillaBlockSet)}
+        {...pictureProps}
+      />
+    );
 
   const screenOpen = area?.source.screen ?? null;
   const closeScreen = (): void => {
@@ -1523,20 +1532,7 @@ export default function TryItView(props: TryItViewProps) {
                   rerender();
                 }}
                 nameOf={(id) => area?.source.itemName(id) ?? id}
-                iconOf={(id) =>
-                  area === null || folders === null ? null : (
-                    <ThingIcon
-                      thing={slotThing(
-                        area.files,
-                        folders,
-                        id,
-                        area.source.itemName(id),
-                        vanillaBlockSet,
-                      )}
-                      {...pictureProps}
-                    />
-                  )
-                }
+                iconOf={slotIcon}
               />
             )}
             {area?.redstone.openChest != null && (
@@ -1573,6 +1569,7 @@ export default function TryItView(props: TryItViewProps) {
                 })()}
                 heldSlot={selected}
                 chat={chat}
+                iconOf={slotIcon}
                 onCloseChat={() => setChat(null)}
                 onChanged={rerender}
                 onFocusBack={() => wrapperRef.current?.focus({ preventScroll: true })}

@@ -10,6 +10,7 @@
 
 import { type BlockPos, signSideFor } from '@msm/sim';
 import { Clock, MessageSquare } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Button } from '../../components/ui/Button';
 import type { TryItArea } from '../session-source';
 import { BagScreen } from './BagScreen';
@@ -28,6 +29,8 @@ export interface Blocks2OverlayProps {
   /** The hotbar slot chosen (a bag's own slot is locked while it is open). */
   readonly heldSlot: number;
   readonly chat: ChatState;
+  /** A slot's picture in the bag screen (B1174); absent: names only. */
+  readonly iconOf?: ((item: string) => ReactNode) | undefined;
   onCloseChat(): void;
   /** Something changed that the view shows. */
   onChanged(): void;
@@ -88,6 +91,7 @@ export function Blocks2Overlay(props: Blocks2OverlayProps) {
             props.onChanged();
           }}
           nameOf={(id) => area.source.itemName(id)}
+          iconOf={props.iconOf}
           onClose={() => {
             area.source.closeBag();
             done();

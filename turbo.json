@@ -29,7 +29,13 @@
         "$TURBO_ROOT$/fixtures/vehicle-physics/**",
         "$TURBO_ROOT$/fixtures/sample-*/**",
         "$TURBO_ROOT$/packages/plugins/*/src/**",
-        "$TURBO_ROOT$/packages/targets/*/src/**"
+        "$TURBO_ROOT$/packages/plugins/scripting/api/**",
+        "$TURBO_ROOT$/packages/targets/*/src/**",
+        "$TURBO_ROOT$/packages/targets/*/vendor/**",
+        "$TURBO_ROOT$/docs/reference/spikes/b600/results/**",
+        "$TURBO_ROOT$/docs/reference/spikes/b1156/results/**",
+        "$TURBO_ROOT$/examples/**",
+        "$TURBO_ROOT$/vendor/mcmeta/**"
       ],
       "outputs": []
     },

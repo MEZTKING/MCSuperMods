@@ -196,6 +196,8 @@ export interface LightSource {
   readonly light: LightEngine;
   /** The area's time of day, 0 to 23999. */
   timeOfDay(): number;
+  /** True while the area's clock is paused: animated pictures stop with it (ADR 0147 D11). */
+  paused?(): boolean;
 }
 
 /**
@@ -207,7 +209,11 @@ export function lightSourceFor(grid: TryItGrid): LightSource | null {
   const area = useTryItStore.getState().area;
   if (area === null || (area.source.world as unknown) !== grid) return null;
   const source = area.source;
-  return { light: source.light, timeOfDay: () => source.traders.timeOfDay };
+  return {
+    light: source.light,
+    timeOfDay: () => source.traders.timeOfDay,
+    paused: () => area.clock.paused,
+  };
 }
 
 /** The light at the player's feet, for the side panel's line. */
