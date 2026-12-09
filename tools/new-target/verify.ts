@@ -132,6 +132,8 @@ export const FACT_CLASSES: Readonly<Record<string, 'D' | 'D+H' | 'U' | 'H' | 'M'
   // The B900 spike's redstone facts, measured on a server; the parts' blocks and properties are
   // tied to the vendored block list by `packages/targets/all/test/redstone.test.ts` (B901).
   redstone: 'H',
+  // ADR 0145 A3: how `place template` behaves, measured on the game (the forceload, the turns).
+  placeTemplate: 'H',
   'scoreboard.collisionRules': 'D',
   'scoreboard.criteria': 'H',
   'scoreboard.customStatCriteria': 'H',
