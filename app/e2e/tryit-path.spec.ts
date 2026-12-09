@@ -417,8 +417,8 @@ test('Try it: place, break, open a door, spawn, hit, keep the area through edits
   await expect(window.getByTestId('tryit-card')).toBeHidden();
 
   // 9. "Clear the area" leaves nothing. -----------------------------------------------------------
-  // Back in Try it the look starts level again; look down at the block.
-  await press(canvas, 'ArrowDown', 'ArrowDown', 'ArrowDown');
+  // Back in Try it the look is as it was before the Studios (ADR 0147 D14, B1174): still on the
+  // block.
   await expect(state).toHaveAttribute('data-pointed', BLOCK_ID);
   await press(canvas, 'Digit4', 'KeyC');
   await expect(state).toHaveAttribute('data-entities', '1');
