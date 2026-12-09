@@ -5,9 +5,18 @@
  *   subtitles show one. A project sound (an event key of the project's `sounds.json`) also plays:
  *   its first `.ogg` file is read from the lowered files or the project's assets and played
  *   through the Web Audio API ({@link webAudioOut}; the page's Content Security Policy allows no
- *   `data:` media, and decoding bytes needs none). Minecraft's own sounds are never played: they
- *   are not in the client jar and never bundled (ADR 0011), so they stay a caption (L13).
- *   Volume falls off with distance as the game's does, over 16 blocks times the volume.
+ *   `data:` media, and decoding bytes needs none); its volume falls off with distance as the
+ *   game's does, over 16 blocks times the volume.
+ * - **Minecraft's sounds** (ADR 0147 D8, B1164). Once the view hands in a reader of the user's
+ *   own asset store ({@link TryItEffects.setVanillaSounds}, `audio/vanilla-sounds.ts`), a
+ *   Minecraft sound event is resolved through vanilla's `sounds.json` (`audio/resolve.ts`), one
+ *   file picked by weight, read from the store when it plays and played flat (ADR 0121 D2: no
+ *   distance fall-off, only silence beyond the sound's range). Nothing is kept, written or
+ *   bundled (ADR 0011). `minecraft:intentionally_empty` and an event this version does not have
+ *   are silent. Without the Minecraft folder it stays a caption that says so; without a reader at
+ *   all (before B1164's panel connects) the caption says it plays only in the game (L13).
+ * - **At most {@link MAX_SOUNDS_PER_TICK} sounds play in one tick**; the rest are captions only.
+ *   **Sounds** off ({@link TryItEffects.setMuted}) keeps the captions and plays nothing.
  * - **Chips** (D6) are short words about the player or a mob ("Glowing for 3 seconds"). Each
  *   stays as long as its words say, else {@link CHIP_TICKS} ticks.
  * - **Portal hums.** A portal block near the player plays its ambient sound about once in
@@ -30,7 +39,8 @@ import {
   type Vec3,
 } from '@msm/sim';
 import { type SoundOut, webAudioOut } from '../audio/player';
-import { resolveSoundEvent, splitSoundId } from '../audio/resolve';
+import { pickEntry, resolveSoundEvent, splitSoundId } from '../audio/resolve';
+import { type VanillaSoundReader, vanillaSoundKey } from '../audio/vanilla-sounds';
 import { AMBIENT_RANGE, type Random, seededRandom } from './ambient';
 
 export { type SoundOut, webAudioOut };
@@ -50,6 +60,41 @@ export const SOUND_RANGE = 16;
 
 /** The words under the sounds list for Minecraft's own sounds (ADR 0085 L13). */
 export const VANILLA_SOUND_NOTE = 'Minecraft sound: it plays only in the game.';
+/** Why a Minecraft sound is a caption only: the Minecraft folder is not set up (B1164). */
+export const NO_FOLDER_SOUND_NOTE = 'set up the Minecraft folder to hear it';
+/** Why a sound is a caption only: the **Sounds** switch is off (B1164). */
+export const SOUNDS_OFF_NOTE = 'sounds are off';
+/** The most sounds played in one tick (ADR 0147 D8); the rest are captions only. */
+export const MAX_SOUNDS_PER_TICK = 8;
+/** The event the game leaves silent on purpose. */
+export const SILENT_SOUND = 'minecraft:intentionally_empty';
+
+/** What a Minecraft block or mob sound says, in plain words: `Stone: placed`. */
+const ACTION_WORDS: Readonly<Record<string, string>> = {
+  place: 'placed',
+  break: 'broken',
+  step: 'footsteps',
+  fall: 'landing',
+  hit: 'hit',
+  open: 'opens',
+  close: 'closes',
+  click: 'clicks',
+  click_on: 'clicks on',
+  click_off: 'clicks off',
+  ambient: 'calls',
+  hurt: 'hurt',
+  death: 'dies',
+};
+
+/** A Minecraft sound event in plain words (`minecraft:block.stone.place` is `Stone: placed`). */
+export function vanillaCaption(id: string): string {
+  const path = id.slice(id.indexOf(':') + 1).split('.');
+  if (path.length < 3) return soundName(id);
+  const action = path.at(-1) as string;
+  const what = path.slice(1, -1).join(' ').replaceAll('_', ' ');
+  const words = ACTION_WORDS[action] ?? action.replaceAll('_', ' ');
+  return `${what.charAt(0).toUpperCase()}${what.slice(1)}: ${words}`;
+}
 
 /** How long a chip stays: the seconds its words name, else {@link CHIP_TICKS}. */
 export function chipTicks(text: string): number {
@@ -165,6 +210,8 @@ export interface TryItEffectsOptions {
   readProjectAsset?: ReadProjectAsset;
   /** Plays project sounds; `null` shows captions only. */
   audio?: SoundOut | null;
+  /** Picks a Minecraft sound's file by weight; seeded by default. */
+  random?: () => number;
 }
 
 /** The chips and captions of one test area; see the module comment. */
@@ -178,10 +225,45 @@ export class TryItEffects {
   /** `sounds.json` read from the project's assets, by namespace (when the files lack it). */
   private readonly soundsRead = new Map<string, Json | null>();
   private readonly soundsPending = new Map<string, Promise<Json | null>>();
+  /** Reads Minecraft's sounds from the user's asset store (B1164); `null` until handed in. */
+  private vanilla: VanillaSoundReader | null = null;
+  private muted = false;
+  private readonly random: () => number;
+  /** The tick the sounds were counted in, and how many played in it. */
+  private playedTick = Number.NaN;
+  private playedCount = 0;
 
   constructor(options: TryItEffectsOptions) {
     this.options = options;
     this.files = options.files;
+    this.random = options.random ?? seededRandom(0x50d5);
+  }
+
+  /** Hands in the reader of Minecraft's own sounds (B1164), or takes it away with `null`. */
+  setVanillaSounds(reader: VanillaSoundReader | null): void {
+    this.vanilla = reader;
+  }
+
+  /** The **Sounds** switch: off keeps the captions and plays nothing. */
+  setMuted(muted: boolean): void {
+    this.muted = muted;
+  }
+
+  /** Whether the **Sounds** switch is off. */
+  get isMuted(): boolean {
+    return this.muted;
+  }
+
+  /** Takes one of this tick's {@link MAX_SOUNDS_PER_TICK} sounds; false when they are used up. */
+  private takeSlot(): boolean {
+    const now = this.options.now();
+    if (now !== this.playedTick) {
+      this.playedTick = now;
+      this.playedCount = 0;
+    }
+    if (this.playedCount >= MAX_SOUNDS_PER_TICK) return false;
+    this.playedCount += 1;
+    return true;
   }
 
   /** New lowered files: project sounds are looked up again. */
@@ -226,15 +308,20 @@ export class TryItEffects {
     this.revisionCount += 1;
   }
 
-  /** A `sound` effect: a caption, and the sound itself when it is the project's. */
+  /** A `sound` effect: a caption, and the sound itself when it can be played. */
   sound(effect: SimEffect): void {
     const id = effect.id.includes(':') ? effect.id : `minecraft:${effect.id}`;
+    if (id === SILENT_SOUND) return;
     const { namespace } = splitSoundId(id);
-    const volume = this.volumeAt(effect);
     if (namespace === 'minecraft') {
-      this.caption(id, false, VANILLA_SOUND_NOTE, effect.origin);
+      if (this.vanilla === null) {
+        this.caption(id, false, VANILLA_SOUND_NOTE, effect.origin);
+        return;
+      }
+      this.vanillaSound(this.vanilla, id, effect);
       return;
     }
+    const volume = this.volumeAt(effect);
     const known = this.soundsJson(namespace);
     if (known instanceof Promise) {
       // The first sound of a namespace waits for its `sounds.json`.
@@ -317,9 +404,10 @@ export class TryItEffects {
       this.caption(id, false, 'This sound is not in the project.', effect.origin);
       return;
     }
-    this.caption(id, true, undefined, effect.origin);
+    this.caption(id, !this.muted, this.muted ? SOUNDS_OFF_NOTE : undefined, effect.origin);
     const audio = this.options.audio;
-    if (audio === null || audio === undefined || volume <= 0) return;
+    if (audio === null || audio === undefined || volume <= 0 || this.muted) return;
+    if (!this.takeSlot()) return;
     const key = `${file.namespace}/${file.path}`;
     const lowered = this.files.get(`assets/${key}`);
     if (lowered instanceof Uint8Array) {
@@ -334,12 +422,63 @@ export class TryItEffects {
       .catch(() => {});
   }
 
+  /**
+   * A Minecraft sound with the reader handed in: silent beyond its range, a caption, and the
+   * sound itself through vanilla's `sounds.json` when the folder is set up, the switch is on and
+   * this tick has a slot left (decided now, before the reads, so the limit is the tick's own).
+   */
+  private vanillaSound(reader: VanillaSoundReader, id: string, effect: SimEffect): void {
+    const volume = effect.volume ?? 1;
+    if (!this.audible(effect)) return;
+    const audio = this.options.audio;
+    const play =
+      !this.muted && audio !== null && audio !== undefined && volume > 0 && this.takeSlot();
+    void reader
+      .soundsJson()
+      .then(async (json) => {
+        if (json === null) {
+          this.caption(id, false, NO_FOLDER_SOUND_NOTE, effect.origin);
+          return;
+        }
+        const resolved = resolveSoundEvent(id, {}, json);
+        // An event this version does not have is silent (A2).
+        if (resolved.entries.length === 0) return;
+        this.caption(id, !this.muted, this.muted ? SOUNDS_OFF_NOTE : undefined, effect.origin);
+        if (!play || audio === null || audio === undefined) return;
+        const picked = pickEntry(resolved, this.random);
+        const key = picked === null ? null : vanillaSoundKey(picked.entry.name);
+        if (picked === null || key === null) return;
+        const bytes = await reader.file(key);
+        if (bytes === null || bytes.length === 0) return;
+        audio.play(
+          key,
+          bytes,
+          Math.min(1, Math.max(0, volume * picked.entry.volume)),
+          (effect.pitch ?? 1) * picked.entry.pitch,
+        );
+      })
+      .catch(() => {});
+  }
+
+  /** Whether a sound reaches the player: within 16 blocks times its volume, or placeless. */
+  private audible(effect: SimEffect): boolean {
+    if (effect.position === undefined) return true;
+    const ear = this.options.listener();
+    const distance = Math.hypot(
+      effect.position.x - ear.x,
+      effect.position.y - ear.y,
+      effect.position.z - ear.z,
+    );
+    return distance <= SOUND_RANGE * Math.max(1, effect.volume ?? 1);
+  }
+
   private caption(id: string, played: boolean, note?: string, origin?: SimOrigin): void {
     const until = this.options.now() + CAPTION_TICKS;
     this.captionList = this.captionList.filter((caption) => caption.id !== id);
+    const minecraft = splitSoundId(id).namespace === 'minecraft';
     this.captionList.push({
       id,
-      text: soundName(id),
+      text: minecraft && this.vanilla !== null ? vanillaCaption(id) : soundName(id),
       played,
       until,
       ...(note === undefined ? {} : { note }),
