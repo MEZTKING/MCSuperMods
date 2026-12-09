@@ -19792,3 +19792,15 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - Wave F1: B1185 (facts, plugin API 1.48.0, the seams, `frameHangs` with 0 exceptions over both sweeps). No new question for the user.
+## 2026-12-09 — executor — b1191 two parity GameTests that failed on the release run of 1.5.30
+
+**What**
+- B1191: `SampleBuildingsParityTest` failed on CI (`keep` and `regions`: "the land is not loaded after 6001 ticks"; `over_land_not_loaded`: "not done after 2401 ticks", every count reset). Cause, measured: the GameTest server does not wait between ticks (`GameTestServer.waitUntilNextTick` only runs the ready tasks), so a tick lasts only as long as the server thread's own work, while the land is made, lit and its entities loaded on other threads in time of its own. Every wait counted in ticks was as short as the server thread was idle: the test's 6000 ticks were about 3 s with one test alone (reproduced locally: `keep` alone in a batch of its own failed with the same 15 chunks, still at `initialize_light`) and about 18 s with all thirteen on the four-core runner (about 3 ms a tick, about 4,000 chunks a test in the game's map, 9,600 in all); the lowering's own wait for a marker, 1200 ticks (a minute in a player's world), ran out in seconds while the over-land test's forceloaded land waited behind every other test's. Fix: `pace` keeps the server to the game's tick length (50 ms) while a building test runs, by running the server's pending tasks until the tick's time is up, as a dedicated server waits; the bounds now mean time (`LOAD_TICKS` 1200, a minute; `MAX_TICKS` 5000, inside the CI step's six minutes); the log gives each land's wait in ms and the chunks in the game's map.
+- B1191b: `RedstoneParityTest` `vib_distance` on CI (attempt 2): a sculk sensor active at power 10 at tick 67, after its cooldown. Cause: animals spawn by themselves on the cases' grass floor (a rabbit was in `things_lightning`'s place at its end on a local run, logged by the new check below); an animal moving about three blocks from a sensor sets it off. Fix: the driver sets `gamerule spawn_mobs false` with the other rules, and logs any living thing in a case's place at its end.
+- Runs: sample buildings green three times on 26.3 (15.6 s, 15.7 s, and 29.5 s with three busy loops on the four cores) and once on 26.4 (17.6 s), 13 of 13 each; redstone parity green three times on 26.3 (159 of 159 and 4 of 4, 1.6 to 1.7 min, no living thing logged) and once on 26.4; the plain engine-mod build green.
+
+**Decisions**
+- Ticks of the game's length rather than a longer bound: the lowering's 1200-tick wait is part of what the test checks, and it means a minute only at 50 ms a tick. Tried and dropped: tickets on each land chunk only (the functions need their land ticking, and the land was not the slow part) and a batch a test (`keep` alone still failed, its 6000 ticks being about 3 s).
+
+**Next**
+- ADR 0145's close could note B1191 beside F2 (owner: docs).

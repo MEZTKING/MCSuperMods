@@ -28,6 +28,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
@@ -64,6 +65,9 @@ import net.minecraft.world.phys.AABB;
  * {@link #overLandNotLoaded}, {@code keep}'s turns); a step finds its marker however long the game takes to load the
  * entities of the chunk it was summoned into (F2: {@link #overLandNotLoaded}); and the last step lets go of no chunk
  * that was forceloaded before the function ran (F5: {@link #chunksForcedBefore}).
+ *
+ * <p>B1191: while a test runs, the server keeps the game's own tick length ({@link #pace}), so every wait counted in
+ * ticks, the test's and the lowering's, lasts as long as it does in a world a player plays.
  */
 public class SampleBuildingsParityTest {
     private static final String ARENA = "msm_parity_tests:arena";
@@ -72,11 +76,14 @@ public class SampleBuildingsParityTest {
     static final int FAR_UNLOADED = 60_000;
     static final int STEP = 128;
     static final int Y = 250;
-    static final int MAX_TICKS = 12_000;
+    /** The longest a test can take: the land loaded, the building built, the land loaded again to read it, and more. */
+    static final int MAX_TICKS = 5_000;
     /** More than the lowering's 1200 ticks of waiting for a marker to be seen, and the parts after it. */
     static final int MARKER_TICKS = 2_400;
-    /** The GameTest server runs ticks as fast as it can while the land is made on other threads. */
-    static final int LOAD_TICKS = 6_000;
+    /** A minute of ticks the game's length ({@link #pace}): as long as the lowering waits for its marker to be seen. */
+    static final int LOAD_TICKS = 1_200;
+    /** A tick of a server that keeps time, a dedicated server's or a player's world's: 50 ms. */
+    static final long TICK_NANOS = 50_000_000L;
 
     /** One run of a building's function: where its box lands from the spot and what it holds. */
     record Turn(String function, int[] from, int[] size, String[] palette, short[] cells, List<Held> blockEntities,
@@ -214,9 +221,39 @@ public class SampleBuildingsParityTest {
         boolean run();
     }
 
+    private static int pacedTick = -1;
+    private static long pacedAt;
+
+    /**
+     * Keeps the GameTest server to the game's tick length while a building test runs (B1191): once a tick, the server
+     * runs its pending tasks (chunks made full, entities loaded) until {@value #TICK_NANOS} ns have gone by since the
+     * tick before, as a dedicated server waits for its next tick. The GameTest server does not wait (its
+     * {@code waitUntilNextTick} only runs the tasks that are ready), so a tick lasted only as long as the server thread's
+     * own work, while the land is made, lit and its entities loaded on other threads in time of their own. Every wait
+     * counted in ticks was then as short as the server thread was idle: the test's wait for its land, 6000 ticks, came
+     * to about 3 s with one test running alone and about 18 s with all thirteen on a four-core runner (where keep's and
+     * regions' land, about 4,000 chunks a test of the land and the chunks around it, came after it: chunks still at
+     * {@code initialize_light} when it ran out), and the lowering's own wait for a marker to be seen, 1200 ticks, a
+     * minute in a player's world, gave up within seconds while the forceloaded land of {@link #overLandNotLoaded}
+     * waited behind every other test's land (its markers left, every count reset).
+     */
+    static void pace(MinecraftServer server) {
+        if (server.getTickCount() == pacedTick) {
+            return;
+        }
+        pacedTick = server.getTickCount();
+        long due = pacedAt + TICK_NANOS;
+        if (System.nanoTime() < due) {
+            server.managedBlock(() -> System.nanoTime() >= due);
+        }
+        pacedAt = System.nanoTime();
+    }
+
     static void steps(GameTestHelper helper, List<Step> steps) {
         int[] at = {0};
+        MinecraftServer server = helper.getLevel().getServer();
         helper.onEachTick(() -> {
+            pace(server);
             if (at[0] < steps.size() && steps.get(at[0]).run()) {
                 at[0]++;
             }
@@ -316,7 +353,8 @@ public class SampleBuildingsParityTest {
         }
         if (!missing.isEmpty()) {
             return missing.size() + " of " + land(r).size() + " chunks, such as " + missing.subList(0, Math.min(6, missing.size()))
-                    + " for the spot " + new ChunkPos(r.spot().getX() >> 4, r.spot().getZ() >> 4) + " radius " + radius(r);
+                    + " for the spot " + new ChunkPos(r.spot().getX() >> 4, r.spot().getZ() >> 4) + " radius " + radius(r) + "; "
+                    + level.getChunkSource().chunkMap.size() + " chunks in the game's map";
         }
         for (long chunk : r.chunks()) {
             if (!level.areEntitiesLoaded(chunk) || !level.isPositionEntityTicking(
@@ -370,8 +408,14 @@ public class SampleBuildingsParityTest {
                 level.setChunkForced(p.x(), p.z(), false);
             }
         };
+        long[] loadingSince = {0};
+        long[] loadedMs = {0};
+        int[] mapSize = {0};
         Step load = () -> {
             loading[0]++;
+            if (loadingSince[0] == 0) {
+                loadingSince[0] = System.nanoTime();
+            }
             for (Run r : runs) {
                 String missing = notReady(level, r);
                 if (missing != null) {
@@ -380,6 +424,8 @@ public class SampleBuildingsParityTest {
                     return false;
                 }
             }
+            loadedMs[0] = (System.nanoTime() - loadingSince[0]) / 1_000_000;
+            mapSize[0] = level.getChunkSource().chunkMap.size();
             return true;
         };
         List<Step> steps = new ArrayList<>();
@@ -470,8 +516,9 @@ public class SampleBuildingsParityTest {
             } finally {
                 letGo.run();
             }
-            System.out.println("[sample_buildings] " + label + ": " + (loadFirst ? "land loaded first in " + loading[0] + " ticks, " : "over land not loaded, ")
-                    + "built in " + waited[0] + " ticks" + (loadFirst ? "" : ", read back after " + loading[0] + " ticks of loading")
+            System.out.println("[sample_buildings] " + label + ": " + (loadFirst ? "land loaded first in " + loading[0] + " ticks (" + loadedMs[0] + " ms, " + mapSize[0]
+                    + " chunks in the game's map), " : "over land not loaded, ") + "built in " + waited[0] + " ticks"
+                    + (loadFirst ? "" : ", read back after " + loading[0] + " ticks (" + loadedMs[0] + " ms) of loading")
                     + (forced.isEmpty() ? "" : ", " + forced.size() + " chunks forceloaded before kept"));
             helper.assertTrue(found.isEmpty(), label + ": " + String.join("; ", found.subList(0, Math.min(25, found.size())))
                     + (found.size() > 25 ? "; and " + (found.size() - 25) + " more" : ""));
