@@ -32,7 +32,7 @@ import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Behaviour parity over {@code fixtures/sample-rules-paper} (ADR 0144 D11; plan {@code docs/PLAN-rules-on-paper.md}
+ * Behaviour parity over {@code fixtures/sample-rules-paper} (ADR 0144 D11,
  * B1105): the rule books that run on a Paper server, played on the real Fabric server by stand-in players. Vanilla and
  * Fabric API only (ADR 0033 D5).
  *
