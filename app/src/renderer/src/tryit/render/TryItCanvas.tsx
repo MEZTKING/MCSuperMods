@@ -30,15 +30,19 @@
  *   hidden from deepslate as portals are), and the sky is MSM's own colour or, when the view
  *   chooses one, a project dimension type's sky colour (`sky.ts`).
  *
- * - B1160's seams, stubs until their briefs: the rebuilt chunks go through `light.ts`'s
- *   `lightPass` (B1163), the atlas is wrapped in `atlas.ts`'s `TryItAtlas` and ticked each frame
- *   (B1171), and `players.ts` and `held.ts` draw after the mobs (B1173).
+ * - Light (ADR 0147 D7, B1163): `light.ts`'s `LightDrawing` hooks the chunk builder so each
+ *   block's mesh is lit (smooth vertex colours) before its chunk is uploaded, and each frame
+ *   marks for a rebuild only the chunks a light change reaches; with **Light** on the sky
+ *   darkens towards night by the area's clock (`sky.ts`).
+ * - B1160's seams, stubs until their briefs: the atlas is wrapped in `atlas.ts`'s `TryItAtlas`
+ *   and ticked each frame (B1171), and `players.ts` and `held.ts` draw after the mobs (B1173).
  *
  * This module is the lazy chunk: `TryItScene` imports it with `lazy()` after checking WebGL.
  */
 
 import type { JsonObject } from '@msm/plugin-api';
 import type { SimFiles } from '@msm/sim';
+import { Identifier } from 'deepslate/core';
 import { Vector } from 'deepslate/math';
 import { type BlockFlags, Mesh, Quad, type Resources, StructureRenderer } from 'deepslate/render';
 import { mat4 } from 'gl-matrix';
@@ -59,7 +63,7 @@ import {
   viewMatrixFor,
 } from './camera';
 import { drawHeld } from './held';
-import { lightPass } from './light';
+import { LightDrawing, type LightSource, lightSourceFor } from './light';
 import { type MobField, type MobFrameStats, MobPass } from './mobs';
 import { type ParticleField, ParticlePass, QuadBatch } from './particles';
 import { type AfterMobsPass, drawPlayers } from './players';
@@ -71,7 +75,7 @@ import {
   withoutPortals,
 } from './portal';
 import { prepareTryItResources, type TryItResources } from './resources';
-import { PREVIEW_SKY } from './sky';
+import { PREVIEW_SKY, skyAt, skyLightOf } from './sky';
 import { TRYIT_CHUNK_SIZE, type TryItGrid, WorldStructure } from './world-structure';
 
 export type { CameraPose, PickedOutline } from './camera';
@@ -101,6 +105,12 @@ export interface TryItFrameStats {
   signals?: number;
   /** Project fluid blocks drawn (B483). */
   fluids: number;
+  /** Chunks lit again this frame because their light changed (B1163; every chunk when `lightAll`). */
+  lightChunks?: number;
+  /** Whether every chunk was lit again this frame (a new look, sky, grid or the switch). */
+  lightAll?: boolean;
+  /** Time spent lighting chunks again this frame, in milliseconds. */
+  lightMs?: number;
 }
 
 /** What the resources found, for notes beside the view. */
@@ -173,6 +183,11 @@ export interface TryItCanvasProps {
   smaller?: boolean;
   /** **Light** in the side panel (ADR 0147 D7, B1163); default on. */
   light?: boolean;
+  /**
+   * The area's light and clock. Absent: the store's area when `grid` is its world
+   * (`lightSourceFor`); `null`: none, today's look.
+   */
+  lightSource?: PerFrame<LightSource | null>;
   /**
    * The most device pixels per CSS pixel the picture is drawn at (ADR 0128 D3: the showcase's
    * clips pass 2). Absent: the screen's own `devicePixelRatio`, however high.
@@ -252,8 +267,18 @@ export function resetGlForDeepslate(gl: WebGLRenderingContext): void {
   for (let i = 0; i < Math.min(attributes, 16); i += 1) gl.disableVertexAttribArray(i);
 }
 
-/** The floor: a tinted quad over the area's width and depth with a line on every block edge. */
-export function floorMesh(sizeX: number, sizeZ: number): Mesh {
+/**
+ * The floor: a tinted quad over the area's width and depth with a line on every block edge;
+ * `shade` darkens it (night with **Light** on, B1163).
+ */
+export function floorMesh(sizeX: number, sizeZ: number, shade = 1): Mesh {
+  const tint = (c: readonly [number, number, number]): [number, number, number] => [
+    c[0] * shade,
+    c[1] * shade,
+    c[2] * shade,
+  ];
+  const line = tint(FLOOR_LINE);
+  const major = tint(FLOOR_LINE_MAJOR);
   const mesh = new Mesh();
   mesh.quads.push(
     Quad.fromPoints(
@@ -261,15 +286,16 @@ export function floorMesh(sizeX: number, sizeZ: number): Mesh {
       new Vector(0, 0, sizeZ),
       new Vector(sizeX, 0, sizeZ),
       new Vector(sizeX, 0, 0),
-    ).setColor(FLOOR),
+    ).setColor(tint(FLOOR)),
   );
   const y = LINE_LIFT;
   for (let x = 1; x < sizeX; x += 1) {
-    mesh.addLine(x, y, 0, x, y, sizeZ, x % TRYIT_CHUNK_SIZE === 0 ? FLOOR_LINE_MAJOR : FLOOR_LINE);
+    mesh.addLine(x, y, 0, x, y, sizeZ, x % TRYIT_CHUNK_SIZE === 0 ? major : line);
   }
   for (let z = 1; z < sizeZ; z += 1) {
-    mesh.addLine(0, y, z, sizeX, y, z, z % TRYIT_CHUNK_SIZE === 0 ? FLOOR_LINE_MAJOR : FLOOR_LINE);
+    mesh.addLine(0, y, z, sizeX, y, z, z % TRYIT_CHUNK_SIZE === 0 ? major : line);
   }
+  // The edge keeps its colour: it marks the area by night too.
   mesh.addLine(0, y, 0, sizeX, y, 0, FLOOR_EDGE);
   mesh.addLine(0, y, sizeZ, sizeX, y, sizeZ, FLOOR_EDGE);
   mesh.addLine(0, y, 0, 0, y, sizeZ, FLOOR_EDGE);
@@ -330,7 +356,10 @@ type DrawOptions = { pos?: boolean; color?: boolean; texture?: boolean; normal?:
  * reads the atlas texture.
  */
 interface RendererInternals {
-  chunkBuilder: { getChunk(pos: [number, number, number]): { mesh: Mesh; transparentMesh: Mesh } };
+  chunkBuilder: {
+    getChunk(pos: [number, number, number]): { mesh: Mesh; transparentMesh: Mesh };
+    finishChunkMesh?(mesh: Mesh, pos: number[]): void;
+  };
   shaderProgram: WebGLProgram;
   gridShaderProgram: WebGLProgram;
   atlasTexture: WebGLTexture;
@@ -384,6 +413,8 @@ interface Scene {
   animationMs: number;
   /** The blocks' atlas (B1160's seam, B1171). */
   atlas: TryItAtlas | null;
+  /** Light on the chunk meshes (B1163); made with the renderer. */
+  light: LightDrawing | null;
 }
 
 function createScene(): Scene | null {
@@ -415,6 +446,7 @@ function createScene(): Scene | null {
     fluidIndex: new PortalIndex(),
     animationMs: 0,
     atlas: null,
+    light: null,
   };
 }
 
@@ -443,10 +475,10 @@ function uploadAtlas(scene: Scene, image: ImageData): void {
 }
 
 /**
- * Rebuilds the chunks the grid changed since the last frame, then lights them (B1160's seam);
- * returns the time it took.
+ * Rebuilds the chunks the grid or the light changed since the last frame (each block's mesh lit
+ * by the chunk builder's hook, B1163); returns the time it took.
  */
-function rebuildDirty(scene: Scene, structure: WorldStructure, light: boolean): number {
+function rebuildDirty(scene: Scene, structure: WorldStructure): number {
   if (scene.renderer === null || !structure.hasDirty) return 0;
   const started = performance.now();
   const dirty = structure.takeDirty();
@@ -455,28 +487,26 @@ function rebuildDirty(scene: Scene, structure: WorldStructure, light: boolean): 
     const renderer = scene.renderer;
     structure.withScope(dirty.chunks, () => renderer.updateStructureBuffers(dirty.chunks));
   }
-  const builder = scene.internals?.chunkBuilder;
-  if (builder !== undefined) {
-    const meshes: Mesh[] = [];
-    for (const at of dirty.all ? allChunks(structure) : dirty.chunks) {
-      const chunk = builder.getChunk(at);
-      meshes.push(chunk.mesh, chunk.transparentMesh);
-    }
-    lightPass({ meshes, on: light });
-  }
   return performance.now() - started;
 }
 
-/** Every chunk of the area. */
-function allChunks(structure: WorldStructure): [number, number, number][] {
-  const [sizeX, sizeY, sizeZ] = structure.getSize();
-  const out: [number, number, number][] = [];
-  for (let cx = 0; cx * TRYIT_CHUNK_SIZE < sizeX; cx += 1) {
-    for (let cy = 0; cy * TRYIT_CHUNK_SIZE < sizeY; cy += 1) {
-      for (let cz = 0; cz * TRYIT_CHUNK_SIZE < sizeZ; cz += 1) out.push([cx, cy, cz]);
+/**
+ * Makes the scene's light drawing and hooks it into the renderer's chunk builder (B1163); a
+ * deepslate without the hook point draws unlit.
+ */
+function attachLight(scene: Scene): void {
+  const builder = scene.internals?.chunkBuilder;
+  if (builder?.finishChunkMesh === undefined) return;
+  const resources = scene.switcher.resources;
+  const light = new LightDrawing((id) => {
+    try {
+      return resources.getBlockFlags(Identifier.parse(id))?.opaque === true;
+    } catch {
+      return false;
     }
-  }
-  return out;
+  });
+  light.install(builder as { finishChunkMesh(mesh: Mesh, pos: number[]): void });
+  scene.light = light;
 }
 
 /** What Try it's own passes draw in a frame, besides the blocks. */
@@ -489,6 +519,8 @@ interface FrameExtras {
   isFluid: (id: string) => boolean;
   /** The sky colour, or `null` for MSM's own. */
   sky: readonly [number, number, number] | null;
+  /** How bright the floor is drawn (darker at night with **Light** on, B1163). */
+  floorShade: number;
   particles: ParticleField | null;
   mobs: MobField | null;
   vehicles: VehicleDrawSource | null;
@@ -688,9 +720,9 @@ function drawFrame(
     return { ...none, meshes: -1 };
   }
   const [sizeX, sizeY, sizeZ] = structure.getSize();
-  const floorSize = `${sizeX},${sizeZ}`;
+  const floorSize = `${sizeX},${sizeZ},${extras.floorShade}`;
   if (scene.floor === null || scene.floorSize !== floorSize) {
-    scene.floor = floorMesh(sizeX, sizeZ).rebuild(gl, LINE_DRAW);
+    scene.floor = floorMesh(sizeX, sizeZ, extras.floorShade).rebuild(gl, LINE_DRAW);
     scene.floorSize = floorSize;
   }
   internals.setShader(internals.gridShaderProgram);
@@ -789,6 +821,8 @@ export default function TryItCanvas(props: TryItCanvasProps) {
   const signalsRef = useRef<HTMLDivElement>(null);
   /** The fog over the view with the eye in a project fluid (B1011). */
   const fogRef = useRef<HTMLDivElement>(null);
+  /** The light's readout for tests (B1163): lit or not, and the last rebuild the light asked for. */
+  const lightStateRef = useRef<HTMLDivElement>(null);
   const signalLayerRef = useRef<SignalLayer | null>(null);
   const sceneRef = useRef<Scene | null>(null);
   const structureRef = useRef<WorldStructure | null>(null);
@@ -900,6 +934,7 @@ export default function TryItCanvas(props: TryItCanvasProps) {
               useInvisibleBlockBuffer: false,
             });
             scene.internals = internalsOf(scene.renderer);
+            attachLight(scene);
             current.takeDirty();
           } else {
             uploadAtlas(scene, prepared.resources.getTextureAtlas());
@@ -988,7 +1023,41 @@ export default function TryItCanvas(props: TryItCanvasProps) {
           canvas.height = pixelHeight;
         }
         scene.renderer.setViewport(0, 0, pixelWidth, pixelHeight);
-        const rebuildMs = rebuildDirty(scene, structure, current.light !== false);
+        // Light (B1163): what the light changed is lit again in place after the rebuild.
+        const rawSky = read(current.sky ?? null);
+        const lightSource =
+          current.lightSource === undefined
+            ? lightSourceFor(current.grid)
+            : read(current.lightSource);
+        const lit = current.light !== false && lightSource !== null;
+        const skyLight = skyLightOf(rawSky);
+        const followed = scene.light?.follow({
+          on: current.light !== false,
+          source: lightSource,
+          sky: skyLight,
+          structure,
+        });
+        const rebuildMs = rebuildDirty(scene, structure);
+        let lightChunks = 0;
+        let lightMs = 0;
+        const builder = scene.internals?.chunkBuilder;
+        if (followed !== undefined && builder !== undefined && scene.light !== null) {
+          if (followed.all || followed.chunks.length > 0) {
+            const started = performance.now();
+            lightChunks = scene.light.relight(scene.gl, builder, followed);
+            lightMs = performance.now() - started;
+          }
+        }
+        const lightState = lightStateRef.current;
+        if (lightState !== null && followed !== undefined) {
+          const litText = lit ? 'on' : 'off';
+          if (lightState.dataset.lit !== litText) lightState.dataset.lit = litText;
+          if (lightChunks > 0) {
+            lightState.dataset.chunks = followed.all ? 'all' : String(lightChunks);
+            lightState.dataset.lightMs = lightMs.toFixed(1);
+            lightState.dataset.builds = String(Number(lightState.dataset.builds ?? '0') + 1);
+          }
+        }
         scene.animationMs += elapsed;
         // Animated pictures (B1160's seam, B1171): the atlas says when it changed.
         if (scene.atlas?.tick(scene.animationMs) === true) uploadAtlas(scene, scene.atlas.image);
@@ -999,7 +1068,11 @@ export default function TryItCanvas(props: TryItCanvasProps) {
           isPortal: extrasRef.current.isPortal,
           fluidLooks: extrasRef.current.fluidLooks,
           isFluid: extrasRef.current.isFluid,
-          sky: read(current.sky ?? null),
+          sky:
+            lightSource !== null && lit && skyLight?.fixedTime !== true
+              ? skyAt(rawSky ?? SKY, lightSource.timeOfDay())
+              : rawSky,
+          floorShade: scene.light?.floorShade ?? 1,
           particles: current.particles ?? null,
           mobs: current.mobs ?? null,
           vehicles: current.vehicles ?? null,
@@ -1029,7 +1102,12 @@ export default function TryItCanvas(props: TryItCanvasProps) {
           if (labels.length === 0) signalLayerRef.current.clear();
           else signals = signalLayerRef.current.update(labels, scene.clip, width, height);
         }
-        current.onFrameDrawn?.({ ...drawn, rebuildMs, signals });
+        current.onFrameDrawn?.({
+          ...drawn,
+          rebuildMs,
+          signals,
+          ...(followed === undefined ? {} : { lightChunks, lightAll: followed.all, lightMs }),
+        });
       } catch (error) {
         if (frame !== null) cancelAnimationFrame(frame);
         frame = null;
@@ -1080,6 +1158,7 @@ export default function TryItCanvas(props: TryItCanvasProps) {
         className="pointer-events-none absolute inset-0"
         style={{ opacity: 0 }}
       />
+      <div ref={lightStateRef} hidden data-testid="tryit-light-state" data-lit="off" />
       <div
         ref={signalsRef}
         aria-hidden

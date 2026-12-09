@@ -6,7 +6,6 @@
 import type { Target } from '@msm/plugin-api';
 import { NO_STATE_FACTS, type PreviewFactsShape } from '@msm/sim';
 import { describe, expect, it, vi } from 'vitest';
-import { LightPanel } from '../../../src/renderer/src/tryit/panels/LightPanel';
 import { SoundsPanel } from '../../../src/renderer/src/tryit/panels/SoundsPanel';
 import { TravelBar } from '../../../src/renderer/src/tryit/panels/TravelBar';
 import { WornSlots } from '../../../src/renderer/src/tryit/panels/WornSlots';
@@ -97,7 +96,6 @@ describe('the view seams (B1160)', () => {
 
     const area = new TryItArea({ files: toSimFiles(demoOutputs()), target: TARGET });
     const props = { area, onChanged: () => {} };
-    expect(LightPanel(props)).toBeNull();
     expect(SoundsPanel(props)).toBeNull();
     expect(WornSlots(props)).toBeNull();
     expect(TravelBar(props)).toBeNull();
