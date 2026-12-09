@@ -4,112 +4,44 @@
  * reads the packed tables itself. The facts are an argument (the package's rule): the app loads
  * them lazily with `Target.loadPreviewFacts` and hands them to `LocalWorldSource.setStateFacts`.
  *
- * The shape below is `PreviewFacts` as the plan's B1158 gives it, written out here because that
- * brief adds it to `@msm/plugin-api` in the same wave; once it has merged, these types are
- * replaced by the import (structurally they are the same, so the target's answer fits either).
- *
- * The scaffold only adapts: {@link NO_STATE_FACTS} gives today's answers (nothing known, so the
- * catalogue keeps its own shapes), and nothing in the simulation acts on the facts yet; B1161
- * (shapes, surfaces, placing), B1162 (light) and B1164 (sounds) do.
+ * B1161 (ADR 0147 D2, A1, A5) fills the shapes' side: offset plants move by a hash of MSM's own
+ * over the game's sixteen steps (TL17: the game's formula cannot be seen from outside), and
+ * scaffolding holds only what stands on it, or a bottom piece what is above its floor.
+ * {@link NO_STATE_FACTS} gives the answers of a preview without facts (nothing measured).
  */
+import type {
+  BlockStateRows,
+  PlantOffsetFacts,
+  PreviewFacts,
+  SoundTypeFacts,
+  StateField,
+  SurfaceFacts,
+} from '@msm/plugin-api';
 import type { BlockPos, BlockState, Box, Face, Vec3 } from '../types.js';
 
-/** A box in pixels (sixteenths of a block) `[x1, y1, z1, x2, y2, z2]`. */
-export type ShapeBox = readonly [number, number, number, number, number, number];
+// The facts' types are plugin API 1.47.0's (B1158); the names stay exported here for the
+// package's callers.
+export type {
+  BlockStateRows,
+  BlockStateTable,
+  FuelFacts,
+  ItemCombatFacts,
+  LightFacts,
+  MobLifeFacts,
+  PlantOffsetFacts,
+  PreviewFacts,
+  ShapeBox,
+  SoundTypeFacts,
+  StateField,
+  SurfaceFacts,
+} from '@msm/plugin-api';
 
 /**
- * One field over a block's states: one value for all, or a table over only the properties it
- * depends on (by index into `properties`, the last fastest).
+ * The scaffold's name for plugin API 1.47.0's `PreviewFacts` (B1160), kept for its callers.
+ *
+ * @deprecated Use `PreviewFacts` from `@msm/plugin-api`.
  */
-export type StateField<T> = T | { readonly by: readonly number[]; readonly values: readonly T[] };
-
-/** The shape table and the rows of every block (`PreviewFacts.blockStates`). */
-export interface BlockStateTable {
-  /** Shapes, de-duplicated; index 0 is empty, 1 the full cube. */
-  readonly shapes: readonly (readonly ShapeBox[])[];
-  readonly blocks: Readonly<Record<string, BlockStateRows>>;
-}
-
-/** One block's fields over its states. */
-export interface BlockStateRows {
-  readonly properties: readonly (readonly [string, readonly string[]])[];
-  /** The default state's index (the last property fastest, as the game counts states). */
-  readonly defaultState: number;
-  readonly collision: StateField<number>;
-  readonly outline: StateField<number>;
-  readonly lightEmission: StateField<number>;
-  /** 0, 1 or 15; a state with `faceOcclusion` blocks by its face shapes instead. */
-  readonly lightBlock: StateField<number>;
-  /** Shape indices of the six faces (down, up, north, south, west, east). */
-  readonly faceOcclusion?: StateField<
-    readonly [number, number, number, number, number, number] | null
-  >;
-  /** Bits, low first: see {@link STATE_FLAG}. */
-  readonly flags: StateField<number>;
-  /** A sound type or set name; null for none. */
-  readonly soundType: StateField<string | null>;
-  readonly fluid?: StateField<string | null>;
-  /** Only scaffolding: its collision depends on who collides (A1). */
-  readonly collisionByEntity?: true;
-  readonly blockEntity?: true;
-}
-
-export interface SurfaceFacts {
-  readonly friction?: number;
-  readonly speedFactor?: number;
-  readonly jumpFactor?: number;
-}
-
-/** Offsets in blocks, in 16 steps an axis: x and z within plus or minus `xz`, y from `-y` to 0. */
-export interface PlantOffsetFacts {
-  readonly xz: number;
-  readonly y?: number;
-  readonly collision?: true;
-}
-
-export interface SoundTypeFacts {
-  readonly break?: string;
-  readonly step?: string;
-  readonly place?: string;
-  readonly hit?: string;
-  readonly fall?: string;
-  readonly volume: number;
-  readonly pitch: number;
-}
-
-export interface ItemCombatFacts {
-  readonly damage: number;
-  readonly attackSpeed: number;
-}
-
-export interface MobLifeFacts {
-  readonly hand: ItemCombatFacts;
-  readonly hurtTicks: number;
-  readonly removeAfterDeathTicks: number;
-  readonly cooldownFloor: number;
-  readonly items: Readonly<Record<string, ItemCombatFacts>>;
-}
-
-export interface FuelFacts {
-  readonly ticks: number;
-  readonly remainder?: string;
-}
-
-export interface LightFacts {
-  readonly max: number;
-  readonly skyFull: number;
-}
-
-/** Plugin API 1.47.0's `PreviewFacts` (B1158), as this package reads it. */
-export interface PreviewFactsShape {
-  readonly blockStates: BlockStateTable;
-  readonly surfaces: Readonly<Record<string, SurfaceFacts>>;
-  readonly offsets: Readonly<Record<string, PlantOffsetFacts>>;
-  readonly soundTypes: Readonly<Record<string, SoundTypeFacts>>;
-  readonly mobLife: MobLifeFacts;
-  readonly fuel: Readonly<Record<string, FuelFacts>>;
-  readonly light: LightFacts;
-}
+export type PreviewFactsShape = PreviewFacts;
 
 /** The bits of `BlockStateRows.flags`, low first. */
 export const STATE_FLAG = Object.freeze({
@@ -123,28 +55,50 @@ export const STATE_FLAG = Object.freeze({
   air: 128,
 });
 
-/** Who collides with a block whose collision depends on it (scaffolding, A1). */
+/**
+ * Who collides with a block whose collision depends on it (scaffolding, A1): `above` stands on
+ * its top, `sneakingAbove` is above its floor without standing on the top (sneaking down from
+ * it, or inside a bottom piece above its two-pixel floor), `belowOrInside` the rest.
+ */
 export type CollisionBy = 'above' | 'sneakingAbove' | 'belowOrInside';
 
 /** How a block is being replaced by a placing (A5). */
 export type ReplaceHow = 'plain' | 'clicked' | 'beside';
 
+/** The fluid a state holds (`BlockStateRows.fluid`): its id and amount, 1 to 8. */
+export interface FluidInState {
+  /** `minecraft:water`, `minecraft:flowing_water`, `minecraft:lava` or `minecraft:flowing_lava`. */
+  readonly id: string;
+  readonly amount: number;
+}
+
 const FACES: readonly Face[] = ['down', 'up', 'north', 'south', 'west', 'east'];
 
 /**
  * What Try it knows of a vanilla state. `undefined` (or `false` from {@link has}) means "not
- * measured": the caller keeps its own answer, as before the facts.
+ * measured": the caller keeps its own answer, as before the facts. The members B1161 added are
+ * optional, so a caller's own double of this interface needs none of them.
  */
 export interface VanillaStateFacts {
   /** The whole facts, for the members no method covers (mob life, fuel, light); absent in the stub. */
-  readonly facts: PreviewFactsShape | undefined;
+  readonly facts: PreviewFacts | undefined;
   /** Whether the block has a measured row. */
   has(blockId: string): boolean;
-  /** The collision boxes in blocks; `who` matters only for scaffolding. */
+  /**
+   * The collision boxes in blocks, unmoved for an offset plant; `who` matters only for
+   * scaffolding (A1), whose bottom piece holds what is above its floor.
+   */
   collision(state: BlockState, who?: CollisionBy): readonly Box[] | undefined;
+  /** The outline boxes in blocks, unmoved for an offset plant. */
   outline(state: BlockState): readonly Box[] | undefined;
-  /** An offset plant's offset at a position, in blocks (zero until B1161). */
+  /**
+   * An offset plant's offset at a position, in blocks: one of the game's sixteen steps on each
+   * axis, picked by MSM's own hash of x and z (TL17), the same every time for a position; zero
+   * for any other block.
+   */
   offset(state: BlockState, pos: BlockPos): Vec3;
+  /** Whether an offset plant's outline and collision move with it (B1158's `PlantOffsetFacts`). */
+  plantOffset?(blockId: string): PlantOffsetFacts | undefined;
   lightEmission(state: BlockState): number | undefined;
   lightBlock(state: BlockState): number | undefined;
   /** The face's occlusion shape, for a state that blocks light by shape. */
@@ -155,6 +109,8 @@ export interface VanillaStateFacts {
   /** Friction, speed and jump factor of the block (per block, A5); the game's 0.6, 1 and 1 by default. */
   surface(blockId: string): Required<SurfaceFacts>;
   replaceable(state: BlockState, how: ReplaceHow): boolean | undefined;
+  /** The fluid the state holds; `null` for none, `undefined` when not measured. */
+  fluid?(state: BlockState): FluidInState | null | undefined;
 }
 
 const ZERO: Vec3 = Object.freeze({ x: 0, y: 0, z: 0 });
@@ -171,6 +127,7 @@ export const NO_STATE_FACTS: VanillaStateFacts = Object.freeze({
   collision: () => undefined,
   outline: () => undefined,
   offset: () => ZERO,
+  plantOffset: () => undefined,
   lightEmission: () => undefined,
   lightBlock: () => undefined,
   faceOcclusion: () => undefined,
@@ -179,7 +136,47 @@ export const NO_STATE_FACTS: VanillaStateFacts = Object.freeze({
   sounds: () => undefined,
   surface: () => PLAIN_SURFACE,
   replaceable: () => undefined,
+  fluid: () => undefined,
 });
+
+/**
+ * MSM's own hash of a column (TL17): a 32-bit mix of x and z, the same on every call. Not the
+ * game's formula, which cannot be observed from outside (A1).
+ */
+export function columnHash(x: number, z: number): number {
+  let h = Math.imul(x | 0, 0x1b873593) ^ Math.imul(z | 0, 0x5bd1e995) ^ 0x9e3779b9;
+  h ^= h >>> 15;
+  h = Math.imul(h, 0x85ebca6b);
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35);
+  h ^= h >>> 16;
+  return h >>> 0;
+}
+
+/** The game's steps an axis for an offset plant (A1: sixteen, from the sweep's grid). */
+export const PLANT_OFFSET_STEPS = 16;
+
+/**
+ * An offset plant's offset at a column: x and z within plus or minus `xz` and y from `-y` to 0,
+ * each one of {@link PLANT_OFFSET_STEPS} even steps chosen by {@link columnHash}.
+ */
+export function plantOffsetAt(offset: PlantOffsetFacts, x: number, z: number): Vec3 {
+  const h = columnHash(x, z);
+  const last = PLANT_OFFSET_STEPS - 1;
+  const across = (step: number, low: number, high: number): number =>
+    low + ((high - low) * step) / last;
+  const y = offset.y ?? 0;
+  return Object.freeze({
+    x: across(h & last, -offset.xz, offset.xz),
+    y: y === 0 ? 0 : across((h >>> 8) & last, -y, 0),
+    z: across((h >>> 4) & last, -offset.xz, offset.xz),
+  });
+}
+
+/** A bottom scaffolding piece's floor, two pixels high (A1), in blocks. */
+export const SCAFFOLDING_FLOOR: readonly Box[] = Object.freeze([
+  Object.freeze([0, 0, 0, 1, 2 / 16, 1]) as unknown as Box,
+]);
 
 /**
  * The index of a state among its block's states (the last property fastest, as the game counts
@@ -219,7 +216,7 @@ export function fieldAt<T>(rows: BlockStateRows, field: StateField<T>, index: nu
 }
 
 /** The adapter over measured facts (ADR 0147 A18). */
-export function fromPreviewFacts(facts: PreviewFactsShape): VanillaStateFacts {
+export function fromPreviewFacts(facts: PreviewFacts): VanillaStateFacts {
   const table = facts.blockStates;
   const boxes = new Map<number, readonly Box[]>();
   const shape = (index: number): readonly Box[] => {
@@ -253,8 +250,13 @@ export function fromPreviewFacts(facts: PreviewFactsShape): VanillaStateFacts {
     has: (id: string) => table.blocks[id] !== undefined,
     collision(state: BlockState, who: CollisionBy = 'above') {
       const rows = table.blocks[state.name];
-      // Scaffolding holds only what stands on it (A1); B1161 adds the bottom piece's floor.
-      if (rows?.collisionByEntity === true && who !== 'above') return shape(0);
+      // Scaffolding holds what stands on it by its top, and a bottom piece what is above its
+      // floor by the floor; nothing else (A1).
+      if (rows?.collisionByEntity === true && who !== 'above') {
+        return who === 'sneakingAbove' && state.properties.bottom === 'true'
+          ? SCAFFOLDING_FLOOR
+          : shape(0);
+      }
       const index = read(state, (r) => r.collision);
       return index === undefined ? undefined : shape(index);
     },
@@ -262,7 +264,11 @@ export function fromPreviewFacts(facts: PreviewFactsShape): VanillaStateFacts {
       const index = read(state, (r) => r.outline);
       return index === undefined ? undefined : shape(index);
     },
-    offset: () => ZERO,
+    offset(state: BlockState, pos: BlockPos) {
+      const offset = facts.offsets[state.name];
+      return offset === undefined ? ZERO : plantOffsetAt(offset, pos.x, pos.z);
+    },
+    plantOffset: (id: string) => facts.offsets[id],
     lightEmission: (state: BlockState) => read(state, (r) => r.lightEmission),
     lightBlock: (state: BlockState) => read(state, (r) => r.lightBlock),
     faceOcclusion(state: BlockState, face: Face) {
@@ -285,5 +291,14 @@ export function fromPreviewFacts(facts: PreviewFactsShape): VanillaStateFacts {
             ? STATE_FLAG.replaceableBeside
             : STATE_FLAG.replaceable,
       ),
+    fluid(state: BlockState) {
+      if (table.blocks[state.name] === undefined) return undefined;
+      const value = read(state, (r) => r.fluid);
+      if (value === undefined || value === null) return null;
+      const hash = value.indexOf('#');
+      return hash < 0
+        ? { id: value, amount: 8 }
+        : { id: value.slice(0, hash), amount: Number(value.slice(hash + 1)) };
+    },
   });
 }

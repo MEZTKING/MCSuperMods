@@ -19387,3 +19387,26 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - The wiring brief (local-source host, vanilla screens, bags' held slot, vanilla recipes in session-source, the props in TryItView and Blocks2Overlay, `item.crafted` and the machine triggers marked as fired, seams.test.ts).
+## 2026-12-09 — executor — b1161 real shapes, surfaces and movement
+
+**What**
+- `@msm/sim` takes `PreviewFacts` from `@msm/plugin-api` 1.47.0 (`state-facts.ts` re-exports the types; `PreviewFactsShape` stays as a deprecated alias for B1160's callers). A vanilla block (or a prop) with measured facts collides and is outlined by the facts' shapes; project blocks keep their own shape; an area without facts keeps full cubes and B910's part shapes, which are now corrected to the B1158 sweep (wall levers 5 to 11 by 4 to 12 against the wall, piston heads' arm to 20 or 16 pixels when short, the hopper's hollow bowl for both shapes, hung bells as three boxes) and are named as the fallback for areas without facts.
+- `test/blocks/part-shapes.test.ts` reads the measured facts and compares by the half-pixel cells a shape fills (the game joins boxes its own way): wall lever, piston head short and long, hopper outline equal to its collision and hollow, redstone dust's points, hung bell, shelf's back, copper golem statue not a full cube; a new test keeps B910's own boxes for an area without facts and checks them against the sweep's cells. No test was loosened or removed.
+- The 39 offset plants are picked and outlined at their offset (`plantOffsetAt`, MSM's own column hash, 16 steps an axis, within the facts' range), and bamboo, pointed dripstone and the sulfur spike collide there; the offset moves an outline only where the facts mark it (`outline: true`).
+- Scaffolding collides by who meets it (`collisionByEntity`): its top while standing on it, nothing while sneaking through, the bottom piece's floor from above while inside it.
+- Placing replaces the clicked block when the facts say `replaceableClicked` (grass, one snow layer, fern) and the block beside when `replaceableBeside`; two snow layers stay.
+- Movement: friction, speed and jump factors from `surfaces` (ice 0.98, blue ice 0.989, slime 0.8, soul sand and honey speed 0.4, honey jump 0.5); sprinting by a double tap of forward (or `PlayerInput.sprint`), with the sprint jump's push; sneaking stops at an edge; swimming, sinking and rising in water and lava (water and lava from the facts' `fluid`, a waterlogged state, a project fluid's `behaves_like`). Every number is a named constant in `player/constants.ts`, marked as an approximation. Slime bouncing, honey wall sliding, powder snow with leather boots, cobwebs and berry bushes are said once in "What happened" as only in Minecraft.
+- `tryit/input.ts`: Try it's key list gains "W twice: Sprint" and says what Space and Shift do in water.
+- Measured: first paint 5,621,938 bytes before and after (135 files); the renderer +6,818 bytes (Try it's chunks +6,048, the sim worker +770); frame rate 640 by 360 under SwiftShader, Smaller picture off, the median of three interleaved runs with the range (load average 9 to 11), before then after: grid 25.0 (23.2 to 26.9) and 39.4 (23.5 to 42.2), Flat world 22.1 (22.0 to 24.6) and 33.0 (20.9 to 39.3), From my world (a vanilla 26.3 server world of seed 3141592, deleted after) 23.3 (20.5 to 29.2) and 22.5 (22.3 to 36.4) frames a second: every median at or above the bar of 20, before and after inside each other's spread (the change does not touch drawing).
+
+**Decisions**
+- The per-cell movement facts (surface, fluid, scaffolding, offset) ride on the catalogue's frozen box arrays through a `WeakMap` (`withMovement`, `movementOf`), so `BlockShapes` and `local-source.ts` (not this brief's) stay as they are.
+- B910's eyeballed shapes stay as the fallback for an area without facts (removing them broke redstone tests that run without facts), corrected to the sweep.
+- Scaffolding's bottom piece gives its floor from above to a player inside it, as the game does; A1's "below or inside: nothing" is read as the plain piece.
+- No sprint key: Try it's move action does not carry one yet (see Next).
+
+**Next**
+- B1160's `test/seams.test.ts` "keeps the facts without changing a shape" asserts the stub's unchanged stairs collision; with real facts the stairs collide as measured. Its owner changes the line `expect(s.catalogue.collision(stairs)).toEqual(before);` to expect the measured stairs shape, or drops it.
+- A sprint key: `sprint?: boolean` on the move action in `packages/sim/src/types.ts`, `sprint: action.sprint` in `local-source.ts`'s move case, then a held key in `tryit/input.ts` (not Ctrl, which `TryItView` passes on).
+- Drawing offset plants at their offset and the app's own selection outline: the renderer's files (`world-structure.ts`, `TryItCanvas.tsx`), from `stateFacts.offset`.
+- `local-source.ts` `placeHeld`: the `block.place` event's position is `adjacentPos`, wrong when the clicked block was replaced; `types2`/`types3` placement keep their own occupancy checks (B1174).

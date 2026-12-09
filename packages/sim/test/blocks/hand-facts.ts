@@ -1,8 +1,9 @@
 /** B1160: a hand-written `PreviewFacts` for the adapter's tests (not the measured tables). */
-import { type PreviewFactsShape, STATE_FLAG } from '../../src/index.js';
+import type { PreviewFacts } from '@msm/plugin-api';
+import { STATE_FLAG } from '../../src/index.js';
 
 /** A small table: shapes 0 empty, 1 the full cube, 2 a bottom slab, 3 a top slab, 4 a floor. */
-export const HAND_FACTS: PreviewFactsShape = {
+export const HAND_FACTS: PreviewFacts = {
   blockStates: {
     shapes: [
       [],

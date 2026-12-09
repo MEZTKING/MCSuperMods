@@ -3,7 +3,8 @@
  * face clicked, the point hit and where the player looks (ADR 0085 D5's first level: pillar
  * axis, horizontal and directional facing, slab halves and doubling, stairs facing and half,
  * door halves and hinge, trapdoor half, button faces, connections). Written from the game's
- * observable behaviour; the parity fixture checks it against the runtime (ADR 0085 D10).
+ * observable behaviour; the parity fixture checks it against the runtime (ADR 0085 D10). A
+ * placed block replaces what the measured facts let it (B1161, ADR 0147 A5).
  */
 
 import {
@@ -276,17 +277,24 @@ export function placeBlock(
     ]);
   }
 
-  const at = offset(input.pos, input.face);
+  // A clicked block the game replaces (grass, one snow layer, vines, a sculk vein) takes the
+  // new block in its place; else it goes beside, into air, a liquid or a block replaced from
+  // beside (B1161, ADR 0147 A5).
+  const intoClicked =
+    clicked !== null && !catalogue.isLiquid(clicked) && catalogue.replaceable(clicked, 'clicked');
+  const at = intoClicked ? input.pos : offset(input.pos, input.face);
   if (!world.inBounds(at)) return { placed: false, reason: 'that is outside the test area' };
   const there = world.get(at);
   // A liquid prop gives way to the block placed into it (B405).
-  if (there !== null && !catalogue.isLiquid(there)) {
+  if (there !== null && !catalogue.isLiquid(there) && !intoClicked) {
     if (block.type === 'slab' && there.name === block.id && there.properties.type !== 'double') {
       return finish(world, catalogue, block, [
         { pos: at, state: catalogue.withProperties(there, { type: 'double' }) },
       ]);
     }
-    return { placed: false, reason: 'another block is in the way' };
+    if (!catalogue.replaceable(there, 'beside')) {
+      return { placed: false, reason: 'another block is in the way' };
+    }
   }
 
   const state = placementState(world, catalogue, input, at);
@@ -298,7 +306,12 @@ export function placeBlock(
   if (placing === 'door') {
     const above = offset(at, 'up');
     const aboveState = world.get(above);
-    if (!world.inBounds(above) || (aboveState !== null && !catalogue.isLiquid(aboveState))) {
+    if (
+      !world.inBounds(above) ||
+      (aboveState !== null &&
+        !catalogue.isLiquid(aboveState) &&
+        !catalogue.replaceable(aboveState, 'beside'))
+    ) {
       return { placed: false, reason: 'a door needs two blocks of room' };
     }
     const below = offset(at, 'down');

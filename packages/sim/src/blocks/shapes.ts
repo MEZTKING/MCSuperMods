@@ -5,7 +5,7 @@
  * the game's visible outlines and walls, in pixels; where they matter for a scenario, the
  * parity fixture checks them (ADR 0085 D10).
  */
-import type { BlockState, Box } from '../types.js';
+import type { BlockState, Box, Vec3 } from '../types.js';
 import {
   clockwise,
   counterClockwise,
@@ -244,10 +244,11 @@ function portalBoxes(state: BlockState): readonly Box[] {
 }
 
 // Vanilla redstone parts (B910's finding). Try it keeps them as props, but a player walks over dust and
-// onto plates, and points past a lever at the block behind it, as in the game. The boxes are
-// MSM's own reading of the outlines and walls a player sees in the game (clean room), in pixels,
-// written facing north and turned to the state's facing; a size marked "verify at
-// implementation" is a best reading, not yet measured against the game.
+// onto plates, and points past a lever at the block behind it, as in the game. Since B1161 a part
+// takes the measured shapes of the facts (ADR 0147 A1); these boxes, in pixels, written facing
+// north and turned to the state's facing, are only for an area without the facts. The ones the
+// sweep found wrong (piston heads, wall levers, the hopper's outline, hung bells) are corrected to
+// the sweep's; shelves and copper golem statues stay whole blocks here.
 
 /** Redstone dust: a one-pixel dot with arms to its connected sides and up the wall of an `up` side. */
 function dustBoxes(state: BlockState): readonly Box[] {
@@ -263,7 +264,7 @@ function dustBoxes(state: BlockState): readonly Box[] {
 /** Torches: a stick in the middle of the floor, or leaning out from the wall it faces away from. */
 function torchBoxes(state: BlockState, wall: boolean): readonly Box[] {
   if (!wall) return boxes([6, 0, 6, 10, 10, 10]);
-  // Facing north, it hangs on the block to its south (verify at implementation).
+  // Facing north, it hangs on the block to its south.
   return boxes(onSide(horizontalOf(state), [5.5, 3, 11, 10.5, 13, 16]));
 }
 
@@ -271,8 +272,8 @@ function torchBoxes(state: BlockState, wall: boolean): readonly Box[] {
 function leverBoxes(state: BlockState): readonly Box[] {
   const facing = horizontalOf(state);
   const face = prop(state, 'face') ?? 'wall';
-  // On a wall facing north, the base lies against the block to its south.
-  if (face === 'wall') return boxes(onSide(facing, [5, 3, 10, 11, 13, 16]));
+  // On a wall facing north, the base lies against the block to its south (the sweep's box).
+  if (face === 'wall') return boxes(onSide(facing, [5, 4, 10, 11, 12, 16]));
   const alongZ = facing === 'north' || facing === 'south';
   const [x1, x2, z1, z2] = alongZ ? [5, 11, 4, 12] : [4, 12, 5, 11];
   return face === 'ceiling' ? boxes([x1, 10, z1, x2, 16, z2]) : boxes([x1, 0, z1, x2, 6, z2]);
@@ -284,21 +285,23 @@ function pistonBoxes(state: BlockState): readonly Box[] {
   return boxes(facingTurn(prop(state, 'facing') ?? 'north')([0, 0, 4, 16, 16, 16]));
 }
 
-/** A piston head: the 4-pixel plate and the 4-pixel arm back through its block. */
+/** A piston head: the 4-pixel plate and the 4-pixel arm back through its block and beyond. */
 function pistonHeadBoxes(state: BlockState): readonly Box[] {
   const turn = facingTurn(prop(state, 'facing') ?? 'north');
-  // A short head (still moving out) has an arm 4 pixels shorter (verify at implementation).
-  const armEnd = prop(state, 'short') === 'true' ? 12 : 16;
+  // The arm reaches 4 pixels into the piston's block, not when short (the sweep's, A1).
+  const armEnd = prop(state, 'short') === 'true' ? 16 : 20;
   return boxes(turn([0, 0, 0, 16, 16, 4]), turn([6, 6, 4, 10, 10, armEnd]));
 }
 
-/** Hoppers: the bowl, the middle and the spout towards the facing; the bowl hollow to walk in. */
-function hopperBoxes(state: BlockState, collision: boolean): readonly Box[] {
+/**
+ * Hoppers: the bowl, the middle and the spout towards the facing; the bowl hollow to walk in and
+ * to point into (the sweep's outline is the collision, A1).
+ */
+function hopperBoxes(state: BlockState): readonly Box[] {
   const facing = prop(state, 'facing') ?? 'down';
   const spout: PixelBox =
     facing === 'down' ? [6, 0, 6, 10, 4, 10] : facingTurn(facing)([6, 4, 0, 10, 8, 4]);
   const middle: PixelBox = [4, 4, 4, 12, 10, 12];
-  if (!collision) return boxes([0, 10, 0, 16, 16, 16], middle, spout);
   return boxes(
     [0, 10, 0, 16, 11, 16],
     [0, 11, 0, 2, 16, 16],
@@ -327,14 +330,18 @@ function railBoxes(state: BlockState): readonly Box[] {
 function bellBoxes(state: BlockState): readonly Box[] {
   const facing = horizontalOf(state);
   const alongZ = facing === 'north' || facing === 'south';
-  // Verify at implementation: the bell's boxes are read by eye.
+  // A hung bell: its rim, its body and what holds it (the sweep's three boxes, A1).
+  const bell: PixelBox[] = [
+    [4, 4, 4, 12, 6, 12],
+    [5, 6, 5, 11, 13, 11],
+  ];
   switch (prop(state, 'attachment')) {
     case 'ceiling':
-      return boxes([4, 4, 4, 12, 16, 12]);
+      return boxes(...bell, [7, 13, 7, 9, 16, 9]);
     case 'single_wall':
-      return boxes([4, 4, 4, 12, 13, 12], onSide(facing, [7, 13, 0, 9, 15, 13]));
+      return boxes(...bell, onSide(facing, [7, 13, 0, 9, 15, 13]));
     case 'double_wall':
-      return boxes([4, 4, 4, 12, 13, 12], alongZ ? [7, 13, 0, 9, 15, 16] : [0, 13, 7, 16, 15, 9]);
+      return boxes(...bell, alongZ ? [7, 13, 0, 9, 15, 16] : [0, 13, 7, 16, 15, 9]);
     default:
       return boxes(alongZ ? [0, 0, 4, 16, 16, 12] : [4, 0, 0, 12, 16, 16]);
   }
@@ -367,14 +374,14 @@ function partOutline(part: VanillaPartShape, state: BlockState): readonly Box[] 
     case 'fence_gate':
       return gateBoxes(state, false);
     case 'hopper':
-      return hopperBoxes(state, false);
+      return hopperBoxes(state);
     case 'daylight_detector':
       return boxes([0, 0, 0, 16, 6, 16]);
     case 'trapped_chest':
       return chestBoxes(state);
     case 'tripwire':
       if (part.block === 'tripwire_hook') {
-        // Facing north, it hangs on the block to its south (verify at implementation).
+        // Facing north, it hangs on the block to its south.
         return boxes(onSide(horizontalOf(state), [5, 0, 10, 11, 10, 16]));
       }
       return tripwireBoxes(state);
@@ -407,8 +414,6 @@ function partCollision(part: VanillaPartShape, state: BlockState): readonly Box[
       return part.block === 'moving_piston' ? NO_BOXES : partOutline(part, state);
     case 'fence_gate':
       return gateBoxes(state, true);
-    case 'hopper':
-      return hopperBoxes(state, true);
     case 'sticky':
       // Honey is a pixel smaller on each side and the top, so things sink in and slide down it.
       return part.block === 'honey_block' ? boxes([1, 0, 1, 15, 15, 15]) : [FULL_CUBE];
@@ -557,4 +562,44 @@ export function isFullCube(list: readonly Box[]): boolean {
   if (list.length !== 1) return false;
   const [b] = list as [Box];
   return b[0] <= 0 && b[1] <= 0 && b[2] <= 0 && b[3] >= 1 && b[4] >= 1 && b[5] >= 1;
+}
+
+/**
+ * What moving things need of a cell beyond its boxes (B1161, ADR 0147 D2, A1, A5): the walking
+ * surface, the fluid, scaffolding's collision by who collides and an offset plant's offset. The
+ * catalogue hangs them on the very boxes it gives (`BlockShapes.collision` and `outline`), so the
+ * player, the mobs and the pointing ray read them through the shapes they already ask, whoever
+ * hands those shapes on.
+ */
+export interface CellMovement {
+  /** The block's friction, speed and jump factor, when they differ from 0.6, 1 and 1. */
+  readonly surface?: Readonly<{ friction: number; speedFactor: number; jumpFactor: number }>;
+  /** The fluid in the cell: water (water, bubble columns, waterlogged blocks) or lava. */
+  readonly fluid?: 'water' | 'lava';
+  /** Scaffolding's collision for who collides (A1), in place of the boxes. */
+  readonly byEntity?: (who: 'above' | 'sneakingAbove' | 'belowOrInside') => readonly Box[];
+  /** An offset plant's offset at a cell (TL17); the boxes it hangs on move by it. */
+  readonly offset?: (x: number, y: number, z: number) => Vec3;
+}
+
+const MOVEMENT = new WeakMap<readonly Box[], CellMovement>();
+
+/** A frozen copy of `list` that carries `movement` ({@link movementOf}). */
+export function withMovement(list: readonly Box[], movement: CellMovement): readonly Box[] {
+  const copy = Object.freeze([...list]);
+  MOVEMENT.set(copy, Object.freeze(movement));
+  return copy;
+}
+
+/** What a list of boxes from the catalogue carries for moving things, if anything. */
+export function movementOf(list: readonly Box[]): CellMovement | undefined {
+  return MOVEMENT.get(list);
+}
+
+/** Boxes moved by an offset, in blocks. */
+export function shiftedBoxes(list: readonly Box[], by: Vec3): readonly Box[] {
+  if (by.x === 0 && by.y === 0 && by.z === 0) return list;
+  return list.map(
+    (b) => [b[0] + by.x, b[1] + by.y, b[2] + by.z, b[3] + by.x, b[4] + by.y, b[5] + by.z] as Box,
+  );
 }

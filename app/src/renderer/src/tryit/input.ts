@@ -117,9 +117,13 @@ export function isDoubleTap(last: number | null, now: number): boolean {
 /** The keys list the view shows (and the guide names), in plain words. */
 export const TRYIT_KEYS: readonly { readonly keys: string; readonly does: string }[] = [
   { keys: 'W A S D', does: 'Walk' },
-  { keys: 'Space', does: 'Jump; while flying, go up' },
+  { keys: 'W twice', does: 'Sprint' },
+  { keys: 'Space', does: 'Jump; in water or lava, swim up; while flying, go up' },
   { keys: 'Space twice, or F', does: 'Fly, or stop flying' },
-  { keys: 'Shift', does: 'Sneak; while flying, go down' },
+  {
+    keys: 'Shift',
+    does: 'Sneak, which stops you at an edge; in water, sink; while flying, go down',
+  },
   {
     keys: 'Mouse or arrow keys',
     does: 'Look around (click the picture first; Esc frees the mouse)',

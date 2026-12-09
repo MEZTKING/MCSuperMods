@@ -4,6 +4,7 @@
  * Written for Try it from the game's observable behaviour; it is an approximation (limit L2).
  */
 
+import { movementOf, shiftedBoxes } from '../blocks/shapes.js';
 import {
   AREA_SIZE_X,
   AREA_SIZE_Y,
@@ -69,14 +70,57 @@ export function boxesOverlap(a: WorldBox, b: WorldBox): boolean {
 }
 
 /**
+ * Who is colliding, for a block whose collision depends on it (scaffolding, ADR 0147 A1): where
+ * its feet are and whether it sneaks. Without one, a thing stands on such a block as on any other.
+ */
+export interface Mover {
+  /** The bottom of its box, in blocks. */
+  readonly feetY: number;
+  readonly sneaking: boolean;
+}
+
+/** How close below a top the feet may be and still stand on it (the game's own tolerance is about this). */
+const ABOVE_TOLERANCE = 1e-5;
+
+/**
+ * A cell's collision boxes for a mover (B1161): scaffolding by who collides (on its top when the
+ * feet are on or above it and the mover does not sneak; above the floor otherwise; else below
+ * or inside) and an offset plant moved by its offset.
+ */
+export function cellCollision(
+  shapes: BlockShapes,
+  state: BlockState,
+  x: number,
+  y: number,
+  z: number,
+  mover?: Mover,
+): readonly Box[] {
+  const boxes = shapes.collision(state);
+  const movement = movementOf(boxes);
+  if (movement === undefined) return boxes;
+  let out = boxes;
+  if (movement.byEntity !== undefined && mover !== undefined) {
+    const onTop = mover.feetY >= y + 1 - ABOVE_TOLERANCE;
+    const overFloor = mover.feetY >= y + 2 / 16 - ABOVE_TOLERANCE;
+    out = movement.byEntity(
+      onTop && !mover.sneaking ? 'above' : overFloor ? 'sneakingAbove' : 'belowOrInside',
+    );
+  }
+  if (movement.offset !== undefined) out = shiftedBoxes(out, movement.offset(x, y, z));
+  return out;
+}
+
+/**
  * The collision boxes in world coordinates of every block that could touch `region`, and the
  * area's walls. One block below the region is included, for boxes taller than a block (a fence).
- * The order is fixed (y, then z, then x), so the result is deterministic.
+ * The order is fixed (y, then z, then x), so the result is deterministic. `mover` picks
+ * scaffolding's boxes for who collides (B1161).
  */
 export function collectObstacles(
   lookup: BlockLookup,
   shapes: BlockShapes,
   region: WorldBox,
+  mover?: Mover,
 ): WorldBox[] {
   const out: WorldBox[] = [...AREA_WALLS];
   const x0 = Math.max(0, Math.floor(region[0]));
@@ -90,7 +134,7 @@ export function collectObstacles(
       for (let x = x0; x <= x1; x++) {
         const state = lookup(x, y, z);
         if (state === null) continue;
-        for (const b of shapes.collision(state)) {
+        for (const b of cellCollision(shapes, state, x, y, z, mover)) {
           const world = offsetBox(b, x, y, z);
           if (world[3] - world[0] <= 0 || world[4] - world[1] <= 0 || world[5] - world[2] <= 0) {
             continue;
@@ -217,11 +261,13 @@ export function moveWithStep(
   dz: number,
   stepHeight: number,
   onGround: boolean,
+  mover?: Mover,
 ): MoveResult {
   const obstacles = collectObstacles(
     lookup,
     shapes,
     sweptRegion(sweptRegion(box, dx, dy, dz), 0, stepHeight, 0),
+    mover,
   );
   const plain = sweep(box, dx, dy, dz, obstacles);
   const plainLanded = dy < 0 && plain.stoppedY;
@@ -251,4 +297,28 @@ export function moveWithStep(
     landed: down !== downWanted,
     stepped: stepDy > EPSILON,
   };
+}
+
+/**
+ * Whether something holds up a box moved sideways by `dx` and `dz` within `depth` below its
+ * feet (B1161): a sneaking player does not step off a ledge deeper than a step, as in the game.
+ */
+export function hasGroundBelow(
+  lookup: BlockLookup,
+  shapes: BlockShapes,
+  box: WorldBox,
+  dx: number,
+  dz: number,
+  depth: number,
+  mover?: Mover,
+): boolean {
+  const probe: WorldBox = [
+    box[0] + dx + EPSILON,
+    box[1] - depth - EPSILON,
+    box[2] + dz + EPSILON,
+    box[3] + dx - EPSILON,
+    box[1],
+    box[5] + dz - EPSILON,
+  ];
+  return collectObstacles(lookup, shapes, probe, mover).some((o) => boxesOverlap(probe, o));
 }

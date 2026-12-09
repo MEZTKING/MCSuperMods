@@ -155,7 +155,7 @@ describe('the scaffold (B1160)', () => {
     expect(s.lines).toHaveLength(lines);
   });
 
-  it('keeps the facts without changing a shape, and gives a block its light', () => {
+  it('takes the measured shapes and light from the facts (B1161)', () => {
     const { s } = source({
       'msm/test/block/lamp.json': JSON.stringify({
         format: 1,
@@ -170,7 +170,8 @@ describe('the scaffold (B1160)', () => {
     const before = s.catalogue.collision(stairs);
     s.setStateFacts(HAND_FACTS);
     expect(s.stateFacts.has('minecraft:oak_stairs')).toBe(true);
-    expect(s.catalogue.collision(stairs)).toEqual(before);
+    // Measured since B1161: the stairs' own shape from the facts, no longer the full cube of before.
+    expect(s.catalogue.collision(stairs)).not.toEqual(before);
     expect(s.catalogue.lightOf({ name: 'test:lamp', properties: {} })).toBe(12);
     expect(s.catalogue.lightOf({ name: 'minecraft:glowstone', properties: {} })).toBe(15);
     expect(s.catalogue.lightOf({ name: 'test:cube', properties: {} })).toBe(0);

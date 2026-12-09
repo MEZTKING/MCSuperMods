@@ -1,39 +1,49 @@
 /**
- * Vanilla redstone parts' shapes in Try it (B910's finding): a part is a prop, but it is pointed at,
- * outlined and walked into as the game shows it, by its state, not as a whole block. The player
- * walks over dust and onto a stone pressure plate, and the engine powers the plate.
+ * Vanilla redstone parts' shapes in Try it (B910's finding, measured since B1161): a part is a
+ * prop, but it is pointed at, outlined and walked into as the game shows it, by its state, not as
+ * a whole block. With the target's preview facts (ADR 0147 A1) every part takes the sweep's
+ * shapes; B910's own boxes stay only for an area without them, and agree with the sweep for the
+ * parts it once read wrong (piston heads, wall levers, the hopper's outline, hung bells). The
+ * player walks over dust and onto a stone pressure plate, and the engine powers the plate.
  */
 
-import type { RedstoneFacts, Target } from '@msm/plugin-api';
+import type { PreviewFacts, RedstoneFacts } from '@msm/plugin-api';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { LocalWorldSource } from '../../src/index.js';
 import type { BlockPos, BlockState, Box } from '../../src/types.js';
 import { evFiles } from '../events/helpers.js';
-import { builtInTargets } from '../lower-fixture.js';
+import { type TargetWithFacts, targetsWithFacts } from '../player/facts-world.js';
 import { FAKE_TARGET } from './helpers.js';
 
-let targets: { id: string; redstone: RedstoneFacts }[] = [];
+let targets: readonly TargetWithFacts[] = [];
 
 beforeAll(async () => {
-  targets = (await builtInTargets()).map((one: Target) => ({
-    id: one.id,
-    redstone: one.redstone as RedstoneFacts,
-  }));
+  targets = await targetsWithFacts();
 });
 
 const EAST = -90;
 
-function source(redstone: RedstoneFacts, start?: { x: number; y: number; z: number }) {
+function source(
+  redstone: RedstoneFacts,
+  start?: { x: number; y: number; z: number },
+  facts?: PreviewFacts,
+) {
   const files = evFiles({});
   const target = { ...FAKE_TARGET, redstone } as never;
-  return new LocalWorldSource({
+  const area = new LocalWorldSource({
     files,
     target,
     seed: 3,
     logLimit: 100_000,
     ...(start === undefined ? {} : { start }),
   });
+  if (facts !== undefined) area.setStateFacts(facts);
+  return area;
 }
+
+/** An area with the target's measured facts. */
+const measured = (target: TargetWithFacts, start?: { x: number; y: number; z: number }) =>
+  source(target.redstone, start, target.facts);
 
 const at = (x: number, y: number, z: number): BlockPos => ({ x, y, z });
 
@@ -46,10 +56,64 @@ function part(area: LocalWorldSource, id: string, changes: Record<string, string
 
 const px = (list: readonly Box[]): number[][] => list.map((b) => b.map((v) => v * 16));
 
+/** Every state of a measured block, by its rows (the last property fastest). */
+function everyState(facts: PreviewFacts, id: string): BlockState[] {
+  const rows = facts.blockStates.blocks[`minecraft:${id}`];
+  if (rows === undefined) throw new Error(`no ${id}`);
+  const count = rows.properties.reduce((n, [, values]) => n * values.length, 1);
+  const out: BlockState[] = [];
+  for (let index = 0; index < count; index += 1) {
+    const properties: Record<string, string> = {};
+    let rest = index;
+    for (let i = rows.properties.length - 1; i >= 0; i -= 1) {
+      const [name, values] = rows.properties[i] as readonly [string, readonly string[]];
+      properties[name] = values[rest % values.length] as string;
+      rest = Math.floor(rest / values.length);
+    }
+    out.push({ name: `minecraft:${id}`, properties });
+  }
+  return out;
+}
+
+/**
+ * The half-pixel cells a shape fills, as the spike compared shapes (B1156): the game joins boxes
+ * its own way, so two right shapes can be different lists of boxes.
+ */
+function filled(list: readonly Box[]): string {
+  const out: number[] = [];
+  for (let x = 0; x < 32; x += 1) {
+    for (let y = 0; y < 32; y += 1) {
+      for (let z = 0; z < 32; z += 1) {
+        const [cx, cy, cz] = [(x + 0.5) / 32, (y + 0.5) / 32, (z + 0.5) / 32];
+        if (
+          list.some(
+            (b) => b[0] < cx && cx < b[3] && b[1] < cy && cy < b[4] && b[2] < cz && cz < b[5],
+          )
+        ) {
+          out.push((x * 32 + y) * 32 + z);
+        }
+      }
+    }
+  }
+  return out.join(',');
+}
+
+/** Whether a shape covers a point given in pixels. */
+const covers = (list: readonly Box[], x: number, y: number, z: number): boolean =>
+  list.some(
+    (b) =>
+      b[0] * 16 <= x &&
+      x <= b[3] * 16 &&
+      b[1] * 16 <= y &&
+      y <= b[4] * 16 &&
+      b[2] * 16 <= z &&
+      z <= b[5] * 16,
+  );
+
 describe('vanilla redstone part shapes', () => {
   it('lets the player walk through dust, wires, buttons, levers, torches, plates and rails', () => {
     for (const target of targets) {
-      const area = source(target.redstone);
+      const area = measured(target);
       const walkThrough: [string, Record<string, string>][] = [
         ['redstone_wire', { north: 'side', south: 'side' }],
         ['redstone_torch', {}],
@@ -79,7 +143,7 @@ describe('vanilla redstone part shapes', () => {
 
   it('gives repeaters, comparators and daylight detectors a thin wall to step onto', () => {
     for (const target of targets) {
-      const area = source(target.redstone);
+      const area = measured(target);
       expect(px(area.catalogue.collision(part(area, 'repeater')))).toEqual([[0, 0, 0, 16, 2, 16]]);
       expect(px(area.catalogue.collision(part(area, 'comparator')))).toEqual([
         [0, 0, 0, 16, 2, 16],
@@ -97,14 +161,15 @@ describe('vanilla redstone part shapes', () => {
 
   it('turns levers, torches and dust by their state', () => {
     for (const target of targets) {
-      const area = source(target.redstone);
-      // A wall lever facing north lies against the block to its south.
+      const area = measured(target);
+      // A wall lever facing north lies against the block to its south (the sweep's box, A1;
+      // B910 read it two pixels taller).
       expect(
         px(area.catalogue.outline(part(area, 'lever', { face: 'wall', facing: 'north' }))),
-      ).toEqual([[5, 3, 10, 11, 13, 16]]);
+      ).toEqual([[5, 4, 10, 11, 12, 16]]);
       expect(
         px(area.catalogue.outline(part(area, 'lever', { face: 'wall', facing: 'east' }))),
-      ).toEqual([[0, 3, 5, 6, 13, 11]]);
+      ).toEqual([[0, 4, 5, 6, 12, 11]]);
       expect(
         px(area.catalogue.outline(part(area, 'lever', { face: 'floor', facing: 'east' }))),
       ).toEqual([[4, 0, 5, 12, 6, 11]]);
@@ -114,15 +179,17 @@ describe('vanilla redstone part shapes', () => {
       expect(px(area.catalogue.outline(part(area, 'redstone_torch')))).toEqual([
         [6, 0, 6, 10, 10, 10],
       ]);
-      // Dust: the dot, an arm east, and an arm north climbing the wall.
-      const dust = px(
-        area.catalogue.outline(part(area, 'redstone_wire', { east: 'side', north: 'up' })),
+      // Dust: the dot, an arm east, and an arm north climbing the wall (the game joins the boxes
+      // its own way, so the points are checked).
+      const dust = area.catalogue.outline(
+        part(area, 'redstone_wire', { east: 'side', north: 'up' }),
       );
-      expect(dust).toContainEqual([3, 0, 3, 13, 1, 13]);
-      expect(dust).toContainEqual([13, 0, 3, 16, 1, 13]);
-      expect(dust).toContainEqual([3, 0, 0, 13, 1, 3]);
-      expect(dust).toContainEqual([3, 0, 0, 13, 16, 1]);
-      expect(dust).toHaveLength(4);
+      expect(covers(dust, 8, 0.5, 8)).toBe(true);
+      expect(covers(dust, 15, 0.5, 8)).toBe(true);
+      expect(covers(dust, 8, 0.5, 1)).toBe(true);
+      expect(covers(dust, 8, 12, 0.5)).toBe(true);
+      expect(covers(dust, 1, 0.5, 8)).toBe(false);
+      expect(covers(dust, 8, 12, 8)).toBe(false);
       // A pressed plate is lower.
       expect(
         px(area.catalogue.outline(part(area, 'stone_pressure_plate', { powered: 'true' }))),
@@ -132,7 +199,7 @@ describe('vanilla redstone part shapes', () => {
 
   it('gives doors, trapdoors and fence gates their shut or open panels', () => {
     for (const target of targets) {
-      const area = source(target.redstone);
+      const area = measured(target);
       const c = area.catalogue;
       expect(px(c.collision(part(area, 'oak_door', { facing: 'north', open: 'false' })))).toEqual([
         [0, 0, 13, 16, 16, 16],
@@ -158,7 +225,7 @@ describe('vanilla redstone part shapes', () => {
 
   it('shapes pistons, hoppers and the rest by their state', () => {
     for (const target of targets) {
-      const area = source(target.redstone);
+      const area = measured(target);
       const c = area.catalogue;
       expect(px(c.outline(part(area, 'piston', { extended: 'true', facing: 'up' })))).toEqual([
         [0, 0, 0, 16, 12, 16],
@@ -166,27 +233,69 @@ describe('vanilla redstone part shapes', () => {
       expect(px(c.outline(part(area, 'piston', { extended: 'false' })))).toEqual([
         [0, 0, 0, 16, 16, 16],
       ]);
-      expect(px(c.outline(part(area, 'piston_head', { facing: 'north' })))).toEqual([
+      // The arm reaches four pixels into the piston's block, all of it only when not short (the
+      // sweep's, A1; B910 had 16 and 12).
+      expect(px(c.outline(part(area, 'piston_head', { facing: 'north', short: 'false' })))).toEqual(
+        [
+          [0, 0, 0, 16, 16, 4],
+          [6, 6, 4, 10, 10, 20],
+        ],
+      );
+      expect(px(c.outline(part(area, 'piston_head', { facing: 'north', short: 'true' })))).toEqual([
         [0, 0, 0, 16, 16, 4],
         [6, 6, 4, 10, 10, 16],
       ]);
-      // The hopper's bowl is hollow to stand in, its outline is not.
+      // The hopper's bowl is hollow to stand in and to point into (the sweep's outline is its
+      // collision, A1; B910's outline was solid on top).
       const hopper = part(area, 'hopper', { facing: 'down' });
-      expect(px(c.outline(hopper))).toContainEqual([0, 10, 0, 16, 16, 16]);
-      expect(px(c.collision(hopper))).toContainEqual([0, 10, 0, 16, 11, 16]);
-      expect(px(c.collision(hopper))).not.toContainEqual([0, 10, 0, 16, 16, 16]);
+      expect(filled(c.outline(hopper))).toBe(filled(c.collision(hopper)));
+      expect(px(c.outline(hopper))).not.toContainEqual([0, 10, 0, 16, 16, 16]);
+      expect(px(c.collision(hopper))).toContainEqual([0, 10, 0, 4, 11, 16]);
       expect(px(c.collision(part(area, 'lightning_rod', { facing: 'up' })))).toEqual([
         [6, 0, 6, 10, 16, 10],
       ]);
       expect(px(c.collision(part(area, 'sculk_sensor')))).toEqual([[0, 0, 0, 16, 8, 16]]);
       expect(px(c.collision(part(area, 'honey_block')))).toEqual([[1, 0, 1, 15, 15, 15]]);
       expect(px(c.outline(part(area, 'honey_block')))).toEqual([[0, 0, 0, 16, 16, 16]]);
+      // A hung bell: rim, body and the bar it hangs from (the sweep's three boxes, A1).
+      expect(px(c.outline(part(area, 'bell', { attachment: 'ceiling', facing: 'north' })))).toEqual(
+        [
+          [4, 4, 4, 12, 6, 12],
+          [5, 6, 5, 11, 13, 11],
+          [7, 13, 7, 9, 16, 9],
+        ],
+      );
+      // Shelves and copper golem statues are no whole blocks (B910 had full cubes).
+      expect(
+        px(c.collision({ name: 'minecraft:oak_shelf', properties: { facing: 'north' } })),
+      ).toContainEqual([0, 4, 13, 16, 16, 16]);
+      const statue = c.outline({ name: 'minecraft:copper_golem_statue', properties: {} });
+      expect(px(statue)).not.toEqual([[0, 0, 0, 16, 16, 16]]);
+    }
+  });
+
+  it("keeps B910's own boxes for an area without facts, agreeing with the sweep where it was wrong", () => {
+    for (const target of targets) {
+      const without = source(target.redstone);
+      const withFacts = measured(target);
+      for (const id of ['piston_head', 'lever', 'hopper', 'bell']) {
+        for (const state of everyState(target.facts, id)) {
+          const name = `${target.id} ${id} ${JSON.stringify(state.properties)}`;
+          expect(filled(without.catalogue.outline(state)), name).toBe(
+            filled(withFacts.catalogue.outline(state)),
+          );
+        }
+      }
+      // Without the facts a shelf is a whole block, as before.
+      expect(
+        px(without.catalogue.collision({ name: 'minecraft:oak_shelf', properties: {} })),
+      ).toEqual([[0, 0, 0, 16, 16, 16]]);
     }
   });
 
   it('points past a wall lever at the block behind it', () => {
     for (const target of targets) {
-      const area = source(target.redstone);
+      const area = measured(target);
       // A wall lever facing west sits on the east side of its cell; the left part is open.
       const lever = part(area, 'lever', { face: 'wall', facing: 'west' });
       const outline = area.catalogue.outline(lever);
@@ -196,7 +305,7 @@ describe('vanilla redstone part shapes', () => {
 
   it('lets the Try it player walk over dust and onto a stone pressure plate, which the engine powers', () => {
     for (const target of targets) {
-      const area = source(target.redstone, { x: 18.5, y: 0, z: 24.5 });
+      const area = measured(target, { x: 18.5, y: 0, z: 24.5 });
       area.world.set(at(20, 0, 24), part(area, 'redstone_wire'));
       area.world.set(at(21, 0, 24), part(area, 'redstone_wire'));
       area.world.set(at(24, 0, 24), part(area, 'stone_pressure_plate'));

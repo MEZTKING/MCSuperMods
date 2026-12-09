@@ -1,15 +1,15 @@
 /**
  * B1160: the adapter over plugin API 1.47.0's `PreviewFacts`, checked on a hand-written table
- * (a stairs block with a `StateField` table, scaffolding, an offset plant and a surface row).
- * The real tables (B1158) are checked once they have merged.
+ * (a stairs block with a `StateField` table, scaffolding, an offset plant and a surface row),
+ * and on the real tables (B1158); B1161's offsets, scaffolding floor and fluids.
  */
+import type { PreviewFacts } from '@msm/plugin-api';
 import { describe, expect, it } from 'vitest';
 import {
   type BlockState,
   fieldAt,
   fromPreviewFacts,
   NO_STATE_FACTS,
-  type PreviewFactsShape,
   stateIndex,
 } from '../../src/index.js';
 import { HAND_FACTS } from './hand-facts.js';
@@ -52,16 +52,38 @@ describe('state facts (B1160)', () => {
     expect(facts.sounds(stairs('north', 'top', 'true'))?.break).toBe('minecraft:block.wood.break');
   });
 
-  it('gives scaffolding its collision only to what stands on it', () => {
+  it('gives scaffolding its collision only to what stands on it, a bottom piece its floor', () => {
     const scaffolding = { name: 'minecraft:scaffolding', properties: { bottom: 'false' } };
     expect(facts.collision(scaffolding)).toEqual([[0, 0, 0, 1, 1, 1]]);
     expect(facts.collision(scaffolding, 'sneakingAbove')).toEqual([]);
     expect(facts.collision(scaffolding, 'belowOrInside')).toEqual([]);
+    const bottom = { name: 'minecraft:scaffolding', properties: { bottom: 'true' } };
+    expect(facts.collision(bottom, 'sneakingAbove')).toEqual([[0, 0, 0, 1, 0.125, 1]]);
+    expect(facts.collision(bottom, 'belowOrInside')).toEqual([]);
   });
 
-  it('keeps offset plants in place until B1161 and reads placing, light, surfaces and sounds', () => {
+  it('reads the fluid a state holds', () => {
+    expect(facts.fluid?.(stairs('north', 'top', 'true'))).toEqual({
+      id: 'minecraft:water',
+      amount: 8,
+    });
+    expect(facts.fluid?.(stairs('north', 'top', 'false'))).toBeNull();
+    expect(facts.fluid?.({ name: 'minecraft:stone', properties: {} })).toBeUndefined();
+  });
+
+  it('moves offset plants by position (B1161) and reads placing, light, surfaces and sounds', () => {
     const poppy = { name: 'minecraft:poppy', properties: {} };
-    expect(facts.offset(poppy, { x: 3, y: 0, z: 9 })).toEqual({ x: 0, y: 0, z: 0 });
+    const moved = facts.offset(poppy, { x: 3, y: 0, z: 9 });
+    expect(facts.offset(poppy, { x: 3, y: 7, z: 9 })).toEqual(moved);
+    expect(Math.abs(moved.x)).toBeLessThanOrEqual(0.25);
+    expect(moved.y).toBe(0);
+    expect(
+      facts.offset({ name: 'minecraft:glowstone', properties: {} }, { x: 3, y: 0, z: 9 }),
+    ).toEqual({
+      x: 0,
+      y: 0,
+      z: 0,
+    });
     expect(facts.outline(poppy)).toEqual([[0, 0, 0, 1, 0.125, 1]]);
     expect(facts.replaceable(poppy, 'beside')).toBe(true);
     expect(facts.replaceable(poppy, 'clicked')).toBe(false);
@@ -98,9 +120,8 @@ describe("the targets' measured facts (B1158)", () => {
   it('reads oak stairs on every state and the honey block once a target has them', async () => {
     const { builtInTargets } = await import('../lower-fixture.js');
     for (const target of await builtInTargets()) {
-      const load = (target as { loadPreviewFacts?: () => Promise<PreviewFactsShape> })
-        .loadPreviewFacts;
-      // Until B1158 merges no target has the loader; this test then reads the real tables.
+      const load = (target as { loadPreviewFacts?: () => Promise<PreviewFacts> }).loadPreviewFacts;
+      expect(load, target.id).toBeDefined();
       if (load === undefined) continue;
       const loaded = await load.call(target);
       const facts = fromPreviewFacts(loaded);

@@ -4,6 +4,7 @@
  * `place` and `use` want them.
  */
 
+import { movementOf } from '../blocks/shapes.js';
 import {
   AREA_SIZE_X,
   AREA_SIZE_Y,
@@ -66,6 +67,8 @@ export function lookDirection(yaw: number, pitch: number): Vec3 {
   const cp = Math.cos(p);
   return { x: -Math.sin(y) * cp, y: -Math.sin(p), z: Math.cos(y) * cp };
 }
+
+const NO_SHIFT: Vec3 = Object.freeze({ x: 0, y: 0, z: 0 });
 
 const FACES_BY_AXIS: readonly (readonly [Face, Face])[] = [
   ['west', 'east'],
@@ -165,14 +168,16 @@ export function pick(
       const state = lookup(cx, cy, cz);
       if (state !== null) {
         const boxes = shapes.outline(state);
+        // An offset plant is pointed at where it stands (B1161, TL17).
+        const shift = movementOf(boxes)?.offset?.(cx, cy, cz) ?? NO_SHIFT;
         for (let i = 0; i < boxes.length; i++) {
           const b = boxes[i];
           if (b === undefined) continue;
           const hitBox = rayBox(
             o,
             d,
-            [cx + b[0], cy + b[1], cz + b[2]],
-            [cx + b[3], cy + b[4], cz + b[5]],
+            [cx + b[0] + shift.x, cy + b[1] + shift.y, cz + b[2] + shift.z],
+            [cx + b[3] + shift.x, cy + b[4] + shift.y, cz + b[5] + shift.z],
             reach,
           );
           if (hitBox === null || (best !== null && hitBox.t >= best.distance)) continue;

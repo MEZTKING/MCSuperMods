@@ -180,7 +180,7 @@ describe('PlayerController', () => {
     expect(p.onGround).toBe(true);
   });
 
-  it('sneaks at a third of the speed and walks off edges', () => {
+  it('sneaks at a third of the speed and stops at an edge (B1161)', () => {
     const walk = settled(new FakeWorld(), 5.5, 1, 10.5);
     const sneak = settled(new FakeWorld(), 5.5, 1, 10.5);
     run(walk, 40, input({ forward: 1, yaw: EAST }));
@@ -190,9 +190,65 @@ describe('PlayerController', () => {
     expect(ratio).toBeLessThan(0.35);
     expect(sneak.view().eyeHeight).toBeLessThan(walk.view().eyeHeight);
 
+    // Sneaking off a block's edge east, then north: the player stops with its box just over it.
     const ledge = settled(new FakeWorld().set(10, 1, 10, STONE), 10.5, 2, 10.5);
     run(ledge, 60, input({ forward: 1, yaw: EAST, sneak: true }));
+    expect(ledge.position.y).toBe(2);
+    expect(ledge.position.x).toBeGreaterThan(11);
+    expect(ledge.position.x).toBeLessThan(11 + HALF);
+    run(ledge, 60, input({ forward: 1, yaw: NORTH, sneak: true }));
+    expect(ledge.position.y).toBe(2);
+    expect(ledge.position.z).toBeLessThan(10);
+    expect(ledge.position.z).toBeGreaterThan(10 - HALF);
+    // Letting go of sneak walks off.
+    run(ledge, 40, input({ forward: 1, yaw: EAST }));
     expect(ledge.position.y).toBe(1);
+  });
+
+  it('sprints after forward twice or with the sprint key, about 5.6 blocks a second (B1161)', () => {
+    const tap = settled(new FakeWorld(), 5.5, 1, 10.5);
+    run(tap, 1, input({ forward: 1, yaw: EAST }));
+    run(tap, 2, input({ yaw: EAST }));
+    run(tap, 20, input({ forward: 1, yaw: EAST }));
+    expect(tap.sprinting).toBe(true);
+    let before = tap.position.x;
+    run(tap, 10, input({ forward: 1, yaw: EAST }));
+    expect(tap.position.x - before).toBeCloseTo(WALK_SPEED * 1.3 * 10, 1);
+
+    // Two presses too far apart only walk.
+    const slow = settled(new FakeWorld(), 5.5, 1, 10.5);
+    run(slow, 1, input({ forward: 1, yaw: EAST }));
+    run(slow, 10, input({ yaw: EAST }));
+    run(slow, 5, input({ forward: 1, yaw: EAST }));
+    expect(slow.sprinting).toBe(false);
+
+    const key = settled(new FakeWorld(), 5.5, 1, 10.5);
+    run(key, 20, input({ forward: 1, yaw: EAST, sprint: true }));
+    expect(key.sprinting).toBe(true);
+    before = key.position.x;
+    run(key, 10, input({ forward: 1, yaw: EAST, sprint: true }));
+    expect(key.position.x - before).toBeCloseTo(WALK_SPEED * 1.3 * 10, 1);
+    // Sneaking and letting go of forward end it.
+    run(key, 1, input({ forward: 1, yaw: EAST, sprint: true, sneak: true }));
+    expect(key.sprinting).toBe(false);
+    run(key, 1, input({ forward: 1, yaw: EAST }));
+    expect(key.sprinting).toBe(false);
+  });
+
+  it('jumps further while sprinting', () => {
+    const jumpDistance = (sprint: boolean): number => {
+      const p = settled(new FakeWorld(), 5.5, 1, 10.5);
+      run(p, 20, input({ forward: 1, yaw: EAST, sprint }));
+      const from = p.position.x;
+      p.step(input({ forward: 1, yaw: EAST, sprint, jump: true }));
+      let t = 0;
+      while (!p.onGround && t < 40) {
+        p.step(input({ forward: 1, yaw: EAST, sprint }));
+        t += 1;
+      }
+      return p.position.x - from;
+    };
+    expect(jumpDistance(true)).toBeGreaterThan(jumpDistance(false) + 0.5);
   });
 
   it('gives interpolation values between ticks', () => {

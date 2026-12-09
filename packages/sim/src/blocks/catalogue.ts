@@ -16,6 +16,7 @@ import type { BlockShapes, BlockState, Box, SimFiles, SimLog, SimOrigin } from '
 import { freezeState, stateKey } from '../world/sim-world.js';
 import { HORIZONTALS } from './directions.js';
 import {
+  type CellMovement,
   collisionBoxes,
   coversTop,
   FULL_CUBE,
@@ -25,8 +26,9 @@ import {
   type ShapeFacts,
   supportsCentre,
   type VanillaPartShape,
+  withMovement,
 } from './shapes.js';
-import { NO_STATE_FACTS, type VanillaStateFacts } from './state-facts.js';
+import { NO_STATE_FACTS, type ReplaceHow, type VanillaStateFacts } from './state-facts.js';
 import { types2Entries } from './types2/catalogue.js';
 import { isType2, type SimBlockType2, type Types2Facts } from './types2/facts.js';
 import { types3Entries } from './types3/catalogue.js';
@@ -243,6 +245,22 @@ export const LIQUID_PROP_IDS: ReadonlySet<string> = new Set([
 ]);
 
 const NO_BOXES: readonly Box[] = Object.freeze([]);
+
+/**
+ * What a few vanilla blocks do to a moving player only in the game (B1161, said once each when
+ * the area first meets one with the facts loaded).
+ */
+const MOVEMENT_ONLY_IN_MINECRAFT: Readonly<Record<string, string>> = Object.freeze({
+  'minecraft:slime_block':
+    'A slime block bounces whatever falls on it in Minecraft; here it only keeps its grip',
+  'minecraft:honey_block':
+    'A honey block lets you slide slowly down its sides in Minecraft; here you only walk and jump slowly on it',
+  'minecraft:powder_snow':
+    'Powder snow holds up a player in leather boots in Minecraft; here you always sink into it',
+  'minecraft:cobweb': 'A cobweb slows whatever moves through it in Minecraft; here it does not',
+  'minecraft:sweet_berry_bush':
+    'A sweet berry bush slows and scratches whatever walks through it in Minecraft; here it does not',
+});
 
 const isRecord = (value: Json | undefined): value is JsonObject =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -624,7 +642,7 @@ export class BlockCatalogue implements BlockShapes {
     return this.blockFor(id)?.defaultState;
   }
 
-  private readonly shapeByObject = new WeakMap<
+  private shapeByObject = new WeakMap<
     BlockState,
     { collision: readonly Box[]; outline: readonly Box[] }
   >();
@@ -642,17 +660,108 @@ export class BlockCatalogue implements BlockShapes {
       this.shapeByObject.set(state, cached);
       return cached;
     }
-    const block = this.blocks.get(state.name);
-    // A vanilla part not met through `blockFor` yet still takes its own shape (B910's finding).
-    const part = block === undefined ? this.vanillaPartOf(state.name) : undefined;
-    const facts: ShapeFacts =
-      block ?? (part === undefined ? { type: 'prop' } : { type: 'prop', vanillaPart: part });
-    const shapes = this.isLiquid(state)
-      ? { collision: NO_BOXES, outline: NO_BOXES }
-      : { collision: collisionBoxes(facts, state), outline: outlineBoxes(facts, state) };
+    const shapes = this.computeShapes(state);
     this.shapeCache.set(key, shapes);
     this.shapeByObject.set(state, shapes);
     return shapes;
+  }
+
+  /**
+   * A state's boxes: a vanilla block's measured shapes when the facts have it (B1161, ADR 0147
+   * D2), else the type's own (a project block keeps its shape; a vanilla block without facts is
+   * a full cube, a redstone part B910's shape), with what moving things need hung on them
+   * ({@link withMovement}).
+   */
+  private computeShapes(state: BlockState): {
+    collision: readonly Box[];
+    outline: readonly Box[];
+  } {
+    const block = this.blocks.get(state.name);
+    const facts = this.stateFactsNow;
+    const measured = block?.prop !== false && facts.has(state.name);
+    let collision: readonly Box[];
+    let outline: readonly Box[];
+    if (this.isLiquid(state)) {
+      collision = NO_BOXES;
+      outline = NO_BOXES;
+    } else if (measured) {
+      collision = facts.collision(state) ?? [FULL_CUBE];
+      outline = facts.outline(state) ?? [FULL_CUBE];
+      this.sayMovement(state.name);
+    } else {
+      // A vanilla part not met through `blockFor` yet still takes its own shape (B910's finding).
+      const part = block === undefined ? this.vanillaPartOf(state.name) : undefined;
+      const type: ShapeFacts =
+        block ?? (part === undefined ? { type: 'prop' } : { type: 'prop', vanillaPart: part });
+      collision = collisionBoxes(type, state);
+      outline = outlineBoxes(type, state);
+    }
+    const movement: { -readonly [K in keyof CellMovement]: CellMovement[K] } = {};
+    const fluid = this.fluidIn(state, block, measured);
+    if (fluid !== undefined) movement.fluid = fluid;
+    if (measured) {
+      const surface = facts.surface(state.name);
+      if (surface.friction !== 0.6 || surface.speedFactor !== 1 || surface.jumpFactor !== 1) {
+        movement.surface = surface;
+      }
+      if (facts.facts?.blockStates.blocks[state.name]?.collisionByEntity === true) {
+        movement.byEntity = (who) => facts.collision(state, who) ?? NO_BOXES;
+      }
+    }
+    const plant = measured ? facts.plantOffset?.(state.name) : undefined;
+    const offset =
+      plant === undefined
+        ? undefined
+        : (x: number, y: number, z: number) => facts.offset(state, { x, y, z });
+    if (offset !== undefined && plant?.collision === true) movement.offset = offset;
+    if (Object.keys(movement).length > 0) collision = withMovement(collision, movement);
+    if (offset !== undefined && plant?.outline === true) {
+      outline = withMovement(outline, { offset });
+    }
+    return { collision, outline };
+  }
+
+  /**
+   * The fluid a moving thing swims in at a state (B1161): the measured fluid of a vanilla
+   * state, else water and lava by name, a waterlogged block and a project fluid by how it
+   * behaves.
+   */
+  private fluidIn(
+    state: BlockState,
+    block: CatalogueBlock | undefined,
+    measured: boolean,
+  ): 'water' | 'lava' | undefined {
+    if (block?.liquid === true) return this.projectFluid(state.name);
+    if (measured) {
+      const held = this.stateFactsNow.fluid?.(state);
+      if (held !== undefined) {
+        if (held === null) return undefined;
+        return held.id.endsWith('lava') ? 'lava' : 'water';
+      }
+    }
+    if (state.properties.waterlogged === 'true') return 'water';
+    if (state.name === 'minecraft:lava') return 'lava';
+    if (state.name === 'minecraft:water' || state.name === 'minecraft:bubble_column') {
+      return 'water';
+    }
+    return undefined;
+  }
+
+  /** How a project fluid's liquid block behaves (`behaves_like`; water by default, B483). */
+  private projectFluid(id: string): 'water' | 'lava' | undefined {
+    const colon = id.indexOf(':');
+    const definition = readJsonFile(
+      this.files,
+      `msm/${id.slice(0, colon)}/fluid/${id.slice(colon + 1)}.json`,
+    );
+    const behaves = isRecord(definition) ? definition.behaves_like : undefined;
+    return behaves === 'lava' ? 'lava' : behaves === 'none' ? undefined : 'water';
+  }
+
+  /** Says once what a vanilla block does to a moving player only in the game (B1161). */
+  private sayMovement(id: string): void {
+    const what = MOVEMENT_ONLY_IN_MINECRAFT[id];
+    if (what !== undefined) this.sayOnce(`movement:${id}`, what, { elementId: id });
   }
 
   /** The boxes the player cannot walk through (a full cube for props and unknown blocks). */
@@ -682,9 +791,28 @@ export class BlockCatalogue implements BlockShapes {
     return isFullCube(this.collision(state));
   }
 
-  /** Whether something can stand on the block's top face (doors need it below). */
+  /**
+   * Whether something can stand on the block's top face (doors need it below): the measured
+   * answer for a vanilla state, else the collision covers the top.
+   */
   hasSturdyTop(state: BlockState): boolean {
+    if (this.blocks.get(state.name)?.prop !== false && !this.isLiquid(state)) {
+      const measured = this.stateFactsNow.sturdyTop(state);
+      if (measured !== undefined) return measured;
+    }
     return coversTop(this.collision(state));
+  }
+
+  /**
+   * Whether placing a block into this one replaces it (B1161, ADR 0147 A5): `clicked` for the
+   * block clicked, `beside` for the one where the placed block would go. A liquid always gives
+   * way; a vanilla block as the facts say (one snow layer, vines but not on every face, sculk
+   * veins, grasses); a project block or a vanilla block without facts never.
+   */
+  replaceable(state: BlockState, how: ReplaceHow): boolean {
+    if (this.isLiquid(state)) return true;
+    if (this.blocks.get(state.name)?.prop === false) return false;
+    return this.stateFactsNow.replaceable(state, how) ?? false;
   }
 
   /** Whether the block's middle reaches its top (a plate can rest on it, as on a fence post). */
@@ -700,9 +828,15 @@ export class BlockCatalogue implements BlockShapes {
     return this.stateFactsNow;
   }
 
-  /** Takes the measured facts (`LocalWorldSource.setStateFacts`); shapes do not use them yet. */
+  /**
+   * Takes the measured facts (`LocalWorldSource.setStateFacts`): vanilla blocks take their
+   * measured shapes from now on (B1161), so the cached shapes are dropped.
+   */
   setStateFacts(facts: VanillaStateFacts): void {
+    if (facts === this.stateFactsNow) return;
     this.stateFactsNow = facts;
+    this.shapeCache.clear();
+    this.shapeByObject = new WeakMap();
   }
 
   /**
