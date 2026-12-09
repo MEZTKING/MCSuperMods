@@ -5,21 +5,23 @@
  * them is a block, so deepslate does not draw them. This file turns them into MSM's own boxes in
  * plain colours, drawn by the redstone pass (`piston-pass.ts`) through the shared batch:
  *
- * - a frame lies flat against the block it hangs on, a wooden border with the item's colour in
- *   the middle and a dark mark at its turn (one of eight, as the comparator reads it); a glow
- *   frame is the same (the engine does not tell them apart);
+ * - a frame lies flat against the block it hangs on, a wooden border, lighter for a glow frame
+ *   hung by hand (B1091); its item is drawn as the item's own picture turned by its rotation
+ *   (one of eight steps, as the comparator reads it) once the picture is loaded
+ *   ({@link framePictureQuad}, drawn by `piston-pass.ts`), and until then, or without one, as the
+ *   item's colour in the middle with a dark mark at its turn;
  * - an item is a small box in a warm colour, an arrow a thin shaft, a minecart a grey tub, a
  *   body a dark slab where the mob fell;
  * - lit TNT flashes white every half second of its fuse, as the game's does;
  * - a bolt is a bright column from the block it strikes up to the top of the area.
  *
- * The item's own picture from the client jar is not drawn here (MSM's look with or without it):
- * the colour is the block's fallback colour where the item is a block, else a plain gold.
+ * The item's colour without a picture is the block's fallback colour where the item is a block,
+ * else a plain gold.
  *
  * Part of the lazy `TryItCanvas` chunk.
  */
 
-import type { RedstoneItemFrame, RedstoneThingView, Vec3 } from '@msm/sim';
+import { isGlowFrame, type RedstoneItemFrame, type RedstoneThingView, type Vec3 } from '@msm/sim';
 import { fallbackLook } from '../render/fallback-colours';
 import type { PistonBox } from './piston-pass';
 
@@ -35,6 +37,7 @@ const rgba = (hex: number, a = 1): Rgba => [
 /** MSM's own colours for frames and things. */
 export const THING_COLOURS = {
   frame: rgba(0x8a6a44),
+  glowFrame: rgba(0xc8b48a),
   frameMark: rgba(0x2a1e12),
   item: rgba(0xe0b040),
   arrow: rgba(0xd8d0c0),
@@ -96,11 +99,15 @@ function planeAxes(facing: RedstoneItemFrame['facing']): ['x' | 'y' | 'z', 'x' |
   return ['z', 'y'];
 }
 
-/** The boxes of one item frame (see the file's comment). */
-export function frameBoxes(frame: RedstoneItemFrame): PistonBox[] {
+/**
+ * The boxes of one item frame (see the file's comment); with `pictured` the item is drawn as its
+ * picture ({@link framePictureQuad}), so only the border is a box.
+ */
+export function frameBoxes(frame: RedstoneItemFrame, pictured = false): PistonBox[] {
   const [bMin, bMax] = plate(frame, FRAME_HALF, 0, FRAME_DEPTH);
-  const out: PistonBox[] = [{ min: bMin, max: bMax, rgba: THING_COLOURS.frame }];
-  if (frame.item === undefined) return out;
+  const border = isGlowFrame(frame) ? THING_COLOURS.glowFrame : THING_COLOURS.frame;
+  const out: PistonBox[] = [{ min: bMin, max: bMax, rgba: border }];
+  if (frame.item === undefined || pictured) return out;
   const [iMin, iMax] = plate(frame, ITEM_HALF, FRAME_DEPTH, FRAME_DEPTH * 2);
   out.push({ min: iMin, max: iMax, rgba: itemColour(frame.item) });
   // The turn's mark: a small square at one of eight places round the item.
@@ -122,6 +129,75 @@ export function frameBoxes(frame: RedstoneItemFrame): PistonBox[] {
   }
   out.push({ min: mMin, max: mMax, rgba: THING_COLOURS.frameMark });
   return out;
+}
+
+/** One corner of a picture square: its place in blocks and its picture coordinates. */
+export interface PictureCorner {
+  readonly at: Vec3;
+  readonly u: number;
+  readonly v: number;
+}
+
+/** Each facing's up within the frame's plane (a floor or ceiling frame's up is north). */
+const FRAME_UP: Readonly<Record<RedstoneItemFrame['facing'], Vec3>> = {
+  down: { x: 0, y: 0, z: -1 },
+  up: { x: 0, y: 0, z: -1 },
+  north: { x: 0, y: 1, z: 0 },
+  south: { x: 0, y: 1, z: 0 },
+  west: { x: 0, y: 1, z: 0 },
+  east: { x: 0, y: 1, z: 0 },
+};
+
+const cross = (a: Vec3, b: Vec3): Vec3 => ({
+  x: a.y * b.z - a.z * b.y,
+  y: a.z * b.x - a.x * b.z,
+  z: a.x * b.y - a.y * b.x,
+});
+
+/**
+ * The square an item's picture is drawn on in a frame (B1091): half a block across, just in front
+ * of the border, upright as seen from the front and turned clockwise by an eighth of a turn for
+ * each step of its rotation, as the game turns it. The corners go top left, top right, bottom
+ * right, bottom left; `vMax` is the part of the picture's height its first frame takes (an
+ * animated picture is a strip of frames).
+ */
+export function framePictureQuad(frame: RedstoneItemFrame, vMax = 1): PictureCorner[] {
+  const n = FACE_NORMAL[frame.facing];
+  const back = {
+    x: frame.pos.x + 0.5 - n.x * 0.5,
+    y: frame.pos.y + 0.5 - n.y * 0.5,
+    z: frame.pos.z + 0.5 - n.z * 0.5,
+  };
+  const depth = FRAME_DEPTH * 1.5;
+  const c = { x: back.x + n.x * depth, y: back.y + n.y * depth, z: back.z + n.z * depth };
+  const up0 = FRAME_UP[frame.facing];
+  // Seen from the front: looking along -n with `up0` up, right is (-n) x up.
+  const right0 = cross({ x: -n.x, y: -n.y, z: -n.z }, up0);
+  const angle = (((Math.trunc(frame.rotation) % 8) + 8) % 8) * (Math.PI / 4);
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  const up = {
+    x: up0.x * cos + right0.x * sin,
+    y: up0.y * cos + right0.y * sin,
+    z: up0.z * cos + right0.z * sin,
+  };
+  const right = {
+    x: right0.x * cos - up0.x * sin,
+    y: right0.y * cos - up0.y * sin,
+    z: right0.z * cos - up0.z * sin,
+  };
+  const h = ITEM_HALF;
+  const corner = (r: number, u: number): Vec3 => ({
+    x: c.x + (right.x * r + up.x * u) * h,
+    y: c.y + (right.y * r + up.y * u) * h,
+    z: c.z + (right.z * r + up.z * u) * h,
+  });
+  return [
+    { at: corner(-1, 1), u: 0, v: 0 },
+    { at: corner(1, 1), u: 1, v: 0 },
+    { at: corner(1, -1), u: 1, v: vMax },
+    { at: corner(-1, -1), u: 0, v: vMax },
+  ];
 }
 
 /** Whether lit TNT with `fuseLeft` ticks to go shows its white flash. */
@@ -193,14 +269,15 @@ export function thingBoxes(thing: RedstoneThingView, top = BOLT_HEIGHT): PistonB
   }
 }
 
-/** Every frame's and thing's boxes, in that order. */
+/** Every frame's and thing's boxes, in that order; `pictured` frames' items are drawn apart. */
 export function sceneBoxes(
   frames: readonly RedstoneItemFrame[],
   things: readonly RedstoneThingView[],
   top = BOLT_HEIGHT,
+  pictured: (frame: RedstoneItemFrame) => boolean = () => false,
 ): PistonBox[] {
   const out: PistonBox[] = [];
-  for (const frame of frames) out.push(...frameBoxes(frame));
+  for (const frame of frames) out.push(...frameBoxes(frame, pictured(frame)));
   for (const thing of things) out.push(...thingBoxes(thing, top));
   return out;
 }

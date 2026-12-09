@@ -7,8 +7,11 @@
  * block's plain colour, slid between the ticks with the clock's `alpha`, with the piston's head
  * and arm, and the base itself while it pulls back (its place holds a `moving_piston` too).
  *
- * Drawn after the vehicles with the depth buffer kept, through the shared `QuadBatch`. Part of
- * the lazy `TryItCanvas` chunk.
+ * Drawn after the vehicles with the depth buffer kept, through the shared `QuadBatch`. An item
+ * frame's item is drawn as the item's own picture (B1091: the project's files, then the
+ * Minecraft folder, as a held item's, `render/held.ts`), loaded once per item, turned by its
+ * rotation; until it is loaded, or without one, as a colour box. Part of the lazy `TryItCanvas`
+ * chunk.
  */
 
 import type {
@@ -20,8 +23,10 @@ import type {
   Vec3,
 } from '@msm/sim';
 import { fallbackLook } from '../render/fallback-colours';
-import { FLOATS_PER_VERTEX, type QuadBatch } from '../render/particles';
-import { sceneBoxes } from './things-pass';
+import { itemPictureBytes } from '../render/held';
+import { FLOATS_PER_VERTEX, type QuadBatch, type QuadRun } from '../render/particles';
+import type { PortalPictureSource } from '../render/portal';
+import { framePictureQuad, type PictureCorner, sceneBoxes } from './things-pass';
 
 /** One box to draw: its corners in blocks and its colour (0..1). */
 export interface PistonBox {
@@ -42,6 +47,45 @@ export interface PistonDrawSource {
   frames?(): readonly RedstoneItemFrame[];
   /** The things the engine runs (`RedstoneEngine.thingViews`, B1085); absent: none. */
   things?(): readonly RedstoneThingView[];
+  /** Where an item frame's item's picture is read (B1091); absent: items in plain colours. */
+  readonly pictures?: PortalPictureSource;
+}
+
+/** A loaded item picture: its texture and the part of its height its first frame takes. */
+interface ItemPicture {
+  readonly texture: WebGLTexture;
+  readonly vMax: number;
+}
+
+/** Decodes a picture for `texImage2D`; `null` when it does not decode (or there is no decoder). */
+async function decodeItemPicture(
+  bytes: Uint8Array,
+): Promise<(TexImageSource & { width: number; height: number }) | null> {
+  if (typeof createImageBitmap !== 'function') return null;
+  return createImageBitmap(new Blob([bytes.slice()], { type: 'image/png' })).catch(() => null);
+}
+
+/** Writes a picture square's two triangles in white (the picture's own colours). */
+export function writePicture(
+  out: Float32Array,
+  offset: number,
+  corners: readonly PictureCorner[],
+): number {
+  let at = offset;
+  for (const index of [0, 1, 2, 0, 2, 3]) {
+    const c = corners[index] as PictureCorner;
+    out[at] = c.at.x;
+    out[at + 1] = c.at.y;
+    out[at + 2] = c.at.z;
+    out[at + 3] = c.u;
+    out[at + 4] = c.v;
+    out[at + 5] = 1;
+    out[at + 6] = 1;
+    out[at + 7] = 1;
+    out[at + 8] = 1;
+    at += FLOATS_PER_VERTEX;
+  }
+  return at;
 }
 
 const DIRS: Readonly<Record<string, Vec3>> = {
@@ -185,29 +229,94 @@ export function writeBox(out: Float32Array, offset: number, box: PistonBox): num
 /** Draws the moving pistons (see the file's comment). */
 export class PistonPass {
   private vertices = new Float32Array(0);
-  private readonly batch: Pick<QuadBatch, 'white' | 'draw'>;
+  private readonly batch: Pick<QuadBatch, 'white' | 'draw'> & {
+    readonly gl?: WebGLRenderingContext;
+  };
+  /** Item pictures by item id: loaded, `null` for none, absent while not asked or loading. */
+  private readonly pictures = new Map<string, ItemPicture | null>();
+  private readonly loading = new Set<string>();
+  /** What the pictures were read from (new files or a new Minecraft folder read them again). */
+  private picturesFrom: { files: unknown; vanilla: unknown } | null = null;
 
-  constructor(batch: Pick<QuadBatch, 'white' | 'draw'>) {
+  constructor(batch: Pick<QuadBatch, 'white' | 'draw'> & { readonly gl?: WebGLRenderingContext }) {
     this.batch = batch;
   }
 
-  /** Draws every moving piston, item frame and thing; returns how many boxes. */
+  /** An item's picture, loading it the first time; `undefined` while it loads or without one. */
+  private pictureOf(source: PortalPictureSource, item: string): ItemPicture | undefined {
+    const gl = this.batch.gl;
+    if (gl === undefined) return undefined;
+    const from = this.picturesFrom;
+    if (from === null || from.files !== source.files || from.vanilla !== source.vanilla) {
+      for (const picture of this.pictures.values()) {
+        if (picture !== null) gl.deleteTexture(picture.texture);
+      }
+      this.pictures.clear();
+      this.loading.clear();
+      this.picturesFrom = { files: source.files, vanilla: source.vanilla };
+    }
+    const known = this.pictures.get(item);
+    if (known !== undefined) return known ?? undefined;
+    if (this.loading.has(item)) return undefined;
+    this.loading.add(item);
+    const asked = this.picturesFrom;
+    void itemPictureBytes(source, item)
+      .then((bytes) => (bytes === null ? null : decodeItemPicture(bytes)))
+      .then((image) => {
+        if (this.picturesFrom !== asked) return;
+        this.loading.delete(item);
+        if (image === null) {
+          this.pictures.set(item, null);
+          return;
+        }
+        const texture = gl.createTexture();
+        if (texture === null) {
+          this.pictures.set(item, null);
+          return;
+        }
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        // An animated picture is a strip of square frames: the first one is drawn.
+        const vMax = image.height > image.width ? image.width / image.height : 1;
+        this.pictures.set(item, { texture, vMax });
+      })
+      .catch(() => {
+        this.loading.delete(item);
+        this.pictures.set(item, null);
+      });
+    return undefined;
+  }
+
+  /** Draws every moving piston, item frame and thing; returns how many boxes and pictures. */
   draw(source: PistonDrawSource, clip: ArrayLike<number>, alpha: number): number {
     const moving = source.pistons();
     const frames = source.frames?.() ?? [];
     const things = source.things?.() ?? [];
     if (moving.length === 0 && frames.length === 0 && things.length === 0) return 0;
-    const boxes: PistonBox[] = sceneBoxes(frames, things);
+    const shown = new Map<RedstoneItemFrame, ItemPicture>();
+    const from = source.pictures;
+    if (from !== undefined) {
+      for (const frame of frames) {
+        if (frame.item === undefined) continue;
+        const picture = this.pictureOf(from, frame.item);
+        if (picture !== undefined) shown.set(frame, picture);
+      }
+    }
+    const boxes: PistonBox[] = sceneBoxes(frames, things, undefined, (frame) => shown.has(frame));
     for (const piston of moving) {
       const p = framedProgress(piston, alpha, source.ticks);
       boxes.push(...pistonBoxes(piston, p, source.get(piston.piston)?.properties.facing));
     }
-    if (boxes.length === 0) return 0;
-    const needed = boxes.length * 36 * FLOATS_PER_VERTEX;
+    if (boxes.length === 0 && shown.size === 0) return 0;
+    const needed = (boxes.length * 36 + shown.size * 6) * FLOATS_PER_VERTEX;
     if (this.vertices.length < needed) this.vertices = new Float32Array(needed);
     let offset = 0;
     for (const box of boxes) offset = writeBox(this.vertices, offset, box);
-    this.batch.draw(clip, this.vertices.subarray(0, offset), [
+    const runs: QuadRun[] = [
       {
         texture: this.batch.white,
         first: 0,
@@ -215,7 +324,17 @@ export class PistonPass {
         cutout: 0.1,
         depthWrite: true,
       },
-    ]);
-    return boxes.length;
+    ];
+    for (const [frame, picture] of shown) {
+      const first = offset / FLOATS_PER_VERTEX;
+      offset = writePicture(this.vertices, offset, framePictureQuad(frame, picture.vMax));
+      runs.push({ texture: picture.texture, first, count: 6, cutout: 0.1, depthWrite: true });
+    }
+    this.batch.draw(
+      clip,
+      this.vertices.subarray(0, offset),
+      runs.filter((run) => run.count > 0),
+    );
+    return boxes.length + shown.size;
   }
 }

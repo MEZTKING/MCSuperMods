@@ -121,6 +121,7 @@ import { TryItHud } from './hud/TryItHud';
 import {
   commandForButton,
   commandForKey,
+  frameAction,
   inputFromHeld,
   isDoubleTap,
   MOUSE_DEGREES_PER_PIXEL,
@@ -144,6 +145,7 @@ import {
 } from './plugin-tools';
 import { RedstoneBar, TrappedChestScreen } from './redstone/RedstoneBar';
 import {
+  frameOutline,
   isRedstoneThing,
   REDSTONE_GROUP_NOTE,
   REDSTONE_GROUP_TITLE,
@@ -786,6 +788,7 @@ export default function TryItView(props: TryItViewProps) {
         const at = pointed();
         area.source.setClickLook(look.current);
         if (at?.kind === 'entity') area.act({ type: 'hit', entity: at.entity.id });
+        else if (at?.kind === 'frame') area.act(frameAction('break', at.frame, held1?.id));
         else if (at?.kind === 'vehicle') area.act({ type: 'hitVehicle', vehicle: at.vehicle.id });
         else if (at?.kind === 'block' && at.block.pos.y >= 0) {
           area.act({ type: 'break', pos: at.block.pos });
@@ -820,6 +823,11 @@ export default function TryItView(props: TryItViewProps) {
             entity: at.entity.id,
             ...(held1 === null ? {} : { item: held1.id }),
           });
+          return;
+        }
+        // An item frame is used with the held thing (B1091).
+        if (at.kind === 'frame') {
+          area.act(frameAction('use', at.frame, held1?.id));
           return;
         }
         area.source.setHeldSlot(selected);
@@ -1360,6 +1368,11 @@ export default function TryItView(props: TryItViewProps) {
                     thingsOutline(area.source.things),
                   );
                   const at = pointed();
+                  // A pointed item frame is outlined by its own box (B1091).
+                  const frameBox = area.source.stateFacts.facts?.frames?.box;
+                  if (at?.kind === 'frame' && frameBox !== undefined) {
+                    return withAreaOutline(frameOutline(at.frame, frameBox), areas);
+                  }
                   if (at?.kind !== 'block') return withAreaOutline(null, areas);
                   if (at.block.pos.y < 0) {
                     return withAreaOutline(
@@ -1398,6 +1411,15 @@ export default function TryItView(props: TryItViewProps) {
                         ticks: area.target.redstone.timing.pistonMove,
                         frames: () => area.source.redstone.frames?.() ?? [],
                         things: () => area.source.redstone.thingViews?.() ?? [],
+                        // A frame's item is drawn as its picture (B1091).
+                        pictures: {
+                          files: area.files,
+                          folders,
+                          vanilla,
+                          ...(props.readProjectAsset === undefined
+                            ? {}
+                            : { readProjectAsset: props.readProjectAsset }),
+                        },
                       }
                 }
                 signals={

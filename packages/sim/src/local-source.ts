@@ -85,6 +85,7 @@ import type {
   PreviewFacts,
   RedstoneFacts,
   RedstonePhaseName,
+  ShapeBox,
   TargetFacts,
 } from '@msm/plugin-api';
 import { AdvancementCriteria } from './advancements/criteria.js';
@@ -138,7 +139,7 @@ import { buildEntityCatalogue, type EntityCatalogue } from './entities/catalogue
 import { EntityWorld } from './entities/entity-world.js';
 import { Mobs2Area } from './entities/mobs2.js';
 import type { EntityHit } from './entities/spawn.js';
-import { pickEntityBox } from './entities/spawn.js';
+import { pickEntityBox, rayHitsBox } from './entities/spawn.js';
 import { SimRandom } from './entities/wander.js';
 import {
   type EventContext,
@@ -185,7 +186,19 @@ import { entityConditionMatches, PracticePlayers } from './players/practice.js';
 import { type EvalContext, type Situation, testPredicate } from './predicates/api.js';
 import { unsupportedWords } from './predicates/words.js';
 import { partProperties } from './redstone/defaults.js';
-import { framesFromTemplate } from './redstone/frames.js';
+import { frameBoxInCell, RedstoneFactsIndex } from './redstone/facts.js';
+import {
+  type FrameHandOutcome,
+  frameItemKind,
+  framePoint,
+  frameSound,
+  frameSupport,
+  framesFromTemplate,
+  type HandItemFrame,
+  hangFrameByHand,
+  hitFrameByHand,
+  useFrameByHand,
+} from './redstone/frames.js';
 import { createRedstoneEngine } from './redstone/index.js';
 import { projectRedstoneBlocks } from './redstone/project-blocks.js';
 import type {
@@ -331,12 +344,19 @@ export interface LocalSourceScripts {
   readonly version?: string;
 }
 
+// Item frames by hand for the view (B1091); `redstone/index.ts` is the place for them at merge.
+export { GLOW_ITEM_FRAME, type HandItemFrame, ITEM_FRAME, isGlowFrame } from './redstone/frames.js';
+
 /** The most log lines the source keeps. */
 export const LOG_LIMIT = 200;
 
-/** What the player points at: a block (or the floor) or a mob, whichever is nearer. */
+/**
+ * What the player points at: a block (or the floor), a mob, a vehicle or an item frame (B1091),
+ * whichever is nearer. A frame's `block` is the block it hangs on, the face its facing.
+ */
 export type PointedAt =
   | { readonly kind: 'block'; readonly block: PickResult }
+  | { readonly kind: 'frame'; readonly frame: HandItemFrame; readonly block: PickResult }
   | { readonly kind: 'entity'; readonly entity: EntityHit; readonly block: PickResult | null }
   | { readonly kind: 'vehicle'; readonly vehicle: VehicleHit; readonly block: PickResult | null }
   | null;
@@ -521,6 +541,10 @@ export class LocalWorldSource implements WorldSource {
   private input: PlayerInput = IDLE_INPUT;
   /** The item in hand as the last click had it (scripts' `Player.heldItem`). */
   private heldNow: string | undefined;
+  /** The redstone facts indexed for item frames' hanging rule (B1091), made on first use. */
+  private frameIndexNow: RedstoneFactsIndex | undefined;
+  /** The item frame lines said once (B1091: RL18 and the hand's gaps). */
+  private readonly frameSaid = new Set<string>();
   private screens: Map<string, ScreenSpec>;
   private screenNow: OpenScreen | null = null;
   private ticks = 0;
@@ -1028,7 +1052,208 @@ export class LocalWorldSource implements WorldSource {
 
   /** Runs one phase of the redstone tick. */
   private redstonePhase(phase: RedstonePhaseName): void {
+    // A frame falls at its check in the entities phase (R43): its sound is played here.
+    const frames = phase === 'entities' ? this.redstoneNow.frames?.() : undefined;
     this.withRedstone((engine) => engine.tick(phase));
+    if (frames !== undefined && frames.length > 0) this.framesFell(frames);
+  }
+
+  /** Plays the `fall` sound of each of `frames` that no longer hangs (B1091). */
+  private framesFell(frames: readonly HandItemFrame[]): void {
+    const facts = this.frameFacts();
+    if (facts === undefined) return;
+    for (const frame of frames) {
+      if (this.redstoneNow.frameAt?.(frame.pos, frame.facing) !== undefined) continue;
+      const sound = frameSound(facts, 'fall', frame);
+      if (sound !== undefined) {
+        this.frameSoundOf({ action: 'fall', sound, at: framePoint(frame, facts.offset) });
+      }
+    }
+  }
+
+  /** Item frames by hand (`PreviewFacts.frames`), once Minecraft's measured facts are in. */
+  private frameFacts() {
+    return this.stateFactsNow.facts?.frames;
+  }
+
+  /** The redstone facts indexed for the frames' hanging rule; `undefined` without them. */
+  private frameIndex(): RedstoneFactsIndex | undefined {
+    const facts = this.target.redstone;
+    if (facts === undefined) return undefined;
+    if (this.frameIndexNow?.facts !== facts) this.frameIndexNow = new RedstoneFactsIndex(facts);
+    return this.frameIndexNow;
+  }
+
+  /** Plays a frame action's sound at its point (B1164's sound path). */
+  private frameSoundOf(outcome: FrameHandOutcome): void {
+    if (outcome.sound === undefined) return;
+    this.emit({
+      type: 'effect',
+      effect: {
+        kind: 'sound',
+        id: `minecraft:${outcome.sound}`,
+        ...(outcome.at === undefined ? {} : { position: outcome.at }),
+      },
+    });
+  }
+
+  /** Says a line about item frames once in the area's life (B1091). */
+  private sayFrameOnce(key: string, what: string): void {
+    if (this.frameSaid.has(key)) return;
+    this.frameSaid.add(key);
+    this.log.onlyInMinecraft(what);
+  }
+
+  /**
+   * Whether the frame facts are in; says once why a frame cannot be used by hand without them.
+   */
+  private frameHandReady(): boolean {
+    if (this.frameFacts() !== undefined && this.target.redstone !== undefined) return true;
+    this.sayFrameOnce(
+      'facts',
+      "item frames hung and used by hand (here they wait for Minecraft's measured block facts: set up your Minecraft folder)",
+    );
+    return false;
+  }
+
+  /** After a hand action on a frame: its sound, and RL18's line once. */
+  private frameDone(outcome: FrameHandOutcome): void {
+    this.frameSoundOf(outcome);
+    if (outcome.action === 'fill' || outcome.action === 'empty' || outcome.action === 'take_down') {
+      this.sayFrameOnce(
+        'creative',
+        "an item frame using up the item put in, and dropping it or itself when taken out or down (here the hand is a creative player's: nothing is used up or dropped)",
+      );
+    }
+  }
+
+  /**
+   * A frame item used on a face (B1091, ADR 0138 D20 as amended): the frame hangs in the cell in
+   * front when R41's rule lets it and no frame hangs on that face. The block's own use came
+   * first (as Try it runs it); a block whose use Try it does not run lets the frame hang there
+   * without sneaking, which is said once.
+   */
+  private hangFrameFrom(action: Extract<PlayerAction, { type: 'use' }>, glow: boolean): void {
+    if (!this.frameHandReady()) return;
+    const facts = this.frameFacts();
+    const index = this.frameIndex();
+    if (facts === undefined || index === undefined) return;
+    const behind = this.world.get(action.pos);
+    const cell = adjacentPos(action.pos, action.face);
+    if (behind === null || !this.world.inBounds(cell)) {
+      this.log.info('An item frame hangs on a block; there is none to hang it on there.');
+      return;
+    }
+    const front = this.world.get(cell);
+    const frontBoxes =
+      front === null
+        ? []
+        : this.blockCatalogue
+            .collision(front)
+            .map((box) => box.map((n) => n * 16) as unknown as ShapeBox);
+    const taken = this.redstoneNow.frameAt?.(cell, action.face) !== undefined;
+    let hangs = taken
+      ? false
+      : index.frameHangs(behind, action.face, this.stateFactsNow.facts, frontBoxes);
+    if (hangs === undefined) {
+      // A block Minecraft's facts do not measure (a project's own): it hangs on a solid face.
+      this.sayFrameOnce(
+        `unmeasured:${behind.name}`,
+        `whether an item frame hangs on ${this.nameOf(behind.name)} is known only in Minecraft (here it hangs on any face of it)`,
+      );
+      hangs = frontBoxes.length === 0;
+    }
+    if (!hangs) {
+      this.log.info(
+        taken
+          ? 'An item frame already hangs there.'
+          : 'An item frame cannot hang there: the game would not let it.',
+      );
+      return;
+    }
+    if (!this.player.sneaking) {
+      this.sayFrameOnce(
+        'plain-use',
+        'a frame item used on a block with a use of its own (a barrel, a cake, a note block) uses the block unless you sneak; here a block whose use the preview does not run takes the frame',
+      );
+    }
+    const outcome = this.withRedstone((engine) =>
+      hangFrameByHand(engine, facts, cell, action.face, glow, { sneaking: this.player.sneaking }),
+    );
+    this.frameDone(outcome);
+  }
+
+  /** Uses the frame on `facing` in the cell `pos` with the hand's item (B1091). */
+  private useFrame(action: Extract<PlayerAction, { type: 'useFrame' }>): void {
+    if (!this.frameHandReady()) return;
+    const facts = this.frameFacts();
+    if (facts === undefined) return;
+    const outcome = this.withRedstone((engine) =>
+      useFrameByHand(engine, facts, action.pos, action.facing, action.item, {
+        sneaking: this.player.sneaking,
+      }),
+    );
+    this.frameDone(outcome);
+  }
+
+  /** Hits the frame on `facing` in the cell `pos` (B1091). */
+  private hitFrame(action: Extract<PlayerAction, { type: 'hitFrame' }>): void {
+    if (!this.frameHandReady()) return;
+    const facts = this.frameFacts();
+    if (facts === undefined) return;
+    const outcome = this.withRedstone((engine) =>
+      hitFrameByHand(engine, facts, action.pos, action.facing, {
+        sneaking: this.player.sneaking,
+      }),
+    );
+    this.frameDone(outcome);
+  }
+
+  /**
+   * The nearest item frame the ray meets within `reach` (its measured box, R41), with the hit
+   * as a pick of the block it hangs on; `null` for none or without the frame facts.
+   */
+  private pickFrame(
+    eye: Vec3,
+    direction: Vec3,
+    reach: number,
+  ): { readonly frame: HandItemFrame; readonly block: PickResult } | null {
+    const frames = this.redstoneNow.frames?.() ?? [];
+    const facts = frames.length === 0 ? undefined : this.frameFacts();
+    if (facts === undefined) return null;
+    let best: { frame: HandItemFrame; t: number } | null = null;
+    for (const frame of frames) {
+      const px = frameBoxInCell(facts.box, frame.facing);
+      const box: Box = [
+        frame.pos.x + px[0] / 16,
+        frame.pos.y + px[1] / 16,
+        frame.pos.z + px[2] / 16,
+        frame.pos.x + px[3] / 16,
+        frame.pos.y + px[4] / 16,
+        frame.pos.z + px[5] / 16,
+      ];
+      const t = rayHitsBox(eye, direction, box, reach);
+      if (t !== null && (best === null || t < best.t)) best = { frame, t };
+    }
+    if (best === null) return null;
+    const len = Math.hypot(direction.x, direction.y, direction.z) || 1;
+    const point = {
+      x: eye.x + (direction.x / len) * best.t,
+      y: eye.y + (direction.y / len) * best.t,
+      z: eye.z + (direction.z / len) * best.t,
+    };
+    const pos = frameSupport(best.frame);
+    return {
+      frame: best.frame,
+      block: {
+        pos,
+        face: best.frame.facing,
+        hit: { x: point.x - pos.x, y: point.y - pos.y, z: point.z - pos.z },
+        point,
+        distance: best.t,
+        box: 0,
+      },
+    };
   }
 
   /** The project's blocks for the engine, from the current files (F10). */
@@ -1068,6 +1293,8 @@ export class LocalWorldSource implements WorldSource {
       positionOf: (actor) =>
         actor.kind === 'player' ? this.player.position : this.entities.entity(actor.id)?.position,
       project,
+      // Item frames' hanging rule and checks read Minecraft's measured facts (B1091).
+      previewFacts: () => this.stateFactsNow.facts,
     });
   }
 
@@ -1943,6 +2170,14 @@ export class LocalWorldSource implements WorldSource {
         if (action.item !== undefined) this.heldNow = action.item;
         this.hit(action.entity);
         return;
+      case 'useFrame':
+        this.heldNow = action.item;
+        this.useFrame(action);
+        return;
+      case 'hitFrame':
+        if (action.item !== undefined) this.heldNow = action.item;
+        this.hitFrame(action);
+        return;
       case 'screen':
         this.screenItems.act(action.click);
         return;
@@ -2229,6 +2464,16 @@ export class LocalWorldSource implements WorldSource {
     const entity =
       touchable !== null && (mob === null || touchable.distance < mob.distance) ? touchable : mob;
     const vehicle = this.vehicles.pick(eye, direction, REACH);
+    // An item frame in front of the block it hangs on is met first (B1091).
+    const frame = this.pickFrame(eye, direction, REACH);
+    if (
+      frame !== null &&
+      (block === null || frame.block.distance <= block.distance) &&
+      (entity === null || frame.block.distance < entity.distance) &&
+      (vehicle === null || frame.block.distance < vehicle.distance)
+    ) {
+      return { kind: 'frame', frame: frame.frame, block: frame.block };
+    }
     if (
       vehicle !== null &&
       (block === null || vehicle.distance < block.distance) &&
@@ -2456,6 +2701,12 @@ export class LocalWorldSource implements WorldSource {
       if (taken) return;
     }
     if (item === undefined) return;
+    // An item frame or a glow item frame hangs on the face (B1091).
+    const frameKind = frameItemKind(item);
+    if (frameKind !== undefined) {
+      this.hangFrameFrom(action, frameKind === 'glow_item_frame');
+      return;
+    }
     // A portal's igniter lights its frame, or flint and steel a fire (B1169).
     if (this.travel.useIgniter({ pos: action.pos, face: action.face, item })) return;
     // Bone meal grows what it is used on, as the Grow tool does (B1179).

@@ -5,7 +5,7 @@
  * Pure: the view keeps the held keys and sends the commands.
  */
 
-import type { PlayerInput } from '@msm/sim';
+import type { Face, PlayerAction, PlayerInput } from '@msm/sim';
 
 /** One thing a key or mouse button asks for (walking keys are held instead). */
 export type TryItCommand =
@@ -92,6 +92,24 @@ export function commandForButton(button: number): TryItCommand | null {
   return null;
 }
 
+/**
+ * The action a click gives on a pointed item frame (B1091, ADR 0138 D20): breaking hits it (a
+ * filled frame gives up its item, an empty one comes down), using uses it with the held thing (an
+ * empty frame takes the item, a filled one turns it a step).
+ */
+export function frameAction(
+  command: 'break' | 'use',
+  frame: { readonly pos: { x: number; y: number; z: number }; readonly facing: Face },
+  held: string | undefined,
+): PlayerAction {
+  const base = {
+    pos: frame.pos,
+    facing: frame.facing,
+    ...(held === undefined ? {} : { item: held }),
+  };
+  return command === 'break' ? { type: 'hitFrame', ...base } : { type: 'useFrame', ...base };
+}
+
 /** The walking input of one tick from the held keys and the look. */
 export function inputFromHeld(
   held: ReadonlySet<string>,
@@ -141,10 +159,10 @@ export const TRYIT_KEYS: readonly { readonly keys: string; readonly does: string
     keys: 'Mouse or arrow keys',
     does: 'Look around (click the picture first; Esc frees the mouse)',
   },
-  { keys: 'Left click or X', does: 'Break a block or hit a mob' },
+  { keys: 'Left click or X', does: 'Break a block, hit a mob or take from an item frame' },
   {
     keys: 'Right click or C',
-    does: 'Place, open a door, press a button, hatch a spawn egg or put on armour',
+    does: 'Place, open a door, press a button, hatch a spawn egg, put on armour or turn an item in a frame',
   },
   { keys: '1 to 9', does: 'Choose a hotbar slot' },
   { keys: 'E', does: 'Choose what is in the slot' },

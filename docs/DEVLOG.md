@@ -19822,3 +19822,20 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - B1091 fills `ItemFrames.tick` and hangs frames by hand; B1089 fills `Vibrations.gameEvent` and `preTick`.
+
+## 2026-12-09 — executor — b1091 item frames hung and turned by hand in Try it
+
+**What**
+- `@msm/sim` `redstone/frames.ts`: `ItemFrames.tick` runs R43's checks (at `firstCheck` ticks after a frame was hung, then every `period`): a frame whose block no longer holds it by R41's rule (`frameHangs` against the block behind now) comes down there, sending the `fall` events with no source; nothing at the block's change, where the comparator already follows the block. The hand: `hangFrameByHand`, `useFrameByHand` (fill at the rotation the frame keeps, then turn one of `rotationSteps`, wrapping; sneaking turns too; an empty hand on an empty frame does nothing) and `hitFrameByHand` (empty a filled frame keeping its rotation, take an empty one down), each sending its action's events from `framePoint` (the face plus `offset`; `entity_die` from the frame itself where `takeDownDieSource` says so) and giving its sound (`frameSound`, the glow frame's twin). `HandItemFrame` carries `glow`, kept by `ItemFrames.put`.
+- `local-source.ts`: `PointedAt` gains `{ kind: 'frame', frame, block }` (the frame's measured box, met before the block it hangs on); a frame item used on a face hangs a frame after the block's own use, as Try it runs it, unless the player sneaks (R41's rule, no frame on that face, nothing in the cell in front); `PlayerAction` (`types.ts`) gains `useFrame` and `hitFrame`; each action's sound goes out as a sound effect, and a frame falling at its check plays the break sound; the engine gets `previewFacts`; RL18 and the hand's gaps are said once.
+- The app: the item frame and the glow item frame last in the Redstone group (as items, with their pictures) and in its search; a break or use on a pointed frame hits or uses it (`input.ts` `frameAction`); the pointed frame is outlined by its box (`frameOutline`); the redstone pass draws a glow frame lighter and the item as its own picture turned by its rotation, a colour box and mark until the picture is loaded or without one.
+- Tests: `packages/sim/test/redstone/frames-hand.test.ts` replays the probe's four hand cases, the items case and the coming-down case tick for tick on both targets (frames, comparators, the frame events' ticks, points and sources, the hand's sounds); `frames-hand-source.test.ts` (7) through the local source; `app/test/components/tryit/frames-hand.test.tsx` (7). Sim 127 files (2,304 tests), the Try it app tests 69 files (443), typecheck, lint, e2e `tryit-path`, `redstone-path` and `redstone-2-path` green. First paint 5,624,984 before and after (+0); renderer 22,214,962 to 22,225,059 (+10,097, within 15 KB).
+
+**Decisions**
+- A Try it click is the game's step before the next tick, so the comparator shows a frame's change at the end of the tick after that one, as the probe's "one tick after" (R42).
+- The engine's water flow does not wash a cobweb away (the game does, at tick 49 of the coming-down case); the replay plays the game's change for that lane and the gap is named for a later brief.
+- Of the probe's 215 blocks a plain use goes to, Try it uses 85 (doors, trapdoors, gates, containers with screens, diodes, note blocks, hoppers, daylight detectors) and hangs the frame on 130 (beds, signs, shelves, cakes, anvils, lecterns and other blocks whose use the preview does not run; a trapped chest opens its screen in the app); said once.
+- Frames from templates, grounds and From my world are not told apart as glow frames (`framesFromTemplate` unchanged).
+
+**Next**
+- B1089 makes the frames' events heard; B1186 adds the parity cases; B1187 the guide lines.

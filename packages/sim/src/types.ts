@@ -270,6 +270,28 @@ export type PlayerAction =
       readonly item?: string;
     }
   | {
+      /**
+       * Use (right-click) the item frame hanging in the cell `pos` facing `facing` (B1091, ADR
+       * 0138 D20): an empty frame takes the held item, a filled one turns it one step.
+       */
+      readonly type: 'useFrame';
+      readonly pos: BlockPos;
+      readonly facing: Face;
+      /** The held thing's id, when the hand is not empty. */
+      readonly item?: string;
+    }
+  | {
+      /**
+       * Hit (left-click) the item frame hanging in the cell `pos` facing `facing` (B1091): a
+       * filled frame gives up its item, an empty one comes down.
+       */
+      readonly type: 'hitFrame';
+      readonly pos: BlockPos;
+      readonly facing: Face;
+      /** The held thing's id, when the hand is not empty. */
+      readonly item?: string;
+    }
+  | {
       /** A click in the open block screen (B1160). */
       readonly type: 'screen';
       readonly click: ScreenClick;

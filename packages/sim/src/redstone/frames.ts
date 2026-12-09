@@ -20,7 +20,21 @@
  * keeps the tick it was hung ({@link ItemFrames.hangTick}: the engine's tick when it received the
  * frame, for one from a template, a ground or From my world too, RL22); the engine calls
  * {@link ItemFrames.tick} once a game tick, in the entities phase, for the checks due
- * (`PreviewFacts.frames.firstCheck` after hanging, then every `period`). The stub checks nothing.
+ * (`PreviewFacts.frames.firstCheck` after hanging, then every `period`): a frame whose block no
+ * longer holds it by R41's rule (`RedstoneFactsIndex.frameHangs`) comes down there and then,
+ * sending the `fall` events with no source. Between the block's change and the check it hangs in
+ * the air; the comparator behind follows the block at the change, not the check (R43).
+ *
+ * **By hand (ADR 0138 D20 as amended; plan brief B1091).** {@link hangFrameByHand},
+ * {@link useFrameByHand} and {@link hitFrameByHand} are the player's hand on a frame, as the
+ * B1184 probe's R42 measured a creative player's: a frame hangs empty at rotation 0; using it
+ * with an item puts the item in at the rotation the frame keeps; using a filled frame again (with
+ * any item or none, sneaking too) turns the item one of `rotationSteps`, wrapping; an empty hand
+ * on an empty frame does nothing; a hit empties a filled frame (the rotation kept) and takes an
+ * empty one down. Each sends its action's game events (`PreviewFacts.frames.actions`) from the
+ * frame's point and gives its sound event name (the glow frame's twin for a glow frame); nothing
+ * is used up or dropped (RL18). Whether a frame may hang on a face is the host's question
+ * (`RedstoneFactsIndex.frameHangs` with the cell in front, and no frame on that face).
  *
  * @packageDocumentation
  */
@@ -28,6 +42,7 @@
 import type {
   PreviewFacts,
   RedstoneFacts,
+  RedstoneItemFrameAction,
   RedstoneItemFrameHandFacts,
   VibrationEventName,
 } from '@msm/plugin-api';
@@ -63,6 +78,34 @@ export interface FrameTickContext extends PartContext {
   previewFacts(): PreviewFacts | undefined;
   /** Item frames by hand (`PreviewFacts.frames`), once the host has the preview facts. */
   frameHandFacts(): RedstoneItemFrameHandFacts | undefined;
+}
+
+/** The item frame's item id. */
+export const ITEM_FRAME = 'minecraft:item_frame';
+/** The glow item frame's item id. */
+export const GLOW_ITEM_FRAME = 'minecraft:glow_item_frame';
+
+/**
+ * An item frame as the hand hangs it (plan brief B1091): a glow item frame says so. The engine's
+ * frames keep the flag (`ItemFrames.put` copies it), so the view draws a glow frame lighter and
+ * its sounds are the glow frame's. A frame from a template, a ground or From my world has none.
+ */
+export type HandItemFrame = RedstoneItemFrame & { readonly glow?: boolean };
+
+/** Whether a frame is a glow item frame (hung by hand as one). */
+export function isGlowFrame(frame: RedstoneItemFrame): boolean {
+  return (frame as HandItemFrame).glow === true;
+}
+
+/** Whether an item id is an item frame or a glow item frame (with or without `minecraft:`). */
+export function frameItemKind(
+  item: string | undefined,
+): 'item_frame' | 'glow_item_frame' | undefined {
+  if (item === undefined) return undefined;
+  const id = item.includes(':') ? item : `minecraft:${item}`;
+  if (id === ITEM_FRAME) return 'item_frame';
+  if (id === GLOW_ITEM_FRAME) return 'glow_item_frame';
+  return undefined;
 }
 
 /** The frame's facing as a direction (north when it names none). */
@@ -137,12 +180,14 @@ export class ItemFrames {
       cell = new Map();
       this.byCell.set(key, cell);
     }
-    cell.set(frame.facing, {
+    const kept: HandItemFrame = {
       pos: { x: frame.pos.x, y: frame.pos.y, z: frame.pos.z },
       facing: frame.facing,
       ...(frame.item === undefined ? {} : { item: frame.item }),
       rotation: frame.rotation,
-    });
+      ...(isGlowFrame(frame) ? { glow: true } : {}),
+    };
+    cell.set(frame.facing, kept);
   }
 
   /** Takes a frame down; returns it, or `undefined` when none hung there. */
@@ -167,10 +212,49 @@ export class ItemFrames {
 
   /**
    * Once a game tick, in the entities phase, at game time `gameTime` (the B1184 probe's R43):
-   * the frames whose check is due and whose block no longer holds them come down. Plan brief
-   * B1185's seam: checks nothing yet (B1091 fills it).
+   * the frames whose check is due (`firstCheck` ticks after hanging, then every `period`) and
+   * whose block no longer holds them by R41's rule come down, sending the `fall` action's game
+   * events from the frame's point with no source. A block the facts do not measure (a project's
+   * block) keeps its frame, said once. Without the preview facts no check is answered: a frame
+   * whose block is gone says so once and stays.
    */
-  tick(_ctx: FrameTickContext, _gameTime: number): void {}
+  tick(ctx: FrameTickContext, gameTime: number): void {
+    if (this.hung.size === 0) return;
+    const facts = ctx.frameHandFacts();
+    const preview = facts === undefined ? undefined : ctx.previewFacts();
+    const falling: RedstoneItemFrame[] = [];
+    for (const cell of this.byCell.values()) {
+      for (const frame of cell.values()) {
+        const behind = ctx.get(frameSupport(frame));
+        if (facts === undefined) {
+          if (behind === null) {
+            ctx.say(
+              'item_frame.check',
+              "an item frame coming down when its block goes happens only in Minecraft until Minecraft's measured block facts are loaded",
+            );
+          }
+          continue;
+        }
+        const hungAt = this.hung.get(frameKey(frame.pos, frame.facing)) ?? 0;
+        if (!checkDue(gameTime - hungAt, facts)) continue;
+        const holds = behind === null ? false : ctx.facts.frameHangs(behind, frame.facing, preview);
+        if (holds === undefined) {
+          ctx.say(
+            'item_frame.unmeasured',
+            `whether an item frame stays up on ${behind === null ? 'this block' : ctx.nameOf(behind)} is known only in Minecraft (here it stays)`,
+          );
+          continue;
+        }
+        if (!holds) falling.push(frame);
+      }
+    }
+    for (const frame of falling) {
+      const taken = ctx.takeFrame(frame.pos, frame.facing);
+      if (taken === undefined || facts === undefined) continue;
+      ctx.line('Nothing holds it up any more, so it falls.');
+      sendFrameEvents(ctx, facts, 'fall', taken, undefined);
+    }
+  }
 
   /** Every frame, in the order they were first hung. */
   list(): readonly RedstoneItemFrame[] {
@@ -191,6 +275,195 @@ export class ItemFrames {
     this.byCell.clear();
     this.hung.clear();
   }
+}
+
+/** Whether a frame `age` ticks old has a check now: `firstCheck`, then every `period` after. */
+function checkDue(age: number, facts: RedstoneItemFrameHandFacts): boolean {
+  if (age < facts.firstCheck) return false;
+  const period = Math.max(1, facts.period);
+  return (age - facts.firstCheck) % period === 0;
+}
+
+/**
+ * A frame's point, where its events (and the game's frame entity) are: the face of the block it
+ * hangs on plus `offset` blocks along its facing (the B1184 probe's R41 and R44; 0.031).
+ */
+export function framePoint(frame: RedstoneItemFrame, offset: number): Vec3 {
+  const d = frameDir(frame);
+  const n = step({ x: 0, y: 0, z: 0 }, d);
+  const back = 0.5 - offset;
+  return {
+    x: frame.pos.x + 0.5 - n.x * back,
+    y: frame.pos.y + 0.5 - n.y * back,
+    z: frame.pos.z + 0.5 - n.z * back,
+  };
+}
+
+/**
+ * What the hand needs of the engine: the members of `RedstoneEngine` that hang, change, take
+ * down, find and hear frames (plan brief B1185's seams).
+ */
+export interface FrameHandEngine {
+  hangFrame?(frame: RedstoneItemFrame, options?: { readonly quiet?: boolean }): void;
+  takeFrame?(pos: BlockPos, facing?: RedstoneFrameFacing): RedstoneItemFrame | undefined;
+  frameAt?(pos: BlockPos, facing?: RedstoneFrameFacing): RedstoneItemFrame | undefined;
+  gameEvent?(
+    name: VibrationEventName,
+    at: Vec3,
+    source?: RedstoneGameEventSource,
+    affected?: BlockState | null,
+  ): void;
+}
+
+/** What a hand action on a frame did. */
+export interface FrameHandOutcome {
+  /** The action it was (`undefined` when nothing happened: an empty hand on an empty frame). */
+  readonly action?: RedstoneItemFrameAction;
+  /** The frame as it is now (`undefined` once it is taken down, or when none was there). */
+  readonly frame?: HandItemFrame;
+  /** The sound event to play, without `minecraft:` (`entity.item_frame.add_item`). */
+  readonly sound?: string;
+  /** The point the sound and the events come from. */
+  readonly at?: Vec3;
+}
+
+/** Who did a hand action: the player, sneaking or not. */
+export interface FrameHandActor {
+  readonly sneaking: boolean;
+}
+
+/** The thing a frame is as an event's source (`entity_die` where a target's take-down says so, R44). */
+function frameThing(frame: RedstoneItemFrame): RedstoneGameEventSource {
+  return { kind: 'thing', thing: isGlowFrame(frame) ? 'glow_item_frame' : 'item_frame' };
+}
+
+/** Sends an action's game events from the frame's point (R44); `player` is the hand, if any. */
+function sendFrameEvents(
+  engine: Pick<FrameHandEngine, 'gameEvent'>,
+  facts: RedstoneItemFrameHandFacts,
+  action: RedstoneItemFrameAction,
+  frame: RedstoneItemFrame,
+  player: FrameHandActor | undefined,
+): Vec3 {
+  const at = framePoint(frame, facts.offset);
+  const source: RedstoneGameEventSource | undefined =
+    player === undefined ? undefined : { kind: 'player', sneaking: player.sneaking };
+  for (const name of facts.actions[action]?.events ?? []) {
+    const from =
+      action === 'take_down' && name === 'entity_die' && facts.takeDownDieSource === 'frame'
+        ? frameThing(frame)
+        : source;
+    engine.gameEvent?.(name, at, from);
+  }
+  return at;
+}
+
+/** The sound event of an action for this frame (the glow frame's twin for a glow frame). */
+export function frameSound(
+  facts: RedstoneItemFrameHandFacts,
+  action: RedstoneItemFrameAction,
+  frame: RedstoneItemFrame,
+): string | undefined {
+  const one = facts.actions[action];
+  if (one === undefined) return undefined;
+  return isGlowFrame(frame) ? one.glowSound : one.sound;
+}
+
+/** The outcome of an action done: its events sent, its sound named. */
+function done(
+  engine: FrameHandEngine,
+  facts: RedstoneItemFrameHandFacts,
+  action: RedstoneItemFrameAction,
+  frame: HandItemFrame,
+  now: HandItemFrame | undefined,
+  actor: FrameHandActor,
+): FrameHandOutcome {
+  const at = sendFrameEvents(engine, facts, action, frame, actor);
+  const sound = frameSound(facts, action, frame);
+  return {
+    action,
+    ...(now === undefined ? {} : { frame: now }),
+    ...(sound === undefined ? {} : { sound }),
+    at,
+  };
+}
+
+/**
+ * Hangs a new frame by hand in the cell `pos` facing `facing` (empty, rotation 0), a glow frame
+ * when `glow`. The caller has checked that it may hang there (R41's rule, no frame on that face).
+ * Returns the `hang` outcome, or nothing done when a frame already hangs on that face.
+ */
+export function hangFrameByHand(
+  engine: FrameHandEngine,
+  facts: RedstoneItemFrameHandFacts,
+  pos: BlockPos,
+  facing: RedstoneFrameFacing,
+  glow: boolean,
+  actor: FrameHandActor,
+): FrameHandOutcome {
+  if (engine.frameAt?.(pos, facing) !== undefined || engine.hangFrame === undefined) return {};
+  const frame: HandItemFrame = { pos, facing, rotation: 0, ...(glow ? { glow: true } : {}) };
+  engine.hangFrame(frame);
+  return done(engine, facts, 'hang', frame, frame, actor);
+}
+
+/**
+ * Uses the frame on `facing` in the cell `pos` with `item` in the hand (`undefined` for an empty
+ * hand): an empty frame takes the item at the rotation it keeps; a filled one turns one step.
+ */
+export function useFrameByHand(
+  engine: FrameHandEngine,
+  facts: RedstoneItemFrameHandFacts,
+  pos: BlockPos,
+  facing: RedstoneFrameFacing,
+  item: string | undefined,
+  actor: FrameHandActor,
+): FrameHandOutcome {
+  const frame = engine.frameAt?.(pos, facing) as HandItemFrame | undefined;
+  if (frame === undefined || engine.hangFrame === undefined) return {};
+  if (frame.item === undefined) {
+    if (item === undefined) return { frame };
+    const filled: HandItemFrame = { ...frame, item: withNamespace(item) };
+    engine.hangFrame(filled);
+    return done(engine, facts, 'fill', frame, filled, actor);
+  }
+  const steps = Math.max(1, facts.rotationSteps);
+  const turned: HandItemFrame = { ...frame, rotation: (Math.trunc(frame.rotation) + 1) % steps };
+  engine.hangFrame(turned);
+  return done(engine, facts, 'turn', frame, turned, actor);
+}
+
+/**
+ * Hits the frame on `facing` in the cell `pos`: a filled frame is emptied (its rotation kept),
+ * an empty one is taken down.
+ */
+export function hitFrameByHand(
+  engine: FrameHandEngine,
+  facts: RedstoneItemFrameHandFacts,
+  pos: BlockPos,
+  facing: RedstoneFrameFacing,
+  actor: FrameHandActor,
+): FrameHandOutcome {
+  const frame = engine.frameAt?.(pos, facing) as HandItemFrame | undefined;
+  if (frame === undefined) return {};
+  if (frame.item !== undefined) {
+    if (engine.hangFrame === undefined) return {};
+    const emptied: HandItemFrame = {
+      pos: frame.pos,
+      facing: frame.facing,
+      rotation: frame.rotation,
+      ...(isGlowFrame(frame) ? { glow: true } : {}),
+    };
+    engine.hangFrame(emptied);
+    return done(engine, facts, 'empty', frame, emptied, actor);
+  }
+  if (engine.takeFrame?.(pos, facing) === undefined) return {};
+  return done(engine, facts, 'take_down', frame, undefined, actor);
+}
+
+/** An item id with its namespace. */
+function withNamespace(item: string): string {
+  return item.includes(':') ? item : `minecraft:${item}`;
 }
 
 /** Minecraft's `Facing` byte of a hanging thing (0 down, 1 up, 2 north, 3 south, 4 west, 5 east). */

@@ -5,7 +5,9 @@
  * and the "Only in Minecraft" lines of the B900 spike's "say it" parts, said once when such a part
  * first stands in the area. Redstone part 2 (B1085) adds obsidian and honey to the group, the
  * words for a part powered from the block above it and for a piston's push, and trims the "Only
- * in Minecraft" lines to what the engine still does not run.
+ * in Minecraft" lines to what the engine still does not run. The Redstone follow-ups (B1091, ADR
+ * 0138 D20 as amended) add the item frame and the glow item frame: items, not blocks, hung by hand
+ * on a face once Minecraft's measured block facts are in, and read by a comparator behind.
  *
  * Which blocks are parts and which family each is come from the target's `TargetFacts.redstone`
  * (the golden rule: version facts only in `packages/targets`); this file holds only the order
@@ -14,8 +16,8 @@
  * Part of the lazy Try it chunk.
  */
 
-import type { RedstoneFacts, RedstonePartFamily } from '@msm/plugin-api';
-import type { BlockState } from '@msm/sim';
+import type { RedstoneFacts, RedstonePartFamily, ShapeBox } from '@msm/plugin-api';
+import { type BlockState, frameBoxInCell, type RedstoneItemFrame } from '@msm/sim';
 import type { TryItThing } from '../hotbar';
 
 /** The picker group's heading. */
@@ -30,8 +32,8 @@ export const STEP_ONE_TICK_LABEL = 'Step one tick';
 
 /**
  * The parts the picker offers, in its order (ids without `minecraft:`): sources, wire and
- * diodes, then what they move, light and open, then the rest. Only those the target's facts list
- * are shown.
+ * diodes, then what they move, light and open, then the rest, and the item frames last (B1091).
+ * Only those the target's facts list are shown.
  */
 export const REDSTONE_PICKER_ORDER: readonly string[] = [
   'lever',
@@ -72,7 +74,16 @@ export const REDSTONE_PICKER_ORDER: readonly string[] = [
   'powered_rail',
   'tnt',
   'bell',
+  'item_frame',
+  'glow_item_frame',
 ];
+
+/**
+ * Items the Redstone group offers after the blocks (B1091): hung on a face by hand, then filled,
+ * turned, emptied and taken down there, a comparator behind the block reading them. They are
+ * offered whenever the target has redstone facts.
+ */
+export const REDSTONE_PICKER_ITEMS: readonly string[] = ['item_frame', 'glow_item_frame'];
 
 /**
  * Blocks the picker offers beside the parts though no part family names them: what the
@@ -152,9 +163,12 @@ export function familiesOf(
   return out;
 }
 
-/** One part as the picker offers it. */
+/** One part as the picker offers it (an item frame as an item, with its item picture). */
 export function redstoneThing(id: string): TryItThing {
   const path = id.slice('minecraft:'.length);
+  if (REDSTONE_PICKER_ITEMS.includes(path)) {
+    return { id, name: partName(id), kind: 'item', texture: `minecraft:item/${path}` };
+  }
   return {
     id,
     name: partName(id),
@@ -166,7 +180,11 @@ export function redstoneThing(id: string): TryItThing {
 /** Whether the picker offers `path` (an id without `minecraft:`) for these facts. */
 function offered(facts: RedstoneFacts | undefined, path: string): boolean {
   if (facts === undefined) return false;
-  return REDSTONE_PICKER_BLOCKS.has(path) || familiesOf(facts).has(`minecraft:${path}`);
+  return (
+    REDSTONE_PICKER_BLOCKS.has(path) ||
+    REDSTONE_PICKER_ITEMS.includes(path) ||
+    familiesOf(facts).has(`minecraft:${path}`)
+  );
 }
 
 /** The picker's Redstone group: the parts the target's facts list, in the picker's order. */
@@ -174,6 +192,21 @@ export function redstoneThings(facts: RedstoneFacts | undefined): TryItThing[] {
   return REDSTONE_PICKER_ORDER.filter((path) => offered(facts, path))
     .map((path) => `minecraft:${path}`)
     .map(redstoneThing);
+}
+
+/**
+ * A pointed item frame's outline (B1091): its measured box (`PreviewFacts.frames.box`, turned to
+ * its face) in its own cell, in blocks, as the view outlines a block.
+ */
+export function frameOutline(
+  frame: RedstoneItemFrame,
+  box: ShapeBox,
+): { pos: RedstoneItemFrame['pos']; boxes: [number, number, number, number, number, number][] } {
+  const px = frameBoxInCell(box, frame.facing);
+  return {
+    pos: frame.pos,
+    boxes: [[px[0] / 16, px[1] / 16, px[2] / 16, px[3] / 16, px[4] / 16, px[5] / 16]],
+  };
 }
 
 /** Whether an id is offered in the Redstone group. */
