@@ -25,6 +25,13 @@ let tables: BedrockBlockTables;
 let unpacked: UnpackedBlockTables;
 /** Every state of the target in the facts' form: properties at their default left out. */
 let javaStates: Set<string>;
+/**
+ * The Java block ids behind each Bedrock block name, gathered once: looking them up by a pass over
+ * every row for each name took over five seconds under parallel load (B1158, 2026-12-09).
+ */
+let javaIdsByBedrockName: Map<string, Set<string>>;
+/** The rows of each Java block name, gathered once for the same reason. */
+let rowsByJavaName: Map<string, [string, BedrockBlockState][]>;
 
 function statesOf(id: string, [properties, defaults]: BlockList[string]): string[] {
   let combinations: [string, string][][] = [[]];
@@ -40,6 +47,8 @@ function statesOf(id: string, [properties, defaults]: BlockList[string]): string
   });
 }
 
+const nameOf = (state: string): string => state.split('[')[0] as string;
+
 beforeAll(async () => {
   blocks = JSON.parse(await readFile(vendored.mcmetaBlocks, 'utf8')) as BlockList;
   javaStates = new Set(Object.entries(blocks).flatMap(([id, entry]) => statesOf(id, entry)));
@@ -51,9 +60,17 @@ beforeAll(async () => {
   facts = loaded;
   tables = await facts.bedrock.loadBlockTables();
   unpacked = unpackBlockTables(await inflatePacked(MEASURED));
+  javaIdsByBedrockName = new Map();
+  rowsByJavaName = new Map();
+  for (const [state, row] of Object.entries(tables.toBedrock)) {
+    const ids = javaIdsByBedrockName.get(row.name) ?? new Set<string>();
+    ids.add(nameOf(state).replace('minecraft:', ''));
+    javaIdsByBedrockName.set(row.name, ids);
+    const rows = rowsByJavaName.get(nameOf(state)) ?? [];
+    rows.push([state, row]);
+    rowsByJavaName.set(nameOf(state), rows);
+  }
 });
-
-const nameOf = (state: string): string => state.split('[')[0] as string;
 
 // One plain check a row, gathered and compared once: an `expect` on each of the 35,723 rows' values
 // took over vitest's five seconds on a loaded CI machine (2026-12-09).
@@ -124,14 +141,10 @@ describe('the measured block tables', () => {
     for (const [name, standIn] of standIns) {
       const id = name.replace('minecraft:', '');
       expect(formatBlocks[id]).toBeUndefined();
-      const own = Object.entries(tables.toBedrock).filter(([java]) => nameOf(java) === name);
+      const own = rowsByJavaName.get(name) ?? [];
       expect(own).toHaveLength(statesOf(id, blocks[id] as BlockList[string]).length);
       // Every row is a row of the stand-in, and what comes back is the stand-in.
-      const theirs = new Set(
-        Object.entries(tables.toBedrock)
-          .filter(([java]) => nameOf(java) === standIn.to)
-          .map(([, row]) => row),
-      );
+      const theirs = new Set((rowsByJavaName.get(standIn.to) ?? []).map(([, row]) => row));
       expect(theirs.size).toBeGreaterThan(0);
       expect(own.filter(([, row]) => !theirs.has(row))).toEqual([]);
       expect(own.filter(([java]) => nameOf(unpacked.back[java] as string) !== standIn.to)).toEqual(
@@ -268,24 +281,25 @@ describe('the block-entity kinds', () => {
   });
 
   it('name a property of the Java blocks for what is not carried', () => {
+    const problems: string[] = [];
     for (const kind of BLOCK_ENTITY_STATES_NOT_CARRIED) {
-      expect(kind.blocks).toEqual([...kind.blocks].sort());
+      if (kind.blocks.join('\n') !== [...kind.blocks].sort().join('\n'))
+        problems.push(`${kind.id} ${kind.property}: blocks not sorted`);
       for (const name of kind.blocks) {
         // The Java blocks behind the Bedrock block all have the property and its values.
-        const java = Object.entries(tables.toBedrock)
-          .filter(([, row]) => row.name === name)
-          .map(([state]) => nameOf(state).replace('minecraft:', ''));
-        const withProperty = [...new Set(java)].filter(
+        const withProperty = [...(javaIdsByBedrockName.get(name) ?? [])].filter(
           (id) => blocks[id]?.[0][kind.property] !== undefined,
         );
-        expect(withProperty.length).toBeGreaterThan(0);
+        if (withProperty.length === 0)
+          problems.push(`${name}: no Java block with ${kind.property}`);
         for (const id of withProperty) {
           const allowed = blocks[id]?.[0][kind.property] as string[];
-          expect(Object.values(kind.values).filter((value) => !allowed.includes(value))).toEqual(
-            [],
-          );
+          for (const value of Object.values(kind.values))
+            if (!allowed.includes(value))
+              problems.push(`${id} ${kind.property}: no value ${value}`);
         }
       }
     }
+    expect(problems).toEqual([]);
   });
 });

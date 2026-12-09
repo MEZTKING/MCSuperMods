@@ -86,7 +86,7 @@ To take one building rather than a whole world to Bedrock, use [Copy a building]
 - **Mobs and other things** but paintings and item frames are not carried, in any run through the converter, a Java world going back a version included. Only a Java world going forward keeps them (WL2).
 - **One player** comes along: the single-player player, or the one you choose on a server's world. Other players' inventories are left out (WL11).
 - **The player** keeps their place, inventory, armour and off hand; not the ender chest, spawn point, experience, effects, health or hunger (WL12).
-- **Maps** keep their picture, not their zoom or the marks of frames on them; a filled map held in the inventory loses its picture (WL13).
+- **Maps** keep their picture, not the marks of frames on them; a filled map held in the inventory loses its picture. A map that went to Bedrock comes back at the widest zoom, so it draws again at that zoom as you walk unless it is locked; between Java versions a map keeps its zoom (WL13).
 - **Inside blocks**: bees in hives, a vault's key, a spawner's list of mobs, a loaded crossbow's arrow, a loot table's seed and a furnace's stored experience are lost (WL14).
 - **Data packs, scoreboards**, boss bars, advancements, statistics and forceloaded chunks are not carried; data packs are copied on a Java to Java run, and an older game may refuse a newer pack. A game made with MCSuperMods' games is not a game any more after a conversion (WL15).
 - **Game rules**: only the 22 that both editions have come along (WL16).

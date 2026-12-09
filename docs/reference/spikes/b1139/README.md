@@ -1,6 +1,6 @@
 # B1139 spike: reading Bedrock in MSM (WQ9, WQ10, WQ13, WQ14, WQ16)
 
-Executor B1139, 2026-12-09, at `7b4bf56f`. ADR 0146 D5 and D7; plan `docs/PLAN-world-converter.md` B1139. Throwaway code only, in `spike-src/`; nothing outside this folder changed (but the DEVLOG entry every executor writes). No Mojang file is in this folder: the Java worlds were made by the 26.3 server in a scratch folder outside the repository and deleted, and so were Chunker and its output. No Gradle was run.
+Executor B1139, 2026-12-09, at `7b4bf56f`. ADR 0146 D5 and D7; the Convert a world plan's B1139 (the plan was deleted at B1150; its notes are in ADR 0146 "Close (B1150)"). Throwaway code only, in `spike-src/`; nothing outside this folder changed (but the DEVLOG entry every executor writes). No Mojang file is in this folder: the Java worlds were made by the 26.3 server in a scratch folder outside the repository and deleted, and so were Chunker and its output. No Gradle was run.
 
 **What was and was not measured.** Every Bedrock world read here was written by Chunker 1.21.0 from a Java 26.3 world the spike made. No world written by the Bedrock game itself was read (none may be in the repository, and none was on this machine), so whatever only the game writes is from public documentation and marked "(verify at implementation)". The LevelDB reader was checked beyond Chunker's tidy output by letting the Java LevelDB library Chunker uses write into copies of a database (overwrites, deletes, several tables on three levels, a log that still holds writes) and comparing key for key.
 
