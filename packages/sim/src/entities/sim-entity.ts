@@ -326,6 +326,7 @@ export class SimEntity {
       ...(this.variantId === undefined ? {} : { variant: this.variantId }),
       ...(this.plate === undefined ? {} : { plate: this.plate }),
       ...(this.health === undefined ? {} : { health: this.health }),
+      ...(this.goal === undefined ? {} : { goal: this.goal }),
       ...(now !== undefined && this.hurtUntil !== undefined && this.hurtUntil > now
         ? { hurt: true }
         : {}),

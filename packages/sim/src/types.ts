@@ -90,6 +90,8 @@ export interface EntitySnapshot {
   readonly health?: number;
   /** True during its hurt time after a hit that landed (B1167): the view's red flash. */
   readonly hurt?: boolean;
+  /** The goal it follows now, in plain words (B1168), for its plate and aiming pose (B1173). */
+  readonly goal?: string;
 }
 
 /** A visible or audible effect the simulation asks the view to show. */
