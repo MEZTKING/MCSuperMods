@@ -18436,3 +18436,34 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 - A chest menu's action into `ScriptHost.runAction` lives in `games/`, which was not this brief's.
 - A command's `feedback` is not in the index, so a Paper command says nothing after it runs; a text component argument's selectors are not resolved for the script.
 - `engine-paper/CLAUDE.md` wants lines for `actions/`, the runner's order (function, signal or actions, then the `command` event), the report's rule scripts and the restart at a reload.
+## 2026-12-09 — executor — B1142 the runner: Chunker and the game's upgrade
+
+**What**
+- `packages/interop/src/convert/` (new, no Node imports, every version-shaped value an argument): `chunker.ts` (`cachedChunker`, `chunkerDownloader`, `heapFor`, `chunkerArguments`, `runChunker`, `childEnvironment`, `lineSplitter`), `mapping.ts` (`chunkerMapping`, `planRuns`), `copy.ts` (`copyWorld`, `pruneRegion`, `listPlayers`, `withLocalPlayer`), `upgrade.ts` (`upgradeWithServer`), `index.ts`. The `convert/index` line in `src/index.ts` is the orchestrator's at the V1 merge; the names were checked against the root's `export *` and none clash.
+- `packages/interop/test/convert/`: 90 tests over a fake download, a fake process and a clock the test moves (`helpers.ts`), with made-up facts. Every exit criterion of the brief has its test: a wrong hash refused with nothing kept; cancel and a non-zero exit both delete the output; exit 0 without the last line is a failure; the child's environment has neither Java option variable; the source's bytes and its write log unchanged; a pruned copy keeps exactly its finished chunks (a region the test writes, with a chunk kept outside the file and one that cannot be read); `*.chunker.json` and `session.lock` gone from the copy; two runs only for Bedrock with a mapping; a heartbeat at least every two seconds through 214 silent seconds; the starter handed an array; `\r\n`, a lone `\r` and "no exit status" handled.
+- Hand checks outside the repository, on the pinned jar (downloaded from its release address, 31,883,497 bytes, the pinned SHA-256) through `convert/`'s own functions with a real process: a 26.3 world from the vanilla server with four blocks and four items of two other namespaces written by `writeWorldBox`.
+  - **`$custom_block` catches with `customIdentifiers` off**, for blocks and for items, with the mapping as a file and as inline JSON. So `customIdentifiers: false` stays the `-c` value (ADR 0146 A4's open question).
+  - Rows work with it off (`pass: 'all'` keeps a stair's states); without a mapping and with it off the foreign blocks become air and the items vanish, each with a `Missing block mapping for` line (an item's line reads `<id>[data=0]`).
+  - With a catch-all, **the item of a mapped block becomes the catch-all's item** unless it has an item row of its own: the items catch-all is asked before the block rows.
+  - The two-run plan to Bedrock came out right (read back through a third run to Java).
+  - `upgradeWithServer` for real: the converter's `JAVA_1_21_11` result (data version 4671) upgraded by the 26.3 server through Fabric's launcher with `--forceUpgrade --eraseCache --universe --world --port` to 5023, every chunk rewritten, in 13 s with the launcher's first start; the server stopped by `stop`.
+- Measured: `src/convert/` minified file by file is 24,486 bytes (9,167 gzipped), of the 25 KB `app.asar` share; nothing imports it until B1145. First paint share 0.
+- `pnpm --filter @msm/interop test` 577 of 577 (42 files), `pnpm lint` and `pnpm typecheck` clean.
+
+**Decisions**
+- The facts are taken as plain structural arguments declared in `convert/` (`ChunkerRelease`, `ChunkerHeapFacts`, `ChunkerRunFacts` with its console patterns and done status, `PruneFacts`, `UpgradeTarget`): B1140 had written nothing when this was built, so the member names are this brief's and B1145 maps the facts onto them.
+- `runChunker` reads `-i` and `-o` back out of the arguments and refuses to start unless both lie inside the scratch folder, apart from each other, with the output absent or empty; it deletes only that output folder. A cancel wins over a run that ended well at the same moment.
+- The answer's last 40 lines leave the progress figures out, so a failure's lines are the ones worth reading.
+- `-c` is always inline JSON with its keys sorted; `-m` may be a file or JSON (`chunkerMappingText` for the file). Windows' quoting of inline JSON through a spawn with an array is still to verify at implementation there; the file form avoids it for the mapping.
+- `copyWorld` leaves out the top-level `session.lock`, every `*.chunker.json` at any depth and unsafe names, refuses a scratch folder that touches the source or already holds the copy, and deletes its copy on any failure after it started. The free-space check runs only when the file system can tell.
+- Pruning zeroes header entries only (the file keeps its size); a chunk that cannot be read is kept and counted `unread`.
+- The Java player layouts (`players/data` with `singleplayer_uuid`, `playerdata` with `Player`) are a constant here, as Export as a Map keeps its folders; they can move to the facts.
+- `upgradeWithServer` starts what `server/` offers, Fabric's server launcher with no mods, bound to this computer; the server keeps the parent's environment as Play with friends does. Any end other than "up, then stopped" deletes the world folder it was given.
+
+**Next**
+- Orchestrator: add `export * from './convert/index';` to `packages/interop/src/index.ts`.
+- B1140: keep `customIdentifiers: false`; the skipped statuses used for pruning a 26.4 copy need `noise_biomes` if that target saves it (the spike's prune script listed it; A5's nine do not).
+- B1143 and B1145: give an `items` row for every mapped block's item, or it becomes the catch-all's item.
+- B1144: a foreign item without a mapping is logged as `Missing block mapping for <id>[data=0]`; a Java to Java run logs `Missing entity mapping for ARMADILLO` on a world with no armadillo.
+- B1145: the upgrade leaves `usercache.json` beside the world in the scratch folder and `level.dat_old` in the world, and through Fabric's launcher the result's `level.dat` says `ServerBrands: ["fabric"]`, `WasModded: 1`. A start of the game's own server jar would avoid that mark; it needs a piece `server/` does not have.
+- B1148: Windows (the kill status, inline JSON quoting), and the upgrade on 26.4.
