@@ -1,0 +1,2 @@
+# The licence texts go into exported jars byte for byte (the staged rhino jar): keep LF on Windows checkouts too.
+*.txt text eol=lf

@@ -59,12 +59,37 @@
       "runs": {
         "signal": "msm_sample_paper:msm_signal"
       }
+    },
+    {
+      "aliases": ["hi"],
+      "arguments": [
+        {
+          "name": "who",
+          "optional": true,
+          "type": "player"
+        }
+      ],
+      "label": "hello",
+      "namespace": "msm_sample_paper",
+      "permission": 0,
+      "runs": {
+        "event": {
+          "actions": [
+            {
+              "handler": "msm_sample_paper:rules/rules/hello/command_used",
+              "type": "run_script"
+            }
+          ],
+          "id": "msm_sample_paper:hello_rules_command_used"
+        }
+      }
     }
   ],
-  "format": 1,
+  "format": 2,
   "games": ["msm/msm_sample_paper/paper/arena.json"],
   "minBuild": 273,
   "mod": "msm_sample_paper",
   "namespaces": ["msm_sample_paper"],
-  "pack": "msm_pack"
+  "pack": "msm_pack",
+  "scripts": ["msm/msm_sample_paper/script/rules/hello.js"]
 }

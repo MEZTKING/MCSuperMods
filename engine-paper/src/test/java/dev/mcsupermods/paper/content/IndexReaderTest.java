@@ -10,6 +10,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.mcsupermods.paper.content.PaperIndex.Argument;
 import dev.mcsupermods.paper.content.PaperIndex.Command;
+import dev.mcsupermods.paper.content.PaperIndex.EventCommand;
 import dev.mcsupermods.paper.content.PaperIndex.Runs;
 import java.io.IOException;
 import java.io.InputStream;
@@ -20,7 +21,10 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import org.junit.jupiter.api.Test;
 
-/** The index reader over the fixture shared with B786's writer ({@code index-sample.json}) and its refusals. */
+/**
+ * The index reader over the fixture shared with the exporter's writer ({@code index-sample.json}, format 2 since
+ * B1100: one command that runs its event and one script) and its refusals; format 1 files still read.
+ */
 public class IndexReaderTest {
     public static String fixture() throws IOException {
         try (InputStream in = IndexReaderTest.class.getResourceAsStream("/index-sample.json")) {
@@ -35,7 +39,10 @@ public class IndexReaderTest {
         assertEquals(List.of(), result.errors());
         assertEquals(List.of(), result.warnings());
         PaperIndex index = result.index().orElseThrow();
-        PaperIndex expected = new PaperIndex(1, "msm_sample_paper", "msm_pack", 273, List.of("msm_sample_paper"), List.of(
+        JsonObject runScript = new JsonObject();
+        runScript.addProperty("handler", "msm_sample_paper:rules/rules/hello/command_used");
+        runScript.addProperty("type", "run_script");
+        PaperIndex expected = new PaperIndex(2, "msm_sample_paper", "msm_pack", 273, List.of("msm_sample_paper"), List.of(
                 new Command("greet", List.of("msm_greet"), "msm_sample_paper", 0, List.of(
                         new Argument("count", ArgumentKind.INTEGER, Optional.of(1.0), Optional.of(64.0), false),
                         new Argument("who", ArgumentKind.PLAYER, Optional.empty(), Optional.empty(), true)),
@@ -48,8 +55,14 @@ public class IndexReaderTest {
                 new Command("msm_signal_msm_sample_paper", List.of(), "msm_sample_paper", 2, List.of(
                         new Argument("signal", ArgumentKind.WORD, Optional.empty(), Optional.empty(), false)),
                         new Runs.Signal("msm_sample_paper:msm_signal"))),
-                List.of("msm/msm_sample_paper/paper/arena.json"));
+                List.of("msm/msm_sample_paper/paper/arena.json"),
+                List.of(new EventCommand("hello", List.of("hi"), "msm_sample_paper", 0, List.of(
+                        new Argument("who", ArgumentKind.PLAYER, Optional.empty(), Optional.empty(), true)),
+                        "msm_sample_paper:hello_rules_command_used", List.of(runScript))),
+                List.of("msm/msm_sample_paper/script/rules/hello.js"));
         assertEquals(expected, index);
+        assertEquals(List.of("hello", "hi"), index.eventCommands().getFirst().literals());
+        assertEquals(-1, index.eventCommands().getFirst().lastRequired());
         assertEquals(2, index.functionCommands().size());
         assertEquals(1, index.signalCommands().size());
         assertEquals(List.of("greet", "msm_greet"), index.commands().getFirst().literals());
@@ -108,7 +121,7 @@ public class IndexReaderTest {
         refusedWhole("not json {", "not valid JSON");
         refusedWhole("[]", "the index must be an object");
         refusedWhole(changed(r -> r.remove("format")), "format: missing");
-        refusedWhole(changed(r -> r.addProperty("format", 2)), "newer than this runtime reads");
+        refusedWhole(changed(r -> r.addProperty("format", 3)), "newer than this runtime reads");
         refusedWhole(changed(r -> r.addProperty("format", 0)), "not a known format");
         refusedWhole(changed(r -> r.addProperty("extra", true)), "unknown key 'extra'");
         refusedWhole(changed(r -> r.remove("pack")), "pack: missing");
@@ -148,8 +161,8 @@ public class IndexReaderTest {
             count.addProperty("max", 2);
         }), "min 10.0 is above max 2.0");
         refusedCommand(changed(r -> command(r, 0).getAsJsonObject("runs").addProperty("signal", "msm_sample_paper:x")),
-                "exactly one of function and signal");
-        refusedCommand(changed(r -> command(r, 0).add("runs", new JsonObject())), "exactly one of function and signal");
+                "exactly one of function, signal and event");
+        refusedCommand(changed(r -> command(r, 0).add("runs", new JsonObject())), "exactly one of function, signal and event");
         refusedCommand(changed(r -> command(r, 0).getAsJsonObject("runs").addProperty("function", "greet")), "is not an id");
         refusedCommand(changed(r -> command(r, 2).getAsJsonArray("arguments").get(0).getAsJsonObject().addProperty("type", "text")),
                 "a signal command takes exactly one required word argument");
@@ -185,6 +198,130 @@ public class IndexReaderTest {
         assertEquals(List.of("msm/msm_sample_paper/paper/arena.json"), result.index().orElseThrow().games());
         assertEquals(2, result.errors().size(), result.errors().toString());
         assertTrue(result.errors().getFirst().startsWith("games[1]: 'msm/other/paper/x.json' is not msm/<namespace>/paper/<path>.json"));
+    }
+
+    /** The fixture as a format 1 file: no {@code scripts}, no command that runs an event. */
+    private static String formatOne(Consumer<JsonObject> change) throws IOException {
+        return changed(r -> {
+            r.addProperty("format", 1);
+            r.remove("scripts");
+            r.getAsJsonArray("commands").remove(3);
+            change.accept(r);
+        });
+    }
+
+    @Test
+    void stillReadsAFormatOneFile() throws IOException {
+        IndexReader.Result result = IndexReader.read(formatOne(r -> {}));
+        assertEquals(List.of(), result.errors());
+        assertEquals(List.of(), result.warnings());
+        PaperIndex index = result.index().orElseThrow();
+        assertEquals(1, index.format());
+        assertEquals(3, index.commands().size());
+        assertEquals(List.of(), index.eventCommands());
+        assertEquals(List.of(), index.scripts());
+        assertEquals(List.of("msm/msm_sample_paper/paper/arena.json"), index.games());
+        // The seven-part constructor of format 1 gives the same index.
+        assertEquals(index, new PaperIndex(1, index.mod(), index.pack(), index.minBuild(), index.namespaces(), index.commands(),
+                index.games()));
+    }
+
+    @Test
+    void aFormatOneFileHasNoScriptsAndNoEvent() throws IOException {
+        JsonArray scripts = new JsonArray();
+        scripts.add("msm/msm_sample_paper/script/rules/hello.js");
+        refusedWhole(formatOne(r -> r.add("scripts", scripts)), "unknown key 'scripts'");
+        IndexReader.Result result = IndexReader.read(formatOne(r -> {
+            JsonObject event = new JsonObject();
+            event.addProperty("id", "msm_sample_paper:x");
+            event.add("actions", new JsonArray());
+            JsonObject runs = new JsonObject();
+            runs.add("event", event);
+            command(r, 0).add("runs", runs);
+        }));
+        assertEquals(2, result.index().orElseThrow().commands().size());
+        assertEquals(List.of(), result.index().orElseThrow().eventCommands());
+        assertEquals(1, result.errors().size(), result.errors().toString());
+        assertTrue(result.errors().getFirst().contains("runs: unknown key 'event' (known: function, signal)"), result.errors().getFirst());
+    }
+
+    @Test
+    void aFormatTwoFileMayLeaveScriptsOut() throws IOException {
+        IndexReader.Result result = IndexReader.read(changed(r -> r.remove("scripts")));
+        assertEquals(List.of(), result.errors());
+        assertEquals(2, result.index().orElseThrow().format());
+        assertEquals(List.of(), result.index().orElseThrow().scripts());
+        assertEquals(1, result.index().orElseThrow().eventCommands().size());
+    }
+
+    /** The event command left out with an error containing {@code words}; the three other commands read. */
+    private static void refusedEvent(String text, String words) {
+        IndexReader.Result result = IndexReader.read(text);
+        assertEquals(3, result.index().orElseThrow().commands().size(), result.toString());
+        assertEquals(List.of(), result.index().orElseThrow().eventCommands(), result.toString());
+        assertEquals(1, result.errors().size(), result.errors().toString());
+        assertTrue(result.errors().getFirst().startsWith("commands[3]: "), result.errors().getFirst());
+        assertTrue(result.errors().getFirst().contains(words), result.errors().getFirst());
+        assertTrue(result.errors().getFirst().endsWith("; this command is left out"), result.errors().getFirst());
+    }
+
+    private static JsonObject event(JsonObject root) {
+        return command(root, 3).getAsJsonObject("runs").getAsJsonObject("event");
+    }
+
+    @Test
+    void leavesOutACommandWithABadEvent() throws IOException {
+        refusedEvent(changed(r -> event(r).remove("id")), "runs.event.id: missing");
+        refusedEvent(changed(r -> event(r).addProperty("id", "hello")), "runs.event.id: 'hello' is not an id");
+        refusedEvent(changed(r -> event(r).remove("actions")), "runs.event.actions: missing");
+        refusedEvent(changed(r -> event(r).addProperty("actions", "none")), "runs.event.actions: must be a list");
+        refusedEvent(changed(r -> event(r).addProperty("extra", 1)), "runs.event: unknown key 'extra' (known: actions, id)");
+        refusedEvent(changed(r -> event(r).getAsJsonArray("actions").add("give_item")), "runs.event.actions[1] must be an object");
+        refusedEvent(changed(r -> event(r).getAsJsonArray("actions").get(0).getAsJsonObject().remove("type")),
+                "runs.event.actions[0].type: missing");
+        refusedEvent(changed(r -> command(r, 3).getAsJsonObject("runs").addProperty("function", "msm_sample_paper:greet")),
+                "exactly one of function, signal and event");
+        refusedEvent(changed(r -> command(r, 3).getAsJsonObject("runs").add("event", new JsonArray())), "runs.event must be an object");
+    }
+
+    @Test
+    void anEventsActionsAreCopiedUnchangedAndCannotBeChangedThroughTheIndex() throws IOException {
+        IndexReader.Result result = IndexReader.read(changed(r -> {
+            JsonObject give = new JsonObject();
+            give.addProperty("type", "give_item");
+            give.addProperty("item", "minecraft:apple");
+            give.addProperty("count", 3);
+            event(r).getAsJsonArray("actions").add(give);
+        }));
+        assertEquals(List.of(), result.errors());
+        EventCommand hello = result.index().orElseThrow().eventCommands().getFirst();
+        assertEquals("msm_sample_paper:hello_rules_command_used", hello.event());
+        assertEquals(2, hello.actions().size());
+        assertEquals("{\"type\":\"give_item\",\"item\":\"minecraft:apple\",\"count\":3}", hello.actions().get(1).toString());
+        hello.actions().get(1).addProperty("count", 64);
+        assertEquals(3, hello.actions().get(1).get("count").getAsInt());
+    }
+
+    @Test
+    void leavesOutAScriptOutsideTheModsNamespacesOrListedTwice() throws IOException {
+        IndexReader.Result result = IndexReader.read(changed(r -> {
+            JsonArray scripts = r.getAsJsonArray("scripts");
+            scripts.add("msm/other/script/rules/x.js");
+            scripts.add("msm/msm_sample_paper/script/rules/x.ts");
+            scripts.add("msm/msm_sample_paper/paper/x.js");
+            scripts.add("msm/msm_sample_paper/script/rules/hello.js");
+            scripts.add("msm/msm_sample_paper/script/rules/arena/gates.js");
+            scripts.add(7);
+        }));
+        assertEquals(List.of("msm/msm_sample_paper/script/rules/hello.js", "msm/msm_sample_paper/script/rules/arena/gates.js"),
+                result.index().orElseThrow().scripts());
+        assertEquals(5, result.errors().size(), result.errors().toString());
+        assertTrue(result.errors().getFirst()
+                .startsWith("scripts[1]: 'msm/other/script/rules/x.js' is not msm/<namespace>/script/<path>.js"), result.errors().getFirst());
+        assertTrue(result.errors().get(3).startsWith("scripts[4]: 'msm/msm_sample_paper/script/rules/hello.js' is listed twice"),
+                result.errors().get(3));
+        assertTrue(result.errors().get(4).startsWith("scripts[6]: must be a non-empty text"), result.errors().get(4));
+        refusedWhole(changed(r -> r.addProperty("scripts", "none")), "scripts: must be a list");
     }
 
     @Test

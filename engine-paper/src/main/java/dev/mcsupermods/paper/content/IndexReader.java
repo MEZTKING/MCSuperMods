@@ -8,6 +8,7 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import dev.mcsupermods.paper.content.PaperIndex.Argument;
 import dev.mcsupermods.paper.content.PaperIndex.Command;
+import dev.mcsupermods.paper.content.PaperIndex.EventCommand;
 import dev.mcsupermods.paper.content.PaperIndex.Runs;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -21,17 +22,21 @@ import java.util.regex.Pattern;
  * fixture. The rules follow the Fabric runtime's {@code CommandParser} for the commands:
  *
  * <ol>
- *   <li>A problem with the file as a whole (not JSON, {@code format} missing or not 1, an unknown or missing key, a bad
- *       {@code mod}, {@code pack} or {@code minBuild}) is an error and nothing is read.</li>
+ *   <li>A problem with the file as a whole (not JSON, {@code format} missing or not 1 or 2, an unknown or missing key, a
+ *       bad {@code mod}, {@code pack} or {@code minBuild}) is an error and nothing is read. {@code scripts} is format
+ *       2's and may be absent; in a format 1 file it is an unknown key.</li>
  *   <li>A problem with one command (an unknown key, a bad label or alias, more than 4 aliases or 8 arguments, a
  *       permission outside 0..4, an unknown argument type, an argument name used twice, a required argument after an
  *       optional one, a {@code text} or {@code message} argument that is not last, {@code min} above {@code max},
- *       {@code runs} without exactly one of {@code function} and {@code signal}, a signal command whose arguments are not
- *       one {@code word}) is an error and that command is left out; the others are read.</li>
+ *       {@code runs} without exactly one of {@code function}, {@code signal} and, in format 2, {@code event}, a signal
+ *       command whose arguments are not one {@code word}, an event without an id or with an action that is not an object
+ *       with a {@code type}) is an error and that command is left out; the others are read.</li>
  *   <li>An alias equal to the label or an earlier alias is dropped with a warning; {@code min} and {@code max} on a type
  *       that is not {@code integer} or {@code number} are ignored with a warning.</li>
  *   <li>A {@code games} entry that is not {@code msm/<one of the namespaces>/paper/<path>.json} is an error and is left
  *       out.</li>
+ *   <li>A {@code scripts} entry that is not {@code msm/<one of the namespaces>/script/<path>.js}, or that is listed
+ *       twice, is an error and is left out.</li>
  * </ol>
  */
 public final class IndexReader {
@@ -43,9 +48,13 @@ public final class IndexReader {
     public static final Pattern PATH = Pattern.compile("[a-z0-9_./-]+");
 
     static final List<String> INDEX_KEYS = List.of("commands", "format", "games", "minBuild", "mod", "namespaces", "pack");
+    /** Format 2's keys: {@link #INDEX_KEYS}, all needed, and {@code scripts}, which may be absent. */
+    static final List<String> INDEX_KEYS_2 = List.of("commands", "format", "games", "minBuild", "mod", "namespaces", "pack", "scripts");
     static final List<String> COMMAND_KEYS = List.of("aliases", "arguments", "label", "namespace", "permission", "runs");
     static final List<String> ARGUMENT_KEYS = List.of("max", "min", "name", "optional", "type");
     static final List<String> RUNS_KEYS = List.of("function", "signal");
+    static final List<String> RUNS_KEYS_2 = List.of("event", "function", "signal");
+    static final List<String> EVENT_KEYS = List.of("actions", "id");
 
     public static final int MAX_ALIASES = 4;
     public static final int MAX_ARGUMENTS = 8;
@@ -68,6 +77,9 @@ public final class IndexReader {
         }
     }
 
+    /** One command as read: one that runs a function or a signal, or one that runs its own event. */
+    private record Read(Command command, EventCommand eventCommand) {}
+
     /** Reads the index from its text. */
     public static Result read(String text) {
         List<String> errors = new ArrayList<>();
@@ -80,8 +92,8 @@ public final class IndexReader {
         }
         try {
             JsonObject root = object(json, "the index");
-            checkFormat(root);
-            closed(root, INDEX_KEYS, "", true);
+            int format = checkFormat(root);
+            closed(root, format >= 2 ? INDEX_KEYS_2 : INDEX_KEYS, INDEX_KEYS, "");
             String mod = string(root, "mod", "");
             if (!NAMESPACE.matcher(mod).matches()) {
                 throw new Refused("mod: '" + mod + "' is not a mod id (lower case letters, digits, _ . -)");
@@ -104,10 +116,16 @@ public final class IndexReader {
                 namespaces.add(ns);
             }
             List<Command> commands = new ArrayList<>();
+            List<EventCommand> eventCommands = new ArrayList<>();
             JsonArray commandArray = array(root, "commands", "");
             for (int i = 0; i < commandArray.size(); i++) {
                 try {
-                    commands.add(command(commandArray.get(i), "commands[" + i + "]", namespaces, warnings));
+                    Read read = command(commandArray.get(i), "commands[" + i + "]", namespaces, warnings, format);
+                    if (read.command() != null) {
+                        commands.add(read.command());
+                    } else {
+                        eventCommands.add(read.eventCommand());
+                    }
                 } catch (Refused r) {
                     errors.add("commands[" + i + "]: " + r.getMessage() + "; this command is left out");
                 }
@@ -129,17 +147,41 @@ public final class IndexReader {
                     errors.add(r.getMessage() + "; left out");
                 }
             }
-            return new Result(Optional.of(new PaperIndex(PaperIndex.FORMAT, mod, pack, minBuild, namespaces, commands, games)), errors,
-                    warnings);
+            List<String> scripts = new ArrayList<>();
+            if (root.has("scripts")) {
+                JsonArray scriptArray = array(root, "scripts", "");
+                for (int i = 0; i < scriptArray.size(); i++) {
+                    String at = "scripts[" + i + "]";
+                    try {
+                        String path = asString(scriptArray.get(i), at);
+                        String[] parts = path.split("/", 4);
+                        if (parts.length != 4 || !parts[0].equals("msm") || !namespaces.contains(parts[1]) || !parts[2].equals("script")
+                                || !parts[3].endsWith(".js") || !PATH.matcher(parts[3]).matches()) {
+                            throw new Refused(at + ": '" + path
+                                    + "' is not msm/<namespace>/script/<path>.js for one of the mod's namespaces");
+                        }
+                        if (scripts.contains(path)) {
+                            throw new Refused(at + ": '" + path + "' is listed twice");
+                        }
+                        scripts.add(path);
+                    } catch (Refused r) {
+                        errors.add(r.getMessage() + "; left out");
+                    }
+                }
+            }
+            return new Result(
+                    Optional.of(new PaperIndex(format, mod, pack, minBuild, namespaces, commands, games, eventCommands, scripts)),
+                    errors, warnings);
         } catch (Refused r) {
             return new Result(Optional.empty(), List.of(r.getMessage()), List.of());
         }
     }
 
     /** One command; {@code at} ({@code commands[i]}) is only used for warnings, errors are relative to the command. */
-    private static Command command(JsonElement json, String at, List<String> namespaces, List<String> warnings) throws Refused {
+    private static Read command(JsonElement json, String at, List<String> namespaces, List<String> warnings, int format)
+            throws Refused {
         JsonObject object = object(json, "a command");
-        closed(object, COMMAND_KEYS, "", true);
+        closed(object, COMMAND_KEYS, COMMAND_KEYS, "");
         String label = string(object, "label", "");
         if (label.length() > 64 || !NAME.matcher(label).matches()) {
             throw new Refused("label: '" + label + "' is not 1 to 64 lower case [a-z0-9_]");
@@ -194,11 +236,30 @@ public final class IndexReader {
             arguments.add(arg);
         }
         JsonObject runsObject = object(object.get("runs"), "runs");
-        closed(runsObject, RUNS_KEYS, "runs", false);
+        closed(runsObject, format >= 2 ? RUNS_KEYS_2 : RUNS_KEYS, List.of(), "runs");
         boolean hasFunction = runsObject.has("function");
         boolean hasSignal = runsObject.has("signal");
-        if (hasFunction == hasSignal) {
-            throw new Refused("runs: needs exactly one of function and signal");
+        boolean hasEvent = runsObject.has("event");
+        if ((hasFunction ? 1 : 0) + (hasSignal ? 1 : 0) + (hasEvent ? 1 : 0) != 1) {
+            throw new Refused(format >= 2 ? "runs: needs exactly one of function, signal and event"
+                    : "runs: needs exactly one of function and signal");
+        }
+        if (hasEvent) {
+            JsonObject event = object(runsObject.get("event"), "runs.event");
+            closed(event, EVENT_KEYS, EVENT_KEYS, "runs.event");
+            String eventId = string(event, "id", "runs.event");
+            if (!isId(eventId)) {
+                throw new Refused("runs.event.id: '" + eventId + "' is not an id <namespace>:<path>");
+            }
+            JsonArray actionArray = array(event, "actions", "runs.event");
+            List<JsonObject> actions = new ArrayList<>();
+            for (int i = 0; i < actionArray.size(); i++) {
+                String where = "runs.event.actions[" + i + "]";
+                JsonObject action = object(actionArray.get(i), where);
+                string(action, "type", where);
+                actions.add(action);
+            }
+            return new Read(null, new EventCommand(label, aliases, namespace, permission, arguments, eventId, actions));
         }
         String key = hasFunction ? "function" : "signal";
         String id = string(runsObject, key, "runs");
@@ -214,12 +275,12 @@ public final class IndexReader {
             }
             runs = new Runs.Signal(id);
         }
-        return new Command(label, aliases, namespace, permission, arguments, runs);
+        return new Read(new Command(label, aliases, namespace, permission, arguments, runs), null);
     }
 
     private static Argument argument(JsonElement json, String where, String warnAt, List<String> warnings) throws Refused {
         JsonObject object = object(json, where);
-        closed(object, ARGUMENT_KEYS, where, false);
+        closed(object, ARGUMENT_KEYS, List.of(), where);
         String name = string(object, "name", where);
         if (name.length() > 32 || !NAME.matcher(name).matches()) {
             throw new Refused(where + ".name: '" + name + "' is not 1 to 32 lower case [a-z0-9_]");
@@ -254,7 +315,8 @@ public final class IndexReader {
                 && PATH.matcher(id.substring(colon + 1)).matches();
     }
 
-    private static void checkFormat(JsonObject root) throws Refused {
+    /** The file's format, {@link PaperIndex#OLDEST_FORMAT} to {@link PaperIndex#FORMAT}. */
+    private static int checkFormat(JsonObject root) throws Refused {
         JsonElement format = root.get("format");
         if (format == null) {
             throw new Refused("format: missing (expected " + PaperIndex.FORMAT + ")");
@@ -267,9 +329,10 @@ public final class IndexReader {
             throw new Refused("format " + p.getAsNumber() + " is newer than this runtime reads (" + PaperIndex.FORMAT
                     + "); this jar's runtime is older than its index, so export the plugin again");
         }
-        if (value < PaperIndex.FORMAT) {
+        if (value < PaperIndex.OLDEST_FORMAT) {
             throw new Refused("format: " + p.getAsNumber() + " is not a known format (expected " + PaperIndex.FORMAT + ")");
         }
+        return (int) value;
     }
 
     /** {@code key} as seen from {@code where}: {@code runs.function}, or {@code mod} at the top. */
@@ -277,18 +340,16 @@ public final class IndexReader {
         return where.isEmpty() ? key : where + "." + key;
     }
 
-    /** Refuses an unknown key and, when {@code allRequired}, a missing one. */
-    private static void closed(JsonObject object, List<String> keys, String where, boolean allRequired) throws Refused {
+    /** Refuses a key that is not one of {@code keys} and a missing one of {@code required}. */
+    private static void closed(JsonObject object, List<String> keys, List<String> required, String where) throws Refused {
         for (String k : object.keySet()) {
             if (!keys.contains(k)) {
                 throw new Refused((where.isEmpty() ? "" : where + ": ") + "unknown key '" + k + "' (known: " + String.join(", ", keys) + ")");
             }
         }
-        if (allRequired) {
-            for (String k : keys) {
-                if (!object.has(k)) {
-                    throw new Refused(key(where, k) + ": missing");
-                }
+        for (String k : required) {
+            if (!object.has(k)) {
+                throw new Refused(key(where, k) + ": missing");
             }
         }
     }

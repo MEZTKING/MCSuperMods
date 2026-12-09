@@ -1,47 +1,69 @@
 package dev.mcsupermods.paper.content;
 
+import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 /**
- * The jar's own {@code msm/paper/index.json} (format 1, agreed between B783 and B786; the shared fixture is
- * {@code engine-paper/src/test/resources/index-sample.json}): what the Paper runtime registers at bootstrap. Keys are
- * written sorted by the exporter; every object is closed.
+ * The jar's own {@code msm/paper/index.json} (format 2, ADR 0144 D5; format 1 was agreed between B783 and B786 and is
+ * still read; the shared fixture is {@code engine-paper/src/test/resources/index-sample.json}): what the Paper runtime
+ * registers at bootstrap and which rule scripts its script host loads. Keys are written sorted by the exporter; every
+ * object is closed.
  *
  * <pre>{@code
  * {
  *   "commands": [ { "aliases": [..], "arguments": [ { "max"?, "min"?, "name", "optional"?, "type" } ],
- *                   "label", "namespace", "permission", "runs": { "function": "<ns>:<path>" } | { "signal": "<ns>:<path>" } } ],
- *   "format": 1,
+ *                   "label", "namespace", "permission",
+ *                   "runs": { "function": "<ns>:<path>" } | { "signal": "<ns>:<path>" }
+ *                         | { "event": { "actions": [ { "type": .., .. }, .. ], "id": "<ns>:<path>" } } } ],
+ *   "format": 2,
  *   "games": ["msm/<ns>/paper/<path>.json", ...],
  *   "minBuild": <the Paper build the jar was made for>,
  *   "mod": "<mod id>",
  *   "namespaces": ["<ns>", ...],
- *   "pack": "<folder of the data pack in the jar>"
+ *   "pack": "<folder of the data pack in the jar>",
+ *   "scripts": ["msm/<ns>/script/<path>.js", ...]
  * }
  * }</pre>
  *
- * @param format     1
- * @param mod        the mod id, which is also the plugin's {@code name}
- * @param pack       the folder at the jar's root that holds the data pack ({@code pack.mcmeta}, {@code data/})
- * @param minBuild   the oldest Paper build the jar runs on (the target's pinned build)
- * @param namespaces the mod's namespaces
- * @param commands   the commands to register, in the exporter's order
- * @param games      the games' Paper settings files in the jar (read by B784)
+ * <p>{@code scripts} is absent when the jar has none; {@code runs.event} and {@code scripts} are format 2's, a format 1
+ * file has neither. A command that runs an event is kept apart from the others ({@link #eventCommands}), so
+ * {@link #commands} holds what it held in format 1.
+ *
+ * @param format        1 or 2, as the file says
+ * @param mod           the mod id, which is also the plugin's {@code name}
+ * @param pack          the folder at the jar's root that holds the data pack ({@code pack.mcmeta}, {@code data/})
+ * @param minBuild      the oldest Paper build the jar runs on (the target's pinned build)
+ * @param namespaces    the mod's namespaces
+ * @param commands      the commands that run a function or fire a signal, in the exporter's order
+ * @param games         the games' Paper settings files in the jar (read by B784)
+ * @param eventCommands the commands that run their own event (ADR 0144 D5), in the exporter's order
+ * @param scripts       the rule scripts in the jar, in the exporter's (path) order
  */
 public record PaperIndex(int format, String mod, String pack, int minBuild, List<String> namespaces, List<Command> commands,
-        List<String> games) {
+        List<String> games, List<EventCommand> eventCommands, List<String> scripts) {
     /** The index's path inside the jar. */
     public static final String PATH = "msm/paper/index.json";
 
-    /** The only format this runtime reads. */
-    public static final int FORMAT = 1;
+    /** The newest format this runtime reads. */
+    public static final int FORMAT = 2;
+
+    /** The oldest format this runtime still reads: no {@code scripts}, no {@code runs.event}. */
+    public static final int OLDEST_FORMAT = 1;
 
     public PaperIndex {
         namespaces = List.copyOf(namespaces);
         commands = List.copyOf(commands);
         games = List.copyOf(games);
+        eventCommands = List.copyOf(eventCommands);
+        scripts = List.copyOf(scripts);
+    }
+
+    /** An index with no event commands and no scripts: all a format 1 file can say. */
+    public PaperIndex(int format, String mod, String pack, int minBuild, List<String> namespaces, List<Command> commands,
+            List<String> games) {
+        this(format, mod, pack, minBuild, namespaces, commands, games, List.of(), List.of());
     }
 
     /** The commands that run a function. */
@@ -92,10 +114,51 @@ public record PaperIndex(int format, String mod, String pack, int minBuild, List
         }
     }
 
+    /**
+     * One command that runs its own event (ADR 0144 D5): the fields of a {@link Command}, with the event in place of
+     * {@code runs}.
+     *
+     * @param event   the event's id, {@code <namespace>:<path>}
+     * @param actions the event's actions, copied unchanged from the command's definition; each has a {@code type}
+     */
+    public record EventCommand(String label, List<String> aliases, String namespace, int permission, List<Argument> arguments,
+            String event, List<JsonObject> actions) {
+        public EventCommand {
+            aliases = List.copyOf(aliases);
+            arguments = List.copyOf(arguments);
+            actions = actions.stream().map(JsonObject::deepCopy).toList();
+        }
+
+        /** The actions, each a copy the caller may keep. */
+        @Override
+        public List<JsonObject> actions() {
+            return actions.stream().map(JsonObject::deepCopy).toList();
+        }
+
+        /** The label, then the aliases: every literal that runs this command. */
+        public List<String> literals() {
+            List<String> out = new ArrayList<>(aliases.size() + 1);
+            out.add(label);
+            out.addAll(aliases);
+            return out;
+        }
+
+        /** The index of the last required argument, or -1. */
+        public int lastRequired() {
+            int last = -1;
+            for (int i = 0; i < arguments.size(); i++) {
+                if (!arguments.get(i).optional()) {
+                    last = i;
+                }
+            }
+            return last;
+        }
+    }
+
     /** One argument; its value reaches the function as the macro {@code $(name)}. */
     public record Argument(String name, ArgumentKind type, Optional<Double> min, Optional<Double> max, boolean optional) {}
 
-    /** What a command does when it runs. */
+    /** What a command of {@link #commands} does when it runs (a command that runs an event is an {@link EventCommand}). */
     public sealed interface Runs {
         /** Runs the function {@code id} as and at the source, the arguments as macro values. */
         record Function(String id) implements Runs {}

@@ -42,9 +42,27 @@
       "runs": {
         "function": "msm_sample:arena/start"
       }
+    },
+    {
+      "aliases": [],
+      "arguments": [],
+      "label": "hello",
+      "namespace": "msm_sample",
+      "permission": 0,
+      "runs": {
+        "event": {
+          "actions": [
+            {
+              "handler": "msm_sample:rules/rules/hello/command_used",
+              "type": "run_script"
+            }
+          ],
+          "id": "msm_sample:hello_rules_command_used"
+        }
+      }
     }
   ],
-  "format": 1,
+  "format": 2,
   "games": [
     "msm/msm_sample/paper/arena/game.json"
   ],
@@ -53,5 +71,8 @@
   "namespaces": [
     "msm_sample"
   ],
-  "pack": "msm_pack"
+  "pack": "msm_pack",
+  "scripts": [
+    "msm/msm_sample/script/rules/hello.js"
+  ]
 }

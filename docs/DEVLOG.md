@@ -17907,3 +17907,27 @@ Next:
 **Next**
 - The orchestrator folds the answers into ADR 0146 D4, D5 and D7 and the briefs B1140, B1141, B1143, B1144, B1145 and B1147 ("What this changes in each brief" in the README), and decides the table's storage before B1143.
 - Chunker 1.21.0's newest Bedrock is 1.26.60 and its newest Java 26.3 (the ADR's context says 1.26.70 and 26.4): for B1138's report to confirm.
+
+## 2026-12-09 — executor — b1100 the Paper script host
+
+**What**
+- `engine-paper` now carries a script host for the Rules' generated scripts (ADR 0144 D3, A6): `dev.mcsupermods.paper.scripts`, Rhino 1.9.2 over Paper's published API only. The same sandbox as Fabric's host (ES6, interpreted, the class shutter, a sealed shared scope, the 2000 ms budget, stack depth 1000, the `RegExp` proxy set in `makeContext`), one scope a script, and the Rules profile's 23 events and its members: `ScriptHost` (load, `on`, waits, `fireCommand`, `runAction`, the cost line), `ScriptListeners` (one listener a Paper event, chat through `callSyncMethod` with a two second wait), `ScriptWorld`, `ScriptEntity`, `ScriptPlayer`, `ScriptItems`, `ScriptCommands`, `ScriptBossBars`, `ScriptStore` (a byte array a namespace) and the copied helpers `ScriptJson`, `ScriptType`, `LiveTarget` and `ScriptTimeout`.
+- A member or event outside the profile raises `OutsideProfile`: at load the book is left out, in a handler or a wait the book is stopped, with one line naming the book, the member and the file.
+- Index format 2 (D5): `PaperIndex` gains `eventCommands` and `scripts`, `IndexReader` reads formats 1 and 2 (a command's `runs.event { actions, id }`, the top-level `scripts` list checked against the mod's namespaces); both `index-sample.json` copies are format 2 with an event command and a script.
+- The build: `rhino_version=1.9.2` (a test holds it equal to engine-mod's), Rhino on the compile path only, `build/libs/rhino-1.9.2.jar` staged without its manifest and module descriptor and with `engine-paper/licenses/rhino-LICENSE.txt` (MPL-2.0) at `META-INF/licenses/`; the runtime jar holds no Rhino.
+- Tests (178 in the Gradle build, 6 aborted where MockBukkit has no implementation): `RulesProfileContractTest` (every profile event and member is on the host, nothing else is), `ScriptHostTest`, `ScriptListenersTest`, `ScriptMembersTest`, `HostUnderAPluginLoaderTest` (the host under an isolated class loader, as a plugin loads it), `RhinoJarTest`, `CopiedHelpersTest`, and `IndexReaderTest` extended for format 2.
+- Measured: `msm_paper-1.5.28+mc26.3.jar` 273,267 bytes (154,952 before this brief), `rhino-1.9.2.jar` as staged 1,669,109 bytes.
+
+**Decisions**
+- A command's event is a separate list (`PaperIndex.eventCommands`) rather than a third `Runs` subtype, so the command runner's switch over `Runs` is unchanged until B1101 wires events.
+- `block.place` tells the placed block's id, not its block state: the Rules compiler compares `e.block` with the subject's id.
+- The host answers four members the profile file does not list but compiled rule scripts read (`ActionEvent.args`, `CommandEvent.args`, `BlockInteractEvent.cancel`, `ItemUseEvent.cancel`); the contract test names them as extras.
+- `runCommand`'s result is read back through a scoreboard objective (`msm_paper.result`), so it reads 0 inside a command that is already running (the spike's PR4).
+- Chat and bed-leave listeners ignore cancelled events, by A6's general rule.
+- `IndexReaderTest` was edited though the owner row names only the reader and the fixtures: the fixture it reads changed format.
+
+**Next**
+- B1101 wires the host: `ScriptHost.start` and `stop` in the plugin, `fireCommand` for a command's event and the signal, `runAction` for chest menus, `index.eventCommands()` as commands.
+- B1102 writes format 2 and turns `paper-plugin.test.ts`'s two fixture ties green (they fail on this commit alone, as planned).
+- B1106 measures on a real server what MockBukkit cannot carry: `World.explode`, `Entity.heal`, `Entity.damage` with a type, `Player.addXp` below zero, `World.breakBlock` without drops, `Entity.raycast`, a title's text, a teleport to another dimension, a command's result number.
+- For the orchestrator: `engine-paper/CLAUDE.md` still says not to add Rhino; `engine-paper.yml`'s path filter lacks the profile, the Script API file and engine-mod's scripting helpers, which the new tests read by path; the profile file lacks the four extras and the member map lacks `Player.addXp`.

@@ -50,9 +50,22 @@ repositories {
     mavenCentral()
 }
 
+// Rhino (ADR 0144 D3, D7): the script host compiles and tests against it, but the runtime jar never contains it.
+// The exporter adds the staged rhino jar's entries only to a plugin jar that carries a rule script.
+val rhinoVersion: String = providers.gradleProperty("rhino_version").get()
+val rhinoArtefact: Configuration = configurations.create("rhinoArtefact") {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+    isTransitive = false
+}
+
 dependencies {
     // Paper's published API, compile-only: never shaded, never shipped (ADR 0134 D3, D9).
     compileOnly("io.papermc.paper:paper-api:$paperApi")
+
+    // The plain java plugin puts no dependency into the jar: Rhino stays out of msm_paper-<version>.jar (D7).
+    implementation("org.mozilla:rhino:$rhinoVersion")
+    rhinoArtefact("org.mozilla:rhino:$rhinoVersion")
 
     testImplementation("io.papermc.paper:paper-api:$testPaperApi")
     testImplementation("org.mockbukkit.mockbukkit:${fact("mockbukkit_module")}:${fact("mockbukkit_version")}")
@@ -75,7 +88,39 @@ tasks.jar {
     includeEmptyDirs = false
 }
 
+/**
+ * build/libs/rhino-<version>.jar (ADR 0144 A7), staged by the app beside the runtime jar: Rhino's own entries
+ * without its META-INF/MANIFEST.MF and module-info.class (an exported plugin jar has its own manifest and is no
+ * module), plus the MPL-2.0 text Rhino's jar lacks, at META-INF/licenses/rhino-LICENSE.txt (ADR 0134 D9). A Zip task,
+ * not a Jar task, so no manifest is written; the same bytes on every build.
+ */
+val rhinoJar = tasks.register<Zip>("rhinoJar") {
+    group = "build"
+    description = "Writes the staged Rhino jar: Rhino's classes and its licence text (ADR 0144 A7)."
+    archiveFileName = "rhino-$rhinoVersion.jar"
+    destinationDirectory = layout.buildDirectory.dir("libs")
+    from(zipTree(rhinoArtefact.elements.map { it.single() })) {
+        exclude("META-INF/MANIFEST.MF", "module-info.class")
+    }
+    from(layout.projectDirectory.file("licenses/rhino-LICENSE.txt")) {
+        into("META-INF/licenses")
+    }
+    includeEmptyDirs = false
+    isPreserveFileTimestamps = false
+    isReproducibleFileOrder = true
+}
+
+tasks.assemble { dependsOn(rhinoJar) }
+
 tasks.test {
+    // The tests read the staged Rhino jar (RhinoJarTest) and the files other packages own by their paths.
+    // The runtime jar too (it must hold no Rhino), and the compiled classes (HostUnderAPluginLoaderTest loads the host
+    // the way a server's plugin loader does).
+    dependsOn(rhinoJar, tasks.jar)
+    systemProperty("msm.rhino.jar", layout.buildDirectory.file("libs/rhino-$rhinoVersion.jar").get().asFile.path)
+    systemProperty("msm.rhino.version", rhinoVersion)
+    systemProperty("msm.runtime.jar", tasks.jar.flatMap { it.archiveFile }.get().asFile.path)
+    systemProperty("msm.main.classes", sourceSets.main.get().java.destinationDirectory.get().asFile.path)
     useJUnitPlatform()
     maxHeapSize = "768m"
     testLogging {
