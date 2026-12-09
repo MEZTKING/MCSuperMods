@@ -35,6 +35,8 @@ The decisions are ADR 0144's D1 to D14; its "Vetoable defaults" lists five defau
 2. Should more Rules triggers (a player joining, dying, respawning, every few seconds) also play from the data pack alone, through advancements and scores (reserve B1110)?
 3. Is a rule that cannot run on Paper better refused (the default) or left out with a warning?
 
+**The user's answers of 2026-12-08** ("do all the recommended"): 1 yes and 2 yes: **B1109** and **B1110** join this batch and run before the close B1108 (the orchestrator writes their briefs in full at the fold from section 6's lines); 3: **left out with a warning**: a rule that cannot run on a server does not stop the export, it is left out and **What your server gets** names it with its "needs MSM's Fabric mod." sentence. ADR 0144 D6 and vetoable default 4 are amended at the fold; B1102, B1104 and B1107 follow the answer.
+
 ## 3. Rules for every brief below
 
 These add to `docs/HANDOFF.md` "Rules" and "Rules for every brief", which all apply (worktrees in the scratchpad, commits as the user with no credit or trailer lines and ` [skip ci]`, never `git config`, never `git stash`, owner files complete, no loosened tests, no new dependency without the orchestrator's word: Rhino 1.9.2 in `engine-paper` is this plan's one allowed dependency, `compileOnly` nowhere, carried as D7 says).

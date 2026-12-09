@@ -977,7 +977,7 @@ Phases 0–6.
 Not committed; each needs an ADR before work starts.
 
 - **NeoForge target**: the hybrid architecture allows a second loader via a target and a runtime port.
-- **Bedrock export research**: feasibility of lowering a subset of kinds to Bedrock add-ons.
+- **Bedrock export research**: feasibility of lowering a subset of kinds to Bedrock add-ons. Convert a world (ADR 0146) brings Bedrock world conversion; Java packs and mods to Bedrock add-ons (`.mcpack`) is its reserve B1153 and needs its own ADR.
 - **Collaboration**: shared projects beyond git, such as live co-editing.
 - **Marketplace**: discovery and install for third-party plugins and templates.
 - **Pre-26.1 vanilla export**: 1.21.x pack export via a target plugin, using existing mcdoc schemas.
@@ -1379,6 +1379,8 @@ One visual system for every screen: a page column snapped to whole cards, rows w
 
 **Next batches, in order:** redstone part 2 (reserve B913: quasi-connectivity and slime or honey sticking, then the flying machine; ADR 0138), Rules on Paper (reserve B793; ADR 0134), then the Try it follow-ups ("Add-on after 1.0 — Try it, the in-app test area" above and ADR 0085's findings).
 
+**User's answer of 2026-12-08** ("do all the recommended"): ADR 0143's thirteen vetoable defaults stand as written, and Size of everything defaults to Automatic.
+
 ### Redstone part 2 (ADR 0138 "Part 2", proposed 2026-12-08, accepted with findings at close B1088 the same day; the plan `PLAN-redstone-2.md` deleted; reserve B913)
 
 Quasi-connectivity, slime and honey sticking counted against the push limit, what a piston does to every block measured over each target's registry, parts dropping off a moved block, item frames read by comparators, and, where the spike finds them the same at every place, flowing water and lava, simple things and vibrations; four new showroom contraptions (Flying machine, Slime door, Twelve and no more, Powered from above); plugin API 1.41.0; the 16 named mismatches of `fixtures/redstone-parity` closed or renamed with a sharper cause. New renderer code lazy (first paint 5,698,145 of 5,767,168 bytes; renderer 20.7 of 20.8 MB).
@@ -1401,7 +1403,7 @@ Quasi-connectivity, slime and honey sticking counted against the push limit, wha
 - [x] B1087 e2e, guide, search, AI helper lines, changelog lines (wave R5; Opus and Sonnet)
 - [x] B1095 Frames in a mod's buildings, and a tick's commands one at a time (added after B1087)
 - [x] B1088 Close (wave R6; main session)
-- Reserves not run: B1089 vibrations in full, B1090 a bigger area for flying machines, B1091 item frames hung by hand in Try it (all on the user's word).
+- Reserves not run: B1089 vibrations in full, B1090 a bigger area for flying machines, B1091 item frames hung by hand in Try it (all on the user's word). The user's word of 2026-12-08 ("do all the recommended") queues B1091 and B1089 as the "Redstone follow-ups" batch after the Try it follow-ups (section below); the four new contraptions stay as they are.
 - [ ] Follow-ups (ADR 0138 "Close (B1088)", findings F1 to F13): 26.4's rail on honey riding the move before it drops (an engine fix); `buttons.releaseAfterArrowGone` deprecated; a note block's instrument from the block under it; flying machine cases c and e; the blocks that hold water and the hole search as facts, water meeting lava; stop-word phrase ranking for "and gate"; the showroom detail on `RunScene`; a frame's own rotation on a mirrored template; a sweep generator in `tools/` before a third target; the harness flushing commands one at a time.
 
 **Closed 2026-12-08 (B1088):** ADR 0138 Part 2 accepted with findings, the plan deleted (each decision's outcome, the spike's answers as found, the limits, parity counts, budgets, findings F1 to F13 and the plan's notes in the ADR's "Close (B1088)"). Quasi-connectivity for pistons, droppers and dispensers; slime and honey structures counted against the push limit; what a piston does to every block from a measured sweep, checked on the game by a push sweep GameTest on both versions; parts dropping off a moved block by a measured table; item frames read by comparators; vanilla water and lava flowing; items, arrows, minecarts, bodies, lit TNT's fuse and lightning bolts; sculk sensors; the torch's relight and the measured priorities; a tick's commands one at a time; four new contraptions (29, 317 examples); plugin API 1.41.0 and 1.42.0. `fixtures/redstone-parity` at 163 cases a version on the game, the preview 311 of 326 runs (15 named); the B900 traces 162 of 172; the B1076 engine cases 53 of 58, fluids 54 of 54; 110 sim-parity scenarios; e2e `redstone-2-path` (80 spec files). First paint 5,674,364 bytes (925 under the batch's ceiling); renderer 21,622,882 bytes. Released as 1.5.28. Awaiting the user's in-game checks and questions (HANDOFF "Waiting on the user" item 47).
@@ -1425,4 +1427,63 @@ Rules act on a Paper server: the Paper runtime runs the Rules' generated scripts
 - [ ] B1106 Parity on Paper and the workflow (wave P3; high; Gradle and Paper)
 - [ ] B1107 e2e `rules-paper-path`, guide, search, AI helper lines, changelog (wave P3; medium)
 - [ ] B1108 Close (wave P4; main session)
-- Reserves: B1109 hand-written scripts on Paper, B1110 more triggers on the function route through advancements and scores, B1111 free.
+- [ ] B1109 Hand-written scripts on Paper (switched on by the user's word of 2026-12-08, "do all the recommended"; before the close B1108)
+- [ ] B1110 More triggers on the function route: a player joining, dying, respawning and "every few seconds" from the data pack alone, through advancements and scores (switched on the same day; before B1108)
+- User's answers of 2026-12-08 for this batch (recorded here; ADR 0144 itself is amended at its fold): B1109 and B1110 are in the batch; a rule that cannot run on a server does **not** stop the export: the rule is left out with a warning and **What your server gets** names it with its "needs MSM's Fabric mod." sentence (vetoable default 4 of ADR 0144 vetoed).
+- Reserve: B1111 free.
+
+**Next batches, in order:** Copy a building (ADR 0145, B1112 to B1132), Convert a world (ADR 0146, B1138 to B1150), the Try it follow-ups, then the Redstone follow-ups (B1091 and B1089). Spikes of a later batch may run beside an earlier batch's waves where workers and Gradle slots are free.
+
+### Copy a building (ADR 0145 proposed, `docs/PLAN-copy-a-building.md`, 2026-12-08; user 2026-12-08: "make an application which is able to look at any building/structure and replicate it and is able to bring it straight to our minecraft world./ other schematics")
+
+Inside MSM: **Copy a building** takes a building from a schematic file (`.litematic`, Sponge `.schem` v1 to v3, legacy `.schematic` through a legacy table measured on the game, vanilla `.nbt`), a box of one of the user's worlds (a server world folder the user points at included), a 3D model (glTF, OBJ, STL, `.bbmodel`) voxelised with block colours from the user's own jar, or photos read by the AI helper with the user's key into a building plan the user fixes by hand; the result is a new kind `msm:building` (131 kinds) made of 48-cube structure template pieces, with a live assembled view, Walk in it and Try it; **Put it in my world** places it through a data pack function in the game, or straight into a closed save of the target's version with a backup and **Take it back out**; **Export this building…** writes `.schem`, `.litematic` and `.nbt`. Plugin API 1.44.0 (`BuildingFacts`). User's answers of 2026-12-08 ("do all the recommended"): inside MSM; photos and worlds both in scope, server world folders included; straight into the save as ADR 0145 D11 guards it.
+
+- [ ] B1112 Spike: formats, saves and `place template` on the game (wave K0; high; Gradle)
+- [ ] B1113 Spike: the app side (wave K0; high)
+- [ ] B1114 Spike: the photo route's plans (wave K0; medium)
+- [ ] The orchestrator folds the spikes into ADR 0145 and the plan (before K1)
+- [ ] B1115 Facts and plugin API 1.44.0 (wave K1; medium; Gradle)
+- [ ] B1116 The formats (wave K1; medium)
+- [ ] B1117 World box, heights and the region writer (wave K1; high)
+- [ ] B1118 `@msm/buildings`: the model, pieces, replacements, colours (wave K1; medium)
+- [ ] B1119 The voxeliser (wave K2; medium)
+- [ ] B1120 The building plan and its generator (wave K2; high)
+- [ ] B1121 The kind `msm:building` (wave K2; medium)
+- [ ] B1122 Play's `run_function` and the player's place (wave K2; medium; Gradle)
+- [ ] B1123 The main service, the worker and IPC (wave K3; high)
+- [ ] B1124 The AI helper's plan tool (wave K3; medium)
+- [ ] B1125 The dialog, From a file, From a 3D model, the review step, the entry points (wave K4a; medium)
+- [ ] B1126 From one of my worlds (wave K4b; medium)
+- [ ] B1127 From photos and the plan editor (wave K4b; medium)
+- [ ] B1128 The Building Studio and its live views (wave K4b; medium)
+- [ ] B1129 Put it in my world (wave K4b; high)
+- [ ] B1130 `fixtures/sample-buildings` and parity on the game (wave K5; high; Gradle)
+- [ ] B1131 e2e, guide, search, changelog, the user's check list (wave K5; medium)
+- [ ] B1132 Close (wave K6; main session)
+- Reserves: B1133 Axiom `.bp`, B1134 Bedrock `.mcstructure` (or the converter's B1147), B1135 a selection wand in the game, B1136 a compact block layout for large templates, B1137 free.
+
+### Convert a world (ADR 0146 proposed, `docs/PLAN-world-converter.md`, 2026-12-09; user 2026-12-08: "also make a world convertor from java to bedrock, bedrock to java, and more")
+
+Inside MSM: **Convert a world** turns whole worlds Java to Bedrock and Bedrock to Java through Hive Games' Chunker (MIT, a command-line jar pinned by tag and SHA-256 in each target's facts, downloaded on first use, run with the user's Java), Java worlds forward through Minecraft's own upgrade (the target's server with `--forceUpgrade`) and backwards through Chunker, `.mcworld` in and out, and `.mcstructure` in Copy a building through block tables measured on each target. The source is backed up and never written; every run writes a plain-words report of what converted, became another block or was dropped. Bedrock facts live in `packages/targets`, paired with each Java target (plugin API 1.45.0, `ConversionFacts`); MSM reads Bedrock worlds (read-only LevelDB) for the report. `fixtures/world-converter-parity` converts worlds each way and back and pins the rates. Amulet (licence not confirmed) and GeyserMC's mappings (one Java version, one direction) are not used.
+
+- [ ] B1138 Spike: Chunker on MSM's targets (wave V0; high)
+- [ ] B1139 Spike: reading Bedrock in MSM (wave V0; high)
+- [ ] The orchestrator folds the spikes into ADR 0146 and the plan (before V1)
+- [ ] B1140 Facts and plugin API 1.45.0 (wave V1; medium)
+- [ ] B1141 `@msm/interop` `bedrock/`: the reader and `.mcworld` (wave V1; high)
+- [ ] B1142 The runner: Chunker and the game's upgrade (wave V1; high)
+- [ ] B1143 The measured block tables for `.mcstructure` (wave V2; medium)
+- [ ] B1144 The report (wave V2; medium)
+- [ ] B1145 The main service and IPC (wave V2; high)
+- [ ] B1146 The dialog and the report view (wave V3; medium)
+- [ ] B1147 `.mcstructure` in Copy a building (wave V3; medium)
+- [ ] B1148 `fixtures/world-converter-parity` and CI (wave V4; high; Gradle)
+- [ ] B1149 e2e, guide, search, changelog, the user's check list (wave V4; medium)
+- [ ] B1150 Close (wave V5; main session)
+- Reserves: B1151 entities Chunker leaves out, B1152 Bedrock Dedicated Server in CI, B1153 Java packs and mods to Bedrock add-ons, B1154 Java worlds older than 1.8.8, B1155 a box out of a Bedrock world in Copy a building.
+
+### Redstone follow-ups (queued 2026-12-08 on the user's word "do all the recommended"; after the Try it follow-ups)
+
+- [ ] B1091 Item frames hung and turned by hand in Try it (reserve of ADR 0138 Part 2)
+- [ ] B1089 Vibrations in full (reserve of ADR 0138 Part 2)
+- The four new contraptions stay as they are (the user's answer of 2026-12-08). Briefs are written in full from ADR 0138's "Close (B1088)" when the batch starts.

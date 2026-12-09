@@ -944,6 +944,8 @@ Structure `.nbt` (vanilla structure template) and Sponge `.schem` (Version 2 and
 
 `@msm/interop` `nbt/` reads only the world name (`Data.LevelName`) from `level.dat` for the world picker, with deepslate's NBT reader; an unreadable file falls back to the folder name.
 
+**Proposed (2026-12-08 and 2026-12-09):** [ADR 0145](adr/0145-copy-a-building.md), **Copy a building**: `.litematic`, legacy `.schematic` and Sponge v1 read in `@msm/plugin-structures/formats`, boxes out of the user's worlds and server world folders, 3D models and photo plans in a new package `@msm/buildings`, the kind `msm:building` of 48-cube pieces, and **Put it in my world** (a data pack function in the game, or a region writer for closed saves with a backup); and [ADR 0146](adr/0146-convert-a-world.md), **Convert a world**: Java and Bedrock both ways through the pinned Chunker, a read-only Bedrock reader in `@msm/interop` `bedrock/`, Bedrock facts paired with each Java target. Both become DESIGN sections at their closes.
+
 ### Minecraft installation
 
 - **Discovery:** default `.minecraft` locations per OS: `%APPDATA%\.minecraft` on Windows, `~/Library/Application Support/minecraft` on macOS, `~/.minecraft` on Linux. Users can override the path.
