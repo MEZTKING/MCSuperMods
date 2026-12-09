@@ -12,6 +12,7 @@ test-results/
 # Gradle (engine-mod)
 .gradle/
 build/
+!**/function/build/
 run/
 # VitePress (docs/site)
 docs/site/.vitepress/cache/
