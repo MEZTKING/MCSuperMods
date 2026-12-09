@@ -11,8 +11,8 @@
  */
 
 import type { BuildingData } from '@msm/buildings';
-import type { Element, ResourceLocation } from '@msm/plugin-api';
-import { type ComponentType, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import type { ResourceLocation } from '@msm/plugin-api';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { CopyBuildingPlatform, CopyBuildingVec3 } from '../../../../shared/copy-building';
 import { Button } from '../../components/ui/Button';
 import type { CopyBuildingStart } from '../../copybuilding/CopyBuildingDialog';
@@ -30,26 +30,6 @@ import { useStructureStudioHost } from './host';
 
 const BuildingView = lazy(() => import('../../copybuilding/view/BuildingView'));
 const CopyAgain = lazy(() => import('./building/CopyAgain'));
-
-/**
- * **Put it in my world…** (B1129): its chunk, when it is in this version. It takes
- * {@link PlaceProps}.
- */
-const PLACE = import.meta.glob<{ default: ComponentType<PlaceProps> }>(
-  '../../copybuilding/place/PutItInMyWorld.tsx',
-);
-const placeLoader = Object.values(PLACE)[0];
-const Place = placeLoader === undefined ? null : lazy(placeLoader);
-
-/** What the Building Studio hands **Put it in my world…** (B1129). */
-export interface PlaceProps {
-  platform: CopyBuildingPlatform;
-  targetId: string;
-  project: StudioProps['project'];
-  /** The building element. */
-  building: Element;
-  onClose(): void;
-}
 
 /** The three exports of ADR 0145 D12, by the plugin's exporter ids. */
 const EXPORTS = [
@@ -219,8 +199,8 @@ export default function BuildingStudio(props: StudioProps) {
       <div className="flex flex-wrap items-center gap-2">
         <Button
           onClick={() => setDialog({ type: 'place' })}
-          disabled={Place === null || mesh === null}
-          title={Place === null ? 'Coming in this version' : undefined}
+          disabled={host?.putInWorld === undefined || mesh === null}
+          title={host?.putInWorld === undefined ? 'Coming in this version' : undefined}
           data-testid="building-put-in-world"
         >
           Put it in my world…
@@ -366,17 +346,7 @@ export default function BuildingStudio(props: StudioProps) {
           />
         </Suspense>
       )}
-      {dialog?.type === 'place' && Place !== null && windowPlatform() !== undefined && (
-        <Suspense fallback={null}>
-          <Place
-            platform={windowPlatform() as CopyBuildingPlatform}
-            targetId={targetId}
-            project={project}
-            building={element}
-            onClose={() => setDialog(null)}
-          />
-        </Suspense>
-      )}
+      {dialog?.type === 'place' && host?.putInWorld?.(element.id, () => setDialog(null))}
     </section>
   );
 }

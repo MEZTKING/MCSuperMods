@@ -324,6 +324,7 @@ const SafeModeBar = lazy(() => import('./components/plugins/SafeModeBar'));
 /** Home's hero stage and the Learn row's pictures (ADR 0143 D6, B1059), lazy chunks. */
 const HeroStage = lazy(() => import('./components/home/gallery/HeroStage'));
 const LearnPicture = lazy(() => import('./components/home/gallery/LearnPicture'));
+const PutInWorldHost = lazy(() => import('./copybuilding/place/Host'));
 /** The question before install for a plugin file dropped on the window (ADR 0137 D4; B845). */
 const InstallQuestion = lazy(() => import('./components/plugins/InstallQuestion'));
 /** "This mod uses the plugin X. Get it" (B858), loaded only when the mod names a plugin. */
@@ -4550,6 +4551,16 @@ export function App({
     replaceFromFile: (id) => void replaceFromFile(id),
     exportStructures: (format) => (format === 'nbt' ? exportStructures() : exportSchematics()),
     openElement: (id) => select(id),
+    putInWorld: (buildingId, onClose) => (
+      <Suspense fallback={null}>
+        <PutInWorldHost
+          session={session}
+          bridge={bridge}
+          buildingId={buildingId}
+          onClose={onClose}
+        />
+      </Suspense>
+    ),
   };
 
   // ADR 0139 D9 (B925): Make them my own files, one undo step; the form then shows the World

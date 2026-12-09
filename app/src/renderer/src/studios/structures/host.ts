@@ -7,7 +7,7 @@
  */
 
 import type { ResourceLocation } from '@msm/core';
-import { createContext, useContext } from 'react';
+import { createContext, type ReactNode, useContext } from 'react';
 
 /** The host actions of the structure Studios. */
 export interface StructureStudioHost {
@@ -24,6 +24,12 @@ export interface StructureStudioHost {
    * exports are instead.
    */
   exportBuilding?(exporterId: string): void;
+  /**
+   * The Building Studio's **Put it in my world…** (ADR 0145 D11; B1129): the dialog for the
+   * building, rendered by `App` with the session and the window's services. Absent: the button
+   * is off.
+   */
+  putInWorld?(buildingId: string, onClose: () => void): ReactNode;
 }
 
 /** Provided by `App`; `null` outside it (tests, previews). */
