@@ -16,6 +16,7 @@
 
 export * from './bedrock/index';
 export * from './blockbench/index';
+export * from './convert/index';
 export * from './fabric/index';
 export * from './instances/index';
 export * from './launchers/index';
