@@ -105,8 +105,12 @@ export async function lowerProjectAt(root: string, target: Target): Promise<Lowe
   for (const pluginId of header.plugins) {
     const folder = PLUGIN_FOLDERS[pluginId];
     if (folder === undefined) throw new Error(`No plugin folder for ${pluginId}.`);
+    // The rules plugin's `node` entry, as the package's `node` condition gives a test: it
+    // evaluates the compiler at once, so the synchronous lowering below can expand the rule
+    // books (its `index.ts` loads the compiler lazily, ADR 0144 A10).
+    const entry = folder === 'rules' ? 'node.ts' : 'index.ts';
     const module = await importFromRepo<{ default: Plugin }>(
-      `packages/plugins/${folder}/src/index.ts`,
+      `packages/plugins/${folder}/src/${entry}`,
     );
     registerPlugin(registry, module.default);
     plugins.push(module.default);
