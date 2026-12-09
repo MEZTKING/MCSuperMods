@@ -1,0 +1,6 @@
+system_chat "plain §6text"
+system_chat {"color":"gold","extra":[{"translate":"block.minecraft.stone"},{"bold":1,"text":" bold"}],"text":"json "}
+set_title_text {"color":"aqua","translate":"item.minecraft.diamond"}
+system_chat {"color":"red","extra":[{"translate":"block.minecraft.dirt"},{"score":{"name":"Pat","objective":"none"}},{"selector":"@p"}],"text":"api "}
+set_action_bar_text {"color":"red","extra":[{"translate":"block.minecraft.dirt"},{"score":{"name":"Pat","objective":"none"}},{"selector":"@p"}],"text":"api "}
+set_title_text {"color":"red","extra":[{"translate":"block.minecraft.dirt"},{"score":{"name":"Pat","objective":"none"}},{"selector":"@p"}],"text":"api "}

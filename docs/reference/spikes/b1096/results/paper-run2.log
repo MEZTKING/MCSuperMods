@@ -1,0 +1,748 @@
+2026-12-08T23:55:48.457332087Z ServerMain WARN Advanced terminal features are not available in this environment
+[23:55:56 INFO]: Loaded 1866 advancements
+[23:55:56 INFO]: [b1096spike] [b1096] COMMANDS handler #1 cause=INITIAL
+[23:55:56 INFO]: [b1096spikeb] [b1096] COMMANDS handler #1 cause=INITIAL
+[23:55:56 WARN]: ****************************
+[23:55:56 WARN]: YOU ARE RUNNING THIS SERVER AS AN ADMINISTRATIVE OR ROOT USER. THIS IS NOT ADVISED.
+[23:55:56 WARN]: YOU ARE OPENING YOURSELF UP TO POTENTIAL RISKS WHEN DOING THIS.
+[23:55:56 WARN]: FOR MORE INFORMATION, SEE https://madelinemiller.dev/blog/root-minecraft-server/
+[23:55:56 WARN]: ****************************
+[23:55:57 WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[23:55:57 WARN]: The server will make no attempt to authenticate usernames. Beware.
+[23:55:57 WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[23:55:57 WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[23:55:58 INFO]: [b1096spike] [b1096] gt=1480 tick=0 main=true script: main.js loaded
+[23:55:58 INFO]: [b1096spike] [b1096] gt=1480 tick=0 main=true scripts loaded in 176451 us, handlers=22 events=[player.join, player.leave, player.respawn, entity.death, player.chat, player.changeDimension, item.crafted, item.picked_up, player.ate, player.slept, player.woke, player.advancement, server.started, world.explosion, block.interact, block.break, block.place, item.use, entity.hurt, entity.interact, player.tick, command]
+[23:55:58 INFO]: [b1096spike] [b1096] gt=1480 tick=0 main=true enable: listeners=28 rhinoLoader=511654933 pluginLoader=511654933 rhino=file:/tmp/claude-0/s/250447040010/scratchpad/b1096/paper-work/plugins/b1096spike.jar
+[23:55:58 INFO]: [b1096spikeb] [b1096] gt=1480 tick=0 main=true script: main.js loaded
+[23:55:58 INFO]: [b1096spikeb] [b1096] gt=1480 tick=0 main=true scripts loaded in 143208 us, handlers=22 events=[player.join, player.leave, player.respawn, entity.death, player.chat, player.changeDimension, item.crafted, item.picked_up, player.ate, player.slept, player.woke, player.advancement, server.started, world.explosion, block.interact, block.break, block.place, item.use, entity.hurt, entity.interact, player.tick, command]
+[23:55:58 INFO]: [b1096spikeb] [b1096] gt=1480 tick=0 main=true enable: listeners=28 rhinoLoader=1603579501 pluginLoader=1603579501 rhino=file:/tmp/claude-0/s/250447040010/scratchpad/b1096/paper-work/plugins/b1096spikeb.jar
+[23:55:59 INFO]: [b1096spike] [b1096] gt=1480 tick=0 main=true ev=server.started type=STARTUP pre=players=0
+[23:55:59 INFO]: [b1096spike] [b1096] gt=1480 tick=0 main=true script: saw server.started type=STARTUP
+[23:55:59 INFO]: [b1096spikeb] [b1096] gt=1480 tick=0 main=true ev=server.started type=STARTUP pre=players=0
+[23:55:59 INFO]: [b1096spikeb] [b1096] gt=1480 tick=0 main=true script: saw server.started type=STARTUP
+[23:55:59 INFO]: [b1096spike] [b1096] gt=1480 tick=0 main=true ev=server.started next=players=0
+[23:55:59 INFO]: [b1096spikeb] [b1096] gt=1480 tick=0 main=true ev=server.started next=players=0
+[23:55:59 INFO]: Done (11.499s)! For help, type "help"
+[23:55:59 INFO]: [b1096spike] [b1096] gt=1481 tick=1 main=true ev=server.started end=players=0
+[23:55:59 INFO]: [b1096spikeb] [b1096] gt=1481 tick=1 main=true ev=server.started end=players=0
+[23:55:59 INFO]: [b1096spike] [b1096] gt=1484 tick=4 main=true control pdc get world - -> get {"clicks":9,"name":"world","flag":true,"nested":{"list":[1,2,3]}} keys=[b1096spike:storage_b1096, b1096spike:bigbytes, b1096spike:storage]
+[23:55:59 INFO]: [b1096spike] [b1096] gt=1484 tick=4 main=true control pdc getbigbytes world - -> bigbytes 1048576
+[23:55:59 INFO]: [b1096spike] [b1096] gt=1484 tick=4 main=true control bossbar get round -> bar b1096spike:rules_round title=Round round progress=0.0 players=0 visible=true
+[23:55:59 INFO]: [b1096spike] [b1096] gt=1484 tick=4 main=true control script msm.storage.get("clicks") -> result=5 ms=0
+[23:56:00 INFO]: [b1096spike] [b1096] gt=1489 tick=9 main=true ev=player.join player=Pat pre=online=true valid=true pos=world:0.50,-60.00,0.50 inList=true
+[23:56:00 INFO]: [b1096spike] [b1096] gt=1489 tick=9 main=true script: saw player.join player=Pat
+[23:56:00 INFO]: [b1096spikeb] [b1096] gt=1489 tick=9 main=true ev=player.join player=Pat pre=online=true valid=true pos=world:0.50,-60.00,0.50 inList=true
+[23:56:00 INFO]: [b1096spikeb] [b1096] gt=1489 tick=9 main=true script: saw player.join player=Pat
+[23:56:00 INFO]: System chat: Pat joined the game
+[23:56:00 WARN]: Pat moved too quickly! 0.5,-60.0,0.5
+[23:56:00 INFO]: [b1096spike] [b1096] gt=1489 tick=10 main=true ev=player.join next=online=true valid=true pos=world:0.50,-60.00,0.50 inList=true
+[23:56:00 INFO]: [b1096spikeb] [b1096] gt=1489 tick=10 main=true ev=player.join next=online=true valid=true pos=world:0.50,-60.00,0.50 inList=true
+[23:56:00 INFO]: System chat: The game time is 1490 tick(s)
+[23:56:00 INFO]: [b1096spike] [b1096] gt=1490 tick=10 main=true ev=player.join end=online=true valid=true pos=world:0.50,-60.00,0.50 inList=true
+[23:56:00 INFO]: [b1096spikeb] [b1096] gt=1490 tick=10 main=true ev=player.join end=online=true valid=true pos=world:0.50,-60.00,0.50 inList=true
+[23:56:00 INFO]: System chat: The game time is 1498 tick(s)
+[23:56:00 INFO]: [b1096spike] [b1096] gt=1499 tick=19 main=true control pdc get player Pat -> get {"clicks":7,"name":"player","flag":true,"nested":{"list":[1,2,3]}} keys=[b1096spike:big, b1096spike:storage]
+[23:56:00 INFO]: [b1096spike] [b1096] gt=1499 tick=19 main=true control pdc getbig player Pat -> big 61440
+[23:56:00 INFO]: [b1096spike] [b1096] gt=1499 tick=19 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=forceload add 8 8
+[23:56:00 INFO]: [b1096spikeb] [b1096] gt=1499 tick=19 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=forceload add 8 8
+[23:56:00 INFO]: System chat: No chunks were marked for force loading
+[23:56:00 INFO]: [b1096spike] [b1096] gt=1499 tick=19 main=true control pdc get entity 00000001-0000-0002-0000-000300000005 -> get {"clicks":3,"name":"entity","flag":true,"nested":{"list":[1,2,3]}} keys=[b1096spike:storage]
+[23:56:00 INFO]: [b1096spike] [b1096] gt=1499 tick=19 main=true control bossbar get round -> bar b1096spike:rules_round title=Round round progress=0.0 players=1 visible=true
+[23:56:00 INFO]: System chat: The game time is 1499 tick(s)
+[23:56:00 INFO]: System chat: The game time is 1502 tick(s)
+[23:56:00 INFO]: System chat: The game time is 1505 tick(s)
+[23:56:00 INFO]: System chat: The game time is 1507 tick(s)
+[23:56:00 INFO]: System chat: The game time is 1509 tick(s)
+[driver] Pat boss bar packets after join: 1
+[23:56:00 INFO]: [b1096spikeb] [b1096] gt=1510 tick=30 main=true control script 40+2 -> result=42 ms=1
+[23:56:00 INFO]: [b1096spikeb] [b1096] gt=1510 tick=30 main=true control listeners -> listeners=28 commandsHandlers=1 scriptHandlers=22 tasks=0
+[23:56:00 INFO]: System chat: The game time is 1510 tick(s)
+[23:56:01 INFO]: System chat: The game time is 1513 tick(s)
+[23:56:01 INFO]: [b1096spike] [b1096] gt=1514 tick=34 main=true control listeners -> listeners=28 commandsHandlers=1 scriptHandlers=22 tasks=0
+[23:56:01 INFO]: System chat: The game time is 1514 tick(s)
+[23:56:01 INFO]: [Not Secure] [Server] STEP before reload
+[23:56:01 INFO]: System chat: The game time is 1517 tick(s)
+[23:56:01 INFO]: [b1096spike] [b1096] gt=1518 tick=38 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=minecraft:reload
+[23:56:01 INFO]: [b1096spikeb] [b1096] gt=1518 tick=38 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=minecraft:reload
+[23:56:01 INFO]: System chat: Reloading!
+[23:56:01 INFO]: Loaded 1866 advancements
+[23:56:01 INFO]: [b1096spike] [b1096] COMMANDS handler #2 cause=RELOAD
+[23:56:01 INFO]: [b1096spikeb] [b1096] COMMANDS handler #2 cause=RELOAD
+[23:56:02 INFO]: System chat: The game time is 1518 tick(s)
+[23:56:02 INFO]: System chat: The game time is 1524 tick(s)
+[23:56:02 INFO]: System chat: The game time is 1528 tick(s)
+[23:56:02 INFO]: System chat: The game time is 1531 tick(s)
+[23:56:02 INFO]: System chat: The game time is 1534 tick(s)
+[23:56:02 INFO]: System chat: The game time is 1537 tick(s)
+[23:56:03 INFO]: System chat: The game time is 1540 tick(s)
+[23:56:03 INFO]: System chat: The game time is 1543 tick(s)
+[23:56:03 INFO]: System chat: The game time is 1546 tick(s)
+[23:56:03 INFO]: System chat: The game time is 1549 tick(s)
+[23:56:03 INFO]: System chat: The game time is 1552 tick(s)
+[23:56:03 INFO]: System chat: The game time is 1555 tick(s)
+[23:56:03 INFO]: System chat: The game time is 1558 tick(s)
+[23:56:03 INFO]: [b1096spike] [b1096] gt=1559 tick=79 main=true control listeners -> listeners=28 commandsHandlers=2 scriptHandlers=22 tasks=0
+[23:56:03 INFO]: [b1096spike] [b1096] gt=1559 tick=79 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=execute as Pat at @s run function b1096:order
+[23:56:03 INFO]: [b1096spikeb] [b1096] gt=1559 tick=79 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=execute as Pat at @s run function b1096:order
+[23:56:04 INFO]: System chat: Running function b1096:order
+[23:56:04 INFO]: [b1096spike] [b1096] gt=1559 tick=79 main=true signal word=order sender=CONSOLE (TerminalConsoleCommandSender) executor=Pat
+[23:56:04 INFO]: [b1096spike] [b1096] gt=1559 tick=79 main=true script: order api read: before=minecraft:air afterSetblock=minecraft:air dispatchReturned=true
+[23:56:04 INFO]: [b1096spike] [b1096] gt=1559 tick=79 main=true script: order handler end
+[23:56:04 INFO]: [b1096spike] [b1096] gt=1559 tick=79 main=true signal done word=order
+[23:56:04 INFO]: System chat: Added 1 to [b1096] for #seq (now 2)
+[23:56:04 INFO]: System chat: Set [b1096] for #S1 to 2
+[23:56:04 INFO]: System chat: Changed the block at 0, 100, 0
+[23:56:04 INFO]: System chat: Added 1 to [b1096] for #seq (now 3)
+[23:56:04 INFO]: System chat: Set [b1096] for #S3 to 3
+[23:56:04 INFO]: [b1096spike] [b1096] gt=1559 tick=79 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=function b1096:hello
+[23:56:04 INFO]: [b1096spikeb] [b1096] gt=1559 tick=79 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=function b1096:hello
+[23:56:04 INFO]: System chat: Running function b1096:hello
+[23:56:04 INFO]: System chat: The game time is 1559 tick(s)
+[23:56:04 INFO]: [Not Secure] [Server] STEP after minecraft:reload
+[23:56:04 INFO]: [Not Secure] [Server] hello from function b1096:hello
+[23:56:04 INFO]: System chat: The game time is 1562 tick(s)
+[23:56:04 INFO]: System chat: The game time is 1565 tick(s)
+[23:56:04 INFO]: [b1096spike] [b1096] gt=1566 tick=86 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=scoreboard players get #F1 b1096
+[23:56:04 INFO]: [b1096spikeb] [b1096] gt=1566 tick=86 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=scoreboard players get #F1 b1096
+[23:56:04 INFO]: System chat: #F1 has 1 [b1096]
+[23:56:04 INFO]: [b1096spike] [b1096] gt=1566 tick=86 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=scoreboard players get #S1 b1096
+[23:56:04 INFO]: [b1096spikeb] [b1096] gt=1566 tick=86 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=scoreboard players get #S1 b1096
+[23:56:04 INFO]: System chat: #S1 has 2 [b1096]
+[23:56:04 INFO]: [b1096spike] [b1096] gt=1566 tick=86 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=scoreboard players get #S3 b1096
+[23:56:04 INFO]: [b1096spikeb] [b1096] gt=1566 tick=86 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=scoreboard players get #S3 b1096
+[23:56:04 INFO]: System chat: #S3 has 3 [b1096]
+[23:56:04 INFO]: [b1096spike] [b1096] gt=1566 tick=86 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=scoreboard players get #F2 b1096
+[23:56:04 INFO]: [b1096spikeb] [b1096] gt=1566 tick=86 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=scoreboard players get #F2 b1096
+[23:56:04 INFO]: System chat: #F2 has 4 [b1096]
+[23:56:04 INFO]: [b1096spike] [b1096] gt=1566 tick=86 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=scoreboard players get #F2stone b1096
+[23:56:04 INFO]: [b1096spikeb] [b1096] gt=1566 tick=86 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=scoreboard players get #F2stone b1096
+[23:56:04 INFO]: System chat: #F2stone has 1 [b1096]
+[23:56:04 INFO]: System chat: The game time is 1566 tick(s)
+[23:56:04 INFO]: System chat: The game time is 1570 tick(s)
+[23:56:04 INFO]: [b1096spike] [b1096] gt=1571 tick=91 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=reload confirm
+[23:56:04 INFO]: [b1096spikeb] [b1096] gt=1571 tick=91 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=reload confirm
+[23:56:04 INFO]: System chat: Incorrect argument for command
+reload confirm<--[HERE]
+[23:56:04 INFO]: [b1096spike] [b1096] gt=1571 tick=91 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=bukkit:reload confirm
+[23:56:04 INFO]: [b1096spikeb] [b1096] gt=1571 tick=91 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=bukkit:reload confirm
+[23:56:04 INFO]: CONSOLE: A lifecycle event handler has been registered which makes reloading plugins not possible
+[23:56:04 INFO]: System chat: The game time is 1571 tick(s)
+[23:56:04 INFO]: [Not Secure] [Server] STEP bukkit reload
+[23:56:04 INFO]: System chat: The game time is 1574 tick(s)
+[23:56:04 INFO]: System chat: The game time is 1577 tick(s)
+[23:56:05 INFO]: System chat: The game time is 1580 tick(s)
+[23:56:05 INFO]: System chat: The game time is 1583 tick(s)
+[23:56:05 INFO]: System chat: The game time is 1585 tick(s)
+[23:56:05 INFO]: System chat: The game time is 1588 tick(s)
+[23:56:05 INFO]: System chat: The game time is 1591 tick(s)
+[23:56:05 INFO]: System chat: The game time is 1594 tick(s)
+[23:56:05 INFO]: System chat: The game time is 1597 tick(s)
+[23:56:06 INFO]: System chat: The game time is 1600 tick(s)
+[23:56:06 INFO]: System chat: The game time is 1603 tick(s)
+[23:56:06 INFO]: System chat: The game time is 1606 tick(s)
+[23:56:06 INFO]: System chat: The game time is 1609 tick(s)
+[23:56:06 INFO]: System chat: The game time is 1612 tick(s)
+[23:56:06 INFO]: System chat: The game time is 1615 tick(s)
+[23:56:06 INFO]: System chat: The game time is 1618 tick(s)
+[23:56:07 INFO]: System chat: The game time is 1621 tick(s)
+[23:56:07 INFO]: System chat: The game time is 1624 tick(s)
+[23:56:07 INFO]: System chat: The game time is 1627 tick(s)
+[23:56:07 INFO]: System chat: The game time is 1630 tick(s)
+[23:56:07 INFO]: System chat: The game time is 1633 tick(s)
+[23:56:07 INFO]: [b1096spike] [b1096] gt=1634 tick=154 main=true control listeners -> listeners=28 commandsHandlers=2 scriptHandlers=22 tasks=0
+[23:56:07 INFO]: [b1096spike] [b1096] gt=1634 tick=154 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=msm_signal_b1096spike after_bukkit_reload
+[23:56:07 INFO]: [b1096spikeb] [b1096] gt=1634 tick=154 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=msm_signal_b1096spike after_bukkit_reload
+[23:56:07 INFO]: [b1096spike] [b1096] gt=1634 tick=154 main=true signal word=after_bukkit_reload sender=CONSOLE (TerminalConsoleCommandSender) executor=none
+[23:56:07 INFO]: [b1096spike] [b1096] gt=1634 tick=154 main=true script: command after_bukkit_reload
+[23:56:07 INFO]: [b1096spike] [b1096] gt=1634 tick=154 main=true signal done word=after_bukkit_reload
+[23:56:07 INFO]: System chat: The game time is 1634 tick(s)
+[23:56:07 INFO]: System chat: The game time is 1637 tick(s)
+[23:56:08 INFO]: System chat: The game time is 1640 tick(s)
+[23:56:08 INFO]: [Not Secure] [Server] STEP cost
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1642 tick=162 main=true ev=player.join player=Std0 pre=online=true valid=true pos=world:5.50,-60.00,-6.50 inList=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1642 tick=162 main=true script: saw player.join player=Std0
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1642 tick=162 main=true ev=player.join player=Std0 pre=online=true valid=true pos=world:5.50,-60.00,-6.50 inList=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1642 tick=162 main=true script: saw player.join player=Std0
+[23:56:08 INFO]: System chat: Std0 joined the game
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1642 tick=163 main=true ev=player.join next=online=true valid=true pos=world:5.50,-60.00,-6.50 inList=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1642 tick=163 main=true ev=player.join next=online=true valid=true pos=world:5.50,-60.00,-6.50 inList=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1643 tick=163 main=true ev=player.advancement player=Std0 advancement=minecraft:recipes/decorations/crafting_table pre=done=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1643 tick=163 main=true script: saw player.advancement player=Std0 advancement=minecraft:recipes/decorations/crafting_table
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1643 tick=163 main=true ev=player.advancement player=Std0 advancement=minecraft:recipes/decorations/crafting_table pre=done=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1643 tick=163 main=true script: saw player.advancement player=Std0 advancement=minecraft:recipes/decorations/crafting_table
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1643 tick=163 main=true ev=player.join end=online=true valid=true pos=world:5.50,-60.00,-6.50 inList=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1643 tick=163 main=true ev=player.advancement end=done=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1643 tick=163 main=true ev=player.join end=online=true valid=true pos=world:5.50,-60.00,-6.50 inList=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1643 tick=163 main=true ev=player.advancement end=done=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1643 tick=164 main=true ev=player.advancement next=done=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1643 tick=164 main=true ev=player.advancement next=done=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1644 tick=164 main=true ev=player.join player=Std1 pre=online=true valid=true pos=world:7.50,-60.00,-8.50 inList=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1644 tick=164 main=true script: saw player.join player=Std1
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1644 tick=164 main=true ev=player.join player=Std1 pre=online=true valid=true pos=world:7.50,-60.00,-8.50 inList=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1644 tick=164 main=true script: saw player.join player=Std1
+[23:56:08 INFO]: System chat: Std1 joined the game
+[23:56:08 WARN]: Std1 moved too quickly! 7.5,-60.0,-8.5
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1644 tick=165 main=true ev=player.join next=online=true valid=true pos=world:7.50,-60.00,-8.50 inList=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1644 tick=165 main=true ev=player.join next=online=true valid=true pos=world:7.50,-60.00,-8.50 inList=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1645 tick=165 main=true ev=player.join end=online=true valid=true pos=world:7.50,-60.00,-8.50 inList=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1645 tick=165 main=true ev=player.advancement end=done=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1645 tick=165 main=true ev=player.join end=online=true valid=true pos=world:7.50,-60.00,-8.50 inList=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1645 tick=165 main=true ev=player.advancement end=done=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1645 tick=166 main=true ev=player.advancement next=done=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1645 tick=166 main=true ev=player.advancement next=done=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1646 tick=166 main=true ev=player.join player=Std2 pre=online=true valid=true pos=world:8.50,-60.00,-1.50 inList=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1646 tick=166 main=true script: saw player.join player=Std2
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1646 tick=166 main=true ev=player.join player=Std2 pre=online=true valid=true pos=world:8.50,-60.00,-1.50 inList=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1646 tick=166 main=true script: saw player.join player=Std2
+[23:56:08 INFO]: System chat: Std2 joined the game
+[23:56:08 WARN]: Std2 moved too quickly! 8.5,-60.0,-1.5
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1646 tick=167 main=true ev=player.join next=online=true valid=true pos=world:8.50,-60.00,-1.50 inList=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1646 tick=167 main=true ev=player.join next=online=true valid=true pos=world:8.50,-60.00,-1.50 inList=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1647 tick=167 main=true ev=player.join end=online=true valid=true pos=world:8.50,-60.00,-1.50 inList=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1647 tick=167 main=true ev=player.advancement end=done=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1647 tick=167 main=true ev=player.join end=online=true valid=true pos=world:8.50,-60.00,-1.50 inList=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1647 tick=167 main=true ev=player.advancement end=done=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1647 tick=168 main=true ev=player.advancement next=done=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1647 tick=168 main=true ev=player.advancement next=done=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1648 tick=168 main=true ev=player.join player=Std3 pre=online=true valid=true pos=world:-6.50,-60.00,3.50 inList=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1648 tick=168 main=true script: saw player.join player=Std3
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1648 tick=168 main=true ev=player.join player=Std3 pre=online=true valid=true pos=world:-6.50,-60.00,3.50 inList=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1648 tick=168 main=true script: saw player.join player=Std3
+[23:56:08 INFO]: System chat: Std3 joined the game
+[23:56:08 WARN]: Std3 moved too quickly! -6.5,-60.0,3.5
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1648 tick=169 main=true ev=player.join next=online=true valid=true pos=world:-6.50,-60.00,3.50 inList=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1648 tick=169 main=true ev=player.join next=online=true valid=true pos=world:-6.50,-60.00,3.50 inList=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1649 tick=169 main=true ev=player.join end=online=true valid=true pos=world:-6.50,-60.00,3.50 inList=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1649 tick=169 main=true ev=player.advancement end=done=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1649 tick=169 main=true ev=player.join end=online=true valid=true pos=world:-6.50,-60.00,3.50 inList=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1649 tick=169 main=true ev=player.advancement end=done=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1649 tick=170 main=true ev=player.advancement next=done=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1649 tick=170 main=true ev=player.advancement next=done=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1650 tick=170 main=true ev=player.join player=Std4 pre=online=true valid=true pos=world:-7.50,-60.00,-9.50 inList=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1650 tick=170 main=true script: saw player.join player=Std4
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1650 tick=170 main=true ev=player.join player=Std4 pre=online=true valid=true pos=world:-7.50,-60.00,-9.50 inList=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1650 tick=170 main=true script: saw player.join player=Std4
+[23:56:08 INFO]: System chat: Std4 joined the game
+[23:56:08 WARN]: Std4 moved too quickly! -7.5,-60.0,-9.5
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1650 tick=171 main=true ev=player.join next=online=true valid=true pos=world:-7.50,-60.00,-9.50 inList=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1650 tick=171 main=true ev=player.join next=online=true valid=true pos=world:-7.50,-60.00,-9.50 inList=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1651 tick=171 main=true ev=player.join end=online=true valid=true pos=world:-7.50,-60.00,-9.50 inList=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1651 tick=171 main=true ev=player.advancement end=done=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1651 tick=171 main=true ev=player.join end=online=true valid=true pos=world:-7.50,-60.00,-9.50 inList=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1651 tick=171 main=true ev=player.advancement end=done=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1651 tick=172 main=true ev=player.advancement next=done=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1651 tick=172 main=true ev=player.advancement next=done=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1652 tick=172 main=true ev=player.join player=Std5 pre=online=true valid=true pos=world:-2.50,-60.00,-1.50 inList=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1652 tick=172 main=true script: saw player.join player=Std5
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1652 tick=172 main=true ev=player.join player=Std5 pre=online=true valid=true pos=world:-2.50,-60.00,-1.50 inList=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1652 tick=172 main=true script: saw player.join player=Std5
+[23:56:08 INFO]: System chat: Std5 joined the game
+[23:56:08 WARN]: Std5 moved too quickly! -2.5,-60.0,-1.5
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1652 tick=173 main=true ev=player.join next=online=true valid=true pos=world:-2.50,-60.00,-1.50 inList=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1652 tick=173 main=true ev=player.join next=online=true valid=true pos=world:-2.50,-60.00,-1.50 inList=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1653 tick=173 main=true ev=player.join end=online=true valid=true pos=world:-2.50,-60.00,-1.50 inList=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1653 tick=173 main=true ev=player.advancement end=done=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1653 tick=173 main=true ev=player.join end=online=true valid=true pos=world:-2.50,-60.00,-1.50 inList=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1653 tick=173 main=true ev=player.advancement end=done=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1653 tick=174 main=true ev=player.advancement next=done=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1653 tick=174 main=true ev=player.advancement next=done=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1654 tick=174 main=true ev=player.join player=Std6 pre=online=true valid=true pos=world:2.50,-60.00,7.50 inList=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1654 tick=174 main=true script: saw player.join player=Std6
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1654 tick=174 main=true ev=player.join player=Std6 pre=online=true valid=true pos=world:2.50,-60.00,7.50 inList=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1654 tick=174 main=true script: saw player.join player=Std6
+[23:56:08 INFO]: System chat: Std6 joined the game
+[23:56:08 WARN]: Std6 moved too quickly! 2.5,-60.0,7.5
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1654 tick=175 main=true ev=player.join next=online=true valid=true pos=world:2.50,-60.00,7.50 inList=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1654 tick=175 main=true ev=player.join next=online=true valid=true pos=world:2.50,-60.00,7.50 inList=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1655 tick=175 main=true ev=player.join end=online=true valid=true pos=world:2.50,-60.00,7.50 inList=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1655 tick=175 main=true ev=player.advancement end=done=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1655 tick=175 main=true ev=player.join end=online=true valid=true pos=world:2.50,-60.00,7.50 inList=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1655 tick=175 main=true ev=player.advancement end=done=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1655 tick=176 main=true ev=player.advancement next=done=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1655 tick=176 main=true ev=player.advancement next=done=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1656 tick=176 main=true ev=player.join player=Std7 pre=online=true valid=true pos=world:8.50,-60.00,3.50 inList=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1656 tick=176 main=true script: saw player.join player=Std7
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1656 tick=176 main=true ev=player.join player=Std7 pre=online=true valid=true pos=world:8.50,-60.00,3.50 inList=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1656 tick=176 main=true script: saw player.join player=Std7
+[23:56:08 INFO]: System chat: Std7 joined the game
+[23:56:08 WARN]: Std7 moved too quickly! 8.5,-60.0,3.5
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1656 tick=177 main=true ev=player.join next=online=true valid=true pos=world:8.50,-60.00,3.50 inList=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1656 tick=177 main=true ev=player.join next=online=true valid=true pos=world:8.50,-60.00,3.50 inList=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1657 tick=177 main=true ev=player.join end=online=true valid=true pos=world:8.50,-60.00,3.50 inList=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1657 tick=177 main=true ev=player.advancement end=done=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1657 tick=177 main=true ev=player.join end=online=true valid=true pos=world:8.50,-60.00,3.50 inList=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1657 tick=177 main=true ev=player.advancement end=done=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1657 tick=178 main=true ev=player.advancement next=done=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1657 tick=178 main=true ev=player.advancement next=done=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1658 tick=178 main=true ev=player.join player=Std8 pre=online=true valid=true pos=world:-6.50,-60.00,10.50 inList=true
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1658 tick=178 main=true script: saw player.join player=Std8
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1658 tick=178 main=true ev=player.join player=Std8 pre=online=true valid=true pos=world:-6.50,-60.00,10.50 inList=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1658 tick=178 main=true script: saw player.join player=Std8
+[23:56:08 INFO]: System chat: Std8 joined the game
+[23:56:08 WARN]: Std8 moved too quickly! -6.5,-60.0,10.5
+[23:56:08 INFO]: [b1096spike] [b1096] gt=1658 tick=179 main=true ev=player.join next=online=true valid=true pos=world:-6.50,-60.00,10.50 inList=true
+[23:56:08 INFO]: [b1096spikeb] [b1096] gt=1658 tick=179 main=true ev=player.join next=online=true valid=true pos=world:-6.50,-60.00,10.50 inList=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1659 tick=179 main=true ev=player.join end=online=true valid=true pos=world:-6.50,-60.00,10.50 inList=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1659 tick=179 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1659 tick=179 main=true ev=player.join end=online=true valid=true pos=world:-6.50,-60.00,10.50 inList=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1659 tick=179 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1659 tick=180 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1659 tick=180 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1660 tick=180 main=true ev=player.join player=Std9 pre=online=true valid=true pos=world:10.50,-60.00,10.50 inList=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1660 tick=180 main=true script: saw player.join player=Std9
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1660 tick=180 main=true ev=player.join player=Std9 pre=online=true valid=true pos=world:10.50,-60.00,10.50 inList=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1660 tick=180 main=true script: saw player.join player=Std9
+[23:56:09 INFO]: System chat: Std9 joined the game
+[23:56:09 WARN]: Std9 moved too quickly! 10.5,-60.0,10.5
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1660 tick=181 main=true ev=player.join next=online=true valid=true pos=world:10.50,-60.00,10.50 inList=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1660 tick=181 main=true ev=player.join next=online=true valid=true pos=world:10.50,-60.00,10.50 inList=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1661 tick=181 main=true ev=player.join end=online=true valid=true pos=world:10.50,-60.00,10.50 inList=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1661 tick=181 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1661 tick=181 main=true ev=player.join end=online=true valid=true pos=world:10.50,-60.00,10.50 inList=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1661 tick=181 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1661 tick=182 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1661 tick=182 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1662 tick=182 main=true ev=player.join player=Std10 pre=online=true valid=true pos=world:-4.50,-60.00,-1.50 inList=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1662 tick=182 main=true script: saw player.join player=Std10
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1662 tick=182 main=true ev=player.join player=Std10 pre=online=true valid=true pos=world:-4.50,-60.00,-1.50 inList=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1662 tick=182 main=true script: saw player.join player=Std10
+[23:56:09 INFO]: System chat: Std10 joined the game
+[23:56:09 WARN]: Std10 moved too quickly! -4.5,-60.0,-1.5
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1662 tick=183 main=true ev=player.join next=online=true valid=true pos=world:-4.50,-60.00,-1.50 inList=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1662 tick=183 main=true ev=player.join next=online=true valid=true pos=world:-4.50,-60.00,-1.50 inList=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1663 tick=183 main=true ev=player.join end=online=true valid=true pos=world:-4.50,-60.00,-1.50 inList=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1663 tick=183 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1663 tick=183 main=true ev=player.join end=online=true valid=true pos=world:-4.50,-60.00,-1.50 inList=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1663 tick=183 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1663 tick=184 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1663 tick=184 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1664 tick=184 main=true ev=player.join player=Std11 pre=online=true valid=true pos=world:-7.50,-60.00,3.50 inList=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1664 tick=184 main=true script: saw player.join player=Std11
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1664 tick=184 main=true ev=player.join player=Std11 pre=online=true valid=true pos=world:-7.50,-60.00,3.50 inList=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1664 tick=184 main=true script: saw player.join player=Std11
+[23:56:09 INFO]: System chat: Std11 joined the game
+[23:56:09 WARN]: Std11 moved too quickly! -7.5,-60.0,3.5
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1664 tick=185 main=true ev=player.join next=online=true valid=true pos=world:-7.50,-60.00,3.50 inList=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1664 tick=185 main=true ev=player.join next=online=true valid=true pos=world:-7.50,-60.00,3.50 inList=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1665 tick=185 main=true ev=player.join end=online=true valid=true pos=world:-7.50,-60.00,3.50 inList=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1665 tick=185 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1665 tick=185 main=true ev=player.join end=online=true valid=true pos=world:-7.50,-60.00,3.50 inList=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1665 tick=185 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1665 tick=186 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1665 tick=186 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1666 tick=186 main=true ev=player.join player=Std12 pre=online=true valid=true pos=world:3.50,-60.00,-8.50 inList=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1666 tick=186 main=true script: saw player.join player=Std12
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1666 tick=186 main=true ev=player.join player=Std12 pre=online=true valid=true pos=world:3.50,-60.00,-8.50 inList=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1666 tick=186 main=true script: saw player.join player=Std12
+[23:56:09 INFO]: System chat: Std12 joined the game
+[23:56:09 WARN]: Std12 moved too quickly! 3.5,-60.0,-8.5
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1666 tick=187 main=true ev=player.join next=online=true valid=true pos=world:3.50,-60.00,-8.50 inList=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1666 tick=187 main=true ev=player.join next=online=true valid=true pos=world:3.50,-60.00,-8.50 inList=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1667 tick=187 main=true ev=player.join end=online=true valid=true pos=world:3.50,-60.00,-8.50 inList=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1667 tick=187 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1667 tick=187 main=true ev=player.join end=online=true valid=true pos=world:3.50,-60.00,-8.50 inList=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1667 tick=187 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1667 tick=188 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1667 tick=188 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1668 tick=188 main=true ev=player.join player=Std13 pre=online=true valid=true pos=world:3.50,-60.00,9.50 inList=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1668 tick=188 main=true script: saw player.join player=Std13
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1668 tick=188 main=true ev=player.join player=Std13 pre=online=true valid=true pos=world:3.50,-60.00,9.50 inList=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1668 tick=188 main=true script: saw player.join player=Std13
+[23:56:09 INFO]: System chat: Std13 joined the game
+[23:56:09 WARN]: Std13 moved too quickly! 3.5,-60.0,9.5
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1668 tick=189 main=true ev=player.join next=online=true valid=true pos=world:3.50,-60.00,9.50 inList=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1668 tick=189 main=true ev=player.join next=online=true valid=true pos=world:3.50,-60.00,9.50 inList=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1669 tick=189 main=true ev=player.join end=online=true valid=true pos=world:3.50,-60.00,9.50 inList=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1669 tick=189 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1669 tick=189 main=true ev=player.join end=online=true valid=true pos=world:3.50,-60.00,9.50 inList=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1669 tick=189 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1669 tick=190 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1669 tick=190 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1670 tick=190 main=true ev=player.join player=Std14 pre=online=true valid=true pos=world:0.50,-60.00,-2.50 inList=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1670 tick=190 main=true script: saw player.join player=Std14
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1670 tick=190 main=true ev=player.join player=Std14 pre=online=true valid=true pos=world:0.50,-60.00,-2.50 inList=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1670 tick=190 main=true script: saw player.join player=Std14
+[23:56:09 INFO]: System chat: Std14 joined the game
+[23:56:09 WARN]: Std14 moved too quickly! 0.5,-60.0,-2.5
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1670 tick=191 main=true ev=player.join next=online=true valid=true pos=world:0.50,-60.00,-2.50 inList=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1670 tick=191 main=true ev=player.join next=online=true valid=true pos=world:0.50,-60.00,-2.50 inList=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=191 main=true ev=item.picked_up player=Std14 item=minecraft:stonex8 remaining=0 pre=stonex0 itemEntityValid=true cancelled=false
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=191 main=true script: saw item.picked_up player=Std14 item=minecraft:stonex8 remaining=0
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=191 main=true ev=item.picked_up player=Std14 item=minecraft:stonex8 remaining=0 pre=stonex0 itemEntityValid=true cancelled=false
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=191 main=true script: saw item.picked_up player=Std14 item=minecraft:stonex8 remaining=0
+[23:56:09 INFO]: System chat: The game time is 1671 tick(s)
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=191 main=true ev=player.join end=online=true valid=true pos=world:0.50,-60.00,-2.50 inList=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=191 main=true ev=item.picked_up end=stonex8 itemEntityValid=false
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=191 main=true ev=player.join end=online=true valid=true pos=world:0.50,-60.00,-2.50 inList=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=191 main=true ev=item.picked_up end=stonex8 itemEntityValid=false
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=191 main=true ev=player.advancement end=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=192 main=true ev=item.picked_up next=stonex8 itemEntityValid=false
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=192 main=true ev=item.picked_up next=stonex8 itemEntityValid=false
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spike] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: [b1096spikeb] [b1096] gt=1671 tick=192 main=true ev=player.advancement next=done=true
+[23:56:09 INFO]: System chat: The game time is 1675 tick(s)
+[23:56:09 INFO]: System chat: The game time is 1678 tick(s)
+[23:56:10 INFO]: System chat: The game time is 1681 tick(s)
+[23:56:10 INFO]: System chat: The game time is 1684 tick(s)
+[23:56:10 INFO]: System chat: The game time is 1687 tick(s)
+[23:56:10 INFO]: System chat: The game time is 1690 tick(s)
+[23:56:10 INFO]: System chat: The game time is 1693 tick(s)
+[23:56:10 INFO]: System chat: The game time is 1695 tick(s)
+[23:56:10 INFO]: System chat: The game time is 1698 tick(s)
+[23:56:11 INFO]: System chat: The game time is 1701 tick(s)
+[23:56:11 INFO]: System chat: The game time is 1704 tick(s)
+[23:56:11 INFO]: System chat: The game time is 1707 tick(s)
+[23:56:11 INFO]: System chat: The game time is 1710 tick(s)
+[23:56:11 INFO]: System chat: The game time is 1713 tick(s)
+[23:56:11 INFO]: [b1096spike] [b1096] gt=1714 tick=234 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=tick query
+[23:56:11 INFO]: [b1096spikeb] [b1096] gt=1714 tick=234 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=tick query
+[23:56:11 INFO]: System chat: The game is running normally
+[23:56:11 INFO]: System chat: Target tick rate: 20.0 per second.
+[23:56:11 INFO]: System chat: Percentiles: P50: 11.1ms P95: 22.7ms P99: 64.5ms. Sample: 100
+[23:56:11 INFO]: System chat: The game time is 1714 tick(s)
+[23:56:11 INFO]: System chat: The game time is 1717 tick(s)
+[23:56:12 INFO]: System chat: The game time is 1720 tick(s)
+[23:56:12 INFO]: [b1096spike] [b1096] gt=1721 tick=241 main=true control cost on -> timing=true
+[23:56:12 INFO]: System chat: The game time is 1721 tick(s)
+[23:56:12 INFO]: System chat: The game time is 1724 tick(s)
+[23:56:12 INFO]: System chat: The game time is 1727 tick(s)
+[23:56:12 INFO]: System chat: The game time is 1730 tick(s)
+[23:56:12 INFO]: System chat: The game time is 1733 tick(s)
+[23:56:12 INFO]: System chat: The game time is 1736 tick(s)
+[23:56:12 INFO]: System chat: The game time is 1739 tick(s)
+[23:56:13 INFO]: System chat: The game time is 1742 tick(s)
+[23:56:13 INFO]: System chat: The game time is 1745 tick(s)
+[23:56:13 INFO]: System chat: The game time is 1748 tick(s)
+[23:56:13 INFO]: System chat: The game time is 1751 tick(s)
+[23:56:13 INFO]: System chat: The game time is 1753 tick(s)
+[23:56:13 INFO]: System chat: The game time is 1756 tick(s)
+[23:56:13 INFO]: System chat: The game time is 1759 tick(s)
+[23:56:14 INFO]: System chat: The game time is 1762 tick(s)
+[23:56:14 INFO]: System chat: The game time is 1765 tick(s)
+[23:56:14 INFO]: System chat: The game time is 1768 tick(s)
+[23:56:14 INFO]: System chat: The game time is 1771 tick(s)
+[23:56:14 INFO]: System chat: The game time is 1774 tick(s)
+[23:56:14 INFO]: System chat: The game time is 1777 tick(s)
+[23:56:15 INFO]: System chat: The game time is 1780 tick(s)
+[23:56:15 INFO]: System chat: The game time is 1783 tick(s)
+[23:56:15 INFO]: System chat: The game time is 1786 tick(s)
+[23:56:15 INFO]: System chat: The game time is 1789 tick(s)
+[23:56:15 INFO]: System chat: The game time is 1792 tick(s)
+[23:56:15 INFO]: System chat: The game time is 1795 tick(s)
+[23:56:15 INFO]: System chat: The game time is 1798 tick(s)
+[23:56:16 INFO]: System chat: The game time is 1801 tick(s)
+[23:56:16 INFO]: System chat: The game time is 1804 tick(s)
+[23:56:16 INFO]: System chat: The game time is 1807 tick(s)
+[23:56:16 INFO]: System chat: The game time is 1810 tick(s)
+[23:56:16 INFO]: System chat: The game time is 1813 tick(s)
+[23:56:16 INFO]: System chat: The game time is 1816 tick(s)
+[23:56:16 INFO]: System chat: The game time is 1819 tick(s)
+[23:56:17 INFO]: System chat: The game time is 1822 tick(s)
+[23:56:17 INFO]: System chat: The game time is 1825 tick(s)
+[23:56:17 INFO]: System chat: The game time is 1828 tick(s)
+[23:56:17 INFO]: System chat: The game time is 1831 tick(s)
+[23:56:17 INFO]: System chat: The game time is 1834 tick(s)
+[23:56:17 INFO]: System chat: The game time is 1837 tick(s)
+[23:56:18 INFO]: System chat: The game time is 1840 tick(s)
+[23:56:18 INFO]: System chat: The game time is 1843 tick(s)
+[23:56:18 INFO]: System chat: The game time is 1846 tick(s)
+[23:56:18 INFO]: System chat: The game time is 1849 tick(s)
+[23:56:18 INFO]: System chat: The game time is 1852 tick(s)
+[23:56:18 INFO]: System chat: The game time is 1855 tick(s)
+[23:56:18 INFO]: System chat: The game time is 1858 tick(s)
+[23:56:19 INFO]: System chat: The game time is 1861 tick(s)
+[23:56:19 INFO]: System chat: The game time is 1864 tick(s)
+[23:56:19 INFO]: System chat: The game time is 1867 tick(s)
+[23:56:19 INFO]: System chat: The game time is 1870 tick(s)
+[23:56:19 INFO]: System chat: The game time is 1873 tick(s)
+[23:56:19 INFO]: System chat: The game time is 1876 tick(s)
+[23:56:19 INFO]: System chat: The game time is 1879 tick(s)
+[23:56:20 INFO]: System chat: The game time is 1882 tick(s)
+[23:56:20 INFO]: System chat: The game time is 1885 tick(s)
+[23:56:20 INFO]: System chat: The game time is 1888 tick(s)
+[23:56:20 INFO]: System chat: The game time is 1891 tick(s)
+[23:56:20 INFO]: System chat: The game time is 1894 tick(s)
+[23:56:20 INFO]: System chat: The game time is 1897 tick(s)
+[23:56:21 INFO]: System chat: The game time is 1900 tick(s)
+[23:56:21 INFO]: System chat: The game time is 1903 tick(s)
+[23:56:21 INFO]: System chat: The game time is 1906 tick(s)
+[23:56:21 INFO]: System chat: The game time is 1909 tick(s)
+[23:56:21 INFO]: System chat: The game time is 1912 tick(s)
+[23:56:21 INFO]: System chat: The game time is 1915 tick(s)
+[23:56:21 INFO]: System chat: The game time is 1918 tick(s)
+[23:56:22 INFO]: System chat: The game time is 1921 tick(s)
+[23:56:22 INFO]: System chat: The game time is 1924 tick(s)
+[23:56:22 INFO]: System chat: The game time is 1927 tick(s)
+[23:56:22 INFO]: System chat: The game time is 1929 tick(s)
+[23:56:22 INFO]: System chat: The game time is 1932 tick(s)
+[23:56:22 INFO]: System chat: The game time is 1935 tick(s)
+[23:56:22 INFO]: System chat: The game time is 1938 tick(s)
+[23:56:23 INFO]: System chat: The game time is 1941 tick(s)
+[23:56:23 INFO]: System chat: The game time is 1944 tick(s)
+[23:56:23 INFO]: System chat: The game time is 1946 tick(s)
+[23:56:23 INFO]: System chat: The game time is 1949 tick(s)
+[23:56:23 INFO]: System chat: The game time is 1952 tick(s)
+[23:56:23 INFO]: System chat: The game time is 1954 tick(s)
+[23:56:23 INFO]: System chat: The game time is 1957 tick(s)
+[23:56:24 INFO]: System chat: The game time is 1960 tick(s)
+[23:56:24 INFO]: System chat: The game time is 1963 tick(s)
+[23:56:24 INFO]: System chat: The game time is 1966 tick(s)
+[23:56:24 INFO]: System chat: The game time is 1969 tick(s)
+[23:56:24 INFO]: System chat: The game time is 1972 tick(s)
+[23:56:24 INFO]: System chat: The game time is 1975 tick(s)
+[23:56:24 INFO]: System chat: The game time is 1978 tick(s)
+[23:56:25 INFO]: System chat: The game time is 1981 tick(s)
+[23:56:25 INFO]: System chat: The game time is 1984 tick(s)
+[23:56:25 INFO]: System chat: The game time is 1987 tick(s)
+[23:56:25 INFO]: System chat: The game time is 1990 tick(s)
+[23:56:25 INFO]: System chat: The game time is 1993 tick(s)
+[23:56:25 INFO]: System chat: The game time is 1996 tick(s)
+[23:56:25 INFO]: System chat: The game time is 1999 tick(s)
+[23:56:26 INFO]: System chat: The game time is 2002 tick(s)
+[23:56:26 INFO]: System chat: The game time is 2005 tick(s)
+[23:56:26 INFO]: System chat: The game time is 2008 tick(s)
+[23:56:26 INFO]: System chat: The game time is 2011 tick(s)
+[23:56:26 INFO]: System chat: The game time is 2014 tick(s)
+[23:56:26 INFO]: System chat: The game time is 2017 tick(s)
+[23:56:27 INFO]: System chat: The game time is 2020 tick(s)
+[23:56:27 INFO]: System chat: The game time is 2023 tick(s)
+[23:56:27 INFO]: System chat: The game time is 2026 tick(s)
+[23:56:27 INFO]: System chat: The game time is 2029 tick(s)
+[23:56:27 INFO]: System chat: The game time is 2032 tick(s)
+[23:56:27 INFO]: System chat: The game time is 2035 tick(s)
+[23:56:27 INFO]: System chat: The game time is 2038 tick(s)
+[23:56:28 INFO]: System chat: The game time is 2040 tick(s)
+[23:56:28 INFO]: System chat: The game time is 2043 tick(s)
+[23:56:28 INFO]: System chat: The game time is 2046 tick(s)
+[23:56:28 INFO]: System chat: The game time is 2049 tick(s)
+[23:56:28 INFO]: System chat: The game time is 2052 tick(s)
+[23:56:28 INFO]: System chat: The game time is 2054 tick(s)
+[23:56:28 INFO]: System chat: The game time is 2057 tick(s)
+[23:56:29 INFO]: System chat: The game time is 2060 tick(s)
+[23:56:29 INFO]: System chat: The game time is 2063 tick(s)
+[23:56:29 INFO]: System chat: The game time is 2066 tick(s)
+[23:56:29 INFO]: System chat: The game time is 2069 tick(s)
+[23:56:29 INFO]: System chat: The game time is 2072 tick(s)
+[23:56:29 INFO]: System chat: The game time is 2075 tick(s)
+[23:56:29 INFO]: System chat: The game time is 2078 tick(s)
+[23:56:30 INFO]: System chat: The game time is 2081 tick(s)
+[23:56:30 INFO]: System chat: The game time is 2084 tick(s)
+[23:56:30 INFO]: System chat: The game time is 2087 tick(s)
+[23:56:30 INFO]: System chat: The game time is 2090 tick(s)
+[23:56:30 INFO]: System chat: The game time is 2093 tick(s)
+[23:56:30 INFO]: System chat: The game time is 2096 tick(s)
+[23:56:30 INFO]: System chat: The game time is 2099 tick(s)
+[23:56:31 INFO]: System chat: The game time is 2102 tick(s)
+[23:56:31 INFO]: System chat: The game time is 2105 tick(s)
+[23:56:31 INFO]: System chat: The game time is 2108 tick(s)
+[23:56:31 INFO]: System chat: The game time is 2111 tick(s)
+[23:56:31 INFO]: System chat: The game time is 2114 tick(s)
+[23:56:31 INFO]: System chat: The game time is 2117 tick(s)
+[23:56:32 INFO]: System chat: The game time is 2120 tick(s)
+[23:56:32 INFO]: System chat: The game time is 2123 tick(s)
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2124 tick=644 main=true control costreport -> ticks=403 meanMicros=660.359 maxMicros=13778.971 players=16
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2124 tick=644 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=tick query
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2124 tick=644 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=tick query
+[23:56:32 INFO]: System chat: The game is running normally
+[23:56:32 INFO]: System chat: Target tick rate: 20.0 per second.
+[23:56:32 INFO]: System chat: Percentiles: P50: 6.1ms P95: 10.1ms P99: 21.3ms. Sample: 100
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2124 tick=644 main=true control cost off -> timing=false
+[23:56:32 INFO]: System chat: The game time is 2124 tick(s)
+[23:56:32 INFO]: System chat: The game time is 2127 tick(s)
+[23:56:32 INFO]: System chat: The game time is 2130 tick(s)
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Pat reason=DISCONNECTED pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Pat reason=DISCONNECTED
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Pat reason=DISCONNECTED pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Pat reason=DISCONNECTED
+[23:56:32 INFO]: System chat: Pat left the game
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Std0 reason=DISCONNECTED pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Std0 reason=DISCONNECTED
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Std0 reason=DISCONNECTED pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Std0 reason=DISCONNECTED
+[23:56:32 INFO]: System chat: Std0 left the game
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Std1 reason=DISCONNECTED pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Std1 reason=DISCONNECTED
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Std1 reason=DISCONNECTED pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Std1 reason=DISCONNECTED
+[23:56:32 INFO]: System chat: Std1 left the game
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Std2 reason=ERRONEOUS_STATE pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Std2 reason=ERRONEOUS_STATE
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Std2 reason=ERRONEOUS_STATE pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Std2 reason=ERRONEOUS_STATE
+[23:56:32 INFO]: System chat: Std2 left the game
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Std3 reason=DISCONNECTED pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Std3 reason=DISCONNECTED
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Std3 reason=DISCONNECTED pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Std3 reason=DISCONNECTED
+[23:56:32 INFO]: System chat: Std3 left the game
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Std4 reason=DISCONNECTED pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Std4 reason=DISCONNECTED
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Std4 reason=DISCONNECTED pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Std4 reason=DISCONNECTED
+[23:56:32 INFO]: System chat: Std4 left the game
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Std5 reason=DISCONNECTED pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Std5 reason=DISCONNECTED
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Std5 reason=DISCONNECTED pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Std5 reason=DISCONNECTED
+[23:56:32 INFO]: System chat: Std5 left the game
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Std6 reason=ERRONEOUS_STATE pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Std6 reason=ERRONEOUS_STATE
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Std6 reason=ERRONEOUS_STATE pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Std6 reason=ERRONEOUS_STATE
+[23:56:32 INFO]: System chat: Std6 left the game
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Std7 reason=DISCONNECTED pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Std7 reason=DISCONNECTED
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Std7 reason=DISCONNECTED pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Std7 reason=DISCONNECTED
+[23:56:32 INFO]: System chat: Std7 left the game
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Std8 reason=DISCONNECTED pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Std8 reason=DISCONNECTED
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Std8 reason=DISCONNECTED pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Std8 reason=DISCONNECTED
+[23:56:32 INFO]: System chat: Std8 left the game
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Std9 reason=DISCONNECTED pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Std9 reason=DISCONNECTED
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Std9 reason=DISCONNECTED pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Std9 reason=DISCONNECTED
+[23:56:32 INFO]: System chat: Std9 left the game
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Std10 reason=ERRONEOUS_STATE pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Std10 reason=ERRONEOUS_STATE
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Std10 reason=ERRONEOUS_STATE pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Std10 reason=ERRONEOUS_STATE
+[23:56:32 INFO]: System chat: Std10 left the game
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Std11 reason=DISCONNECTED pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Std11 reason=DISCONNECTED
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Std11 reason=DISCONNECTED pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Std11 reason=DISCONNECTED
+[23:56:32 INFO]: System chat: Std11 left the game
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Std12 reason=DISCONNECTED pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Std12 reason=DISCONNECTED
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Std12 reason=DISCONNECTED pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Std12 reason=DISCONNECTED
+[23:56:32 INFO]: System chat: Std12 left the game
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Std13 reason=DISCONNECTED pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Std13 reason=DISCONNECTED
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Std13 reason=DISCONNECTED pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Std13 reason=DISCONNECTED
+[23:56:32 INFO]: System chat: Std13 left the game
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Std14 reason=ERRONEOUS_STATE pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Std14 reason=ERRONEOUS_STATE
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave player=Std14 reason=ERRONEOUS_STATE pre=online=true valid=true inList=true
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true script: saw player.leave player=Std14 reason=ERRONEOUS_STATE
+[23:56:32 INFO]: System chat: Std14 left the game
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=stop
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=stop
+[23:56:32 INFO]: System chat: Stopping the server
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true ev=player.leave end=online=false valid=false inList=false
+[23:56:32 INFO]: Stopping server
+[23:56:32 INFO]: [Not Secure] [Server] STEP stop 2
+[23:56:32 INFO]: [b1096spikeb] [b1096] gt=2131 tick=651 main=true disable
+[23:56:32 INFO]: [b1096spike] [b1096] gt=2131 tick=651 main=true disable
+[driver] run 2 exit 0
+
+[b1096 trim] 128 more recipe advancement lines left out (Paper fires player.advancement for every recipe unlock)

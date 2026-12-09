@@ -17799,3 +17799,18 @@ Next:
 - Rules on Paper's fold takes the user's answers into ADR 0144 and writes B1109 and B1110 in full.
 - When workers and a Gradle slot are free: Copy a building's spikes B1112, B1113 and B1114, then the fold into ADR 0145; Convert a world's spikes B1138 and B1139 likewise.
 - At each close: the vetoable defaults and the user's check lists (HANDOFF items 48 and 49).
+## 2026-12-08 — executor — b1096 Rules on Paper spike
+
+**What**
+- Answered ADR 0144's PR1 to PR16 on Paper 26.3 build 273 (and PR6 also on vanilla 26.3 and 26.4-snapshot-7) with a throwaway Paper plugin carrying Rhino 1.9.2, two plugin copies, a stand-in driver over `tools/run-paper-server`, and a hand-made function-route copy of `sample-game-modes`' data pack. Everything is in `docs/reference/spikes/b1096/` (README, `results/event-map.json` with 23 rows, `results/member-map.json` with 158 rows, the run logs, `spike-src/`).
+- Measured: chat rules can stop a message (the rule on the main thread through `callSyncMethod`, the chat thread waits about one tick); two plugins each with Rhino are kept apart, the sandbox and the 2000 ms budget hold; a command a rule dispatches inside a signal runs after the rule and before the function's next line; the function route loads and runs with no plugin on all three servers; storage over a restart; all twelve command-event actions; text as plain components; boss bars kept and shown on join; `/minecraft:reload` keeps listeners single and Paper refuses a plugin reload; 0.58 to 0.66 ms a tick with 16 stand-ins; Rhino adds 1,675,165 bytes to a plugin jar.
+- Findings for the host: `RegExp` is missing under Paper's plugin loader until `setRegExpProxy` is set in `makeContext`; a stored string over 65,535 bytes is lost at save (store a byte array); Rhino's jar has no licence file; recipe advancements fire `player.advancement`; a cancelled pickup refires every tick; a blast that breaks no block fires no Paper event; `block.place` fires with the block already placed.
+
+**Decisions**
+- Fabric keeps today's event route (user, relayed 2026-12-08: "for now use paper for whatever fabric cant do"); PR5 not measured by decision; the function route is for Paper and data-pack outputs only, which B1099 needs an orchestrator decision on (two lowerings or the sidecar choosing per host).
+- No function-table entry moved to the script route.
+- Fabric's column of PR1 and its PR4 order are read from MSM's runtime, not run (B1105 adds the order scenario).
+
+**Next**
+- The orchestrator folds the answers into ADR 0144 and the briefs B1097 to B1106 ("What this changes in each brief" in the README).
+- Deviation: this entry is the one file outside `docs/reference/spikes/b1096/`, written because every executor appends one.

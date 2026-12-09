@@ -1,0 +1,13 @@
+[pr6] vanilla 26.4 sgm-fn-26.4.zip
+[pr6] forceload add 0 0 -> System chat: Marked chunk [0, 0] in minecraft:overworld to be force loaded
+[pr6] summon minecraft:armor_stand 0 -60 0 {Tags:["probe"],NoGravity:1b} -> System chat: Summoned new Armor Stand
+[pr6] datapack list enabled -> System chat: There are 2 data pack(s) enabled: [vanilla (built-in)], [file/sgm-fn-26.4.zip (world)]
+[pr6] execute as @e[type=minecraft:armor_stand,tag=probe,limit=1] run function #msm_sample_game_modes:msm_games/area/arena/arena/entered -> System chat: Running function msm_sample_game_modes:msm_rules/run/arena_rules/area/arena/arena/entered/join_red
+[pr6] team list msm_sample_game_modes.arena.red -> System chat: Team [Red] has 1 member(s): 2b91d74d-3e79-4fb8-b75f-d58de31c2cf4
+[pr6] function #msm_sample_game_modes:msm_games/timer/arena/round/ended -> System chat: Running function msm_sample_game_modes:msm_rules/run/arena_rules/timer/arena/round/ended/round_point
+[pr6] scoreboard players get @e[type=minecraft:armor_stand,tag=probe,limit=1] msm_sample_game_modes.arena.points -> System chat: Can't get value of msm_sample_game_modes.arena.points for [Red] Armor Stand; none is set
+[pr6] scoreboard players set #one_block.magic_block.phase msm_sample_game_modes.msm_one_block 1 -> System chat: Set [msm_sample_game_modes.msm_one_block] for #one_block.magic_block.phase to 1
+[pr6] function #msm_sample_game_modes:msm_games/one_block/one_block/magic_block/broken -> System chat: Running function msm_sample_game_modes:msm_rules/run/arena_rules/one_block/one_block/magic_block/broken/phase_two
+[pr6] problem lines: 1
+[pr6]   [23:57:10] [Worker-Main-1/ERROR]: No key layers in MapLike[{}]
+[pr6] exit 0

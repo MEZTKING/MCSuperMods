@@ -1,0 +1,20 @@
+[23:59:44 ERROR]: No key layers in MapLike[{}]
+[23:59:49 INFO]: [b1096spike] [b1096] gt=6 tick=6 main=true control script /a+/.test("caaat") -> result=true ms=8
+[23:59:49 INFO]: [b1096spike] [b1096] gt=11 tick=11 main=true control script "abc".replace(/b/g, "x") -> result=axc ms=5
+[23:59:50 INFO]: [b1096spike] [b1096] gt=15 tick=15 main=true control script JSON.stringify(JSON.parse("{\"a\":[1,2]}")) -> result={"a":[1,2]} ms=3
+[23:59:50 INFO]: [b1096spike] [b1096] gt=19 tick=19 main=true control script [1,2,3].map((x) => x * 2).join() -> result=2,4,6 ms=2
+[23:59:50 INFO]: [b1096spike] [b1096] gt=23 tick=23 main=true control script `t${1 + 1}` -> result=t2 ms=1
+[23:59:50 INFO]: [b1096spike] [b1096] gt=27 tick=27 main=true control script new Date(0).toISOString() -> result=1970-01-01T00:00:00.000Z ms=0
+[23:59:50 INFO]: [b1096spike] [b1096] gt=31 tick=31 main=true control script Object.keys(this).join() -> result= ms=0
+[23:59:51 INFO]: [b1096spike] [b1096] gt=35 tick=35 main=true control script "a[b".split("[").length -> result=2 ms=0
+[23:59:51 INFO]: [b1096spike] [b1096] gt=39 tick=39 main=true control script "abc".replace("b", "x") -> result=axc ms=0
+[23:59:51 INFO]: [b1096spike] [b1096] gt=43 tick=43 main=true control script String(Thread) -> threw EcmaError: ReferenceError: "Thread" is not defined. (eval#1) ms=5
+[23:59:51 INFO]: [b1096spike] [b1096] gt=47 tick=47 main=true control script TCCL /a+/.test("caaat") -> result=true ms=0
+[23:59:51 INFO]: [b1096spike] [b1096] gt=51 tick=51 main=true control script TCCL "abc".replace(/b/g, "x") -> result=axc ms=0
+[23:59:52 INFO]: [b1096spike] [b1096] gt=55 tick=55 main=true control script /a+/.test("caaat") -> result=true ms=0
+[23:59:52 INFO]: [b1096spike] [b1096] gt=59 tick=59 main=true control script TCCL "abc".replace("b", "x") -> result=axc ms=0
+[23:59:52 INFO]: [b1096spike] [b1096] gt=63 tick=63 main=true control script PROXY /a+/.test("caaat") -> result=true ms=0
+[23:59:52 INFO]: [b1096spike] [b1096] gt=67 tick=67 main=true control script PROXY "abc".replace(/b/g, "x") -> result=axc ms=0
+[23:59:52 INFO]: [b1096spike] [b1096] gt=71 tick=71 main=true control script PROXY "x1y22".match(/[0-9]+/g).join() -> result=1,22 ms=1
+[23:59:53 INFO]: [b1096spike] [b1096] gt=75 tick=75 main=true control script PROXY new RegExp("^a").test("ab") -> result=true ms=0
+[driver] exit 0

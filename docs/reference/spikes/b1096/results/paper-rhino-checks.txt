@@ -1,0 +1,20 @@
+[23:59:11 ERROR]: No key layers in MapLike[{}]
+[23:59:16 INFO]: [b1096spike] [b1096] gt=4 tick=4 main=true control script /a+/.test("caaat") -> threw EvaluatorException: Regular expressions are not available. ms=10
+[23:59:16 INFO]: [b1096spike] [b1096] gt=9 tick=9 main=true control script "abc".replace(/b/g, "x") -> threw EvaluatorException: Regular expressions are not available. ms=8
+[23:59:16 INFO]: [b1096spike] [b1096] gt=12 tick=12 main=true control script JSON.stringify(JSON.parse("{\"a\":[1,2]}")) -> result={"a":[1,2]} ms=5
+[23:59:16 INFO]: [b1096spike] [b1096] gt=16 tick=16 main=true control script [1,2,3].map((x) => x * 2).join() -> result=2,4,6 ms=4
+[23:59:16 INFO]: [b1096spike] [b1096] gt=20 tick=20 main=true control script `t${1 + 1}` -> result=t2 ms=0
+[23:59:17 INFO]: [b1096spike] [b1096] gt=24 tick=24 main=true control script new Date(0).toISOString() -> result=1970-01-01T00:00:00.000Z ms=1
+[23:59:17 INFO]: [b1096spike] [b1096] gt=28 tick=28 main=true control script Object.keys(this).join() -> result= ms=0
+[23:59:17 INFO]: [b1096spike] [b1096] gt=32 tick=32 main=true control script "a[b".split("[").length -> result=2 ms=0
+[23:59:17 INFO]: [b1096spike] [b1096] gt=36 tick=36 main=true control script "abc".replace("b", "x") -> result=axc ms=2
+[23:59:17 INFO]: [b1096spike] [b1096] gt=40 tick=40 main=true control script String(Thread) -> threw EcmaError: ReferenceError: "Thread" is not defined. (eval#1) ms=0
+[23:59:18 INFO]: [b1096spike] [b1096] gt=44 tick=44 main=true control script TCCL /a+/.test("caaat") -> threw EvaluatorException: Regular expressions are not available. ms=0
+[23:59:18 INFO]: [b1096spike] [b1096] gt=48 tick=48 main=true control script TCCL "abc".replace(/b/g, "x") -> threw EvaluatorException: Regular expressions are not available. ms=0
+[23:59:18 INFO]: [b1096spike] [b1096] gt=52 tick=52 main=true control script /a+/.test("caaat") -> threw EvaluatorException: Regular expressions are not available. ms=0
+[23:59:18 INFO]: [b1096spike] [b1096] gt=56 tick=56 main=true control script TCCL "abc".replace("b", "x") -> result=axc ms=0
+[23:59:18 INFO]: [b1096spike] [b1096] gt=60 tick=60 main=true control script PROXY /a+/.test("caaat") -> threw EcmaError: TypeError: Cannot find function test. (eval#1) ms=8
+[23:59:19 INFO]: [b1096spike] [b1096] gt=64 tick=64 main=true control script PROXY "abc".replace(/b/g, "x") -> threw EcmaError: TypeError: Cannot find default value for object. (eval#1) ms=0
+[23:59:19 INFO]: [b1096spike] [b1096] gt=68 tick=68 main=true control script PROXY "x1y22".match(/[0-9]+/g).join() -> threw EcmaError: TypeError: Cannot find default value for object. (eval#1) ms=1
+[23:59:19 INFO]: [b1096spike] [b1096] gt=72 tick=72 main=true control script PROXY new RegExp("^a").test("ab") -> threw EcmaError: ReferenceError: "RegExp" is not defined. (eval#1) ms=0
+[driver] exit 0

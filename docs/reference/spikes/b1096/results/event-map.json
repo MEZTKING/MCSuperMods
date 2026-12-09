@@ -1,0 +1,236 @@
+{
+  "format": 1,
+  "source": "Paper 26.3 build 273 (results/paper-run1.log, paper-run2.log); Fabric from engine-mod ScriptEvents.EVENTS and MoreEvents (MSM's code, read, not run: Fabric keeps its event route)",
+  "events": [
+    {
+      "event": "block.break",
+      "paper": "BlockBreakEvent",
+      "priority": "HIGH, ignoreCancelled",
+      "fabric": "PlayerBlockBreakEvents.BEFORE",
+      "timing": "same: before the block is removed (pre: stone; end of tick and next tick: air)",
+      "fields": "player, block (id with state, pos), drops and xp also readable",
+      "cancel": "Fabric yes; Paper setCancelled(true): the block stays (measured)",
+      "measured": true
+    },
+    {
+      "event": "block.place",
+      "paper": "BlockPlaceEvent",
+      "priority": "HIGH, ignoreCancelled",
+      "fabric": "BlockItemPlaceMixin (head of BlockItem.place)",
+      "timing": "difference: on Paper the block is already in the world when the event fires (pre: the placed block) and the item not yet taken (x8, x7 next tick); on Fabric the event fires before the block is put down. A rule reading the block at pos sees the new block on Paper, the old one on Fabric",
+      "fields": "player, block (getBlockPlaced block data), item (getItemInHand), pos",
+      "cancel": "Fabric yes; Paper setCancelled(true): the block is put back and the item kept",
+      "measured": true
+    },
+    {
+      "event": "block.interact",
+      "paper": "PlayerInteractEvent, action RIGHT_CLICK_BLOCK",
+      "priority": "HIGH (no ignoreCancelled: Paper pre-cancels RIGHT_CLICK_AIR; read useInteractedBlock() != DENY)",
+      "fabric": "UseBlockCallback",
+      "timing": "same: before the block is used (lever powered=false pre, true next tick); once a hand as on Fabric",
+      "fields": "player, block, hand (HAND, OFF_HAND), the item in that hand",
+      "cancel": "Fabric yes; Paper setUseInteractedBlock(DENY): the lever stays off (measured); the item in the hand may still be used (setCancelled would deny both, by the API's documentation)",
+      "measured": true
+    },
+    {
+      "event": "item.use",
+      "paper": "PlayerInteractEvent, action RIGHT_CLICK_AIR, and RIGHT_CLICK_BLOCK with an item",
+      "priority": "HIGH (read useItemInHand() != DENY)",
+      "fabric": "UseItemCallback",
+      "timing": "same moment (before the item is used: snowballs x4 pre, x3 next tick). Difference: Paper fires it for an item used on a block too (placing a block, a bed), where Fabric fires item.use only when the client sends use_item (a click in the air, or after a block use that did nothing). The host fires item.use for RIGHT_CLICK_AIR and for RIGHT_CLICK_BLOCK only when the item is not a block item (B1100 tests the rule; the stand-in cannot send a real client's packet pair)",
+      "fields": "player, item, hand",
+      "cancel": "Fabric yes; Paper setUseItemInHand(DENY): the snowball is not thrown (measured)",
+      "measured": true
+    },
+    {
+      "event": "entity.interact",
+      "paper": "PlayerInteractEntityEvent",
+      "priority": "HIGH, ignoreCancelled",
+      "fabric": "UseEntityCallback",
+      "timing": "same: before the interaction (bucket x1, milk x0 pre; milk next tick)",
+      "fields": "player, entity (getRightClicked), hand",
+      "cancel": "Fabric yes; Paper setCancelled(true): the bucket stays empty (measured)",
+      "measured": true
+    },
+    {
+      "event": "entity.hurt",
+      "paper": "EntityDamageEvent",
+      "priority": "HIGH, ignoreCancelled",
+      "fabric": "ServerLivingEntityEvents.ALLOW_DAMAGE",
+      "timing": "same: before the damage (health 20 pre, 18 at the end of the tick); also fires for /kill and /damage as on Fabric",
+      "fields": "entity, amount (getDamage), source type (getDamageSource().getDamageType() key), attacker (getCausingEntity), direct (getDirectEntity)",
+      "cancel": "Fabric yes; Paper setCancelled(true): no damage, and /kill does nothing (measured)",
+      "measured": true
+    },
+    {
+      "event": "entity.death",
+      "paper": "EntityDeathEvent (PlayerDeathEvent for players)",
+      "priority": "MONITOR, ignoreCancelled",
+      "fabric": "ServerLivingEntityEvents.AFTER_DEATH",
+      "timing": "same: the entity is already dead (dead=true, valid=false, health 0) when the event fires",
+      "fields": "entity, attacker and killer (getDamageSource().getCausingEntity(); Bukkit getKiller is a player only)",
+      "cancel": "no on Fabric; Paper's death event can be cancelled, the host never does",
+      "measured": true
+    },
+    {
+      "event": "player.join",
+      "paper": "PlayerJoinEvent",
+      "priority": "MONITOR",
+      "fabric": "ServerPlayConnectionEvents.JOIN",
+      "timing": "same: the player is online, valid, in the player list and at the spawn position when the event fires",
+      "fields": "player",
+      "cancel": "no",
+      "measured": true
+    },
+    {
+      "event": "player.leave",
+      "paper": "PlayerQuitEvent",
+      "priority": "MONITOR",
+      "fabric": "ServerPlayerEvents.LEAVE",
+      "timing": "same: still online and valid in the event; gone at the end of the tick",
+      "fields": "player",
+      "cancel": "no",
+      "measured": true
+    },
+    {
+      "event": "player.respawn",
+      "paper": "PlayerPostRespawnEvent",
+      "priority": "MONITOR",
+      "fabric": "ServerPlayerEvents.AFTER_RESPAWN",
+      "timing": "same: alive (health 20) at the new position; PlayerRespawnEvent fires earlier, while dead, and is not used",
+      "fields": "player",
+      "cancel": "no",
+      "measured": true
+    },
+    {
+      "event": "player.chat",
+      "paper": "AsyncChatEvent",
+      "priority": "HIGH",
+      "fabric": "ServerMessageEvents.ALLOW_CHAT_MESSAGE",
+      "timing": "difference: Paper fires on the async chat thread. Measured three designs (PR2): the handler hands the rule to the main thread with callSyncMethod and waits (41 to 49 ms, about one tick) and the message is stopped; a decision made earlier on the main thread can be read and cancels at once; a rule run later with runTask cannot stop the message",
+      "fields": "player, message (PlainTextComponentSerializer of message())",
+      "cancel": "Fabric yes; Paper setCancelled(true) inside the async handler: the message reaches no one (measured with a second stand-in)",
+      "measured": true
+    },
+    {
+      "event": "player.changeDimension",
+      "paper": "PlayerChangedWorldEvent",
+      "priority": "MONITOR",
+      "fabric": "ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_LEVEL",
+      "timing": "same: the player is already in the new dimension at the new position",
+      "fields": "player, from (getFrom().getKey()), to (player world key)",
+      "cancel": "no",
+      "measured": true
+    },
+    {
+      "event": "player.tick",
+      "paper": "ServerTickEndEvent, once for each online player",
+      "priority": "MONITOR",
+      "fabric": "ServerTickEvents.END_SERVER_TICK",
+      "timing": "same: the end of the server tick; player_mounted and player_dismounted keep the Fabric way (the vehicle compared each tick), so they come a tick after Paper's EntityMountEvent and EntityDismountEvent, which were traced too (cancellable on Paper: measured, the ride is stopped)",
+      "fields": "player",
+      "cancel": "no",
+      "measured": true
+    },
+    {
+      "event": "item.crafted",
+      "paper": "CraftItemEvent",
+      "priority": "MONITOR, ignoreCancelled",
+      "fabric": "CraftedMixin (ItemStack.onCraftedBy)",
+      "timing": "difference: Paper fires before the result reaches the cursor or the inventory (planks on the cursor next tick); a shift-click fires once with the recipe result, not once a craft with the count made; only the crafting grid and the table (a furnace's output is FurnaceExtractEvent, the stonecutter has none). The host counts a shift-click from the inventory a tick later and covers the grid and the table only (a stated limit)",
+      "fields": "player (getWhoClicked), item (getRecipe().getResult()), count (see timing)",
+      "cancel": "no on Fabric (the host never cancels; Paper's cancel stops the craft, measured)",
+      "measured": true
+    },
+    {
+      "event": "item.picked_up",
+      "paper": "EntityPickupItemEvent (entity a Player)",
+      "priority": "MONITOR, ignoreCancelled",
+      "fabric": "ItemPickupMixin",
+      "timing": "difference in moment only: Paper fires before the item enters the inventory (diamonds x0 in the event, x3 at the end of the same tick); count = stack amount minus getRemaining(). A cancelled pickup fires again every tick while the player stands on the item (measured: 7 times in 7 ticks), so the host must listen with ignoreCancelled",
+      "fields": "player, item, count",
+      "cancel": "no on Fabric",
+      "measured": true
+    },
+    {
+      "event": "player.ate",
+      "paper": "PlayerItemConsumeEvent (food and drinks only, as on Fabric)",
+      "priority": "MONITOR, ignoreCancelled",
+      "fabric": "ConsumeMixin",
+      "timing": "same moment (the meal finished, 32 ticks after the use), before the item is taken and its effect applied (golden apple x3 and saturation 12 in the event, x2 and 20 at the end of the tick)",
+      "fields": "player, item",
+      "cancel": "no on Fabric (Paper's cancel keeps the item and the effect: measured)",
+      "measured": true
+    },
+    {
+      "event": "player.slept",
+      "paper": "PlayerBedEnterEvent with result OK",
+      "priority": "MONITOR, ignoreCancelled",
+      "fabric": "EntitySleepEvents.START_SLEEPING",
+      "timing": "same moment: the event fires as the player lies down (sleeping false in the event, true next tick); PlayerDeepSleepEvent fires 100 ticks later and is not used",
+      "fields": "player, pos (getBed().getLocation())",
+      "cancel": "no on Fabric (Paper's cancel keeps the player up: measured)",
+      "measured": true
+    },
+    {
+      "event": "player.woke",
+      "paper": "PlayerBedLeaveEvent",
+      "priority": "MONITOR",
+      "fabric": "EntitySleepEvents.STOP_SLEEPING",
+      "timing": "same: sleeping=true in the event, false at the end of the tick; after a night skip the day time is already 0",
+      "fields": "player, pos (getBed().getLocation())",
+      "cancel": "no",
+      "measured": true
+    },
+    {
+      "event": "player.advancement",
+      "paper": "PlayerAdvancementDoneEvent",
+      "priority": "MONITOR",
+      "fabric": "AdvancementMixin with AdvancementRewardsMixin",
+      "timing": "same moment. Difference: Paper also fires for every recipe advancement (minecraft:recipes/...: 18 at once when a stone stack was given); the host skips <namespace>:recipes/ as Fabric does",
+      "fields": "player, advancement (getAdvancement().getKey())",
+      "cancel": "no",
+      "measured": true
+    },
+    {
+      "event": "command",
+      "paper": "the runtime's own Brigadier command (the signal command msm_signal_<plugin> and a project command with an event), registered in LifecycleEvents.COMMANDS",
+      "priority": "n/a",
+      "fabric": "MsmCommands.run",
+      "timing": "same: inside the command; the order of its commands is PR4's (a command dispatched from the handler takes effect after the signal command returns, before the function's next line)",
+      "fields": "id (the word or the command id), source (CommandSourceStack.getExecutor(); undefined from the console and command blocks), args",
+      "cancel": "no",
+      "measured": true
+    },
+    {
+      "event": "server.started",
+      "paper": "ServerLoadEvent (type STARTUP)",
+      "priority": "MONITOR",
+      "fabric": "ServerLifecycleEvents.SERVER_STARTED",
+      "timing": "same: once, at tick 0 before \"Done\", no players; not fired again by /minecraft:reload",
+      "fields": "(none)",
+      "cancel": "no",
+      "measured": true
+    },
+    {
+      "event": "server.tick",
+      "paper": "ServerTickEndEvent",
+      "priority": "MONITOR",
+      "fabric": "ServerTickEvents.END_SERVER_TICK",
+      "timing": "same: the end of each tick",
+      "fields": "tick (getTickNumber)",
+      "cancel": "no",
+      "measured": true
+    },
+    {
+      "event": "world.explosion",
+      "paper": "ExplosionPrimeEvent (TNT, creepers, fireballs: before), EntityExplodeEvent (an entity's blast), BlockExplodeEvent (beds, anchors, a source-less explosion)",
+      "priority": "HIGH, ignoreCancelled",
+      "fabric": "ServerExplosionMixin (head of ServerExplosion.explode)",
+      "timing": "same moment for a blast that breaks blocks (the TNT still valid in ExplosionPrimeEvent; blocks gone at the end of the tick). Difference: an explosion that breaks no block (World.createExplosion with breakBlocks false; wind charges) fires no Paper event, where Fabric fires world.explosion for every explosion",
+      "fields": "pos (getLocation), radius (ExplosionPrimeEvent.getRadius), source (getEntity), cause",
+      "cancel": "Fabric cancel and keepBlocks; Paper cancel = ExplosionPrimeEvent.setCancelled (the blast never happens, measured) or EntityExplodeEvent/BlockExplodeEvent.setCancelled; keepBlocks = blockList().clear() (measured: blocks kept, entities still hurt)",
+      "measured": true
+    }
+  ]
+}

@@ -1,0 +1,1631 @@
+2026-12-08T23:54:19.169264543Z ServerMain WARN Advanced terminal features are not available in this environment
+[23:54:26 ERROR]: No key layers in MapLike[{}]
+[23:54:27 INFO]: Loaded 1866 advancements
+[23:54:27 INFO]: [b1096spike] [b1096] COMMANDS handler #1 cause=INITIAL
+[23:54:27 WARN]: ****************************
+[23:54:27 WARN]: YOU ARE RUNNING THIS SERVER AS AN ADMINISTRATIVE OR ROOT USER. THIS IS NOT ADVISED.
+[23:54:27 WARN]: YOU ARE OPENING YOURSELF UP TO POTENTIAL RISKS WHEN DOING THIS.
+[23:54:27 WARN]: FOR MORE INFORMATION, SEE https://madelinemiller.dev/blog/root-minecraft-server/
+[23:54:27 WARN]: ****************************
+[23:54:28 WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[23:54:28 WARN]: The server will make no attempt to authenticate usernames. Beware.
+[23:54:28 WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[23:54:28 WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[23:54:29 INFO]: [b1096spike] [b1096] gt=0 tick=0 main=true script: main.js loaded
+[23:54:29 INFO]: [b1096spike] [b1096] gt=0 tick=0 main=true scripts loaded in 210243 us, handlers=22 events=[player.join, player.leave, player.respawn, entity.death, player.chat, player.changeDimension, item.crafted, item.picked_up, player.ate, player.slept, player.woke, player.advancement, server.started, world.explosion, block.interact, block.break, block.place, item.use, entity.hurt, entity.interact, player.tick, command]
+[23:54:29 INFO]: [b1096spike] [b1096] gt=0 tick=0 main=true enable: listeners=28 rhinoLoader=78701089 pluginLoader=78701089 rhino=file:/tmp/claude-0/s/250447040010/scratchpad/b1096/paper-work/plugins/b1096spike.jar
+[23:54:30 INFO]: [b1096spike] [b1096] gt=0 tick=0 main=true ev=server.started type=STARTUP pre=players=0
+[23:54:30 INFO]: [b1096spike] [b1096] gt=0 tick=0 main=true script: saw server.started type=STARTUP
+[23:54:30 INFO]: [b1096spike] [b1096] gt=0 tick=0 main=true ev=server.started next=players=0
+[23:54:30 INFO]: Done (11.663s)! For help, type "help"
+[23:54:30 INFO]: [b1096spike] [b1096] gt=1 tick=1 main=true ev=server.started end=players=0
+[23:54:32 INFO]: [b1096spike] [b1096] gt=28 tick=28 main=true ev=player.join player=Pat pre=online=true valid=true pos=world:10.50,-60.00,-7.50 inList=true
+[23:54:32 INFO]: [b1096spike] [b1096] gt=28 tick=28 main=true script: saw player.join player=Pat
+[23:54:32 INFO]: System chat: Pat joined the game
+[23:54:32 WARN]: Pat moved too quickly! 10.5,-60.0,-7.5
+[23:54:32 INFO]: [b1096spike] [b1096] gt=28 tick=29 main=true ev=player.join next=online=true valid=true pos=world:10.50,-60.00,-7.50 inList=true
+[23:54:32 INFO]: [b1096spike] [b1096] gt=29 tick=29 main=true ev=player.advancement player=Pat advancement=minecraft:recipes/decorations/crafting_table pre=done=true
+[23:54:32 INFO]: [b1096spike] [b1096] gt=29 tick=29 main=true script: saw player.advancement player=Pat advancement=minecraft:recipes/decorations/crafting_table
+[23:54:32 INFO]: [b1096spike] [b1096] gt=29 tick=29 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=op Pat
+[23:54:32 INFO]: System chat: Made Pat a server operator
+[23:54:32 INFO]: [b1096spike] [b1096] gt=29 tick=29 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=forceload add 0 0
+[23:54:32 INFO]: System chat: Marked chunk [0, 0] in minecraft:overworld to be force loaded
+[23:54:32 INFO]: [b1096spike] [b1096] gt=29 tick=29 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=scoreboard objectives add b1096 dummy
+[23:54:32 INFO]: System chat: Created new objective [b1096]
+[23:54:32 INFO]: System chat: The game time is 29 tick(s)
+[23:54:32 INFO]: [b1096spike] [b1096] gt=29 tick=29 main=true ev=player.join end=online=true valid=true pos=world:10.50,-60.00,-7.50 inList=true
+[23:54:32 INFO]: [b1096spike] [b1096] gt=29 tick=29 main=true ev=player.advancement end=done=true
+[23:54:32 INFO]: [b1096spike] [b1096] gt=29 tick=30 main=true ev=player.advancement next=done=true
+[23:54:32 INFO]: System chat: The game time is 37 tick(s)
+[23:54:32 INFO]: System chat: The game time is 40 tick(s)
+[23:54:32 INFO]: [b1096spike] [b1096] gt=41 tick=41 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=gamemode creative Pat
+[23:54:32 INFO]: System chat: Set Pat's game mode to Creative Mode
+[23:54:32 INFO]: [b1096spike] [b1096] gt=41 tick=41 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=tp Pat 0.5 -60 0.5 0 90
+[23:54:32 INFO]: System chat: Teleported Pat to 0.500000, -60.000000, 0.500000
+[23:54:32 INFO]: System chat: The game time is 41 tick(s)
+[23:54:32 INFO]: System chat: The game time is 44 tick(s)
+[23:54:32 INFO]: System chat: The game time is 47 tick(s)
+[23:54:32 INFO]: [b1096spike] [b1096] gt=48 tick=48 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=setblock 2 -61 0 minecraft:stone
+[23:54:33 INFO]: System chat: Changed the block at 2, -61, 0
+[23:54:33 INFO]: System chat: The game time is 48 tick(s)
+[23:54:33 INFO]: [Not Secure] [Server] STEP plain block.break
+[23:54:33 INFO]: System chat: The game time is 55 tick(s)
+[23:54:33 INFO]: [b1096spike] [b1096] gt=55 tick=55 main=true ev=block.break player=Pat block=minecraft:stone drops=true xp=0 pre=at=minecraft:stone cancelled=false
+[23:54:33 INFO]: [b1096spike] [b1096] gt=55 tick=55 main=true script: saw block.break player=Pat block=minecraft:stone drops=true xp=0
+[23:54:33 INFO]: [b1096spike] [b1096] gt=55 tick=56 main=true ev=block.break next=at=minecraft:air
+[23:54:33 INFO]: [b1096spike] [b1096] gt=56 tick=56 main=true ev=block.break end=at=minecraft:air
+[23:54:33 INFO]: System chat: The game time is 58 tick(s)
+[23:54:33 INFO]: System chat: The game time is 61 tick(s)
+[23:54:33 INFO]: System chat: The game time is 64 tick(s)
+[23:54:33 INFO]: [Not Secure] [Server] STEP plain block.place
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=65 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=setblock 1 -60 0 minecraft:air
+[23:54:33 INFO]: System chat: Could not set the block
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=65 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=item replace entity Pat hotbar.0 with minecraft:stone 8
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=65 main=true ev=player.advancement player=Pat advancement=minecraft:recipes/building_blocks/stone_brick_slab_from_stone_stonecutting pre=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=65 main=true script: saw player.advancement player=Pat advancement=minecraft:recipes/building_blocks/stone_brick_slab_from_stone_stonecutting
+[23:54:33 INFO]: System chat: Replaced 1 slot(s) on Pat with [Stone]
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=65 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=gamemode survival Pat
+[23:54:33 INFO]: System chat: Set Pat's game mode to Survival Mode
+[23:54:33 INFO]: System chat: The game time is 65 tick(s)
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=65 main=true ev=player.advancement end=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=65 main=true ev=player.advancement end=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=65 main=true ev=player.advancement end=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=65 main=true ev=player.advancement end=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=65 main=true ev=player.advancement end=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=65 main=true ev=player.advancement end=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=65 main=true ev=player.advancement end=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=65 main=true ev=player.advancement end=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=65 main=true ev=player.advancement end=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=65 main=true ev=player.advancement end=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=65 main=true ev=player.advancement end=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=65 main=true ev=player.advancement end=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=65 main=true ev=player.advancement end=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=65 main=true ev=player.advancement end=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=65 main=true ev=player.advancement end=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=65 main=true ev=player.advancement end=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=65 main=true ev=player.advancement end=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=65 main=true ev=player.advancement end=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=66 main=true ev=player.advancement next=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=66 main=true ev=player.advancement next=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=66 main=true ev=player.advancement next=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=66 main=true ev=player.advancement next=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=66 main=true ev=player.advancement next=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=66 main=true ev=player.advancement next=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=66 main=true ev=player.advancement next=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=66 main=true ev=player.advancement next=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=66 main=true ev=player.advancement next=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=66 main=true ev=player.advancement next=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=66 main=true ev=player.advancement next=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=66 main=true ev=player.advancement next=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=66 main=true ev=player.advancement next=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=66 main=true ev=player.advancement next=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=66 main=true ev=player.advancement next=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=66 main=true ev=player.advancement next=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=66 main=true ev=player.advancement next=done=true
+[23:54:33 INFO]: [b1096spike] [b1096] gt=65 tick=66 main=true ev=player.advancement next=done=true
+[23:54:33 INFO]: System chat: The game time is 69 tick(s)
+[23:54:33 INFO]: [b1096spike] [b1096] gt=70 tick=70 main=true ev=block.interact player=Pat block=minecraft:grass_block hand=HAND item=minecraft:stone pre=state=minecraft:grass_block[snowy=false]
+[23:54:33 INFO]: [b1096spike] [b1096] gt=70 tick=70 main=true script: saw block.interact player=Pat block=minecraft:grass_block hand=HAND item=minecraft:stone
+[23:54:33 INFO]: [b1096spike] [b1096] gt=70 tick=70 main=true ev=item.use player=Pat action=RIGHT_CLICK_BLOCK item=minecraft:stone hand=HAND pre=stonex8
+[23:54:33 INFO]: [b1096spike] [b1096] gt=70 tick=70 main=true script: saw item.use player=Pat action=RIGHT_CLICK_BLOCK item=minecraft:stone hand=HAND
+[23:54:33 INFO]: [b1096spike] [b1096] gt=70 tick=70 main=true ev=block.place player=Pat block=minecraft:stone item=minecraft:stone against=minecraft:grass_block pre=at=minecraft:stone stonex8 cancelled=false
+[23:54:33 INFO]: [b1096spike] [b1096] gt=70 tick=70 main=true script: saw block.place player=Pat block=minecraft:stone item=minecraft:stone against=minecraft:grass_block
+[23:54:34 INFO]: [b1096spike] [b1096] gt=70 tick=71 main=true ev=block.interact next=state=minecraft:grass_block[snowy=false]
+[23:54:34 INFO]: [b1096spike] [b1096] gt=70 tick=71 main=true ev=item.use next=stonex7
+[23:54:34 INFO]: [b1096spike] [b1096] gt=70 tick=71 main=true ev=block.place next=at=minecraft:stone stonex7
+[23:54:34 INFO]: [b1096spike] [b1096] gt=71 tick=71 main=true ev=block.interact end=state=minecraft:grass_block[snowy=false]
+[23:54:34 INFO]: [b1096spike] [b1096] gt=71 tick=71 main=true ev=item.use end=stonex7
+[23:54:34 INFO]: [b1096spike] [b1096] gt=71 tick=71 main=true ev=block.place end=at=minecraft:stone stonex7
+[23:54:34 INFO]: System chat: The game time is 72 tick(s)
+[23:54:34 INFO]: System chat: The game time is 75 tick(s)
+[23:54:34 INFO]: System chat: The game time is 78 tick(s)
+[23:54:34 INFO]: [b1096spike] [b1096] gt=79 tick=79 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=setblock 3 -60 0 minecraft:lever[face=floor]
+[23:54:34 INFO]: System chat: Changed the block at 3, -60, 0
+[23:54:34 INFO]: [b1096spike] [b1096] gt=79 tick=79 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=item replace entity Pat hotbar.1 with minecraft:air
+[23:54:34 INFO]: System chat: Replaced 1 slot(s) on Pat with [Air]
+[23:54:34 INFO]: System chat: The game time is 79 tick(s)
+[23:54:34 INFO]: [Not Secure] [Server] STEP plain block.interact
+[23:54:34 INFO]: System chat: The game time is 82 tick(s)
+[23:54:34 INFO]: [b1096spike] [b1096] gt=82 tick=82 main=true ev=block.interact player=Pat block=minecraft:lever hand=HAND item=none pre=state=minecraft:lever[face=floor,facing=north,powered=false]
+[23:54:34 INFO]: [b1096spike] [b1096] gt=82 tick=82 main=true script: saw block.interact player=Pat block=minecraft:lever hand=HAND item=none
+[23:54:34 INFO]: [b1096spike] [b1096] gt=82 tick=83 main=true ev=block.interact next=state=minecraft:lever[face=floor,facing=north,powered=true]
+[23:54:34 INFO]: [b1096spike] [b1096] gt=83 tick=83 main=true ev=block.interact end=state=minecraft:lever[face=floor,facing=north,powered=true]
+[23:54:34 INFO]: System chat: The game time is 84 tick(s)
+[23:54:34 INFO]: System chat: The game time is 87 tick(s)
+[23:54:34 INFO]: System chat: The game time is 90 tick(s)
+[23:54:35 INFO]: [b1096spike] [b1096] gt=91 tick=91 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=item replace entity Pat hotbar.2 with minecraft:snowball 4
+[23:54:35 INFO]: System chat: Replaced 1 slot(s) on Pat with [Snowball]
+[23:54:35 INFO]: System chat: The game time is 91 tick(s)
+[23:54:35 INFO]: [b1096spike] [b1096] gt=91 tick=91 main=true ev=player.advancement end=done=true
+[23:54:35 INFO]: [b1096spike] [b1096] gt=91 tick=91 main=true ev=player.advancement end=done=true
+[23:54:35 INFO]: [Not Secure] [Server] STEP plain item.use
+[23:54:35 INFO]: [b1096spike] [b1096] gt=91 tick=92 main=true ev=player.advancement next=done=true
+[23:54:35 INFO]: [b1096spike] [b1096] gt=91 tick=92 main=true ev=player.advancement next=done=true
+[23:54:35 INFO]: System chat: The game time is 94 tick(s)
+[23:54:35 INFO]: [b1096spike] [b1096] gt=94 tick=94 main=true ev=block.interact player=Pat block=minecraft:grass_block hand=HAND item=minecraft:snowball pre=state=minecraft:grass_block[snowy=false]
+[23:54:35 INFO]: [b1096spike] [b1096] gt=94 tick=94 main=true script: saw block.interact player=Pat block=minecraft:grass_block hand=HAND item=minecraft:snowball
+[23:54:35 INFO]: [b1096spike] [b1096] gt=94 tick=94 main=true ev=item.use player=Pat action=RIGHT_CLICK_BLOCK item=minecraft:snowball hand=HAND pre=snowballx4
+[23:54:35 INFO]: [b1096spike] [b1096] gt=94 tick=94 main=true script: saw item.use player=Pat action=RIGHT_CLICK_BLOCK item=minecraft:snowball hand=HAND
+[23:54:35 INFO]: [b1096spike] [b1096] gt=94 tick=95 main=true ev=block.interact next=state=minecraft:grass_block[snowy=false]
+[23:54:35 INFO]: [b1096spike] [b1096] gt=94 tick=95 main=true ev=item.use next=snowballx3
+[23:54:35 INFO]: System chat: The game time is 95 tick(s)
+[23:54:35 INFO]: [b1096spike] [b1096] gt=95 tick=95 main=true ev=block.interact end=state=minecraft:grass_block[snowy=false]
+[23:54:35 INFO]: [b1096spike] [b1096] gt=95 tick=95 main=true ev=item.use end=snowballx3
+[23:54:35 INFO]: System chat: The game time is 98 tick(s)
+[23:54:35 INFO]: System chat: The game time is 101 tick(s)
+[23:54:35 INFO]: [b1096spike] [b1096] gt=102 tick=102 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=kill 00000001-0000-0002-0000-000300000004
+[23:54:35 INFO]: System chat: No entity was found
+[23:54:35 INFO]: [b1096spike] [b1096] gt=102 tick=102 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=summon minecraft:cow 2 -60 2 {UUID:[I;1,2,3,4],NoAI:1b}
+[23:54:35 INFO]: System chat: Summoned new Cow
+[23:54:35 INFO]: [b1096spike] [b1096] gt=102 tick=102 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=item replace entity Pat hotbar.3 with minecraft:bucket
+[23:54:35 INFO]: System chat: Replaced 1 slot(s) on Pat with [Bucket]
+[23:54:35 INFO]: System chat: The game time is 102 tick(s)
+[23:54:35 INFO]: [Not Secure] [Server] STEP plain entity.interact
+[23:54:35 INFO]: System chat: The game time is 105 tick(s)
+[23:54:35 INFO]: System chat: The game time is 108 tick(s)
+[23:54:35 INFO]: [b1096spike] [b1096] gt=108 tick=108 main=true ev=entity.interact player=Pat entity=minecraft:cow hand=HAND pre=valid=true bucketx1 milk_bucketx0 cancelled=false
+[23:54:35 INFO]: [b1096spike] [b1096] gt=108 tick=108 main=true script: saw entity.interact player=Pat entity=minecraft:cow hand=HAND
+[23:54:35 INFO]: [b1096spike] [b1096] gt=108 tick=109 main=true ev=entity.interact next=valid=true bucketx0 milk_bucketx1
+[23:54:35 INFO]: System chat: The game time is 109 tick(s)
+[23:54:35 INFO]: [b1096spike] [b1096] gt=109 tick=109 main=true ev=entity.interact end=valid=true bucketx0 milk_bucketx1
+[23:54:36 INFO]: System chat: The game time is 112 tick(s)
+[23:54:36 INFO]: System chat: The game time is 115 tick(s)
+[23:54:36 INFO]: [b1096spike] [b1096] gt=115 tick=115 main=true ev=entity.hurt entity=minecraft:cow amount=0.20800000429153442 final=0.20800000429153442 cause=ENTITY_ATTACK type=minecraft:player_attack by=Pat pre=health=10.0 cancelled=false
+[23:54:36 INFO]: [b1096spike] [b1096] gt=115 tick=115 main=true script: saw entity.hurt entity=minecraft:cow amount=0.20800000429153442 final=0.20800000429153442 cause=ENTITY_ATTACK type=minecraft:player_attack by=Pat
+[23:54:36 INFO]: [b1096spike] [b1096] gt=115 tick=116 main=true ev=entity.hurt next=health=9.791999816894531
+[23:54:36 INFO]: System chat: The game time is 116 tick(s)
+[23:54:36 INFO]: [b1096spike] [b1096] gt=116 tick=116 main=true ev=entity.hurt end=health=9.791999816894531
+[23:54:36 INFO]: [Not Secure] [Server] STEP plain entity.hurt
+[23:54:36 INFO]: System chat: The game time is 119 tick(s)
+[23:54:36 INFO]: System chat: The game time is 122 tick(s)
+[23:54:36 INFO]: [b1096spike] [b1096] gt=123 tick=123 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=damage 00000001-0000-0002-0000-000300000004 100 minecraft:player_attack by Pat
+[23:54:36 INFO]: [b1096spike] [b1096] gt=123 tick=123 main=true ev=entity.hurt entity=minecraft:cow amount=100.0 final=99.79199999570847 cause=ENTITY_ATTACK type=minecraft:player_attack by=Pat pre=health=9.791999816894531 cancelled=false
+[23:54:36 INFO]: [b1096spike] [b1096] gt=123 tick=123 main=true script: saw entity.hurt entity=minecraft:cow amount=100.0 final=99.79199999570847 cause=ENTITY_ATTACK type=minecraft:player_attack by=Pat
+[23:54:36 INFO]: [b1096spike] [b1096] gt=123 tick=123 main=true ev=entity.death entity=minecraft:cow player=false killer=Pat cause=minecraft:player_attack causing=Pat direct=minecraft:player pre=dead=true valid=false health=0.0
+[23:54:36 INFO]: [b1096spike] [b1096] gt=123 tick=123 main=true script: saw entity.death entity=minecraft:cow player=false killer=Pat cause=minecraft:player_attack causing=Pat direct=minecraft:player
+[23:54:36 INFO]: [b1096spike] [b1096] gt=123 tick=123 main=true ev=player.advancement player=Pat advancement=minecraft:adventure/root pre=done=true
+[23:54:36 INFO]: [b1096spike] [b1096] gt=123 tick=123 main=true script: saw player.advancement player=Pat advancement=minecraft:adventure/root
+[23:54:36 INFO]: System chat: Applied 100.0 damage to Cow
+[23:54:36 INFO]: System chat: The game time is 123 tick(s)
+[23:54:36 INFO]: [b1096spike] [b1096] gt=123 tick=123 main=true ev=entity.hurt end=health=0.0
+[23:54:36 INFO]: [b1096spike] [b1096] gt=123 tick=123 main=true ev=entity.death end=dead=true valid=false health=0.0
+[23:54:36 INFO]: [b1096spike] [b1096] gt=123 tick=123 main=true ev=player.advancement end=done=true
+[23:54:36 INFO]: [Not Secure] [Server] STEP plain entity.death(mob)
+[23:54:36 INFO]: [b1096spike] [b1096] gt=123 tick=124 main=true ev=entity.hurt next=health=0.0
+[23:54:36 INFO]: [b1096spike] [b1096] gt=123 tick=124 main=true ev=entity.death next=dead=true valid=false health=0.0
+[23:54:36 INFO]: [b1096spike] [b1096] gt=123 tick=124 main=true ev=player.advancement next=done=true
+[23:54:36 INFO]: System chat: The game time is 126 tick(s)
+[23:54:36 INFO]: System chat: The game time is 129 tick(s)
+[23:54:36 INFO]: [b1096spike] [b1096] gt=130 tick=130 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=execute at Pat run summon minecraft:item ~ ~ ~ {Item:{id:"minecraft:diamond",count:3},PickupDelay:0}
+[23:54:36 INFO]: System chat: Summoned new Diamond
+[23:54:36 INFO]: System chat: The game time is 130 tick(s)
+[23:54:36 INFO]: [Not Secure] [Server] STEP plain item.picked_up
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=131 main=true ev=item.picked_up player=Pat item=minecraft:diamondx3 remaining=0 pre=diamondx0 itemEntityValid=true cancelled=false
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=131 main=true script: saw item.picked_up player=Pat item=minecraft:diamondx3 remaining=0
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=131 main=true ev=player.advancement player=Pat advancement=minecraft:story/mine_diamond pre=done=true
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=131 main=true script: saw player.advancement player=Pat advancement=minecraft:story/mine_diamond
+[23:54:37 INFO]: System chat: Pat has made the advancement [Diamonds!]
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=131 main=true ev=item.picked_up end=diamondx3 itemEntityValid=false
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=131 main=true ev=player.advancement end=done=true
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=131 main=true ev=player.advancement end=done=true
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=131 main=true ev=player.advancement end=done=true
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=131 main=true ev=player.advancement end=done=true
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=131 main=true ev=player.advancement end=done=true
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=131 main=true ev=player.advancement end=done=true
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=131 main=true ev=player.advancement end=done=true
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=131 main=true ev=player.advancement end=done=true
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=131 main=true ev=player.advancement end=done=true
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=131 main=true ev=player.advancement end=done=true
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=131 main=true ev=player.advancement end=done=true
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=131 main=true ev=player.advancement end=done=true
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=131 main=true ev=player.advancement end=done=true
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=132 main=true ev=item.picked_up next=diamondx3 itemEntityValid=false
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=132 main=true ev=player.advancement next=done=true
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=132 main=true ev=player.advancement next=done=true
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=132 main=true ev=player.advancement next=done=true
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=132 main=true ev=player.advancement next=done=true
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=132 main=true ev=player.advancement next=done=true
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=132 main=true ev=player.advancement next=done=true
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=132 main=true ev=player.advancement next=done=true
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=132 main=true ev=player.advancement next=done=true
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=132 main=true ev=player.advancement next=done=true
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=132 main=true ev=player.advancement next=done=true
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=132 main=true ev=player.advancement next=done=true
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=132 main=true ev=player.advancement next=done=true
+[23:54:37 INFO]: [b1096spike] [b1096] gt=131 tick=132 main=true ev=player.advancement next=done=true
+[23:54:37 INFO]: System chat: The game time is 133 tick(s)
+[23:54:37 INFO]: System chat: The game time is 136 tick(s)
+[23:54:37 INFO]: [b1096spike] [b1096] gt=137 tick=137 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=kill @e[type=minecraft:item]
+[23:54:37 INFO]: System chat: Killed 2 entities
+[23:54:37 INFO]: [b1096spike] [b1096] gt=137 tick=137 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=kill @e[type=minecraft:snowball]
+[23:54:37 INFO]: System chat: No entity was found
+[23:54:37 INFO]: [b1096spike] [b1096] gt=137 tick=137 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=item replace entity Pat hotbar.5 with minecraft:golden_apple 3
+[23:54:37 INFO]: System chat: Replaced 1 slot(s) on Pat with [Golden Apple]
+[23:54:37 INFO]: System chat: The game time is 137 tick(s)
+[23:54:37 INFO]: [Not Secure] [Server] STEP plain player.ate
+[23:54:37 INFO]: System chat: The game time is 140 tick(s)
+[23:54:37 INFO]: [b1096spike] [b1096] gt=140 tick=140 main=true ev=block.interact player=Pat block=minecraft:grass_block hand=HAND item=minecraft:golden_apple pre=state=minecraft:grass_block[snowy=false]
+[23:54:37 INFO]: [b1096spike] [b1096] gt=140 tick=140 main=true script: saw block.interact player=Pat block=minecraft:grass_block hand=HAND item=minecraft:golden_apple
+[23:54:37 INFO]: [b1096spike] [b1096] gt=140 tick=140 main=true ev=item.use player=Pat action=RIGHT_CLICK_BLOCK item=minecraft:golden_apple hand=HAND pre=golden_applex3
+[23:54:37 INFO]: [b1096spike] [b1096] gt=140 tick=140 main=true script: saw item.use player=Pat action=RIGHT_CLICK_BLOCK item=minecraft:golden_apple hand=HAND
+[23:54:37 INFO]: [b1096spike] [b1096] gt=140 tick=141 main=true ev=block.interact next=state=minecraft:grass_block[snowy=false]
+[23:54:37 INFO]: [b1096spike] [b1096] gt=140 tick=141 main=true ev=item.use next=golden_applex3
+[23:54:37 INFO]: System chat: The game time is 141 tick(s)
+[23:54:37 INFO]: [b1096spike] [b1096] gt=141 tick=141 main=true ev=block.interact end=state=minecraft:grass_block[snowy=false]
+[23:54:37 INFO]: [b1096spike] [b1096] gt=141 tick=141 main=true ev=item.use end=golden_applex3
+[23:54:37 INFO]: System chat: The game time is 144 tick(s)
+[23:54:37 INFO]: System chat: The game time is 147 tick(s)
+[23:54:37 INFO]: System chat: The game time is 150 tick(s)
+[23:54:38 INFO]: System chat: The game time is 153 tick(s)
+[23:54:38 INFO]: System chat: The game time is 156 tick(s)
+[23:54:38 INFO]: System chat: The game time is 159 tick(s)
+[23:54:38 INFO]: System chat: The game time is 162 tick(s)
+[23:54:38 INFO]: System chat: The game time is 165 tick(s)
+[23:54:38 INFO]: System chat: The game time is 168 tick(s)
+[23:54:39 INFO]: System chat: The game time is 171 tick(s)
+[23:54:39 INFO]: [b1096spike] [b1096] gt=172 tick=172 main=true ev=player.ate player=Pat item=minecraft:golden_apple edible=true pre=food=20 sat=12.0 golden_applex3 cancelled=false
+[23:54:39 INFO]: [b1096spike] [b1096] gt=172 tick=172 main=true script: saw player.ate player=Pat item=minecraft:golden_apple edible=true
+[23:54:39 INFO]: [b1096spike] [b1096] gt=172 tick=172 main=true ev=player.advancement player=Pat advancement=minecraft:husbandry/root pre=done=true
+[23:54:39 INFO]: [b1096spike] [b1096] gt=172 tick=172 main=true script: saw player.advancement player=Pat advancement=minecraft:husbandry/root
+[23:54:39 INFO]: [b1096spike] [b1096] gt=172 tick=172 main=true ev=player.ate end=food=20 sat=20.0 golden_applex2
+[23:54:39 INFO]: [b1096spike] [b1096] gt=172 tick=172 main=true ev=player.advancement end=done=true
+[23:54:39 INFO]: [b1096spike] [b1096] gt=172 tick=173 main=true ev=player.ate next=food=20 sat=20.0 golden_applex2
+[23:54:39 INFO]: [b1096spike] [b1096] gt=172 tick=173 main=true ev=player.advancement next=done=true
+[23:54:39 INFO]: System chat: The game time is 173 tick(s)
+[23:54:39 INFO]: System chat: The game time is 176 tick(s)
+[23:54:39 INFO]: System chat: The game time is 179 tick(s)
+[23:54:39 INFO]: System chat: The game time is 182 tick(s)
+[23:54:39 INFO]: System chat: The game time is 185 tick(s)
+[23:54:39 INFO]: System chat: The game time is 188 tick(s)
+[23:54:39 INFO]: [b1096spike] [b1096] gt=189 tick=189 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=clear Pat minecraft:oak_planks
+[23:54:39 INFO]: System chat: No items were found on player Pat
+[23:54:39 INFO]: [b1096spike] [b1096] gt=189 tick=189 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=item replace entity Pat hotbar.6 with minecraft:oak_log 2
+[23:54:39 INFO]: System chat: Replaced 1 slot(s) on Pat with [Oak Log]
+[23:54:39 INFO]: System chat: The game time is 189 tick(s)
+[23:54:39 INFO]: [b1096spike] [b1096] gt=189 tick=189 main=true ev=player.advancement end=done=true
+[23:54:39 INFO]: [b1096spike] [b1096] gt=189 tick=189 main=true ev=player.advancement end=done=true
+[23:54:39 INFO]: [b1096spike] [b1096] gt=189 tick=189 main=true ev=player.advancement end=done=true
+[23:54:39 INFO]: [Not Secure] [Server] STEP plain item.crafted
+[23:54:39 INFO]: [b1096spike] [b1096] gt=189 tick=190 main=true ev=player.advancement next=done=true
+[23:54:39 INFO]: [b1096spike] [b1096] gt=189 tick=190 main=true ev=player.advancement next=done=true
+[23:54:39 INFO]: [b1096spike] [b1096] gt=189 tick=190 main=true ev=player.advancement next=done=true
+[23:54:40 INFO]: System chat: The game time is 192 tick(s)
+[23:54:40 INFO]: System chat: The game time is 193 tick(s)
+[23:54:40 INFO]: System chat: The game time is 196 tick(s)
+[23:54:40 INFO]: System chat: The game time is 197 tick(s)
+[23:54:40 INFO]: System chat: The game time is 200 tick(s)
+[23:54:40 INFO]: [b1096spike] [b1096] gt=200 tick=200 main=true ev=item.crafted player=Pat result=minecraft:oak_planksx4 click=LEFT current=4 pre=oak_planksx0 cursor=empty cancelled=false
+[23:54:40 INFO]: [b1096spike] [b1096] gt=200 tick=200 main=true script: saw item.crafted player=Pat result=minecraft:oak_planksx4 click=LEFT current=4
+[23:54:40 INFO]: [b1096spike] [b1096] gt=200 tick=201 main=true ev=item.crafted next=oak_planksx0 cursor=minecraft:oak_planksx4
+[23:54:40 INFO]: System chat: The game time is 201 tick(s)
+[23:54:40 INFO]: [b1096spike] [b1096] gt=201 tick=201 main=true ev=item.crafted end=oak_planksx0 cursor=minecraft:oak_planksx4
+[23:54:40 INFO]: System chat: The game time is 204 tick(s)
+[23:54:40 INFO]: [b1096spike] [b1096] gt=204 tick=204 main=true ev=item.crafted player=Pat result=minecraft:oak_planksx4 click=SHIFT_LEFT current=4 pre=oak_planksx0 cursor=minecraft:oak_planksx4 cancelled=false
+[23:54:40 INFO]: [b1096spike] [b1096] gt=204 tick=204 main=true script: saw item.crafted player=Pat result=minecraft:oak_planksx4 click=SHIFT_LEFT current=4
+[23:54:40 INFO]: [b1096spike] [b1096] gt=204 tick=205 main=true ev=item.crafted next=oak_planksx4 cursor=minecraft:oak_planksx4
+[23:54:40 INFO]: [b1096spike] [b1096] gt=204 tick=205 main=true ev=player.advancement next=done=true
+[23:54:40 INFO]: [b1096spike] [b1096] gt=204 tick=205 main=true ev=player.advancement next=done=true
+[23:54:40 INFO]: [b1096spike] [b1096] gt=204 tick=205 main=true ev=player.advancement next=done=true
+[23:54:40 INFO]: [b1096spike] [b1096] gt=204 tick=205 main=true ev=player.advancement next=done=true
+[23:54:40 INFO]: [b1096spike] [b1096] gt=204 tick=205 main=true ev=player.advancement next=done=true
+[23:54:40 INFO]: [b1096spike] [b1096] gt=204 tick=205 main=true ev=player.advancement next=done=true
+[23:54:40 INFO]: [b1096spike] [b1096] gt=204 tick=205 main=true ev=player.advancement next=done=true
+[23:54:40 INFO]: [b1096spike] [b1096] gt=204 tick=205 main=true ev=player.advancement next=done=true
+[23:54:40 INFO]: [b1096spike] [b1096] gt=204 tick=205 main=true ev=player.advancement next=done=true
+[23:54:40 INFO]: [b1096spike] [b1096] gt=204 tick=205 main=true ev=player.advancement next=done=true
+[23:54:40 INFO]: [b1096spike] [b1096] gt=204 tick=205 main=true ev=player.advancement next=done=true
+[23:54:40 INFO]: System chat: The game time is 205 tick(s)
+[23:54:40 INFO]: [b1096spike] [b1096] gt=205 tick=205 main=true ev=item.crafted end=oak_planksx4 cursor=minecraft:oak_planksx4
+[23:54:40 INFO]: [b1096spike] [b1096] gt=205 tick=205 main=true ev=player.advancement end=done=true
+[23:54:40 INFO]: [b1096spike] [b1096] gt=205 tick=205 main=true ev=player.advancement end=done=true
+[23:54:40 INFO]: [b1096spike] [b1096] gt=205 tick=205 main=true ev=player.advancement end=done=true
+[23:54:40 INFO]: [b1096spike] [b1096] gt=205 tick=205 main=true ev=player.advancement end=done=true
+[23:54:40 INFO]: [b1096spike] [b1096] gt=205 tick=205 main=true ev=player.advancement end=done=true
+[23:54:40 INFO]: [b1096spike] [b1096] gt=205 tick=205 main=true ev=player.advancement end=done=true
+[23:54:40 INFO]: [b1096spike] [b1096] gt=205 tick=205 main=true ev=player.advancement end=done=true
+[23:54:40 INFO]: [b1096spike] [b1096] gt=205 tick=205 main=true ev=player.advancement end=done=true
+[23:54:40 INFO]: [b1096spike] [b1096] gt=205 tick=205 main=true ev=player.advancement end=done=true
+[23:54:40 INFO]: [b1096spike] [b1096] gt=205 tick=205 main=true ev=player.advancement end=done=true
+[23:54:40 INFO]: [b1096spike] [b1096] gt=205 tick=205 main=true ev=player.advancement end=done=true
+[23:54:40 INFO]: System chat: The game time is 208 tick(s)
+[23:54:40 INFO]: System chat: The game time is 209 tick(s)
+[23:54:41 INFO]: System chat: The game time is 212 tick(s)
+[23:54:41 INFO]: System chat: The game time is 215 tick(s)
+[23:54:41 INFO]: [b1096spike] [b1096] gt=216 tick=216 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=kill 00000005-0000-0006-0000-000700000008
+[23:54:41 INFO]: System chat: No entity was found
+[23:54:41 INFO]: [b1096spike] [b1096] gt=216 tick=216 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=summon minecraft:pig 4 -60 4 {UUID:[I;5,6,7,8],NoAI:1b}
+[23:54:41 INFO]: System chat: Summoned new Pig
+[23:54:41 INFO]: System chat: The game time is 216 tick(s)
+[23:54:41 INFO]: [Not Secure] [Server] STEP plain player.mounted
+[23:54:41 INFO]: System chat: The game time is 219 tick(s)
+[23:54:41 INFO]: [b1096spike] [b1096] gt=220 tick=220 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=ride Pat mount 00000005-0000-0006-0000-000700000008
+[23:54:41 INFO]: [b1096spike] [b1096] gt=220 tick=220 main=true ev=player.mounted(EntityMountEvent) entity=Pat mount=minecraft:pig pre=vehicle=none cancelled=false
+[23:54:41 INFO]: System chat: Pat started riding Pig
+[23:54:41 INFO]: System chat: The game time is 220 tick(s)
+[23:54:41 INFO]: [b1096spike] [b1096] gt=220 tick=220 main=true ev=player.mounted(EntityMountEvent) end=vehicle=minecraft:pig
+[23:54:41 INFO]: [b1096spike] [b1096] gt=220 tick=221 main=true ev=player.mounted(EntityMountEvent) next=vehicle=minecraft:pig
+[23:54:41 INFO]: System chat: The game time is 223 tick(s)
+[23:54:41 INFO]: System chat: The game time is 226 tick(s)
+[23:54:41 INFO]: [b1096spike] [b1096] gt=227 tick=227 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=ride Pat dismount
+[23:54:41 INFO]: [b1096spike] [b1096] gt=227 tick=227 main=true ev=player.dismounted(EntityDismountEvent) entity=Pat pre=vehicle=none cancelled=false
+[23:54:41 INFO]: System chat: Pat stopped riding Pig
+[23:54:41 INFO]: System chat: The game time is 227 tick(s)
+[23:54:41 INFO]: [b1096spike] [b1096] gt=227 tick=227 main=true ev=player.dismounted(EntityDismountEvent) end=vehicle=none
+[23:54:41 INFO]: [Not Secure] [Server] STEP plain player.dismounted
+[23:54:41 INFO]: [b1096spike] [b1096] gt=227 tick=228 main=true ev=player.dismounted(EntityDismountEvent) next=vehicle=none
+[23:54:41 INFO]: System chat: The game time is 230 tick(s)
+[23:54:42 INFO]: System chat: The game time is 233 tick(s)
+[23:54:42 INFO]: [b1096spike] [b1096] gt=234 tick=234 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=summon minecraft:tnt 20 -60 0 {fuse:1}
+[23:54:42 INFO]: System chat: Summoned new Primed TNT
+[23:54:42 INFO]: System chat: The game time is 234 tick(s)
+[23:54:42 INFO]: [Not Secure] [Server] STEP plain world.explosion
+[23:54:42 INFO]: [b1096spike] [b1096] gt=235 tick=235 main=true ev=world.explosion(ExplosionPrimeEvent) entity=minecraft:tnt radius=4.0 fire=false pre=entityValid=true cancelled=false
+[23:54:42 INFO]: [b1096spike] [b1096] gt=235 tick=235 main=true script: saw world.explosion entity=minecraft:tnt radius=4.0 fire=false
+[23:54:42 INFO]: [b1096spike] [b1096] gt=235 tick=235 main=true ev=world.explosion(EntityExplodeEvent) entity=minecraft:tnt at=world:20.50,-60.00,0.50 blocks=97 yield=1.0 result=DESTROY pre=under=minecraft:grass_block cancelled=false
+[23:54:42 INFO]: [b1096spike] [b1096] gt=235 tick=235 main=true script: saw world.explosion entity=minecraft:tnt at=world:20.50,-60.00,0.50 blocks=97 yield=1.0 result=DESTROY
+[23:54:42 INFO]: [b1096spike] [b1096] gt=235 tick=235 main=true ev=world.explosion(ExplosionPrimeEvent) end=entityValid=false
+[23:54:42 INFO]: [b1096spike] [b1096] gt=235 tick=235 main=true ev=world.explosion(EntityExplodeEvent) end=under=minecraft:air
+[23:54:42 INFO]: [b1096spike] [b1096] gt=235 tick=236 main=true ev=world.explosion(ExplosionPrimeEvent) next=entityValid=false
+[23:54:42 INFO]: [b1096spike] [b1096] gt=235 tick=236 main=true ev=world.explosion(EntityExplodeEvent) next=under=minecraft:air
+[23:54:42 INFO]: System chat: The game time is 237 tick(s)
+[23:54:42 INFO]: System chat: The game time is 240 tick(s)
+[23:54:42 INFO]: System chat: The game time is 242 tick(s)
+[23:54:42 INFO]: System chat: The game time is 245 tick(s)
+[23:54:42 INFO]: [b1096spike] [b1096] gt=246 tick=246 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=advancement revoke Pat only minecraft:story/root
+[23:54:42 INFO]: System chat: Couldn't revoke advancement [Minecraft] from Pat as they don't have it
+[23:54:42 INFO]: [b1096spike] [b1096] gt=246 tick=246 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=advancement grant Pat only minecraft:story/root
+[23:54:42 INFO]: [b1096spike] [b1096] gt=246 tick=246 main=true ev=player.advancement player=Pat advancement=minecraft:story/root pre=done=true
+[23:54:42 INFO]: [b1096spike] [b1096] gt=246 tick=246 main=true script: saw player.advancement player=Pat advancement=minecraft:story/root
+[23:54:42 INFO]: System chat: Granted the advancement [Minecraft] to Pat
+[23:54:42 INFO]: System chat: The game time is 246 tick(s)
+[23:54:42 INFO]: [b1096spike] [b1096] gt=246 tick=246 main=true ev=player.advancement end=done=true
+[23:54:42 INFO]: [Not Secure] [Server] STEP plain player.advancement
+[23:54:42 INFO]: [b1096spike] [b1096] gt=246 tick=247 main=true ev=player.advancement next=done=true
+[23:54:42 INFO]: System chat: The game time is 249 tick(s)
+[23:54:43 INFO]: System chat: The game time is 252 tick(s)
+[23:54:43 INFO]: [b1096spike] [b1096] gt=253 tick=253 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=execute in minecraft:the_nether run tp Pat 0 100 0
+[23:54:43 INFO]: [b1096spike] [b1096] gt=253 tick=253 main=true ev=player.advancement player=Pat advancement=minecraft:nether/root pre=done=true
+[23:54:43 INFO]: [b1096spike] [b1096] gt=253 tick=253 main=true script: saw player.advancement player=Pat advancement=minecraft:nether/root
+[23:54:43 INFO]: [b1096spike] [b1096] gt=253 tick=253 main=true ev=player.advancement player=Pat advancement=minecraft:story/enter_the_nether pre=done=true
+[23:54:43 INFO]: [b1096spike] [b1096] gt=253 tick=253 main=true script: saw player.advancement player=Pat advancement=minecraft:story/enter_the_nether
+[23:54:43 INFO]: System chat: Pat has made the advancement [We Need to Go Deeper]
+[23:54:43 INFO]: [b1096spike] [b1096] gt=253 tick=253 main=true ev=player.changeDimension player=Pat from=minecraft:overworld pre=world=minecraft:the_nether pos=world_nether:0.50,100.00,0.50
+[23:54:43 INFO]: [b1096spike] [b1096] gt=253 tick=253 main=true script: saw player.changeDimension player=Pat from=minecraft:overworld
+[23:54:43 INFO]: System chat: Teleported Pat to 0.500000, 100.000000, 0.500000
+[23:54:43 INFO]: System chat: The game time is 253 tick(s)
+[23:54:43 INFO]: [b1096spike] [b1096] gt=253 tick=253 main=true ev=player.advancement end=done=true
+[23:54:43 INFO]: [b1096spike] [b1096] gt=253 tick=253 main=true ev=player.advancement end=done=true
+[23:54:43 INFO]: [b1096spike] [b1096] gt=253 tick=253 main=true ev=player.changeDimension end=world=minecraft:the_nether pos=world_nether:0.50,100.00,0.50
+[23:54:43 INFO]: [Not Secure] [Server] STEP plain player.changeDimension
+[23:54:43 INFO]: [b1096spike] [b1096] gt=253 tick=254 main=true ev=player.advancement next=done=true
+[23:54:43 INFO]: [b1096spike] [b1096] gt=253 tick=254 main=true ev=player.advancement next=done=true
+[23:54:43 INFO]: [b1096spike] [b1096] gt=253 tick=254 main=true ev=player.changeDimension next=world=minecraft:the_nether pos=world_nether:0.50,100.00,0.50
+[23:54:43 INFO]: [b1096spike] [b1096] gt=254 tick=254 main=true ev=entity.hurt entity=minecraft:player amount=1.0 final=0.0 cause=SUFFOCATION type=minecraft:in_wall by=none pre=health=20.0 cancelled=false
+[23:54:43 INFO]: [b1096spike] [b1096] gt=254 tick=254 main=true script: saw entity.hurt entity=minecraft:player amount=1.0 final=0.0 cause=SUFFOCATION type=minecraft:in_wall by=none
+[23:54:43 INFO]: [b1096spike] [b1096] gt=254 tick=254 main=true ev=entity.hurt end=health=20.0
+[23:54:43 INFO]: [b1096spike] [b1096] gt=254 tick=255 main=true ev=entity.hurt next=health=20.0
+[23:54:43 INFO]: System chat: The game time is 256 tick(s)
+[23:54:43 INFO]: System chat: The game time is 259 tick(s)
+[23:54:43 INFO]: System chat: The game time is 262 tick(s)
+[23:54:43 INFO]: [b1096spike] [b1096] gt=264 tick=264 main=true ev=entity.hurt entity=minecraft:player amount=1.0 final=0.0 cause=SUFFOCATION type=minecraft:in_wall by=none pre=health=20.0 cancelled=false
+[23:54:43 INFO]: [b1096spike] [b1096] gt=264 tick=264 main=true script: saw entity.hurt entity=minecraft:player amount=1.0 final=0.0 cause=SUFFOCATION type=minecraft:in_wall by=none
+[23:54:43 INFO]: System chat: The game time is 264 tick(s)
+[23:54:43 INFO]: [b1096spike] [b1096] gt=264 tick=264 main=true ev=entity.hurt end=health=20.0
+[23:54:43 INFO]: [b1096spike] [b1096] gt=264 tick=265 main=true ev=entity.hurt next=health=20.0
+[23:54:43 INFO]: System chat: The game time is 267 tick(s)
+[23:54:43 INFO]: System chat: The game time is 269 tick(s)
+[23:54:44 INFO]: System chat: The game time is 272 tick(s)
+[23:54:44 INFO]: [b1096spike] [b1096] gt=274 tick=274 main=true ev=entity.hurt entity=minecraft:player amount=1.0 final=0.0 cause=SUFFOCATION type=minecraft:in_wall by=none pre=health=20.0 cancelled=false
+[23:54:44 INFO]: [b1096spike] [b1096] gt=274 tick=274 main=true script: saw entity.hurt entity=minecraft:player amount=1.0 final=0.0 cause=SUFFOCATION type=minecraft:in_wall by=none
+[23:54:44 INFO]: [b1096spike] [b1096] gt=274 tick=274 main=true ev=entity.hurt end=health=20.0
+[23:54:44 INFO]: [b1096spike] [b1096] gt=274 tick=275 main=true ev=entity.hurt next=health=20.0
+[23:54:44 INFO]: System chat: The game time is 275 tick(s)
+[23:54:44 INFO]: [b1096spike] [b1096] gt=276 tick=276 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=execute in minecraft:overworld run tp Pat 0.5 -60 0.5 0 90
+[23:54:44 INFO]: [b1096spike] [b1096] gt=276 tick=276 main=true ev=player.changeDimension player=Pat from=minecraft:the_nether pre=world=minecraft:overworld pos=world:0.50,-60.00,0.50
+[23:54:44 INFO]: [b1096spike] [b1096] gt=276 tick=276 main=true script: saw player.changeDimension player=Pat from=minecraft:the_nether
+[23:54:44 INFO]: System chat: Teleported Pat to 0.500000, -60.000000, 0.500000
+[23:54:44 INFO]: System chat: The game time is 276 tick(s)
+[23:54:44 INFO]: [b1096spike] [b1096] gt=276 tick=276 main=true ev=player.changeDimension end=world=minecraft:overworld pos=world:0.50,-60.00,0.50
+[23:54:44 INFO]: [b1096spike] [b1096] gt=276 tick=277 main=true ev=player.changeDimension next=world=minecraft:overworld pos=world:0.50,-60.00,0.50
+[23:54:44 INFO]: System chat: The game time is 279 tick(s)
+[23:54:44 INFO]: System chat: The game time is 282 tick(s)
+[23:54:44 INFO]: System chat: The game time is 285 tick(s)
+[23:54:44 INFO]: System chat: The game time is 288 tick(s)
+[23:54:45 INFO]: System chat: The game time is 291 tick(s)
+[23:54:45 INFO]: System chat: The game time is 294 tick(s)
+[23:54:45 INFO]: System chat: The game time is 296 tick(s)
+[23:54:45 INFO]: [b1096spike] [b1096] gt=296 tick=296 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=time set 13000
+[23:54:45 INFO]: System chat: Set minecraft:overworld to 13000 tick(s)
+[23:54:45 INFO]: [b1096spike] [b1096] gt=296 tick=296 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=fill 0 -60 3 0 -60 5 minecraft:air
+[23:54:45 INFO]: System chat: No blocks were filled
+[23:54:45 INFO]: [b1096spike] [b1096] gt=296 tick=296 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=item replace entity Pat hotbar.7 with minecraft:red_bed
+[23:54:45 INFO]: System chat: Replaced 1 slot(s) on Pat with [Red Bed]
+[23:54:45 INFO]: [b1096spike] [b1096] gt=296 tick=296 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=tp Pat 0.5 -60 1.5 0 0
+[23:54:45 INFO]: System chat: Teleported Pat to 0.500000, -60.000000, 1.500000
+[23:54:45 INFO]: System chat: The game time is 296 tick(s)
+[23:54:45 INFO]: [Not Secure] [Server] STEP plain player.slept
+[23:54:45 INFO]: System chat: The game time is 299 tick(s)
+[23:54:45 INFO]: System chat: The game time is 302 tick(s)
+[23:54:45 INFO]: [b1096spike] [b1096] gt=303 tick=303 main=true ev=block.interact player=Pat block=minecraft:grass_block hand=HAND item=minecraft:red_bed pre=state=minecraft:grass_block[snowy=false]
+[23:54:45 INFO]: [b1096spike] [b1096] gt=303 tick=303 main=true script: saw block.interact player=Pat block=minecraft:grass_block hand=HAND item=minecraft:red_bed
+[23:54:45 INFO]: [b1096spike] [b1096] gt=303 tick=303 main=true ev=item.use player=Pat action=RIGHT_CLICK_BLOCK item=minecraft:red_bed hand=HAND pre=red_bedx1
+[23:54:45 INFO]: [b1096spike] [b1096] gt=303 tick=303 main=true script: saw item.use player=Pat action=RIGHT_CLICK_BLOCK item=minecraft:red_bed hand=HAND
+[23:54:45 INFO]: [b1096spike] [b1096] gt=303 tick=303 main=true ev=block.place player=Pat block=minecraft:red_bed item=minecraft:red_bed against=minecraft:grass_block pre=at=minecraft:red_bed red_bedx1 cancelled=false
+[23:54:45 INFO]: [b1096spike] [b1096] gt=303 tick=303 main=true script: saw block.place player=Pat block=minecraft:red_bed item=minecraft:red_bed against=minecraft:grass_block
+[23:54:45 INFO]: [b1096spike] [b1096] gt=303 tick=304 main=true ev=block.interact next=state=minecraft:grass_block[snowy=false]
+[23:54:45 INFO]: [b1096spike] [b1096] gt=303 tick=304 main=true ev=item.use next=red_bedx0
+[23:54:45 INFO]: [b1096spike] [b1096] gt=303 tick=304 main=true ev=block.place next=at=minecraft:red_bed airx0
+[23:54:45 INFO]: [b1096spike] [b1096] gt=304 tick=304 main=true ev=block.interact end=state=minecraft:grass_block[snowy=false]
+[23:54:45 INFO]: [b1096spike] [b1096] gt=304 tick=304 main=true ev=item.use end=red_bedx0
+[23:54:45 INFO]: [b1096spike] [b1096] gt=304 tick=304 main=true ev=block.place end=at=minecraft:red_bed airx0
+[23:54:45 INFO]: System chat: The game time is 305 tick(s)
+[23:54:45 INFO]: System chat: The game time is 307 tick(s)
+[23:54:45 INFO]: System chat: The game time is 310 tick(s)
+[23:54:46 INFO]: [b1096spike] [b1096] gt=310 tick=310 main=true ev=block.interact player=Pat block=minecraft:red_bed hand=HAND item=minecraft:oak_planks pre=state=minecraft:red_bed[facing=south,occupied=false,part=foot]
+[23:54:46 INFO]: [b1096spike] [b1096] gt=310 tick=310 main=true script: saw block.interact player=Pat block=minecraft:red_bed hand=HAND item=minecraft:oak_planks
+[23:54:46 INFO]: [b1096spike] [b1096] gt=310 tick=310 main=true ev=item.use player=Pat action=RIGHT_CLICK_BLOCK item=minecraft:oak_planks hand=HAND pre=oak_planksx8
+[23:54:46 INFO]: [b1096spike] [b1096] gt=310 tick=310 main=true script: saw item.use player=Pat action=RIGHT_CLICK_BLOCK item=minecraft:oak_planks hand=HAND
+[23:54:46 INFO]: [b1096spike] [b1096] gt=310 tick=310 main=true ev=player.slept(PlayerBedEnterEvent) player=Pat result=OK bed=world:0.00,-60.00,4.00 pre=sleeping=false cancelled=false
+[23:54:46 INFO]: [b1096spike] [b1096] gt=310 tick=310 main=true script: saw player.slept player=Pat result=OK bed=world:0.00,-60.00,4.00
+[23:54:46 INFO]: [b1096spike] [b1096] gt=310 tick=310 main=true ev=player.advancement player=Pat advancement=minecraft:adventure/sleep_in_bed pre=done=true
+[23:54:46 INFO]: [b1096spike] [b1096] gt=310 tick=310 main=true script: saw player.advancement player=Pat advancement=minecraft:adventure/sleep_in_bed
+[23:54:46 INFO]: System chat: Pat has made the advancement [Sweet Dreams]
+[23:54:46 INFO]: [b1096spike] [b1096] gt=310 tick=311 main=true ev=block.interact next=state=minecraft:red_bed[facing=south,occupied=true,part=foot]
+[23:54:46 INFO]: [b1096spike] [b1096] gt=310 tick=311 main=true ev=item.use next=oak_planksx8
+[23:54:46 INFO]: [b1096spike] [b1096] gt=310 tick=311 main=true ev=player.slept(PlayerBedEnterEvent) next=sleeping=true
+[23:54:46 INFO]: [b1096spike] [b1096] gt=310 tick=311 main=true ev=player.advancement next=done=true
+[23:54:46 INFO]: [b1096spike] [b1096] gt=311 tick=311 main=true ev=block.interact end=state=minecraft:red_bed[facing=south,occupied=true,part=foot]
+[23:54:46 INFO]: [b1096spike] [b1096] gt=311 tick=311 main=true ev=item.use end=oak_planksx8
+[23:54:46 INFO]: [b1096spike] [b1096] gt=311 tick=311 main=true ev=player.slept(PlayerBedEnterEvent) end=sleeping=true
+[23:54:46 INFO]: [b1096spike] [b1096] gt=311 tick=311 main=true ev=player.advancement end=done=true
+[23:54:46 INFO]: System chat: The game time is 312 tick(s)
+[23:54:46 INFO]: System chat: The game time is 315 tick(s)
+[23:54:46 INFO]: System chat: The game time is 318 tick(s)
+[23:54:46 INFO]: System chat: The game time is 321 tick(s)
+[23:54:46 INFO]: System chat: The game time is 324 tick(s)
+[23:54:46 INFO]: System chat: The game time is 327 tick(s)
+[23:54:46 INFO]: System chat: The game time is 330 tick(s)
+[23:54:47 INFO]: System chat: The game time is 333 tick(s)
+[23:54:47 INFO]: System chat: The game time is 336 tick(s)
+[23:54:47 INFO]: System chat: The game time is 339 tick(s)
+[23:54:47 INFO]: System chat: The game time is 341 tick(s)
+[23:54:47 INFO]: System chat: The game time is 344 tick(s)
+[23:54:47 INFO]: System chat: The game time is 347 tick(s)
+[23:54:47 INFO]: System chat: The game time is 350 tick(s)
+[23:54:48 INFO]: System chat: The game time is 353 tick(s)
+[23:54:48 INFO]: System chat: The game time is 356 tick(s)
+[23:54:48 INFO]: System chat: The game time is 358 tick(s)
+[23:54:48 INFO]: System chat: The game time is 361 tick(s)
+[23:54:48 INFO]: System chat: The game time is 364 tick(s)
+[23:54:48 INFO]: System chat: The game time is 367 tick(s)
+[23:54:48 INFO]: System chat: The game time is 370 tick(s)
+[23:54:49 INFO]: System chat: The game time is 373 tick(s)
+[23:54:49 INFO]: System chat: The game time is 376 tick(s)
+[23:54:49 INFO]: System chat: The game time is 378 tick(s)
+[23:54:49 INFO]: System chat: The game time is 381 tick(s)
+[23:54:49 INFO]: System chat: The game time is 384 tick(s)
+[23:54:49 INFO]: System chat: The game time is 387 tick(s)
+[23:54:49 INFO]: System chat: The game time is 390 tick(s)
+[23:54:50 INFO]: System chat: The game time is 392 tick(s)
+[23:54:50 INFO]: System chat: The game time is 395 tick(s)
+[23:54:50 INFO]: System chat: The game time is 398 tick(s)
+[23:54:50 INFO]: System chat: The game time is 400 tick(s)
+[23:54:50 INFO]: System chat: The game time is 403 tick(s)
+[23:54:50 INFO]: System chat: The game time is 406 tick(s)
+[23:54:50 INFO]: System chat: The game time is 409 tick(s)
+[23:54:50 INFO]: [b1096spike] [b1096] gt=410 tick=410 main=true ev=player.deepSleep player=Pat sleeping=true
+[23:54:51 INFO]: [b1096spike] [b1096] gt=410 tick=411 main=true ev=player.woke player=Pat bed=world:0.00,-60.00,4.00 pre=sleeping=true daytime=0
+[23:54:51 INFO]: [b1096spike] [b1096] gt=410 tick=411 main=true script: saw player.woke player=Pat bed=world:0.00,-60.00,4.00
+[23:54:51 INFO]: System chat: The game time is 411 tick(s)
+[23:54:51 INFO]: [b1096spike] [b1096] gt=411 tick=411 main=true ev=player.woke end=sleeping=false daytime=0
+[23:54:51 INFO]: [b1096spike] [b1096] gt=411 tick=412 main=true ev=player.woke next=sleeping=false daytime=0
+[23:54:51 INFO]: System chat: The game time is 413 tick(s)
+[23:54:51 INFO]: System chat: The game time is 416 tick(s)
+[23:54:51 INFO]: System chat: The game time is 419 tick(s)
+[23:54:51 INFO]: System chat: The game time is 422 tick(s)
+[23:54:51 INFO]: System chat: The game time is 424 tick(s)
+[23:54:51 INFO]: System chat: The game time is 427 tick(s)
+[23:54:51 INFO]: System chat: The game time is 430 tick(s)
+[23:54:52 INFO]: System chat: The game time is 433 tick(s)
+[23:54:52 INFO]: System chat: The game time is 436 tick(s)
+[23:54:52 INFO]: System chat: The game time is 439 tick(s)
+[23:54:52 INFO]: System chat: The game time is 442 tick(s)
+[23:54:52 INFO]: [b1096spike] [b1096] gt=443 tick=443 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=kill Pat
+[23:54:52 INFO]: [b1096spike] [b1096] gt=443 tick=443 main=true ev=entity.hurt entity=minecraft:player amount=3.4028234663852886E38 final=3.4028234663852886E38 cause=KILL type=minecraft:generic_kill by=none pre=health=20.0 cancelled=false
+[23:54:52 INFO]: [b1096spike] [b1096] gt=443 tick=443 main=true script: saw entity.hurt entity=minecraft:player amount=3.4028234663852886E38 final=3.4028234663852886E38 cause=KILL type=minecraft:generic_kill by=none
+[23:54:52 INFO]: [b1096spike] [b1096] gt=443 tick=443 main=true ev=entity.death entity=minecraft:player player=true killer=none cause=minecraft:generic_kill causing=none direct=none pre=dead=true valid=false health=0.0
+[23:54:52 INFO]: [b1096spike] [b1096] gt=443 tick=443 main=true script: saw entity.death entity=minecraft:player player=true killer=none cause=minecraft:generic_kill causing=none direct=none
+[23:54:52 INFO]: System chat: Pat was killed
+[23:54:52 INFO]: System chat: Killed Pat
+[23:54:52 INFO]: System chat: The game time is 443 tick(s)
+[23:54:52 INFO]: [b1096spike] [b1096] gt=443 tick=443 main=true ev=entity.hurt end=health=0.0
+[23:54:52 INFO]: [b1096spike] [b1096] gt=443 tick=443 main=true ev=entity.death end=dead=true valid=false health=0.0
+[23:54:52 INFO]: [Not Secure] [Server] STEP plain entity.death(player) and player.respawn
+[23:54:52 INFO]: [b1096spike] [b1096] gt=443 tick=444 main=true ev=entity.hurt next=health=0.0
+[23:54:52 INFO]: [b1096spike] [b1096] gt=443 tick=444 main=true ev=entity.death next=dead=true valid=false health=0.0
+[23:54:52 INFO]: System chat: The game time is 446 tick(s)
+[23:54:52 INFO]: System chat: The game time is 449 tick(s)
+[23:54:52 INFO]: [b1096spike] [b1096] gt=449 tick=449 main=true ev=player.respawn(PlayerRespawnEvent) player=Pat dead=true pos=world:-0.50,-60.00,4.50 respawnAt=world:-0.50,-60.00,4.50
+[23:54:52 INFO]: [b1096spike] [b1096] gt=449 tick=449 main=true ev=player.respawn player=Pat pre=dead=false health=20.0 pos=world:-0.50,-60.00,4.50
+[23:54:52 INFO]: [b1096spike] [b1096] gt=449 tick=449 main=true script: saw player.respawn player=Pat
+[23:54:52 INFO]: [b1096spike] [b1096] gt=449 tick=450 main=true ev=player.respawn next=dead=false health=20.0 pos=world:-0.50,-60.00,4.50
+[23:54:52 INFO]: System chat: The game time is 450 tick(s)
+[23:54:52 INFO]: [b1096spike] [b1096] gt=450 tick=450 main=true ev=player.respawn end=dead=false health=20.0 pos=world:-0.50,-60.00,4.50
+[23:54:53 INFO]: System chat: The game time is 452 tick(s)
+[23:54:53 INFO]: System chat: The game time is 455 tick(s)
+[23:54:53 INFO]: System chat: The game time is 458 tick(s)
+[23:54:53 INFO]: System chat: The game time is 461 tick(s)
+[23:54:53 INFO]: [b1096spike] [b1096] gt=461 tick=461 main=false ev=player.chat mode=none thread=Async Chat Thread - #1 player=Pat message=hello plain cancelled=false waitedMicros=23
+[23:54:53 INFO]: [Not Secure] <Pat> hello plain
+[23:54:53 INFO]: System chat: The game time is 462 tick(s)
+[23:54:53 INFO]: [Not Secure] [Server] STEP plain player.chat
+[23:54:53 INFO]: System chat: The game time is 464 tick(s)
+[23:54:53 INFO]: System chat: The game time is 467 tick(s)
+[23:54:53 INFO]: System chat: The game time is 470 tick(s)
+[23:54:54 INFO]: System chat: The game time is 473 tick(s)
+[23:54:54 INFO]: [b1096spike] [b1096] gt=474 tick=474 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=gamemode creative Pat
+[23:54:54 INFO]: System chat: Set Pat's game mode to Creative Mode
+[23:54:54 INFO]: [b1096spike] [b1096] gt=474 tick=474 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=tp Pat 0.5 -60 0.5 0 90
+[23:54:54 INFO]: System chat: Teleported Pat to 0.500000, -60.000000, 0.500000
+[23:54:54 INFO]: System chat: The game time is 474 tick(s)
+[23:54:54 INFO]: [Not Secure] [Server] STEP plain done
+[23:54:54 INFO]: System chat: The game time is 476 tick(s)
+[23:54:54 INFO]: System chat: The game time is 479 tick(s)
+[23:54:54 INFO]: [b1096spike] [b1096] gt=480 tick=480 main=true control cancel block.break on -> cancel=[block.break]
+[23:54:54 INFO]: [b1096spike] [b1096] gt=480 tick=480 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=setblock 2 -61 0 minecraft:stone
+[23:54:54 INFO]: System chat: Changed the block at 2, -61, 0
+[23:54:54 INFO]: System chat: The game time is 480 tick(s)
+[23:54:54 INFO]: [Not Secure] [Server] STEP cancelled block.break
+[23:54:54 INFO]: System chat: The game time is 483 tick(s)
+[23:54:54 INFO]: [b1096spike] [b1096] gt=483 tick=483 main=true ev=block.break player=Pat block=minecraft:stone drops=true xp=0 pre=at=minecraft:stone cancelled=true
+[23:54:54 INFO]: [b1096spike] [b1096] gt=483 tick=483 main=true script: saw block.break player=Pat block=minecraft:stone drops=true xp=0
+[23:54:54 INFO]: [b1096spike] [b1096] gt=483 tick=484 main=true ev=block.break next=at=minecraft:stone
+[23:54:54 INFO]: System chat: The game time is 484 tick(s)
+[23:54:54 INFO]: [b1096spike] [b1096] gt=484 tick=484 main=true ev=block.break end=at=minecraft:stone
+[23:54:54 INFO]: System chat: The game time is 486 tick(s)
+[23:54:54 INFO]: System chat: The game time is 489 tick(s)
+[23:54:55 INFO]: System chat: The game time is 492 tick(s)
+[23:54:55 INFO]: [b1096spike] [b1096] gt=492 tick=492 main=true control cancel block.break off -> cancel=[]
+[23:54:55 INFO]: [b1096spike] [b1096] gt=492 tick=492 main=true control cancel block.place on -> cancel=[block.place]
+[23:54:55 INFO]: [b1096spike] [b1096] gt=492 tick=492 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=setblock 1 -60 0 minecraft:air
+[23:54:55 INFO]: System chat: Changed the block at 1, -60, 0
+[23:54:55 INFO]: [b1096spike] [b1096] gt=492 tick=492 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=item replace entity Pat hotbar.0 with minecraft:stone 8
+[23:54:55 INFO]: System chat: Replaced 1 slot(s) on Pat with [Stone]
+[23:54:55 INFO]: [b1096spike] [b1096] gt=492 tick=492 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=gamemode survival Pat
+[23:54:55 INFO]: System chat: Set Pat's game mode to Survival Mode
+[23:54:55 INFO]: System chat: The game time is 492 tick(s)
+[23:54:55 INFO]: [Not Secure] [Server] STEP cancelled block.place
+[23:54:55 INFO]: System chat: The game time is 495 tick(s)
+[23:54:55 INFO]: [b1096spike] [b1096] gt=495 tick=495 main=true ev=block.interact player=Pat block=minecraft:grass_block hand=HAND item=minecraft:stone pre=state=minecraft:grass_block[snowy=false]
+[23:54:55 INFO]: [b1096spike] [b1096] gt=495 tick=495 main=true script: saw block.interact player=Pat block=minecraft:grass_block hand=HAND item=minecraft:stone
+[23:54:55 INFO]: [b1096spike] [b1096] gt=495 tick=495 main=true ev=item.use player=Pat action=RIGHT_CLICK_BLOCK item=minecraft:stone hand=HAND pre=stonex8
+[23:54:55 INFO]: [b1096spike] [b1096] gt=495 tick=495 main=true script: saw item.use player=Pat action=RIGHT_CLICK_BLOCK item=minecraft:stone hand=HAND
+[23:54:55 INFO]: [b1096spike] [b1096] gt=495 tick=495 main=true ev=block.place player=Pat block=minecraft:stone item=minecraft:stone against=minecraft:grass_block pre=at=minecraft:stone stonex8 cancelled=true
+[23:54:55 INFO]: [b1096spike] [b1096] gt=495 tick=495 main=true script: saw block.place player=Pat block=minecraft:stone item=minecraft:stone against=minecraft:grass_block
+[23:54:55 INFO]: [b1096spike] [b1096] gt=495 tick=496 main=true ev=block.interact next=state=minecraft:grass_block[snowy=false]
+[23:54:55 INFO]: [b1096spike] [b1096] gt=495 tick=496 main=true ev=item.use next=stonex8
+[23:54:55 INFO]: [b1096spike] [b1096] gt=495 tick=496 main=true ev=block.place next=at=minecraft:air stonex8
+[23:54:55 INFO]: [b1096spike] [b1096] gt=496 tick=496 main=true ev=block.interact end=state=minecraft:grass_block[snowy=false]
+[23:54:55 INFO]: [b1096spike] [b1096] gt=496 tick=496 main=true ev=item.use end=stonex8
+[23:54:55 INFO]: [b1096spike] [b1096] gt=496 tick=496 main=true ev=block.place end=at=minecraft:air stonex8
+[23:54:55 INFO]: System chat: The game time is 497 tick(s)
+[23:54:55 INFO]: System chat: The game time is 500 tick(s)
+[23:54:55 INFO]: System chat: The game time is 502 tick(s)
+[23:54:55 INFO]: System chat: The game time is 505 tick(s)
+[23:54:55 INFO]: [b1096spike] [b1096] gt=506 tick=506 main=true control cancel block.place off -> cancel=[]
+[23:54:55 INFO]: [b1096spike] [b1096] gt=506 tick=506 main=true control cancel block.interact on -> cancel=[block.interact]
+[23:54:55 INFO]: [b1096spike] [b1096] gt=506 tick=506 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=setblock 3 -60 0 minecraft:lever[face=floor]
+[23:54:55 INFO]: System chat: Changed the block at 3, -60, 0
+[23:54:55 INFO]: [b1096spike] [b1096] gt=506 tick=506 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=item replace entity Pat hotbar.1 with minecraft:air
+[23:54:55 INFO]: System chat: Replaced 1 slot(s) on Pat with [Air]
+[23:54:55 INFO]: System chat: The game time is 506 tick(s)
+[23:54:55 INFO]: [Not Secure] [Server] STEP cancelled block.interact
+[23:54:55 INFO]: System chat: The game time is 509 tick(s)
+[23:54:55 INFO]: [b1096spike] [b1096] gt=509 tick=509 main=true ev=block.interact player=Pat block=minecraft:lever hand=HAND item=none pre=state=minecraft:lever[face=floor,facing=north,powered=false]
+[23:54:55 INFO]: [b1096spike] [b1096] gt=509 tick=509 main=true script: saw block.interact player=Pat block=minecraft:lever hand=HAND item=none
+[23:54:55 INFO]: [b1096spike] [b1096] gt=509 tick=510 main=true ev=block.interact next=state=minecraft:lever[face=floor,facing=north,powered=false]
+[23:54:55 INFO]: [b1096spike] [b1096] gt=510 tick=510 main=true ev=block.interact end=state=minecraft:lever[face=floor,facing=north,powered=false]
+[23:54:56 INFO]: System chat: The game time is 511 tick(s)
+[23:54:56 INFO]: System chat: The game time is 514 tick(s)
+[23:54:56 INFO]: System chat: The game time is 517 tick(s)
+[23:54:56 INFO]: [b1096spike] [b1096] gt=518 tick=518 main=true control cancel block.interact off -> cancel=[]
+[23:54:56 INFO]: [b1096spike] [b1096] gt=518 tick=518 main=true control cancel item.use on -> cancel=[item.use]
+[23:54:56 INFO]: [b1096spike] [b1096] gt=518 tick=518 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=item replace entity Pat hotbar.2 with minecraft:snowball 4
+[23:54:56 INFO]: System chat: Replaced 1 slot(s) on Pat with [Snowball]
+[23:54:56 INFO]: System chat: The game time is 518 tick(s)
+[23:54:56 INFO]: [Not Secure] [Server] STEP cancelled item.use
+[23:54:56 INFO]: System chat: The game time is 521 tick(s)
+[23:54:56 INFO]: [b1096spike] [b1096] gt=521 tick=521 main=true ev=block.interact player=Pat block=minecraft:grass_block hand=HAND item=minecraft:snowball pre=state=minecraft:grass_block[snowy=false]
+[23:54:56 INFO]: [b1096spike] [b1096] gt=521 tick=521 main=true script: saw block.interact player=Pat block=minecraft:grass_block hand=HAND item=minecraft:snowball
+[23:54:56 INFO]: [b1096spike] [b1096] gt=521 tick=521 main=true ev=item.use player=Pat action=RIGHT_CLICK_BLOCK item=minecraft:snowball hand=HAND pre=snowballx4
+[23:54:56 INFO]: [b1096spike] [b1096] gt=521 tick=521 main=true script: saw item.use player=Pat action=RIGHT_CLICK_BLOCK item=minecraft:snowball hand=HAND
+[23:54:56 INFO]: [b1096spike] [b1096] gt=521 tick=522 main=true ev=block.interact next=state=minecraft:grass_block[snowy=false]
+[23:54:56 INFO]: [b1096spike] [b1096] gt=521 tick=522 main=true ev=item.use next=snowballx4
+[23:54:56 INFO]: System chat: The game time is 522 tick(s)
+[23:54:56 INFO]: [b1096spike] [b1096] gt=522 tick=522 main=true ev=block.interact end=state=minecraft:grass_block[snowy=false]
+[23:54:56 INFO]: [b1096spike] [b1096] gt=522 tick=522 main=true ev=item.use end=snowballx4
+[23:54:56 INFO]: System chat: The game time is 524 tick(s)
+[23:54:56 INFO]: System chat: The game time is 527 tick(s)
+[23:54:56 INFO]: System chat: The game time is 529 tick(s)
+[23:54:56 INFO]: [b1096spike] [b1096] gt=530 tick=530 main=true control cancel item.use off -> cancel=[]
+[23:54:56 INFO]: [b1096spike] [b1096] gt=530 tick=530 main=true control cancel entity.interact on -> cancel=[entity.interact]
+[23:54:56 INFO]: [b1096spike] [b1096] gt=530 tick=530 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=kill 00000001-0000-0002-0000-000300000004
+[23:54:56 INFO]: System chat: No entity was found
+[23:54:56 INFO]: [b1096spike] [b1096] gt=530 tick=530 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=summon minecraft:cow 2 -60 2 {UUID:[I;1,2,3,4],NoAI:1b}
+[23:54:56 INFO]: System chat: Summoned new Cow
+[23:54:56 INFO]: [b1096spike] [b1096] gt=530 tick=530 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=item replace entity Pat hotbar.3 with minecraft:bucket
+[23:54:56 INFO]: System chat: Replaced 1 slot(s) on Pat with [Bucket]
+[23:54:56 INFO]: System chat: The game time is 530 tick(s)
+[23:54:56 INFO]: [Not Secure] [Server] STEP cancelled entity.interact
+[23:54:57 INFO]: System chat: The game time is 533 tick(s)
+[23:54:57 INFO]: System chat: The game time is 536 tick(s)
+[23:54:57 INFO]: [b1096spike] [b1096] gt=536 tick=536 main=true ev=entity.interact player=Pat entity=minecraft:cow hand=HAND pre=valid=true bucketx1 milk_bucketx0 cancelled=true
+[23:54:57 INFO]: [b1096spike] [b1096] gt=536 tick=536 main=true script: saw entity.interact player=Pat entity=minecraft:cow hand=HAND
+[23:54:57 INFO]: [b1096spike] [b1096] gt=536 tick=537 main=true ev=entity.interact next=valid=true bucketx1 milk_bucketx0
+[23:54:57 INFO]: System chat: The game time is 537 tick(s)
+[23:54:57 INFO]: [b1096spike] [b1096] gt=537 tick=537 main=true ev=entity.interact end=valid=true bucketx1 milk_bucketx0
+[23:54:57 INFO]: System chat: The game time is 540 tick(s)
+[23:54:57 INFO]: System chat: The game time is 542 tick(s)
+[23:54:57 INFO]: System chat: The game time is 545 tick(s)
+[23:54:57 INFO]: [b1096spike] [b1096] gt=545 tick=545 main=true ev=entity.hurt entity=minecraft:cow amount=0.20800000429153442 final=0.20800000429153442 cause=ENTITY_ATTACK type=minecraft:player_attack by=Pat pre=health=10.0 cancelled=false
+[23:54:57 INFO]: [b1096spike] [b1096] gt=545 tick=545 main=true script: saw entity.hurt entity=minecraft:cow amount=0.20800000429153442 final=0.20800000429153442 cause=ENTITY_ATTACK type=minecraft:player_attack by=Pat
+[23:54:57 INFO]: [b1096spike] [b1096] gt=545 tick=546 main=true ev=entity.hurt next=health=9.791999816894531
+[23:54:57 INFO]: [b1096spike] [b1096] gt=546 tick=546 main=true control cancel entity.interact off -> cancel=[]
+[23:54:57 INFO]: [b1096spike] [b1096] gt=546 tick=546 main=true control cancel entity.hurt on -> cancel=[entity.hurt]
+[23:54:57 INFO]: System chat: The game time is 546 tick(s)
+[23:54:57 INFO]: [b1096spike] [b1096] gt=546 tick=546 main=true ev=entity.hurt end=health=9.791999816894531
+[23:54:57 INFO]: [Not Secure] [Server] STEP cancelled entity.hurt
+[23:54:57 INFO]: System chat: The game time is 549 tick(s)
+[23:54:58 INFO]: System chat: The game time is 552 tick(s)
+[23:54:58 INFO]: [b1096spike] [b1096] gt=553 tick=553 main=true control cancel entity.hurt off -> cancel=[]
+[23:54:58 INFO]: [b1096spike] [b1096] gt=553 tick=553 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=damage 00000001-0000-0002-0000-000300000004 100 minecraft:player_attack by Pat
+[23:54:58 INFO]: [b1096spike] [b1096] gt=553 tick=553 main=true ev=entity.hurt entity=minecraft:cow amount=100.0 final=99.79199999570847 cause=ENTITY_ATTACK type=minecraft:player_attack by=Pat pre=health=9.791999816894531 cancelled=false
+[23:54:58 INFO]: [b1096spike] [b1096] gt=553 tick=553 main=true script: saw entity.hurt entity=minecraft:cow amount=100.0 final=99.79199999570847 cause=ENTITY_ATTACK type=minecraft:player_attack by=Pat
+[23:54:58 INFO]: [b1096spike] [b1096] gt=553 tick=553 main=true ev=entity.death entity=minecraft:cow player=false killer=Pat cause=minecraft:player_attack causing=Pat direct=minecraft:player pre=dead=true valid=false health=0.0
+[23:54:58 INFO]: [b1096spike] [b1096] gt=553 tick=553 main=true script: saw entity.death entity=minecraft:cow player=false killer=Pat cause=minecraft:player_attack causing=Pat direct=minecraft:player
+[23:54:58 INFO]: System chat: Applied 100.0 damage to Cow
+[23:54:58 INFO]: System chat: The game time is 553 tick(s)
+[23:54:58 INFO]: [b1096spike] [b1096] gt=553 tick=553 main=true ev=entity.hurt end=health=0.0
+[23:54:58 INFO]: [b1096spike] [b1096] gt=553 tick=553 main=true ev=entity.death end=dead=true valid=false health=0.0
+[23:54:58 INFO]: [Not Secure] [Server] STEP cancelled entity.death(mob)
+[23:54:58 INFO]: [b1096spike] [b1096] gt=553 tick=554 main=true ev=entity.hurt next=health=0.0
+[23:54:58 INFO]: [b1096spike] [b1096] gt=553 tick=554 main=true ev=entity.death next=dead=true valid=false health=0.0
+[23:54:58 INFO]: System chat: The game time is 556 tick(s)
+[23:54:58 INFO]: System chat: The game time is 559 tick(s)
+[23:54:58 INFO]: [b1096spike] [b1096] gt=560 tick=560 main=true control cancel item.picked_up on -> cancel=[item.picked_up]
+[23:54:58 INFO]: [b1096spike] [b1096] gt=560 tick=560 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=execute at Pat run summon minecraft:item ~ ~ ~ {Item:{id:"minecraft:diamond",count:3},PickupDelay:0}
+[23:54:58 INFO]: System chat: Summoned new Diamond
+[23:54:58 INFO]: System chat: The game time is 560 tick(s)
+[23:54:58 INFO]: [Not Secure] [Server] STEP cancelled item.picked_up
+[23:54:58 INFO]: [b1096spike] [b1096] gt=561 tick=561 main=true ev=item.picked_up player=Pat item=minecraft:diamondx3 remaining=0 pre=diamondx0 itemEntityValid=true cancelled=true
+[23:54:58 INFO]: [b1096spike] [b1096] gt=561 tick=561 main=true script: saw item.picked_up player=Pat item=minecraft:diamondx3 remaining=0
+[23:54:58 INFO]: [b1096spike] [b1096] gt=561 tick=561 main=true ev=item.picked_up end=diamondx0 itemEntityValid=true
+[23:54:58 INFO]: [b1096spike] [b1096] gt=561 tick=562 main=true ev=item.picked_up next=diamondx0 itemEntityValid=true
+[23:54:58 INFO]: [b1096spike] [b1096] gt=562 tick=562 main=true ev=item.picked_up player=Pat item=minecraft:diamondx3 remaining=0 pre=diamondx0 itemEntityValid=true cancelled=true
+[23:54:58 INFO]: [b1096spike] [b1096] gt=562 tick=562 main=true script: saw item.picked_up player=Pat item=minecraft:diamondx3 remaining=0
+[23:54:58 INFO]: [b1096spike] [b1096] gt=562 tick=562 main=true ev=item.picked_up end=diamondx0 itemEntityValid=true
+[23:54:58 INFO]: [b1096spike] [b1096] gt=562 tick=563 main=true ev=item.picked_up next=diamondx0 itemEntityValid=true
+[23:54:58 INFO]: [b1096spike] [b1096] gt=563 tick=563 main=true ev=item.picked_up player=Pat item=minecraft:diamondx3 remaining=0 pre=diamondx0 itemEntityValid=true cancelled=true
+[23:54:58 INFO]: [b1096spike] [b1096] gt=563 tick=563 main=true script: saw item.picked_up player=Pat item=minecraft:diamondx3 remaining=0
+[23:54:58 INFO]: System chat: The game time is 563 tick(s)
+[23:54:58 INFO]: [b1096spike] [b1096] gt=563 tick=563 main=true ev=item.picked_up end=diamondx0 itemEntityValid=true
+[23:54:58 INFO]: [b1096spike] [b1096] gt=563 tick=564 main=true ev=item.picked_up next=diamondx0 itemEntityValid=true
+[23:54:58 INFO]: [b1096spike] [b1096] gt=564 tick=564 main=true ev=item.picked_up player=Pat item=minecraft:diamondx3 remaining=0 pre=diamondx0 itemEntityValid=true cancelled=true
+[23:54:58 INFO]: [b1096spike] [b1096] gt=564 tick=564 main=true script: saw item.picked_up player=Pat item=minecraft:diamondx3 remaining=0
+[23:54:58 INFO]: [b1096spike] [b1096] gt=564 tick=564 main=true ev=item.picked_up end=diamondx0 itemEntityValid=true
+[23:54:58 INFO]: [b1096spike] [b1096] gt=564 tick=565 main=true ev=item.picked_up next=diamondx0 itemEntityValid=true
+[23:54:58 INFO]: [b1096spike] [b1096] gt=565 tick=565 main=true ev=item.picked_up player=Pat item=minecraft:diamondx3 remaining=0 pre=diamondx0 itemEntityValid=true cancelled=true
+[23:54:58 INFO]: [b1096spike] [b1096] gt=565 tick=565 main=true script: saw item.picked_up player=Pat item=minecraft:diamondx3 remaining=0
+[23:54:58 INFO]: System chat: The game time is 565 tick(s)
+[23:54:58 INFO]: [b1096spike] [b1096] gt=565 tick=565 main=true ev=item.picked_up end=diamondx0 itemEntityValid=true
+[23:54:58 INFO]: [b1096spike] [b1096] gt=565 tick=566 main=true ev=item.picked_up next=diamondx0 itemEntityValid=true
+[23:54:58 INFO]: [b1096spike] [b1096] gt=566 tick=566 main=true ev=item.picked_up player=Pat item=minecraft:diamondx3 remaining=0 pre=diamondx0 itemEntityValid=true cancelled=true
+[23:54:58 INFO]: [b1096spike] [b1096] gt=566 tick=566 main=true script: saw item.picked_up player=Pat item=minecraft:diamondx3 remaining=0
+[23:54:58 INFO]: [b1096spike] [b1096] gt=566 tick=566 main=true control cancel item.picked_up off -> cancel=[]
+[23:54:58 INFO]: [b1096spike] [b1096] gt=566 tick=566 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=kill @e[type=minecraft:item]
+[23:54:58 INFO]: System chat: Killed 15 entities
+[23:54:58 INFO]: [b1096spike] [b1096] gt=566 tick=566 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=kill @e[type=minecraft:snowball]
+[23:54:58 INFO]: System chat: No entity was found
+[23:54:58 INFO]: [b1096spike] [b1096] gt=566 tick=566 main=true control cancel player.ate on -> cancel=[player.ate]
+[23:54:58 INFO]: [b1096spike] [b1096] gt=566 tick=566 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=item replace entity Pat hotbar.5 with minecraft:golden_apple 3
+[23:54:58 INFO]: System chat: Replaced 1 slot(s) on Pat with [Golden Apple]
+[23:54:58 INFO]: System chat: The game time is 566 tick(s)
+[23:54:58 INFO]: [b1096spike] [b1096] gt=566 tick=566 main=true ev=item.picked_up end=diamondx0 itemEntityValid=false
+[23:54:58 INFO]: [Not Secure] [Server] STEP cancelled player.ate
+[23:54:58 INFO]: [b1096spike] [b1096] gt=566 tick=567 main=true ev=item.picked_up next=diamondx0 itemEntityValid=false
+[23:54:58 INFO]: System chat: The game time is 569 tick(s)
+[23:54:58 INFO]: [b1096spike] [b1096] gt=569 tick=569 main=true ev=block.interact player=Pat block=minecraft:grass_block hand=HAND item=minecraft:golden_apple pre=state=minecraft:grass_block[snowy=false]
+[23:54:58 INFO]: [b1096spike] [b1096] gt=569 tick=569 main=true script: saw block.interact player=Pat block=minecraft:grass_block hand=HAND item=minecraft:golden_apple
+[23:54:58 INFO]: [b1096spike] [b1096] gt=569 tick=569 main=true ev=item.use player=Pat action=RIGHT_CLICK_BLOCK item=minecraft:golden_apple hand=HAND pre=golden_applex3
+[23:54:58 INFO]: [b1096spike] [b1096] gt=569 tick=569 main=true script: saw item.use player=Pat action=RIGHT_CLICK_BLOCK item=minecraft:golden_apple hand=HAND
+[23:54:58 INFO]: [b1096spike] [b1096] gt=569 tick=570 main=true ev=block.interact next=state=minecraft:grass_block[snowy=false]
+[23:54:58 INFO]: [b1096spike] [b1096] gt=569 tick=570 main=true ev=item.use next=golden_applex3
+[23:54:58 INFO]: System chat: The game time is 570 tick(s)
+[23:54:58 INFO]: [b1096spike] [b1096] gt=570 tick=570 main=true ev=block.interact end=state=minecraft:grass_block[snowy=false]
+[23:54:58 INFO]: [b1096spike] [b1096] gt=570 tick=570 main=true ev=item.use end=golden_applex3
+[23:54:59 INFO]: System chat: The game time is 573 tick(s)
+[23:54:59 INFO]: System chat: The game time is 576 tick(s)
+[23:54:59 INFO]: System chat: The game time is 579 tick(s)
+[23:54:59 INFO]: System chat: The game time is 582 tick(s)
+[23:54:59 INFO]: System chat: The game time is 585 tick(s)
+[23:54:59 INFO]: System chat: The game time is 588 tick(s)
+[23:55:00 INFO]: System chat: The game time is 591 tick(s)
+[23:55:00 INFO]: System chat: The game time is 593 tick(s)
+[23:55:00 INFO]: System chat: The game time is 596 tick(s)
+[23:55:00 INFO]: System chat: The game time is 599 tick(s)
+[23:55:00 INFO]: [b1096spike] [b1096] gt=601 tick=601 main=true ev=player.ate player=Pat item=minecraft:golden_apple edible=true pre=food=20 sat=12.0 golden_applex3 cancelled=true
+[23:55:00 INFO]: [b1096spike] [b1096] gt=601 tick=601 main=true script: saw player.ate player=Pat item=minecraft:golden_apple edible=true
+[23:55:00 INFO]: System chat: The game time is 601 tick(s)
+[23:55:00 INFO]: [b1096spike] [b1096] gt=601 tick=601 main=true ev=player.ate end=food=20 sat=12.0 golden_applex3
+[23:55:00 INFO]: [b1096spike] [b1096] gt=601 tick=602 main=true ev=player.ate next=food=20 sat=12.0 golden_applex3
+[23:55:00 INFO]: System chat: The game time is 604 tick(s)
+[23:55:00 INFO]: System chat: The game time is 607 tick(s)
+[23:55:00 INFO]: System chat: The game time is 610 tick(s)
+[23:55:01 INFO]: System chat: The game time is 613 tick(s)
+[23:55:01 INFO]: System chat: The game time is 615 tick(s)
+[23:55:01 INFO]: [b1096spike] [b1096] gt=616 tick=616 main=true control cancel player.ate off -> cancel=[]
+[23:55:01 INFO]: [b1096spike] [b1096] gt=616 tick=616 main=true control cancel item.crafted on -> cancel=[item.crafted]
+[23:55:01 INFO]: [b1096spike] [b1096] gt=616 tick=616 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=clear Pat minecraft:oak_planks
+[23:55:01 INFO]: System chat: No items were found on player Pat
+[23:55:01 INFO]: [b1096spike] [b1096] gt=616 tick=616 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=item replace entity Pat hotbar.6 with minecraft:oak_log 2
+[23:55:01 INFO]: System chat: Replaced 1 slot(s) on Pat with [Oak Log]
+[23:55:01 INFO]: System chat: The game time is 616 tick(s)
+[23:55:01 INFO]: [Not Secure] [Server] STEP cancelled item.crafted
+[23:55:01 INFO]: System chat: The game time is 619 tick(s)
+[23:55:01 INFO]: System chat: The game time is 620 tick(s)
+[23:55:01 INFO]: System chat: The game time is 623 tick(s)
+[23:55:01 INFO]: System chat: The game time is 624 tick(s)
+[23:55:01 INFO]: System chat: The game time is 627 tick(s)
+[23:55:01 INFO]: [b1096spike] [b1096] gt=627 tick=627 main=true ev=item.crafted player=Pat result=minecraft:oak_planksx4 click=LEFT current=4 pre=oak_planksx0 cursor=empty cancelled=true
+[23:55:01 INFO]: [b1096spike] [b1096] gt=627 tick=627 main=true script: saw item.crafted player=Pat result=minecraft:oak_planksx4 click=LEFT current=4
+[23:55:01 INFO]: [b1096spike] [b1096] gt=627 tick=628 main=true ev=item.crafted next=oak_planksx0 cursor=empty
+[23:55:01 INFO]: System chat: The game time is 628 tick(s)
+[23:55:01 INFO]: [b1096spike] [b1096] gt=628 tick=628 main=true ev=item.crafted end=oak_planksx0 cursor=empty
+[23:55:02 INFO]: System chat: The game time is 631 tick(s)
+[23:55:02 INFO]: [b1096spike] [b1096] gt=631 tick=631 main=true ev=item.crafted player=Pat result=minecraft:oak_planksx4 click=SHIFT_LEFT current=4 pre=oak_planksx0 cursor=empty cancelled=true
+[23:55:02 INFO]: [b1096spike] [b1096] gt=631 tick=631 main=true script: saw item.crafted player=Pat result=minecraft:oak_planksx4 click=SHIFT_LEFT current=4
+[23:55:02 INFO]: [b1096spike] [b1096] gt=631 tick=632 main=true ev=item.crafted next=oak_planksx0 cursor=empty
+[23:55:02 INFO]: System chat: The game time is 632 tick(s)
+[23:55:02 INFO]: [b1096spike] [b1096] gt=632 tick=632 main=true ev=item.crafted end=oak_planksx0 cursor=empty
+[23:55:02 INFO]: System chat: The game time is 635 tick(s)
+[23:55:02 INFO]: System chat: The game time is 636 tick(s)
+[23:55:02 INFO]: System chat: The game time is 639 tick(s)
+[23:55:02 INFO]: System chat: The game time is 642 tick(s)
+[23:55:02 INFO]: [b1096spike] [b1096] gt=643 tick=643 main=true control cancel item.crafted off -> cancel=[]
+[23:55:02 INFO]: [b1096spike] [b1096] gt=643 tick=643 main=true control cancel player.mounted(EntityMountEvent) on -> cancel=[player.mounted(EntityMountEvent)]
+[23:55:02 INFO]: [b1096spike] [b1096] gt=643 tick=643 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=kill 00000005-0000-0006-0000-000700000008
+[23:55:02 INFO]: [b1096spike] [b1096] gt=643 tick=643 main=true ev=entity.hurt entity=minecraft:pig amount=3.4028234663852886E38 final=3.4028234663852886E38 cause=KILL type=minecraft:generic_kill by=none pre=health=10.0 cancelled=false
+[23:55:02 INFO]: [b1096spike] [b1096] gt=643 tick=643 main=true script: saw entity.hurt entity=minecraft:pig amount=3.4028234663852886E38 final=3.4028234663852886E38 cause=KILL type=minecraft:generic_kill by=none
+[23:55:02 INFO]: [b1096spike] [b1096] gt=643 tick=643 main=true ev=entity.death entity=minecraft:pig player=false killer=none cause=minecraft:generic_kill causing=none direct=none pre=dead=true valid=false health=0.0
+[23:55:02 INFO]: [b1096spike] [b1096] gt=643 tick=643 main=true script: saw entity.death entity=minecraft:pig player=false killer=none cause=minecraft:generic_kill causing=none direct=none
+[23:55:02 INFO]: System chat: Killed Pig
+[23:55:02 INFO]: [b1096spike] [b1096] gt=643 tick=643 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=summon minecraft:pig 4 -60 4 {UUID:[I;5,6,7,8],NoAI:1b}
+[23:55:02 INFO]: System chat: Unable to summon entity due to duplicate UUIDs
+[23:55:02 INFO]: System chat: The game time is 643 tick(s)
+[23:55:02 INFO]: [b1096spike] [b1096] gt=643 tick=643 main=true ev=entity.hurt end=health=0.0
+[23:55:02 INFO]: [b1096spike] [b1096] gt=643 tick=643 main=true ev=entity.death end=dead=true valid=false health=0.0
+[23:55:02 INFO]: [Not Secure] [Server] STEP cancelled player.mounted
+[23:55:02 INFO]: [b1096spike] [b1096] gt=643 tick=644 main=true ev=entity.hurt next=health=0.0
+[23:55:02 INFO]: [b1096spike] [b1096] gt=643 tick=644 main=true ev=entity.death next=dead=true valid=false health=0.0
+[23:55:02 INFO]: System chat: The game time is 646 tick(s)
+[23:55:02 INFO]: [b1096spike] [b1096] gt=647 tick=647 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=ride Pat mount 00000005-0000-0006-0000-000700000008
+[23:55:02 INFO]: [b1096spike] [b1096] gt=647 tick=647 main=true ev=player.mounted(EntityMountEvent) entity=Pat mount=minecraft:pig pre=vehicle=none cancelled=true
+[23:55:02 INFO]: System chat: Pat couldn't start riding Pig
+[23:55:02 INFO]: System chat: The game time is 647 tick(s)
+[23:55:02 INFO]: [b1096spike] [b1096] gt=647 tick=647 main=true ev=player.mounted(EntityMountEvent) end=vehicle=none
+[23:55:02 INFO]: [b1096spike] [b1096] gt=647 tick=648 main=true ev=player.mounted(EntityMountEvent) next=vehicle=none
+[23:55:02 INFO]: System chat: The game time is 650 tick(s)
+[23:55:03 INFO]: System chat: The game time is 653 tick(s)
+[23:55:03 INFO]: [b1096spike] [b1096] gt=654 tick=654 main=true control cancel player.mounted(EntityMountEvent) off -> cancel=[]
+[23:55:03 INFO]: [b1096spike] [b1096] gt=654 tick=654 main=true control cancel player.dismounted(EntityDismountEvent) on -> cancel=[player.dismounted(EntityDismountEvent)]
+[23:55:03 INFO]: [b1096spike] [b1096] gt=654 tick=654 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=ride Pat mount 00000005-0000-0006-0000-000700000008
+[23:55:03 INFO]: [b1096spike] [b1096] gt=654 tick=654 main=true ev=player.mounted(EntityMountEvent) entity=Pat mount=minecraft:pig pre=vehicle=none cancelled=false
+[23:55:03 INFO]: System chat: Pat started riding Pig
+[23:55:03 INFO]: System chat: The game time is 654 tick(s)
+[23:55:03 INFO]: [b1096spike] [b1096] gt=654 tick=654 main=true ev=player.mounted(EntityMountEvent) end=vehicle=minecraft:pig
+[23:55:03 INFO]: [Not Secure] [Server] STEP cancelled player.dismounted
+[23:55:03 INFO]: [b1096spike] [b1096] gt=654 tick=655 main=true ev=player.mounted(EntityMountEvent) next=vehicle=minecraft:pig
+[23:55:03 INFO]: [b1096spike] [b1096] gt=655 tick=655 main=true ev=item.picked_up player=Pat item=minecraft:porkchopx3 remaining=0 pre=porkchopx0 itemEntityValid=true cancelled=false
+[23:55:03 INFO]: [b1096spike] [b1096] gt=655 tick=655 main=true script: saw item.picked_up player=Pat item=minecraft:porkchopx3 remaining=0
+[23:55:03 INFO]: [b1096spike] [b1096] gt=655 tick=655 main=true ev=item.picked_up end=porkchopx3 itemEntityValid=false
+[23:55:03 INFO]: [b1096spike] [b1096] gt=655 tick=655 main=true ev=player.advancement end=done=true
+[23:55:03 INFO]: [b1096spike] [b1096] gt=655 tick=655 main=true ev=player.advancement end=done=true
+[23:55:03 INFO]: [b1096spike] [b1096] gt=655 tick=655 main=true ev=player.advancement end=done=true
+[23:55:03 INFO]: [b1096spike] [b1096] gt=655 tick=656 main=true ev=item.picked_up next=porkchopx3 itemEntityValid=false
+[23:55:03 INFO]: [b1096spike] [b1096] gt=655 tick=656 main=true ev=player.advancement next=done=true
+[23:55:03 INFO]: [b1096spike] [b1096] gt=655 tick=656 main=true ev=player.advancement next=done=true
+[23:55:03 INFO]: [b1096spike] [b1096] gt=655 tick=656 main=true ev=player.advancement next=done=true
+[23:55:03 INFO]: System chat: The game time is 656 tick(s)
+[23:55:03 INFO]: System chat: The game time is 659 tick(s)
+[23:55:03 INFO]: [b1096spike] [b1096] gt=660 tick=660 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=ride Pat dismount
+[23:55:03 INFO]: [b1096spike] [b1096] gt=660 tick=660 main=true ev=player.dismounted(EntityDismountEvent) entity=Pat pre=vehicle=none cancelled=true
+[23:55:03 INFO]: System chat: Pat stopped riding Pig
+[23:55:03 INFO]: System chat: The game time is 660 tick(s)
+[23:55:03 INFO]: [b1096spike] [b1096] gt=660 tick=660 main=true ev=player.dismounted(EntityDismountEvent) end=vehicle=minecraft:pig
+[23:55:03 INFO]: [b1096spike] [b1096] gt=660 tick=661 main=true ev=player.dismounted(EntityDismountEvent) next=vehicle=minecraft:pig
+[23:55:03 INFO]: [b1096spike] [b1096] gt=663 tick=663 main=true ev=player.dismounted(EntityDismountEvent) entity=Pat pre=vehicle=none cancelled=true
+[23:55:03 INFO]: System chat: The game time is 663 tick(s)
+[23:55:03 INFO]: [b1096spike] [b1096] gt=663 tick=663 main=true ev=player.dismounted(EntityDismountEvent) end=vehicle=none
+[23:55:03 INFO]: [b1096spike] [b1096] gt=663 tick=664 main=true ev=player.dismounted(EntityDismountEvent) next=vehicle=none
+[23:55:03 INFO]: System chat: The game time is 666 tick(s)
+[23:55:03 INFO]: [b1096spike] [b1096] gt=667 tick=667 main=true control cancel player.dismounted(EntityDismountEvent) off -> cancel=[]
+[23:55:03 INFO]: [b1096spike] [b1096] gt=667 tick=667 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=ride Pat dismount
+[23:55:03 INFO]: System chat: Pat is not riding any vehicle
+[23:55:03 INFO]: System chat: The game time is 667 tick(s)
+[23:55:03 INFO]: System chat: The game time is 670 tick(s)
+[23:55:04 INFO]: [b1096spike] [b1096] gt=671 tick=671 main=true control cancel world.explosion(ExplosionPrimeEvent) on -> cancel=[world.explosion(ExplosionPrimeEvent)]
+[23:55:04 INFO]: [b1096spike] [b1096] gt=671 tick=671 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=summon minecraft:tnt 20 -60 0 {fuse:1}
+[23:55:04 INFO]: System chat: Summoned new Primed TNT
+[23:55:04 INFO]: System chat: The game time is 671 tick(s)
+[23:55:04 INFO]: [Not Secure] [Server] STEP cancelled world.explosion
+[23:55:04 INFO]: [b1096spike] [b1096] gt=672 tick=672 main=true ev=world.explosion(ExplosionPrimeEvent) entity=minecraft:tnt radius=4.0 fire=false pre=entityValid=true cancelled=true
+[23:55:04 INFO]: [b1096spike] [b1096] gt=672 tick=672 main=true script: saw world.explosion entity=minecraft:tnt radius=4.0 fire=false
+[23:55:04 INFO]: [b1096spike] [b1096] gt=672 tick=672 main=true ev=world.explosion(ExplosionPrimeEvent) end=entityValid=false
+[23:55:04 INFO]: [b1096spike] [b1096] gt=672 tick=673 main=true ev=world.explosion(ExplosionPrimeEvent) next=entityValid=false
+[23:55:04 INFO]: System chat: The game time is 674 tick(s)
+[23:55:04 INFO]: System chat: The game time is 677 tick(s)
+[23:55:04 INFO]: System chat: The game time is 680 tick(s)
+[23:55:04 INFO]: System chat: The game time is 683 tick(s)
+[23:55:04 INFO]: [b1096spike] [b1096] gt=684 tick=684 main=true control cancel world.explosion(ExplosionPrimeEvent) off -> cancel=[]
+[23:55:04 INFO]: [b1096spike] [b1096] gt=684 tick=684 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=advancement revoke Pat only minecraft:story/root
+[23:55:04 INFO]: System chat: Revoked the advancement [Minecraft] from Pat
+[23:55:04 INFO]: [b1096spike] [b1096] gt=684 tick=684 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=advancement grant Pat only minecraft:story/root
+[23:55:04 INFO]: [b1096spike] [b1096] gt=684 tick=684 main=true ev=player.advancement player=Pat advancement=minecraft:story/root pre=done=true
+[23:55:04 INFO]: [b1096spike] [b1096] gt=684 tick=684 main=true script: saw player.advancement player=Pat advancement=minecraft:story/root
+[23:55:04 INFO]: System chat: Granted the advancement [Minecraft] to Pat
+[23:55:04 INFO]: System chat: The game time is 684 tick(s)
+[23:55:04 INFO]: [b1096spike] [b1096] gt=684 tick=684 main=true ev=player.advancement end=done=true
+[23:55:04 INFO]: [Not Secure] [Server] STEP cancelled player.advancement
+[23:55:04 INFO]: [b1096spike] [b1096] gt=684 tick=685 main=true ev=player.advancement next=done=true
+[23:55:04 INFO]: System chat: The game time is 687 tick(s)
+[23:55:04 INFO]: System chat: The game time is 690 tick(s)
+[23:55:05 INFO]: [b1096spike] [b1096] gt=691 tick=691 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=execute in minecraft:the_nether run tp Pat 0 100 0
+[23:55:05 INFO]: [b1096spike] [b1096] gt=691 tick=691 main=true ev=player.changeDimension player=Pat from=minecraft:overworld pre=world=minecraft:the_nether pos=world_nether:0.50,100.00,0.50
+[23:55:05 INFO]: [b1096spike] [b1096] gt=691 tick=691 main=true script: saw player.changeDimension player=Pat from=minecraft:overworld
+[23:55:05 INFO]: System chat: Teleported Pat to 0.500000, 100.000000, 0.500000
+[23:55:05 INFO]: System chat: The game time is 691 tick(s)
+[23:55:05 INFO]: [b1096spike] [b1096] gt=691 tick=691 main=true ev=player.changeDimension end=world=minecraft:the_nether pos=world_nether:0.50,100.00,0.50
+[23:55:05 INFO]: [Not Secure] [Server] STEP cancelled player.changeDimension
+[23:55:05 INFO]: [b1096spike] [b1096] gt=691 tick=692 main=true ev=player.changeDimension next=world=minecraft:the_nether pos=world_nether:0.50,100.00,0.50
+[23:55:05 INFO]: [b1096spike] [b1096] gt=692 tick=692 main=true ev=entity.hurt entity=minecraft:player amount=1.0 final=1.0 cause=SUFFOCATION type=minecraft:in_wall by=none pre=health=20.0 cancelled=false
+[23:55:05 INFO]: [b1096spike] [b1096] gt=692 tick=692 main=true script: saw entity.hurt entity=minecraft:player amount=1.0 final=1.0 cause=SUFFOCATION type=minecraft:in_wall by=none
+[23:55:05 INFO]: [b1096spike] [b1096] gt=692 tick=692 main=true ev=entity.hurt end=health=19.0
+[23:55:05 INFO]: [b1096spike] [b1096] gt=692 tick=693 main=true ev=entity.hurt next=health=19.0
+[23:55:05 INFO]: System chat: The game time is 694 tick(s)
+[23:55:05 INFO]: System chat: The game time is 697 tick(s)
+[23:55:05 INFO]: System chat: The game time is 700 tick(s)
+[23:55:05 INFO]: [b1096spike] [b1096] gt=702 tick=702 main=true ev=entity.hurt entity=minecraft:player amount=1.0 final=1.0 cause=SUFFOCATION type=minecraft:in_wall by=none pre=health=20.0 cancelled=false
+[23:55:05 INFO]: [b1096spike] [b1096] gt=702 tick=702 main=true script: saw entity.hurt entity=minecraft:player amount=1.0 final=1.0 cause=SUFFOCATION type=minecraft:in_wall by=none
+[23:55:05 INFO]: System chat: The game time is 702 tick(s)
+[23:55:05 INFO]: [b1096spike] [b1096] gt=702 tick=702 main=true ev=entity.hurt end=health=19.0
+[23:55:05 INFO]: [b1096spike] [b1096] gt=702 tick=703 main=true ev=entity.hurt next=health=19.0
+[23:55:05 INFO]: System chat: The game time is 705 tick(s)
+[23:55:05 INFO]: System chat: The game time is 708 tick(s)
+[23:55:05 INFO]: System chat: The game time is 710 tick(s)
+[23:55:06 INFO]: [b1096spike] [b1096] gt=712 tick=712 main=true ev=entity.hurt entity=minecraft:player amount=1.0 final=1.0 cause=SUFFOCATION type=minecraft:in_wall by=none pre=health=20.0 cancelled=false
+[23:55:06 INFO]: [b1096spike] [b1096] gt=712 tick=712 main=true script: saw entity.hurt entity=minecraft:player amount=1.0 final=1.0 cause=SUFFOCATION type=minecraft:in_wall by=none
+[23:55:06 INFO]: System chat: The game time is 712 tick(s)
+[23:55:06 INFO]: [b1096spike] [b1096] gt=712 tick=712 main=true ev=entity.hurt end=health=19.0
+[23:55:06 INFO]: [b1096spike] [b1096] gt=712 tick=713 main=true ev=entity.hurt next=health=19.0
+[23:55:06 INFO]: [b1096spike] [b1096] gt=713 tick=713 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=execute in minecraft:overworld run tp Pat 0.5 -60 0.5 0 90
+[23:55:06 INFO]: [b1096spike] [b1096] gt=713 tick=713 main=true ev=player.changeDimension player=Pat from=minecraft:the_nether pre=world=minecraft:overworld pos=world:0.50,-60.00,0.50
+[23:55:06 INFO]: [b1096spike] [b1096] gt=713 tick=713 main=true script: saw player.changeDimension player=Pat from=minecraft:the_nether
+[23:55:06 INFO]: System chat: Teleported Pat to 0.500000, -60.000000, 0.500000
+[23:55:06 INFO]: System chat: The game time is 713 tick(s)
+[23:55:06 INFO]: [b1096spike] [b1096] gt=713 tick=713 main=true ev=player.changeDimension end=world=minecraft:overworld pos=world:0.50,-60.00,0.50
+[23:55:06 INFO]: [b1096spike] [b1096] gt=713 tick=714 main=true ev=player.changeDimension next=world=minecraft:overworld pos=world:0.50,-60.00,0.50
+[23:55:06 INFO]: System chat: The game time is 716 tick(s)
+[23:55:06 INFO]: System chat: The game time is 719 tick(s)
+[23:55:06 INFO]: System chat: The game time is 722 tick(s)
+[23:55:06 INFO]: System chat: The game time is 725 tick(s)
+[23:55:06 INFO]: System chat: The game time is 727 tick(s)
+[23:55:06 INFO]: System chat: The game time is 730 tick(s)
+[23:55:07 INFO]: System chat: The game time is 732 tick(s)
+[23:55:07 INFO]: System chat: The game time is 735 tick(s)
+[23:55:07 INFO]: [b1096spike] [b1096] gt=736 tick=736 main=true control cancel player.slept(PlayerBedEnterEvent) on -> cancel=[player.slept(PlayerBedEnterEvent)]
+[23:55:07 INFO]: [b1096spike] [b1096] gt=736 tick=736 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=time set 13000
+[23:55:07 INFO]: System chat: Set minecraft:overworld to 13000 tick(s)
+[23:55:07 INFO]: [b1096spike] [b1096] gt=736 tick=736 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=fill 0 -60 3 0 -60 5 minecraft:air
+[23:55:07 INFO]: System chat: Successfully filled 1 block(s)
+[23:55:07 INFO]: [b1096spike] [b1096] gt=736 tick=736 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=item replace entity Pat hotbar.7 with minecraft:red_bed
+[23:55:07 INFO]: System chat: Replaced 1 slot(s) on Pat with [Red Bed]
+[23:55:07 INFO]: [b1096spike] [b1096] gt=736 tick=736 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=tp Pat 0.5 -60 1.5 0 0
+[23:55:07 INFO]: System chat: Teleported Pat to 0.500000, -60.000000, 1.500000
+[23:55:07 INFO]: System chat: The game time is 736 tick(s)
+[23:55:07 INFO]: [Not Secure] [Server] STEP cancelled player.slept
+[23:55:07 INFO]: System chat: The game time is 739 tick(s)
+[23:55:07 INFO]: System chat: The game time is 742 tick(s)
+[23:55:07 INFO]: [b1096spike] [b1096] gt=742 tick=742 main=true ev=block.interact player=Pat block=minecraft:grass_block hand=HAND item=minecraft:red_bed pre=state=minecraft:grass_block[snowy=false]
+[23:55:07 INFO]: [b1096spike] [b1096] gt=742 tick=742 main=true script: saw block.interact player=Pat block=minecraft:grass_block hand=HAND item=minecraft:red_bed
+[23:55:07 INFO]: [b1096spike] [b1096] gt=742 tick=742 main=true ev=item.use player=Pat action=RIGHT_CLICK_BLOCK item=minecraft:red_bed hand=HAND pre=red_bedx1
+[23:55:07 INFO]: [b1096spike] [b1096] gt=742 tick=742 main=true script: saw item.use player=Pat action=RIGHT_CLICK_BLOCK item=minecraft:red_bed hand=HAND
+[23:55:07 INFO]: [b1096spike] [b1096] gt=742 tick=742 main=true ev=block.place player=Pat block=minecraft:red_bed item=minecraft:red_bed against=minecraft:grass_block pre=at=minecraft:red_bed red_bedx1 cancelled=false
+[23:55:07 INFO]: [b1096spike] [b1096] gt=742 tick=742 main=true script: saw block.place player=Pat block=minecraft:red_bed item=minecraft:red_bed against=minecraft:grass_block
+[23:55:07 INFO]: [b1096spike] [b1096] gt=742 tick=743 main=true ev=block.interact next=state=minecraft:grass_block[snowy=false]
+[23:55:07 INFO]: [b1096spike] [b1096] gt=742 tick=743 main=true ev=item.use next=red_bedx0
+[23:55:07 INFO]: [b1096spike] [b1096] gt=742 tick=743 main=true ev=block.place next=at=minecraft:red_bed airx0
+[23:55:07 INFO]: [b1096spike] [b1096] gt=743 tick=743 main=true ev=block.interact end=state=minecraft:grass_block[snowy=false]
+[23:55:07 INFO]: [b1096spike] [b1096] gt=743 tick=743 main=true ev=item.use end=red_bedx0
+[23:55:07 INFO]: [b1096spike] [b1096] gt=743 tick=743 main=true ev=block.place end=at=minecraft:red_bed airx0
+[23:55:07 INFO]: System chat: The game time is 744 tick(s)
+[23:55:07 INFO]: System chat: The game time is 747 tick(s)
+[23:55:07 INFO]: [b1096spike] [b1096] gt=747 tick=747 main=true ev=block.interact player=Pat block=minecraft:red_bed hand=HAND item=none pre=state=minecraft:red_bed[facing=south,occupied=false,part=foot]
+[23:55:07 INFO]: [b1096spike] [b1096] gt=747 tick=747 main=true script: saw block.interact player=Pat block=minecraft:red_bed hand=HAND item=none
+[23:55:07 INFO]: [b1096spike] [b1096] gt=747 tick=747 main=true ev=player.slept(PlayerBedEnterEvent) player=Pat result=OK bed=world:0.00,-60.00,4.00 pre=sleeping=false cancelled=true
+[23:55:07 INFO]: [b1096spike] [b1096] gt=747 tick=747 main=true script: saw player.slept player=Pat result=OK bed=world:0.00,-60.00,4.00
+[23:55:07 INFO]: [b1096spike] [b1096] gt=747 tick=748 main=true ev=block.interact next=state=minecraft:red_bed[facing=south,occupied=false,part=foot]
+[23:55:07 INFO]: [b1096spike] [b1096] gt=747 tick=748 main=true ev=player.slept(PlayerBedEnterEvent) next=sleeping=false
+[23:55:07 INFO]: [b1096spike] [b1096] gt=748 tick=748 main=true ev=block.interact end=state=minecraft:red_bed[facing=south,occupied=false,part=foot]
+[23:55:07 INFO]: [b1096spike] [b1096] gt=748 tick=748 main=true ev=player.slept(PlayerBedEnterEvent) end=sleeping=false
+[23:55:07 INFO]: System chat: The game time is 749 tick(s)
+[23:55:08 INFO]: System chat: The game time is 752 tick(s)
+[23:55:08 INFO]: System chat: The game time is 755 tick(s)
+[23:55:08 INFO]: System chat: The game time is 758 tick(s)
+[23:55:08 INFO]: System chat: The game time is 761 tick(s)
+[23:55:08 INFO]: System chat: The game time is 764 tick(s)
+[23:55:08 INFO]: System chat: The game time is 767 tick(s)
+[23:55:08 INFO]: System chat: The game time is 770 tick(s)
+[23:55:09 INFO]: System chat: The game time is 773 tick(s)
+[23:55:09 INFO]: System chat: The game time is 776 tick(s)
+[23:55:09 INFO]: System chat: The game time is 779 tick(s)
+[23:55:09 INFO]: System chat: The game time is 782 tick(s)
+[23:55:09 INFO]: System chat: The game time is 785 tick(s)
+[23:55:09 INFO]: System chat: The game time is 788 tick(s)
+[23:55:10 INFO]: System chat: The game time is 791 tick(s)
+[23:55:10 INFO]: System chat: The game time is 793 tick(s)
+[23:55:10 INFO]: System chat: The game time is 796 tick(s)
+[23:55:10 INFO]: System chat: The game time is 798 tick(s)
+[23:55:10 INFO]: System chat: The game time is 801 tick(s)
+[23:55:10 INFO]: System chat: The game time is 804 tick(s)
+[23:55:10 INFO]: System chat: The game time is 807 tick(s)
+[23:55:10 INFO]: System chat: The game time is 810 tick(s)
+[23:55:11 INFO]: System chat: The game time is 813 tick(s)
+[23:55:11 INFO]: System chat: The game time is 816 tick(s)
+[23:55:11 INFO]: System chat: The game time is 819 tick(s)
+[23:55:11 INFO]: System chat: The game time is 822 tick(s)
+[23:55:11 INFO]: System chat: The game time is 825 tick(s)
+[23:55:11 INFO]: System chat: The game time is 828 tick(s)
+[23:55:12 INFO]: System chat: The game time is 831 tick(s)
+[23:55:12 INFO]: System chat: The game time is 833 tick(s)
+[23:55:12 INFO]: System chat: The game time is 836 tick(s)
+[23:55:12 INFO]: System chat: The game time is 838 tick(s)
+[23:55:12 INFO]: System chat: The game time is 841 tick(s)
+[23:55:12 INFO]: System chat: The game time is 844 tick(s)
+[23:55:12 INFO]: System chat: The game time is 847 tick(s)
+[23:55:12 INFO]: System chat: The game time is 850 tick(s)
+[23:55:13 INFO]: System chat: The game time is 853 tick(s)
+[23:55:13 INFO]: System chat: The game time is 855 tick(s)
+[23:55:13 INFO]: System chat: The game time is 858 tick(s)
+[23:55:13 INFO]: System chat: The game time is 861 tick(s)
+[23:55:13 INFO]: System chat: The game time is 864 tick(s)
+[23:55:13 INFO]: System chat: The game time is 866 tick(s)
+[23:55:13 INFO]: System chat: The game time is 869 tick(s)
+[23:55:14 INFO]: System chat: The game time is 872 tick(s)
+[23:55:14 INFO]: System chat: The game time is 875 tick(s)
+[23:55:14 INFO]: System chat: The game time is 878 tick(s)
+[23:55:14 INFO]: System chat: The game time is 881 tick(s)
+[23:55:14 INFO]: [b1096spike] [b1096] gt=882 tick=882 main=true control cancel player.slept(PlayerBedEnterEvent) off -> cancel=[]
+[23:55:14 INFO]: [b1096spike] [b1096] gt=882 tick=882 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=kill Pat
+[23:55:14 INFO]: [b1096spike] [b1096] gt=882 tick=882 main=true ev=entity.hurt entity=minecraft:player amount=3.4028234663852886E38 final=3.4028234663852886E38 cause=KILL type=minecraft:generic_kill by=none pre=health=20.0 cancelled=false
+[23:55:14 INFO]: [b1096spike] [b1096] gt=882 tick=882 main=true script: saw entity.hurt entity=minecraft:player amount=3.4028234663852886E38 final=3.4028234663852886E38 cause=KILL type=minecraft:generic_kill by=none
+[23:55:14 INFO]: [b1096spike] [b1096] gt=882 tick=882 main=true ev=entity.death entity=minecraft:player player=true killer=none cause=minecraft:generic_kill causing=none direct=none pre=dead=true valid=false health=0.0
+[23:55:14 INFO]: [b1096spike] [b1096] gt=882 tick=882 main=true script: saw entity.death entity=minecraft:player player=true killer=none cause=minecraft:generic_kill causing=none direct=none
+[23:55:14 INFO]: System chat: Pat was killed
+[23:55:14 INFO]: System chat: Killed Pat
+[23:55:14 INFO]: System chat: The game time is 882 tick(s)
+[23:55:14 INFO]: [b1096spike] [b1096] gt=882 tick=882 main=true ev=entity.hurt end=health=0.0
+[23:55:14 INFO]: [b1096spike] [b1096] gt=882 tick=882 main=true ev=entity.death end=dead=true valid=false health=0.0
+[23:55:14 INFO]: [Not Secure] [Server] STEP cancelled entity.death(player) and player.respawn
+[23:55:14 INFO]: [b1096spike] [b1096] gt=882 tick=883 main=true ev=entity.hurt next=health=0.0
+[23:55:14 INFO]: [b1096spike] [b1096] gt=882 tick=883 main=true ev=entity.death next=dead=true valid=false health=0.0
+[23:55:14 INFO]: System chat: The game time is 885 tick(s)
+[23:55:14 INFO]: System chat: The game time is 887 tick(s)
+[23:55:14 INFO]: [b1096spike] [b1096] gt=887 tick=887 main=true ev=player.respawn(PlayerRespawnEvent) player=Pat dead=true pos=world:0.50,-60.00,1.50 respawnAt=world:-0.50,-60.00,4.50
+[23:55:14 INFO]: [b1096spike] [b1096] gt=887 tick=887 main=true ev=player.respawn player=Pat pre=dead=false health=20.0 pos=world:-0.50,-60.00,4.50
+[23:55:14 INFO]: [b1096spike] [b1096] gt=887 tick=887 main=true script: saw player.respawn player=Pat
+[23:55:14 INFO]: [b1096spike] [b1096] gt=887 tick=888 main=true ev=player.respawn next=dead=false health=20.0 pos=world:-0.50,-60.00,4.50
+[23:55:14 INFO]: [b1096spike] [b1096] gt=888 tick=888 main=true ev=item.picked_up player=Pat item=minecraft:red_bedx1 remaining=0 pre=red_bedx0 itemEntityValid=true cancelled=false
+[23:55:14 INFO]: [b1096spike] [b1096] gt=888 tick=888 main=true script: saw item.picked_up player=Pat item=minecraft:red_bedx1 remaining=0
+[23:55:14 INFO]: System chat: The game time is 888 tick(s)
+[23:55:14 INFO]: [b1096spike] [b1096] gt=888 tick=888 main=true ev=player.respawn end=dead=false health=20.0 pos=world:-0.50,-60.00,4.50
+[23:55:14 INFO]: [b1096spike] [b1096] gt=888 tick=888 main=true ev=item.picked_up end=red_bedx1 itemEntityValid=false
+[23:55:14 INFO]: [b1096spike] [b1096] gt=888 tick=889 main=true ev=item.picked_up next=red_bedx1 itemEntityValid=false
+[23:55:15 INFO]: System chat: The game time is 891 tick(s)
+[23:55:15 INFO]: System chat: The game time is 894 tick(s)
+[23:55:15 INFO]: System chat: The game time is 897 tick(s)
+[23:55:15 INFO]: System chat: The game time is 900 tick(s)
+[23:55:15 INFO]: [b1096spike] [b1096] gt=900 tick=900 main=false ev=player.chat mode=none thread=Async Chat Thread - #1 player=Pat message=hello cancelled cancelled=false waitedMicros=7
+[23:55:15 INFO]: [Not Secure] <Pat> hello cancelled
+[23:55:15 INFO]: System chat: The game time is 901 tick(s)
+[23:55:15 INFO]: [Not Secure] [Server] STEP cancelled player.chat
+[23:55:15 INFO]: System chat: The game time is 904 tick(s)
+[23:55:15 INFO]: System chat: The game time is 907 tick(s)
+[23:55:15 INFO]: System chat: The game time is 910 tick(s)
+[23:55:16 INFO]: System chat: The game time is 913 tick(s)
+[23:55:16 INFO]: [b1096spike] [b1096] gt=914 tick=914 main=true control cancel keepBlocks on -> cancel=[keepBlocks]
+[23:55:16 INFO]: [b1096spike] [b1096] gt=914 tick=914 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=fill 19 -61 -1 21 -61 1 minecraft:stone
+[23:55:16 INFO]: System chat: Successfully filled 9 block(s)
+[23:55:16 INFO]: [b1096spike] [b1096] gt=914 tick=914 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=summon minecraft:tnt 20 -60 0 {fuse:1}
+[23:55:16 INFO]: System chat: Summoned new Primed TNT
+[23:55:16 INFO]: System chat: The game time is 914 tick(s)
+[23:55:16 INFO]: [Not Secure] [Server] STEP cancelled done
+[23:55:16 INFO]: [Not Secure] [Server] STEP keepBlocks
+[23:55:16 INFO]: [b1096spike] [b1096] gt=915 tick=915 main=true ev=world.explosion(ExplosionPrimeEvent) entity=minecraft:tnt radius=4.0 fire=false pre=entityValid=true cancelled=false
+[23:55:16 INFO]: [b1096spike] [b1096] gt=915 tick=915 main=true script: saw world.explosion entity=minecraft:tnt radius=4.0 fire=false
+[23:55:16 INFO]: [b1096spike] [b1096] gt=915 tick=915 main=true ev=world.explosion(EntityExplodeEvent) entity=minecraft:tnt at=world:20.50,-60.00,0.50 blocks=0 yield=1.0 result=DESTROY pre=under=minecraft:stone cancelled=false
+[23:55:16 INFO]: [b1096spike] [b1096] gt=915 tick=915 main=true script: saw world.explosion entity=minecraft:tnt at=world:20.50,-60.00,0.50 blocks=0 yield=1.0 result=DESTROY
+[23:55:16 INFO]: [b1096spike] [b1096] gt=915 tick=915 main=true ev=world.explosion(ExplosionPrimeEvent) end=entityValid=false
+[23:55:16 INFO]: [b1096spike] [b1096] gt=915 tick=915 main=true ev=world.explosion(EntityExplodeEvent) end=under=minecraft:stone
+[23:55:16 INFO]: [b1096spike] [b1096] gt=915 tick=916 main=true ev=world.explosion(ExplosionPrimeEvent) next=entityValid=false
+[23:55:16 INFO]: [b1096spike] [b1096] gt=915 tick=916 main=true ev=world.explosion(EntityExplodeEvent) next=under=minecraft:stone
+[23:55:16 INFO]: System chat: The game time is 917 tick(s)
+[23:55:16 INFO]: System chat: The game time is 919 tick(s)
+[23:55:16 INFO]: System chat: The game time is 922 tick(s)
+[23:55:16 INFO]: System chat: The game time is 925 tick(s)
+[23:55:16 INFO]: [b1096spike] [b1096] gt=926 tick=926 main=true control cancel keepBlocks off -> cancel=[]
+[23:55:16 INFO]: [b1096spike] [b1096] gt=926 tick=926 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=execute if block 20 -61 0 minecraft:stone run say keepBlocks kept the stone
+[23:55:16 INFO]: System chat: The game time is 926 tick(s)
+[23:55:16 INFO]: [Not Secure] [Server] keepBlocks kept the stone
+[23:55:16 INFO]: System chat: The game time is 929 tick(s)
+[23:55:16 INFO]: [b1096spike] [b1096] gt=930 tick=930 main=true control chat decided Pat -> chat=decided muted=[Pat]
+[23:55:16 INFO]: System chat: The game time is 930 tick(s)
+[23:55:16 INFO]: [Not Secure] [Server] STEP chat decided
+[23:55:17 INFO]: System chat: The game time is 933 tick(s)
+[23:55:17 INFO]: [b1096spike] [b1096] gt=933 tick=933 main=false ev=player.chat mode=decided thread=Async Chat Thread - #0 player=Pat message=muted words cancelled=true waitedMicros=43
+[23:55:17 INFO]: System chat: The game time is 934 tick(s)
+[23:55:17 INFO]: System chat: The game time is 937 tick(s)
+[23:55:17 INFO]: System chat: The game time is 940 tick(s)
+[23:55:17 INFO]: System chat: The game time is 943 tick(s)
+[23:55:17 INFO]: System chat: The game time is 945 tick(s)
+[23:55:17 INFO]: [b1096spike] [b1096] gt=946 tick=946 main=true control chat sync -> chat=sync muted=[Pat]
+[23:55:17 INFO]: System chat: The game time is 946 tick(s)
+[23:55:17 INFO]: [Not Secure] [Server] STEP chat sync
+[23:55:17 INFO]: System chat: The game time is 949 tick(s)
+[23:55:17 INFO]: [b1096spike] [b1096] gt=949 tick=950 main=true ev=player.chat(sync rule) message=please stop
+[23:55:17 INFO]: [b1096spike] [b1096] gt=949 tick=950 main=true script: saw player.chat player=Pat message=please stop
+[23:55:17 INFO]: [b1096spike] [b1096] gt=950 tick=950 main=false ev=player.chat mode=sync thread=Async Chat Thread - #0 player=Pat message=please stop cancelled=true waitedMicros=42899
+[23:55:17 INFO]: System chat: The game time is 950 tick(s)
+[23:55:18 INFO]: System chat: The game time is 953 tick(s)
+[23:55:18 INFO]: System chat: The game time is 956 tick(s)
+[23:55:18 INFO]: System chat: The game time is 959 tick(s)
+[23:55:18 INFO]: System chat: The game time is 962 tick(s)
+[23:55:18 INFO]: [b1096spike] [b1096] gt=963 tick=963 main=true control chat sync -> chat=sync muted=[Pat]
+[23:55:18 INFO]: System chat: The game time is 963 tick(s)
+[23:55:18 INFO]: [Not Secure] [Server] STEP chat sync
+[23:55:18 INFO]: System chat: The game time is 966 tick(s)
+[23:55:18 INFO]: [b1096spike] [b1096] gt=966 tick=967 main=true ev=player.chat(sync rule) message=go on
+[23:55:18 INFO]: [b1096spike] [b1096] gt=966 tick=967 main=true script: saw player.chat player=Pat message=go on
+[23:55:18 INFO]: [b1096spike] [b1096] gt=967 tick=967 main=false ev=player.chat mode=sync thread=Async Chat Thread - #0 player=Pat message=go on cancelled=false waitedMicros=42834
+[23:55:18 INFO]: [Not Secure] <Pat> go on
+[23:55:18 INFO]: System chat: The game time is 967 tick(s)
+[23:55:18 INFO]: System chat: The game time is 970 tick(s)
+[23:55:19 INFO]: System chat: The game time is 973 tick(s)
+[23:55:19 INFO]: System chat: The game time is 976 tick(s)
+[23:55:19 INFO]: System chat: The game time is 979 tick(s)
+[23:55:19 INFO]: [b1096spike] [b1096] gt=980 tick=980 main=true control chat later -> chat=later muted=[Pat]
+[23:55:19 INFO]: System chat: The game time is 980 tick(s)
+[23:55:19 INFO]: [Not Secure] [Server] STEP chat later
+[23:55:19 INFO]: System chat: The game time is 983 tick(s)
+[23:55:19 INFO]: [b1096spike] [b1096] gt=983 tick=983 main=false ev=player.chat mode=later thread=Async Chat Thread - #0 player=Pat message=later stop cancelled=false waitedMicros=407
+[23:55:19 INFO]: [Not Secure] <Pat> later stop
+[23:55:19 INFO]: [b1096spike] [b1096] gt=983 tick=984 main=true ev=player.chat(later rule) message=later stop
+[23:55:19 INFO]: System chat: The game time is 984 tick(s)
+[23:55:19 INFO]: System chat: The game time is 986 tick(s)
+[23:55:19 INFO]: System chat: The game time is 989 tick(s)
+[23:55:20 INFO]: System chat: The game time is 992 tick(s)
+[23:55:20 INFO]: System chat: The game time is 995 tick(s)
+[23:55:20 INFO]: [b1096spike] [b1096] gt=996 tick=996 main=true control chat none -> chat=none muted=[Pat]
+[23:55:20 INFO]: [b1096spike] [b1096] gt=997 tick=997 main=true ev=player.join player=Ann pre=online=true valid=true pos=world:4.50,-60.00,3.50 inList=true
+[23:55:20 INFO]: [b1096spike] [b1096] gt=997 tick=997 main=true script: saw player.join player=Ann
+[23:55:20 INFO]: System chat: Ann joined the game
+[23:55:20 WARN]: Ann moved too quickly! 4.5,-60.0,3.5
+[23:55:20 INFO]: [b1096spike] [b1096] gt=997 tick=998 main=true ev=player.join next=online=true valid=true pos=world:4.50,-60.00,3.50 inList=true
+[23:55:20 INFO]: [b1096spike] [b1096] gt=998 tick=998 main=true ev=item.picked_up player=Ann item=minecraft:golden_applex3 remaining=0 pre=golden_applex0 itemEntityValid=true cancelled=false
+[23:55:20 INFO]: [b1096spike] [b1096] gt=998 tick=998 main=true script: saw item.picked_up player=Ann item=minecraft:golden_applex3 remaining=0
+[23:55:20 INFO]: [b1096spike] [b1096] gt=998 tick=998 main=true control chat sync -> chat=sync muted=[Pat]
+[23:55:20 INFO]: System chat: The game time is 998 tick(s)
+[23:55:20 INFO]: [b1096spike] [b1096] gt=998 tick=998 main=true ev=player.join end=online=true valid=true pos=world:4.50,-60.00,3.50 inList=true
+[23:55:20 INFO]: [b1096spike] [b1096] gt=998 tick=998 main=true ev=player.advancement end=done=true
+[23:55:20 INFO]: [b1096spike] [b1096] gt=998 tick=998 main=true ev=item.picked_up end=golden_applex3 itemEntityValid=false
+[23:55:20 INFO]: [Not Secure] [Server] STEP chat seen by Ann
+[23:55:20 INFO]: [b1096spike] [b1096] gt=998 tick=999 main=true ev=player.advancement next=done=true
+[23:55:20 INFO]: [b1096spike] [b1096] gt=998 tick=999 main=true ev=item.picked_up next=golden_applex3 itemEntityValid=false
+[23:55:20 INFO]: System chat: The game time is 1001 tick(s)
+[23:55:20 INFO]: [b1096spike] [b1096] gt=1001 tick=1002 main=true ev=player.chat(sync rule) message=please stop now
+[23:55:20 INFO]: [b1096spike] [b1096] gt=1001 tick=1002 main=true script: saw player.chat player=Pat message=please stop now
+[23:55:20 INFO]: [b1096spike] [b1096] gt=1002 tick=1002 main=false ev=player.chat mode=sync thread=Async Chat Thread - #0 player=Pat message=please stop now cancelled=true waitedMicros=43029
+[23:55:20 INFO]: System chat: The game time is 1002 tick(s)
+[23:55:20 INFO]: [b1096spike] [b1096] gt=1002 tick=1003 main=true ev=player.chat(sync rule) message=shown to Ann
+[23:55:20 INFO]: [b1096spike] [b1096] gt=1002 tick=1003 main=true script: saw player.chat player=Pat message=shown to Ann
+[23:55:20 INFO]: [b1096spike] [b1096] gt=1002 tick=1003 main=false ev=player.chat mode=sync thread=Async Chat Thread - #2 player=Pat message=shown to Ann cancelled=false waitedMicros=48707
+[23:55:20 INFO]: [Not Secure] <Pat> shown to Ann
+[23:55:20 INFO]: System chat: The game time is 1005 tick(s)
+[23:55:20 INFO]: System chat: The game time is 1008 tick(s)
+[23:55:21 INFO]: System chat: The game time is 1011 tick(s)
+[23:55:21 INFO]: System chat: The game time is 1013 tick(s)
+[23:55:21 INFO]: [b1096spike] [b1096] gt=1014 tick=1014 main=true control chat none -> chat=none muted=[Pat]
+[23:55:21 INFO]: [b1096spike] [b1096] gt=1014 tick=1014 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=execute as Pat at @s run function b1096:order
+[23:55:21 INFO]: System chat: Running function b1096:order
+[23:55:21 INFO]: [b1096spike] [b1096] gt=1014 tick=1014 main=true signal word=order sender=CONSOLE (TerminalConsoleCommandSender) executor=Pat
+[23:55:21 INFO]: [b1096spike] [b1096] gt=1014 tick=1014 main=true script: order api read: before=minecraft:air afterSetblock=minecraft:air dispatchReturned=true
+[23:55:21 INFO]: [b1096spike] [b1096] gt=1014 tick=1014 main=true script: order handler end
+[23:55:21 INFO]: [b1096spike] [b1096] gt=1014 tick=1014 main=true signal done word=order
+[23:55:21 INFO]: System chat: Added 1 to [b1096] for #seq (now 2)
+[23:55:21 INFO]: System chat: Set [b1096] for #S1 to 2
+[23:55:21 INFO]: System chat: Changed the block at 0, 100, 0
+[23:55:21 INFO]: System chat: Added 1 to [b1096] for #seq (now 3)
+[23:55:21 INFO]: System chat: Set [b1096] for #S3 to 3
+[23:55:21 INFO]: System chat: The game time is 1014 tick(s)
+[23:55:21 INFO]: [Not Secure] [Server] STEP order from a function as Pat
+[23:55:21 INFO]: System chat: The game time is 1017 tick(s)
+[23:55:21 INFO]: System chat: The game time is 1020 tick(s)
+[23:55:21 INFO]: [b1096spike] [b1096] gt=1021 tick=1021 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=scoreboard players get #F1 b1096
+[23:55:21 INFO]: System chat: #F1 has 1 [b1096]
+[23:55:21 INFO]: [b1096spike] [b1096] gt=1021 tick=1021 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=scoreboard players get #S1 b1096
+[23:55:21 INFO]: System chat: #S1 has 2 [b1096]
+[23:55:21 INFO]: [b1096spike] [b1096] gt=1021 tick=1021 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=scoreboard players get #S3 b1096
+[23:55:21 INFO]: System chat: #S3 has 3 [b1096]
+[23:55:21 INFO]: [b1096spike] [b1096] gt=1021 tick=1021 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=scoreboard players get #F2 b1096
+[23:55:21 INFO]: System chat: #F2 has 4 [b1096]
+[23:55:21 INFO]: [b1096spike] [b1096] gt=1021 tick=1021 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=scoreboard players get #F2stone b1096
+[23:55:21 INFO]: System chat: #F2stone has 1 [b1096]
+[23:55:21 INFO]: System chat: The game time is 1021 tick(s)
+[23:55:21 INFO]: System chat: The game time is 1024 tick(s)
+[23:55:21 INFO]: [b1096spike] [b1096] gt=1025 tick=1025 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=scoreboard players set #seq b1096 0
+[23:55:21 INFO]: System chat: Set [b1096] for 0 entities to 0
+[23:55:21 INFO]: [b1096spike] [b1096] gt=1025 tick=1025 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=setblock 0 100 0 minecraft:air
+[23:55:21 INFO]: System chat: Changed the block at 0, 100, 0
+[23:55:21 INFO]: System chat: The game time is 1025 tick(s)
+[23:55:21 INFO]: [Not Secure] [Server] STEP order typed by Pat
+[23:55:21 INFO]: System chat: The game time is 1028 tick(s)
+[23:55:21 INFO]: [b1096spike] [b1096] gt=1028 tick=1028 main=true ev=command(PlayerCommandPreprocessEvent) player=Pat line=/msm_signal_b1096spike order
+[23:55:21 INFO]: [b1096spike] [b1096] gt=1028 tick=1028 main=true signal word=order sender=Pat (CraftPlayer) executor=Pat
+[23:55:21 INFO]: [b1096spike] [b1096] gt=1028 tick=1028 main=true script: order api read: before=minecraft:air afterSetblock=minecraft:air dispatchReturned=true
+[23:55:21 INFO]: [b1096spike] [b1096] gt=1028 tick=1028 main=true script: order handler end
+[23:55:21 INFO]: [b1096spike] [b1096] gt=1028 tick=1028 main=true signal done word=order
+[23:55:21 INFO]: System chat: Added 1 to [b1096] for #seq (now 1)
+[23:55:21 INFO]: System chat: Set [b1096] for #S1 to 1
+[23:55:21 INFO]: System chat: Changed the block at 0, 100, 0
+[23:55:21 INFO]: System chat: Added 1 to [b1096] for #seq (now 2)
+[23:55:21 INFO]: System chat: Set [b1096] for #S3 to 2
+[23:55:21 INFO]: System chat: The game time is 1029 tick(s)
+[23:55:22 INFO]: System chat: The game time is 1032 tick(s)
+[23:55:22 INFO]: System chat: The game time is 1035 tick(s)
+[23:55:22 INFO]: [b1096spike] [b1096] gt=1036 tick=1036 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=scoreboard players get #F1 b1096
+[23:55:22 INFO]: System chat: #F1 has 1 [b1096]
+[23:55:22 INFO]: [b1096spike] [b1096] gt=1036 tick=1036 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=scoreboard players get #S1 b1096
+[23:55:22 INFO]: System chat: #S1 has 1 [b1096]
+[23:55:22 INFO]: [b1096spike] [b1096] gt=1036 tick=1036 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=scoreboard players get #S3 b1096
+[23:55:22 INFO]: System chat: #S3 has 2 [b1096]
+[23:55:22 INFO]: [b1096spike] [b1096] gt=1036 tick=1036 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=scoreboard players get #F2 b1096
+[23:55:22 INFO]: System chat: #F2 has 4 [b1096]
+[23:55:22 INFO]: [b1096spike] [b1096] gt=1036 tick=1036 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=scoreboard players get #F2stone b1096
+[23:55:22 INFO]: System chat: #F2stone has 1 [b1096]
+[23:55:22 INFO]: System chat: The game time is 1036 tick(s)
+[23:55:22 INFO]: System chat: The game time is 1039 tick(s)
+[23:55:22 INFO]: [b1096spike] [b1096] gt=1040 tick=1040 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=scoreboard players set #seq b1096 0
+[23:55:22 INFO]: System chat: Set [b1096] for 0 entities to 0
+[23:55:22 INFO]: [b1096spike] [b1096] gt=1040 tick=1040 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=msm_signal_b1096spike order
+[23:55:22 INFO]: [b1096spike] [b1096] gt=1040 tick=1040 main=true signal word=order sender=CONSOLE (TerminalConsoleCommandSender) executor=none
+[23:55:22 INFO]: [b1096spike] [b1096] gt=1040 tick=1040 main=true script: order api read: before=minecraft:stone afterSetblock=minecraft:stone dispatchReturned=true
+[23:55:22 INFO]: [b1096spike] [b1096] gt=1040 tick=1040 main=true script: order handler end
+[23:55:22 INFO]: [b1096spike] [b1096] gt=1040 tick=1040 main=true signal done word=order
+[23:55:22 INFO]: System chat: Added 1 to [b1096] for #seq (now 1)
+[23:55:22 INFO]: System chat: Set [b1096] for #S1 to 1
+[23:55:22 INFO]: System chat: Could not set the block
+[23:55:22 INFO]: System chat: Added 1 to [b1096] for #seq (now 2)
+[23:55:22 INFO]: System chat: Set [b1096] for #S3 to 2
+[23:55:22 INFO]: System chat: The game time is 1040 tick(s)
+[23:55:22 INFO]: [Not Secure] [Server] STEP order from the console
+[23:55:22 INFO]: System chat: The game time is 1043 tick(s)
+[23:55:22 INFO]: System chat: The game time is 1045 tick(s)
+[23:55:22 INFO]: [b1096spike] [b1096] gt=1046 tick=1046 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=scoreboard players get #F1 b1096
+[23:55:22 INFO]: System chat: #F1 has 1 [b1096]
+[23:55:22 INFO]: [b1096spike] [b1096] gt=1046 tick=1046 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=scoreboard players get #S1 b1096
+[23:55:22 INFO]: System chat: #S1 has 1 [b1096]
+[23:55:22 INFO]: [b1096spike] [b1096] gt=1046 tick=1046 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=scoreboard players get #S3 b1096
+[23:55:22 INFO]: System chat: #S3 has 2 [b1096]
+[23:55:22 INFO]: [b1096spike] [b1096] gt=1046 tick=1046 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=scoreboard players get #F2 b1096
+[23:55:22 INFO]: System chat: #F2 has 4 [b1096]
+[23:55:22 INFO]: [b1096spike] [b1096] gt=1046 tick=1046 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=scoreboard players get #F2stone b1096
+[23:55:22 INFO]: System chat: #F2stone has 1 [b1096]
+[23:55:22 INFO]: System chat: The game time is 1046 tick(s)
+[23:55:22 INFO]: System chat: The game time is 1049 tick(s)
+[23:55:22 INFO]: [b1096spike] [b1096] gt=1050 tick=1050 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=gamemode survival Pat
+[23:55:22 INFO]: [b1096spike] [b1096] gt=1050 tick=1050 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=tp Pat 0.5 -60 0.5
+[23:55:22 INFO]: System chat: Teleported Pat to 0.500000, -60.000000, 0.500000
+[23:55:22 INFO]: System chat: The game time is 1050 tick(s)
+[23:55:22 INFO]: [Not Secure] [Server] STEP cmd from player
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1051 tick=1051 main=true ev=item.picked_up player=Pat item=minecraft:bucketx1 remaining=0 pre=bucketx0 itemEntityValid=true cancelled=false
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1051 tick=1051 main=true script: saw item.picked_up player=Pat item=minecraft:bucketx1 remaining=0
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1051 tick=1051 main=true ev=item.picked_up player=Pat item=minecraft:oak_logx2 remaining=0 pre=oak_logx0 itemEntityValid=true cancelled=false
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1051 tick=1051 main=true script: saw item.picked_up player=Pat item=minecraft:oak_logx2 remaining=0
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1051 tick=1051 main=true ev=item.picked_up end=bucketx1 itemEntityValid=false
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1051 tick=1051 main=true ev=item.picked_up end=oak_logx2 itemEntityValid=false
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1051 tick=1052 main=true ev=item.picked_up next=bucketx1 itemEntityValid=false
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1051 tick=1052 main=true ev=item.picked_up next=oak_logx2 itemEntityValid=false
+[23:55:23 INFO]: System chat: The game time is 1053 tick(s)
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1053 tick=1053 main=true ev=command(PlayerCommandPreprocessEvent) player=Pat line=/b1096cmd_b1096spike give_item damage heal launch apply_effect run_function run_script open_dialog play_sound spawn_particle explode set_block_state
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1053 tick=1053 main=true cmdevent from=player sender=Pat self=Pat here=world:0.50,-60.00,0.50
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1053 tick=1053 main=true cmdevent from=player action=give_item -> ok left=0 diamondx2
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1053 tick=1053 main=true ev=entity.hurt entity=minecraft:player amount=2.0 final=2.0 cause=CUSTOM type=minecraft:generic by=none pre=health=20.0 cancelled=false
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1053 tick=1053 main=true script: saw entity.hurt entity=minecraft:player amount=2.0 final=2.0 cause=CUSTOM type=minecraft:generic by=none
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1053 tick=1053 main=true cmdevent from=player action=damage -> ok 20.0->18.0
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1053 tick=1053 main=true cmdevent from=player action=heal -> ok 18.0->20.0
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1053 tick=1053 main=true cmdevent from=player action=launch -> ok vel=0.0,1.5,0.0
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1053 tick=1053 main=true cmdevent from=player action=apply_effect -> ok true has=true
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1053 tick=1053 main=true cmdevent from=player action=run_function -> ok true
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1053 tick=1053 main=true script: command cmd_script
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1053 tick=1053 main=true cmdevent from=player action=run_script -> ok
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1053 tick=1053 main=true cmdevent from=player action=open_dialog -> ok
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1053 tick=1053 main=true cmdevent from=player action=play_sound -> ok
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1053 tick=1053 main=true cmdevent from=player action=spawn_particle -> ok
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1053 tick=1053 main=true cmdevent from=player action=explode -> ok true
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1053 tick=1053 main=true cmdevent from=player action=set_block_state -> ok minecraft:oak_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]
+[23:55:23 INFO]: System chat: Running function b1096:hello
+[23:55:23 INFO]: [Not Secure] [Pat] hello from function b1096:hello
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1053 tick=1054 main=true ev=entity.hurt next=health=20.0
+[23:55:23 INFO]: System chat: The game time is 1054 tick(s)
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1054 tick=1054 main=true ev=entity.hurt end=health=20.0
+[23:55:23 INFO]: System chat: The game time is 1057 tick(s)
+[23:55:23 INFO]: System chat: The game time is 1060 tick(s)
+[23:55:23 INFO]: System chat: The game time is 1063 tick(s)
+[23:55:23 INFO]: System chat: The game time is 1066 tick(s)
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1067 tick=1067 main=true cmdevent from=console sender=CONSOLE self=none here=world:0.00,-60.00,0.00
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1067 tick=1067 main=true cmdevent from=console action=give_item -> skipped: no player
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1067 tick=1067 main=true cmdevent from=console action=damage -> skipped: no living
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1067 tick=1067 main=true cmdevent from=console action=heal -> skipped: no living
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1067 tick=1067 main=true cmdevent from=console action=launch -> skipped: no entity
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1067 tick=1067 main=true cmdevent from=console action=apply_effect -> skipped: no living
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1067 tick=1067 main=true cmdevent from=console action=run_function -> ok true
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1067 tick=1067 main=true script: command cmd_script
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1067 tick=1067 main=true cmdevent from=console action=run_script -> ok
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1067 tick=1067 main=true cmdevent from=console action=open_dialog -> skipped: no player
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1067 tick=1067 main=true cmdevent from=console action=play_sound -> ok
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1067 tick=1067 main=true cmdevent from=console action=spawn_particle -> ok
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1067 tick=1067 main=true cmdevent from=console action=explode -> ok true
+[23:55:23 INFO]: [b1096spike] [b1096] gt=1067 tick=1067 main=true cmdevent from=console action=set_block_state -> ok minecraft:oak_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]
+[23:55:23 INFO]: System chat: Running function b1096:hello
+[23:55:23 INFO]: System chat: The game time is 1067 tick(s)
+[23:55:23 INFO]: [Not Secure] [Server] STEP cmd from console
+[23:55:23 INFO]: [Not Secure] [Server] hello from function b1096:hello
+[23:55:23 INFO]: System chat: The game time is 1070 tick(s)
+[23:55:24 INFO]: System chat: The game time is 1073 tick(s)
+[23:55:24 INFO]: System chat: The game time is 1075 tick(s)
+[23:55:24 INFO]: System chat: The game time is 1078 tick(s)
+[23:55:24 INFO]: [b1096spike] [b1096] gt=1079 tick=1079 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=setblock 6 -60 6 minecraft:command_block{Command:"b1096cmd_b1096spike give_item damage heal launch apply_effect run_function run_script open_dialog play_sound spawn_particle explode set_block_state",auto:1b}
+[23:55:24 INFO]: System chat: Changed the block at 6, -60, 6
+[23:55:24 INFO]: System chat: The game time is 1079 tick(s)
+[23:55:24 INFO]: [Not Secure] [Server] STEP cmd from command block
+[23:55:24 INFO]: [b1096spike] [b1096] gt=1080 tick=1080 main=true cmdevent from=command_block sender=@ self=none here=world:6.50,-59.50,6.50
+[23:55:24 INFO]: [b1096spike] [b1096] gt=1080 tick=1080 main=true cmdevent from=command_block action=give_item -> skipped: no player
+[23:55:24 INFO]: [b1096spike] [b1096] gt=1080 tick=1080 main=true cmdevent from=command_block action=damage -> skipped: no living
+[23:55:24 INFO]: [b1096spike] [b1096] gt=1080 tick=1080 main=true cmdevent from=command_block action=heal -> skipped: no living
+[23:55:24 INFO]: [b1096spike] [b1096] gt=1080 tick=1080 main=true cmdevent from=command_block action=launch -> skipped: no entity
+[23:55:24 INFO]: [b1096spike] [b1096] gt=1080 tick=1080 main=true cmdevent from=command_block action=apply_effect -> skipped: no living
+[23:55:24 INFO]: [b1096spike] [b1096] gt=1080 tick=1080 main=true cmdevent from=command_block action=run_function -> ok true
+[23:55:24 INFO]: [b1096spike] [b1096] gt=1080 tick=1080 main=true script: command cmd_script
+[23:55:24 INFO]: [b1096spike] [b1096] gt=1080 tick=1080 main=true cmdevent from=command_block action=run_script -> ok
+[23:55:24 INFO]: [b1096spike] [b1096] gt=1080 tick=1080 main=true cmdevent from=command_block action=open_dialog -> skipped: no player
+[23:55:24 INFO]: [b1096spike] [b1096] gt=1080 tick=1080 main=true cmdevent from=command_block action=play_sound -> ok
+[23:55:24 INFO]: [b1096spike] [b1096] gt=1080 tick=1080 main=true cmdevent from=command_block action=spawn_particle -> ok
+[23:55:24 INFO]: [b1096spike] [b1096] gt=1080 tick=1080 main=true cmdevent from=command_block action=explode -> ok true
+[23:55:24 INFO]: [b1096spike] [b1096] gt=1080 tick=1080 main=true cmdevent from=command_block action=set_block_state -> ok minecraft:oak_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]
+[23:55:24 INFO]: System chat: Running function b1096:hello
+[23:55:24 INFO]: [Not Secure] [Server] hello from function b1096:hello
+[23:55:24 INFO]: System chat: The game time is 1082 tick(s)
+[23:55:24 INFO]: System chat: The game time is 1085 tick(s)
+[23:55:24 INFO]: System chat: The game time is 1088 tick(s)
+[23:55:24 INFO]: System chat: The game time is 1090 tick(s)
+[23:55:25 INFO]: [b1096spike] [b1096] gt=1091 tick=1091 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=execute as Pat at @s run b1096cmd_b1096spike give_item damage heal launch apply_effect run_function run_script open_dialog play_sound spawn_particle explode set_block_state
+[23:55:25 INFO]: [b1096spike] [b1096] gt=1091 tick=1091 main=true cmdevent from=console sender=CONSOLE self=Pat here=world:0.50,-60.00,0.50
+[23:55:25 INFO]: [b1096spike] [b1096] gt=1091 tick=1091 main=true cmdevent from=console action=give_item -> ok left=0 diamondx4
+[23:55:25 INFO]: [b1096spike] [b1096] gt=1091 tick=1091 main=true ev=entity.hurt entity=minecraft:player amount=2.0 final=2.0 cause=CUSTOM type=minecraft:generic by=none pre=health=20.0 cancelled=false
+[23:55:25 INFO]: [b1096spike] [b1096] gt=1091 tick=1091 main=true script: saw entity.hurt entity=minecraft:player amount=2.0 final=2.0 cause=CUSTOM type=minecraft:generic by=none
+[23:55:25 INFO]: [b1096spike] [b1096] gt=1091 tick=1091 main=true cmdevent from=console action=damage -> ok 20.0->18.0
+[23:55:25 INFO]: [b1096spike] [b1096] gt=1091 tick=1091 main=true cmdevent from=console action=heal -> ok 18.0->20.0
+[23:55:25 INFO]: [b1096spike] [b1096] gt=1091 tick=1091 main=true cmdevent from=console action=launch -> ok vel=0.0,1.5,0.0
+[23:55:25 INFO]: [b1096spike] [b1096] gt=1091 tick=1091 main=true cmdevent from=console action=apply_effect -> ok true has=true
+[23:55:25 INFO]: [b1096spike] [b1096] gt=1091 tick=1091 main=true cmdevent from=console action=run_function -> ok true
+[23:55:25 INFO]: [b1096spike] [b1096] gt=1091 tick=1091 main=true script: command cmd_script
+[23:55:25 INFO]: [b1096spike] [b1096] gt=1091 tick=1091 main=true cmdevent from=console action=run_script -> ok
+[23:55:25 INFO]: [b1096spike] [b1096] gt=1091 tick=1091 main=true cmdevent from=console action=open_dialog -> ok
+[23:55:25 INFO]: [b1096spike] [b1096] gt=1091 tick=1091 main=true cmdevent from=console action=play_sound -> ok
+[23:55:25 INFO]: [b1096spike] [b1096] gt=1091 tick=1091 main=true cmdevent from=console action=spawn_particle -> ok
+[23:55:25 INFO]: [b1096spike] [b1096] gt=1091 tick=1091 main=true cmdevent from=console action=explode -> ok true
+[23:55:25 INFO]: [b1096spike] [b1096] gt=1091 tick=1091 main=true cmdevent from=console action=set_block_state -> ok minecraft:oak_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]
+[23:55:25 INFO]: System chat: Running function b1096:hello
+[23:55:25 INFO]: System chat: The game time is 1091 tick(s)
+[23:55:25 INFO]: [b1096spike] [b1096] gt=1091 tick=1091 main=true ev=entity.hurt end=health=20.0
+[23:55:25 INFO]: [Not Secure] [Server] STEP cmd as Pat from console (execute as)
+[23:55:25 INFO]: [Not Secure] [Pat] hello from function b1096:hello
+[23:55:25 INFO]: [b1096spike] [b1096] gt=1091 tick=1092 main=true ev=entity.hurt next=health=20.0
+[23:55:25 INFO]: System chat: The game time is 1094 tick(s)
+[23:55:25 INFO]: System chat: The game time is 1096 tick(s)
+[23:55:25 INFO]: System chat: The game time is 1099 tick(s)
+[23:55:25 INFO]: System chat: The game time is 1102 tick(s)
+[23:55:25 INFO]: [b1096spike] [b1096] gt=1102 tick=1102 main=true ev=command(PlayerCommandPreprocessEvent) player=Pat line=/msm_signal_b1096spike text
+[23:55:25 INFO]: [b1096spike] [b1096] gt=1102 tick=1102 main=true signal word=text sender=Pat (CraftPlayer) executor=Pat
+[23:55:25 INFO]: [b1096spike] [b1096] gt=1102 tick=1102 main=true signal done word=text
+[23:55:25 INFO]: System chat: The game time is 1103 tick(s)
+[23:55:25 INFO]: [Not Secure] [Server] STEP text
+[23:55:25 INFO]: System chat: The game time is 1106 tick(s)
+[23:55:25 INFO]: System chat: The game time is 1109 tick(s)
+[23:55:25 INFO]: [b1096spike] [b1096] gt=1110 tick=1110 main=true control text Pat {"text":"api ","color":"red","extra":[{"translate":"block.minecraft.dirt"},{"score":{"name":"Pat","objective":"none"}},{"selector":"@p"}]} -> sent {"color":"red","extra":[{"translate":"block.minecraft.dirt"},{"score":{"name":"Pat","objective":"none"}},{"selector":"@p"}],"text":"api "}
+[23:55:25 INFO]: System chat: The game time is 1110 tick(s)
+[23:55:26 INFO]: System chat: The game time is 1113 tick(s)
+[23:55:26 INFO]: System chat: The game time is 1116 tick(s)
+[23:55:26 INFO]: [b1096spike] [b1096] gt=1117 tick=1117 main=true control senders Pat -> consoleSay=true executeAs=true playerPerform=true playerDispatch=true failing=true tellraw=true
+[23:55:26 INFO]: [Not Secure] [Pat] from execute as
+[23:55:26 INFO]: [Not Secure] [Pat] from player performCommand
+[23:55:26 INFO]: [Not Secure] [Pat] from player dispatch
+[23:55:26 INFO]: System chat: No player was found
+[23:55:26 INFO]: System chat: The game time is 1117 tick(s)
+[23:55:26 INFO]: [Not Secure] [Server] STEP senders
+[23:55:26 INFO]: [Not Secure] [Server] from console dispatch
+[23:55:26 INFO]: System chat: The game time is 1120 tick(s)
+[23:55:26 INFO]: System chat: The game time is 1123 tick(s)
+[23:55:26 INFO]: [b1096spike] [b1096] gt=1124 tick=1124 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=gamemode survival Pat
+[23:55:26 INFO]: [b1096spike] [b1096] gt=1124 tick=1124 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=item replace entity Pat hotbar.0 with minecraft:bread 5
+[23:55:26 INFO]: System chat: Replaced 1 slot(s) on Pat with [Bread]
+[23:55:26 INFO]: [b1096spike] [b1096] gt=1124 tick=1124 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=item replace entity Pat hotbar.1 with minecraft:bread 2
+[23:55:26 INFO]: System chat: Replaced 1 slot(s) on Pat with [Bread]
+[23:55:26 INFO]: System chat: The game time is 1124 tick(s)
+[23:55:26 INFO]: System chat: The game time is 1127 tick(s)
+[23:55:26 INFO]: [b1096spike] [b1096] gt=1128 tick=1128 main=true control member take Pat 6 -> breadx7 -> breadx1 notRemoved=0
+[23:55:26 INFO]: System chat: The game time is 1128 tick(s)
+[23:55:26 INFO]: [Not Secure] [Server] STEP member take Pat 6
+[23:55:27 INFO]: System chat: The game time is 1131 tick(s)
+[23:55:27 INFO]: [b1096spike] [b1096] gt=1132 tick=1132 main=true control member take Pat 9 -> breadx1 -> breadx0 notRemoved=8
+[23:55:27 INFO]: System chat: The game time is 1132 tick(s)
+[23:55:27 INFO]: [Not Secure] [Server] STEP member take Pat 9
+[23:55:27 INFO]: System chat: The game time is 1135 tick(s)
+[23:55:27 INFO]: [b1096spike] [b1096] gt=1136 tick=1136 main=true control member food Pat -> food=20 sat=17.0 -> setFoodLevel(6) setSaturation(10) -> food=6 sat=10.0
+[23:55:27 INFO]: System chat: The game time is 1136 tick(s)
+[23:55:27 INFO]: [Not Secure] [Server] STEP member food Pat
+[23:55:27 INFO]: System chat: The game time is 1139 tick(s)
+[23:55:27 INFO]: [b1096spike] [b1096] gt=1140 tick=1140 main=true control member stat Pat -> jump 0 -> 3
+[23:55:27 INFO]: System chat: The game time is 1140 tick(s)
+[23:55:27 INFO]: [Not Secure] [Server] STEP member stat Pat
+[23:55:27 INFO]: System chat: The game time is 1143 tick(s)
+[23:55:27 INFO]: [b1096spike] [b1096] gt=1144 tick=1144 main=true control member break Pat 3 drops -> broke=true now=minecraft:air itemsNear=3
+[23:55:27 INFO]: System chat: The game time is 1144 tick(s)
+[23:55:27 INFO]: [Not Secure] [Server] STEP member break Pat 3 drops
+[23:55:27 INFO]: System chat: The game time is 1147 tick(s)
+[23:55:27 INFO]: [b1096spike] [b1096] gt=1148 tick=1148 main=true control member break Pat 8 nodrops -> broke=false now=minecraft:air itemsNear=0
+[23:55:27 INFO]: System chat: The game time is 1148 tick(s)
+[23:55:27 INFO]: [Not Secure] [Server] STEP member break Pat 8 nodrops
+[23:55:28 INFO]: System chat: The game time is 1151 tick(s)
+[23:55:28 INFO]: [b1096spike] [b1096] gt=1152 tick=1152 main=true control member break Pat 13 effect -> broke=true now=minecraft:air itemsNear=0
+[23:55:28 INFO]: System chat: The game time is 1152 tick(s)
+[23:55:28 INFO]: [Not Secure] [Server] STEP member break Pat 13 effect
+[23:55:28 INFO]: System chat: The game time is 1155 tick(s)
+[23:55:28 INFO]: [b1096spike] [b1096] gt=1156 tick=1156 main=true control member breakset Pat 5 -> now=minecraft:air
+[23:55:28 INFO]: System chat: The game time is 1156 tick(s)
+[23:55:28 INFO]: [Not Secure] [Server] STEP member breakset Pat 5
+[23:55:28 INFO]: System chat: The game time is 1159 tick(s)
+[23:55:28 INFO]: [b1096spike] [b1096] gt=1160 tick=1160 main=true control member explode Pat fire noblocks -> ok=true under=minecraft:stone
+[23:55:28 INFO]: System chat: The game time is 1160 tick(s)
+[23:55:28 INFO]: [Not Secure] [Server] STEP member explode Pat fire noblocks
+[23:55:28 INFO]: System chat: The game time is 1163 tick(s)
+[23:55:28 INFO]: [b1096spike] [b1096] gt=1164 tick=1164 main=true ev=world.explosion(BlockExplodeEvent) block=minecraft:air blocks=15 pre=at=minecraft:air cancelled=false
+[23:55:28 INFO]: [b1096spike] [b1096] gt=1164 tick=1164 main=true script: saw world.explosion block=minecraft:air blocks=15
+[23:55:28 INFO]: [b1096spike] [b1096] gt=1164 tick=1164 main=true control member explode Pat nofire blocks -> ok=true under=minecraft:air
+[23:55:28 INFO]: System chat: The game time is 1164 tick(s)
+[23:55:28 INFO]: [b1096spike] [b1096] gt=1164 tick=1164 main=true ev=world.explosion(BlockExplodeEvent) end=at=minecraft:air
+[23:55:28 INFO]: [Not Secure] [Server] STEP member explode Pat nofire blocks
+[23:55:28 INFO]: [b1096spike] [b1096] gt=1164 tick=1165 main=true ev=world.explosion(BlockExplodeEvent) next=at=minecraft:air
+[23:55:28 INFO]: System chat: The game time is 1167 tick(s)
+[23:55:28 INFO]: [b1096spike] [b1096] gt=1168 tick=1168 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=tp Pat 0.5 -60 0.5 0 90
+[23:55:28 INFO]: System chat: Teleported Pat to 0.500000, -60.000000, 0.500000
+[23:55:28 INFO]: System chat: The game time is 1168 tick(s)
+[23:55:29 INFO]: System chat: The game time is 1171 tick(s)
+[23:55:29 INFO]: [b1096spike] [b1096] gt=1172 tick=1172 main=true control member raycast Pat -> hit block=minecraft:oak_stairs entity=none pos=0.5,-60.0,0.5000000000000001 face=UP
+[23:55:29 INFO]: System chat: The game time is 1172 tick(s)
+[23:55:29 INFO]: [Not Secure] [Server] STEP member raycast Pat
+[23:55:29 INFO]: System chat: The game time is 1175 tick(s)
+[23:55:29 INFO]: [b1096spike] [b1096] gt=1176 tick=1176 main=true control member particle Pat -> ok
+[23:55:29 INFO]: System chat: The game time is 1176 tick(s)
+[23:55:29 INFO]: [Not Secure] [Server] STEP member particle Pat
+[23:55:29 INFO]: System chat: The game time is 1179 tick(s)
+[23:55:29 INFO]: [b1096spike] [b1096] gt=1180 tick=1180 main=true control member dialog Pat b1096:hello -> shown b1096:hello
+[23:55:29 INFO]: System chat: The game time is 1180 tick(s)
+[23:55:29 INFO]: [Not Secure] [Server] STEP member dialog Pat b1096:hello
+[23:55:29 INFO]: System chat: The game time is 1182 tick(s)
+[23:55:29 INFO]: System chat: The game time is 1185 tick(s)
+[23:55:29 INFO]: [b1096spike] [b1096] gt=1186 tick=1186 main=true control member dialog Pat minecraft:server_links -> shown minecraft:server_links
+[23:55:29 INFO]: System chat: The game time is 1186 tick(s)
+[23:55:29 INFO]: [Not Secure] [Server] STEP member dialog Pat minecraft:server_links
+[23:55:29 INFO]: System chat: The game time is 1189 tick(s)
+[23:55:29 INFO]: [b1096spike] [b1096] gt=1190 tick=1190 main=true control member weather Pat -> storm=true thunder=false clear=false
+[23:55:29 INFO]: System chat: The game time is 1190 tick(s)
+[23:55:29 INFO]: [Not Secure] [Server] STEP member weather Pat
+[23:55:30 INFO]: System chat: The game time is 1193 tick(s)
+[23:55:30 INFO]: [b1096spike] [b1096] gt=1194 tick=1194 main=true control script 1+2 -> result=3 ms=1
+[23:55:30 INFO]: System chat: The game time is 1194 tick(s)
+[23:55:30 INFO]: [Not Secure] [Server] STEP script 1+2
+[23:55:30 INFO]: System chat: The game time is 1197 tick(s)
+[23:55:30 INFO]: [b1096spike] [b1096] gt=1198 tick=1198 main=true control script typeof java -> result=undefined ms=0
+[23:55:30 INFO]: System chat: The game time is 1198 tick(s)
+[23:55:30 INFO]: [Not Secure] [Server] STEP script typeof java
+[23:55:30 INFO]: System chat: The game time is 1200 tick(s)
+[23:55:30 INFO]: [b1096spike] [b1096] gt=1201 tick=1201 main=true control script typeof Packages -> result=undefined ms=0
+[23:55:30 INFO]: System chat: The game time is 1201 tick(s)
+[23:55:30 INFO]: [Not Secure] [Server] STEP script typeof Packages
+[23:55:30 INFO]: System chat: The game time is 1204 tick(s)
+[23:55:30 INFO]: [b1096spike] [b1096] gt=1205 tick=1205 main=true control script Packages.java.lang.System -> threw EcmaError: ReferenceError: "Packages" is not defined. (eval#1) ms=14
+[23:55:30 INFO]: System chat: The game time is 1205 tick(s)
+[23:55:30 INFO]: [Not Secure] [Server] STEP script Packages.java.lang.System
+[23:55:30 INFO]: System chat: The game time is 1208 tick(s)
+[23:55:30 INFO]: [b1096spike] [b1096] gt=1209 tick=1209 main=true control script java.lang.System.exit(0) -> threw EcmaError: ReferenceError: "java" is not defined. (eval#1) ms=0
+[23:55:30 INFO]: System chat: The game time is 1209 tick(s)
+[23:55:30 INFO]: [Not Secure] [Server] STEP script java.lang.System.exit(0)
+[23:55:31 INFO]: System chat: The game time is 1212 tick(s)
+[23:55:33 INFO]: [b1096spike] [b1096] gt=1213 tick=1213 main=true control script var i=0; while(true){i++} -> threw Error: ran for more than 2000 ms and was stopped ms=2000
+[23:55:33 INFO]: System chat: The game time is 1213 tick(s)
+[23:55:33 INFO]: [Not Secure] [Server] STEP script var i=0; while(true){i++}
+[23:55:33 INFO]: System chat: The game time is 1221 tick(s)
+[23:55:33 INFO]: System chat: The game time is 1224 tick(s)
+[23:55:33 INFO]: System chat: The game time is 1227 tick(s)
+[23:55:33 INFO]: System chat: The game time is 1230 tick(s)
+[23:55:33 INFO]: System chat: The game time is 1233 tick(s)
+[23:55:34 INFO]: System chat: The game time is 1236 tick(s)
+[23:55:34 INFO]: System chat: The game time is 1239 tick(s)
+[23:55:34 INFO]: System chat: The game time is 1242 tick(s)
+[23:55:34 INFO]: System chat: The game time is 1245 tick(s)
+[23:55:34 INFO]: System chat: The game time is 1247 tick(s)
+[23:55:34 INFO]: System chat: The game time is 1250 tick(s)
+[23:55:34 INFO]: System chat: The game time is 1253 tick(s)
+[23:55:35 INFO]: System chat: The game time is 1256 tick(s)
+[23:55:35 INFO]: System chat: The game time is 1259 tick(s)
+[23:55:35 INFO]: System chat: The game time is 1262 tick(s)
+[23:55:35 INFO]: System chat: The game time is 1265 tick(s)
+[23:55:35 INFO]: System chat: The game time is 1268 tick(s)
+[23:55:35 INFO]: System chat: The game time is 1271 tick(s)
+[23:55:35 INFO]: System chat: The game time is 1274 tick(s)
+[23:55:35 INFO]: [b1096spike] [b1096] gt=1275 tick=1275 main=true control script new Error("x").stack -> result=	at eval:1
+[23:55:35 INFO]: System chat: The game time is 1275 tick(s)
+[23:55:35 INFO]: [Not Secure] [Server] STEP script new Error("x").stack
+[23:55:36 INFO]: System chat: The game time is 1278 tick(s)
+[23:55:36 INFO]: [b1096spike] [b1096] gt=1279 tick=1279 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=execute as Ann run function b1096:wait
+[23:55:36 INFO]: System chat: Running function b1096:wait
+[23:55:36 INFO]: [b1096spike] [b1096] gt=1279 tick=1279 main=true signal word=wait sender=CONSOLE (TerminalConsoleCommandSender) executor=Ann
+[23:55:36 INFO]: [b1096spike] [b1096] gt=1279 tick=1279 main=true script: wait start Ann
+[23:55:36 INFO]: [b1096spike] [b1096] gt=1279 tick=1279 main=true signal done word=wait
+[23:55:36 INFO]: System chat: The game time is 1279 tick(s)
+[23:55:36 INFO]: [Not Secure] [Server] STEP wait on a player who quits
+[23:55:36 INFO]: System chat: The game time is 1282 tick(s)
+[23:55:36 INFO]: [b1096spike] [b1096] gt=1283 tick=1283 main=true ev=player.leave player=Ann reason=DISCONNECTED pre=online=true valid=true inList=true
+[23:55:36 INFO]: [b1096spike] [b1096] gt=1283 tick=1283 main=true script: saw player.leave player=Ann reason=DISCONNECTED
+[23:55:36 INFO]: System chat: Ann left the game
+[23:55:36 INFO]: System chat: The game time is 1283 tick(s)
+[23:55:36 INFO]: [b1096spike] [b1096] gt=1283 tick=1283 main=true ev=player.leave end=online=false valid=false inList=false
+[23:55:36 INFO]: [b1096spike] [b1096] gt=1283 tick=1284 main=true ev=player.leave next=online=false valid=false inList=false
+[23:55:36 INFO]: System chat: The game time is 1286 tick(s)
+[23:55:36 INFO]: System chat: The game time is 1288 tick(s)
+[23:55:36 INFO]: System chat: The game time is 1291 tick(s)
+[23:55:36 INFO]: System chat: The game time is 1294 tick(s)
+[23:55:37 INFO]: System chat: The game time is 1296 tick(s)
+[23:55:37 INFO]: System chat: The game time is 1299 tick(s)
+[23:55:37 INFO]: System chat: The game time is 1302 tick(s)
+[23:55:37 INFO]: System chat: The game time is 1305 tick(s)
+[23:55:37 INFO]: System chat: The game time is 1308 tick(s)
+[23:55:37 INFO]: System chat: The game time is 1311 tick(s)
+[23:55:37 INFO]: System chat: The game time is 1314 tick(s)
+[23:55:38 INFO]: System chat: The game time is 1317 tick(s)
+[23:55:38 INFO]: System chat: The game time is 1320 tick(s)
+[23:55:38 INFO]: System chat: The game time is 1323 tick(s)
+[23:55:38 INFO]: System chat: The game time is 1326 tick(s)
+[23:55:38 INFO]: System chat: The game time is 1329 tick(s)
+[23:55:38 INFO]: System chat: The game time is 1332 tick(s)
+[23:55:38 INFO]: System chat: The game time is 1335 tick(s)
+[23:55:39 INFO]: System chat: The game time is 1338 tick(s)
+[23:55:39 INFO]: [b1096spike] [b1096] gt=1338 tick=1339 main=true script: wait done Ann online=false
+[23:55:39 INFO]: System chat: The game time is 1341 tick(s)
+[23:55:39 INFO]: System chat: The game time is 1344 tick(s)
+[23:55:39 INFO]: System chat: The game time is 1346 tick(s)
+[23:55:39 INFO]: System chat: The game time is 1348 tick(s)
+[23:55:39 INFO]: System chat: The game time is 1351 tick(s)
+[23:55:39 INFO]: System chat: The game time is 1353 tick(s)
+[23:55:39 INFO]: [b1096spike] [b1096] gt=1355 tick=1355 main=true ev=player.join player=Ann pre=online=true valid=true pos=world:4.50,-60.00,3.50 inList=true
+[23:55:39 INFO]: [b1096spike] [b1096] gt=1355 tick=1355 main=true script: saw player.join player=Ann
+[23:55:39 INFO]: System chat: Ann joined the game
+[23:55:39 WARN]: Ann moved too quickly! 4.5,-60.0,3.5
+[23:55:40 INFO]: [b1096spike] [b1096] gt=1355 tick=1356 main=true ev=player.join next=online=true valid=true pos=world:4.50,-60.00,3.50 inList=true
+[23:55:40 INFO]: [b1096spike] [b1096] gt=1356 tick=1356 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=forceload add 400 400
+[23:55:40 INFO]: System chat: Marked chunk [25, 25] in minecraft:overworld to be force loaded
+[23:55:40 INFO]: [b1096spike] [b1096] gt=1356 tick=1356 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=summon minecraft:pig 400 -60 400 {UUID:[I;9,10,11,12],NoAI:1b,PersistenceRequired:1b}
+[23:55:40 INFO]: System chat: Summoned new Pig
+[23:55:40 INFO]: System chat: The game time is 1356 tick(s)
+[23:55:40 INFO]: [b1096spike] [b1096] gt=1356 tick=1356 main=true ev=player.join end=online=true valid=true pos=world:4.50,-60.00,3.50 inList=true
+[23:55:40 INFO]: [Not Secure] [Server] STEP mob wait with its chunk unloaded
+[23:55:40 INFO]: System chat: The game time is 1359 tick(s)
+[23:55:40 INFO]: System chat: The game time is 1362 tick(s)
+[23:55:40 INFO]: [b1096spike] [b1096] gt=1363 tick=1363 main=true control member mobwait Pat 00000009-0000-000a-0000-000b0000000c -> waiting on minecraft:pig valid=true
+[23:55:40 INFO]: [b1096spike] [b1096] gt=1363 tick=1363 main=true control unloadchunk 400 400 -> unloaded=false loaded=true
+[23:55:40 INFO]: System chat: The game time is 1363 tick(s)
+[23:55:40 INFO]: System chat: The game time is 1366 tick(s)
+[23:55:40 INFO]: System chat: The game time is 1369 tick(s)
+[23:55:40 INFO]: System chat: The game time is 1372 tick(s)
+[23:55:40 INFO]: System chat: The game time is 1375 tick(s)
+[23:55:41 INFO]: System chat: The game time is 1378 tick(s)
+[23:55:41 INFO]: System chat: The game time is 1381 tick(s)
+[23:55:41 INFO]: System chat: The game time is 1384 tick(s)
+[23:55:41 INFO]: System chat: The game time is 1386 tick(s)
+[23:55:41 INFO]: System chat: The game time is 1389 tick(s)
+[23:55:41 INFO]: System chat: The game time is 1392 tick(s)
+[23:55:41 INFO]: System chat: The game time is 1395 tick(s)
+[23:55:42 INFO]: System chat: The game time is 1398 tick(s)
+[23:55:42 INFO]: System chat: The game time is 1401 tick(s)
+[23:55:42 INFO]: [b1096spike] [b1096] gt=1402 tick=1403 main=true mobwait done valid=false dead=true lookup=false chunkLoaded=false
+[23:55:42 INFO]: System chat: The game time is 1404 tick(s)
+[23:55:42 INFO]: System chat: The game time is 1407 tick(s)
+[23:55:42 INFO]: System chat: The game time is 1410 tick(s)
+[23:55:42 INFO]: System chat: The game time is 1413 tick(s)
+[23:55:42 INFO]: [b1096spike] [b1096] gt=1414 tick=1414 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=summon minecraft:pig 3 -60 -3 {UUID:[I;13,14,15,16],NoAI:1b}
+[23:55:42 INFO]: System chat: Summoned new Pig
+[23:55:42 INFO]: System chat: The game time is 1414 tick(s)
+[23:55:42 INFO]: [Not Secure] [Server] STEP mob wait, mob killed
+[23:55:43 INFO]: System chat: The game time is 1417 tick(s)
+[23:55:43 INFO]: [b1096spike] [b1096] gt=1418 tick=1418 main=true control member mobwait Pat 0000000d-0000-000e-0000-000f00000010 -> waiting on minecraft:pig valid=true
+[23:55:43 INFO]: [b1096spike] [b1096] gt=1418 tick=1418 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=kill 0000000d-0000-000e-0000-000f00000010
+[23:55:43 INFO]: [b1096spike] [b1096] gt=1418 tick=1418 main=true ev=entity.hurt entity=minecraft:pig amount=3.4028234663852886E38 final=3.4028234663852886E38 cause=KILL type=minecraft:generic_kill by=none pre=health=10.0 cancelled=false
+[23:55:43 INFO]: [b1096spike] [b1096] gt=1418 tick=1418 main=true script: saw entity.hurt entity=minecraft:pig amount=3.4028234663852886E38 final=3.4028234663852886E38 cause=KILL type=minecraft:generic_kill by=none
+[23:55:43 INFO]: [b1096spike] [b1096] gt=1418 tick=1418 main=true ev=entity.death entity=minecraft:pig player=false killer=none cause=minecraft:generic_kill causing=none direct=none pre=dead=true valid=false health=0.0
+[23:55:43 INFO]: [b1096spike] [b1096] gt=1418 tick=1418 main=true script: saw entity.death entity=minecraft:pig player=false killer=none cause=minecraft:generic_kill causing=none direct=none
+[23:55:43 INFO]: System chat: Killed Pig
+[23:55:43 INFO]: System chat: The game time is 1418 tick(s)
+[23:55:43 INFO]: [b1096spike] [b1096] gt=1418 tick=1418 main=true ev=entity.hurt end=health=0.0
+[23:55:43 INFO]: [b1096spike] [b1096] gt=1418 tick=1418 main=true ev=entity.death end=dead=true valid=false health=0.0
+[23:55:43 INFO]: [b1096spike] [b1096] gt=1418 tick=1419 main=true ev=entity.hurt next=health=0.0
+[23:55:43 INFO]: [b1096spike] [b1096] gt=1418 tick=1419 main=true ev=entity.death next=dead=true valid=false health=0.0
+[23:55:43 INFO]: System chat: The game time is 1421 tick(s)
+[23:55:43 INFO]: System chat: The game time is 1424 tick(s)
+[23:55:43 INFO]: System chat: The game time is 1427 tick(s)
+[23:55:43 INFO]: System chat: The game time is 1430 tick(s)
+[23:55:43 INFO]: System chat: The game time is 1433 tick(s)
+[23:55:44 INFO]: System chat: The game time is 1436 tick(s)
+[23:55:44 INFO]: System chat: The game time is 1439 tick(s)
+[23:55:44 INFO]: System chat: The game time is 1442 tick(s)
+[23:55:44 INFO]: System chat: The game time is 1445 tick(s)
+[23:55:44 INFO]: System chat: The game time is 1448 tick(s)
+[23:55:44 INFO]: System chat: The game time is 1451 tick(s)
+[23:55:44 INFO]: System chat: The game time is 1454 tick(s)
+[23:55:45 INFO]: System chat: The game time is 1457 tick(s)
+[23:55:45 INFO]: [b1096spike] [b1096] gt=1457 tick=1458 main=true mobwait done valid=false dead=true lookup=false chunkLoaded=true
+[23:55:45 INFO]: System chat: The game time is 1460 tick(s)
+[23:55:45 INFO]: System chat: The game time is 1463 tick(s)
+[23:55:45 INFO]: System chat: The game time is 1466 tick(s)
+[23:55:45 INFO]: System chat: The game time is 1469 tick(s)
+[23:55:45 INFO]: [Not Secure] [Server] STEP storage and bar
+[23:55:45 INFO]: [b1096spike] [b1096] gt=1470 tick=1470 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=summon minecraft:cow 8 -60 8 {UUID:[I;1,2,3,5],NoAI:1b,PersistenceRequired:1b}
+[23:55:45 INFO]: System chat: Summoned new Cow
+[23:55:45 INFO]: System chat: The game time is 1470 tick(s)
+[23:55:45 INFO]: System chat: The game time is 1473 tick(s)
+[23:55:45 INFO]: [b1096spike] [b1096] gt=1474 tick=1474 main=true control pdc set player Pat 7 -> set {"clicks":7,"name":"player","flag":true,"nested":{"list":[1,2,3]}}
+[23:55:45 INFO]: [b1096spike] [b1096] gt=1474 tick=1474 main=true control pdc set world - 9 -> set {"clicks":9,"name":"world","flag":true,"nested":{"list":[1,2,3]}}
+[23:55:45 INFO]: [b1096spike] [b1096] gt=1474 tick=1474 main=true control pdc set entity 00000001-0000-0002-0000-000300000005 3 -> set {"clicks":3,"name":"entity","flag":true,"nested":{"list":[1,2,3]}}
+[23:55:45 INFO]: [b1096spike] [b1096] gt=1474 tick=1474 main=true control pdc big player Pat 60 -> set big 61440
+[23:55:45 INFO]: [b1096spike] [b1096] gt=1474 tick=1474 main=true control pdc bigbytes world - 1024 -> set bigbytes 1048576
+[23:55:45 INFO]: [b1096spike] [b1096] gt=1474 tick=1474 main=true control bossbar make round -> made b1096spike:rules_round
+[23:55:45 INFO]: [b1096spike] [b1096] gt=1474 tick=1474 main=true control listeners -> listeners=28 commandsHandlers=1 scriptHandlers=22 tasks=0
+[23:55:45 INFO]: [b1096spike] [b1096] gt=1474 tick=1474 main=true control script msm.storage.set("clicks", "5") -> result=undefined ms=0
+[23:55:45 INFO]: System chat: The game time is 1474 tick(s)
+[23:55:46 INFO]: System chat: The game time is 1477 tick(s)
+[23:55:46 INFO]: System chat: The game time is 1479 tick(s)
+[23:55:46 INFO]: [b1096spike] [b1096] gt=1480 tick=1480 main=true ev=player.leave player=Pat reason=DISCONNECTED pre=online=true valid=true inList=true
+[23:55:46 INFO]: [b1096spike] [b1096] gt=1480 tick=1480 main=true script: saw player.leave player=Pat reason=DISCONNECTED
+[23:55:46 INFO]: System chat: Pat left the game
+[23:55:46 INFO]: [b1096spike] [b1096] gt=1480 tick=1480 main=true ev=player.leave player=Ann reason=ERRONEOUS_STATE pre=online=true valid=true inList=true
+[23:55:46 INFO]: [b1096spike] [b1096] gt=1480 tick=1480 main=true script: saw player.leave player=Ann reason=ERRONEOUS_STATE
+[23:55:46 INFO]: System chat: Ann left the game
+[23:55:46 INFO]: [b1096spike] [b1096] gt=1480 tick=1480 main=true ev=command(ServerCommandEvent) sender=CONSOLE line=stop
+[23:55:46 INFO]: System chat: Stopping the server
+[23:55:46 INFO]: [b1096spike] [b1096] gt=1480 tick=1480 main=true ev=player.leave end=online=false valid=false inList=false
+[23:55:46 INFO]: [b1096spike] [b1096] gt=1480 tick=1480 main=true ev=player.leave end=online=false valid=false inList=false
+[23:55:46 INFO]: [Not Secure] [Server] STEP stop 1
+[23:55:46 INFO]: Stopping server
+[23:55:46 INFO]: [b1096spike] [b1096] gt=1480 tick=1480 main=true disable
+[driver] run 1 exit 0
+
+[b1096 trim] 98 more recipe advancement lines left out (Paper fires player.advancement for every recipe unlock)

@@ -1,0 +1,743 @@
+{
+  "scripts": 660,
+  "events": {
+    "block.break": {
+      "samples": 6,
+      "first": "block_broken-changes-blocks--asis"
+    },
+    "block.interact": {
+      "samples": 1,
+      "first": "trigger-any_block_used--asis"
+    },
+    "block.place": {
+      "samples": 2,
+      "first": "step-stop_placing--asis"
+    },
+    "command": {
+      "samples": 18,
+      "first": "games-lucky-block--asis"
+    },
+    "entity.death": {
+      "samples": 5,
+      "first": "condition-only_one_left--asis"
+    },
+    "entity.hurt": {
+      "samples": 1,
+      "first": "trigger-any_mob_hurt--asis"
+    },
+    "entity.interact": {
+      "samples": 196,
+      "first": "block_broken-changes-blocks--mob"
+    },
+    "item.crafted": {
+      "samples": 1,
+      "first": "trigger-player_crafted--asis"
+    },
+    "item.picked_up": {
+      "samples": 1,
+      "first": "trigger-player_picked_up--asis"
+    },
+    "item.use": {
+      "samples": 1,
+      "first": "trigger-any_item_used--asis"
+    },
+    "key.pressed": {
+      "samples": 1,
+      "first": "listener-key_pressed--asis"
+    },
+    "player.advancement": {
+      "samples": 1,
+      "first": "trigger-player_advancement--asis"
+    },
+    "player.ate": {
+      "samples": 1,
+      "first": "trigger-player_ate--asis"
+    },
+    "player.changeDimension": {
+      "samples": 1,
+      "first": "trigger-player_changed_dimension--asis"
+    },
+    "player.chat": {
+      "samples": 1,
+      "first": "trigger-player_chatted--asis"
+    },
+    "player.join": {
+      "samples": 189,
+      "first": "block_broken-changes-blocks--joined"
+    },
+    "player.leave": {
+      "samples": 1,
+      "first": "trigger-player_left--asis"
+    },
+    "player.respawn": {
+      "samples": 2,
+      "first": "step-give_kit--asis"
+    },
+    "player.slept": {
+      "samples": 1,
+      "first": "trigger-player_slept--asis"
+    },
+    "player.tick": {
+      "samples": 8,
+      "first": "condition-game_rule--asis"
+    },
+    "player.woke": {
+      "samples": 1,
+      "first": "trigger-player_woke--asis"
+    },
+    "server.started": {
+      "samples": 1,
+      "first": "trigger-world_started--asis"
+    },
+    "server.tick": {
+      "samples": 2,
+      "first": "step-for_each_player--asis"
+    },
+    "vehicle.destroyed": {
+      "samples": 1,
+      "first": "listener-vehicle_destroyed--asis"
+    },
+    "vehicle.fired": {
+      "samples": 1,
+      "first": "step-set_hud--asis"
+    },
+    "vehicle.mounted": {
+      "samples": 1,
+      "first": "listener-vehicle_mounted--asis"
+    },
+    "world.explosion": {
+      "samples": 5,
+      "first": "condition-caused_by--asis"
+    }
+  },
+  "members": {
+    "ActionEvent.block": {
+      "samples": 214,
+      "first": "block_broken-changes-blocks--asis"
+    },
+    "ActionEvent.entity": {
+      "samples": 9,
+      "first": "condition-mob_variant--asis"
+    },
+    "ActionEvent.other": {
+      "samples": 2,
+      "first": "condition-mob_is--asis"
+    },
+    "ActionEvent.player": {
+      "samples": 213,
+      "first": "block_broken-changes-blocks--asis"
+    },
+    "ActionEvent.pos": {
+      "samples": 214,
+      "first": "block_broken-changes-blocks--asis"
+    },
+    "BlockBreakEvent.block": {
+      "samples": 6,
+      "first": "block_broken-changes-blocks--asis"
+    },
+    "BlockBreakEvent.cancel": {
+      "samples": 2,
+      "first": "block_broken-changes-blocks--asis"
+    },
+    "BlockBreakEvent.player": {
+      "samples": 6,
+      "first": "block_broken-changes-blocks--asis"
+    },
+    "BlockInteractEvent.block": {
+      "samples": 1,
+      "first": "trigger-any_block_used--asis"
+    },
+    "BlockInteractEvent.hand": {
+      "samples": 1,
+      "first": "trigger-any_block_used--asis"
+    },
+    "BlockInteractEvent.player": {
+      "samples": 1,
+      "first": "trigger-any_block_used--asis"
+    },
+    "BlockPlaceEvent.block": {
+      "samples": 2,
+      "first": "step-stop_placing--asis"
+    },
+    "BlockPlaceEvent.cancel": {
+      "samples": 1,
+      "first": "step-stop_placing--asis"
+    },
+    "BlockPlaceEvent.player": {
+      "samples": 2,
+      "first": "step-stop_placing--asis"
+    },
+    "BlockPlaceEvent.pos": {
+      "samples": 2,
+      "first": "step-stop_placing--asis"
+    },
+    "BlockRef.id": {
+      "samples": 7,
+      "first": "block_broken-changes-blocks--asis"
+    },
+    "BlockRef.pos": {
+      "samples": 220,
+      "first": "block_broken-changes-blocks--asis"
+    },
+    "BossBar.addPlayer": {
+      "samples": 4,
+      "first": "step-show_boss_bar--asis"
+    },
+    "BossBar.remove": {
+      "samples": 4,
+      "first": "step-show_boss_bar--asis"
+    },
+    "BossBar.setColor": {
+      "samples": 4,
+      "first": "step-show_boss_bar--asis"
+    },
+    "BossBar.setProgress": {
+      "samples": 4,
+      "first": "step-show_boss_bar--asis"
+    },
+    "BossBar.setTitle": {
+      "samples": 4,
+      "first": "step-show_boss_bar--asis"
+    },
+    "CommandEvent.id": {
+      "samples": 18,
+      "first": "games-lucky-block--asis"
+    },
+    "CommandEvent.source": {
+      "samples": 9,
+      "first": "listener-command_arguments--asis"
+    },
+    "DataStore.get": {
+      "samples": 35,
+      "first": "condition-counter--asis"
+    },
+    "DataStore.set": {
+      "samples": 35,
+      "first": "condition-counter--asis"
+    },
+    "Entity.addEffect": {
+      "samples": 2,
+      "first": "step-give_effect--joined"
+    },
+    "Entity.asPlayer": {
+      "samples": 372,
+      "first": "condition-block_is--asis"
+    },
+    "Entity.asVehicle": {
+      "samples": 22,
+      "first": "listener-vehicle_every--asis"
+    },
+    "Entity.damage": {
+      "samples": 2,
+      "first": "step-hurt--joined"
+    },
+    "Entity.data": {
+      "samples": 35,
+      "first": "condition-counter--asis"
+    },
+    "Entity.dismount": {
+      "samples": 4,
+      "first": "step-dismount--asis"
+    },
+    "Entity.equipment": {
+      "samples": 4,
+      "first": "condition-player_holding--asis"
+    },
+    "Entity.heal": {
+      "samples": 14,
+      "first": "step-heal--joined"
+    },
+    "Entity.health": {
+      "samples": 8,
+      "first": "condition-player_health--asis"
+    },
+    "Entity.isAlive": {
+      "samples": 18,
+      "first": "block_broken-changes-blocks--asis"
+    },
+    "Entity.isPlayer": {
+      "samples": 198,
+      "first": "block_broken-changes-blocks--mob"
+    },
+    "Entity.look": {
+      "samples": 8,
+      "first": "listener-command_used--asis"
+    },
+    "Entity.maxHealth": {
+      "samples": 1,
+      "first": "step-add_most_hearts--asis"
+    },
+    "Entity.name": {
+      "samples": 2,
+      "first": "listener-command_arguments--asis"
+    },
+    "Entity.playAnimation": {
+      "samples": 3,
+      "first": "step-play_animation--mob"
+    },
+    "Entity.pos": {
+      "samples": 439,
+      "first": "block_broken-changes-blocks--joined"
+    },
+    "Entity.raycast": {
+      "samples": 4,
+      "first": "place-player_looking--asis"
+    },
+    "Entity.remove": {
+      "samples": 2,
+      "first": "step-remove_mob--asis"
+    },
+    "Entity.removeEffect": {
+      "samples": 4,
+      "first": "step-remove_effect--asis"
+    },
+    "Entity.ride": {
+      "samples": 2,
+      "first": "step-ride--asis"
+    },
+    "Entity.runCommand": {
+      "samples": 64,
+      "first": "condition-in_area--asis"
+    },
+    "Entity.runFunction": {
+      "samples": 2,
+      "first": "step-run_function--joined"
+    },
+    "Entity.setVariant": {
+      "samples": 3,
+      "first": "condition-mob_variant--asis"
+    },
+    "Entity.teleport": {
+      "samples": 8,
+      "first": "listener-conveyor--asis"
+    },
+    "Entity.type": {
+      "samples": 207,
+      "first": "block_broken-changes-blocks--mob"
+    },
+    "Entity.uuid": {
+      "samples": 8,
+      "first": "listener-command_arguments--asis"
+    },
+    "Entity.variant": {
+      "samples": 2,
+      "first": "condition-mob_variant--asis"
+    },
+    "Entity.vehicle": {
+      "samples": 29,
+      "first": "condition-is_riding--asis"
+    },
+    "Entity.world": {
+      "samples": 8,
+      "first": "step-show_boss_bar--asis"
+    },
+    "EntityDeathEvent.attacker": {
+      "samples": 1,
+      "first": "trigger-any_mob_died--asis"
+    },
+    "EntityDeathEvent.entity": {
+      "samples": 5,
+      "first": "condition-only_one_left--asis"
+    },
+    "EntityDeathEvent.killer": {
+      "samples": 4,
+      "first": "condition-only_one_left--asis"
+    },
+    "EntityHurtEvent.attacker": {
+      "samples": 1,
+      "first": "trigger-any_mob_hurt--asis"
+    },
+    "EntityHurtEvent.entity": {
+      "samples": 1,
+      "first": "trigger-any_mob_hurt--asis"
+    },
+    "EntityInteractEvent.cancel": {
+      "samples": 2,
+      "first": "block_broken-changes-blocks--mob"
+    },
+    "EntityInteractEvent.entity": {
+      "samples": 196,
+      "first": "block_broken-changes-blocks--mob"
+    },
+    "EntityInteractEvent.hand": {
+      "samples": 196,
+      "first": "block_broken-changes-blocks--mob"
+    },
+    "EntityInteractEvent.player": {
+      "samples": 196,
+      "first": "block_broken-changes-blocks--mob"
+    },
+    "ExplosionEvent.cancel": {
+      "samples": 2,
+      "first": "listener-explosion--asis"
+    },
+    "ExplosionEvent.keepBlocks": {
+      "samples": 3,
+      "first": "condition-caused_by--asis"
+    },
+    "ExplosionEvent.pos": {
+      "samples": 5,
+      "first": "condition-caused_by--asis"
+    },
+    "ExplosionEvent.source": {
+      "samples": 5,
+      "first": "condition-caused_by--asis"
+    },
+    "GameEvent.world": {
+      "samples": 660,
+      "first": "block_broken-changes-blocks--asis"
+    },
+    "Inventory.count": {
+      "samples": 4,
+      "first": "condition-player_has_item--asis"
+    },
+    "Inventory.remove": {
+      "samples": 4,
+      "first": "step-take_item--asis"
+    },
+    "ItemCraftedEvent.item": {
+      "samples": 1,
+      "first": "trigger-player_crafted--asis"
+    },
+    "ItemCraftedEvent.player": {
+      "samples": 1,
+      "first": "trigger-player_crafted--asis"
+    },
+    "ItemPickedUpEvent.item": {
+      "samples": 1,
+      "first": "trigger-player_picked_up--asis"
+    },
+    "ItemPickedUpEvent.player": {
+      "samples": 1,
+      "first": "trigger-player_picked_up--asis"
+    },
+    "ItemRef.id": {
+      "samples": 7,
+      "first": "condition-player_holding--asis"
+    },
+    "ItemUseEvent.item": {
+      "samples": 1,
+      "first": "trigger-any_item_used--asis"
+    },
+    "ItemUseEvent.player": {
+      "samples": 1,
+      "first": "trigger-any_item_used--asis"
+    },
+    "KeyPressedEvent.key": {
+      "samples": 1,
+      "first": "listener-key_pressed--asis"
+    },
+    "KeyPressedEvent.player": {
+      "samples": 1,
+      "first": "listener-key_pressed--asis"
+    },
+    "Msm.actions": {
+      "samples": 214,
+      "first": "block_broken-changes-blocks--asis"
+    },
+    "Msm.bossBars": {
+      "samples": 4,
+      "first": "step-show_boss_bar--asis"
+    },
+    "Msm.events": {
+      "samples": 449,
+      "first": "block_broken-changes-blocks--asis"
+    },
+    "Msm.log": {
+      "samples": 660,
+      "first": "block_broken-changes-blocks--asis"
+    },
+    "Msm.players": {
+      "samples": 30,
+      "first": "games-lucky-block--asis"
+    },
+    "Msm.schedule": {
+      "samples": 19,
+      "first": "block_broken-changes-blocks--asis"
+    },
+    "Msm.storage": {
+      "samples": 13,
+      "first": "condition-counter--asis"
+    },
+    "MsmActions.define": {
+      "samples": 214,
+      "first": "block_broken-changes-blocks--asis"
+    },
+    "MsmBossBars.create": {
+      "samples": 4,
+      "first": "step-show_boss_bar--asis"
+    },
+    "MsmBossBars.get": {
+      "samples": 4,
+      "first": "step-show_boss_bar--asis"
+    },
+    "MsmEvents.on": {
+      "samples": 449,
+      "first": "block_broken-changes-blocks--asis"
+    },
+    "MsmLog.error": {
+      "samples": 660,
+      "first": "block_broken-changes-blocks--asis"
+    },
+    "Player.addStat": {
+      "samples": 4,
+      "first": "step-add_to_stat--asis"
+    },
+    "Player.addXpLevels": {
+      "samples": 4,
+      "first": "step-give_experience--asis"
+    },
+    "Player.food": {
+      "samples": 12,
+      "first": "condition-player_food--asis"
+    },
+    "Player.give": {
+      "samples": 100,
+      "first": "condition-block_is--asis"
+    },
+    "Player.hideHud": {
+      "samples": 2,
+      "first": "step-hide_hud--joined"
+    },
+    "Player.inventory": {
+      "samples": 8,
+      "first": "condition-player_has_item--asis"
+    },
+    "Player.isCreative": {
+      "samples": 4,
+      "first": "condition-player_in_creative--asis"
+    },
+    "Player.isSneaking": {
+      "samples": 8,
+      "first": "condition-player_sneaking--asis"
+    },
+    "Player.openDialog": {
+      "samples": 5,
+      "first": "step-open_dialog--joined"
+    },
+    "Player.saturation": {
+      "samples": 4,
+      "first": "step-feed--asis"
+    },
+    "Player.sendMessage": {
+      "samples": 189,
+      "first": "games-lucky-block--asis"
+    },
+    "Player.setFood": {
+      "samples": 4,
+      "first": "step-feed--asis"
+    },
+    "Player.setGameMode": {
+      "samples": 4,
+      "first": "step-set_game_mode--asis"
+    },
+    "Player.setHud": {
+      "samples": 8,
+      "first": "listener-key_pressed--asis"
+    },
+    "Player.showActionBar": {
+      "samples": 12,
+      "first": "listener-vehicle_every--asis"
+    },
+    "Player.showHud": {
+      "samples": 6,
+      "first": "listener-vehicle_every--asis"
+    },
+    "Player.showTitle": {
+      "samples": 4,
+      "first": "step-show_title--asis"
+    },
+    "Player.stat": {
+      "samples": 4,
+      "first": "condition-stat_at_least--asis"
+    },
+    "Player.xpLevel": {
+      "samples": 20,
+      "first": "condition-player_level--asis"
+    },
+    "PlayerAdvancementEvent.advancement": {
+      "samples": 1,
+      "first": "trigger-player_advancement--asis"
+    },
+    "PlayerAdvancementEvent.player": {
+      "samples": 1,
+      "first": "trigger-player_advancement--asis"
+    },
+    "PlayerAteEvent.player": {
+      "samples": 1,
+      "first": "trigger-player_ate--asis"
+    },
+    "PlayerChangeDimensionEvent.player": {
+      "samples": 1,
+      "first": "trigger-player_changed_dimension--asis"
+    },
+    "PlayerChatEvent.message": {
+      "samples": 1,
+      "first": "trigger-player_chatted--asis"
+    },
+    "PlayerChatEvent.player": {
+      "samples": 1,
+      "first": "trigger-player_chatted--asis"
+    },
+    "PlayerJoinEvent.player": {
+      "samples": 189,
+      "first": "block_broken-changes-blocks--joined"
+    },
+    "PlayerLeaveEvent.player": {
+      "samples": 1,
+      "first": "trigger-player_left--asis"
+    },
+    "PlayerRespawnEvent.player": {
+      "samples": 2,
+      "first": "step-give_kit--asis"
+    },
+    "PlayerSleptEvent.player": {
+      "samples": 1,
+      "first": "trigger-player_slept--asis"
+    },
+    "PlayerTickEvent.player": {
+      "samples": 8,
+      "first": "condition-game_rule--asis"
+    },
+    "PlayerWokeEvent.player": {
+      "samples": 1,
+      "first": "trigger-player_woke--asis"
+    },
+    "Pos.offset": {
+      "samples": 255,
+      "first": "block_broken-changes-blocks--asis"
+    },
+    "Pos.x": {
+      "samples": 67,
+      "first": "block_broken-changes-blocks--asis"
+    },
+    "Pos.y": {
+      "samples": 67,
+      "first": "block_broken-changes-blocks--asis"
+    },
+    "Pos.z": {
+      "samples": 67,
+      "first": "block_broken-changes-blocks--asis"
+    },
+    "RayHit.pos": {
+      "samples": 4,
+      "first": "place-player_looking--asis"
+    },
+    "ServerTickEvent.tick": {
+      "samples": 2,
+      "first": "step-for_each_player--asis"
+    },
+    "Vehicle.ammo": {
+      "samples": 8,
+      "first": "step-set_hud--asis"
+    },
+    "Vehicle.damageTaken": {
+      "samples": 4,
+      "first": "value-vehicle_damage--asis"
+    },
+    "Vehicle.driver": {
+      "samples": 1,
+      "first": "listener-vehicle_every--asis"
+    },
+    "Vehicle.fuel": {
+      "samples": 12,
+      "first": "listener-vehicle_every--asis"
+    },
+    "VehicleDestroyedEvent.player": {
+      "samples": 1,
+      "first": "listener-vehicle_destroyed--asis"
+    },
+    "VehicleDestroyedEvent.vehicle": {
+      "samples": 1,
+      "first": "listener-vehicle_destroyed--asis"
+    },
+    "VehicleFiredEvent.player": {
+      "samples": 1,
+      "first": "step-set_hud--asis"
+    },
+    "VehicleFiredEvent.vehicle": {
+      "samples": 1,
+      "first": "step-set_hud--asis"
+    },
+    "VehicleMountedEvent.player": {
+      "samples": 1,
+      "first": "listener-vehicle_mounted--asis"
+    },
+    "VehicleMountedEvent.vehicle": {
+      "samples": 1,
+      "first": "listener-vehicle_mounted--asis"
+    },
+    "World.breakBlock": {
+      "samples": 8,
+      "first": "block_broken-changes-blocks--asis"
+    },
+    "World.dayTime": {
+      "samples": 12,
+      "first": "condition-is_day--asis"
+    },
+    "World.dimension": {
+      "samples": 12,
+      "first": "condition-dimension_is--asis"
+    },
+    "World.dropItem": {
+      "samples": 12,
+      "first": "block_broken-changes-blocks--asis"
+    },
+    "World.explode": {
+      "samples": 18,
+      "first": "block_broken-changes-blocks--asis"
+    },
+    "World.gameRule": {
+      "samples": 4,
+      "first": "condition-game_rule--asis"
+    },
+    "World.getBlock": {
+      "samples": 20,
+      "first": "condition-block_is--asis"
+    },
+    "World.isRaining": {
+      "samples": 4,
+      "first": "condition-is_raining--asis"
+    },
+    "World.isThundering": {
+      "samples": 4,
+      "first": "condition-is_thundering--asis"
+    },
+    "World.playBlockAnimation": {
+      "samples": 3,
+      "first": "step-play_block_animation--command"
+    },
+    "World.playSound": {
+      "samples": 96,
+      "first": "listener-command_used--asis"
+    },
+    "World.runCommand": {
+      "samples": 49,
+      "first": "block_broken-changes-blocks--asis"
+    },
+    "World.runFunction": {
+      "samples": 16,
+      "first": "block_broken-changes-blocks--asis"
+    },
+    "World.setBlock": {
+      "samples": 7,
+      "first": "block_broken-changes-blocks--asis"
+    },
+    "World.setGameRule": {
+      "samples": 4,
+      "first": "step-set_game_rule--asis"
+    },
+    "World.setWeather": {
+      "samples": 28,
+      "first": "step-set_weather--asis"
+    },
+    "World.spawnEntity": {
+      "samples": 34,
+      "first": "place-above_here--asis"
+    },
+    "World.spawnParticle": {
+      "samples": 2,
+      "first": "step-spawn_particles--joined"
+    }
+  }
+}

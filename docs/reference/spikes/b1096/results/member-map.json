@@ -1,0 +1,1180 @@
+{
+  "format": 1,
+  "members": [
+    {
+      "match": "exact",
+      "member": "ActionEvent.block",
+      "onPaper": true,
+      "paper": "the event row's block (Block of the Bukkit event)",
+      "samples": 214
+    },
+    {
+      "match": "exact",
+      "member": "ActionEvent.entity",
+      "onPaper": true,
+      "paper": "the event row's entity (Bukkit Entity)",
+      "samples": 9
+    },
+    {
+      "match": "exact",
+      "member": "ActionEvent.other",
+      "onPaper": true,
+      "paper": "the event row's second entity (attacker, the entity used, the killer)",
+      "samples": 2
+    },
+    {
+      "match": "exact",
+      "member": "ActionEvent.player",
+      "onPaper": true,
+      "paper": "the event row's Player",
+      "samples": 213
+    },
+    {
+      "match": "exact",
+      "member": "ActionEvent.pos",
+      "onPaper": true,
+      "paper": "Location of the event row (block corner or entity position)",
+      "samples": 214
+    },
+    {
+      "match": "exact",
+      "member": "BlockBreakEvent.block",
+      "onPaper": true,
+      "paper": "BlockBreakEvent.getBlock(): id from getBlockData().getAsString(), pos from getLocation()",
+      "samples": 6
+    },
+    {
+      "match": "exact",
+      "member": "BlockBreakEvent.cancel",
+      "note": "measured: the block stays (paper-run1.log, cancelled block.break)",
+      "onPaper": true,
+      "paper": "BlockBreakEvent.setCancelled(true)",
+      "samples": 2
+    },
+    {
+      "match": "exact",
+      "member": "BlockBreakEvent.player",
+      "onPaper": true,
+      "paper": "BlockBreakEvent.getPlayer()",
+      "samples": 6
+    },
+    {
+      "match": "exact",
+      "member": "BlockInteractEvent.block",
+      "onPaper": true,
+      "paper": "PlayerInteractEvent (RIGHT_CLICK_BLOCK).getClickedBlock()",
+      "samples": 1
+    },
+    {
+      "match": "exact",
+      "member": "BlockInteractEvent.hand",
+      "note": "Paper fires once a hand, as Fabric's UseBlockCallback does",
+      "onPaper": true,
+      "paper": "PlayerInteractEvent.getHand(): HAND -> \"main\", OFF_HAND -> \"off\"",
+      "samples": 1
+    },
+    {
+      "match": "exact",
+      "member": "BlockInteractEvent.player",
+      "onPaper": true,
+      "paper": "PlayerInteractEvent.getPlayer()",
+      "samples": 1
+    },
+    {
+      "match": "exact",
+      "member": "BlockPlaceEvent.block",
+      "onPaper": true,
+      "paper": "BlockPlaceEvent.getBlockPlaced().getBlockData().getAsString()",
+      "samples": 2
+    },
+    {
+      "match": "exact",
+      "member": "BlockPlaceEvent.cancel",
+      "note": "measured: the block is not placed and the item is kept",
+      "onPaper": true,
+      "paper": "BlockPlaceEvent.setCancelled(true)",
+      "samples": 1
+    },
+    {
+      "match": "exact",
+      "member": "BlockPlaceEvent.player",
+      "onPaper": true,
+      "paper": "BlockPlaceEvent.getPlayer()",
+      "samples": 2
+    },
+    {
+      "match": "exact",
+      "member": "BlockPlaceEvent.pos",
+      "onPaper": true,
+      "paper": "BlockPlaceEvent.getBlockPlaced().getLocation()",
+      "samples": 2
+    },
+    {
+      "match": "exact",
+      "member": "BlockRef.id",
+      "onPaper": true,
+      "paper": "Block.getType().getKey() (with state: getBlockData().getAsString())",
+      "samples": 7
+    },
+    {
+      "match": "exact",
+      "member": "BlockRef.pos",
+      "onPaper": true,
+      "paper": "Block.getLocation()",
+      "samples": 220
+    },
+    {
+      "match": "exact",
+      "member": "BossBar.addPlayer",
+      "note": "measured PR15",
+      "onPaper": true,
+      "paper": "KeyedBossBar.addPlayer(Player)",
+      "samples": 4
+    },
+    {
+      "match": "exact",
+      "member": "BossBar.remove",
+      "onPaper": true,
+      "paper": "Bukkit.removeBossBar(NamespacedKey)",
+      "samples": 4
+    },
+    {
+      "match": "exact",
+      "member": "BossBar.setColor",
+      "onPaper": true,
+      "paper": "KeyedBossBar.setColor(BarColor.valueOf(upper case))",
+      "samples": 4
+    },
+    {
+      "match": "exact",
+      "member": "BossBar.setProgress",
+      "onPaper": true,
+      "paper": "KeyedBossBar.setProgress(0..1)",
+      "samples": 4
+    },
+    {
+      "match": "exact",
+      "member": "BossBar.setTitle",
+      "note": "Fabric sets Component.literal(title); setTitle(String) reads § codes as legacy colours, which the client draws the same way",
+      "onPaper": true,
+      "paper": "KeyedBossBar.setTitle(String)",
+      "samples": 4
+    },
+    {
+      "match": "exact",
+      "member": "CommandEvent.id",
+      "note": "measured PR4 and PR9",
+      "onPaper": true,
+      "paper": "the signal word or the command id the host passes (CommandSourceStack of the Brigadier command)",
+      "samples": 18
+    },
+    {
+      "match": "exact",
+      "member": "CommandEvent.source",
+      "note": "measured: executor Pat for a player and for `execute as Pat`; none for console and command block",
+      "onPaper": true,
+      "paper": "CommandSourceStack.getExecutor() (an Entity), undefined for the console and command blocks",
+      "samples": 9
+    },
+    {
+      "match": "exact",
+      "member": "DataStore.get",
+      "note": "measured PR8: kept over a restart for a player, a mob and the world; a 1 MiB byte array on the world kept",
+      "onPaper": true,
+      "paper": "PersistentDataContainer.get(NamespacedKey(<ns>, key), BYTE_ARRAY) on the player, entity or world, read as UTF-8 JSON",
+      "samples": 35
+    },
+    {
+      "match": "difference",
+      "member": "DataStore.set",
+      "note": "measured PR8: a STRING over 65,535 bytes fails when the holder is saved (UTFDataFormatException in the log, the value saved empty): the store must be a byte array, never a string",
+      "onPaper": true,
+      "paper": "PersistentDataContainer.set(key, BYTE_ARRAY, UTF-8 JSON); the host checks Fabric's limits (key 64 characters, 16 KiB an entity, 1 MiB the world) itself",
+      "samples": 35
+    },
+    {
+      "match": "exact",
+      "member": "Entity.addEffect",
+      "note": "measured PR9 apply_effect",
+      "onPaper": true,
+      "paper": "LivingEntity.addPotionEffect(new PotionEffect(Registry MOB_EFFECT get(key), ticks, amplifier))",
+      "samples": 2
+    },
+    {
+      "match": "exact",
+      "member": "Entity.asPlayer",
+      "onPaper": true,
+      "paper": "instanceof Player",
+      "samples": 372
+    },
+    {
+      "match": "difference",
+      "member": "Entity.asVehicle",
+      "note": "not on Paper: the trigger or step that names it needs MSM's Fabric mod (ADR 0144 D6)",
+      "onPaper": false,
+      "paper": "none",
+      "samples": 22
+    },
+    {
+      "match": "exact",
+      "member": "Entity.damage",
+      "note": "measured PR9 damage 20 -> 18",
+      "onPaper": true,
+      "paper": "Damageable.damage(amount) or damage(amount, DamageSource.builder(type).build())",
+      "samples": 2
+    },
+    {
+      "match": "exact",
+      "member": "Entity.data",
+      "note": "measured PR8 (a mob kept over a restart)",
+      "onPaper": true,
+      "paper": "PersistentDataContainer of the entity (as DataStore, BYTE_ARRAY)",
+      "samples": 35
+    },
+    {
+      "match": "exact",
+      "member": "Entity.dismount",
+      "onPaper": true,
+      "paper": "Entity.leaveVehicle()",
+      "samples": 4
+    },
+    {
+      "match": "exact",
+      "member": "Entity.equipment",
+      "onPaper": true,
+      "paper": "LivingEntity.getEquipment().getItem(EquipmentSlot)",
+      "samples": 4
+    },
+    {
+      "match": "exact",
+      "member": "Entity.heal",
+      "note": "measured PR9 heal after damage",
+      "onPaper": true,
+      "paper": "LivingEntity.heal(amount)",
+      "samples": 14
+    },
+    {
+      "match": "exact",
+      "member": "Entity.health",
+      "onPaper": true,
+      "paper": "LivingEntity.getHealth()",
+      "samples": 8
+    },
+    {
+      "match": "exact",
+      "member": "Entity.isAlive",
+      "note": "measured PR14",
+      "onPaper": true,
+      "paper": "Entity.isValid() && !isDead()",
+      "samples": 18
+    },
+    {
+      "match": "exact",
+      "member": "Entity.isPlayer",
+      "onPaper": true,
+      "paper": "instanceof Player",
+      "samples": 198
+    },
+    {
+      "match": "exact",
+      "member": "Entity.look",
+      "onPaper": true,
+      "paper": "Entity.getLocation().getDirection()",
+      "samples": 8
+    },
+    {
+      "match": "exact",
+      "member": "Entity.maxHealth",
+      "onPaper": true,
+      "paper": "LivingEntity.getAttribute(Attribute.MAX_HEALTH).getValue()",
+      "samples": 1
+    },
+    {
+      "match": "exact",
+      "member": "Entity.name",
+      "onPaper": true,
+      "paper": "Entity.getName()",
+      "samples": 2
+    },
+    {
+      "match": "difference",
+      "member": "Entity.playAnimation",
+      "note": "not on Paper: the trigger or step that names it needs MSM's Fabric mod (ADR 0144 D6)",
+      "onPaper": false,
+      "paper": "none",
+      "samples": 3
+    },
+    {
+      "match": "exact",
+      "member": "Entity.pos",
+      "onPaper": true,
+      "paper": "Entity.getLocation()",
+      "samples": 439
+    },
+    {
+      "match": "exact",
+      "member": "Entity.raycast",
+      "note": "measured PR7 raycast",
+      "onPaper": true,
+      "paper": "World.rayTrace(eye, direction, distance, FluidCollisionMode.NEVER, true, 0, e -> e != self)",
+      "samples": 4
+    },
+    {
+      "match": "exact",
+      "member": "Entity.remove",
+      "onPaper": true,
+      "paper": "Entity.remove() (a player refused as on Fabric)",
+      "samples": 2
+    },
+    {
+      "match": "exact",
+      "member": "Entity.removeEffect",
+      "onPaper": true,
+      "paper": "LivingEntity.removePotionEffect(type)",
+      "samples": 4
+    },
+    {
+      "match": "exact",
+      "member": "Entity.ride",
+      "onPaper": true,
+      "paper": "vehicle.addPassenger(entity)",
+      "samples": 2
+    },
+    {
+      "match": "difference",
+      "member": "Entity.runCommand",
+      "note": "feedback: the console sender logs the command's answers where Fabric suppresses them (PR11); `say` shows the entity's name as on Fabric",
+      "onPaper": true,
+      "paper": "Bukkit.dispatchCommand(console, \"execute as <uuid> at @s run <command>\")",
+      "samples": 64
+    },
+    {
+      "match": "exact",
+      "member": "Entity.runFunction",
+      "note": "measured PR9 run_function",
+      "onPaper": true,
+      "paper": "Bukkit.dispatchCommand(console, \"execute as <uuid> at @s run function <id>\")",
+      "samples": 2
+    },
+    {
+      "match": "difference",
+      "member": "Entity.setVariant",
+      "note": "not on Paper: the trigger or step that names it needs MSM's Fabric mod (ADR 0144 D6)",
+      "onPaper": false,
+      "paper": "none",
+      "samples": 3
+    },
+    {
+      "match": "exact",
+      "member": "Entity.setVelocity",
+      "note": "measured PR9 launch",
+      "onPaper": true,
+      "paper": "Entity.setVelocity(Vector)",
+      "samples": 0
+    },
+    {
+      "match": "exact",
+      "member": "Entity.teleport",
+      "onPaper": true,
+      "paper": "Entity.teleport(Location) (pitch and yaw kept unless given)",
+      "samples": 8
+    },
+    {
+      "match": "exact",
+      "member": "Entity.type",
+      "onPaper": true,
+      "paper": "Entity.getType().getKey()",
+      "samples": 207
+    },
+    {
+      "match": "exact",
+      "member": "Entity.uuid",
+      "onPaper": true,
+      "paper": "Entity.getUniqueId()",
+      "samples": 8
+    },
+    {
+      "match": "difference",
+      "member": "Entity.variant",
+      "note": "not on Paper: the trigger or step that names it needs MSM's Fabric mod (ADR 0144 D6)",
+      "onPaper": false,
+      "paper": "none",
+      "samples": 2
+    },
+    {
+      "match": "exact",
+      "member": "Entity.vehicle",
+      "onPaper": true,
+      "paper": "Entity.getVehicle()",
+      "samples": 29
+    },
+    {
+      "match": "exact",
+      "member": "Entity.world",
+      "onPaper": true,
+      "paper": "Entity.getWorld()",
+      "samples": 8
+    },
+    {
+      "match": "exact",
+      "member": "EntityDeathEvent.attacker",
+      "onPaper": true,
+      "paper": "EntityDeathEvent.getDamageSource().getCausingEntity()",
+      "samples": 1
+    },
+    {
+      "match": "exact",
+      "member": "EntityDeathEvent.entity",
+      "onPaper": true,
+      "paper": "EntityDeathEvent.getEntity() (PlayerDeathEvent for players)",
+      "samples": 5
+    },
+    {
+      "match": "difference",
+      "member": "EntityDeathEvent.killer",
+      "note": "Bukkit's getKiller is a Player; a mob killer comes from getDamageSource()",
+      "onPaper": true,
+      "paper": "LivingEntity.getKiller() (players only on Bukkit); else the damage source's causing entity",
+      "samples": 4
+    },
+    {
+      "match": "exact",
+      "member": "EntityHurtEvent.attacker",
+      "onPaper": true,
+      "paper": "EntityDamageEvent.getDamageSource().getCausingEntity()",
+      "samples": 1
+    },
+    {
+      "match": "exact",
+      "member": "EntityHurtEvent.entity",
+      "onPaper": true,
+      "paper": "EntityDamageEvent.getEntity()",
+      "samples": 1
+    },
+    {
+      "match": "exact",
+      "member": "EntityInteractEvent.cancel",
+      "note": "measured: the bucket is not filled",
+      "onPaper": true,
+      "paper": "PlayerInteractEntityEvent.setCancelled(true)",
+      "samples": 2
+    },
+    {
+      "match": "exact",
+      "member": "EntityInteractEvent.entity",
+      "onPaper": true,
+      "paper": "PlayerInteractEntityEvent.getRightClicked()",
+      "samples": 196
+    },
+    {
+      "match": "exact",
+      "member": "EntityInteractEvent.hand",
+      "onPaper": true,
+      "paper": "PlayerInteractEntityEvent.getHand()",
+      "samples": 196
+    },
+    {
+      "match": "exact",
+      "member": "EntityInteractEvent.player",
+      "onPaper": true,
+      "paper": "PlayerInteractEntityEvent.getPlayer()",
+      "samples": 196
+    },
+    {
+      "match": "difference",
+      "member": "ExplosionEvent.cancel",
+      "note": "measured: cancelling the prime event stops the blast entirely; cancelling EntityExplodeEvent keeps blocks but still hurts entities (see event-map)",
+      "onPaper": true,
+      "paper": "ExplosionPrimeEvent.setCancelled(true) for TNT and creepers; EntityExplodeEvent/BlockExplodeEvent.setCancelled(true) otherwise",
+      "samples": 2
+    },
+    {
+      "match": "exact",
+      "member": "ExplosionEvent.keepBlocks",
+      "note": "measured: blocks kept, entities still hurt",
+      "onPaper": true,
+      "paper": "EntityExplodeEvent/BlockExplodeEvent.blockList().clear()",
+      "samples": 3
+    },
+    {
+      "match": "exact",
+      "member": "ExplosionEvent.pos",
+      "onPaper": true,
+      "paper": "EntityExplodeEvent.getLocation()",
+      "samples": 5
+    },
+    {
+      "match": "exact",
+      "member": "ExplosionEvent.source",
+      "onPaper": true,
+      "paper": "EntityExplodeEvent.getEntity()",
+      "samples": 5
+    },
+    {
+      "match": "exact",
+      "member": "GameEvent.world",
+      "onPaper": true,
+      "paper": "the event's World",
+      "samples": 660
+    },
+    {
+      "match": "exact",
+      "member": "Inventory.count",
+      "onPaper": true,
+      "paper": "sum of getAmount() over PlayerInventory.getContents() of that Material",
+      "samples": 4
+    },
+    {
+      "match": "difference",
+      "member": "Inventory.remove",
+      "note": "measured PR7: takes across stacks (bread 7 -> 1 for 6; 1 -> 0 with 8 not removed for 9); the slot order may differ from Fabric's (main slots, then the extra slots), which only matters when stacks of the item sit in both",
+      "onPaper": true,
+      "paper": "PlayerInventory.removeItemAnySlot(new ItemStack(type, n)); removed = n minus the returned map's amount",
+      "samples": 4
+    },
+    {
+      "match": "difference",
+      "member": "ItemCraftedEvent.item",
+      "note": "measured: the event fires before the result reaches the cursor or inventory; a shift-click's count is not given and the host reads it next tick",
+      "onPaper": true,
+      "paper": "CraftItemEvent.getRecipe().getResult() (times the shift-click count)",
+      "samples": 1
+    },
+    {
+      "match": "exact",
+      "member": "ItemCraftedEvent.player",
+      "onPaper": true,
+      "paper": "CraftItemEvent.getWhoClicked()",
+      "samples": 1
+    },
+    {
+      "match": "exact",
+      "member": "ItemPickedUpEvent.item",
+      "onPaper": true,
+      "paper": "EntityPickupItemEvent.getItem().getItemStack()",
+      "samples": 1
+    },
+    {
+      "match": "exact",
+      "member": "ItemPickedUpEvent.player",
+      "onPaper": true,
+      "paper": "EntityPickupItemEvent.getEntity() when a Player",
+      "samples": 1
+    },
+    {
+      "match": "exact",
+      "member": "ItemRef.id",
+      "onPaper": true,
+      "paper": "ItemStack.getType().getKey()",
+      "samples": 7
+    },
+    {
+      "match": "exact",
+      "member": "ItemUseEvent.item",
+      "onPaper": true,
+      "paper": "PlayerInteractEvent (RIGHT_CLICK_AIR or _BLOCK with an item).getItem()",
+      "samples": 1
+    },
+    {
+      "match": "exact",
+      "member": "ItemUseEvent.player",
+      "onPaper": true,
+      "paper": "PlayerInteractEvent.getPlayer()",
+      "samples": 1
+    },
+    {
+      "match": "difference",
+      "member": "KeyPressedEvent.key",
+      "note": "not on Paper: the trigger or step that names it needs MSM's Fabric mod (ADR 0144 D6)",
+      "onPaper": false,
+      "paper": "none",
+      "samples": 1
+    },
+    {
+      "match": "difference",
+      "member": "KeyPressedEvent.player",
+      "note": "not on Paper: the trigger or step that names it needs MSM's Fabric mod (ADR 0144 D6)",
+      "onPaper": false,
+      "paper": "none",
+      "samples": 1
+    },
+    {
+      "match": "difference",
+      "member": "Msm.actions",
+      "note": "not on Paper: the trigger or step that names it needs MSM's Fabric mod (ADR 0144 D6)",
+      "onPaper": false,
+      "paper": "none",
+      "samples": 214
+    },
+    {
+      "match": "exact",
+      "member": "Msm.bossBars",
+      "onPaper": true,
+      "paper": "the host's bar table over Bukkit.getBossBar(NamespacedKey)",
+      "samples": 4
+    },
+    {
+      "match": "exact",
+      "member": "Msm.events",
+      "onPaper": true,
+      "paper": "the host's handler table (event-map.json)",
+      "samples": 449
+    },
+    {
+      "match": "exact",
+      "member": "Msm.log",
+      "onPaper": true,
+      "paper": "the plugin's Logger, \"[msm_paper]\" prefix",
+      "samples": 660
+    },
+    {
+      "match": "exact",
+      "member": "Msm.players",
+      "onPaper": true,
+      "paper": "Bukkit.getOnlinePlayers()",
+      "samples": 30
+    },
+    {
+      "match": "exact",
+      "member": "Msm.schedule",
+      "note": "measured PR14",
+      "onPaper": true,
+      "paper": "BukkitScheduler.runTaskLater(plugin, task, ticks)",
+      "samples": 19
+    },
+    {
+      "match": "exact",
+      "member": "Msm.storage",
+      "note": "measured PR8",
+      "onPaper": true,
+      "paper": "the world PersistentDataContainer of the overworld (BYTE_ARRAY)",
+      "samples": 13
+    },
+    {
+      "match": "difference",
+      "member": "MsmActions.define",
+      "note": "not on Paper: the trigger or step that names it needs MSM's Fabric mod (ADR 0144 D6)",
+      "onPaper": false,
+      "paper": "none",
+      "samples": 214
+    },
+    {
+      "match": "exact",
+      "member": "MsmBossBars.create",
+      "note": "measured PR15: the keyed bar is kept over a restart with its title, progress and players (a vanilla custom boss bar, as on Fabric) and sent to a player who joins; create returns the kept bar when the key exists",
+      "onPaper": true,
+      "paper": "Bukkit.createBossBar(NamespacedKey(<plugin>, \"rules_<bar>\"), title, colour, style)",
+      "samples": 4
+    },
+    {
+      "match": "exact",
+      "member": "MsmBossBars.get",
+      "onPaper": true,
+      "paper": "Bukkit.getBossBar(NamespacedKey)",
+      "samples": 4
+    },
+    {
+      "match": "exact",
+      "member": "MsmEvents.on",
+      "onPaper": true,
+      "paper": "the host's handler table",
+      "samples": 449
+    },
+    {
+      "match": "exact",
+      "member": "MsmLog.error",
+      "onPaper": true,
+      "paper": "Logger.severe",
+      "samples": 660
+    },
+    {
+      "match": "difference",
+      "member": "Player.addStat",
+      "note": "measured PR7: increment adds (jump 0 -> 3); a project statistic (msm:stat, kind custom) is not a Bukkit Statistic: no API, so a rule adding to a project statistic needs the mod",
+      "onPaper": true,
+      "paper": "Player.incrementStatistic(Statistic, n) / decrementStatistic for vanilla statistics",
+      "samples": 4
+    },
+    {
+      "match": "exact",
+      "member": "Player.addXpLevels",
+      "onPaper": true,
+      "paper": "Player.giveExpLevels(n)",
+      "samples": 4
+    },
+    {
+      "match": "exact",
+      "member": "Player.food",
+      "onPaper": true,
+      "paper": "Player.getFoodLevel()",
+      "samples": 12
+    },
+    {
+      "match": "exact",
+      "member": "Player.give",
+      "note": "measured PR9 give_item",
+      "onPaper": true,
+      "paper": "PlayerInventory.addItem(stack); the leftover dropped at the feet with World.dropItem as on Fabric",
+      "samples": 100
+    },
+    {
+      "match": "difference",
+      "member": "Player.hideHud",
+      "note": "not on Paper: the trigger or step that names it needs MSM's Fabric mod (ADR 0144 D6)",
+      "onPaper": false,
+      "paper": "none",
+      "samples": 2
+    },
+    {
+      "match": "exact",
+      "member": "Player.inventory",
+      "onPaper": true,
+      "paper": "Player.getInventory()",
+      "samples": 8
+    },
+    {
+      "match": "exact",
+      "member": "Player.isCreative",
+      "onPaper": true,
+      "paper": "Player.getGameMode() == CREATIVE",
+      "samples": 4
+    },
+    {
+      "match": "exact",
+      "member": "Player.isSneaking",
+      "onPaper": true,
+      "paper": "Player.isSneaking()",
+      "samples": 8
+    },
+    {
+      "match": "exact",
+      "member": "Player.openDialog",
+      "note": "measured PR7: the dialog from the data pack is found and shown",
+      "onPaper": true,
+      "paper": "Player.showDialog(RegistryAccess.registryAccess().getRegistry(RegistryKey.DIALOG).get(key))",
+      "samples": 5
+    },
+    {
+      "match": "exact",
+      "member": "Player.saturation",
+      "onPaper": true,
+      "paper": "Player.getSaturation()",
+      "samples": 4
+    },
+    {
+      "match": "exact",
+      "member": "Player.sendMessage",
+      "note": "Fabric sends Component.literal(string): the host never parses JSON. Measured PR10: a plain string with a § code reaches the client as the same plain string; a component sent through the API is not resolved on the server (score, selector), so the host must not build components",
+      "onPaper": true,
+      "paper": "Player.sendMessage(Component.text(string))",
+      "samples": 189
+    },
+    {
+      "match": "exact",
+      "member": "Player.setFood",
+      "note": "measured PR7: Paper does not clamp saturation to the food level (setFoodLevel(6), setSaturation(10) kept 6 and 10), so the host clamps as Fabric's setFood does",
+      "onPaper": true,
+      "paper": "Player.setFoodLevel(clamp 0..20) then Player.setSaturation(clamp 0..food)",
+      "samples": 4
+    },
+    {
+      "match": "exact",
+      "member": "Player.setGameMode",
+      "onPaper": true,
+      "paper": "Player.setGameMode(GameMode)",
+      "samples": 4
+    },
+    {
+      "match": "difference",
+      "member": "Player.setHud",
+      "note": "not on Paper: the trigger or step that names it needs MSM's Fabric mod (ADR 0144 D6)",
+      "onPaper": false,
+      "paper": "none",
+      "samples": 8
+    },
+    {
+      "match": "exact",
+      "member": "Player.showActionBar",
+      "note": "as sendMessage (PR10)",
+      "onPaper": true,
+      "paper": "Player.sendActionBar(Component.text(string))",
+      "samples": 12
+    },
+    {
+      "match": "difference",
+      "member": "Player.showHud",
+      "note": "not on Paper: the trigger or step that names it needs MSM's Fabric mod (ADR 0144 D6)",
+      "onPaper": false,
+      "paper": "none",
+      "samples": 6
+    },
+    {
+      "match": "exact",
+      "member": "Player.showTitle",
+      "note": "as sendMessage (PR10); times as Fabric's defaults",
+      "onPaper": true,
+      "paper": "Player.showTitle(Title.title(Component.text(title), Component.text(subtitle), times))",
+      "samples": 4
+    },
+    {
+      "match": "difference",
+      "member": "Player.stat",
+      "note": "a project statistic has no Bukkit Statistic (see addStat)",
+      "onPaper": true,
+      "paper": "Player.getStatistic(Statistic) for vanilla statistics",
+      "samples": 4
+    },
+    {
+      "match": "exact",
+      "member": "Player.xpLevel",
+      "onPaper": true,
+      "paper": "Player.getLevel()",
+      "samples": 20
+    },
+    {
+      "match": "exact",
+      "member": "PlayerAdvancementEvent.advancement",
+      "onPaper": true,
+      "paper": "PlayerAdvancementDoneEvent.getAdvancement().getKey()",
+      "samples": 1
+    },
+    {
+      "match": "exact",
+      "member": "PlayerAdvancementEvent.player",
+      "onPaper": true,
+      "paper": "PlayerAdvancementDoneEvent.getPlayer()",
+      "samples": 1
+    },
+    {
+      "match": "exact",
+      "member": "PlayerAteEvent.player",
+      "onPaper": true,
+      "paper": "PlayerItemConsumeEvent.getPlayer() (food only, as on Fabric)",
+      "samples": 1
+    },
+    {
+      "match": "exact",
+      "member": "PlayerChangeDimensionEvent.player",
+      "onPaper": true,
+      "paper": "PlayerChangedWorldEvent.getPlayer()",
+      "samples": 1
+    },
+    {
+      "match": "exact",
+      "member": "PlayerChatEvent.message",
+      "onPaper": true,
+      "paper": "PlainTextComponentSerializer.plainText().serialize(AsyncChatEvent.message())",
+      "samples": 1
+    },
+    {
+      "match": "exact",
+      "member": "PlayerChatEvent.player",
+      "onPaper": true,
+      "paper": "AsyncChatEvent.getPlayer()",
+      "samples": 1
+    },
+    {
+      "match": "exact",
+      "member": "PlayerJoinEvent.player",
+      "onPaper": true,
+      "paper": "PlayerJoinEvent.getPlayer()",
+      "samples": 189
+    },
+    {
+      "match": "exact",
+      "member": "PlayerLeaveEvent.player",
+      "onPaper": true,
+      "paper": "PlayerQuitEvent.getPlayer()",
+      "samples": 1
+    },
+    {
+      "match": "exact",
+      "member": "PlayerRespawnEvent.player",
+      "onPaper": true,
+      "paper": "PlayerPostRespawnEvent.getPlayer()",
+      "samples": 2
+    },
+    {
+      "match": "exact",
+      "member": "PlayerSleptEvent.player",
+      "onPaper": true,
+      "paper": "PlayerDeepSleepEvent.getPlayer() (see event-map: PlayerBedEnterEvent is before sleeping)",
+      "samples": 1
+    },
+    {
+      "match": "exact",
+      "member": "PlayerTickEvent.player",
+      "onPaper": true,
+      "paper": "each Bukkit.getOnlinePlayers() at ServerTickEndEvent",
+      "samples": 8
+    },
+    {
+      "match": "exact",
+      "member": "PlayerWokeEvent.player",
+      "onPaper": true,
+      "paper": "PlayerBedLeaveEvent.getPlayer()",
+      "samples": 1
+    },
+    {
+      "match": "exact",
+      "member": "Pos.offset",
+      "onPaper": true,
+      "paper": "the host's own value type (no Paper call)",
+      "samples": 255
+    },
+    {
+      "match": "exact",
+      "member": "Pos.x",
+      "onPaper": true,
+      "paper": "the host's own value type",
+      "samples": 67
+    },
+    {
+      "match": "exact",
+      "member": "Pos.y",
+      "onPaper": true,
+      "paper": "the host's own value type",
+      "samples": 67
+    },
+    {
+      "match": "exact",
+      "member": "Pos.z",
+      "onPaper": true,
+      "paper": "the host's own value type",
+      "samples": 67
+    },
+    {
+      "match": "exact",
+      "member": "RayHit.pos",
+      "note": "measured PR7",
+      "onPaper": true,
+      "paper": "RayTraceResult.getHitPosition()",
+      "samples": 4
+    },
+    {
+      "match": "exact",
+      "member": "ServerTickEvent.tick",
+      "note": "the server's tick count since it started, as Fabric's (measured: 0 at server.started)",
+      "onPaper": true,
+      "paper": "ServerTickEndEvent.getTickNumber()",
+      "samples": 2
+    },
+    {
+      "match": "difference",
+      "member": "Vehicle.ammo",
+      "note": "not on Paper: the trigger or step that names it needs MSM's Fabric mod (ADR 0144 D6)",
+      "onPaper": false,
+      "paper": "none",
+      "samples": 8
+    },
+    {
+      "match": "difference",
+      "member": "Vehicle.damageTaken",
+      "note": "not on Paper: the trigger or step that names it needs MSM's Fabric mod (ADR 0144 D6)",
+      "onPaper": false,
+      "paper": "none",
+      "samples": 4
+    },
+    {
+      "match": "difference",
+      "member": "Vehicle.driver",
+      "note": "not on Paper: the trigger or step that names it needs MSM's Fabric mod (ADR 0144 D6)",
+      "onPaper": false,
+      "paper": "none",
+      "samples": 1
+    },
+    {
+      "match": "difference",
+      "member": "Vehicle.fuel",
+      "note": "not on Paper: the trigger or step that names it needs MSM's Fabric mod (ADR 0144 D6)",
+      "onPaper": false,
+      "paper": "none",
+      "samples": 12
+    },
+    {
+      "match": "difference",
+      "member": "VehicleDestroyedEvent.player",
+      "note": "not on Paper: the trigger or step that names it needs MSM's Fabric mod (ADR 0144 D6)",
+      "onPaper": false,
+      "paper": "none",
+      "samples": 1
+    },
+    {
+      "match": "difference",
+      "member": "VehicleDestroyedEvent.vehicle",
+      "note": "not on Paper: the trigger or step that names it needs MSM's Fabric mod (ADR 0144 D6)",
+      "onPaper": false,
+      "paper": "none",
+      "samples": 1
+    },
+    {
+      "match": "difference",
+      "member": "VehicleFiredEvent.player",
+      "note": "not on Paper: the trigger or step that names it needs MSM's Fabric mod (ADR 0144 D6)",
+      "onPaper": false,
+      "paper": "none",
+      "samples": 1
+    },
+    {
+      "match": "difference",
+      "member": "VehicleFiredEvent.vehicle",
+      "note": "not on Paper: the trigger or step that names it needs MSM's Fabric mod (ADR 0144 D6)",
+      "onPaper": false,
+      "paper": "none",
+      "samples": 1
+    },
+    {
+      "match": "difference",
+      "member": "VehicleMountedEvent.player",
+      "note": "not on Paper: the trigger or step that names it needs MSM's Fabric mod (ADR 0144 D6)",
+      "onPaper": false,
+      "paper": "none",
+      "samples": 1
+    },
+    {
+      "match": "difference",
+      "member": "VehicleMountedEvent.vehicle",
+      "note": "not on Paper: the trigger or step that names it needs MSM's Fabric mod (ADR 0144 D6)",
+      "onPaper": false,
+      "paper": "none",
+      "samples": 1
+    },
+    {
+      "match": "difference",
+      "member": "World.breakBlock",
+      "note": "measured PR7: breakNaturally with drops dropped the item; breakNaturally(AIR tool) left no item but returned false and is not \"no drops\" for blocks a hand harvests; the effect-then-setType way left no item. Fabric's destroyBlock plays the effect in both cases",
+      "onPaper": true,
+      "paper": "drops: Block.breakNaturally(true, true); no drops: the break particles and sound (Particle.BLOCK and the block's SoundGroup break sound; Effect.STEP_SOUND works but is marked for removal) then Block.setType(AIR)",
+      "samples": 8
+    },
+    {
+      "match": "exact",
+      "member": "World.dayTime",
+      "onPaper": true,
+      "paper": "World.getTime() (day time 0..23999)",
+      "samples": 12
+    },
+    {
+      "match": "exact",
+      "member": "World.dimension",
+      "onPaper": true,
+      "paper": "World.getKey()",
+      "samples": 12
+    },
+    {
+      "match": "exact",
+      "member": "World.dropItem",
+      "onPaper": true,
+      "paper": "World.dropItemNaturally(Location, ItemStack)",
+      "samples": 12
+    },
+    {
+      "match": "exact",
+      "member": "World.explode",
+      "note": "measured PR7: fire and breaksBlocks both honoured",
+      "onPaper": true,
+      "paper": "World.createExplosion(Location, power, fire, breaksBlocks)",
+      "samples": 18
+    },
+    {
+      "match": "difference",
+      "member": "World.gameRule",
+      "note": "Paper keeps game rules per world; the host reads the overworld's and sets every world's",
+      "onPaper": true,
+      "paper": "World.getGameRuleValue(GameRule) for every world (Fabric's rules are the server's)",
+      "samples": 4
+    },
+    {
+      "match": "exact",
+      "member": "World.getBlock",
+      "onPaper": true,
+      "paper": "Block.getBlockData().getAsString()",
+      "samples": 20
+    },
+    {
+      "match": "exact",
+      "member": "World.isRaining",
+      "onPaper": true,
+      "paper": "World.hasStorm() and an open sky",
+      "samples": 4
+    },
+    {
+      "match": "exact",
+      "member": "World.isThundering",
+      "onPaper": true,
+      "paper": "World.isThundering() and an open sky",
+      "samples": 4
+    },
+    {
+      "match": "difference",
+      "member": "World.playBlockAnimation",
+      "note": "not on Paper: the trigger or step that names it needs MSM's Fabric mod (ADR 0144 D6)",
+      "onPaper": false,
+      "paper": "none",
+      "samples": 3
+    },
+    {
+      "match": "exact",
+      "member": "World.playSound",
+      "note": "measured PR9 play_sound",
+      "onPaper": true,
+      "paper": "World.playSound(Location, Sound key, SoundCategory.BLOCKS, volume, pitch)",
+      "samples": 96
+    },
+    {
+      "match": "difference",
+      "member": "World.runCommand",
+      "note": "measured PR11: the console sender's answers are logged (Fabric suppresses output); `say` shows [Server] (Fabric shows the same for the world source); PR4 for the order",
+      "onPaper": true,
+      "paper": "Bukkit.dispatchCommand(console, \"execute in <dimension> positioned <pos> run <command>\")",
+      "samples": 49
+    },
+    {
+      "match": "exact",
+      "member": "World.runFunction",
+      "onPaper": true,
+      "paper": "Bukkit.dispatchCommand(console, \"execute in <dimension> run function <id>\")",
+      "samples": 16
+    },
+    {
+      "match": "exact",
+      "member": "World.setBlock",
+      "note": "measured PR9 set_block_state",
+      "onPaper": true,
+      "paper": "Block.setBlockData(Bukkit.createBlockData(state), true)",
+      "samples": 7
+    },
+    {
+      "match": "difference",
+      "member": "World.setGameRule",
+      "note": "as gameRule",
+      "onPaper": true,
+      "paper": "World.setGameRule(GameRule, value) on every world",
+      "samples": 4
+    },
+    {
+      "match": "exact",
+      "member": "World.setWeather",
+      "note": "measured PR7 weather",
+      "onPaper": true,
+      "paper": "World.setStorm / setThundering / setWeatherDuration / setClearWeatherDuration",
+      "samples": 28
+    },
+    {
+      "match": "exact",
+      "member": "World.spawnEntity",
+      "onPaper": true,
+      "paper": "World.spawnEntity(Location, EntityType from Registry.ENTITY_TYPE)",
+      "samples": 34
+    },
+    {
+      "match": "exact",
+      "member": "World.spawnParticle",
+      "note": "measured PR7: count, spread and speed map one to one; dust needs Particle.DustOptions",
+      "onPaper": true,
+      "paper": "World.spawnParticle(Particle, Location, count, spread, spread, spread, speed[, data])",
+      "samples": 2
+    }
+  ],
+  "source": "results/member-usage.json (660 compiled rule scripts) plus Entity.setVelocity by hand"
+}
