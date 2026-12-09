@@ -1,0 +1,262 @@
+{
+ "10_grid_set": {
+  "carried": "",
+  "slot0": "1 crafting_table",
+  "slot1": "64 oak_planks",
+  "slot2": "64 oak_planks",
+  "slot4": "64 oak_planks",
+  "slot5": "64 oak_planks"
+ },
+ "11_left_click_result": {
+  "carried": "1 crafting_table",
+  "slot0": "1 crafting_table",
+  "slot1": "63 oak_planks",
+  "slot2": "63 oak_planks",
+  "slot4": "63 oak_planks",
+  "slot5": "63 oak_planks"
+ },
+ "12_left_click_result_again": {
+  "carried": "2 crafting_table",
+  "slot0": "1 crafting_table",
+  "slot1": "62 oak_planks",
+  "slot2": "62 oak_planks",
+  "slot4": "62 oak_planks",
+  "slot5": "62 oak_planks"
+ },
+ "13_shift_click_result": {
+  "inv": {
+   "inv8": "62 crafting_table"
+  },
+  "menu": {
+   "carried": "2 crafting_table",
+   "slot45": "62 crafting_table"
+  }
+ },
+ "14_after_close_inventory": {
+  "inv8": "62 crafting_table"
+ },
+ "1_before": {
+  "carried": "",
+  "slot0": "64 stone",
+  "slot1": "7 dirt"
+ },
+ "1_shift_click_64_stone_from_chest": {
+  "inv": {
+   "inv8": "64 stone"
+  },
+  "menu": {
+   "carried": "",
+   "slot1": "7 dirt",
+   "slot62": "64 stone"
+  }
+ },
+ "2_right_click_7_dirt": {
+  "carried": "4 dirt",
+  "slot1": "3 dirt",
+  "slot62": "64 stone"
+ },
+ "3_right_click_carried_onto_empty": {
+  "carried": "3 dirt",
+  "slot1": "3 dirt",
+  "slot5": "1 dirt",
+  "slot62": "64 stone"
+ },
+ "4_left_click_carried_onto_same": {
+  "carried": "",
+  "slot1": "3 dirt",
+  "slot5": "4 dirt",
+  "slot62": "64 stone"
+ },
+ "5_left_click_take_all": {
+  "carried": "4 dirt",
+  "slot1": "3 dirt",
+  "slot62": "64 stone"
+ },
+ "6_left_click_drop_on_slot_with_same": {
+  "carried": "",
+  "slot1": "7 dirt",
+  "slot62": "64 stone"
+ },
+ "7_shift_click_with_room_for_4": {
+  "inv": {
+   "inv0": "64 stone",
+   "inv1": "64 dirt",
+   "inv10": "64 dirt",
+   "inv11": "64 dirt",
+   "inv12": "64 dirt",
+   "inv13": "64 dirt",
+   "inv14": "64 dirt",
+   "inv15": "64 dirt",
+   "inv16": "64 dirt",
+   "inv17": "64 dirt",
+   "inv18": "64 dirt",
+   "inv19": "64 dirt",
+   "inv2": "64 dirt",
+   "inv20": "64 dirt",
+   "inv21": "64 dirt",
+   "inv22": "64 dirt",
+   "inv23": "64 dirt",
+   "inv24": "64 dirt",
+   "inv25": "64 dirt",
+   "inv26": "64 dirt",
+   "inv27": "64 dirt",
+   "inv28": "64 dirt",
+   "inv29": "64 dirt",
+   "inv3": "64 dirt",
+   "inv30": "64 dirt",
+   "inv31": "64 dirt",
+   "inv32": "64 dirt",
+   "inv33": "64 dirt",
+   "inv34": "64 dirt",
+   "inv35": "64 dirt",
+   "inv4": "64 dirt",
+   "inv5": "64 dirt",
+   "inv6": "64 dirt",
+   "inv7": "64 dirt",
+   "inv8": "64 dirt",
+   "inv9": "64 dirt"
+  },
+  "menu": {
+   "carried": "",
+   "slot1": "7 dirt",
+   "slot2": "60 stone",
+   "slot27": "64 dirt",
+   "slot28": "64 dirt",
+   "slot29": "64 dirt",
+   "slot30": "64 dirt",
+   "slot31": "64 dirt",
+   "slot32": "64 dirt",
+   "slot33": "64 dirt",
+   "slot34": "64 dirt",
+   "slot35": "64 dirt",
+   "slot36": "64 dirt",
+   "slot37": "64 dirt",
+   "slot38": "64 dirt",
+   "slot39": "64 dirt",
+   "slot40": "64 dirt",
+   "slot41": "64 dirt",
+   "slot42": "64 dirt",
+   "slot43": "64 dirt",
+   "slot44": "64 dirt",
+   "slot45": "64 dirt",
+   "slot46": "64 dirt",
+   "slot47": "64 dirt",
+   "slot48": "64 dirt",
+   "slot49": "64 dirt",
+   "slot50": "64 dirt",
+   "slot51": "64 dirt",
+   "slot52": "64 dirt",
+   "slot53": "64 dirt",
+   "slot54": "64 stone",
+   "slot55": "64 dirt",
+   "slot56": "64 dirt",
+   "slot57": "64 dirt",
+   "slot58": "64 dirt",
+   "slot59": "64 dirt",
+   "slot60": "64 dirt",
+   "slot61": "64 dirt",
+   "slot62": "64 dirt"
+  }
+ },
+ "8_hotbar0_menu_slot": 54,
+ "8_shift_click_hotbar_to_chest": {
+  "inv": {
+   "inv9": "10 cobblestone"
+  },
+  "menu": {
+   "carried": "",
+   "slot0": "64 cobblestone",
+   "slot1": "7 dirt",
+   "slot2": "60 stone",
+   "slot27": "10 cobblestone"
+  }
+ },
+ "9_furnace_shift_click_inv0 (2 cobblestone)": {
+  "inv": {
+   "inv0": "2 cobblestone",
+   "inv1": "2 dirt",
+   "inv11": "4 oak_planks"
+  },
+  "menu": {
+   "carried": "",
+   "slot0": "5 raw_iron",
+   "slot1": "3 coal",
+   "slot30": "2 cobblestone",
+   "slot31": "2 dirt",
+   "slot5": "4 oak_planks"
+  }
+ },
+ "9_furnace_shift_click_inv10 (3 coal)": {
+  "inv": {
+   "inv0": "2 cobblestone",
+   "inv11": "4 oak_planks",
+   "inv12": "2 dirt"
+  },
+  "menu": {
+   "carried": "",
+   "slot0": "5 raw_iron",
+   "slot1": "3 coal",
+   "slot30": "2 cobblestone",
+   "slot5": "4 oak_planks",
+   "slot6": "2 dirt"
+  }
+ },
+ "9_furnace_shift_click_inv11 (4 oak_planks)": {
+  "inv": {
+   "inv0": "2 cobblestone",
+   "inv11": "4 oak_planks",
+   "inv12": "2 dirt"
+  },
+  "menu": {
+   "carried": "",
+   "slot0": "5 raw_iron",
+   "slot1": "3 coal",
+   "slot30": "2 cobblestone",
+   "slot5": "4 oak_planks",
+   "slot6": "2 dirt"
+  }
+ },
+ "9_furnace_shift_click_inv12 (2 dirt)": {
+  "inv": {
+   "inv0": "2 cobblestone",
+   "inv1": "2 dirt",
+   "inv11": "4 oak_planks"
+  },
+  "menu": {
+   "carried": "",
+   "slot0": "5 raw_iron",
+   "slot1": "3 coal",
+   "slot30": "2 cobblestone",
+   "slot31": "2 dirt",
+   "slot5": "4 oak_planks"
+  }
+ },
+ "9_furnace_shift_click_inv9 (5 raw_iron)": {
+  "inv": {
+   "inv0": "2 cobblestone",
+   "inv10": "3 coal",
+   "inv11": "4 oak_planks",
+   "inv12": "2 dirt"
+  },
+  "menu": {
+   "carried": "",
+   "slot0": "5 raw_iron",
+   "slot30": "2 cobblestone",
+   "slot4": "3 coal",
+   "slot5": "4 oak_planks",
+   "slot6": "2 dirt"
+  }
+ },
+ "chestMenu": {
+  "class": "ChestMenu",
+  "slots": 63
+ },
+ "craftingMenu": {
+  "class": "CraftingMenu",
+  "slots": 46
+ },
+ "furnaceMenu": {
+  "class": "FurnaceMenu",
+  "slots": 39
+ }
+}

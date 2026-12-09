@@ -1,0 +1,176 @@
+{
+ "dataFiles": [
+  "custom_boss_events.dat",
+  "game_rules.dat",
+  "random_sequences.dat",
+  "scheduled_events.dat",
+  "scoreboard.dat",
+  "stopwatches.dat",
+  "weather.dat",
+  "world_clocks.dat",
+  "world_gen_settings.dat"
+ ],
+ "folders": [
+  "data",
+  "data/fabric",
+  "data/minecraft",
+  "datapacks",
+  "dimensions",
+  "dimensions/minecraft",
+  "dimensions/minecraft/overworld",
+  "dimensions/minecraft/overworld/data",
+  "dimensions/minecraft/overworld/data/minecraft",
+  "dimensions/minecraft/overworld/region",
+  "dimensions/minecraft/the_end",
+  "dimensions/minecraft/the_end/data",
+  "dimensions/minecraft/the_end/data/minecraft",
+  "dimensions/minecraft/the_nether",
+  "dimensions/minecraft/the_nether/data",
+  "dimensions/minecraft/the_nether/data/minecraft",
+  "dimensions/minecraft/the_nether/region",
+  "players",
+  "players/advancements",
+  "players/data",
+  "players/stats"
+ ],
+ "levelDat": {
+  "DataVersion": 5023,
+  "Version": {
+   "Id": 5023,
+   "Name": "26.3",
+   "Series": "main",
+   "Snapshot": 0
+  },
+  "hasPlayer": false,
+  "keys": [
+   "DataPacks",
+   "DataVersion",
+   "GameType",
+   "LastPlayed",
+   "LevelName",
+   "ServerBrands",
+   "Time",
+   "Version",
+   "WasModded",
+   "allowCommands",
+   "difficulty_settings",
+   "initialized",
+   "singleplayer_uuid",
+   "spawn",
+   "version",
+   "version_history"
+  ],
+  "singleplayer_uuid": {
+   "type": "I[]",
+   "value": [
+    643097539,
+    353187927,
+    -1541010668,
+    395748576
+   ]
+  },
+  "spawn": {
+   "dimension": "minecraft:overworld",
+   "pitch": 0.0,
+   "pos": {
+    "type": "I[]",
+    "value": [
+     5,
+     100,
+     7
+    ]
+   },
+   "yaw": 0.0
+  }
+ },
+ "player": {
+  "DataVersion": 5023,
+  "Dimension": "minecraft:the_nether",
+  "Pos": [
+   10.5,
+   25.318608934149392,
+   20.5
+  ],
+  "Rotation": [
+   30.0,
+   15.0
+  ],
+  "UUID": {
+   "type": "I[]",
+   "value": [
+    643097539,
+    353187927,
+    -1541010668,
+    395748576
+   ]
+  },
+  "playerGameType": 1,
+  "respawn": {
+   "dimension": "minecraft:overworld",
+   "forced": 1,
+   "pitch": 0.0,
+   "pos": {
+    "type": "I[]",
+    "value": [
+     1,
+     101,
+     2
+    ]
+   },
+   "yaw": 0.0
+  }
+ },
+ "playerFile": "players/data/2654e3c3-150d-3857-a426-0b141796a4e0.dat",
+ "playerKeys": [
+  "AbsorptionAmount",
+  "Air",
+  "Brain",
+  "DataVersion",
+  "DeathTime",
+  "Dimension",
+  "EnderItems",
+  "FallFlying",
+  "Fire",
+  "Health",
+  "HurtTime",
+  "Inventory",
+  "Invulnerable",
+  "Motion",
+  "OnGround",
+  "PortalCooldown",
+  "Pos",
+  "Rotation",
+  "Score",
+  "SelectedItemSlot",
+  "SleepTimer",
+  "UUID",
+  "XpLevel",
+  "XpP",
+  "XpSeed",
+  "XpTotal",
+  "abilities",
+  "attributes",
+  "current_impulse_context_reset_grace_time",
+  "entered_nether_pos",
+  "fall_distance",
+  "foodExhaustionLevel",
+  "foodLevel",
+  "foodSaturationLevel",
+  "foodTickTimer",
+  "playerGameType",
+  "post_effects",
+  "previousPlayerGameType",
+  "recipeBook",
+  "respawn",
+  "seenCredits",
+  "spawn_extra_particles_on_fall",
+  "warden_spawn_tracker"
+ ],
+ "set": {
+  "level": "ResourceKey[minecraft:dimension / minecraft:the_nether]",
+  "pos": "10.5,25.318608934149392,20.5",
+  "rot": "30.0,15.0",
+  "uuid": "2654e3c3-150d-3857-a426-0b141796a4e0",
+  "worldPath": "/tmp/claude-0/s/250447040010/scratchpad/b1156/tq9/engine-mod/build/run/clientGameTest/saves/New World"
+ }
+}

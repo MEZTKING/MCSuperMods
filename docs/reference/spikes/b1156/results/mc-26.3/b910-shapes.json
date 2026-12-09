@@ -1,0 +1,7930 @@
+{
+ "note": "pixels (1/16) in firstMisses; shapes compared as filled 1/32 cells",
+ "total": 8725,
+ "outlineOk": 7571,
+ "collisionOk": 7589,
+ "blocks": {
+  "minecraft:redstone_wire": {
+   "family": "dust",
+   "states": 1296,
+   "outlineMatches": 1296,
+   "collisionMatches": 1296
+  },
+  "minecraft:redstone_torch": {
+   "family": "torch",
+   "states": 2,
+   "outlineMatches": 2,
+   "collisionMatches": 2
+  },
+  "minecraft:redstone_wall_torch": {
+   "family": "torch",
+   "states": 8,
+   "outlineMatches": 8,
+   "collisionMatches": 8
+  },
+  "minecraft:repeater": {
+   "family": "repeater",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:comparator": {
+   "family": "comparator",
+   "states": 16,
+   "outlineMatches": 16,
+   "collisionMatches": 16
+  },
+  "minecraft:observer": {
+   "family": "observer",
+   "states": 12,
+   "outlineMatches": 12,
+   "collisionMatches": 12
+  },
+  "minecraft:moving_piston": {
+   "family": "piston",
+   "states": 12,
+   "outlineMatches": 12,
+   "collisionMatches": 12
+  },
+  "minecraft:piston": {
+   "family": "piston",
+   "states": 12,
+   "outlineMatches": 12,
+   "collisionMatches": 12
+  },
+  "minecraft:piston_head": {
+   "family": "piston",
+   "states": 24,
+   "outlineMatches": 0,
+   "collisionMatches": 0,
+   "firstMisses": [
+    {
+     "properties": {
+      "type": "normal",
+      "short": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       4
+      ],
+      [
+       6,
+       6,
+       4,
+       10,
+       10,
+       12
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       4
+      ],
+      [
+       6,
+       6,
+       4,
+       10,
+       10,
+       16
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       4
+      ],
+      [
+       6,
+       6,
+       4,
+       10,
+       10,
+       12
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       4
+      ],
+      [
+       6,
+       6,
+       4,
+       10,
+       10,
+       16
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "type": "sticky",
+      "short": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       4
+      ],
+      [
+       6,
+       6,
+       4,
+       10,
+       10,
+       12
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       4
+      ],
+      [
+       6,
+       6,
+       4,
+       10,
+       10,
+       16
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       4
+      ],
+      [
+       6,
+       6,
+       4,
+       10,
+       10,
+       12
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       4
+      ],
+      [
+       6,
+       6,
+       4,
+       10,
+       10,
+       16
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "type": "normal",
+      "short": "false",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       4
+      ],
+      [
+       6,
+       6,
+       4,
+       10,
+       10,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       4
+      ],
+      [
+       6,
+       6,
+       4,
+       10,
+       10,
+       20
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       4
+      ],
+      [
+       6,
+       6,
+       4,
+       10,
+       10,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       4
+      ],
+      [
+       6,
+       6,
+       4,
+       10,
+       10,
+       20
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "type": "sticky",
+      "short": "false",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       4
+      ],
+      [
+       6,
+       6,
+       4,
+       10,
+       10,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       4
+      ],
+      [
+       6,
+       6,
+       4,
+       10,
+       10,
+       20
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       4
+      ],
+      [
+       6,
+       6,
+       4,
+       10,
+       10,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       4
+      ],
+      [
+       6,
+       6,
+       4,
+       10,
+       10,
+       20
+      ]
+     ]
+    }
+   ]
+  },
+  "minecraft:sticky_piston": {
+   "family": "piston",
+   "states": 12,
+   "outlineMatches": 12,
+   "collisionMatches": 12
+  },
+  "minecraft:lever": {
+   "family": "lever",
+   "states": 24,
+   "outlineMatches": 16,
+   "collisionMatches": 24,
+   "firstMisses": [
+    {
+     "properties": {
+      "powered": "true",
+      "facing": "north",
+      "face": "wall"
+     },
+     "simOutline": [
+      [
+       5,
+       3,
+       10,
+       11,
+       13,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       5,
+       4,
+       10,
+       11,
+       12,
+       16
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "powered": "false",
+      "facing": "north",
+      "face": "wall"
+     },
+     "simOutline": [
+      [
+       5,
+       3,
+       10,
+       11,
+       13,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       5,
+       4,
+       10,
+       11,
+       12,
+       16
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "powered": "true",
+      "facing": "south",
+      "face": "wall"
+     },
+     "simOutline": [
+      [
+       5,
+       3,
+       0,
+       11,
+       13,
+       6
+      ]
+     ],
+     "gameOutline": [
+      [
+       5,
+       4,
+       0,
+       11,
+       12,
+       6
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "powered": "false",
+      "facing": "south",
+      "face": "wall"
+     },
+     "simOutline": [
+      [
+       5,
+       3,
+       0,
+       11,
+       13,
+       6
+      ]
+     ],
+     "gameOutline": [
+      [
+       5,
+       4,
+       0,
+       11,
+       12,
+       6
+      ]
+     ]
+    }
+   ]
+  },
+  "minecraft:acacia_button": {
+   "family": "button",
+   "states": 24,
+   "outlineMatches": 24,
+   "collisionMatches": 24
+  },
+  "minecraft:bamboo_button": {
+   "family": "button",
+   "states": 24,
+   "outlineMatches": 24,
+   "collisionMatches": 24
+  },
+  "minecraft:birch_button": {
+   "family": "button",
+   "states": 24,
+   "outlineMatches": 24,
+   "collisionMatches": 24
+  },
+  "minecraft:cherry_button": {
+   "family": "button",
+   "states": 24,
+   "outlineMatches": 24,
+   "collisionMatches": 24
+  },
+  "minecraft:crimson_button": {
+   "family": "button",
+   "states": 24,
+   "outlineMatches": 24,
+   "collisionMatches": 24
+  },
+  "minecraft:dark_oak_button": {
+   "family": "button",
+   "states": 24,
+   "outlineMatches": 24,
+   "collisionMatches": 24
+  },
+  "minecraft:jungle_button": {
+   "family": "button",
+   "states": 24,
+   "outlineMatches": 24,
+   "collisionMatches": 24
+  },
+  "minecraft:mangrove_button": {
+   "family": "button",
+   "states": 24,
+   "outlineMatches": 24,
+   "collisionMatches": 24
+  },
+  "minecraft:oak_button": {
+   "family": "button",
+   "states": 24,
+   "outlineMatches": 24,
+   "collisionMatches": 24
+  },
+  "minecraft:pale_oak_button": {
+   "family": "button",
+   "states": 24,
+   "outlineMatches": 24,
+   "collisionMatches": 24
+  },
+  "minecraft:polished_blackstone_button": {
+   "family": "button",
+   "states": 24,
+   "outlineMatches": 24,
+   "collisionMatches": 24
+  },
+  "minecraft:poplar_button": {
+   "family": "button",
+   "states": 24,
+   "outlineMatches": 24,
+   "collisionMatches": 24
+  },
+  "minecraft:spruce_button": {
+   "family": "button",
+   "states": 24,
+   "outlineMatches": 24,
+   "collisionMatches": 24
+  },
+  "minecraft:stone_button": {
+   "family": "button",
+   "states": 24,
+   "outlineMatches": 24,
+   "collisionMatches": 24
+  },
+  "minecraft:warped_button": {
+   "family": "button",
+   "states": 24,
+   "outlineMatches": 24,
+   "collisionMatches": 24
+  },
+  "minecraft:acacia_pressure_plate": {
+   "family": "plate",
+   "states": 2,
+   "outlineMatches": 2,
+   "collisionMatches": 2
+  },
+  "minecraft:bamboo_pressure_plate": {
+   "family": "plate",
+   "states": 2,
+   "outlineMatches": 2,
+   "collisionMatches": 2
+  },
+  "minecraft:birch_pressure_plate": {
+   "family": "plate",
+   "states": 2,
+   "outlineMatches": 2,
+   "collisionMatches": 2
+  },
+  "minecraft:cherry_pressure_plate": {
+   "family": "plate",
+   "states": 2,
+   "outlineMatches": 2,
+   "collisionMatches": 2
+  },
+  "minecraft:crimson_pressure_plate": {
+   "family": "plate",
+   "states": 2,
+   "outlineMatches": 2,
+   "collisionMatches": 2
+  },
+  "minecraft:dark_oak_pressure_plate": {
+   "family": "plate",
+   "states": 2,
+   "outlineMatches": 2,
+   "collisionMatches": 2
+  },
+  "minecraft:heavy_weighted_pressure_plate": {
+   "family": "plate",
+   "states": 16,
+   "outlineMatches": 16,
+   "collisionMatches": 16
+  },
+  "minecraft:jungle_pressure_plate": {
+   "family": "plate",
+   "states": 2,
+   "outlineMatches": 2,
+   "collisionMatches": 2
+  },
+  "minecraft:light_weighted_pressure_plate": {
+   "family": "plate",
+   "states": 16,
+   "outlineMatches": 16,
+   "collisionMatches": 16
+  },
+  "minecraft:mangrove_pressure_plate": {
+   "family": "plate",
+   "states": 2,
+   "outlineMatches": 2,
+   "collisionMatches": 2
+  },
+  "minecraft:oak_pressure_plate": {
+   "family": "plate",
+   "states": 2,
+   "outlineMatches": 2,
+   "collisionMatches": 2
+  },
+  "minecraft:pale_oak_pressure_plate": {
+   "family": "plate",
+   "states": 2,
+   "outlineMatches": 2,
+   "collisionMatches": 2
+  },
+  "minecraft:polished_blackstone_pressure_plate": {
+   "family": "plate",
+   "states": 2,
+   "outlineMatches": 2,
+   "collisionMatches": 2
+  },
+  "minecraft:poplar_pressure_plate": {
+   "family": "plate",
+   "states": 2,
+   "outlineMatches": 2,
+   "collisionMatches": 2
+  },
+  "minecraft:spruce_pressure_plate": {
+   "family": "plate",
+   "states": 2,
+   "outlineMatches": 2,
+   "collisionMatches": 2
+  },
+  "minecraft:stone_pressure_plate": {
+   "family": "plate",
+   "states": 2,
+   "outlineMatches": 2,
+   "collisionMatches": 2
+  },
+  "minecraft:warped_pressure_plate": {
+   "family": "plate",
+   "states": 2,
+   "outlineMatches": 2,
+   "collisionMatches": 2
+  },
+  "minecraft:redstone_lamp": {
+   "family": "lamp",
+   "states": 2,
+   "outlineMatches": 2,
+   "collisionMatches": 2
+  },
+  "minecraft:copper_bulb": {
+   "family": "copper_bulb",
+   "states": 4,
+   "outlineMatches": 4,
+   "collisionMatches": 4
+  },
+  "minecraft:exposed_copper_bulb": {
+   "family": "copper_bulb",
+   "states": 4,
+   "outlineMatches": 4,
+   "collisionMatches": 4
+  },
+  "minecraft:oxidized_copper_bulb": {
+   "family": "copper_bulb",
+   "states": 4,
+   "outlineMatches": 4,
+   "collisionMatches": 4
+  },
+  "minecraft:waxed_copper_bulb": {
+   "family": "copper_bulb",
+   "states": 4,
+   "outlineMatches": 4,
+   "collisionMatches": 4
+  },
+  "minecraft:waxed_exposed_copper_bulb": {
+   "family": "copper_bulb",
+   "states": 4,
+   "outlineMatches": 4,
+   "collisionMatches": 4
+  },
+  "minecraft:waxed_oxidized_copper_bulb": {
+   "family": "copper_bulb",
+   "states": 4,
+   "outlineMatches": 4,
+   "collisionMatches": 4
+  },
+  "minecraft:waxed_weathered_copper_bulb": {
+   "family": "copper_bulb",
+   "states": 4,
+   "outlineMatches": 4,
+   "collisionMatches": 4
+  },
+  "minecraft:weathered_copper_bulb": {
+   "family": "copper_bulb",
+   "states": 4,
+   "outlineMatches": 4,
+   "collisionMatches": 4
+  },
+  "minecraft:acacia_door": {
+   "family": "door",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:bamboo_door": {
+   "family": "door",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:birch_door": {
+   "family": "door",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:cherry_door": {
+   "family": "door",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:copper_door": {
+   "family": "door",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:crimson_door": {
+   "family": "door",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:dark_oak_door": {
+   "family": "door",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:exposed_copper_door": {
+   "family": "door",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:iron_door": {
+   "family": "door",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:jungle_door": {
+   "family": "door",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:mangrove_door": {
+   "family": "door",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:oak_door": {
+   "family": "door",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:oxidized_copper_door": {
+   "family": "door",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:pale_oak_door": {
+   "family": "door",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:poplar_door": {
+   "family": "door",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:spruce_door": {
+   "family": "door",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:warped_door": {
+   "family": "door",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:waxed_copper_door": {
+   "family": "door",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:waxed_exposed_copper_door": {
+   "family": "door",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:waxed_oxidized_copper_door": {
+   "family": "door",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:waxed_weathered_copper_door": {
+   "family": "door",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:weathered_copper_door": {
+   "family": "door",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:acacia_trapdoor": {
+   "family": "trapdoor",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:bamboo_trapdoor": {
+   "family": "trapdoor",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:birch_trapdoor": {
+   "family": "trapdoor",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:cherry_trapdoor": {
+   "family": "trapdoor",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:copper_trapdoor": {
+   "family": "trapdoor",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:crimson_trapdoor": {
+   "family": "trapdoor",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:dark_oak_trapdoor": {
+   "family": "trapdoor",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:exposed_copper_trapdoor": {
+   "family": "trapdoor",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:iron_trapdoor": {
+   "family": "trapdoor",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:jungle_trapdoor": {
+   "family": "trapdoor",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:mangrove_trapdoor": {
+   "family": "trapdoor",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:oak_trapdoor": {
+   "family": "trapdoor",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:oxidized_copper_trapdoor": {
+   "family": "trapdoor",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:pale_oak_trapdoor": {
+   "family": "trapdoor",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:poplar_trapdoor": {
+   "family": "trapdoor",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:spruce_trapdoor": {
+   "family": "trapdoor",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:warped_trapdoor": {
+   "family": "trapdoor",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:waxed_copper_trapdoor": {
+   "family": "trapdoor",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:waxed_exposed_copper_trapdoor": {
+   "family": "trapdoor",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:waxed_oxidized_copper_trapdoor": {
+   "family": "trapdoor",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:waxed_weathered_copper_trapdoor": {
+   "family": "trapdoor",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:weathered_copper_trapdoor": {
+   "family": "trapdoor",
+   "states": 64,
+   "outlineMatches": 64,
+   "collisionMatches": 64
+  },
+  "minecraft:acacia_fence_gate": {
+   "family": "fence_gate",
+   "states": 32,
+   "outlineMatches": 32,
+   "collisionMatches": 32
+  },
+  "minecraft:bamboo_fence_gate": {
+   "family": "fence_gate",
+   "states": 32,
+   "outlineMatches": 32,
+   "collisionMatches": 32
+  },
+  "minecraft:birch_fence_gate": {
+   "family": "fence_gate",
+   "states": 32,
+   "outlineMatches": 32,
+   "collisionMatches": 32
+  },
+  "minecraft:cherry_fence_gate": {
+   "family": "fence_gate",
+   "states": 32,
+   "outlineMatches": 32,
+   "collisionMatches": 32
+  },
+  "minecraft:crimson_fence_gate": {
+   "family": "fence_gate",
+   "states": 32,
+   "outlineMatches": 32,
+   "collisionMatches": 32
+  },
+  "minecraft:dark_oak_fence_gate": {
+   "family": "fence_gate",
+   "states": 32,
+   "outlineMatches": 32,
+   "collisionMatches": 32
+  },
+  "minecraft:jungle_fence_gate": {
+   "family": "fence_gate",
+   "states": 32,
+   "outlineMatches": 32,
+   "collisionMatches": 32
+  },
+  "minecraft:mangrove_fence_gate": {
+   "family": "fence_gate",
+   "states": 32,
+   "outlineMatches": 32,
+   "collisionMatches": 32
+  },
+  "minecraft:oak_fence_gate": {
+   "family": "fence_gate",
+   "states": 32,
+   "outlineMatches": 32,
+   "collisionMatches": 32
+  },
+  "minecraft:pale_oak_fence_gate": {
+   "family": "fence_gate",
+   "states": 32,
+   "outlineMatches": 32,
+   "collisionMatches": 32
+  },
+  "minecraft:poplar_fence_gate": {
+   "family": "fence_gate",
+   "states": 32,
+   "outlineMatches": 32,
+   "collisionMatches": 32
+  },
+  "minecraft:spruce_fence_gate": {
+   "family": "fence_gate",
+   "states": 32,
+   "outlineMatches": 32,
+   "collisionMatches": 32
+  },
+  "minecraft:warped_fence_gate": {
+   "family": "fence_gate",
+   "states": 32,
+   "outlineMatches": 32,
+   "collisionMatches": 32
+  },
+  "minecraft:note_block": {
+   "family": "note_block",
+   "states": 1350,
+   "outlineMatches": 1350,
+   "collisionMatches": 1350
+  },
+  "minecraft:hopper": {
+   "family": "hopper",
+   "states": 10,
+   "outlineMatches": 0,
+   "collisionMatches": 10,
+   "firstMisses": [
+    {
+     "properties": {
+      "facing": "down",
+      "enabled": "true"
+     },
+     "simOutline": [
+      [
+       0,
+       10,
+       0,
+       16,
+       16,
+       16
+      ],
+      [
+       4,
+       4,
+       4,
+       12,
+       10,
+       12
+      ],
+      [
+       6,
+       0,
+       6,
+       10,
+       4,
+       10
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       10,
+       0,
+       4,
+       11,
+       16
+      ],
+      [
+       0,
+       11,
+       0,
+       2,
+       16,
+       16
+      ],
+      [
+       2,
+       11,
+       0,
+       16,
+       16,
+       2
+      ],
+      [
+       2,
+       11,
+       14,
+       16,
+       16,
+       16
+      ],
+      [
+       4,
+       4,
+       4,
+       6,
+       11,
+       12
+      ],
+      [
+       4,
+       10,
+       0,
+       16,
+       11,
+       4
+      ],
+      [
+       4,
+       10,
+       12,
+       16,
+       11,
+       16
+      ],
+      [
+       6,
+       0,
+       6,
+       10,
+       11,
+       10
+      ],
+      [
+       6,
+       4,
+       4,
+       12,
+       11,
+       6
+      ],
+      [
+       6,
+       4,
+       10,
+       12,
+       11,
+       12
+      ],
+      [
+       10,
+       4,
+       6,
+       12,
+       11,
+       10
+      ],
+      [
+       12,
+       10,
+       4,
+       16,
+       11,
+       12
+      ],
+      [
+       14,
+       11,
+       2,
+       16,
+       16,
+       14
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "facing": "north",
+      "enabled": "true"
+     },
+     "simOutline": [
+      [
+       0,
+       10,
+       0,
+       16,
+       16,
+       16
+      ],
+      [
+       4,
+       4,
+       4,
+       12,
+       10,
+       12
+      ],
+      [
+       6,
+       4,
+       0,
+       10,
+       8,
+       4
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       10,
+       0,
+       4,
+       11,
+       16
+      ],
+      [
+       0,
+       11,
+       0,
+       2,
+       16,
+       16
+      ],
+      [
+       2,
+       11,
+       0,
+       16,
+       16,
+       2
+      ],
+      [
+       2,
+       11,
+       14,
+       16,
+       16,
+       16
+      ],
+      [
+       4,
+       4,
+       4,
+       12,
+       11,
+       12
+      ],
+      [
+       4,
+       10,
+       0,
+       16,
+       11,
+       4
+      ],
+      [
+       4,
+       10,
+       12,
+       16,
+       11,
+       16
+      ],
+      [
+       6,
+       4,
+       0,
+       10,
+       8,
+       4
+      ],
+      [
+       12,
+       10,
+       4,
+       16,
+       11,
+       12
+      ],
+      [
+       14,
+       11,
+       2,
+       16,
+       16,
+       14
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "facing": "south",
+      "enabled": "true"
+     },
+     "simOutline": [
+      [
+       0,
+       10,
+       0,
+       16,
+       16,
+       16
+      ],
+      [
+       4,
+       4,
+       4,
+       12,
+       10,
+       12
+      ],
+      [
+       6,
+       4,
+       12,
+       10,
+       8,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       10,
+       0,
+       4,
+       11,
+       16
+      ],
+      [
+       0,
+       11,
+       0,
+       2,
+       16,
+       16
+      ],
+      [
+       2,
+       11,
+       0,
+       16,
+       16,
+       2
+      ],
+      [
+       2,
+       11,
+       14,
+       16,
+       16,
+       16
+      ],
+      [
+       4,
+       4,
+       4,
+       12,
+       11,
+       12
+      ],
+      [
+       4,
+       10,
+       0,
+       16,
+       11,
+       4
+      ],
+      [
+       4,
+       10,
+       12,
+       16,
+       11,
+       16
+      ],
+      [
+       6,
+       4,
+       12,
+       10,
+       8,
+       16
+      ],
+      [
+       12,
+       10,
+       4,
+       16,
+       11,
+       12
+      ],
+      [
+       14,
+       11,
+       2,
+       16,
+       16,
+       14
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "facing": "west",
+      "enabled": "true"
+     },
+     "simOutline": [
+      [
+       0,
+       10,
+       0,
+       16,
+       16,
+       16
+      ],
+      [
+       4,
+       4,
+       4,
+       12,
+       10,
+       12
+      ],
+      [
+       0,
+       4,
+       6,
+       4,
+       8,
+       10
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       4,
+       6,
+       12,
+       8,
+       10
+      ],
+      [
+       0,
+       10,
+       0,
+       4,
+       11,
+       16
+      ],
+      [
+       0,
+       11,
+       0,
+       2,
+       16,
+       16
+      ],
+      [
+       2,
+       11,
+       0,
+       16,
+       16,
+       2
+      ],
+      [
+       2,
+       11,
+       14,
+       16,
+       16,
+       16
+      ],
+      [
+       4,
+       4,
+       4,
+       12,
+       11,
+       6
+      ],
+      [
+       4,
+       4,
+       10,
+       12,
+       11,
+       12
+      ],
+      [
+       4,
+       8,
+       6,
+       12,
+       11,
+       10
+      ],
+      [
+       4,
+       10,
+       0,
+       16,
+       11,
+       4
+      ],
+      [
+       4,
+       10,
+       12,
+       16,
+       11,
+       16
+      ],
+      [
+       12,
+       10,
+       4,
+       16,
+       11,
+       12
+      ],
+      [
+       14,
+       11,
+       2,
+       16,
+       16,
+       14
+      ]
+     ]
+    }
+   ]
+  },
+  "minecraft:dropper": {
+   "family": "dropper",
+   "states": 12,
+   "outlineMatches": 12,
+   "collisionMatches": 12
+  },
+  "minecraft:dispenser": {
+   "family": "dispenser",
+   "states": 12,
+   "outlineMatches": 12,
+   "collisionMatches": 12
+  },
+  "minecraft:daylight_detector": {
+   "family": "daylight_detector",
+   "states": 32,
+   "outlineMatches": 32,
+   "collisionMatches": 32
+  },
+  "minecraft:target": {
+   "family": "target",
+   "states": 16,
+   "outlineMatches": 16,
+   "collisionMatches": 16
+  },
+  "minecraft:trapped_chest": {
+   "family": "trapped_chest",
+   "states": 24,
+   "outlineMatches": 24,
+   "collisionMatches": 24
+  },
+  "minecraft:tripwire": {
+   "family": "tripwire",
+   "states": 128,
+   "outlineMatches": 128,
+   "collisionMatches": 128
+  },
+  "minecraft:tripwire_hook": {
+   "family": "tripwire",
+   "states": 16,
+   "outlineMatches": 16,
+   "collisionMatches": 16
+  },
+  "minecraft:exposed_lightning_rod": {
+   "family": "lightning_rod",
+   "states": 24,
+   "outlineMatches": 24,
+   "collisionMatches": 24
+  },
+  "minecraft:lightning_rod": {
+   "family": "lightning_rod",
+   "states": 24,
+   "outlineMatches": 24,
+   "collisionMatches": 24
+  },
+  "minecraft:oxidized_lightning_rod": {
+   "family": "lightning_rod",
+   "states": 24,
+   "outlineMatches": 24,
+   "collisionMatches": 24
+  },
+  "minecraft:waxed_exposed_lightning_rod": {
+   "family": "lightning_rod",
+   "states": 24,
+   "outlineMatches": 24,
+   "collisionMatches": 24
+  },
+  "minecraft:waxed_lightning_rod": {
+   "family": "lightning_rod",
+   "states": 24,
+   "outlineMatches": 24,
+   "collisionMatches": 24
+  },
+  "minecraft:waxed_oxidized_lightning_rod": {
+   "family": "lightning_rod",
+   "states": 24,
+   "outlineMatches": 24,
+   "collisionMatches": 24
+  },
+  "minecraft:waxed_weathered_lightning_rod": {
+   "family": "lightning_rod",
+   "states": 24,
+   "outlineMatches": 24,
+   "collisionMatches": 24
+  },
+  "minecraft:weathered_lightning_rod": {
+   "family": "lightning_rod",
+   "states": 24,
+   "outlineMatches": 24,
+   "collisionMatches": 24
+  },
+  "minecraft:redstone_block": {
+   "family": "redstone_block",
+   "states": 1,
+   "outlineMatches": 1,
+   "collisionMatches": 1
+  },
+  "minecraft:tnt": {
+   "family": "tnt",
+   "states": 2,
+   "outlineMatches": 2,
+   "collisionMatches": 2
+  },
+  "minecraft:activator_rail": {
+   "family": "rail",
+   "states": 24,
+   "outlineMatches": 24,
+   "collisionMatches": 24
+  },
+  "minecraft:detector_rail": {
+   "family": "rail",
+   "states": 24,
+   "outlineMatches": 24,
+   "collisionMatches": 24
+  },
+  "minecraft:powered_rail": {
+   "family": "rail",
+   "states": 24,
+   "outlineMatches": 24,
+   "collisionMatches": 24
+  },
+  "minecraft:calibrated_sculk_sensor": {
+   "family": "sculk_sensor",
+   "states": 384,
+   "outlineMatches": 384,
+   "collisionMatches": 384
+  },
+  "minecraft:sculk_sensor": {
+   "family": "sculk_sensor",
+   "states": 96,
+   "outlineMatches": 96,
+   "collisionMatches": 96
+  },
+  "minecraft:crafter": {
+   "family": "crafter",
+   "states": 48,
+   "outlineMatches": 48,
+   "collisionMatches": 48
+  },
+  "minecraft:bell": {
+   "family": "bell",
+   "states": 32,
+   "outlineMatches": 8,
+   "collisionMatches": 8,
+   "firstMisses": [
+    {
+     "properties": {
+      "powered": "true",
+      "facing": "north",
+      "attachment": "ceiling"
+     },
+     "simOutline": [
+      [
+       4,
+       4,
+       4,
+       12,
+       16,
+       12
+      ]
+     ],
+     "gameOutline": [
+      [
+       4,
+       4,
+       4,
+       12,
+       6,
+       12
+      ],
+      [
+       5,
+       6,
+       5,
+       11,
+       13,
+       11
+      ],
+      [
+       7,
+       13,
+       7,
+       9,
+       16,
+       9
+      ]
+     ],
+     "simCollision": [
+      [
+       4,
+       4,
+       4,
+       12,
+       16,
+       12
+      ]
+     ],
+     "gameCollision": [
+      [
+       4,
+       4,
+       4,
+       12,
+       6,
+       12
+      ],
+      [
+       5,
+       6,
+       5,
+       11,
+       13,
+       11
+      ],
+      [
+       7,
+       13,
+       7,
+       9,
+       16,
+       9
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "powered": "false",
+      "facing": "north",
+      "attachment": "ceiling"
+     },
+     "simOutline": [
+      [
+       4,
+       4,
+       4,
+       12,
+       16,
+       12
+      ]
+     ],
+     "gameOutline": [
+      [
+       4,
+       4,
+       4,
+       12,
+       6,
+       12
+      ],
+      [
+       5,
+       6,
+       5,
+       11,
+       13,
+       11
+      ],
+      [
+       7,
+       13,
+       7,
+       9,
+       16,
+       9
+      ]
+     ],
+     "simCollision": [
+      [
+       4,
+       4,
+       4,
+       12,
+       16,
+       12
+      ]
+     ],
+     "gameCollision": [
+      [
+       4,
+       4,
+       4,
+       12,
+       6,
+       12
+      ],
+      [
+       5,
+       6,
+       5,
+       11,
+       13,
+       11
+      ],
+      [
+       7,
+       13,
+       7,
+       9,
+       16,
+       9
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "powered": "true",
+      "facing": "south",
+      "attachment": "ceiling"
+     },
+     "simOutline": [
+      [
+       4,
+       4,
+       4,
+       12,
+       16,
+       12
+      ]
+     ],
+     "gameOutline": [
+      [
+       4,
+       4,
+       4,
+       12,
+       6,
+       12
+      ],
+      [
+       5,
+       6,
+       5,
+       11,
+       13,
+       11
+      ],
+      [
+       7,
+       13,
+       7,
+       9,
+       16,
+       9
+      ]
+     ],
+     "simCollision": [
+      [
+       4,
+       4,
+       4,
+       12,
+       16,
+       12
+      ]
+     ],
+     "gameCollision": [
+      [
+       4,
+       4,
+       4,
+       12,
+       6,
+       12
+      ],
+      [
+       5,
+       6,
+       5,
+       11,
+       13,
+       11
+      ],
+      [
+       7,
+       13,
+       7,
+       9,
+       16,
+       9
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "powered": "false",
+      "facing": "south",
+      "attachment": "ceiling"
+     },
+     "simOutline": [
+      [
+       4,
+       4,
+       4,
+       12,
+       16,
+       12
+      ]
+     ],
+     "gameOutline": [
+      [
+       4,
+       4,
+       4,
+       12,
+       6,
+       12
+      ],
+      [
+       5,
+       6,
+       5,
+       11,
+       13,
+       11
+      ],
+      [
+       7,
+       13,
+       7,
+       9,
+       16,
+       9
+      ]
+     ],
+     "simCollision": [
+      [
+       4,
+       4,
+       4,
+       12,
+       16,
+       12
+      ]
+     ],
+     "gameCollision": [
+      [
+       4,
+       4,
+       4,
+       12,
+       6,
+       12
+      ],
+      [
+       5,
+       6,
+       5,
+       11,
+       13,
+       11
+      ],
+      [
+       7,
+       13,
+       7,
+       9,
+       16,
+       9
+      ]
+     ]
+    }
+   ]
+  },
+  "minecraft:chain_command_block": {
+   "family": "command_block",
+   "states": 12,
+   "outlineMatches": 12,
+   "collisionMatches": 12
+  },
+  "minecraft:command_block": {
+   "family": "command_block",
+   "states": 12,
+   "outlineMatches": 12,
+   "collisionMatches": 12
+  },
+  "minecraft:repeating_command_block": {
+   "family": "command_block",
+   "states": 12,
+   "outlineMatches": 12,
+   "collisionMatches": 12
+  },
+  "minecraft:honey_block": {
+   "family": "sticky",
+   "states": 1,
+   "outlineMatches": 1,
+   "collisionMatches": 1
+  },
+  "minecraft:slime_block": {
+   "family": "sticky",
+   "states": 1,
+   "outlineMatches": 1,
+   "collisionMatches": 1
+  },
+  "minecraft:jukebox": {
+   "family": "jukebox",
+   "states": 2,
+   "outlineMatches": 2,
+   "collisionMatches": 2
+  },
+  "minecraft:acacia_shelf": {
+   "family": "shelf",
+   "states": 64,
+   "outlineMatches": 0,
+   "collisionMatches": 0,
+   "firstMisses": [
+    {
+     "properties": {
+      "waterlogged": "true",
+      "side_chain": "unconnected",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "side_chain": "unconnected",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "true",
+      "side_chain": "right",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "side_chain": "right",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    }
+   ]
+  },
+  "minecraft:bamboo_shelf": {
+   "family": "shelf",
+   "states": 64,
+   "outlineMatches": 0,
+   "collisionMatches": 0,
+   "firstMisses": [
+    {
+     "properties": {
+      "waterlogged": "true",
+      "side_chain": "unconnected",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "side_chain": "unconnected",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "true",
+      "side_chain": "right",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "side_chain": "right",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    }
+   ]
+  },
+  "minecraft:birch_shelf": {
+   "family": "shelf",
+   "states": 64,
+   "outlineMatches": 0,
+   "collisionMatches": 0,
+   "firstMisses": [
+    {
+     "properties": {
+      "waterlogged": "true",
+      "side_chain": "unconnected",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "side_chain": "unconnected",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "true",
+      "side_chain": "right",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "side_chain": "right",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    }
+   ]
+  },
+  "minecraft:cherry_shelf": {
+   "family": "shelf",
+   "states": 64,
+   "outlineMatches": 0,
+   "collisionMatches": 0,
+   "firstMisses": [
+    {
+     "properties": {
+      "waterlogged": "true",
+      "side_chain": "unconnected",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "side_chain": "unconnected",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "true",
+      "side_chain": "right",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "side_chain": "right",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    }
+   ]
+  },
+  "minecraft:crimson_shelf": {
+   "family": "shelf",
+   "states": 64,
+   "outlineMatches": 0,
+   "collisionMatches": 0,
+   "firstMisses": [
+    {
+     "properties": {
+      "waterlogged": "true",
+      "side_chain": "unconnected",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "side_chain": "unconnected",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "true",
+      "side_chain": "right",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "side_chain": "right",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    }
+   ]
+  },
+  "minecraft:dark_oak_shelf": {
+   "family": "shelf",
+   "states": 64,
+   "outlineMatches": 0,
+   "collisionMatches": 0,
+   "firstMisses": [
+    {
+     "properties": {
+      "waterlogged": "true",
+      "side_chain": "unconnected",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "side_chain": "unconnected",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "true",
+      "side_chain": "right",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "side_chain": "right",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    }
+   ]
+  },
+  "minecraft:jungle_shelf": {
+   "family": "shelf",
+   "states": 64,
+   "outlineMatches": 0,
+   "collisionMatches": 0,
+   "firstMisses": [
+    {
+     "properties": {
+      "waterlogged": "true",
+      "side_chain": "unconnected",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "side_chain": "unconnected",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "true",
+      "side_chain": "right",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "side_chain": "right",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    }
+   ]
+  },
+  "minecraft:mangrove_shelf": {
+   "family": "shelf",
+   "states": 64,
+   "outlineMatches": 0,
+   "collisionMatches": 0,
+   "firstMisses": [
+    {
+     "properties": {
+      "waterlogged": "true",
+      "side_chain": "unconnected",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "side_chain": "unconnected",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "true",
+      "side_chain": "right",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "side_chain": "right",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    }
+   ]
+  },
+  "minecraft:oak_shelf": {
+   "family": "shelf",
+   "states": 64,
+   "outlineMatches": 0,
+   "collisionMatches": 0,
+   "firstMisses": [
+    {
+     "properties": {
+      "waterlogged": "true",
+      "side_chain": "unconnected",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "side_chain": "unconnected",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "true",
+      "side_chain": "right",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "side_chain": "right",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    }
+   ]
+  },
+  "minecraft:pale_oak_shelf": {
+   "family": "shelf",
+   "states": 64,
+   "outlineMatches": 0,
+   "collisionMatches": 0,
+   "firstMisses": [
+    {
+     "properties": {
+      "waterlogged": "true",
+      "side_chain": "unconnected",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "side_chain": "unconnected",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "true",
+      "side_chain": "right",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "side_chain": "right",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    }
+   ]
+  },
+  "minecraft:poplar_shelf": {
+   "family": "shelf",
+   "states": 64,
+   "outlineMatches": 0,
+   "collisionMatches": 0,
+   "firstMisses": [
+    {
+     "properties": {
+      "waterlogged": "true",
+      "side_chain": "unconnected",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "side_chain": "unconnected",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "true",
+      "side_chain": "right",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "side_chain": "right",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    }
+   ]
+  },
+  "minecraft:spruce_shelf": {
+   "family": "shelf",
+   "states": 64,
+   "outlineMatches": 0,
+   "collisionMatches": 0,
+   "firstMisses": [
+    {
+     "properties": {
+      "waterlogged": "true",
+      "side_chain": "unconnected",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "side_chain": "unconnected",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "true",
+      "side_chain": "right",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "side_chain": "right",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    }
+   ]
+  },
+  "minecraft:warped_shelf": {
+   "family": "shelf",
+   "states": 64,
+   "outlineMatches": 0,
+   "collisionMatches": 0,
+   "firstMisses": [
+    {
+     "properties": {
+      "waterlogged": "true",
+      "side_chain": "unconnected",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "side_chain": "unconnected",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "true",
+      "side_chain": "right",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "side_chain": "right",
+      "powered": "true",
+      "facing": "north"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       0,
+       0,
+       11,
+       16,
+       4,
+       16
+      ],
+      [
+       0,
+       4,
+       13,
+       16,
+       16,
+       16
+      ],
+      [
+       0,
+       12,
+       11,
+       16,
+       16,
+       13
+      ]
+     ]
+    }
+   ]
+  },
+  "minecraft:copper_golem_statue": {
+   "family": "copper_golem_statue",
+   "states": 32,
+   "outlineMatches": 0,
+   "collisionMatches": 0,
+   "firstMisses": [
+    {
+     "properties": {
+      "waterlogged": "true",
+      "facing": "north",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "facing": "north",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "true",
+      "facing": "south",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "facing": "south",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    }
+   ]
+  },
+  "minecraft:exposed_copper_golem_statue": {
+   "family": "copper_golem_statue",
+   "states": 32,
+   "outlineMatches": 0,
+   "collisionMatches": 0,
+   "firstMisses": [
+    {
+     "properties": {
+      "waterlogged": "true",
+      "facing": "north",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "facing": "north",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "true",
+      "facing": "south",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "facing": "south",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    }
+   ]
+  },
+  "minecraft:oxidized_copper_golem_statue": {
+   "family": "copper_golem_statue",
+   "states": 32,
+   "outlineMatches": 0,
+   "collisionMatches": 0,
+   "firstMisses": [
+    {
+     "properties": {
+      "waterlogged": "true",
+      "facing": "north",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "facing": "north",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "true",
+      "facing": "south",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "facing": "south",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    }
+   ]
+  },
+  "minecraft:waxed_copper_golem_statue": {
+   "family": "copper_golem_statue",
+   "states": 32,
+   "outlineMatches": 0,
+   "collisionMatches": 0,
+   "firstMisses": [
+    {
+     "properties": {
+      "waterlogged": "true",
+      "facing": "north",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "facing": "north",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "true",
+      "facing": "south",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "facing": "south",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    }
+   ]
+  },
+  "minecraft:waxed_exposed_copper_golem_statue": {
+   "family": "copper_golem_statue",
+   "states": 32,
+   "outlineMatches": 0,
+   "collisionMatches": 0,
+   "firstMisses": [
+    {
+     "properties": {
+      "waterlogged": "true",
+      "facing": "north",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "facing": "north",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "true",
+      "facing": "south",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "facing": "south",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    }
+   ]
+  },
+  "minecraft:waxed_oxidized_copper_golem_statue": {
+   "family": "copper_golem_statue",
+   "states": 32,
+   "outlineMatches": 0,
+   "collisionMatches": 0,
+   "firstMisses": [
+    {
+     "properties": {
+      "waterlogged": "true",
+      "facing": "north",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "facing": "north",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "true",
+      "facing": "south",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "facing": "south",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    }
+   ]
+  },
+  "minecraft:waxed_weathered_copper_golem_statue": {
+   "family": "copper_golem_statue",
+   "states": 32,
+   "outlineMatches": 0,
+   "collisionMatches": 0,
+   "firstMisses": [
+    {
+     "properties": {
+      "waterlogged": "true",
+      "facing": "north",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "facing": "north",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "true",
+      "facing": "south",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "facing": "south",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    }
+   ]
+  },
+  "minecraft:weathered_copper_golem_statue": {
+   "family": "copper_golem_statue",
+   "states": 32,
+   "outlineMatches": 0,
+   "collisionMatches": 0,
+   "firstMisses": [
+    {
+     "properties": {
+      "waterlogged": "true",
+      "facing": "north",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "facing": "north",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "true",
+      "facing": "south",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    },
+    {
+     "properties": {
+      "waterlogged": "false",
+      "facing": "south",
+      "copper_golem_pose": "standing"
+     },
+     "simOutline": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameOutline": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ],
+     "simCollision": [
+      [
+       0,
+       0,
+       0,
+       16,
+       16,
+       16
+      ]
+     ],
+     "gameCollision": [
+      [
+       3,
+       0,
+       3,
+       13,
+       14,
+       13
+      ]
+     ]
+    }
+   ]
+  }
+ }
+}

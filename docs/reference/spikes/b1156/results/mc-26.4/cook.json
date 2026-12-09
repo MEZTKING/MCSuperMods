@@ -1,0 +1,472 @@
+{
+ "log": [
+  {
+   "block": "minecraft:furnace",
+   "case": "furnace_raw_iron_coal",
+   "slots": 3,
+   "startTick": 106
+  },
+  {
+   "block": "minecraft:furnace",
+   "case": "furnace_raw_iron_planks",
+   "slots": 3,
+   "startTick": 106
+  },
+  {
+   "block": "minecraft:furnace",
+   "case": "furnace_cobblestone_lava_bucket",
+   "slots": 3,
+   "startTick": 106
+  },
+  {
+   "block": "minecraft:smoker",
+   "case": "smoker_beef_coal",
+   "slots": 3,
+   "startTick": 106
+  },
+  {
+   "block": "minecraft:blast_furnace",
+   "case": "blast_furnace_raw_iron_coal",
+   "slots": 3,
+   "startTick": 106
+  },
+  {
+   "block": "minecraft:blast_furnace",
+   "case": "blast_furnace_beef_coal",
+   "slots": 3,
+   "startTick": 106
+  },
+  {
+   "block": "msm_sample_machines:fast_furnace",
+   "case": "fast_furnace_raw_iron_coal",
+   "slots": 3,
+   "startTick": 106
+  },
+  {
+   "block": "msm_sample_machines:grinder",
+   "case": "grinder_cobblestone_coal",
+   "slots": 3,
+   "startTick": 106
+  },
+  {
+   "block": "msm_sample_machines:grinder",
+   "case": "grinder_gravel_coal",
+   "slots": 3,
+   "startTick": 106
+  },
+  {
+   "block": "msm_sample_machines:grinder",
+   "case": "grinder_wool_coal",
+   "slots": 3,
+   "startTick": 106
+  },
+  {
+   "block": "msm_sample_machines:grinder",
+   "case": "grinder_bone_no_fuel",
+   "slots": 3,
+   "startTick": 106
+  },
+  {
+   "case": "furnace_raw_iron_coal",
+   "state": "in=9 raw_iron fuel=1 coal out= lit=false",
+   "t": 0
+  },
+  {
+   "case": "furnace_raw_iron_planks",
+   "state": "in=3 raw_iron fuel=1 oak_planks out= lit=false",
+   "t": 0
+  },
+  {
+   "case": "furnace_cobblestone_lava_bucket",
+   "state": "in=64 cobblestone fuel=1 lava_bucket out= lit=false",
+   "t": 0
+  },
+  {
+   "case": "smoker_beef_coal",
+   "state": "in=9 beef fuel=1 coal out= lit=false",
+   "t": 0
+  },
+  {
+   "case": "blast_furnace_raw_iron_coal",
+   "state": "in=9 raw_iron fuel=1 coal out= lit=false",
+   "t": 0
+  },
+  {
+   "case": "blast_furnace_beef_coal",
+   "state": "in=2 beef fuel=1 coal out= lit=false",
+   "t": 0
+  },
+  {
+   "case": "fast_furnace_raw_iron_coal",
+   "state": "in=9 raw_iron fuel=1 coal out= lit=false",
+   "t": 0
+  },
+  {
+   "case": "grinder_cobblestone_coal",
+   "state": "in=4 cobblestone fuel=1 coal out= lit=false",
+   "t": 0
+  },
+  {
+   "case": "grinder_gravel_coal",
+   "state": "in=4 gravel fuel=1 coal out= lit=false",
+   "t": 0
+  },
+  {
+   "case": "grinder_wool_coal",
+   "state": "in=5 white_wool fuel=1 coal out= lit=false",
+   "t": 0
+  },
+  {
+   "case": "grinder_bone_no_fuel",
+   "state": "in=2 bone fuel= out= lit=false",
+   "t": 0
+  },
+  {
+   "case": "furnace_raw_iron_coal",
+   "state": "in=9 raw_iron fuel= out= lit=true",
+   "t": 1
+  },
+  {
+   "case": "furnace_raw_iron_planks",
+   "state": "in=3 raw_iron fuel= out= lit=true",
+   "t": 1
+  },
+  {
+   "case": "furnace_cobblestone_lava_bucket",
+   "state": "in=64 cobblestone fuel=1 bucket out= lit=true",
+   "t": 1
+  },
+  {
+   "case": "smoker_beef_coal",
+   "state": "in=9 beef fuel= out= lit=true",
+   "t": 1
+  },
+  {
+   "case": "blast_furnace_raw_iron_coal",
+   "state": "in=9 raw_iron fuel= out= lit=true",
+   "t": 1
+  },
+  {
+   "case": "fast_furnace_raw_iron_coal",
+   "state": "in=9 raw_iron fuel= out= lit=true",
+   "t": 1
+  },
+  {
+   "case": "grinder_cobblestone_coal",
+   "state": "in=4 cobblestone fuel= out= lit=true",
+   "t": 1
+  },
+  {
+   "case": "grinder_gravel_coal",
+   "state": "in=4 gravel fuel= out= lit=true",
+   "t": 1
+  },
+  {
+   "case": "grinder_wool_coal",
+   "state": "in=5 white_wool fuel= out= lit=true",
+   "t": 1
+  },
+  {
+   "case": "grinder_gravel_coal",
+   "state": "in=3 gravel fuel= out=1 flint lit=true",
+   "t": 20
+  },
+  {
+   "case": "grinder_cobblestone_coal",
+   "state": "in=3 cobblestone fuel= out=1 gravel lit=true",
+   "t": 40
+  },
+  {
+   "case": "grinder_gravel_coal",
+   "state": "in=2 gravel fuel= out=2 flint lit=true",
+   "t": 40
+  },
+  {
+   "case": "grinder_wool_coal",
+   "state": "in=3 white_wool fuel= out=4 string lit=true",
+   "t": 40
+  },
+  {
+   "case": "grinder_gravel_coal",
+   "state": "in=1 gravel fuel= out=3 flint lit=true",
+   "t": 60
+  },
+  {
+   "case": "grinder_cobblestone_coal",
+   "state": "in=2 cobblestone fuel= out=2 gravel lit=true",
+   "t": 80
+  },
+  {
+   "case": "grinder_gravel_coal",
+   "state": "in= fuel= out=4 flint lit=true",
+   "t": 80
+  },
+  {
+   "case": "grinder_wool_coal",
+   "state": "in=1 white_wool fuel= out=8 string lit=true",
+   "t": 80
+  },
+  {
+   "case": "smoker_beef_coal",
+   "state": "in=8 beef fuel= out=1 cooked_beef lit=true",
+   "t": 100
+  },
+  {
+   "case": "blast_furnace_raw_iron_coal",
+   "state": "in=8 raw_iron fuel= out=1 iron_ingot lit=true",
+   "t": 100
+  },
+  {
+   "case": "fast_furnace_raw_iron_coal",
+   "state": "in=8 raw_iron fuel= out=1 iron_ingot lit=true",
+   "t": 100
+  },
+  {
+   "case": "grinder_cobblestone_coal",
+   "state": "in=1 cobblestone fuel= out=3 gravel lit=true",
+   "t": 120
+  },
+  {
+   "case": "grinder_cobblestone_coal",
+   "state": "in= fuel= out=4 gravel lit=true",
+   "t": 160
+  },
+  {
+   "case": "furnace_raw_iron_coal",
+   "state": "in=8 raw_iron fuel= out=1 iron_ingot lit=true",
+   "t": 200
+  },
+  {
+   "case": "furnace_raw_iron_planks",
+   "state": "in=2 raw_iron fuel= out=1 iron_ingot lit=true",
+   "t": 200
+  },
+  {
+   "case": "furnace_cobblestone_lava_bucket",
+   "state": "in=63 cobblestone fuel=1 bucket out=1 stone lit=true",
+   "t": 200
+  },
+  {
+   "case": "smoker_beef_coal",
+   "state": "in=7 beef fuel= out=2 cooked_beef lit=true",
+   "t": 200
+  },
+  {
+   "case": "blast_furnace_raw_iron_coal",
+   "state": "in=7 raw_iron fuel= out=2 iron_ingot lit=true",
+   "t": 200
+  },
+  {
+   "case": "fast_furnace_raw_iron_coal",
+   "state": "in=7 raw_iron fuel= out=2 iron_ingot lit=true",
+   "t": 200
+  },
+  {
+   "case": "smoker_beef_coal",
+   "state": "in=6 beef fuel= out=3 cooked_beef lit=true",
+   "t": 300
+  },
+  {
+   "case": "blast_furnace_raw_iron_coal",
+   "state": "in=6 raw_iron fuel= out=3 iron_ingot lit=true",
+   "t": 300
+  },
+  {
+   "case": "fast_furnace_raw_iron_coal",
+   "state": "in=6 raw_iron fuel= out=3 iron_ingot lit=true",
+   "t": 300
+  },
+  {
+   "case": "furnace_raw_iron_planks",
+   "state": "in=2 raw_iron fuel= out=1 iron_ingot lit=false",
+   "t": 301
+  },
+  {
+   "case": "furnace_raw_iron_coal",
+   "state": "in=7 raw_iron fuel= out=2 iron_ingot lit=true",
+   "t": 400
+  },
+  {
+   "case": "furnace_cobblestone_lava_bucket",
+   "state": "in=62 cobblestone fuel=1 bucket out=2 stone lit=true",
+   "t": 400
+  },
+  {
+   "case": "smoker_beef_coal",
+   "state": "in=5 beef fuel= out=4 cooked_beef lit=true",
+   "t": 400
+  },
+  {
+   "case": "blast_furnace_raw_iron_coal",
+   "state": "in=5 raw_iron fuel= out=4 iron_ingot lit=true",
+   "t": 400
+  },
+  {
+   "case": "fast_furnace_raw_iron_coal",
+   "state": "in=5 raw_iron fuel= out=4 iron_ingot lit=true",
+   "t": 400
+  },
+  {
+   "case": "smoker_beef_coal",
+   "state": "in=4 beef fuel= out=5 cooked_beef lit=true",
+   "t": 500
+  },
+  {
+   "case": "blast_furnace_raw_iron_coal",
+   "state": "in=4 raw_iron fuel= out=5 iron_ingot lit=true",
+   "t": 500
+  },
+  {
+   "case": "fast_furnace_raw_iron_coal",
+   "state": "in=4 raw_iron fuel= out=5 iron_ingot lit=true",
+   "t": 500
+  },
+  {
+   "case": "furnace_raw_iron_coal",
+   "state": "in=6 raw_iron fuel= out=3 iron_ingot lit=true",
+   "t": 600
+  },
+  {
+   "case": "furnace_cobblestone_lava_bucket",
+   "state": "in=61 cobblestone fuel=1 bucket out=3 stone lit=true",
+   "t": 600
+  },
+  {
+   "case": "smoker_beef_coal",
+   "state": "in=3 beef fuel= out=6 cooked_beef lit=true",
+   "t": 600
+  },
+  {
+   "case": "blast_furnace_raw_iron_coal",
+   "state": "in=3 raw_iron fuel= out=6 iron_ingot lit=true",
+   "t": 600
+  },
+  {
+   "case": "fast_furnace_raw_iron_coal",
+   "state": "in=3 raw_iron fuel= out=6 iron_ingot lit=true",
+   "t": 600
+  },
+  {
+   "case": "smoker_beef_coal",
+   "state": "in=2 beef fuel= out=7 cooked_beef lit=true",
+   "t": 700
+  },
+  {
+   "case": "blast_furnace_raw_iron_coal",
+   "state": "in=2 raw_iron fuel= out=7 iron_ingot lit=true",
+   "t": 700
+  },
+  {
+   "case": "fast_furnace_raw_iron_coal",
+   "state": "in=2 raw_iron fuel= out=7 iron_ingot lit=true",
+   "t": 700
+  },
+  {
+   "case": "furnace_raw_iron_coal",
+   "state": "in=5 raw_iron fuel= out=4 iron_ingot lit=true",
+   "t": 800
+  },
+  {
+   "case": "furnace_cobblestone_lava_bucket",
+   "state": "in=60 cobblestone fuel=1 bucket out=4 stone lit=true",
+   "t": 800
+  },
+  {
+   "case": "smoker_beef_coal",
+   "state": "in=1 beef fuel= out=8 cooked_beef lit=true",
+   "t": 800
+  },
+  {
+   "case": "blast_furnace_raw_iron_coal",
+   "state": "in=1 raw_iron fuel= out=8 iron_ingot lit=true",
+   "t": 800
+  },
+  {
+   "case": "fast_furnace_raw_iron_coal",
+   "state": "in=1 raw_iron fuel= out=8 iron_ingot lit=true",
+   "t": 800
+  },
+  {
+   "case": "smoker_beef_coal",
+   "state": "in=1 beef fuel= out=8 cooked_beef lit=false",
+   "t": 801
+  },
+  {
+   "case": "blast_furnace_raw_iron_coal",
+   "state": "in=1 raw_iron fuel= out=8 iron_ingot lit=false",
+   "t": 801
+  },
+  {
+   "case": "fast_furnace_raw_iron_coal",
+   "state": "in= fuel= out=9 iron_ingot lit=true",
+   "t": 900
+  },
+  {
+   "case": "furnace_raw_iron_coal",
+   "state": "in=4 raw_iron fuel= out=5 iron_ingot lit=true",
+   "t": 1000
+  },
+  {
+   "case": "furnace_cobblestone_lava_bucket",
+   "state": "in=59 cobblestone fuel=1 bucket out=5 stone lit=true",
+   "t": 1000
+  },
+  {
+   "case": "furnace_raw_iron_coal",
+   "state": "in=3 raw_iron fuel= out=6 iron_ingot lit=true",
+   "t": 1200
+  },
+  {
+   "case": "furnace_cobblestone_lava_bucket",
+   "state": "in=58 cobblestone fuel=1 bucket out=6 stone lit=true",
+   "t": 1200
+  },
+  {
+   "case": "furnace_raw_iron_coal",
+   "state": "in=2 raw_iron fuel= out=7 iron_ingot lit=true",
+   "t": 1400
+  },
+  {
+   "case": "furnace_cobblestone_lava_bucket",
+   "state": "in=57 cobblestone fuel=1 bucket out=7 stone lit=true",
+   "t": 1400
+  },
+  {
+   "case": "furnace_raw_iron_coal",
+   "state": "in=1 raw_iron fuel= out=8 iron_ingot lit=true",
+   "t": 1600
+  },
+  {
+   "case": "furnace_cobblestone_lava_bucket",
+   "state": "in=56 cobblestone fuel=1 bucket out=8 stone lit=true",
+   "t": 1600
+  },
+  {
+   "case": "furnace_raw_iron_coal",
+   "state": "in=1 raw_iron fuel= out=8 iron_ingot lit=false",
+   "t": 1601
+  },
+  {
+   "case": "fast_furnace_raw_iron_coal",
+   "state": "in= fuel= out=9 iron_ingot lit=false",
+   "t": 1601
+  },
+  {
+   "case": "grinder_cobblestone_coal",
+   "state": "in= fuel= out=4 gravel lit=false",
+   "t": 1601
+  },
+  {
+   "case": "grinder_gravel_coal",
+   "state": "in= fuel= out=4 flint lit=false",
+   "t": 1601
+  },
+  {
+   "case": "grinder_wool_coal",
+   "state": "in=1 white_wool fuel= out=8 string lit=false",
+   "t": 1601
+  }
+ ],
+ "note": "t counts ticks from the tick after the items were put in (t 0 is the first end of tick seen)",
+ "start": 106
+}

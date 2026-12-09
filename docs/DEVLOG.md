@@ -19248,3 +19248,18 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - The fold: D18 closed (B1176 does not run), D7 vertex colours, D13 no batching, D15's switches, an exported feature-at-a-spot entry for B1172, `recipe` in the cache's folders for B1165. TQ14's "with a GPU" on the user's Windows machine.
+## 2026-12-09 — executor — B1156 spike on the game
+
+**What**
+- Answered ADR 0147 TQ1 to TQ10 on both targets' real servers in `docs/reference/spikes/b1156/` (README with each answer, `results/mc-26.3/` and `results/mc-26.4/`, the probe sources as text in `spike-src/`). A `javac`-built probe mod on Fabric dedicated servers (B1076's way) with a stand-in player; the sample content jars exported for each target; a client GameTest in a scratch copy of `engine-mod` for TQ9.
+- TQ1: 35,723 states (26.3) and 37,840 (26.4) share 966 shapes; a packed encoding (shape table, per-field tables over only the properties a field depends on) is 639,911 bytes, 40,560 deflated, and 26.4 as differences 40,841 bytes, 4,324 deflated, with a round trip of 0 mismatches. 39 offset plants move by x and z in 16 steps; scaffolding is the only collision by entity. B910's redstone shapes are right for 86.8 % of their states (piston heads, wall levers, hopper outlines, bells, shelves and copper golem statues wrong).
+- TQ2: the 131 sound types of 26.3 and the 137 `block_sound_set` entries of 26.4 equal what `packages/targets` holds. TQ3: blocking is 0, 1 or 15 plus face shapes; a light change shows one or two ticks later. TQ4: surfaces are per block. TQ5: a 10-tick hurt window (a stronger hit deals the difference), the cooldown scales damage, removal 20 ticks after 0 health. TQ6: a project recipe with vanilla's 2 by 2 stone pattern wins over stone bricks; furnace 200, smoker and blast furnace 100 ticks an item. TQ7: frames 2 by 3 to 21 by 21, travel after delay + 2 ticks. TQ8: LZ4 chunks are lz4-java block streams; a decoder of our own matched all 26,996 frame checksums. TQ9: no `Data.Player` in a 26.x single-player save; the player is `players/data/<singleplayer_uuid>.dat`. TQ10: held in either hand and worn on the head only, on `(gameTime + id) mod interval == 0`.
+
+**Decisions**
+- Dedicated servers with a probe mod rather than GameTests for TQ1 to TQ8 and TQ10: the real player, menus, portals and region writing, without a Gradle build; TQ9 stays a client GameTest.
+- The raw sweeps (10 MB a target) stay out of the repository; the packed encoding and summaries are committed as the evidence for B1158.
+- Offset plants: the hash is not observable from one tile, so the README proposes MSM's own hash over the game's 16 steps.
+
+**Next**
+- The fold: TQ1 (take shapes from the sweep, drop B910's eyeballed ones), TQ3 (compare light after a settle tick), TQ4 (a block-level surface table) and TQ9 (read the player from `players/data/`) are "go with a change".
+- Not measured: powder snow's collision for a player in leather boots; why the project recipe wins the 2 by 2 stone lookup.

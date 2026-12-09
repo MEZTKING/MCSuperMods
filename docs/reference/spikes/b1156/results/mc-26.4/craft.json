@@ -1,0 +1,295 @@
+{
+ "grids": {
+  "bread_bottom_row": {
+   "class": "ShapedRecipe",
+   "grid": "_ _ _ _ _ _ wheat wheat wheat",
+   "recipe": "minecraft:bread",
+   "remaining": [],
+   "result": "1 bread",
+   "serializer": "minecraft:crafting_shaped"
+  },
+  "bread_top_row": {
+   "class": "ShapedRecipe",
+   "grid": "wheat wheat wheat _ _ _ _ _ _",
+   "recipe": "minecraft:bread",
+   "remaining": [],
+   "result": "1 bread",
+   "serializer": "minecraft:crafting_shaped"
+  },
+  "cake": {
+   "class": "ShapedRecipe",
+   "grid": "milk_bucket milk_bucket milk_bucket sugar egg sugar wheat wheat wheat",
+   "recipe": "minecraft:cake",
+   "remaining": [
+    "1 bucket",
+    "1 bucket",
+    "1 bucket"
+   ],
+   "result": "1 cake",
+   "serializer": "minecraft:crafting_shaped"
+  },
+  "chest": {
+   "class": "ShapedRecipe",
+   "grid": "oak_planks oak_planks oak_planks oak_planks _ oak_planks oak_planks oak_planks oak_planks",
+   "recipe": "minecraft:chest",
+   "remaining": [],
+   "result": "1 chest",
+   "serializer": "minecraft:crafting_shaped"
+  },
+  "crafting_table_2x2": {
+   "class": "ShapedRecipe",
+   "grid": "oak_planks oak_planks oak_planks oak_planks",
+   "recipe": "minecraft:crafting_table",
+   "remaining": [],
+   "result": "1 crafting_table",
+   "serializer": "minecraft:crafting_shaped"
+  },
+  "crafting_table_3x3_bottom_right": {
+   "class": "ShapedRecipe",
+   "grid": "_ _ _ _ oak_planks oak_planks _ oak_planks oak_planks",
+   "recipe": "minecraft:crafting_table",
+   "remaining": [],
+   "result": "1 crafting_table",
+   "serializer": "minecraft:crafting_shaped"
+  },
+  "crafting_table_mixed_planks": {
+   "class": "ShapedRecipe",
+   "grid": "oak_planks birch_planks spruce_planks oak_planks",
+   "recipe": "minecraft:crafting_table",
+   "remaining": [],
+   "result": "1 crafting_table",
+   "serializer": "minecraft:crafting_shaped"
+  },
+  "crafting_table_project_planks": {
+   "class": "ShapedRecipe",
+   "grid": "msm_sample_mod:maple_planks oak_planks oak_planks oak_planks",
+   "recipe": "minecraft:crafting_table",
+   "remaining": [],
+   "result": "1 crafting_table",
+   "serializer": "minecraft:crafting_shaped"
+  },
+  "dyed_leather_chestplate": {
+   "class": "DyeRecipe",
+   "grid": "leather_chestplate red_dye",
+   "recipe": "minecraft:leather_chestplate_dyed",
+   "remaining": [],
+   "result": "1 leather_chestplate {minecraft:dyed_color=>DyedItemColor[rgb=11546150]}",
+   "serializer": "minecraft:crafting_dye"
+  },
+  "firework_rocket": {
+   "class": "FireworkRocketRecipe",
+   "grid": "paper gunpowder",
+   "recipe": "minecraft:firework_rocket",
+   "remaining": [],
+   "result": "3 firework_rocket",
+   "serializer": "minecraft:crafting_special_firework_rocket"
+  },
+  "firework_rocket_2": {
+   "class": "FireworkRocketRecipe",
+   "grid": "paper gunpowder gunpowder",
+   "recipe": "minecraft:firework_rocket",
+   "remaining": [],
+   "result": "3 firework_rocket {minecraft:fireworks=>Fireworks[flightDuration=2, explosions=[]]}",
+   "serializer": "minecraft:crafting_special_firework_rocket"
+  },
+  "flint_and_steel": {
+   "class": "ShapelessRecipe",
+   "grid": "iron_ingot flint",
+   "recipe": "minecraft:flint_and_steel",
+   "remaining": [],
+   "result": "1 flint_and_steel",
+   "serializer": "minecraft:crafting_shapeless"
+  },
+  "flint_and_steel_plus_dirt": {
+   "grid": "iron_ingot flint dirt"
+  },
+  "flint_and_steel_reversed_spread": {
+   "class": "ShapelessRecipe",
+   "grid": "flint _ _ _ _ _ _ _ iron_ingot",
+   "recipe": "minecraft:flint_and_steel",
+   "remaining": [],
+   "result": "1 flint_and_steel",
+   "serializer": "minecraft:crafting_shapeless"
+  },
+  "honey_bottles_to_block": {
+   "class": "ShapedRecipe",
+   "grid": "honey_bottle honey_bottle honey_bottle honey_bottle",
+   "recipe": "minecraft:honey_block",
+   "remaining": [
+    "1 glass_bottle",
+    "1 glass_bottle",
+    "1 glass_bottle",
+    "1 glass_bottle"
+   ],
+   "result": "1 honey_block",
+   "serializer": "minecraft:crafting_shaped"
+  },
+  "map_cloning": {
+   "class": "TransmuteRecipe",
+   "grid": "filled_map map",
+   "recipe": "minecraft:map_cloning",
+   "remaining": [],
+   "result": "2 filled_map",
+   "serializer": "minecraft:crafting_transmute"
+  },
+  "maple_fence_project": {
+   "class": "ShapedRecipe",
+   "grid": "msm_sample_mod:maple_planks stick msm_sample_mod:maple_planks msm_sample_mod:maple_planks stick msm_sample_mod:maple_planks",
+   "recipe": "msm_sample_mod:maple_fence_from_planks",
+   "remaining": [],
+   "result": "3 msm_sample_mod:maple_fence",
+   "serializer": "minecraft:crafting_shaped"
+  },
+  "maple_planks_project_tag": {
+   "class": "ShapelessRecipe",
+   "grid": "msm_sample_mod:maple_log",
+   "recipe": "msm_sample_mod:maple_planks_from_logs",
+   "remaining": [],
+   "result": "4 msm_sample_mod:maple_planks",
+   "serializer": "minecraft:crafting_shapeless"
+  },
+  "nothing": {
+   "grid": "dirt diamond"
+  },
+  "oak_planks_from_log": {
+   "class": "ShapelessRecipe",
+   "grid": "oak_log",
+   "recipe": "minecraft:oak_planks",
+   "remaining": [],
+   "result": "4 oak_planks",
+   "serializer": "minecraft:crafting_shapeless"
+  },
+  "oak_planks_from_stripped_wood": {
+   "class": "ShapelessRecipe",
+   "grid": "stripped_oak_wood",
+   "recipe": "minecraft:oak_planks",
+   "remaining": [],
+   "result": "4 oak_planks",
+   "serializer": "minecraft:crafting_shapeless"
+  },
+  "orange_dye": {
+   "class": "ShapelessRecipe",
+   "grid": "red_dye yellow_dye",
+   "recipe": "minecraft:orange_dye_from_red_yellow",
+   "remaining": [],
+   "result": "2 orange_dye",
+   "serializer": "minecraft:crafting_shapeless"
+  },
+  "ruby_bricks_project": {
+   "class": "ShapedRecipe",
+   "grid": "stone stone stone stone",
+   "recipe": "msm_sample_mod:ruby_bricks_from_stone",
+   "remaining": [],
+   "result": "4 msm_sample_mod:ruby_bricks",
+   "serializer": "minecraft:crafting_shaped"
+  },
+  "stacks_of_64": {
+   "class": "ShapedRecipe",
+   "grid": "oak_planks*64 oak_planks*64 oak_planks*64 oak_planks*64",
+   "recipe": "minecraft:crafting_table",
+   "remaining": [],
+   "result": "1 crafting_table",
+   "serializer": "minecraft:crafting_shaped"
+  },
+  "sticks_in_3x3_right_column": {
+   "class": "ShapedRecipe",
+   "grid": "_ _ oak_planks _ _ oak_planks _ _ _",
+   "recipe": "minecraft:stick",
+   "remaining": [],
+   "result": "4 stick",
+   "serializer": "minecraft:crafting_shaped"
+  },
+  "sticks_mixed": {
+   "class": "ShapedRecipe",
+   "grid": "oak_planks birch_planks",
+   "recipe": "minecraft:stick",
+   "remaining": [],
+   "result": "4 stick",
+   "serializer": "minecraft:crafting_shaped"
+  },
+  "torch_charcoal": {
+   "class": "ShapedRecipe",
+   "grid": "charcoal stick",
+   "recipe": "minecraft:torch",
+   "remaining": [],
+   "result": "4 torch",
+   "serializer": "minecraft:crafting_shaped"
+  },
+  "torch_coal": {
+   "class": "ShapedRecipe",
+   "grid": "coal stick",
+   "recipe": "minecraft:torch",
+   "remaining": [],
+   "result": "4 torch",
+   "serializer": "minecraft:crafting_shaped"
+  },
+  "two_damaged_swords": {
+   "class": "RepairItemRecipe",
+   "grid": "iron_sword@100 iron_sword@200",
+   "recipe": "minecraft:repair_item",
+   "remaining": [],
+   "result": "1 iron_sword dmg=38 {minecraft:damage=>38}",
+   "serializer": "minecraft:crafting_special_repairitem"
+  },
+  "water_bucket_in_grid": {
+   "grid": "water_bucket"
+  },
+  "wooden_axe": {
+   "class": "ShapedRecipe",
+   "grid": "oak_planks oak_planks _ oak_planks stick _ _ stick _",
+   "recipe": "minecraft:wooden_axe",
+   "remaining": [],
+   "result": "1 wooden_axe",
+   "serializer": "minecraft:crafting_shaped"
+  },
+  "wooden_axe_mirrored": {
+   "class": "ShapedRecipe",
+   "grid": "_ oak_planks oak_planks _ stick oak_planks _ stick _",
+   "recipe": "minecraft:wooden_axe",
+   "remaining": [],
+   "result": "1 wooden_axe",
+   "serializer": "minecraft:crafting_shaped"
+  }
+ },
+ "recipesByClass": {
+  "BannerDuplicateRecipe <- minecraft:crafting_special_bannerduplicate": 16,
+  "BlastingRecipe <- minecraft:blasting": 25,
+  "BookCloningRecipe <- minecraft:crafting_special_bookcloning": 1,
+  "BrewingRecipe <- minecraft:brewing": 307,
+  "CampfireCookingRecipe <- minecraft:campfire_cooking": 9,
+  "DecoratedPotRecipe <- minecraft:crafting_decorated_pot": 1,
+  "DyeRecipe <- minecraft:crafting_dye": 6,
+  "FireworkRocketRecipe <- minecraft:crafting_special_firework_rocket": 1,
+  "FireworkStarFadeRecipe <- minecraft:crafting_special_firework_star_fade": 1,
+  "FireworkStarRecipe <- minecraft:crafting_special_firework_star": 1,
+  "ImbueRecipe <- minecraft:crafting_imbue": 1,
+  "MapExtendingRecipe <- minecraft:crafting_special_mapextending": 1,
+  "MsmMachineRecipe <- msm_sample_machines:grinder": 4,
+  "RepairItemRecipe <- minecraft:crafting_special_repairitem": 1,
+  "ShapedRecipe <- minecraft:crafting_shaped": 861,
+  "ShapelessRecipe <- minecraft:crafting_shapeless": 377,
+  "ShieldDecorationRecipe <- minecraft:crafting_special_shielddecoration": 1,
+  "SmeltingRecipe <- minecraft:smelting": 73,
+  "SmithingTransformRecipe <- minecraft:smithing_transform": 12,
+  "SmithingTrimRecipe <- minecraft:smithing_trim": 18,
+  "SmokingRecipe <- minecraft:smoking": 9,
+  "StonecutterRecipe <- minecraft:stonecutting": 385,
+  "TransmuteRecipe <- minecraft:crafting_transmute": 33
+ },
+ "recipesByNamespace": {
+  "minecraft": 2107,
+  "msm_sample_machines": 4,
+  "msm_sample_mod": 33
+ },
+ "recipesByType": {
+  "minecraft:blasting": 25,
+  "minecraft:brewing": 307,
+  "minecraft:campfire_cooking": 9,
+  "minecraft:crafting": 1302,
+  "minecraft:smelting": 73,
+  "minecraft:smithing": 30,
+  "minecraft:smoking": 9,
+  "minecraft:stonecutting": 385,
+  "msm_sample_machines:grinder": 4
+ }
+}

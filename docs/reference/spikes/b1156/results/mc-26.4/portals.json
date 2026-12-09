@@ -1,0 +1,278 @@
+{
+ "frames": {
+  "ember_2x3_copper_key": {
+   "frame": "minecraft:copper_block",
+   "heldAfter": "1 msm_sample_portals:ember_key dmg=1 {minecraft:damage=>1}",
+   "igniter": "msm_sample_portals:ember_key",
+   "inside": "2x3 axis x",
+   "insideAfter": {
+    "msm_sample_portals:ember_portal[axis=x]": 6
+   },
+   "result": "Success[swingSource=PREDICTED, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=null]]"
+  },
+  "ember_2x3_gold_flint": {
+   "frame": "minecraft:gold_block",
+   "heldAfter": "1 flint_and_steel dmg=1 {minecraft:damage=>1}",
+   "igniter": "minecraft:flint_and_steel",
+   "inside": "2x3 axis x",
+   "insideAfter": {
+    "minecraft:air": 5,
+    "minecraft:fire[age=0,east=false,north=false,south=false,up=false,west=false]": 1
+   },
+   "result": "Success[swingSource=PREDICTED, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=1 minecraft:flint_and_steel]]"
+  },
+  "ember_2x3_gold_key": {
+   "frame": "minecraft:gold_block",
+   "heldAfter": "1 msm_sample_portals:ember_key dmg=1 {minecraft:damage=>1}",
+   "igniter": "msm_sample_portals:ember_key",
+   "inside": "2x3 axis x",
+   "insideAfter": {
+    "msm_sample_portals:ember_portal[axis=x]": 6
+   },
+   "result": "Success[swingSource=PREDICTED, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=null]]"
+  },
+  "obsidian_1x2_flint_vanilla": {
+   "frame": "minecraft:obsidian",
+   "heldAfter": "1 flint_and_steel dmg=1 {minecraft:damage=>1}",
+   "igniter": "minecraft:flint_and_steel",
+   "inside": "1x2 axis x",
+   "insideAfter": {
+    "minecraft:air": 1,
+    "minecraft:fire[age=0,east=false,north=false,south=false,up=false,west=false]": 1
+   },
+   "result": "Success[swingSource=PREDICTED, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=1 minecraft:flint_and_steel]]"
+  },
+  "obsidian_2x3_flint_vanilla": {
+   "frame": "minecraft:obsidian",
+   "heldAfter": "1 flint_and_steel dmg=1 {minecraft:damage=>1}",
+   "igniter": "minecraft:flint_and_steel",
+   "inside": "2x3 axis x",
+   "insideAfter": {
+    "minecraft:nether_portal[axis=x]": 6
+   },
+   "result": "Success[swingSource=PREDICTED, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=1 minecraft:flint_and_steel]]"
+  },
+  "sky_1x3_x": {
+   "frame": "msm_sample_portals:sky_stone",
+   "heldAfter": "1 flint_and_steel dmg=1 {minecraft:damage=>1}",
+   "igniter": "minecraft:flint_and_steel",
+   "inside": "1x3 axis x",
+   "insideAfter": {
+    "minecraft:air": 2,
+    "minecraft:fire[age=0,east=false,north=false,south=false,up=false,west=false]": 1
+   },
+   "result": "Success[swingSource=PREDICTED, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=1 minecraft:flint_and_steel]]"
+  },
+  "sky_21x21_x": {
+   "frame": "msm_sample_portals:sky_stone",
+   "heldAfter": "1 flint_and_steel dmg=1 {minecraft:damage=>1}",
+   "igniter": "minecraft:flint_and_steel",
+   "inside": "21x21 axis x",
+   "insideAfter": {
+    "msm_sample_portals:sky_portal[axis=x]": 441
+   },
+   "result": "Success[swingSource=PREDICTED, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=null]]"
+  },
+  "sky_22x3_x": {
+   "frame": "msm_sample_portals:sky_stone",
+   "heldAfter": "1 flint_and_steel dmg=1 {minecraft:damage=>1}",
+   "igniter": "minecraft:flint_and_steel",
+   "inside": "22x3 axis x",
+   "insideAfter": {
+    "minecraft:air": 65,
+    "minecraft:fire[age=0,east=false,north=false,south=false,up=false,west=false]": 1
+   },
+   "result": "Success[swingSource=PREDICTED, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=1 minecraft:flint_and_steel]]"
+  },
+  "sky_2x22_x": {
+   "frame": "msm_sample_portals:sky_stone",
+   "heldAfter": "1 flint_and_steel dmg=1 {minecraft:damage=>1}",
+   "igniter": "minecraft:flint_and_steel",
+   "inside": "2x22 axis x",
+   "insideAfter": {
+    "minecraft:air": 43,
+    "minecraft:fire[age=0,east=false,north=false,south=false,up=false,west=false]": 1
+   },
+   "result": "Success[swingSource=PREDICTED, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=1 minecraft:flint_and_steel]]"
+  },
+  "sky_2x2_x": {
+   "frame": "msm_sample_portals:sky_stone",
+   "heldAfter": "1 flint_and_steel dmg=1 {minecraft:damage=>1}",
+   "igniter": "minecraft:flint_and_steel",
+   "inside": "2x2 axis x",
+   "insideAfter": {
+    "minecraft:air": 3,
+    "minecraft:fire[age=0,east=false,north=false,south=false,up=false,west=false]": 1
+   },
+   "result": "Success[swingSource=PREDICTED, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=1 minecraft:flint_and_steel]]"
+  },
+  "sky_2x3_ember_key": {
+   "frame": "msm_sample_portals:sky_stone",
+   "heldAfter": "1 msm_sample_portals:ember_key",
+   "igniter": "msm_sample_portals:ember_key",
+   "inside": "2x3 axis x",
+   "insideAfter": {
+    "minecraft:air": 6
+   },
+   "result": "Pass[]"
+  },
+  "sky_2x3_fire_inside": {
+   "frame": "msm_sample_portals:sky_stone",
+   "heldAfter": "1 flint_and_steel dmg=1 {minecraft:damage=>1}",
+   "igniter": "minecraft:flint_and_steel",
+   "inside": "2x3 axis x",
+   "insideAfter": {
+    "msm_sample_portals:sky_portal[axis=x]": 6
+   },
+   "result": "Success[swingSource=PREDICTED, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=null]]"
+  },
+  "sky_2x3_no_corners": {
+   "frame": "msm_sample_portals:sky_stone",
+   "heldAfter": "1 flint_and_steel dmg=1 {minecraft:damage=>1}",
+   "igniter": "minecraft:flint_and_steel",
+   "inside": "2x3 axis x",
+   "insideAfter": {
+    "msm_sample_portals:sky_portal[axis=x]": 6
+   },
+   "result": "Success[swingSource=PREDICTED, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=null]]"
+  },
+  "sky_2x3_stone_inside": {
+   "frame": "msm_sample_portals:sky_stone",
+   "heldAfter": "1 flint_and_steel dmg=1 {minecraft:damage=>1}",
+   "igniter": "minecraft:flint_and_steel",
+   "inside": "2x3 axis x",
+   "insideAfter": {
+    "minecraft:air": 4,
+    "minecraft:fire[age=0,east=false,north=false,south=false,up=false,west=false]": 1,
+    "minecraft:stone": 1
+   },
+   "result": "Success[swingSource=PREDICTED, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=1 minecraft:flint_and_steel]]"
+  },
+  "sky_2x3_x": {
+   "frame": "msm_sample_portals:sky_stone",
+   "heldAfter": "1 flint_and_steel dmg=1 {minecraft:damage=>1}",
+   "igniter": "minecraft:flint_and_steel",
+   "inside": "2x3 axis x",
+   "insideAfter": {
+    "msm_sample_portals:sky_portal[axis=x]": 6
+   },
+   "result": "Success[swingSource=PREDICTED, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=null]]"
+  },
+  "sky_3x3_z": {
+   "frame": "msm_sample_portals:sky_stone",
+   "heldAfter": "1 flint_and_steel dmg=1 {minecraft:damage=>1}",
+   "igniter": "minecraft:flint_and_steel",
+   "inside": "3x3 axis z",
+   "insideAfter": {
+    "msm_sample_portals:sky_portal[axis=z]": 9
+   },
+   "result": "Success[swingSource=PREDICTED, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=null]]"
+  },
+  "sky_4x5_x": {
+   "frame": "msm_sample_portals:sky_stone",
+   "heldAfter": "1 flint_and_steel dmg=1 {minecraft:damage=>1}",
+   "igniter": "minecraft:flint_and_steel",
+   "inside": "4x5 axis x",
+   "insideAfter": {
+    "msm_sample_portals:sky_portal[axis=x]": 20
+   },
+   "result": "Success[swingSource=PREDICTED, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=null]]"
+  },
+  "stone_2x3_flint": {
+   "frame": "minecraft:stone",
+   "heldAfter": "1 flint_and_steel dmg=1 {minecraft:damage=>1}",
+   "igniter": "minecraft:flint_and_steel",
+   "inside": "2x3 axis x",
+   "insideAfter": {
+    "minecraft:air": 5,
+    "minecraft:fire[age=0,east=false,north=false,south=false,up=false,west=false]": 1
+   },
+   "result": "Success[swingSource=PREDICTED, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=1 minecraft:flint_and_steel]]"
+  }
+ },
+ "gamerules": {
+  "players_nether_portal_creative_delay": 0,
+  "players_nether_portal_default_delay": 80
+ },
+ "light_portal_drift": {
+  "beaconBesideResult": "Success[swingSource=PREDICTED, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=null]]",
+  "beaconTwoAwayResult": "Success[swingSource=PREDICTED, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=null]]",
+  "insideAfter": {
+   "msm_sample_portals:drift_portal[axis=x]": 6
+  },
+  "insideAfterFar": {
+   "minecraft:air": 6
+  }
+ },
+ "travel_drift_survival": {
+  "arrivedAt": "5100.500 -59.000 5000.500",
+  "blocksNear": {},
+  "from": "minecraft:overworld",
+  "mode": "SURVIVAL",
+  "portalCooldownOnArrival": 10,
+  "standingIn": "Block{msm_sample_portals:drift_portal}[axis=x]",
+  "ticksUntilMoved": 82,
+  "to": "msm_sample_portals:sky_realm",
+  "yRot": 0.0
+ },
+ "travel_ember_creative": {
+  "arrivedAt": "641.500 107.000 700.500",
+  "blocksNear": {
+   "minecraft:gold_block": 14,
+   "msm_sample_portals:ember_portal": 6
+  },
+  "exitPortalLowest": "641, 107, 700",
+  "from": "minecraft:overworld",
+  "mode": "CREATIVE",
+  "portalCooldownOnArrival": 10,
+  "standingIn": "Block{msm_sample_portals:ember_portal}[axis=x]",
+  "ticksUntilMoved": 2,
+  "to": "minecraft:the_nether",
+  "yRot": 0.0
+ },
+ "travel_sky_back_creative": {
+  "arrivedAt": "5000.500 120.000 5000.500",
+  "blocksNear": {
+   "msm_sample_portals:sky_portal": 6,
+   "msm_sample_portals:sky_stone": 14
+  },
+  "exitPortalLowest": "5000, 120, 5000",
+  "from": "msm_sample_portals:sky_realm",
+  "mode": "CREATIVE",
+  "portalCooldownOnArrival": 10,
+  "standingIn": "Block{msm_sample_portals:sky_portal}[axis=x]",
+  "ticksUntilMoved": 2,
+  "to": "minecraft:overworld",
+  "yRot": 0.0
+ },
+ "travel_sky_survival": {
+  "arrivedAt": "5000.500 -58.000 5000.500",
+  "blocksNear": {
+   "msm_sample_portals:sky_portal": 6,
+   "msm_sample_portals:sky_stone": 14
+  },
+  "exitPortalLowest": "5000, -58, 5000",
+  "from": "minecraft:overworld",
+  "mode": "SURVIVAL",
+  "portalCooldownOnArrival": 10,
+  "standingIn": "Block{msm_sample_portals:sky_portal}[axis=x]",
+  "ticksUntilMoved": 82,
+  "to": "msm_sample_portals:sky_realm",
+  "yRot": 0.0
+ },
+ "travel_vanilla_nether_creative": {
+  "arrivedAt": "639.500 100.000 686.500",
+  "blocksNear": {
+   "minecraft:nether_portal": 6,
+   "minecraft:obsidian": 14
+  },
+  "exitPortalLowest": "639, 100, 686",
+  "from": "minecraft:overworld",
+  "mode": "CREATIVE",
+  "portalCooldownOnArrival": 10,
+  "standingIn": "Block{minecraft:nether_portal}[axis=x]",
+  "ticksUntilMoved": 2,
+  "to": "minecraft:the_nether",
+  "yRot": 0.0
+ }
+}

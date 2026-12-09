@@ -1,0 +1,1161 @@
+{
+ "blocks": 1311,
+ "blocksReplaceableInSomeStatesOnly": [],
+ "blocksUsingShapesNotOnSixteenths": [
+  "minecraft:acacia_pressure_plate",
+  "minecraft:acacia_wall_sign",
+  "minecraft:bamboo",
+  "minecraft:bamboo_pressure_plate",
+  "minecraft:bamboo_wall_sign",
+  "minecraft:birch_pressure_plate",
+  "minecraft:birch_wall_sign",
+  "minecraft:black_wall_banner",
+  "minecraft:blue_wall_banner",
+  "minecraft:brown_wall_banner",
+  "minecraft:cherry_pressure_plate",
+  "minecraft:cherry_wall_sign",
+  "minecraft:copper_chain",
+  "minecraft:copper_wall_torch",
+  "minecraft:crimson_pressure_plate",
+  "minecraft:crimson_roots",
+  "minecraft:crimson_wall_sign",
+  "minecraft:cyan_wall_banner",
+  "minecraft:dark_oak_pressure_plate",
+  "minecraft:dark_oak_wall_sign",
+  "minecraft:dragon_head",
+  "minecraft:exposed_copper_chain",
+  "minecraft:fern",
+  "minecraft:frogspawn",
+  "minecraft:gray_wall_banner",
+  "minecraft:green_wall_banner",
+  "minecraft:hanging_roots",
+  "minecraft:heavy_weighted_pressure_plate",
+  "minecraft:iron_chain",
+  "minecraft:jungle_pressure_plate",
+  "minecraft:jungle_wall_sign",
+  "minecraft:large_fern",
+  "minecraft:lectern",
+  "minecraft:light_blue_wall_banner",
+  "minecraft:light_gray_wall_banner",
+  "minecraft:light_weighted_pressure_plate",
+  "minecraft:lilac",
+  "minecraft:lily_pad",
+  "minecraft:lime_wall_banner",
+  "minecraft:magenta_wall_banner",
+  "minecraft:mangrove_pressure_plate",
+  "minecraft:mangrove_wall_sign",
+  "minecraft:nether_sprouts",
+  "minecraft:oak_pressure_plate",
+  "minecraft:oak_wall_sign",
+  "minecraft:orange_wall_banner",
+  "minecraft:oxidized_copper_chain",
+  "minecraft:pale_oak_pressure_plate",
+  "minecraft:pale_oak_wall_sign",
+  "minecraft:peony",
+  "minecraft:pink_wall_banner",
+  "minecraft:pitcher_plant",
+  "minecraft:polished_blackstone_pressure_plate",
+  "minecraft:poplar_pressure_plate",
+  "minecraft:poplar_wall_sign",
+  "minecraft:purple_wall_banner",
+  "minecraft:red_wall_banner",
+  "minecraft:redstone_wall_torch",
+  "minecraft:rose_bush",
+  "minecraft:short_dry_grass",
+  "minecraft:short_grass",
+  "minecraft:small_dripleaf",
+  "minecraft:soul_wall_torch",
+  "minecraft:spruce_pressure_plate",
+  "minecraft:spruce_wall_sign",
+  "minecraft:stone_pressure_plate",
+  "minecraft:sunflower",
+  "minecraft:tall_dry_grass",
+  "minecraft:tall_grass",
+  "minecraft:tall_seagrass",
+  "minecraft:tripwire",
+  "minecraft:wall_torch",
+  "minecraft:warped_pressure_plate",
+  "minecraft:warped_roots",
+  "minecraft:warped_wall_sign",
+  "minecraft:waxed_copper_chain",
+  "minecraft:waxed_exposed_copper_chain",
+  "minecraft:waxed_oxidized_copper_chain",
+  "minecraft:waxed_weathered_copper_chain",
+  "minecraft:weathered_copper_chain",
+  "minecraft:white_wall_banner",
+  "minecraft:yellow_wall_banner"
+ ],
+ "blocksWhereAdjacentPlacementDiffers": [
+  "minecraft:activator_rail",
+  "minecraft:detector_rail",
+  "minecraft:powered_rail",
+  "minecraft:sculk_vein",
+  "minecraft:snow",
+  "minecraft:vine"
+ ],
+ "blocksWhereClickedPlacementDiffers": [
+  "minecraft:activator_rail",
+  "minecraft:detector_rail",
+  "minecraft:powered_rail",
+  "minecraft:sculk_vein",
+  "minecraft:snow",
+  "minecraft:vine"
+ ],
+ "blocksWhoseEmissionDependsOnState": [
+  "minecraft:black_candle",
+  "minecraft:black_candle_cake",
+  "minecraft:blast_furnace",
+  "minecraft:blue_candle",
+  "minecraft:blue_candle_cake",
+  "minecraft:brown_candle",
+  "minecraft:brown_candle_cake",
+  "minecraft:campfire",
+  "minecraft:candle",
+  "minecraft:candle_cake",
+  "minecraft:cave_vines",
+  "minecraft:cave_vines_plant",
+  "minecraft:copper_bulb",
+  "minecraft:cyan_candle",
+  "minecraft:cyan_candle_cake",
+  "minecraft:deepslate_redstone_ore",
+  "minecraft:exposed_copper_bulb",
+  "minecraft:furnace",
+  "minecraft:glow_lichen",
+  "minecraft:gray_candle",
+  "minecraft:gray_candle_cake",
+  "minecraft:green_candle",
+  "minecraft:green_candle_cake",
+  "minecraft:light",
+  "minecraft:light_blue_candle",
+  "minecraft:light_blue_candle_cake",
+  "minecraft:light_gray_candle",
+  "minecraft:light_gray_candle_cake",
+  "minecraft:lime_candle",
+  "minecraft:lime_candle_cake",
+  "minecraft:magenta_candle",
+  "minecraft:magenta_candle_cake",
+  "minecraft:orange_candle",
+  "minecraft:orange_candle_cake",
+  "minecraft:oxidized_copper_bulb",
+  "minecraft:pink_candle",
+  "minecraft:pink_candle_cake",
+  "minecraft:purple_candle",
+  "minecraft:purple_candle_cake",
+  "minecraft:red_candle",
+  "minecraft:red_candle_cake",
+  "minecraft:redstone_lamp",
+  "minecraft:redstone_ore",
+  "minecraft:redstone_torch",
+  "minecraft:redstone_wall_torch",
+  "minecraft:respawn_anchor",
+  "minecraft:sea_pickle",
+  "minecraft:smoker",
+  "minecraft:soul_campfire",
+  "minecraft:trial_spawner",
+  "minecraft:vault",
+  "minecraft:waxed_copper_bulb",
+  "minecraft:waxed_exposed_copper_bulb",
+  "minecraft:waxed_oxidized_copper_bulb",
+  "minecraft:waxed_weathered_copper_bulb",
+  "minecraft:weathered_copper_bulb",
+  "minecraft:white_candle",
+  "minecraft:white_candle_cake",
+  "minecraft:yellow_candle",
+  "minecraft:yellow_candle_cake"
+ ],
+ "blocksWhoseSoundDependsOnState": [
+  "minecraft:decorated_pot"
+ ],
+ "collisionByEntity": {
+  "minecraft:scaffolding": [
+   "[[[0, 0, 0, 2, 16, 2], [0, 0, 14, 2, 16, 16], [0, 14, 2, 16, 16, 14], [2, 14, 0, 14, 16, 2], [2, 14, 14, 14, 16, 16], [14, 0, 0, 16, 16, 2], [14, 0, 14, 16, 16, 16]], [[0, 0, 0, 16, 2, 16]], []]",
+   "[[[0, 0, 0, 2, 16, 2], [0, 0, 14, 2, 16, 16], [0, 14, 2, 16, 16, 14], [2, 14, 0, 14, 16, 2], [2, 14, 14, 14, 16, 16], [14, 0, 0, 16, 16, 2], [14, 0, 14, 16, 16, 16]], [], []]"
+  ]
+ },
+ "collisionShapesUsed": 336,
+ "dampeningValues": {
+  "0": 20194,
+  "1": 14762,
+  "15": 2884
+ },
+ "differencesFrom26.3": {
+  "blocksAdded": [
+   "minecraft:brittle_ice",
+   "minecraft:calcite_pillar",
+   "minecraft:calcite_slab",
+   "minecraft:calcite_stairs",
+   "minecraft:calcite_wall",
+   "minecraft:chiseled_packed_ice",
+   "minecraft:chiseled_soulshale",
+   "minecraft:ice_crystal",
+   "minecraft:icicle",
+   "minecraft:packed_ice_brick_slab",
+   "minecraft:packed_ice_brick_stairs",
+   "minecraft:packed_ice_brick_wall",
+   "minecraft:packed_ice_bricks",
+   "minecraft:polished_calcite",
+   "minecraft:polished_calcite_brick_slab",
+   "minecraft:polished_calcite_brick_stairs",
+   "minecraft:polished_calcite_brick_wall",
+   "minecraft:polished_calcite_bricks",
+   "minecraft:polished_calcite_slab",
+   "minecraft:polished_calcite_stairs",
+   "minecraft:polished_calcite_wall",
+   "minecraft:snow_brick_slab",
+   "minecraft:snow_brick_stairs",
+   "minecraft:snow_brick_wall",
+   "minecraft:snow_bricks"
+  ],
+  "blocksAddedOrChanged": 49,
+  "blocksChanged": [
+   "minecraft:blue_ice",
+   "minecraft:bubble_column",
+   "minecraft:cactus_flower",
+   "minecraft:creeper_wall_head",
+   "minecraft:dragon_wall_head",
+   "minecraft:dried_ghast",
+   "minecraft:frosted_ice",
+   "minecraft:honey_block",
+   "minecraft:ice",
+   "minecraft:jukebox",
+   "minecraft:large_amethyst_bud",
+   "minecraft:lava",
+   "minecraft:medium_amethyst_bud",
+   "minecraft:packed_ice",
+   "minecraft:piglin_wall_head",
+   "minecraft:player_wall_head",
+   "minecraft:red_shrub",
+   "minecraft:resin_block",
+   "minecraft:resin_clump",
+   "minecraft:shelf_mushroom",
+   "minecraft:skeleton_wall_skull",
+   "minecraft:water",
+   "minecraft:wither_skeleton_wall_skull",
+   "minecraft:zombie_wall_head"
+  ],
+  "removed": [],
+  "shapesAppended": 0,
+  "soundSetsWithout26.3Twin": [
+   "minecraft:blue_ice",
+   "minecraft:brittle_ice",
+   "minecraft:cactus_flower",
+   "minecraft:chiseled_soulshale",
+   "minecraft:dried_ghast",
+   "minecraft:frosted_ice",
+   "minecraft:ice",
+   "minecraft:ice_crystal",
+   "minecraft:icicle",
+   "minecraft:packed_ice",
+   "minecraft:red_shrub",
+   "minecraft:resin",
+   "minecraft:shelf_mushroom"
+  ]
+ },
+ "emissionValues": {
+  "0": 36202,
+  "1": 512,
+  "10": 29,
+  "11": 5,
+  "12": 65,
+  "13": 14,
+  "14": 45,
+  "15": 611,
+  "2": 15,
+  "3": 55,
+  "4": 32,
+  "5": 14,
+  "6": 47,
+  "7": 143,
+  "8": 12,
+  "9": 39
+ },
+ "emittingBlocks": 110,
+ "encodingSizes": {
+  "diff26.4From26.3": {
+   "deflatedBytes": 4324,
+   "plainBytes": 40841
+  },
+  "packed26.4": {
+   "deflatedBytes": 41038,
+   "plainBytes": 679766
+  }
+ },
+ "maxBoxesInAShape": 15,
+ "offsetBlocks": {
+  "minecraft:allium": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:azure_bluet": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:bamboo": {
+   "hasCollision": true,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:bamboo_sapling": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:blue_orchid": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:closed_eyeblossom": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:cornflower": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:crimson_roots": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:dandelion": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:fern": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    -0.2,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:golden_dandelion": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:hanging_roots": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:large_fern": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:lilac": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:lily_of_the_valley": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:mangrove_propagule": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:nether_sprouts": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:open_eyeblossom": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:orange_tulip": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:oxeye_daisy": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:peony": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:pink_tulip": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:pitcher_plant": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:pointed_dripstone": {
+   "hasCollision": true,
+   "sameAtEveryY": true,
+   "x": [
+    -0.125,
+    0.125
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.125,
+    0.125
+   ]
+  },
+  "minecraft:poppy": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:red_tulip": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:rose_bush": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:short_dry_grass": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    -0.2,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:short_grass": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    -0.2,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:small_dripleaf": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    -0.1,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:sulfur_spike": {
+   "hasCollision": true,
+   "sameAtEveryY": true,
+   "x": [
+    -0.125,
+    0.125
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.125,
+    0.125
+   ]
+  },
+  "minecraft:sunflower": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:tall_dry_grass": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    -0.2,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:tall_grass": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:tall_seagrass": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:torchflower": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:warped_roots": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:white_tulip": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  },
+  "minecraft:wither_rose": {
+   "hasCollision": false,
+   "sameAtEveryY": true,
+   "x": [
+    -0.25,
+    0.25
+   ],
+   "y": [
+    0.0,
+    0.0
+   ],
+   "z": [
+    -0.25,
+    0.25
+   ]
+  }
+ },
+ "outlineShapesUsed": 872,
+ "replaceableBlocks": [
+  "minecraft:air",
+  "minecraft:bubble_column",
+  "minecraft:bush",
+  "minecraft:cave_air",
+  "minecraft:crimson_roots",
+  "minecraft:dead_bush",
+  "minecraft:fern",
+  "minecraft:fire",
+  "minecraft:glow_lichen",
+  "minecraft:hanging_roots",
+  "minecraft:large_fern",
+  "minecraft:lava",
+  "minecraft:leaf_litter",
+  "minecraft:light",
+  "minecraft:nether_sprouts",
+  "minecraft:red_shrub",
+  "minecraft:resin_clump",
+  "minecraft:seagrass",
+  "minecraft:short_dry_grass",
+  "minecraft:short_grass",
+  "minecraft:snow",
+  "minecraft:soul_fire",
+  "minecraft:structure_void",
+  "minecraft:tall_dry_grass",
+  "minecraft:tall_grass",
+  "minecraft:tall_seagrass",
+  "minecraft:vine",
+  "minecraft:void_air",
+  "minecraft:warped_roots",
+  "minecraft:water"
+ ],
+ "roundTripMismatches": 0,
+ "shapes": 966,
+ "shapesNotOnSixteenths": 33,
+ "soundSetNamesTo26.3Constants": {
+  "minecraft:amethyst_block": "amethyst",
+  "minecraft:amethyst_cluster": "amethyst_cluster",
+  "minecraft:ancient_debris": "ancient_debris",
+  "minecraft:anvil": "anvil",
+  "minecraft:azalea": "azalea",
+  "minecraft:azalea_leaves": "azalea_leaves",
+  "minecraft:bamboo": "bamboo",
+  "minecraft:bamboo_sapling": "bamboo_sapling",
+  "minecraft:bamboo_wood": "bamboo_wood",
+  "minecraft:bamboo_wood_hanging_sign": "bamboo_wood_hanging_sign",
+  "minecraft:basalt": "basalt",
+  "minecraft:big_dripleaf": "big_dripleaf",
+  "minecraft:blue_ice": "minecraft:blue_ice",
+  "minecraft:bone_block": "bone_block",
+  "minecraft:brittle_ice": "minecraft:brittle_ice",
+  "minecraft:cactus_flower": "minecraft:cactus_flower",
+  "minecraft:calcite": "calcite",
+  "minecraft:candle": "candle",
+  "minecraft:cave_vines": "cave_vines",
+  "minecraft:chain": "chain",
+  "minecraft:cherry_leaves": "cherry_leaves",
+  "minecraft:cherry_sapling": "cherry_sapling",
+  "minecraft:cherry_wood": "cherry_wood",
+  "minecraft:cherry_wood_hanging_sign": "cherry_wood_hanging_sign",
+  "minecraft:chiseled_bookshelf": "chiseled_bookshelf",
+  "minecraft:chiseled_soulshale": "minecraft:chiseled_soulshale",
+  "minecraft:cinnabar": "cinnabar",
+  "minecraft:cobweb": "cobweb",
+  "minecraft:copper": "copper",
+  "minecraft:copper_bulb": "copper_bulb",
+  "minecraft:copper_golem_statue": "copper_golem_statue",
+  "minecraft:copper_grate": "copper_grate",
+  "minecraft:coral_block": "coral_block",
+  "minecraft:creaking_heart": "creaking_heart",
+  "minecraft:crop": "crop",
+  "minecraft:decorated_pot": "decorated_pot",
+  "minecraft:decorated_pot_cracked": "decorated_pot_cracked",
+  "minecraft:deepslate": "deepslate",
+  "minecraft:deepslate_bricks": "deepslate_bricks",
+  "minecraft:deepslate_tiles": "deepslate_tiles",
+  "minecraft:dried_ghast": "minecraft:dried_ghast",
+  "minecraft:dripstone_block": "dripstone_block",
+  "minecraft:flowering_azalea": "flowering_azalea",
+  "minecraft:froglight": "froglight",
+  "minecraft:frogspawn": "frogspawn",
+  "minecraft:frosted_ice": "minecraft:frosted_ice",
+  "minecraft:fungus": "fungus",
+  "minecraft:gilded_blackstone": "gilded_blackstone",
+  "minecraft:glass": "glass",
+  "minecraft:glow_lichen": "glow_lichen",
+  "minecraft:grass": "grass",
+  "minecraft:gravel": "gravel",
+  "minecraft:hanging_roots": "hanging_roots",
+  "minecraft:hanging_sign": "hanging_sign",
+  "minecraft:hard_crop": "hard_crop",
+  "minecraft:heavy_core": "heavy_core",
+  "minecraft:honey_block": "honey_block",
+  "minecraft:ice": "minecraft:ice",
+  "minecraft:ice_crystal": "minecraft:ice_crystal",
+  "minecraft:icicle": "minecraft:icicle",
+  "minecraft:iron": "iron",
+  "minecraft:ladder": "ladder",
+  "minecraft:lantern": "lantern",
+  "minecraft:large_amethyst_bud": "large_amethyst_bud",
+  "minecraft:leaf_litter": "leaf_litter",
+  "minecraft:lily_pad": "lily_pad",
+  "minecraft:lodestone": "lodestone",
+  "minecraft:mangrove_roots": "mangrove_roots",
+  "minecraft:medium_amethyst_bud": "medium_amethyst_bud",
+  "minecraft:metal": "metal",
+  "minecraft:moss": "moss",
+  "minecraft:moss_carpet": "moss_carpet",
+  "minecraft:mud": "mud",
+  "minecraft:mud_bricks": "mud_bricks",
+  "minecraft:muddy_mangrove_roots": "muddy_mangrove_roots",
+  "minecraft:nether_bricks": "nether_bricks",
+  "minecraft:nether_gold_ore": "nether_gold_ore",
+  "minecraft:nether_ore": "nether_ore",
+  "minecraft:nether_sprouts": "nether_sprouts",
+  "minecraft:nether_wart": "nether_wart",
+  "minecraft:nether_wood": "nether_wood",
+  "minecraft:nether_wood_hanging_sign": "nether_wood_hanging_sign",
+  "minecraft:netherite_block": "netherite_block",
+  "minecraft:netherrack": "netherrack",
+  "minecraft:nylium": "nylium",
+  "minecraft:packed_ice": "minecraft:packed_ice",
+  "minecraft:packed_mud": "packed_mud",
+  "minecraft:pink_petals": "pink_petals",
+  "minecraft:pointed_dripstone": "pointed_dripstone",
+  "minecraft:polished_deepslate": "polished_deepslate",
+  "minecraft:polished_tuff": "polished_tuff",
+  "minecraft:poplar_leaves": "poplar_leaves",
+  "minecraft:potent_sulfur": "potent_sulfur",
+  "minecraft:powder_snow": "powder_snow",
+  "minecraft:red_shrub": "minecraft:red_shrub",
+  "minecraft:resin": "minecraft:resin",
+  "minecraft:resin_bricks": "resin_bricks",
+  "minecraft:rooted_dirt": "rooted_dirt",
+  "minecraft:roots": "roots",
+  "minecraft:sand": "sand",
+  "minecraft:scaffolding": "scaffolding",
+  "minecraft:sculk": "sculk",
+  "minecraft:sculk_catalyst": "sculk_catalyst",
+  "minecraft:sculk_sensor": "sculk_sensor",
+  "minecraft:sculk_shrieker": "sculk_shrieker",
+  "minecraft:sculk_vein": "sculk_vein",
+  "minecraft:shelf": "shelf",
+  "minecraft:shelf_mushroom": "minecraft:shelf_mushroom",
+  "minecraft:shroomlight": "shroomlight",
+  "minecraft:slime_block": "slime_block",
+  "minecraft:small_amethyst_bud": "small_amethyst_bud",
+  "minecraft:small_dripleaf": "small_dripleaf",
+  "minecraft:snow": "snow",
+  "minecraft:soul_sand": "soul_sand",
+  "minecraft:soul_soil": "soul_soil",
+  "minecraft:spawner": "spawner",
+  "minecraft:sponge": "sponge",
+  "minecraft:spore_blossom": "spore_blossom",
+  "minecraft:stem": "stem",
+  "minecraft:stone": "stone",
+  "minecraft:straw_bed": "straw_bed",
+  "minecraft:sulfur": "sulfur",
+  "minecraft:sulfur_spike": "sulfur_spike",
+  "minecraft:suspicious_gravel": "suspicious_gravel",
+  "minecraft:suspicious_sand": "suspicious_sand",
+  "minecraft:sweet_berry_bush": "sweet_berry_bush",
+  "minecraft:trial_spawner": "trial_spawner",
+  "minecraft:tuff": "tuff",
+  "minecraft:tuff_bricks": "tuff_bricks",
+  "minecraft:vault": "vault",
+  "minecraft:vine": "vine",
+  "minecraft:wart_block": "wart_block",
+  "minecraft:weeping_vines": "weeping_vines",
+  "minecraft:wet_grass": "wet_grass",
+  "minecraft:wet_sponge": "wet_sponge",
+  "minecraft:wood": "wood",
+  "minecraft:wool": "wool"
+ },
+ "soundTypesInTable": 137,
+ "soundTypesNotPlainVolumePitch": {
+  "minecraft:anvil": [
+   0.3,
+   1.0
+  ],
+  "minecraft:metal": [
+   1.0,
+   1.5
+  ]
+ },
+ "soundTypesUsed": 138,
+ "states": 37840,
+ "statesChangedWhenPlaced": {
+  "minecraft:activator_rail": 20,
+  "minecraft:calibrated_sculk_sensor": 360,
+  "minecraft:copper_bulb": 2,
+  "minecraft:detector_rail": 20,
+  "minecraft:exposed_copper_bulb": 2,
+  "minecraft:hopper": 5,
+  "minecraft:observer": 6,
+  "minecraft:oxidized_copper_bulb": 2,
+  "minecraft:powered_rail": 20,
+  "minecraft:redstone_wire": 1215,
+  "minecraft:sculk_sensor": 90,
+  "minecraft:soul_fire": 1,
+  "minecraft:target": 15,
+  "minecraft:waxed_copper_bulb": 2,
+  "minecraft:waxed_exposed_copper_bulb": 2,
+  "minecraft:waxed_oxidized_copper_bulb": 2,
+  "minecraft:waxed_weathered_copper_bulb": 2,
+  "minecraft:weathered_copper_bulb": 2
+ },
+ "statesCollisionDiffersFromOutline": 18331,
+ "surfaceFactors": {
+  "minecraft:blue_ice": {
+   "friction": 0.989,
+   "jumpFactor": 1.0,
+   "speedFactor": 1.0
+  },
+  "minecraft:brittle_ice": {
+   "friction": 0.98,
+   "jumpFactor": 1.0,
+   "speedFactor": 1.0
+  },
+  "minecraft:frosted_ice": {
+   "friction": 0.98,
+   "jumpFactor": 1.0,
+   "speedFactor": 1.0
+  },
+  "minecraft:honey_block": {
+   "friction": 0.6,
+   "jumpFactor": 0.5,
+   "speedFactor": 0.4
+  },
+  "minecraft:ice": {
+   "friction": 0.98,
+   "jumpFactor": 1.0,
+   "speedFactor": 1.0
+  },
+  "minecraft:packed_ice": {
+   "friction": 0.98,
+   "jumpFactor": 1.0,
+   "speedFactor": 1.0
+  },
+  "minecraft:slime_block": {
+   "friction": 0.8,
+   "jumpFactor": 1.0,
+   "speedFactor": 1.0
+  },
+  "minecraft:soul_sand": {
+   "friction": 0.6,
+   "jumpFactor": 1.0,
+   "speedFactor": 0.4
+  }
+ }
+}

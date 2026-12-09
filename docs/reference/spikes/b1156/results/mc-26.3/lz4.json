@@ -1,0 +1,118 @@
+{
+ "note": "two servers of the same seed and settings, one with region-file-compression=lz4, one with deflate (zlib, type 2); every overworld region file of the lz4 world decoded; NBT compared without LastUpdate and InhabitedTime",
+ "totals": {
+  "regionFiles": 42,
+  "chunks": 12850,
+  "framesWithData": 13386,
+  "checksumsMatching": 13386,
+  "chunksWithTwoDataFrames": 535,
+  "maxPlainBytes": 131119,
+  "commonChunks": 11605,
+  "lz4PayloadBytes": 36762724,
+  "zlibPayloadBytes": 21920987,
+  "plainBytes": 165297101,
+  "sameNbt": 9876,
+  "differentNbt": 1729,
+  "differingKeys": {
+   "sections": 1144,
+   "fluid_ticks": 685,
+   "block_ticks": 1026,
+   "PostProcessing": 70,
+   "Heightmaps": 434,
+   "block_entities": 8,
+   "Status": 22
+  }
+ },
+ "exampleChunk": {
+  "index": 660,
+  "x": 20,
+  "z": 20,
+  "sectorOffset": 2,
+  "sectorCount": 1,
+  "byteOffset": 8192,
+  "timestamp": 1796821298,
+  "length": 499,
+  "compressionType": 4,
+  "payloadBytes": 498,
+  "frames": [
+   {
+    "at": 0,
+    "token": "0x26",
+    "method": "lz4",
+    "compressionLevelBits": 6,
+    "compressedLength": 456,
+    "decompressedLength": 2703,
+    "checksum": "0x0c0425a7",
+    "checksumMatches": true
+   },
+   {
+    "at": 477,
+    "token": "0x16",
+    "method": "raw",
+    "compressionLevelBits": 6,
+    "compressedLength": 0,
+    "decompressedLength": 0,
+    "checksum": "0x00000000"
+   }
+  ],
+  "streamBytesUsed": 498,
+  "plainBytes": 2703,
+  "file": "r.-1.-1.mca"
+ },
+ "largestChunk": {
+  "index": 852,
+  "x": 20,
+  "z": 26,
+  "sectorOffset": 150,
+  "sectorCount": 8,
+  "byteOffset": 614400,
+  "timestamp": 1796821293,
+  "length": 29255,
+  "compressionType": 4,
+  "payloadBytes": 29254,
+  "frames": [
+   {
+    "at": 0,
+    "token": "0x26",
+    "method": "lz4",
+    "compressionLevelBits": 6,
+    "compressedLength": 18575,
+    "decompressedLength": 65536,
+    "checksum": "0x01dd2c46",
+    "checksumMatches": true
+   },
+   {
+    "at": 18596,
+    "token": "0x26",
+    "method": "lz4",
+    "compressionLevelBits": 6,
+    "compressedLength": 10551,
+    "decompressedLength": 65536,
+    "checksum": "0x0cd65c22",
+    "checksumMatches": true
+   },
+   {
+    "at": 29168,
+    "token": "0x26",
+    "method": "lz4",
+    "compressionLevelBits": 6,
+    "compressedLength": 44,
+    "decompressedLength": 47,
+    "checksum": "0x0ddd8341",
+    "checksumMatches": true
+   },
+   {
+    "at": 29233,
+    "token": "0x16",
+    "method": "raw",
+    "compressionLevelBits": 6,
+    "compressedLength": 0,
+    "decompressedLength": 0,
+    "checksum": "0x00000000"
+   }
+  ],
+  "streamBytesUsed": 29254,
+  "plainBytes": 131119,
+  "file": "r.5.3.mca"
+ }
+}

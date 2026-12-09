@@ -1,0 +1,187 @@
+{
+ "itemsCounted": 1753,
+ "itemsWithOwnDamageOrSpeed": {
+  "minecraft:copper_axe": {
+   "attackSpeed": 0.8,
+   "damage": 9.0
+  },
+  "minecraft:copper_hoe": {
+   "attackSpeed": 2.0,
+   "damage": 1.0
+  },
+  "minecraft:copper_pickaxe": {
+   "attackSpeed": 1.2,
+   "damage": 3.0
+  },
+  "minecraft:copper_shovel": {
+   "attackSpeed": 1.0,
+   "damage": 3.5
+  },
+  "minecraft:copper_spear": {
+   "attackSpeed": 1.1765,
+   "damage": 2.0
+  },
+  "minecraft:copper_sword": {
+   "attackSpeed": 1.6,
+   "damage": 5.0
+  },
+  "minecraft:diamond_axe": {
+   "attackSpeed": 1.0,
+   "damage": 9.0
+  },
+  "minecraft:diamond_pickaxe": {
+   "attackSpeed": 1.2,
+   "damage": 5.0
+  },
+  "minecraft:diamond_shovel": {
+   "attackSpeed": 1.0,
+   "damage": 5.5
+  },
+  "minecraft:diamond_spear": {
+   "attackSpeed": 0.9524,
+   "damage": 4.0
+  },
+  "minecraft:diamond_sword": {
+   "attackSpeed": 1.6,
+   "damage": 7.0
+  },
+  "minecraft:golden_axe": {
+   "attackSpeed": 1.0,
+   "damage": 7.0
+  },
+  "minecraft:golden_hoe": {
+   "attackSpeed": 1.0,
+   "damage": 1.0
+  },
+  "minecraft:golden_pickaxe": {
+   "attackSpeed": 1.2,
+   "damage": 2.0
+  },
+  "minecraft:golden_shovel": {
+   "attackSpeed": 1.0,
+   "damage": 2.5
+  },
+  "minecraft:golden_spear": {
+   "attackSpeed": 1.0526,
+   "damage": 1.0
+  },
+  "minecraft:golden_sword": {
+   "attackSpeed": 1.6,
+   "damage": 4.0
+  },
+  "minecraft:iron_axe": {
+   "attackSpeed": 0.9,
+   "damage": 9.0
+  },
+  "minecraft:iron_hoe": {
+   "attackSpeed": 3.0,
+   "damage": 1.0
+  },
+  "minecraft:iron_pickaxe": {
+   "attackSpeed": 1.2,
+   "damage": 4.0
+  },
+  "minecraft:iron_shovel": {
+   "attackSpeed": 1.0,
+   "damage": 4.5
+  },
+  "minecraft:iron_spear": {
+   "attackSpeed": 1.0526,
+   "damage": 3.0
+  },
+  "minecraft:iron_sword": {
+   "attackSpeed": 1.6,
+   "damage": 6.0
+  },
+  "minecraft:mace": {
+   "attackSpeed": 0.6,
+   "damage": 6.0
+  },
+  "minecraft:netherite_axe": {
+   "attackSpeed": 1.0,
+   "damage": 10.0
+  },
+  "minecraft:netherite_pickaxe": {
+   "attackSpeed": 1.2,
+   "damage": 6.0
+  },
+  "minecraft:netherite_shovel": {
+   "attackSpeed": 1.0,
+   "damage": 6.5
+  },
+  "minecraft:netherite_spear": {
+   "attackSpeed": 0.8696,
+   "damage": 5.0
+  },
+  "minecraft:netherite_sword": {
+   "attackSpeed": 1.6,
+   "damage": 8.0
+  },
+  "minecraft:stone_axe": {
+   "attackSpeed": 0.8,
+   "damage": 9.0
+  },
+  "minecraft:stone_hoe": {
+   "attackSpeed": 2.0,
+   "damage": 1.0
+  },
+  "minecraft:stone_pickaxe": {
+   "attackSpeed": 1.2,
+   "damage": 3.0
+  },
+  "minecraft:stone_shovel": {
+   "attackSpeed": 1.0,
+   "damage": 3.5
+  },
+  "minecraft:stone_spear": {
+   "attackSpeed": 1.3333,
+   "damage": 2.0
+  },
+  "minecraft:stone_sword": {
+   "attackSpeed": 1.6,
+   "damage": 5.0
+  },
+  "minecraft:trident": {
+   "attackSpeed": 1.1,
+   "damage": 9.0
+  },
+  "minecraft:wooden_axe": {
+   "attackSpeed": 0.8,
+   "damage": 7.0
+  },
+  "minecraft:wooden_hoe": {
+   "attackSpeed": 1.0,
+   "damage": 1.0
+  },
+  "minecraft:wooden_pickaxe": {
+   "attackSpeed": 1.2,
+   "damage": 2.0
+  },
+  "minecraft:wooden_shovel": {
+   "attackSpeed": 1.0,
+   "damage": 2.5
+  },
+  "minecraft:wooden_spear": {
+   "attackSpeed": 1.5385,
+   "damage": 1.0
+  },
+  "minecraft:wooden_sword": {
+   "attackSpeed": 1.6,
+   "damage": 4.0
+  },
+  "msm_sample_mod:ruby_pickaxe": {
+   "attackSpeed": 1.4,
+   "damage": 5.0
+  },
+  "msm_sample_mod:ruby_sword": {
+   "attackSpeed": 1.6,
+   "damage": 6.0
+  },
+  "msm_sample_mod:ruby_wand": {
+   "attackSpeed": 1.6,
+   "damage": 4.0
+  }
+ },
+ "playerAttackDamageBase": 1.0,
+ "playerAttackSpeedBase": 4.0
+}
