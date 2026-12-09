@@ -434,6 +434,16 @@ class ScriptListenersTest {
         assertEquals(7, bench.said().size());
     }
 
+    /** B1106b: a rule on eating one food reads {@code e.item.id}, which the host refused the whole book for before. */
+    @Test
+    void aMealTellsOfWhatWasEatenAsItWas() {
+        listen("msm.events.on('player.ate', function (e) { say(e.player.name, e.item.id);"
+                + " if (e.item.id !== 'minecraft:golden_apple') return; say('a golden apple'); });");
+        call(new PlayerItemConsumeEvent(ann, new ItemStack(Material.GOLDEN_APPLE, 3), EquipmentSlot.HAND));
+        call(new PlayerItemConsumeEvent(ann, new ItemStack(Material.MILK_BUCKET), EquipmentSlot.OFF_HAND));
+        assertEquals(List.of("Ann minecraft:golden_apple", "a golden apple", "Ann minecraft:milk_bucket"), bench.said());
+    }
+
     @Test
     void joiningTheServerFiresPlayerJoin() {
         listen("msm.events.on('player.join', function (e) { say('joined', e.player.name); });");

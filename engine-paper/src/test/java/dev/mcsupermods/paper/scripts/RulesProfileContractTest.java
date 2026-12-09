@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
  * The Paper script host against the Rules profile (ADR 0144 D3): {@link ScriptApi#describe()}, the member tree the host
  * installs, has every event, global and member of {@code packages/plugins/rules/api/rules-script-profile.json} (the
  * part of the Script API the Rules compiler may write, pinned there by the rules package's own tests), and nothing
- * beyond it but the four members of {@link #EXTRAS}. Each installed member is also checked against
+ * beyond it but the two members of {@link #EXTRAS}. Each installed member is also checked against
  * {@code packages/plugins/scripting/api/script-api-v1.json}: its type and what that extends, its kind, a method's
  * required and total parameter counts, and an event's type and whether it can be cancelled, so the host cannot say
  * something else than the API a script was checked against. Both files are read by their paths; neither is this
@@ -38,12 +38,12 @@ class RulesProfileContractTest {
     /**
      * Members of the Script API the Rules compiler's scripts read that the profile file does not list (found by B1100,
      * reported for the profile's owner): a command's and an action's arguments ({@code commandArgs(e)} reads
-     * {@code e.args} behind a cast, for the signal word and a command's values), and {@code cancel()} on the two click
-     * events ({@code stop_normal_action} on {@code any_block_used} and {@code any_item_used}). The host has them so
-     * those rules run; when the profile gains one, {@link #theExtrasAreInTheApiAndNotInTheProfile} says to drop it here.
+     * {@code e.args} behind a cast, for the signal word and a command's values). The host has them so those rules run;
+     * when the profile gains one, {@link #theExtrasAreInTheApiAndNotInTheProfile} says to drop it here. B1106b's profile
+     * took in {@code cancel()} on the two click events ({@code stop_normal_action} on {@code any_block_used} and
+     * {@code any_item_used}), extras before it.
      */
-    static final Set<String> EXTRAS = Set.of("ActionEvent.args", "CommandEvent.args", "BlockInteractEvent.cancel",
-            "ItemUseEvent.cancel");
+    static final Set<String> EXTRAS = Set.of("ActionEvent.args", "CommandEvent.args");
 
     private static JsonObject profile;
     private static JsonObject api;
@@ -111,7 +111,7 @@ class RulesProfileContractTest {
     void nothingIsInstalledBeyondTheProfileAndTheExtras() {
         Set<String> expected = new TreeSet<>(profileMembers());
         expected.addAll(EXTRAS);
-        assertEquals(expected, hostMembers(), "the host's members are the profile's and the four extras");
+        assertEquals(expected, hostMembers(), "the host's members are the profile's and the two extras");
     }
 
     @Test

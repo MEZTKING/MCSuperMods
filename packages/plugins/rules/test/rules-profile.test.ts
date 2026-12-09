@@ -97,6 +97,29 @@ function whenOf(trigger: string): JsonObject {
   return when;
 }
 
+/** A vanilla subject of each sort an `any_` or player trigger may name (B1106b). */
+const VANILLA_SUBJECTS: Readonly<Record<string, string>> = {
+  advancement: 'minecraft:story/mine_stone',
+  block: 'minecraft:stone',
+  item: 'minecraft:golden_apple',
+  mob: 'minecraft:zombie',
+};
+
+/**
+ * The `when` of a trigger whose subject is optional both with and without one (B1106b): a
+ * subject adds a filter that reads the event (`e.item.id` on eating one food), which a sample
+ * without one never compiled, so the profile missed it.
+ */
+function whensOf(trigger: string): JsonObject[] {
+  const when = whenOf(trigger);
+  const entry = TRIGGERS.find((candidate) => candidate.id === trigger);
+  if (entry?.subjectOptional !== true) return [when];
+  const without = { ...when };
+  delete without.subject;
+  const subject = when.subject ?? VANILLA_SUBJECTS[entry.subject];
+  return subject === undefined ? [without] : [without, { ...when, subject }];
+}
+
 /** Triggers with different actors, places and timings, on which every part is tried. */
 const CONTEXTS: JsonObject[] = [
   whenOf('player_joined'),
@@ -198,30 +221,37 @@ function generatedRules(): JsonObject[] {
   for (const trigger of TRIGGERS) {
     const sample = sampleRules(`trigger-${trigger.id}`)[0];
     const steps = isObject(sample) && Array.isArray(sample.do) ? sample.do : [SAY];
-    const when = whenOf(trigger.id);
-    add(when, steps);
-    add(when, [{ seconds: 1, step: 'wait' }, ...steps, SAY]);
-    add(when, [{ seconds: 1, step: 'wait' }, ...steps, WEATHER]);
-    for (const who of ['player', 'mob', 'other']) {
-      add(when, [{ amount: 1, step: 'heal', who }]);
-      add(when, [
-        { seconds: 1, step: 'wait' },
-        { amount: 1, step: 'heal', who },
-      ]);
+    for (const when of whensOf(trigger.id)) {
+      add(when, steps);
+      add(when, [{ seconds: 1, step: 'wait' }, ...steps, SAY]);
+      add(when, [{ seconds: 1, step: 'wait' }, ...steps, WEATHER]);
+      for (const who of ['player', 'mob', 'other']) {
+        add(when, [{ amount: 1, step: 'heal', who }]);
+        add(when, [
+          { seconds: 1, step: 'wait' },
+          { amount: 1, step: 'heal', who },
+        ]);
+      }
     }
   }
+  // Each step and condition's sample on every trigger as well (B1106b): what a part reads of the
+  // event can depend on the trigger (stopping the normal action cancels a click), and a part
+  // without a list of triggers is otherwise tried only on the contexts above.
+  const everyWhen = TRIGGERS.flatMap((trigger) => whensOf(trigger.id));
   for (const step of STEPS) {
     const base = findPart(sampleRules(`step-${step.id}`), 'step', step.id);
     if (base === undefined) continue;
-    const contexts = step.triggers === undefined ? CONTEXTS : step.triggers.map(whenOf);
+    const contexts = step.triggers === undefined ? CONTEXTS : step.triggers.flatMap(whensOf);
     for (const shape of shapes(base, step.slots)) {
       for (const when of contexts) add(when, [shape]);
     }
+    if (step.triggers === undefined) for (const when of everyWhen) add(when, [base]);
   }
   for (const condition of CONDITIONS) {
     const base = findPart(sampleRules(`condition-${condition.id}`), 'condition', condition.id);
     if (base === undefined) continue;
-    const contexts = condition.triggers === undefined ? CONTEXTS : condition.triggers.map(whenOf);
+    const contexts =
+      condition.triggers === undefined ? CONTEXTS : condition.triggers.flatMap(whensOf);
     for (const shape of shapes(base, condition.slots)) {
       for (const not of [false, true]) {
         const part = not ? { ...shape, not: true } : shape;
@@ -230,6 +260,9 @@ function generatedRules(): JsonObject[] {
     }
     for (const when of contexts) {
       add(when, [WEATHER], { conditions: [base, { condition: 'is_day' }], match: 'any' });
+    }
+    if (condition.triggers === undefined) {
+      for (const when of everyWhen) add(when, [WEATHER], { conditions: [base], match: 'all' });
     }
   }
   return rules;

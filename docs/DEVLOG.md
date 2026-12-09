@@ -18821,3 +18821,23 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 - A follow-up for the eaten item on Paper (`PlayerAteEvent.item` in the profile and the host, or a named refusal at compile), then `event-eat` back into `paper`.
 - `fixtures/sample-game-modes/README.md`'s "Vanilla data pack" column still says no Rules; the arena rules now play without the mod.
+## 2026-12-09 — executor — B1106b the eaten item on Paper and the profile's safety net
+
+**What**
+
+- The bug (B1106): a rule on eating one food compiles to `e.item.id`, but the Rules profile gave `PlayerAteEvent` only `player`, so a Paper server refused the whole `rules/events` book at the first eat. `packages/plugins/rules/test/paper-profile-reads.test.ts` lowers such a book as an export does and checks every member its Paper script reads on `e` against the profile; it failed today with `PlayerAteEvent.item`.
+- The profile generator (`test/rules-profile.test.ts`) now tries each trigger with an optional subject both with and without one (a vanilla subject of its sort), and each step's and condition's sample on every trigger as well. The regenerated profile gains `PlayerAteEvent.item`, and also `BlockInteractEvent.cancel` and `ItemUseEvent.cancel` (stopping the normal action on the click triggers), which B1100 had kept as host extras; `RulesProfileContractTest`'s extras are down to the two `args`.
+- `engine-paper`: `PlayerAteEvent.item` (one of what was eaten, as it was, as Fabric's), read from `PlayerItemConsumeEvent.getItem()`; MockBukkit test `aMealTellsOfWhatWasEatenAsItWas`.
+- The Paper typings (`msm-runtime-paper.d.ts`) regenerated: the eaten item, and `cancel()` on the two click events (B1109's test no longer expects them narrowed).
+- The safety net: `compile/paper-reads.ts` reads each handler of a book's Paper script (`msm.events.on`, `msm.actions.define`) and every `e.<member>` in it against the profile (string literals and comments taken out; a handler's head counts for every rule of it, a marked line for its rule). `compileOverlays` leaves a rule that reads beyond the profile out on Paper by name, with the reason "This rule needs MSM's Fabric mod: it reads PlayerAteEvent.item, which a Paper server does not have yet.", and compiles the book's Paper script again without it; the rest of the book is kept. The export reports it through the existing warning `export.paper.rule-needs-mod` (its words in `plain-problems.ts` unchanged: "A rule in … is left out on your server."). With the committed profile it finds nothing.
+- Paper check (Paper 26.3 build 273, this tree's runtime, B1106's tool with a scratch scenarios file where `event-eat` has `paper`): 41 of 41 in the `paper` column, 43 of 43 checks, `event-eat` green in 37 ticks, the host's cost 0.505 ms a tick on average. A first run had 40 of 41: `players-die-and-respawn` (function route, players book, untouched here) missed its death score within 40 ticks on a machine at load 12.
+
+**Decisions**
+
+- The net sits in the overlay, where the Paper script and the sidecar are made, so the export, the sidecar and the card agree; `ruleRoutes` (the Rule book Studio) does not compile, so it would still call such a rule one that runs on Paper. With the profile whole the two never differ.
+- A command's arguments are read behind `commandArgs(e)`, which the net does not see; the host has `args` as before.
+
+**Next**
+
+- Put `paper` back into `event-eat`'s columns (orchestrator, after B1106 merges).
+- If the Studio should show the net's reason too, `ruleRoutes` could take the overlay's left-out rules.

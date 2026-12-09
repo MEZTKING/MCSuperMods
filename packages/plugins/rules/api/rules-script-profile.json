@@ -29,7 +29,7 @@
   "members": {
     "ActionEvent": ["block", "player", "pos"],
     "BlockBreakEvent": ["block", "cancel", "player"],
-    "BlockInteractEvent": ["block", "hand", "player"],
+    "BlockInteractEvent": ["block", "cancel", "hand", "player"],
     "BlockPlaceEvent": ["block", "cancel", "player", "pos"],
     "BlockRef": ["id", "pos"],
     "BossBar": ["addPlayer", "remove", "setColor", "setProgress", "setTitle"],
@@ -72,7 +72,7 @@
     "ItemCraftedEvent": ["item", "player"],
     "ItemPickedUpEvent": ["item", "player"],
     "ItemRef": ["id"],
-    "ItemUseEvent": ["item", "player"],
+    "ItemUseEvent": ["cancel", "item", "player"],
     "Player": [
       "addStat",
       "addXp",
@@ -93,7 +93,7 @@
       "xpLevel"
     ],
     "PlayerAdvancementEvent": ["advancement", "player"],
-    "PlayerAteEvent": ["player"],
+    "PlayerAteEvent": ["item", "player"],
     "PlayerChangeDimensionEvent": ["player"],
     "PlayerChatEvent": ["cancel", "message", "player"],
     "PlayerJoinEvent": ["player"],

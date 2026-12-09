@@ -27,6 +27,8 @@ interface BlockBreakEvent extends GameEvent {
 interface BlockInteractEvent extends GameEvent {
   /** The block that was used. */
   readonly block: BlockRef;
+  /** Cancels the event: the block and the held item are not used. */
+  cancel(): void;
   /** The hand the player used. */
   readonly hand: "main" | "off";
   /** The player who used it. */
@@ -475,6 +477,8 @@ type ItemSpec = string | { id: string; count?: number; components?: Record<strin
 
 /** A player used (right-clicked) the held item in the air. */
 interface ItemUseEvent extends GameEvent {
+  /** Cancels the event: the item is not used. */
+  cancel(): void;
   /** The item being used. */
   readonly item: ItemRef;
   /** The player using it. */
@@ -813,6 +817,12 @@ interface PlayerAdvancementEvent extends GameEvent {
  * Since runtime 1.5.3.
  */
 interface PlayerAteEvent extends GameEvent {
+  /**
+   * One of what was eaten or drunk, as it was before.
+   *
+   * Since runtime 1.5.3.
+   */
+  readonly item: ItemRef;
   /**
    * The player who ate or drank.
    *

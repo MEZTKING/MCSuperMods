@@ -290,10 +290,19 @@ public final class ScriptListeners implements Listener {
         firePlayer(ScriptEvents.PLAYER_CHANGE_DIMENSION, e.getPlayer());
     }
 
-    /** {@code player.ate}: the meal or drink finished, before the item is taken. */
+    /** {@code player.ate}: the meal or drink finished, before the item is taken; {@code item} is one of what was eaten, as it was. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onConsume(PlayerItemConsumeEvent e) {
-        firePlayer(ScriptEvents.PLAYER_ATE, e.getPlayer());
+        if (!host.handles(ScriptEvents.PLAYER_ATE)) {
+            return;
+        }
+        ItemRef item = ItemRef.of(e.getItem());
+        if (item == null) {
+            return;
+        }
+        ScriptEvents.Data data = of(e.getPlayer());
+        data.item = item;
+        host.fire(ScriptEvents.PLAYER_ATE, data);
     }
 
     /** {@code player.slept}: the player lies down (a refused bed is no sleep). */

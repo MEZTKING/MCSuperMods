@@ -118,7 +118,9 @@ describe('msm-runtime-paper.d.ts', () => {
         PROFILE.members[event.type]?.includes('cancel') === true,
       );
     }
-    expect(narrowed).toEqual(['block.interact', 'item.use']);
+    // None since B1106b: the profile took in `cancel()` on the two click events, so every
+    // cancellable event is cancellable on Paper too (before it, `block.interact` and `item.use`).
+    expect(narrowed).toEqual([]);
   });
 
   it('declares the members of the profile and no other', () => {

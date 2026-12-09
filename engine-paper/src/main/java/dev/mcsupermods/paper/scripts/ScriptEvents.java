@@ -131,7 +131,9 @@ public final class ScriptEvents {
     static final ScriptType PLAYER_RESPAWN_TYPE = ofPlayer("PlayerRespawnEvent");
     static final ScriptType PLAYER_CHANGE_DIMENSION_TYPE = ofPlayer("PlayerChangeDimensionEvent");
     static final ScriptType PLAYER_TICK_TYPE = ofPlayer("PlayerTickEvent");
-    static final ScriptType PLAYER_ATE_TYPE = ofPlayer("PlayerAteEvent");
+    /** {@code PlayerAteEvent}: the player and one of what was eaten or drunk, as it was before, as Fabric's (B1106b). */
+    static final ScriptType PLAYER_ATE_TYPE = ofPlayer("PlayerAteEvent")
+            .constant("item", Data.class, (api, e) -> api.item(e.item));
     static final ScriptType PLAYER_SLEPT_TYPE = ofPlayer("PlayerSleptEvent");
     static final ScriptType PLAYER_WOKE_TYPE = ofPlayer("PlayerWokeEvent");
 

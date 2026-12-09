@@ -20,7 +20,9 @@
  *   (the host) also carries the tick function that fires them all from scores, listed in
  *   `#minecraft:tick`, and the load function's lines that make those scores.
  * - **The Paper script**: the book's script with only the rules that run on a Paper server and
- *   are not functions there, from the same compiler (`compileRuleBooks` with `keep`).
+ *   are not functions there, from the same compiler (`compileRuleBooks` with `keep`). A rule
+ *   whose script would read what the Paper host does not have (`paper-reads.ts`, B1106b) is left
+ *   out there with its reason, and the rest of the book is kept.
  *
  * A rule the compiler refuses has a sidecar row (its error stops an export anyway) but no
  * function and no place in a script.
@@ -41,6 +43,12 @@ import {
   signalTagId,
 } from './games';
 import { compileRuleBooks, gamesContext } from './index';
+import {
+  paperProfileNeeds,
+  paperScriptOutsideProfile,
+  RULES_SCRIPT_PROFILE,
+  type RulesScriptProfile,
+} from './paper-reads';
 import {
   everyTicks,
   type PlayerHookRules,
@@ -86,12 +94,14 @@ export const loadFunctionId = (bookId: string): string =>
 
 /**
  * The overlay of every book with an enabled rule, by book id. Books are taken in the order
- * given, as `compileRuleBooks` takes them.
+ * given, as `compileRuleBooks` takes them. `profile` is what the Paper host has (the committed
+ * Rules profile; a test passes a smaller one to see the safety net work).
  */
 export function compileOverlays(
   books: readonly Element[],
   elements: readonly Element[],
   target: TargetFacts,
+  profile: RulesScriptProfile = RULES_SCRIPT_PROFILE,
 ): Map<ResourceLocation, BookOverlay> {
   const rowKey = (book: string, index: number): string => `${book}|${index}`;
   const rows = (host: 'fabric' | 'paper' | 'vanilla'): Map<string, RuleRoute> =>
@@ -107,12 +117,28 @@ export function compileOverlays(
 
   // The Paper scripts; `keep` also sees every rule the compiler accepts into a script group.
   const accepted = new Set<string>();
-  const compiled = compileRuleBooks(books, elements, target, (book, index) => {
-    const key = rowKey(book, index);
-    accepted.add(key);
-    const row = paper.get(key);
-    return row?.runs === true && row.route !== 'function';
-  });
+  /** Rules a Paper script would read something of the profile lacks, with the first read. */
+  const outside = new Map<string, string>();
+  const compilePaper = () =>
+    compileRuleBooks(books, elements, target, (book, index) => {
+      const key = rowKey(book, index);
+      accepted.add(key);
+      const row = paper.get(key);
+      return row?.runs === true && row.route !== 'function' && !outside.has(key);
+    });
+  let compiled = compilePaper();
+  // The safety net (B1106b): a rule whose script reads what a Paper server's script host does not
+  // have is left out by name, and the rest of its book is compiled again without it, so the host
+  // never refuses the whole book at its first event.
+  const indexByKey = new Map<string, number>();
+  for (const row of paper.values()) indexByKey.set(`${row.book}|${row.key}`, row.index);
+  for (const [bookId, lines] of compiled.scripts) {
+    for (const [ruleKey, what] of paperScriptOutsideProfile(lines, profile)) {
+      const index = indexByKey.get(`${bookId}|${ruleKey}`);
+      if (index !== undefined) outside.set(rowKey(bookId, index), what);
+    }
+  }
+  if (outside.size > 0) compiled = compilePaper();
 
   const byId = new Map(elements.map((element) => [element.id as string, element]));
   const games = gamesContext(byId, target);
@@ -143,13 +169,22 @@ export function compileOverlays(
           num(asObject(asObject(rule.when)?.options), 'interval_seconds'),
         );
       }
-      const needs = onPaper.runs ? (inPack.runs ? undefined : DATAPACK_NEEDS) : onPaper.needs;
+      const read = outside.get(key);
+      const paperRuns = onPaper.runs && read === undefined;
+      const needs =
+        read !== undefined
+          ? paperProfileNeeds(read)
+          : paperRuns
+            ? inPack.runs
+              ? undefined
+              : DATAPACK_NEEDS
+            : onPaper.needs;
       rules.push({
         datapack: inPack.runs ? inPack.route : 'left_out',
         fabric: onFabric.route,
         key: onPaper.key,
         ...(needs === undefined ? {} : { needs }),
-        paper: onPaper.runs ? onPaper.route : 'left_out',
+        paper: paperRuns ? onPaper.route : 'left_out',
         sentence: onPaper.sentence,
       });
       if (onPaper.route !== 'function' || !accepted.has(key)) continue;
