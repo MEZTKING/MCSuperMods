@@ -19774,3 +19774,21 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - The orchestrator folds R41 to R57 into ADR 0138 Part 3 and the plan before wave F1; B1185 picks the frame encoding (flip list, or a measured `solid` bit in `PreviewFacts`).
+
+## 2026-12-09 — orchestrator — Redstone follow-ups folded after B1184
+
+**What**
+- `docs/adr/0138-redstone-signal-engine.md`: Part 3 gains "Amendment after the probe (B1184)": R41 to R57 each with its answer from `docs/reference/spikes/b1184/README.md` and what changes, then the decisions, limits, vetoable defaults and budgets as amended; the Status paragraph says Part 3 is amended and goes ahead from wave F1.
+- `docs/PLAN-redstone-follow-ups.md`: "Folded on 2026-12-09" at the top; section 1 gains P8a (R38's dispenser corrected by R47) and P8b (where the flip list joins `PreviewFacts`); section 3's first paint shares and ceiling, levels and live view lines; section 4's fold row and owner rows (B1185 now owns both targets' `preview-facts/index.ts` and a new `preview-facts/solid-flips.ts` each); briefs B1185, B1091, B1089, B1186 and B1187 rewritten; B1188's check list; a fold note in section 7.
+- `docs/ROADMAP.md`: B1184 and the fold ticked, the ceiling and B1186's line updated. `docs/HANDOFF.md` item 0: the fold and the next wave.
+
+**Decisions**
+- R56 is a no-go for D22 as written: Pat is parked 40 blocks up and sends nothing. D22 is replaced by "the builds' own events": the harness gives the engine, from the build's tick -20, a sourceless `block_change` for each setup `item replace` and a sourceless `block_destroy` for each block the support rules break as the build is placed (`Vibrations.preTick`); the builds stay unchanged.
+- R41: the hanging rule over collision shapes with a flip list (146 blocks on 26.3, 147 on 26.4; 792 and 799 characters encoded; 0 exceptions) in the lazy `PreviewFacts` (`solidFlips?`), not a measured solid bit per state: the rule needs `PreviewFacts`' shapes anyway, so the list costs no first paint, and a solid bit would need a third Gradle brief to re-sweep both targets and a change to `PreviewFacts.flags`. A frame item on a block with its own use uses the block unless the player sneaks, as in the game.
+- R43: a frame falls only at a periodic check (100 ticks after hanging, then every 101); the comparator follows the block at the change. B1185's seam becomes `ItemFrames.tick` with each frame's hang tick; frames from templates, grounds and From my world start their clock on arrival (RL22).
+- R46 to R55: one 61-event table, identical on both targets, stored compact in each target's new `redstone-vibrations.ts`; R47's change table (buttons, plates, gates, chests and an empty dispenser heard; R38's `dispenser` corrected); sneak-walking sends nothing; `/tp` silent; strength by floored block distance, delay at least one tick by exact distance, ties to the higher frequency; the comparator reads from active + 2 to the end of active + 2; the calibrated sensor by its input; resonance a go, no sensor hearing another.
+- New limits: RL21 (26.4's repeated `hit_ground` of a resting item not run; the first landing only) and RL22 (the hanging rule measured on default states; frames from templates start their check clock on arrival).
+- Budgets: B1185's first paint share 2,500 to 3,500 bytes (two copies of the event table); the ceiling 5,625,072 to 5,626,072 bytes, well under the stop line 5,767,168. Renderer, `app.asar`, cost and the AI prompt unchanged.
+
+**Next**
+- Wave F1: B1185 (facts, plugin API 1.48.0, the seams, `frameHangs` with 0 exceptions over both sweeps). No new question for the user.
