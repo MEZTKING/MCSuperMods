@@ -32,6 +32,8 @@ The decisions are ADR 0146's D1 to D10; its "Vetoable defaults" lists eight. Wor
 1. Is using Chunker (a free, MIT-licensed converter made by Hive Games, downloaded the first time you convert) fine, rather than MSM writing its own converter over many batches?
 2. Which Bedrock devices should the guide's check cover (Windows, phone, console)?
 
+**Answered by the user on 2026-12-09** ("do all the recommended", relayed by the coordinator): (1) Convert a world uses Chunker, downloaded on first use, not a converter of MSM's own: ADR 0146 D2 stands. (2) The check on a real Bedrock device covers Bedrock on Windows and a phone, each through a `.mcworld` file (no console); B1149's `convert-a-world-check.md` says so.
+
 ## 3. Rules for every brief below
 
 These add to `docs/HANDOFF.md` "Rules" and "Rules for every brief" and to section 3 of `PLAN-copy-a-building.md` (heavy code in main, versions only in `packages/targets`, the user's worlds read only, plain words, Gradle slots), which all apply.

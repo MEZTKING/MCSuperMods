@@ -17814,3 +17814,21 @@ Next:
 **Next**
 - The orchestrator folds the answers into ADR 0144 and the briefs B1097 to B1106 ("What this changes in each brief" in the README).
 - Deviation: this entry is the one file outside `docs/reference/spikes/b1096/`, written because every executor appends one.
+
+## 2026-12-09 — orchestrator — Rules on Paper folded after wave P0
+
+**What**
+- `docs/adr/0144-rules-on-paper.md`: still Proposed, amended from the spike B1096, B1097's and B1098's reports and the user's answers, in the new section "Amendment after the spike (B1096) and the user's answers": the spike's answers PR1 to PR16 as measured; A1 routes by host (Fabric today's event and script routes, unchanged; Paper event for a command's, function where D2 holds, script otherwise, left out when it cannot run; vanilla function or left out); A2 one host-agnostic lowering plus a no-mod overlay under `msm/<ns>/paper/rules/` (run functions under `datapack/`, a Paper script a book, the sidecar) applied by `applyNoModRules` in the Paper and vanilla data pack exporters; A3 the sidecar with a route per host and `hooks`; A4 the thirteen forms, inline predicates keyed by `type`, `time_check` with its clock, `damage` and `ride` through `as_run`, the "player's name" piece dropped, the compiler gap fixed by refusing a condition whose actor the trigger lacks, project statistics needing the mod; A5 left out with a warning; A6 the host's rules (RegExp proxy, one scope a script, byte-array storage, chat through `callSyncMethod`, `item.use` and cancels, recipe advancements, `ignoreCancelled`, explosions with no block, `Component.text`, saturation clamp, console senders, no plugin reload); A7 Rhino +1,675,165 bytes with MSM's own copy of its licence; A8 hand-written scripts (B1109); A9 four player triggers (B1110); A10 budgets; A11 parity; A12 limits (RP5 dropped, RP6 as measured, RP2 and RP7 amended, RP9 to RP14) and the defaults (1 and 4 vetoed, 2 answered). D1 to D4 and D6 to D12 carry a line pointing to the amendment.
+- `docs/PLAN-rules-on-paper.md`: the fold note; section 3's first-paint rule re-split and a "Fabric stays unchanged" rule; section 4's waves P1 to P5 (one Gradle brief a wave) and new owner rows and hand-ons; B1099 and B1102 rewritten (the overlay, first paint back first, the compiler gap); "After the fold" lines on B1100, B1101, B1103 to B1108; B1109 and B1110 written in full; section 6 and section 7's fold note.
+- ROADMAP: P0 ticked, the fold ticked, the batch's description and waves updated, B1109 and B1110 placed; Convert a world's answers. HANDOFF: a State line and Next item 0's update. `docs/PLAN-world-converter.md` and ADR 0146: the user's answers of 2026-12-09 (Chunker downloaded on first use, D2 stands; the Bedrock check on Windows and a phone through `.mcworld`).
+
+**Decisions**
+- One lowering and an overlay rather than a lowering per host: Fabric stays byte-identical by construction, the plugin API needs no host in `lower`, and the overlay's functions and scripts pass the same validation gate.
+- A rule left out on a host also leaves D2's condition 4: a hook whose other rules are all commands keeps the function route on Paper.
+- First paint at `5c59434f` is 5,679,801 bytes (measured from an empty `app/out` with `firstPaintSet`), 3,437 over the batch ceiling: B1097's catalogue facts are in the eager plugin chunk, which B1098's measurement predated. The ceiling stays 5,676,364; B1099 wins the room back first (a lazy compiler behind the expander, or a lazy `needs` table) and ends at or under 5,675,782; then B1103 100, B1104 400, others 0, 82 kept back.
+- Waves: P1 B1099, B1100, B1102; P2 B1101, B1103, B1104, B1110; P3 B1105, B1109; P4 B1106, B1107; P5 B1108; at most one Gradle brief a wave.
+- The coordinator relayed that the user said "use fable from now on" and asked for the root `CLAUDE.md` "Agent workflow" model lines to change. Not done here: a change to `CLAUDE.md` needs the user's own message or the main session, not a relayed agent message; left for the main session to apply on the user's word.
+
+**Next**
+- Launch wave P1 (B1099, B1100 with Gradle, B1102); merge B1100, then B1099, then B1102.
+- The main session: apply the user's "use fable from now on" to the root `CLAUDE.md` Agent workflow if the user confirms it there.

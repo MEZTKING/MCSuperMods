@@ -2,7 +2,7 @@
 
 Drafted by the orchestrator on 2026-12-09 at commit `e6e1710f` (1.5.28 in CI), from the user's request of 2026-12-08 (their words): "also make a world convertor from java to bedrock, bedrock to java, and more". The plan is `docs/PLAN-world-converter.md` (briefs B1138 to B1150, reserves B1151 to B1155). It follows [ADR 0145](0145-copy-a-building.md) (Copy a building) and shares its world readers and writer.
 
-**Status: Proposed (2026-12-09).** The spikes B1138 and B1139 answer WQ1 to WQ16 below; the orchestrator folds their answers in before wave V1, and the decisions marked "after the spike" may change then. The vetoable defaults are listed at the end. The user's word of 2026-12-08 ("do all the recommended") stands for this batch's recommended answers too.
+**Status: Proposed (2026-12-09).** The spikes B1138 and B1139 answer WQ1 to WQ16 below; the orchestrator folds their answers in before wave V1, and the decisions marked "after the spike" may change then. The vetoable defaults are listed at the end. The user's word of 2026-12-08 ("do all the recommended") stands for this batch's recommended answers too. **The user's answers of 2026-12-09** ("do all the recommended"): Chunker, downloaded on first use, rather than a converter of MSM's own (D2 stands, its vetoable default answered); the check on a real Bedrock device covers Bedrock on Windows and a phone, through a `.mcworld` file.
 
 ## Context
 

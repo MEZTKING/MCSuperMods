@@ -1412,24 +1412,25 @@ Quasi-connectivity, slime and honey sticking counted against the push limit, wha
 
 ### Rules on Paper (ADR 0144 proposed, `docs/PLAN-rules-on-paper.md`, 2026-12-08; reserve B793 of ADR 0134)
 
-Rules act on a Paper server: the Paper runtime runs the Rules' generated scripts on Rhino over Paper's API and a project command's event; rules made only of commands on the six games triggers compile into the bridge's hook tags as data pack functions, on every host, so they also play in vanilla packs and Maps; a rule that cannot run on Paper is refused by its sentence (`export.paper.rule-needs-mod`) and `export.paper.rules-not-run` is retired. 32 of 69 triggers, 63 of 70 steps, 26 of 27 conditions and 14 of 17 values run on Paper; hand-written scripts stay with MSM's mod. Plugin API 1.43.0 (command forms); Script API stays 1.9; no new kind.
+Rules act on a Paper server: the Paper runtime runs the Rules' generated scripts on Rhino over Paper's API and a project command's event; rules made only of commands on the six games triggers (and, by B1110, a player joining, dying, respawning or every few seconds) play from the data pack alone on Paper, in vanilla packs and in Maps, through a no-mod overlay the Paper and data pack exporters apply; **Fabric keeps today's event and script routes, unchanged** (the user, 2026-12-08: "for now use paper for whatever fabric cant do"); a rule that cannot run on a server is left out with a warning (`export.paper.rule-needs-mod`) and named on **What your server gets**, and `export.paper.rules-not-run` is retired. 32 of 69 triggers, 63 of 70 steps, 26 of 27 conditions and 14 of 17 values run on Paper; hand-written scripts run there when they use only what the Paper host has (B1109). Plugin API 1.43.0 (thirteen command forms); Script API stays 1.9; no new kind. ADR 0144 amended from the spike B1096 on 2026-12-09 (A1 to A12).
 
-- [ ] B1096 Spike: rules on a real Paper server, measured (wave P0; high; Gradle and Paper)
-- [ ] B1097 The routes in the catalogue, `ruleRoutes` and the Rules profile (wave P0; medium)
-- [ ] B1098 Plugin API 1.43.0: the command forms of the function route (wave P0; medium)
-- [ ] B1099 The function route and the sidecar in the compiler (wave P1; high)
+- [x] B1096 Spike: rules on a real Paper server, measured (wave P0; high; Gradle and Paper; merged 2026-12-08, `docs/reference/spikes/b1096/`)
+- [x] B1097 The routes in the catalogue, `ruleRoutes` by host and the Rules profile (wave P0; medium; merged 2026-12-08)
+- [x] B1098 Plugin API 1.43.0: thirteen command forms of the function route (wave P0; medium; merged 2026-12-08)
+- [x] The fold (2026-12-09, orchestrator): ADR 0144 amended from the spike and the user's answers (A1 to A12): Fabric keeps today's routes; the function route and the Paper script host serve Paper and data-pack outputs through one lowering and a no-mod overlay; a rule that cannot run on a server is left out with a warning; B1109 and B1110 written as briefs; first paint at the fold 5,679,801 bytes, so B1099 wins it back first
+- [ ] B1099 First paint back, the overlay, the sidecar and the function route's text in the compiler (wave P1; high)
 - [ ] B1100 The Paper script host (wave P1; high; Gradle)
-- [ ] B1102 The exporter: rule scripts, Rhino, the sidecar, the new codes (wave P1; high)
+- [ ] B1102 The exporter: the overlay, rule scripts, Rhino, the sidecar, the new codes (wave P1; high)
 - [ ] B1101 The Paper runtime: commands' events, signals into scripts, reload (wave P2; high; Gradle)
 - [ ] B1103 The app's staging and session (wave P2; medium)
 - [ ] B1104 The live views and the words (wave P2; medium)
-- [ ] B1105 The fixture `fixtures/sample-rules-paper` and Fabric parity (wave P2; high; Gradle)
-- [ ] B1106 Parity on Paper and the workflow (wave P3; high; Gradle and Paper)
-- [ ] B1107 e2e `rules-paper-path`, guide, search, AI helper lines, changelog (wave P3; medium)
-- [ ] B1108 Close (wave P4; main session)
-- [ ] B1109 Hand-written scripts on Paper (switched on by the user's word of 2026-12-08, "do all the recommended"; before the close B1108)
-- [ ] B1110 More triggers on the function route: a player joining, dying, respawning and "every few seconds" from the data pack alone, through advancements and scores (switched on the same day; before B1108)
-- User's answers of 2026-12-08 for this batch (recorded here; ADR 0144 itself is amended at its fold): B1109 and B1110 are in the batch; a rule that cannot run on a server does **not** stop the export: the rule is left out with a warning and **What your server gets** names it with its "needs MSM's Fabric mod." sentence (vetoable default 4 of ADR 0144 vetoed).
+- [ ] B1110 Four player triggers on the function route (wave P2; high)
+- [ ] B1105 The fixture `fixtures/sample-rules-paper` and Fabric parity (wave P3; high; Gradle)
+- [ ] B1109 Hand-written scripts on Paper (wave P3; high)
+- [ ] B1106 Parity on Paper and the workflow (wave P4; high; Gradle and Paper)
+- [ ] B1107 e2e `rules-paper-path`, guide, search, AI helper lines, changelog (wave P4; medium)
+- [ ] B1108 Close (wave P5; main session)
+- User's answers of 2026-12-08 for this batch (recorded here; ADR 0144 itself is amended at its fold): B1109 and B1110 are in the batch; a rule that cannot run on a server does **not** stop the export: the rule is left out with a warning and **What your server gets** names it with its "needs MSM's Fabric mod." sentence (vetoable default 4 of ADR 0144 vetoed). Folded into ADR 0144 A5, A8 and A9 on 2026-12-09.
 - Reserve: B1111 free.
 
 **Next batches, in order:** Copy a building (ADR 0145, B1112 to B1132), Convert a world (ADR 0146, B1138 to B1150), the Try it follow-ups, then the Redstone follow-ups (B1091 and B1089). Spikes of a later batch may run beside an earlier batch's waves where workers and Gradle slots are free.
@@ -1463,6 +1464,8 @@ Inside MSM: **Copy a building** takes a building from a schematic file (`.litema
 - Reserves: B1133 Axiom `.bp`, B1134 Bedrock `.mcstructure` (or the converter's B1147), B1135 a selection wand in the game, B1136 a compact block layout for large templates, B1137 free.
 
 ### Convert a world (ADR 0146 proposed, `docs/PLAN-world-converter.md`, 2026-12-09; user 2026-12-08: "also make a world convertor from java to bedrock, bedrock to java, and more")
+
+User's answers of 2026-12-09 ("do all the recommended"): Chunker, downloaded on first use, rather than a converter of MSM's own (ADR 0146 D2 stands); the check on a real Bedrock device covers Bedrock on Windows and a phone, through a `.mcworld` file.
 
 Inside MSM: **Convert a world** turns whole worlds Java to Bedrock and Bedrock to Java through Hive Games' Chunker (MIT, a command-line jar pinned by tag and SHA-256 in each target's facts, downloaded on first use, run with the user's Java), Java worlds forward through Minecraft's own upgrade (the target's server with `--forceUpgrade`) and backwards through Chunker, `.mcworld` in and out, and `.mcstructure` in Copy a building through block tables measured on each target. The source is backed up and never written; every run writes a plain-words report of what converted, became another block or was dropped. Bedrock facts live in `packages/targets`, paired with each Java target (plugin API 1.45.0, `ConversionFacts`); MSM reads Bedrock worlds (read-only LevelDB) for the report. `fixtures/world-converter-parity` converts worlds each way and back and pins the rates. Amulet (licence not confirmed) and GeyserMC's mappings (one Java version, one direction) are not used.
 
