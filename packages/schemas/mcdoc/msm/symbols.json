@@ -1478,6 +1478,126 @@
         }
       ]
     },
+    "::msm::building::Building": {
+      "fields": [
+        {
+          "key": "size",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "int",
+              "valueRange": {
+                "kind": 0,
+                "min": 1
+              }
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 3,
+              "min": 3
+            }
+          }
+        },
+        {
+          "key": "origin",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "int"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 3,
+              "min": 3
+            }
+          }
+        },
+        {
+          "key": "pieces",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::building::Piece"
+            },
+            "kind": "list"
+          }
+        },
+        {
+          "key": "source",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "any"
+          }
+        },
+        {
+          "key": "replaced",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "any"
+          }
+        },
+        {
+          "key": "generated_entries",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "item": {
+              "kind": "int",
+              "valueRange": {
+                "kind": 0,
+                "min": 0
+              }
+            },
+            "kind": "list"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::building::Piece": {
+      "fields": [
+        {
+          "key": "structure",
+          "kind": "pair",
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "structure"
+                  }
+                }
+              }
+            ],
+            "kind": "string"
+          }
+        },
+        {
+          "key": "offset",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "int"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 3,
+              "min": 3
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
     "::msm::controls::HudAnchor": {
       "enumKind": "string",
       "kind": "enum",
@@ -40914,5 +41034,5 @@
       }
     }
   },
-  "ref": "msm-mcdoc:sha256:236597afda1e8cbba948b689f416caf70dd10321be9dec43e6b83432963c8920"
+  "ref": "msm-mcdoc:sha256:b5c96f9871e09d4635d520cf43b6b0ee73186a982b4777f820434bf978b59325"
 }

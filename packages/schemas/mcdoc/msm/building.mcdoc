@@ -1,0 +1,46 @@
+// MSM buildings, the element data of the structures plugin's kind `msm:building` (ADR 0145 D2 as
+// amended by A2 and A3; plan `docs/PLAN-copy-a-building.md`, B1121). A building is a copy made of
+// pieces: ordinary `minecraft:structure_template` elements of at most 32 by 32 by 32, each at its
+// lowest corner in the building's box. It is editor-only: `@msm/plugin-structures` lowers it to the
+// functions `build/<path>` (and the turned ones) that place the pieces, so the runtime never reads
+// this format and the conformance corpus has no building files.
+//
+// This file is deliberately bare. The compiled export is part of the app's first paint, byte for
+// byte, so the types carry no doc comments and say only what the game's functions are written
+// from. What each field means:
+//
+// - `size`: the building's box in blocks, x, y, z.
+// - `origin`: the block of the building that lands on the chosen spot (by default the middle of
+//   the bottom layer).
+// - `pieces`: the pieces in grid order (by x, then y, then z of the cell); `structure` is the
+//   piece's element id, `<namespace>:<building path>/piece_<i>_<j>_<k>`, and `offset` its lowest
+//   corner in the box.
+// - `source`: where the copy came from, for the Studio and Make it again. One of `file`
+//   (`file_name`, `format`, `data_version?`, `author?`), `world` (`world_name`, `dimension`,
+//   `from`, `to`, `data_version?`), `model` (`asset`, `settings`) or `plan` (`plan`), by `type`;
+//   declared in `@msm/buildings` (`BuildingSource`), where the settings and the plan get their
+//   shapes. Nothing lowers from it, so it is `any` here.
+// - `replaced`: the review step's report, a list of `{ from, to, count, why }` (`Replaced` in
+//   `@msm/buildings`); shown by the Studio and counted by `buildings.blocks-replaced`. Nothing
+//   lowers from it, so it is `any` here.
+// - `generated_entries`: never saved. The plugin's project expander
+//   `msm.structures.building-entries` writes each piece's number of template entries here, in the
+//   order of `pieces`, on the copy that is lowered, so the lowering can group the pieces into tick
+//   parts; the form hides it.
+//
+// The checks the schema cannot make are the plugin validators': a piece that is not in the
+// project, a piece over 32 on an axis, a building past the limits of a copy.
+
+struct Piece {
+	structure: #[id="structure"] string,
+	offset: [int] @ 3,
+}
+
+struct Building {
+	size: [int @ 1..] @ 3,
+	origin: [int] @ 3,
+	pieces: [Piece],
+	source?: any,
+	replaced?: any,
+	generated_entries?: [int @ 0..],
+}

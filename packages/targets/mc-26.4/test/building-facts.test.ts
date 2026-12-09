@@ -235,6 +235,14 @@ describe('the building facts', () => {
     expect(moved(placeTemplate.mirrors.front_back)).toEqual([-2, 5]);
   });
 
+  it('gives the same place template facts as plain target facts (plugin API 1.45.0)', () => {
+    // A building's lowering reads `target.placeTemplate`: it sees no hook, and a copy of the
+    // target's facts must still carry them.
+    expect(target.placeTemplate).toEqual(facts.placeTemplate);
+    expect(Object.keys(target)).toContain('placeTemplate');
+    expect(structuredClone(target.placeTemplate)).toEqual(facts.placeTemplate);
+  });
+
   it('sorts every full block into the building blocks or a reason', () => {
     const { blocks: allowed, leftOut } = facts.buildingBlocks;
     expect([...allowed].sort()).toEqual(allowed);

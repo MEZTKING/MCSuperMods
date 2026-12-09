@@ -15,10 +15,15 @@
  *   `command-block-unreadable`, `command-block-empty`, `command-block-unknown-command`,
  *   `command-block-alone`, `command-block-never-starts`.
  *
+ * - the building checks (B1121, `validators-building.ts`, loaded on demand when the project has a
+ *   building), codes `buildings.*`: `piece-missing`, `piece-too-large`, `too-large`,
+ *   `blocks-replaced`.
+ *
  * `structures.newer-data-version` is reported by the importers, not here. Unknown ids stay
  * `schema.unknown-id` warnings of the registry index.
  */
 import type { Element, Problem, ProjectValidator } from '@msm/plugin-api';
+import { BUILDING_KIND, hasBuilding, loadBuilding } from './kinds/building';
 import { STRUCTURE_TEMPLATE_KIND } from './kinds/structure-template';
 import { sizeProblems } from './nbt/structure-template';
 
@@ -227,6 +232,24 @@ export const commandBlocksValidator: ProjectValidator = {
     import('./validators-command-blocks').then((module) => module.commandBlockProblems(input)),
 };
 
+/**
+ * The four building checks (ADR 0145 D2, A2; B1121), one validator a code so that each has its own
+ * id: `buildings.piece-missing`, `buildings.piece-too-large`, `buildings.too-large` and
+ * `buildings.blocks-replaced`. The checks load on demand, and only for a project with a building.
+ */
+export const buildingValidators: readonly ProjectValidator[] = Object.freeze(
+  (['piece-missing', 'piece-too-large', 'too-large', 'blocks-replaced'] as const).map(
+    (check): ProjectValidator => ({
+      id: `msm.structures.building-${check}`,
+      kinds: [BUILDING_KIND, STRUCTURE_TEMPLATE_KIND],
+      validate: (input) =>
+        hasBuilding(input.elements)
+          ? loadBuilding().then((module) => module.buildingProblems(input, check))
+          : [],
+    }),
+  ),
+);
+
 /** Every validator of this plugin. */
 export const structureValidators: readonly ProjectValidator[] = Object.freeze([
   setSpacingValidator,
@@ -235,4 +258,5 @@ export const structureValidators: readonly ProjectValidator[] = Object.freeze([
   jigsawTargetValidator,
   templateSizeValidator,
   commandBlocksValidator,
+  ...buildingValidators,
 ]);

@@ -2136,6 +2136,25 @@ export const target: Target = {
   // redstone (ADR 0138 D3; plugin API 1.35.0, B901): the B900 spike's facts for this version
   // (`./redstone.ts`).
   redstone: redstoneFacts,
+  // placeTemplate (ADR 0145 A3; plugin API 1.45.0, B1121): how `place template` behaves, measured
+  // by the B1112 spike (CQ8 and CQ9) on this version's dedicated server. The same values as
+  // `./building-facts/index.ts` gives through `loadBuildingFacts` (pinned together by
+  // `test/building-facts.test.ts`); here as plain facts, because a building's lowering sees no
+  // hook and the window's bundle has no building facts.
+  placeTemplate: {
+    maxChunksPerForceload: 256,
+    entriesPerPart: 50_000,
+    needsLoadedChunks: true,
+    rotations: {
+      clockwise_90: { x: [0, -1], z: [1, 0] },
+      '180': { x: [-1, 0], z: [0, -1] },
+      counterclockwise_90: { x: [0, 1], z: [-1, 0] },
+    },
+    mirrors: {
+      left_right: { x: [1, 0], z: [0, -1] },
+      front_back: { x: [-1, 0], z: [0, 1] },
+    },
+  },
   // client (ADR 0142 D11 as amended; plugin API 1.39.0, B1002): the B1000 spike's "ClientFacts
   // numbers" (`docs/reference/spikes/b1000/README.md`), the same on both built-in targets; tied to
   // the spike's CS16 readings and the vendored mcdoc by `packages/targets/all/test/client.test.ts`.

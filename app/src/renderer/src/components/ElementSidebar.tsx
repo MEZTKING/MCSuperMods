@@ -136,6 +136,8 @@ export const GROUP_LABELS: Readonly<Record<string, string>> = {
   'msm:main_lobby': 'Main lobbies',
   // The World designer's kind (ADR 0139 D1, B922).
   'msm:world_design': 'World designs',
+  // A copied building (ADR 0145 D2, B1121).
+  'msm:building': 'Buildings',
 };
 
 /** Groups the sidebar folds under "More": the files behind content (ADR 0047 D1). */

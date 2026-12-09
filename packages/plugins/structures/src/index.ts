@@ -2,12 +2,15 @@
  * `@msm/plugin-structures` (plugin id `msm.structures`): structure templates stored as JSON
  * and lowered to `.nbt` (ADR 0021), template pools, jigsaw structures, structure sets and
  * processor lists (ADR 0022), the `.nbt` and Sponge `.schem` importers and exporters, the
- * `structures.*` project validators and the "New element" templates.
+ * `structures.*` project validators and the "New element" templates; and `msm:building` (ADR
+ * 0145), a copied building of many pieces, with its checks, its entry counts and its whole-building
+ * exporters, all behind a door that loads on demand (`./kinds/building`).
  */
 import { definePlugin } from '@msm/plugin-api';
 import { structureExporters } from './exporters';
 import { structureImporters } from './importers';
 import { structureKinds } from './kinds';
+import { buildingEntriesExpander } from './kinds/building';
 import { structureTemplates } from './templates';
 import { structureValidators } from './validators';
 
@@ -65,6 +68,7 @@ export default definePlugin({
     importers: [...structureImporters],
     exporters: [...structureExporters],
     validators: [...structureValidators],
+    projectExpanders: [buildingEntriesExpander],
     searchData: () => import('./search').then((m) => m.SEARCH),
   },
 });

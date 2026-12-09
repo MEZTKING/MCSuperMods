@@ -75,7 +75,10 @@ describe('structures templates', () => {
   });
 
   it('creates only kinds this plugin registers, and covers every kind', () => {
-    const kinds = new Set(structureKinds.map((kind) => kind.id));
+    // A building is never started empty from the picker: it comes from Copy a building (ADR 0145).
+    const kinds = new Set(
+      structureKinds.map((kind) => kind.id).filter((id) => id !== 'msm:building'),
+    );
     expect(new Set(structureTemplates.map((template) => template.kind))).toEqual(kinds);
     for (const template of structureTemplates) {
       expect(template.category, template.id).toBe('Structures');

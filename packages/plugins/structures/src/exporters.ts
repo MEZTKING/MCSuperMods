@@ -3,8 +3,14 @@
  * `data/<ns>/<target.folders.data.structure>/<path>.nbt` file in the `datapack` layer is
  * written into the chosen folder as `<ns>/<path>.nbt` (`structure-nbt`) or converted to a
  * Sponge schematic Version 3 at `<ns>/<path>.schem` (`sponge-schematic`).
+ *
+ * The building-level exporters (ADR 0145 D3, D12; B1121) write every `msm:building` whole, its
+ * pieces joined: `building-sponge-schematic` (`<ns>/<path>.schem`), `building-litematic`
+ * (`<ns>/<path>.litematic`), and `building-pieces-nbt` (the building's pieces as they are). Their
+ * work loads on demand (`./exporters-building`).
  */
 import type { Exporter, ExporterInput, OutputFile } from '@msm/plugin-api';
+import { loadBuilding } from './kinds/building';
 import { readNbt, writeNbt } from './nbt/binary';
 import { schemFromStructureTemplate } from './nbt/schem';
 import { structureTemplateFromNbt } from './nbt/structure-template';
@@ -94,8 +100,34 @@ export const spongeSchematicExporter: Exporter = {
   },
 };
 
-/** Both exporters. */
+const buildingExporter = (
+  id: string,
+  displayName: string,
+  what: 'schem' | 'litematic' | 'pieces',
+): Exporter => ({
+  id,
+  displayName,
+  layers: ['datapack'],
+  run: (input) =>
+    loadBuilding().then((module) =>
+      module.exportBuildings(
+        what,
+        input,
+        structureOutputs(input.files, input.target.folders.data.structure),
+      ),
+    ),
+});
+
+/** The building-level exporters: a whole building as one file, or its pieces. */
+export const buildingExporters: readonly Exporter[] = Object.freeze([
+  buildingExporter('building-sponge-schematic', 'Building as Sponge schematic', 'schem'),
+  buildingExporter('building-litematic', 'Building as Litematica schematic', 'litematic'),
+  buildingExporter('building-pieces-nbt', 'Building pieces as structure files', 'pieces'),
+]);
+
+/** Every exporter of this plugin. */
 export const structureExporters: readonly Exporter[] = Object.freeze([
   structureNbtExporter,
   spongeSchematicExporter,
+  ...buildingExporters,
 ]);

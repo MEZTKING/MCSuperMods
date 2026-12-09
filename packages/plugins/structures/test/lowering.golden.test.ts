@@ -188,7 +188,8 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
   'golden lowering for %s',
   (targetId, bundle) => {
     it('covers every kind', () => {
-      expect(new Set(SAMPLES.map((sample) => sample.kind.id))).toEqual(
+      // `msm:building` lowers to functions, not to one file: its goldens are `building.test.ts`'s.
+      expect(new Set([...SAMPLES.map((sample) => sample.kind.id), 'msm:building'])).toEqual(
         new Set(structureKinds.map((kind) => kind.id)),
       );
     });

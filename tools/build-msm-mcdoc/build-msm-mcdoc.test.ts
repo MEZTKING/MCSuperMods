@@ -37,6 +37,7 @@ describe('build-msm-mcdoc', () => {
     expect(await listSources(SOURCE_DIR)).toEqual([
       'action.mcdoc',
       'animation.mcdoc',
+      'building.mcdoc',
       'controls.mcdoc',
       'definition.mcdoc',
       'element.mcdoc',

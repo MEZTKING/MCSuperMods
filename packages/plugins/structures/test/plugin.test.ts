@@ -11,9 +11,10 @@ describe('@msm/plugin-structures', () => {
     expect(Object.isFrozen(plugin)).toBe(true);
   });
 
-  it('contributes the five kinds, two importers, two exporters and six validators', () => {
+  it('contributes the six kinds, two importers, five exporters, ten validators and an expander', () => {
     expect(plugin.contributes.elementKinds?.map((kind) => kind.id)).toEqual([
       'minecraft:structure_template',
+      'msm:building',
       'minecraft:worldgen/template_pool',
       'minecraft:worldgen/structure',
       'minecraft:worldgen/structure_set',
@@ -26,6 +27,12 @@ describe('@msm/plugin-structures', () => {
     expect(plugin.contributes.exporters?.map((entry) => entry.id)).toEqual([
       'structure-nbt',
       'sponge-schematic',
+      'building-sponge-schematic',
+      'building-litematic',
+      'building-pieces-nbt',
+    ]);
+    expect(plugin.contributes.projectExpanders?.map((entry) => entry.id)).toEqual([
+      'msm.structures.building-entries',
     ]);
     expect(plugin.contributes.validators?.map((entry) => entry.id)).toEqual([
       'msm.structures.set-spacing',
@@ -34,11 +41,17 @@ describe('@msm/plugin-structures', () => {
       'msm.structures.jigsaw-target-missing',
       'msm.structures.template-too-large',
       'msm.structures.command-blocks',
+      'msm.structures.building-piece-missing',
+      'msm.structures.building-piece-too-large',
+      'msm.structures.building-too-large',
+      'msm.structures.building-blocks-replaced',
     ]);
   });
 
   it('puts structure template ids in the structure registry, with a structure preview', () => {
-    const [template, ...json] = structureKinds;
+    const [template] = structureKinds;
+    const json = structureKinds.filter((kind) => kind.id.startsWith('minecraft:worldgen/'));
+    expect(json).toHaveLength(4);
     expect(template).toMatchObject({
       schema: 'msm:structure_template',
       folder: 'structure',
@@ -69,7 +82,8 @@ describe('@msm/plugin-structures', () => {
           },
           bundle.target,
         );
-        expect(files, kind.id).toHaveLength(1);
+        // A building without pieces lowers to nothing (`building.test.ts` lowers a whole one).
+        expect(files, kind.id).toHaveLength(kind.id === 'msm:building' ? 0 : 1);
         const [file] = files;
         if (file !== undefined && !(file.contents instanceof Uint8Array)) {
           expect(blockingProblems(indexes, file.schema ?? '', file.contents), kind.id).toEqual([]);

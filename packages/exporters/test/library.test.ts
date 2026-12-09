@@ -2208,6 +2208,9 @@ const KINDS_AWAITING_EXAMPLES: readonly string[] = [
   'msm:kit',
   // The world design (ADR 0139 D1), added by B922: its example comes with the flows' designs (B924).
   'msm:world_design',
+  // The copied building (ADR 0145 D2), added by B1121: a building is made by Copy a building, so
+  // its example waits for a later brief of that batch (a note for the plan in B1121's report).
+  'msm:building',
 ];
 
 // Tests --------------------------------------------------------------------------------------

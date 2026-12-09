@@ -64,6 +64,7 @@ import type {
   OutputMergeMode,
   PaperFacts,
   ParticleFacts,
+  PlaceTemplateFacts,
   PlantSoilFacts,
   PluginContributions,
   PluginSearchData,
@@ -1778,5 +1779,36 @@ describe('1.44.0 additions', () => {
     expectTypeOf<BuildingFacts['buildingBlocks']['leftOut']>().toEqualTypeOf<
       Readonly<Record<string, BuildingBlockLeftOutReason>>
     >();
+  });
+});
+
+describe('1.45.0 additions', () => {
+  it('gives a lowering the place template facts as plain target facts', () => {
+    expectTypeOf<TargetFacts['placeTemplate']>().toEqualTypeOf<PlaceTemplateFacts | undefined>();
+    expectTypeOf<TargetFacts['placeTemplate']>().toEqualTypeOf<
+      BuildingFacts['placeTemplate'] | undefined
+    >();
+    const placeTemplate: PlaceTemplateFacts = {
+      maxChunksPerForceload: 256,
+      entriesPerPart: 50_000,
+      needsLoadedChunks: true,
+      rotations: {
+        clockwise_90: { x: [0, -1], z: [1, 0] },
+        '180': { x: [-1, 0], z: [0, -1] },
+        counterclockwise_90: { x: [0, 1], z: [-1, 0] },
+      },
+      mirrors: {
+        left_right: { x: [1, 0], z: [0, -1] },
+        front_back: { x: [-1, 0], z: [0, 1] },
+      },
+    };
+    const facts: TargetFacts = { ...testTarget, placeTemplate };
+    expect(facts.placeTemplate).toBe(placeTemplate);
+    // Plain data: it survives the copy hosts make of a target's facts.
+    expect(structuredClone(facts.placeTemplate)).toEqual(placeTemplate);
+    // A target without the facts is still a target.
+    const { placeTemplate: _none, ...without } = facts;
+    const bare: TargetFacts = without;
+    expect(bare.placeTemplate).toBeUndefined();
   });
 });

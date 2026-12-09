@@ -2,6 +2,13 @@
 
 All changes to the `@msm/plugin-api` surface. The package follows semver; every breaking change is a major bump with a migration note.
 
+## 1.45.0 — 2026-12-09
+
+Copy a building, the place facts where a lowering can read them (ADR 0145 A3; plan brief B1121 of `PLAN-copy-a-building.md`). `API_VERSION` is `1.45.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`.
+
+- `TargetFacts.placeTemplate?: PlaceTemplateFacts`: the facts of 1.44.0's `BuildingFacts.placeTemplate` (`maxChunksPerForceload`, `entriesPerPart`, `needsLoadedChunks`, `rotations`, `mirrors`), given as plain target facts. A kind's `lower(element, target)` sees `TargetFacts` only, a host may hand it a copy without hooks, and the built-in targets leave `Target.loadBuildingFacts` out of a bundle built for a browser window, so a building's functions could not be written from the hook. Both built-in targets set the member to the values their building facts hold (a target test pins the two together); `msm:building`'s lowering in `@msm/plugin-structures` reads it and has no fallback, so a target without it cannot lower a building. No new type.
+- Convert a world's plan (`PLAN-world-converter.md`) named 1.45.0 for its own facts; it now takes the next free version.
+
 ## 1.44.0 — 2026-12-09
 
 Copy a building, the facts (ADR 0145 D8 as amended by A1, A3 and A4; plan brief B1115 of `PLAN-copy-a-building.md`). `API_VERSION` is `1.44.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Facts only: nothing reads them yet, so no output changes. Both built-in targets give them, measured on each target's own dedicated server by `tools/measure-building-facts` (the folder layouts, the fields a write changes and `place template` by the B1112 spike, `docs/reference/spikes/b1112/`).

@@ -3695,6 +3695,17 @@ export interface TargetFacts {
    * @experimental
    */
   client?: ClientFacts;
+  /**
+   * How `place template` behaves on the target's game (ADR 0145 A3): the same facts as
+   * {@link BuildingFacts.placeTemplate}, given here as plain data so that a kind's lowering,
+   * which sees only these facts and never {@link Target.loadBuildingFacts}, can read them. A
+   * building's functions are written from them (the template entries a tick part, the chunks one
+   * `forceload add` takes, the turn maps). Optional: a target without them cannot lower a
+   * building, and the lowering says so. Since 1.45.0.
+   *
+   * @experimental
+   */
+  placeTemplate?: PlaceTemplateFacts;
 }
 
 /**
@@ -4049,7 +4060,7 @@ export interface BuildingFacts {
   renames: readonly BlockRename[];
   /** The save format. */
   save: BuildingSaveFacts;
-  /** The `place template` command. */
+  /** The `place template` command; the same facts as {@link TargetFacts.placeTemplate}. */
   placeTemplate: PlaceTemplateFacts;
   /** The blocks a building made by colour may use. */
   buildingBlocks: BuildingBlockFacts;

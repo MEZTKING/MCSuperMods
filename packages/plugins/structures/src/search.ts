@@ -1,8 +1,9 @@
 /**
  * The plugin's search data (plugin API 1.23.0, ADR 0124 D5, D13; B655): the plain words of the
  * structure kinds and templates, where their titles do not carry them, and the words of the area
- * (structures and buildings, jigsaw pieces, pools, spacing, processors), loaded lazily through
- * `searchData()`. Every line is data; `test/search.test.ts` checks it with
+ * (structures and buildings, copying a building from a file, a world, a model or photos (ADR 0145;
+ * B1121), jigsaw pieces, pools, spacing, processors), loaded lazily through `searchData()`. Every
+ * line is data; `test/search.test.ts` checks it with
  * `validateSearchContributions` and checks every vanilla id against both targets.
  */
 
@@ -18,6 +19,32 @@ export const SEARCH: PluginSearchData = {
         slang: ['schem', 'nbt', 'litematic'],
         misspellings: ['structur', 'stucture', 'strucutre', 'sturcture'],
         vanillaIds: ['minecraft:structure_block'],
+      },
+      {
+        idea: 'copy a building',
+        same: [
+          'copy building',
+          'copied building',
+          'import a build',
+          'import a building',
+          'paste build',
+          'copy from my world',
+        ],
+        near: [
+          'litematica',
+          'worldedit',
+          'mcedit',
+          '3d model',
+          'voxel',
+          'photo',
+          'picture of a building',
+          'put it in my world',
+          'place in world',
+          'world edit',
+          'schematica',
+        ],
+        slang: ['gltf', 'obj', 'stl'],
+        misspellings: ['litematika', 'litmatica'],
       },
       {
         idea: 'jigsaw',
@@ -81,6 +108,26 @@ export const SEARCH: PluginSearchData = {
       'schem',
       'saved build',
       'structure block',
+    ],
+    'msm:building': [
+      'copy a building',
+      'schematic',
+      'litematic',
+      'litematica',
+      'worldedit',
+      'mcedit',
+      'import a build',
+      'copy from my world',
+      '3d model',
+      'voxel',
+      'gltf',
+      'obj',
+      'stl',
+      'photo',
+      'picture of a building',
+      'put it in my world',
+      'place in world',
+      'paste build',
     ],
     'minecraft:worldgen/template_pool': ['template pool', 'jigsaw pool', 'pieces', 'random pieces'],
     'minecraft:worldgen/structure': [

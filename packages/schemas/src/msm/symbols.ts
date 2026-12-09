@@ -79,6 +79,10 @@ import { parseVanillaMcdocSymbols, type VanillaMcdocSymbols } from '../symbols/p
  * - `worldDesign`: element data of the worldgen plugin's `msm:world_design` (one World Type as the
  *   World designer's plain values, ADR 0139 D1 and D4, B922; `world_design.mcdoc`). Editor-only:
  *   the worldgen plugin lowers it to plain worldgen files, so the conformance corpus has none.
+ * - `building`: element data of the structures plugin's `msm:building` (a copied building made
+ *   of structure template pieces, ADR 0145 D2, B1121; `building.mcdoc`, kept bare because the
+ *   export is in the app's first paint). Editor-only: the structures plugin lowers it to the
+ *   functions that place the pieces, so the conformance corpus has none.
  * - `machineRecipe`: a machine recipe file `data/<ns>/recipe/<path>.json` whose `type` is a
  *   machine block's id (ADR 0075 D2, D8); vanilla's recipe dispatch does not know such types.
  */
@@ -139,6 +143,7 @@ export const MSM_SCHEMA_REFS = {
   story: 'msm:story',
   mainLobby: 'msm:main_lobby',
   worldDesign: 'msm:world_design',
+  building: 'msm:building',
 } as const;
 
 /** The mcdoc type path behind each MSM schema reference. */
@@ -199,6 +204,7 @@ export const MSM_TYPE_PATHS = {
   story: '::msm::games::Story',
   mainLobby: '::msm::games::MainLobby',
   worldDesign: '::msm::world_design::WorldDesign',
+  building: '::msm::building::Building',
   action: '::msm::action::Action',
 } as const;
 
@@ -260,6 +266,7 @@ export const MSM_SCHEMA_ALIASES: Readonly<Record<string, string>> = Object.freez
   [MSM_SCHEMA_REFS.story]: MSM_TYPE_PATHS.story,
   [MSM_SCHEMA_REFS.mainLobby]: MSM_TYPE_PATHS.mainLobby,
   [MSM_SCHEMA_REFS.worldDesign]: MSM_TYPE_PATHS.worldDesign,
+  [MSM_SCHEMA_REFS.building]: MSM_TYPE_PATHS.building,
 });
 
 let parsed: VanillaMcdocSymbols | undefined;
