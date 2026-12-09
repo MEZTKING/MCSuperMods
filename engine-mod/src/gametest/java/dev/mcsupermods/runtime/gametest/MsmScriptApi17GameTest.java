@@ -247,8 +247,18 @@ public class MsmScriptApi17GameTest {
         int percentage = rules.get(GameRules.PLAYERS_SLEEPING_PERCENTAGE);
         rules.set(GameRules.PLAYERS_SLEEPING_PERCENTAGE, 101, helper.getLevel().getServer());
         helper.runAfterDelay(2, () -> {
+            r.connection().take();
             use(helper, p, head);
-            helper.assertTrue(p.isSleeping(), "the player did not lie down (is it night?)");
+            if (!p.isSleeping()) {
+                // The bed's refusal reaches the player as an overlay line (BedSleepingProblem's message); naming it, the
+                // time and the player's place turns a one-off CI failure into its cause (seen once on 26.4, 2026-12-09).
+                String said = r.connection().take().stream().map(Object::toString)
+                        .filter(s -> s.contains("ActionBar") || s.contains("SystemChat") || s.contains("translation"))
+                        .collect(java.util.stream.Collectors.joining("; "));
+                helper.fail("the player did not lie down: dark outside " + helper.getLevel().isDarkOutside()
+                        + ", day time " + helper.getLevel().getOverworldClockTime() + ", player at " + p.position()
+                        + ", alive " + p.isAlive() + ", told [" + said + "]");
+            }
             eq(helper, lines(helper, "slept ", p), List.of(at), "player.slept at the bed");
         });
         for (int t = 3; t <= 112; t++) {
