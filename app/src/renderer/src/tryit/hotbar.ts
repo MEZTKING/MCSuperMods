@@ -301,6 +301,28 @@ export function propThing(id: string): TryItThing {
   return { id, name, kind: 'prop', texture: `minecraft:block/${path}` };
 }
 
+/**
+ * The thing a screen slot's stack is drawn as (B1174): a project item or block with its own
+ * picture, a vanilla block with its block picture (`vanillaBlocks`, the registry's block ids) and
+ * any other vanilla item with its item picture. A picture that is not there leaves the icon.
+ */
+export function slotThing(
+  files: SimFiles,
+  folders: ResourceFolders,
+  id: string,
+  name: string,
+  vanillaBlocks: ReadonlySet<string>,
+): TryItThing {
+  if (id.startsWith('minecraft:')) {
+    const path = split(id).path;
+    return vanillaBlocks.has(id)
+      ? { id, name, kind: 'prop', texture: `minecraft:block/${path}` }
+      : { id, name, kind: 'item', texture: `minecraft:item/${path}` };
+  }
+  const texture = blockTexture(files, folders, id);
+  return { id, name, kind: 'block', ...(texture === undefined ? {} : { texture }) };
+}
+
 /** Vanilla ids the picker never offers: nothing to see or stand on. */
 const NOT_PROPS = new Set(['minecraft:air', 'minecraft:cave_air', 'minecraft:void_air']);
 

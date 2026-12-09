@@ -89,13 +89,17 @@ import type {
 } from '@msm/plugin-api';
 import { AdvancementCriteria } from './advancements/criteria.js';
 import { type BlockCatalogue, buildCatalogue, type CatalogueTarget } from './blocks/catalogue.js';
-import { useBlock, useVanillaPart } from './blocks/interact.js';
+import { openedLine, useBlock, useVanillaPart } from './blocks/interact.js';
 import { breakBlock, placeBlock } from './blocks/placement.js';
 import { type ScreenSpec, screensFromFiles, vanillaScreenOf } from './blocks/screens.js';
 import { fromPreviewFacts, NO_STATE_FACTS, type VanillaStateFacts } from './blocks/state-facts.js';
 import { Types2Area } from './blocks/types2/area.js';
+import { isType2 } from './blocks/types2/facts.js';
+import { placeType2 } from './blocks/types2/placement.js';
 import { EXPLODE_TOOL, EXPLOSION_RADIUS } from './blocks/types2/tools.js';
 import { Types3Area } from './blocks/types3/area.js';
+import { isType3 } from './blocks/types3/facts.js';
+import { placeType3 } from './blocks/types3/placement.js';
 import { TIME_LAPSE_TICKS } from './blocks/weathering.js';
 import { commandBlockKind, readTemplateBlockEntities } from './command-blocks/data.js';
 import { CommandBlockEngine, type CommandBlockStatus } from './command-blocks/engine.js';
@@ -577,6 +581,10 @@ export class LocalWorldSource implements WorldSource {
   private bagShown: string | null = null;
   /** The view's held hotbar slot (B1165), for a bag's locked slot. */
   private heldSlotNow: number | undefined;
+  /** The look of the frame the next click was made in (B1174); taken by the next action. */
+  private clickLookNext: { readonly yaw: number; readonly pitch: number } | null = null;
+  /** The look the action being handled was made with (B1174); the player's own between them. */
+  private clickLook: { readonly yaw: number; readonly pitch: number } | null = null;
   private readonly travelListeners = new Set<(travel: TravelRequest) => void>();
   private treeGrower: TreeGrower | undefined;
 
@@ -1831,7 +1839,14 @@ export class LocalWorldSource implements WorldSource {
   }
 
   act(action: PlayerAction): void {
-    this.actNow(action);
+    // A click is placed with the look of the frame it was made in, not the last tick's (B1174).
+    this.clickLook = action.type === 'move' ? null : this.clickLookNext;
+    this.clickLookNext = null;
+    try {
+      this.actNow(action);
+    } finally {
+      this.clickLook = null;
+    }
     // Mixing the action started (B540).
     this.fluids.settle();
     this.syncBagScreen();
@@ -1843,6 +1858,23 @@ export class LocalWorldSource implements WorldSource {
    */
   setHeldSlot(slot: number | undefined): void {
     this.heldSlotNow = slot;
+  }
+
+  /**
+   * The look of the frame the next click is made in (B1174, ADR 0147 D14): the view calls it just
+   * before a `use`, `place` or `tool` action, so a block faces the way the player looked when
+   * clicking, not the way the last tick's move left the player. The next action takes it.
+   */
+  setClickLook(look: { readonly yaw: number; readonly pitch: number }): void {
+    this.clickLookNext =
+      Number.isFinite(look.yaw) && Number.isFinite(look.pitch)
+        ? { yaw: look.yaw, pitch: look.pitch }
+        : null;
+  }
+
+  /** The look an action is placed with: its click's frame, else the player's (B1174). */
+  private lookNow(): { readonly yaw: number; readonly pitch: number } {
+    return this.clickLook ?? { yaw: this.player.yaw, pitch: this.player.pitch };
   }
 
   /** Opens or closes the bag's working screen as the bag screen opened or closed (B1165). */
@@ -2387,6 +2419,11 @@ export class LocalWorldSource implements WorldSource {
           useVanillaPart(this.world, this.blockCatalogue, engine, action.pos, PLAYER),
         );
         if (result.handled) taken = true;
+        // A vanilla door, trapdoor or gate opened or closed by hand says so (B1174).
+        const open = this.world.get(action.pos)?.properties.open;
+        if (result.handled && open !== undefined && open !== target.properties.open) {
+          this.log.info(openedLine(block.displayName, open === 'true'), block.origin);
+        }
       }
       if (
         block !== undefined &&
@@ -2394,9 +2431,11 @@ export class LocalWorldSource implements WorldSource {
       ) {
         const result = useBlock(this.world, this.blockCatalogue, {
           pos: action.pos,
-          yaw: this.player.yaw,
+          yaw: this.lookNow().yaw,
         });
-        if (result.handled && result.message !== undefined) this.log.info(result.message);
+        if (result.handled && result.message !== undefined) {
+          this.log.info(result.message, block.origin);
+        }
         const used = this.world.get(action.pos);
         if (result.handled && used?.properties.open !== undefined) {
           this.blockSound(used, used.properties.open === 'true' ? 'open' : 'close', action.pos);
@@ -2454,7 +2493,7 @@ export class LocalWorldSource implements WorldSource {
       return;
     }
     if (this.vehicles.isVehicleItem(item)) {
-      this.vehicles.place(item, action, this.player.yaw);
+      this.vehicles.place(item, action, this.lookNow().yaw);
       return;
     }
     if (this.entityCatalogue.entityForEgg(item) !== undefined) {
@@ -2670,11 +2709,13 @@ export class LocalWorldSource implements WorldSource {
    */
   private placeHeld(pos: BlockPos, face: Face, hit: Vec3, block: string): void {
     const scripts = this.scripts;
+    // The click's look, kept for a placing a script's answer lets happen later (B1174).
+    const look = this.lookNow();
     if (scripts === null) {
-      this.place(pos, face, hit, block);
+      this.place(pos, face, hit, block, look);
       return;
     }
-    const target = this.placingAt(pos, face);
+    const target = this.placingAt(pos, face, hit, block, look);
     scripts.ask(
       'block.place',
       {
@@ -2688,26 +2729,62 @@ export class LocalWorldSource implements WorldSource {
           this.log.info(`${this.nameOf(block)} was not placed: a script stopped the placing.`);
           return;
         }
-        this.place(pos, face, hit, block);
+        this.place(pos, face, hit, block, look);
       }),
     );
   }
 
   /**
-   * Where a block placed against `face` of `pos` goes: into the clicked block when the game
-   * replaces it (grass, one snow layer, a fern; B1161's placing), else beside it.
+   * Where a block placed against `face` of `pos` goes, for the scripts' `block.place` (B1174):
+   * the twenty types and the five types where their own placing puts them (a candle added to
+   * the one clicked, scaffolding up its column); a slab doubling the clicked slab in its place;
+   * into the clicked block when the game replaces it (grass, one snow layer, a fern; B1161's
+   * placing); else beside it. Nothing changes in the world.
    */
-  private placingAt(pos: BlockPos, face: Face): BlockPos {
+  private placingAt(
+    pos: BlockPos,
+    face: Face,
+    hit: Vec3,
+    block: string,
+    look: { readonly yaw: number; readonly pitch: number },
+  ): BlockPos {
+    const catalogue = this.blockCatalogue;
     const clicked = this.world.get(pos);
+    const own = catalogue.blockFor(block);
+    if (own !== undefined && (isType2(own.type) || isType3(own.type))) {
+      const input = {
+        pos,
+        face,
+        hit,
+        block,
+        yaw: look.yaw,
+        pitch: look.pitch,
+        sneak: this.player.sneaking,
+      };
+      const placing = isType2(own.type)
+        ? placeType2(this.world, catalogue, own, own.type, input)
+        : isType3(own.type)
+          ? placeType3(this.world, catalogue, own, own.type, input)
+          : undefined;
+      const first = placing?.placed === true ? placing.sets[0] : undefined;
+      if (first !== undefined) return first.pos;
+    }
+    if (own?.type === 'slab' && clicked?.name === block && slabDoubles(clicked, face, hit.y)) {
+      return pos;
+    }
     const intoClicked =
-      clicked !== null &&
-      !this.blockCatalogue.isLiquid(clicked) &&
-      this.blockCatalogue.replaceable(clicked, 'clicked');
+      clicked !== null && !catalogue.isLiquid(clicked) && catalogue.replaceable(clicked, 'clicked');
     return intoClicked ? pos : adjacentPos(pos, face);
   }
 
   /** Places a block as the player; returns where it went, or `null` when it was not placed. */
-  private place(pos: BlockPos, face: Face, hit: Vec3, block: string): BlockPos | null {
+  private place(
+    pos: BlockPos,
+    face: Face,
+    hit: Vec3,
+    block: string,
+    look: { readonly yaw: number; readonly pitch: number } = this.lookNow(),
+  ): BlockPos | null {
     // `block.place` rules may stop it before anything changes (B463, ADR 0096 D3); with scripts
     // their own answer came before (B400).
     if (this.scripts === null && !this.parity2.placing(block, this.nameOf(block))) return null;
@@ -2724,8 +2801,8 @@ export class LocalWorldSource implements WorldSource {
           face,
           hit,
           block,
-          yaw: this.player.yaw,
-          pitch: this.player.pitch,
+          yaw: look.yaw,
+          pitch: look.pitch,
           sneak: this.player.sneaking,
         }),
       );
@@ -2807,6 +2884,18 @@ export class LocalWorldSource implements WorldSource {
   private emit(event: WorldEvent): void {
     for (const listener of [...this.listeners]) listener(event);
   }
+}
+
+/**
+ * Whether a slab clicked at `face` and `hitY` takes its second half in place (placement.ts's own
+ * rule, which that file keeps private): a bottom slab from above or its upper part, a top slab
+ * from below or its lower part.
+ */
+function slabDoubles(slab: BlockState, face: Face, hitY: number): boolean {
+  const type = slab.properties.type;
+  if (type === 'bottom') return face === 'up' || (face !== 'down' && hitY > 0.5);
+  if (type === 'top') return face === 'down' || (face !== 'up' && hitY <= 0.5);
+  return false;
 }
 
 /** The rows a screen was opened with (a double chest's both halves stay as they were). */

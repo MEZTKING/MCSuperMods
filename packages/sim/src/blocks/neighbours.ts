@@ -17,6 +17,16 @@ import {
   offset,
   opposite,
 } from './directions.js';
+import {
+  bottomHoldsMiddle,
+  connected2,
+  faceHolds,
+  holdsAt,
+  supported2,
+  topHoldsMiddle,
+  vineFaces,
+  vineHeld,
+} from './types2/neighbours.js';
 import { connected3, supported3 } from './types3/neighbours.js';
 
 /** One block set by an operation: its position and new state (`null` for air). */
@@ -226,6 +236,13 @@ export function connectedState(
   if (block !== undefined && (block.types3 !== undefined || block.storage?.double === true)) {
     return connected3(world, catalogue, pos, state, block);
   }
+  // Vines and scaffolding of the twenty types (B1174).
+  if (block?.types2 !== undefined) return connected2(world, catalogue, pos, state, block);
+  // Vanilla's vine keeps only its held faces (B1174).
+  if (block?.prop === true && state.name === VANILLA_VINE) {
+    const changes = vineFaces(world, catalogue, pos, state);
+    return Object.keys(changes).length === 0 ? state : catalogue.withProperties(state, changes);
+  }
   switch (block?.type) {
     case 'fence':
       return crossState(world, catalogue, pos, state, (neighbour, direction) =>
@@ -250,8 +267,9 @@ export function connectedState(
 
 /**
  * Whether a block still has what holds it: a door's other half and the block under its lower
- * half, a button's block, a plate's support, the block under a crop or sapling. Other blocks
- * always stay.
+ * half, a button's block, a plate's support, the block under a crop or sapling; the twenty types
+ * by their own rules ({@link supported2}) and vanilla's props by {@link vanillaSupported}
+ * (B1174). Other blocks always stay.
  */
 export function isSupported(
   world: SimWorld,
@@ -261,6 +279,8 @@ export function isSupported(
 ): boolean {
   const block = catalogue.blockFor(state.name);
   if (block?.types3 !== undefined) return supported3(world, catalogue, pos, state, block);
+  if (block?.types2 !== undefined) return supported2(world, catalogue, pos, state, block);
+  if (block?.prop === true) return vanillaSupported(world, catalogue, pos, state);
   const below = neighbourAt(world, catalogue, offset(pos, 'down'));
   switch (block?.type) {
     case 'door': {
@@ -289,6 +309,145 @@ export function isSupported(
       return below.floor || below.state !== null;
     default:
       return true;
+  }
+}
+
+/** Vanilla's vine (its faces as booleans, like a project vine). */
+const VANILLA_VINE = 'minecraft:vine';
+
+/** How a vanilla prop is held, by the family of its id (B1174); `undefined` stays put. */
+export type VanillaHold =
+  | 'standing'
+  | 'wall'
+  | 'lantern'
+  | 'vine'
+  | 'cocoa'
+  | 'carpet'
+  | 'rail'
+  | 'face'
+  | 'plant';
+
+/** Full cubes and bases that share a plant's or lantern's name but stand on their own. */
+const NOT_HELD = new Set([
+  'jack_o_lantern',
+  'sea_lantern',
+  'mangrove_roots',
+  'muddy_mangrove_roots',
+  'hanging_roots',
+]);
+
+const PLANT = new RegExp(
+  `^(.*_)?(${[
+    'sapling',
+    'tulip',
+    'mushroom',
+    'fungus',
+    'roots',
+    'bush',
+    'grass',
+    'fern',
+    'petals',
+    'sprouts',
+    'dandelion',
+    'poppy',
+    'blue_orchid',
+    'allium',
+    'azure_bluet',
+    'oxeye_daisy',
+    'cornflower',
+    'lily_of_the_valley',
+    'wither_rose',
+    'torchflower',
+    'sunflower',
+    'lilac',
+    'peony',
+    'pitcher_plant',
+    'wildflowers',
+    'eyeblossom',
+    'cactus_flower',
+    'leaf_litter',
+    'wheat',
+    'carrots',
+    'potatoes',
+    'beetroots',
+  ].join('|')})$`,
+);
+
+/**
+ * The family a vanilla block id is held by (B1174, ADR 0147 D14): read from the id alone, since
+ * the measured facts give shapes and the sturdy top but not what a block needs to stay; the
+ * shapes then decide whether the block beside holds it. `undefined` for a block that stays put.
+ */
+export function vanillaHoldOf(id: string): VanillaHold | undefined {
+  if (!id.startsWith('minecraft:')) return undefined;
+  const path = id.slice('minecraft:'.length);
+  if (NOT_HELD.has(path)) return undefined;
+  if (/(^|_)wall_torch$/.test(path)) return 'wall';
+  if (/(^|_)torch$/.test(path)) return 'standing';
+  if (/(^|_)lantern$/.test(path)) return 'lantern';
+  if (path === 'vine') return 'vine';
+  if (path === 'cocoa') return 'cocoa';
+  if (/(^|_)carpet$/.test(path)) return 'carpet';
+  if (/(^|_)rail$/.test(path)) return 'rail';
+  if (/_button$/.test(path) || path === 'lever') return 'face';
+  if (PLANT.test(path)) return 'plant';
+  return undefined;
+}
+
+/**
+ * Whether a vanilla prop still has what holds it, by {@link vanillaHoldOf}: a torch, lantern or
+ * rail on a top that holds it (the measured sturdy top, or a middle that reaches the top), a wall
+ * torch, button or lever on a whole face (the measured shapes), a vine on a face, a pod on its
+ * block, a carpet or plant on any block (the upper half of a tall plant on its lower half).
+ */
+export function vanillaSupported(
+  world: SimWorld,
+  catalogue: BlockCatalogue,
+  pos: BlockPos,
+  state: BlockState,
+): boolean {
+  const hold = vanillaHoldOf(state.name);
+  const below = offset(pos, 'down');
+  const facing = facingOf(state);
+  switch (hold) {
+    case undefined:
+      return true;
+    case 'standing':
+      return topHoldsMiddle(world, catalogue, pos);
+    case 'wall':
+      return (
+        facing === undefined || faceHolds(world, catalogue, offset(pos, opposite(facing)), facing)
+      );
+    case 'lantern':
+      return state.properties.hanging === 'true'
+        ? bottomHoldsMiddle(world, catalogue, pos)
+        : topHoldsMiddle(world, catalogue, pos);
+    case 'vine':
+      return vineHeld(world, catalogue, pos, state);
+    case 'cocoa':
+      return facing === undefined || holdsAt(world, catalogue, offset(pos, facing));
+    case 'carpet':
+      return holdsAt(world, catalogue, below);
+    case 'rail': {
+      if (world.isFloor(below)) return true;
+      const ground = world.get(below);
+      return ground !== null && !catalogue.isLiquid(ground) && catalogue.hasSturdyTop(ground);
+    }
+    case 'face': {
+      const face = state.properties.face ?? 'wall';
+      if (face === 'floor') return faceHolds(world, catalogue, below, 'up');
+      if (face === 'ceiling') return faceHolds(world, catalogue, offset(pos, 'up'), 'down');
+      return (
+        facing === undefined || faceHolds(world, catalogue, offset(pos, opposite(facing)), facing)
+      );
+    }
+    case 'plant': {
+      if (state.properties.half === 'upper') {
+        const lower = world.get(below);
+        return lower?.name === state.name && lower.properties.half !== 'upper';
+      }
+      return holdsAt(world, catalogue, below);
+    }
   }
 }
 

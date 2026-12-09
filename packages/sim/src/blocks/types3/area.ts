@@ -174,6 +174,15 @@ export class Types3Area {
    */
   screenRows(state: BlockState, rows: number): number {
     const block = this.host.catalogue().blockFor(state.name);
+    // A vanilla double chest opens as one screen of both halves too (B1174).
+    if (block?.prop === true && isVanillaDoubleChest(state)) {
+      this.host.sayOnce(
+        `double-chest:${state.name}`,
+        `each half of a double ${block.displayName} keeping its own 27 items (the preview keeps the 54 slots in the half you opened)`,
+        block.origin,
+      );
+      return rows * 2;
+    }
     if (block?.storage === undefined) return rows;
     if (block.storage.perPlayer) {
       this.host.sayOnce(
@@ -319,4 +328,14 @@ export class Types3Area {
       );
     }
   }
+}
+
+/**
+ * Whether a vanilla state is one half of a double chest (a chest, trapped chest or copper chest
+ * with `type` left or right; never the ender chest).
+ */
+export function isVanillaDoubleChest(state: BlockState): boolean {
+  if (!state.name.startsWith('minecraft:') || state.name === 'minecraft:ender_chest') return false;
+  if (!/(^|_)chest$/.test(state.name.slice('minecraft:'.length))) return false;
+  return state.properties.type === 'left' || state.properties.type === 'right';
 }

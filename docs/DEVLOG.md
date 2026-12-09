@@ -19580,3 +19580,27 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Next**
 - `TryItCanvas.tsx` (B1173 or whoever holds it): replace `if (scene.atlas?.tick(scene.animationMs) === true) uploadAtlas(scene, scene.atlas.image);` with `if (scene.atlas?.tick(scene.animationMs) === true && scene.internals !== null) scene.atlas.upload(scene.gl, scene.internals.atlasTexture);` (sub-uploads, no mipmaps), and add `elapsed` to `scene.animationMs` only while the area's clock runs, so Pause pauses the pictures (D11; today they play on while paused).
 - The plan's section 7: B1171's numbers above.
+## 2026-12-09 — executor — b1174 the smaller fixes
+
+**What**
+- Doors age as one block: `weathering.ts` `doorPartner` ages a door's other half in the same round, as a double chest's (B519).
+- Support (ADR 0147 D14): `blocks/types2/neighbours.ts` (new) holds the twenty types to a rule: torches (and their wall block) and lanterns on a top that holds their middle or hanging under a block, ladders and wall torches on a whole face, vines keeping only held faces (gone with the last), cocoa on its block, carpets, berry bushes, stems and tall plants on a block, a tall plant's upper half on its lower half; scaffolding counts its distance again and falls at 7, as the runtime's does (the preview takes it away). `neighbours.ts` `vanillaHoldOf` and `vanillaSupported` do the same for vanilla's props by the family of the id (torches, wall torches, lanterns, the vine, cocoa, carpets, rails, buttons, the lever, plants and tall flowers), a top by the measured sturdy top, a side by the outline; a vanilla holder without measured facts holds as before. The said lines in `types2/area.ts` follow (support "about right", scaffolding's fall as a block only in the game).
+- `knows item` (the chat box) reads berry items: a berry a bush or growing plant names, an item definition file, a block (`types2/area.ts` `knowsItem`).
+- Opening or closing a door, trapdoor or gate is a line in What happened ("You opened Oak Door."), project blocks through `useBlock`'s message and vanilla ones through the redstone engine's use in `local-source.ts`.
+- A vanilla double chest (chest, trapped chest, copper chests) opens with six rows (`types3/area.ts` `isVanillaDoubleChest`), said once that each half keeps its own 27 items in the game.
+- Placing: the twenty and the five types take the replace rule (A5) like other blocks; a script's `block.place` names the cell the block really goes to (a candle added to the one clicked, a slab doubled in place, scaffolding up its column) by `placingAt` asking the types' own placing.
+- The view: a click is placed with the look of its frame (`LocalWorldSource.setClickLook`, taken by the next action, dropped by a move); the look stays after a Studio (kept with the area); the picker lists 60 vanilla blocks with nothing typed and says how many more, a search goes through all of them; the Sky title no longer says there is no night; working screens' slots show pictures (`hotbar.ts` `slotThing`, `iconOf` on `MockScreen`).
+- Tests: `packages/sim/test/blocks/smaller-fixes.test.ts` (14), `packages/sim/test/smaller-fixes-source.test.ts` (6), `app/test/components/tryit/smaller-fixes.test.tsx` (3).
+- Measured (empty `app/out`, base then this): first paint 5,621,960 bytes both (135 files); renderer 22,151,761 to 22,164,708 bytes (+12,947, over the 8 KB share by about 4.7 KB; the batch's room is about 700 KB). Checks: `@msm/sim` 121 files, 2,054 tests; the app's `tryit` and `showcase` tests 82 files, 618 tests; typecheck and lint clean.
+
+**Decisions**
+- Vanilla support is read from the id's family: the facts give shapes and the sturdy top, not what a block needs to stay. Unmeasured vanilla holders hold anything, so an area without the client jar behaves as before (a lever on a honey block in `redstone-part2.test.ts` stays placeable).
+- `PlayerAction` (types.ts, not this brief's) is unchanged: the click's look goes through a method on the source.
+- The hanging sign's wall facing is left as it was (`clockwise(face)`) until B1175's scenario reads the runtime's.
+
+**Next**
+- BagScreen's `iconOf` is passed in `blocks2/Blocks2Overlay.tsx` (not this brief's): `iconOf` beside `nameOf`, as TryItView does for MockScreen.
+- B1175: scenarios for doors ageing, scaffolding falling and support; the hanging sign's wall facing.
+- B1177 guide lines: "Torches, lanterns, vines, pods, carpets, plants, rails, buttons and levers drop when the block holding them goes (about right)"; "Scaffolding falls when nothing holds it within six blocks"; "Opening a door, trapdoor or gate shows in What happened"; "Search the picker for any Minecraft block".
+- At merge with B1172: `treeGrowerFor(area, { beforePlace: (ids) => loadVanillaStatesRef.current(ids) })` in TryItView (the ref is in place).
+- A double chest's two halves keeping their own items needs the screens module (B1165's).

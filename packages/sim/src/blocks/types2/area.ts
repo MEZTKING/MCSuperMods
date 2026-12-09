@@ -30,6 +30,7 @@ import type { BlockCatalogue, CatalogueBlock } from '../catalogue.js';
 import { type BlockChange, updateNeighbours } from '../neighbours.js';
 import { type AgeingResult, TIME_LAPSE_TICKS, WeatheringField } from '../weathering.js';
 import { CLIMBABLE_TYPES_2, isType2, lightOf } from './facts.js';
+import { SUPPORTED_TYPES_2 } from './neighbours.js';
 import { SignBoard, type SignEdit, type SignText, signWords } from './signs.js';
 import { EXPLOSION_RADIUS, explosionReach } from './tools.js';
 import { type SignSide, useType2 } from './use.js';
@@ -106,11 +107,13 @@ export class Types2Area {
   private readonly host: Types2Host;
   private readonly random: SimRandom;
   private bags: Map<string, ItemInventorySpec>;
+  private files: SimFiles;
   private bagNow: OpenBag | null = null;
   private signNow: SignEditing | null = null;
 
   constructor(files: SimFiles, target: CommandsTarget, host: Types2Host) {
     this.host = host;
+    this.files = files;
     this.random = new SimRandom((host.seed ^ 0x1f123bb5) >>> 0);
     this.weathering = new WeatheringField(host.world, host.catalogue());
     this.events = new WorldEvents(files, host.trace, host.ruleName);
@@ -156,6 +159,7 @@ export class Types2Area {
 
   /** New lowered files (a live edit). */
   setFiles(files: SimFiles, target: CommandsTarget): void {
+    this.files = files;
     this.events.setFiles(files);
     this.commands.setFiles(files, target);
     this.bags = bagsFromFiles(files);
@@ -260,15 +264,23 @@ export class Types2Area {
         block.origin,
       );
     }
-    this.host.sayOnce(
-      `support:${block.id}`,
-      `what holds ${block.displayName} in place: the preview keeps it where it was put`,
-      block.origin,
-    );
+    if (SUPPORTED_TYPES_2.includes(block.type)) {
+      this.host.sayOnce(
+        `support:${block.id}`,
+        `exactly what holds ${block.displayName} in place (the preview takes it away when the block holding it goes, about right)`,
+        block.origin,
+      );
+    } else {
+      this.host.sayOnce(
+        `support:${block.id}`,
+        `what holds ${block.displayName} in place: the preview keeps it where it was put`,
+        block.origin,
+      );
+    }
     if (block.type === 'scaffolding') {
       this.host.sayOnce(
-        'scaffolding:stand',
-        'standing on scaffolding and falling scaffolding: the preview lets you climb through it',
+        'scaffolding:fall',
+        'scaffolding falling as a block and landing: the preview takes it away when nothing holds it within six blocks',
         block.origin,
       );
     }
@@ -514,11 +526,41 @@ export class Types2Area {
 
   private knows(id: string, item: boolean): boolean | undefined {
     if (id.startsWith('minecraft:')) return undefined;
-    const triggers = this.host.triggers();
-    if (this.host.catalogue().get(id) !== undefined) return true;
-    if (item && triggers.events.get('item', id) !== undefined) return true;
-    return false;
+    const catalogue = this.host.catalogue();
+    if (catalogue.get(id) !== undefined) return true;
+    if (!item) return false;
+    return knowsItem(
+      id,
+      catalogue,
+      this.files,
+      (one) => this.host.triggers().events.get('item', one) !== undefined,
+    );
   }
+}
+
+/**
+ * Whether the project has an item of this id (B1174, ADR 0147 D14): an item definition, an item
+ * with events, a block (its block item), or the berries a berry bush or a growing plant names,
+ * which the runtime registers as an item though no element of that id is a block.
+ */
+export function knowsItem(
+  id: string,
+  catalogue: BlockCatalogue,
+  files: SimFiles,
+  hasEvents: (id: string) => boolean,
+): boolean {
+  if (catalogue.get(id) !== undefined || hasEvents(id)) return true;
+  const colon = id.indexOf(':');
+  if (colon > 0 && files.has(`msm/${id.slice(0, colon)}/item/${id.slice(colon + 1)}.json`)) {
+    return true;
+  }
+  for (const blockId of catalogue.ids()) {
+    const block = catalogue.get(blockId);
+    if (block?.types2?.berry?.item === id || block?.types3?.growing?.berries?.item === id) {
+      return true;
+    }
+  }
+  return false;
 }
 
 /** The water a waterlogged block leaves behind. */

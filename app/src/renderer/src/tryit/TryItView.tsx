@@ -112,6 +112,7 @@ import {
   projectThings,
   propIds,
   propThing,
+  slotThing,
   type TryItThing,
   texturePath,
 } from './hotbar';
@@ -212,8 +213,20 @@ const TOOL_TITLES: Readonly<Record<string, string>> = {
   lightning:
     'Strike the block you point at with lightning: blocks that age go back a stage, as copper does',
 };
-/** How many vanilla props the picker lists at once. */
+/**
+ * How many vanilla props the picker lists before anything is typed in its search box; a search
+ * looks through every vanilla block (B1174, ADR 0147 D14).
+ */
 const PROP_LIST_LIMIT = 60;
+
+/** The look each area was left with when the view closed (a visit to a Studio, B1174). */
+const keptLooks = new WeakMap<object, { yaw: number; pitch: number }>();
+
+/** The look the view starts with on an area: as it was left, else the area's player's. */
+function lookOf(area: TryItArea | null): { yaw: number; pitch: number } {
+  if (area === null) return { yaw: 0, pitch: 0 };
+  return keptLooks.get(area) ?? { yaw: area.source.player.yaw, pitch: area.source.player.pitch };
+}
 
 /** Props of {@link TryItView}. */
 export interface TryItViewProps {
@@ -432,6 +445,9 @@ export default function TryItView(props: TryItViewProps) {
   // B1160's seams: portal travel (B1169) and the tree grower (B1172) follow the area.
   useEffect(() => {
     if (area === null) return;
+    // B1172's grower reads Minecraft's block states before a tree is placed, through the ref so
+    // the latest loader is used (at merge: `treeGrowerFor(area, { beforePlace: (ids) =>
+    // loadVanillaStatesRef.current(ids) })`).
     area.source.setTreeGrower(treeGrowerFor(area));
     return followTravel(area, {
       land: () => {
@@ -454,15 +470,32 @@ export default function TryItView(props: TryItViewProps) {
   const [filter, setFilter] = useState('');
   const [propList, setPropList] = useState<readonly string[]>([]);
   const [vanillaStates, setVanillaStates] = useState<ReadonlyMap<string, string>>(new Map());
+  // Vanilla block ids, so a screen slot shows a block's picture or an item's (B1174).
+  const vanillaBlockSet = useMemo(() => new Set(propList), [propList]);
   const [autoSmaller] = useState(() => (props.webgl === false ? false : softwareRenderer()));
   const smaller = smallerChoice ?? autoSmaller;
   const wrapperRef = useRef<HTMLDivElement>(null);
   const held = useRef(new Set<string>());
-  const look = useRef({ yaw: 0, pitch: 0 });
+  // The look stays as it was after a visit to a Studio (B1174): kept with the area, which
+  // outlives the view.
+  const look = useRef(lookOf(area));
+  const lookArea = useRef(area);
+  if (lookArea.current !== area) {
+    lookArea.current = area;
+    look.current = lookOf(area);
+  }
+  useEffect(() => {
+    if (area === null) return;
+    return () => {
+      keptLooks.set(area, look.current);
+    };
+  }, [area]);
   const lastSpace = useRef<number | null>(null);
   const keysSaid = useRef(new Set<string>());
   const flyPending = useRef(false);
   const vanillaStatesRef = useRef(vanillaStates);
+  // The latest loader of Minecraft's block states, for the tree grower (B1172, B1174).
+  const loadVanillaStatesRef = useRef<(ids: Iterable<string>) => Promise<void>>(async () => {});
   vanillaStatesRef.current = vanillaStates;
   const [groundsOpen, setGroundsOpen] = useState<GroundKind | null>(null);
   // A Studio's Walk in it (B587): open the picker on My world generation, on its world.
@@ -744,6 +777,7 @@ export default function TryItView(props: TryItViewProps) {
         return;
       case 'break': {
         const at = pointed();
+        area.source.setClickLook(look.current);
         if (at?.kind === 'entity') area.act({ type: 'hit', entity: at.entity.id });
         else if (at?.kind === 'vehicle') area.act({ type: 'hitVehicle', vehicle: at.vehicle.id });
         else if (at?.kind === 'block' && at.block.pos.y >= 0) {
@@ -782,6 +816,8 @@ export default function TryItView(props: TryItViewProps) {
           return;
         }
         area.source.setHeldSlot(selected);
+        // The block faces the way you looked in the frame you clicked in (B1174).
+        area.source.setClickLook(look.current);
         area.act({
           type: 'use',
           pos: at.block.pos,
@@ -804,6 +840,7 @@ export default function TryItView(props: TryItViewProps) {
       log('Point at a block to use the tool on it.');
       return;
     }
+    area.source.setClickLook(look.current);
     area.act({ type: 'tool', tool, pos: at.block.pos });
   };
 
@@ -968,6 +1005,7 @@ export default function TryItView(props: TryItViewProps) {
     setVanillaStates(next);
     area.setFiles(area.files, area.target, next);
   };
+  loadVanillaStatesRef.current = loadVanillaStates;
 
   // My world generation (B584).
   const generated = useGeneratedGround({
@@ -1191,11 +1229,13 @@ export default function TryItView(props: TryItViewProps) {
     thing.name.toLowerCase().includes(filterText) ||
     thing.id.toLowerCase().includes(filterText);
   const redstoneMatches = redstoneList.filter(matches);
-  const propMatches = propList
+  // Every vanilla block is searched; with nothing typed the list shows the first ones (B1174).
+  const propAll = propList
     .filter((id) => !isRedstoneThing(redstoneFacts, id))
     .map((id) => propThing(id))
-    .filter(matches)
-    .slice(0, PROP_LIST_LIMIT);
+    .filter(matches);
+  const propMatches = filterText === '' ? propAll.slice(0, PROP_LIST_LIMIT) : propAll;
+  const propsHidden = propAll.length - propMatches.length;
 
   return (
     <section aria-label="Try it" data-testid="tryit-view" className="flex min-h-0 min-w-0 flex-col">
@@ -1483,6 +1523,20 @@ export default function TryItView(props: TryItViewProps) {
                   rerender();
                 }}
                 nameOf={(id) => area?.source.itemName(id) ?? id}
+                iconOf={(id) =>
+                  area === null || folders === null ? null : (
+                    <ThingIcon
+                      thing={slotThing(
+                        area.files,
+                        folders,
+                        id,
+                        area.source.itemName(id),
+                        vanillaBlockSet,
+                      )}
+                      {...pictureProps}
+                    />
+                  )
+                }
               />
             )}
             {area?.redstone.openChest != null && (
@@ -1647,6 +1701,12 @@ export default function TryItView(props: TryItViewProps) {
                           </button>
                         </li>
                       ))}
+                      {propsHidden > 0 && (
+                        <li className="text-muted" data-testid="tryit-picker-more-props">
+                          {propsHidden} more Minecraft blocks: type in the box above to find any of
+                          them.
+                        </li>
+                      )}
                     </ul>
                   )}
                 </div>
@@ -1838,7 +1898,7 @@ export default function TryItView(props: TryItViewProps) {
           {skies.length > 0 && (
             <label
               className="flex items-center gap-1"
-              title="The sky colour of a dimension type of yours; no sun, moon, clouds or night in the preview"
+              title="The sky colour and light of a dimension type of yours: its ambient light, and no sky light where it has none; no sun, moon or clouds in the preview"
             >
               Sky
               <select

@@ -17,8 +17,10 @@
  *   clicking scaffolding with the same scaffolding builds up the column from a side face and a row
  *   out from the top face, at most six along (B446).
  *
- * A block placed into water takes `waterlogged=true` when it has the property. What holds a torch,
- * vine, cocoa pod or stem in place is checked only in the game (the local source says so).
+ * A block placed into water takes `waterlogged=true` when it has the property. A clicked block
+ * the game replaces (grass, one snow layer) takes the new block in its place, and one beside that
+ * the game replaces gives way (B1174, ADR 0147 A5). What holds a torch, vine, cocoa pod or stem
+ * once placed is `neighbours.ts`'s (B1174).
  */
 import type { BlockPos, BlockState, Face } from '../../types.js';
 import type { SimWorld } from '../../world/sim-world.js';
@@ -73,11 +75,11 @@ export function waterloggedIfInWater(
   return catalogue.withProperties(state, { waterlogged: 'true' });
 }
 
-/** A cell a block may go into: air or a liquid prop. */
+/** A cell a block may go into: air, a liquid prop or a block replaced from beside (A5). */
 const free = (world: SimWorld, catalogue: BlockCatalogue, pos: BlockPos): boolean => {
   if (!world.inBounds(pos)) return false;
   const state = world.get(pos);
-  return state === null || catalogue.isLiquid(state);
+  return state === null || catalogue.isLiquid(state) || catalogue.replaceable(state, 'beside');
 };
 
 /** A sign's sixteen-way rotation from the look: 0 faces the player looking north. */
@@ -252,7 +254,12 @@ export function placeType2(
   if (more !== undefined && (type !== 'layers' || input.face === 'up')) {
     return { placed: true, sets: [{ pos: input.pos, state: more }] };
   }
-  let at = offset(input.pos, input.face);
+  const intoClicked =
+    clicked !== null &&
+    clicked.name !== block.id &&
+    !catalogue.isLiquid(clicked) &&
+    catalogue.replaceable(clicked, 'clicked');
+  let at = intoClicked ? input.pos : offset(input.pos, input.face);
   if (type === 'scaffolding' && clicked?.name === block.id) {
     const target = scaffoldingTarget(world, catalogue, input.pos, input.face, input.yaw);
     if (target === undefined) return refuse('there is no room to build the scaffolding on');
@@ -262,7 +269,14 @@ export function placeType2(
   const there = world.get(at);
   const added = stacked(catalogue, type, there, block.id);
   if (added !== undefined) return { placed: true, sets: [{ pos: at, state: added }] };
-  if (there !== null && !catalogue.isLiquid(there)) return refuse('another block is in the way');
+  if (
+    there !== null &&
+    !catalogue.isLiquid(there) &&
+    !intoClicked &&
+    !catalogue.replaceable(there, 'beside')
+  ) {
+    return refuse('another block is in the way');
+  }
   const made = stateFor(world, catalogue, block, type, input, at);
   if ('reason' in made) return refuse(made.reason);
   const sets: BlockChange[] = [

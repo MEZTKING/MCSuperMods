@@ -49,6 +49,8 @@ export type UseResult =
  * - Fence gates toggle `open`; opening one from its far side turns it to open away from the
  *   player, as in the game.
  * - Buttons become `powered` and report their press time; a pressed button does nothing.
+ *
+ * A door, trapdoor or gate opened or closed says so in its `message` (B1174).
  */
 export function useBlock(world: SimWorld, catalogue: BlockCatalogue, input: UseInput): UseResult {
   const state = world.get(input.pos);
@@ -110,8 +112,20 @@ export function useBlock(world: SimWorld, catalogue: BlockCatalogue, input: UseI
   const changes: BlockChange[] = [];
   for (const change of sets) if (world.set(change.pos, change.state)) changes.push(change);
   for (const change of sets) changes.push(...updateNeighbours(world, catalogue, change.pos));
-  return { handled: true, changes };
+  // One line in What happened for a door, trapdoor or gate opened or closed (B1174).
+  const now = world.get(input.pos);
+  return {
+    handled: true,
+    changes,
+    ...(now?.properties.open === undefined
+      ? {}
+      : { message: openedLine(block.displayName, now.properties.open === 'true') }),
+  };
 }
+
+/** The line for a door, trapdoor or gate a hand or a redstone part opened or closed (B1174). */
+export const openedLine = (name: string, open: boolean): string =>
+  `You ${open ? 'opened' : 'closed'} ${name}.`;
 
 /** The vanilla families a hand uses in Try it (a trapped chest opens only with a screen). */
 const NOT_BY_HAND = new Set(['minecraft:trapped_chest']);

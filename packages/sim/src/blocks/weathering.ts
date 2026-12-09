@@ -125,7 +125,7 @@ export type Random = () => number;
 
 /** What a round of ageing did. */
 export interface AgeingResult {
-  /** Blocks set, in order (each block on its own: a door's halves are not kept together). */
+  /** Blocks set, in order (a door's two halves and a double chest's age together). */
   readonly changes: readonly BlockChange[];
   /** How many blocks aged into each block id. */
   readonly aged: ReadonlyMap<string, number>;
@@ -134,6 +134,24 @@ export interface AgeingResult {
 }
 
 const posKey = (pos: BlockPos): string => `${pos.x},${pos.y},${pos.z}`;
+
+/**
+ * A door half's other half, when it is there and the same block (B1174, ADR 0147 D14): a door
+ * ages as one block, both halves at once, as the runtime's does.
+ */
+export function doorPartner(
+  world: SimWorld,
+  catalogue: BlockCatalogue,
+  pos: BlockPos,
+  state: BlockState,
+): BlockPos | undefined {
+  if (catalogue.blockFor(state.name)?.type !== 'door') return undefined;
+  const half = state.properties.half;
+  if (half !== 'upper' && half !== 'lower') return undefined;
+  const at = { x: pos.x, y: pos.y + (half === 'upper' ? -1 : 1), z: pos.z };
+  const other = world.get(at);
+  return other?.name === state.name && other.properties.half !== half ? at : undefined;
+}
 
 /** The weathering blocks of an area and their ageing; see the module comment. */
 export class WeatheringField {
@@ -212,9 +230,12 @@ export class WeatheringField {
     const changes: BlockChange[] = [];
     const aged = new Map<string, number>();
     for (const one of due) {
-      // A double chest's other half ages with it (B519, B513); it may have aged already.
+      // A double chest's other half ages with it (B519, B513), and a door's other half
+      // (B1174); it may have aged already.
       if (this.world.get(one.pos)?.name !== one.state.name) continue;
-      const partner = chestPartner(this.world, one.pos, one.state);
+      const partner =
+        chestPartner(this.world, one.pos, one.state) ??
+        doorPartner(this.world, this.catalogue, one.pos, one.state);
       const next = agedState(this.catalogue, one.state, one.next);
       if (next === undefined || !this.world.set(one.pos, next)) continue;
       changes.push({ pos: one.pos, state: next });

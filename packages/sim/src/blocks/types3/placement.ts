@@ -14,8 +14,10 @@
  * - a double chest joins a single chest of the same block facing the same way on its left or right
  *   (not while sneaking): a `left` half has its other half clockwise of its facing.
  *
- * A block placed into water takes `waterlogged=true` when it has the property. Soil, light and
- * water rules are checked only in the game (the area says so once per block).
+ * A block placed into water takes `waterlogged=true` when it has the property. A clicked block
+ * the game replaces (grass, one snow layer) takes the new block in its place, and one beside that
+ * the game replaces gives way (B1174, ADR 0147 A5). Soil, light and water rules are checked only
+ * in the game (the area says so once per block).
  */
 import type { BlockPos, BlockState } from '../../types.js';
 import type { SimWorld } from '../../world/sim-world.js';
@@ -41,11 +43,11 @@ export type Types3Placing =
 
 const refuse = (reason: string): Types3Placing => ({ placed: false, reason });
 
-/** A cell a block may go into: air or a liquid prop. */
+/** A cell a block may go into: air, a liquid prop or a block replaced from beside (A5). */
 const free = (world: SimWorld, catalogue: BlockCatalogue, pos: BlockPos): boolean => {
   if (!world.inBounds(pos)) return false;
   const state = world.get(pos);
-  return state === null || catalogue.isLiquid(state);
+  return state === null || catalogue.isLiquid(state) || catalogue.replaceable(state, 'beside');
 };
 
 /** Whether `pos` holds something a plant can stand on or hang from: a block or the floor. */
@@ -63,9 +65,20 @@ export function placeType3(
   type: SimBlockType3,
   input: PlaceInput,
 ): Types3Placing {
-  const at = offset(input.pos, input.face);
+  const clicked = world.get(input.pos);
+  const intoClicked =
+    clicked !== null &&
+    clicked.name !== block.id &&
+    !catalogue.isLiquid(clicked) &&
+    catalogue.replaceable(clicked, 'clicked');
+  const at = intoClicked ? input.pos : offset(input.pos, input.face);
   if (!world.inBounds(at)) return refuse('that is outside the test area');
   const there = world.get(at);
+  const givesWay =
+    there === null ||
+    catalogue.isLiquid(there) ||
+    intoClicked ||
+    catalogue.replaceable(there, 'beside');
   const facts = block.types3;
   const look = lookHorizontal(input.yaw);
   const set = (changes: Record<string, string>, id = block.id): BlockState =>
@@ -83,11 +96,11 @@ export function placeType3(
         sets: [{ pos: at, state: set({ ...there.properties, [side]: 'true' }) }],
       };
     }
-    if (there !== null && !catalogue.isLiquid(there)) return refuse('another block is in the way');
+    if (!givesWay) return refuse('another block is in the way');
     return { placed: true, sets: [{ pos: at, state: wet(set({ [side]: 'true' })) }] };
   }
 
-  if (there !== null && !catalogue.isLiquid(there)) return refuse('another block is in the way');
+  if (!givesWay) return refuse('another block is in the way');
 
   switch (type) {
     case 'growing_plant': {
