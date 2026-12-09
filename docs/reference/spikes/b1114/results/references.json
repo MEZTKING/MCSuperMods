@@ -1,0 +1,294 @@
+[
+  {
+    "id": "01-gabled-cottage",
+    "description": "A small cottage with whitewashed walls under a steep dark slate roof, about 9 m wide and 6 m deep; a door in the middle of the front with a window either side, a window in each gable end, a brick chimney at the left end.",
+    "planCharacters": 402,
+    "masses": 1,
+    "blocks": 318,
+    "size": [
+      11,
+      10,
+      8
+    ],
+    "byId": {
+      "bricks": 10,
+      "deepslate_tiles": 163,
+      "door:spruce_planks": 2,
+      "glass_pane": 10,
+      "quartz_block": 105,
+      "spruce_planks": 28
+    },
+    "generateMs": 12.7,
+    "sameBlocksTwice": true,
+    "verdict": ""
+  },
+  {
+    "id": "02-l-farmhouse",
+    "description": "An L-shaped two-storey farmhouse of pale sandstone with a red-brown tiled roof; the long wing 14 m across, the other wing reaching 12 m back to front; three windows a floor on each side, a door with a raised porch of one step on the front.",
+    "planCharacters": 445,
+    "masses": 1,
+    "blocks": 1040,
+    "size": [
+      16,
+      13,
+      14
+    ],
+    "byId": {
+      "bricks": 12,
+      "door:spruce_planks": 2,
+      "glass_pane": 48,
+      "ladder": 7,
+      "mangrove_planks": 332,
+      "oak_log": 6,
+      "oak_planks": 19,
+      "sandstone": 342,
+      "spruce_planks": 151,
+      "stone_bricks": 121
+    },
+    "generateMs": 4.5,
+    "sameBlocksTwice": true,
+    "verdict": ""
+  },
+  {
+    "id": "03-terrace",
+    "description": "A terrace of four narrow three-storey town houses in a row, each 6 m wide and 9 m deep, alternating red brick and cream render with stone bands between floors, one slate roof line with chimneys on the party walls, a door and a window on the ground floor, two windows on each floor above.",
+    "planCharacters": 1857,
+    "masses": 4,
+    "blocks": 2044,
+    "size": [
+      24,
+      18,
+      9
+    ],
+    "byId": {
+      "bricks": 532,
+      "deepslate_tiles": 400,
+      "door:spruce_planks": 8,
+      "glass_pane": 72,
+      "ladder": 44,
+      "polished_diorite": 200,
+      "quartz_block": 460,
+      "spruce_planks": 328
+    },
+    "generateMs": 4.4,
+    "sameBlocksTwice": true,
+    "verdict": ""
+  },
+  {
+    "id": "04-round-tower",
+    "description": "A round grey stone tower about 9 m across and four storeys high, a tall pointed cone roof of dark slate, one small window on each side of every floor, a door at the bottom.",
+    "planCharacters": 278,
+    "masses": 1,
+    "blocks": 895,
+    "size": [
+      11,
+      32,
+      11
+    ],
+    "byId": {
+      "cobblestone": 463,
+      "deepslate_tiles": 203,
+      "door:spruce_planks": 2,
+      "glass_pane": 31,
+      "ladder": 19,
+      "spruce_planks": 177
+    },
+    "generateMs": 2.1,
+    "sameBlocksTwice": true,
+    "verdict": ""
+  },
+  {
+    "id": "05-church",
+    "description": "A stone village church: a nave 9 m wide and 20 m long with a steep slate roof and four tall windows down each side, and a square tower 6 m across at the front, four stages high, with a spire; a wide arched door in the tower.",
+    "planCharacters": 662,
+    "masses": 2,
+    "blocks": 1760,
+    "size": [
+      11,
+      29,
+      27
+    ],
+    "byId": {
+      "deepslate_tiles": 566,
+      "door:spruce_planks": 6,
+      "glass_pane": 64,
+      "ladder": 19,
+      "polished_andesite": 902,
+      "spruce_planks": 203
+    },
+    "generateMs": 17.2,
+    "sameBlocksTwice": true,
+    "verdict": ""
+  },
+  {
+    "id": "06-modern-box",
+    "description": "A flat-roofed modern house, a white box 14 m wide and 10 m deep on two floors, long horizontal windows, a low parapet round the roof, a wide glazed door at the front left.",
+    "planCharacters": 379,
+    "masses": 1,
+    "blocks": 734,
+    "size": [
+      14,
+      10,
+      10
+    ],
+    "byId": {
+      "door:spruce_planks": 4,
+      "glass_pane": 94,
+      "ladder": 7,
+      "quartz_block": 298,
+      "spruce_planks": 191,
+      "stone": 140
+    },
+    "generateMs": 1.6,
+    "sameBlocksTwice": true,
+    "verdict": ""
+  },
+  {
+    "id": "07-gambrel-barn",
+    "description": "A red wooden barn 10 m wide and 16 m long with a grey gambrel roof whose ridge runs from front to back, big doors in the front gable, three small high windows along each side.",
+    "planCharacters": 363,
+    "masses": 1,
+    "blocks": 1024,
+    "size": [
+      12,
+      13,
+      18
+    ],
+    "byId": {
+      "deepslate_bricks": 524,
+      "door:mangrove_planks": 6,
+      "glass_pane": 6,
+      "mangrove_planks": 376,
+      "spruce_planks": 112
+    },
+    "generateMs": 2.6,
+    "sameBlocksTwice": true,
+    "verdict": ""
+  },
+  {
+    "id": "08-lighthouse",
+    "description": "A white lighthouse with red bands, a round tower 7 m across and about 24 m tall, a gallery with a railing at the top, and a glass lantern room with a red domed cap; a few small windows up the tower and a door at the bottom.",
+    "planCharacters": 555,
+    "masses": 2,
+    "blocks": 727,
+    "size": [
+      7,
+      33,
+      7
+    ],
+    "byId": {
+      "acacia_planks": 161,
+      "door:spruce_planks": 2,
+      "glass": 48,
+      "glass_pane": 6,
+      "ladder": 23,
+      "quartz_block": 280,
+      "spruce_planks": 170,
+      "stone": 37
+    },
+    "generateMs": 0.8,
+    "sameBlocksTwice": true,
+    "verdict": ""
+  },
+  {
+    "id": "09-castle-keep",
+    "description": "A square stone castle keep 14 m a side and four storeys high, darker stone at the corners, battlements round a flat roof, narrow windows on the upper floors, a wide door on the front.",
+    "planCharacters": 392,
+    "masses": 1,
+    "blocks": 1906,
+    "size": [
+      14,
+      23,
+      14
+    ],
+    "byId": {
+      "deepslate_bricks": 80,
+      "door:spruce_planks": 6,
+      "glass_pane": 48,
+      "ladder": 19,
+      "spruce_planks": 573,
+      "stone_bricks": 1180
+    },
+    "generateMs": 4.1,
+    "sameBlocksTwice": true,
+    "verdict": ""
+  },
+  {
+    "id": "10-pagoda",
+    "description": "A three-storey pagoda with red walls, each storey smaller than the one below and each with a wide, low dark roof that reaches well past the walls; the top roof comes to a point.",
+    "planCharacters": 845,
+    "masses": 3,
+    "blocks": 1463,
+    "size": [
+      15,
+      25,
+      15
+    ],
+    "byId": {
+      "acacia_planks": 484,
+      "deepslate_tiles": 788,
+      "door:acacia_planks": 4,
+      "glass_pane": 32,
+      "spruce_planks": 155
+    },
+    "generateMs": 4.2,
+    "sameBlocksTwice": true,
+    "verdict": ""
+  },
+  {
+    "id": "11-office-block",
+    "description": "A tall office block 16 m by 12 m and fourteen storeys high, grey stone with dark bands at every floor, rows of wide windows all round, a flat roof with a plant room on top, a double door at the front.",
+    "planCharacters": 521,
+    "masses": 2,
+    "blocks": 5254,
+    "size": [
+      16,
+      62,
+      12
+    ],
+    "byId": {
+      "deepslate_tiles": 676,
+      "door:spruce_planks": 4,
+      "glass_pane": 896,
+      "ladder": 55,
+      "polished_andesite": 1388,
+      "spruce_planks": 1955,
+      "stone": 280
+    },
+    "generateMs": 4.6,
+    "sameBlocksTwice": true,
+    "verdict": ""
+  },
+  {
+    "id": "12-windmill-tower",
+    "description": "A windmill tower of buff stone, round, 9 m across and four storeys high, a dark wooden cap shaped like a cone, small windows on the upper floors, a door at the bottom; its sails face the front.",
+    "planCharacters": 282,
+    "masses": 1,
+    "blocks": 774,
+    "size": [
+      11,
+      24,
+      11
+    ],
+    "byId": {
+      "dark_oak_planks": 198,
+      "door:spruce_planks": 2,
+      "glass_pane": 24,
+      "ladder": 15,
+      "polished_andesite": 358,
+      "spruce_planks": 177
+    },
+    "generateMs": 1.6,
+    "sameBlocksTwice": true,
+    "verdict": ""
+  },
+  {
+    "id": "12b-windmill-with-sails (proposed extra)",
+    "blocks": 868,
+    "size": [
+      19,
+      24,
+      12
+    ]
+  }
+]

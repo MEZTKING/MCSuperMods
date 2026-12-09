@@ -1,0 +1,51 @@
+{
+  "schemaCharacters": 8986,
+  "schemaCharactersWithoutDescriptions": 6157,
+  "schemaCharactersLean": 7277,
+  "catalogueToday": {
+    "tools": 24,
+    "characters": 23298,
+    "largest": "create_texture 4655 (schema 3900)",
+    "measuredBy": "toolParams() of packages/ai at 5c59434f, run once from a scratch vitest file outside the repository"
+  },
+  "descriptionCharacters": 473,
+  "toolParamCharacters": 9553,
+  "scriptedInputCharacters": 548,
+  "zodAccepted": true,
+  "ajvAccepted": true,
+  "editorRoundTripUnchanged": true,
+  "sameBlocksAfterRoundTrip": true,
+  "refusals": {
+    "nine masses": {
+      "zodRefused": true,
+      "ajvRefused": true,
+      "firstIssue": "plan.masses: Too big: expected array to have <=8 items"
+    },
+    "a colour by name": {
+      "zodRefused": true,
+      "ajvRefused": true,
+      "firstIssue": "plan.masses.0.walls.colour: Invalid string: must match pattern /^#[0-9a-f]{6}$/"
+    },
+    "a pitch of 90": {
+      "zodRefused": true,
+      "ajvRefused": true,
+      "firstIssue": "plan.masses.0.roof.pitch: Too big: expected number to be <=75"
+    },
+    "colour and block both": {
+      "zodRefused": true,
+      "ajvRefused": false,
+      "firstIssue": "plan.masses.0.walls: Give a colour or a block, not both."
+    },
+    "an unknown field": {
+      "zodRefused": false,
+      "ajvRefused": true,
+      "firstIssue": null
+    },
+    "a missing roof": {
+      "zodRefused": true,
+      "ajvRefused": true,
+      "firstIssue": "plan.masses.0.roof: Invalid input: expected object, received undefined"
+    }
+  },
+  "note": "The zod refine on a material (colour or block, not both) does not reach the JSON Schema: the API side accepts both and the loop refuses it. An unknown field passes zod (z.object strips it silently) but not the JSON Schema (additionalProperties false): B1120 should use z.strictObject so the loop refuses it too."
+}

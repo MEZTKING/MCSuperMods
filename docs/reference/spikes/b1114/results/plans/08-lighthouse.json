@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "name": "Lighthouse",
+  "masses": [
+    {
+      "name": "tower",
+      "footprint": {
+        "shape": "circle",
+        "diameter": 7
+      },
+      "floors": 8,
+      "floorHeight": 3,
+      "walls": {
+        "colour": "#f0f0f0"
+      },
+      "band": {
+        "colour": "#b22a22"
+      },
+      "roof": {
+        "shape": "flat",
+        "parapet": 1,
+        "material": {
+          "colour": "#7d7d7d"
+        }
+      },
+      "windows": [
+        {
+          "sides": [
+            "front",
+            "back"
+          ],
+          "floors": [
+            3,
+            5,
+            7
+          ],
+          "count": 1
+        }
+      ],
+      "doors": [
+        {
+          "side": "front"
+        }
+      ]
+    },
+    {
+      "name": "lantern",
+      "at": {
+        "x": 1,
+        "y": 25,
+        "z": 1
+      },
+      "footprint": {
+        "shape": "circle",
+        "diameter": 5
+      },
+      "floors": 1,
+      "walls": {
+        "block": "minecraft:glass"
+      },
+      "roof": {
+        "shape": "dome",
+        "overhang": 0,
+        "material": {
+          "colour": "#b22a22"
+        }
+      }
+    }
+  ]
+}

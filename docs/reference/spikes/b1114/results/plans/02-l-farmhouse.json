@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "name": "L-shaped farmhouse",
+  "masses": [
+    {
+      "footprint": {
+        "shape": "l",
+        "width": 14,
+        "depth": 12,
+        "cutWidth": 7,
+        "cutDepth": 6,
+        "cutCorner": "front_right"
+      },
+      "floors": 2,
+      "walls": {
+        "colour": "#d6c9a6"
+      },
+      "roof": {
+        "shape": "gable",
+        "pitch": 38,
+        "overhang": 1,
+        "material": {
+          "colour": "#8c4a32"
+        }
+      },
+      "windows": [
+        {
+          "count": 3
+        }
+      ],
+      "doors": [
+        {
+          "side": "front",
+          "place": "left"
+        }
+      ],
+      "extras": {
+        "porch": {
+          "side": "front",
+          "width": 4,
+          "depth": 2,
+          "steps": 1
+        },
+        "chimneys": [
+          {
+            "x": 10,
+            "z": 2,
+            "above": 2
+          }
+        ]
+      }
+    }
+  ]
+}

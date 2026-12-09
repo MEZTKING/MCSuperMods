@@ -1,0 +1,246 @@
+{
+  "version": 1,
+  "name": "Terrace of houses",
+  "masses": [
+    {
+      "name": "house 1",
+      "at": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "footprint": {
+        "shape": "rectangle",
+        "width": 6,
+        "depth": 9
+      },
+      "floors": 3,
+      "walls": {
+        "colour": "#9a5a46"
+      },
+      "band": {
+        "colour": "#c0c0c1"
+      },
+      "roof": {
+        "shape": "gable",
+        "pitch": 35,
+        "overhang": 0,
+        "material": {
+          "colour": "#3a3d42"
+        }
+      },
+      "windows": [
+        {
+          "sides": [
+            "front"
+          ],
+          "floors": "ground",
+          "count": 1
+        },
+        {
+          "sides": [
+            "front",
+            "back"
+          ],
+          "floors": "upper",
+          "count": 2
+        }
+      ],
+      "doors": [
+        {
+          "side": "front",
+          "place": "left"
+        }
+      ],
+      "extras": {
+        "chimneys": [
+          {
+            "x": 0,
+            "z": 4,
+            "above": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "house 2",
+      "at": {
+        "x": 6,
+        "y": 0,
+        "z": 0
+      },
+      "footprint": {
+        "shape": "rectangle",
+        "width": 6,
+        "depth": 9
+      },
+      "floors": 3,
+      "walls": {
+        "colour": "#e0d6c0"
+      },
+      "band": {
+        "colour": "#c0c0c1"
+      },
+      "roof": {
+        "shape": "gable",
+        "pitch": 35,
+        "overhang": 0,
+        "material": {
+          "colour": "#3a3d42"
+        }
+      },
+      "windows": [
+        {
+          "sides": [
+            "front"
+          ],
+          "floors": "ground",
+          "count": 1
+        },
+        {
+          "sides": [
+            "front",
+            "back"
+          ],
+          "floors": "upper",
+          "count": 2
+        }
+      ],
+      "doors": [
+        {
+          "side": "front",
+          "place": "left"
+        }
+      ],
+      "extras": {
+        "chimneys": [
+          {
+            "x": 0,
+            "z": 4,
+            "above": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "house 3",
+      "at": {
+        "x": 12,
+        "y": 0,
+        "z": 0
+      },
+      "footprint": {
+        "shape": "rectangle",
+        "width": 6,
+        "depth": 9
+      },
+      "floors": 3,
+      "walls": {
+        "colour": "#9a5a46"
+      },
+      "band": {
+        "colour": "#c0c0c1"
+      },
+      "roof": {
+        "shape": "gable",
+        "pitch": 35,
+        "overhang": 0,
+        "material": {
+          "colour": "#3a3d42"
+        }
+      },
+      "windows": [
+        {
+          "sides": [
+            "front"
+          ],
+          "floors": "ground",
+          "count": 1
+        },
+        {
+          "sides": [
+            "front",
+            "back"
+          ],
+          "floors": "upper",
+          "count": 2
+        }
+      ],
+      "doors": [
+        {
+          "side": "front",
+          "place": "left"
+        }
+      ],
+      "extras": {
+        "chimneys": [
+          {
+            "x": 0,
+            "z": 4,
+            "above": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "house 4",
+      "at": {
+        "x": 18,
+        "y": 0,
+        "z": 0
+      },
+      "footprint": {
+        "shape": "rectangle",
+        "width": 6,
+        "depth": 9
+      },
+      "floors": 3,
+      "walls": {
+        "colour": "#e0d6c0"
+      },
+      "band": {
+        "colour": "#c0c0c1"
+      },
+      "roof": {
+        "shape": "gable",
+        "pitch": 35,
+        "overhang": 0,
+        "material": {
+          "colour": "#3a3d42"
+        }
+      },
+      "windows": [
+        {
+          "sides": [
+            "front"
+          ],
+          "floors": "ground",
+          "count": 1
+        },
+        {
+          "sides": [
+            "front",
+            "back"
+          ],
+          "floors": "upper",
+          "count": 2
+        }
+      ],
+      "doors": [
+        {
+          "side": "front",
+          "place": "left"
+        }
+      ],
+      "extras": {
+        "chimneys": [
+          {
+            "x": 0,
+            "z": 4,
+            "above": 2
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "name": "Office block",
+  "masses": [
+    {
+      "footprint": {
+        "shape": "rectangle",
+        "width": 16,
+        "depth": 12
+      },
+      "floors": 14,
+      "walls": {
+        "colour": "#9a9a9a"
+      },
+      "band": {
+        "colour": "#3a3a3a"
+      },
+      "roof": {
+        "shape": "flat",
+        "parapet": 1,
+        "material": {
+          "colour": "#7d7d7d"
+        }
+      },
+      "windows": [
+        {
+          "count": 4,
+          "width": 2,
+          "height": 2
+        }
+      ],
+      "doors": [
+        {
+          "side": "front",
+          "width": 2
+        }
+      ]
+    },
+    {
+      "name": "plant room",
+      "at": {
+        "x": 5,
+        "y": 57,
+        "z": 4
+      },
+      "footprint": {
+        "shape": "rectangle",
+        "width": 6,
+        "depth": 4
+      },
+      "floors": 1,
+      "walls": {
+        "colour": "#7d7d7d"
+      },
+      "roof": {
+        "shape": "flat",
+        "material": {
+          "colour": "#7d7d7d"
+        }
+      }
+    }
+  ]
+}

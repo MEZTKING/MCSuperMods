@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "name": "Barn",
+  "masses": [
+    {
+      "footprint": {
+        "shape": "rectangle",
+        "width": 10,
+        "depth": 16
+      },
+      "floors": 1,
+      "floorHeight": 6,
+      "walls": {
+        "colour": "#8e2b22"
+      },
+      "roof": {
+        "shape": "gambrel",
+        "pitch": 40,
+        "ridge": "front_to_back",
+        "material": {
+          "colour": "#5a5a5a"
+        }
+      },
+      "windows": [
+        {
+          "sides": [
+            "left",
+            "right"
+          ],
+          "count": 3,
+          "height": 1,
+          "sill": 3
+        }
+      ],
+      "doors": [
+        {
+          "side": "front",
+          "width": 2,
+          "height": 3
+        }
+      ]
+    }
+  ]
+}

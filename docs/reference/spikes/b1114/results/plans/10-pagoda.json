@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "name": "Pagoda",
+  "masses": [
+    {
+      "name": "ground storey",
+      "footprint": {
+        "shape": "rectangle",
+        "width": 11,
+        "depth": 11
+      },
+      "floors": 1,
+      "floorHeight": 6,
+      "walls": {
+        "colour": "#9c2b22"
+      },
+      "roof": {
+        "shape": "hip",
+        "pitch": 30,
+        "overhang": 2,
+        "material": {
+          "colour": "#3c3c3c"
+        }
+      },
+      "windows": [
+        {
+          "count": 2
+        }
+      ],
+      "doors": [
+        {
+          "side": "front",
+          "width": 2
+        }
+      ]
+    },
+    {
+      "name": "middle storey",
+      "at": {
+        "x": 1,
+        "y": 9,
+        "z": 1
+      },
+      "footprint": {
+        "shape": "rectangle",
+        "width": 9,
+        "depth": 9
+      },
+      "floors": 1,
+      "floorHeight": 5,
+      "walls": {
+        "colour": "#9c2b22"
+      },
+      "roof": {
+        "shape": "hip",
+        "pitch": 30,
+        "overhang": 2,
+        "material": {
+          "colour": "#3c3c3c"
+        }
+      },
+      "windows": [
+        {
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "top storey",
+      "at": {
+        "x": 2,
+        "y": 16,
+        "z": 2
+      },
+      "footprint": {
+        "shape": "rectangle",
+        "width": 7,
+        "depth": 7
+      },
+      "floors": 1,
+      "floorHeight": 5,
+      "walls": {
+        "colour": "#9c2b22"
+      },
+      "roof": {
+        "shape": "pyramid",
+        "pitch": 40,
+        "overhang": 2,
+        "material": {
+          "colour": "#3c3c3c"
+        }
+      },
+      "windows": [
+        {
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "name": "Windmill tower",
+  "masses": [
+    {
+      "footprint": {
+        "shape": "circle",
+        "diameter": 9
+      },
+      "floors": 4,
+      "walls": {
+        "colour": "#a59a85"
+      },
+      "roof": {
+        "shape": "cone",
+        "pitch": 55,
+        "overhang": 1,
+        "material": {
+          "colour": "#4a3420"
+        }
+      },
+      "windows": [
+        {
+          "floors": "upper",
+          "count": 1
+        }
+      ],
+      "doors": [
+        {
+          "side": "front"
+        }
+      ]
+    }
+  ]
+}

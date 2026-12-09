@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "name": "Castle keep",
+  "masses": [
+    {
+      "footprint": {
+        "shape": "rectangle",
+        "width": 14,
+        "depth": 14
+      },
+      "floors": 4,
+      "floorHeight": 5,
+      "walls": {
+        "colour": "#787878"
+      },
+      "cornerPosts": {
+        "colour": "#464646"
+      },
+      "roof": {
+        "shape": "flat",
+        "parapet": 1,
+        "material": {
+          "colour": "#787878"
+        }
+      },
+      "windows": [
+        {
+          "floors": "upper",
+          "count": 2,
+          "height": 2
+        }
+      ],
+      "doors": [
+        {
+          "side": "front",
+          "width": 2,
+          "height": 3
+        }
+      ],
+      "extras": {
+        "battlements": true
+      }
+    }
+  ]
+}

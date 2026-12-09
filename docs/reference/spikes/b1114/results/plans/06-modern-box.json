@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "name": "Modern box",
+  "masses": [
+    {
+      "footprint": {
+        "shape": "rectangle",
+        "width": 14,
+        "depth": 10
+      },
+      "floors": 2,
+      "walls": {
+        "colour": "#ecebe6"
+      },
+      "roof": {
+        "shape": "flat",
+        "parapet": 1,
+        "material": {
+          "colour": "#7d7d7d"
+        }
+      },
+      "windows": [
+        {
+          "sides": [
+            "front",
+            "back"
+          ],
+          "count": 2,
+          "width": 4,
+          "height": 2
+        },
+        {
+          "sides": [
+            "left",
+            "right"
+          ],
+          "count": 1,
+          "width": 4
+        }
+      ],
+      "doors": [
+        {
+          "side": "front",
+          "place": "left",
+          "width": 2
+        }
+      ]
+    }
+  ]
+}

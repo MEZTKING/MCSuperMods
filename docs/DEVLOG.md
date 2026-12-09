@@ -17832,3 +17832,15 @@ Next:
 **Next**
 - Launch wave P1 (B1099, B1100 with Gradle, B1102); merge B1100, then B1099, then B1102.
 - The main session: apply the user's "use fable from now on" to the root `CLAUDE.md` Agent workflow if the user confirms it there.
+## 2026-12-09 — executor — b1114 the photo route's plans spike
+
+**What**
+- B1114 (wave K0 of `docs/PLAN-copy-a-building.md`): answered CQ16 to CQ18 of ADR 0145 in `docs/reference/spikes/b1114/` with throwaway code: D6's plan as a zod schema, a rough deterministic generator, an isometric PNG renderer, the twelve buildings of CQ16 written as plans from the spike's own descriptions with two pictures each, the tool `propose_building_plan`'s JSON Schema and sizes, a scripted tool input checked by zod and Ajv and round-tripped through an editor model, and a by-hand session of five buildings.
+- Numbers: schema 8,986 characters (lean 7,277; tool param 9,553; today's catalogue 23,298 for 24 tools); prompt topic 2,284 characters; the twelve plans 278 to 1,857 characters and 318 to 5,254 blocks; most changed fields wall colour, width and depth, roof colour, floors, window count.
+
+**Decisions**
+- `floorHeight` raised to 12 in the spike's schema (a church nave did not fit in 8). Proposed for the fold: a `sails` extra, a spire, a skirt roof under a mass standing on another, no default overhang under 5 blocks, walls from every full block (stairs families only for roofs), `z.strictObject` (zod strips unknown fields that the JSON Schema refuses).
+- The twelve verdicts are left blank for the orchestrator.
+
+**Next**
+- The orchestrator folds the answers into ADR 0145 D6 and the briefs B1120, B1124, B1127 and B1131 ("What this changes in each brief" in the README).

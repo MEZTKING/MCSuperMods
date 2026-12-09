@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "name": "Church",
+  "masses": [
+    {
+      "name": "nave",
+      "footprint": {
+        "shape": "rectangle",
+        "width": 9,
+        "depth": 20
+      },
+      "floors": 1,
+      "floorHeight": 9,
+      "walls": {
+        "colour": "#8a8a85"
+      },
+      "roof": {
+        "shape": "gable",
+        "pitch": 50,
+        "ridge": "front_to_back",
+        "material": {
+          "colour": "#3a3d42"
+        }
+      },
+      "windows": [
+        {
+          "sides": [
+            "left",
+            "right"
+          ],
+          "count": 4,
+          "height": 5,
+          "sill": 2
+        }
+      ]
+    },
+    {
+      "name": "tower",
+      "at": {
+        "x": 1,
+        "y": 0,
+        "z": 20
+      },
+      "footprint": {
+        "shape": "rectangle",
+        "width": 7,
+        "depth": 6
+      },
+      "floors": 4,
+      "floorHeight": 5,
+      "walls": {
+        "colour": "#8a8a85"
+      },
+      "roof": {
+        "shape": "pyramid",
+        "pitch": 72,
+        "overhang": 0,
+        "material": {
+          "colour": "#3a3d42"
+        }
+      },
+      "windows": [
+        {
+          "floors": [
+            3,
+            4
+          ],
+          "count": 1,
+          "height": 3
+        }
+      ],
+      "doors": [
+        {
+          "side": "front",
+          "width": 2,
+          "height": 3
+        }
+      ]
+    }
+  ]
+}

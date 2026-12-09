@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "name": "Round tower",
+  "masses": [
+    {
+      "footprint": {
+        "shape": "circle",
+        "diameter": 9
+      },
+      "floors": 4,
+      "floorHeight": 5,
+      "walls": {
+        "colour": "#7a7a7a"
+      },
+      "roof": {
+        "shape": "cone",
+        "pitch": 65,
+        "overhang": 1,
+        "material": {
+          "colour": "#3b3b44"
+        }
+      },
+      "windows": [
+        {
+          "count": 1
+        }
+      ],
+      "doors": [
+        {
+          "side": "front"
+        }
+      ]
+    }
+  ]
+}

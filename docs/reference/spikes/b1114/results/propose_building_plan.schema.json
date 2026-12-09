@@ -1,0 +1,647 @@
+{
+  "type": "object",
+  "properties": {
+    "plan": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "number",
+          "const": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "What the building is, in plain words."
+        },
+        "masses": {
+          "minItems": 1,
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "description": "A plain name, such as \"nave\" or \"tower\".",
+                "type": "string",
+                "maxLength": 40
+              },
+              "at": {
+                "description": "Where the outline starts, in blocks from the plan origin; y stands it on another mass.",
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "integer",
+                    "minimum": -128,
+                    "maximum": 128
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 256
+                  },
+                  "z": {
+                    "type": "integer",
+                    "minimum": -128,
+                    "maximum": 128
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "z"
+                ],
+                "additionalProperties": false
+              },
+              "footprint": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "shape": {
+                        "type": "string",
+                        "const": "rectangle"
+                      },
+                      "width": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 128
+                      },
+                      "depth": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 128
+                      }
+                    },
+                    "required": [
+                      "shape",
+                      "width",
+                      "depth"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "shape": {
+                        "type": "string",
+                        "const": "l"
+                      },
+                      "width": {
+                        "type": "integer",
+                        "minimum": 3,
+                        "maximum": 128
+                      },
+                      "depth": {
+                        "type": "integer",
+                        "minimum": 3,
+                        "maximum": 128
+                      },
+                      "cutWidth": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 126,
+                        "description": "Width of the corner left empty."
+                      },
+                      "cutDepth": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 126,
+                        "description": "Depth of the corner left empty."
+                      },
+                      "cutCorner": {
+                        "type": "string",
+                        "enum": [
+                          "front_left",
+                          "front_right",
+                          "back_left",
+                          "back_right"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "shape",
+                      "width",
+                      "depth",
+                      "cutWidth",
+                      "cutDepth",
+                      "cutCorner"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "shape": {
+                        "type": "string",
+                        "const": "t"
+                      },
+                      "width": {
+                        "type": "integer",
+                        "minimum": 3,
+                        "maximum": 128
+                      },
+                      "depth": {
+                        "type": "integer",
+                        "minimum": 3,
+                        "maximum": 128
+                      },
+                      "barDepth": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 126,
+                        "description": "Depth of the full-width bar at the back."
+                      },
+                      "stemWidth": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 126,
+                        "description": "Width of the stem running to the front, centred."
+                      }
+                    },
+                    "required": [
+                      "shape",
+                      "width",
+                      "depth",
+                      "barDepth",
+                      "stemWidth"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "shape": {
+                        "type": "string",
+                        "const": "u"
+                      },
+                      "width": {
+                        "type": "integer",
+                        "minimum": 3,
+                        "maximum": 128
+                      },
+                      "depth": {
+                        "type": "integer",
+                        "minimum": 3,
+                        "maximum": 128
+                      },
+                      "courtWidth": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 126,
+                        "description": "Width of the open court cut from the front, centred."
+                      },
+                      "courtDepth": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 126
+                      }
+                    },
+                    "required": [
+                      "shape",
+                      "width",
+                      "depth",
+                      "courtWidth",
+                      "courtDepth"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "shape": {
+                        "type": "string",
+                        "const": "circle"
+                      },
+                      "diameter": {
+                        "type": "integer",
+                        "minimum": 3,
+                        "maximum": 128
+                      }
+                    },
+                    "required": [
+                      "shape",
+                      "diameter"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "shape": {
+                        "type": "string",
+                        "const": "polygon"
+                      },
+                      "corners": {
+                        "minItems": 3,
+                        "maxItems": 12,
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 128
+                            },
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 128
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "description": "Corners as [x, z] in blocks, in order around the outline."
+                      }
+                    },
+                    "required": [
+                      "shape",
+                      "corners"
+                    ],
+                    "additionalProperties": false
+                  }
+                ],
+                "description": "The outline seen from above, in blocks."
+              },
+              "floors": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 60
+              },
+              "floorHeight": {
+                "description": "Blocks a floor, floor included; default 4.",
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 12
+              },
+              "walls": {
+                "type": "object",
+                "properties": {
+                  "colour": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-f]{6}$",
+                    "description": "A colour as #rrggbb, lower case; the generator picks the nearest block by colour."
+                  },
+                  "block": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+                    "description": "A block id, used as it is instead of a colour."
+                  }
+                },
+                "additionalProperties": false,
+                "description": "What a surface is made of: a colour or a block."
+              },
+              "band": {
+                "description": "A row of another material at every floor line.",
+                "type": "object",
+                "properties": {
+                  "colour": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-f]{6}$",
+                    "description": "A colour as #rrggbb, lower case; the generator picks the nearest block by colour."
+                  },
+                  "block": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+                    "description": "A block id, used as it is instead of a colour."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "cornerPosts": {
+                "type": "object",
+                "properties": {
+                  "colour": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-f]{6}$",
+                    "description": "A colour as #rrggbb, lower case; the generator picks the nearest block by colour."
+                  },
+                  "block": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+                    "description": "A block id, used as it is instead of a colour."
+                  }
+                },
+                "additionalProperties": false,
+                "description": "What a surface is made of: a colour or a block."
+              },
+              "roof": {
+                "type": "object",
+                "properties": {
+                  "shape": {
+                    "type": "string",
+                    "enum": [
+                      "flat",
+                      "gable",
+                      "hip",
+                      "shed",
+                      "gambrel",
+                      "mansard",
+                      "pyramid",
+                      "cone",
+                      "dome"
+                    ]
+                  },
+                  "pitch": {
+                    "description": "Slope in degrees (default 40); flat and dome ignore it.",
+                    "type": "integer",
+                    "minimum": 10,
+                    "maximum": 75
+                  },
+                  "overhang": {
+                    "description": "Blocks the roof reaches past the walls (default 1).",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3
+                  },
+                  "ridge": {
+                    "description": "Gable, gambrel and shed: the ridge runs across the front (default) or from front to back.",
+                    "type": "string",
+                    "enum": [
+                      "across",
+                      "front_to_back"
+                    ]
+                  },
+                  "parapet": {
+                    "description": "Flat roof: height of the low wall round its edge.",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3
+                  },
+                  "material": {
+                    "type": "object",
+                    "properties": {
+                      "colour": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-f]{6}$",
+                        "description": "A colour as #rrggbb, lower case; the generator picks the nearest block by colour."
+                      },
+                      "block": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+                        "description": "A block id, used as it is instead of a colour."
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "What a surface is made of: a colour or a block."
+                  }
+                },
+                "required": [
+                  "shape",
+                  "material"
+                ],
+                "additionalProperties": false,
+                "description": "The roof on top of this mass."
+              },
+              "windows": {
+                "maxItems": 6,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "sides": {
+                      "description": "Default: every side.",
+                      "minItems": 1,
+                      "maxItems": 4,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "front",
+                          "back",
+                          "left",
+                          "right"
+                        ]
+                      }
+                    },
+                    "floors": {
+                      "description": "Which floors (1 is the ground floor); default all.",
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "all",
+                            "ground",
+                            "upper"
+                          ]
+                        },
+                        {
+                          "maxItems": 60,
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 60
+                          }
+                        }
+                      ]
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 40,
+                      "description": "Windows on each chosen side of each chosen floor."
+                    },
+                    "width": {
+                      "description": "Default 1.",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 8
+                    },
+                    "height": {
+                      "description": "Default 2.",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 8
+                    },
+                    "sill": {
+                      "description": "Blocks above the floor; default 1.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4
+                    }
+                  },
+                  "required": [
+                    "count"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "doors": {
+                "maxItems": 4,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "side": {
+                      "type": "string",
+                      "enum": [
+                        "front",
+                        "back",
+                        "left",
+                        "right"
+                      ]
+                    },
+                    "place": {
+                      "description": "Default centre.",
+                      "type": "string",
+                      "enum": [
+                        "centre",
+                        "left",
+                        "right"
+                      ]
+                    },
+                    "width": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2
+                    },
+                    "height": {
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 3
+                    }
+                  },
+                  "required": [
+                    "side"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "extras": {
+                "type": "object",
+                "properties": {
+                  "chimneys": {
+                    "maxItems": 4,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 127
+                        },
+                        "z": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 127
+                        },
+                        "above": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 8,
+                          "description": "Blocks it stands above the roof."
+                        },
+                        "material": {
+                          "type": "object",
+                          "properties": {
+                            "colour": {
+                              "type": "string",
+                              "pattern": "^#[0-9a-f]{6}$",
+                              "description": "A colour as #rrggbb, lower case; the generator picks the nearest block by colour."
+                            },
+                            "block": {
+                              "type": "string",
+                              "maxLength": 100,
+                              "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$",
+                              "description": "A block id, used as it is instead of a colour."
+                            }
+                          },
+                          "additionalProperties": false,
+                          "description": "What a surface is made of: a colour or a block."
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "z",
+                        "above"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "porch": {
+                    "type": "object",
+                    "properties": {
+                      "side": {
+                        "type": "string",
+                        "enum": [
+                          "front",
+                          "back",
+                          "left",
+                          "right"
+                        ]
+                      },
+                      "width": {
+                        "type": "integer",
+                        "minimum": 2,
+                        "maximum": 32
+                      },
+                      "depth": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 8
+                      },
+                      "steps": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 4,
+                        "description": "Steps up to the porch; the ground floor stands that high."
+                      },
+                      "roofed": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "side",
+                      "width",
+                      "depth",
+                      "steps"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "battlements": {
+                    "description": "Crenellations round a flat roof or its parapet.",
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "footprint",
+              "floors",
+              "walls",
+              "roof"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Up to eight parts, each a box of floors and a roof."
+        }
+      },
+      "required": [
+        "version",
+        "name",
+        "masses"
+      ],
+      "additionalProperties": false
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 600,
+      "description": "What you read from the photos and what you were unsure of, in plain words."
+    }
+  },
+  "required": [
+    "plan",
+    "note"
+  ],
+  "additionalProperties": false
+}

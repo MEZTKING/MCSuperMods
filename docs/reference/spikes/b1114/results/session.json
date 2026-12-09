@@ -1,0 +1,325 @@
+{
+  "buildings": [
+    {
+      "id": "s1-seaside-bungalow",
+      "description": "A one-storey seaside bungalow, white walls, a low grey hipped roof, a porch up one step.",
+      "edits": 9,
+      "fields": [
+        "floors",
+        "footprint.width",
+        "footprint.depth",
+        "walls.colour",
+        "roof.shape",
+        "roof.pitch",
+        "roof.material.colour",
+        "windows.count",
+        "extras"
+      ],
+      "blocks": 525,
+      "plan": {
+        "version": 1,
+        "name": "House",
+        "masses": [
+          {
+            "footprint": {
+              "shape": "rectangle",
+              "width": 12,
+              "depth": 8
+            },
+            "floors": 1,
+            "floorHeight": 4,
+            "walls": {
+              "colour": "#dfe8ec"
+            },
+            "roof": {
+              "shape": "hip",
+              "pitch": 25,
+              "overhang": 1,
+              "material": {
+                "colour": "#6e6e6e"
+              }
+            },
+            "windows": [
+              {
+                "count": 3
+              }
+            ],
+            "doors": [
+              {
+                "side": "front"
+              }
+            ],
+            "extras": {
+              "porch": {
+                "side": "front",
+                "width": 4,
+                "depth": 2,
+                "steps": 1
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s2-tudor-house",
+      "description": "A two-storey timber-framed house, cream panels with dark beams at the floor line and corners, a steep brown roof, a chimney.",
+      "edits": 7,
+      "fields": [
+        "walls.colour",
+        "band",
+        "cornerPosts",
+        "roof.pitch",
+        "roof.material.colour",
+        "windows.count",
+        "extras"
+      ],
+      "blocks": 573,
+      "plan": {
+        "version": 1,
+        "name": "House",
+        "masses": [
+          {
+            "footprint": {
+              "shape": "rectangle",
+              "width": 9,
+              "depth": 7
+            },
+            "floors": 2,
+            "floorHeight": 4,
+            "walls": {
+              "colour": "#e6dcc2"
+            },
+            "roof": {
+              "shape": "gable",
+              "pitch": 55,
+              "overhang": 1,
+              "material": {
+                "colour": "#5a3a2a"
+              }
+            },
+            "windows": [
+              {
+                "count": 3
+              }
+            ],
+            "doors": [
+              {
+                "side": "front"
+              }
+            ],
+            "band": {
+              "colour": "#432b14"
+            },
+            "cornerPosts": {
+              "colour": "#432b14"
+            },
+            "extras": {
+              "chimneys": [
+                {
+                  "x": 8,
+                  "z": 3,
+                  "above": 2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s3-village-shop",
+      "description": "A brick village shop on two floors, its gable to the street, a wide shop window and a double door.",
+      "edits": 9,
+      "fields": [
+        "footprint.width",
+        "footprint.depth",
+        "roof.ridge",
+        "walls.colour",
+        "roof.material.colour",
+        "doors.width",
+        "doors.place",
+        "windows",
+        "windows.floors"
+      ],
+      "blocks": 590,
+      "plan": {
+        "version": 1,
+        "name": "House",
+        "masses": [
+          {
+            "footprint": {
+              "shape": "rectangle",
+              "width": 8,
+              "depth": 10
+            },
+            "floors": 2,
+            "floorHeight": 4,
+            "walls": {
+              "colour": "#966153"
+            },
+            "roof": {
+              "shape": "gable",
+              "pitch": 40,
+              "overhang": 1,
+              "material": {
+                "colour": "#3a3d42"
+              },
+              "ridge": "front_to_back"
+            },
+            "windows": [
+              {
+                "count": 2,
+                "floors": "upper"
+              },
+              {
+                "sides": [
+                  "front"
+                ],
+                "floors": "ground",
+                "count": 1,
+                "width": 3
+              }
+            ],
+            "doors": [
+              {
+                "side": "front",
+                "width": 2,
+                "place": "left"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s4-narrow-townhouse",
+      "description": "A narrow grey stone townhouse of four floors, two windows a floor front and back, a slate roof.",
+      "edits": 6,
+      "fields": [
+        "footprint.width",
+        "footprint.depth",
+        "floors",
+        "walls.colour",
+        "windows.sides",
+        "roof.material.colour"
+      ],
+      "blocks": 670,
+      "plan": {
+        "version": 1,
+        "name": "House",
+        "masses": [
+          {
+            "footprint": {
+              "shape": "rectangle",
+              "width": 5,
+              "depth": 9
+            },
+            "floors": 4,
+            "floorHeight": 4,
+            "walls": {
+              "colour": "#7e7e7e"
+            },
+            "roof": {
+              "shape": "gable",
+              "pitch": 40,
+              "overhang": 1,
+              "material": {
+                "colour": "#3a3d42"
+              }
+            },
+            "windows": [
+              {
+                "count": 2,
+                "sides": [
+                  "front",
+                  "back"
+                ]
+              }
+            ],
+            "doors": [
+              {
+                "side": "front"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "s5-garden-shed",
+      "description": "A small green garden shed with a sloping roof and one window.",
+      "edits": 8,
+      "fields": [
+        "footprint.width",
+        "footprint.depth",
+        "floors",
+        "floorHeight",
+        "roof.shape",
+        "walls.colour",
+        "windows.count",
+        "windows.sides"
+      ],
+      "blocks": 120,
+      "plan": {
+        "version": 1,
+        "name": "House",
+        "masses": [
+          {
+            "footprint": {
+              "shape": "rectangle",
+              "width": 4,
+              "depth": 3
+            },
+            "floors": 1,
+            "floorHeight": 3,
+            "walls": {
+              "colour": "#4f6b4a"
+            },
+            "roof": {
+              "shape": "shed",
+              "pitch": 40,
+              "overhang": 1,
+              "material": {
+                "colour": "#735531"
+              }
+            },
+            "windows": [
+              {
+                "count": 1,
+                "sides": [
+                  "left"
+                ]
+              }
+            ],
+            "doors": [
+              {
+                "side": "front"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "fieldsChangedIn": {
+    "walls.colour": 5,
+    "footprint.depth": 4,
+    "footprint.width": 4,
+    "roof.material.colour": 4,
+    "floors": 3,
+    "windows.count": 3,
+    "extras": 2,
+    "roof.pitch": 2,
+    "roof.shape": 2,
+    "windows.sides": 2,
+    "band": 1,
+    "cornerPosts": 1,
+    "doors.place": 1,
+    "doors.width": 1,
+    "floorHeight": 1,
+    "roof.ridge": 1,
+    "windows": 1,
+    "windows.floors": 1
+  }
+}

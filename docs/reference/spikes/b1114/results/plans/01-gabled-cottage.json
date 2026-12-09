@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "name": "Gabled cottage",
+  "masses": [
+    {
+      "footprint": {
+        "shape": "rectangle",
+        "width": 9,
+        "depth": 6
+      },
+      "floors": 1,
+      "floorHeight": 4,
+      "walls": {
+        "colour": "#e8e4da"
+      },
+      "roof": {
+        "shape": "gable",
+        "pitch": 50,
+        "overhang": 1,
+        "material": {
+          "colour": "#3a3d42"
+        }
+      },
+      "windows": [
+        {
+          "sides": [
+            "front",
+            "back"
+          ],
+          "count": 2
+        },
+        {
+          "sides": [
+            "left",
+            "right"
+          ],
+          "count": 1
+        }
+      ],
+      "doors": [
+        {
+          "side": "front"
+        }
+      ],
+      "extras": {
+        "chimneys": [
+          {
+            "x": 0,
+            "z": 3,
+            "above": 2
+          }
+        ]
+      }
+    }
+  ]
+}
