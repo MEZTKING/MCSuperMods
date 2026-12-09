@@ -25,7 +25,7 @@ import {
   STEPS,
   signalLiteral,
   VALUES,
-} from '../src/index';
+} from '../src/node';
 import { SAMPLES } from './samples';
 import { applyPatches, book, PROJECT } from './support';
 
@@ -256,7 +256,10 @@ describe('the function bridge (ADR 0115 D5)', () => {
       (e) => e.id === 'demo:rules',
     );
     if (expanded === undefined) throw new Error('no book');
-    const files = lowerRuleBook(expanded, target);
+    // The overlay's Paper-only files are apart, under `msm/demo/paper/rules/` (overlay.test.ts).
+    const files = lowerRuleBook(expanded, target).filter(
+      (file) => !file.path.startsWith('msm/demo/paper/'),
+    );
     const byPath = new Map(files.map((file) => [file.path, file]));
     expect([...byPath.keys()].sort()).toEqual([
       'data/demo/function/msm_rules/signal/area/arena/entered.mcfunction',
@@ -319,18 +322,29 @@ describe('the function bridge (ADR 0115 D5)', () => {
     const ids = rulesGeneratedIds(expanded.data);
     expect(ids).toEqual({
       function: [
+        // The overlay's run functions (ADR 0144 A2), then the bridge's.
+        'demo:msm_rules/run/rules/area/arena/entered/a',
+        'demo:msm_rules/run/rules/area/arena/entered/b',
+        'demo:msm_rules/run/rules/one_block/magic_block/broken/2/c',
         'demo:msm_rules/signal/area/arena/entered',
         'demo:msm_rules/signal/one_block/magic_block/broken/2',
       ],
       command: ['msm_signal_demo'],
+      objective: [],
+      bossbar: [],
     });
-    // Every function the bridge lowers is named, and nothing else.
+    // Every function the book lowers is named, and nothing else.
     const lowered = lowerRuleBook(expanded, target)
-      .map((file) => /^data\/([^/]+)\/function\/(.+)\.mcfunction$/.exec(file.path))
+      .map((file) => /(?:^|\/)data\/([^/]+)\/function\/(.+)\.mcfunction$/.exec(file.path))
       .flatMap((match) => (match === null ? [] : [`${match[1]}:${match[2]}`]))
       .sort();
     expect(lowered).toEqual(ids.function);
-    expect(rulesGeneratedIds(rules.data)).toEqual({ function: [], command: [] });
+    expect(rulesGeneratedIds(rules.data)).toEqual({
+      function: [],
+      command: [],
+      objective: [],
+      bossbar: [],
+    });
   });
 
   it('makes nothing without a script runtime or a signal rule', () => {

@@ -102,7 +102,7 @@ import type {
   TargetFacts,
 } from '@msm/plugin-api';
 import { particleSpritePath, potionNeedsJarProblem } from '@msm/plugin-blocks-items';
-import { RULES_KIND } from '@msm/plugin-rules';
+import { loadRulesCompiler, RULES_KIND } from '@msm/plugin-rules';
 import { MSM_RUNTIME_TYPINGS } from '@msm/plugin-scripting';
 import { loadWorldDesignLowering } from '@msm/plugin-worldgen';
 import { type SchemaNode, type VanillaMcdocSymbols, validateJson } from '@msm/schemas';
@@ -2020,6 +2020,7 @@ export class ProjectSession {
     initial.execute(bundleCommand(prepared, 'New project'));
     const state = initial.state;
     const saved = await saveProject(this.#fs, this.#withPluginsInUse(state), this.registry);
+    await loadRulesCompiler();
     this.#adopt(path, state, [], saved.manifest);
     await this.#fillKindDefaults(this.#currentTarget());
     await this.#emptyTrash();
@@ -2158,6 +2159,7 @@ export class ProjectSession {
   async #loadOpened(path: string): Promise<OpenOutcome> {
     try {
       const { project, problems, manifest } = await loadProject(this.#fs, this.registry);
+      await loadRulesCompiler();
       this.#adopt(path, project, problems, manifest);
       await this.#fillKindDefaults(this.#currentTarget());
       await this.#emptyTrash();
@@ -3335,6 +3337,7 @@ export class ProjectSession {
   async loadSnapshot(label: string): Promise<OpenOutcome> {
     try {
       const { project, problems, manifest } = await loadProject(this.#fs, this.registry);
+      await loadRulesCompiler();
       this.#adopt(label, project, problems, manifest);
       await this.#fillKindDefaults(this.#currentTarget());
       return { ok: true };
@@ -4733,6 +4736,11 @@ export class ProjectSession {
     ];
   }
 
+  /**
+   * Takes a loaded project as the session's. Synchronous: every caller awaits
+   * `loadRulesCompiler()` first, so the Rules sections' synchronous expansion
+   * (`subjectRules`) has the compiler from the first render on (ADR 0144 A10).
+   */
   #adopt(
     root: string,
     project: Project,

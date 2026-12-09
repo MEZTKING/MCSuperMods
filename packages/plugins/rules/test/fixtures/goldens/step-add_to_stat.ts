@@ -27,8 +27,9 @@ msm.actions.define("demo:rules/rules/wand/item_used", (e) => {
   const world = e.world;
   const here = e.block !== undefined ? e.block.pos.offset(0.5, 0.5, 0.5) : e.pos;
   const player: Player | undefined = e.player;
-  // When a player uses Wand, add 1 to Spells cast for the player.
+  // When a player uses Wand, add 1 to Jump for the player and add 1 to Spells cast for the player.
   rule("sample", () => { // rule:sample
+    players([player]).forEach((target) => target.addStat("minecraft:jump", 1)); // rule:sample
     players([player]).forEach((target) => target.addStat("demo:spells_cast", 1)); // rule:sample
   }); // rule:sample
 });

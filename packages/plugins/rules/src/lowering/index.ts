@@ -14,12 +14,24 @@
  * The one book the expander picks also lowers the function bridge of ADR 0115 D5 (the signal
  * command and the functions and function tags the games kinds' functions run), from
  * {@link RULES_SIGNAL_FIELD} on its copy (`signal.ts`).
+ *
+ * Every book with an enabled rule also lowers what the hosts without the mod read (ADR 0144 A2,
+ * A3), from {@link RULES_OVERLAY_FIELD} on its copy (`overlay.ts`): the sidecar, the run
+ * functions and the Paper script, all Paper-only files that no Fabric output carries.
  */
 import type { Element, Json, OutputFile, TargetFacts } from '@msm/plugin-api';
+import { generatedOverlay, lowerOverlay } from './overlay';
 import { lowerSignals } from './signal';
 
 export {
   FUNCTION_TAG_SCHEMA,
+  type GeneratedOverlay,
+  generatedOverlay,
+  lowerOverlay,
+  RULES_OVERLAY_FIELD,
+  rulesOverlayFolder,
+} from './overlay';
+export {
   generatedSignals,
   lowerSignals,
   RULES_SIGNAL_FIELD,
@@ -52,6 +64,16 @@ const PATH_PATTERN = /^[a-z0-9_.-]+(\/[a-z0-9_.-]+)*$/;
  * @throws {@link RulesLoweringError} If `bookId` is not a safe resource location.
  */
 export function ruleScriptPath(bookId: string): string {
+  const { namespace, path } = bookParts(bookId);
+  return `msm/${namespace}/script/rules/${path}.ts`;
+}
+
+/**
+ * A book id's namespace and path, checked as safe parts of a file path.
+ *
+ * @throws {@link RulesLoweringError} If `bookId` is not a safe resource location.
+ */
+function bookParts(bookId: string): { namespace: string; path: string } {
   const colon = bookId.indexOf(':');
   const namespace = colon < 0 ? '' : bookId.slice(0, colon);
   const path = colon < 0 ? '' : bookId.slice(colon + 1);
@@ -64,7 +86,7 @@ export function ruleScriptPath(bookId: string): string {
       `Invalid rule book id ${JSON.stringify(bookId)}: expected <namespace>:<path> in lower case.`,
     );
   }
-  return `msm/${namespace}/script/rules/${path}.ts`;
+  return { namespace, path };
 }
 
 /** The generated script lines on an expanded book's copy, or undefined. */
@@ -77,15 +99,20 @@ export function generatedScript(data: Json): string[] | undefined {
 
 /**
  * Lowers a rule book: its generated script as one TypeScript file, or nothing when the book
- * needs no script (empty, plain rules only) or was not expanded; and the function bridge when
- * the expander put it on this book.
+ * needs no script (empty, plain rules only) or was not expanded; the function bridge when the
+ * expander put it on this book; and the Paper-only files of its overlay, script or no script.
  *
  * @param element - The (expanded) rule book.
  * @param target - The target supplying the function and tag folders of the bridge.
  */
 export function lowerRuleBook(element: Element, target: TargetFacts): OutputFile[] {
   const lines = generatedScript(element.data);
-  if (lines === undefined) return [];
+  let overlay: OutputFile[] = [];
+  if (generatedOverlay(element.data) !== undefined) {
+    const { namespace, path } = bookParts(element.id);
+    overlay = lowerOverlay(element.data, namespace, path, target);
+  }
+  if (lines === undefined) return overlay;
   return [
     {
       path: ruleScriptPath(element.id),
@@ -94,5 +121,6 @@ export function lowerRuleBook(element: Element, target: TargetFacts): OutputFile
       language: RULES_SCRIPT_LANGUAGE,
     },
     ...lowerSignals(element.data, target),
+    ...overlay,
   ];
 }

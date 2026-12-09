@@ -15,6 +15,13 @@
  *   whole hook is made of the function table's steps, conditions and values (D2's four
  *   conditions) takes the `function` route; every other rule keeps today's route (on Paper the
  *   script is run by the plugin's script host, D3; in a vanilla export it does not play).
+ *   D2's condition 4 counts only the hook's rules that run on a Paper server (A1): a rule left
+ *   out there is in no script and no function, so it does not hold the others on the script.
+ *   The function hooks are the same on Paper and in a vanilla export (one sidecar, A3).
+ *
+ * `runs` says whether the rule plays on the host asked for: always with the Fabric mod; on a
+ * Paper server unless a part of it needs the mod (`needs`); in a vanilla export only on the
+ * function route.
  *
  * A rule whose trigger is unknown is left out (the compiler reports it). Other errors are left
  * to the compiler: a rule that it refuses still gets a route here, and its error stops the
@@ -52,6 +59,7 @@ import {
   valueById,
   whoById,
 } from './catalogue';
+import { hasFunctionForms } from './compile/games';
 import { namesFromElements } from './compile/index';
 import { plainActions } from './compile/plain';
 import { ruleSentence } from './sentence';
@@ -78,7 +86,15 @@ export interface RuleRoute {
   readonly paper: boolean;
   /** Present only when `paper` is false: the first part that cannot run, in plain words. */
   readonly needs?: string;
+  /**
+   * Whether it plays on the host asked for (ADR 0144 A1): with the Fabric mod always; on a Paper
+   * server when `paper`; in a vanilla export only when its route is `function`.
+   */
+  readonly runs: boolean;
 }
+
+/** Why a rule that runs on a Paper server does not play in a vanilla export, in plain words. */
+export const DATAPACK_NEEDS = "This rule needs MSM's Fabric mod or a Paper server.";
 
 /** Every enabled rule's route, in book order and then rule order. */
 export interface RuleRoutes {
@@ -114,6 +130,12 @@ const KIND_NEEDS: Readonly<Record<string, string>> = {
   [VEHICLE_KIND]: "A rule about your own vehicles needs MSM's Fabric mod.",
 };
 
+/** The kinds of project things only MSM's Fabric mod carries that a rule may name in a slot. */
+const STAT_KIND = 'msm:stat';
+const GAME_RULE_KIND = 'msm:game_rule';
+/** What a rule that changes or reads a project statistic needs (ADR 0144 A4, PR7). */
+const STAT_NEEDS = "A rule about your own statistics needs MSM's Fabric mod.";
+
 const STEP_ORDER = new Map(STEPS.map((entry, index) => [entry.id, index]));
 const CONDITION_ORDER = new Map(CONDITIONS.map((entry, index) => [entry.id, index]));
 const VALUE_ORDER = new Map(VALUES.map((entry, index) => [entry.id, index]));
@@ -125,8 +147,12 @@ class RuleParts {
   readonly values = new Set<string>();
   /** Cleared by the first part, shape or reading that needs the script. */
   functionRoute = true;
+  /** What a step or condition needs by its shape, not its catalogue entry, by entry id. */
+  readonly shapeNeeds = new Map<string, string>();
+  private readonly kindOf: (id: string) => string | undefined;
 
-  constructor(rule: JsonObject) {
+  constructor(rule: JsonObject, kindOf: (id: string) => string | undefined) {
+    this.kindOf = kindOf;
     this.conditionsOf(asObject(rule.only_if));
     this.stepsOf(rule, 'do');
   }
@@ -144,7 +170,11 @@ class RuleParts {
       return;
     }
     if (!entry.functionRoute) this.functionRoute = false;
-    this.slots(entry.slots, step, entry.defaultWho);
+    // A command's own words are written as they are: a reading in them needs the script.
+    if (id === 'run_command' && asArray(step.command).some((piece) => typeof piece !== 'string')) {
+      this.functionRoute = false;
+    }
+    this.slots(id, entry.slots, step, entry.defaultWho);
     if (id === 'if') {
       this.conditionsOf(step);
       this.stepsOf(step, 'else');
@@ -162,11 +192,12 @@ class RuleParts {
         continue;
       }
       if (!entry.functionRoute) this.functionRoute = false;
-      this.slots(entry.slots, condition, undefined);
+      this.slots(id, entry.slots, condition, undefined);
     }
   }
 
   private slots(
+    id: string,
     slots: readonly SlotSpec[],
     object: JsonObject,
     defaultWho: string | undefined,
@@ -190,6 +221,18 @@ class RuleParts {
           break;
         case 'counter':
           this.functionRoute = false;
+          break;
+        case 'stat':
+          // A project statistic has no statistic on a Paper server (ADR 0144 A4, PR7).
+          if (typeof value === 'string' && this.kindOf(value) === STAT_KIND) {
+            this.shapeNeeds.set(id, STAT_NEEDS);
+          }
+          break;
+        case 'game_rule':
+          // A project game rule is the mod's: no data pack command knows it.
+          if (typeof value === 'string' && this.kindOf(value) === GAME_RULE_KIND) {
+            this.functionRoute = false;
+          }
           break;
         case 'place':
           if (value !== undefined || slot.name !== 'center') this.place(value ?? 'here');
@@ -258,7 +301,7 @@ function paperNeeds(
     [...ids]
       .filter((id) => order.has(id))
       .sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0))
-      .map((id) => needsOf(byId(id)?.paper))
+      .map((id) => needsOf(byId(id)?.paper) ?? parts.shapeNeeds.get(id))
       .find((needs) => needs !== undefined);
   return (
     first(parts.steps, STEP_ORDER, stepById) ??
@@ -276,21 +319,25 @@ interface ReadRule {
   readonly subject: Element | undefined;
   readonly subjectId: string | undefined;
   readonly parts: RuleParts;
+  /** What it needs to run on a Paper server, before its route is known. */
+  readonly needs: string | undefined;
 }
 
 /**
  * The route, Paper support and reason of every enabled rule of `books` on `host`. Books are taken
- * in the order given, as `compileRuleBooks` takes them. `target` is the target compiled for: the
- * route does not depend on it today (ADR 0144 D1), but the function route's command forms will.
+ * in the order given, as `compileRuleBooks` takes them. `target` is the target compiled for: a
+ * target without the function route's command forms (`TargetFacts.commands.forms`) keeps every
+ * rule on today's routes.
  */
 export function ruleRoutes(
   books: readonly Element[],
   elements: readonly Element[],
-  _target: TargetFacts,
+  target: TargetFacts,
   host: RuleHost,
 ): RuleRoutes {
   const names = namesFromElements(elements);
   const byId = new Map(elements.map((element) => [element.id as string, element]));
+  const kindOf = (id: string): string | undefined => byId.get(id)?.kind;
   const read: ReadRule[] = [];
   for (const book of books) {
     for (const { rule, index } of bookRules(asObject(book.data) ?? {})) {
@@ -299,25 +346,30 @@ export function ruleRoutes(
       const trigger = triggerById(str(when, 'trigger') ?? '');
       if (trigger === undefined) continue;
       const subjectId = str(when, 'subject');
+      const subject = subjectId === undefined ? undefined : byId.get(subjectId);
+      const parts = new RuleParts(rule, kindOf);
       read.push({
         book,
         index,
         rule,
         trigger,
-        subject: subjectId === undefined ? undefined : byId.get(subjectId),
+        subject,
         subjectId,
-        parts: new RuleParts(rule),
+        parts,
+        needs: paperNeeds(trigger, subject, parts),
       });
     }
   }
 
   // A games hook (subject, trigger and one block phase) takes the function route only when every
-  // enabled rule on it, in every book, fits (ADR 0144 D2, condition 4); never on Fabric.
+  // enabled rule on it that runs on a Paper server, in every book, fits (ADR 0144 D2, condition
+  // 4, as A1 counts it); never on Fabric, and never on a target without the forms.
+  const forms = hasFunctionForms(target);
   const hookKey = (entry: ReadRule): string =>
     `${entry.trigger.id}|${entry.subjectId ?? ''}|${num(asObject(asObject(entry.rule.when)?.options), 'phase') ?? ''}`;
   const hookFits = new Map<string, boolean>();
   for (const entry of read) {
-    if (entry.trigger.signal === undefined) continue;
+    if (entry.trigger.signal === undefined || entry.needs !== undefined) continue;
     const key = hookKey(entry);
     hookFits.set(key, (hookFits.get(key) ?? true) && entry.parts.functionRoute);
   }
@@ -337,7 +389,12 @@ export function ruleRoutes(
   const routeOf = (entry: ReadRule): RuleRouteName => {
     const { trigger } = entry;
     if (trigger.signal !== undefined) {
-      return host !== 'fabric' && hookFits.get(hookKey(entry)) === true ? 'function' : 'script';
+      return host !== 'fabric' &&
+        forms &&
+        entry.needs === undefined &&
+        hookFits.get(hookKey(entry)) === true
+        ? 'function'
+        : 'script';
     }
     if (trigger.definition === undefined) return 'script';
     const isPlain = partPlain.get(partKey(entry)) === true;
@@ -354,7 +411,7 @@ export function ruleRoutes(
   const byBook = new Map<ResourceLocation, RuleRoute[]>();
   for (const entry of read) {
     const route = routeOf(entry);
-    let needs = paperNeeds(entry.trigger, entry.subject, entry.parts);
+    let needs = entry.needs;
     // A project command's event runs on Paper with the actions of ADR 0144 D5 only.
     if (needs === undefined && route === 'event') {
       const actions = plainActions(entry.rule, entry.trigger) ?? [];
@@ -373,6 +430,8 @@ export function ruleRoutes(
       route,
       paper: needs === undefined,
       ...(needs === undefined ? {} : { needs }),
+      runs:
+        host === 'fabric' || (needs === undefined && (host === 'paper' || route === 'function')),
     };
     rules.push(row);
     let list = byBook.get(entry.book.id);

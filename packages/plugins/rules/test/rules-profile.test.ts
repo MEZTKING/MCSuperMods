@@ -183,9 +183,6 @@ const SAY: JsonObject = { step: 'show_message', text: ['Hi'] };
 /** A step every trigger has the place for, with no one to act on. */
 const WEATHER: JsonObject = { seconds: 30, step: 'set_weather', weather: 'clear' };
 
-/** The conditions about one someone, which the check refuses only "every player" for. */
-const ONE_SOMEONE = new Set(['mob_is', 'is_riding']);
-
 /** Every rule the profile is made from, before the Paper filter. */
 function generatedRules(): JsonObject[] {
   const rules: JsonObject[] = [];
@@ -226,9 +223,6 @@ function generatedRules(): JsonObject[] {
     if (base === undefined) continue;
     const contexts = condition.triggers === undefined ? CONTEXTS : condition.triggers.map(whenOf);
     for (const shape of shapes(base, condition.slots)) {
-      // The check lets "every player nearby" through on these two, and the script then names an
-      // actor the trigger lacks: a compiler gap for the compiler's brief, not a shape to record.
-      if (ONE_SOMEONE.has(condition.id) && isObject(shape.who)) continue;
       for (const not of [false, true]) {
         const part = not ? { ...shape, not: true } : shape;
         for (const when of contexts) add(when, [WEATHER], { conditions: [part], match: 'all' });

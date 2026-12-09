@@ -157,6 +157,13 @@ export function commandForm(target: TargetFacts, name: RulesFormName): string | 
 }
 
 /**
+ * Whether the target has the forms the function route writes (ADR 0144 A4): the newest of them
+ * stands for all (plugin API 1.43.0 added it last, on every target that has the others).
+ */
+export const hasFunctionForms = (target: TargetFacts): boolean =>
+  commandForm(target, 'unless_predicate_run') !== undefined;
+
+/**
  * The forms each new catalogue entry writes (ADR 0115 D1 to D3), by entry id: what the rules
  * tests fill and check with the offline checker on both targets.
  */

@@ -52,6 +52,7 @@ import {
 } from '../catalogue';
 import { ruleSentence, whenSentence } from '../sentence';
 import { type CheckContext, checkRule, Reporter } from './check';
+import { handMadeEvents, ruleEventId, ruleHandlerId } from './events';
 import { commandForm, type Signal, signalCommandId, signalTagId, signalWord } from './games';
 import { plainActions } from './plain';
 import { type GamesContext, ScriptBuilder, type ScriptRule } from './script';
@@ -63,6 +64,7 @@ import {
 } from './types';
 
 export { READABLE_ARGUMENT_TYPES } from './check';
+export * from './events';
 export * from './games';
 export { plainAction, plainActions } from './plain';
 export { literal, type TimerFacts } from './script';
@@ -133,16 +135,7 @@ function commandArguments(command: Element): ReadonlyMap<string, string> {
   return args;
 }
 
-const pathOf = (id: string): string => id.slice(id.indexOf(':') + 1);
 const namespaceOf = (id: string): string => id.slice(0, id.indexOf(':'));
-
-/** The generated event id of a subject and trigger (ADR 0082 D3). */
-export const ruleEventId = (subjectId: string, trigger: string): ResourceLocation =>
-  `${subjectId}_rules_${trigger}` as ResourceLocation;
-
-/** The `run_script` handler id of a subject and trigger in a book (ADR 0082 D3). */
-export const ruleHandlerId = (bookId: string, subjectId: string, trigger: string): string =>
-  `${namespaceOf(bookId)}:rules/${pathOf(bookId)}/${pathOf(subjectId)}/${trigger}`;
 
 /** Whether a step list holds a `light_portal` step anywhere. */
 const hasLightPortal = (owner: JsonObject): boolean =>
@@ -151,32 +144,6 @@ const hasLightPortal = (owner: JsonObject): boolean =>
       ({ step }) => str(step, 'step') === 'light_portal' || hasLightPortal(step),
     ),
   );
-
-/**
- * The distinct hand-made events already on the trigger: none or one, except for a list trigger
- * (a vehicle's `weapons`), whose entries may each name their own.
- */
-export function handMadeEvents(data: JsonObject, trigger: TriggerEntry): string[] {
-  const definition = trigger.definition;
-  if (definition === undefined) return [];
-  const one = (value: string | undefined): string[] => (value === undefined ? [] : [value]);
-  if (definition.list !== undefined) {
-    const ids = asArray(data[definition.list]).map((entry) =>
-      str(asObject(entry), definition.field ?? ''),
-    );
-    return [...new Set(ids.filter((id): id is string => id !== undefined))];
-  }
-  if (definition.component === undefined) {
-    if (definition.fieldIsObject === true)
-      return one(str(asObject(data[definition.field ?? '']), 'event'));
-    return one(str(data, definition.field ?? ''));
-  }
-  const component = asObject(asObject(data.components)?.[definition.component]);
-  if (definition.field === undefined) return one(str(component, 'event'));
-  if (definition.fieldIsObject === true)
-    return one(str(asObject(component?.[definition.field]), 'event'));
-  return one(str(component, definition.field));
-}
 
 /** Converts a rule's trigger options to component fields (R16: the subject's own values win). */
 export function optionFields(trigger: TriggerEntry, options: JsonObject | undefined): JsonObject {
@@ -252,40 +219,12 @@ interface SharedGroup {
   readonly parts: { readonly pass: BookPass; readonly rules: Compiled[] }[];
 }
 
-/**
- * Compiles every rule book of a project together (ADR 0082 D3). Books are taken in the order
- * given. When several books have rules on the same subject and trigger, they share the one
- * generated event `<subject id>_rules_<trigger>`: a hand-made event first, then each book's
- * part in book order (its plain actions, or a `run_script` to that book's own handler); the
- * trigger options come from the first book's first rule (R16). So no element path is patched
- * twice, however many books there are.
- */
-export function compileRuleBooks(
-  books: readonly Element[],
-  elements: readonly Element[],
+/** What the compiler knows of the games around the books (ADR 0115), from the project. */
+export function gamesContext(
+  byId: ReadonlyMap<string, Element>,
   target: TargetFacts,
-): CompiledRuleBooks {
-  const names = namesFromElements(elements);
-  const byId = new Map(elements.map((element) => [element.id as string, element]));
-  const argumentsOf = (subject: Element | undefined): ReadonlyMap<string, string> | undefined =>
-    subject?.kind === COMMAND_KIND ? commandArguments(subject) : undefined;
-  const gameRuleKind = (id: string): string | undefined => {
-    const element = byId.get(id);
-    return element?.kind === GAME_RULE_KIND ? str(asObject(element.data), 'kind') : undefined;
-  };
-  // A game with the `hearts` mechanic (B725): "Set most hearts" changes its hearts score.
-  const gameHasHearts = (id: string): boolean => {
-    const element = byId.get(id);
-    return (
-      element?.kind === GAME_KIND &&
-      asArray(asObject(element.data)?.mechanics).some(
-        (mechanic) => asObject(mechanic)?.type === 'hearts',
-      )
-    );
-  };
-  const shared = new Map<string, SharedGroup>();
-  const passes: BookPass[] = [];
-  const games: GamesContext = {
+): GamesContext {
+  return {
     form: (name) => commandForm(target, name),
     timer: (id) => {
       const element = byId.get(id);
@@ -297,11 +236,52 @@ export function compileRuleBooks(
       const element = byId.get(id);
       return element?.kind === AREA_KIND && asObject(element.data)?.reset !== undefined;
     },
-    gameHasHearts,
+    // A game with the `hearts` mechanic (B725): "Set most hearts" changes its hearts score.
+    gameHasHearts: (id) => {
+      const element = byId.get(id);
+      return (
+        element?.kind === GAME_KIND &&
+        asArray(asObject(element.data)?.mechanics).some(
+          (mechanic) => asObject(mechanic)?.type === 'hearts',
+        )
+      );
+    },
   };
+}
+
+/**
+ * Compiles every rule book of a project together (ADR 0082 D3). Books are taken in the order
+ * given. When several books have rules on the same subject and trigger, they share the one
+ * generated event `<subject id>_rules_<trigger>`: a hand-made event first, then each book's
+ * part in book order (its plain actions, or a `run_script` to that book's own handler); the
+ * trigger options come from the first book's first rule (R16). So no element path is patched
+ * twice, however many books there are.
+ *
+ * `keep` writes the scripts of another host than Fabric (ADR 0144 A2: the Paper script): the
+ * routes, events and handler names stay as without it, but a rule it refuses (by book id and
+ * rule index: one left out on that host, or run from a data pack function) is in no script, and
+ * the result's `scripts` are what the caller reads. Without `keep` nothing changes.
+ */
+export function compileRuleBooks(
+  books: readonly Element[],
+  elements: readonly Element[],
+  target: TargetFacts,
+  keep?: (book: ResourceLocation, index: number) => boolean,
+): CompiledRuleBooks {
+  const names = namesFromElements(elements);
+  const byId = new Map(elements.map((element) => [element.id as string, element]));
+  const argumentsOf = (subject: Element | undefined): ReadonlyMap<string, string> | undefined =>
+    subject?.kind === COMMAND_KIND ? commandArguments(subject) : undefined;
+  const gameRuleKind = (id: string): string | undefined => {
+    const element = byId.get(id);
+    return element?.kind === GAME_RULE_KIND ? str(asObject(element.data), 'kind') : undefined;
+  };
+  const shared = new Map<string, SharedGroup>();
+  const passes: BookPass[] = [];
+  const games = gamesContext(byId, target);
   const context: Omit<CheckContext, 'commandArguments'> = {
     gameRuleKind,
-    gameHasHearts,
+    gameHasHearts: games.gameHasHearts,
     elementKind: (id) => byId.get(id)?.kind,
     hasForm: (name) => commandForm(target, name) !== undefined,
   };
@@ -406,11 +386,17 @@ export function compileRuleBooks(
       }
       const handler = ruleHandlerId(part.pass.book.id, subject.id, trigger.id);
       actions.push({ type: 'run_script', handler });
+      const kept =
+        keep === undefined
+          ? part.rules
+          : part.rules.filter((compiled) => keep(part.pass.book.id, compiled.index));
+      // A command's event still names its handler when every rule of it is left out.
+      if (kept.length === 0 && subject.kind !== COMMAND_KIND) continue;
       part.pass.builder.addDefinitionHandler(
         handler,
         trigger,
         `${names(subject.id) ?? subject.id}: ${trigger.label.toLowerCase()}.`,
-        part.rules.map(scriptRule),
+        kept.map(scriptRule),
         argumentsOf(subject),
       );
     }
@@ -441,13 +427,18 @@ export function compileRuleBooks(
       const first = group.rules[0];
       const options = asObject(asObject(first?.rule.when)?.options) ?? {};
       const signal = group.signal;
+      const kept =
+        keep === undefined
+          ? group.rules
+          : group.rules.filter((compiled) => keep(pass.book.id, compiled.index));
+      if (kept.length === 0) continue;
       if (signal !== undefined) listened.set(signalTagId(signal), signal);
       pass.builder.addEventHandler(
         group.trigger,
         group.subject,
         options,
         `${whenSentence(asObject(first?.rule.when), names)}.`,
-        group.rules.map(scriptRule),
+        kept.map(scriptRule),
         argumentsOf(byId.get(group.subject ?? '')),
         signal === undefined
           ? undefined
@@ -455,7 +446,7 @@ export function compileRuleBooks(
       );
     }
     const script = pass.builder.lines();
-    if (script !== null && target.fabric === undefined) {
+    if (script !== null && target.fabric === undefined && keep === undefined) {
       pass.reporter.error(
         CODES.noScripts,
         '/rules',

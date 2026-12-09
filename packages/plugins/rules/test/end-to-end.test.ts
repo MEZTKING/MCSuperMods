@@ -21,7 +21,7 @@ import {
   registerPlugin,
 } from '../../../core/src/index';
 import blocksItems from '../../blocks-items/src/index';
-import rules, { compileRuleBook, expandRules, ruleEventId } from '../src/index';
+import rules, { compileRuleBook, expandRules, ruleEventId } from '../src/node';
 import { applyPatches, book, element, indexesFor } from './support';
 
 const BLOCK = element('msm:block', 'demo:ruby_block', {

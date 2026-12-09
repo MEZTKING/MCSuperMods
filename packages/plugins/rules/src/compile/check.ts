@@ -303,6 +303,16 @@ class RuleChecker {
         );
         return;
       }
+      // Several players ("every player nearby") are no one someone either: the script would
+      // name an actor the trigger may lack (ADR 0144 A4).
+      if (whoById(str(asObject(who), 'who') ?? '')?.many === true) {
+        this.reporter.error(
+          CODES.needsOneActor,
+          pointer(path, 'who'),
+          `"${entry.label}" asks about one someone: pick the player, the mob or the other one, not several players.`,
+        );
+        return;
+      }
     }
     if (id === 'mob_variant') this.variant(condition.variant, pointer(path, 'variant'));
     this.slots(entry.slots, condition, path, scope, defaultWho);

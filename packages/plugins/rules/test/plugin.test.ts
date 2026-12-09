@@ -21,7 +21,7 @@ describe('@msm/plugin-rules', () => {
       schema: 'msm:rules',
       folder: 'rules',
       defaultData: { counters: [], format: 1, rules: [] },
-      hiddenPaths: ['/generated_script', '/generated_signal'],
+      hiddenPaths: ['/generated_script', '/generated_signal', '/generated_overlay'],
     });
     expect(rulesKind.registry).toBeUndefined();
     expect(rulesKind.previewKind).toBeUndefined();
@@ -67,6 +67,7 @@ describe('@msm/plugin-rules', () => {
     expect(RULES_PROBLEM_CODES).toContain('rules.no-such-phase');
     expect(RULES_PROBLEM_CODES).toContain('rules.unknown-variant');
     expect(RULES_PROBLEM_CODES).toContain('rules.no-display-model');
-    expect(RULES_PROBLEM_CODES).toHaveLength(29);
+    expect(RULES_PROBLEM_CODES).toContain('rules.needs-one-actor');
+    expect(RULES_PROBLEM_CODES).toHaveLength(30);
   });
 });

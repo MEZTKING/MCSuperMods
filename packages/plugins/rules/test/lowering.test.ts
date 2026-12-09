@@ -14,7 +14,7 @@ import {
   RulesLoweringError,
   ruleScriptPath,
   rulesKind,
-} from '../src/index';
+} from '../src/node';
 import { applyPatches, book, element, golden, PROJECT } from './support';
 
 const RULES: Json[] = [
@@ -72,8 +72,11 @@ describe('rule book lowering', () => {
     describe(target.id, () => {
       it('lowers the generated script of an expanded book', async () => {
         const files = await rulesKind.lower(expanded(book(RULES, COUNTERS), target), target);
+        // The script, then the Paper-only sidecar and Paper script (ADR 0144 A2, A3).
         expect(files.map((f) => [f.path, f.layer, f.language, f.schema])).toEqual([
           ['msm/demo/script/rules/rules.ts', 'msm', 'typescript', undefined],
+          ['msm/demo/paper/rules/rules.json', 'msm', undefined, undefined],
+          ['msm/demo/paper/rules/script/rules.ts', 'msm', undefined, undefined],
         ]);
         const [file] = files;
         if (file === undefined) return;
@@ -88,8 +91,11 @@ describe('rule book lowering', () => {
       });
 
       it('lowers a plain, an empty and an unexpanded book to nothing', async () => {
+        // A plain book has no script: only its sidecar, a Paper-only file.
         const plain = book([RULES[0] as Json]);
-        expect(await rulesKind.lower(expanded(plain, target), target)).toEqual([]);
+        expect(
+          (await rulesKind.lower(expanded(plain, target), target)).map((file) => file.path),
+        ).toEqual(['msm/demo/paper/rules/rules.json']);
         expect(await rulesKind.lower(expanded(book([]), target), target)).toEqual([]);
         expect(await rulesKind.lower(book(RULES, COUNTERS), target)).toEqual([]);
         const odd = element('msm:rules', 'demo:rules', {

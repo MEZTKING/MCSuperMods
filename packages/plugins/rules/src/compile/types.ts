@@ -69,6 +69,11 @@ export const RULES_COMPILE_CODES = Object.freeze({
   needsComponent: 'rules.needs-component',
   /** A step, condition, value or place names someone the trigger does not have. */
   noSuchActor: 'rules.no-such-actor',
+  /**
+   * A condition about one someone ("The mob is", "Is riding") asked of several ("every player
+   * nearby"): the trigger has no one actor for it to mean (ADR 0144 A4).
+   */
+  needsOneActor: 'rules.needs-one-actor',
   /** "Here" (or every player nearby) on a trigger that happens nowhere (the world triggers). */
   noSuchPlace: 'rules.no-such-place',
   /** "Stop the normal action" on a trigger that cannot be stopped. */

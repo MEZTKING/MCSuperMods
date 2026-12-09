@@ -32,15 +32,13 @@ import {
   signalTagId,
   signalWord,
 } from '../compile/games';
+import { FUNCTION_TAG_SCHEMA, generatedOverlay } from './overlay';
 
 /**
  * The field of an expanded rule book's copy that holds the function bridge: written by the
  * expander only on one book, never saved, hidden in the editor.
  */
 export const RULES_SIGNAL_FIELD = 'generated_signal';
-
-/** The schema of function tag files, shared with the games kinds' empty tags. */
-export const FUNCTION_TAG_SCHEMA = 'tag:function';
 
 const SIGNAL_NAMES: ReadonlySet<string> = new Set<SignalName>([
   'enter',
@@ -77,15 +75,28 @@ export function generatedSignals(data: Json): { namespace: string; signals: Sign
  * What the bridge on an expanded book's copy adds to the project (B557 follow-up): the functions
  * it lowers (`function`, for the registry view, as the games kinds' hook tags name them) and the
  * signal command's literal (`command`, for the mcfunction checker, which knows only vanilla's
- * commands). Read from the expander's own output, so the host keeps no list of its own; empty
- * lists for a book without the bridge. Sorted, without duplicates.
+ * commands). With them, what the book's overlay for the hosts without the mod adds (ADR 0144
+ * A2): its run and load functions (`function`), and the objective and boss bars those functions
+ * name (`objective`, `bossbar`, plain checker categories). Read from the expander's own output,
+ * so the host keeps no list of its own; empty lists for a book without them. Sorted, without
+ * duplicates.
  */
-export function rulesGeneratedIds(data: Json): { function: string[]; command: string[] } {
+export function rulesGeneratedIds(data: Json): {
+  function: string[];
+  command: string[];
+  objective: string[];
+  bossbar: string[];
+} {
   const bridge = generatedSignals(data);
-  if (bridge === undefined || bridge.signals.length === 0) return { function: [], command: [] };
+  const overlay = generatedOverlay(data);
+  const signals = bridge === undefined ? [] : bridge.signals;
   return {
-    function: [...new Set(bridge.signals.map(signalFunctionId))].sort(),
-    command: [signalLiteral(bridge.namespace)],
+    function: [
+      ...new Set([...signals.map(signalFunctionId), ...(overlay?.functions.keys() ?? [])]),
+    ].sort(),
+    command: bridge === undefined || signals.length === 0 ? [] : [signalLiteral(bridge.namespace)],
+    objective: [...new Set(overlay?.objective ?? [])].sort(),
+    bossbar: [...new Set(overlay?.bossbar ?? [])].sort(),
   };
 }
 

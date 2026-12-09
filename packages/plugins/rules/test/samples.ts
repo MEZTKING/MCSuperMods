@@ -208,7 +208,11 @@ const STEP_SAMPLES: Record<string, { trigger: string; steps: Json[]; subject?: s
   },
   add_to_stat: {
     trigger: 'item_used',
-    steps: [{ amount: 1, stat: 'demo:spells_cast', step: 'add_to_stat' }],
+    // A vanilla statistic first: a project one cannot run on a Paper server (ADR 0144 A4).
+    steps: [
+      { amount: 1, stat: 'minecraft:jump', step: 'add_to_stat' },
+      { amount: 1, stat: 'demo:spells_cast', step: 'add_to_stat' },
+    ],
   },
   set_weather: {
     trigger: 'item_used',

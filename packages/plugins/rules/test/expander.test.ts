@@ -6,7 +6,13 @@
 import type { Element, Json, JsonObject } from '@msm/plugin-api';
 import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
-import { compileRuleBook, expandRules, RULES_SCRIPT_FIELD, rulesExpander } from '../src/index';
+import {
+  compileRuleBook,
+  expandRules,
+  RULES_OVERLAY_FIELD,
+  RULES_SCRIPT_FIELD,
+  rulesExpander,
+} from '../src/node';
 import { applyPatches, blockingProblems, book, element, indexesFor, PROJECT } from './support';
 
 const [first] = builtInTargets;
@@ -47,14 +53,22 @@ describe('rules expander', () => {
     const rules = book([plainRule('a')]);
     const result = expand([...PROJECT, rules]);
     expect(result.problems).toEqual([]);
-    expect(result.patches).toEqual(compileRuleBook(rules, PROJECT, target).patches);
+    // The overlay for the hosts without the mod (ADR 0144 A2) is a patch of its own, the last.
+    expect(result.patches.filter((p) => p.path[0] !== RULES_OVERLAY_FIELD)).toEqual(
+      compileRuleBook(rules, PROJECT, target).patches,
+    );
+    expect(result.patches.at(-1)).toMatchObject({
+      elementId: 'demo:rules',
+      path: [RULES_OVERLAY_FIELD],
+      value: { functions: {}, sidecar: { format: 1, hooks: [], rules: [{ key: 'a' }] } },
+    });
   });
 
   it('writes the generated script into the book copy', () => {
     const rules = book([logicRule('a')]);
     const compiled = compileRuleBook(rules, PROJECT, target);
     const result = expand([...PROJECT, rules]);
-    expect(result.patches.at(-1)).toEqual({
+    expect(result.patches.find((p) => p.path[0] === RULES_SCRIPT_FIELD)).toEqual({
       elementId: 'demo:rules',
       path: [RULES_SCRIPT_FIELD],
       value: compiled.script,
@@ -69,7 +83,24 @@ describe('rules expander', () => {
       rules: [plainRule('a')],
     });
     const patch = expand([...PROJECT, rules]).patches.find((p) => p.elementId === 'demo:rules');
+    expect(patch?.path).toEqual([RULES_SCRIPT_FIELD]);
     expect(patch?.value).toBeNull();
+  });
+
+  it('clears a hand-written generated_overlay on a book with no enabled rule', () => {
+    const rules = element('msm:rules', 'demo:rules', {
+      format: 1,
+      generated_overlay: { functions: { 'demo:x': ['say hi'] } },
+      rules: [],
+    });
+    expect(expand([...PROJECT, rules]).patches).toEqual([
+      {
+        elementId: 'demo:rules',
+        path: [RULES_OVERLAY_FIELD],
+        value: null,
+        origin: { elementId: 'demo:rules', pointer: '' },
+      },
+    ]);
   });
 
   it('shares one event between books with the same subject and trigger', async () => {
@@ -112,7 +143,12 @@ describe('rules expander', () => {
     );
     const result = expand([...PROJECT, a, b]);
     const paths = result.patches.map((p) => `${p.elementId} ${p.path.join('/')}`);
-    expect(paths).toEqual(['demo:plain_block events', 'demo:plain_block components']);
+    expect(paths).toEqual([
+      'demo:plain_block events',
+      'demo:plain_block components',
+      'demo:a_rules generated_overlay',
+      'demo:b_rules generated_overlay',
+    ]);
     const expanded = applyPatches([...PROJECT, a, b], result.patches);
     expect(Object.keys(dataOf(expanded, 'demo:plain_block').events as JsonObject)).toEqual([
       'demo:plain_block_rules_block_used',

@@ -20,7 +20,7 @@ import {
   lowerRuleBook,
   RULES_SIGNAL_FIELD,
   ruleSentence,
-} from '../src/index';
+} from '../src/node';
 import { applyPatches, book, PROJECT } from './support';
 
 const [first] = builtInTargets;

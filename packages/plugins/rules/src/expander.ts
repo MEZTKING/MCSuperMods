@@ -1,73 +1,60 @@
 /**
- * The rules plugin's project expander (ADR 0082 D3, D9; plugin API 1.15.0): compiles every
- * `msm:rules` book of the project together and returns
+ * The door to the rules plugin's project expander (ADR 0082 D3, D9; plugin API 1.15.0). What the
+ * expander does is in `expand-now.ts`, with the compiler; this module is the small part every
+ * host loads with the plugin: the expander's id, the kinds it reads, and the way to the compiler.
  *
- * - the patches to the subjects' definitions (generated events and trigger components; books
- *   sharing a subject and trigger share one event, so no path is patched twice), and
- * - one patch per book that needs a script, writing its generated lines into the book's copy at
- *   `generated_script` for the kind's lowering to turn into `msm/<ns>/script/rules/<path>.ts`
- *   (a hand-written `generated_script` in a saved book is cleared the same way),
- *
- * - one patch on the first book (in id order) with a rule on an area, a timer or a one block,
- *   writing the function bridge at `generated_signal` (ADR 0115 D5): the namespace of the signal
- *   command and every signal a rule listens to, for the kind's lowering to turn into the
- *   command, the bridge's functions and its function tags (`lowering/signal.ts`),
- *
- * plus the compiler's problems (`RULES_COMPILE_CODES`), each on its book with a pointer to the
- * rule. Books are compiled in id order, so the result does not depend on the project's order.
+ * The compiler is not first-paint code (ADR 0144 A10): a bundled app loads it once, by
+ * {@link loadRulesCompiler}, awaited where a project opens. Until then the expander answers with
+ * a Promise (plugin API 1.15.0 allows it); from then on it answers at once, so the synchronous
+ * expansion (`expandProjectSync`) works. A project with no rule book never needs the compiler.
+ * An unbundled run (Node: the tests, the tools, a headless export) takes the package's `node`
+ * entry (`node.ts`), which evaluates `expand-now.ts`, and that hands the compiler over at once.
  */
-import type {
-  Element,
-  ElementPatch,
-  ExpansionInput,
-  ExpansionResult,
-  ProjectExpander,
-} from '@msm/plugin-api';
-import { asObject } from './book';
+import type { ExpansionInput, ExpansionResult, ProjectExpander } from '@msm/plugin-api';
 import { KIT_KIND, OBJECTIVE_KIND, TEAM_KIND, TRIGGERS } from './catalogue';
-import { compileRuleBooks } from './compile';
 import { RULES_KIND } from './kinds';
-import { RULES_SCRIPT_FIELD, RULES_SIGNAL_FIELD } from './lowering';
 
 /** The id of the rules expander. */
 export const RULES_EXPANDER_ID = 'msm.rules.expand';
 
-const byId = (a: Element, b: Element): number => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+type Expand = (input: ExpansionInput) => ExpansionResult;
 
-/** Expands a project's rule books (pure; the same input gives the same patches). */
-export function expandRules({ elements, target }: ExpansionInput): ExpansionResult {
-  const books = elements.filter((element) => element.kind === RULES_KIND).sort(byId);
-  if (books.length === 0) return { patches: [], problems: [] };
-  const compiled = compileRuleBooks(books, elements, target);
-  const patches: ElementPatch[] = [...compiled.patches];
-  for (const book of books) {
-    const script = compiled.scripts.get(book.id);
-    const saved = asObject(book.data)?.[RULES_SCRIPT_FIELD];
-    if (script !== undefined || saved !== undefined) {
-      patches.push({
-        elementId: book.id,
-        path: [RULES_SCRIPT_FIELD],
-        value: script === undefined ? null : [...script],
-        origin: { elementId: book.id, pointer: '' },
-      });
-    }
-    const signals = compiled.signals?.host === book.id ? compiled.signals : undefined;
-    const savedSignal = asObject(book.data)?.[RULES_SIGNAL_FIELD];
-    if (signals === undefined && savedSignal === undefined) continue;
-    patches.push({
-      elementId: book.id,
-      path: [RULES_SIGNAL_FIELD],
-      value:
-        signals === undefined
-          ? null
-          : {
-              namespace: signals.namespace,
-              signals: signals.signals.map((signal) => ({ ...signal })),
-            },
-      origin: { elementId: book.id, pointer: '' },
-    });
+let compiler: Expand | undefined;
+let loading: Promise<void> | undefined;
+
+/** Hands the door the compiler's expander (called by `expand-now.ts` when it is evaluated). */
+export function registerRulesCompiler(expand: Expand): void {
+  compiler = expand;
+}
+
+/** Whether the compiler is loaded, so the expander answers at once. */
+export const rulesCompilerLoaded = (): boolean => compiler !== undefined;
+
+/**
+ * Loads the compiler (once; later calls share the first). Await it before a synchronous
+ * expansion of a project that may hold rule books.
+ */
+export function loadRulesCompiler(): Promise<void> {
+  if (compiler !== undefined) return Promise.resolve();
+  loading ??= import('./expand-now').then(
+    (module) => {
+      compiler = module.expandRules;
+    },
+    (error: unknown) => {
+      loading = undefined;
+      throw error;
+    },
+  );
+  return loading;
+}
+
+/** The expander: at once when the compiler is loaded or there is no rule book, else after it. */
+function expand(input: ExpansionInput): ExpansionResult | Promise<ExpansionResult> {
+  if (compiler !== undefined) return compiler(input);
+  if (!input.elements.some((element) => element.kind === RULES_KIND)) {
+    return { patches: [], problems: [] };
   }
-  return { patches, problems: compiled.problems };
+  return loadRulesCompiler().then(() => (compiler as Expand)(input));
 }
 
 /**
@@ -90,5 +77,5 @@ export const RULES_EXPANDER_KINDS: readonly string[] = Object.freeze([
 export const rulesExpander: ProjectExpander = {
   id: RULES_EXPANDER_ID,
   kinds: RULES_EXPANDER_KINDS,
-  expand: expandRules,
+  expand,
 };

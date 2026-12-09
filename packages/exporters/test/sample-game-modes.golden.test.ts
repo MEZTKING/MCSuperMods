@@ -808,8 +808,12 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         SAMPLE_IDS.arenaRules,
         SAMPLE_IDS.luckyRules,
       ]);
+      // With them, the run functions of the overlay for the hosts without the mod (ADR 0144 A2).
       expect(bridgeOf(expanded)).toEqual({
         function: [
+          ns('msm_rules/run/arena_rules/area/arena/arena/entered/join_red'),
+          ns('msm_rules/run/arena_rules/one_block/one_block/magic_block/broken/2/phase_two'),
+          ns('msm_rules/run/arena_rules/timer/arena/round/ended/round_point'),
           ns('msm_rules/signal/area/arena/arena/entered'),
           ns('msm_rules/signal/one_block/one_block/magic_block/broken/2'),
           ns('msm_rules/signal/timer/arena/round/ended'),

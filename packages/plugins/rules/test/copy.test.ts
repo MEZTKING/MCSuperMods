@@ -22,7 +22,7 @@ import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import { ElementKindRegistry, lowerProjectAsync, registerPlugin } from '../../../core/src/index';
 import blocksItems from '../../blocks-items/src/index';
-import rules, { copyRuleBookAsScript, ruleEventId } from '../src/index';
+import rules, { copyRuleBookAsScript, ruleEventId } from '../src/node';
 import { book, element, PROJECT as SUPPORT_PROJECT } from './support';
 
 const BLOCK = element('msm:block', 'demo:ruby_block', {
@@ -220,8 +220,14 @@ describe('copyRuleBookAsScript', () => {
       expect(nowLines.join('\n')).toContain('msm.events.on("player.join"');
 
       // Every other file says the same, definitions by what their triggers run.
+      // The book's Paper-only files (ADR 0144 A2) go with the book; no mod output carries them.
       const rest = (files: Map<string, OutputFile>) =>
-        [...files.keys()].filter((path) => path !== rulesScript && path !== ownScript).sort();
+        [...files.keys()]
+          .filter(
+            (path) =>
+              path !== rulesScript && path !== ownScript && !path.startsWith('msm/demo/paper/'),
+          )
+          .sort();
       expect(rest(now)).toEqual(rest(was));
       for (const path of rest(was)) {
         const a = decode(was.get(path) as OutputFile);

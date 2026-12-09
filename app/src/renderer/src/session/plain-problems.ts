@@ -67,6 +67,10 @@ export const PLAIN_PROBLEMS: Readonly<Record<string, PlainProblemEntry>> = {
   'rules.no-such-actor': step(
     (t) => `A step in ${t} names someone who is not there when the rule happens.`,
   ),
+  'rules.needs-one-actor': step(
+    (t) =>
+      `A check in ${t} asks about one someone, but it is set to every player nearby. Pick the player, the mob or the other one.`,
+  ),
   'rules.no-such-place': step(
     (t) => `A step in ${t} says "here", but this rule does not happen in one place.`,
   ),
