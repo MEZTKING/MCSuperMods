@@ -177,8 +177,9 @@ describe('vanilla data files for the live views (ADR 0120 D11)', () => {
 });
 
 describe('LIVE_VIEW_DATA_FOLDERS', () => {
-  it('names the spike B600 jar folders, sorted, as plain folder keys', () => {
-    expect(LIVE_VIEW_DATA_FOLDERS).toHaveLength(25);
+  it('names the spike B600 jar folders and the recipes (B1165), sorted, as plain folder keys', () => {
+    expect(LIVE_VIEW_DATA_FOLDERS).toHaveLength(26);
+    expect(LIVE_VIEW_DATA_FOLDERS).toContain('recipe');
     expect([...LIVE_VIEW_DATA_FOLDERS]).toEqual([...LIVE_VIEW_DATA_FOLDERS].sort());
     for (const folder of LIVE_VIEW_DATA_FOLDERS) {
       expect(folder).toMatch(/^[a-z0-9_]+(?:\/[a-z0-9_]+)*$/);

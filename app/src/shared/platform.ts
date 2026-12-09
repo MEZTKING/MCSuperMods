@@ -628,8 +628,9 @@ export interface GuidePlatform {
  * The `data/minecraft/` folders of the client jar the live views read (ADR 0120 D11; the jar path
  * list of the spike B600, 2S4), kept in the local cache beside the target's world generation
  * folders: loot tables, advancements, predicates, enchantments and their providers, damage and
- * chat types, dialogs, trial spawners, block transformers, the two number provider folders, and
- * the tags of the registries the views name. Block tags and the worldgen folders come with the
+ * chat types, dialogs, trial spawners, block transformers, the two number provider folders, the
+ * recipes Try it's crafting tables and furnaces run (B1165, about 2,000 files), and the tags of
+ * the registries the views name. Block tags and the worldgen folders come with the
  * target's `worldgen.terrainPreview.dataFolders`, so they are not repeated here.
  *
  * Not a version fact: it names what the views read, by registry folder. A jar without one of
@@ -649,6 +650,7 @@ export const LIVE_VIEW_DATA_FOLDERS: readonly string[] = Object.freeze([
   'enchantment_provider',
   'loot_table',
   'predicate',
+  'recipe',
   'tags/banner_pattern',
   'tags/damage_type',
   'tags/dialog',

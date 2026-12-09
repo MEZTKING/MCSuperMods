@@ -1,10 +1,14 @@
 import { existsSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
-import { homedir } from 'node:os';
+import { copyFile, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createNodeInstallFileSystem } from '@msm/interop/node';
 import { builtInTargets } from '@msm/targets';
 import { unzipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
+import { createLocationResolver } from '../src/main/platform/locations';
+import { createMinecraftService } from '../src/main/platform/minecraft';
+import { createSettingsStore, resolveMsmHome } from '../src/main/platform/settings';
 import { LIVE_VIEW_DATA_FOLDERS } from '../src/shared/platform';
 
 /**
@@ -43,10 +47,47 @@ describe('the live views data folders in the client jar (ADR 0120 D11)', () => {
         expect(count, folder).toBeGreaterThan(0);
         total += count;
       }
-      // B600 counted 3,875 more files on 26.3; a new snapshot may add some.
-      expect(total).toBeGreaterThan(3000);
-      expect(total).toBeLessThan(6000);
+      // B600 counted 3,875 more files on 26.3 and B1157 2,042 recipes; a new snapshot may add some.
+      expect(total).toBeGreaterThan(5000);
+      expect(total).toBeLessThan(8000);
       expect(names.some((name) => name.startsWith('data/minecraft/item_modifier/'))).toBe(false);
     });
   }
+});
+
+describe("the jar's recipes through the asset cache (B1165, B1157 TQ18)", () => {
+  const jar = loomJar('26.3');
+  it.skipIf(jar === undefined)(
+    'extracts the recipe folder and reads 2,042 files on a 26.3 jar',
+    async () => {
+      const temp = await mkdtemp(join(tmpdir(), 'msm-recipes-'));
+      try {
+        const installEnv = { platform: 'linux', home: join(temp, 'home') };
+        const msmHome = resolveMsmHome({ MSM_HOME: join(temp, 'msm-home') }, installEnv.home);
+        const minecraftDir = join(temp, 'minecraft');
+        await mkdir(join(minecraftDir, 'versions', '26.3'), { recursive: true });
+        await copyFile(jar as string, join(minecraftDir, 'versions', '26.3', '26.3.jar'));
+        const settings = createSettingsStore({ msmHome, installEnv });
+        await settings.set({ minecraftDir });
+        const fs = createNodeInstallFileSystem();
+        const service = createMinecraftService({
+          msmHome,
+          fs,
+          locations: createLocationResolver({ fs, env: installEnv, settings }),
+          dataFoldersFor: () => null,
+          liveViewDataFoldersFor: () => ['recipe'],
+        });
+        expect((await service.extract('26.3')).dataFolders).toEqual(['recipe']);
+        const answer = await service.readDataFiles('26.3', ['recipe']);
+        expect(answer?.fileCount).toBe(2042);
+        expect(Object.keys(answer?.folders.recipe ?? {})).toHaveLength(2042);
+        expect(answer?.folders.recipe?.['minecraft:crafting_table']).toMatchObject({
+          type: 'minecraft:crafting_shaped',
+        });
+      } finally {
+        await rm(temp, { recursive: true, force: true });
+      }
+    },
+    120_000,
+  );
 });

@@ -5,12 +5,22 @@
  * frames of MSM's own labelled "Mock-up", above the player's own nine hotbar slots. No item
  * moves. Close, Esc or E closes it and fires the bag's `on_close`.
  *
+ * Given the simulation's `ScreenView` and `onClick` (B1165), the slots work as a chest's do
+ * (`WorkingSlots`), the bag's own hotbar slot locked, and the "Mock-up" label goes.
+ *
  * Part of the lazy Try it chunk.
  */
 
-import { bagScreenWords, bagSlots, type OpenBag } from '@msm/sim';
+import {
+  bagScreenWords,
+  bagSlots,
+  type OpenBag,
+  type ScreenClick,
+  type ScreenView,
+} from '@msm/sim';
 import { X } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
+import { WorkingSlots } from '../MockScreen';
 
 /** The line under the slots. */
 export const BAG_NOTE =
@@ -34,20 +44,30 @@ export interface BagScreenProps {
   /** The hotbar slot the bag is held in (locked while open, B450). */
   readonly heldSlot: number;
   onClose(): void;
+  /** The working bag's slots (B1165); without it (or `null`) the mock-up. */
+  readonly view?: ScreenView | null | undefined;
+  /** A click in the working bag; the caller acts it and draws again. */
+  readonly onClick?: ((click: ScreenClick) => void) | undefined;
+  readonly nameOf?: ((item: string) => string) | undefined;
+  readonly iconOf?: ((item: string) => ReactNode) | undefined;
 }
 
 /** The screen; see the module comment. */
-export function BagScreen({ bag, heldSlot, onClose }: BagScreenProps) {
+export function BagScreen({ bag, heldSlot, onClose, ...props }: BagScreenProps) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     ref.current?.focus({ preventScroll: true });
   }, []);
   const { spec } = bag;
+  const view = props.view ?? null;
+  const onClick = props.onClick;
+  const working = view !== null && onClick !== undefined;
   return (
     <div
       ref={ref}
       role="dialog"
-      aria-label={`${bag.displayName}: Mock-up`}
+      aria-label={working ? bag.displayName : `${bag.displayName}: Mock-up`}
+      data-working={working ? 'true' : undefined}
       data-testid="tryit-bag-screen"
       data-screen={spec.screen}
       data-slots={bagSlots(spec)}
@@ -64,7 +84,9 @@ export function BagScreen({ bag, heldSlot, onClose }: BagScreenProps) {
     >
       <div className="flex items-center gap-2">
         <strong data-testid="tryit-bag-title">{bag.displayName}</strong>
-        <span className="rounded border border-warning px-1 text-xs text-warning">Mock-up</span>
+        {!working && (
+          <span className="rounded border border-warning px-1 text-xs text-warning">Mock-up</span>
+        )}
         <span className="ml-auto" />
         <button
           type="button"
@@ -79,6 +101,27 @@ export function BagScreen({ bag, heldSlot, onClose }: BagScreenProps) {
       <p className="text-xs text-muted" data-testid="tryit-bag-words">
         Stands for the game's {bagScreenWords(spec)}.
       </p>
+      {working ? (
+        <WorkingSlots
+          view={view}
+          onClick={onClick}
+          columns={spec.columns}
+          nameOf={props.nameOf}
+          iconOf={props.iconOf}
+          lockedSlot={heldSlot}
+          testPrefix="tryit-bag"
+        />
+      ) : (
+        <BagMockUp spec={spec} heldSlot={heldSlot} />
+      )}
+    </div>
+  );
+}
+
+/** The mock-up's still slots, the hotbar and the note. */
+function BagMockUp({ spec, heldSlot }: { spec: OpenBag['spec']; heldSlot: number }) {
+  return (
+    <>
       <div
         className="grid w-fit gap-0.5 self-center"
         style={{ gridTemplateColumns: `repeat(${spec.columns}, max-content)` }}
@@ -101,6 +144,6 @@ export function BagScreen({ bag, heldSlot, onClose }: BagScreenProps) {
         ))}
       </div>
       <p className="text-xs text-muted">{BAG_NOTE}</p>
-    </div>
+    </>
   );
 }

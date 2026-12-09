@@ -8,6 +8,9 @@
  *   three. `none` is a holder without a screen, so it opens nothing.
  * - `msm:machine`: the furnace's three slots, input, fuel and output, in the screen of its
  *   `menu` (default `furnace`); `power` other than `fuel` leaves the fuel slot unused.
+ *
+ * Vanilla's own blocks open their screens too since B1165 ({@link vanillaScreenOf}): the
+ * screens that work (`screens/index.ts`) move their items, cook and craft.
  */
 
 import type { Json, JsonObject } from '@msm/plugin-api';
@@ -116,4 +119,47 @@ export function screensFromFiles(files: SimFiles): Map<string, ScreenSpec> {
     if (screen !== undefined) out.set(`${match[1]}:${match[2]}`, screen);
   }
   return out;
+}
+
+/** The screen a vanilla block opens: a container's, a furnace's, or the crafting table's grid. */
+export type VanillaScreen = ScreenSpec | { readonly kind: 'crafting' };
+
+const CHEST_SCREEN: ContainerScreen = {
+  kind: 'container',
+  layout: 'chest',
+  rows: 3,
+  columns: 9,
+  keepContents: false,
+};
+
+/**
+ * The screen vanilla block `block` opens when used in Try it (B1165), or `undefined` for one
+ * Try it does not open: a chest and a barrel (three rows of nine; a double chest is drawn as
+ * one), a shulker box of any colour, a hopper, a dispenser and a dropper, a furnace, smoker
+ * and blast furnace, and the crafting table. A trapped chest keeps its own screen (the redstone
+ * engine's); an ender chest, the brewing stand, stonecutter and smithing table are left out.
+ */
+export function vanillaScreenOf(block: string): VanillaScreen | undefined {
+  const name = block.startsWith('minecraft:') ? block.slice('minecraft:'.length) : undefined;
+  if (name === undefined) return undefined;
+  switch (name) {
+    case 'chest':
+    case 'barrel':
+      return CHEST_SCREEN;
+    case 'hopper':
+      return { kind: 'container', layout: 'hopper', rows: 1, columns: 5, keepContents: false };
+    case 'dispenser':
+    case 'dropper':
+      return { kind: 'container', layout: 'dispenser', rows: 3, columns: 3, keepContents: false };
+    case 'furnace':
+    case 'smoker':
+    case 'blast_furnace':
+      return { kind: 'machine', menu: name, power: 'fuel' };
+    case 'crafting_table':
+      return { kind: 'crafting' };
+    default:
+      return /^(?:[a-z_]+_)?shulker_box$/.test(name)
+        ? { ...CHEST_SCREEN, keepContents: true }
+        : undefined;
+  }
 }

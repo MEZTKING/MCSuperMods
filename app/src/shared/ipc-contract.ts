@@ -205,7 +205,7 @@ const vanillaWorldgenFiles = z
   .strict();
 /**
  * The most vanilla data files one live views answer may carry (all the cache's folders together
- * are about 5,500 on each target; ADR 0120 D11).
+ * are about 7,600 on each target with the recipes, B1165; ADR 0120 D11).
  */
 export const DATA_FILES_MAX = 20_000;
 /** A `data/minecraft/` folder key such as `loot_table` or `tags/item` (`isDataFolder` in interop). */

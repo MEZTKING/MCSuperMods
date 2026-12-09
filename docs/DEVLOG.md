@@ -19371,3 +19371,19 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 - `app/test/components/tryit/scaffold.test.tsx` line `expect(SoundsPanel(props)).toBeNull();` fails now that the panel is a real component (B1160's file; not edited here): remove that line.
 - The renderer share was 10 KB; this brief used 11.8 KB (1.8 KB over), within the batch's room.
 - B1177: command sentences and golden queries for "sounds" and "footsteps"; e2e on `tryit-sounds`. B1167: call `MobSounds.hurt`/`death` (via `TryItSounds.mobs`) or emit their sound effects. A target fact for the set types' events would replace `names.ts`.
+## 2026-12-09 — executor — b1165 screens that work
+
+**What**
+- `@msm/sim` `screens/`: `ScreenInventories` (B1160's seam) now works over the block entity data when its host gives a world: left, right and shift clicks as B1156's `menus.json` measured them (shift from a container into the hotbar from its last slot, from the hotbar into the first empty slot; a furnace's shift-click to the input or the fuel), a creative-like supply from the picker, `dataChanged` on every change so comparators follow, items given back on close. `recipes.ts` reads the project's and the jar's recipes (project first, A7; a field the matcher does not know makes the recipe said by name), `crafting.ts` matches shaped (anywhere, mirrored), shapeless, transmute, dye and imbue with tags and remainders, `crafting_special_*` and the decorated pot said by name; `cooking.ts` runs furnaces, smokers and blast furnaces (each at twice the speed and burn rate, as measured) and project machines (ADR 0075), with fuel from `PreviewFacts.fuel`; bags move items and keep them per bag, the bag's own hotbar slot locked. `blocks/screens.ts` gains `vanillaScreenOf` (the vanilla blocks that open a working screen).
+- `MockScreen.tsx` and `BagScreen.tsx` take an optional `view`, `onClick`, `nameOf` and `iconOf`: with them, working slots, the hotbar, the crafting result, the flame and arrow and the note, no "Mock-up" label (a project screen's drawing shows the moving items above them); without them, unchanged.
+- `recipe` joins `LIVE_VIEW_DATA_FOLDERS` (the cache re-extracts once per target); the `DATA_FILES_MAX` comment says about 7,600 files.
+- Tests: `test/screens/` (TQ6's grids on both targets with the jar, ruby bricks, `cook.json` tick for tick, `menus.json` clicks, a comparator through the real engine, bags, `vanillaScreenOf`), `working-screen.test.tsx`, the jar test reading 2,042 recipe files on 26.3 through `readDataFiles`.
+- First paint 5,621,938 bytes before and after; renderer +28,105 bytes (Try it's chunk +4,368, the sim chunk +23,404, a worker +365).
+
+**Decisions**
+- Nothing is hooked up yet: `local-source.ts`, `session-source.ts`, `TryItView.tsx` and `Blocks2Overlay.tsx` are not this brief's files, so Try it still shows the mock-ups. The wiring is written out for the orchestrator (the report's patch).
+- New utility classes were swapped for ones already in the stylesheet: Tailwind's one CSS file is in first paint, and the first build put it 334 bytes over.
+- Smoker and blast furnace speed lives in `cooking.ts` beside the measurement; it belongs in `packages/targets` as a fact (follow-up).
+
+**Next**
+- The wiring brief (local-source host, vanilla screens, bags' held slot, vanilla recipes in session-source, the props in TryItView and Blocks2Overlay, `item.crafted` and the machine triggers marked as fired, seams.test.ts).
