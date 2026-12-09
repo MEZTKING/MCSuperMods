@@ -1,0 +1,528 @@
+{
+  "bedrock": {
+    "back.biomes.overworld": {
+      "value": 1,
+      "of": "71073792 of 71073792"
+    },
+    "back.biomes.the_end": {
+      "value": 1,
+      "of": "3211264 of 3211264"
+    },
+    "back.biomes.the_nether": {
+      "value": 1,
+      "of": "3211264 of 3211264"
+    },
+    "back.blockEntities": {
+      "value": 0.989583,
+      "of": "95 of 96"
+    },
+    "back.blockEntityKinds": {
+      "value": 0.978723,
+      "of": "46 of 47 names"
+    },
+    "back.blockNames.overworld": {
+      "value": 0.975758,
+      "of": "161 of 165 names"
+    },
+    "back.blockNames.the_end": {
+      "value": 1,
+      "of": "8 of 8 names"
+    },
+    "back.blockNames.the_nether": {
+      "value": 1,
+      "of": "22 of 22 names"
+    },
+    "back.blockNamesDiffering.overworld": {
+      "value": 4
+    },
+    "back.blockNamesDiffering.the_end": {
+      "value": 0
+    },
+    "back.blockNamesDiffering.the_nether": {
+      "value": 0
+    },
+    "back.chunks": {
+      "value": 1,
+      "of": "821 of 821 finished chunks"
+    },
+    "back.comparatorSignal": {
+      "value": 15,
+      "of": "the source's comparator gave 15"
+    },
+    "back.entitiesCarriedExactly": {
+      "value": 1,
+      "of": "12 entities in the result"
+    },
+    "back.entityKindsInSource": {
+      "value": 154,
+      "of": "269 entities of 154 kinds in the source"
+    },
+    "back.mapPictures": {
+      "value": 1,
+      "of": "1 of 1 maps with the same colours"
+    },
+    "back.maps": {
+      "value": 1,
+      "of": "1 in the result, 1 in the source"
+    },
+    "back.playerInventory": {
+      "value": 1,
+      "of": "10 of 10 stacks (slot, id, count)"
+    },
+    "back.players": {
+      "value": 1,
+      "of": "1 in the result, 1 in the source"
+    },
+    "there.biomes.overworld": {
+      "value": 1,
+      "of": "71073792 of 71073792"
+    },
+    "there.biomes.the_end": {
+      "value": 1,
+      "of": "3211264 of 3211264"
+    },
+    "there.biomes.the_nether": {
+      "value": 1,
+      "of": "3211264 of 3211264"
+    },
+    "there.blockEntities": {
+      "value": 109,
+      "of": "109 in the result, 96 in the source"
+    },
+    "there.blockNames.overworld": {
+      "value": 0.890909,
+      "of": "147 of 165 names"
+    },
+    "there.blockNames.the_end": {
+      "value": 1,
+      "of": "8 of 8 names"
+    },
+    "there.blockNames.the_nether": {
+      "value": 1,
+      "of": "22 of 22 names"
+    },
+    "there.blockNamesDiffering.overworld": {
+      "value": 18
+    },
+    "there.blockNamesDiffering.the_end": {
+      "value": 0
+    },
+    "there.blockNamesDiffering.the_nether": {
+      "value": 0
+    },
+    "there.chunks": {
+      "value": 1,
+      "of": "821 of 821 finished chunks"
+    },
+    "there.entitiesCarriedExactly": {
+      "value": 1,
+      "of": "6 entities in the result"
+    },
+    "there.entityKindsInSource": {
+      "value": 154,
+      "of": "269 entities of 154 kinds in the source"
+    },
+    "there.mapPictures": {
+      "value": 1,
+      "of": "1 map keys"
+    },
+    "there.maps": {
+      "value": 1,
+      "of": "1 in the result, 1 in the source"
+    },
+    "there.playerStacks": {
+      "value": 10,
+      "of": "of 10 in the source"
+    },
+    "there.players": {
+      "value": 1,
+      "of": "1 in the result, 1 in the source"
+    },
+    "there.positionsSameBlock": {
+      "value": 0.999979,
+      "of": "71072312 of 71073792, Bedrock names read through the measured table"
+    },
+    "there.positionsSameName": {
+      "value": 0.999299,
+      "of": "71023960 of 71073792 Overworld positions"
+    },
+    "there.readerAgreesWithLibrary": {
+      "value": 1,
+      "of": "24675 records alike, the reader 24675, the library 24675"
+    },
+    "there.sourceCarriedEntities": {
+      "value": 12,
+      "of": "minecraft:glow_item_frame 1, minecraft:item_frame 5, minecraft:painting 6"
+    }
+  },
+  "every-state": {
+    "biomesSameAfterTheWayBack": {
+      "value": 62,
+      "of": "of 67 biomes"
+    },
+    "blocksWithEveryStateBack": {
+      "value": 1136,
+      "of": "of 1286 blocks"
+    },
+    "statesBackIdentical": {
+      "value": 0.7324,
+      "of": "26164 of 35723 states"
+    },
+    "statesToBedrock": {
+      "value": 35723,
+      "of": "30157 Bedrock states of 1291 blocks"
+    }
+  },
+  "exhibit-mc-26.3": {
+    "blockEntityExhibits": {
+      "value": 66
+    },
+    "commandsRefused": {
+      "value": 0
+    },
+    "comparatorSignal": {
+      "value": 15
+    },
+    "entityKindsSummoned": {
+      "value": 155,
+      "of": "0 not summoned"
+    },
+    "newerBlocksPlaced": {
+      "value": 0
+    },
+    "playerFile": {
+      "value": 1
+    }
+  },
+  "exhibit-mc-26.4": {
+    "blockEntityExhibits": {
+      "value": 66
+    },
+    "commandsRefused": {
+      "value": 0
+    },
+    "comparatorSignal": {
+      "value": 15
+    },
+    "entityKindsSummoned": {
+      "value": 157,
+      "of": "0 not summoned"
+    },
+    "newerBlocksPlaced": {
+      "value": 25
+    },
+    "playerFile": {
+      "value": 1
+    }
+  },
+  "foreign": {
+    "foreignNamesLeft": {
+      "value": 0,
+      "of": "none"
+    },
+    "projectBlockToItsLook": {
+      "value": 1,
+      "of": "4096 more minecraft:bricks for 4096 msm_parity_mod:ruby_bricks"
+    },
+    "runs": {
+      "value": 2
+    },
+    "unknownBlocksToStandIn": {
+      "value": 1,
+      "of": "1664 more minecraft:stone for 1664 blocks of a mod MSM does not know"
+    }
+  },
+  "from-bedrock": {
+    "blockEntities": {
+      "value": 0.989583,
+      "of": "95 of 96"
+    },
+    "blockEntityKinds": {
+      "value": 0.978723,
+      "of": "46 of 47 names"
+    },
+    "blockNames.overworld": {
+      "value": 0.975758,
+      "of": "161 of 165 names"
+    },
+    "blockNames.the_end": {
+      "value": 1,
+      "of": "8 of 8 names"
+    },
+    "blockNames.the_nether": {
+      "value": 1,
+      "of": "22 of 22 names"
+    },
+    "blockNamesDiffering.overworld": {
+      "value": 4
+    },
+    "blockNamesDiffering.the_end": {
+      "value": 0
+    },
+    "blockNamesDiffering.the_nether": {
+      "value": 0
+    },
+    "chunks": {
+      "value": 1,
+      "of": "821 of 821 finished chunks"
+    },
+    "comparatorSignal": {
+      "value": 15,
+      "of": "the source's comparator gave 15"
+    },
+    "entitiesCarriedExactly": {
+      "value": 1,
+      "of": "12 entities in the result"
+    },
+    "entityKindsInSource": {
+      "value": 154,
+      "of": "269 entities of 154 kinds in the source"
+    },
+    "mapPictures": {
+      "value": 1,
+      "of": "1 of 1 maps with the same colours"
+    },
+    "maps": {
+      "value": 1,
+      "of": "1 in the result, 1 in the source"
+    },
+    "playerInventory": {
+      "value": 1,
+      "of": "10 of 10 stacks (slot, id, count)"
+    },
+    "players": {
+      "value": 1,
+      "of": "1 in the result, 1 in the source"
+    }
+  },
+  "newer": {
+    "biomes.overworld": {
+      "value": 0.994242,
+      "of": "82979529 of 83460096"
+    },
+    "biomes.the_end": {
+      "value": 1,
+      "of": "5832704 of 5832704"
+    },
+    "biomes.the_nether": {
+      "value": 0.944858,
+      "of": "5511077 of 5832704"
+    },
+    "blockEntities": {
+      "value": 0.990291,
+      "of": "102 of 103"
+    },
+    "blockEntityKinds": {
+      "value": 0.978723,
+      "of": "46 of 47 names"
+    },
+    "blockNames.overworld": {
+      "value": 0.862245,
+      "of": "169 of 196 names"
+    },
+    "blockNames.the_end": {
+      "value": 1,
+      "of": "8 of 8 names"
+    },
+    "blockNames.the_nether": {
+      "value": 1,
+      "of": "22 of 22 names"
+    },
+    "blockNamesBesideStandIns": {
+      "value": 1,
+      "of": "182 of 182 names"
+    },
+    "blockNamesDiffering.overworld": {
+      "value": 27
+    },
+    "blockNamesDiffering.the_end": {
+      "value": 0
+    },
+    "blockNamesDiffering.the_nether": {
+      "value": 0
+    },
+    "chunks": {
+      "value": 1,
+      "of": "1027 of 1027 finished chunks"
+    },
+    "comparatorSignal": {
+      "value": 15,
+      "of": "the source's comparator gave 15"
+    },
+    "entitiesCarriedExactly": {
+      "value": 1,
+      "of": "12 entities in the result"
+    },
+    "entityKindsInSource": {
+      "value": 156,
+      "of": "375 entities of 156 kinds in the source"
+    },
+    "mapPictures": {
+      "value": 1,
+      "of": "1 of 1 maps with the same colours"
+    },
+    "maps": {
+      "value": 1,
+      "of": "1 in the result, 1 in the source"
+    },
+    "newerBlocksLeft": {
+      "value": 0,
+      "of": "none"
+    },
+    "playerInventory": {
+      "value": 1,
+      "of": "10 of 10 stacks (slot, id, count)"
+    },
+    "players": {
+      "value": 1,
+      "of": "1 in the result, 1 in the source"
+    },
+    "standInRows": {
+      "value": 25,
+      "of": "25 rows for 25 blocks placed"
+    }
+  },
+  "older": {
+    "back.biomes.overworld": {
+      "value": 1,
+      "of": "71073792 of 71073792"
+    },
+    "back.biomes.the_end": {
+      "value": 1,
+      "of": "3211264 of 3211264"
+    },
+    "back.biomes.the_nether": {
+      "value": 1,
+      "of": "3211264 of 3211264"
+    },
+    "back.blockEntities": {
+      "value": 0.989583,
+      "of": "95 of 96"
+    },
+    "back.blockEntityKinds": {
+      "value": 0.978723,
+      "of": "46 of 47 names"
+    },
+    "back.blockNames.overworld": {
+      "value": 1,
+      "of": "165 of 165 names"
+    },
+    "back.blockNames.the_end": {
+      "value": 1,
+      "of": "8 of 8 names"
+    },
+    "back.blockNames.the_nether": {
+      "value": 1,
+      "of": "22 of 22 names"
+    },
+    "back.blockNamesDiffering.overworld": {
+      "value": 0
+    },
+    "back.blockNamesDiffering.the_end": {
+      "value": 0
+    },
+    "back.blockNamesDiffering.the_nether": {
+      "value": 0
+    },
+    "back.chunks": {
+      "value": 1,
+      "of": "821 of 821 finished chunks"
+    },
+    "back.entitiesCarriedExactly": {
+      "value": 1,
+      "of": "12 entities in the result"
+    },
+    "back.entityKindsInSource": {
+      "value": 154,
+      "of": "269 entities of 154 kinds in the source"
+    },
+    "back.maps": {
+      "value": 1,
+      "of": "1 in the result, 1 in the source"
+    },
+    "back.players": {
+      "value": 1,
+      "of": "1 in the result, 1 in the source"
+    },
+    "forward.biomes.overworld": {
+      "value": 1,
+      "of": "71073792 of 71073792"
+    },
+    "forward.biomes.the_end": {
+      "value": 1,
+      "of": "3211264 of 3211264"
+    },
+    "forward.biomes.the_nether": {
+      "value": 1,
+      "of": "3211264 of 3211264"
+    },
+    "forward.blockEntities": {
+      "value": 1,
+      "of": "95 of 95"
+    },
+    "forward.blockEntityKinds": {
+      "value": 1,
+      "of": "46 of 46 names"
+    },
+    "forward.blockNames.overworld": {
+      "value": 1,
+      "of": "165 of 165 names"
+    },
+    "forward.blockNames.the_end": {
+      "value": 1,
+      "of": "8 of 8 names"
+    },
+    "forward.blockNames.the_nether": {
+      "value": 1,
+      "of": "22 of 22 names"
+    },
+    "forward.blockNamesDiffering.overworld": {
+      "value": 0
+    },
+    "forward.blockNamesDiffering.the_end": {
+      "value": 0
+    },
+    "forward.blockNamesDiffering.the_nether": {
+      "value": 0
+    },
+    "forward.chunks": {
+      "value": 1,
+      "of": "821 of 821 finished chunks"
+    },
+    "forward.comparatorSignal": {
+      "value": 15,
+      "of": "the source's comparator gave 15"
+    },
+    "forward.dataPackEnabled": {
+      "value": 1,
+      "of": "There are 2 data pack(s) enabled: [vanilla (built-in)], [file/msm_wcp (world)]"
+    },
+    "forward.dataPackFunctionRan": {
+      "value": 1
+    },
+    "forward.entitiesCarriedExactly": {
+      "value": 1,
+      "of": "12 entities in the result"
+    },
+    "forward.entityKindsInSource": {
+      "value": 3,
+      "of": "12 entities of 3 kinds in the source"
+    },
+    "forward.mapPictures": {
+      "value": 1,
+      "of": "1 of 1 maps with the same colours"
+    },
+    "forward.maps": {
+      "value": 1,
+      "of": "1 in the result, 1 in the source"
+    },
+    "forward.playerInventory": {
+      "value": 1,
+      "of": "10 of 10 stacks (slot, id, count)"
+    },
+    "forward.players": {
+      "value": 1,
+      "of": "1 in the result, 1 in the source"
+    }
+  }
+}

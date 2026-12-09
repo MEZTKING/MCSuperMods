@@ -1,0 +1,504 @@
+{
+  "bedrock": {
+    "back.biomes.overworld": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "back.biomes.the_end": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "back.biomes.the_nether": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "back.blockEntities": {
+      "value": 0.98
+    },
+    "back.blockEntityKinds": {
+      "value": 0.97
+    },
+    "back.blockNames.overworld": {
+      "value": 0.95
+    },
+    "back.blockNames.the_end": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "back.blockNames.the_nether": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "back.blockNamesDiffering.overworld": {
+      "rule": "at-most",
+      "value": 4
+    },
+    "back.blockNamesDiffering.the_end": {
+      "rule": "exactly",
+      "value": 0
+    },
+    "back.blockNamesDiffering.the_nether": {
+      "rule": "exactly",
+      "value": 0
+    },
+    "back.chunks": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "back.comparatorSignal": {
+      "rule": "exactly",
+      "value": 15
+    },
+    "back.entitiesCarriedExactly": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "back.mapPictures": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "back.maps": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "back.playerInventory": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "back.players": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "there.biomes.overworld": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "there.biomes.the_end": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "there.biomes.the_nether": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "there.blockNames.overworld": {
+      "value": 0.85
+    },
+    "there.blockNames.the_end": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "there.blockNames.the_nether": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "there.blockNamesDiffering.overworld": {
+      "rule": "at-most",
+      "value": 24
+    },
+    "there.blockNamesDiffering.the_end": {
+      "rule": "exactly",
+      "value": 0
+    },
+    "there.blockNamesDiffering.the_nether": {
+      "rule": "exactly",
+      "value": 0
+    },
+    "there.chunks": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "there.entitiesCarriedExactly": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "there.mapPictures": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "there.maps": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "there.playerStacks": {
+      "rule": "exactly",
+      "value": 10
+    },
+    "there.players": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "there.positionsSameBlock": {
+      "value": 0.9999
+    },
+    "there.positionsSameName": {
+      "value": 0.999
+    },
+    "there.readerAgreesWithLibrary": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "there.sourceCarriedEntities": {
+      "rule": "exactly",
+      "value": 12
+    }
+  },
+  "every-state": {
+    "biomesSameAfterTheWayBack": {
+      "value": 62
+    },
+    "blocksWithEveryStateBack": {
+      "value": 1136
+    },
+    "statesBackIdentical": {
+      "value": 0.73
+    }
+  },
+  "exhibit-mc-26.3": {
+    "blockEntityExhibits": {
+      "rule": "exactly",
+      "value": 66
+    },
+    "commandsRefused": {
+      "rule": "exactly",
+      "value": 0
+    },
+    "comparatorSignal": {
+      "rule": "exactly",
+      "value": 15
+    },
+    "entityKindsSummoned": {
+      "rule": "exactly",
+      "value": 155
+    },
+    "newerBlocksPlaced": {
+      "rule": "exactly",
+      "value": 0
+    },
+    "playerFile": {
+      "rule": "exactly",
+      "value": 1
+    }
+  },
+  "exhibit-mc-26.4": {
+    "blockEntityExhibits": {
+      "rule": "exactly",
+      "value": 66
+    },
+    "commandsRefused": {
+      "rule": "exactly",
+      "value": 0
+    },
+    "comparatorSignal": {
+      "rule": "exactly",
+      "value": 15
+    },
+    "entityKindsSummoned": {
+      "rule": "exactly",
+      "value": 157
+    },
+    "newerBlocksPlaced": {
+      "rule": "exactly",
+      "value": 25
+    },
+    "playerFile": {
+      "rule": "exactly",
+      "value": 1
+    }
+  },
+  "foreign": {
+    "foreignNamesLeft": {
+      "rule": "exactly",
+      "value": 0
+    },
+    "projectBlockToItsLook": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "runs": {
+      "rule": "exactly",
+      "value": 2
+    },
+    "unknownBlocksToStandIn": {
+      "rule": "exactly",
+      "value": 1
+    }
+  },
+  "from-bedrock": {
+    "blockEntities": {
+      "value": 0.98
+    },
+    "blockEntityKinds": {
+      "value": 0.97
+    },
+    "blockNames.overworld": {
+      "value": 0.95
+    },
+    "blockNames.the_end": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "blockNames.the_nether": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "blockNamesDiffering.overworld": {
+      "rule": "at-most",
+      "value": 4
+    },
+    "blockNamesDiffering.the_end": {
+      "rule": "exactly",
+      "value": 0
+    },
+    "blockNamesDiffering.the_nether": {
+      "rule": "exactly",
+      "value": 0
+    },
+    "chunks": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "comparatorSignal": {
+      "rule": "exactly",
+      "value": 15
+    },
+    "entitiesCarriedExactly": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "mapPictures": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "maps": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "playerInventory": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "players": {
+      "rule": "exactly",
+      "value": 1
+    }
+  },
+  "newer": {
+    "biomes.overworld": {
+      "value": 0.99
+    },
+    "biomes.the_end": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "biomes.the_nether": {
+      "value": 0.94
+    },
+    "blockEntities": {
+      "value": 0.98
+    },
+    "blockEntityKinds": {
+      "value": 0.97
+    },
+    "blockNames.the_end": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "blockNames.the_nether": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "blockNamesBesideStandIns": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "blockNamesDiffering.overworld": {
+      "rule": "at-most",
+      "value": 27
+    },
+    "blockNamesDiffering.the_end": {
+      "rule": "exactly",
+      "value": 0
+    },
+    "blockNamesDiffering.the_nether": {
+      "rule": "exactly",
+      "value": 0
+    },
+    "chunks": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "comparatorSignal": {
+      "rule": "exactly",
+      "value": 15
+    },
+    "entitiesCarriedExactly": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "mapPictures": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "maps": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "newerBlocksLeft": {
+      "rule": "exactly",
+      "value": 0
+    },
+    "playerInventory": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "players": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "standInRows": {
+      "rule": "exactly",
+      "value": 25
+    }
+  },
+  "older": {
+    "back.biomes.overworld": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "back.biomes.the_end": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "back.biomes.the_nether": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "back.blockEntities": {
+      "value": 0.98
+    },
+    "back.blockEntityKinds": {
+      "value": 0.97
+    },
+    "back.blockNames.overworld": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "back.blockNames.the_end": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "back.blockNames.the_nether": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "back.blockNamesDiffering.overworld": {
+      "rule": "exactly",
+      "value": 0
+    },
+    "back.blockNamesDiffering.the_end": {
+      "rule": "exactly",
+      "value": 0
+    },
+    "back.blockNamesDiffering.the_nether": {
+      "rule": "exactly",
+      "value": 0
+    },
+    "back.chunks": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "back.entitiesCarriedExactly": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "back.maps": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "back.players": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "forward.biomes.overworld": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "forward.biomes.the_end": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "forward.biomes.the_nether": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "forward.blockEntities": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "forward.blockEntityKinds": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "forward.blockNames.overworld": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "forward.blockNames.the_end": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "forward.blockNames.the_nether": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "forward.blockNamesDiffering.overworld": {
+      "rule": "exactly",
+      "value": 0
+    },
+    "forward.blockNamesDiffering.the_end": {
+      "rule": "exactly",
+      "value": 0
+    },
+    "forward.blockNamesDiffering.the_nether": {
+      "rule": "exactly",
+      "value": 0
+    },
+    "forward.chunks": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "forward.comparatorSignal": {
+      "rule": "exactly",
+      "value": 15
+    },
+    "forward.dataPackEnabled": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "forward.dataPackFunctionRan": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "forward.entitiesCarriedExactly": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "forward.mapPictures": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "forward.maps": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "forward.playerInventory": {
+      "rule": "exactly",
+      "value": 1
+    },
+    "forward.players": {
+      "rule": "exactly",
+      "value": 1
+    }
+  }
+}

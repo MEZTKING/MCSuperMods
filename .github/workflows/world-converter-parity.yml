@@ -1,0 +1,91 @@
+name: world-converter-parity
+
+# The world converter's parity check (ADR 0146 D9 as amended by A11, B1148; see
+# fixtures/world-converter-parity/README.md). Its own workflow, because a job in ci.yml cannot have
+# a path filter: it runs only when the converter's code, the targets' conversion facts, the
+# fixture, the check or this file change. Each target's own vanilla server builds the exhibit
+# world in the runner's temp folder (nothing is committed), the pinned converter (downloaded once
+# by the check, its SHA-256 checked, and cached) converts it on five routes through the app's own
+# pieces, the game's upgrade runs on the Fabric server, and the rates are held against
+# fixtures/world-converter-parity/floors.json: a drop fails the run. The converter runs on the
+# oldest Java it supports (17, which the runner has), the servers on 25. Like ci.yml it runs
+# sparingly (user, 2026-11-22): a newer push cancels an older run of the same branch, and a commit
+# whose message has [skip ci] is not built. Run it by hand (workflow_dispatch) before a release
+# that carries converter changes.
+on:
+  push:
+    paths:
+      - "packages/interop/src/convert/**"
+      - "packages/interop/src/bedrock/**"
+      - "packages/targets/*/src/conversion-facts/**"
+      - "app/src/main/convert-world/**"
+      - "fixtures/world-converter-parity/**"
+      - "tools/run-fabric-server/world-converter-parity*"
+      - "tools/measure-bedrock-blocks/**"
+      - ".github/workflows/world-converter-parity.yml"
+  pull_request:
+    paths:
+      - "packages/interop/src/convert/**"
+      - "packages/interop/src/bedrock/**"
+      - "packages/targets/*/src/conversion-facts/**"
+      - "app/src/main/convert-world/**"
+      - "fixtures/world-converter-parity/**"
+      - "tools/run-fabric-server/world-converter-parity*"
+      - "tools/measure-bedrock-blocks/**"
+      - ".github/workflows/world-converter-parity.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: world-converter-parity-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  world-converter-parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CI: true
+    steps:
+      - uses: actions/checkout@v7
+      # Both: 17 for the converter (JAVA_HOME_17_X64), 25 (the last, so JAVA_HOME) for the servers.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            25
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The vanilla server jars of both targets, the pinned converter (under chunker/<sha256>/),
+      # the Fabric server launcher of the upgrade step and the libraries it downloads. The key
+      # follows the targets' versions and the converter's pin.
+      - name: Cache the servers and the converter
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/msm-fabric-server
+          key: world-converter-parity-${{ hashFiles('packages/targets/*/src/target.ts', 'packages/targets/*/src/conversion-facts/shared.ts') }}
+      - name: The check's own tests
+        run: pnpm --filter @msm/tools exec vitest run run-fabric-server/world-converter-parity.test.ts
+      - name: World converter parity
+        run: |
+          converter=()
+          if [ -n "${JAVA_HOME_17_X64:-}" ]; then
+            converter=(--converter-java "$JAVA_HOME_17_X64/bin/java")
+          fi
+          node tools/run-fabric-server/world-converter-parity.ts \
+            --work "$RUNNER_TEMP/world-converter-parity" \
+            --cache ~/.cache/msm-fabric-server \
+            --results "$RUNNER_TEMP/world-converter-parity.json" \
+            "${converter[@]}"
+      # The rates, the times and the peak memory of every run on this machine, for the close.
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: world-converter-parity
+          path: ${{ runner.temp }}/world-converter-parity.json
+          if-no-files-found: ignore
+          retention-days: 14
