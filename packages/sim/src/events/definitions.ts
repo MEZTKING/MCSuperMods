@@ -80,8 +80,8 @@ export const TRIGGER_SPECS: readonly TriggerSpec[] = Object.freeze([
   }),
   spec('block', c('msm:container', 'on_open'), true, 'a player opens the container'),
   spec('block', c('msm:container', 'on_close'), true, 'a player closes the container'),
-  spec('block', c('msm:machine', 'on_start'), false, 'the machine starts a recipe'),
-  spec('block', c('msm:machine', 'on_finish'), false, 'the machine makes an output'),
+  spec('block', c('msm:machine', 'on_start'), true, 'the machine starts a recipe'),
+  spec('block', c('msm:machine', 'on_finish'), true, 'the machine makes an output'),
   spec('block', ['on_travel'], false, 'something travels through the portal'),
   spec('block', ['on_eat'], true, 'a player eats a slice of the cake'),
   // Items (ADR 0025, 0056, 0061).

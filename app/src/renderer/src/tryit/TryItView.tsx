@@ -746,6 +746,7 @@ export default function TryItView(props: TryItViewProps) {
         if (at === null && (held1?.kind === 'bag' || held1?.kind === 'item')) {
           // A bag opens from the hand, pointed at nothing too (B463); a bottle is drunk and a
           // glass bottle fills from a liquid in sight (B540).
+          area.source.setHeldSlot(selected);
           area.source.useItem(held1.id);
           rerender();
           return;
@@ -770,6 +771,7 @@ export default function TryItView(props: TryItViewProps) {
           });
           return;
         }
+        area.source.setHeldSlot(selected);
         area.act({
           type: 'use',
           pos: at.block.pos,
@@ -1066,6 +1068,13 @@ export default function TryItView(props: TryItViewProps) {
   applyRef.current = (choice, games) => applyGround(choice, undefined, games);
 
   const choose = async (thing: TryItThing): Promise<void> => {
+    // While a working screen is open the picker supplies a full stack to the cursor (B1165).
+    if (area !== null && area.source.screenItems.view() !== null) {
+      area.source.screenItems.supply(thing.id);
+      setPickerOpen(false);
+      rerender();
+      return;
+    }
     if (thing.kind === 'prop' || thing.kind === 'redstone') await loadVanillaStates([thing.id]);
     useTryItStore.getState().setSlot(selected, thing.id);
     setPickerOpen(false);
@@ -1450,6 +1459,12 @@ export default function TryItView(props: TryItViewProps) {
                 vanilla={vanilla}
                 readProjectAsset={props.readProjectAsset}
                 items={screenItemsOf(area?.source.world.blockEntity(screenOpen.pos))}
+                view={area?.source.screenItems.view() ?? null}
+                onClick={(click) => {
+                  area?.act({ type: 'screen', click });
+                  rerender();
+                }}
+                nameOf={(id) => area?.source.itemName(id) ?? id}
               />
             )}
             {area?.redstone.openChest != null && (

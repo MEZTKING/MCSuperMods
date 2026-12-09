@@ -82,6 +82,7 @@
 import type {
   Json,
   JsonObject,
+  PreviewFacts,
   RedstoneFacts,
   RedstonePhaseName,
   TargetFacts,
@@ -90,13 +91,8 @@ import { AdvancementCriteria } from './advancements/criteria.js';
 import { type BlockCatalogue, buildCatalogue, type CatalogueTarget } from './blocks/catalogue.js';
 import { useBlock, useVanillaPart } from './blocks/interact.js';
 import { breakBlock, placeBlock } from './blocks/placement.js';
-import { type ScreenSpec, screensFromFiles } from './blocks/screens.js';
-import {
-  fromPreviewFacts,
-  NO_STATE_FACTS,
-  type PreviewFactsShape,
-  type VanillaStateFacts,
-} from './blocks/state-facts.js';
+import { type ScreenSpec, screensFromFiles, vanillaScreenOf } from './blocks/screens.js';
+import { fromPreviewFacts, NO_STATE_FACTS, type VanillaStateFacts } from './blocks/state-facts.js';
 import { Types2Area } from './blocks/types2/area.js';
 import { EXPLODE_TOOL, EXPLOSION_RADIUS } from './blocks/types2/tools.js';
 import { Types3Area } from './blocks/types3/area.js';
@@ -140,7 +136,13 @@ import { Mobs2Area } from './entities/mobs2.js';
 import type { EntityHit } from './entities/spawn.js';
 import { pickEntityBox } from './entities/spawn.js';
 import { SimRandom } from './entities/wander.js';
-import { type Firing, type ItemStack, PLAYER, type SimInventory } from './events/actions.js';
+import {
+  type EventContext,
+  type Firing,
+  type ItemStack,
+  PLAYER,
+  type SimInventory,
+} from './events/actions.js';
 import { type RuleBookInfo, readEventDefinitions } from './events/definitions.js';
 import { SimTrace, type TraceEntry } from './events/trace.js';
 import { type ChanceMode, TriggerEngine } from './events/triggers.js';
@@ -190,7 +192,7 @@ import type {
   RedstoneProjectBlocks,
   RedstoneThingSummon,
 } from './redstone/types.js';
-import { ScreenInventories } from './screens/index.js';
+import { CRAFTING_TABLE, ScreenInventories } from './screens/index.js';
 import type { ScriptApiDescription } from './script/api.js';
 import {
   ScriptBridge as Bridge,
@@ -412,6 +414,19 @@ const PRACTICE_SCRIPT_ID = 900_000;
 
 const samePos = (a: BlockPos, b: BlockPos): boolean => a.x === b.x && a.y === b.y && a.z === b.z;
 
+/** A machine's `on_start` and `on_finish` (ADR 0075), fired by the working screens (B1165). */
+const MACHINE_START = 'block:msm:machine.on_start';
+const MACHINE_FINISH = 'block:msm:machine.on_finish';
+
+/** A machine's own event runs at the machine, with no player behind it. */
+const machineContext = (pos: BlockPos): EventContext => ({
+  source: 'block',
+  base: pos,
+  origin: { x: pos.x + 0.5, y: pos.y + 0.5, z: pos.z + 0.5 },
+  player: false,
+  block: pos,
+});
+
 /** The local simulation behind Try it; see the module comment. */
 export class LocalWorldSource implements WorldSource {
   /** The blocks of the area. */
@@ -558,6 +573,10 @@ export class LocalWorldSource implements WorldSource {
   readonly travel = new PortalTravel();
   /** The working screens of containers and machines (B1160's seam; B1165's). */
   readonly screenItems: ScreenInventories;
+  /** The bag whose working screen is open (B1165), by item id, or `null`. */
+  private bagShown: string | null = null;
+  /** The view's held hotbar slot (B1165), for a bag's locked slot. */
+  private heldSlotNow: number | undefined;
   private readonly travelListeners = new Set<(travel: TravelRequest) => void>();
   private treeGrower: TreeGrower | undefined;
 
@@ -603,7 +622,35 @@ export class LocalWorldSource implements WorldSource {
         stateFacts: () => this.stateFactsNow,
       },
     });
-    this.screenItems = new ScreenInventories({ log: this.log, now: () => this.ticks });
+    // The working screens' host (B1165): the area's blocks, the hotbar, the project's recipes and
+    // machines, vanilla's tags and fuel, comparators and the machines' own triggers.
+    this.screenItems = new ScreenInventories({
+      log: this.log,
+      now: () => this.ticks,
+      world: this.world,
+      inventory: () => this.triggers.inventory,
+      files: () => this.files,
+      target: () => this.target,
+      vanillaData: () => this.vanillaData,
+      stateFacts: () => this.stateFactsNow,
+      stackSize: (item) => this.triggers.stackSizeOf(item),
+      itemName: (item) => this.itemName(item),
+      dataChanged: (pos) => this.withRedstone((engine) => engine.dataChanged?.(pos)),
+      powered: (pos) =>
+        this.target.redstone !== undefined &&
+        this.withRedstone((engine) => engine.powered?.(pos) === true),
+      scriptEvent: (name, payload) => this.scriptEvent(name, payload),
+      machineEvent: (pos, block, event) => {
+        const name = this.blockCatalogue.blockFor(block)?.displayName ?? this.itemName(block);
+        this.triggers.fireTrigger(
+          'block',
+          block,
+          event === 'on_start' ? MACHINE_START : MACHINE_FINISH,
+          machineContext(pos),
+          event === 'on_start' ? `${name} started a recipe` : `${name} made an output`,
+        );
+      },
+    });
     this.timers = new BlockTimers(this.world, this.blockCatalogue);
     this.vehicles = new VehicleWorld(
       {
@@ -1668,7 +1715,7 @@ export class LocalWorldSource implements WorldSource {
    * app with `Target.loadPreviewFacts`), or forgets them with `undefined`. The catalogue keeps
    * them; what uses them comes with the briefs after B1160.
    */
-  setStateFacts(facts: PreviewFactsShape | VanillaStateFacts | undefined): void {
+  setStateFacts(facts: PreviewFacts | VanillaStateFacts | undefined): void {
     this.stateFactsNow =
       facts === undefined
         ? NO_STATE_FACTS
@@ -1709,6 +1756,13 @@ export class LocalWorldSource implements WorldSource {
     this.held.clear();
     this.travel.clear();
     this.screenItems.clear();
+    this.bagShown = null;
+  }
+
+  /** Closes the bag screen (its `on_close`) and gives back what its working screen held (B1165). */
+  closeBag(): void {
+    this.parity2.closeBag();
+    this.syncBagScreen();
   }
 
   /** Tells the view of a block's sound (B1160's seam; heard from B1164). */
@@ -1731,6 +1785,25 @@ export class LocalWorldSource implements WorldSource {
     this.actNow(action);
     // Mixing the action started (B540).
     this.fluids.settle();
+    this.syncBagScreen();
+  }
+
+  /**
+   * The hotbar slot the view holds now (B1165): a bag opened from it keeps that slot locked
+   * while its screen is open, as the game does (B450).
+   */
+  setHeldSlot(slot: number | undefined): void {
+    this.heldSlotNow = slot;
+  }
+
+  /** Opens or closes the bag's working screen as the bag screen opened or closed (B1165). */
+  private syncBagScreen(): void {
+    const bag = this.parity2.bag;
+    const now = bag === null ? null : bag.item;
+    if (now === this.bagShown) return;
+    if (this.bagShown !== null) this.screenItems.closed();
+    if (bag !== null) this.screenItems.openedBag(bag.item, bag.spec, this.heldSlotNow);
+    this.bagShown = now;
   }
 
   private actNow(action: PlayerAction): void {
@@ -1748,6 +1821,7 @@ export class LocalWorldSource implements WorldSource {
           toggleFly: action.toggleFly || this.input.toggleFly,
           yaw: action.yaw,
           pitch: action.pitch,
+          ...(action.sprint === undefined ? {} : { sprint: action.sprint }),
         };
         return;
       case 'place':
@@ -1917,6 +1991,7 @@ export class LocalWorldSource implements WorldSource {
     // B1160's seams, each a stub until its brief: held and worn items, screens, footsteps,
     // portal travel, and the light applied at the end of the tick (A3).
     this.held.tick({ now: this.ticks, main: this.heldNow });
+    this.syncBagScreen();
     this.screenItems.tick();
     const feet = this.player.position;
     const under = this.world.get({
@@ -1984,11 +2059,15 @@ export class LocalWorldSource implements WorldSource {
             return;
           }
           if (!this.parity2.useItem(item)) this.triggers.itemUsed(item);
+          this.syncBagScreen();
         }),
       );
       return true;
     }
-    if (this.parity2.useItem(item)) return true;
+    if (this.parity2.useItem(item)) {
+      this.syncBagScreen();
+      return true;
+    }
     if (this.useBatch2Item(item)) return true;
     return this.triggers.itemUsed(item).fired;
   }
@@ -2141,7 +2220,7 @@ export class LocalWorldSource implements WorldSource {
     }
     const open = this.screenNow;
     if (open !== null) {
-      const spec = this.screens.get(open.block);
+      const spec = this.screenSpecOf(open.block);
       if (spec === undefined || this.world.get(open.pos)?.name !== open.block)
         this.screenNow = null;
       else this.screenNow = { ...open, spec: { ...spec, ...rowsOf(open.spec) } };
@@ -2240,7 +2319,8 @@ export class LocalWorldSource implements WorldSource {
       // B744 (K27): a container's kept items, with a loot table rolled when first opened.
       const contents = this.openContainerData(action.pos, target);
       let taken = this.openScreen(action.pos, target);
-      if (!taken && contents !== undefined) {
+      // A vanilla container's items are said in words as before (B744), its screen open or not.
+      if (contents !== undefined && (!taken || !this.screens.has(target.name))) {
         this.log.info(contents);
         taken = true;
       }
@@ -2348,15 +2428,16 @@ export class LocalWorldSource implements WorldSource {
    * events fire); `false` for a block without one.
    */
   private openScreen(pos: BlockPos, state: BlockState): boolean {
-    const spec = this.screens.get(state.name);
+    const spec = this.screenSpecOf(state.name);
     if (spec === undefined) return false;
     if (this.screenNow !== null) this.closeScreen();
     this.parity2.closeBag();
+    this.syncBagScreen();
     this.parity2.closeSignEditor();
     // The game's client lets go of every held key when a screen opens (ADR 0088 D4).
     this.controls.keys.releaseAll();
     const block = this.blockCatalogue.blockFor(state.name);
-    const displayName = block?.displayName ?? state.name;
+    const displayName = block?.displayName ?? this.itemName(state.name);
     const origin: SimOrigin = block?.origin ?? { elementId: state.name };
     // A double chest's halves open as one screen of both (B519).
     const shown: ScreenSpec =
@@ -2364,13 +2445,36 @@ export class LocalWorldSource implements WorldSource {
         ? { ...spec, rows: this.parity3.screenRows(state, spec.rows) }
         : spec;
     this.screenNow = { pos, block: state.name, displayName, spec: shown, origin };
-    this.screenItems.opened({ pos, block: state.name });
+    this.screenItems.opened({
+      pos,
+      block: state.name,
+      ...(shown.kind === 'container' && state.name !== CRAFTING_TABLE
+        ? { size: shown.rows * shown.columns }
+        : {}),
+    });
     if (state.properties.open === 'false') {
       this.world.set(pos, { name: state.name, properties: { ...state.properties, open: 'true' } });
     }
     this.blockSound(this.world.get(pos), 'open', pos);
-    this.triggers.screenOpened({ id: state.name, displayName, origin });
+    // The mock-up's line, only where items do not move (B1165's screens say their own).
+    if (!this.screenItems.works)
+      this.triggers.screenOpened({ id: state.name, displayName, origin });
     return true;
+  }
+
+  /**
+   * The screen a block opens: a project block's own, else a vanilla block's working screen
+   * (B1165's `vanillaScreenOf`). The crafting table's grid is drawn from the screens' view, so
+   * its spec only names a three by three container (`OpenScreen.spec` stays a `ScreenSpec`).
+   */
+  private screenSpecOf(block: string): ScreenSpec | undefined {
+    const own = this.screens.get(block);
+    if (own !== undefined) return own;
+    const vanilla = vanillaScreenOf(block);
+    if (vanilla === undefined) return undefined;
+    return vanilla.kind === 'crafting'
+      ? { kind: 'container', layout: 'chest', rows: 3, columns: 3, keepContents: false }
+      : vanilla;
   }
 
   /**
@@ -2517,7 +2621,7 @@ export class LocalWorldSource implements WorldSource {
       this.place(pos, face, hit, block);
       return;
     }
-    const target = adjacentPos(pos, face);
+    const target = this.placingAt(pos, face);
     scripts.ask(
       'block.place',
       {
@@ -2534,6 +2638,19 @@ export class LocalWorldSource implements WorldSource {
         this.place(pos, face, hit, block);
       }),
     );
+  }
+
+  /**
+   * Where a block placed against `face` of `pos` goes: into the clicked block when the game
+   * replaces it (grass, one snow layer, a fern; B1161's placing), else beside it.
+   */
+  private placingAt(pos: BlockPos, face: Face): BlockPos {
+    const clicked = this.world.get(pos);
+    const intoClicked =
+      clicked !== null &&
+      !this.blockCatalogue.isLiquid(clicked) &&
+      this.blockCatalogue.replaceable(clicked, 'clicked');
+    return intoClicked ? pos : adjacentPos(pos, face);
   }
 
   /** Places a block as the player; returns where it went, or `null` when it was not placed. */

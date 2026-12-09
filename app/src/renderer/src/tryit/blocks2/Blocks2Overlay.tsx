@@ -82,8 +82,14 @@ export function Blocks2Overlay(props: Blocks2OverlayProps) {
         <BagScreen
           bag={bag}
           heldSlot={props.heldSlot}
+          view={area.source.screenItems.view()}
+          onClick={(click) => {
+            area.act({ type: 'screen', click });
+            props.onChanged();
+          }}
+          nameOf={(id) => area.source.itemName(id)}
           onClose={() => {
-            parity2.closeBag();
+            area.source.closeBag();
             done();
           }}
         />

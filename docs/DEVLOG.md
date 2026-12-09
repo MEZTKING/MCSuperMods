@@ -19464,3 +19464,24 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Next**
 - The main session: `useIgniter` in `local-source.ts` `useNow`; TryItView passing its `useGeneratedGround` result to `followTravel` (without it a travel needs generated land used once in the area).
 - `on_travel` events and the travel sound in Try it; portals linking across trips; more than one area kept.
+## 2026-12-09 — executor — b1165b wiring wave T2 into Try it
+
+**What**
+- `LocalWorldSource` gives B1165's `ScreenInventories` its host (the area's blocks, the hotbar, the project's files, vanilla's tags, the measured fuel, stack sizes, item names, comparators through `dataChanged`, redstone power, the `item.crafted` script event, and a machine's `on_start` and `on_finish` fired as its triggers). Vanilla blocks open working screens through `vanillaScreenOf` (chests, barrels, shulker boxes, hoppers, dispensers, droppers, furnaces, smokers, blast furnaces; the crafting table as a three by three spec whose grid is drawn from the view); a vanilla container's items are still said in words (B744); the mock-up's "Only in Minecraft" screen line is said only where items do not move. A file change keeps a vanilla screen open.
+- Bags: the working bag screen follows the bag screen (after each action, in `useItem` and each tick), with the view's held slot (`setHeldSlot`) locked; `closeBag()` on the source gives back what the cursor held.
+- `session-source.ts` reads vanilla's `recipe` folder once per version and reader factory (kept only when it arrived) and calls `setVanillaRecipes` ('waiting' until then, 'none' without a reader); it now uses plugin API 1.47.0's `PreviewFacts` and `Target.loadPreviewFacts` directly. `TryItView` passes `view`, `onClick` and `nameOf` to `MockScreen`, and the picker supplies a full stack to the cursor while a working screen is open; `Blocks2Overlay` does the same for `BagScreen` and closes the bag through the source.
+- Sprint: `sprint?: boolean` on the move action, passed to `PlayerInput.sprint`; R held sprints (`SPRINT_CODE`; Ctrl is passed on by the view), and the keys list says "R (held) or W twice".
+- `placeHeld`: a script's `block.place` names the position the block goes to (the clicked block when it is replaced, B1161), not always the one beside.
+- `definitions.ts`: the machine's `on_start` and `on_finish` are fired (`handled: true`).
+- Tests: `packages/sim/test/tryit-wiring.test.ts` (crafting table by vanilla recipes, a furnace with coal, the sample grinder's triggers, sprint, the replaced-block place position, a bag with its locked slot), `seams.test.ts`'s screen test now expects the item moved, `app/test/components/tryit/screens-wiring.test.ts` (recipes read once and crafted by, none without a reader, the R key).
+- Sizes (empty `app/out`): first paint 5,621,960 bytes before and after (135 files); renderer 22,084,815 to 22,088,345 (+3,530).
+
+**Decisions**
+- R for sprint: the game's Ctrl is not usable here (the view passes every Ctrl key on).
+- The double chest stays three rows for vanilla chests: `parity3.screenRows` answers only for project storage blocks, and both halves keep their own data.
+- `PreviewFactsShape` stays in `state-facts.ts`: B1164's and B1162's tests (`test/sounds/sounds.test.ts`, `test/light/layouts.test.ts`, `test/light/scenes.ts`) still use it.
+
+**Next**
+- Tests of other briefs that pin the mock-up behaviour (not edited here): `packages/sim/test/events/triggers.test.ts` (B1166's) expects the machine's `on_start` said as unfired and "the screen of Crate" said once; `app/test/components/tryit/TryItView.test.tsx` expects the crate's screen labelled "Mock-up" with 18 mock slots and the mock-up line.
+- `script/bridge.ts` (B1166's): drop `item.crafted` from `NOT_FIRED`; `events/triggers.ts` (B1166's): `screenOpened`'s mock-up words.
+- B1177: the crafting table and furnace end to end in `tryit-2-path` (the e2e harness has no Minecraft jar for vanilla props).

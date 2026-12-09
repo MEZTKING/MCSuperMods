@@ -34,7 +34,7 @@
  */
 
 import { type Json, type Project, stableStringify } from '@msm/core';
-import type { JsonObject, OutputFile, Target } from '@msm/plugin-api';
+import type { JsonObject, OutputFile, PreviewFacts, Target } from '@msm/plugin-api';
 import {
   type AssembledPieceBlocks,
   applyEdits,
@@ -55,7 +55,6 @@ import {
   LocalWorldSource,
   liftedFeet,
   type PlayerAction,
-  type PreviewFactsShape,
   piecesOnLand,
   type RuleBookInfo,
   ruleBooksFrom,
@@ -95,7 +94,11 @@ import {
   NOT_SET_UP_VANILLA_PIECES,
   type VanillaPieceReader,
 } from '../liveviews/structures/vanilla-pieces';
-import { createVanillaDataReader, type VanillaDataReader } from '../liveviews/vanilla-data';
+import {
+  createVanillaDataReader,
+  type VanillaDataReader,
+  type VanillaFolderFiles,
+} from '../liveviews/vanilla-data';
 import type {
   ColumnStage,
   ColumnsData,
@@ -326,20 +329,17 @@ export interface TryItAreaOptions {
   readonly takesFunctionRuns?: boolean;
 }
 
-/** A target with plugin API 1.47.0's `loadPreviewFacts` (B1158), read structurally until it merges. */
-type PreviewFactsTarget = Target & { loadPreviewFacts?: () => Promise<PreviewFactsShape> };
-
-const previewFactsByTarget = new WeakMap<Target, Promise<PreviewFactsShape | undefined>>();
+const previewFactsByTarget = new WeakMap<Target, Promise<PreviewFacts | undefined>>();
 
 /**
  * Minecraft's measured state facts of a target (B1160, ADR 0147 D16): loaded once per target, on
  * first use (the tables are a lazy chunk of the targets); `undefined` without them or when they
  * cannot be loaded, so Try it keeps its own answers.
  */
-export function previewFactsOf(target: Target): Promise<PreviewFactsShape | undefined> {
+export function previewFactsOf(target: Target): Promise<PreviewFacts | undefined> {
   let facts = previewFactsByTarget.get(target);
   if (facts === undefined) {
-    const load = (target as PreviewFactsTarget).loadPreviewFacts;
+    const load = target.loadPreviewFacts;
     facts =
       typeof load === 'function'
         ? load.call(target).then(
@@ -359,6 +359,41 @@ export const TRY_IT_VANILLA_FOLDERS: readonly string[] = Object.freeze([
   'tags/entity_type',
   'tags/item',
 ]);
+
+/** Vanilla's recipes as the working screens take them (B1165): the files, or none. */
+type RecipesAnswer = VanillaFolderFiles | 'none';
+
+/**
+ * Vanilla's recipe files read once per Minecraft version and kept in memory (B1165, TQ18: about
+ * 170 to 280 ms for the folder), by the reader factory that asked (the default bridge is shared
+ * by every area). Only a read that arrived is kept: without the Minecraft folder the next area
+ * asks again, so a cache made meanwhile is seen.
+ */
+const recipesByReader = new WeakMap<object, Map<string, Promise<RecipesAnswer>>>();
+
+function vanillaRecipesOf(
+  factory: (mcVersion: string) => VanillaDataReader | null,
+  version: string,
+): Promise<RecipesAnswer> {
+  let byVersion = recipesByReader.get(factory);
+  if (byVersion === undefined) {
+    byVersion = new Map();
+    recipesByReader.set(factory, byVersion);
+  }
+  const known = byVersion.get(version);
+  if (known !== undefined) return known;
+  const reader = factory(version);
+  if (reader === null) return Promise.resolve('none');
+  const forget = (): RecipesAnswer => {
+    byVersion.delete(version);
+    return 'none';
+  };
+  const answer = reader
+    .folder('recipe')
+    .then((read): RecipesAnswer => (read.status === 'ready' ? read.files : forget()), forget);
+  byVersion.set(version, answer);
+  return answer;
+}
 
 /** The default reader of vanilla data: through the preload bridge, when there is one. */
 function defaultVanillaData(mcVersion: string): VanillaDataReader | null {
@@ -496,6 +531,7 @@ export class TryItArea {
     this.vanillaReader =
       given === null ? null : given === undefined ? defaultVanillaData : () => given;
     void this.loadVanillaData(options.target);
+    void this.loadVanillaRecipes(options.target);
     void this.loadStateFacts(options.target);
     this.takeFunctionRuns();
   }
@@ -530,6 +566,24 @@ export class TryItArea {
         if (this.vanillaVersion === version) this.vanillaVersion = null;
       },
     );
+  }
+
+  /**
+   * Hands vanilla's recipes to the working screens (B1165): the crafting grid says it is waiting
+   * until they arrive, and works by the project's recipes meanwhile.
+   */
+  loadVanillaRecipes(target: Target = this.targetNow): Promise<void> {
+    const factory = this.vanillaReader;
+    if (factory === null) {
+      this.source.screenItems.setVanillaRecipes('none');
+      return Promise.resolve();
+    }
+    this.source.screenItems.setVanillaRecipes('waiting');
+    return vanillaRecipesOf(factory, target.mcVersion).then((recipes) => {
+      if (this.disposed || this.targetNow !== target) return;
+      this.source.screenItems.setVanillaRecipes(recipes);
+      this.changed();
+    });
   }
 
   /**
@@ -695,6 +749,7 @@ export class TryItArea {
     if (newTarget) void this.loadStateFacts(target);
     this.redstone.setFacts(target.redstone);
     void this.loadVanillaData(target);
+    if (newTarget) void this.loadVanillaRecipes(target);
     this.particles.setFiles(files);
     this.emitters.setFiles(files, target.client?.emitters.maxPerTick);
     this.ambient.setFiles(files);

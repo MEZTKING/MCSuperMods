@@ -28,6 +28,12 @@ export const DOUBLE_TAP_MS = 300;
 /** The hotbar's size. */
 export const HOTBAR_SIZE = 9;
 
+/**
+ * The held sprint key (B1161): R, as the game's own Ctrl is left to the app and the browser
+ * (the view passes on every key with Ctrl). A double tap of W sprints too.
+ */
+export const SPRINT_CODE = 'KeyR';
+
 /** The keys that are held for walking, by code. */
 export const MOVEMENT_CODES: ReadonlySet<string> = new Set([
   'KeyW',
@@ -37,6 +43,7 @@ export const MOVEMENT_CODES: ReadonlySet<string> = new Set([
   'Space',
   'ShiftLeft',
   'ShiftRight',
+  SPRINT_CODE,
 ]);
 
 /** The command of a key, or `null` for a key Try it does not use (or a held walking key). */
@@ -95,6 +102,7 @@ export function inputFromHeld(
     toggleFly,
     yaw: look.yaw,
     pitch: look.pitch,
+    ...(held.has(SPRINT_CODE) ? { sprint: true } : {}),
   };
 }
 
@@ -117,7 +125,7 @@ export function isDoubleTap(last: number | null, now: number): boolean {
 /** The keys list the view shows (and the guide names), in plain words. */
 export const TRYIT_KEYS: readonly { readonly keys: string; readonly does: string }[] = [
   { keys: 'W A S D', does: 'Walk' },
-  { keys: 'W twice', does: 'Sprint' },
+  { keys: 'R (held) or W twice', does: 'Sprint' },
   { keys: 'Space', does: 'Jump; in water or lava, swim up; while flying, go up' },
   { keys: 'Space twice, or F', does: 'Fly, or stop flying' },
   {

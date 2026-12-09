@@ -224,6 +224,8 @@ export type PlayerAction =
       readonly toggleFly: boolean;
       readonly yaw: number;
       readonly pitch: number;
+      /** True while the sprint key is held (B1161; a double tap of forward sprints without it). */
+      readonly sprint?: boolean;
     }
   | {
       /** Place the held block against a face of a block. */

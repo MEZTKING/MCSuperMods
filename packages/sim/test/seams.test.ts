@@ -1,6 +1,6 @@
 /**
  * B1160's scaffold: every seam the later waves fill exists and keeps today's behaviour exactly
- * (full light, silent footsteps, mock-up screens, a hit removing a mob, the wander, no travel, a
+ * (full light, silent footsteps, screens (working since B1165), a hit removing a mob, the wander, no travel, a
  * save's extras said, a tree said), and the block sounds go out where blocks are placed, broken
  * and used.
  */
@@ -96,7 +96,7 @@ describe('the scaffold (B1160)', () => {
     expect(a.entities.snapshots()[0]?.plate).toBeUndefined();
   });
 
-  it('says a screen click once, never moves anything, and travels nowhere', () => {
+  it('moves items in an open screen (B1165), says nothing without one, and travels nowhere', () => {
     const { s } = source({
       'msm/test/block/chest.json': JSON.stringify({
         format: 1,
@@ -110,9 +110,14 @@ describe('the scaffold (B1160)', () => {
     s.act({ type: 'place', pos: floor(20, 20), face: 'up', hit: up, block: 'test:chest' });
     s.act({ type: 'use', pos: { x: 20, y: 0, z: 20 }, face: 'up', hit: up });
     expect(s.screenItems.open?.block).toBe('test:chest');
+    expect(s.screenItems.works).toBe(true);
+    s.inventory.give('test:cube', 5);
+    s.act({ type: 'screen', click: { ...click, where: 'hotbar' } });
     s.act({ type: 'screen', click });
-    s.act({ type: 'screen', click });
-    expect(s.lines.filter((line) => line.text.includes('moving items'))).toHaveLength(1);
+    expect(s.lines.filter((line) => line.text.includes('moving items'))).toHaveLength(0);
+    expect(s.world.blockEntity({ x: 20, y: 0, z: 20 })?.Items).toEqual([
+      { Slot: 0, count: 5, id: 'test:cube' },
+    ]);
     s.closeScreen();
     let travelled = 0;
     s.onTravel(() => {
