@@ -19741,3 +19741,22 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 - The Redstone follow-ups (B1091, B1089).
 - After the next release: ask the user HANDOFF item 52 (three questions, the defaults, the Windows checks).
 - Try it follow-ups: ADR 0147's open findings F1 to F19 and the named follow-ups (ROADMAP "Try it follow-ups"); reserves B1182 and B1183 on the user's word.
+
+## 2026-12-09 — orchestrator — Redstone follow-ups planned
+
+**What**
+- `docs/adr/0138-redstone-signal-engine.md`: new section "Part 3: the Redstone follow-ups (proposed 2026-12-09)" for the reserves the user queued on 2026-12-08 ("do all the recommended"): B1091 (item frames hung and turned by hand in Try it) and B1089 (vibrations in full). Context checked at `28d1bb79` (frames held and read but never hung, filled, turned or taken down by hand, and left hanging when their block goes; sensors hearing block changes only, the calibrated sensor knowing two frequencies, `comparator_reads` and `piston_movers` named for the stand-in's arrival); decisions D19 to D25; the probe's questions R41 to R57; limits RL18 to RL20; alternatives; six vetoable defaults; what the facts need in `packages/targets` (plugin API 1.48.0). The header and Status say Part 3 is proposed.
+- `docs/PLAN-redstone-follow-ups.md`: what was checked (P1 to P8), the user's three questions for the close, the rules and budgets, the waves (F0 the probe, the fold, F1 facts and seams, F2 B1091 and B1089, F3 parity on the game, F4 e2e and words, F5 the close), the owner table, briefs B1184 (probe), B1185 (facts, plugin API 1.48.0, the engine's seams), B1091, B1089, B1186 (parity on the game), B1187 (e2e `redstone-3-path`, guide, search, changelog, AI words) and B1188 (close), reserves B1189 (Part 2's F1 and F3) and B1190 (shriekers, catalysts and the warden).
+- ROADMAP "Redstone follow-ups": the design line, the briefs as unticked items with the plan link, the reserves; "Next batches" points at the plan. HANDOFF: item 0 points at the plan with its waves and budgets, a State line. DESIGN §20 one Follow-ups line (24 H2 headings, none renamed). `docs/CLAUDE.md`: the plan among the open plans.
+
+**Decisions**
+- A probe GameTest on both targets (B1184), not a larger spike: it calls the game's public methods and observes (a game event listener, the frequency lookup, the tags' members, `ParityEars`), and sweeps every block's six faces for where a frame hangs against `PreviewFacts`' flags and shapes.
+- The engine's seams (`gameEvent`, a frame's support changing, `frameAt`) are laid by the facts brief B1185 so B1091 and B1089 never share `engine.ts`; `local-source.ts` passes from B1091 to B1089 at B1091's merge.
+- Game events are a new type `VibrationEventName` and a facts table; `RedstoneChangeCause` is not widened (a union widening breaks plugins' exhaustive switches). The table stays in the first-paint facts (Run its redstone and the showroom run the engine without `PreviewFacts`), with a 2,500-byte share.
+- Frames by hand work as a creative player's (nothing used up or dropped); movement-driven events (steps, paths) are "about right"; first-level behaviours are recorded in `fixtures/redstone-parity`, with Pat's arrival played as a game event so `comparator_reads` and `piston_movers` can match (their builds unchanged).
+- Part 2's F2 (deprecate `buttons.releaseAfterArrowGone`) and F12 (the harness telling the engine each command one at a time) ride along in B1185 and B1186; F1 and F3 are reserve B1189.
+- Budgets: first paint ceiling 5,625,072 bytes (5,622,072 plus 3,000; stop line 5,767,168); renderer at most +40 KB, all lazy (base 22,206,048, stop line 22,858,956); `app.asar` at most +60 KB (stop line 34,603,008); the vibrations of a busy tick at most 0.1 ms median.
+
+**Next**
+- The probe B1184 (wave F0, Gradle), then the orchestrator's fold of R41 to R57 into ADR 0138 Part 3 and the plan before wave F1.
+- At the close: the three questions (creative-like frames, steps heard about right, reserve B1190) with the in-game checks.

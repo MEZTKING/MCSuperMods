@@ -1442,7 +1442,7 @@ Rules act on a Paper server: the Paper runtime runs the Rules' generated scripts
 
 **Closed 2026-12-09 (B1108):** ADR 0144 accepted with findings, the plan deleted (each decision's outcome, the spike's answers as found, the limits, parity counts per column, budgets, findings F1 to F18 and the plan's facts and notes in the ADR's "Close (B1108)"); ADR 0134 D4, D5 and L7 and ADR 0115 D5 amended. Fabric's routes unchanged; on Paper the function route, the script host on Rhino and a command's event; in a vanilla data pack and a Map the function route, the four player triggers among it; hand-written scripts on Paper when they pass the Paper typings. `fixtures/sample-rules-paper`: `fabric` 41 of 41 on both versions, `datapack` 13 of 13 (Fabric GameTest and Paper), `paper` 41 of 41 (44 of 44 rows); the host's cost 0.44 to 0.57 ms a tick; `sample-game-modes` 64 of 64 on Paper with its arena rules acting. Plugin API 1.43.0; e2e `rules-paper-path`; AI prompt 110,230 of 110,300. In 1.5.29; awaiting the user's checks (HANDOFF "Waiting on the user" item 51).
 
-**Next batches, in order:** Copy a building (ADR 0145, B1112 to B1132; closed at B1132, below), Convert a world (ADR 0146, B1138 to B1150; closed at B1150, below), the Try it follow-ups (ADR 0147, B1156 to B1181; closed at B1178, below), then the Redstone follow-ups (B1091 and B1089). Spikes of a later batch may run beside an earlier batch's waves where workers and Gradle slots are free.
+**Next batches, in order:** Copy a building (ADR 0145, B1112 to B1132; closed at B1132, below), Convert a world (ADR 0146, B1138 to B1150; closed at B1150, below), the Try it follow-ups (ADR 0147, B1156 to B1181; closed at B1178, below), then the Redstone follow-ups (B1091 and B1089; planned 2026-12-09, `PLAN-redstone-follow-ups.md`). Spikes of a later batch may run beside an earlier batch's waves where workers and Gradle slots are free.
 
 ### Copy a building (ADR 0145, accepted with findings at B1132, 2026-12-09; planned 2026-12-08, the plan deleted at the close; user 2026-12-08: "make an application which is able to look at any building/structure and replicate it and is able to bring it straight to our minecraft world./ other schematics")
 
@@ -1523,8 +1523,17 @@ Design: [ADR 0147](adr/0147-try-it-follow-ups.md) (accepted with findings at B11
 
 **Closed 2026-12-09 (B1178):** ADR 0147 accepted with findings, the plan deleted. Try it walks the user's blocks on Minecraft's measured shapes and surfaces (sprinting, sneaking at edges, swimming), in light and night, with Minecraft's sounds; screens work (crafting by the project's and vanilla's recipes, furnaces, machines, bags); mobs have health, the hurt window, the cooldown and death with drops listed, and follow their goals about right; held and worn items fire with the off hand and four worn slots; `key.*` and `vehicle.*` reach scripts; portals light and take the player to a window of the destination and **Back**; From my world reads any dimension with block entities, frames, the project's mobs, LZ4 and **Where I last stood**; pictures animate at their size; saplings grow into trees; practice players, held and displayed items and chips over mobs are drawn; **Draw without the graphics card**. Plugin API 1.47.0 (`PreviewFacts`), `BlockStateSweepParityTest`, `tools/measure-block-states`. `fixtures/sim-parity` 110 to 163 scenarios (required GameTests 918 to 971 a version; one still known). e2e `tryit-2-path`; 27 golden queries. First paint 5,622,072 bytes (ceiling 5,622,230). Unreleased; awaiting the user's checks (HANDOFF "Waiting on the user" item 52).
 
-### Redstone follow-ups (queued 2026-12-08 on the user's word "do all the recommended"; after the Try it follow-ups)
+### Redstone follow-ups (queued 2026-12-08 on the user's word "do all the recommended"; after the Try it follow-ups; planned 2026-12-09)
 
-- [ ] B1091 Item frames hung and turned by hand in Try it (reserve of ADR 0138 Part 2)
-- [ ] B1089 Vibrations in full (reserve of ADR 0138 Part 2)
-- The four new contraptions stay as they are (the user's answer of 2026-12-08). Briefs are written in full from ADR 0138's "Close (B1088)" when the batch starts.
+Design: [ADR 0138](adr/0138-redstone-signal-engine.md) "Part 3: the Redstone follow-ups" (Proposed: D19 to D25, the probe's questions R41 to R57, limits RL18 to RL20); plan [`PLAN-redstone-follow-ups.md`](PLAN-redstone-follow-ups.md), briefs B1184 to B1188 with B1089 and B1091, reserves B1189 and B1190. Item frames hung, filled, turned and taken down by hand in Try it, coming down with their block; sculk sensors hearing game events from the player, mobs and things, every frequency, a comparator reading a sensor, the calibrated sensor's full table; the stand-in's arrival heard in the parity fixture; plugin API 1.48.0. First paint ceiling 5,625,072 bytes (stop line 5,767,168); renderer at most +40 KB, all lazy (stop line 22,858,956).
+
+- [ ] B1184 The probe on the game: R41 to R57 on both versions (wave F0; high; Gradle)
+- [ ] The orchestrator folds the probe's answers into ADR 0138 Part 3 and the plan (before F1)
+- [ ] B1185 Facts, plugin API 1.48.0 and the engine's seams (wave F1; medium)
+- [ ] B1091 Item frames hung and turned by hand in Try it (wave F2; medium; reserve of ADR 0138 Part 2)
+- [ ] B1089 Vibrations in full: game events from the player, mobs and things, every frequency, a comparator reading a sensor (wave F2; high; reserve of ADR 0138 Part 2)
+- [ ] B1186 Parity on the game: frames by hand and vibrations in `fixtures/redstone-parity`, the stand-in's arrival (wave F3; high; Gradle)
+- [ ] B1187 e2e `redstone-3-path`, guide, search, changelog, AI words (wave F4; medium)
+- [ ] B1188 Close (wave F5; main session)
+- Reserves: B1189 (Part 2's F1 and F3: 26.4's rail on honey, a note block's instrument), B1190 (sculk shriekers, catalysts and the warden; on the user's word). B1090 (a bigger or moving area for flying machines) still waits on the user's word.
+- The four new contraptions stay as they are (the user's answer of 2026-12-08).
