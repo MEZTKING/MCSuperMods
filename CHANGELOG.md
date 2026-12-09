@@ -26,6 +26,11 @@ Try it comes much closer to the game: Minecraft's blocks take their real shapes,
 - Search finds all this by words such as "footsteps", "sprint", "off hand", "armour slots", "mob health", "animated texture", "where I stood", "software drawing" and "graphics card"; the Try it guide page has a section for each.
 - **The smaller fixes.** Torches, lanterns, vines, plants, rails, buttons and levers drop when the block holding them goes; scaffolding holds you and falls when nothing holds it within six blocks; doors age both halves together; opening a door, trapdoor or gate shows in **What happened**; the picker finds any Minecraft block.
 
+### Early, still being finished
+
+- **Item frames by hand in Try it:** hang an item frame or a glow item frame on a block, put an item in, turn it and take it out; a comparator beside it reads the turn, and a frame whose block goes falls a few seconds later, as in the game.
+- **Sculk sensors hear everything in Try it:** your footsteps (not while you sneak), mobs walking, being hurt and dying, items and arrows landing, chests opened and closed, buckets, eating and drinking, with the game's distances, wool that blocks or muffles a sound, calibrated sensors that hear one frequency, and amethyst that rings on. **Signal strength** shows the frequency a sensor last heard.
+
 ## [1.5.29] - 2026-12-09
 
 Rules on a Paper server: your game's rules now run on Paper servers, and some play from the data pack alone. Copy a building brings any building in from a schematic, a world, a 3D model or photos, and Convert a world turns worlds between Java and Bedrock.
