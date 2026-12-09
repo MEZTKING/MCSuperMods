@@ -1,20 +1,24 @@
 /**
  * The measured block tables between this target's Java states and the paired Bedrock
- * version's (ADR 0146 A8), in a chunk of their own inside the conversion facts' chunk: they
- * are the large part. Empty until `tools/measure-bedrock-blocks` has measured them (brief
- * B1143 of `PLAN-world-converter.md`), which then owns this folder; the shape is
- * `BedrockBlockTables` of the plugin API and does not change with it.
+ * version's (ADR 0146 A8), in a chunk of their own inside the conversion facts' chunk.
+ * `measured.generated.ts` is written by `tools/measure-bedrock-blocks` and unpacked here on
+ * first use (`unpack.ts`); the shape is `BedrockBlockTables` of the plugin API.
+ *
+ * A key of `toJava` is the Bedrock state's key and, for a block with a second layer (a
+ * waterlogged block's water), a `+` and the second layer's key after it.
  */
 import type { BedrockBlockTables } from '@msm/plugin-api';
 import { BLOCK_ENTITY_KINDS } from '../block-entity-kinds';
+import { MEASURED } from './measured.generated';
+import { inflatePacked, unpackBlockTables } from './unpack';
 
-const TABLES: BedrockBlockTables = {
-  toBedrock: {},
-  toJava: {},
-  blockEntityKinds: BLOCK_ENTITY_KINDS,
-};
+let loaded: Promise<BedrockBlockTables> | undefined;
 
 // The tables; every call resolves to the same object.
-export async function loadBlockTables(): Promise<BedrockBlockTables> {
-  return TABLES;
+export function loadBlockTables(): Promise<BedrockBlockTables> {
+  loaded ??= inflatePacked(MEASURED).then((packed) => {
+    const { toBedrock, toJava } = unpackBlockTables(packed);
+    return { toBedrock, toJava, blockEntityKinds: BLOCK_ENTITY_KINDS };
+  });
+  return loaded;
 }

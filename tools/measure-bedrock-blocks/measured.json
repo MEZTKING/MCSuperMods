@@ -1,0 +1,1120 @@
+{
+  "mc-26.3": {
+    "summary": {
+      "javaStates": 35723,
+      "javaBlocks": 1286,
+      "bedrockStates": 30157,
+      "bedrockBlocks": 1291,
+      "withSecondLayer": 13357,
+      "becameAir": {
+        "states": 19,
+        "blocks": "minecraft:cave_air minecraft:moving_piston minecraft:test_block minecraft:test_instance_block minecraft:void_air"
+      },
+      "aloneOnTheirBedrockState": 27966,
+      "bedrockStatesShared": 2191,
+      "oneToOneShare": 0.7829,
+      "backSame": 26164,
+      "backSameShare": 0.7324,
+      "backSameBlockOtherState": 9534,
+      "backOtherBlock": {
+        "states": 25,
+        "blocks": "minecraft:cave_air>minecraft:air minecraft:cave_vines>minecraft:cave_vines_plant minecraft:kelp>minecraft:kelp_plant minecraft:melon_stem>minecraft:attached_melon_stem minecraft:moving_piston>minecraft:air minecraft:pumpkin_stem>minecraft:attached_pumpkin_stem minecraft:test_block>minecraft:air minecraft:test_instance_block>minecraft:air minecraft:twisting_vines>minecraft:twisting_vines_plant minecraft:void_air>minecraft:air minecraft:weeping_vines>minecraft:weeping_vines_plant"
+      },
+      "blocksWithEveryStateBack": 1136,
+      "lostByProperty": {
+        "up": 5289,
+        "powered": 2315,
+        "instrument": 1300,
+        "power": 465,
+        "distance": 336,
+        "in_wall": 208,
+        "facing": 188,
+        "down": 91,
+        "east": 48,
+        "north": 48,
+        "south": 48,
+        "west": 48,
+        "locked": 32,
+        "signal_fire": 32,
+        "stage": 20,
+        "short": 12,
+        "cracked": 8,
+        "has_book": 8,
+        "snowy": 3,
+        "has_record": 1
+      },
+      "bedrockStatesWithOneAnswer": 29911,
+      "bedrockStatesWithSeveralAnswers": 246,
+      "bedrockValueTypes": {
+        "byte": 21599,
+        "int": 9971,
+        "string": 32995
+      },
+      "biomes": {
+        "pairs": 62,
+        "sameAfterTheWayBack": 62,
+        "withoutBedrockBiome": "minecraft:end_barrens minecraft:end_highlands minecraft:end_midlands minecraft:small_end_islands minecraft:the_void"
+      }
+    },
+    "candidates": {
+      "minecraft:bed": {
+        "blockEntity": "Bed",
+        "states": 16,
+        "decides": {
+          "block": {
+            "color": {
+              "0": "minecraft:white_bed",
+              "1": "minecraft:orange_bed",
+              "2": "minecraft:magenta_bed",
+              "3": "minecraft:light_blue_bed",
+              "4": "minecraft:yellow_bed",
+              "5": "minecraft:lime_bed",
+              "6": "minecraft:pink_bed",
+              "7": "minecraft:gray_bed",
+              "8": "minecraft:light_gray_bed",
+              "9": "minecraft:cyan_bed",
+              "10": "minecraft:purple_bed",
+              "11": "minecraft:blue_bed",
+              "12": "minecraft:brown_bed",
+              "13": "minecraft:green_bed",
+              "14": "minecraft:red_bed",
+              "15": "minecraft:black_bed"
+            }
+          }
+        }
+      },
+      "minecraft:black_shulker_box": {
+        "blockEntity": "ShulkerBox",
+        "states": 1,
+        "decides": {
+          "facing": {
+            "facing": {
+              "0": "down",
+              "1": "up",
+              "2": "north",
+              "3": "south",
+              "4": "west",
+              "5": "east"
+            }
+          }
+        }
+      },
+      "minecraft:blue_shulker_box": {
+        "blockEntity": "ShulkerBox",
+        "states": 1,
+        "decides": {
+          "facing": {
+            "facing": {
+              "0": "down",
+              "1": "up",
+              "2": "north",
+              "3": "south",
+              "4": "west",
+              "5": "east"
+            }
+          }
+        }
+      },
+      "minecraft:brown_shulker_box": {
+        "blockEntity": "ShulkerBox",
+        "states": 1,
+        "decides": {
+          "facing": {
+            "facing": {
+              "0": "down",
+              "1": "up",
+              "2": "north",
+              "3": "south",
+              "4": "west",
+              "5": "east"
+            }
+          }
+        }
+      },
+      "minecraft:chest": {
+        "blockEntity": "Chest",
+        "states": 8,
+        "decides": {
+          "type": {
+            "pairlead": {
+              "0": "left",
+              "1": "right",
+              "": "single"
+            }
+          }
+        }
+      },
+      "minecraft:copper_chest": {
+        "blockEntity": "Chest",
+        "states": 8,
+        "decides": {
+          "type": {
+            "pairlead": {
+              "0": "left",
+              "1": "right",
+              "": "single"
+            }
+          }
+        }
+      },
+      "minecraft:copper_golem_statue": {
+        "blockEntity": "CopperGolemStatue",
+        "states": 8,
+        "decides": {
+          "copper_golem_pose": {
+            "Pose": {
+              "0": "standing",
+              "1": "sitting",
+              "2": "running",
+              "3": "star"
+            }
+          }
+        }
+      },
+      "minecraft:creeper_head": {
+        "blockEntity": "Skull",
+        "states": 5,
+        "decides": {
+          "powered": {
+            "DoingAnimation": {
+              "0": "false",
+              "1": "true"
+            }
+          },
+          "rotation": {
+            "Rotation": {
+              "0": "0",
+              "45": "2",
+              "90": "4",
+              "135": "6",
+              "180": "8",
+              "225": "10",
+              "270": "12",
+              "315": "14",
+              "112.5": "5",
+              "157.5": "7",
+              "202.5": "9",
+              "22.5": "1",
+              "247.5": "11",
+              "292.5": "13",
+              "337.5": "15",
+              "67.5": "3"
+            }
+          }
+        }
+      },
+      "minecraft:cyan_shulker_box": {
+        "blockEntity": "ShulkerBox",
+        "states": 1,
+        "decides": {
+          "facing": {
+            "facing": {
+              "0": "down",
+              "1": "up",
+              "2": "north",
+              "3": "south",
+              "4": "west",
+              "5": "east"
+            }
+          }
+        }
+      },
+      "minecraft:dragon_head": {
+        "blockEntity": "Skull",
+        "states": 5,
+        "decides": {
+          "powered": {
+            "DoingAnimation": {
+              "0": "false",
+              "1": "true"
+            }
+          },
+          "rotation": {
+            "Rotation": {
+              "0": "0",
+              "45": "2",
+              "90": "4",
+              "135": "6",
+              "180": "8",
+              "225": "10",
+              "270": "12",
+              "315": "14",
+              "112.5": "5",
+              "157.5": "7",
+              "202.5": "9",
+              "22.5": "1",
+              "247.5": "11",
+              "292.5": "13",
+              "337.5": "15",
+              "67.5": "3"
+            }
+          }
+        }
+      },
+      "minecraft:exposed_copper_chest": {
+        "blockEntity": "Chest",
+        "states": 8,
+        "decides": {
+          "type": {
+            "pairlead": {
+              "0": "left",
+              "1": "right",
+              "": "single"
+            }
+          }
+        }
+      },
+      "minecraft:exposed_copper_golem_statue": {
+        "blockEntity": "CopperGolemStatue",
+        "states": 8,
+        "decides": {
+          "copper_golem_pose": {
+            "Pose": {
+              "0": "standing",
+              "1": "sitting",
+              "2": "running",
+              "3": "star"
+            }
+          }
+        }
+      },
+      "minecraft:flower_pot": {
+        "blockEntity": "FlowerPot",
+        "states": 1,
+        "decides": {
+          "block": {
+            "PlantBlock.name": {
+              "": "minecraft:flower_pot",
+              "minecraft:acacia_sapling": "minecraft:potted_acacia_sapling",
+              "minecraft:allium": "minecraft:potted_allium",
+              "minecraft:azalea": "minecraft:potted_azalea_bush",
+              "minecraft:azure_bluet": "minecraft:potted_azure_bluet",
+              "minecraft:bamboo": "minecraft:potted_bamboo",
+              "minecraft:birch_sapling": "minecraft:potted_birch_sapling",
+              "minecraft:blue_orchid": "minecraft:potted_blue_orchid",
+              "minecraft:brown_mushroom": "minecraft:potted_brown_mushroom",
+              "minecraft:cactus": "minecraft:potted_cactus",
+              "minecraft:cherry_sapling": "minecraft:potted_cherry_sapling",
+              "minecraft:closed_eyeblossom": "minecraft:potted_closed_eyeblossom",
+              "minecraft:cornflower": "minecraft:potted_cornflower",
+              "minecraft:crimson_fungus": "minecraft:potted_crimson_fungus",
+              "minecraft:crimson_roots": "minecraft:potted_crimson_roots",
+              "minecraft:dandelion": "minecraft:potted_dandelion",
+              "minecraft:dark_oak_sapling": "minecraft:potted_dark_oak_sapling",
+              "minecraft:deadbush": "minecraft:potted_dead_bush",
+              "minecraft:fern": "minecraft:potted_fern",
+              "minecraft:flowering_azalea": "minecraft:potted_flowering_azalea_bush",
+              "minecraft:golden_dandelion": "minecraft:potted_golden_dandelion",
+              "minecraft:jungle_sapling": "minecraft:potted_jungle_sapling",
+              "minecraft:lily_of_the_valley": "minecraft:potted_lily_of_the_valley",
+              "minecraft:mangrove_propagule": "minecraft:potted_mangrove_propagule",
+              "minecraft:oak_sapling": "minecraft:potted_oak_sapling",
+              "minecraft:open_eyeblossom": "minecraft:potted_open_eyeblossom",
+              "minecraft:orange_tulip": "minecraft:potted_orange_tulip",
+              "minecraft:oxeye_daisy": "minecraft:potted_oxeye_daisy",
+              "minecraft:pale_oak_sapling": "minecraft:potted_pale_oak_sapling",
+              "minecraft:pink_tulip": "minecraft:potted_pink_tulip",
+              "minecraft:poplar_sapling": "minecraft:potted_poplar_sapling",
+              "minecraft:poppy": "minecraft:potted_poppy",
+              "minecraft:red_mushroom": "minecraft:potted_red_mushroom",
+              "minecraft:red_tulip": "minecraft:potted_red_tulip",
+              "minecraft:spruce_sapling": "minecraft:potted_spruce_sapling",
+              "minecraft:torchflower": "minecraft:potted_torchflower",
+              "minecraft:warped_fungus": "minecraft:potted_warped_fungus",
+              "minecraft:warped_roots": "minecraft:potted_warped_roots",
+              "minecraft:white_tulip": "minecraft:potted_white_tulip",
+              "minecraft:wither_rose": "minecraft:potted_wither_rose"
+            }
+          }
+        }
+      },
+      "minecraft:gray_shulker_box": {
+        "blockEntity": "ShulkerBox",
+        "states": 1,
+        "decides": {
+          "facing": {
+            "facing": {
+              "0": "down",
+              "1": "up",
+              "2": "north",
+              "3": "south",
+              "4": "west",
+              "5": "east"
+            }
+          }
+        }
+      },
+      "minecraft:green_shulker_box": {
+        "blockEntity": "ShulkerBox",
+        "states": 1,
+        "decides": {
+          "facing": {
+            "facing": {
+              "0": "down",
+              "1": "up",
+              "2": "north",
+              "3": "south",
+              "4": "west",
+              "5": "east"
+            }
+          }
+        }
+      },
+      "minecraft:light_blue_shulker_box": {
+        "blockEntity": "ShulkerBox",
+        "states": 1,
+        "decides": {
+          "facing": {
+            "facing": {
+              "0": "down",
+              "1": "up",
+              "2": "north",
+              "3": "south",
+              "4": "west",
+              "5": "east"
+            }
+          }
+        }
+      },
+      "minecraft:light_gray_shulker_box": {
+        "blockEntity": "ShulkerBox",
+        "states": 1,
+        "decides": {
+          "facing": {
+            "facing": {
+              "0": "down",
+              "1": "up",
+              "2": "north",
+              "3": "south",
+              "4": "west",
+              "5": "east"
+            }
+          }
+        }
+      },
+      "minecraft:lime_shulker_box": {
+        "blockEntity": "ShulkerBox",
+        "states": 1,
+        "decides": {
+          "facing": {
+            "facing": {
+              "0": "down",
+              "1": "up",
+              "2": "north",
+              "3": "south",
+              "4": "west",
+              "5": "east"
+            }
+          }
+        }
+      },
+      "minecraft:magenta_shulker_box": {
+        "blockEntity": "ShulkerBox",
+        "states": 1,
+        "decides": {
+          "facing": {
+            "facing": {
+              "0": "down",
+              "1": "up",
+              "2": "north",
+              "3": "south",
+              "4": "west",
+              "5": "east"
+            }
+          }
+        }
+      },
+      "minecraft:noteblock": {
+        "blockEntity": "Music",
+        "states": 1,
+        "decides": {
+          "note": {
+            "note": {
+              "0": "0",
+              "1": "1",
+              "2": "2",
+              "3": "3",
+              "4": "4",
+              "5": "5",
+              "6": "6",
+              "7": "7",
+              "8": "8",
+              "9": "9",
+              "10": "10",
+              "11": "11",
+              "12": "12",
+              "13": "13",
+              "14": "14",
+              "15": "15",
+              "16": "16",
+              "17": "17",
+              "18": "18",
+              "19": "19",
+              "20": "20",
+              "21": "21",
+              "22": "22",
+              "23": "23",
+              "24": "24"
+            }
+          }
+        }
+      },
+      "minecraft:orange_shulker_box": {
+        "blockEntity": "ShulkerBox",
+        "states": 1,
+        "decides": {
+          "facing": {
+            "facing": {
+              "0": "down",
+              "1": "up",
+              "2": "north",
+              "3": "south",
+              "4": "west",
+              "5": "east"
+            }
+          }
+        }
+      },
+      "minecraft:oxidized_copper_chest": {
+        "blockEntity": "Chest",
+        "states": 8,
+        "decides": {
+          "type": {
+            "pairlead": {
+              "0": "left",
+              "1": "right",
+              "": "single"
+            }
+          }
+        }
+      },
+      "minecraft:oxidized_copper_golem_statue": {
+        "blockEntity": "CopperGolemStatue",
+        "states": 8,
+        "decides": {
+          "copper_golem_pose": {
+            "Pose": {
+              "0": "standing",
+              "1": "sitting",
+              "2": "running",
+              "3": "star"
+            }
+          }
+        }
+      },
+      "minecraft:piglin_head": {
+        "blockEntity": "Skull",
+        "states": 5,
+        "decides": {
+          "powered": {
+            "DoingAnimation": {
+              "0": "false",
+              "1": "true"
+            }
+          },
+          "rotation": {
+            "Rotation": {
+              "0": "0",
+              "45": "2",
+              "90": "4",
+              "135": "6",
+              "180": "8",
+              "225": "10",
+              "270": "12",
+              "315": "14",
+              "112.5": "5",
+              "157.5": "7",
+              "202.5": "9",
+              "22.5": "1",
+              "247.5": "11",
+              "292.5": "13",
+              "337.5": "15",
+              "67.5": "3"
+            }
+          }
+        }
+      },
+      "minecraft:pink_shulker_box": {
+        "blockEntity": "ShulkerBox",
+        "states": 1,
+        "decides": {
+          "facing": {
+            "facing": {
+              "0": "down",
+              "1": "up",
+              "2": "north",
+              "3": "south",
+              "4": "west",
+              "5": "east"
+            }
+          }
+        }
+      },
+      "minecraft:piston": {
+        "blockEntity": "PistonArm",
+        "states": 6,
+        "decides": {
+          "extended": {
+            "LastProgress": {
+              "0": "false",
+              "1": "true"
+            },
+            "NewState": {
+              "0": "false",
+              "2": "true"
+            },
+            "Progress": {
+              "0": "false",
+              "1": "true"
+            },
+            "State": {
+              "0": "false",
+              "2": "true"
+            }
+          }
+        }
+      },
+      "minecraft:player_head": {
+        "blockEntity": "Skull",
+        "states": 5,
+        "decides": {
+          "powered": {
+            "DoingAnimation": {
+              "0": "false",
+              "1": "true"
+            }
+          },
+          "rotation": {
+            "Rotation": {
+              "0": "0",
+              "45": "2",
+              "90": "4",
+              "135": "6",
+              "180": "8",
+              "225": "10",
+              "270": "12",
+              "315": "14",
+              "112.5": "5",
+              "157.5": "7",
+              "202.5": "9",
+              "22.5": "1",
+              "247.5": "11",
+              "292.5": "13",
+              "337.5": "15",
+              "67.5": "3"
+            }
+          }
+        }
+      },
+      "minecraft:purple_shulker_box": {
+        "blockEntity": "ShulkerBox",
+        "states": 1,
+        "decides": {
+          "facing": {
+            "facing": {
+              "0": "down",
+              "1": "up",
+              "2": "north",
+              "3": "south",
+              "4": "west",
+              "5": "east"
+            }
+          }
+        }
+      },
+      "minecraft:red_shulker_box": {
+        "blockEntity": "ShulkerBox",
+        "states": 1,
+        "decides": {
+          "facing": {
+            "facing": {
+              "0": "down",
+              "1": "up",
+              "2": "north",
+              "3": "south",
+              "4": "west",
+              "5": "east"
+            }
+          }
+        }
+      },
+      "minecraft:skeleton_skull": {
+        "blockEntity": "Skull",
+        "states": 5,
+        "decides": {
+          "powered": {
+            "DoingAnimation": {
+              "0": "false",
+              "1": "true"
+            }
+          },
+          "rotation": {
+            "Rotation": {
+              "0": "0",
+              "45": "2",
+              "90": "4",
+              "135": "6",
+              "180": "8",
+              "225": "10",
+              "270": "12",
+              "315": "14",
+              "112.5": "5",
+              "157.5": "7",
+              "202.5": "9",
+              "22.5": "1",
+              "247.5": "11",
+              "292.5": "13",
+              "337.5": "15",
+              "67.5": "3"
+            }
+          }
+        }
+      },
+      "minecraft:standing_banner": {
+        "blockEntity": "Banner",
+        "states": 16,
+        "decides": {
+          "block": {
+            "Base": {
+              "0": "minecraft:black_banner",
+              "1": "minecraft:red_banner",
+              "2": "minecraft:green_banner",
+              "3": "minecraft:brown_banner",
+              "4": "minecraft:blue_banner",
+              "5": "minecraft:purple_banner",
+              "6": "minecraft:cyan_banner",
+              "7": "minecraft:light_gray_banner",
+              "8": "minecraft:gray_banner",
+              "9": "minecraft:pink_banner",
+              "10": "minecraft:lime_banner",
+              "11": "minecraft:yellow_banner",
+              "12": "minecraft:light_blue_banner",
+              "13": "minecraft:magenta_banner",
+              "14": "minecraft:orange_banner",
+              "15": "minecraft:white_banner"
+            }
+          }
+        }
+      },
+      "minecraft:sticky_piston": {
+        "blockEntity": "PistonArm",
+        "states": 6,
+        "decides": {
+          "extended": {
+            "LastProgress": {
+              "0": "false",
+              "1": "true"
+            },
+            "NewState": {
+              "0": "false",
+              "2": "true"
+            },
+            "Progress": {
+              "0": "false",
+              "1": "true"
+            },
+            "State": {
+              "0": "false",
+              "2": "true"
+            }
+          }
+        }
+      },
+      "minecraft:trapped_chest": {
+        "blockEntity": "Chest",
+        "states": 8,
+        "decides": {
+          "type": {
+            "pairlead": {
+              "0": "left",
+              "1": "right",
+              "": "single"
+            }
+          }
+        }
+      },
+      "minecraft:undyed_shulker_box": {
+        "blockEntity": "ShulkerBox",
+        "states": 1,
+        "decides": {
+          "facing": {
+            "facing": {
+              "0": "down",
+              "1": "up",
+              "2": "north",
+              "3": "south",
+              "4": "west",
+              "5": "east"
+            }
+          }
+        }
+      },
+      "minecraft:wall_banner": {
+        "blockEntity": "Banner",
+        "states": 4,
+        "decides": {
+          "block": {
+            "Base": {
+              "0": "minecraft:black_wall_banner",
+              "1": "minecraft:red_wall_banner",
+              "2": "minecraft:green_wall_banner",
+              "3": "minecraft:brown_wall_banner",
+              "4": "minecraft:blue_wall_banner",
+              "5": "minecraft:purple_wall_banner",
+              "6": "minecraft:cyan_wall_banner",
+              "7": "minecraft:light_gray_wall_banner",
+              "8": "minecraft:gray_wall_banner",
+              "9": "minecraft:pink_wall_banner",
+              "10": "minecraft:lime_wall_banner",
+              "11": "minecraft:yellow_wall_banner",
+              "12": "minecraft:light_blue_wall_banner",
+              "13": "minecraft:magenta_wall_banner",
+              "14": "minecraft:orange_wall_banner",
+              "15": "minecraft:white_wall_banner"
+            }
+          }
+        }
+      },
+      "minecraft:waxed_copper_chest": {
+        "blockEntity": "Chest",
+        "states": 8,
+        "decides": {
+          "type": {
+            "pairlead": {
+              "0": "left",
+              "1": "right",
+              "": "single"
+            }
+          }
+        }
+      },
+      "minecraft:waxed_copper_golem_statue": {
+        "blockEntity": "CopperGolemStatue",
+        "states": 8,
+        "decides": {
+          "copper_golem_pose": {
+            "Pose": {
+              "0": "standing",
+              "1": "sitting",
+              "2": "running",
+              "3": "star"
+            }
+          }
+        }
+      },
+      "minecraft:waxed_exposed_copper_chest": {
+        "blockEntity": "Chest",
+        "states": 8,
+        "decides": {
+          "type": {
+            "pairlead": {
+              "0": "left",
+              "1": "right",
+              "": "single"
+            }
+          }
+        }
+      },
+      "minecraft:waxed_exposed_copper_golem_statue": {
+        "blockEntity": "CopperGolemStatue",
+        "states": 8,
+        "decides": {
+          "copper_golem_pose": {
+            "Pose": {
+              "0": "standing",
+              "1": "sitting",
+              "2": "running",
+              "3": "star"
+            }
+          }
+        }
+      },
+      "minecraft:waxed_oxidized_copper_chest": {
+        "blockEntity": "Chest",
+        "states": 8,
+        "decides": {
+          "type": {
+            "pairlead": {
+              "0": "left",
+              "1": "right",
+              "": "single"
+            }
+          }
+        }
+      },
+      "minecraft:waxed_oxidized_copper_golem_statue": {
+        "blockEntity": "CopperGolemStatue",
+        "states": 8,
+        "decides": {
+          "copper_golem_pose": {
+            "Pose": {
+              "0": "standing",
+              "1": "sitting",
+              "2": "running",
+              "3": "star"
+            }
+          }
+        }
+      },
+      "minecraft:waxed_weathered_copper_chest": {
+        "blockEntity": "Chest",
+        "states": 8,
+        "decides": {
+          "type": {
+            "pairlead": {
+              "0": "left",
+              "1": "right",
+              "": "single"
+            }
+          }
+        }
+      },
+      "minecraft:waxed_weathered_copper_golem_statue": {
+        "blockEntity": "CopperGolemStatue",
+        "states": 8,
+        "decides": {
+          "copper_golem_pose": {
+            "Pose": {
+              "0": "standing",
+              "1": "sitting",
+              "2": "running",
+              "3": "star"
+            }
+          }
+        }
+      },
+      "minecraft:weathered_copper_chest": {
+        "blockEntity": "Chest",
+        "states": 8,
+        "decides": {
+          "type": {
+            "pairlead": {
+              "0": "left",
+              "1": "right",
+              "": "single"
+            }
+          }
+        }
+      },
+      "minecraft:weathered_copper_golem_statue": {
+        "blockEntity": "CopperGolemStatue",
+        "states": 8,
+        "decides": {
+          "copper_golem_pose": {
+            "Pose": {
+              "0": "standing",
+              "1": "sitting",
+              "2": "running",
+              "3": "star"
+            }
+          }
+        }
+      },
+      "minecraft:white_shulker_box": {
+        "blockEntity": "ShulkerBox",
+        "states": 1,
+        "decides": {
+          "facing": {
+            "facing": {
+              "0": "down",
+              "1": "up",
+              "2": "north",
+              "3": "south",
+              "4": "west",
+              "5": "east"
+            }
+          }
+        }
+      },
+      "minecraft:wither_skeleton_skull": {
+        "blockEntity": "Skull",
+        "states": 5,
+        "decides": {
+          "powered": {
+            "DoingAnimation": {
+              "0": "false",
+              "1": "true"
+            }
+          },
+          "rotation": {
+            "Rotation": {
+              "0": "0",
+              "45": "2",
+              "90": "4",
+              "135": "6",
+              "180": "8",
+              "225": "10",
+              "270": "12",
+              "315": "14",
+              "112.5": "5",
+              "157.5": "7",
+              "202.5": "9",
+              "22.5": "1",
+              "247.5": "11",
+              "292.5": "13",
+              "337.5": "15",
+              "67.5": "3"
+            }
+          }
+        }
+      },
+      "minecraft:yellow_shulker_box": {
+        "blockEntity": "ShulkerBox",
+        "states": 1,
+        "decides": {
+          "facing": {
+            "facing": {
+              "0": "down",
+              "1": "up",
+              "2": "north",
+              "3": "south",
+              "4": "west",
+              "5": "east"
+            }
+          }
+        }
+      },
+      "minecraft:zombie_head": {
+        "blockEntity": "Skull",
+        "states": 5,
+        "decides": {
+          "powered": {
+            "DoingAnimation": {
+              "0": "false",
+              "1": "true"
+            }
+          },
+          "rotation": {
+            "Rotation": {
+              "0": "0",
+              "45": "2",
+              "90": "4",
+              "135": "6",
+              "180": "8",
+              "225": "10",
+              "270": "12",
+              "315": "14",
+              "112.5": "5",
+              "157.5": "7",
+              "202.5": "9",
+              "22.5": "1",
+              "247.5": "11",
+              "292.5": "13",
+              "337.5": "15",
+              "67.5": "3"
+            }
+          }
+        }
+      }
+    }
+  },
+  "mc-26.4": {
+    "from": "mc-26.3",
+    "javaStates": 37840,
+    "standIns": {
+      "minecraft:brittle_ice": {
+        "to": "minecraft:frosted_ice",
+        "states": 4
+      },
+      "minecraft:calcite_pillar": {
+        "to": "minecraft:quartz_pillar",
+        "states": 3
+      },
+      "minecraft:calcite_slab": {
+        "to": "minecraft:diorite_slab",
+        "states": 6
+      },
+      "minecraft:calcite_stairs": {
+        "to": "minecraft:diorite_stairs",
+        "states": 80
+      },
+      "minecraft:calcite_wall": {
+        "to": "minecraft:diorite_wall",
+        "states": 324
+      },
+      "minecraft:chiseled_packed_ice": {
+        "to": "minecraft:packed_ice",
+        "states": 1
+      },
+      "minecraft:chiseled_soulshale": {
+        "to": "minecraft:soul_soil",
+        "states": 1
+      },
+      "minecraft:ice_crystal": {
+        "to": "minecraft:amethyst_cluster",
+        "states": 12
+      },
+      "minecraft:icicle": {
+        "to": "minecraft:pointed_dripstone",
+        "states": 40
+      },
+      "minecraft:packed_ice_brick_slab": {
+        "to": "minecraft:prismarine_slab",
+        "states": 6
+      },
+      "minecraft:packed_ice_brick_stairs": {
+        "to": "minecraft:prismarine_stairs",
+        "states": 80
+      },
+      "minecraft:packed_ice_brick_wall": {
+        "to": "minecraft:prismarine_wall",
+        "states": 324
+      },
+      "minecraft:packed_ice_bricks": {
+        "to": "minecraft:packed_ice",
+        "states": 1
+      },
+      "minecraft:polished_calcite": {
+        "to": "minecraft:polished_diorite",
+        "states": 1
+      },
+      "minecraft:polished_calcite_brick_slab": {
+        "to": "minecraft:quartz_slab",
+        "states": 6
+      },
+      "minecraft:polished_calcite_brick_stairs": {
+        "to": "minecraft:quartz_stairs",
+        "states": 80
+      },
+      "minecraft:polished_calcite_brick_wall": {
+        "to": "minecraft:diorite_wall",
+        "states": 324
+      },
+      "minecraft:polished_calcite_bricks": {
+        "to": "minecraft:quartz_bricks",
+        "states": 1
+      },
+      "minecraft:polished_calcite_slab": {
+        "to": "minecraft:polished_diorite_slab",
+        "states": 6
+      },
+      "minecraft:polished_calcite_stairs": {
+        "to": "minecraft:polished_diorite_stairs",
+        "states": 80
+      },
+      "minecraft:polished_calcite_wall": {
+        "to": "minecraft:diorite_wall",
+        "states": 324
+      },
+      "minecraft:snow_brick_slab": {
+        "to": "minecraft:quartz_slab",
+        "states": 6
+      },
+      "minecraft:snow_brick_stairs": {
+        "to": "minecraft:quartz_stairs",
+        "states": 80
+      },
+      "minecraft:snow_brick_wall": {
+        "to": "minecraft:diorite_wall",
+        "states": 324
+      },
+      "minecraft:snow_bricks": {
+        "to": "minecraft:quartz_bricks",
+        "states": 1
+      }
+    },
+    "droppedProperties": {
+      "minecraft:jukebox": "playlist_mode"
+    }
+  }
+}
