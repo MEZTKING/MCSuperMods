@@ -19,6 +19,9 @@
  *   project (`pluginChangeItems`) and becomes change items, cards in the tray like the helper's
  *   own proposals, carrying the plugin's name.
  *
+ * - A tool only one run offers (`options.more`: a photo run's `propose_building_plan`, B1124)
+ *   is handed to that run's own handler; main's loop has checked its input.
+ *
  * Every tool obeys the run's abort signal: a cancelled run answers `cancelled`. Calls run one
  * at a time in the order they arrive, so the parallel `tool_use` blocks of one assistant turn see
  * each other's proposals (three starters in one namespace share their `msm:mod` element, and an
@@ -425,6 +428,11 @@ export interface ToolExecutorOptions {
     tools: readonly AiPluginTool[];
     source: Pick<PluginAiToolSource, 'run' | 'kindOwner'>;
   };
+  /**
+   * Tools only this run offers, by name, each answering what the model reads: a photo run's
+   * `propose_building_plan` (B1124), whose input main has checked already.
+   */
+  more?: Readonly<Record<string, (input: unknown) => unknown>>;
 }
 
 /** The sentence the model reads after a plugin tool's change became cards. */
@@ -1466,6 +1474,8 @@ export function createToolExecutor(
       }
       return queued(() => runPluginTool(tool, request.input, signal));
     }
+    const more = options.more?.[request.name];
+    if (more !== undefined) return queued(async () => ({ value: more(request.input) }));
     const parsed = parseToolInput(request.name, request.input);
     if (!parsed.ok) {
       return 'UNKNOWN_TOOL' in parsed.error

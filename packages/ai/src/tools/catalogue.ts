@@ -7,6 +7,7 @@
  */
 import { z } from 'zod';
 import type { BetaTool } from '../sdk-types';
+import { type BuildingPlanTool, buildingPlanToolParam } from './building-plan';
 import { CHECK_TOOLS } from './check';
 import { DECIDE_TOOLS } from './decide';
 import { NOTE_TOOLS } from './note';
@@ -117,11 +118,18 @@ function buildParams(): BetaTool[] {
  *
  * @param plugins - The run's plugin tools (B854), offered after the catalogue's own so the
  *   catalogue's bytes stay the cached prefix; none by default.
+ * @param buildingPlan - A photo run's `propose_building_plan` (B1124), offered last; no other
+ *   run has it.
  */
-export function toolParams(plugins: readonly AiPluginTool[] = []): BetaTool[] {
+export function toolParams(
+  plugins: readonly AiPluginTool[] = [],
+  buildingPlan?: BuildingPlanTool,
+): BetaTool[] {
   cachedParams ??= buildParams();
   const params = structuredClone(cachedParams);
-  return plugins.length === 0 ? params : [...params, ...pluginToolParams(plugins)];
+  if (plugins.length > 0) params.push(...pluginToolParams(plugins));
+  if (buildingPlan !== undefined) params.push(buildingPlanToolParam(buildingPlan));
+  return params;
 }
 
 /** The outcome of {@link parseToolInput}. */

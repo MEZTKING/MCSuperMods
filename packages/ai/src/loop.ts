@@ -42,6 +42,7 @@ import type {
   ModelRequest,
 } from './sdk-types';
 import { systemPrompt } from './system-prompt';
+import { type BuildingPlanTool, parseBuildingPlanToolInput } from './tools/building-plan';
 import { parseToolInput, toolParams } from './tools/catalogue';
 import {
   type AiPluginTool,
@@ -77,6 +78,11 @@ export interface RunAssistantOptions {
   limits: AiRunLimits;
   host: AiHost;
   signal: AbortSignal;
+  /**
+   * `propose_building_plan`'s schema and checker (B1124). The run offers the tool only when it
+   * has this and was started as a photo run (`request.photoRun`).
+   */
+  buildingPlanTool?: BuildingPlanTool;
   /** Clock for tests; unused by the loop today. */
   now?: () => number;
 }
@@ -124,6 +130,7 @@ export function acceptsPlan(toolName: string, content: string, isError: boolean)
  * Builds the params of one request (exported for tests and for main's diagnostics).
  *
  * @param pluginTools - The run's plugin tools (B854), offered after the catalogue's.
+ * @param buildingPlanTool - A photo run's `propose_building_plan` (B1124), offered last.
  */
 export function buildRequest(
   conversation: ConversationState,
@@ -132,6 +139,7 @@ export function buildRequest(
   limits: AiRunLimits,
   messages: BetaMessageParam[],
   pluginTools: readonly AiPluginTool[] = [],
+  buildingPlanTool?: BuildingPlanTool,
 ): ModelRequest {
   const betas: string[] = [];
   const useBudget = limits.taskBudget && limits.maxOutputTokens >= TASK_BUDGET_MIN;
@@ -148,7 +156,7 @@ export function buildRequest(
         cache_control: { type: 'ephemeral', ttl: SYSTEM_CACHE_TTL },
       },
     ],
-    tools: toolParams(pluginTools),
+    tools: toolParams(pluginTools, buildingPlanTool),
     tool_choice: { type: 'auto' },
     thinking: { type: 'adaptive', display: 'summarized' },
     output_config: {
@@ -213,6 +221,8 @@ export async function runAssistant(options: RunAssistantOptions): Promise<RunAss
   let requestSeq = 0;
   // The plugin tools offered (B854), counted against the caps here too, whatever the host sent.
   const pluginTools = selectPluginTools(pluginToolCandidates(request.pluginTools ?? [])).offered;
+  // The plan tool of a photo run (B1124); every other run's tools are the catalogue's and plugins'.
+  const buildingPlanTool = request.photoRun === true ? options.buildingPlanTool : undefined;
 
   // Pictures first, then the context and the message (ADR 0048).
   const userContent: (BetaImageBlockParam | BetaTextBlockParam)[] = [
@@ -264,6 +274,7 @@ export async function runAssistant(options: RunAssistantOptions): Promise<RunAss
       limits,
       [...conversation.messages, ...staged],
       pluginTools,
+      buildingPlanTool,
     );
 
     let message: BetaMessage;
@@ -355,6 +366,7 @@ export async function runAssistant(options: RunAssistantOptions): Promise<RunAss
       host,
       signal,
       pluginTools,
+      buildingPlanTool,
     );
     if (results === 'cancelled') return finish('cancelled');
     const accepted = results.some((result, i) =>
@@ -394,13 +406,17 @@ async function runTools(
   host: AiHost,
   signal: AbortSignal,
   pluginTools: readonly AiPluginTool[],
+  buildingPlanTool: BuildingPlanTool | undefined,
 ): Promise<BetaToolResultBlockParam[] | 'cancelled'> {
   const aborted = abortPromise(signal);
   aborted.catch(() => {});
   const pending = uses.map(async (use): Promise<BetaToolResultBlockParam> => {
-    // A plugin's tool is checked against its plugin's schema (B854), the rest by the catalogue.
+    // A photo run's plan is checked by the plan's own checker (B1124), a plugin's tool against
+    // its plugin's schema (B854), the rest by the catalogue.
     const parsed =
-      parsePluginToolInput(use.name, use.input, pluginTools) ?? parseToolInput(use.name, use.input);
+      parseBuildingPlanToolInput(use.name, use.input, buildingPlanTool) ??
+      parsePluginToolInput(use.name, use.input, pluginTools) ??
+      parseToolInput(use.name, use.input);
     if (!parsed.ok) {
       return {
         type: 'tool_result',

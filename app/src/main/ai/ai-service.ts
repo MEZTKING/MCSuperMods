@@ -17,6 +17,7 @@ import {
   type AiStartRequest,
   type AiToolRequest,
   type AiToolResult,
+  type BuildingPlanTool,
   type ConversationState,
   createConversation,
   DEFAULT_AI_MODEL,
@@ -48,6 +49,11 @@ export interface AiServiceDeps {
   loadClient: (apiKey: string) => Promise<ModelClient>;
   /** Replaces the real client for every conversation (e2e); no key is needed then. */
   scriptedClient?: ModelClient;
+  /**
+   * `propose_building_plan`'s lean schema and checker (`@msm/buildings/plan`; B1124), read when
+   * a photo run starts. Without it a photo run has the catalogue's tools only.
+   */
+  buildingPlanTool?: () => BuildingPlanTool | Promise<BuildingPlanTool>;
   /** Logs unexpected run failures (never the key). Defaults to `console.error`. */
   log?: (message: string, error?: unknown) => void;
 }
@@ -159,6 +165,9 @@ export function createAiService(deps: AiServiceDeps): AiService {
       }
       const settings = await deps.settings();
       const limits = request.limits ?? settings.limits[request.mode];
+      // Only a photo run (Read my photos) is offered the plan tool (ADR 0145 A12).
+      const buildingPlanTool =
+        request.photoRun === true ? await deps.buildingPlanTool?.() : undefined;
       await runAssistant({
         client,
         conversation: conversation.state,
@@ -166,6 +175,7 @@ export function createAiService(deps: AiServiceDeps): AiService {
         settings,
         limits,
         signal: run.controller.signal,
+        ...(buildingPlanTool === undefined ? {} : { buildingPlanTool }),
         host: {
           emit,
           // `runAssistant` emits `tool_request` (sent to the renderer by `emit`) right before

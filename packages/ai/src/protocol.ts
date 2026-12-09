@@ -126,6 +126,12 @@ export interface AiStartRequest {
    * outside the pinned prompt; main counts them against the caps again.
    */
   pluginTools?: AiPluginTool[];
+  /**
+   * A photo run (ADR 0145 A12, B1124): started by **Read my photos** in Copy a building, with
+   * the photos and `buildingPlanRequest()` as its message. Only such a run is offered
+   * `propose_building_plan`.
+   */
+  photoRun?: true;
 }
 
 export const aiStartRequestSchema = z.object({
@@ -137,6 +143,7 @@ export const aiStartRequestSchema = z.object({
   images: z.array(aiImageSchema).max(AI_IMAGES_MAX).optional(),
   limits: aiRunLimitsSchema.optional(),
   pluginTools: z.array(aiPluginToolSchema).max(PLUGIN_TOOLS_MAX).optional(),
+  photoRun: z.literal(true).optional(),
 });
 
 /** A validated tool call the host executes (in the app: the renderer, against the session). */

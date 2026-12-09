@@ -223,6 +223,7 @@ export function AiPanel(props: {
     root === null ? EMPTY_DRAFT : (state.drafts[root] ?? EMPTY_DRAFT),
   );
   const applying = useAiPanelStore((state) => state.applying);
+  const PlanCard = useAiPanelStore((state) => state.planCard);
   const focusRequest = useAiPanelStore((state) => state.focusRequest);
   const [confirmNew, setConfirmNew] = useState(false);
   const [confirmThrow, setConfirmThrow] = useState(false);
@@ -524,6 +525,7 @@ export function AiPanel(props: {
           </div>
         )}
       </div>
+      {PlanCard && <PlanCard root={root} />}
       {items.length > 0 && (
         <div
           className="flex max-h-[50%] min-h-0 flex-col gap-1.5 overflow-y-auto border-t border-border p-2"

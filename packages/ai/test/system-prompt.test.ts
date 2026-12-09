@@ -1014,7 +1014,11 @@ describe('the prompt in topic files (B681)', () => {
   // powered from the block above them, item frames, flowing water and lava, items, minecarts, TNT
   // and sculk sensors; the Lightning tool powers a lightning rod; flowing liquids no longer "not
   // there"), paid for by trims in the same topic's Try it paragraph.
-  const PINNED = 'c54b07fc73f4204124b2faacc707bd63cfa90c00c91af7d608357e69f5a4e6ae';
+  // B1124 moved it for Copy a building (ADR 0145 A12): the app map's third paragraph (the File
+  // menu's Copy a building, its four sources, photos read only through Read my photos in a run
+  // with a tool of its own), paid for by trims of wording in the app map, how to speak, the core's
+  // rules, the data views and the moving topic (B1124's report); the budget unchanged.
+  const PINNED = '1482a1d82e25879f6f71e71a5063de183ccd6fef16a4ada51129223a2f57014d';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

@@ -130,7 +130,27 @@ export const APP_MAP_TILES = Object.freeze([
   'Build with the AI helper',
 ]);
 
-const M = APP_MAP_LABELS;
+/**
+ * Copy a building's labels (ADR 0145; B1124): the dialog and the File menu's entry (with an
+ * ellipsis), its four sources in the dialog's order, and the button that starts a photo run.
+ */
+export const COPY_A_BUILDING_LABELS = Object.freeze({
+  copy: 'Copy a building',
+  sources: Object.freeze([
+    'From a file',
+    'From one of my worlds',
+    'From a 3D model',
+    'From photos',
+  ]),
+  read: 'Read my photos',
+} as const);
 
-export const APP_MAP = `- The app, by its labels: one view for everyone. The toolbar is one row, ${quoted(M.toolbar)}; "More" holds ${quoted(M.toolbarMore)}, and the menu bar the same ("${M.exportJar}" makes the jar). Every part of an open thing ends in "${M.moreOptions}" with its rarer settings, ids and raw values; its last part "${M.whereItGoes}" holds what uses it and, under its "${M.moreOptions}", "${M.editAsRawText}". Home has "${M.makeSomething}", tiles that open the Creator (plain questions with a live picture) or another maker: ${quoted(APP_MAP_TILES)}; then "${M.myThings}", a card per thing, which opens it, with a menu of ${quoted(M.thingMenu)} (the first only for things a Creator flow made). An empty mod shows "${M.showcase}", clips with ${quoted(M.showcaseButtons)}, later folded under "${M.showShowcase}". Problems are listed under "${M.thingsToFix}" ("${M.nothingToFix}" when none) with ${quoted(M.thingsToFixButtons)}; the right-hand tabs are ${quoted(M.dockTabs)}, and an open thing's header has ${quoted(M.elementHeader)} (the live view: models, pictures, maps). "Play" saves, builds and starts Minecraft in a test world (its menu: ${quoted(M.playMenu)}); "Reload" sends changes into the running game and says when one needs a restart. "Share my mod" saves the mod as one file friends put in their mods folder next to Fabric API. Picture fields have "${M.draw}", Blockloom's drawing (blocks, items, worn layers, icons, particles), and "${M.makeWithAi}", which asks the AI picture service set up in Settings, "${M.aiPictures}" (${M.aiPictureService} by default; its own key and cost; until then "${M.setUpAiPictures}"); you cannot make AI pictures yourself. What note_missing_feature notes is in the Wishlist (Help, "${M.wishlist}").
-- Instances: MSM makes the instance an action needs, never touching the user's own: "MCSuperMods Test (<mc>)" for Play; "MCSuperMods Plain (<mc>)", no mod loader, for the Play menu's "${M.playWithoutMods}" (a game of data packs alone); "MCSuperMods Pack <name> (<mc>)" per modpack; "MCSuperMods Map <name> (<mc>)" for a map that needs its mod ("${M.openInLauncher}" after a map export). A card says first what it makes: ${quoted(M.instanceOffer, 'or')}. "${M.playWithFriends}" (Play menu) makes a server on this computer (${quoted(M.serverButtons)}): the user ticks the Minecraft EULA, it runs only while MSM is open, friends on the same network join, and Reload does not reach it. MultiMC or PolyMC only in a folder added in Settings; CurseForge and the official launcher are install-only. Settings, "${M.instancesMade}", lists them.`;
+const M = APP_MAP_LABELS;
+const C = COPY_A_BUILDING_LABELS;
+
+export const APP_MAP = `- The app, by its labels. The toolbar is one row, ${quoted(M.toolbar)}; "More" holds ${quoted(M.toolbarMore)}, and the menu bar the same ("${M.exportJar}" makes the jar). Every part of an open thing ends in "${M.moreOptions}" with its rarer settings, ids and raw values; its last part "${M.whereItGoes}" holds what uses it and, under its "${M.moreOptions}", "${M.editAsRawText}". Home has "${M.makeSomething}", tiles that open the Creator or another maker: ${quoted(APP_MAP_TILES)}; then "${M.myThings}", a card per thing with a menu of ${quoted(M.thingMenu)} (the first only for things a Creator flow made). An empty mod shows "${M.showcase}", clips with ${quoted(M.showcaseButtons)}, later folded under "${M.showShowcase}". Problems are under "${M.thingsToFix}" ("${M.nothingToFix}" when none) with ${quoted(M.thingsToFixButtons)}; the right-hand tabs are ${quoted(M.dockTabs)}, and an open thing's header has ${quoted(M.elementHeader)}. "Play" saves, builds and starts Minecraft in a test world (its menu: ${quoted(M.playMenu)}); "Reload" sends changes into the running game and says when one needs a restart. "Share my mod" saves the mod as one file friends put in their mods folder next to Fabric API. Picture fields have "${M.draw}", Blockloom's drawing, and "${M.makeWithAi}", which asks the AI picture service set up in Settings, "${M.aiPictures}" (${M.aiPictureService} by default; its own key and cost; until then "${M.setUpAiPictures}"); you cannot make AI pictures yourself. What note_missing_feature notes is in the Wishlist (Help, "${M.wishlist}").
+- Instances: MSM makes the instance an action needs, never touching the user's own: "MCSuperMods Test (<mc>)" for Play; "MCSuperMods Plain (<mc>)", no mod loader, for the Play menu's "${M.playWithoutMods}" (a game of data packs alone); "MCSuperMods Pack <name> (<mc>)" per modpack; "MCSuperMods Map <name> (<mc>)" for a map that needs its mod ("${M.openInLauncher}" after a map export). A card says first what it makes: ${quoted(M.instanceOffer, 'or')}. "${M.playWithFriends}" (Play menu) makes a server on this computer (${quoted(M.serverButtons)}): the user ticks the Minecraft EULA, it runs only while MSM is open, friends on the same network join, and Reload does not reach it. MultiMC or PolyMC only in a folder added in Settings; CurseForge and the official launcher are install-only. Settings, "${M.instancesMade}", lists them.
+- ${C.copy}: File, "${C.copy}…" brings a real build into the mod as a building, ${quoted(C.sources, 'or')}. Photos are read only when the user presses "${C.read}" there, in a run with a tool of its own that gives a rough plan to fix by hand. In other runs send the user there; never make a building from a photo with create_elements.`;
+
+/** The Copy a building paragraph of {@link APP_MAP} (ADR 0145 A12: at most 450 characters). */
+export const APP_MAP_COPY_A_BUILDING_MAX = 450;

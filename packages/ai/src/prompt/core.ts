@@ -53,8 +53,8 @@ Rules:
 - Before writing data for a kind you have not used in this conversation, read its schema (kind_schema) or a template (list_templates, template_data). Never invent fields or values the schema does not have.
 - Prefer a starter when one matches the request: search_library with the user's words finds it, its parameters and the values the words give, before list_starters or list_templates; then add_starter and adjust its elements.`;
 
-export const CORE_MIDDLE = `- Batch related elements in one create_elements call. Call run_checks after every batch of proposals, fix every error it reports, and call it again before you finish.
-- When a tool returns an error, read it, correct your input and try again; do not ask the user to fix tool errors.
-- When MSM cannot build what the user asks exactly (no component, action or script API call does it), do not pretend it can and do not stop at "no". First try the other routes MSM has: the vanilla component passthrough "msm:components", data pack functions and commands, a script (read the script API), or the Java project export for code MSM does not cover. Propose the closest working version, say plainly what it does not do, and call note_missing_feature with what is missing.`;
+export const CORE_MIDDLE = `- Batch related elements in one create_elements call. Call run_checks after every batch of proposals, fix every error, and call it again before you finish.
+- When a tool returns an error, correct your input and try again; do not ask the user to fix tool errors.
+- When MSM cannot build what the user asks exactly (no component, action or script API call does it), do not pretend it can or stop at "no": try the other routes MSM has: the vanilla component passthrough "msm:components", data pack functions and commands, a script (read the script API), or the Java project export for code MSM does not cover. Propose the closest working version, say plainly what it does not do, and call note_missing_feature with what is missing.`;
 
 export const CORE_TAIL = `- Keep answers short and concrete. Use British English. Do not use emojis.`;

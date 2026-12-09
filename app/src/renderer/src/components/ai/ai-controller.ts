@@ -33,6 +33,7 @@ import {
   projectContextBlock,
 } from '@msm/ai';
 import type { Problem, Project, ResourceLocation } from '@msm/core';
+import type { ComponentType } from 'react';
 import { create } from 'zustand';
 import type { AiKeyStatus, AiPlatform, AppSettingsView } from '../../../../shared/platform';
 import {
@@ -97,6 +98,11 @@ export interface AiDraft {
 export interface AiSendOptions {
   /** The run's size (ADR 0125 D2); default `chat`. */
   size?: AiMode;
+  /**
+   * Makes the run a photo run (ADR 0145 A12, B1124): main offers `propose_building_plan`, and
+   * this answers it with what the model reads (`startPhotoRun` of `photo-run.ts`).
+   */
+  photoRun?: (input: unknown) => unknown;
 }
 
 /** What Apply made: the session's result plus the things, by their display names (D4). */
@@ -120,6 +126,8 @@ export interface AiPanelState {
   applying: boolean;
   /** Increases when the input should take the focus (an entry point filled it). */
   focusRequest: number;
+  /** The card above the tray once a photo run proposed a plan (B1124; set by its lazy module). */
+  planCard: ComponentType<{ root: string }> | null;
 }
 
 /** The panel's store. */
@@ -130,6 +138,7 @@ export const useAiPanelStore = create<AiPanelState>()(() => ({
   drafts: {},
   applying: false,
   focusRequest: 0,
+  planCard: null,
 }));
 
 /** An empty draft. */
@@ -468,9 +477,12 @@ export class AiController {
         proposePlan: (plan) => useAiStore.getState().proposePlan(root, plan, runId),
         checkpoint: (input) => useAiStore.getState().checkpoint(root, input, runId),
       },
-      source === null || pluginTools.length === 0
-        ? {}
-        : { plugins: { tools: pluginTools, source } },
+      {
+        ...(source === null || pluginTools.length === 0
+          ? {}
+          : { plugins: { tools: pluginTools, source } }),
+        ...(options.photoRun && { more: { propose_building_plan: options.photoRun } }),
+      },
     );
     const plugins = new Map(pluginTools.map((tool) => [tool.name, tool.pluginName]));
     // Registered before `start`, whose first events may arrive before it resolves.
@@ -494,6 +506,7 @@ export class AiController {
           : {}),
         limits: run.limits,
         ...(pluginTools.length === 0 ? {} : { pluginTools }),
+        ...(options.photoRun && { photoRun: true as const }),
       });
     } catch (error) {
       this.#onEvent(runId, { type: 'done', reason: 'error', message: messageOf(error) });

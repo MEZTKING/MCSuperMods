@@ -1,0 +1,83 @@
+{
+  "turns": [
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "I can see a small white cottage with a dark gable roof and a chimney at one end. Here is a plan of it."
+        },
+        {
+          "type": "tool_use",
+          "name": "propose_building_plan",
+          "input": {
+            "note": "Two photos of the same cottage. I took the width as 9 m from the user's words and counted one floor; the roof pitch is a guess.",
+            "plan": {
+              "masses": [
+                {
+                  "roof": {
+                    "material": {
+                      "colour": "#3a3d42"
+                    },
+                    "shape": "gable",
+                    "pitch": 50,
+                    "overhang": 1
+                  },
+                  "floors": 1,
+                  "footprint": {
+                    "width": 9,
+                    "depth": 6,
+                    "shape": "rectangle"
+                  },
+                  "walls": {
+                    "colour": "#e8e4da"
+                  },
+                  "windows": [
+                    {
+                      "count": 2,
+                      "sides": [
+                        "front",
+                        "back"
+                      ]
+                    },
+                    {
+                      "count": 1,
+                      "sides": [
+                        "left",
+                        "right"
+                      ]
+                    }
+                  ],
+                  "doors": [
+                    {
+                      "side": "front"
+                    }
+                  ],
+                  "extras": {
+                    "chimneys": [
+                      {
+                        "x": 0,
+                        "z": 3,
+                        "above": 2
+                      }
+                    ]
+                  },
+                  "floorHeight": 4
+                }
+              ],
+              "name": "Gabled cottage",
+              "version": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "I read a cottage about 9 blocks wide with one floor, white walls and a dark gable roof. The roof's slope is a guess. The plan is on a card: open it in the plan editor to fix anything before you add it."
+        }
+      ]
+    }
+  ]
+}

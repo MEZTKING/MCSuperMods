@@ -5,6 +5,12 @@
  */
 
 export {
+  BUILDING_PLAN_REQUEST_FACTS,
+  BUILDING_PLAN_REQUEST_LABELS,
+  BUILDING_PLAN_REQUEST_MAX,
+  buildingPlanRequest,
+} from './building-plan-request';
+export {
   type AiKeyTestResult,
   type ConversationState,
   createConversation,
@@ -116,9 +122,11 @@ export type {
 } from './sdk-types';
 export {
   type AiProjectContext,
+  APP_MAP_COPY_A_BUILDING_MAX,
   APP_MAP_LABELS,
   APP_MAP_TILES,
   CONTROLS_PROMPT_TEMPLATES,
+  COPY_A_BUILDING_LABELS,
   GAME_STUDIO_PROMPT_KINDS,
   GAME_STUDIO_PROMPT_LABELS,
   GAME_STUDIO_PROMPT_MECHANICS,
@@ -186,6 +194,16 @@ export {
   WORLD_DESIGNER_PROMPT,
   WORLD_FLOW_ANSWERS,
 } from './system-prompt';
+export {
+  BUILDING_PLAN_TOOL_ANSWER,
+  BUILDING_PLAN_TOOL_DESCRIPTION,
+  BUILDING_PLAN_TOOL_NAME,
+  type BuildingPlanTool,
+  type BuildingPlanToolIssue,
+  buildingPlanToolParam,
+  type ParsedBuildingPlanToolInput,
+  parseBuildingPlanToolInput,
+} from './tools/building-plan';
 export {
   AI_TOOL_NAMES,
   type AiToolDefinition,
