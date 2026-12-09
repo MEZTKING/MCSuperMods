@@ -1,0 +1,26 @@
+{
+  "blocks": 500000,
+  "size": [
+    510,
+    159,
+    504
+  ],
+  "palette": 25,
+  "blockEntities": 1460,
+  "pieces": 221,
+  "piecesBlocks": {
+    "min": 79,
+    "max": 7256,
+    "mean": 2262
+  },
+  "makeMs": 488,
+  "project500kBytes": 31629007,
+  "project500kWriteMs": 432,
+  "projectWholeBytes": 32836007,
+  "largestPieceBytes": 458342,
+  "largestPieceBlocks": 7256,
+  "dense48Bytes": 6898547,
+  "schemWriteMs": 23898,
+  "schemBytes": 292929,
+  "dense48SchemBytes": 878
+}

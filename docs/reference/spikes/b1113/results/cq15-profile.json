@@ -1,0 +1,502 @@
+{
+  "pieces221.open": {
+    "totalMs": 15763,
+    "top": [
+      {
+        "name": "(idle) :-1",
+        "ms": 3493
+      },
+      {
+        "name": "(program) :-1",
+        "ms": 1217
+      },
+      {
+        "name": "toDataURL :-1",
+        "ms": 1057
+      },
+      {
+        "name": "longest_match command-block-runtime-DCP3hYlL.js:911",
+        "ms": 1023
+      },
+      {
+        "name": "rawFromTemplate src-CQbZe5IT.js:162",
+        "ms": 727
+      },
+      {
+        "name": "decodePicture png-canvas-CHbS5Ry0.js:23",
+        "ms": 547
+      },
+      {
+        "name": "(garbage collector) :-1",
+        "ms": 501
+      },
+      {
+        "name": "getContext :-1",
+        "ms": 327
+      },
+      {
+        "name": "writeNumber command-block-runtime-DCP3hYlL.js:105",
+        "ms": 283
+      },
+      {
+        "name": "INSERT_STRING command-block-runtime-DCP3hYlL.js:862",
+        "ms": 281
+      },
+      {
+        "name": "set src-BtGRv2JP.js:1487",
+        "ms": 280
+      },
+      {
+        "name": "track src-BtGRv2JP.js:21291",
+        "ms": 259
+      },
+      {
+        "name": "accommodate command-block-runtime-DCP3hYlL.js:92",
+        "ms": 160
+      },
+      {
+        "name": "structureTemplateToNbt src-CQbZe5IT.js:351",
+        "ms": 160
+      },
+      {
+        "name": "crc32 command-block-runtime-DCP3hYlL.js:761",
+        "ms": 156
+      },
+      {
+        "name": "toBytes NbtDouble-RZZpdmZ8.js:646",
+        "ms": 138
+      },
+      {
+        "name": "validate src-C_NCdRiy.js:1434",
+        "ms": 137
+      },
+      {
+        "name": "get src-BtGRv2JP.js:1479",
+        "ms": 130
+      },
+      {
+        "name": "each src-C_NCdRiy.js:39",
+        "ms": 128
+      },
+      {
+        "name": "castRay land-still-B-XDZDya.js:112",
+        "ms": 113
+      },
+      {
+        "name": "toBytes NbtDouble-RZZpdmZ8.js:1132",
+        "ms": 104
+      },
+      {
+        "name": "writeBytes command-block-runtime-DCP3hYlL.js:115",
+        "ms": 100
+      },
+      {
+        "name": "fillGroundNow src-BtGRv2JP.js:35381",
+        "ms": 97
+      },
+      {
+        "name": "inBounds src-BtGRv2JP.js:1461",
+        "ms": 90
+      },
+      {
+        "name": "deflate_slow command-block-runtime-DCP3hYlL.js:1133",
+        "ms": 89
+      },
+      {
+        "name": "slide_hash command-block-runtime-DCP3hYlL.js:844",
+        "ms": 85
+      },
+      {
+        "name": "invoke :-1",
+        "ms": 82
+      },
+      {
+        "name": "deflateFixed keywords-C3jyp3ZM.js:2118",
+        "ms": 76
+      },
+      {
+        "name": "parseJson src-C_NCdRiy.js:2764",
+        "ms": 60
+      },
+      {
+        "name": "get src-BtGRv2JP.js:5342",
+        "ms": 59
+      }
+    ]
+  },
+  "pieces221.select": {
+    "totalMs": 2736,
+    "top": [
+      {
+        "name": "(idle) :-1",
+        "ms": 1196
+      },
+      {
+        "name": "(program) :-1",
+        "ms": 384
+      },
+      {
+        "name": "validate src-C_NCdRiy.js:1434",
+        "ms": 124
+      },
+      {
+        "name": "(garbage collector) :-1",
+        "ms": 110
+      },
+      {
+        "name": "getImageData :-1",
+        "ms": 98
+      },
+      {
+        "name": "(anonymous) asset-source-CIFiRjtd.js:755",
+        "ms": 82
+      },
+      {
+        "name": "rebuildBufferV asset-source-CIFiRjtd.js:750",
+        "ms": 79
+      },
+      {
+        "name": "getTextAlternativeInternal :3828",
+        "ms": 72
+      },
+      {
+        "name": "getElementComputedStyle :3138",
+        "ms": 31
+      },
+      {
+        "name": "getContext :-1",
+        "ms": 26
+      },
+      {
+        "name": "getCSSContent :3639",
+        "ms": 24
+      },
+      {
+        "name": "getBlockMesh asset-source-CIFiRjtd.js:5902",
+        "ms": 21
+      },
+      {
+        "name": "visit :641",
+        "ms": 21
+      },
+      {
+        "name": "toAriaNode :4494",
+        "ms": 15
+      },
+      {
+        "name": "getBoundingClientRect :-1",
+        "ms": 14
+      },
+      {
+        "name": "query :5815",
+        "ms": 13
+      },
+      {
+        "name": "itemState src-C_NCdRiy.js:1588",
+        "ms": 13
+      },
+      {
+        "name": "structureFromTemplate structure-c8yKubn1.js:86",
+        "ms": 13
+      },
+      {
+        "name": "ChunkBuilder asset-source-CIFiRjtd.js:6159",
+        "ms": 12
+      },
+      {
+        "name": "updateStructureBuffers asset-source-CIFiRjtd.js:6174",
+        "ms": 12
+      },
+      {
+        "name": "processElement :4434",
+        "ms": 11
+      },
+      {
+        "name": "isElementHiddenForAria :3567",
+        "ms": 11
+      },
+      {
+        "name": "validateStruct src-C_NCdRiy.js:1610",
+        "ms": 10
+      },
+      {
+        "name": "resolveTextureRef asset-source-CIFiRjtd.js:1233",
+        "ms": 10
+      },
+      {
+        "name": "addFace asset-source-CIFiRjtd.js:1073",
+        "ms": 10
+      },
+      {
+        "name": "getElementMesh asset-source-CIFiRjtd.js:1069",
+        "ms": 9
+      },
+      {
+        "name": "checkVisibility :-1",
+        "ms": 9
+      },
+      {
+        "name": "child src-C_NCdRiy.js:1325",
+        "ms": 9
+      },
+      {
+        "name": "getComputedStyle :-1",
+        "ms": 9
+      },
+      {
+        "name": "visit :4378",
+        "ms": 9
+      }
+    ]
+  },
+  "dense48.open": {
+    "totalMs": 10458,
+    "top": [
+      {
+        "name": "(idle) :-1",
+        "ms": 3127
+      },
+      {
+        "name": "decodePicture png-canvas-CHbS5Ry0.js:23",
+        "ms": 884
+      },
+      {
+        "name": "(program) :-1",
+        "ms": 764
+      },
+      {
+        "name": "toDataURL :-1",
+        "ms": 598
+      },
+      {
+        "name": "getContext :-1",
+        "ms": 433
+      },
+      {
+        "name": "(garbage collector) :-1",
+        "ms": 393
+      },
+      {
+        "name": "rawFromTemplate src-CQbZe5IT.js:162",
+        "ms": 257
+      },
+      {
+        "name": "set src-BtGRv2JP.js:1487",
+        "ms": 226
+      },
+      {
+        "name": "track src-BtGRv2JP.js:21291",
+        "ms": 180
+      },
+      {
+        "name": "crc32 command-block-runtime-DCP3hYlL.js:761",
+        "ms": 156
+      },
+      {
+        "name": "longest_match command-block-runtime-DCP3hYlL.js:911",
+        "ms": 145
+      },
+      {
+        "name": "fromBlobs asset-source-CIFiRjtd.js:7432",
+        "ms": 125
+      },
+      {
+        "name": "inBounds src-BtGRv2JP.js:1461",
+        "ms": 121
+      },
+      {
+        "name": "castRay land-still-B-XDZDya.js:112",
+        "ms": 118
+      },
+      {
+        "name": "get src-BtGRv2JP.js:1479",
+        "ms": 114
+      },
+      {
+        "name": "deflateFixed keywords-C3jyp3ZM.js:2118",
+        "ms": 78
+      },
+      {
+        "name": "writeNumber command-block-runtime-DCP3hYlL.js:105",
+        "ms": 76
+      },
+      {
+        "name": "follow example-files-CsMxxVcg.js:3591",
+        "ms": 59
+      },
+      {
+        "name": "composeStill index-CRvVL1CT.js:19501",
+        "ms": 59
+      },
+      {
+        "name": "fillGroundNow src-BtGRv2JP.js:35381",
+        "ms": 57
+      },
+      {
+        "name": "get src-BtGRv2JP.js:5342",
+        "ms": 54
+      },
+      {
+        "name": "toBytes NbtDouble-RZZpdmZ8.js:646",
+        "ms": 48
+      },
+      {
+        "name": "toBytes NbtDouble-RZZpdmZ8.js:1132",
+        "ms": 47
+      },
+      {
+        "name": "INSERT_STRING command-block-runtime-DCP3hYlL.js:862",
+        "ms": 40
+      },
+      {
+        "name": "index src-BtGRv2JP.js:1475",
+        "ms": 38
+      },
+      {
+        "name": "faceColour land-still-B-XDZDya.js:189",
+        "ms": 33
+      },
+      {
+        "name": "structureTemplateToNbt src-CQbZe5IT.js:351",
+        "ms": 33
+      },
+      {
+        "name": "blocks src-BtGRv2JP.js:1593",
+        "ms": 32
+      },
+      {
+        "name": "slide_hash command-block-runtime-DCP3hYlL.js:844",
+        "ms": 31
+      },
+      {
+        "name": "drawLand land-still-B-XDZDya.js:45",
+        "ms": 30
+      }
+    ]
+  },
+  "dense48.select": {
+    "totalMs": 8542,
+    "top": [
+      {
+        "name": "(idle) :-1",
+        "ms": 1440
+      },
+      {
+        "name": "rebuildBufferV asset-source-CIFiRjtd.js:750",
+        "ms": 1211
+      },
+      {
+        "name": "(garbage collector) :-1",
+        "ms": 1172
+      },
+      {
+        "name": "(anonymous) asset-source-CIFiRjtd.js:755",
+        "ms": 1144
+      },
+      {
+        "name": "merge asset-source-CIFiRjtd.js:707",
+        "ms": 1076
+      },
+      {
+        "name": "(program) :-1",
+        "ms": 500
+      },
+      {
+        "name": "addFace asset-source-CIFiRjtd.js:1073",
+        "ms": 155
+      },
+      {
+        "name": "setTexture asset-source-CIFiRjtd.js:910",
+        "ms": 137
+      },
+      {
+        "name": "bufferData :-1",
+        "ms": 122
+      },
+      {
+        "name": "structureFromTemplate structure-c8yKubn1.js:86",
+        "ms": 90
+      },
+      {
+        "name": "updateStructureBuffers asset-source-CIFiRjtd.js:6174",
+        "ms": 83
+      },
+      {
+        "name": "transformMat4 vec3-CJE-TJcO.js:646",
+        "ms": 77
+      },
+      {
+        "name": "parse Registry-D7uDyjlt.js:28",
+        "ms": 72
+      },
+      {
+        "name": "Vector Vector-B6_dQxNy.js:109",
+        "ms": 71
+      },
+      {
+        "name": "rebuild asset-source-CIFiRjtd.js:742",
+        "ms": 69
+      },
+      {
+        "name": "getBlockMesh asset-source-CIFiRjtd.js:5902",
+        "ms": 59
+      },
+      {
+        "name": "getBlock Structure-pRvId3V7.js:187",
+        "ms": 58
+      },
+      {
+        "name": "(anonymous) asset-source-CIFiRjtd.js:763",
+        "ms": 49
+      },
+      {
+        "name": "resolveTextureRef asset-source-CIFiRjtd.js:1233",
+        "ms": 48
+      },
+      {
+        "name": "getElementMesh asset-source-CIFiRjtd.js:1069",
+        "ms": 48
+      },
+      {
+        "name": "components Vector-B6_dQxNy.js:158",
+        "ms": 45
+      },
+      {
+        "name": "(anonymous) asset-source-CIFiRjtd.js:775",
+        "ms": 44
+      },
+      {
+        "name": "transform asset-source-CIFiRjtd.js:621",
+        "ms": 35
+      },
+      {
+        "name": "equals Registry-D7uDyjlt.js:14",
+        "ms": 35
+      },
+      {
+        "name": "(anonymous) asset-source-CIFiRjtd.js:772",
+        "ms": 32
+      },
+      {
+        "name": "toPlacedBlock Structure-pRvId3V7.js:193",
+        "ms": 30
+      },
+      {
+        "name": "is Registry-D7uDyjlt.js:72",
+        "ms": 28
+      },
+      {
+        "name": "getTextureUV asset-source-CIFiRjtd.js:7421",
+        "ms": 25
+      },
+      {
+        "name": "fromPos asset-source-CIFiRjtd.js:629",
+        "ms": 25
+      },
+      {
+        "name": "needsCull asset-source-CIFiRjtd.js:6260",
+        "ms": 25
+      }
+    ]
+  }
+}

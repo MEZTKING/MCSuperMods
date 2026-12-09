@@ -1,0 +1,120 @@
+{
+  "baseline": {
+    "memoryBeforeOpen": {
+      "processes": [
+        {
+          "type": "Browser",
+          "workingSetMb": 203
+        },
+        {
+          "type": "GPU",
+          "workingSetMb": 88
+        },
+        {
+          "type": "Utility",
+          "workingSetMb": 85
+        },
+        {
+          "type": "Tab",
+          "workingSetMb": 161
+        }
+      ],
+      "rendererJsHeapMb": 34
+    },
+    "openToFirstRowMs": 4422,
+    "rowsInDom": 1,
+    "elementFiles": 1,
+    "openToRowsMs": 5113,
+    "longTasksAfterOpen": {
+      "count": 21,
+      "totalMs": 3448,
+      "maxMs": 411
+    },
+    "memoryAfterOpen": {
+      "processes": [
+        {
+          "type": "Browser",
+          "workingSetMb": 198
+        },
+        {
+          "type": "GPU",
+          "workingSetMb": 183
+        },
+        {
+          "type": "Utility",
+          "workingSetMb": 86
+        },
+        {
+          "type": "Tab",
+          "workingSetMb": 346
+        }
+      ],
+      "rendererJsHeapMb": 74
+    },
+    "selectToCanvasMs": 933,
+    "longTasksAfterSelect": {
+      "count": 0,
+      "totalMs": 0,
+      "maxMs": 0
+    },
+    "memoryAfterPreview": {
+      "processes": [
+        {
+          "type": "Browser",
+          "workingSetMb": 201
+        },
+        {
+          "type": "GPU",
+          "workingSetMb": 187
+        },
+        {
+          "type": "Utility",
+          "workingSetMb": 86
+        },
+        {
+          "type": "Tab",
+          "workingSetMb": 348
+        }
+      ],
+      "rendererJsHeapMb": 80
+    },
+    "dragFrames": {
+      "count": 94,
+      "p50Ms": 17,
+      "p95Ms": 50,
+      "maxMs": 83
+    },
+    "longTasksWhileDragging": {
+      "count": 0,
+      "totalMs": 0,
+      "maxMs": 0
+    },
+    "saveMs": 76,
+    "longTasksDuringSave": {
+      "count": 0,
+      "totalMs": 0,
+      "maxMs": 0
+    },
+    "memoryAfterSave": {
+      "processes": [
+        {
+          "type": "Browser",
+          "workingSetMb": 201
+        },
+        {
+          "type": "GPU",
+          "workingSetMb": 187
+        },
+        {
+          "type": "Utility",
+          "workingSetMb": 86
+        },
+        {
+          "type": "Tab",
+          "workingSetMb": 349
+        }
+      ],
+      "rendererJsHeapMb": 83
+    }
+  }
+}

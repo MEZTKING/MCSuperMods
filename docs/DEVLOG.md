@@ -17844,3 +17844,19 @@ Next:
 
 **Next**
 - The orchestrator folds the answers into ADR 0145 D6 and the briefs B1120, B1124, B1127 and B1131 ("What this changes in each brief" in the README).
+## 2026-12-09 — executor — b1113 Copy a building spike: the app side
+
+**What**
+- Answered ADR 0145's CQ12 to CQ15 in `docs/reference/spikes/b1113/` (README, `results/`, `samples/`, `spike-src/`), with a throwaway worker and harness built into the app, run unpackaged, from `app.asar` (`dist:dir`) and pinged in `smoke:packaged`, then removed.
+- CQ12: `import createWorker from './x?nodeWorker'` (electron-vite 6.0.0) needs no config line, runs from `app.asar`, starts in 32 to 51 ms, cancels by `terminate()` in 2 to 84 ms; Electron's API (`nativeImage`) is not available in a worker. A 500,000-block Sponge file reads in about 0.2 s with a typed-array reader, but 10 to 13 s and up to 2.2 GB with the plugin's existing tree reader (and its writer takes 9 to 24 s).
+- CQ13: `nativeImage` decodes a 4096-pixel PNG or JPEG in 0.1 to 0.3 s on main's thread; `toBitmap()` is BGRA with premultiplied alpha, honours `gAMA`, ignores EXIF orientation. Model files up to 256 MB read in 0.3 to 5 s; a 32-block voxelisation at most 0.5 s.
+- CQ14: our own cottage in eight files (`.nbt`, `.schem`, binary and text STL, OBJ with MTL and PNG, GLB); CC0 models named with their pages (Kenney, Khronos per model, Poly Haven); no CC0 schematic found or needed; nothing third-party committed.
+- CQ15: 500,000 blocks in 221 pieces: 31.6 MB of project files (63 bytes a block), opening 10.5 s in the app (3.7 to 5.1 s for a one-block project; about 3 s of it is render-time lowering gzipping every piece), saving 1.0 s, the largest piece shown in 1.3 s; the whole building through today's preview renderer took 120 s and 2.9 GB, a dense 48-cube 6.8 s.
+
+**Decisions**
+- Measured on our own made-up town (`city.ts`) and pictures; nothing downloaded.
+- The answer to "do D9's limits stand": yes for reading, storing, saving and placing; no for the assembled live view with deepslate's `StructureRenderer` (B1128 needs a mesher of its own or a capped view).
+
+**Next**
+- The fold: B1116 decodes every big array (and writes) on typed arrays instead of "calling the existing code"; B1121's render-time lowering cost needs an orchestrator decision (it touches `App.tsx`); B1128's view and its 15 KB share; `app.asar` is 32,410,604 bytes (30.9 MiB), 95,252 bytes under a 31 MiB stop line, so the batch's +800 KB does not fit under it.
+- Deviation: this entry is the one file outside `docs/reference/spikes/b1113/`, written because every executor appends one.

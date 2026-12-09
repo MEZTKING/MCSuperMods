@@ -1,0 +1,44 @@
+{
+  "node": "v22.23.5",
+  "schem500k": {
+    "fileBytes": 292929,
+    "readNbtMs": 7915,
+    "toTemplateMs": 4892,
+    "blocks": 500000,
+    "heapBeforeMb": 5,
+    "heapAfterMb": 2233,
+    "heapPeakSampledMb": 2225,
+    "resultJsonBytes": 7724634
+  },
+  "schemDense48": {
+    "fileBytes": 878,
+    "readNbtMs": 8,
+    "toTemplateMs": 84,
+    "blocks": 110592,
+    "heapBeforeMb": 5,
+    "heapAfterMb": 49,
+    "heapPeakSampledMb": 48,
+    "resultJsonBytes": 1368696
+  },
+  "project-500k": {
+    "elements": 221,
+    "problems": 0,
+    "loadMs": 279,
+    "saveMs": 536,
+    "heapForProjectMb": 43
+  },
+  "project-whole": {
+    "elements": 1,
+    "problems": 0,
+    "loadMs": 263,
+    "saveMs": 495,
+    "heapForProjectMb": 74
+  },
+  "project-dense": {
+    "elements": 1,
+    "problems": 0,
+    "loadMs": 22,
+    "saveMs": 104,
+    "heapForProjectMb": 16
+  }
+}

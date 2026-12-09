@@ -1,0 +1,701 @@
+{
+  "electron": "45.2.2",
+  "node": "24.22.2",
+  "v8": "15.6.75.27-electron.0",
+  "cq13": {
+    "cmyk-64x32.jpg": {
+      "fileBytes": 488,
+      "empty": false,
+      "size": {
+        "width": 64,
+        "height": 32
+      },
+      "createMs": 0.4,
+      "toBitmapMs": 0,
+      "bitmapBytes": 8192,
+      "probes": {
+        "0,0": [
+          0,
+          0,
+          255,
+          255
+        ],
+        "1,0": [
+          0,
+          0,
+          255,
+          255
+        ],
+        "2,0": [
+          0,
+          0,
+          255,
+          255
+        ],
+        "3,0": [
+          0,
+          0,
+          255,
+          255
+        ],
+        "32,10": [
+          200,
+          100,
+          50,
+          255
+        ],
+        "63,31": [
+          200,
+          100,
+          50,
+          255
+        ]
+      }
+    },
+    "exif-orientation6-64x32.jpg": {
+      "fileBytes": 720,
+      "empty": false,
+      "size": {
+        "width": 64,
+        "height": 32
+      },
+      "createMs": 0.1,
+      "toBitmapMs": 0,
+      "bitmapBytes": 8192,
+      "probes": {
+        "0,0": [
+          0,
+          0,
+          254,
+          255
+        ],
+        "1,0": [
+          0,
+          0,
+          254,
+          255
+        ],
+        "2,0": [
+          0,
+          0,
+          254,
+          255
+        ],
+        "3,0": [
+          0,
+          0,
+          254,
+          255
+        ],
+        "32,10": [
+          173,
+          99,
+          124,
+          255
+        ],
+        "63,31": [
+          200,
+          100,
+          50,
+          255
+        ]
+      }
+    },
+    "grey-64x32.jpg": {
+      "fileBytes": 368,
+      "empty": false,
+      "size": {
+        "width": 64,
+        "height": 32
+      },
+      "createMs": 0,
+      "toBitmapMs": 0,
+      "bitmapBytes": 8192,
+      "probes": {
+        "0,0": [
+          29,
+          29,
+          29,
+          255
+        ],
+        "1,0": [
+          29,
+          29,
+          29,
+          255
+        ],
+        "2,0": [
+          29,
+          29,
+          29,
+          255
+        ],
+        "3,0": [
+          29,
+          29,
+          29,
+          255
+        ],
+        "32,10": [
+          124,
+          124,
+          124,
+          255
+        ],
+        "63,31": [
+          124,
+          124,
+          124,
+          255
+        ]
+      }
+    },
+    "noise-4096-q90.jpg": {
+      "fileBytes": 15038773,
+      "empty": false,
+      "size": {
+        "width": 4096,
+        "height": 4096
+      },
+      "createMs": 405.2,
+      "toBitmapMs": 74,
+      "bitmapBytes": 67108864,
+      "probes": {
+        "0,0": [
+          129,
+          156,
+          77,
+          255
+        ],
+        "1,0": [
+          47,
+          49,
+          12,
+          255
+        ],
+        "2,0": [
+          98,
+          50,
+          100,
+          255
+        ],
+        "3,0": [
+          138,
+          63,
+          154,
+          255
+        ],
+        "2048,1365": [
+          152,
+          138,
+          151,
+          255
+        ],
+        "4095,4095": [
+          0,
+          128,
+          59,
+          255
+        ]
+      }
+    },
+    "noise-4096.png": {
+      "fileBytes": 50361884,
+      "empty": false,
+      "size": {
+        "width": 4096,
+        "height": 4096
+      },
+      "createMs": 110.6,
+      "toBitmapMs": 52.2,
+      "bitmapBytes": 67108864,
+      "probes": {
+        "0,0": [
+          4,
+          226,
+          28,
+          255
+        ],
+        "1,0": [
+          7,
+          75,
+          15,
+          255
+        ],
+        "2,0": [
+          143,
+          15,
+          131,
+          255
+        ],
+        "3,0": [
+          207,
+          47,
+          52,
+          255
+        ],
+        "2048,1365": [
+          178,
+          143,
+          44,
+          255
+        ],
+        "4095,4095": [
+          33,
+          104,
+          94,
+          255
+        ]
+      }
+    },
+    "not-a-picture.png": {
+      "fileBytes": 18,
+      "empty": true,
+      "size": {
+        "width": 0,
+        "height": 0
+      },
+      "createMs": 2.9,
+      "toBitmapMs": 0.1,
+      "bitmapBytes": 0,
+      "probes": {}
+    },
+    "probe-grey-alpha.png": {
+      "fileBytes": 74,
+      "empty": false,
+      "size": {
+        "width": 4,
+        "height": 1
+      },
+      "createMs": 0.1,
+      "toBitmapMs": 0,
+      "bitmapBytes": 16,
+      "probes": {
+        "0,0": [
+          100,
+          100,
+          100,
+          128
+        ],
+        "1,0": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "2,0": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "3,0": [
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "probe-palette-trns.png": {
+      "fileBytes": 866,
+      "empty": false,
+      "size": {
+        "width": 4,
+        "height": 1
+      },
+      "createMs": 0,
+      "toBitmapMs": 0,
+      "bitmapBytes": 16,
+      "probes": {
+        "0,0": [
+          100,
+          50,
+          25,
+          128
+        ],
+        "1,0": [
+          255,
+          0,
+          0,
+          255
+        ],
+        "2,0": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "3,0": [
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "probe-rgba-gamma1.png": {
+      "fileBytes": 98,
+      "empty": false,
+      "size": {
+        "width": 4,
+        "height": 1
+      },
+      "createMs": 0.1,
+      "toBitmapMs": 0,
+      "bitmapBytes": 16,
+      "probes": {
+        "0,0": [
+          115,
+          84,
+          61,
+          128
+        ],
+        "1,0": [
+          255,
+          0,
+          0,
+          255
+        ],
+        "2,0": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "3,0": [
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "probe-rgba.png": {
+      "fileBytes": 82,
+      "empty": false,
+      "size": {
+        "width": 4,
+        "height": 1
+      },
+      "createMs": 0,
+      "toBitmapMs": 0,
+      "bitmapBytes": 16,
+      "probes": {
+        "0,0": [
+          100,
+          50,
+          25,
+          128
+        ],
+        "1,0": [
+          255,
+          0,
+          0,
+          255
+        ],
+        "2,0": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "3,0": [
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "probe-rgba16.png": {
+      "fileBytes": 88,
+      "empty": false,
+      "size": {
+        "width": 4,
+        "height": 1
+      },
+      "createMs": 0,
+      "toBitmapMs": 0,
+      "bitmapBytes": 16,
+      "probes": {
+        "0,0": [
+          100,
+          50,
+          25,
+          128
+        ],
+        "1,0": [
+          255,
+          0,
+          0,
+          255
+        ],
+        "2,0": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "3,0": [
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "rgb-4096-q90-progressive.jpg": {
+      "fileBytes": 348901,
+      "empty": false,
+      "size": {
+        "width": 4096,
+        "height": 4096
+      },
+      "createMs": 192.5,
+      "toBitmapMs": 36.9,
+      "bitmapBytes": 67108864,
+      "probes": {
+        "0,0": [
+          1,
+          0,
+          40,
+          255
+        ],
+        "1,0": [
+          1,
+          0,
+          40,
+          255
+        ],
+        "2,0": [
+          1,
+          0,
+          40,
+          255
+        ],
+        "3,0": [
+          1,
+          0,
+          40,
+          255
+        ],
+        "2048,1365": [
+          134,
+          91,
+          207,
+          255
+        ],
+        "4095,4095": [
+          254,
+          255,
+          40,
+          255
+        ]
+      }
+    },
+    "rgb-4096-q90.jpg": {
+      "fileBytes": 502370,
+      "empty": false,
+      "size": {
+        "width": 4096,
+        "height": 4096
+      },
+      "createMs": 72.4,
+      "toBitmapMs": 48.5,
+      "bitmapBytes": 67108864,
+      "probes": {
+        "0,0": [
+          1,
+          0,
+          40,
+          255
+        ],
+        "1,0": [
+          1,
+          0,
+          40,
+          255
+        ],
+        "2,0": [
+          1,
+          0,
+          40,
+          255
+        ],
+        "3,0": [
+          1,
+          0,
+          40,
+          255
+        ],
+        "2048,1365": [
+          134,
+          91,
+          207,
+          255
+        ],
+        "4095,4095": [
+          254,
+          255,
+          40,
+          255
+        ]
+      }
+    },
+    "rgba8-4096.png": {
+      "fileBytes": 81401,
+      "empty": false,
+      "size": {
+        "width": 4096,
+        "height": 4096
+      },
+      "createMs": 73.2,
+      "toBitmapMs": 68.2,
+      "bitmapBytes": 67108864,
+      "probes": {
+        "0,0": [
+          0,
+          0,
+          40,
+          255
+        ],
+        "1,0": [
+          0,
+          0,
+          40,
+          255
+        ],
+        "2,0": [
+          0,
+          0,
+          40,
+          255
+        ],
+        "3,0": [
+          0,
+          0,
+          40,
+          255
+        ],
+        "2048,1365": [
+          127,
+          85,
+          255,
+          255
+        ],
+        "4095,4095": [
+          255,
+          255,
+          40,
+          255
+        ]
+      }
+    },
+    "rgba8-4096.png vs source": {
+      "meanAbsError": 0,
+      "maxAbsError": 0
+    },
+    "rgb-4096-q90.jpg vs source": {
+      "meanAbsError": 1.551,
+      "maxAbsError": 74
+    },
+    "rgb-4096-q90-progressive.jpg vs source": {
+      "meanAbsError": 1.551,
+      "maxAbsError": 74
+    }
+  },
+  "cq12": {
+    "packaged": false,
+    "appPath": "/tmp/claude-0/s/250447040010/scratchpad/wt-b1113/app",
+    "workerHeapLimitMb": 4192,
+    "startMs": [
+      95,
+      38,
+      40,
+      47,
+      56
+    ],
+    "fast500k": {
+      "before": {
+        "rssMb": 365,
+        "heapUsedMb": 10
+      },
+      "ms": 202,
+      "result": {
+        "blocks": 500000,
+        "workerMs": 202,
+        "timings": {
+          "inflateMs": 84,
+          "walkMs": 20,
+          "decodeMs": 98,
+          "inflatedBytes": 41030326
+        },
+        "workerHeap": {
+          "usedMb": 5,
+          "limitMb": 4192
+        },
+        "receivedBytes": 8000000
+      },
+      "mainLoopDelayMaxMs": 13,
+      "mainLoopDelayP99Ms": 13,
+      "peakRssMb": 480
+    },
+    "fastDense48": {
+      "ms": 13,
+      "result": {
+        "blocks": 110592,
+        "workerMs": 13
+      },
+      "mainLoopDelayMaxMs": 0,
+      "mainLoopDelayP99Ms": 0,
+      "peakRssMb": 0
+    },
+    "tree500k": {
+      "ms": 11387,
+      "result": {
+        "blocks": 500000,
+        "readNbtMs": 8842,
+        "toTemplateMs": 2479,
+        "workerHeap": {
+          "usedMb": 1495,
+          "limitMb": 4192
+        },
+        "jsonBytes": 7724634
+      },
+      "mainLoopDelayMaxMs": 71,
+      "mainLoopDelayP99Ms": 19,
+      "peakRssMb": 2052
+    },
+    "treeDense48": {
+      "ms": 141,
+      "result": {
+        "blocks": 110592,
+        "readNbtMs": 5,
+        "toTemplateMs": 124
+      },
+      "mainLoopDelayMaxMs": 12,
+      "mainLoopDelayP99Ms": 12,
+      "peakRssMb": 2088
+    },
+    "tree500kCapped1GB": {
+      "ms": 10615,
+      "result": "answered",
+      "mainLoopDelayMaxMs": 28,
+      "mainLoopDelayP99Ms": 16,
+      "peakRssMb": 2293
+    },
+    "terminate_spin": {
+      "exitCode": 1,
+      "terminateMs": 6
+    },
+    "terminate_tree": {
+      "exitCode": 1,
+      "terminateMs": 62
+    },
+    "afterAllMb": {
+      "rssMb": 1121,
+      "heapUsedMb": 17
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "node": "v22.23.5",
+  "size": [
+    510,
+    159,
+    504
+  ],
+  "palette": 26,
+  "blocks": 500000,
+  "totalMs": 235,
+  "inflateMs": 81,
+  "walkMs": 11,
+  "decodeMs": 142,
+  "inflatedBytes": 41030326,
+  "heapDeltaMb": 2,
+  "externalDeltaMb": 94
+}

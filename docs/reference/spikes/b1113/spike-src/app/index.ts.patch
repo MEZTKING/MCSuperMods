@@ -1,0 +1,21 @@
+diff --git a/app/src/main/index.ts b/app/src/main/index.ts
+index 018345d1..d68216b8 100644
+--- a/app/src/main/index.ts
++++ b/app/src/main/index.ts
+@@ -445,7 +445,15 @@ function runSmoke(window: BrowserWindow): void {
+   });
+ }
+ 
+-void app.whenReady().then(() => {
++void app.whenReady().then(async () => {
++  // B1113 spike (throwaway, never committed): the worker and nativeImage measurements.
++  if (process.env.MSM_SPIKE_B1113_DATA !== undefined) {
++    const { runHarness } = await import('./spike-b1113/harness');
++    await runHarness();
++    app.exit(0);
++    return;
++  }
++  if (smoke) void import('./spike-b1113/harness').then((harness) => harness.smokePing());
+   // B870: the page and its workers get only the permissions the app uses (no notifications,
+   // no devices); before this Electron granted every request.
+   installPermissionHandlers(session.defaultSession, appOrigins(process.env.ELECTRON_RENDERER_URL));

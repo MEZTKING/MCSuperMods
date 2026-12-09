@@ -1,0 +1,356 @@
+{
+  "pieces221": {
+    "memoryBeforeOpen": {
+      "processes": [
+        {
+          "type": "Browser",
+          "workingSetMb": 198
+        },
+        {
+          "type": "GPU",
+          "workingSetMb": 87
+        },
+        {
+          "type": "Utility",
+          "workingSetMb": 86
+        },
+        {
+          "type": "Tab",
+          "workingSetMb": 162
+        }
+      ],
+      "rendererJsHeapMb": 35
+    },
+    "openToFirstRowMs": 10144,
+    "rowsInDom": 221,
+    "elementFiles": 221,
+    "openToRowsMs": 10473,
+    "longTasksAfterOpen": {
+      "count": 24,
+      "totalMs": 8204,
+      "maxMs": 4659
+    },
+    "memoryAfterOpen": {
+      "processes": [
+        {
+          "type": "Browser",
+          "workingSetMb": 190
+        },
+        {
+          "type": "GPU",
+          "workingSetMb": 178
+        },
+        {
+          "type": "Utility",
+          "workingSetMb": 86
+        },
+        {
+          "type": "Tab",
+          "workingSetMb": 405
+        }
+      ],
+      "rendererJsHeapMb": 121
+    },
+    "selectToCanvasMs": 1330,
+    "longTasksAfterSelect": {
+      "count": 2,
+      "totalMs": 795,
+      "maxMs": 478
+    },
+    "memoryAfterPreview": {
+      "processes": [
+        {
+          "type": "Browser",
+          "workingSetMb": 180
+        },
+        {
+          "type": "GPU",
+          "workingSetMb": 204
+        },
+        {
+          "type": "Utility",
+          "workingSetMb": 86
+        },
+        {
+          "type": "Tab",
+          "workingSetMb": 450
+        }
+      ],
+      "rendererJsHeapMb": 155
+    },
+    "dragFrames": {
+      "count": 28,
+      "p50Ms": 100,
+      "p95Ms": 133,
+      "maxMs": 150
+    },
+    "longTasksWhileDragging": {
+      "count": 0,
+      "totalMs": 0,
+      "maxMs": 0
+    },
+    "saveMs": 995,
+    "longTasksDuringSave": {
+      "count": 1,
+      "totalMs": 388,
+      "maxMs": 388
+    },
+    "memoryAfterSave": {
+      "processes": [
+        {
+          "type": "Browser",
+          "workingSetMb": 187
+        },
+        {
+          "type": "GPU",
+          "workingSetMb": 204
+        },
+        {
+          "type": "Utility",
+          "workingSetMb": 86
+        },
+        {
+          "type": "Tab",
+          "workingSetMb": 524
+        }
+      ],
+      "rendererJsHeapMb": 220
+    }
+  },
+  "whole": {
+    "memoryBeforeOpen": {
+      "processes": [
+        {
+          "type": "Browser",
+          "workingSetMb": 204
+        },
+        {
+          "type": "GPU",
+          "workingSetMb": 89
+        },
+        {
+          "type": "Utility",
+          "workingSetMb": 86
+        },
+        {
+          "type": "Tab",
+          "workingSetMb": 162
+        }
+      ],
+      "rendererJsHeapMb": 33
+    },
+    "openToFirstRowMs": 12038,
+    "rowsInDom": 1,
+    "elementFiles": 1,
+    "openToRowsMs": 12527,
+    "longTasksAfterOpen": {
+      "count": 25,
+      "totalMs": 11002,
+      "maxMs": 6567
+    },
+    "memoryAfterOpen": {
+      "processes": [
+        {
+          "type": "Browser",
+          "workingSetMb": 191
+        },
+        {
+          "type": "GPU",
+          "workingSetMb": 187
+        },
+        {
+          "type": "Utility",
+          "workingSetMb": 86
+        },
+        {
+          "type": "Tab",
+          "workingSetMb": 568
+        }
+      ],
+      "rendererJsHeapMb": 275
+    },
+    "selectToCanvasMs": 120262,
+    "longTasksAfterSelect": {
+      "count": 5,
+      "totalMs": 33585,
+      "maxMs": 24735
+    },
+    "memoryAfterPreview": {
+      "processes": [
+        {
+          "type": "Browser",
+          "workingSetMb": 180
+        },
+        {
+          "type": "GPU",
+          "workingSetMb": 1070
+        },
+        {
+          "type": "Utility",
+          "workingSetMb": 86
+        },
+        {
+          "type": "Tab",
+          "workingSetMb": 3725
+        }
+      ],
+      "rendererJsHeapMb": 2946
+    },
+    "dragFrames": {
+      "count": 7,
+      "p50Ms": 33,
+      "p95Ms": 1783,
+      "maxMs": 1783
+    },
+    "longTasksWhileDragging": {
+      "count": 1,
+      "totalMs": 222,
+      "maxMs": 222
+    },
+    "saveMs": 2702,
+    "longTasksDuringSave": {
+      "count": 1,
+      "totalMs": 812,
+      "maxMs": 812
+    },
+    "memoryAfterSave": {
+      "processes": [
+        {
+          "type": "Browser",
+          "workingSetMb": 212
+        },
+        {
+          "type": "GPU",
+          "workingSetMb": 1070
+        },
+        {
+          "type": "Utility",
+          "workingSetMb": 86
+        },
+        {
+          "type": "Tab",
+          "workingSetMb": 3942
+        }
+      ],
+      "rendererJsHeapMb": 3140
+    }
+  },
+  "dense48": {
+    "memoryBeforeOpen": {
+      "processes": [
+        {
+          "type": "Browser",
+          "workingSetMb": 204
+        },
+        {
+          "type": "GPU",
+          "workingSetMb": 88
+        },
+        {
+          "type": "Utility",
+          "workingSetMb": 86
+        },
+        {
+          "type": "Tab",
+          "workingSetMb": 166
+        }
+      ],
+      "rendererJsHeapMb": 34
+    },
+    "openToFirstRowMs": 4709,
+    "rowsInDom": 1,
+    "elementFiles": 1,
+    "openToRowsMs": 4971,
+    "longTasksAfterOpen": {
+      "count": 19,
+      "totalMs": 4110,
+      "maxMs": 1246
+    },
+    "memoryAfterOpen": {
+      "processes": [
+        {
+          "type": "Browser",
+          "workingSetMb": 205
+        },
+        {
+          "type": "GPU",
+          "workingSetMb": 176
+        },
+        {
+          "type": "Utility",
+          "workingSetMb": 86
+        },
+        {
+          "type": "Tab",
+          "workingSetMb": 462
+        }
+      ],
+      "rendererJsHeapMb": 91
+    },
+    "selectToCanvasMs": 6811,
+    "longTasksAfterSelect": {
+      "count": 2,
+      "totalMs": 6304,
+      "maxMs": 6241
+    },
+    "memoryAfterPreview": {
+      "processes": [
+        {
+          "type": "Browser",
+          "workingSetMb": 208
+        },
+        {
+          "type": "GPU",
+          "workingSetMb": 389
+        },
+        {
+          "type": "Utility",
+          "workingSetMb": 86
+        },
+        {
+          "type": "Tab",
+          "workingSetMb": 1170
+        }
+      ],
+      "rendererJsHeapMb": 837
+    },
+    "dragFrames": {
+      "count": 6,
+      "p50Ms": 17,
+      "p95Ms": 1033,
+      "maxMs": 1033
+    },
+    "longTasksWhileDragging": {
+      "count": 0,
+      "totalMs": 0,
+      "maxMs": 0
+    },
+    "saveMs": 1332,
+    "longTasksDuringSave": {
+      "count": 1,
+      "totalMs": 173,
+      "maxMs": 173
+    },
+    "memoryAfterSave": {
+      "processes": [
+        {
+          "type": "Browser",
+          "workingSetMb": 215
+        },
+        {
+          "type": "GPU",
+          "workingSetMb": 389
+        },
+        {
+          "type": "Utility",
+          "workingSetMb": 86
+        },
+        {
+          "type": "Tab",
+          "workingSetMb": 1211
+        }
+      ],
+      "rendererJsHeapMb": 874
+    }
+  }
+}

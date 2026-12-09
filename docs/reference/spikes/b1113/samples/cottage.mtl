@@ -1,0 +1,4 @@
+# MSM sample cottage (B1113), MIT
+newmtl cottage
+Kd 1 1 1
+map_Kd cottage.png

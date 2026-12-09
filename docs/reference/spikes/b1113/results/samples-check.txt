@@ -1,0 +1,6 @@
+cottage.nbt 292 2 []
+cottage.schem 292 2 []
+cottage.stl 16 triangles { cells: 1010, dims: [ 16, 16, 16 ] }
+cottage-text.stl 16 triangles { cells: 1010, dims: [ 16, 16, 16 ] }
+cottage.obj 16 triangles { cells: 1010, dims: [ 16, 16, 16 ] }
+cottage.glb 16 triangles { cells: 1010, dims: [ 16, 16, 16 ] }
