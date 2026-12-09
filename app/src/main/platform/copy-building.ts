@@ -1390,7 +1390,10 @@ export function createCopyBuildingService(deps: CopyBuildingDeps): CopyBuildingS
           const [path] = await deps.dialogs.openFiles({
             title: 'Choose a building file',
             filters: [
-              { name: 'Building files', extensions: ['nbt', 'schem', 'schematic', 'litematic'] },
+              {
+                name: 'Building files',
+                extensions: ['nbt', 'schem', 'schematic', 'litematic', 'mcstructure'],
+              },
             ],
           });
           if (path === undefined) return { ok: false, cancelled: true, problems: [] };

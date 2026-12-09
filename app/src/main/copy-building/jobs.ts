@@ -91,6 +91,7 @@ import {
   type CopyBuildingWorldReport,
 } from '../../shared/copy-building';
 import { buildColourTableFromAssets, parseColourTable, serialiseColourTable } from './colour-table';
+import { isMcstructureFile, readMcstructureCopy } from './mcstructure';
 import {
   type ColourSource,
   type JobEnvelope,
@@ -521,17 +522,28 @@ export function createJobRunner(): JobRunner {
   // Sources
   // -------------------------------------------------------------------------------------------
 
-  const readFileJob = (
+  const readFileJob = async (
     request: Extract<WorkerRequest, { type: 'readFile' }>,
     base: Ground,
     table: BlockColourTable | undefined,
-  ): JobOutcome => {
-    const read = readBuildingFile(request.file.bytes, {
-      targetDataVersion: base.target.dataVersion,
-      legacyNamedStates: base.target.facts.legacyNamedStates,
-      legacyBlocks: base.target.facts.legacyBlocks,
-      gunzip: (data) => gunzipSync(data),
-    });
+    targetId: string,
+  ): Promise<JobOutcome> => {
+    const read = isMcstructureFile(request.file.name)
+      ? {
+          format: 'mcstructure',
+          ...(await readMcstructureCopy(
+            request.file.bytes,
+            targetId,
+            base.target.dataVersion,
+            base.defaultStates,
+          )),
+        }
+      : readBuildingFile(request.file.bytes, {
+          targetDataVersion: base.target.dataVersion,
+          legacyNamedStates: base.target.facts.legacyNamedStates,
+          legacyBlocks: base.target.facts.legacyBlocks,
+          gunzip: (data) => gunzipSync(data),
+        });
     if (read.blocks === undefined) return refused(read.problems);
     const fileName = baseName(request.file.name);
     const name = read.blocks.name ?? stem(fileName);
@@ -1408,7 +1420,7 @@ export function createJobRunner(): JobRunner {
       const table = coloursOf(envelope.colours, base.target);
       switch (request.type) {
         case 'readFile':
-          return readFileJob(request, base, table);
+          return readFileJob(request, base, table, envelope.targetId);
         case 'readWorldBox':
           return readWorldBoxJob(request, base, table);
         case 'readHeights':

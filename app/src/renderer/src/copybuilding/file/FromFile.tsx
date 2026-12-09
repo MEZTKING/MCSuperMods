@@ -1,6 +1,6 @@
 /**
- * **From a file** (ADR 0145 D3; B1125): a `.litematic`, `.schem`, `.schematic` or `.nbt` read
- * by main's worker. **Choose a file…** asks main to show the open dialog and read the file itself
+ * **From a file** (ADR 0145 D3; B1125): a `.litematic`, `.schem`, `.schematic` or `.nbt`, or
+ * Bedrock's `.mcstructure` (ADR 0146 A8; B1147), read by main's worker. **Choose a file…** asks main to show the open dialog and read the file itself
  * (up to 256 MB); a file the dialog was opened with (Import Structure…) is handed over as it is.
  *
  * @packageDocumentation
@@ -40,8 +40,8 @@ export default function FromFile(props: SourceStepProps) {
     <div className="flex flex-col gap-2" data-testid="copy-building-file">
       {props.notice !== undefined && <p className="text-sm">{props.notice}</p>}
       <p className="text-sm">
-        Litematica (.litematic), WorldEdit (.schem, .schematic) and Minecraft’s structure files
-        (.nbt). Blocks this Minecraft lacks are named on the next step.
+        Litematica (.litematic), WorldEdit (.schem, .schematic), Minecraft’s structure files (.nbt)
+        and Bedrock’s (.mcstructure). Blocks this Minecraft lacks are named on the next step.
       </p>
       <StartRow
         work={work}

@@ -92,8 +92,10 @@ describe('bedrock/: what it may import', () => {
       'bedrock/level.ts',
       'bedrock/leveldb.ts',
       'bedrock/locations.ts',
+      'bedrock/mcstructure.ts',
       'bedrock/mcworld.ts',
       'bedrock/nbt.ts',
+      'bedrock/states.ts',
       'minecraft-install/fs.ts',
     ]);
   });

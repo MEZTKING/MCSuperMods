@@ -1,7 +1,8 @@
 /**
  * Reading Bedrock in MSM (ADR 0146 D5, A7): little-endian NBT and a read-only LevelDB reader of
  * our own, `level.dat`, the key layout, chunks with both block layers and numeric biomes, a
- * world's counts in one pass, `.mcworld` in and out, and where Bedrock keeps worlds on Windows.
+ * world's counts in one pass, `.mcworld` in and out, `.mcstructure` in and out with the block
+ * states between the editions (ADR 0146 A8), and where Bedrock keeps worlds on Windows.
  * Read-only on every world; files and inflate are injected, and the Node adapters are under
  * `@msm/interop/node`. The layout numbers come in as a {@link BedrockLayoutFacts} argument.
  */
@@ -111,6 +112,16 @@ export {
   findBedrockWorldFolders,
 } from './locations';
 export {
+  MCSTRUCTURE_MAX_POSITIONS,
+  type Mcstructure,
+  type McstructureBlock,
+  mcstructureIndex,
+  type ReadMcstructureOptions,
+  readMcstructure,
+  type WriteMcstructureOptions,
+  writeMcstructure,
+} from './mcstructure';
+export {
   MCWORLD_LIMITS,
   MCWORLD_WRITE_MAX,
   type McworldFileWriter,
@@ -146,3 +157,26 @@ export {
   readNbtSequence,
   writeNbt,
 } from './nbt';
+export {
+  type BedrockDefaultStates,
+  type BedrockStateTables,
+  type BedrockStateVia,
+  type BedrockTableBlockEntityKind,
+  type BedrockTableState,
+  type BedrockToJava,
+  bedrockBlockEntityFor,
+  bedrockTableKey,
+  bedrockToJava,
+  fullJavaState,
+  type JavaToBedrock,
+  type JavaToMcstructureOptions,
+  type JavaToMcstructureResult,
+  javaToBedrock,
+  javaToMcstructure,
+  type McstructureChange,
+  type McstructureJavaBlocks,
+  type McstructureToJavaOptions,
+  type McstructureToJavaResult,
+  mcstructureToJava,
+  shortJavaState,
+} from './states';
