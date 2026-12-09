@@ -1,0 +1,212 @@
+{
+  "big plain mount": {
+    "mountMs": 1992.2,
+    "readMs": 662.6,
+    "spawned": 0,
+    "blocks": 68919,
+    "quads": 19394,
+    "lightComputeMs": null,
+    "plainFullRebuildMs": 426.7,
+    "lightFullRebuildMs": null,
+    "firstUploadMs": 0,
+    "atlas": null,
+    "errors": [
+      "{\"blocks\":68919,\"props\":25,\"leftOut\":{},\"start\":{\"x\":32.5,\"y\":17,\"z\":32.5}}"
+    ]
+  },
+  "big plain fps": {
+    "fps": 33.6,
+    "medianFrameMs": 29,
+    "p95FrameMs": 46.8,
+    "maxRebuildMs": 0,
+    "astarTickMedianMs": null,
+    "astarTickWorstMs": null,
+    "astarSearchMedianMs": null,
+    "astarSearchWorstMs": null,
+    "astarNodesMedian": null,
+    "astarFound": 0,
+    "astarSearches": 0,
+    "uploadMedianMs": null,
+    "uploadWorstMs": null,
+    "canvas": {
+      "width": 640,
+      "height": 360
+    }
+  },
+  "big plain memory": {
+    "usedMB": 151.9,
+    "totalMB": 217.9
+  },
+  "big all mount": {
+    "mountMs": 1566.5,
+    "readMs": 158.7,
+    "spawned": 24,
+    "blocks": 68935,
+    "quads": 19474,
+    "lightComputeMs": 34.3,
+    "plainFullRebuildMs": 540.9,
+    "lightFullRebuildMs": null,
+    "firstUploadMs": 2,
+    "atlas": {
+      "width": 128,
+      "bytes": 65536,
+      "packMs": 45.1,
+      "sizes": {
+        "16x16": 34
+      },
+      "animated": 0
+    },
+    "errors": [
+      "{\"blocks\":68919,\"props\":25,\"leftOut\":{},\"start\":{\"x\":32.5,\"y\":17,\"z\":32.5}}"
+    ]
+  },
+  "big all fps": {
+    "fps": 16.4,
+    "medianFrameMs": 61.4,
+    "p95FrameMs": 93.5,
+    "maxRebuildMs": 0,
+    "astarTickMedianMs": 1.4,
+    "astarTickWorstMs": 6.2,
+    "astarSearchMedianMs": 0,
+    "astarSearchWorstMs": 4,
+    "astarNodesMedian": 40,
+    "astarFound": 3221,
+    "astarSearches": 2400,
+    "uploadMedianMs": null,
+    "uploadWorstMs": null,
+    "canvas": {
+      "width": 640,
+      "height": 360
+    }
+  },
+  "big all light place": {
+    "place": true,
+    "setMs": 0.4,
+    "lightMs": 35,
+    "chunksTouched": 16,
+    "chunksInArea": 384,
+    "redrawMs": 0,
+    "uploadMs": 3.2
+  },
+  "big all light break": {
+    "place": false,
+    "setMs": 0.1,
+    "lightMs": 46.8,
+    "chunksTouched": 16,
+    "chunksInArea": 384,
+    "redrawMs": 0,
+    "uploadMs": 2.2
+  },
+  "big all pixels": {
+    "width": 640,
+    "height": 360,
+    "colours": 8553,
+    "rowChanges": 11,
+    "meanBrightness": 143.5
+  },
+  "big all memory": {
+    "usedMB": 137.4,
+    "totalMB": 213.7
+  },
+  "big all today mobs mount": {
+    "mountMs": 1768.8,
+    "readMs": 300.6,
+    "spawned": 24,
+    "blocks": 68935,
+    "quads": 19474,
+    "lightComputeMs": 38.5,
+    "plainFullRebuildMs": 425.4,
+    "lightFullRebuildMs": null,
+    "firstUploadMs": 0.5,
+    "atlas": null,
+    "errors": [
+      "{\"blocks\":68919,\"props\":25,\"leftOut\":{},\"start\":{\"x\":32.5,\"y\":17,\"z\":32.5}}"
+    ]
+  },
+  "big all today mobs fps": {
+    "fps": 14.8,
+    "medianFrameMs": 69,
+    "p95FrameMs": 123.3,
+    "maxRebuildMs": 0,
+    "astarTickMedianMs": 1.4,
+    "astarTickWorstMs": 5.2,
+    "astarSearchMedianMs": 0,
+    "astarSearchWorstMs": 3.6,
+    "astarNodesMedian": 40,
+    "astarFound": 3220,
+    "astarSearches": 2424,
+    "uploadMedianMs": null,
+    "uploadWorstMs": null,
+    "canvas": {
+      "width": 640,
+      "height": 360
+    }
+  },
+  "big all today mobs memory": {
+    "usedMB": 154.6,
+    "totalMB": 227.9
+  },
+  "big all vertex light mount": {
+    "mountMs": 1683.2,
+    "readMs": 243.8,
+    "spawned": 24,
+    "blocks": 68935,
+    "quads": 19474,
+    "lightComputeMs": 14.4,
+    "plainFullRebuildMs": 292.9,
+    "lightFullRebuildMs": 352.2,
+    "firstUploadMs": 0,
+    "atlas": null,
+    "errors": [
+      "{\"blocks\":68919,\"props\":25,\"leftOut\":{},\"start\":{\"x\":32.5,\"y\":17,\"z\":32.5}}"
+    ]
+  },
+  "big all vertex light fps": {
+    "fps": 26.2,
+    "medianFrameMs": 37.7,
+    "p95FrameMs": 54.4,
+    "maxRebuildMs": 0,
+    "astarTickMedianMs": 1.2,
+    "astarTickWorstMs": 3.6,
+    "astarSearchMedianMs": 0,
+    "astarSearchWorstMs": 2.3,
+    "astarNodesMedian": 40,
+    "astarFound": 3222,
+    "astarSearches": 2424,
+    "uploadMedianMs": null,
+    "uploadWorstMs": null,
+    "canvas": {
+      "width": 640,
+      "height": 360
+    }
+  },
+  "big all vertex light light place": {
+    "place": true,
+    "setMs": 0.7,
+    "lightMs": 17,
+    "chunksTouched": 16,
+    "chunksInArea": 384,
+    "redrawMs": 12.4,
+    "uploadMs": 0
+  },
+  "big all vertex light light break": {
+    "place": false,
+    "setMs": 0.1,
+    "lightMs": 19.6,
+    "chunksTouched": 16,
+    "chunksInArea": 384,
+    "redrawMs": 12,
+    "uploadMs": 0
+  },
+  "big all vertex light pixels": {
+    "width": 640,
+    "height": 360,
+    "colours": 5720,
+    "rowChanges": 3,
+    "meanBrightness": 147.1
+  },
+  "big all vertex light memory": {
+    "usedMB": 236,
+    "totalMB": 291.1
+  }
+}

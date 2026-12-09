@@ -1,0 +1,9 @@
+import { readFile } from 'node:fs/promises';
+import { test } from 'vitest';
+import { readWorldArea } from '../src/world/area';
+test('b1157 area', async () => {
+  const a = await readWorldArea(async (p) => { try { return new Uint8Array(await readFile(p)); } catch { return null; } }, '<scratch>/b1157-work/server/world', { centre: 'spawn' });
+  const counts = new Map<string, number>();
+  for (const b of a.blocks) counts.set(a.palette[b] as string, (counts.get(a.palette[b] as string) ?? 0) + 1);
+  console.log(JSON.stringify({ origin: a.origin, warnings: a.warnings, counts: [...counts].sort((x, y) => y[1] - x[1]).slice(0, 15) }));
+});

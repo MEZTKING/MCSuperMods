@@ -1,0 +1,171 @@
+diff --git a/app/src/renderer/src/main.tsx b/app/src/renderer/src/main.tsx
+index a8969923..b049cfc0 100644
+--- a/app/src/renderer/src/main.tsx
++++ b/app/src/renderer/src/main.tsx
+@@ -57,6 +57,9 @@ function start(root: HTMLElement): void {
+     },
+   );
+ 
++  // B1157 throwaway: the spike's harness and the session.
++  (window as unknown as Record<string, unknown>).__b1157session = session;
++  (window as unknown as Record<string, unknown>).__b1157 = () => import('./b1157/harness');
+   // What plugins' hooks suggest, waiting in Things to fix (B855: shared with the hooks).
+   const pluginSuggestions = new PluginSuggestions();
+   const reactRoot = createRoot(root);
+diff --git a/app/src/renderer/src/preview/geo/renderer.ts b/app/src/renderer/src/preview/geo/renderer.ts
+index 21bd2b66..d2dc13ac 100644
+--- a/app/src/renderer/src/preview/geo/renderer.ts
++++ b/app/src/renderer/src/preview/geo/renderer.ts
+@@ -43,6 +43,8 @@ void main() {
+ export interface GeoRenderer {
+   /** Draws the grid (world units) and the bones with their world matrices (see `boneMatrices`). */
+   draw(projection: mat4, view: mat4, bones: readonly mat4[]): void;
++  /** B1157 throwaway: every instance's bones transformed on the CPU into one buffer, one draw. */
++  drawMany?(projection: mat4, view: mat4, instances: readonly (readonly mat4[])[]): void;
+   dispose(): void;
+ }
+ 
+@@ -137,7 +139,57 @@ export function createGeoRenderer(
+   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+ 
+   const identity = mat4.create();
++  let many: Float32Array = new Float32Array(0);
++  let manyUv: Float32Array = new Float32Array(0);
++  const manyBuffer = gl.createBuffer();
++  const manyUvBuffer = gl.createBuffer();
+   return {
++    drawMany(projection, view, instances) {
++      const perInstance = model.positions.length;
++      const total = perInstance * instances.length;
++      if (many.length < total) {
++        many = new Float32Array(total);
++        manyUv = new Float32Array((total / 3) * 2);
++        for (let i = 0; i < instances.length; i += 1) manyUv.set(model.uvs, (i * perInstance / 3) * 2);
++      }
++      let o = 0;
++      for (const bones of instances) {
++        model.bones.forEach((bone, b) => {
++          const m = bones[b];
++          if (bone.count === 0 || m === undefined) return;
++          const start = bone.first * 3;
++          const end = (bone.first + bone.count) * 3;
++          for (let k = start; k < end; k += 3) {
++            const x = model.positions[k] as number;
++            const y = model.positions[k + 1] as number;
++            const z = model.positions[k + 2] as number;
++            many[o + k] = (m[0] as number) * x + (m[4] as number) * y + (m[8] as number) * z + (m[12] as number);
++            many[o + k + 1] = (m[1] as number) * x + (m[5] as number) * y + (m[9] as number) * z + (m[13] as number);
++            many[o + k + 2] = (m[2] as number) * x + (m[6] as number) * y + (m[10] as number) * z + (m[14] as number);
++          }
++        });
++        o += perInstance;
++      }
++      gl.enable(gl.DEPTH_TEST);
++      gl.disable(gl.CULL_FACE);
++      gl.useProgram(program);
++      gl.uniformMatrix4fv(uProjection, false, projection);
++      gl.uniformMatrix4fv(uView, false, view);
++      gl.uniformMatrix4fv(uModel, false, identity);
++      gl.uniform1i(uMode, 0);
++      gl.activeTexture(gl.TEXTURE0);
++      gl.bindTexture(gl.TEXTURE_2D, texture);
++      gl.uniform1i(uTexture, 0);
++      gl.bindBuffer(gl.ARRAY_BUFFER, manyBuffer);
++      gl.bufferData(gl.ARRAY_BUFFER, many.subarray(0, total), gl.DYNAMIC_DRAW);
++      gl.enableVertexAttribArray(aPosition);
++      gl.vertexAttribPointer(aPosition, 3, gl.FLOAT, false, 0, 0);
++      gl.bindBuffer(gl.ARRAY_BUFFER, manyUvBuffer);
++      gl.bufferData(gl.ARRAY_BUFFER, manyUv.subarray(0, (total / 3) * 2), gl.DYNAMIC_DRAW);
++      gl.enableVertexAttribArray(aUv);
++      gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 0, 0);
++      gl.drawArrays(gl.TRIANGLES, 0, total / 3);
++    },
+     draw(projection, view, bones) {
+       gl.enable(gl.DEPTH_TEST);
+       gl.disable(gl.CULL_FACE);
+diff --git a/app/src/renderer/src/tryit/render/TryItCanvas.tsx b/app/src/renderer/src/tryit/render/TryItCanvas.tsx
+index 3f324276..33842e92 100644
+--- a/app/src/renderer/src/tryit/render/TryItCanvas.tsx
++++ b/app/src/renderer/src/tryit/render/TryItCanvas.tsx
+@@ -687,11 +687,14 @@ function drawFrame(
+     }
+   }
+   seeThrough.sort((a, b) => b.distance - a.distance);
++  const b1157 = (window as unknown as { __b1157hooks?: { drawBlocks?: (scene: unknown, view: mat4, opaque: Mesh[], seeThrough: Mesh[]) => boolean } }).__b1157hooks;
++  if (b1157?.drawBlocks?.(scene, view, opaque, seeThrough.map((one) => one.mesh)) !== true) {
+   internals.setShader(internals.shaderProgram);
+   internals.setTexture(internals.atlasTexture, scene.switcher.resources.getPixelSize?.());
+   internals.prepareDraw(view);
+   for (const mesh of opaque) internals.drawMesh(mesh, BLOCK_DRAW);
+   for (const { mesh } of seeThrough) internals.drawMesh(mesh, BLOCK_DRAW);
++  }
+ 
+   const key = outlineKey(picked);
+   if (key !== scene.outlineKey) {
+@@ -839,6 +842,7 @@ export default function TryItCanvas(props: TryItCanvasProps) {
+         ...(vanillaJson === undefined ? {} : { vanillaJson }),
+         fallbackModels,
+         ...(readProjectAsset === undefined ? {} : { readProjectAsset }),
++        ...((window as unknown as { __b1157hooks?: { createAtlas?: never } }).__b1157hooks?.createAtlas === undefined ? {} : { createAtlas: (window as unknown as { __b1157hooks: { createAtlas: never } }).__b1157hooks.createAtlas }),
+       })
+         .then((prepared) => {
+           const scene = sceneRef.current;
+@@ -853,6 +857,7 @@ export default function TryItCanvas(props: TryItCanvasProps) {
+             });
+             scene.internals = internalsOf(scene.renderer);
+             current.takeDirty();
++            (window as unknown as { __b1157hooks?: { onRenderer?: (scene: unknown, structure: unknown) => void } }).__b1157hooks?.onRenderer?.(scene, current);
+           } else {
+             uploadAtlas(scene, prepared.resources.getTextureAtlas());
+             // Rebuild at once, so no frame draws old texture coordinates on the new atlas.
+@@ -940,6 +945,7 @@ export default function TryItCanvas(props: TryItCanvasProps) {
+           canvas.height = pixelHeight;
+         }
+         scene.renderer.setViewport(0, 0, pixelWidth, pixelHeight);
++        (window as unknown as { __b1157hooks?: { onFrame?: (scene: unknown, structure: unknown, elapsed: number) => void } }).__b1157hooks?.onFrame?.(scene, structure, elapsed);
+         const rebuildMs = rebuildDirty(scene, structure);
+         scene.animationMs += elapsed;
+         const pose = read(current.camera);
+diff --git a/app/src/renderer/src/tryit/render/mobs.ts b/app/src/renderer/src/tryit/render/mobs.ts
+index 9f332ba2..a03ca110 100644
+--- a/app/src/renderer/src/tryit/render/mobs.ts
++++ b/app/src/renderer/src/tryit/render/mobs.ts
+@@ -57,6 +57,9 @@ import {
+ } from './particles';
+ import { type PortalPictureSource, readTexture } from './portal';
+ 
++/** B1157 throwaway: the instances of each look waiting for one draw. */
++const b1157Batches = new Map<GeoRenderer, mat4[][]>();
++
+ /** The label on every mob's name plate (ADR 0085 D7). */
+ export const MOB_PLATE_LABEL = 'wanders only in the preview';
+ 
+@@ -791,7 +794,16 @@ export class MobPass {
+           }
+         }
+         mobRootMatrix(feet, state.yaw, scale, this.root);
+-        look.renderer.draw(frame.projection, frame.view, boneMatrices(look.model, pose, this.root));
++        const b1157 = (window as unknown as { __b1157hooks?: { batchMobs?: boolean } }).__b1157hooks;
++        if (b1157?.batchMobs === true && look.renderer.drawMany !== undefined) {
++          const bones = boneMatrices(look.model, pose, this.root).map((m) => mat4.clone(m));
++          let list = b1157Batches.get(look.renderer);
++          if (list === undefined) {
++            list = [];
++            b1157Batches.set(look.renderer, list);
++          }
++          list.push(bones);
++        } else look.renderer.draw(frame.projection, frame.view, boneMatrices(look.model, pose, this.root));
+         stats.models += 1;
+       }
+       const distance = Math.hypot(
+@@ -813,6 +825,10 @@ export class MobPass {
+         }
+       }
+     }
++    for (const [renderer, list] of b1157Batches) {
++      if (list.length > 0) renderer.drawMany?.(frame.projection, frame.view, list);
++      list.length = 0;
++    }
+     // Forget mobs that are gone.
+     for (const [id, state] of this.states)
+       if (state.seen !== this.frameNumber) this.states.delete(id);

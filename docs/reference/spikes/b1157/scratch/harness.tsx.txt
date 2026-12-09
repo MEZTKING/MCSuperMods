@@ -1,0 +1,1147 @@
+/**
+ * B1157 throwaway: the in-app measurements TQ11 to TQ16 and TQ18, mounted over the app as a
+ * lazy chunk (`window.__b1157()`). Never committed; a copy is kept as text in the spike folder.
+ */
+import type { BlockState, SimWorld } from '@msm/sim';
+import type { Mesh, TextureAtlasProvider } from 'deepslate/render';
+import { createRoot, type Root } from 'react-dom/client';
+import type { ProjectSession } from '../session/project-session';
+import type { CameraPose } from '../tryit/render/camera';
+import { TryItScene } from '../tryit/render/TryItScene';
+import { sameFiles, TryItArea, toSimFiles } from '../tryit/session-source';
+
+type Json = Record<string, unknown>;
+const w = window as unknown as {
+  __b1157session: ProjectSession;
+  __b1157hooks?: Hooks;
+  msm: {
+    minecraft: {
+      extract(v: string): Promise<unknown>;
+      readDataFiles(v: string, f: readonly string[]): Promise<{ folders: Record<string, Record<string, unknown>>; fileCount: number } | null>;
+      readAsset(v: string, p: string): Promise<Uint8Array | null>;
+      status(v: string): Promise<unknown>;
+    };
+    tryItWorlds: {
+      listWorlds(): Promise<{ id: string; name: string }[]>;
+      readArea(r: { worldId: string; centre: 'spawn' | { x: number; z: number } }): Promise<{ origin: { x: number; y: number; z: number }; size: { x: number; y: number; z: number }; palette: string[]; blocks: Uint16Array; warnings: string[] }>;
+    };
+  };
+};
+
+interface Hooks {
+  onRenderer?(scene: SceneLike, structure: StructureLike): void;
+  drawBlocks?(scene: SceneLike, view: Float32Array, opaque: Mesh[], seeThrough: Mesh[]): boolean;
+  onFrame?(scene: SceneLike, structure: StructureLike, elapsed: number): void;
+  createAtlas?(textures: Record<string, Blob>): Promise<TextureAtlasProvider>;
+  batchMobs?: boolean;
+}
+interface Internals {
+  chunkBuilder: { getChunk(p: [number, number, number]): { mesh: Mesh; transparentMesh: Mesh }; finishChunkMesh(mesh: Mesh, pos: number[]): void; updateStructureBuffers(c?: [number, number, number][]): void };
+  shaderProgram: WebGLProgram;
+  atlasTexture: WebGLTexture;
+  projMatrix: Float32Array;
+  setShader(p: WebGLProgram): void;
+  setTexture(t: WebGLTexture, px?: number): void;
+  prepareDraw(view: Float32Array): void;
+  drawMesh(mesh: Mesh, o: Json): void;
+}
+interface SceneLike {
+  gl: WebGLRenderingContext;
+  renderer: { updateStructureBuffers(c?: [number, number, number][]): void } | null;
+  internals: Internals | null;
+  switcher: { resources: { getPixelSize?(): number } };
+  canvas: HTMLCanvasElement;
+}
+interface StructureLike {
+  withScope<T>(chunks: [number, number, number][], f: () => T): T;
+}
+
+const now = () => performance.now();
+const q = (xs: number[], p: number) => (xs.length === 0 ? Number.NaN : ([...xs].sort((a, b) => a - b)[Math.min(xs.length - 1, Math.floor(p * xs.length))] as number));
+const r1 = (x: number) => Math.round(x * 10) / 10;
+const r2 = (x: number) => Math.round(x * 100) / 100;
+const sleep = (ms: number) => new Promise((s) => setTimeout(s, ms));
+
+// ---------------------------------------------------------------------------------------------
+// TQ11: lowering as Try it runs it.
+
+export async function tq11(paths: string[], runs = 10): Promise<Json> {
+  const session = w.__b1157session;
+  const out: Json = {};
+  for (const path of paths) {
+    const opened = await session.openPath(path);
+    const project = session.snapshot.project;
+    if (project === null) {
+      out[path] = { error: JSON.stringify(opened).slice(0, 300) };
+      continue;
+    }
+    const elements = project.namespaces.flatMap((n) => n.elements);
+    const field = elements.some((e) => typeof (e.data as Json | null)?.display_name === 'string') ? 'display_name' : 'name';
+    const edited = elements.find((e) => typeof (e.data as Json | null)?.[field] === 'string');
+    if (edited === undefined) {
+      out[path] = { error: 'no element to edit' };
+      continue;
+    }
+    const base = edited.data as Json;
+    let previous: Map<string, string | Uint8Array> | null = null;
+    const lowerMs: number[] = [];
+    const simMs: number[] = [];
+    const compareMs: number[] = [];
+    const totals: number[] = [];
+    let files = 0;
+    // Warm-up: schemas, the expansion and the kinds' first lowering.
+    toSimFiles((await session.lowerExpandedProject()).files);
+    for (let i = 0; i <= runs; i += 1) {
+      session.setElementData(edited.id, { ...base, [field]: `${String(base[field] ?? 'X')} ${i}` } as never);
+      await sleep(300);
+      const t0 = now();
+      const lowered = await session.lowerExpandedProject();
+      const t1 = now();
+      const sim = toSimFiles(lowered.files);
+      const t2 = now();
+      if (previous !== null) sameFiles(previous, sim);
+      const t3 = now();
+      previous = sim;
+      files = sim.size;
+      if (i === 0) continue;
+      lowerMs.push(t1 - t0);
+      simMs.push(t2 - t1);
+      compareMs.push(t3 - t2);
+      totals.push(t3 - t0);
+    }
+    // The expansion alone after an edit (the session caches it by project), and the whole path
+    // at once after an edit (the expansion not yet cached, the app's own reactions running).
+    const expandMs: number[] = [];
+    const immediate: number[] = [];
+    for (let i = 0; i < runs; i += 1) {
+      session.setElementData(edited.id, { ...base, [field]: `E ${i}` } as never);
+      const t0 = now();
+      await session.expandedProject();
+      expandMs.push(now() - t0);
+      await sleep(300);
+      session.setElementData(edited.id, { ...base, [field]: `F ${i}` } as never);
+      const t1 = now();
+      const lowered = await session.lowerExpandedProject();
+      toSimFiles(lowered.files);
+      immediate.push(now() - t1);
+      await sleep(300);
+    }
+    out[path.split('/').pop() as string] = {
+      elements: elements.length,
+      files,
+      edited: edited.id,
+      medianMs: r1(q(totals, 0.5)),
+      worstMs: r1(Math.max(...totals)),
+      lowerMedianMs: r1(q(lowerMs, 0.5)),
+      simFilesMedianMs: r1(q(simMs, 0.5)),
+      compareMedianMs: r1(q(compareMs, 0.5)),
+      expandMedianMs: r1(q(expandMs, 0.5)),
+      immediateMedianMs: r1(q(immediate, 0.5)),
+      immediateWorstMs: r1(Math.max(...immediate)),
+      all: totals.map(r1),
+    };
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------
+// TQ18: the jar's recipe folder through minecraft:dataFiles.
+
+export async function tq18(version: string): Promise<Json> {
+  const t0 = now();
+  const extracted = await w.msm.minecraft.extract(version);
+  const extractMs = now() - t0;
+  const reads: number[] = [];
+  let answer: Awaited<ReturnType<typeof w.msm.minecraft.readDataFiles>> = null;
+  for (let i = 0; i < 5; i += 1) {
+    const s = now();
+    answer = await w.msm.minecraft.readDataFiles(version, ['recipe']);
+    reads.push(now() - s);
+  }
+  const withTags: number[] = [];
+  let tags = 0;
+  for (let i = 0; i < 3; i += 1) {
+    const s = now();
+    const both = await w.msm.minecraft.readDataFiles(version, ['recipe', 'tags/item']);
+    withTags.push(now() - s);
+    tags = Object.keys(both?.folders['tags/item'] ?? {}).length;
+  }
+  const recipes = answer?.folders.recipe ?? {};
+  const types: Record<string, number> = {};
+  for (const json of Object.values(recipes)) {
+    const type = String((json as Json).type);
+    types[type] = (types[type] ?? 0) + 1;
+  }
+  return {
+    version,
+    extractMs: r1(extractMs),
+    extracted: JSON.stringify(extracted).slice(0, 200),
+    files: Object.keys(recipes).length,
+    jsonChars: JSON.stringify(recipes).length,
+    readMedianMs: r1(q(reads, 0.5)),
+    readWorstMs: r1(Math.max(...reads)),
+    withItemTagsMedianMs: r1(q(withTags, 0.5)),
+    itemTags: tags,
+    types,
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Light: a flood of MSM's own for the spike (sources by name, opaque blocks block, the rest
+// lets light through one level a block).
+
+const EMIT: [RegExp, number][] = [
+  [/^minecraft:(glowstone|sea_lantern|lantern|jack_o_lantern|shroomlight|lava|beacon|campfire|fire|end_gateway|ochre_froglight|verdant_froglight|pearlescent_froglight|conduit|redstone_lamp\[.*lit=true)/, 15],
+  [/^minecraft:(torch|wall_torch|end_rod)/, 14],
+  [/^minecraft:(soul_torch|soul_wall_torch|soul_lantern|soul_campfire|soul_fire|crying_obsidian)/, 10],
+  [/^minecraft:(redstone_torch|redstone_wall_torch|glow_lichen)/, 7],
+  [/^minecraft:magma_block/, 3],
+];
+const SEE_THROUGH = /air|glass|leaves|water|lava|flower|short_grass|tall_grass|fern|torch|lantern|slab|stairs|fence|wall|door|pane|carpet|snow\b|rail|button|lever|plate|sign|vine|kelp|seagrass|sapling|mushroom|bush|cactus|sugar_cane|bamboo|chain|bars|ladder|bed|chest|pot|candle|azalea|dripleaf|lichen|moss_carpet|cobweb|dandelion|poppy|orchid|allium|tulip|daisy|cornflower|lily|rose|peony|lilac|sunflower|berry|roots|coral|pickle|ice\b|grass_path|dirt_path|farmland|campfire|lectern|composter|cauldron|hopper|anvil|bell|end_rod|scaffolding|head|skull|banner|frame|crop|wheat|carrots|potatoes|beetroots|stem|cocoa|nether_wart|fire/;
+const DIMMING = /water|leaves|ice\b/;
+
+export interface LightField {
+  sx: number;
+  sy: number;
+  sz: number;
+  block: Uint8Array;
+  sky: Uint8Array;
+  opaque: Uint8Array;
+  computeMs: number;
+}
+
+function stateText(s: BlockState | null): string {
+  if (s === null) return 'minecraft:air';
+  const keys = Object.keys(s.properties);
+  return keys.length === 0 ? s.name : `${s.name}[${keys.sort().map((k) => `${k}=${s.properties[k]}`).join(',')}]`;
+}
+
+export function computeLight(world: SimWorld): LightField {
+  const t0 = now();
+  const sx = world.sizeX;
+  const sy = world.sizeY;
+  const sz = world.sizeZ;
+  const n = sx * sy * sz;
+  const opaque = new Uint8Array(n);
+  const dim = new Uint8Array(n);
+  const emit = new Uint8Array(n);
+  const classes = new Map<string, [number, number, number]>();
+  const idx = (x: number, y: number, z: number) => (y * sz + z) * sx + x;
+  for (let y = 0; y < sy; y += 1)
+    for (let z = 0; z < sz; z += 1)
+      for (let x = 0; x < sx; x += 1) {
+        const s = world.get({ x, y, z });
+        if (s === null) continue;
+        const text = stateText(s);
+        let c = classes.get(text);
+        if (c === undefined) {
+          const e = EMIT.find(([re]) => re.test(text))?.[1] ?? 0;
+          c = [SEE_THROUGH.test(text) ? 0 : 1, DIMMING.test(text) ? 1 : 0, e];
+          classes.set(text, c);
+        }
+        const i = idx(x, y, z);
+        opaque[i] = c[0];
+        dim[i] = c[1];
+        emit[i] = c[2];
+      }
+  const block = new Uint8Array(n);
+  const sky = new Uint8Array(n);
+  const queue = new Int32Array(n * 2);
+  const flood = (levels: Uint8Array, head0: number, tail0: number) => {
+    let head = head0;
+    let tail = tail0;
+    while (head < tail) {
+      const i = queue[head++ % queue.length] as number;
+      const level = levels[i] as number;
+      if (level <= 1) continue;
+      const x = i % sx;
+      const z = Math.floor(i / sx) % sz;
+      const y = Math.floor(i / (sx * sz));
+      const step = (nx: number, ny: number, nz: number) => {
+        if (nx < 0 || ny < 0 || nz < 0 || nx >= sx || ny >= sy || nz >= sz) return;
+        const j = idx(nx, ny, nz);
+        if (opaque[j]) return;
+        const next = level - 1 - (dim[j] as number);
+        if (next > (levels[j] as number)) {
+          levels[j] = next;
+          queue[tail++ % queue.length] = j;
+        }
+      };
+      step(x + 1, y, z);
+      step(x - 1, y, z);
+      step(x, y + 1, z);
+      step(x, y - 1, z);
+      step(x, y, z + 1);
+      step(x, y, z - 1);
+    }
+  };
+  let tail = 0;
+  for (let i = 0; i < n; i += 1)
+    if ((emit[i] as number) > 0) {
+      block[i] = emit[i] as number;
+      queue[tail++] = i;
+    }
+  flood(block, 0, tail);
+  tail = 0;
+  for (let z = 0; z < sz; z += 1)
+    for (let x = 0; x < sx; x += 1) {
+      let level = 15;
+      for (let y = sy - 1; y >= 0; y -= 1) {
+        const i = idx(x, y, z);
+        if (opaque[i]) break;
+        level -= dim[i] as number;
+        if (level <= 0) break;
+        sky[i] = level;
+        queue[tail++] = i;
+      }
+    }
+  flood(sky, 0, tail);
+  return { sx, sy, sz, block, sky, opaque, computeMs: now() - t0 };
+}
+
+/** How bright a light level is drawn (an MSM curve, about the game's look). */
+const BRIGHT = Array.from({ length: 16 }, (_, l) => {
+  const f = l / 15;
+  return 0.06 + 0.94 * (f / (4 - 3 * f));
+});
+
+let field: LightField | null = null;
+let dayFactor = 1;
+
+function lightAt(x: number, y: number, z: number): number {
+  const f = field;
+  if (f === null) return 15;
+  if (y >= f.sy) return Math.round(15 * dayFactor);
+  if (x < 0 || z < 0 || y < 0 || x >= f.sx || z >= f.sz) return Math.round(15 * dayFactor);
+  const i = (y * f.sz + z) * f.sx + x;
+  return Math.max(f.block[i] as number, Math.round((f.sky[i] as number) * dayFactor));
+}
+function opaqueAt(x: number, y: number, z: number): boolean {
+  const f = field;
+  if (f === null || x < 0 || z < 0 || y < 0 || x >= f.sx || z >= f.sz || y >= f.sy) return false;
+  return f.opaque[(y * f.sz + z) * f.sx + x] === 1;
+}
+
+/** Colours each vertex of a finished block mesh by the light beside its face. */
+function lightMesh(mesh: Mesh, pos: number[], smooth: boolean): void {
+  for (const quad of mesh.quads) {
+    const v = quad.v1;
+    const n = v.normal as { x: number; y: number; z: number } | undefined;
+    if (n === undefined) continue;
+    const nx = Math.round(n.x);
+    const ny = Math.round(n.y);
+    const nz = Math.round(n.z);
+    if (!smooth) {
+      // The cell the face looks into; a face inside its block (a slab's top) uses the block's own cell.
+      const c = quad.v1.pos as unknown as { x: number; y: number; z: number };
+      const inside = (nx !== 0 && c.x - pos[0]! > 0.01 && c.x - pos[0]! < 0.99) || (ny !== 0 && c.y - pos[1]! > 0.01 && c.y - pos[1]! < 0.99) || (nz !== 0 && c.z - pos[2]! > 0.01 && c.z - pos[2]! < 0.99);
+      const l = inside ? lightAt(pos[0]!, pos[1]!, pos[2]!) : lightAt(pos[0]! + nx, pos[1]! + ny, pos[2]! + nz);
+      const b = BRIGHT[l] as number;
+      quad.forEach((vert) => {
+        const col = vert.color;
+        vert.color = [col[0]! * b, col[1]! * b, col[2]! * b];
+      });
+      continue;
+    }
+    quad.forEach((vert) => {
+      const p = vert.pos as unknown as { x: number; y: number; z: number };
+      // The layer of cells the face looks into, then the four cells around the vertex in it.
+      const lx = nx !== 0 ? Math.floor(p.x + nx * 0.5) : 0;
+      const ly = ny !== 0 ? Math.floor(p.y + ny * 0.5) : 0;
+      const lz = nz !== 0 ? Math.floor(p.z + nz * 0.5) : 0;
+      let sum = 0;
+      let count = 0;
+      for (const da of [-0.5, 0.5])
+        for (const db of [-0.5, 0.5]) {
+          let x: number;
+          let y: number;
+          let z: number;
+          if (nx !== 0) {
+            x = lx;
+            y = Math.floor(p.y + da);
+            z = Math.floor(p.z + db);
+          } else if (ny !== 0) {
+            x = Math.floor(p.x + da);
+            y = ly;
+            z = Math.floor(p.z + db);
+          } else {
+            x = Math.floor(p.x + da);
+            y = Math.floor(p.y + db);
+            z = lz;
+          }
+          if (opaqueAt(x, y, z)) continue;
+          sum += BRIGHT[lightAt(x, y, z)] as number;
+          count += 1;
+        }
+      const b = count === 0 ? (BRIGHT[0] as number) : sum / count;
+      const col = vert.color;
+      vert.color = [col[0]! * b, col[1]! * b, col[2]! * b];
+    });
+  }
+}
+
+// The light texture: x + sx*(y % rows) by z + sz*floor(y / rows), luminance (block) and alpha (sky).
+const LIGHT_VS = `
+attribute vec4 vertPos;
+attribute vec2 texCoord;
+attribute vec4 texLimit;
+attribute vec3 vertColor;
+attribute vec3 normal;
+attribute vec3 blockPos;
+uniform mat4 mView;
+uniform mat4 mProj;
+varying highp vec2 vTexCoord;
+varying highp vec4 vTexLimit;
+varying highp vec3 vTintColor;
+varying highp float vLighting;
+varying highp vec3 vCell;
+varying highp vec3 vPos;
+varying highp vec3 vNormal;
+void main(void) {
+  gl_Position = mProj * mView * vertPos;
+  vTexCoord = texCoord;
+  vTexLimit = texLimit;
+  vTintColor = vertColor;
+  vLighting = normal.y * 0.2 + abs(normal.z) * 0.1 + 0.8;
+  vCell = blockPos + normal;
+  vPos = vertPos.xyz;
+  vNormal = normal;
+}`;
+const LIGHT_FS = (smooth: boolean) => `
+precision highp float;
+varying highp vec2 vTexCoord;
+varying highp vec4 vTexLimit;
+varying highp vec3 vTintColor;
+varying highp float vLighting;
+varying highp vec3 vCell;
+varying highp vec3 vPos;
+varying highp vec3 vNormal;
+uniform sampler2D sampler;
+uniform sampler2D lightMap;
+uniform highp float pixelSize;
+uniform vec3 areaSize;
+uniform vec2 lightSize;
+uniform float rows;
+uniform float day;
+float level(vec3 c) {
+  if (c.x < 0.0 || c.z < 0.0 || c.y < 0.0 || c.x >= areaSize.x || c.z >= areaSize.z) return 15.0 * day;
+  if (c.y >= areaSize.y) return 15.0 * day;
+  float u = c.x + areaSize.x * mod(c.y, rows);
+  float v = c.z + areaSize.z * floor(c.y / rows);
+  vec4 t = texture2D(lightMap, (vec2(u, v) + 0.5) / lightSize);
+  return max(t.r, t.a * day) * 255.0;
+}
+float bright(float l) { float f = l / 15.0; return 0.06 + 0.94 * (f / (4.0 - 3.0 * f)); }
+void main(void) {
+  vec4 texColor = texture2D(sampler, clamp(vTexCoord, vTexLimit.xy + vec2(0.5, 0.5) * pixelSize, vTexLimit.zw - vec2(0.5, 0.5) * pixelSize));
+  if (texColor.a < 0.01) discard;
+  ${
+    smooth
+      ? `vec3 n = floor(vNormal + 0.5);
+  vec3 p = vPos + n * 0.5;
+  vec3 a = abs(n.x) > 0.5 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+  vec3 b = abs(n.z) > 0.5 ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0);
+  if (abs(n.y) > 0.5) { a = vec3(1.0, 0.0, 0.0); b = vec3(0.0, 0.0, 1.0); }
+  vec3 base = p - 0.5 * (a + b);
+  vec3 cell = floor(base);
+  float fa = dot(base - cell, a);
+  float fb = dot(base - cell, b);
+  float l00 = bright(level(cell));
+  float l10 = bright(level(cell + a));
+  float l01 = bright(level(cell + b));
+  float l11 = bright(level(cell + a + b));
+  float light = mix(mix(l00, l10, fa), mix(l01, l11, fa), fb);`
+      : 'float light = bright(level(floor(vCell + 0.5)));'
+  }
+  gl_FragColor = vec4(texColor.xyz * vTintColor * vLighting * light, texColor.a);
+}`;
+
+function compile(gl: WebGLRenderingContext, vs: string, fs: string): WebGLProgram {
+  const make = (type: number, src: string) => {
+    const s = gl.createShader(type) as WebGLShader;
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? 'shader');
+    return s;
+  };
+  const p = gl.createProgram() as WebGLProgram;
+  gl.attachShader(p, make(gl.VERTEX_SHADER, vs));
+  gl.attachShader(p, make(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) ?? 'link');
+  return p;
+}
+
+interface LightTexture {
+  program: WebGLProgram;
+  texture: WebGLTexture;
+  width: number;
+  height: number;
+  rows: number;
+  data: Uint8Array;
+}
+let lightTexture: LightTexture | null = null;
+
+function lightTextureData(f: LightField, rows: number, width: number, height: number, into?: Uint8Array): Uint8Array {
+  const data = into ?? new Uint8Array(width * height * 2);
+  for (let y = 0; y < f.sy; y += 1)
+    for (let z = 0; z < f.sz; z += 1)
+      for (let x = 0; x < f.sx; x += 1) {
+        const i = (y * f.sz + z) * f.sx + x;
+        const u = x + f.sx * (y % rows);
+        const v = z + f.sz * Math.floor(y / rows);
+        const o = (v * width + u) * 2;
+        data[o] = f.block[i] as number;
+        data[o + 1] = f.sky[i] as number;
+      }
+  return data;
+}
+
+function uploadLight(gl: WebGLRenderingContext): number {
+  const t = lightTexture;
+  if (t === null || field === null) return 0;
+  const t0 = now();
+  lightTextureData(field, t.rows, t.width, t.height, t.data);
+  gl.bindTexture(gl.TEXTURE_2D, t.texture);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE_ALPHA, t.width, t.height, 0, gl.LUMINANCE_ALPHA, gl.UNSIGNED_BYTE, t.data);
+  return now() - t0;
+}
+
+// ---------------------------------------------------------------------------------------------
+// TQ13: an atlas of Try it's own, tiles at their own size, animation strips by frames.
+
+interface Tile {
+  id: string;
+  w: number;
+  h: number;
+  frames: ImageData[];
+  cell: number;
+  u: number;
+  v: number;
+}
+export const atlasState: { tiles: Tile[]; width: number; texture: WebGLTexture | null; animated: Tile[]; frame: number; uploads: number[]; packMs: number; bytes: number; sizes: Record<string, number> } = {
+  tiles: [],
+  width: 0,
+  texture: null,
+  animated: [],
+  frame: 0,
+  uploads: [],
+  packMs: 0,
+  bytes: 0,
+  sizes: {},
+};
+
+/** A test pattern: a checker of `size` cells a side, coloured by frame. */
+function checker(size: number, frame = 0): ImageData {
+  const data = new ImageData(size, size);
+  for (let y = 0; y < size; y += 1)
+    for (let x = 0; x < size; x += 1) {
+      const on = (x + y) % 2 === 0;
+      const o = (y * size + x) * 4;
+      data.data[o] = on ? 250 : 20;
+      data.data[o + 1] = on ? (frame * 40) % 255 : 200;
+      data.data[o + 2] = on ? 30 : 60;
+      data.data[o + 3] = 255;
+    }
+  return data;
+}
+
+export const atlasOptions: { override: Record<string, { size: number; frames: number }>; forceAll: { size: number; frames: number; count: number } | null } = { override: {}, forceAll: null };
+
+async function ownAtlas(textures: Record<string, Blob>): Promise<TextureAtlasProvider> {
+  const t0 = now();
+  const tiles: Tile[] = [];
+  let forcedCount = 0;
+  for (const [id, blob] of Object.entries(textures)) {
+    const all = atlasOptions.forceAll;
+    const forced = atlasOptions.override[id] ?? (all !== null && forcedCount < all.count && !id.includes('air') ? (forcedCount++, all) : undefined);
+    if (forced !== undefined) {
+      tiles.push({ id, w: forced.size, h: forced.size * forced.frames, frames: Array.from({ length: forced.frames }, (_, f) => checker(forced.size, f)), cell: 0, u: 0, v: 0 });
+      continue;
+    }
+    let bitmap: ImageBitmap;
+    try {
+      bitmap = await createImageBitmap(blob);
+    } catch {
+      continue;
+    }
+    const wdt = bitmap.width;
+    const hgt = bitmap.height;
+    const frameH = hgt > wdt && hgt % wdt === 0 ? wdt : hgt;
+    const canvas = new OffscreenCanvas(wdt, hgt);
+    const ctx = canvas.getContext('2d') as OffscreenCanvasRenderingContext2D;
+    ctx.drawImage(bitmap, 0, 0);
+    const frames: ImageData[] = [];
+    for (let y = 0; y + frameH <= hgt; y += frameH) frames.push(ctx.getImageData(0, y, wdt, frameH));
+    tiles.push({ id, w: wdt, h: hgt, frames, cell: 0, u: 0, v: 0 });
+  }
+  // Cells of a power of two at least the frame's size; largest first on a grid of the largest cell.
+  for (const t of tiles) {
+    const s = Math.max(t.frames[0]?.width ?? 16, t.frames[0]?.height ?? 16, 16);
+    t.cell = 2 ** Math.ceil(Math.log2(s));
+  }
+  tiles.sort((a, b) => b.cell - a.cell);
+  const area = tiles.reduce((sum, t) => sum + t.cell * t.cell, 16 * 16);
+  let width = 2 ** Math.ceil(Math.log2(Math.sqrt(area)));
+  // Shelf packing by cell size: rows of the largest cell, smaller cells packed inside slots.
+  const pack = (wd: number): boolean => {
+    let x = 16;
+    let y = 0;
+    let rowH = 16;
+    for (const t of tiles) {
+      if (x + t.cell > wd) {
+        x = 0;
+        y += rowH;
+        rowH = t.cell;
+      }
+      if (y + t.cell > wd) return false;
+      t.u = x;
+      t.v = y;
+      x += t.cell;
+      rowH = Math.max(rowH, t.cell);
+    }
+    return true;
+  };
+  while (!pack(width)) width *= 2;
+  const image = new ImageData(width, width);
+  // The missing checker at 0, 0 as deepslate draws it.
+  for (let y = 0; y < 16; y += 1)
+    for (let x = 0; x < 16; x += 1) {
+      const o = (y * width + x) * 4;
+      const m = (x < 8) === (y < 8);
+      image.data[o] = m ? 248 : 0;
+      image.data[o + 2] = m ? 248 : 0;
+      image.data[o + 3] = 255;
+    }
+  for (const t of tiles) {
+    const f = t.frames[0] as ImageData;
+    for (let y = 0; y < f.height; y += 1) image.data.set(f.data.subarray(y * f.width * 4, (y + 1) * f.width * 4), ((t.v + y) * width + t.u) * 4);
+  }
+  atlasState.tiles = tiles;
+  atlasState.width = width;
+  atlasState.animated = tiles.filter((t) => t.frames.length > 1);
+  atlasState.packMs = now() - t0;
+  atlasState.bytes = width * width * 4;
+  atlasState.sizes = tiles.reduce<Record<string, number>>((m, t) => {
+    const k = `${t.frames[0]?.width}x${t.frames[0]?.height}${t.frames.length > 1 ? ` x${t.frames.length}` : ''}`;
+    m[k] = (m[k] ?? 0) + 1;
+    return m;
+  }, {});
+  const byId = new Map(tiles.map((t) => [t.id, t]));
+  return {
+    getTextureAtlas: () => image,
+    getTextureUV: (id: { toString(): string }) => {
+      const t = byId.get(id.toString());
+      if (t === undefined) return [0, 0, 16 / width, 16 / width];
+      const f = t.frames[0] as ImageData;
+      return [t.u / width, t.v / width, (t.u + f.width) / width, (t.v + f.height) / width];
+    },
+    getPixelSize: () => 1 / width,
+  } as unknown as TextureAtlasProvider;
+}
+
+/** Advances every animated tile one frame with `texSubImage2D`; returns the time. */
+function stepAnimation(gl: WebGLRenderingContext, texture: WebGLTexture): number {
+  if (atlasState.animated.length === 0) return 0;
+  const t0 = now();
+  atlasState.frame += 1;
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  for (const t of atlasState.animated) {
+    const f = t.frames[atlasState.frame % t.frames.length] as ImageData;
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, t.u, t.v, gl.RGBA, gl.UNSIGNED_BYTE, f);
+  }
+  const ms = now() - t0;
+  atlasState.uploads.push(ms);
+  return ms;
+}
+
+// ---------------------------------------------------------------------------------------------
+// TQ15: a path search of MSM's own on the area's grid (A*, 4 sides, a step up of 1, a drop of 3).
+
+function aStar(world: SimWorld, solid: Uint8Array, from: [number, number, number], to: [number, number, number], cap: number): { found: boolean; nodes: number } {
+  const sx = world.sizeX;
+  const sy = world.sizeY;
+  const sz = world.sizeZ;
+  const idx = (x: number, y: number, z: number) => (y * sz + z) * sx + x;
+  const standable = (x: number, y: number, z: number) =>
+    x >= 0 && z >= 0 && x < sx && z < sz && y >= 1 && y < sy - 1 && solid[idx(x, y - 1, z)] === 1 && solid[idx(x, y, z)] === 0 && solid[idx(x, y + 1, z)] === 0;
+  const g = new Map<number, number>();
+  const open: { k: number; f: number; x: number; y: number; z: number }[] = [];
+  const h = (x: number, y: number, z: number) => Math.abs(x - to[0]) + Math.abs(y - to[1]) + Math.abs(z - to[2]);
+  const start = idx(...from);
+  g.set(start, 0);
+  open.push({ k: start, f: h(...from), x: from[0], y: from[1], z: from[2] });
+  let nodes = 0;
+  while (open.length > 0 && nodes < cap) {
+    let best = 0;
+    for (let i = 1; i < open.length; i += 1) if ((open[i] as { f: number }).f < (open[best] as { f: number }).f) best = i;
+    const cur = open[best] as { k: number; f: number; x: number; y: number; z: number };
+    open[best] = open[open.length - 1] as typeof cur;
+    open.pop();
+    nodes += 1;
+    if (cur.x === to[0] && cur.z === to[2] && Math.abs(cur.y - to[1]) <= 1) return { found: true, nodes };
+    const gc = g.get(cur.k) as number;
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+      const nx = cur.x + dx;
+      const nz = cur.z + dz;
+      for (const dy of [0, 1, -1, -2, -3]) {
+        const ny = cur.y + dy;
+        if (!standable(nx, ny, nz)) continue;
+        const k = idx(nx, ny, nz);
+        const cost = gc + 1 + (dy !== 0 ? 0.5 : 0);
+        if (cost < (g.get(k) ?? Infinity)) {
+          g.set(k, cost);
+          open.push({ k, f: cost + h(nx, ny, nz), x: nx, y: ny, z: nz });
+        }
+        break;
+      }
+    }
+  }
+  return { found: false, nodes };
+}
+
+// ---------------------------------------------------------------------------------------------
+// The scene.
+
+export interface SceneOptions {
+  ground: 'grid' | 'world' | 'world-big' | 'single';
+  worldName?: string;
+  vanilla: boolean;
+  light: 'off' | 'vertex-flat' | 'vertex-smooth' | 'texture-flat' | 'texture-smooth';
+  night?: boolean;
+  torches?: number;
+  mobs: number;
+  mobType?: string;
+  astar: boolean;
+  batchMobs?: boolean;
+  atlas: 'deepslate' | 'own';
+  width: number;
+  height: number;
+  smaller: boolean;
+  camera?: CameraPose;
+  singleBlock?: string;
+}
+
+interface Live {
+  root: Root;
+  host: HTMLDivElement;
+  area: TryItArea;
+  frames: number[];
+  rebuild: number[];
+  firstFrameAt: number | null;
+  mountAt: number;
+  astarTicks: number[];
+  astarSearches: number[];
+  astarNodes: number[];
+  astarFound: number;
+  scene: SceneLike | null;
+  structure: StructureLike | null;
+  lightFullRebuildMs: number | null;
+  plainFullRebuildMs: number | null;
+  readMs: number | null;
+  errors: string[];
+  solid: Uint8Array | null;
+  quads: number;
+}
+let live: Live | null = null;
+
+function surfaceY(world: SimWorld, x: number, z: number): number {
+  for (let y = world.sizeY - 2; y >= 0; y -= 1) if (world.get({ x, y, z }) !== null) return y;
+  return -1;
+}
+
+/** Stitches four 48 by 32 by 48 reads into one 64 by 48 by 64 ground (stone under, air over). */
+async function bigGround(worldId: string): Promise<{ size: { x: number; y: number; z: number }; palette: string[]; blocks: Uint16Array }> {
+  const palette = ['minecraft:air', 'minecraft:stone'];
+  const index = new Map(palette.map((p, i) => [p, i]));
+  const size = { x: 64, y: 48, z: 64 };
+  const blocks = new Uint16Array(size.x * size.y * size.z);
+  const first = await w.msm.tryItWorlds.readArea({ worldId, centre: 'spawn' });
+  const cx = first.origin.x + 24;
+  const cz = first.origin.z + 24;
+  for (let y = 0; y < 8; y += 1) for (let z = 0; z < 64; z += 1) for (let x = 0; x < 64; x += 1) blocks[(y * 64 + z) * 64 + x] = 1;
+  for (const [ox, oz] of [[0, 0], [16, 0], [0, 16], [16, 16]] as const) {
+    const a = await w.msm.tryItWorlds.readArea({ worldId, centre: { x: cx - 8 + ox, z: cz - 8 + oz } });
+    for (let y = 0; y < 32; y += 1)
+      for (let z = 0; z < 48; z += 1)
+        for (let x = 0; x < 48; x += 1) {
+          const name = a.palette[a.blocks[(y * 48 + z) * 48 + x] as number] as string;
+          let i = index.get(name);
+          if (i === undefined) {
+            i = palette.length;
+            palette.push(name);
+            index.set(name, i);
+          }
+          blocks[((y + 8) * 64 + (z + oz)) * 64 + (x + ox)] = i;
+        }
+  }
+  return { size, palette, blocks };
+}
+
+export async function mountScene(options: SceneOptions): Promise<Json> {
+  unmount();
+  const session = w.__b1157session;
+  const mountAt = now();
+  const lowered = await session.lowerExpandedProject();
+  const files = toSimFiles(lowered.files);
+  const target = session.target;
+  const readProjectAsset = (ns: string, path: string) => session.readAsset(ns, path).catch(() => null);
+  const area = new TryItArea({ files, target, seed: 1, readProjectAsset });
+  area.clock.pause();
+  let readMs: number | null = null;
+  const errors: string[] = [];
+  if (options.ground === 'world' || options.ground === 'world-big') {
+    const worlds = await w.msm.tryItWorlds.listWorlds();
+    const chosen = worlds.find((one) => one.name === options.worldName || one.id === options.worldName) ?? worlds[0];
+    if (chosen === undefined) throw new Error('no world');
+    const t0 = now();
+    if (options.ground === 'world') {
+      const a = await w.msm.tryItWorlds.readArea({ worldId: chosen.id, centre: 'spawn' });
+      readMs = now() - t0;
+      const res = area.loadGround('world', { size: a.size, palette: a.palette, blocks: a.blocks }, 'B1157 world');
+      errors.push(JSON.stringify(res).slice(0, 300));
+    } else {
+      const g = await bigGround(chosen.id);
+      readMs = now() - t0;
+      const res = area.loadGround('world', g, 'B1157 big world');
+      errors.push(JSON.stringify(res).slice(0, 300));
+    }
+  }
+  const world = area.source.world;
+  if (options.ground === 'single') {
+    world.set({ x: 24, y: 0, z: 24 }, { name: options.singleBlock ?? 'minecraft:stone', properties: {} });
+  }
+  // Torches on the surface, spread over the area.
+  const torches = options.torches ?? 0;
+  for (let i = 0; i < torches; i += 1) {
+    const x = 4 + ((i * 11) % (world.sizeX - 8));
+    const z = 4 + ((i * 17) % (world.sizeZ - 8));
+    const y = surfaceY(world, x, z);
+    if (y >= 0 && y + 1 < world.sizeY) world.set({ x, y: y + 1, z }, { name: 'minecraft:torch', properties: {} });
+  }
+  // Mobs on the surface.
+  let spawned = 0;
+  const type = options.mobType;
+  for (let i = 0; i < options.mobs * 3 && spawned < options.mobs; i += 1) {
+    const x = 6 + ((i * 7) % (world.sizeX - 12));
+    const z = 6 + ((i * 13) % (world.sizeZ - 12));
+    const y = options.ground === 'grid' ? -1 : surfaceY(world, x, z);
+    const result = area.source.entities.spawn(type as string, { pos: { x, y, z }, face: 'up' });
+    if (result.spawned) spawned += 1;
+  }
+  area.mobField.update(area.source.entities.snapshots());
+  const solid = new Uint8Array(world.sizeX * world.sizeY * world.sizeZ);
+  for (const b of world.blocks()) {
+    const text = stateText(b.state);
+    if (!SEE_THROUGH.test(text) || /slab|stairs|fence|wall|chest|glass|leaves/.test(text)) solid[(b.pos.y * world.sizeZ + b.pos.z) * world.sizeX + b.pos.x] = 1;
+  }
+  dayFactor = options.night === true ? 0.2 : 1;
+  field = options.light === 'off' ? null : computeLight(world);
+  const lightComputeMs = field?.computeMs ?? null;
+
+  const host = document.createElement('div');
+  host.style.cssText = `position:fixed;left:0;top:0;width:${options.width}px;height:${options.height}px;z-index:99999;background:#000`;
+  document.body.appendChild(host);
+  const root = createRoot(host);
+  const current: Live = {
+    root,
+    host,
+    area,
+    frames: [],
+    rebuild: [],
+    firstFrameAt: null,
+    mountAt,
+    astarTicks: [],
+    astarSearches: [],
+    astarNodes: [],
+    astarFound: 0,
+    scene: null,
+    structure: null,
+    lightFullRebuildMs: null,
+    plainFullRebuildMs: null,
+    readMs,
+    errors,
+    solid,
+    quads: 0,
+  };
+  live = current;
+  lightTexture = null;
+  const hooks: Hooks = {
+    ...(options.batchMobs === true ? { batchMobs: true } : {}),
+    ...(options.atlas === 'own' ? { createAtlas: ownAtlas } : {}),
+    onRenderer(scene, structure) {
+      current.scene = scene;
+      current.structure = structure;
+      const internals = scene.internals;
+      if (internals === null || scene.renderer === null) return;
+      let t0 = now();
+      scene.renderer.updateStructureBuffers();
+      current.plainFullRebuildMs = now() - t0;
+      if (options.light === 'vertex-flat' || options.light === 'vertex-smooth') {
+        const smooth = options.light === 'vertex-smooth';
+        const builder = internals.chunkBuilder;
+        const original = builder.finishChunkMesh.bind(builder);
+        builder.finishChunkMesh = (mesh: Mesh, pos: number[]) => {
+          original(mesh, pos);
+          lightMesh(mesh, pos, smooth);
+        };
+        t0 = now();
+        scene.renderer.updateStructureBuffers();
+        current.lightFullRebuildMs = now() - t0;
+      }
+      if (options.light === 'texture-flat' || options.light === 'texture-smooth') {
+        const gl = scene.gl;
+        const rows = 8;
+        const width = world.sizeX * rows;
+        const height = world.sizeZ * Math.ceil(world.sizeY / rows);
+        const texture = gl.createTexture() as WebGLTexture;
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        lightTexture = { program: compile(gl, LIGHT_VS, LIGHT_FS(options.light === 'texture-smooth')), texture, width, height, rows, data: new Uint8Array(width * height * 2) };
+        (current as unknown as { firstUploadMs: number }).firstUploadMs = uploadLight(gl);
+      }
+      let quads = 0;
+      for (let cx = 0; cx * 8 < world.sizeX; cx += 1) for (let cy = 0; cy * 8 < world.sizeY; cy += 1) for (let cz = 0; cz * 8 < world.sizeZ; cz += 1) {
+        const c = internals.chunkBuilder.getChunk([cx, cy, cz]);
+        quads += c.mesh.quads.length + c.transparentMesh.quads.length;
+      }
+      current.quads = quads;
+    },
+    drawBlocks(scene, view, opaque, seeThrough) {
+      const t = lightTexture;
+      const internals = scene.internals;
+      if (t === null || internals === null) return false;
+      const gl = scene.gl;
+      internals.setShader(t.program);
+      internals.setTexture(internals.atlasTexture, scene.switcher.resources.getPixelSize?.());
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, t.texture);
+      gl.uniform1i(gl.getUniformLocation(t.program, 'lightMap'), 1);
+      gl.uniform1i(gl.getUniformLocation(t.program, 'sampler'), 0);
+      gl.uniform3f(gl.getUniformLocation(t.program, 'areaSize'), world.sizeX, world.sizeY, world.sizeZ);
+      gl.uniform2f(gl.getUniformLocation(t.program, 'lightSize'), t.width, t.height);
+      gl.uniform1f(gl.getUniformLocation(t.program, 'rows'), t.rows);
+      gl.uniform1f(gl.getUniformLocation(t.program, 'day'), dayFactor);
+      gl.activeTexture(gl.TEXTURE0);
+      internals.prepareDraw(view);
+      const draw = { pos: true, color: true, texture: true, normal: true, blockPos: true };
+      for (const mesh of opaque) internals.drawMesh(mesh, draw);
+      for (const mesh of seeThrough) internals.drawMesh(mesh, draw);
+      return true;
+    },
+    onFrame(scene) {
+      if (atlasState.animated.length > 0 && scene.internals !== null && (current.frames.length % 3 === 0)) stepAnimation(scene.gl, scene.internals.atlasTexture);
+    },
+  };
+  w.__b1157hooks = hooks;
+  const mid = world.sizeX / 2;
+  const top = Math.max(surfaceY(world, mid, mid), 1);
+  const camera: CameraPose = options.camera ?? { eye: { x: mid, y: top + 10, z: -4 }, yaw: 0, pitch: 22 };
+  const vanillaVersion = target.mcVersion;
+  root.render(
+    <TryItScene
+      grid={world}
+      camera={camera}
+      files={area.files}
+      folders={target.folders.resource}
+      vanilla={options.vanilla ? { readAsset: (path: string) => w.msm.minecraft.readAsset(vanillaVersion, path) } : null}
+      readProjectAsset={readProjectAsset}
+      particles={area.particles}
+      mobs={area.mobField}
+      partialTick={() => area.clock.alpha}
+      smaller={options.smaller}
+      maxPixelRatio={1}
+      onFrame={(elapsed) => {
+        if (current.firstFrameAt === null) return;
+        const ticks = area.clock.advance(elapsed);
+        if (options.astar && ticks > 0 && current.solid !== null) {
+          for (let t = 0; t < ticks; t += 1) {
+            const t0 = now();
+            for (const mob of area.source.entities.snapshots()) {
+              const fx = Math.floor(mob.position.x);
+              const fy = Math.floor(mob.position.y + 0.01);
+              const fz = Math.floor(mob.position.z);
+              const tx = Math.max(1, Math.min(world.sizeX - 2, fx + ((mob.id * 7 + current.astarTicks.length) % 33) - 16));
+              const tz = Math.max(1, Math.min(world.sizeZ - 2, fz + ((mob.id * 13 + current.astarTicks.length * 3) % 33) - 16));
+              const ty = surfaceY(world, tx, tz) + 1;
+              const s = now();
+              const found = aStar(world, current.solid, [fx, fy, fz], [tx, ty, tz], 2000);
+              current.astarSearches.push(now() - s);
+              current.astarNodes.push(found.nodes);
+              if (found.found) current.astarFound += 1;
+            }
+            current.astarTicks.push(now() - t0);
+          }
+        }
+      }}
+      onFrameDrawn={(stats) => {
+        const t = now();
+        if (current.firstFrameAt === null) {
+          current.firstFrameAt = t;
+          area.clock.resume();
+        }
+        current.frames.push(t);
+        current.rebuild.push(stats.rebuildMs);
+        // Read right after the draw, before the buffer is handed over (no preserveDrawingBuffer).
+        const want = pixelWaiter;
+        if (want !== null && current.scene !== null) {
+          pixelWaiter = null;
+          want(readCanvas(current.scene.gl));
+        }
+      }}
+    />,
+  );
+  const until = now() + 60_000;
+  while (current.firstFrameAt === null && now() < until) await sleep(100);
+  await sleep(1500);
+  return {
+    mountMs: r1((current.firstFrameAt ?? now()) - mountAt),
+    readMs: readMs === null ? null : r1(readMs),
+    spawned,
+    blocks: [...world.blocks()].length,
+    quads: current.quads,
+    lightComputeMs: lightComputeMs === null ? null : r1(lightComputeMs),
+    plainFullRebuildMs: current.plainFullRebuildMs === null ? null : r1(current.plainFullRebuildMs),
+    lightFullRebuildMs: current.lightFullRebuildMs === null ? null : r1(current.lightFullRebuildMs),
+    firstUploadMs: r2((current as unknown as { firstUploadMs?: number }).firstUploadMs ?? 0),
+    atlas: options.atlas === 'own' ? { width: atlasState.width, bytes: atlasState.bytes, packMs: r1(atlasState.packMs), sizes: atlasState.sizes, animated: atlasState.animated.length } : null,
+    errors,
+  };
+}
+
+/** Frame rate over `ms` from now. */
+export async function measure(ms: number): Promise<Json> {
+  const l = live;
+  if (l === null) return { error: 'no scene' };
+  const start = l.frames.length;
+  const astar0 = l.astarTicks.length;
+  const search0 = l.astarSearches.length;
+  const up0 = atlasState.uploads.length;
+  const t0 = now();
+  await sleep(ms);
+  const t1 = now();
+  const frames = l.frames.slice(start);
+  const gaps = frames.slice(1).map((t, i) => t - (frames[i] as number));
+  const astar = l.astarTicks.slice(astar0);
+  const searches = l.astarSearches.slice(search0);
+  const uploads = atlasState.uploads.slice(up0);
+  return {
+    fps: r1(frames.length / ((t1 - t0) / 1000)),
+    medianFrameMs: r1(q(gaps, 0.5)),
+    p95FrameMs: r1(q(gaps, 0.95)),
+    maxRebuildMs: r1(Math.max(0, ...l.rebuild.slice(start))),
+    astarTickMedianMs: astar.length === 0 ? null : r2(q(astar, 0.5)),
+    astarTickWorstMs: astar.length === 0 ? null : r2(Math.max(...astar)),
+    astarSearchMedianMs: searches.length === 0 ? null : r2(q(searches, 0.5)),
+    astarSearchWorstMs: searches.length === 0 ? null : r2(Math.max(...searches)),
+    astarNodesMedian: q(l.astarNodes.slice(search0), 0.5),
+    astarFound: l.astarFound,
+    astarSearches: searches.length,
+    uploadMedianMs: uploads.length === 0 ? null : r2(q(uploads, 0.5)),
+    uploadWorstMs: uploads.length === 0 ? null : r2(Math.max(...uploads)),
+    canvas: l.scene === null ? null : { width: l.scene.canvas.width, height: l.scene.canvas.height },
+  };
+}
+
+/** A light change: a glowstone placed (or broken) near the middle; the light again, then the redraw. */
+let lastLightSpot: { x: number; y: number; z: number } | null = null;
+
+export function lightChange(place: boolean): Json {
+  const l = live;
+  if (l === null || l.scene === null || l.structure === null || field === null) return { error: 'no lit scene' };
+  const world = l.area.source.world;
+  const x = Math.floor(world.sizeX / 2) + 3;
+  const z = Math.floor(world.sizeZ / 2) + 3;
+  if (place || lastLightSpot === null) lastLightSpot = { x, y: surfaceY(world, x, z) + 1, z };
+  const y = lastLightSpot.y;
+  const before = field;
+  const t0 = now();
+  world.set({ x, y, z }, place ? { name: 'minecraft:glowstone', properties: {} } : null);
+  const t1 = now();
+  field = computeLight(world);
+  const t2 = now();
+  // The chunks whose light changed, and those beside them (faces read the next cell).
+  const chunks = new Map<string, [number, number, number]>();
+  for (let i = 0; i < field.block.length; i += 1) {
+    if (field.block[i] === before.block[i] && field.sky[i] === before.sky[i]) continue;
+    const cx = i % field.sx;
+    const cz = Math.floor(i / field.sx) % field.sz;
+    const cy = Math.floor(i / (field.sx * field.sz));
+    for (const [dx, dy, dz] of [[0, 0, 0], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]] as const) {
+      const c: [number, number, number] = [Math.floor((cx + dx) / 8), Math.floor((cy + dy) / 8), Math.floor((cz + dz) / 8)];
+      if (c[0] < 0 || c[1] < 0 || c[2] < 0 || c[0] * 8 >= field.sx || c[1] * 8 >= field.sy || c[2] * 8 >= field.sz) continue;
+      chunks.set(c.join(','), c);
+    }
+  }
+  let redrawMs = 0;
+  let uploadMs = 0;
+  if (lightTexture !== null) uploadMs = uploadLight(l.scene.gl);
+  else {
+    const list = [...chunks.values()];
+    const renderer = l.scene.renderer;
+    const s = now();
+    l.structure.withScope(list, () => renderer?.updateStructureBuffers(list));
+    redrawMs = now() - s;
+  }
+  return { place, setMs: r2(t1 - t0), lightMs: r1(t2 - t1), chunksTouched: chunks.size, chunksInArea: Math.ceil(field.sx / 8) * Math.ceil(field.sy / 8) * Math.ceil(field.sz / 8), redrawMs: r1(redrawMs), uploadMs: r2(uploadMs) };
+}
+
+let pixelWaiter: ((j: Json) => void) | null = null;
+
+/** Pixels of the canvas just after the next frame is drawn. */
+export function pixels(): Promise<Json> {
+  const l = live;
+  if (l === null || l.scene === null) return Promise.resolve({ error: 'no scene' });
+  return new Promise((resolve) => {
+    pixelWaiter = resolve;
+    setTimeout(() => {
+      if (pixelWaiter === resolve) {
+        pixelWaiter = null;
+        resolve({ error: 'no frame drawn' });
+      }
+    }, 5000);
+  });
+}
+
+/** How many distinct colours, colour changes along the middle row, and the mean brightness. */
+function readCanvas(gl: WebGLRenderingContext): Json {
+  const wd = gl.drawingBufferWidth;
+  const ht = gl.drawingBufferHeight;
+  const data = new Uint8Array(wd * ht * 4);
+  gl.readPixels(0, 0, wd, ht, gl.RGBA, gl.UNSIGNED_BYTE, data);
+  const seen = new Set<number>();
+  for (let i = 0; i < data.length; i += 4) seen.add(((data[i] as number) << 16) | ((data[i + 1] as number) << 8) | (data[i + 2] as number));
+  const row = Math.floor(ht / 2);
+  let changes = 0;
+  let mean = 0;
+  for (let x = 1; x < wd; x += 1) {
+    const a = (row * wd + x) * 4;
+    const b = a - 4;
+    if (Math.abs((data[a] as number) - (data[b] as number)) > 40) changes += 1;
+  }
+  for (let i = 0; i < data.length; i += 4) mean += ((data[i] as number) + (data[i + 1] as number) + (data[i + 2] as number)) / 3;
+  return { width: wd, height: ht, colours: seen.size, rowChanges: changes, meanBrightness: r1(mean / (wd * ht)) };
+}
+
+export function unmount(): void {
+  lastLightSpot = null;
+  const l = live;
+  if (l === null) return;
+  l.root.unmount();
+  l.host.remove();
+  l.area.dispose();
+  live = null;
+  w.__b1157hooks = undefined;
+  field = null;
+  lightTexture = null;
+  atlasState.animated = [];
+  atlasState.uploads = [];
+}
+
+export function memory(): Json {
+  const m = (performance as unknown as { memory?: { usedJSHeapSize: number; totalJSHeapSize: number } }).memory;
+  return m === undefined ? {} : { usedMB: r1(m.usedJSHeapSize / 1048576), totalMB: r1(m.totalJSHeapSize / 1048576) };
+}

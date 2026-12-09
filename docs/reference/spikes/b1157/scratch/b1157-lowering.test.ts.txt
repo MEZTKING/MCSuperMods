@@ -1,0 +1,94 @@
+/**
+ * B1157 throwaway (TQ11, Node baseline): whole-project expansion and lowering as Try it runs it
+ * (`SessionFiles.lowerNow`: expand, `lowerProjectAsync`, files to `SimFiles`, compare), ten runs
+ * after a warm-up, with each element's share. Never committed.
+ */
+import { readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { ElementKindRegistry, expandProject, loadProject, lowerProjectAsync, registerPlugin, stableStringify } from '@msm/core';
+import type { Plugin, Target } from '@msm/plugin-api';
+import { describe, expect, it } from 'vitest';
+import { builtInTargets, REPO_ROOT } from './lower-fixture';
+
+const WORK = process.env.B1157_WORK as string;
+const FOLDERS: Record<string, string> = { 'msm.resourcepack': 'resourcepack', 'msm.datapack': 'datapack', 'msm.worldgen': 'worldgen', 'msm.blocks-items': 'blocks-items', 'msm.structures': 'structures', 'msm.models-anim': 'models-anim', 'msm.entities': 'entities', 'msm.scripting': 'scripting', 'msm.rules': 'rules', 'msm.controls': 'controls', 'msm.games': 'games' };
+const quantile = (xs: number[], q: number) => [...xs].sort((a, b) => a - b)[Math.min(xs.length - 1, Math.floor(q * xs.length))] as number;
+const r = (x: number) => +x.toFixed(1);
+
+async function fsAt(root: string) {
+  const { readdir, stat } = await import('node:fs/promises');
+  const at = (p: string) => join(root, ...p.split('/'));
+  const no = async (): Promise<never> => { throw new Error('read-only'); };
+  return {
+    readFile: async (p: string) => new Uint8Array(await readFile(at(p))),
+    readDir: async (p: string) => (await readdir(at(p), { withFileTypes: true })).filter((e) => e.isFile() || e.isDirectory()).map((e) => ({ name: e.name, kind: e.isDirectory() ? 'directory' as const : 'file' as const })),
+    exists: async (p: string) => { try { await stat(at(p)); return true; } catch { return false; } },
+    writeFile: no, mkdirp: no, remove: no,
+  };
+}
+
+const out: Record<string, unknown> = {};
+describe('B1157 TQ11 Node', () => {
+  for (const name of ['sample-mod', 'game-night', 'large']) {
+    it(name, async () => {
+      const root = join(WORK, 'projects', name);
+      const header = JSON.parse(await readFile(join(root, 'msm.project.json'), 'utf8')) as { plugins: string[] };
+      // Every built-in plugin, as the app registers them all.
+      const plugins: Plugin[] = [];
+      const registry = new ElementKindRegistry();
+      for (const folder of Object.values(FOLDERS)) {
+        const module = (await import(join(REPO_ROOT, 'packages/plugins', folder, 'src/index.ts'))) as { default: Plugin };
+        registerPlugin(registry, module.default);
+        plugins.push(module.default);
+      }
+      const loaded = await loadProject((await fsAt(root)) as never, registry);
+      for (const target of await builtInTargets()) {
+        const runs: { expand: number; lower: number; sim: number; compare: number; total: number }[] = [];
+        let previous: Map<string, string | Uint8Array> | null = null;
+        let perElement = new Map<string, number>();
+        let files = 0;
+        let elements = 0;
+        let expanded = 0;
+        for (let run = 0; run < 11; run += 1) {
+          const project = { ...loaded.project } as typeof loaded.project;
+          const t0 = performance.now();
+          const expansion = await expandProject(project, plugins, target as Target);
+          const t1 = performance.now();
+          const each = new Map<string, number>();
+          let last = performance.now();
+          const lowered = await lowerProjectAsync(expansion.project, registry, target as Target, {
+            onLowered: (element) => { const now = performance.now(); each.set(element.id, now - last); last = now; },
+          });
+          const t2 = performance.now();
+          const sim = new Map<string, string | Uint8Array>();
+          for (const file of lowered.files) sim.set(file.path, file.contents instanceof Uint8Array ? file.contents : stableStringify(file.contents));
+          const t3 = performance.now();
+          let same = previous !== null && previous.size === sim.size;
+          if (same && previous !== null) for (const [k, v] of sim) { const b = previous.get(k); if (typeof v === 'string' ? v !== b : !(b instanceof Uint8Array) || b.length !== v.length) { same = false; break; } }
+          const t4 = performance.now();
+          previous = sim;
+          if (run === 0) continue; // warm-up
+          runs.push({ expand: t1 - t0, lower: t2 - t1, sim: t3 - t2, compare: t4 - t3, total: t4 - t0 });
+          perElement = each;
+          files = lowered.files.length;
+          elements = loaded.project.namespaces ? [...each.keys()].length : 0;
+          expanded = Object.keys(expansion.origins ?? {}).length;
+        }
+        const totals = runs.map((x) => x.total);
+        const sortedEl = [...perElement.entries()].sort((a, b) => b[1] - a[1]);
+        const row = {
+          files, loweredElements: elements, expandedOrigins: expanded,
+          medianMs: r(quantile(totals, 0.5)), worstMs: r(Math.max(...totals)),
+          medianExpandMs: r(quantile(runs.map((x) => x.expand), 0.5)), medianLowerMs: r(quantile(runs.map((x) => x.lower), 0.5)),
+          medianSimFilesMs: r(quantile(runs.map((x) => x.sim), 0.5)), medianCompareMs: r(quantile(runs.map((x) => x.compare), 0.5)),
+          perElementMedianMs: +quantile([...perElement.values()], 0.5).toFixed(3), perElementWorst: sortedEl.slice(0, 5).map(([id, ms]) => [id, r(ms)]),
+          problems: loaded.problems.length,
+        };
+        out[`${name} ${target.id}`] = row;
+        console.log(name, target.id, JSON.stringify(row));
+      }
+      await writeFile(join(WORK, 'tq11-node.json'), JSON.stringify(out, null, 2));
+      expect(true).toBe(true);
+    }, 300_000);
+  }
+});

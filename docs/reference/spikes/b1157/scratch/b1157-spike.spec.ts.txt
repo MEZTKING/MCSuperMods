@@ -1,0 +1,159 @@
+/**
+ * B1157 throwaway: drives `src/renderer/src/b1157/harness.tsx` in the built app under SwiftShader
+ * for TQ11 to TQ16 and TQ18. The Minecraft folder holds the user's own client jars (the Loom
+ * cache's, read in place) and a world a vanilla server made in a scratch folder. Never committed.
+ */
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'playwright/test';
+import { makeOfficialDir } from '../test/helpers/fake-launchers';
+import { launchApp } from './fixtures';
+
+const WORK = process.env.B1157_WORK as string;
+const OUT = process.env.B1157_OUT as string;
+const PHASE = process.env.B1157_PHASE ?? 'all';
+const WEBGL_ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] as const;
+const JARS: Record<string, string> = {
+  '26.3': '/root/.gradle/caches/fabric-loom/26.3/minecraft-client.jar',
+  '26.4-snapshot-7': '/root/.gradle/caches/fabric-loom/26.4-snapshot-7/minecraft-client.jar',
+};
+
+type Harness = Record<string, (...args: unknown[]) => Promise<unknown> | unknown> & { atlasOptions: { override: Record<string, unknown>; forceAll: unknown } };
+
+test('B1157 spike', async () => {
+  test.setTimeout(3_600_000);
+  const base = mkdtempSync(join(tmpdir(), 'msm-b1157-'));
+  const results: Record<string, unknown> = {};
+  const save = () => writeFileSync(OUT, JSON.stringify(results, null, 2));
+  const minecraftDir = await makeOfficialDir(join(base, 'minecraft'), {
+    jars: Object.fromEntries(Object.entries(JARS).map(([v, p]) => [v, new Uint8Array(readFileSync(p))])),
+  });
+  cpSync(join(WORK, 'server', 'world'), join(minecraftDir, 'saves', 'b1157-world'), { recursive: true });
+  const folders = { projectDir: join(base, 'project'), outDir: join(base, 'out'), msmHome: join(base, 'msm-home') };
+  mkdirSync(folders.msmHome, { recursive: true });
+  writeFileSync(join(folders.msmHome, 'settings.json'), `${JSON.stringify({ minecraftDir }, null, 2)}\n`);
+  for (const name of ['sample-mod', 'game-night', 'large']) cpSync(join(WORK, 'projects', name), join(base, 'projects', name), { recursive: true });
+  cpSync(join(WORK, '..', 'wt-b1157', 'fixtures', 'sample-mob'), join(base, 'projects', 'sample-mob'), { recursive: true });
+  const launched = await launchApp({ reuse: folders, args: [...WEBGL_ARGS, '--js-flags=--expose-gc'] });
+  const { window } = launched;
+  try {
+    await window.waitForLoadState('domcontentloaded');
+    await window.waitForFunction(() => typeof (window as unknown as { __b1157?: unknown }).__b1157 === 'function', null, { timeout: 60_000 });
+    const call = async (name: string, ...args: unknown[]): Promise<unknown> =>
+      window.evaluate(
+        async ([n, a]) => {
+          const m = (await (window as unknown as { __b1157: () => Promise<Harness> }).__b1157()) as Harness;
+          return (m[n as string] as (...x: unknown[]) => unknown)(...(a as unknown[]));
+        },
+        [name, args] as const,
+      );
+    const setAtlas = async (override: Record<string, unknown>, forceAll: unknown) =>
+      window.evaluate(
+        async ([o, f]) => {
+          const m = (await (window as unknown as { __b1157: () => Promise<Harness> }).__b1157()) as Harness;
+          m.atlasOptions.override = o as Record<string, unknown>;
+          m.atlasOptions.forceAll = f;
+        },
+        [override, forceAll] as const,
+      );
+    const step = async (label: string, f: () => Promise<unknown>) => {
+      try {
+        results[label] = await f();
+      } catch (error) {
+        results[label] = { error: String(error).slice(0, 500) };
+      }
+      console.log(label, JSON.stringify(results[label]).slice(0, 400));
+      save();
+    };
+
+    if (PHASE === 'all' || PHASE === 'lowering') {
+      await step('tq11', () => call('tq11', ['sample-mod', 'game-night', 'large'].map((n) => join(base, 'projects', n)), 10));
+    }
+    if (PHASE === 'all' || PHASE === 'recipes') {
+      await step('tq18 26.3', () => call('tq18', '26.3'));
+      await step('tq18 26.4', () => call('tq18', '26.4-snapshot-7'));
+    }
+    if (PHASE === 'all' || PHASE === 'scenes' || PHASE === 'big' || PHASE === 'repeat') {
+      // The cache for the drawing (and the area's vanilla pictures) on the project's target.
+      await call('tq18', '26.3');
+      await window.evaluate(async (path) => {
+        await (window as unknown as { __b1157session: { openPath(p: string): Promise<unknown> } }).__b1157session.openPath(path);
+      }, join(base, 'projects', 'sample-mob'));
+      const scene = async (label: string, options: Record<string, unknown>, extra?: (l: string) => Promise<void>) => {
+        await step(`${label} mount`, () => call('mountScene', { width: 640, height: 360, smaller: false, atlas: 'deepslate', mobs: 0, astar: false, light: 'off', vanilla: true, ground: PHASE === 'big' ? 'world-big' : 'world', mobType: 'msm_sample_mob:glow_golem', ...options }));
+        await step(`${label} fps`, () => call('measure', 5000));
+        if (extra !== undefined) await extra(label);
+        await step(`${label} memory`, () => call('memory'));
+        await call('unmount');
+      };
+      const lightChanges = async (l: string) => {
+        await step(`${l} light place`, () => call('lightChange', true));
+        await step(`${l} light break`, () => call('lightChange', false));
+        await step(`${l} pixels`, () => call('pixels'));
+      };
+      if (PHASE === 'repeat') {
+        // The same scenes three times, interleaved, for the run-to-run spread under SwiftShader.
+        const configs: [string, Record<string, unknown>][] = [
+          ['fallback cubes', { vanilla: false }],
+          ['jar models', {}],
+          ['vertex-smooth', { light: 'vertex-smooth', torches: 16 }],
+          ['texture-smooth', { light: 'texture-smooth', torches: 16 }],
+          ['mobs today astar', { mobs: 24, astar: true }],
+          ['mobs batched astar', { mobs: 24, astar: true, batchMobs: true }],
+          ['everything texture', { atlas: 'own', light: 'texture-smooth', torches: 16, mobs: 24, astar: true, batchMobs: true }],
+          ['everything vertex', { atlas: 'own', light: 'vertex-smooth', torches: 16, mobs: 24, astar: true, batchMobs: true }],
+          ['everything vertex today mobs', { atlas: 'own', light: 'vertex-smooth', torches: 16, mobs: 24, astar: true, batchMobs: false }],
+        ];
+        await setAtlas({}, { size: 16, frames: 16, count: 10 });
+        for (let round = 1; round <= 3; round += 1) for (const [name, o] of configs) await scene(`r${round} ${name}`, o);
+        await setAtlas({}, null);
+      } else if (PHASE === 'big') {
+        await scene('big plain', {});
+        await scene('big all', { light: 'texture-smooth', torches: 16, mobs: 24, astar: true, batchMobs: true, atlas: 'own' }, lightChanges);
+        await scene('big all today mobs', { light: 'texture-smooth', torches: 16, mobs: 24, astar: true, batchMobs: false });
+        await scene('big all vertex light', { light: 'vertex-smooth', torches: 16, mobs: 24, astar: true, batchMobs: true }, lightChanges);
+      } else {
+        await scene('grid fallback', { ground: 'grid', vanilla: false });
+        await scene('world fallback cubes', { vanilla: false });
+        await scene('world jar models', {});
+        await scene('world jar models smaller', { smaller: true });
+        await scene('light vertex-flat', { light: 'vertex-flat', torches: 16 }, lightChanges);
+        await scene('light vertex-smooth', { light: 'vertex-smooth', torches: 16 }, lightChanges);
+        await scene('light texture-flat', { light: 'texture-flat', torches: 16 }, lightChanges);
+        await scene('light texture-smooth', { light: 'texture-smooth', torches: 16 }, lightChanges);
+        await scene('light vertex-smooth night', { light: 'vertex-smooth', torches: 16, night: true }, async (l) => {
+          await step(`${l} pixels`, () => call('pixels'));
+        });
+        await scene('light off pixels', {}, async (l) => {
+          await step(`${l} pixels`, () => call('pixels'));
+        });
+        await scene('mobs 24 today', { mobs: 24 });
+        await scene('mobs 24 today astar', { mobs: 24, astar: true });
+        await scene('mobs 24 batched astar', { mobs: 24, astar: true, batchMobs: true });
+        // TQ13: the atlas of Try it's own.
+        await setAtlas({}, null);
+        await scene('atlas own', { atlas: 'own' });
+        for (const size of [16, 32, 64]) {
+          await setAtlas({ 'minecraft:block/stone': { size, frames: 1 } }, null);
+          await scene(`atlas checker ${size}`, { atlas: 'own', ground: 'single', vanilla: true, singleBlock: 'minecraft:stone', camera: { eye: { x: 24.5, y: 0.5, z: 23.3 }, yaw: 0, pitch: 0 } }, async (l) => {
+            await step(`${l} pixels`, () => call('pixels'));
+          });
+          for (const count of [10, 50]) {
+            await setAtlas({}, { size, frames: 16, count });
+            await scene(`atlas animated ${count} x ${size}`, { atlas: 'own' });
+          }
+        }
+        await setAtlas({}, { size: 16, frames: 16, count: 10 });
+        await scene('everything', { atlas: 'own', light: 'texture-smooth', torches: 16, mobs: 24, astar: true, batchMobs: true }, lightChanges);
+        await scene('everything vertex', { atlas: 'own', light: 'vertex-smooth', torches: 16, mobs: 24, astar: true, batchMobs: true }, lightChanges);
+        await scene('everything today mobs', { atlas: 'own', light: 'texture-smooth', torches: 16, mobs: 24, astar: true, batchMobs: false });
+        await setAtlas({}, null);
+      }
+    }
+  } finally {
+    save();
+    await launched.close();
+    rmSync(base, { recursive: true, force: true });
+  }
+});

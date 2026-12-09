@@ -1,0 +1,56 @@
+diff --git a/app/src/main/index.ts b/app/src/main/index.ts
+index 493f77b5..d8ec9065 100644
+--- a/app/src/main/index.ts
++++ b/app/src/main/index.ts
+@@ -7,6 +7,7 @@
+  * @packageDocumentation
+  */
+ 
++import { writeFileSync } from 'node:fs';
+ import { join } from 'node:path';
+ import { type ModelClient, ScriptedModelClient } from '@msm/ai';
+ import { nodeEnv } from '@msm/interop/node';
+@@ -529,6 +530,31 @@ function runSmoke(window: BrowserWindow): void {
+   );
+ }
+ 
++// B1157 throwaway (TQ14): the switches a relaunch would add, and what main learns of the GPU.
++const b1157Switches = process.env.B1157_SWITCHES ?? '';
++if (b1157Switches.includes('angle')) app.commandLine.appendSwitch('use-angle', 'swiftshader');
++if (b1157Switches.includes('unsafe')) app.commandLine.appendSwitch('enable-unsafe-swiftshader');
++if (b1157Switches.includes('disablegpu')) app.disableHardwareAcceleration();
++const b1157Out = process.env.B1157_GPU_OUT;
++const b1157Log: unknown[] = [];
++const b1157Write = (label: string, extra: unknown = null): void => {
++  if (b1157Out === undefined) return;
++  b1157Log.push({ label, at: Math.round(performance.now()), status: app.getGPUFeatureStatus(), extra });
++  writeFileSync(b1157Out, JSON.stringify({ argv: process.argv, packaged: app.isPackaged, switches: b1157Switches, log: b1157Log }, null, 2));
++};
++app.on('gpu-info-update', () => b1157Write('gpu-info-update'));
++app.on('child-process-gone', (_event, details) => b1157Write('child-process-gone', details));
++if (b1157Out !== undefined) {
++  void app.whenReady().then(async () => {
++    b1157Write('ready');
++    try { b1157Write('basic-info', await app.getGPUInfo('basic')); } catch (error) { b1157Write('basic-info-failed', String(error)); }
++    setTimeout(() => {
++      const w = BrowserWindow.getAllWindows()[0];
++      void w?.webContents.executeJavaScript(`(() => { const c = document.createElement('canvas'); const gl = c.getContext('webgl'); if (!gl) return { webgl: false }; const d = gl.getExtension('WEBGL_debug_renderer_info'); return { webgl: true, renderer: d ? gl.getParameter(d.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER), vendor: d ? gl.getParameter(d.UNMASKED_VENDOR_WEBGL) : null }; })()`).then((r: unknown) => { b1157Write('renderer-webgl', r); if (process.env.B1157_QUIT === '1') app.exit(0); }, (e: unknown) => b1157Write('renderer-webgl-failed', String(e)));
++    }, 6000);
++  });
++}
++
+ void app.whenReady().then(() => {
+   // B870: the page and its workers get only the permissions the app uses (no notifications,
+   // no devices); before this Electron granted every request.
+diff --git a/app/src/shared/platform.ts b/app/src/shared/platform.ts
+index 5e419624..e3c2a241 100644
+--- a/app/src/shared/platform.ts
++++ b/app/src/shared/platform.ts
+@@ -694,6 +694,7 @@ export const LOOKS_DATA_FOLDERS: readonly string[] = Object.freeze([
+   'painting_variant',
+   'pig_sound_variant',
+   'pig_variant',
++  'recipe',
+   'sulfur_cube_archetype',
+   'timeline',
+   'trim_material',

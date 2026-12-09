@@ -1,0 +1,212 @@
+{
+  "sample-mod mc-26.4": {
+    "files": 318,
+    "loweredElements": 94,
+    "expandedOrigins": 0,
+    "medianMs": 4.9,
+    "worstMs": 8,
+    "medianExpandMs": 0.1,
+    "medianLowerMs": 2.7,
+    "medianSimFilesMs": 1.5,
+    "medianCompareMs": 0.2,
+    "perElementMedianMs": 0.013,
+    "perElementWorst": [
+      [
+        "msm_sample_mod:maple_stairs",
+        0.1
+      ],
+      [
+        "msm_sample_mod:maple_door",
+        0.1
+      ],
+      [
+        "msm_sample_mod:ruby_draught",
+        0.1
+      ],
+      [
+        "msm_sample_mod:chime_block",
+        0.1
+      ],
+      [
+        "msm_sample_mod:maple_button",
+        0.1
+      ]
+    ],
+    "problems": 0
+  },
+  "sample-mod mc-26.3": {
+    "files": 318,
+    "loweredElements": 94,
+    "expandedOrigins": 0,
+    "medianMs": 4.1,
+    "worstMs": 5,
+    "medianExpandMs": 0.1,
+    "medianLowerMs": 2.4,
+    "medianSimFilesMs": 1.4,
+    "medianCompareMs": 0.2,
+    "perElementMedianMs": 0.014,
+    "perElementWorst": [
+      [
+        "msm_sample_mod:ruby_cache",
+        1.1
+      ],
+      [
+        "msm_sample_mod:ruby_charm",
+        0.1
+      ],
+      [
+        "msm_sample_mod:chime_block",
+        0.1
+      ],
+      [
+        "msm_sample_mod:maple_door",
+        0.1
+      ],
+      [
+        "msm_sample_mod:ruby_glass",
+        0.1
+      ]
+    ],
+    "problems": 0
+  },
+  "game-night mc-26.4": {
+    "files": 324,
+    "loweredElements": 33,
+    "expandedOrigins": 0,
+    "medianMs": 22.9,
+    "worstMs": 30.2,
+    "medianExpandMs": 0.2,
+    "medianLowerMs": 22.5,
+    "medianSimFilesMs": 0.1,
+    "medianCompareMs": 0.1,
+    "perElementMedianMs": 0.02,
+    "perElementWorst": [
+      [
+        "msm_sample_game_night:king_of_the_hill/field",
+        8.1
+      ],
+      [
+        "msm_sample_game_night:spleef/arena",
+        5.8
+      ],
+      [
+        "msm_sample_game_night:duels/arena",
+        3.4
+      ],
+      [
+        "msm_sample_game_night:duels",
+        0.6
+      ],
+      [
+        "msm_sample_game_night:king_of_the_hill",
+        0.5
+      ]
+    ],
+    "problems": 0
+  },
+  "game-night mc-26.3": {
+    "files": 324,
+    "loweredElements": 33,
+    "expandedOrigins": 0,
+    "medianMs": 28.8,
+    "worstMs": 34.2,
+    "medianExpandMs": 0.2,
+    "medianLowerMs": 28.4,
+    "medianSimFilesMs": 0.2,
+    "medianCompareMs": 0.1,
+    "perElementMedianMs": 0.019,
+    "perElementWorst": [
+      [
+        "msm_sample_game_night:king_of_the_hill/field",
+        12.1
+      ],
+      [
+        "msm_sample_game_night:spleef/arena",
+        6.7
+      ],
+      [
+        "msm_sample_game_night:duels/arena",
+        5.9
+      ],
+      [
+        "msm_sample_game_night:duels",
+        0.7
+      ],
+      [
+        "msm_sample_game_night:king_of_the_hill",
+        0.6
+      ]
+    ],
+    "problems": 0
+  },
+  "large mc-26.4": {
+    "files": 1109,
+    "loweredElements": 297,
+    "expandedOrigins": 0,
+    "medianMs": 24.4,
+    "worstMs": 35.2,
+    "medianExpandMs": 3.3,
+    "medianLowerMs": 11.1,
+    "medianSimFilesMs": 8.3,
+    "medianCompareMs": 0.5,
+    "perElementMedianMs": 0.014,
+    "perElementWorst": [
+      [
+        "msm_sample_mobs:entity/truffle_hog_animations",
+        0.2
+      ],
+      [
+        "msm_sample_machines:crate",
+        0.1
+      ],
+      [
+        "msm_sample_vanilla_blocks:coffee_pod",
+        0.1
+      ],
+      [
+        "msm_sample_mod:ruby_draught",
+        0.1
+      ],
+      [
+        "msm_sample_machines:fast_furnace",
+        0.1
+      ]
+    ],
+    "problems": 0
+  },
+  "large mc-26.3": {
+    "files": 1107,
+    "loweredElements": 297,
+    "expandedOrigins": 0,
+    "medianMs": 20,
+    "worstMs": 31.4,
+    "medianExpandMs": 3,
+    "medianLowerMs": 8.4,
+    "medianSimFilesMs": 7.4,
+    "medianCompareMs": 0.3,
+    "perElementMedianMs": 0.024,
+    "perElementWorst": [
+      [
+        "msm_sample_mod:ruby_charm",
+        2.4
+      ],
+      [
+        "msm_sample_plants:clay_planter",
+        2.4
+      ],
+      [
+        "msm_sample_rules:entity/sentinel_animations",
+        2.1
+      ],
+      [
+        "msm_sample_mobs:entity/pond_carp",
+        1.6
+      ],
+      [
+        "msm_sample_plants:bronze_chest",
+        0.4
+      ]
+    ],
+    "problems": 0
+  }
+}

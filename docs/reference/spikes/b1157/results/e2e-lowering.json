@@ -1,0 +1,79 @@
+{
+  "tq11": {
+    "sample-mod": {
+      "elements": 94,
+      "files": 318,
+      "edited": "msm_sample_mod:chime_block",
+      "medianMs": 4,
+      "worstMs": 41.4,
+      "lowerMedianMs": 2.7,
+      "simFilesMedianMs": 1.4,
+      "compareMedianMs": 0.2,
+      "expandMedianMs": 21.5,
+      "immediateMedianMs": 31.5,
+      "immediateWorstMs": 43,
+      "all": [
+        41.4,
+        3.9,
+        11.3,
+        3.7,
+        10.1,
+        4,
+        16.7,
+        3.9,
+        3.2,
+        3.3
+      ]
+    },
+    "game-night": {
+      "elements": 33,
+      "files": 323,
+      "edited": "msm_sample_game_night:duels",
+      "medianMs": 48.9,
+      "worstMs": 57.1,
+      "lowerMedianMs": 48.5,
+      "simFilesMedianMs": 0.3,
+      "compareMedianMs": 0,
+      "expandMedianMs": 18.5,
+      "immediateMedianMs": 69.1,
+      "immediateWorstMs": 182.2,
+      "all": [
+        53.5,
+        49.7,
+        48.9,
+        38.9,
+        41.9,
+        46.1,
+        57.1,
+        28.1,
+        52,
+        36.1
+      ]
+    },
+    "large": {
+      "elements": 297,
+      "files": 1107,
+      "edited": "msm_sample_machines:crate",
+      "medianMs": 30.7,
+      "worstMs": 275.2,
+      "lowerMedianMs": 22.5,
+      "simFilesMedianMs": 8.8,
+      "compareMedianMs": 0.5,
+      "expandMedianMs": 83.9,
+      "immediateMedianMs": 101.8,
+      "immediateWorstMs": 231.5,
+      "all": [
+        61.1,
+        19.1,
+        275.2,
+        65.2,
+        30.7,
+        39.7,
+        23.7,
+        29,
+        15.8,
+        28.3
+      ]
+    }
+  }
+}

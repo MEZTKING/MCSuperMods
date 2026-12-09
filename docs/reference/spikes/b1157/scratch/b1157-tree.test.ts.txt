@@ -1,0 +1,140 @@
+/**
+ * B1157 throwaway (TQ17): one configured feature placed at a spot on demand, over a 48 by 32 by
+ * 48 window, with the engine's own feature code. Never committed.
+ */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { inflateRawSync } from 'node:zlib';
+import { describe, expect, it } from 'vitest';
+import { buildColumns, type ColumnWindow, createTerrainWorld, sampleHeights, type TerrainWorld, type WorldgenFileMap } from '../src';
+import { BlockTags } from '../src/features/blocks';
+import { type FeatureContext, NoteSink } from '../src/features/context';
+import { placeConfigured } from '../src/features/kinds';
+import { FeatureLevel } from '../src/features/level';
+import { FEATURE_FOLDERS } from '../src/features/providers';
+import { FeatureRandom, seedWords } from '../src/features/random';
+import type { EngineWorld } from '../src/world';
+import { FACTS } from './fixture';
+import { loomJars, readJarWorldgen } from './vanilla-jar';
+
+const KEEP = new Map([['worldgen/feature', 2], ['worldgen/placed_feature', 2], ['worldgen/block_state_provider', 2], ['tags/block', 2]]);
+function featureFolders(path: string): WorldgenFileMap {
+  const zip = readFileSync(path);
+  let eocd = zip.length - 22;
+  while (eocd >= 0 && zip.readUInt32LE(eocd) !== 0x06054b50) eocd -= 1;
+  const entries = zip.readUInt16LE(eocd + 10);
+  let p = zip.readUInt32LE(eocd + 16);
+  const out: Record<string, Record<string, unknown>> = {};
+  for (let i = 0; i < entries; i += 1) {
+    const method = zip.readUInt16LE(p + 10);
+    const compressed = zip.readUInt32LE(p + 20);
+    const nameLength = zip.readUInt16LE(p + 28);
+    const extraLength = zip.readUInt16LE(p + 30);
+    const commentLength = zip.readUInt16LE(p + 32);
+    const local = zip.readUInt32LE(p + 42);
+    const name = zip.toString('utf8', p + 46, p + 46 + nameLength);
+    p += 46 + nameLength + extraLength + commentLength;
+    const match = /^data\/([^/]+)\/(.+)\.json$/.exec(name);
+    if (!match) continue;
+    const [, ns, rest] = match as unknown as [string, string, string];
+    const parts = rest.split('/');
+    const folder = parts.slice(0, 2).join('/');
+    const n = KEEP.get(folder);
+    if (n === undefined) continue;
+    const start = local + 30 + zip.readUInt16LE(local + 26) + zip.readUInt16LE(local + 28);
+    const raw = zip.subarray(start, start + compressed);
+    const data = method === 0 ? raw : inflateRawSync(raw);
+    out[folder] ??= {};
+    (out[folder] as Record<string, unknown>)[`${ns}:${parts.slice(n).join('/')}`] = JSON.parse(data.toString('utf8'));
+  }
+  return out;
+}
+
+const TREES = ['minecraft:oak', 'minecraft:fancy_oak', 'minecraft:birch', 'minecraft:spruce', 'minecraft:mega_spruce', 'minecraft:dark_oak', 'minecraft:jungle_tree', 'minecraft:mega_jungle_tree', 'minecraft:acacia', 'minecraft:cherry', 'minecraft:mangrove', 'minecraft:azalea_tree', 'minecraft:pale_oak', 'minecraft:huge_red_mushroom', 'minecraft:crimson_fungus'];
+// A project tree written as a mod would lower it: a straight trunk and a blob of leaves.
+const PROJECT_TREE = JSON.parse(readFileSync(new URL('../../../fixtures/sample-mod/content/msm_sample_mod/worldgen/feature/maple_tree.json', import.meta.url), 'utf8')).data;
+
+function world(jar: string, flat: boolean): TerrainWorld {
+  const vanilla = { ...readJarWorldgen(jar), ...featureFolders(jar) };
+  const generator = flat
+    ? { type: 'minecraft:flat', settings: { biome: 'minecraft:plains', lakes: false, features: false, layers: [{ block: 'minecraft:bedrock', height: 1 }, { block: 'minecraft:dirt', height: 2 }, { block: 'minecraft:grass_block', height: 1 }], structure_overrides: [] } }
+    : { type: 'minecraft:noise', settings: 'minecraft:overworld', biome_source: { type: 'minecraft:fixed', biome: 'minecraft:plains' } };
+  return createTerrainWorld({
+    files: { vanilla, project: { 'worldgen/feature': { 'msm_b1157:project_tree': PROJECT_TREE }, dimension: { 'msm:b1157': { type: 'minecraft:overworld', generator } } } },
+    source: { dimension: 'msm:b1157' },
+    seed: 7n,
+    facts: FACTS,
+  });
+}
+
+const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] as number;
+const jars = loomJars();
+const results: Record<string, unknown> = {};
+
+describe.skipIf(jars.length === 0)('B1157 TQ17: a tree at a spot', () => {
+  for (const jar of jars) {
+    for (const flat of [false, true]) {
+      it(`${jar.version} ${flat ? 'flat' : 'noise plains'}`, () => {
+        const t0 = performance.now();
+        const w = world(jar.path, flat);
+        const worldMs = performance.now() - t0;
+        let window: ColumnWindow;
+        if (flat) window = { x0: 0, z0: 0, y0: -64, sizeX: 48, sizeY: 32, sizeZ: 48 };
+        else {
+          const h = sampleHeights(w, { x0: 24, z0: 24, width: 1, depth: 1, step: 1 }, 'surface');
+          window = { x0: 0, z0: 0, y0: (h[0] as number) - 8, sizeX: 48, sizeY: 32, sizeZ: 48 };
+        }
+        const t1 = performance.now();
+        const ground = buildColumns(w, window, 'surface');
+        const groundMs = performance.now() - t1;
+        const engine = w as unknown as EngineWorld;
+        const files = engine.files;
+        const rows: Record<string, unknown> = {};
+        for (const tree of [...TREES, 'msm_b1157:project_tree']) {
+          const times: number[] = [];
+          let changed = 0;
+          let placed = false;
+          let notes: string[] = [];
+          for (let run = 0; run < 10; run += 1) {
+            const s = performance.now();
+            const level = new FeatureLevel(engine, window, ground.palette, ground.blocks.slice());
+            const tags = new BlockTags((id) => files.get(FEATURE_FOLDERS.blockTags, id));
+            const sink = new NoteSink();
+            // The spot: the column nearest the middle whose top block is grass, as a sapling would stand.
+            let x = 24;
+            let z = 24;
+            let y = 0;
+            search: for (let r = 0; r < 24; r += 1) for (let dx = -r; dx <= r; dx += 1) for (let dz = -r; dz <= r; dz += 1) {
+              let yy = window.y0 + window.sizeY - 1;
+              while (yy > window.y0 && level.get(24 + dx, yy, 24 + dz).startsWith('minecraft:air')) yy -= 1;
+              if (level.get(24 + dx, yy, 24 + dz).startsWith('minecraft:grass_block')) { x = 24 + dx; z = 24 + dz; y = yy + 1; break search; }
+            }
+            if (tree === 'minecraft:crimson_fungus') level.set(x, y - 1, z, 'minecraft:crimson_nylium');
+            const ctx: FeatureContext = {
+              level,
+              files,
+              tags,
+              worldgen: { minY: engine.minY, height: engine.height, seaLevel: engine.seaLevel },
+              notes: sink,
+              random: FeatureRandom.forFeature(seedWords(7n), x + run * 31, z, 0, 0),
+              chunkX: 1,
+              chunkZ: 1,
+              topFeature: tree,
+              biomeHas: () => true,
+              reaches: new Map(),
+            };
+            placed = placeConfigured(ctx, tree, [x, y, z], tree, 0);
+            if (run === 0 && !placed) console.log('NOTPLACED', tree, flat, y, level.get(x, y - 1, z), level.get(x, y, z), JSON.stringify(files.get('worldgen/feature', tree))?.slice(0, 80));
+            times.push(performance.now() - s);
+            changed = level.changed;
+            notes = sink.list.map((n) => `${n.kind}:${n.type}`);
+          }
+          rows[tree] = { placed, changed, medianMs: +median(times).toFixed(3), worstMs: +Math.max(...times).toFixed(3), notes };
+        }
+        results[`${jar.version} ${flat ? 'flat' : 'noise'}`] = { worldMs: +worldMs.toFixed(1), groundMs: +groundMs.toFixed(1), rows };
+        console.log(JSON.stringify(results[`${jar.version} ${flat ? 'flat' : 'noise'}`]));
+        writeFileSync(process.env.B1157_OUT ?? '/dev/null', JSON.stringify(results, null, 2));
+        expect(Object.keys(rows).length).toBeGreaterThan(0);
+      }, 120_000);
+    }
+  }
+});

@@ -19233,3 +19233,18 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 - Convert a world in its plan's waves (its close B1150), then the Try it follow-ups and the Redstone follow-ups.
 - Copy a building follow-ups (ADR 0145 "Close (B1132)"): F3, F4, F7, F15 to F24 and the named list; reserves B1133, B1135 and B1136 on the user's word.
 - After the next release: ask the user HANDOFF item 48 (the fourteen defaults and `docs/guide/copy-a-building-check.md`).
+## 2026-12-09 — executor — B1157 Try it spike in the app
+
+**What**
+- ADR 0147's TQ11 to TQ18 answered by throwaway prototypes in the built app under SwiftShader (a separate worktree, never committed); answers, numbers and the scratch code as text in `docs/reference/spikes/b1157/`. No product file changed.
+- TQ11: the 297-element project lowers in 30.7 ms median in the renderer (cold path 101.8 ms); `sample-mod` 4.0 ms, `game-night` 48.9 ms. **D18 no-go** against its 150 ms bar; the expansion (83.9 ms) outweighs the lowering (22.5 ms) on a big project.
+- TQ12: light as vertex colours, smooth, goes: a light change touches 7 of 144 chunks, rebuilt in 6 to 12 ms; no frame cost separable from the spread. TQ13: deepslate takes any tile size's UVs; `texSubImage2D` frame steps 0.1 ms median. TQ15: real shapes, 24 mobs with A* (0.5 ms a tick) and the light stay at or above 20 frames a second at the median; the batched mob draw shows no gain. TQ16: 64 by 64 by 48 draws at 26.2 frames a second with vertex light.
+- TQ14: main reads `getGPUFeatureStatus().webgl` only after `gpu-info-update`; either SwiftShader switch gives WebGL in the packaged Linux build; `--use-angle=swiftshader` forces software even with a GPU (inferred; no GPU here).
+- TQ17: one configured feature at a spot over a window in 0.1 to 1.8 ms; needs an export and a worker message. TQ18: `recipe` (2,042 and 2,107 files) is not in the cache's kept folders, so P6 as written returns nothing; adding it re-extracts once (12 to 14 s).
+
+**Decisions**
+- Frame rates ran on a 4-core machine shared with B1156 (load 6.5 to 8.3): three interleaved runs, median and range reported.
+- The prototype's light flood uses a rough emission table, not D16's facts; the light costs are of the drawing, the levels are B1156's.
+
+**Next**
+- The fold: D18 closed (B1176 does not run), D7 vertex colours, D13 no batching, D15's switches, an exported feature-at-a-spot entry for B1172, `recipe` in the cache's folders for B1165. TQ14's "with a GPU" on the user's Windows machine.

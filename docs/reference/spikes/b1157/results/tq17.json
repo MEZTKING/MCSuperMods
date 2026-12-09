@@ -1,0 +1,498 @@
+{
+  "26.3 noise": {
+    "worldMs": 245.2,
+    "groundMs": 129.7,
+    "rows": {
+      "minecraft:oak": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 23.786,
+        "worstMs": 41.575,
+        "notes": []
+      },
+      "minecraft:fancy_oak": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 21.039,
+        "worstMs": 25.459,
+        "notes": []
+      },
+      "minecraft:birch": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 21.842,
+        "worstMs": 24.148,
+        "notes": []
+      },
+      "minecraft:spruce": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 19.552,
+        "worstMs": 20.929,
+        "notes": []
+      },
+      "minecraft:mega_spruce": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 26.251,
+        "worstMs": 32.103,
+        "notes": []
+      },
+      "minecraft:dark_oak": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 19.439,
+        "worstMs": 38.037,
+        "notes": []
+      },
+      "minecraft:jungle_tree": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 22.399,
+        "worstMs": 24.479,
+        "notes": []
+      },
+      "minecraft:mega_jungle_tree": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 29.719,
+        "worstMs": 33.484,
+        "notes": []
+      },
+      "minecraft:acacia": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 20.862,
+        "worstMs": 25.438,
+        "notes": []
+      },
+      "minecraft:cherry": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 19.426,
+        "worstMs": 25.066,
+        "notes": []
+      },
+      "minecraft:mangrove": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 19.053,
+        "worstMs": 24.291,
+        "notes": []
+      },
+      "minecraft:azalea_tree": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 20.735,
+        "worstMs": 23.634,
+        "notes": []
+      },
+      "minecraft:pale_oak": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 19.681,
+        "worstMs": 20.699,
+        "notes": []
+      },
+      "minecraft:huge_red_mushroom": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 19.457,
+        "worstMs": 24.079,
+        "notes": [
+          "feature:minecraft:huge_red_mushroom"
+        ]
+      },
+      "minecraft:crimson_fungus": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 21.055,
+        "worstMs": 23.139,
+        "notes": [
+          "feature:minecraft:huge_fungus"
+        ]
+      },
+      "msm_b1157:project_tree": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 20.069,
+        "worstMs": 23.697,
+        "notes": []
+      }
+    }
+  },
+  "26.3 flat": {
+    "worldMs": 51.2,
+    "groundMs": 0.2,
+    "rows": {
+      "minecraft:oak": {
+        "placed": true,
+        "changed": 66,
+        "medianMs": 0.448,
+        "worstMs": 3.257,
+        "notes": []
+      },
+      "minecraft:fancy_oak": {
+        "placed": true,
+        "changed": 428,
+        "medianMs": 1.825,
+        "worstMs": 6.686,
+        "notes": []
+      },
+      "minecraft:birch": {
+        "placed": true,
+        "changed": 67,
+        "medianMs": 0.518,
+        "worstMs": 0.651,
+        "notes": []
+      },
+      "minecraft:spruce": {
+        "placed": true,
+        "changed": 133,
+        "medianMs": 0.623,
+        "worstMs": 1.002,
+        "notes": []
+      },
+      "minecraft:mega_spruce": {
+        "placed": true,
+        "changed": 193,
+        "medianMs": 0.968,
+        "worstMs": 9.866,
+        "notes": []
+      },
+      "minecraft:dark_oak": {
+        "placed": true,
+        "changed": 68,
+        "medianMs": 0.324,
+        "worstMs": 0.404,
+        "notes": []
+      },
+      "minecraft:jungle_tree": {
+        "placed": true,
+        "changed": 141,
+        "medianMs": 0.446,
+        "worstMs": 0.676,
+        "notes": []
+      },
+      "minecraft:mega_jungle_tree": {
+        "placed": true,
+        "changed": 305,
+        "medianMs": 1.185,
+        "worstMs": 2.152,
+        "notes": []
+      },
+      "minecraft:acacia": {
+        "placed": true,
+        "changed": 76,
+        "medianMs": 0.307,
+        "worstMs": 0.595,
+        "notes": []
+      },
+      "minecraft:cherry": {
+        "placed": true,
+        "changed": 505,
+        "medianMs": 1.18,
+        "worstMs": 1.646,
+        "notes": []
+      },
+      "minecraft:mangrove": {
+        "placed": true,
+        "changed": 135,
+        "medianMs": 0.646,
+        "worstMs": 1.942,
+        "notes": [
+          "feature:minecraft:mangrove_root_placer"
+        ]
+      },
+      "minecraft:azalea_tree": {
+        "placed": true,
+        "changed": 49,
+        "medianMs": 0.118,
+        "worstMs": 0.253,
+        "notes": []
+      },
+      "minecraft:pale_oak": {
+        "placed": true,
+        "changed": 68,
+        "medianMs": 0.309,
+        "worstMs": 0.565,
+        "notes": [
+          "feature:minecraft:pale_moss"
+        ]
+      },
+      "minecraft:huge_red_mushroom": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 0.058,
+        "worstMs": 0.251,
+        "notes": [
+          "feature:minecraft:huge_red_mushroom"
+        ]
+      },
+      "minecraft:crimson_fungus": {
+        "placed": false,
+        "changed": 1,
+        "medianMs": 0.06,
+        "worstMs": 0.68,
+        "notes": [
+          "feature:minecraft:huge_fungus"
+        ]
+      },
+      "msm_b1157:project_tree": {
+        "placed": true,
+        "changed": 66,
+        "medianMs": 0.203,
+        "worstMs": 0.291,
+        "notes": []
+      }
+    }
+  },
+  "26.4-snapshot-7 noise": {
+    "worldMs": 312.3,
+    "groundMs": 184.8,
+    "rows": {
+      "minecraft:oak": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 32.331,
+        "worstMs": 38.293,
+        "notes": []
+      },
+      "minecraft:fancy_oak": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 30.026,
+        "worstMs": 32.838,
+        "notes": []
+      },
+      "minecraft:birch": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 30.077,
+        "worstMs": 31.519,
+        "notes": []
+      },
+      "minecraft:spruce": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 29.826,
+        "worstMs": 36.475,
+        "notes": []
+      },
+      "minecraft:mega_spruce": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 29.887,
+        "worstMs": 31.062,
+        "notes": []
+      },
+      "minecraft:dark_oak": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 29.546,
+        "worstMs": 31.001,
+        "notes": []
+      },
+      "minecraft:jungle_tree": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 29.698,
+        "worstMs": 30.878,
+        "notes": []
+      },
+      "minecraft:mega_jungle_tree": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 29.677,
+        "worstMs": 31.154,
+        "notes": []
+      },
+      "minecraft:acacia": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 25.798,
+        "worstMs": 31.424,
+        "notes": []
+      },
+      "minecraft:cherry": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 24.374,
+        "worstMs": 26.797,
+        "notes": []
+      },
+      "minecraft:mangrove": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 21.134,
+        "worstMs": 22.917,
+        "notes": []
+      },
+      "minecraft:azalea_tree": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 20.09,
+        "worstMs": 22.592,
+        "notes": []
+      },
+      "minecraft:pale_oak": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 19.998,
+        "worstMs": 29.561,
+        "notes": []
+      },
+      "minecraft:huge_red_mushroom": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 22.105,
+        "worstMs": 28.436,
+        "notes": [
+          "feature:minecraft:huge_red_mushroom"
+        ]
+      },
+      "minecraft:crimson_fungus": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 21.978,
+        "worstMs": 26.209,
+        "notes": [
+          "feature:minecraft:huge_fungus"
+        ]
+      },
+      "msm_b1157:project_tree": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 20.813,
+        "worstMs": 25.858,
+        "notes": []
+      }
+    }
+  },
+  "26.4-snapshot-7 flat": {
+    "worldMs": 50.4,
+    "groundMs": 0.2,
+    "rows": {
+      "minecraft:oak": {
+        "placed": true,
+        "changed": 66,
+        "medianMs": 0.175,
+        "worstMs": 0.259,
+        "notes": []
+      },
+      "minecraft:fancy_oak": {
+        "placed": true,
+        "changed": 428,
+        "medianMs": 0.464,
+        "worstMs": 0.726,
+        "notes": []
+      },
+      "minecraft:birch": {
+        "placed": true,
+        "changed": 67,
+        "medianMs": 0.163,
+        "worstMs": 1.763,
+        "notes": []
+      },
+      "minecraft:spruce": {
+        "placed": true,
+        "changed": 133,
+        "medianMs": 0.214,
+        "worstMs": 0.283,
+        "notes": []
+      },
+      "minecraft:mega_spruce": {
+        "placed": true,
+        "changed": 193,
+        "medianMs": 0.455,
+        "worstMs": 0.619,
+        "notes": []
+      },
+      "minecraft:dark_oak": {
+        "placed": true,
+        "changed": 68,
+        "medianMs": 0.161,
+        "worstMs": 0.193,
+        "notes": []
+      },
+      "minecraft:jungle_tree": {
+        "placed": true,
+        "changed": 141,
+        "medianMs": 0.269,
+        "worstMs": 0.297,
+        "notes": []
+      },
+      "minecraft:mega_jungle_tree": {
+        "placed": true,
+        "changed": 305,
+        "medianMs": 1.101,
+        "worstMs": 1.776,
+        "notes": []
+      },
+      "minecraft:acacia": {
+        "placed": true,
+        "changed": 76,
+        "medianMs": 0.248,
+        "worstMs": 0.377,
+        "notes": []
+      },
+      "minecraft:cherry": {
+        "placed": true,
+        "changed": 505,
+        "medianMs": 1.492,
+        "worstMs": 1.809,
+        "notes": []
+      },
+      "minecraft:mangrove": {
+        "placed": true,
+        "changed": 135,
+        "medianMs": 0.529,
+        "worstMs": 1.06,
+        "notes": [
+          "feature:minecraft:mangrove_root_placer"
+        ]
+      },
+      "minecraft:azalea_tree": {
+        "placed": true,
+        "changed": 49,
+        "medianMs": 0.124,
+        "worstMs": 0.214,
+        "notes": []
+      },
+      "minecraft:pale_oak": {
+        "placed": true,
+        "changed": 68,
+        "medianMs": 0.329,
+        "worstMs": 0.411,
+        "notes": [
+          "feature:minecraft:pale_moss"
+        ]
+      },
+      "minecraft:huge_red_mushroom": {
+        "placed": false,
+        "changed": 0,
+        "medianMs": 0.049,
+        "worstMs": 0.208,
+        "notes": [
+          "feature:minecraft:huge_red_mushroom"
+        ]
+      },
+      "minecraft:crimson_fungus": {
+        "placed": false,
+        "changed": 1,
+        "medianMs": 0.055,
+        "worstMs": 0.229,
+        "notes": [
+          "feature:minecraft:huge_fungus"
+        ]
+      },
+      "msm_b1157:project_tree": {
+        "placed": true,
+        "changed": 66,
+        "medianMs": 0.211,
+        "worstMs": 0.424,
+        "notes": []
+      }
+    }
+  }
+}
