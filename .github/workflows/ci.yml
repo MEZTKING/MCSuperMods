@@ -1547,6 +1547,27 @@ jobs:
         working-directory: engine-mod
         timeout-minutes: 6
         run: ./gradlew -p parity pistonSweepParity -Pmc=${{ matrix.mc }} -PruntimeJar="$MSM_RUNTIME_JAR" --no-daemon
+      # The sample buildings (B1130, ADR 0145 A1, A3): SampleBuildingsParityTest runs every
+      # building's function of fixtures/sample-buildings (this version's lowered data pack as a jar
+      # of its own) and its three turned ones on loaded land and compares every block, block entity
+      # and entity with expectations.json; keep (two parts) twice at once; the cottage's four over
+      # land not loaded. About a minute a version off CI; bounded at 6.
+      - name: Sample buildings parity GameTest (fixtures/sample-buildings)
+        working-directory: engine-mod
+        timeout-minutes: 6
+        run: ./gradlew -p parity sampleBuildingsParity -Pmc=${{ matrix.mc }} --no-daemon
+      # The region writer on a vanilla server (B1130): the game builds the sample cottage, MSM's
+      # copy-building jobs write it into the closed save (refusing land never made and an
+      # unfinished chunk), the next start compares blocks, light and height maps and lets two
+      # villagers claim the beds and bells, then Take it back out (tools/run-fabric-server/
+      # vanilla-buildings.ts). Three server starts, about three minutes; bounded at 10.
+      - name: Headless vanilla server check (a building written into a save)
+        timeout-minutes: 10
+        run: >-
+          node tools/run-fabric-server/vanilla-buildings.ts
+          --target mc-${{ matrix.mc }}
+          --work "$RUNNER_TEMP/vanilla-buildings"
+          --cache ~/.cache/msm-fabric-server
       # The engine over the Loom cache jar's vanilla settings against the real game (ADR 0119 D13,
       # WS5 and WS6; turned on by B581): worldgenVanilla measures MSM's own test dimensions over
       # vanilla's noise settings (fixtures/worldgen-parity/vanilla) into a file that is never
@@ -1712,6 +1733,8 @@ jobs:
             ${{ runner.temp }}/vanilla-datapack/crash-reports
             ${{ runner.temp }}/vanilla-templates/vanilla-templates.log
             ${{ runner.temp }}/vanilla-templates/crash-reports
+            ${{ runner.temp }}/vanilla-buildings/vanilla-buildings-*.log
+            ${{ runner.temp }}/vanilla-buildings/crash-reports
             ${{ runner.temp }}/vanilla-packs/*.log
             ${{ runner.temp }}/vanilla-packs/server/crash-reports
             ${{ runner.temp }}/vanilla-packs-game-modes/*.log

@@ -6,7 +6,8 @@ name: engine-paper
 # builds the runtime, exports the Paper plugin of fixtures/sample-game-modes with it and runs that
 # plugin on a real Paper server with headless stand-in players (tools/run-paper-server), then
 # plays the scenarios of fixtures/sample-rules-paper with its plugin and with its vanilla data
-# pack alone (B1106, ADR 0144 D11: the Rules on Paper, the script host's cost read at the stop); the
+# pack alone (B1106, ADR 0144 D11: the Rules on Paper, the script host's cost read at the stop) and
+# reads the sample buildings back out of each dimension of a world Paper saved (B1130); the
 # job community-games does the same for the twenty plugins of fixtures/sample-community-games
 # (B790: the games' parity checks, a server each, split into two shards that run side by side so
 # the workflow stays under 15 minutes). Like
@@ -31,6 +32,7 @@ on:
       - "packages/exporters/src/rules-overlay.ts"
       - "packages/exporters/test/sample-rules-paper.golden.test.ts"
       - "fixtures/sample-rules-paper/**"
+      - "fixtures/sample-buildings/**"
       - "packages/plugins/scripting/api/**"
       - "engine-mod/gradle.properties"
       - "engine-mod/src/main/java/dev/mcsupermods/runtime/scripting/**"
@@ -50,6 +52,7 @@ on:
       - "packages/exporters/src/rules-overlay.ts"
       - "packages/exporters/test/sample-rules-paper.golden.test.ts"
       - "fixtures/sample-rules-paper/**"
+      - "fixtures/sample-buildings/**"
       - "packages/plugins/scripting/api/**"
       - "engine-mod/gradle.properties"
       - "engine-mod/src/main/java/dev/mcsupermods/runtime/scripting/**"
@@ -144,6 +147,19 @@ jobs:
             --checks sample-game-modes --work "$RUNNER_TEMP/paper-run" \
             --cache ~/.cache/msm-paper-server --report "$RUNNER_TEMP/paper-report.json" \
             --timeout 600 --quiet
+      # fixtures/sample-buildings (B1130, ADR 0145 A1): the well built in the Overworld, the Nether
+      # and the End by its function from the plain data pack (26.3's lowered folder, zipped), then
+      # read back out of the world the Paper server saved by the app's readWorldBox job, wherever
+      # Paper keeps each dimension (its own layout or the Bukkit-style folders beside the world).
+      - name: Paper server checks (sample-buildings)
+        run: |
+          (cd fixtures/sample-buildings/lowered/mc-26.3 && zip -qr "$RUNNER_TEMP/msm_sample_buildings.zip" .)
+          node tools/run-paper-server/index.ts \
+            --facts "$RUNNER_TEMP/sample-game-modes/paper-facts.json" \
+            --datapack "$RUNNER_TEMP/msm_sample_buildings.zip" \
+            --checks sample-buildings --work "$RUNNER_TEMP/paper-run-buildings" \
+            --cache ~/.cache/msm-paper-server --report "$RUNNER_TEMP/paper-report-buildings.json" \
+            --timeout 600 --quiet
       # fixtures/sample-rules-paper (B1106): its Paper plugin with the just-built runtime and the
       # staged Rhino jar (engine-paper/build/libs), paper-facts.json, and its vanilla data pack with
       # packs.json. The data pack is written beside a content jar, whose export takes any runtime
@@ -193,6 +209,8 @@ jobs:
             ${{ runner.temp }}/paper-run-rules/run-paper-server.log
             ${{ runner.temp }}/paper-report-rules-pack.json
             ${{ runner.temp }}/paper-run-rules-pack/run-paper-server.log
+            ${{ runner.temp }}/paper-report-buildings.json
+            ${{ runner.temp }}/paper-run-buildings/run-paper-server.log
           if-no-files-found: ignore
           retention-days: 7
 

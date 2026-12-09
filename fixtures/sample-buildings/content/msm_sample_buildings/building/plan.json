@@ -1,0 +1,73 @@
+{
+  "data": {
+    "origin": [
+      5,
+      0,
+      4
+    ],
+    "pieces": [
+      {
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "structure": "msm_sample_buildings:plan/piece_0_0_0"
+      }
+    ],
+    "size": [
+      11,
+      7,
+      8
+    ],
+    "source": {
+      "plan": {
+        "masses": [
+          {
+            "doors": [
+              {
+                "side": "front"
+              }
+            ],
+            "floorHeight": 4,
+            "floors": 1,
+            "footprint": {
+              "depth": 6,
+              "shape": "rectangle",
+              "width": 9
+            },
+            "roof": {
+              "material": {
+                "block": "minecraft:deepslate_tiles"
+              },
+              "overhang": 1,
+              "pitch": 45,
+              "shape": "gable"
+            },
+            "walls": {
+              "block": "minecraft:white_concrete"
+            },
+            "windows": [
+              {
+                "count": 2,
+                "sides": [
+                  "front",
+                  "back"
+                ]
+              }
+            ]
+          }
+        ],
+        "name": "Gabled cottage",
+        "version": 1
+      },
+      "type": "plan"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_buildings:plan",
+  "kind": "msm:building",
+  "meta": {
+    "createdAt": "2026-12-09T12:00:00.000Z"
+  }
+}

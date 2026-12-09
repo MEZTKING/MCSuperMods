@@ -1,0 +1,45 @@
+{
+  "data": {
+    "origin": [
+      6,
+      0,
+      4
+    ],
+    "pieces": [
+      {
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "structure": "msm_sample_buildings:hut/piece_0_0_0"
+      }
+    ],
+    "size": [
+      12,
+      11,
+      9
+    ],
+    "source": {
+      "asset": "buildings/hut.obj",
+      "settings": {
+        "blocks": [
+          "minecraft:black_concrete",
+          "minecraft:oak_planks",
+          "minecraft:red_concrete",
+          "minecraft:stone_bricks",
+          "minecraft:white_concrete"
+        ],
+        "fill": "hollow",
+        "size": 12
+      },
+      "type": "model"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_buildings:hut",
+  "kind": "msm:building",
+  "meta": {
+    "createdAt": "2026-12-09T12:00:00.000Z"
+  }
+}

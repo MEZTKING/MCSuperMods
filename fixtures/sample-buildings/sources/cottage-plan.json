@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "name": "Gabled cottage",
+  "masses": [
+    {
+      "footprint": {
+        "shape": "rectangle",
+        "width": 9,
+        "depth": 6
+      },
+      "floors": 1,
+      "floorHeight": 4,
+      "walls": {
+        "block": "minecraft:white_concrete"
+      },
+      "roof": {
+        "shape": "gable",
+        "pitch": 45,
+        "overhang": 1,
+        "material": {
+          "block": "minecraft:deepslate_tiles"
+        }
+      },
+      "windows": [
+        {
+          "sides": [
+            "front",
+            "back"
+          ],
+          "count": 2
+        }
+      ],
+      "doors": [
+        {
+          "side": "front"
+        }
+      ]
+    }
+  ]
+}

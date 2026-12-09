@@ -1,0 +1,36 @@
+{
+  "data": {
+    "origin": [
+      2,
+      0,
+      2
+    ],
+    "pieces": [
+      {
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "structure": "msm_sample_buildings:tower/piece_0_0_0"
+      }
+    ],
+    "size": [
+      5,
+      9,
+      5
+    ],
+    "source": {
+      "data_version": 5023,
+      "file_name": "tower.schem",
+      "format": "schem",
+      "type": "file"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_buildings:tower",
+  "kind": "msm:building",
+  "meta": {
+    "createdAt": "2026-12-09T12:00:00.000Z"
+  }
+}

@@ -374,6 +374,62 @@ tasks.register<Exec>("structuresParity") {
     if (update) environment("MSM_STRUCTURES_UPDATE", "1")
 }
 
+// The sample buildings fixture (ADR 0145 A3, B1130): this version's fixtures/sample-buildings/lowered/mc-<mc>/data (the
+// copied buildings' pieces, carrying the target's DataVersion, and the functions that build them) as a mod jar of its
+// own, loaded only by sampleBuildingsParity.
+val sampleBuildingsFixture: Directory = layout.projectDirectory.dir("../../fixtures/sample-buildings")
+
+val sampleBuildingsFixtureJar = tasks.register<Jar>("sampleBuildingsFixtureJar") {
+    group = "build"
+    description = "The sample buildings fixture's data pack as a mod jar of its own (only sampleBuildingsParity loads it)."
+    val version = project.version
+    archiveBaseName = "msm_sample_buildings_fixture"
+    archiveVersion = version.toString()
+    destinationDirectory = layout.buildDirectory.dir("sample-buildings-fixture")
+    inputs.property("version", version)
+    from(layout.projectDirectory.dir("src/sample-buildings-fixture")) {
+        include("fabric.mod.json")
+        expand("version" to version)
+    }
+    from(sampleBuildingsFixture.dir("lowered/mc-$mc")) {
+        include("data/**")
+    }
+}
+
+// SampleBuildingsParityTest on a production GameTest server (B1130): tools/run-fabric-server runs this jar's
+// sample_buildings_parity_test_* tests with the fixture jar as the mod under test; the tests build every building with
+// its own functions and check it against fixtures/sample-buildings/expectations.json. Needs node and JDK 25.
+tasks.register<Exec>("sampleBuildingsParity") {
+    group = "verification"
+    description = "Builds the sample buildings fixture's buildings on the real game with their functions and checks them block for block."
+    dependsOn(tasks.jar, sampleBuildingsFixtureJar)
+    val jarFile = tasks.jar.flatMap { it.archiveFile }
+    val fixtureJarFile = sampleBuildingsFixtureJar.flatMap { it.archiveFile }
+    val repository = layout.projectDirectory.dir("../..").asFile
+    val expectations = sampleBuildingsFixture.file("expectations.json").asFile
+    val work = layout.buildDirectory.dir("sample-buildings-parity-server").get().asFile
+    val report = layout.buildDirectory.file("sample-buildings-parity-report.xml").get().asFile
+    val minecraft = fact("minecraft_version")
+    val loader = fact("loader_version")
+    val fabricApi = fact("fabric_api_version")
+    inputs.file(jarFile)
+    inputs.file(fixtureJarFile)
+    outputs.upToDateWhen { false }
+    workingDir = repository
+    executable = "node"
+    argumentProviders.add(CommandLineArgumentProvider {
+        listOf(
+            "tools/run-fabric-server/index.ts",
+            "--jar", fixtureJarFile.get().asFile.absolutePath, "--no-runtime",
+            "--gametest", jarFile.get().asFile.absolutePath,
+            "--gametest-filter", "msm_parity_tests:sample_buildings_parity_test_*",
+            "--minecraft", minecraft, "--loader", loader, "--fabric-api", fabricApi,
+            "--work", work.absolutePath, "--report", report.absolutePath,
+        )
+    })
+    environment("MSM_SAMPLE_BUILDINGS_EXPECTATIONS", expectations.absolutePath)
+}
+
 // The redstone parity fixture (ADR 0138 D2, B909): fixtures/redstone-parity/r18 (the B900 spike's four project blocks
 // in the runtime's own format, and since B1086 one block of each of the runtime's block types, b1076:t_<type>, for the
 // sweep) as a mod jar of its own, loaded only by redstoneParity and pistonSweepParity with msm_runtime beside it, so

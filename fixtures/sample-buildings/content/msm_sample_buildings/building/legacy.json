@@ -1,0 +1,35 @@
+{
+  "data": {
+    "origin": [
+      8,
+      0,
+      8
+    ],
+    "pieces": [
+      {
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "structure": "msm_sample_buildings:legacy/piece_0_0_0"
+      }
+    ],
+    "size": [
+      16,
+      3,
+      16
+    ],
+    "source": {
+      "file_name": "legacy.schematic",
+      "format": "schematic",
+      "type": "file"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_buildings:legacy",
+  "kind": "msm:building",
+  "meta": {
+    "createdAt": "2026-12-09T12:00:00.000Z"
+  }
+}

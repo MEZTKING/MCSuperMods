@@ -51,6 +51,11 @@ import { oneBlock } from './checks/one-block.ts';
 import { parkour } from './checks/parkour.ts';
 import { prison } from './checks/prison.ts';
 import {
+  LEVEL_TYPE as SAMPLE_BUILDINGS_LEVEL_TYPE,
+  PROPERTIES as SAMPLE_BUILDINGS_PROPERTIES,
+  sampleBuildings,
+} from './checks/sample-buildings.ts';
+import {
   type CheckContext,
   LEVEL_TYPE,
   type Row,
@@ -119,6 +124,11 @@ export const CHECKS: Readonly<Record<string, CheckSuite>> = {
     properties: RULES_PAPER_PROPERTIES,
     run: (ctx) => sampleRulesPaper(ctx),
     afterStop: costRows,
+  },
+  'sample-buildings': {
+    levelType: SAMPLE_BUILDINGS_LEVEL_TYPE,
+    properties: SAMPLE_BUILDINGS_PROPERTIES,
+    run: (ctx) => sampleBuildings(ctx),
   },
   lifesteal: { ...FLAT, run: lifesteal },
   manhunt: { ...FLAT, run: manhunt },

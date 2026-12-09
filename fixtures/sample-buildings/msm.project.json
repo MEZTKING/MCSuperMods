@@ -1,0 +1,15 @@
+{
+  "formatVersion": 1,
+  "name": "Sample Buildings",
+  "namespaces": [
+    "msm_sample_buildings"
+  ],
+  "plugins": [
+    "msm.datapack",
+    "msm.structures"
+  ],
+  "settings": {},
+  "targets": [
+    "mc-26.3"
+  ]
+}

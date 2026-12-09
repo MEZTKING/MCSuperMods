@@ -1,0 +1,46 @@
+{
+  "data": {
+    "origin": [
+      4,
+      0,
+      4
+    ],
+    "pieces": [
+      {
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "structure": "msm_sample_buildings:shed/piece_0_0_0"
+      }
+    ],
+    "size": [
+      9,
+      7,
+      8
+    ],
+    "source": {
+      "data_version": 5023,
+      "dimension": "minecraft:overworld",
+      "from": [
+        1,
+        -61,
+        1
+      ],
+      "to": [
+        9,
+        -55,
+        8
+      ],
+      "type": "world",
+      "world_name": "Shed"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_buildings:shed",
+  "kind": "msm:building",
+  "meta": {
+    "createdAt": "2026-12-09T12:00:00.000Z"
+  }
+}

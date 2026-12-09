@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "msm_sample_buildings_fixture",
+  "version": "${version}",
+  "name": "MSM sample buildings fixture",
+  "description": "The data pack of fixtures/sample-buildings (copied buildings as MSM lowers them: pieces as structure templates, the functions that build them, ADR 0145 A3) as mod data, for the parity build's sampleBuildingsParity task only (B1130); never loaded with the other parity GameTests.",
+  "license": "MIT",
+  "environment": "*"
+}
