@@ -6,26 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Copy a building, finished: its guide pages, a Home tile, export to Bedrock and Put it in my world from the Building Studio. Convert a world, finished: the whole dialog with its report, and its guide pages.
-
-### Added
-
-- **Copy a building.** **File**, **Copy a building…** (also a tile on Home under Worlds, the palette and search) opens one dialog with four cards. **From a file** reads Litematica (`.litematic`), WorldEdit (`.schem`, `.schematic`), Minecraft's structure files (`.nbt`) and Bedrock's `.mcstructure`. **From one of my worlds** copies a box out of one of your worlds or a server's world folder, around a spot or between two corners, over a map of the land seen from above, with **Where I stood when the game last saved** and, while Play has the world open, **Where I am standing now**. **From a 3D model** turns glTF, OBJ, STL and Blockbench models into blocks at the size you choose, hollow or solid, matched to Minecraft's own colours. **From photos** gives a rough building (shape, size, roof and colours, not its details) from a plan you fix by hand beside the photos; **Read my photos** has the AI helper fill the plan in with your own key.
-- **Check it before it is added.** Every copy ends on one step with the building drawn whole: **Turn**, **Mirror**, **Trim empty edges**, **Move the spot**, and **Blocks that change**, every block this Minecraft lacks with what is used instead and why, and **Use instead…** to pick another. **Add to project** adds it in one step that Undo takes back.
-- **Buildings of any size.** A building is split into pieces of at most 32 blocks a side, folded under it in My things, each an ordinary structure. The **Building Studio** shows the whole building, **Where it came from** with **Make it again**, **Blocks that change**, **Walk in it**, and **Export this building…** as one WorldEdit schematic, one Litematica schematic, its pieces as structure files, or a Bedrock structure. Try it's **One of my buildings** lists buildings too.
-- **Put it in my world.** From the Building Studio: pick a world, a spot and a turn, see the land around the spot with the building in it, and **Show what it replaces**. **In the game** asks Play's game to build it, or gives the line to type in any other world (every exported building has `build/` functions, so it needs no mod). **Straight into the save**, only with Minecraft closed, backs the world up first and offers **Take it back out**.
-- **Convert a world** has a tile on Home under Worlds.
-- The guide has **Copy a building** and **Checking Copy a building** (the steps to try with your own photos, Litematica, WorldEdit and a world); search finds Copy a building by "copy a building", "litematica", "worldedit", "mcedit", "import a build", "copy from my world", "paste build", "voxel", "photo of a building" and "put it in my world".
-- **Convert a world, finished.** **File**, **Convert a world…** (also Home's tile, Play's menu, the palette and search) turns a Java world into a Bedrock one, a Bedrock world (one of Bedrock's own worlds on Windows, a world folder or a `.mcworld` file) into a Java one, and a Java world into an older or newer Java version, 26.4 included (through 26.3, with what that costs said first). Before **Convert**, **What will not come along** lists what this world loses, with counts, and a server's world asks **Which player is you?**. While it runs, the steps fill in with a **Still working** sign, and **Cancel** leaves nothing behind. Afterwards the report shows the counts before and after, the blocks that became others and what was left out, and is saved beside the new world as `MSM conversion report.txt`. Your world is backed up first and never changed.
-- The guide has **Convert a world** (what converts, that mobs are left behind, also when a Java world goes back a version, Java 26.4, the converter Chunker and its licence, backups, a building for Bedrock, and every limit) and **Checking Convert a world** (eight steps to try on your own computer, in Bedrock on Windows and on a phone); search finds Convert a world by "convert a world", "java to bedrock", "bedrock to java", "world converter", "mcworld", "chunker", "downgrade world", "upgrade world" and "old world".
-
-### Fixed
-
-- **Pictures you give the AI helper reach it.** Screenshots and pictures sent with a message, plugins' skills, and **Read my photos** in Copy a building were left behind on the way to the helper, so it never saw them and never offered its plan of a building.
+Nothing yet since 1.5.29.
 
 ## [1.5.29] - 2026-12-09
 
-Rules on a Paper server: your game's rules now run on Paper servers, and some play from the data pack alone.
+Rules on a Paper server: your game's rules now run on Paper servers, and some play from the data pack alone. Copy a building brings any building in from a schematic, a world, a 3D model or photos, and Convert a world turns worlds between Java and Bedrock.
 
 ### Added
 
@@ -34,6 +19,13 @@ Rules on a Paper server: your game's rules now run on Paper servers, and some pl
 - **Your own scripts on Paper.** A script of your own goes into a Paper plugin when it uses only what a Paper server has. The Script Studio says so under **More options** ("On a Paper server: runs." or what it uses that a server lacks).
 - **What this becomes** in the Rule book says for each rule "On a Paper server: …" and "In a data pack or a Map: …".
 - Search finds all this by "rules on paper", "paper rules", "server rules" and "rules without mods"; the guide has **Rules on a Paper server** and **Your own scripts on Paper** on the Paper servers page and **Where rules run** on the Rules page.
+- **Copy a building.** **File**, **Copy a building…** (also a tile on Home under Worlds, the palette and search) opens one dialog with four cards. **From a file** reads Litematica (`.litematic`), WorldEdit (`.schem`, `.schematic`), Minecraft's structure files (`.nbt`) and Bedrock's `.mcstructure`. **From one of my worlds** copies a box out of one of your worlds or a server's world folder, around a spot or between two corners, over a map of the land seen from above, with **Where I stood when the game last saved** and, while Play has the world open, **Where I am standing now**. **From a 3D model** turns glTF, OBJ, STL and Blockbench models into blocks at the size you choose, hollow or solid, matched to Minecraft's own colours. **From photos** gives a rough building (shape, size, roof and colours, not its details) from a plan you fix by hand beside the photos; **Read my photos** has the AI helper fill the plan in with your own key.
+- **Check it before it is added.** Every copy ends on one step with the building drawn whole: **Turn**, **Mirror**, **Trim empty edges**, **Move the spot**, and **Blocks that change**, every block this Minecraft lacks with what is used instead and why, and **Use instead…** to pick another. **Add to project** adds it in one step that Undo takes back.
+- **Buildings of any size.** A building is split into pieces of at most 32 blocks a side, folded under it in My things, each an ordinary structure. The **Building Studio** shows the whole building, **Where it came from** with **Make it again**, **Blocks that change**, **Walk in it**, and **Export this building…** as one WorldEdit schematic, one Litematica schematic, its pieces as structure files, or a Bedrock structure. Try it's **One of my buildings** lists buildings too.
+- **Put it in my world.** From the Building Studio: pick a world, a spot and a turn, see the land around the spot with the building in it, and **Show what it replaces**. **In the game** asks Play's game to build it, or gives the line to type in any other world (every exported building has `build/` functions, so it needs no mod). **Straight into the save**, only with Minecraft closed, backs the world up first and offers **Take it back out**.
+- The guide has **Copy a building** and **Checking Copy a building** (the steps to try with your own photos, Litematica, WorldEdit and a world); search finds Copy a building by "copy a building", "litematica", "worldedit", "mcedit", "import a build", "copy from my world", "paste build", "voxel", "photo of a building" and "put it in my world".
+- **Convert a world.** **File**, **Convert a world…** (also Home's tile, Play's menu, the palette and search) turns a Java world into a Bedrock one, a Bedrock world (one of Bedrock's own worlds on Windows, a world folder or a `.mcworld` file) into a Java one, and a Java world into an older or newer Java version, 26.4 included (through 26.3, with what that costs said first). Before **Convert**, **What will not come along** lists what this world loses, with counts, and a server's world asks **Which player is you?**. While it runs, the steps fill in with a **Still working** sign, and **Cancel** leaves nothing behind. Afterwards the report shows the counts before and after, the blocks that became others and what was left out, and is saved beside the new world as `MSM conversion report.txt`. Your world is backed up first and never changed.
+- The guide has **Convert a world** (what converts, that mobs are left behind, also when a Java world goes back a version, Java 26.4, the converter Chunker and its licence, backups, a building for Bedrock, and every limit) and **Checking Convert a world** (eight steps to try on your own computer, in Bedrock on Windows and on a phone); search finds Convert a world by "convert a world", "java to bedrock", "bedrock to java", "world converter", "mcworld", "chunker", "downgrade world", "upgrade world" and "old world".
 
 ### Changed
 
@@ -42,10 +34,9 @@ Rules on a Paper server: your game's rules now run on Paper servers, and some pl
 - **The AI helper** knows that rules run on Paper servers and which play from a data pack alone.
 - Mods on Fabric run their rules exactly as before.
 
-### Early, still being finished
+### Fixed
 
-- **Copy a building…** (in the command palette): bring a building into your mod from a schematic or structure file (`.schem`, `.litematic`, `.nbt`, `.mcstructure` and older WorldEdit files), from a box of one of your worlds, from a 3D model, or from a plan you fill in yourself or with the AI helper reading your photos; check every block it replaces, then open it in the new **Building Studio** and **Put it in my world**. Its guide page and the last checks on the game come in the next version.
-- **File > Convert a world…**: turn a Java world into a Bedrock one, a Bedrock world into a Java one, or a Java world to another version, with a list of what will not come along before you start and a report after. It uses the free converter Chunker, downloaded the first time. Its guide page and the measured checks come in the next version; keep a backup of any world you convert.
+- **Pictures you give the AI helper reach it.** Screenshots and pictures sent with a message, plugins' skills, and **Read my photos** in Copy a building were left behind on the way to the helper, so it never saw them and never offered its plan of a building.
 
 ## [1.5.28] - 2026-12-08
 
