@@ -108,7 +108,7 @@ A stand-in is a real player without a client: it does not walk or fall, so a sce
 
 ## The scenarios
 
-41 scenarios: 41 in the `fabric` column, 41 in `paper`, 13 in `datapack`.
+41 scenarios: 41 in the `fabric` column, 40 in `paper`, 13 in `datapack`.
 
 | Scenarios | Columns | What they play |
 |---|---|---|
@@ -118,7 +118,8 @@ A stand-in is a real player without a client: it does not walk or fall, so a sce
 | `porch-order` | `fabric`, `paper` | a games trigger whose rule needs the script: a counter, and the order of a command and a read |
 | `command-items`, `-state`, `-show`, `-world`, `-logic`, `-check` | `fabric`, `paper` | the pads' twins typed as commands, run by the script; `command-check` also asks the seven conditions only a script can ask |
 | `command-script`, `command-order`, `command-gift`, `command-report` | `fabric`, `paper` | heal, feed, launch, a statistic, an explosion and a wait; the order of a command and a read; the plain gift (the command's own event); all fourteen readings said back |
-| `event-leave`, `-chat`, `-dimension`, `-mount`, `-craft`, `-pick-up`, `-eat`, `-sleep`, `-advancement` | `fabric`, `paper` | the player triggers of the script host |
+| `event-leave`, `-chat`, `-dimension`, `-mount`, `-craft`, `-pick-up`, `-sleep`, `-advancement` | `fabric`, `paper` | the player triggers of the script host |
+| `event-eat` | `fabric` | eating a golden apple; left out of `paper` until the script host has the eaten item (see Measured on Paper) |
 | `world-start-and-every`, `explosions` | `fabric`, `paper` | the world started and every two seconds; TNT that breaks nothing, a creeper stopped, every explosion counted |
 | `event-use-block`, `-break`, `-place`, `-use-item`, `-pig-hurt-and-die`, `-use-mobs` | `fabric`, `paper` | the "any" triggers, with the stopped break and the refused placing |
 
@@ -148,9 +149,21 @@ Every rule is played (B1105b, 2026-12-09). `games/any_break` was not until then:
 
 Done by the rules but not read, because a command has no reading of it: the action bar line, the sound, the particles, the script's boss bar, the launch, the food given and the chat line that was stopped (its mark is read). In a function, "set on fire" and "ride" on a player do nothing (a function has no command for either on a player); neither is read on any host.
 
-## For the Paper run (B1106)
+## Measured on Paper (B1106, 2026-12-09)
 
-- The `paper` column plays all 41 scenarios: the 13 of the `datapack` column through the function route (their function reads are shared: `"columns": ["paper", "datapack"]`), the other 28 through the script host.
-- For the rules a script runs, the `paper` expectations were set equal to Fabric's and are **not measured yet**: the order tags of `porch-order` and `command-order`, the 22 health points of `command-state`, the zeros of `command-show` and `command-report`, and the three absent marks of `command-check`. Where Paper's script host answers a command at once, these reads need a `paper` value of their own.
-- The stand-ins need the ten `does` kinds of the table above, and the reads `heard`, `title` and `dialogs` need what the player was sent.
+`tools/run-paper-server --checks sample-rules-paper` (`checks/sample-rules-paper.ts`) reads this file and plays its `paper` column with the project's Paper plugin, or its `datapack` column with `--datapack` and the vanilla data pack alone, on Paper 26.3 build 273 with headless stand-ins (the chat line, the inventory click and the other `does` kinds are the tool's `bot/`). A scenario's expect asks its console reads in one batch a tick and its players' reads from what their client was sent; the rows are one a scenario.
+
+| Column | Run 1 | Run 2 |
+|---|---|---|
+| `paper` (the plugin: the function route and the script host) | 40 of 40, 1040 ticks, 42 of 42 checks | 40 of 40, 1077 ticks, 42 of 42 checks |
+| `datapack` (the data pack alone) | 13 of 13, 493 ticks, 14 of 14 checks | 13 of 13, 493 ticks, 14 of 14 checks |
+
+- **The values of the script-routed rules equal Fabric's.** Every `paper` read set equal to Fabric's by B1105 held as written: the order tags of `porch-order` and `command-order`, the 22 health points of `command-state`, the zeros of `command-show` and `command-report`, the three absent marks of `command-check`. Paper's script host holds a rule's commands back until it returns, as the Fabric mod does (ADR 0144 PR4 holds on Paper too), so no read needs a `paper` value of its own.
+- **The script host's cost (ADR 0144 D13)**, from the line the host logs when the plugin is disabled, over the whole run (the 40 scenarios, then sixteen stand-ins for 200 ticks): 0.444 and 0.573 ms a tick on average, 21.1 and 23.9 ms at most, over 1339 and 1459 ticks with work. The limit is 1 ms on average. The server's own tick time with the sixteen stand-ins: mean 9.1 and 12.3 ms.
+- **The console's answers (PR11).** A rule's commands run as the console; an operator hears their answers as `chat.type.admin(Server, ...)` lines (a placed template, the world spawn, the world border) and the answers to commands run as the operator as `chat.type.admin(<name>, ...)` lines (a scheduled function, an added tag); a player who is not an operator hears none of them. The run reads this with two stand-ins, one an operator, around one typed command (`rp_world`).
+- **`event-eat` is left to the `fabric` column**, by its measured cause: the events book reads `e.item.id` in its eating rule, and the Paper script host's profile (`packages/plugins/rules/api/rules-script-profile.json`) gives `PlayerAteEvent` only `player`. At the first golden apple eaten the host logs at ERROR `rule book msm_sample_rules_paper:rules/rules/events uses PlayerAteEvent.item, which a Paper server's script host does not have ...; the book is not run`, and from then on every rule of that book stops: in the first run `event-sleep`, `event-advancement`, `world-start-and-every`, `explosions` and the six "any" scenarios failed after it (25 of 41). The fix is the host's: the eaten item in the profile and in `PlayerAteEvent` on Paper, or the compile refusing the rule for Paper with a named problem. The scenario goes back into `paper` with that fix.
+- The flat world's `No key layers in MapLike[{}]` error line at start-up is Paper's own reading of the generator settings and harmless.
+
+Kept from B1105's notes:
+
 - B1110's limits hold for the four player triggers: they act at the start of the server tick after the event; "every few seconds" falls on the same tick for every player, counted from the pack's load, and also runs on the death screen; leaving the End by its portal is no respawn; under immediate respawn the dying rule sees the respawn place; a death together with leaving is told at the next joining at the latest. Its scores are `msm_sample_rules_paper.msm_rules_left`, `_died` and `_respawn`, its tag `msm_sample_rules_paper.msm_rules_seen`.

@@ -18801,3 +18801,23 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Next**
 - Files only the orchestrator edits still name the retired code: `packages/exporters/CLAUDE.md` (the warnings list of `paper-plugin/`), `docs/COVERAGE-AUDIT.md` (the Rules row of the Paper table), `docs/ROADMAP.md`, ADRs 0134 and 0144 (history), the plan.
 - The guide's four player moments limits come from B1110's README; B1106's parity may refine them.
+## 2026-12-09 — executor — B1106 parity on Paper and the workflow
+
+**What**
+
+- `tools/run-paper-server/checks/sample-rules-paper.ts` (with its test) plays `fixtures/sample-rules-paper/scenarios.json` on a Paper server: the `paper` column with the project's plugin, the `datapack` column with `--datapack` and the vanilla data pack alone; one row a scenario, a failed row naming the action and the reads still open. With the plugin it also reads the console's answers as an operator and a player see them (PR11) and the server's tick time with sixteen stand-ins; after the stop a new `afterStop` hook of `CheckSuite` (`index.ts`) reads the script host's cost line and passes at 1 ms a tick on average at most (D13).
+- `bot/`: a chat line (the unsigned `chat` packet) and a click on the stand-in's own inventory, for `event-chat` and `event-craft`, with tests.
+- `checks/sample-game-modes.ts` reads the arena rules' effects (the rule book now plays from the data pack in both modes): ten "Underground at last!", one point at the round's end, red on entering; no bridge signal; check 6 takes both players off their team first (Paper puts a joining player on the arena's floor). 64 of 64 with the plugin (two runs), 60 of 60 with the pack.
+- Measured on Paper 26.3 build 273, two runs each: `paper` 40 of 40 (1040 and 1077 ticks), `datapack` 13 of 13 (493 ticks). The script-routed values equal Fabric's (PR4 holds on Paper). The host's cost: 0.444 and 0.573 ms a tick on average, 21.1 and 23.9 ms at most.
+- `event-eat` is left to the `fabric` column: the events book reads `PlayerAteEvent.item`, which the Paper host's profile does not have, so at the first eat the host refuses the whole events book and every later scenario of it fails (first run 25 of 41). Named in the fixture README.
+- `engine-paper.yml`: the job exports the fixture (a stub runtime jar for the content jar's export, the staged Rhino jar) and runs both columns; new path triggers. About 2.5 to 3 more minutes a run.
+
+**Decisions**
+
+- The cost is read after the stop through a suite hook rather than a reload in the middle of the run, since the host logs its line when the plugin is disabled and a reload would reset the timer the run measures.
+- `sample-game-modes.ts` was not in B1106's owner row but the brief's Work names its re-run with the arena rules acting; edited and reported.
+
+**Next**
+
+- A follow-up for the eaten item on Paper (`PlayerAteEvent.item` in the profile and the host, or a named refusal at compile), then `event-eat` back into `paper`.
+- `fixtures/sample-game-modes/README.md`'s "Vanilla data pack" column still says no Rules; the arena rules now play without the mod.

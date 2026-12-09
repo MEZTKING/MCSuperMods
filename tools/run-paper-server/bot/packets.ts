@@ -57,6 +57,12 @@ export function bool(v: boolean): Buffer {
   return Buffer.from([v ? 1 : 0]);
 }
 
+export function i64(n: bigint): Buffer {
+  const b = Buffer.alloc(8);
+  b.writeBigInt64BE(BigInt.asIntN(64, n));
+  return b;
+}
+
 /** A block position packed into a long (x 26 bits, z 26 bits, y 12 bits). */
 export function position(x: number, y: number, z: number): Buffer {
   const b = Buffer.alloc(8);
@@ -395,6 +401,11 @@ export interface PacketFormat {
   statusOnly(onGround: boolean): Buffer;
   /** Reads `add_entity` after its id: the entity's network id and its UUID (32 hex digits). */
   readAddEntity(r: Reader): { id: number; uuid: string };
+  /**
+   * `chat`: an unsigned chat line (B1106), as a client without a chat session sends it to an
+   * offline-mode server, with nothing acknowledged.
+   */
+  chat(text: string, timestamp: bigint, salt: bigint): Buffer;
 }
 
 /** The layouts of the protocol MSM's first target speaks. */
@@ -499,6 +510,18 @@ const FIRST: PacketFormat = {
   setCarriedItem: (slot) => i16(slot),
   statusOnly: (onGround) => Buffer.from([onGround ? 1 : 0]),
   readAddEntity: (r) => ({ id: r.varint(), uuid: r.uuid() }),
+  // The text, the time in milliseconds, the salt, no signature, then the last seen messages:
+  // the offset, 20 acknowledgement bits in three bytes and the checksum (0: not checked).
+  chat: (text, timestamp, salt) =>
+    Buffer.concat([
+      str(text),
+      i64(timestamp),
+      i64(salt),
+      bool(false),
+      varint(0),
+      Buffer.from([0, 0, 0]),
+      Buffer.from([0]),
+    ]),
 };
 
 /**

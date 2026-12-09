@@ -56,6 +56,12 @@ import {
   type Row,
   sampleGameModes,
 } from './checks/sample-game-modes.ts';
+import {
+  costRows,
+  LEVEL_TYPE as RULES_PAPER_LEVEL_TYPE,
+  PROPERTIES as RULES_PAPER_PROPERTIES,
+  sampleRulesPaper,
+} from './checks/sample-rules-paper.ts';
 import { skyBattles } from './checks/sky-battles.ts';
 import { skyblock } from './checks/skyblock.ts';
 import { spleef } from './checks/spleef.ts';
@@ -82,6 +88,8 @@ export interface CheckSuite {
   properties?: readonly string[];
   game?: true;
   run(ctx: CheckContext): Promise<Row[]>;
+  /** Rows read from the whole log once the server has stopped (a plugin's lines at disable). */
+  afterStop?(lines: readonly string[], bridge: boolean): Row[];
 }
 
 /**
@@ -106,6 +114,12 @@ function ownWorld(levelType: string): Pick<CheckSuite, 'levelType' | 'properties
 
 export const CHECKS: Readonly<Record<string, CheckSuite>> = {
   'sample-game-modes': { levelType: LEVEL_TYPE, run: sampleGameModes },
+  'sample-rules-paper': {
+    levelType: RULES_PAPER_LEVEL_TYPE,
+    properties: RULES_PAPER_PROPERTIES,
+    run: (ctx) => sampleRulesPaper(ctx),
+    afterStop: costRows,
+  },
   lifesteal: { ...FLAT, run: lifesteal },
   manhunt: { ...FLAT, run: manhunt },
   'bed-wars': { ...FLAT, run: bedWars },
@@ -611,6 +625,12 @@ async function runSuite(
     times.stopSeconds = since(t);
   }
   await writeFile(join(runDir, 'run-paper-server.log'), `${server.lines.join('\n')}\n`);
+  for (const row of checks.afterStop?.(server.lines, bridge) ?? []) {
+    rows.push(row);
+    log(
+      `${row.pass === null ? 'NOTE' : row.pass ? 'PASS' : 'FAIL'} ${row.test} :: ${row.name} -- ${row.detail}`,
+    );
+  }
   // With the plugin the bridge's functions load: none may fail.
   const analysis = analyseLog(
     server.lines,

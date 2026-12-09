@@ -81,6 +81,10 @@ export class Bot {
   rot: number[] = [0, 0];
   screen: { container: number; type: number; title: string } | undefined;
   stateId = 0;
+  /** The time of the last chat line sent, in milliseconds. */
+  private chatTime = 0;
+  /** The state id of the player's own inventory (container 0), for {@link Bot.clickInventory}. */
+  inventoryStateId = 0;
   disconnect: string | undefined;
   /** How long the join took, in milliseconds (set by {@link Bot.connect}). */
   joinMs = 0;
@@ -299,6 +303,7 @@ export class Bot {
         if (this.screen !== undefined && container === this.screen.container) {
           this.stateId = stateId;
         }
+        if (container === 0) this.inventoryStateId = stateId;
         break;
       }
       case 'container_close':
@@ -442,6 +447,25 @@ export class Bot {
       'container_click',
       this.format.containerClick(this.screen.container, this.stateId, slot),
     );
+  }
+
+  /**
+   * A left click on a slot of the player's own inventory (container 0, with nothing carried):
+   * slot 0 is the crafting result, 1 to 4 the crafting grid (B1106).
+   */
+  clickInventory(slot: number): void {
+    this.send(
+      'play',
+      'container_click',
+      this.format.containerClick(0, this.inventoryStateId, slot),
+    );
+  }
+
+  /** Says a chat line, unsigned (an offline-mode server takes it without a chat session). */
+  say(text: string): void {
+    // A later line must not carry an earlier time than the last one (out-of-order chat).
+    this.chatTime = Math.max(Date.now(), this.chatTime + 1);
+    this.send('play', 'chat', this.format.chat(text, BigInt(this.chatTime), 0n));
   }
 
   takeChat(): string[] {

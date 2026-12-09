@@ -4,7 +4,9 @@ name: engine-paper
 # have a path filter and ci.yml stays untouched: it runs only when the Paper runtime, the Paper
 # exporter, the games plugin, the Paper server tool, the sample it runs or this file change. It
 # builds the runtime, exports the Paper plugin of fixtures/sample-game-modes with it and runs that
-# plugin on a real Paper server with headless stand-in players (tools/run-paper-server); the
+# plugin on a real Paper server with headless stand-in players (tools/run-paper-server), then
+# plays the scenarios of fixtures/sample-rules-paper with its plugin and with its vanilla data
+# pack alone (B1106, ADR 0144 D11: the Rules on Paper, the script host's cost read at the stop); the
 # job community-games does the same for the twenty plugins of fixtures/sample-community-games
 # (B790: the games' parity checks, a server each, split into two shards that run side by side so
 # the workflow stays under 15 minutes). Like
@@ -25,6 +27,10 @@ on:
       - "fixtures/sample-community-games/**"
       - ".github/workflows/engine-paper.yml"
       - "packages/plugins/rules/api/**"
+      - "packages/plugins/rules/src/**"
+      - "packages/exporters/src/rules-overlay.ts"
+      - "packages/exporters/test/sample-rules-paper.golden.test.ts"
+      - "fixtures/sample-rules-paper/**"
       - "packages/plugins/scripting/api/**"
       - "engine-mod/gradle.properties"
       - "engine-mod/src/main/java/dev/mcsupermods/runtime/scripting/**"
@@ -40,6 +46,10 @@ on:
       - "fixtures/sample-community-games/**"
       - ".github/workflows/engine-paper.yml"
       - "packages/plugins/rules/api/**"
+      - "packages/plugins/rules/src/**"
+      - "packages/exporters/src/rules-overlay.ts"
+      - "packages/exporters/test/sample-rules-paper.golden.test.ts"
+      - "fixtures/sample-rules-paper/**"
       - "packages/plugins/scripting/api/**"
       - "engine-mod/gradle.properties"
       - "engine-mod/src/main/java/dev/mcsupermods/runtime/scripting/**"
@@ -134,6 +144,44 @@ jobs:
             --checks sample-game-modes --work "$RUNNER_TEMP/paper-run" \
             --cache ~/.cache/msm-paper-server --report "$RUNNER_TEMP/paper-report.json" \
             --timeout 600 --quiet
+      # fixtures/sample-rules-paper (B1106): its Paper plugin with the just-built runtime and the
+      # staged Rhino jar (engine-paper/build/libs), paper-facts.json, and its vanilla data pack with
+      # packs.json. The data pack is written beside a content jar, whose export takes any runtime
+      # jar with a version in its fabric.mod.json: a stub made here, never run.
+      - name: Export the Rules on Paper fixture's plugin and data pack
+        run: |
+          stub="$RUNNER_TEMP/stub-runtime"
+          mkdir -p "$stub"
+          echo '{"schemaVersion":1,"id":"msm_runtime","version":"0.0.0"}' > "$stub/fabric.mod.json"
+          (cd "$stub" && jar cf "$RUNNER_TEMP/stub-runtime.jar" fabric.mod.json)
+          mapfile -t rhino < <(ls "$GITHUB_WORKSPACE"/engine-paper/build/libs/rhino-*.jar)
+          if [ "${#rhino[@]}" -ne 1 ]; then
+            echo "::error::Expected one rhino jar in engine-paper/build/libs, found ${#rhino[@]}: ${rhino[*]}"
+            exit 1
+          fi
+          MSM_RUNTIME_JAR="$RUNNER_TEMP/stub-runtime.jar" MSM_PAPER_RHINO_JAR="${rhino[0]}" \
+            MSM_SAMPLE_RULES_PAPER_OUT="$RUNNER_TEMP/sample-rules-paper" \
+            pnpm --filter @msm/exporters exec vitest run test/sample-rules-paper.golden.test.ts -t "writes"
+          cat "$RUNNER_TEMP/sample-rules-paper/paper-facts.json"
+          test -f "$RUNNER_TEMP/sample-rules-paper/msm_sample_rules_paper.zip"
+      # The scenarios' paper column with the plugin (the function route and the script host, an
+      # operator's view of the console's answers, sixteen stand-ins, then the host's cost line at
+      # the stop: at most 1 ms a tick on average), then their datapack column on the pack alone.
+      - name: Paper server checks (sample-rules-paper, with the plugin)
+        run: |
+          node tools/run-paper-server/index.ts \
+            --facts "$RUNNER_TEMP/sample-rules-paper/paper-facts.json" \
+            --checks sample-rules-paper --work "$RUNNER_TEMP/paper-run-rules" \
+            --cache ~/.cache/msm-paper-server --report "$RUNNER_TEMP/paper-report-rules.json" \
+            --timeout 600 --quiet
+      - name: Paper server checks (sample-rules-paper, the data pack alone)
+        run: |
+          node tools/run-paper-server/index.ts \
+            --facts "$RUNNER_TEMP/sample-rules-paper/paper-facts.json" \
+            --datapack "$RUNNER_TEMP/sample-rules-paper/msm_sample_rules_paper.zip" \
+            --checks sample-rules-paper --work "$RUNNER_TEMP/paper-run-rules-pack" \
+            --cache ~/.cache/msm-paper-server --report "$RUNNER_TEMP/paper-report-rules-pack.json" \
+            --timeout 600 --quiet
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
@@ -141,6 +189,10 @@ jobs:
           path: |
             ${{ runner.temp }}/paper-report.json
             ${{ runner.temp }}/paper-run/run-paper-server.log
+            ${{ runner.temp }}/paper-report-rules.json
+            ${{ runner.temp }}/paper-run-rules/run-paper-server.log
+            ${{ runner.temp }}/paper-report-rules-pack.json
+            ${{ runner.temp }}/paper-run-rules-pack/run-paper-server.log
           if-no-files-found: ignore
           retention-days: 7
 

@@ -50,6 +50,7 @@ const names = {
       'show_dialog',
       'clear_dialog',
       'respawn',
+      'container_set_content',
     ],
     serverbound: [
       'accept_teleportation',
@@ -64,6 +65,8 @@ const names = {
       'set_carried_item',
       'attack',
       'interact',
+      'chat',
+      'container_click',
     ],
   },
 } as const;
@@ -315,6 +318,42 @@ describe('a stand-in player on a recorded stream', () => {
     expect(frames[2]?.body.varint()).toBe(3);
     expect(frames[4]?.body.rest()).toEqual(Buffer.from([0, 8]));
     expect(frames[6]?.body.varint()).toBe(77);
+  });
+
+  it('says chat lines in time order and clicks its own inventory (B1106)', () => {
+    const bot = new Bot({ name: 'msmtest', port: 25565, ids, protocol: 4242, format });
+    const sent: Buffer[] = [];
+    bot.start((bytes) => sent.push(bytes));
+    bot.phase = 'play';
+    // The inventory's state id comes from its contents (container 0).
+    bot.receive(
+      frame(
+        id('play', 'clientbound', 'container_set_content'),
+        Buffer.concat([varint(0), varint(9), varint(0), Buffer.from([0])]),
+        -1,
+      ),
+    );
+    expect(bot.inventoryStateId).toBe(9);
+    const from = sent.length;
+    bot.say('a sample line');
+    bot.say('another sample line');
+    bot.clickInventory(0);
+    const frames = sentNames(
+      sent.slice(from),
+      sent.slice(from).map(() => -1),
+    );
+    expect(frames.map((f) => Number(f.name))).toEqual([
+      id('play', 'serverbound', 'chat'),
+      id('play', 'serverbound', 'chat'),
+      id('play', 'serverbound', 'container_click'),
+    ]);
+    const first = frames[0]?.body as Reader;
+    const second = frames[1]?.body as Reader;
+    expect(first.str()).toBe('a sample line');
+    expect(second.str()).toBe('another sample line');
+    expect(second.i64()).toBeGreaterThan(first.i64());
+    const click = frames[2]?.body as Reader;
+    expect([click.varint(), click.varint()]).toEqual([0, 9]);
   });
 
   it('keeps a reason for a packet it cannot read, and goes on', () => {

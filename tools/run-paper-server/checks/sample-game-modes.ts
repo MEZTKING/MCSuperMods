@@ -1,9 +1,15 @@
 /**
  * The seven checks of `SampleGameModesParityTest` (`fixtures/sample-game-modes`) on a Paper
  * server, ported from the B780 spike's `parity.mjs`: console commands and headless stand-in
- * players, with the expectations of the fixture README's "Vanilla data pack" column (no Rules,
- * no lucky block); with the exported plugin, an eighth: a project command's `player` and
- * `players` arguments typed by the stand-in players.
+ * players, with the expectations of the fixture README's "Vanilla data pack" column (no lucky
+ * block); with the exported plugin, an eighth: a project command's `player` and `players`
+ * arguments typed by the stand-in players.
+ *
+ * The rule book `arena_rules` is made of commands, so since Rules on Paper (ADR 0144 A2, B1102,
+ * B1106) it plays from the data pack on every Paper server, with the plugin or without: walking
+ * into the arena puts the player on red, the round's end gives every player a point, and each
+ * break of the one block's second phase says "Underground at last!". No function sends the
+ * bridge's signal any more, so the signal rows count none in both modes.
  *
  * The spike read the game's state through its own plugin's probes; here every probe is a vanilla
  * console command, with the plain data pack zip and with the exported plugin alike (`execute
@@ -11,11 +17,12 @@
  * answering "Nothing changed"), and what only a player's client can see (a team's prefix, chat,
  * titles, the death screen) is read from the stand-in players' packets.
  *
- * With `bridge` (part 2: the pack inside the exported Paper plugin, `--plugin`) the bridge's
- * functions load, their signals reach the runtime and are counted from its log lines
+ * With `bridge` (part 2: the pack inside the exported Paper plugin, `--plugin`) the runtime's
+ * signal lines are counted from its log
  * (`[msm_paper] <mod> signal #<n> msm_signal_<ns> <word> (sender=<name> executor=<name|none>)`,
- * B783), and check 8 runs the command `msm_paper_mark` that the exporter golden test adds to the
- * plugin (`packages/exporters/test/sample-game-modes.golden.test.ts`, `PAPER_CHECK_COMMAND`).
+ * B783; none since the overlay), and check 8 runs the command `msm_paper_mark` that the exporter
+ * golden test adds to the plugin (`packages/exporters/test/sample-game-modes.golden.test.ts`,
+ * `PAPER_CHECK_COMMAND`).
  */
 import type { Bot } from '../bot/client.ts';
 import type { Commands } from '../server.ts';
@@ -276,7 +283,6 @@ export async function sampleGameModes(ctx: CheckContext): Promise<Row[]> {
     return bot;
   };
   const forceload = () => c.ask(FORCELOAD, /chunk/i);
-  const bridgeN = (n: number) => (ctx.bridge ? n : 0);
   const timerObjective = `${NS}.msm_timers`;
   const oneBlockObjective = `${NS}.msm_one_block`;
   const roundBar = `${NS}:msm_games/timer/arena/round`;
@@ -513,14 +519,15 @@ export async function sampleGameModes(ctx: CheckContext): Promise<Row[]> {
       check(T, '"Deep dark" said once', lines.filter((l) => l === 'Deep dark').length === 1);
       check(
         T,
-        'no "Underground at last!" (no Rules on Paper)',
-        lines.filter((l) => l === 'Underground at last!').length === 0,
+        '"Underground at last!" on each of the 10 breaks of phase 2 (the rule book, from the data pack)',
+        lines.filter((l) => l === 'Underground at last!').length === 10,
+        lines.join(' | '),
       );
       const sig = signals(ctx.lines(), breakWord);
       check(
         T,
-        `bridge signals for the breaks of phase 2: ${bridgeN(10)}`,
-        sig.n - sig0 === bridgeN(10),
+        'no bridge signal for the breaks (the rule plays as a function)',
+        sig.n - sig0 === 0,
         `${sig.n - sig0}; executors ${sig.executors.join(',')}`,
       );
       await c.ask('kill @e[type=!minecraft:player,x=12,y=66,z=4,distance=..3]', /Killed|No entity/);
@@ -592,15 +599,15 @@ export async function sampleGameModes(ctx: CheckContext): Promise<Row[]> {
       const afterPoints = (await probe.player('msmlistener')).points;
       check(
         T,
-        'no point from the round end (no Rules on Paper)',
-        afterPoints === before,
+        'one point from the round end (the rule book, from the data pack)',
+        Number(afterPoints) === (before === 'unset' ? 0 : Number(before)) + 1,
         `${before} -> ${afterPoints}`,
       );
       const end1 = signals(ctx.lines(), endWord);
       check(
         T,
-        `bridge signals for the round end: ${bridgeN(1)}`,
-        end1.n - end0 === bridgeN(1),
+        'no bridge signal for the round end (the rule plays as a function)',
+        end1.n - end0 === 0,
         `${end1.n - end0}; executors ${end1.executors.join(',')}`,
       );
       bot.close();
@@ -643,14 +650,19 @@ export async function sampleGameModes(ctx: CheckContext): Promise<Row[]> {
       await c.ask('tp msmarena 0.5 101 0.5', /Teleported/);
       check(T, 'tagged on entering', await until(ctx, () => probe.hasTag('msmarena', tag)));
       await ctx.sleep(150);
-      check(T, 'no team (no Rules on Paper)', (await probe.player('msmarena')).noTeam);
+      check(
+        T,
+        'on red by the rule book (from the data pack)',
+        await until(ctx, () =>
+          probe.test(`entity @a[name=msmarena,team=${NS}.arena.red]`).then((v) => v === true),
+        ),
+        (await probe.player('msmarena')).raw,
+      );
       const enter1 = signals(ctx.lines(), enterWord);
       check(
         T,
-        `bridge signals for the entry: ${bridgeN(1)}${ctx.bridge ? ', as the player' : ''}`,
-        ctx.bridge
-          ? enter1.n - enter0 === 1 && enter1.executors.includes('msmarena')
-          : enter1.n - enter0 === 0,
+        'no bridge signal for the entry (the rule plays as a function)',
+        enter1.n - enter0 === 0,
         `${enter1.n - enter0}; executors ${enter1.executors.join(',')}`,
       );
       await c.ask('tp msmarena 0.5 120 40.5', /Teleported/);
@@ -699,6 +711,9 @@ export async function sampleGameModes(ctx: CheckContext): Promise<Row[]> {
         ['tp msmloser 41.5 100 40.5', /Teleported/],
       ]);
       await ctx.sleep(3600); // the loser's invulnerability after joining
+      // Paper puts a joining player on the highest block at the spawn, the arena's floor, so
+      // the rule book has put both on red (no friendly fire); the GameTest makes them outside it.
+      await c.ask('team leave @a', /team/i);
       const before = (await probe.player('msmwinner')).points;
       await c.ask('damage msmloser 1000 minecraft:player_attack by msmwinner', /damage/i);
       await ctx.sleep(400);
@@ -732,22 +747,15 @@ export async function sampleGameModes(ctx: CheckContext): Promise<Row[]> {
       const T = '7 the_lucky_block_rule_fires_in_the_jar_only';
       const give = await c.ask(`give @a ${NS}:lucky_block`, GIVE);
       check(T, 'the lucky block item is not registered', /^Unknown item/.test(give ?? ''), give);
+      // The rules play as functions (the overlay), so the pack carries no signal function, with
+      // the plugin or without.
       const fn = await c.ask(`function ${NS}:msm_rules/signal/timer/arena/round/ended`, FUNCTION);
-      if (ctx.bridge) {
-        check(
-          T,
-          'the bridge function loads (the runtime registers its command)',
-          !/^Unknown function/.test(fn ?? ''),
-          fn,
-        );
-      } else {
-        check(
-          T,
-          'the bridge functions are absent (failed to load, as on vanilla)',
-          /^Unknown function/.test(fn ?? ''),
-          fn,
-        );
-      }
+      check(
+        T,
+        "the bridge's signal functions are not in the pack (the rules play as functions)",
+        /^Unknown function/.test(fn ?? ''),
+        fn,
+      );
     }
 
     // ------------------------------------------------------------ 8 a project command's player arguments (Paper plugin)

@@ -250,6 +250,15 @@ describe('per-target formats', () => {
     });
   });
 
+  it('writes an unsigned chat line with nothing acknowledged (B1106)', () => {
+    const r = new Reader(format.chat('hush now', 1_700_000_000_123n, 5n));
+    expect(r.str()).toBe('hush now');
+    expect(r.i64()).toBe(1_700_000_000_123n);
+    expect(r.i64()).toBe(5n);
+    // No signature, offset 0, 20 acknowledgement bits in three bytes, checksum 0.
+    expect(r.rest()).toEqual(Buffer.from([0, 0, 0, 0, 0, 0]));
+  });
+
   it('describes the client in the configuration phase', () => {
     const r = new Reader(format.clientInformation());
     expect(r.str()).toBe('en_us');

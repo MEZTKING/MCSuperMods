@@ -2488,8 +2488,7 @@
       "id": "event-eat",
       "name": "A player eats a golden apple",
       "columns": [
-        "fabric",
-        "paper"
+        "fabric"
       ],
       "rules": [
         "events/ate"
