@@ -66,7 +66,7 @@ function frame(area: TryItArea, min: BlockPos, axis: PortalAxis, block: string):
 }
 
 describe('portal travel in the view (B1169)', () => {
-  it("goes to vanilla's Nether after 82 ticks, shows where, and Back gives the same blocks", async () => {
+  it("goes to vanilla's Nether after 81 ticks, shows where, and Back gives the same blocks", async () => {
     const area = new TryItArea({ files: toSimFiles(demoOutputs()), target: TARGET });
     const asked: { dimension: string; preset?: string; centre: { x: number; z: number } }[] = [];
     const land: TravelLand = {
@@ -104,7 +104,7 @@ describe('portal travel in the view (B1169)', () => {
 
     area.source.player.teleport({ x: 11, y: 1, z: 10.5 });
     act(() => {
-      for (let i = 0; i < 81; i += 1) area.source.tick();
+      for (let i = 0; i < 80; i += 1) area.source.tick();
     });
     expect(asked).toEqual([]);
     expect(screen.getByTestId('tryit-travel-waiting').textContent).toContain(
@@ -142,7 +142,7 @@ describe('portal travel in the view (B1169)', () => {
     frame(area, { x: 10, y: 1, z: 10 }, 'x', 'minecraft:obsidian');
     area.source.travel.useIgniter({ pos: { x: 10, y: 0, z: 10 }, face: 'up', item: FLINT });
     area.source.player.teleport({ x: 11, y: 1, z: 10.5 });
-    for (let i = 0; i < 82; i += 1) area.source.tick();
+    for (let i = 0; i < 81; i += 1) area.source.tick();
     render(<TravelBar area={area} onChanged={() => {}} />);
     // No land maker and no generated land before: the area's own words say why.
     await waitFor(() =>

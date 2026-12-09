@@ -709,6 +709,12 @@ export default function TryItView(props: TryItViewProps) {
     [things, slotsChosen, chosenProps],
   );
   const held1 = slots[selected] ?? null;
+  // The hotbar's main hand reaches the simulation when it changes, so a weapon chosen a tick
+  // before a swing restarts the attack cooldown as in the game (B1179).
+  const heldId = held1?.id;
+  useEffect(() => {
+    area?.source.held.select(heldId);
+  }, [area, heldId]);
   // The fluids the picture draws, and the skies the project's dimension types give (B483).
   const fluids = useMemo(
     () => (area === null ? new Map() : fluidLooks(area.source.fluids.catalogue.all())),

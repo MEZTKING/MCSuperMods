@@ -4,7 +4,7 @@
   "known": [
     {
       "scenario": "type_stem_needs_farmland",
-      "reason": "Try it places only an item named like its block: the gourd seeds, the stem's own item, are said not to be a block of the project, so nothing is planted (placing, ADR 0094's companion items)."
+      "reason": "Try it plants the stem on any block; the game only on its soil tag minecraft:supports_melon_stem, whose members only the jar gives (a target fact or a vanilla_data scenario would close it)."
     }
   ],
   "scenarios": [
