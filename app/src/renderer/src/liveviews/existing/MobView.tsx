@@ -21,6 +21,9 @@ import { LiveViewFrame } from '../frame/LiveViewFrame';
 import type { LiveViewProps } from '../registry';
 import { assetReader } from './bundle-host';
 
+// B1159: Use software drawing, a chunk of its own (ADR 0147 D15).
+const SoftwareDrawingOffer = lazy(() => import('../../preview/SoftwareDrawingOffer'));
+
 /** The merchant screen, loaded only for a trader (it lowers the project's trade files). */
 const MerchantPart = lazy(() =>
   import('./MerchantPart').then((module) => ({ default: module.MerchantPart })),
@@ -92,9 +95,16 @@ export default function MobView(props: LiveViewProps) {
           {scene.message}
         </p>
       ) : !webgl || folders === null ? (
-        <p role="status" className="text-sm text-muted" data-testid="live-mob-message">
-          {`Model ${scene.modelId}. The 3D preview is unavailable: WebGL is disabled.`}
-        </p>
+        <>
+          <p role="status" className="text-sm text-muted" data-testid="live-mob-message">
+            {`Model ${scene.modelId}. The 3D preview is unavailable: WebGL is disabled.`}
+          </p>
+          {!webgl && (
+            <Suspense fallback={null}>
+              <SoftwareDrawingOffer />
+            </Suspense>
+          )}
+        </>
       ) : (
         <div className="h-72 w-full max-w-md" data-testid="live-mob-canvas">
           <Suspense fallback={<p className="text-sm text-muted">Loading preview…</p>}>

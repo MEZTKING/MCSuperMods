@@ -942,6 +942,18 @@ const samples: Record<
     request: [undefined, { force: true }],
     response: ['welcome', 'yes'],
   },
+  // B1159: software drawing; the relaunch channel takes exactly `{ on: boolean }`.
+  [InvokeChannels.appDrawing]: {
+    request: [undefined, { force: true }],
+    response: [
+      { softwareDrawing: true, drawing: 'software-blocked' },
+      { softwareDrawing: true, drawing: 'disabled_off' },
+    ],
+  },
+  [InvokeChannels.appSetSoftwareDrawing]: {
+    request: [{ on: true }, { on: 'yes' }],
+    response: [undefined, 'restarted'],
+  },
   [InvokeChannels.appRecoveryNotice]: {
     request: [undefined, { force: true }],
     response: [

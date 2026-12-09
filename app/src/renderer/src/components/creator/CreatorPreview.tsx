@@ -77,6 +77,9 @@ import {
   withTypedBlockModels,
 } from './set-preview';
 
+// B1159: Use software drawing, a chunk of its own (ADR 0147 D15).
+const SoftwareDrawingOffer = lazy(() => import('../../preview/SoftwareDrawingOffer'));
+
 /** The effects of a Stats card as a table. */
 function EffectTable(props: { name: string; effects: readonly EffectRow[] }) {
   const targets = props.effects.some((row) => row.target !== null);
@@ -457,9 +460,14 @@ function PieceGallery(props: {
         })}
       </ul>
       {model === undefined || current === undefined ? null : !props.webgl ? (
-        <p role="status" className="text-xs text-muted">
-          3D preview unavailable: WebGL is disabled.
-        </p>
+        <div className="flex flex-col items-start gap-1">
+          <p role="status" className="text-xs text-muted">
+            3D preview unavailable: WebGL is disabled.
+          </p>
+          <Suspense fallback={null}>
+            <SoftwareDrawingOffer />
+          </Suspense>
+        </div>
       ) : (
         <div className="w-56 max-w-full" data-testid={`creator-${type}-canvas`}>
           <Suspense fallback={<Empty>Loading preview…</Empty>}>
@@ -563,9 +571,14 @@ function ArmourTab(props: {
         </div>
       )}
       {!humanoid ? null : !props.webgl ? (
-        <p role="status" className="text-xs text-muted">
-          3D preview unavailable: WebGL is disabled.
-        </p>
+        <div className="flex flex-col items-start gap-1">
+          <p role="status" className="text-xs text-muted">
+            3D preview unavailable: WebGL is disabled.
+          </p>
+          <Suspense fallback={null}>
+            <SoftwareDrawingOffer />
+          </Suspense>
+        </div>
       ) : (
         <div className="w-72 max-w-full" data-testid="creator-armour-canvas">
           <Suspense fallback={<Empty>Loading preview…</Empty>}>

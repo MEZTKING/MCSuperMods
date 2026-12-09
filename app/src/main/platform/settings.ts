@@ -4,6 +4,7 @@
  * @packageDocumentation
  */
 
+import { readFileSync } from 'node:fs';
 import { mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { isAbsolute, join, normalize, sep } from 'node:path';
 import {
@@ -124,6 +125,13 @@ export interface SettingsStore {
   addModpackRoot(root: string): Promise<string[]>;
   /** Forgets a modpack folder. */
   removeModpackRoot(root: string): Promise<string[]>;
+  /**
+   * **Draw without the graphics card** (ADR 0147 D15, B1159; off by default). Main only: the
+   * renderer reads it through `app:drawing`, which says what is in effect for this run.
+   */
+  softwareDrawing(): Promise<boolean>;
+  /** Stores **Draw without the graphics card**; it takes effect at the next start. */
+  setSoftwareDrawing(on: boolean): Promise<void>;
 }
 
 /** Launcher programs chosen by hand (absolute paths), stored as `launcherPrograms`. */
@@ -154,6 +162,8 @@ type StoredSettings = Required<AppSettings> & {
   lastProjectParent: string | null;
   lastSeenVersion: string | null;
   modpacks: string[];
+  /** B1159: **Draw without the graphics card**, stored only when on. */
+  softwareDrawing: boolean;
 };
 
 /** The most modpacks the app remembers. */
@@ -333,7 +343,22 @@ const defaults = (): StoredSettings => ({
   lastProjectParent: null,
   lastSeenVersion: null,
   modpacks: [],
+  softwareDrawing: false,
 });
+
+/**
+ * Whether **Draw without the graphics card** is on in `<msmHome>/settings.json`, read at once:
+ * main appends Chromium's switches before `ready` (ADR 0147 A14), when nothing asynchronous may
+ * run first. Only an explicit `true` turns it on; a missing or unreadable file is off.
+ */
+export function readSoftwareDrawingSync(msmHome: string): boolean {
+  try {
+    const parsed: unknown = JSON.parse(readFileSync(join(msmHome, SETTINGS_FILE), 'utf8'));
+    return asRecord(parsed)?.softwareDrawing === true;
+  } catch {
+    return false;
+  }
+}
 
 /** The longest stored version string (`lastSeenVersion`). */
 const VERSION_MAX = 64;
@@ -522,6 +547,7 @@ export function createSettingsStore(deps: {
       lastProjectParent: cleanProgram(record.lastProjectParent),
       lastSeenVersion: cleanVersion(record.lastSeenVersion),
       modpacks: cleanModpackRoots(record.modpacks, caseInsensitive),
+      softwareDrawing: record.softwareDrawing === true,
     };
   };
 
@@ -537,6 +563,7 @@ export function createSettingsStore(deps: {
       lastProjectParent: nextParent,
       lastSeenVersion: nextSeen,
       modpacks: nextModpacks,
+      softwareDrawing: nextSoftwareDrawing,
       ai: nextAi,
       backups: nextBackups,
       instances: nextInstances,
@@ -553,6 +580,7 @@ export function createSettingsStore(deps: {
       lastProjectParent?: string;
       lastSeenVersion?: string;
       modpacks?: string[];
+      softwareDrawing?: true;
     } = {
       ...base,
       ...(hasManualRoots(nextLaunchers) ? { launchers: nextLaunchers } : {}),
@@ -573,6 +601,7 @@ export function createSettingsStore(deps: {
       ...(nextParent === null ? {} : { lastProjectParent: nextParent }),
       ...(nextSeen === null ? {} : { lastSeenVersion: nextSeen }),
       ...(nextModpacks.length === 0 ? {} : { modpacks: nextModpacks }),
+      ...(nextSoftwareDrawing ? { softwareDrawing: true as const } : {}),
     };
     // Sorted keys, 2-space indent; written to a temporary file and renamed into place.
     const text = sortedJson(stored);
@@ -605,6 +634,7 @@ export function createSettingsStore(deps: {
         lastProjectParent: _parent,
         lastSeenVersion: _seen,
         modpacks: _modpacks,
+        softwareDrawing: _softwareDrawing,
         ...settings
       } = await read();
       return { ...settings, detectedMinecraftDir: await detected() };
@@ -652,6 +682,7 @@ export function createSettingsStore(deps: {
         lastProjectParent: current.lastProjectParent,
         lastSeenVersion: current.lastSeenVersion,
         modpacks: current.modpacks,
+        softwareDrawing: current.softwareDrawing,
       };
       await write(next);
       if (next.looks.size !== current.looks.size) looksChanged(next.looks);
@@ -784,6 +815,13 @@ export function createSettingsStore(deps: {
       );
       if (modpacks.length !== current.modpacks.length) await write({ ...current, modpacks });
       return modpacks;
+    },
+    async softwareDrawing() {
+      return (await read()).softwareDrawing;
+    },
+    async setSoftwareDrawing(on) {
+      const current = await read();
+      if (current.softwareDrawing !== on) await write({ ...current, softwareDrawing: on });
     },
   };
 }

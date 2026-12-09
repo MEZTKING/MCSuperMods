@@ -47,6 +47,20 @@ const WorldMap = lazy(() => import('../terrain/WorldMap'));
 const BundleLiveView = lazy(() => import('../liveviews/BundleLiveView'));
 /** **Run its redstone** (B906): loaded for a structure template on a target with redstone facts. */
 const RedstoneRunView = lazy(() => import('./RedstoneRunView'));
+// B1159 (ADR 0147 D15): **Use software drawing** under the message, a chunk of its own, so
+// first paint carries only this line and the message (the lazy previews import it directly).
+const SoftwareDrawingOffer = lazy(() => import('./SoftwareDrawingOffer'));
+const NO_WEBGL = (
+  <Suspense
+    fallback={
+      <p role="status" className="text-sm text-muted">
+        Preview unavailable: WebGL is disabled.
+      </p>
+    }
+  >
+    <SoftwareDrawingOffer message />
+  </Suspense>
+);
 
 const PREVIEW_KINDS: readonly string[] = [
   'model',
@@ -234,9 +248,7 @@ export function PreviewPanel(props: PreviewPanelProps) {
             {scene.message}
           </p>
         ) : !webgl ? (
-          <p role="status" className="text-sm text-muted">
-            Preview unavailable: WebGL is disabled.
-          </p>
+          NO_WEBGL
         ) : (
           <Suspense fallback={<p className="text-sm text-muted">Loading preview…</p>}>
             <GeoCanvas
@@ -307,9 +319,7 @@ export function PreviewPanel(props: PreviewPanelProps) {
 
   const canvas = (shown: PreviewSubject) =>
     !webgl ? (
-      <p role="status" className="text-sm text-muted">
-        Preview unavailable: WebGL is disabled.
-      </p>
+      NO_WEBGL
     ) : (
       <Suspense fallback={<p className="text-sm text-muted">Loading preview…</p>}>
         <PreviewCanvas

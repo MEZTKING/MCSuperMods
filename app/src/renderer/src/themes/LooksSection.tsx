@@ -3,7 +3,8 @@
  * running plugins' themes that passed the host's check, each with a preview strip, applied to the
  * whole window as it is picked; the refused themes are listed with their reason. Then **Size of
  * everything** (ADR 0143 D11, B1051): Automatic or a fixed size, stored and applied by main
- * (`main/zoom.ts`). A chunk of its own, loaded when Settings opens.
+ * (`main/zoom.ts`). Then **Draw without the graphics card** (ADR 0147 D15, B1159,
+ * `SoftwareDrawing.tsx`). A chunk of its own, loaded when Settings opens.
  *
  * @packageDocumentation
  */
@@ -14,6 +15,7 @@ import type { AppSettingsPatch, AppSettingsView, LooksSize } from '../../../shar
 import { type LookChoice, subscribeLooks } from './apply';
 import { BUILT_IN_LOOK } from './built-in';
 import { chooseLook, looksSnapshot } from './choose';
+import { SoftwareDrawing } from './SoftwareDrawing';
 
 /** The strip's swatches, left to right. */
 const STRIP: readonly (keyof ThemeColours)[] = ['bg', 'panel', 'text', 'accent', 'error'];
@@ -234,6 +236,7 @@ export default function LooksSection() {
         )}
       </fieldset>
       <SizeOfEverything />
+      <SoftwareDrawing />
     </>
   );
 }

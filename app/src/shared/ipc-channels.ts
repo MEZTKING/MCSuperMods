@@ -86,6 +86,10 @@ export const InvokeChannels = {
   appLaunchNotice: 'msm:v1:app:launchNotice',
   /** B870: once after main started the window's page again, what to tell the user. */
   appRecoveryNotice: 'msm:v1:app:recoveryNotice',
+  /** B1159 (ADR 0147 D15, A14): the software drawing setting in effect and how the app draws. */
+  appDrawing: 'msm:v1:app:drawing',
+  /** B1159: saves Draw without the graphics card and restarts the app with it. */
+  appSetSoftwareDrawing: 'msm:v1:app:setSoftwareDrawing',
   pluginsList: 'msm:v1:plugins:list',
   pluginsRead: 'msm:v1:plugins:read',
   pluginsOpenFolder: 'msm:v1:plugins:openFolder',

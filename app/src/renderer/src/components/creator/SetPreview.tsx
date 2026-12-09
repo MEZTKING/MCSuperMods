@@ -14,6 +14,9 @@ import { bundleAssetReader, bundlePreviewProject, displayName } from '../../prev
 import type { ResourceFolders, VanillaAssetReader } from '../../preview/model-chain';
 import { setRow } from './set-preview';
 
+// B1159: Use software drawing, a chunk of its own (ADR 0147 D15).
+const SoftwareDrawingOffer = lazy(() => import('../../preview/SoftwareDrawingOffer'));
+
 const PreviewCanvas = lazy(() => import('../../preview/PreviewCanvas'));
 
 /** Props of {@link SetPreview}. */
@@ -49,9 +52,14 @@ export function SetPreview(props: SetPreviewProps) {
         .
       </figcaption>
       {!props.webgl ? (
-        <p role="status" className="text-xs text-muted">
-          3D preview unavailable: WebGL is disabled.
-        </p>
+        <div className="flex flex-col items-start gap-1">
+          <p role="status" className="text-xs text-muted">
+            3D preview unavailable: WebGL is disabled.
+          </p>
+          <Suspense fallback={null}>
+            <SoftwareDrawingOffer />
+          </Suspense>
+        </div>
       ) : (
         <div className="w-full max-w-xl" data-testid="creator-set-canvas">
           <Suspense fallback={<p className="text-sm text-muted">Loading preview…</p>}>

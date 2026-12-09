@@ -19299,3 +19299,19 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Decisions:** the facts types are written locally against ADR 0147 A18 (B1158 owns `@msm/plugin-api`), to be swapped for the import once it merges. Block sounds are a `WorldEvent`, not an effect, so the canvas can ignore them today. First paint +73 bytes (the two store fields), under the ceiling 5,622,230.
 
 **Next:** the wave T2 briefs fill the seams; replace `PreviewFactsShape` with plugin API 1.47.0's `PreviewFacts` after B1158.
+## 2026-12-09 — executor — B1159 software drawing
+
+**What**
+- **Draw without the graphics card** (ADR 0147 D15 as amended by A14): a main-only setting `softwareDrawing` in `settings.json` (stored only when on), read at once by `readSoftwareDrawingSync` before `ready`; with it on, `main/drawing.ts` appends `--use-angle=swiftshader` and `--enable-unsafe-swiftshader`. The drawing service listens for `gpu-info-update` from the start and reads `app.getGPUFeatureStatus().webgl` only after it (never at `ready`), naming the drawing `graphics-card`, `software`, `software-blocked`, `blocked` or `unknown`.
+- Channels `msm:v1:app:drawing` (the setting in effect and the drawing) and `msm:v1:app:setSoftwareDrawing` (`{ on }`, saves, then restarts: the windows close through their unsaved-changes prompt, then `app.relaunch()` and `app.exit(0)` from `window-all-closed`); `window.msm.drawing` in the preload; the smoke run prints the channels and the drawing.
+- **Use software drawing** with "Slower, but every preview works. MCSuperMods restarts." (`preview/SoftwareDrawingOffer.tsx`, a lazy chunk) under the no-WebGL message of Try it, the preview panel, the Creator's previews, the set preview and the mob and model live views; when the setting is already on it says WebGL still could not start instead. Settings > Looks gains the setting and "In use now: ..." (`themes/SoftwareDrawing.tsx`); the settings catalogue its line.
+- Checked: the packaged Linux build (`dist:dir`) under `xvfb-run -a` with the setting on has both switches, WebGL with "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) ...), SwiftShader driver)", status `software`, Try it drawing with Smaller picture on; with it off, no WebGL, status `blocked`, Try it's message with the button. `smoke:packaged` prints "software drawing channels msm:v1:app:drawing, msm:v1:app:setSoftwareDrawing; setting off, drawing blocked."
+- First paint 5,621,230 to 5,621,529 bytes (+299, 135 files); renderer 21,909,911 to 21,914,770; `app.asar` 33,599,556 bytes.
+
+**Decisions**
+- The setting is main only (like `lastProjectParent`), served by its own channel, so `AppSettings` in `shared/platform.ts` is untouched; its types live in the new `shared/drawing.ts`.
+- The restart goes through the windows' close prompt rather than `app.exit()` straight away, so unsaved work is not lost; a cancelled close leaves the restart pending until the windows next close, as **Restart to update** does.
+- The offer is lazy everywhere (each lazy preview has its own `lazy()`), so first paint carries only the preview panel's lazy line and the catalogue line; the Block Studio's type preview has no offer (first paint) and relies on the preview panel beside it.
+
+**Next**
+- B1178's notes: the user's Windows check (a PC without a usable GPU draws with the setting on; a PC with one is unchanged with it off; Windows ships SwiftShader's library). B1177: the command sentences and golden queries for "software drawing", "graphics card", "webgl", and the guide's Looks and Try it lines.

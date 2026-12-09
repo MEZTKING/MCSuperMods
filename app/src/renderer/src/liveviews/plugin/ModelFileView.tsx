@@ -17,6 +17,9 @@ import { resourceFoldersOf } from '../frame/item-picture';
 import { LiveViewFrame } from '../frame/LiveViewFrame';
 import type { LiveViewProps } from '../registry';
 
+// B1159: Use software drawing, a chunk of its own (ADR 0147 D15).
+const SoftwareDrawingOffer = lazy(() => import('../../preview/SoftwareDrawingOffer'));
+
 const PreviewCanvas = lazy(() => import('../../preview/PreviewCanvas'));
 
 const TITLES: Readonly<Record<string, string>> = {
@@ -110,9 +113,14 @@ export default function ModelFileView(props: LiveViewProps & { webgl?: boolean }
             </Suspense>
           </div>
         ) : (
-          <p className="text-sm text-muted" data-testid="live-model-file-no-webgl">
-            The 3D preview needs WebGL, which is off here.
-          </p>
+          <div className="flex flex-col items-start gap-1">
+            <p className="text-sm text-muted" data-testid="live-model-file-no-webgl">
+              The 3D preview needs WebGL, which is off here.
+            </p>
+            <Suspense fallback={null}>
+              <SoftwareDrawingOffer />
+            </Suspense>
+          </div>
         )}
       </div>
     </LiveViewFrame>

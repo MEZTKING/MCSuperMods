@@ -8,6 +8,7 @@
 
 import { contextBridge, type IpcRendererEvent, ipcRenderer, webUtils } from 'electron';
 import type { ConvertWorldProgress } from '../shared/convert-world';
+import type { DrawingBridge } from '../shared/drawing';
 import {
   EventChannels,
   InvokeChannels,
@@ -139,12 +140,17 @@ function serverRequest(request: LocalServerRequest): LocalServerRequest {
   };
 }
 
-const bridge: MsmBridge = {
+const bridge: MsmBridge & { drawing: DrawingBridge } = {
   app: {
     info: () => ipcRenderer.invoke(InvokeChannels.appInfo),
     launchNotice: () => ipcRenderer.invoke(InvokeChannels.appLaunchNotice),
   },
   recoveryNotice: () => ipcRenderer.invoke(InvokeChannels.appRecoveryNotice),
+  // B1159 (ADR 0147 D15, A14): Draw without the graphics card.
+  drawing: {
+    status: () => ipcRenderer.invoke(InvokeChannels.appDrawing),
+    setSoftwareDrawing: (on) => ipcRenderer.invoke(InvokeChannels.appSetSoftwareDrawing, { on }),
+  },
   dialogs: {
     pickDirectory: (opts) => ipcRenderer.invoke(InvokeChannels.projectPickDirectory, opts),
     confirmDiscard: (message) =>

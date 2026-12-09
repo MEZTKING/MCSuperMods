@@ -21,7 +21,7 @@ import {
   session,
   shell,
 } from 'electron';
-import { EventChannels } from '../shared/ipc-channels';
+import { EventChannels, InvokeChannels } from '../shared/ipc-channels';
 import { createAiKeyStore } from './ai/ai-key-store';
 import { createAiService } from './ai/ai-service';
 import { aiPicturesKeyFile, createAiPicturesService } from './ai-pictures/ai-pictures-service';
@@ -31,6 +31,7 @@ import { nodeStartProcess } from './convert-world/node';
 import { smokeConvertWorld } from './convert-world/smoke';
 import { smokeCopyBuilding } from './copy-building/smoke';
 import { type CrashRecovery, createCrashRecovery, withCrashRecovery } from './crash-recovery';
+import { applySoftwareDrawing, createDrawingService, createRestart, smokeDrawing } from './drawing';
 import {
   applyE2eHooks,
   e2eConverterDeps,
@@ -57,7 +58,7 @@ import { cataloguePublicKey } from './platform/plugin-catalogue-facts';
 import { withPluginDev } from './platform/plugin-dev';
 import { createPluginsService } from './platform/plugins';
 import { startSafeMode, type UsableWatch, watchUsable } from './platform/safe-mode';
-import { resolveMsmHome } from './platform/settings';
+import { readSoftwareDrawingSync, resolveMsmHome } from './platform/settings';
 import { createUpdateLog } from './update-log';
 import { type AutoUpdaterLike, createUpdater, updateDisabledReason } from './updater';
 import { createMainWindow } from './window';
@@ -194,6 +195,26 @@ async function decodePicture(
 }
 
 const msmHome = resolveMsmHome(process.env, app.getPath('home'));
+
+// B1159 (ADR 0147 D15, A14): **Draw without the graphics card**. Its switches go on before
+// `ready`; the service listens for `gpu-info-update` from now on, since the WebGL status is
+// right only after the first one (30 to 150 ms after `ready`).
+const softwareDrawing = readSoftwareDrawingSync(msmHome);
+applySoftwareDrawing(softwareDrawing, app.commandLine);
+const restart = createRestart({
+  relaunch: () => app.relaunch(),
+  exit: (code) => app.exit(code),
+  closeWindows() {
+    for (const window of BrowserWindow.getAllWindows()) window.close();
+  },
+  hasWindows: () => BrowserWindow.getAllWindows().length > 0,
+});
+const drawing = createDrawingService({
+  app,
+  softwareDrawing,
+  save: (on) => platform.settings.setSoftwareDrawing(on),
+  restart: () => restart.request(),
+});
 
 // ADR 0035: third-party plugin folders under `<msmHome>/plugins/`; main reads, never runs them.
 // B870: when the window's page stops, main starts it again and names the plugins that were
@@ -514,6 +535,8 @@ function runSmoke(window: BrowserWindow): void {
   Promise.all([
     smokeCopyBuilding(platform.copyBuilding, process.env.MSM_SMOKE_COPY_BUILDING, started),
     smokeConvertWorld(platform.convertWorld, CONVERT_JOBS_HEAP_MB),
+    // B1159: the software drawing channels and how this run draws.
+    smokeDrawing(drawing, [InvokeChannels.appDrawing, InvokeChannels.appSetSoftwareDrawing]),
   ]).then(
     (groups) => {
       for (const line of groups.flat()) console.log(`MSM smoke: ${line}`);
@@ -533,7 +556,7 @@ void app.whenReady().then(() => {
   // B870: the page and its workers get only the permissions the app uses (no notifications,
   // no devices); before this Electron granted every request.
   installPermissionHandlers(session.defaultSession, appOrigins(process.env.ELECTRON_RENDERER_URL));
-  registerIpc(platform, updater, plugins, aiService, aiPictures);
+  registerIpc(platform, updater, plugins, aiService, aiPictures, drawing);
   registerPlayEvents(platform.play, app);
   registerLocalServerEvents(platform.localServer, app);
   registerConvertWorldEvents(platform.convertWorld, app);
@@ -580,6 +603,8 @@ app.on('window-all-closed', () => {
     reopenAfterFailedInstall();
     return;
   }
+  // B1159: Draw without the graphics card was changed: start again with it.
+  if (restart.windowsClosed()) return;
   if (process.platform !== 'darwin') app.quit();
 });
 

@@ -19,6 +19,9 @@ export type {
   TryItResourceInfo,
 } from './TryItCanvas';
 
+// B1159: Use software drawing, a chunk of its own (ADR 0147 D15).
+const SoftwareDrawingOffer = lazy(() => import('../../preview/SoftwareDrawingOffer'));
+
 const TryItCanvas = lazy(() => import('./TryItCanvas'));
 
 /** The message shown without WebGL, the same words as the preview panel's. */
@@ -42,6 +45,9 @@ export function TryItScene({ children, webgl, ...props }: TryItSceneProps) {
         <p role="alert" className="text-sm text-muted">
           {NO_WEBGL_MESSAGE}
         </p>
+        <Suspense fallback={null}>
+          <SoftwareDrawingOffer />
+        </Suspense>
         {children}
       </div>
     );

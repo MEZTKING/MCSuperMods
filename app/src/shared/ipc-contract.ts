@@ -44,6 +44,7 @@ import {
 } from './ai-pictures';
 import { convertWorldContract } from './convert-world-contract';
 import { copyBuildingContract } from './copy-building-contract';
+import { DRAWING_KINDS } from './drawing';
 import {
   BROKER_REFUSALS,
   type InvokeChannel,
@@ -2439,6 +2440,15 @@ export const ipcContract = {
   [InvokeChannels.appLaunchNotice]: {
     request: noRequest,
     response: z.enum(['welcome', 'whats-new']).nullable(),
+  },
+  // B1159 (ADR 0147 D15, A14): software drawing.
+  [InvokeChannels.appDrawing]: {
+    request: noRequest,
+    response: z.object({ softwareDrawing: z.boolean(), drawing: z.enum(DRAWING_KINDS) }).strict(),
+  },
+  [InvokeChannels.appSetSoftwareDrawing]: {
+    request: z.object({ on: z.boolean() }).strict(),
+    response: voidResponse,
   },
   [InvokeChannels.appRecoveryNotice]: {
     request: noRequest,

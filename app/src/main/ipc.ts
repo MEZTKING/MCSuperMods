@@ -28,6 +28,7 @@ import type {
 import type { RecoveryNotice } from '../shared/recovery-notice';
 import type { AiSender, AiService } from './ai/ai-service';
 import type { AiPicturesService } from './ai-pictures/ai-pictures-service';
+import type { DrawingService } from './drawing';
 import { createGuideService, type GuideService, guideDirFor } from './guide';
 import type { MainPlatform } from './platform/node-platform';
 import type { PluginsService } from './platform/plugins';
@@ -83,6 +84,12 @@ const NO_GUIDE: GuideService = {
   page: () => Promise.reject(new Error('The guide is not available.')),
 };
 
+/** Without software drawing (older tests): off, unknown, and the setting cannot change. */
+const NO_DRAWING: DrawingService = {
+  status: async () => ({ softwareDrawing: false, drawing: 'unknown' }),
+  setSoftwareDrawing: () => Promise.reject(new Error('Software drawing is not available.')),
+};
+
 /** Per-call services a handler may use. */
 export interface HandlerContext {
   /** Sends extraction progress to the calling renderer. */
@@ -116,6 +123,7 @@ export function createIpcHandlers(
   ai: IpcAi,
   aiPictures: IpcAiPictures = NO_AI_PICTURES,
   guide: GuideService = NO_GUIDE,
+  drawing: DrawingService = NO_DRAWING,
 ): MainHandlers {
   return {
     [InvokeChannels.projectPickDirectory]: (req) =>
@@ -145,6 +153,9 @@ export function createIpcHandlers(
     [InvokeChannels.appLaunchNotice]: () => platform.app.launchNotice(),
     // B870: what to tell the user after main started the window's page again (once).
     [InvokeChannels.appRecoveryNotice]: async () => plugins.recoveryNotice?.() ?? null,
+    // B1159 (ADR 0147 D15, A14): Draw without the graphics card.
+    [InvokeChannels.appDrawing]: () => drawing.status(),
+    [InvokeChannels.appSetSoftwareDrawing]: (req) => drawing.setSoftwareDrawing(req.on),
     [InvokeChannels.dialogConfirmDiscard]: (req) => platform.dialogs.confirmDiscard(req.message),
     [InvokeChannels.dialogPickFiles]: (req) => platform.dialogs.pickFiles(req),
     [InvokeChannels.dialogSaveFile]: (req) => platform.dialogs.saveFile(req),
@@ -603,6 +614,7 @@ export function registerIpc(
   plugins: IpcPlugins,
   ai: IpcAi,
   aiPictures?: IpcAiPictures,
+  drawing?: DrawingService,
 ): void {
   // ADR 0124 D14: packaged, `resources/guide/`; from source, the repository's `docs/guide/`
   // next to `app/` (the app path is `app/` under electron-vite).
@@ -613,7 +625,7 @@ export function registerIpc(
       devGuideDir: join(app.getAppPath(), '..', 'docs', 'guide'),
     }),
   });
-  const handlers = createIpcHandlers(platform, updates, plugins, ai, aiPictures, guide);
+  const handlers = createIpcHandlers(platform, updates, plugins, ai, aiPictures, guide, drawing);
   for (const channel of Object.values(InvokeChannels) as InvokeChannel[]) {
     const { request } = ipcContract[channel];
     const handler = handlers[channel] as (

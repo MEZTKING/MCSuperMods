@@ -143,6 +143,13 @@ export const SETTINGS_CATALOGUE: readonly SettingsCatalogueEntry[] = [
     ],
   },
   {
+    id: 'software-drawing',
+    title: 'Draw without the graphics card',
+    sentence: 'Software drawing: slower, but works with a blocked graphics card.',
+    section: 'Looks',
+    words: ['webgl', 'gpu'],
+  },
+  {
     id: 'showcase-clips',
     title: 'Play showcase clips',
     sentence: 'Play the moving pictures on Home and in New project; off shows still pictures.',
