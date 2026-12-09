@@ -66,6 +66,14 @@ public record PaperIndex(int format, String mod, String pack, int minBuild, List
         this(format, mod, pack, minBuild, namespaces, commands, games, List.of(), List.of());
     }
 
+    /** Every command the runtime registers: {@link #commands}, then {@link #eventCommands}. */
+    public List<Entry> entries() {
+        List<Entry> out = new ArrayList<>(commands.size() + eventCommands.size());
+        out.addAll(commands);
+        out.addAll(eventCommands);
+        return out;
+    }
+
     /** The commands that run a function. */
     public List<Command> functionCommands() {
         return commands.stream().filter(c -> c.runs() instanceof Runs.Function).toList();
@@ -74,6 +82,50 @@ public record PaperIndex(int format, String mod, String pack, int minBuild, List
     /** The commands that fire a signal (the function bridge, ADR 0115 D5). */
     public List<Command> signalCommands() {
         return commands.stream().filter(c -> c.runs() instanceof Runs.Signal).toList();
+    }
+
+    /**
+     * What every command of the index has, whatever it runs: its literals, its permission level and its arguments
+     * ({@link Command} and {@link EventCommand}).
+     */
+    public sealed interface Entry permits Command, EventCommand {
+        String label();
+
+        List<String> aliases();
+
+        String namespace();
+
+        int permission();
+
+        List<Argument> arguments();
+
+        /**
+         * The command's id as the script event {@code command} names it. The index does not carry the id of the
+         * {@code msm:command} a command came from (only a signal command's), so it is {@code <namespace>:<label>}:
+         * the definition's id whenever the command is named after its element, as the app names them.
+         */
+        default String commandId() {
+            return namespace() + ":" + label();
+        }
+
+        /** The label, then the aliases: every literal that runs this command. */
+        default List<String> literals() {
+            List<String> out = new ArrayList<>(aliases().size() + 1);
+            out.add(label());
+            out.addAll(aliases());
+            return out;
+        }
+
+        /** The index of the last required argument, or -1. */
+        default int lastRequired() {
+            int last = -1;
+            for (int i = 0; i < arguments().size(); i++) {
+                if (!arguments().get(i).optional()) {
+                    last = i;
+                }
+            }
+            return last;
+        }
     }
 
     /**
@@ -88,29 +140,16 @@ public record PaperIndex(int format, String mod, String pack, int minBuild, List
      * @param runs       what it does
      */
     public record Command(String label, List<String> aliases, String namespace, int permission, List<Argument> arguments,
-            Runs runs) {
+            Runs runs) implements Entry {
         public Command {
             aliases = List.copyOf(aliases);
             arguments = List.copyOf(arguments);
         }
 
-        /** The label, then the aliases: every literal that runs this command. */
-        public List<String> literals() {
-            List<String> out = new ArrayList<>(aliases.size() + 1);
-            out.add(label);
-            out.addAll(aliases);
-            return out;
-        }
-
-        /** The index of the last required argument, or -1. */
-        public int lastRequired() {
-            int last = -1;
-            for (int i = 0; i < arguments.size(); i++) {
-                if (!arguments.get(i).optional()) {
-                    last = i;
-                }
-            }
-            return last;
+        /** A signal command names the {@code msm:command} it came from; any other is {@code <namespace>:<label>}. */
+        @Override
+        public String commandId() {
+            return runs instanceof Runs.Signal signal ? signal.id() : Entry.super.commandId();
         }
     }
 
@@ -122,7 +161,7 @@ public record PaperIndex(int format, String mod, String pack, int minBuild, List
      * @param actions the event's actions, copied unchanged from the command's definition; each has a {@code type}
      */
     public record EventCommand(String label, List<String> aliases, String namespace, int permission, List<Argument> arguments,
-            String event, List<JsonObject> actions) {
+            String event, List<JsonObject> actions) implements Entry {
         public EventCommand {
             aliases = List.copyOf(aliases);
             arguments = List.copyOf(arguments);
@@ -133,25 +172,6 @@ public record PaperIndex(int format, String mod, String pack, int minBuild, List
         @Override
         public List<JsonObject> actions() {
             return actions.stream().map(JsonObject::deepCopy).toList();
-        }
-
-        /** The label, then the aliases: every literal that runs this command. */
-        public List<String> literals() {
-            List<String> out = new ArrayList<>(aliases.size() + 1);
-            out.add(label);
-            out.addAll(aliases);
-            return out;
-        }
-
-        /** The index of the last required argument, or -1. */
-        public int lastRequired() {
-            int last = -1;
-            for (int i = 0; i < arguments.size(); i++) {
-                if (!arguments.get(i).optional()) {
-                    last = i;
-                }
-            }
-            return last;
         }
     }
 

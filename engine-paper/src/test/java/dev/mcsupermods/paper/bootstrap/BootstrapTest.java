@@ -58,6 +58,23 @@ class BootstrapTest {
     }
 
     @Test
+    void theLoadReportCountsRuleScriptsOnlyForAPluginThatHasSome() {
+        MsmLog log = new MsmLog(ComponentLogger.logger("test"), "msm_arena");
+        PaperIndex index = new PaperIndex(2, "msm_arena", "msm_pack", 273, List.of("msm_arena"), List.of(), List.of(), List.of(),
+                List.of("msm/msm_arena/script/rules/a.js", "msm/msm_arena/script/rules/b.js"));
+        LoadState state = LoadState.running(log, index);
+        state.packOn(true);
+        state.registered(2, 1);
+        // Before the script host has started, and when no script loaded: the count says so.
+        assertEquals("[msm_paper] msm_arena: pack on, 2 commands, 1 signal, 0 rule scripts", state.report());
+        state.ruleScripts(1);
+        assertEquals("[msm_paper] msm_arena: pack on, 2 commands, 1 signal, 1 rule script", state.report());
+        state.ruleScripts(2);
+        assertEquals("[msm_paper] msm_arena: pack on, 2 commands, 1 signal, 2 rule scripts", state.report());
+        assertEquals(2, state.ruleScripts());
+    }
+
+    @Test
     void wordsOfAnException() {
         assertEquals("boom", MsmLog.words(new IllegalStateException("boom")));
         assertEquals("IllegalStateException", MsmLog.words(new IllegalStateException()));

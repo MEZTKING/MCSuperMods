@@ -7,12 +7,12 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.mcsupermods.paper.content.PaperIndex.Argument;
-import dev.mcsupermods.paper.content.PaperIndex.Command;
+import dev.mcsupermods.paper.content.PaperIndex.Entry;
 import java.util.List;
 import java.util.function.Predicate;
 
 /**
- * Builds one literal's Brigadier tree for an index command, as the Fabric runtime's {@code CommandBuilder}: the literal,
+ * Builds one literal's Brigadier tree for an index command (whatever it runs), as the Fabric runtime's {@code CommandBuilder}: the literal,
  * {@code requires} when the command has a permission check, then one argument node per argument in order; every node
  * from the last required argument on runs the command with the number of arguments given (optional arguments only come
  * at the end, checked by {@code IndexReader}). Generic over the source, so JUnit builds it over plain Brigadier.
@@ -33,7 +33,7 @@ public final class CommandTree {
     private CommandTree() {}
 
     /** The tree of {@code literal} (the command's label or one of its aliases); {@code requires} null for none. */
-    public static <S> LiteralArgumentBuilder<S> build(String literal, Command command, Types types, Predicate<S> requires,
+    public static <S> LiteralArgumentBuilder<S> build(String literal, Entry command, Types types, Predicate<S> requires,
             Runner<S> runner) {
         LiteralArgumentBuilder<S> root = LiteralArgumentBuilder.literal(literal);
         if (requires != null) {

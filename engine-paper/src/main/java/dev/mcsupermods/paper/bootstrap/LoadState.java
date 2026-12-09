@@ -16,6 +16,7 @@ public final class LoadState {
     private volatile boolean packOn;
     private volatile int commands;
     private volatile int signals;
+    private volatile int ruleScripts;
 
     private LoadState(MsmLog log, PaperIndex index, String refusal) {
         this.log = log;
@@ -81,9 +82,23 @@ public final class LoadState {
         this.signals = signals;
     }
 
-    /** The load report: {@code [msm_paper] <mod id>: pack on, <n> commands, <n> signals}. */
+    public int ruleScripts() {
+        return ruleScripts;
+    }
+
+    /** The rule scripts the script host loaded and runs, set each time the plugin starts a host. */
+    public void ruleScripts(int scripts) {
+        this.ruleScripts = scripts;
+    }
+
+    /**
+     * The load report: {@code [msm_paper] <mod id>: pack on, <n> commands, <n> signals, <n> rule scripts}; the last
+     * part only for a plugin whose index names a rule script (ADR 0144).
+     */
     public String report() {
+        String scripts = index == null || index.scripts().isEmpty() ? ""
+                : ", " + ruleScripts + " rule script" + (ruleScripts == 1 ? "" : "s");
         return log.line("pack " + (packOn ? "on" : "off") + ", " + commands + " command" + (commands == 1 ? "" : "s") + ", " + signals
-                + " signal" + (signals == 1 ? "" : "s"));
+                + " signal" + (signals == 1 ? "" : "s") + scripts);
     }
 }

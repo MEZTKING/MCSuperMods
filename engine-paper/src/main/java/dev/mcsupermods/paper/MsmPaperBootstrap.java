@@ -13,7 +13,6 @@ import io.papermc.paper.plugin.bootstrap.BootstrapContext;
 import io.papermc.paper.plugin.bootstrap.PluginBootstrap;
 import io.papermc.paper.plugin.configuration.PluginMeta;
 import io.papermc.paper.plugin.lifecycle.event.LifecycleEventManager;
-import io.papermc.paper.plugin.lifecycle.event.registrar.ReloadableRegistrarEvent;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import java.io.IOException;
 import java.io.InputStream;
@@ -31,13 +30,20 @@ import java.util.Optional;
  *
  * <ul>
  *   <li>{@code DATAPACK_DISCOVERY}: the index's pack folder, which becomes the pack {@code <plugin name>/<folder>};</li>
- *   <li>{@code COMMANDS}: each command of the index ({@link CommandRegistrar}), the signal command among them.</li>
+ *   <li>{@code COMMANDS}: each command of the index ({@link CommandRegistrar}), the signal command and the commands
+ *       that run their own event among them.</li>
  * </ul>
+ *
+ * The commands run through one {@link CommandRunner}, which the plugin class hands the script host once it has started
+ * it ({@link MsmPaperPlugin}): a command registered here can name the host only then.
  *
  * A jar without an index, an index that cannot be read, or a server that cannot run it gets one plain line and nothing is
  * registered.
  */
 public final class MsmPaperBootstrap implements PluginBootstrap {
+    /** One per plugin: each exported jar has its own class loader, so its own copy of this class (B780 P6). */
+    private static volatile CommandRunner runner;
+
     @Override
     public void bootstrap(BootstrapContext context) {
         PluginMeta meta = context.getConfiguration();
@@ -67,6 +73,7 @@ public final class MsmPaperBootstrap implements PluginBootstrap {
         }
         LoadState state = LoadState.running(log, index);
         CommandRunner runner = new CommandRunner(log);
+        MsmPaperBootstrap.runner = runner;
         LifecycleEventManager<BootstrapContext> manager = context.getLifecycleManager();
         manager.registerEventHandler(LifecycleEvents.DATAPACK_DISCOVERY, event -> {
             URL url = MsmPaperBootstrap.class.getResource("/" + index.pack() + "/pack.mcmeta");
@@ -91,12 +98,24 @@ public final class MsmPaperBootstrap implements PluginBootstrap {
             }
         });
         manager.registerEventHandler(LifecycleEvents.COMMANDS, event -> {
+            // Again at every /minecraft:reload (B1096 PR13): the commands are registered afresh; the plugin class writes
+            // the load report once the reload is over (MsmPaperPlugin.Reloads).
             CommandRegistrar.Counts counts = CommandRegistrar.register(event.registrar(), index, runner, log);
             state.registered(counts.commands(), counts.signals());
-            if (event.cause() == ReloadableRegistrarEvent.Cause.RELOAD) {
-                log.infoRaw(state.report() + " (after a reload)");
-            }
         });
+    }
+
+    /**
+     * The command runner this plugin's bootstrapper made, for the plugin class to hand its script host to; empty when
+     * the bootstrapper did not run or registered nothing.
+     */
+    static Optional<CommandRunner> runner() {
+        return Optional.ofNullable(runner);
+    }
+
+    /** Sets or forgets the runner (tests; a server only sets it in {@link #bootstrap}). */
+    static void runner(CommandRunner runner) {
+        MsmPaperBootstrap.runner = runner;
     }
 
     /** The index, or empty with the reason logged. */

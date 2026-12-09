@@ -1,10 +1,8 @@
 package dev.mcsupermods.paper.scripts;
 
-import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import org.bukkit.Bukkit;
-import org.bukkit.Color;
 import org.bukkit.GameRule;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -223,9 +221,8 @@ final class ScriptWorld {
 
     /**
      * {@code spawnParticle}: a particle type id without options, or a vanilla particle options object such as
-     * {@code { type: "minecraft:dust", color: [1, 0.5, 0], scale: 1.5 }}, one to one through the API's own data types
-     * (B1096 PR7): dust, a dust transition, a block state, an item, a colour, a number. A particle whose options the API
-     * gives no data type for is a {@code TypeError} naming it.
+     * {@code { type: "minecraft:dust", color: [1, 0.5, 0], scale: 1.5 }}, read by {@link ParticleOptions}. A particle
+     * whose options the API gives no data type for is a {@code TypeError} naming it.
      */
     private static void spawnParticle(World w, Object[] args, Location at, int count, double spread, double speed) {
         JsonObject options = null;
@@ -245,85 +242,16 @@ final class ScriptWorld {
         if (particle == null) {
             throw ScriptRuntime.typeError("unknown particle type '" + id + "'");
         }
-        Object data = particleData(particle, id, options == null ? new JsonObject() : options);
+        Object data;
+        try {
+            data = ParticleOptions.data(particle, id, options == null ? new JsonObject() : options, "a Paper server's script host");
+        } catch (ParticleOptions.Unreadable e) {
+            throw ScriptRuntime.typeError(e.getMessage());
+        }
         if (data == null) {
             w.spawnParticle(particle, at, count, spread, spread, spread, speed);
         } else {
             w.spawnParticle(particle, at, count, spread, spread, spread, speed, data);
         }
-    }
-
-    private static Object particleData(Particle particle, String id, JsonObject options) {
-        Class<?> type = particle.getDataType();
-        try {
-            if (type == Void.class) {
-                return null;
-            }
-            if (type == Particle.DustOptions.class) {
-                return new Particle.DustOptions(color(options.get("color")), scale(options));
-            }
-            if (type == Particle.DustTransition.class) {
-                return new Particle.DustTransition(color(options.get("from_color")), color(options.get("to_color")), scale(options));
-            }
-            if (type == BlockData.class) {
-                return Bukkit.createBlockData(blockState(options.get("block_state")));
-            }
-            if (type == ItemStack.class) {
-                JsonElement item = options.get("item");
-                String itemId = item != null && item.isJsonObject() ? item.getAsJsonObject().get("id").getAsString() : item.getAsString();
-                return new ItemStack(ScriptItems.item(itemId));
-            }
-            if (type == Color.class) {
-                return color(options.get("color"));
-            }
-            if (type == Float.class) {
-                return options.get("roll").getAsFloat();
-            }
-            if (type == Integer.class) {
-                return options.get("delay").getAsInt();
-            }
-        } catch (NullPointerException | IllegalStateException | IllegalArgumentException | UnsupportedOperationException
-                | ClassCastException e) {
-            throw ScriptRuntime.typeError("particle " + id + " has options a Paper server cannot read: "
-                    + (e.getMessage() == null ? "a value is missing" : e.getMessage()));
-        }
-        throw ScriptRuntime.typeError("particle " + id + " needs options a Paper server's script host cannot give it");
-    }
-
-    private static float scale(JsonObject options) {
-        return options.has("scale") ? options.get("scale").getAsFloat() : 1.0f;
-    }
-
-    /** A colour as the game writes it: {@code [r, g, b]} from 0 to 1 (a fourth number is the opacity), or one packed number. */
-    private static Color color(JsonElement json) {
-        if (json != null && json.isJsonArray()) {
-            JsonArray a = json.getAsJsonArray();
-            int r = channel(a.get(0).getAsDouble());
-            int g = channel(a.get(1).getAsDouble());
-            int b = channel(a.get(2).getAsDouble());
-            return a.size() > 3 ? Color.fromARGB(channel(a.get(3).getAsDouble()), r, g, b) : Color.fromRGB(r, g, b);
-        }
-        int packed = json.getAsInt();
-        return (packed >>> 24) == 0 ? Color.fromRGB(packed & 0xFFFFFF) : Color.fromARGB(packed);
-    }
-
-    private static int channel(double v) {
-        return (int) Math.clamp(Math.round(v * 255.0), 0, 255);
-    }
-
-    /** A block state as a string, or as {@code { Name, Properties }}. */
-    private static String blockState(JsonElement json) {
-        if (json.isJsonPrimitive()) {
-            return json.getAsString();
-        }
-        JsonObject object = json.getAsJsonObject();
-        StringBuilder text = new StringBuilder(object.get("Name").getAsString());
-        if (object.has("Properties") && !object.getAsJsonObject("Properties").isEmpty()) {
-            StringBuilder properties = new StringBuilder();
-            object.getAsJsonObject("Properties").entrySet().forEach(e -> properties.append(properties.isEmpty() ? "" : ",")
-                    .append(e.getKey()).append('=').append(e.getValue().getAsString()));
-            text.append('[').append(properties).append(']');
-        }
-        return text.toString();
     }
 }

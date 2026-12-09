@@ -102,7 +102,9 @@ final class ScriptEntity {
                 int ticks = (int) Math.max(1, Math.min(Integer.MAX_VALUE, ScriptValues.number(args, 1, "ticks")));
                 int amplifier = (int) Math.clamp(ScriptValues.number(args, 2, "amplifier", 0), 0, 255);
                 if (e instanceof LivingEntity l) {
-                    l.addPotionEffect(new PotionEffect(effect, ticks, amplifier));
+                    // Not ambient, with particles and its icon, as the game's own effects and the Fabric runtime's; the
+                    // API's three-argument form would make it ambient (a beacon's faint particles).
+                    l.addPotionEffect(new PotionEffect(effect, ticks, amplifier, false, true, true));
                 }
                 return null;
             })
