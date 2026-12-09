@@ -150,11 +150,33 @@ export const ExportProblemCodes = {
    */
   paperFabricOnly: 'export.paper.fabric-only',
   /**
-   * Paper plugin (ADR 0134 D4, D5): the project has Rules. Their scripts are left out and the
-   * signal command is registered, but nothing acts on the signals until Rules on Paper (B793).
-   * One warning; the export goes ahead.
+   * Paper plugin, retired by ADR 0144 D6 (B1102): Rules run on a Paper server now, so the
+   * exporter reports this only for output that holds a rule script and no sidecar saying what
+   * its rules do there (the Rules plugin writes one for every book with a rule, so no project
+   * meets it). The name stays until the app's words and the AI helper's prompt, which still
+   * name it, are changed (B1104, B1107); then it goes. One warning; the export goes ahead.
+   *
+   * @deprecated Use {@link ExportProblemCodes.paperRuleNeedsMod} and
+   *   {@link ExportProblemCodes.paperRulesRun}.
    */
   paperRulesNotRun: 'export.paper.rules-not-run',
+  /**
+   * Paper plugin (ADR 0144 A5): a rule that cannot run on a Paper server (its sidecar says
+   * `paper: "left_out"`) is left out: it is in neither the Paper script nor the data pack's
+   * functions. One warning a rule, with its sentence and what it needs; the export goes ahead.
+   */
+  paperRuleNeedsMod: 'export.paper.rule-needs-mod',
+  /**
+   * Paper plugin (ADR 0144 D6): how many rules run on the server, how many of them as data pack
+   * functions and how many by the plugin. Info, one a jar with a rule that runs.
+   */
+  paperRulesRun: 'export.paper.rules-run',
+  /**
+   * Paper plugin (ADR 0144 D7, A7): the jar carries a rule script, and the host supplied no
+   * Rhino jar (the script engine the Paper runtime runs it on), or its bytes are not a jar.
+   * Nothing is written.
+   */
+  paperRhinoMissing: 'export.paper.rhino-missing',
   /**
    * Paper plugin (ADR 0134 D4): a plugin cannot carry resource pack files, so they were left out
    * (the warning gives the count). Warning; the export goes ahead.

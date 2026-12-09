@@ -1,8 +1,10 @@
 /**
- * The `paper-plugin` exporter (ADR 0134 D2, B786): one self-contained Paper plugin jar a server
- * owner drops into `plugins/`, built by pure TypeScript from the prebuilt Paper runtime
- * (`msm_paper`, `engine-paper/`), the mod's data pack, its commands, the games' Paper settings and
- * a written `paper-plugin.yml`. Nothing is compiled on the user's machine.
+ * The `paper-plugin` exporter (ADR 0134 D2, B786; Rules by ADR 0144, B1102): one self-contained
+ * Paper plugin jar a server owner drops into `plugins/`, built by pure TypeScript from the
+ * prebuilt Paper runtime (`msm_paper`, `engine-paper/`), the mod's data pack with the Rules'
+ * no-mod overlay applied, its commands, the Rules' Paper scripts (transpiled, with the script
+ * engine Rhino beside them only then), the games' Paper settings and a written
+ * `paper-plugin.yml`. Nothing is compiled on the user's machine.
  *
  * This is the package entry `@msm/exporters/paper-plugin`, loaded by `import()` only: it is never
  * re-exported from `src/index.ts`, which the app's first paint reaches (ADR 0134,
@@ -26,9 +28,14 @@ import type {
 } from '@msm/plugin-api';
 import { unzipSync } from 'fflate';
 import { outputFileBytes } from '../contents';
-import { DEFAULT_MOD_VERSION, sanitiseModId } from '../fabric-content-jar/index';
+import {
+  DEFAULT_MOD_VERSION,
+  type ScriptTranspileResult,
+  sanitiseModId,
+} from '../fabric-content-jar/index';
 import { EXPORT_MANIFEST_FILE, exportManifest } from '../manifest';
 import { ExportProblemCodes } from '../problem-codes';
+import { paperScriptTarget } from '../rules-overlay';
 import { defaultDataPackMcmeta, PACK_MCMETA_FILE } from '../vanilla-packs/index';
 import type { ModOnlyIds } from '../vanilla-packs/mod-only';
 import { comparePaths } from '../zip';
@@ -55,10 +62,13 @@ export {
   checkPaperPlugin,
   FABRIC_MOD_JSON_PATH,
   fabricOnlyMessage,
+  PAPER_COMMAND_EVENT_ACTIONS,
   type PaperCheck,
   type PaperCheckInput,
   type PaperCommand,
   type PaperCommandArgument,
+  type PaperCommandRuns,
+  type PaperRule,
   PLAIN_ARGUMENT_TYPES,
 } from './refusals';
 
@@ -107,6 +117,22 @@ export interface PaperPluginOptions {
    * `undefined` when the host has none. A throw counts as missing.
    */
   loadPaperRuntimeJar?: () => Promise<Uint8Array | undefined>;
+  /**
+   * Returns the staged Rhino jar's bytes (`runtime/rhino-<version>.jar` in the app, built by
+   * `engine-paper`: Rhino's classes without its manifest and module descriptor, with the
+   * MPL-2.0 text at `META-INF/licenses/rhino-LICENSE.txt`; ADR 0144 A7), or `undefined` when
+   * the host has none. Called only when the jar carries a script; its entries are copied as
+   * they are. A throw counts as missing (`export.paper.rhino-missing`).
+   */
+  loadRhinoJar?: () => Promise<Uint8Array | undefined>;
+  /**
+   * Transpiles one script to the ES5 JavaScript the runtime's Rhino runs, as for the Fabric
+   * content jar (ADR 0031 D5). Called once per carried script, in path order; `name` is the
+   * script's TypeScript path as the Fabric jar has it (`msm/<ns>/script/rules/<book path>.ts`).
+   * Without it, a project with a script to carry reports `export.transpiler-missing` and
+   * writes nothing.
+   */
+  transpileScript?: (source: string, name: string) => Promise<ScriptTranspileResult>;
   /**
    * The project's mod-only ids, as the host computes them for the vanilla data pack
    * (`modOnlyIdsOf`): data pack files naming one are refused (ADR 0134 D4).
@@ -204,32 +230,90 @@ function skipRuntimeEntry(path: string): boolean {
   return /^META-INF\/(?:[^/]+\.(?:SF|RSA|DSA|EC)|SIG-[^/]+)$/i.test(path);
 }
 
-async function loadRuntime(
-  load: PaperPluginOptions['loadPaperRuntimeJar'],
+/** A jar's entries, or why it cannot be used; `what` names the jar in the reason. */
+async function loadJar(
+  load: (() => Promise<Uint8Array | undefined>) | undefined,
+  what: string,
+  skip: (path: string) => boolean,
 ): Promise<{ entries: { path: string; data: Uint8Array }[] } | { reason: string }> {
-  if (load === undefined) return { reason: 'this copy of MCSuperMods has no Paper runtime' };
+  if (load === undefined) return { reason: `this copy of MCSuperMods has no ${what}` };
   let bytes: Uint8Array | undefined;
   try {
     bytes = await load();
   } catch (error) {
     return {
-      reason: `the Paper runtime could not be read (${error instanceof Error ? error.message : String(error)})`,
+      reason: `the ${what} could not be read (${error instanceof Error ? error.message : String(error)})`,
     };
   }
   if (bytes === undefined || bytes.length === 0) {
-    return { reason: 'the Paper runtime was not found' };
+    return { reason: `the ${what} was not found` };
   }
   let files: Record<string, Uint8Array>;
   try {
     files = unzipSync(bytes);
   } catch {
-    return { reason: 'the Paper runtime file is not a jar' };
+    return { reason: `the ${what} file is not a jar` };
   }
   const entries = Object.entries(files)
-    .filter(([path]) => !skipRuntimeEntry(path))
+    .filter(([path]) => !skip(path))
     .map(([path, data]) => ({ path, data }));
-  if (entries.length === 0) return { reason: 'the Paper runtime file is empty' };
+  if (entries.length === 0) return { reason: `the ${what} file is empty` };
   return { entries };
+}
+
+/**
+ * Transpiles the Paper scripts to the `.js` files the jar carries; `undefined` after reporting
+ * why the export must stop (no transpiler, a throw, a syntax error).
+ */
+async function transpilePaperScripts(
+  check: PaperCheck,
+  transpile: PaperPluginOptions['transpileScript'],
+  problems: ExporterInput['problems'],
+): Promise<{ path: string; data: Uint8Array }[] | undefined> {
+  if (check.scriptSources.length === 0) return [];
+  if (transpile === undefined) {
+    problems.report({
+      severity: 'error',
+      code: ExportProblemCodes.transpilerMissing,
+      message: `The project has ${check.scriptSources.length} rule script(s) for the Paper server, but this host cannot transpile scripts, so no Paper plugin was built.`,
+    });
+    return undefined;
+  }
+  const out: { path: string; data: Uint8Array }[] = [];
+  let failed = false;
+  for (const [index, script] of check.scriptSources.entries()) {
+    const name = paperScriptTarget(script.path) ?? script.path;
+    let result: ScriptTranspileResult;
+    try {
+      result = await transpile(utf8.decode(outputFileBytes(script)), name);
+    } catch (error) {
+      problems.report({
+        severity: 'error',
+        code: ExportProblemCodes.scriptTranspileFailed,
+        file: script.path,
+        message: `${script.path} could not be transpiled: ${error instanceof Error ? error.message : String(error)}`,
+      });
+      failed = true;
+      continue;
+    }
+    if ('problems' in result) {
+      for (const problem of result.problems) {
+        problems.report({ ...problem, file: problem.file ?? script.path });
+      }
+      if (!result.problems.some((problem) => problem.severity === 'error')) {
+        problems.report({
+          severity: 'error',
+          code: ExportProblemCodes.scriptTranspileFailed,
+          file: script.path,
+          message: `${script.path} could not be transpiled.`,
+        });
+      }
+      failed = true;
+      continue;
+    }
+    out.push({ path: check.scripts[index] as string, data: utf8.encode(result.js) });
+  }
+  return failed ? undefined : out;
 }
 
 /**
@@ -239,15 +323,23 @@ async function loadRuntime(
  * - Anything only MSM's Fabric mod can carry ({@link checkPaperPlugin}): one
  *   `export.paper.fabric-only` error per element, nothing written.
  * - Without the runtime's bytes: `export.paper.runtime-missing`, nothing written.
- * - Warnings, and the export goes ahead: `export.paper.rules-not-run`,
- *   `export.paper.resource-pack-apart`, `export.paper.plain-argument`.
+ * - With a rule script to carry (ADR 0144 D7): without `transpileScript`,
+ *   `export.transpiler-missing`; without Rhino's bytes, `export.paper.rhino-missing`; a script
+ *   that does not transpile stops the export with its problems. Nothing written.
+ * - Warnings, and the export goes ahead: `export.paper.rule-needs-mod` (one a rule left out),
+ *   `export.paper.resource-pack-apart`, `export.paper.plain-argument`; the info
+ *   `export.paper.rules-run` counts the rules that run.
  *
  * The jar holds the runtime's entries (but its own `paper-plugin.yml`, directories and signature
- * files), the data pack under `msm_pack/` with a `pack.mcmeta` (synthesised from the target's data
- * pack format when the project has none), `msm/paper/index.json`, the games' `msm/<ns>/paper/`
- * files, `paper-plugin.yml`, `LICENSE-MSM.txt` and `msm.export.json` last.
+ * files), the data pack under `msm_pack/` with the Rules' no-mod overlay applied and a
+ * `pack.mcmeta` (synthesised from the target's data pack format when the project has none),
+ * `msm/paper/index.json` (format 2), the games' `msm/<ns>/paper/` files, the Rules' Paper
+ * scripts as `msm/<ns>/script/rules/<book path>.js` and, only with one, Rhino's entries as the
+ * staged jar has them, `paper-plugin.yml`, `LICENSE-MSM.txt` and `msm.export.json` last. The
+ * books' sidecars and Fabric's own rule scripts are never in the jar.
  *
- * @param options - Where the runtime jar comes from, and the host's mod-only ids.
+ * @param options - Where the runtime and Rhino jars come from, the script transpiler, and the
+ *   host's mod-only ids.
  */
 export function createPaperPluginExporter(options: PaperPluginOptions = {}): Exporter {
   return {
@@ -265,7 +357,11 @@ export function createPaperPluginExporter(options: PaperPluginOptions = {}): Exp
       for (const problem of check.problems) input.problems.report(problem);
       if (!check.ok || paper === undefined) return;
 
-      const runtime = await loadRuntime(options.loadPaperRuntimeJar);
+      // Scripts first: a syntax error stops the export before any jar is read.
+      const scripts = await transpilePaperScripts(check, options.transpileScript, input.problems);
+      if (scripts === undefined) return;
+
+      const runtime = await loadJar(options.loadPaperRuntimeJar, 'Paper runtime', skipRuntimeEntry);
       if ('reason' in runtime) {
         input.problems.report({
           severity: 'error',
@@ -275,8 +371,24 @@ export function createPaperPluginExporter(options: PaperPluginOptions = {}): Exp
         return;
       }
 
+      const entries: { path: string; data: Uint8Array }[] = [...runtime.entries, ...scripts];
+      if (scripts.length > 0) {
+        // ADR 0144 D7, A7: Rhino goes only into a jar that carries a script, as it was staged.
+        const rhino = await loadJar(options.loadRhinoJar, 'script engine (Rhino)', (path) =>
+          path.endsWith('/'),
+        );
+        if ('reason' in rhino) {
+          input.problems.report({
+            severity: 'error',
+            code: ExportProblemCodes.paperRhinoMissing,
+            message: `The Paper plugin cannot be built: your rules need a script engine on the server, and ${rhino.reason}. Install a copy of MCSuperMods that includes it.`,
+          });
+          return;
+        }
+        entries.push(...rhino.entries);
+      }
+
       const identity = paperPluginIdentity({ projectName: input.projectName, files: input.files });
-      const entries: { path: string; data: Uint8Array }[] = [...runtime.entries];
       const pack = check.pack.map((file) => ({
         ...file,
         path: `${PAPER_PACK_FOLDER}/${file.path}`,
@@ -298,9 +410,11 @@ export function createPaperPluginExporter(options: PaperPluginOptions = {}): Exp
           ...check.pack,
           ...check.games,
           ...check.commands.map((c) => ({ path: c.file })),
+          ...check.scripts.map((path) => ({ path })),
         ]),
         commands: check.commands,
         games: check.games.map((file) => file.path),
+        scripts: check.scripts,
       });
       entries.push(
         {

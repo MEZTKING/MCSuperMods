@@ -515,8 +515,9 @@ export function createFabricContentJarExporter(options: FabricContentJarOptions 
         return;
       }
       // Scripts first: a syntax error stops the export before any jar is read.
+      // A Paper-only script (the Rules' Paper script, ADR 0144 A2) is not the Fabric jar's.
       const transpiled = await transpileScripts(
-        input.files.filter(isScriptFile),
+        input.files.filter((file) => isScriptFile(file) && !isPaperOnlyFile(file)),
         options.transpileScript,
         input.problems,
       );

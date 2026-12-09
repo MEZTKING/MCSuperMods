@@ -32,6 +32,7 @@ import {
 } from '@msm/schemas';
 import { assetOutputFiles } from './assets';
 import { ExportProblemCodes } from './problem-codes';
+import type { NoModRulesExporter } from './rules-overlay';
 import { comparePaths } from './zip';
 
 /** Everything one export run needs. */
@@ -417,7 +418,10 @@ async function runStep(
  * 3. Keeps only files of the exporter's layers (an `export.layer-skipped` info per skipped
  *    layer), rejects unsafe paths (`export.unsafe-path`) and merges with core's
  *    `mergeOutputFiles`: an asset at a path a lowered file already uses is an
- *    `export.conflict` error.
+ *    `export.conflict` error. An exporter that takes the Rules' no-mod overlay without
+ *    packaging the `msm` layer (a `NoModRulesExporter`: the vanilla data pack) is also handed the
+ *    overlay's files, applied here by `applyNoModRules` (ADR 0144 A2), so the steps, the gate
+ *    and the exporter see the data pack as it is written; no other `msm` file reaches it.
  * 3b. Runs `request.steps` in order ({@link ExportStep}): each may add files and problems and
  *    replace only files its own kinds made; a step that does more is left out whole
  *    (`export.step-refused`), one that throws too (`export.step-failed`), both warnings. A
@@ -466,6 +470,9 @@ export async function runExport(request: ExportRequest): Promise<ExportReport> {
   problems.push(...assets.problems);
 
   const layers = new Set(exporter.layers);
+  // ADR 0144 A2: the vanilla data pack takes the Rules' no-mod overlay, which lies on `msm`.
+  // The overlay's code is loaded only for such an export, never with the app's first screen.
+  const overlay = await (exporter as Partial<NoModRulesExporter>).noModRules?.();
   const skipped = new Map<string, number>();
   const entries: MergeEntry[] = [];
   const sources: [OutputFile[], string][] = [
@@ -474,7 +481,7 @@ export async function runExport(request: ExportRequest): Promise<ExportReport> {
   ];
   for (const [list, source] of sources) {
     for (const file of list) {
-      if (!layers.has(file.layer)) {
+      if (!layers.has(file.layer) && overlay?.isNoModRulesFile(file) !== true) {
         // A game's Paper settings are left out without a word: only the Paper plugin carries
         // them (ADR 0134 D10), and the game plays without them.
         if (!isPaperOnlyFile(file)) skipped.set(file.layer, (skipped.get(file.layer) ?? 0) + 1);
@@ -503,6 +510,11 @@ export async function runExport(request: ExportRequest): Promise<ExportReport> {
   }
 
   let files = sortFiles(merged.files);
+  if (overlay !== undefined) {
+    const applied = overlay.applyNoModRules(files);
+    problems.push(...applied.problems);
+    files = sortFiles(applied.files.filter((file) => layers.has(file.layer)));
+  }
   const added = new Set<string>();
   for (const step of request.steps ?? []) {
     files = await runStep(step, files, { madeBy, added, layers, skipped, problems });

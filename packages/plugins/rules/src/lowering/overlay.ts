@@ -9,8 +9,8 @@
  * - the data pack files `datapack/<data pack path>`: the run functions (`language:
  *   'mcfunction'`), and, when a rule keeps a score of its own, the book's load function with its
  *   `minecraft:load` tag entry (`merge: 'tag'`);
- * - the Paper script `script/<book path>.ts`, TypeScript as the book's own script is, but
- *   written without a `language` for now (see `lowerOverlay`).
+ * - the Paper script `script/<book path>.ts` (`language: 'typescript'`), as the book's own
+ *   script is.
  *
  * The compiler writes them into the expanded copy of the book at {@link RULES_OVERLAY_FIELD}
  * (`compile/overlay.ts`); lowering only turns that into files, so this module holds no compiler.
@@ -104,13 +104,13 @@ export function lowerOverlay(
     files.push({ path: `${folder}/${path}.json`, contents: overlay.sidecar, layer: 'msm' });
   }
   if (overlay.script !== undefined) {
-    // No `language: 'typescript'` yet: the content jar and eject exporters gather every `msm`
-    // script by its language before they leave Paper-only files out, so a Paper script with a
-    // language would be transpiled into the Fabric jar and change its bytes (B1099's report).
+    // The content jar and the eject leave Paper-only files out before they gather scripts
+    // (B1102), so this script reaches only the Paper plugin.
     files.push({
       path: `${folder}/script/${path}.ts`,
       contents: text(overlay.script),
       layer: 'msm',
+      language: 'typescript',
     });
   }
   const { function: functionFolder, tags } = target.folders.data;

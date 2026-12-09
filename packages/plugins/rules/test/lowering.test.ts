@@ -76,7 +76,7 @@ describe('rule book lowering', () => {
         expect(files.map((f) => [f.path, f.layer, f.language, f.schema])).toEqual([
           ['msm/demo/script/rules/rules.ts', 'msm', 'typescript', undefined],
           ['msm/demo/paper/rules/rules.json', 'msm', undefined, undefined],
-          ['msm/demo/paper/rules/script/rules.ts', 'msm', undefined, undefined],
+          ['msm/demo/paper/rules/script/rules.ts', 'msm', 'typescript', undefined],
         ]);
         const [file] = files;
         if (file === undefined) return;

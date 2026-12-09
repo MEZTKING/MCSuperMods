@@ -1,14 +1,18 @@
 /**
  * The `paper-plugin` exporter (ADR 0134 D2, D4; B786), on hand-made lowered files: the target and
- * runtime refusals, the Fabric-only refusals with their names, the three warnings, the jar's
- * layout, `paper-plugin.yml`'s keys, the index against the shared fixture, determinism, and that
- * the entry stays out of `src/index.ts` (first paint).
+ * runtime refusals, the Fabric-only refusals with their names, the warnings, the jar's layout,
+ * `paper-plugin.yml`'s keys, the index against the shared fixtures, determinism, and that the
+ * entry stays out of `src/index.ts` (first paint). With Rules on Paper (ADR 0144; B1102): the
+ * no-mod overlay applied, the Paper scripts transpiled and listed (index format 2), Rhino only
+ * in a jar with a script, a command's event, and the codes `export.paper.rule-needs-mod`,
+ * `export.paper.rules-run`, `export.paper.rhino-missing` and `export.transpiler-missing`.
  */
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stableStringify, utf8 } from '@msm/core';
 import type { Json, OutputFile, Problem, Target } from '@msm/plugin-api';
+import { PAPER_COMMAND_EVENT_ACTIONS as RULES_COMMAND_EVENT_ACTIONS } from '@msm/plugin-rules';
 import { builtInTargets } from '@msm/targets';
 import { unzipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
@@ -17,6 +21,8 @@ import {
   checkPaperPlugin,
   createPaperPluginExporter,
   PAPER_BOOTSTRAPPER_CLASS,
+  PAPER_COMMAND_EVENT_ACTIONS,
+  PAPER_INDEX_FORMAT,
   PAPER_INDEX_PATH,
   PAPER_LICENCE_FILE,
   PAPER_MAIN_CLASS,
@@ -57,6 +63,32 @@ const runtimeJar = createZipBytes([
   { path: 'dev/', data: new Uint8Array() },
 ]);
 
+/**
+ * A stand-in for the staged Rhino jar (`engine-paper`'s `rhinoJar` task, ADR 0144 A7): classes
+ * and the vendored licence, no manifest and no module descriptor.
+ */
+const RHINO_ENTRIES: Record<string, string> = {
+  'META-INF/licenses/rhino-LICENSE.txt': 'Mozilla Public License Version 2.0\n',
+  'org/mozilla/javascript/Context.class': 'context class bytes',
+};
+const rhinoJar = createZipBytes([
+  ...Object.entries(RHINO_ENTRIES).map(([path, text]) => ({ path, data: utf8.encode(text) })),
+  { path: 'org/', data: new Uint8Array() },
+]);
+
+/** A stand-in transpiler: the source behind a line naming the script. */
+const transpileScript: NonNullable<PaperPluginOptions['transpileScript']> = async (
+  source,
+  name,
+) => ({ js: `// ${name}\n${source}` });
+
+/** The host's three inputs, all there. */
+const HOST: PaperPluginOptions = {
+  loadPaperRuntimeJar: async () => runtimeJar,
+  loadRhinoJar: async () => rhinoJar,
+  transpileScript,
+};
+
 const json = (
   path: string,
   contents: Json,
@@ -73,7 +105,41 @@ const text = (path: string, body: string, language?: string): OutputFile => ({
   ...(language === undefined ? {} : { language }),
 });
 
-/** A small game: its functions, a tag, its Paper settings, one command and the Rules bridge. */
+/** The sidecar of a rule book (ADR 0144 A3), as `@msm/plugin-rules` writes it. */
+const sidecar = (
+  book: string,
+  rules: Json[],
+  hooks: Json[] = [],
+  namespace = 'msm_sample',
+): OutputFile =>
+  json(`msm/${namespace}/paper/rules/${book}.json`, { format: 1, hooks, rules }, 'msm');
+
+const script = (path: string, body: string): OutputFile => ({
+  path,
+  contents: utf8.encode(body),
+  layer: 'msm',
+  language: 'typescript',
+});
+
+const SIGNAL_COMMAND = json(
+  'msm/msm_sample/command/msm_signal.json',
+  {
+    arguments: [{ name: 'signal', type: 'word' }],
+    format: 1,
+    name: 'msm_signal_msm_sample',
+    permission: 2,
+  },
+  'msm',
+);
+
+const DATAPACK_NEEDS = "This rule needs MSM's Fabric mod or a Paper server.";
+
+/**
+ * A small game: its functions, a tag, its Paper settings, a command that runs a function, the
+ * Rules bridge with one hook that stays on its signal, and the rule book `hello`: its sidecar,
+ * its script for Fabric, its Paper script, and the command whose event runs the book's handler.
+ * Its index is the shared fixture.
+ */
 function gameFiles(): OutputFile[] {
   return [
     text('data/msm_sample/function/arena/start.mcfunction', 'say start\n', 'mcfunction'),
@@ -100,30 +166,117 @@ function gameFiles(): OutputFile[] {
       },
       'msm',
     ),
+    SIGNAL_COMMAND,
     json(
-      'msm/msm_sample/command/msm_signal.json',
+      'msm/msm_sample/command/talk/hello.json',
       {
-        arguments: [{ name: 'signal', type: 'word' }],
+        event: 'msm_sample:hello_rules_command_used',
+        events: {
+          'msm_sample:hello_rules_command_used': {
+            actions: [{ handler: 'msm_sample:rules/rules/hello/command_used', type: 'run_script' }],
+          },
+        },
         format: 1,
-        name: 'msm_signal_msm_sample',
-        permission: 2,
+        name: 'hello',
       },
       'msm',
     ),
-    {
-      path: 'msm/msm_sample/script/rules/arena_rules.ts',
-      contents: utf8.encode('// rules\n'),
-      layer: 'msm',
-      language: 'typescript',
-    },
+    script('msm/msm_sample/script/rules/hello.ts', '// the rules, for Fabric\n'),
+    script('msm/msm_sample/paper/rules/script/hello.ts', '// the rules, for Paper\n'),
+    sidecar('hello', [
+      {
+        datapack: 'left_out',
+        fabric: 'script',
+        key: 'greet',
+        needs: DATAPACK_NEEDS,
+        paper: 'script',
+        sentence: 'When a player uses the command hello: show the message Hello.',
+      },
+      {
+        datapack: 'left_out',
+        fabric: 'script',
+        key: 'enter',
+        needs: DATAPACK_NEEDS,
+        paper: 'script',
+        sentence: 'When a player enters the arena: heal the player.',
+      },
+    ]),
+  ];
+}
+
+/**
+ * The arena with its three rules made only of commands (ADR 0144 A2): two on entering, one on
+ * leaving, each hook with its signal function, its tag and the overlay's run functions.
+ */
+function functionFiles(): OutputFile[] {
+  const run = (name: string): string => `msm_sample:msm_rules/run/arena_rules/area/arena/${name}`;
+  const signal = (hook: string): string => `msm_sample:msm_rules/signal/area/arena/${hook}`;
+  const overlay = (path: string, body: string): OutputFile => ({
+    path: `msm/msm_sample/paper/rules/datapack/${path}`,
+    contents: utf8.encode(body),
+    layer: 'msm',
+    language: 'mcfunction',
+  });
+  return [
+    text('data/msm_sample/function/arena/start.mcfunction', 'say start\n', 'mcfunction'),
+    text(
+      'data/msm_sample/function/msm_rules/signal/area/arena/entered.mcfunction',
+      'msm_signal_msm_sample enter+msm_sample+arena\n',
+      'mcfunction',
+    ),
+    text(
+      'data/msm_sample/function/msm_rules/signal/area/arena/left.mcfunction',
+      'msm_signal_msm_sample leave+msm_sample+arena\n',
+      'mcfunction',
+    ),
+    json('data/msm_sample/tags/function/msm_games/area/arena/entered.json', {
+      values: ['msm_sample:arena/start', { id: signal('entered'), required: false }],
+    }),
+    json('data/msm_sample/tags/function/msm_games/area/arena/left.json', {
+      values: [{ id: signal('left'), required: false }],
+    }),
+    SIGNAL_COMMAND,
+    script('msm/msm_sample/script/rules/arena_rules.ts', '// the rules, for Fabric\n'),
+    overlay(
+      'data/msm_sample/function/msm_rules/run/arena_rules/area/arena/entered/join_red.mcfunction',
+      'team join red @s\n',
+    ),
+    overlay(
+      'data/msm_sample/function/msm_rules/run/arena_rules/area/arena/entered/welcome.mcfunction',
+      'say welcome\n',
+    ),
+    overlay(
+      'data/msm_sample/function/msm_rules/run/arena_rules/area/arena/left/bye.mcfunction',
+      'say bye\n',
+    ),
+    sidecar(
+      'arena_rules',
+      ['join_red', 'welcome', 'bye'].map((key) => ({
+        datapack: 'function',
+        fabric: 'script',
+        key,
+        paper: 'function',
+        sentence: `When a player enters or leaves the arena: ${key.replace('_', ' ')}.`,
+      })),
+      [
+        {
+          functions: [run('entered/join_red'), run('entered/welcome')],
+          signal: signal('entered'),
+          tag: 'msm_sample:msm_games/area/arena/entered',
+        },
+        {
+          functions: [run('left/bye')],
+          signal: signal('left'),
+          tag: 'msm_sample:msm_games/area/arena/left',
+        },
+      ],
+    ),
   ];
 }
 
 async function run(
   files: OutputFile[],
-  options: Parameters<typeof createPaperPluginExporter>[0] = {
-    loadPaperRuntimeJar: async () => runtimeJar,
-  },
+  options: Parameters<typeof createPaperPluginExporter>[0] = HOST,
   target: Target = paperTarget,
   projectName = 'MSM Sample',
 ): Promise<{ problems: Problem[]; jar: Uint8Array; written: string[] }> {
@@ -173,19 +326,29 @@ describe('the paper-plugin exporter (B786)', () => {
     expect(noPaperTargets.some((bundle) => bundle.target.mcVersion.startsWith('26.4'))).toBe(true); // msm-allow-version
   });
 
-  const RUNTIME_CASES: [string, PaperPluginOptions][] = [
-    ['no loader', {}],
-    ['a loader with nothing', { loadPaperRuntimeJar: async () => undefined }],
+  /** Loaders that give no jar, for the runtime and for Rhino. */
+  const MISSING_JARS: [string, (() => Promise<Uint8Array | undefined>) | undefined][] = [
+    ['no loader', undefined],
+    ['a loader with nothing', async () => undefined],
     [
       'a loader that throws',
-      {
-        loadPaperRuntimeJar: async (): Promise<Uint8Array | undefined> => {
-          throw new Error('gone');
-        },
+      async (): Promise<Uint8Array | undefined> => {
+        throw new Error('gone');
       },
     ],
-    ['bytes that are not a jar', { loadPaperRuntimeJar: async () => utf8.encode('not a zip') }],
+    ['bytes that are not a jar', async () => utf8.encode('not a zip')],
   ];
+  const without = (key: 'loadPaperRuntimeJar' | 'loadRhinoJar' | 'transpileScript') => {
+    const { [key]: _, ...rest } = HOST;
+    return rest;
+  };
+  const RUNTIME_CASES: [string, PaperPluginOptions][] = MISSING_JARS.map(([name, load]) => [
+    name,
+    {
+      ...without('loadPaperRuntimeJar'),
+      ...(load === undefined ? {} : { loadPaperRuntimeJar: load }),
+    },
+  ]);
   it.each(RUNTIME_CASES)(
     'refuses with export.paper.runtime-missing for %s and writes nothing',
     async (_, options) => {
@@ -213,7 +376,7 @@ describe('the paper-plugin exporter (B786)', () => {
       }),
     ];
     const result = await run(files, {
-      loadPaperRuntimeJar: async () => runtimeJar,
+      ...HOST,
       modOnly: modOnlyIdsOf(
         { block: ['msm_sample:lucky_block'], item: ['msm_sample:lucky_block'] },
         ['start_arena'],
@@ -277,7 +440,7 @@ describe('the paper-plugin exporter (B786)', () => {
     ]);
   });
 
-  it('warns about Rules once, resource pack files with their count and each command with plain arguments', async () => {
+  it('warns about resource pack files with their count and each command with plain arguments', async () => {
     const files = [
       ...gameFiles(),
       json('assets/msm_sample/lang/en_us.json', { a: 'b' }, 'resourcepack'),
@@ -286,14 +449,10 @@ describe('the paper-plugin exporter (B786)', () => {
     ];
     const result = await run(files);
     expect(above(result.problems).map((problem) => [problem.severity, problem.code])).toEqual([
-      ['warning', ExportProblemCodes.paperRulesNotRun],
       ['warning', ExportProblemCodes.paperResourcePackApart],
       ['warning', ExportProblemCodes.paperPlainArgument],
     ]);
-    const [rules, resources, plain] = result.problems;
-    expect(rules?.message).toBe(
-      'Rules do not run on a Paper server yet. The game itself plays from its data pack, and the plugin passes the Rules’ signals on, but nothing acts on them until a later version of MCSuperMods.',
-    );
+    const [resources, plain] = above(result.problems);
     expect(resources?.message).toContain('so 2 were left out');
     expect(resources?.message).toContain("set it as the server's resource pack");
     expect(plain?.message).toContain('/start_arena');
@@ -336,15 +495,18 @@ describe('the paper-plugin exporter (B786)', () => {
     expect(Object.keys(entries)).toEqual([
       'LICENSE-MSM.txt',
       'META-INF/MANIFEST.MF',
+      'META-INF/licenses/rhino-LICENSE.txt',
       'dev/mcsupermods/paper/MsmPaperBootstrap.class',
       'dev/mcsupermods/paper/MsmPaperPlugin.class',
       'msm.export.json',
       'msm/msm_sample/paper/arena/game.json',
+      'msm/msm_sample/script/rules/hello.js',
       'msm/paper/index.json',
       'msm_pack/data/minecraft/tags/function/load.json',
       'msm_pack/data/msm_sample/function/arena/start.mcfunction',
       'msm_pack/data/msm_sample/function/msm_rules/signal/area/arena/enter.mcfunction',
       'msm_pack/pack.mcmeta',
+      'org/mozilla/javascript/Context.class',
       'paper-plugin.yml',
     ]);
     // No directory entries, no signatures, the runtime's own plugin file replaced.
@@ -356,7 +518,7 @@ describe('the paper-plugin exporter (B786)', () => {
     const manifest = JSON.parse(utf8.decode(entries['msm.export.json'] as Uint8Array));
     expect(manifest).toMatchObject({
       exporter: 'paper-plugin',
-      fileCount: 11,
+      fileCount: 14,
       target: paperTarget.id,
     });
   });
@@ -448,6 +610,7 @@ describe('the paper-plugin exporter (B786)', () => {
           namespaces: ['msm_sample'],
           commands,
           games: ['msm/msm_sample/paper/arena/game.json'],
+          scripts: ['msm/msm_sample/script/rules/hello.js'],
         }),
       ),
     ).toBe(fixture);
@@ -485,6 +648,7 @@ describe('the paper-plugin exporter (B786)', () => {
             namespaces: runtimeFixture.namespaces,
             commands,
             games: runtimeFixture.games,
+            scripts: runtimeFixture.scripts,
           }),
         ),
       ),
@@ -504,7 +668,7 @@ describe('the paper-plugin exporter (B786)', () => {
     ];
     const sink = createMemorySink();
     const problems: Problem[] = [];
-    await createPaperPluginExporter({ loadPaperRuntimeJar: async () => runtimeJar }).run({
+    await createPaperPluginExporter(HOST).run({
       projectName: 'MSM Sample',
       target: paperTarget,
       files,
@@ -520,6 +684,438 @@ describe('the paper-plugin exporter (B786)', () => {
       'msm/msm_sample/paper/arena/game.json',
       'msm/msm_sample/paper/duel/game.json',
     ]);
+  });
+
+  describe('Rules on Paper (ADR 0144, B1102)', () => {
+    const paths = (jar: Uint8Array): string[] => Object.keys(unzipSync(jar));
+    const indexOf = (jar: Uint8Array) =>
+      JSON.parse(utf8.decode(unzipSync(jar)[PAPER_INDEX_PATH] as Uint8Array)) as {
+        commands: { label: string; runs: Record<string, Json> }[];
+        format: number;
+        scripts?: string[];
+      };
+
+    it('writes index format 2, and no scripts key in a jar without a script', async () => {
+      expect(PAPER_INDEX_FORMAT).toBe(2);
+      const result = await run([
+        text('data/msm_sample/function/arena/start.mcfunction', 'say start\n', 'mcfunction'),
+      ]);
+      const index = indexOf(result.jar);
+      expect(index.format).toBe(2);
+      expect('scripts' in index).toBe(false);
+    });
+
+    it('carries the Paper script transpiled, at the path the runtime reads, and never Fabric’s', async () => {
+      const result = await run(gameFiles());
+      const entries = unzipSync(result.jar);
+      expect(utf8.decode(entries['msm/msm_sample/script/rules/hello.js'] as Uint8Array)).toBe(
+        '// msm/msm_sample/script/rules/hello.ts\n// the rules, for Paper\n',
+      );
+      expect(indexOf(result.jar).scripts).toEqual(['msm/msm_sample/script/rules/hello.js']);
+      // No TypeScript, no sidecar and nothing of the overlay's folder is in the jar.
+      const all = Object.keys(entries);
+      expect(all.filter((path) => path.endsWith('.ts'))).toEqual([]);
+      expect(all.filter((path) => path.includes('/paper/rules/'))).toEqual([]);
+    });
+
+    it('puts Rhino only into a jar that carries a script, as it was staged', async () => {
+      const withScript = unzipSync((await run(gameFiles())).jar);
+      for (const [path, body] of Object.entries(RHINO_ENTRIES)) {
+        expect(utf8.decode(withScript[path] as Uint8Array), path).toBe(body);
+      }
+      let asked = 0;
+      const none = await run(functionFiles(), {
+        ...HOST,
+        loadRhinoJar: async () => {
+          asked++;
+          return rhinoJar;
+        },
+      });
+      expect(asked).toBe(0);
+      expect(paths(none.jar).filter((path) => path.startsWith('org/'))).toEqual([]);
+      expect(paths(none.jar)).not.toContain('META-INF/licenses/rhino-LICENSE.txt');
+      // Without a script the host needs neither a transpiler nor Rhino.
+      const bare = await run(functionFiles(), { loadPaperRuntimeJar: async () => runtimeJar });
+      expect(above(bare.problems)).toEqual([]);
+      expect(Buffer.from(bare.jar).equals(Buffer.from(none.jar))).toBe(true);
+    });
+
+    it.each(MISSING_JARS)(
+      'refuses a jar with a script with export.paper.rhino-missing for %s and writes nothing',
+      async (_, load) => {
+        const result = await run(gameFiles(), {
+          ...without('loadRhinoJar'),
+          ...(load === undefined ? {} : { loadRhinoJar: load }),
+        });
+        const errors = result.problems.filter((problem) => problem.severity === 'error');
+        expect(codes(errors)).toEqual([ExportProblemCodes.paperRhinoMissing]);
+        expect(ExportProblemCodes.paperRhinoMissing).toBe('export.paper.rhino-missing');
+        expect(errors[0]?.message).toContain('script engine');
+        expect(result.written).toEqual([]);
+      },
+    );
+
+    it('refuses a jar with a script with export.transpiler-missing without a transpiler', async () => {
+      const result = await run(gameFiles(), without('transpileScript'));
+      const errors = result.problems.filter((problem) => problem.severity === 'error');
+      expect(codes(errors)).toEqual([ExportProblemCodes.transpilerMissing]);
+      expect(result.written).toEqual([]);
+    });
+
+    it('stops on a script that does not transpile, with its problems, and writes nothing', async () => {
+      const syntax: Problem = { severity: 'error', code: 'ts.1005', message: 'Line 1: ; expected' };
+      const failing = await run(gameFiles(), {
+        ...HOST,
+        transpileScript: async () => ({ problems: [syntax] }),
+      });
+      expect(failing.problems.filter((problem) => problem.severity === 'error')).toEqual([
+        { ...syntax, file: 'msm/msm_sample/paper/rules/script/hello.ts' },
+      ]);
+      expect(failing.written).toEqual([]);
+      const throwing = await run(gameFiles(), {
+        ...HOST,
+        transpileScript: async () => {
+          throw new Error('no worker');
+        },
+      });
+      expect(codes(throwing.problems.filter((problem) => problem.severity === 'error'))).toEqual([
+        ExportProblemCodes.scriptTranspileFailed,
+      ]);
+      expect(throwing.written).toEqual([]);
+    });
+
+    it('applies the overlay: run functions in, their tags rewritten, the signal functions and the signal command out', async () => {
+      const result = await run(functionFiles(), { loadPaperRuntimeJar: async () => runtimeJar });
+      expect(above(result.problems)).toEqual([]);
+      const entries = unzipSync(result.jar);
+      const pack = Object.keys(entries).filter((path) => path.startsWith('msm_pack/'));
+      expect(pack).toEqual([
+        'msm_pack/data/msm_sample/function/arena/start.mcfunction',
+        'msm_pack/data/msm_sample/function/msm_rules/run/arena_rules/area/arena/entered/join_red.mcfunction',
+        'msm_pack/data/msm_sample/function/msm_rules/run/arena_rules/area/arena/entered/welcome.mcfunction',
+        'msm_pack/data/msm_sample/function/msm_rules/run/arena_rules/area/arena/left/bye.mcfunction',
+        'msm_pack/data/msm_sample/tags/function/msm_games/area/arena/entered.json',
+        'msm_pack/data/msm_sample/tags/function/msm_games/area/arena/left.json',
+        'msm_pack/pack.mcmeta',
+      ]);
+      const tag = JSON.parse(
+        utf8.decode(
+          entries[
+            'msm_pack/data/msm_sample/tags/function/msm_games/area/arena/entered.json'
+          ] as Uint8Array,
+        ),
+      );
+      expect(tag).toEqual({
+        values: [
+          'msm_sample:arena/start',
+          {
+            id: 'msm_sample:msm_rules/run/arena_rules/area/arena/entered/join_red',
+            required: false,
+          },
+          {
+            id: 'msm_sample:msm_rules/run/arena_rules/area/arena/entered/welcome',
+            required: false,
+          },
+        ],
+      });
+      // No function sends a signal any more, so the signal command is not registered.
+      expect(indexOf(result.jar).commands).toEqual([]);
+      expect(Object.keys(entries).filter((path) => path.startsWith('msm/'))).toEqual([
+        'msm/paper/index.json',
+      ]);
+    });
+
+    it('keeps the signal command while a carried function still sends a signal', () => {
+      const check = checkPaperPlugin({ files: gameFiles(), target: paperTarget });
+      expect(check.commands.map((command) => command.label)).toContain('msm_signal_msm_sample');
+      const gone = checkPaperPlugin({ files: functionFiles(), target: paperTarget });
+      expect(gone.commands).toEqual([]);
+      expect(gone.ruleScripts).toEqual(['msm/msm_sample/script/rules/arena_rules.ts']);
+      expect(gone.scripts).toEqual([]);
+    });
+
+    it('counts the rules that run with export.paper.rules-run, in the check and the export', async () => {
+      const result = await run([
+        ...gameFiles(),
+        ...functionFiles().filter((file) => !gameFiles().some((one) => one.path === file.path)),
+      ]);
+      const info = result.problems.filter(
+        (problem) => problem.code === ExportProblemCodes.paperRulesRun,
+      );
+      expect(ExportProblemCodes.paperRulesRun).toBe('export.paper.rules-run');
+      expect(info).toEqual([
+        {
+          severity: 'info',
+          code: 'export.paper.rules-run',
+          message: '5 rules run on your server: 3 as data pack functions, 2 by the plugin.',
+        },
+      ]);
+      const one = checkPaperPlugin({
+        files: [
+          sidecar('one', [
+            { datapack: 'function', fabric: 'script', key: 'a', paper: 'function', sentence: 'A.' },
+          ]),
+        ],
+        target: paperTarget,
+      });
+      expect(one.problems.map((problem) => problem.message)).toEqual([
+        '1 rule runs on your server: 1 as a data pack function, 0 by the plugin.',
+      ]);
+      // A project without rules says nothing about them.
+      const none = checkPaperPlugin({
+        files: [json('data/ns/tags/function/x.json', { values: [] })],
+        target: paperTarget,
+      });
+      expect(none.problems).toEqual([]);
+      expect(none.rules).toEqual([]);
+    });
+
+    it('leaves out a rule that needs the mod with a warning naming it, and the export goes ahead', async () => {
+      const files = [
+        ...gameFiles().filter((file) => !file.path.endsWith('/paper/rules/hello.json')),
+        sidecar('hello', [
+          {
+            datapack: 'left_out',
+            fabric: 'script',
+            key: 'greet',
+            needs: DATAPACK_NEEDS,
+            paper: 'script',
+            sentence: 'When a player uses the command hello: show the message Hello.',
+          },
+          {
+            datapack: 'left_out',
+            fabric: 'script',
+            key: 'glow',
+            needs: "Playing an animation needs MSM's Fabric mod.",
+            paper: 'left_out',
+            sentence: 'When a player uses any mob: play an animation.',
+          },
+          {
+            datapack: 'left_out',
+            fabric: 'event',
+            key: 'boom',
+            paper: 'event',
+            sentence: 'When a player uses the command boom: explode.',
+          },
+        ]),
+        sidecar(
+          'second',
+          [
+            {
+              datapack: 'left_out',
+              fabric: 'script',
+              key: 'stat',
+              needs: "A rule about your own statistics needs MSM's Fabric mod.",
+              paper: 'left_out',
+              sentence: 'When a player joins: add 1 to the statistic Visits.',
+            },
+          ],
+          [],
+          'aaa_other',
+        ),
+      ];
+      const elementOf = (path: string) =>
+        path.endsWith('/paper/rules/hello.json') ? ('msm_sample:hello' as const) : undefined;
+      const check = checkPaperPlugin({ files, target: paperTarget, elementOf });
+      expect(check.ok).toBe(true);
+      // Book order is the sidecars' path order, then rule order.
+      expect(check.rules).toEqual([
+        {
+          key: 'stat',
+          needs: "A rule about your own statistics needs MSM's Fabric mod.",
+          route: 'left_out',
+          sentence: 'When a player joins: add 1 to the statistic Visits.',
+        },
+        {
+          key: 'greet',
+          route: 'script',
+          sentence: 'When a player uses the command hello: show the message Hello.',
+        },
+        {
+          key: 'glow',
+          needs: "Playing an animation needs MSM's Fabric mod.",
+          route: 'left_out',
+          sentence: 'When a player uses any mob: play an animation.',
+        },
+        { key: 'boom', route: 'event', sentence: 'When a player uses the command boom: explode.' },
+      ]);
+      const warnings = check.problems.filter(
+        (problem) => problem.code === ExportProblemCodes.paperRuleNeedsMod,
+      );
+      expect(ExportProblemCodes.paperRuleNeedsMod).toBe('export.paper.rule-needs-mod');
+      expect(warnings).toEqual([
+        {
+          severity: 'warning',
+          code: 'export.paper.rule-needs-mod',
+          file: 'msm/aaa_other/paper/rules/second.json',
+          message:
+            "When a player joins: add 1 to the statistic Visits. A rule about your own statistics needs MSM's Fabric mod. It is left out on your server.",
+        },
+        {
+          severity: 'warning',
+          code: 'export.paper.rule-needs-mod',
+          file: 'msm/msm_sample/paper/rules/hello.json',
+          elementId: 'msm_sample:hello',
+          message:
+            "When a player uses any mob: play an animation. Playing an animation needs MSM's Fabric mod. It is left out on your server.",
+        },
+      ]);
+      expect(
+        check.problems.find((problem) => problem.code === ExportProblemCodes.paperRulesRun)
+          ?.message,
+      ).toBe('2 rules run on your server: 0 as data pack functions, 2 by the plugin.');
+      const result = await run(files);
+      expect(result.problems.filter((problem) => problem.severity === 'error')).toEqual([]);
+      expect(result.written.at(-1)).toBe('msm.export.json');
+    });
+
+    it('carries a command whose event holds only the actions the Paper runtime runs', async () => {
+      const result = await run(gameFiles());
+      const hello = indexOf(result.jar).commands.find((command) => command.label === 'hello');
+      expect(hello?.runs).toEqual({
+        event: {
+          actions: [{ handler: 'msm_sample:rules/rules/hello/command_used', type: 'run_script' }],
+          id: 'msm_sample:hello_rules_command_used',
+        },
+      });
+      const plain = checkPaperPlugin({
+        files: [
+          json(
+            'msm/ns/command/boom.json',
+            {
+              event: 'go',
+              events: {
+                go: {
+                  actions: [
+                    { power: 2, type: 'explode' },
+                    { amount: 4, target: 'other', type: 'heal' },
+                  ],
+                },
+              },
+              format: 1,
+              name: 'boom',
+              permission: 2,
+            },
+            'msm',
+          ),
+        ],
+        target: paperTarget,
+      });
+      expect(plain.problems).toEqual([]);
+      // The actions are the definition's own; an id without a namespace is minecraft's, as the
+      // Fabric runtime reads it.
+      expect(plain.commands.map((command) => command.runs)).toEqual([
+        {
+          event: {
+            id: 'minecraft:go',
+            actions: [
+              { power: 2, type: 'explode' },
+              { amount: 4, target: 'other', type: 'heal' },
+            ],
+          },
+        },
+      ]);
+    });
+
+    it('refuses by name a command whose event holds another action, or that also runs a function', () => {
+      const command = (name: string, more: Record<string, Json>): OutputFile =>
+        json(`msm/ns/command/${name}.json`, { format: 1, name, ...more }, 'msm');
+      const check = checkPaperPlugin({
+        files: [
+          command('dance', {
+            event: 'ns:dance',
+            events: {
+              'ns:dance': {
+                actions: [
+                  { amount: 1, type: 'heal' },
+                  { animation: 'a', controller: 'c', type: 'play_animation' },
+                ],
+              },
+            },
+          }),
+          command('chain', {
+            event: 'ns:chain',
+            events: { 'ns:chain': { actions: [{ event: 'ns:other', type: 'trigger_event' }] } },
+          }),
+          command('both', {
+            event: 'ns:both',
+            events: { 'ns:both': { actions: [{ amount: 1, type: 'heal' }] } },
+            function: 'ns:both',
+          }),
+          command('lost', { event: 'ns:lost', events: {} }),
+        ],
+        target: paperTarget,
+      });
+      expect(check.ok).toBe(false);
+      expect(check.commands).toEqual([]);
+      expect(codes(check.problems)).toEqual(Array(4).fill(ExportProblemCodes.paperFabricOnly));
+      expect(check.problems.map((problem) => problem.message)).toEqual([
+        expect.stringContaining('/both (ns:both) fires an event as well as running a function'),
+        expect.stringContaining('/chain (ns:chain) fires an event with the action "trigger event"'),
+        expect.stringContaining(
+          '/dance (ns:dance) fires an event with the action "play animation"',
+        ),
+        expect.stringContaining('/lost (ns:lost) fires an event, which only MSM'),
+      ]);
+    });
+
+    it('holds the same list of command event actions as the Rules catalogue (ADR 0144 D5)', () => {
+      expect([...PAPER_COMMAND_EVENT_ACTIONS]).toEqual([...RULES_COMMAND_EVENT_ACTIONS]);
+      expect(PAPER_COMMAND_EVENT_ACTIONS).toHaveLength(12);
+    });
+
+    it('still refuses a hand-written script by name', () => {
+      const check = checkPaperPlugin({
+        files: [...gameFiles(), script('msm/msm_sample/script/hello.ts', '// mine\n')],
+        target: paperTarget,
+      });
+      expect(codes(check.problems.filter((problem) => problem.severity === 'error'))).toEqual([
+        ExportProblemCodes.paperFabricOnly,
+      ]);
+      expect(check.problems[0]?.message).toContain('The script msm_sample:hello');
+    });
+
+    it('says the retired sentence only for a rule script that no sidecar speaks for', () => {
+      const legacy = checkPaperPlugin({
+        files: [SIGNAL_COMMAND, script('msm/msm_sample/script/rules/old.ts', '// rules\n')],
+        target: paperTarget,
+      });
+      expect(above(legacy.problems).map((problem) => [problem.code, problem.file])).toEqual([
+        ['export.paper.rules-not-run', 'msm/msm_sample/script/rules/old.ts'],
+      ]);
+      expect(legacy.ok).toBe(true);
+      for (const files of [gameFiles(), functionFiles()]) {
+        const check = checkPaperPlugin({ files, target: paperTarget });
+        expect(codes(check.problems)).not.toContain('export.paper.rules-not-run');
+      }
+    });
+
+    it('refuses with export.conflict an overlay file at a path the data pack already has', async () => {
+      const result = await run([
+        ...functionFiles(),
+        text(
+          'data/msm_sample/function/msm_rules/run/arena_rules/area/arena/left/bye.mcfunction',
+          'say mine\n',
+          'mcfunction',
+        ),
+      ]);
+      expect(codes(result.problems.filter((problem) => problem.severity === 'error'))).toEqual([
+        ExportProblemCodes.conflict,
+      ]);
+      expect(result.written).toEqual([]);
+    });
+
+    it('gives the same bytes for the same input, scripts and Rhino included', async () => {
+      const files = [
+        ...gameFiles(),
+        ...functionFiles().filter((file) => !gameFiles().some((one) => one.path === file.path)),
+      ];
+      const first = await run(files);
+      const second = await run([...files].reverse());
+      expect(first.problems.filter((problem) => problem.severity === 'error')).toEqual([]);
+      expect(first.written.length).toBeGreaterThan(0);
+      expect(Buffer.from(second.jar).equals(Buffer.from(first.jar))).toBe(true);
+    });
   });
 
   it('is its own package entry, never reached from src/index.ts (first paint)', () => {

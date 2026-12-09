@@ -13,6 +13,7 @@ import type { Exporter, JsonObject, OutputFile, OutputLayer, Target } from '@msm
 import { outputFileBytes } from '../contents';
 import { EXPORT_MANIFEST_FILE, exportManifest } from '../manifest';
 import { ExportProblemCodes } from '../problem-codes';
+import type { NoModRulesExporter } from '../rules-overlay';
 import { comparePaths } from '../zip';
 
 /** The pack metadata file at the root of a pack. */
@@ -114,17 +115,33 @@ const PACKS: Record<VanillaPackKind, { id: string; displayName: string; layer: O
  * writes `msm.export.json` last. A file at the manifest's path is reported as
  * `export.reserved-path` and not written.
  *
+ * The data pack exporter applies the Rules' no-mod overlay (ADR 0144 A2, D9,
+ * `applyNoModRules`): rules made only of commands play from the data pack, the combined
+ * export and a Map. It is a {@link NoModRulesExporter}, so `runExport` hands it the overlay
+ * already applied (before the validation gate and before a wrapper such as
+ * `vanillaSafeExporter` reads the files); run directly over lowered files, it applies the
+ * overlay itself.
+ *
  * @param pack - `resource` (id `vanilla-packs`) or `data` (id `vanilla-packs-data`).
  */
 export function createVanillaPacksExporter(pack: VanillaPackKind): Exporter {
   const { id, displayName, layer } = PACKS[pack];
-  return {
+  // Loaded when an export asks, not with the module: the app holds this exporter from its first
+  // screen, and the overlay's code is not part of that.
+  const noModRules: NoModRulesExporter['noModRules'] = () => import('../rules-overlay');
+  const exporter: Exporter = {
     id,
     displayName,
     layers: [layer],
     async run(input) {
+      let given = input.files;
+      if (pack === 'data') {
+        const applied = (await noModRules()).applyNoModRules(given);
+        for (const problem of applied.problems) input.problems.report(problem);
+        given = applied.files;
+      }
       const files: OutputFile[] = [];
-      for (const file of input.files) {
+      for (const file of given) {
         if (file.layer !== layer) continue;
         if (file.path === EXPORT_MANIFEST_FILE) {
           input.problems.report({
@@ -161,6 +178,9 @@ export function createVanillaPacksExporter(pack: VanillaPackKind): Exporter {
       );
     },
   };
+  if (pack !== 'data') return exporter;
+  const data: NoModRulesExporter = { ...exporter, noModRules };
+  return data;
 }
 
 /** The resource pack exporter (id `vanilla-packs`, layer `resourcepack`). */

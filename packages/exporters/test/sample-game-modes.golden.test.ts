@@ -863,6 +863,44 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       expect(paths).not.toContain(
         `data/${NAMESPACE}/${target.folders.data.recipe}/lucky_block_from_gold.json`,
       );
+      // The arena rules are made of commands, so the pack plays them without the mod (ADR 0144
+      // A2, B1102): their run functions stand in the tags of their hooks, the signal functions
+      // they replaced are gone, and no function of the pack is left out for the bridge.
+      const runs = [
+        'area/arena/arena/entered/join_red',
+        'one_block/one_block/magic_block/broken/2/phase_two',
+        'timer/arena/round/ended/round_point',
+      ];
+      expect(paths.filter((path) => path.includes('/msm_rules/')).sort()).toEqual(
+        runs.map((path) => `data/${NAMESPACE}/${fn}/msm_rules/run/arena_rules/${path}.mcfunction`),
+      );
+      const tags = `data/${NAMESPACE}/${target.folders.data.tags}/${fn}/msm_games`;
+      const hooks = [
+        'area/arena/arena/entered',
+        'one_block/one_block/magic_block/broken',
+        'timer/arena/round/ended',
+      ];
+      hooks.forEach((hook, index) => {
+        const tag = files.get(`${tags}/${hook}.json`);
+        expect(tag, hook).toBeDefined();
+        expect(JSON.parse(utf8.decode(tag as Uint8Array)), hook).toEqual({
+          values: [{ id: ns(`msm_rules/run/arena_rules/${runs[index]}`), required: false }],
+        });
+      });
+      for (const [path, bytes] of files) {
+        if (!path.endsWith('.mcfunction')) continue;
+        expect(utf8.decode(bytes), path).not.toContain(`msm_signal_${NAMESPACE}`);
+      }
+      expect(
+        report.problems
+          .filter((problem) => safety.has(problem.code))
+          .map((problem) => [problem.code, problem.file]),
+      ).toEqual([
+        [
+          MOD_ONLY_REFERENCE,
+          `data/${NAMESPACE}/${target.folders.data.recipe}/lucky_block_from_gold.json`,
+        ],
+      ]);
     });
 
     it('leaves the rules out of the vanilla resource pack', async () => {
@@ -948,9 +986,32 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         await writeFile(join(out, `${NAMESPACE}.zip`), zip.finish());
         const flagged = (code: string) =>
           report.problems.filter((problem) => problem.code === code).map((p) => p.file ?? '');
-        // The bridge's functions call the mod jar's command: the game drops them at load and
-        // the hook tags keep loading through their optional entries (ADR 0115 D5).
-        const bridge = bridgeOf(await expandSample(target)).function;
+        // The rules' functions: a signal function a rule still needs calls the mod jar's
+        // command, so the game drops it at load and its hook tag keeps loading through its
+        // optional entry (ADR 0115 D5). The run functions of the rules made of commands are
+        // not excused: the vanilla server must load them (ADR 0144 A2, B1102). Here every hook
+        // has only such rules, so no signal function is left and nothing is excused.
+        const generated = bridgeOf(await expandSample(target));
+        const bridge = generated.function;
+        const functionFile = (id: string): string => {
+          const colon = id.indexOf(':');
+          return `data/${id.slice(0, colon)}/${target.folders.data.function}/${id.slice(colon + 1)}.mcfunction`;
+        };
+        const signals = bridge.filter((id) => {
+          const bytes = files.get(functionFile(id));
+          if (bytes === undefined) return false;
+          const body = utf8.decode(bytes);
+          return generated.command.some((literal) => body.includes(literal));
+        });
+        const skippedFunctions = [
+          ...new Set([
+            ...flagged(MOD_ONLY_FUNCTION)
+              .map((file) => /^data\/([^/]+)\/[^/]+\/(.+)\.mcfunction$/.exec(file))
+              .map((match) => (match === null ? '' : `${match[1]}:${match[2]}`)),
+            ...signals,
+          ]),
+        ].sort();
+        expect(skippedFunctions).toEqual([]);
         const packs = {
           minecraft: target.mcVersion,
           packs: [
@@ -959,30 +1020,18 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
               source: 'fixtures/sample-game-modes',
               mod: true,
               leftOut: flagged(MOD_ONLY_REFERENCE).length,
-              skippedFunctions: [
-                ...new Set([
-                  ...flagged(MOD_ONLY_FUNCTION)
-                    .map((file) => /^data\/([^/]+)\/[^/]+\/(.+)\.mcfunction$/.exec(file))
-                    .map((match) => (match === null ? '' : `${match[1]}:${match[2]}`)),
-                  ...bridge,
-                ]),
-              ].sort(),
+              skippedFunctions,
             },
           ],
         };
         await writeFile(join(out, 'packs.json'), `${JSON.stringify(packs, null, 2)}\n`);
 
         // The same data pack as a Fabric mod of its own, for the parity GameTests: the GameTest
-        // server makes its own world, so a world's datapacks folder is not read. The bridge's
-        // functions are left out (the game drops them at load anyway, which the run would
-        // report as a load failure).
-        const fn = target.folders.data.function;
-        const bridgeFiles = new Set(
-          bridge.map((id) => {
-            const colon = id.indexOf(':');
-            return `data/${id.slice(0, colon)}/${fn}/${id.slice(colon + 1)}.mcfunction`;
-          }),
-        );
+        // server makes its own world, so a world's datapacks folder is not read. The rules'
+        // functions are left out, the overlay's run functions with them: the parity test still
+        // checks the games kinds alone on this pack, the rules' effects absent (the hook tags
+        // name the run functions as optional entries, so they load without them).
+        const bridgeFiles = new Set(bridge.map(functionFile));
         const modFiles: Record<string, Uint8Array> = {
           'fabric.mod.json': utf8.encode(
             `${JSON.stringify(
@@ -1081,22 +1130,32 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           readAsset: (namespace, path) => sampleFs.readFile(`assets/${namespace}/${path}`),
           meta,
         });
-        // Rules do not run on Paper yet (B793); nothing else is above info.
+        // The three arena rules are made of commands: they are the pack's functions on Paper
+        // too (ADR 0144 A2, B1102), counted, and nothing is above info.
+        expect(report.problems.filter((problem) => problem.severity !== 'info')).toEqual([]);
         expect(
           report.problems
-            .filter((problem) => problem.severity !== 'info')
-            .map((problem) => problem.code),
-        ).toEqual([ExportProblemCodes.paperRulesNotRun]);
+            .filter((problem) => problem.code === ExportProblemCodes.paperRulesRun)
+            .map((problem) => problem.message),
+        ).toEqual(['3 rules run on your server: 3 as data pack functions, 0 by the plugin.']);
         expect(report.ok).toBe(true);
         const jar = sink.finish();
         const entries = unzipSync(jar);
         const index = JSON.parse(utf8.decode(entries[PAPER_INDEX_PATH] as Uint8Array)) as {
           mod: string;
+          format: number;
           commands: { label: string }[];
+          scripts?: string[];
         };
-        expect(index.commands.map((command) => command.label).sort()).toEqual(
-          [PAPER_CHECK_COMMAND.name, `msm_signal_${NAMESPACE}`].sort(),
-        );
+        // No function of the pack sends a signal any more, so the bridge's command is not
+        // carried; no rule needs the plugin, so neither a script nor the script engine is.
+        expect(index.commands.map((command) => command.label)).toEqual([PAPER_CHECK_COMMAND.name]);
+        expect(index.format).toBe(2);
+        expect(index.scripts).toBeUndefined();
+        expect(Object.keys(entries).some((path) => path.startsWith('org/mozilla/'))).toBe(false);
+        expect(
+          Object.keys(entries).filter((path) => path.includes('/function/msm_rules/')).length,
+        ).toBe(3);
         // Every class of the runtime is carried.
         for (const path of Object.keys(unzipSync(runtimeJar))) {
           if (path.endsWith('.class')) expect(entries[path], path).toBeDefined();

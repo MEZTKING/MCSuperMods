@@ -5,8 +5,9 @@
  * - each of the nineteen projects of `fixtures/sample-community-games` exports with nothing above
  *   info, and its jar carries its data pack under `msm_pack/` and an index for its namespace;
  * - `fixtures/sample-game-modes` is refused whole, naming its lucky block (a block of its own,
- *   ADR 0134 D4), and nothing is written; without the lucky block's elements it exports with the
- *   Rules warning and nothing else above info;
+ *   ADR 0134 D4), and nothing is written; without the lucky block's elements it exports with
+ *   nothing above info, its three arena rules as data pack functions in the tags of their hooks
+ *   and no signal command (ADR 0144 A2, B1102);
  * - a game with every Paper setting on (ADR 0134 D10, B785) carries its settings file, in the
  *   format `@msm/plugin-games` writes, and the index lists it.
  */
@@ -234,18 +235,28 @@ describe('the Paper plugin of sample-game-modes (B786)', () => {
     expect(refusals.map((problem) => problem.message).join('\n')).toContain(
       'The block msm_sample_game_modes:lucky_block',
     );
-    // Its rule book's events on the block are refused with it, never trimmed quietly.
+    // Its rule on the block is named too: left out, with the reason (ADR 0144 A5).
+    const above = aboveInfo(result.problems);
     expect(
-      aboveInfo(result.problems).every(
+      above.every(
         (problem) =>
           problem.code === ExportProblemCodes.paperFabricOnly ||
-          problem.code === ExportProblemCodes.paperRulesNotRun ||
+          problem.code === ExportProblemCodes.paperRuleNeedsMod ||
           problem.code === ExportProblemCodes.paperResourcePackApart,
       ),
     ).toBe(true);
+    const left = above.filter((problem) => problem.code === ExportProblemCodes.paperRuleNeedsMod);
+    expect(left).toHaveLength(1);
+    expect(left[0]).toMatchObject({
+      severity: 'warning',
+      file: 'msm/msm_sample_game_modes/paper/rules/lucky_block_rules.json',
+    });
+    expect(left[0]?.message).toMatch(
+      /^When a player breaks Lucky Block, .+ needs MSM's Fabric mod\. It is left out on your server\.$/,
+    );
   });
 
-  it('without the lucky block, exports with the Rules warning and nothing else above info', async () => {
+  it('without the lucky block, exports its three arena rules as data pack functions and nothing above info', async () => {
     const lucky = (id: string): boolean => id.includes('lucky_block');
     const trimmed: Project = {
       ...project,
@@ -256,20 +267,57 @@ describe('the Paper plugin of sample-game-modes (B786)', () => {
       })),
     };
     const result = await exportPaper(trimmed, fs);
-    expect(aboveInfo(result.problems).map((problem) => problem.code)).toEqual([
-      ExportProblemCodes.paperRulesNotRun,
+    expect(aboveInfo(result.problems)).toEqual([]);
+    expect(
+      result.problems.filter((problem) => problem.code === ExportProblemCodes.paperRulesRun),
+    ).toEqual([
+      {
+        severity: 'info',
+        code: ExportProblemCodes.paperRulesRun,
+        message: '3 rules run on your server: 3 as data pack functions, 0 by the plugin.',
+      },
     ]);
     expect(result.ok).toBe(true);
     const entries = unzipSync(result.jar);
+    const paths = Object.keys(entries);
+    const ns = 'msm_sample_game_modes';
+    // The rules made of commands are functions of the pack, in the tags of their hooks.
+    const runs = [
+      'area/arena/arena/entered/join_red',
+      'one_block/one_block/magic_block/broken/2/phase_two',
+      'timer/arena/round/ended/round_point',
+    ].map((path) => `${ns}:msm_rules/run/arena_rules/${path}`);
+    expect(paths.filter((path) => path.includes('/function/msm_rules/')).sort()).toEqual(
+      runs.map((id) => `msm_pack/data/${ns}/function/${id.slice(ns.length + 1)}.mcfunction`),
+    );
+    const tag = (path: string): unknown =>
+      JSON.parse(
+        utf8.decode(
+          entries[`msm_pack/data/${ns}/tags/function/msm_games/${path}.json`] as Uint8Array,
+        ),
+      );
+    expect(tag('area/arena/arena/entered')).toEqual({
+      values: [{ id: runs[0], required: false }],
+    });
+    expect(tag('one_block/one_block/magic_block/broken')).toEqual({
+      values: [{ id: runs[1], required: false }],
+    });
+    expect(tag('timer/arena/round/ended')).toEqual({ values: [{ id: runs[2], required: false }] });
+    // No function of the pack sends a signal any more, so the bridge's command is not carried;
+    // no rule needs the plugin, so the jar has no script and no script engine.
     const index = JSON.parse(utf8.decode(entries[PAPER_INDEX_PATH] as Uint8Array));
-    // The function bridge's command stays: the runtime registers it at bootstrap.
-    expect(index.commands).toEqual([
-      expect.objectContaining({
-        label: 'msm_signal_msm_sample_game_modes',
-        runs: { signal: 'msm_sample_game_modes:msm_signal' },
-      }),
-    ]);
-    expect(Object.keys(entries).some((path) => path.includes('/script/'))).toBe(false);
+    expect(index.format).toBe(2);
+    expect(index.commands).toEqual([]);
+    expect(index.scripts).toBeUndefined();
+    expect(paths.some((path) => path.includes('/script/'))).toBe(false);
+    expect(paths.some((path) => path.startsWith('org/mozilla/'))).toBe(false);
+    expect(paths.some((path) => path.startsWith('msm/') && path.includes('/paper/rules/'))).toBe(
+      false,
+    );
+    for (const path of paths) {
+      if (!path.endsWith('.mcfunction')) continue;
+      expect(utf8.decode(entries[path] as Uint8Array)).not.toContain(`msm_signal_${ns}`);
+    }
   });
 });
 
