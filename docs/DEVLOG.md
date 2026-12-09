@@ -18168,3 +18168,37 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 - B1127: the editor rebuilds on every change (about 8 ms for the largest reference plan) and imports types only in the window; the issues' sentences and the field descriptions are user-facing text for B1131.
 - To verify on the game (B1130): a door's `hinge` and `facing` as built, pane arms against stairs, and the look of a roof of slabs at a pitch under 37 degrees.
 - For the plan: `BuildingSource`'s `plan` member can now be typed `BuildingPlan` (`src/model/types.ts` is B1118's file); `packages/buildings/CLAUDE.md` needs the layout line of `src/plan/`.
+## 2026-12-09 — executor — b1121b render-time lowering off the critical path
+
+**What**
+- `app/src/renderer/src/session/render-lowering.ts` (ADR 0145 A10): a lowering known to be slow no longer runs when the checks ask for it. It counts as pending, waits in a queue, and is run in idle slices by the new lazy chunk `session/render-lowering-idle.ts` (1,092 bytes), which settles through the `onSettled` route the file already had. `App.tsx` is untouched: it still calls `createRenderLowering(onSettled)` and gets the same function back.
+- The rule for "slow": the last lowering of the same element (by kind and id) took more than 4 ms; or, for an element not lowered before, the last lowering of its kind did; or the lowerings run at once in the current task have already taken 50 ms together, whatever their kind. The third part is what the town needs: split at 32 most of its pieces take 2 to 4 ms each, so no single one is slow, and 423 of them three times over was still four seconds.
+- A slow result is kept by element object, also when it was measured at once (the first slow element of a kind is paid for once, not once a check). Quick results are lowered each time, as before.
+- While an edited slow element waits, the checks see the files of its previous version (by kind and id), so the export buttons do not blink on each edit of a large template. An element that never had files counts as none, as an asynchronous kind's does.
+- Slices: the selected element first (the app's own selection, read from the UI store in the lazy chunk), then the oldest. A waiting element that an edit has replaced is not lowered. A failure is kept and thrown on later calls. The checks are told when the selected element settles and when the queue is empty, not once an element.
+- Unit tests (`app/test/render-lowering.test.ts`, 11): the three old ones unchanged, and a fake slow kind on a clock the test moves: at once the first time and kept, pending then settled, oldest first, selected first, failure kept, the previous files while an edit waits, a replaced element skipped and asked for again after an undo, back to at once when the kind is quick again, and the task's 50 ms.
+- Measured as B1113 did (the built app under xvfb and SwiftShader, a throwaway spec and a temporary probe in the two files, neither committed), on B1113's town of 500,000 blocks split at 32 (423 pieces, 16 to 4,626 blocks) against a one-block project, on a machine shared with other workers:
+
+  | | One block | The town before | The town after |
+  |---|---|---|---|
+  | Open to every row in the list | 4.7 to 7.8 s | 12.6 to 13.3 s | 6.9 to 8.9 s |
+  | Lowerings while opening | 1 to 4 | 1,270 (three passes of 423) at once | 1 at once, 422 in idle slices |
+  | Most render-time lowering inside one long task | 5 to 26 ms | 3,970 to 4,509 ms | 57 to 119 ms |
+  | Longest single lowering | 3 to 26 ms | 21 to 81 ms | 16 to 91 ms |
+  | Everything settled after rows | at once | at once | 3 to 4 s later |
+
+  In runs side by side the town opens 1.0 to 2.6 s after the one-block project (bar: 4 s), and no task holds more than 119 ms of render-time lowering (bar: 200 ms). The app's own start-up tasks of 0.4 to 1 s are in the one-block project too and are not this brief's.
+- Sizes from an empty `app/out`: first paint 5,608,255 to **5,609,011 bytes (+756)**; renderer 21,662,914 to 21,664,762 (+1,848: the 756 and the lazy chunk of 1,092).
+- Checks: `pnpm lint`, `pnpm typecheck`, `node tools/check-deps/index.ts`, the app's unit tests (655 files, 7,047 tests), and the nineteen e2e specs that read Things to fix (28 tests).
+
+**Decisions**
+- First paint grew by 756 bytes against the brief's +0. The part that decides whether a lowering waits has to sit where the checks call it, in `App.tsx`'s chunk; everything that can wait (the queue's runner, the selection, the idle booking) is in the lazy chunk. Reported to the orchestrator rather than hidden.
+- "One element a slice" is kept for the case that matters and loosened for throughput: a slice runs one element and goes on to the next only while the browser's own idle deadline has more than 4 ms left (an idle period is at most 50 ms). With strictly one element an idle callback the town took 10 to 12 s to settle; with the deadline it takes 3 to 4 s, and the longest stretch of lowering in a long task stayed under 120 ms.
+- The checks are not told once an element: each notice draws the whole app again, and 422 of them (or one every quarter of a second, which was tried) slowed the settling more than the lowering itself.
+- `app/tsconfig.node.json` gained two lines (`session/render-lowering-idle.ts`, `store/ui-store.ts`): the unit test's project must list every file its imports reach. Not in the brief's owner list; nothing else could make the type check pass with a lazy half.
+- The durations live in the lowering made for one session and target, so each opened project measures its first slow element once at once (16 to 36 ms for the town's first piece).
+
+**Next**
+- A dense 48-cube as the first slow element of a project is still lowered at once, one time (its kind is not known to be slow yet): seconds, not milliseconds. Remembering slow kinds across sessions would remove it; so would B1121's building kind never lowering a piece in the renderer.
+- Each check still lowers every quick element again (three to four times a project change). Keeping all synchronous results by element object would end that, at the cost of holding every lowered file in the renderer; not measured here.
+- `selected` is read from the UI store; if a later brief passes it from `App.tsx`, the option `RenderLoweringOptions.selected` is already there and `store/ui-store.ts` can leave `tsconfig.node.json` again.
