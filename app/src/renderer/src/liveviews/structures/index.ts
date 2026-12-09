@@ -13,11 +13,15 @@ const structure: LiveViewLoader = () => import('./assembly/AssemblyView');
 // B641: a building before and after the list, with a swipe line (`processors/`).
 const processorList: LiveViewLoader = () => import('./processors/ProcessorListView');
 
-/** The kinds of batch 4 whose view is in the preview panel (`previewKind: 'live_view'`). */
+/**
+ * The kinds of batch 4 whose view is in the preview panel (`previewKind: 'live_view'`), and Copy a
+ * building's `msm:building` (B1128).
+ */
 export const STRUCTURES_PANEL_KINDS: readonly string[] = Object.freeze([
   'minecraft:worldgen/template_pool',
   'minecraft:worldgen/structure',
   'minecraft:worldgen/processor_list',
+  'msm:building',
 ]);
 
 /** Batch 4's views by kind id. */
@@ -25,4 +29,6 @@ export const STRUCTURES_VIEWS: Readonly<Record<string, LiveViewLoader>> = Object
   'minecraft:worldgen/template_pool': templatePool,
   'minecraft:worldgen/structure': structure,
   'minecraft:worldgen/processor_list': processorList,
+  // Copy a building's whole building in block colours (ADR 0145 D2, A8; B1128).
+  'msm:building': () => import('../../studios/structures/building/BuildingLiveView'),
 });

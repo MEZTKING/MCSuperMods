@@ -21,12 +21,23 @@
  * Without WebGL 2 it draws a still picture (the quads from one fixed angle on a 2D canvas, far
  * to near). Glass and leaves are drawn solid, as the mesher makes them.
  *
+ * **Large buildings (B1128).** A piece wholly outside the picture is not drawn; while the camera
+ * moves, a piece whose blocks are under {@link COARSE_PIXELS} pixels on the screen is drawn as
+ * its coarse mesh (`coarse.ts`, made the first time it is needed), and the full picture comes
+ * back {@link REST_MS} ms after the last move.
+ *
  * @packageDocumentation
  */
 
 import { type MouseEvent, type PointerEvent, useEffect, useRef, useState } from 'react';
 import type { CopyBuildingVec3 } from '../../../../shared/copy-building';
+import { type CoarseMesh, coarseMesh, outside } from './coarse';
 import { MESH_UNITS, type MeshSet, quadIndices } from './mesh-set';
+
+/** Below this many pixels a block, a moving view draws a piece's coarse mesh. */
+export const COARSE_PIXELS = 3;
+/** How long after the last move the full picture is drawn again. */
+export const REST_MS = 200;
 
 /** One thing the view draws. */
 export interface ViewLayer {
@@ -135,6 +146,8 @@ export default function BuildingView(props: BuildingViewProps) {
   const draw = useRef<() => void>(() => {});
   const live = useRef(props);
   live.current = props;
+  const moving = useRef(false);
+  const rest = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [noGl, setNoGl] = useState(false);
   const first = props.layers[0]?.set;
   const frame = first?.bounds();
@@ -183,10 +196,46 @@ export default function BuildingView(props: BuildingViewProps) {
     const index = gl.createBuffer();
     const lines = gl.createBuffer();
     let indexQuads = 0;
-    // Per layer: piece index to its vertex array, buffers, quads and uploaded version.
-    const held: Map<number, { vao: WebGLVertexArrayObject; b: WebGLBuffer[]; q: number }>[] = [];
+    // Per layer: piece index to its vertex array, buffers, quads and coarse mesh (made when first
+    // needed), and the uploaded versions.
+    interface Held {
+      vao: WebGLVertexArrayObject;
+      b: WebGLBuffer[];
+      q: number;
+      c?: Held;
+    }
+    const held: Map<number, Held>[] = [];
     const versions: Map<number, number>[] = [];
     let frameId = 0;
+
+    const free = (item: Held | undefined) => {
+      if (item === undefined) return;
+      gl.deleteVertexArray(item.vao);
+      for (const b of item.b) gl.deleteBuffer(b);
+      free(item.c);
+    };
+    const upload = (mesh: CoarseMesh): Held => {
+      if (mesh.quads > indexQuads) {
+        indexQuads = Math.max(mesh.quads, indexQuads * 2);
+        gl.bindVertexArray(null);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, index);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, quadIndices(indexQuads), gl.STATIC_DRAW);
+      }
+      const vao = gl.createVertexArray() as WebGLVertexArrayObject;
+      gl.bindVertexArray(vao);
+      const b = [mesh.positions, mesh.colours].map((data, n) => {
+        const buffer = gl.createBuffer() as WebGLBuffer;
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(n);
+        if (n === 0) gl.vertexAttribPointer(0, 3, gl.SHORT, false, 0, 0);
+        else gl.vertexAttribPointer(1, 4, gl.UNSIGNED_BYTE, true, 0, 0);
+        return buffer;
+      });
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, index);
+      gl.bindVertexArray(null);
+      return { vao, b, q: mesh.quads };
+    };
 
     const sync = (li: number, set: MeshSet) => {
       held[li] ??= new Map();
@@ -195,11 +244,7 @@ export default function BuildingView(props: BuildingViewProps) {
       const v = versions[li];
       const plan = set.plan(v);
       const drop = (i: number) => {
-        const old = h.get(i);
-        if (old !== undefined) {
-          gl.deleteVertexArray(old.vao);
-          for (const b of old.b) gl.deleteBuffer(b);
-        }
+        free(h.get(i));
         h.delete(i);
         v.delete(i);
       };
@@ -208,26 +253,7 @@ export default function BuildingView(props: BuildingViewProps) {
         drop(i);
         const piece = set.pieces.get(i);
         if (piece === undefined) continue;
-        if (piece.quads > indexQuads) {
-          indexQuads = Math.max(piece.quads, indexQuads * 2);
-          gl.bindVertexArray(null);
-          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, index);
-          gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, quadIndices(indexQuads), gl.STATIC_DRAW);
-        }
-        const vao = gl.createVertexArray() as WebGLVertexArrayObject;
-        gl.bindVertexArray(vao);
-        const b = [piece.positions, piece.colours].map((data, n) => {
-          const buffer = gl.createBuffer() as WebGLBuffer;
-          gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-          gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-          gl.enableVertexAttribArray(n);
-          if (n === 0) gl.vertexAttribPointer(0, 3, gl.SHORT, false, 0, 0);
-          else gl.vertexAttribPointer(1, 4, gl.UNSIGNED_BYTE, true, 0, 0);
-          return buffer;
-        });
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, index);
-        gl.bindVertexArray(null);
-        h.set(i, { vao, b, q: piece.quads });
+        h.set(i, upload(piece));
         v.set(i, piece.version);
       }
     };
@@ -245,7 +271,9 @@ export default function BuildingView(props: BuildingViewProps) {
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.useProgram(prog);
-      gl.uniformMatrix4fv(uM, false, matrix(cam.current, w / hgt));
+      const m = matrix(cam.current, w / hgt);
+      const eye = basis(cam.current).e;
+      gl.uniformMatrix4fv(uM, false, m);
       gl.uniform4f(uH, 0, 0, 0, 0);
       gl.enable(gl.DEPTH_TEST);
       gl.enable(gl.CULL_FACE);
@@ -264,18 +292,31 @@ export default function BuildingView(props: BuildingViewProps) {
         for (const [i, item] of held[li] ?? []) {
           const piece = layer.set.pieces.get(i);
           if (piece === undefined) continue;
-          gl.uniform3f(
-            uO,
-            ...(piece.offset.map((v, n) => v + (at(layer)[n] as number)) as CopyBuildingVec3),
-          );
-          gl.bindVertexArray(item.vao);
-          gl.drawElements(gl.TRIANGLES, item.q * 6, gl.UNSIGNED_INT, 0);
+          const min = piece.offset.map((v, n) => v + (at(layer)[n] as number)) as CopyBuildingVec3;
+          const max = min.map((v, n) => v + (piece.size[n] as number));
+          if (outside(m, min, max)) continue;
+          let draw = item;
+          if (moving.current) {
+            // How far the eye is from the piece's box, and so how large its blocks look.
+            const far = Math.hypot(
+              ...eye.map((e, n) => Math.max((min[n] as number) - e, 0, e - (max[n] as number))),
+            );
+            if (hgt / (2 * Math.max(1, far) * TAN) < COARSE_PIXELS) {
+              item.c ??= upload(
+                coarseMesh(piece.size, piece.quads, piece.positions, piece.colours),
+              );
+              if (item.c.q < item.q) draw = item.c;
+            }
+          }
+          gl.uniform3f(uO, ...min);
+          gl.bindVertexArray(draw.vao);
+          gl.drawElements(gl.TRIANGLES, draw.q * 6, gl.UNSIGNED_INT, 0);
         }
         gl.depthMask(true);
         gl.disable(gl.BLEND);
       }
       for (let li = p.layers.length; li < held.length; li += 1) {
-        for (const item of held[li]?.values() ?? []) gl.deleteVertexArray(item.vao);
+        for (const item of held[li]?.values() ?? []) free(item);
         held[li]?.clear();
         versions[li]?.clear();
       }
@@ -317,6 +358,7 @@ export default function BuildingView(props: BuildingViewProps) {
     return () => {
       resize.disconnect();
       cancelAnimationFrame(frameId);
+      clearTimeout(rest.current);
       draw.current = () => {};
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
@@ -401,17 +443,28 @@ export default function BuildingView(props: BuildingViewProps) {
       const { r, u } = basis(c);
       const k = c.dist * 0.002;
       c.t = c.t.map((t, i) => t - (r[i] as number) * dx * k + (u[i] as number) * dy * k);
+      moved();
     } else turn(-dx * 0.01, dy * 0.01);
+  };
+  // A move draws the coarse picture at once and the full one when the camera rests.
+  const moved = () => {
+    moving.current = true;
+    clearTimeout(rest.current);
+    rest.current = setTimeout(() => {
+      moving.current = false;
+      draw.current();
+    }, REST_MS);
+    draw.current();
   };
   const turn = (yaw: number, pitch: number) => {
     const c = cam.current;
     c.yaw += yaw;
     c.pitch = Math.max(-1.5, Math.min(1.5, c.pitch + pitch));
-    draw.current();
+    moved();
   };
   const zoom = (by: number) => {
     cam.current.dist = Math.max(2, cam.current.dist * by);
-    draw.current();
+    moved();
   };
   const up = (event: MouseEvent<HTMLCanvasElement>) => {
     const d = drag.current;

@@ -21,7 +21,7 @@ beforeAll(async () => {
 }, 60_000);
 
 describe('the structures index (B635)', () => {
-  it('has an entry for each of the three kinds, all declared as live_view', () => {
+  it('has an entry for each of the three kinds and the building (B1128), all declared as live_view', () => {
     expect(Object.keys(STRUCTURES_VIEWS).sort()).toEqual([...STRUCTURES_PANEL_KINDS].sort());
     const preview = new Map<string, string | undefined>();
     for (const plugin of builtInPlugins) {
@@ -36,14 +36,18 @@ describe('the structures index (B635)', () => {
     expect(preview.get('minecraft:worldgen/structure_set')).not.toBe('live_view');
   });
 
-  it('loads the built views, none a stub (B640, B641)', async () => {
+  it('loads the built views, none a stub (B640, B641, B1128)', async () => {
     const assembly = await import(
       '../../../src/renderer/src/liveviews/structures/assembly/AssemblyView'
     );
     const processors = await import(
       '../../../src/renderer/src/liveviews/structures/processors/ProcessorListView'
     );
+    const building = await import(
+      '../../../src/renderer/src/studios/structures/building/BuildingLiveView'
+    );
     const built: Record<string, unknown> = {
+      'msm:building': building.default,
       'minecraft:worldgen/template_pool': assembly.default,
       'minecraft:worldgen/structure': assembly.default,
       'minecraft:worldgen/processor_list': processors.default,

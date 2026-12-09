@@ -17,6 +17,13 @@ export interface StructureStudioHost {
   exportStructures(format: 'nbt' | 'schem'): void;
   /** Selects another element (go to definition). */
   openElement(id: ResourceLocation): void;
+  /**
+   * The Building Studio's **Export this building…** (ADR 0145 D12; B1128): runs one of the
+   * plugin's building exporters (`building-sponge-schematic`, `building-litematic`,
+   * `building-pieces-nbt`) into a folder the user chooses. Absent: the Studio says where the
+   * exports are instead.
+   */
+  exportBuilding?(exporterId: string): void;
 }
 
 /** Provided by `App`; `null` outside it (tests, previews). */

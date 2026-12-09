@@ -75,17 +75,10 @@ describe('the live view stubs (B601)', () => {
         if (kind.previewKind === 'live_view') declared.push(kind.id);
       }
     }
-    // `msm:building` (ADR 0145 D2, B1121) declares the preview and waits for its view: B1128
-    // draws it, registers it and removes this exception.
-    const waiting = ['msm:building'];
-    expect(declared.filter((kind) => waiting.includes(kind))).toEqual(waiting);
-    for (const kind of waiting) {
-      expect(hasLiveView(kind), kind).toBe(false);
-      declared.splice(declared.indexOf(kind), 1);
-    }
     // 34 of batch 2, the 27 of batch 3's thirty whose view is in the panel (B620), batch 4's 3
-    // (B635) and `msm:screen` (ADR 0142 D14, B1009).
-    expect(declared).toHaveLength(65);
+    // (B635), `msm:screen` (ADR 0142 D14, B1009) and `msm:building` (ADR 0145 D2, B1128).
+    expect(declared).toHaveLength(66);
+    expect(hasLiveView('msm:building')).toBe(true);
     const existing = Object.keys(EXISTING_VIEWS);
     expect(existing.filter((kind) => declared.includes(kind))).toEqual([]);
     // The studios' kinds of batch 3 have a view without a panel one (looks/index.ts).

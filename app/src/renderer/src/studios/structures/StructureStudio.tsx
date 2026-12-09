@@ -12,7 +12,9 @@
  * `structure-containers`, `structure-container-<n>` (`<n>` its index in `block_entities`),
  * `structure-try-processors` (B641: **Try a processor list on it**, the processor list view on
  * this building under the button), `structure-redstone` (B906: **Redstone in this building**,
- * `RedstoneSection.tsx`, lazy, shown when the template holds a redstone part).
+ * `RedstoneSection.tsx`, lazy, shown when the template holds a redstone part),
+ * `structure-replace-from` and `structure-part-of` (B1128: Copy a building's **Replace from…** and
+ * **Part of a building**, `building/PieceLines.tsx`, lazy).
  *
  * @packageDocumentation
  */
@@ -115,6 +117,9 @@ const CommandBlocksSection = lazy(() => import('./CommandBlocksSection'));
 const RedstoneSection = lazy(() => import('./RedstoneSection'));
 
 const ProcessorsOnTemplate = lazy(() => import('../../liveviews/structures/processors/OnTemplate'));
+
+/** Copy a building's lines (B1128): **Part of a building** and **Replace from…**, loaded on demand. */
+const PieceLines = lazy(() => import('./building/PieceLines'));
 
 /**
  * **Try a processor list on it** (B641): the processor list view on this building, under the
@@ -238,6 +243,9 @@ export function StructureStudio(props: StudioProps) {
           Every setting
         </label>
       </div>
+      <Suspense fallback={null}>
+        <PieceLines studio={props} />
+      </Suspense>
       {advanced ? (
         <div data-testid="schema-form">{props.form}</div>
       ) : (

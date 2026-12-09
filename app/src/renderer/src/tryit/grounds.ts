@@ -18,6 +18,10 @@
  * My world generation the pieces stand where the markers are (`piecesOnLand`); the words here say
  * what is left out (limits 4L1, 4L5, 4L7, 4L8).
  *
+ * B1128 adds copied buildings (ADR 0145 D2): "One of my buildings" lists each `msm:building`
+ * instead of its pieces, and makes the ground from the part around the building's origin that
+ * fits the test area (`aroundOrigin`), saying "Keeps going in Minecraft" when it is larger.
+ *
  * The user's presets are kept in the renderer's local storage beside the app's other view
  * preferences (`store/preferences.ts`): per user of this computer, never in the project.
  */
@@ -57,6 +61,12 @@ import type { TryItAreaCentre, TryItWorldArea, TryItWorldInfo } from '../../../s
 import { thingWords } from '../components/thing-picker/thing-sources';
 import { mineTemplatesOf, withMineCorners } from '../gamehub/rounds/prison';
 import { useUiStore } from '../store/ui-store';
+import {
+  aroundOrigin,
+  BUILDING_KIND,
+  elementsById,
+  readBuilding,
+} from '../studios/structures/building/model';
 import { BUILDINGS_ONLY_NOTE, CARVED_ABOUT_RIGHT_NOTE } from '../terrain/carved-note';
 import type { TerrainFacts, TerrainSource, Unsupported, WorldSummary } from '../terrain/client';
 import { DESIGN_DIMENSION, designHostKey, presetDimensions, withNamespace } from '../terrain/hosts';
@@ -241,9 +251,16 @@ export function projectHasGames(project: Project | null | undefined): boolean {
 export function gamesProjectOf(project: Project | null | undefined): GamesProject {
   const elements: GamesElement[] = [];
   const templates = new Map<string, StructureTemplateBlocks>();
+  const buildings = new Map<string, () => GroundBuilding>();
   for (const namespace of project?.namespaces ?? []) {
     for (const element of namespace.elements ?? []) {
-      if (GAMES_KINDS.has(element.kind)) {
+      if (element.kind === BUILDING_KIND && project != null) {
+        const building = readBuilding(element.data);
+        if (building !== null) {
+          // Joined only when it is chosen: a building's pieces stay pieces until then.
+          buildings.set(element.id, () => aroundOrigin(building, elementsById(project)));
+        }
+      } else if (GAMES_KINDS.has(element.kind)) {
         elements.push({ id: element.id, kind: element.kind, data: element.data });
       } else if (element.kind === STRUCTURE_TEMPLATE_KIND) {
         const template = readTemplate(element.data);
@@ -255,8 +272,19 @@ export function gamesProjectOf(project: Project | null | undefined): GamesProjec
   for (const [id, template] of mineTemplatesOf(withMines)) {
     if (!templates.has(id)) templates.set(id, template);
   }
-  return { elements: withMines, templates };
+  const games: GamesProject = { elements: withMines, templates };
+  if (buildings.size > 0) buildingsOf.set(games, buildings);
+  return games;
 }
+
+/** A copied building's part around its origin, and whether it goes on past the area. */
+type GroundBuilding = ReturnType<typeof aroundOrigin>;
+
+/** The copied buildings of a games project made by {@link gamesProjectOf}, by id. */
+const buildingsOf = new WeakMap<GamesProject, ReadonlyMap<string, () => GroundBuilding>>();
+
+/** What Try it says at the edge of a building larger than the area (as the redstone area does). */
+export const KEEPS_GOING = 'Keeps going in Minecraft';
 
 /** `elements` with each game's mines given their areas' corners where they have none. */
 function withMineBoxesOf(elements: readonly GamesElement[]): GamesElement[] {
@@ -283,7 +311,15 @@ const isJsonRecord = (value: Json): value is { readonly [key: string]: Json } =>
 
 /** The project's buildings the structure ground offers, in plain words. */
 export function groundBuildings(games: GamesProject): { id: string; label: string }[] {
-  return [...games.templates.keys()].sort().map((id) => ({ id, label: idWords(id) }));
+  const buildings = buildingsOf.get(games);
+  // A copied building is listed once, not as its pieces (`<building>/piece_…`).
+  const inBuilding = (id: string) => buildings?.has(id.slice(0, id.lastIndexOf('/'))) === true;
+  return [
+    ...(buildings?.keys() ?? []),
+    ...[...games.templates.keys()].filter((id) => !inBuilding(id)),
+  ]
+    .sort()
+    .map((id) => ({ id, label: idWords(id) }));
 }
 
 /** Words for the void ground's tab: what it will show for this project. */
@@ -301,6 +337,18 @@ export function gamesGroundFor(
   games: GamesProject,
 ): GamesGroundMade | string {
   if (choice.kind === 'void') return voidGamesGround(games);
+  const building = buildingsOf.get(games)?.get(choice.structure);
+  if (building !== undefined) {
+    const part = building();
+    const made = structureGamesGround(
+      { elements: games.elements, templates: new Map([[choice.structure, part.template]]) },
+      choice.structure,
+    );
+    if (made === undefined) return 'That building is no longer in your project. Choose another.';
+    if (!part.cut) return made;
+    const line = `${KEEPS_GOING}: ${idWords(choice.structure)} is larger than the test area, so this is the part around where it lands.`;
+    return { ...made, plan: { ...made.plan, lines: [...made.plan.lines, line] } };
+  }
   const made = structureGamesGround(games, choice.structure);
   if (made === undefined) return 'That building is no longer in your project. Choose another.';
   // The template's item frames ride on the ground's blocks, so the area hangs them (B1094).

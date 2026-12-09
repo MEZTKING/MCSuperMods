@@ -23,7 +23,10 @@ export interface ElementSidebarProps {
   onOpenRecent?(root: string): void;
   /** Removes a recent project from the list by its root. */
   onRemoveRecent?(root: string): void;
-  /** Collapsed group keys (`<namespace>/<group>`). */
+  /**
+   * Collapsed group keys (`<namespace>/<group>`); a building's key (`<namespace>/pieces:<id>`)
+   * is there while its pieces are shown (folded by default, B1128).
+   */
   collapsed?: ReadonlySet<string>;
   /** Collapses or expands a group. */
   onToggleGroup?(key: string): void;
@@ -469,6 +472,28 @@ function subGroups(
   return [...runs.entries()].map(([heading, rows]) => ({ heading, elements: rows }));
 }
 
+/**
+ * A copied building's pieces (ADR 0145 A2; B1128), folded under its row: each `msm:building`'s
+ * piece elements by the building's id. Empty while searching (every match is then listed).
+ */
+export function foldedPieces(
+  elements: readonly Element[],
+  searching: boolean,
+): Map<string, Element[]> {
+  const out = new Map<string, Element[]>();
+  if (searching) return out;
+  const byId = new Map(elements.map((element) => [element.id as string, element]));
+  for (const element of elements) {
+    const list = (element.data as { pieces?: unknown } | null)?.pieces;
+    if (element.kind !== 'msm:building' || !Array.isArray(list)) continue;
+    out.set(
+      element.id,
+      list.flatMap((piece: { structure?: string }) => byId.get(piece?.structure ?? '') ?? []),
+    );
+  }
+  return out;
+}
+
 /** A collapsible group heading with its rows. */
 function GroupSection(props: {
   namespace: string;
@@ -483,9 +508,13 @@ function GroupSection(props: {
   onToggle(): void;
   onSelect(id: ResourceLocation): void;
   onRemove(id: ResourceLocation): void;
+  /** Buildings' pieces ({@link foldedPieces}) and whether a building's are shown. */
+  pieces: ReadonlyMap<string, Element[]>;
+  shown(id: string): boolean;
+  onShow(id: string): void;
 }) {
   const Chevron = props.collapsed ? ChevronRight : ChevronDown;
-  const row = (element: Element) => (
+  const plain = (element: Element) => (
     <ElementRow
       key={element.id}
       element={element}
@@ -494,6 +523,27 @@ function GroupSection(props: {
       onRemove={props.onRemove}
     />
   );
+  const row = (element: Element) => {
+    const pieces = props.pieces.get(element.id);
+    if (pieces === undefined) return plain(element);
+    const open = props.shown(element.id);
+    return [
+      plain(element),
+      <li key={`${element.id} pieces`} className="pl-2">
+        <button
+          type="button"
+          className="cursor-pointer text-muted text-xs"
+          aria-expanded={open}
+          data-rk=""
+          data-testid={`pieces-toggle-${element.id}`}
+          onClick={() => props.onShow(element.id)}
+        >
+          {open ? 'Hide' : 'Show'} its pieces ({pieces.length})
+        </button>
+        {open && <ul className="flex flex-col gap-0.5">{pieces.map(plain)}</ul>}
+      </li>,
+    ];
+  };
   const runs = subGroups(props.group, props.elements);
   return (
     <section
@@ -553,8 +603,15 @@ function NamespaceSection(props: {
   const { namespace } = props;
   // Re-reads the search once the plugins' word groups are loaded.
   useLocalWords();
-  const visible = searchElements(namespace.elements, props.query);
   const searching = props.query.trim() !== '';
+  const pieces = foldedPieces(namespace.elements, searching);
+  const folded = new Set([...pieces.values()].flat());
+  const visible = searchElements(
+    folded.size === 0
+      ? namespace.elements
+      : namespace.elements.filter((element) => !folded.has(element)),
+    props.query,
+  );
   const keyOf = (group: string) => `${namespace.name}/${group}`;
   const section = (
     group: string,
@@ -576,6 +633,9 @@ function NamespaceSection(props: {
       onToggle={() => props.onToggleGroup(keyOf(group))}
       onSelect={props.onSelect}
       onRemove={props.onRemove}
+      pieces={pieces}
+      shown={(id) => props.collapsed.has(keyOf(`pieces:${id}`))}
+      onShow={(id) => props.onToggleGroup(keyOf(`pieces:${id}`))}
     />
   );
 
