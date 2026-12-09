@@ -65,7 +65,8 @@ import {
 import { drawHeld } from './held';
 import { LightDrawing, type LightSource, lightSourceFor } from './light';
 import { type MobField, type MobFrameStats, MobPass } from './mobs';
-import { type ParticleField, ParticlePass, QuadBatch } from './particles';
+import { type ParticleField, ParticlePass, QuadBatch, QuadCollector } from './particles';
+import { anyOffsetPlant, offsetOutline, PlantOffsets, stateFactsFor } from './plant-offsets';
 import { type AfterMobsPass, drawPlayers } from './players';
 import {
   PortalIndex,
@@ -400,6 +401,11 @@ interface Scene {
   planes: Float32Array;
   /** Try it's own passes, made with the renderer. */
   batch: QuadBatch | null;
+  /**
+   * The quads of the mobs' boxes and plates, the practice players and the held and displayed
+   * items, drawn in one batched draw with `batch` (B1180).
+   */
+  quads: QuadCollector | null;
   portalPass: PortalPass | null;
   fluidPass: FluidPass | null;
   particlePass: ParticlePass | null;
@@ -415,6 +421,8 @@ interface Scene {
   atlas: TryItAtlas | null;
   /** Light on the chunk meshes (B1163); made with the renderer. */
   light: LightDrawing | null;
+  /** Offset plants moved on the chunk meshes (B1180); made with the renderer. */
+  offsets: PlantOffsets | null;
 }
 
 function createScene(): Scene | null {
@@ -436,6 +444,7 @@ function createScene(): Scene | null {
     clip: mat4.create(),
     planes: new Float32Array(24),
     batch: null,
+    quads: null,
     portalPass: null,
     fluidPass: null,
     particlePass: null,
@@ -447,6 +456,7 @@ function createScene(): Scene | null {
     animationMs: 0,
     atlas: null,
     light: null,
+    offsets: null,
   };
 }
 
@@ -491,12 +501,16 @@ function rebuildDirty(scene: Scene, structure: WorldStructure): number {
 }
 
 /**
- * Makes the scene's light drawing and hooks it into the renderer's chunk builder (B1163); a
- * deepslate without the hook point draws unlit.
+ * Makes the scene's plant offsets (B1180) and light drawing and hooks them into the renderer's
+ * chunk builder (B1163); a deepslate without the hook point draws unlit and unmoved.
  */
 function attachLight(scene: Scene): void {
   const builder = scene.internals?.chunkBuilder;
   if (builder?.finishChunkMesh === undefined) return;
+  // Offset plants are moved first, so the light reads their moved vertices (B1180).
+  const offsets = new PlantOffsets();
+  offsets.install(builder as { finishChunkMesh(mesh: Mesh, pos: number[]): void });
+  scene.offsets = offsets;
   const resources = scene.switcher.resources;
   const light = new LightDrawing((id) => {
     try {
@@ -533,13 +547,26 @@ interface FrameExtras {
 
 const NO_MOBS: MobFrameStats = { models: 0, boxes: 0, plates: 0 };
 
-/** Draws the mobs after the blocks (B395); the caller restores deepslate's state after. */
+/** The scene's quad collector, on the scene's quad batch, made once. */
+function quadsOf(scene: Scene): QuadCollector {
+  if (scene.batch === null) scene.batch = new QuadBatch(scene.gl);
+  if (scene.quads === null || scene.quads.batch !== scene.batch) {
+    scene.quads = new QuadCollector(scene.batch);
+  }
+  return scene.quads;
+}
+
+/**
+ * Draws the mobs after the blocks (B395), their boxes and plates into `quads` (B1180); the caller
+ * restores deepslate's state after.
+ */
 function drawMobs(
   scene: Scene,
   projection: mat4,
   view: mat4,
   pose: CameraPose,
   extras: FrameExtras,
+  quads: QuadCollector | undefined,
 ): MobFrameStats {
   const mobs = extras.mobs;
   if (mobs === null || mobs.size === 0) return NO_MOBS;
@@ -563,6 +590,7 @@ function drawMobs(
     nowMs: scene.animationMs,
     elapsedMs: extras.elapsedMs,
     light: scene.light?.current ?? null,
+    ...(quads === undefined ? {} : { quads }),
   });
 }
 
@@ -683,6 +711,7 @@ function drawExtras(
       view,
       scene.clip,
       pose.eye,
+      scene.light?.current ?? null,
     );
   }
   resetGlForDeepslate(scene.gl);
@@ -778,7 +807,10 @@ function drawFrame(
   }
   // Mobs first, keeping the depth buffer, then the see-through passes; the geo renderer leaves
   // face culling off, so deepslate's state is put back whatever drew.
-  const mobs = drawMobs(scene, internals.projMatrix, view, pose, extras);
+  // The mobs' boxes and plates, the practice players and the items go into one batched draw
+  // (B1180); only an area with mobs draws any of them.
+  const quads = extras.mobs === null ? undefined : quadsOf(scene);
+  const mobs = drawMobs(scene, internals.projMatrix, view, pose, extras, quads);
   // Practice players and held items after the mobs (B1160's seams, B1173).
   const after: AfterMobsPass = {
     gl,
@@ -789,8 +821,11 @@ function drawFrame(
     mobs: extras.mobs,
     light: scene.light?.current ?? null,
     elapsedMs: extras.elapsedMs,
+    ...(quads === undefined ? {} : { quads }),
   };
-  if (drawPlayers(after) + drawHeld(after) > 0) resetGlForDeepslate(gl);
+  const drawnAfter = drawPlayers(after) + drawHeld(after);
+  const runs = quads?.flush(scene.clip) ?? 0;
+  if (drawnAfter > 0 || runs > 0) resetGlForDeepslate(gl);
   const vehicles = drawVehicles(scene, internals.projMatrix, view, extras);
   const pistons = drawPistons(scene, extras);
   const drawn = drawExtras(scene, view, pose, extras);
@@ -1034,6 +1069,14 @@ export default function TryItCanvas(props: TryItCanvasProps) {
             : read(current.lightSource);
         const lit = current.light !== false && lightSource !== null;
         const skyLight = skyLightOf(rawSky);
+        // Offset plants (B1180): new facts build every chunk again when the area holds one.
+        const offsetFacts = stateFactsFor(current.grid);
+        if (
+          scene.offsets?.follow(structure.grid, offsetFacts) === true &&
+          anyOffsetPlant(structure.blockIds(), offsetFacts)
+        ) {
+          structure.markAllDirty();
+        }
         const followed = scene.light?.follow({
           on: current.light !== false,
           source: lightSource,
@@ -1068,15 +1111,21 @@ export default function TryItCanvas(props: TryItCanvasProps) {
           scene.atlas.upload(scene.gl, scene.internals.atlasTexture);
         }
         const pose = read(current.camera);
-        const drawn = drawFrame(scene, structure, pose, read(current.picked ?? null), {
+        const picked = offsetOutline(
+          read(current.picked ?? null),
+          current.grid,
+          scene.offsets?.current ?? null,
+        );
+        const drawn = drawFrame(scene, structure, pose, picked, {
           grid: current.grid,
           portalLooks: extrasRef.current.portalLooks,
           isPortal: extrasRef.current.isPortal,
           fluidLooks: extrasRef.current.fluidLooks,
           isFluid: extrasRef.current.isFluid,
           sky:
-            lightSource !== null && lit && skyLight?.fixedTime !== true
-              ? skyAt(rawSky ?? SKY, lightSource.timeOfDay())
+            // A fixed time is drawn at that time (B1180).
+            lightSource !== null && lit
+              ? skyAt(rawSky ?? SKY, lightSource.timeOfDay(), skyLight)
               : rawSky,
           floorShade: scene.light?.floorShade ?? 1,
           particles: current.particles ?? null,

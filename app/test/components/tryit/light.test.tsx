@@ -233,14 +233,14 @@ describe('how bright a level is drawn (B1163)', () => {
     const night = skyAt([0.5, 0.6, 0.7], MIDNIGHT);
     expect(day[0]).toBeCloseTo(0.5, 9);
     expect(night[0]).toBeLessThan(day[0] / 5);
-    // A fixed time is drawn as day.
+    // A fixed time with the sun where no angle moves it (noon) is drawn as day (B1180).
     expect(lightLookAt(MIDNIGHT, { ambient: 0, fixedTime: true, skylight: true }).darken).toBe(0);
   });
 
   it("reads a chosen sky's ambient light, fixed time and sky light from its dimension type", () => {
     expect(
       skyLightOfType({ ambient_light: 0.1, has_fixed_time: true, has_skylight: false }),
-    ).toEqual({ ambient: 0.1, fixedTime: true, skylight: false });
+    ).toEqual({ ambient: 0.1, fixedTime: true, fixedAngle: 0, skylight: false });
     expect(skyLightOfType(undefined)).toEqual({ ambient: 0, fixedTime: false, skylight: true });
     const element = (id: string, kind: string, data: unknown): Element =>
       ({ id, kind, data, formatVersion: 1, meta: {} }) as unknown as Element;

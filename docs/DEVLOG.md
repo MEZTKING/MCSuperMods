@@ -19666,3 +19666,21 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 - The stem's soil: a fact with the soil tag's members in `packages/targets`, or the scenario marked `vanilla_data` with block tags read from the jar in the harness; its `known` reason should then say "Try it plants the stem on stone".
 - The view should call `area.source.held.select(item)` when the hotbar slot changes, so the cooldown restarts from the hotbar in the app as in the tests.
 - Project double chests (`storage.double`) still keep 54 slots in the half opened.
+
+## 2026-12-09 — executor — b1180 Drawn as the game draws it, and quick enough
+
+**What**
+- Particles are lit by the light of the cell they are in (`particleQuads` and `ParticlePass.draw` take `LightDrawing.current`, as B1173 lit mobs and players); an `emissive` particle keeps its full colour.
+- A fixed time of day is drawn at that time: `skyLightOfType` reads where the sun stands (`visual/sun_angle` with `has_fixed_time`, noon when unset; an older `fixed_time` in ticks wins) into `SkyLight.fixedAngle`; `skyDarkening`, `skyAt` and `lightLookAt` draw the sky light and the sky colour at it; `TryItCanvas` no longer draws a fixed time as day.
+- Offset plants are drawn at their offset: `render/plant-offsets.ts` hooks the chunk builder before the light (each block mesh moved by `VanillaStateFacts.offset`, MSM's own hash, A1), reads the facts from the store's area as `lightSourceFor` does, and builds every chunk again once when the facts arrive and the area holds an offset plant. The picked outline moves with the plant only where `PlantOffsetFacts.outline` is set (the plant's own leading boxes; the games' area boxes stay).
+- Frame rate: the mobs' boxes and plates, the practice players and the held and displayed items go through one `QuadCollector` on the scene's `QuadBatch` (the particles' batch): one upload and shader switch, runs joined where they draw alike, plates last. Hand bones are read only for a mob holding something; bone indices are cached per model. A15 kept (one draw per bone for mobs).
+- Tests: `app/test/components/tryit/drawn-2.test.ts` (lit and emissive particles, fixed time from the angle and from ticks, plant meshes moved, the outline rule, the collector's runs and single draw); `light.test.tsx`'s fixed-time lines.
+- Measurements (B1173's method: sample-client, 24 camp archers and 7 practice players, 640 by 360 under SwiftShader, three interleaved runs, median and range; load 5.8 to 13.2 on 4 cores): before grid 19.8 (9.4 to 33.2), Flat 16.2 (11.4 to 18.6), From my world 19.4 (15.7 to 24.1); after grid 18.7 (15.9 to 22.9), Flat 21.0 (18.3 to 21.9), From my world 23.4 (16.6 to 34.0). First paint 5,621,960 bytes before and after (+0); renderer 22,195,098 to 22,198,765 (+3,667).
+
+**Decisions**
+- The outline is moved in the canvas rather than in `TryItView` (not this brief's file): the plant's boxes are matched by value against the facts' outline at the head of the picked boxes.
+- A fixed time with no sun angle stays noon, so the Nether-like types draw as before.
+
+**Next**
+- The runs spread too much on a loaded machine to call the gain; a quiet-machine run at the close (B1178) decides the bar of 20.
+- `e2e/tryit-path` step 9 fails on the base commit too (`data-pointed` reads "the floor" after three ArrowDown presses; the kept look, B1174): for its owner.

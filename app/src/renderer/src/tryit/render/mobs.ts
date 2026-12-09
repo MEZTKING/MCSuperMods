@@ -62,6 +62,7 @@ import {
   FLOATS_PER_VERTEX,
   pixelTexture,
   type QuadBatch,
+  type QuadCollector,
   type QuadRun,
 } from './particles';
 import { type PortalPictureSource, readTexture } from './portal';
@@ -579,6 +580,11 @@ export interface MobFrame {
   /** The picture's size in CSS pixels, for the chips; absent: the canvas's own. */
   width?: number;
   height?: number;
+  /**
+   * Where the boxes and plates go, drawn later by the canvas with the other quads of the frame in
+   * one batched draw (B1180); absent: the pass draws them at once.
+   */
+  quads?: QuadCollector;
 }
 
 /** What the mob pass drew in a frame. */
@@ -947,16 +953,16 @@ export class MobPass {
           hurt: snapshot.hurt === true,
         });
         stats.models += 1;
-        if (handBones !== undefined && snapshot.held !== undefined) {
-          for (const [item, bone] of [
-            [snapshot.held.main, handBones.right],
-            [snapshot.held.off, handBones.left],
-          ] as const) {
-            const index = bone === undefined ? -1 : boneIndex(look.model, bone);
-            const matrix = bones[index];
-            if (item !== undefined && matrix !== undefined) {
-              hands.push({ item, matrix, light: shade });
-            }
+        // Hand bones are read only for a mob that holds something (B1180).
+        const held = snapshot.held;
+        if (handBones !== undefined && held !== undefined) {
+          if (held.main !== undefined && handBones.right !== undefined) {
+            const matrix = bones[boneIndex(look.model, handBones.right)];
+            if (matrix !== undefined) hands.push({ item: held.main, matrix, light: shade });
+          }
+          if (held.off !== undefined && handBones.left !== undefined) {
+            const matrix = bones[boneIndex(look.model, handBones.left)];
+            if (matrix !== undefined) hands.push({ item: held.off, matrix, light: shade });
           }
         }
         const emitterBone = entity?.client?.emitterBone;
@@ -1018,6 +1024,35 @@ export class MobPass {
     }[],
   ): void {
     if (boxes.length === 0 && plates.length === 0) return;
+    if (frame.quads !== undefined) {
+      // One batched draw with the frame's other quads (B1180).
+      const quads = frame.quads;
+      if (boxes.length > 0) {
+        const at = quads.reserve(boxes.length * 36);
+        let end = at.offset;
+        for (const box of boxes) {
+          end = writeMobBox(at.out, end, box.feet, box.width, box.height, box.rgba);
+        }
+        quads.add(end, quads.batch.white, { cutout: 0.1, depthWrite: true });
+      }
+      if (plates.length > 0) {
+        const axes = cameraAxes(frame.view);
+        plates.sort((a, b) => b.distance - a.distance);
+        for (const { centre, plate } of plates) {
+          const at = quads.reserve(6);
+          const end = writePlate(
+            at.out,
+            at.offset,
+            centre,
+            plate.picture.width / 2,
+            plate.picture.height / 2,
+            axes,
+          );
+          quads.add(end, plate.texture, { cutout: 0.004, depthWrite: false, late: true });
+        }
+      }
+      return;
+    }
     const needed = (boxes.length * 36 + plates.length * 6) * FLOATS_PER_VERTEX;
     if (this.vertices.length < needed) this.vertices = new Float32Array(needed);
     const runs: QuadRun[] = [];
@@ -1081,9 +1116,22 @@ function boxColour(shade: number, hurt: boolean): Rgba {
   return [r * shade * (1 - red) + red, g * shade * (1 - red), b * shade * (1 - red), a];
 }
 
+/** Bone indices by name, one table a model, so a frame does not search the bones again. */
+const BONE_INDEX = new WeakMap<BakedModel, Map<string, number>>();
+
 /** The index of a bone by name; -1 when the model has none. */
 function boneIndex(model: BakedModel, name: string): number {
-  return model.bones.findIndex((bone) => bone.name === name);
+  let table = BONE_INDEX.get(model);
+  if (table === undefined) {
+    table = new Map();
+    BONE_INDEX.set(model, table);
+  }
+  let index = table.get(name);
+  if (index === undefined) {
+    index = model.bones.findIndex((bone) => bone.name === name);
+    table.set(name, index);
+  }
+  return index;
 }
 
 const DEGREES = 180 / Math.PI;

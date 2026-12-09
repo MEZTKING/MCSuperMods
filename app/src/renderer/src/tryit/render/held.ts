@@ -32,8 +32,8 @@ import { mat4 } from 'gl-matrix';
 import { normaliseId, parseJsonObject } from '../../preview/model-chain';
 import type { TryItArea } from '../session-source';
 import { brightnessAt, type HandItem } from './mobs';
-import { FLOATS_PER_VERTEX, type QuadRun } from './particles';
-import { type AfterMobsPass, areaOfPass, BOX_FACES, batchFor } from './players';
+import { FLOATS_PER_VERTEX } from './particles';
+import { type AfterMobsPass, areaOfPass, BOX_FACES, flushOwnQuads, quadsFor } from './players';
 import { type PortalPictureSource, readTexture } from './portal';
 
 /** A held item's size in model units (half a block at a mob's own scale). */
@@ -193,7 +193,6 @@ interface HeldState {
   readonly pictures: Map<string, WebGLTexture | null>;
   readonly loading: Set<string>;
   source: PortalPictureSource | null;
-  vertices: Float32Array;
   frame: number;
   started: number;
   displays: DisplayInArea[];
@@ -361,7 +360,6 @@ export function drawHeld(pass: AfterMobsPass): number {
       pictures: new Map(),
       loading: new Set(),
       source: null,
-      vertices: new Float32Array(0),
       frame: 0,
       started: typeof performance === 'undefined' ? 0 : performance.now(),
       displays: [],
@@ -392,25 +390,14 @@ export function drawHeld(pass: AfterMobsPass): number {
   }
   state.frame += 1;
   if (quads.length === 0) return 0;
-  let needed = 0;
-  for (const quad of quads) needed += vertexCount(quad) * FLOATS_PER_VERTEX;
-  if (state.vertices.length < needed) state.vertices = new Float32Array(needed);
-  const batch = batchFor(gl);
-  const runs: QuadRun[] = [];
-  let offset = 0;
+  // One batched draw with the other quads of the frame (B1180): items sharing a picture join.
+  const out = quadsFor(pass);
   for (const quad of quads) {
     const picture = pictureOf(gl, state, source, quad.item);
-    const first = offset / FLOATS_PER_VERTEX;
-    offset = writeItemQuad(state.vertices, offset, quad, picture ? 1 : PLAIN_GREY);
-    runs.push({
-      texture: picture ?? batch.white,
-      first,
-      count: vertexCount(quad),
-      cutout: 0.1,
-      depthWrite: true,
-    });
+    const at = out.reserve(vertexCount(quad));
+    const end = writeItemQuad(at.out, at.offset, quad, picture ? 1 : PLAIN_GREY);
+    out.add(end, picture ?? out.batch.white, { cutout: 0.1, depthWrite: true });
   }
-  const clip = mat4.multiply(mat4.create(), pass.projection, pass.view);
-  batch.draw(clip, state.vertices.subarray(0, offset), runs);
+  flushOwnQuads(pass, out);
   return quads.length;
 }

@@ -24,7 +24,7 @@ import {
   turnTowards,
   writePlate,
 } from './mobs';
-import { cameraAxes, FLOATS_PER_VERTEX, pixelTexture, QuadBatch, type QuadRun } from './particles';
+import { cameraAxes, FLOATS_PER_VERTEX, pixelTexture, QuadBatch, QuadCollector } from './particles';
 import type { PortalPictureSource } from './portal';
 
 /** What a pass drawn after the mobs gets each frame. */
@@ -41,6 +41,11 @@ export interface AfterMobsPass {
   readonly source?: PortalPictureSource;
   /** Milliseconds since the last frame (absent: one frame at 60 a second). */
   readonly elapsedMs?: number;
+  /**
+   * Where the pass puts its quads, drawn later by the canvas in one batched draw (B1180); absent:
+   * the pass draws its own at once.
+   */
+  readonly quads?: QuadCollector;
 }
 
 /** The store's area whose mob field the canvas draws, or `null` (a Showcase clip, a test). */
@@ -265,11 +270,33 @@ export function batchFor(gl: WebGLRenderingContext): QuadBatch {
   return batch;
 }
 
+/** The collectors a pass draws through when the canvas gives none, one a context. */
+const OWN_QUADS = new WeakMap<WebGLRenderingContext, QuadCollector>();
+
+/**
+ * The collector a pass after the mobs writes into: the canvas's (drawn by it later), else one of
+ * the context's own, which the pass flushes itself ({@link flushOwnQuads}).
+ */
+export function quadsFor(pass: Pick<AfterMobsPass, 'gl' | 'quads'>): QuadCollector {
+  if (pass.quads !== undefined) return pass.quads;
+  let own = OWN_QUADS.get(pass.gl);
+  if (own === undefined) {
+    own = new QuadCollector(batchFor(pass.gl));
+    OWN_QUADS.set(pass.gl, own);
+  }
+  return own;
+}
+
+/** Draws the quads a pass gathered in its own collector; nothing when the canvas gave one. */
+export function flushOwnQuads(pass: AfterMobsPass, quads: QuadCollector): void {
+  if (pass.quads === quads) return;
+  quads.flush(mat4.multiply(mat4.create(), pass.projection, pass.view));
+}
+
 /** Per-context drawing state: smoothed positions and facings, steps, name plates. */
 interface PlayersState {
   readonly drawn: Map<string, { feet: Vec3; yaw: number; phase: number }>;
   readonly plates: Map<string, { texture: WebGLTexture; picture: PlatePicture } | null>;
-  vertices: Float32Array;
 }
 
 const STATES = new WeakMap<WebGLRenderingContext, PlayersState>();
@@ -289,7 +316,7 @@ export function drawPlayers(pass: AfterMobsPass): number {
   const { gl } = pass;
   let state = STATES.get(gl);
   if (state === undefined) {
-    state = { drawn: new Map(), plates: new Map(), vertices: new Float32Array(0) };
+    state = { drawn: new Map(), plates: new Map() };
     STATES.set(gl, state);
   }
   if (players.length === 0) {
@@ -298,11 +325,9 @@ export function drawPlayers(pass: AfterMobsPass): number {
   }
   const light = pass.light ?? pass.mobs?.frame?.light ?? null;
   const elapsed = pass.elapsedMs ?? 1000 / 60;
-  const needed = players.length * (PLAYER_PARTS.length * 36 + 6) * FLOATS_PER_VERTEX;
-  if (state.vertices.length < needed) state.vertices = new Float32Array(needed);
-  const batch = batchFor(gl);
-  const runs: QuadRun[] = [];
-  let offset = 0;
+  const quads = quadsFor(pass);
+  const room = quads.reserve(players.length * PLAYER_PARTS.length * 36);
+  let offset = room.offset;
   const share = 1 - Math.exp(-elapsed / FOLLOW_MS);
   const seen = new Set<string>();
   const plates: { centre: Vec3; plate: { texture: WebGLTexture; picture: PlatePicture } }[] = [];
@@ -321,7 +346,7 @@ export function drawPlayers(pass: AfterMobsPass): number {
     drawn.yaw = turnTowards(drawn.yaw, player.yaw, elapsed);
     drawn.phase = player.walking ? drawn.phase + (elapsed / 1000) * SWING_SPEED : 0;
     offset = writePlayer(
-      state.vertices,
+      room.out,
       offset,
       { feet: drawn.feet, yaw: drawn.yaw, colour: player.colour },
       drawn.phase,
@@ -351,27 +376,20 @@ export function drawPlayers(pass: AfterMobsPass): number {
     }
   }
   for (const name of state.drawn.keys()) if (!seen.has(name)) state.drawn.delete(name);
-  runs.push({
-    texture: batch.white,
-    first: 0,
-    count: offset / FLOATS_PER_VERTEX,
-    cutout: 0.1,
-    depthWrite: true,
-  });
+  quads.add(offset, quads.batch.white, { cutout: 0.1, depthWrite: true });
   const axes = cameraAxes(pass.view);
   for (const { centre, plate } of plates) {
-    const first = offset / FLOATS_PER_VERTEX;
-    offset = writePlate(
-      state.vertices,
-      offset,
+    const at = quads.reserve(6);
+    const end = writePlate(
+      at.out,
+      at.offset,
       centre,
       plate.picture.width / 2,
       plate.picture.height / 2,
       axes,
     );
-    runs.push({ texture: plate.texture, first, count: 6, cutout: 0.004, depthWrite: false });
+    quads.add(end, plate.texture, { cutout: 0.004, depthWrite: false, late: true });
   }
-  const clip = mat4.multiply(mat4.create(), pass.projection, pass.view);
-  batch.draw(clip, state.vertices.subarray(0, offset), runs);
+  flushOwnQuads(pass, quads);
   return players.length;
 }

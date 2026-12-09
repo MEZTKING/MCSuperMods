@@ -9,7 +9,8 @@
  *   occlusion), as B1157's TQ12 drew it. How bright a level looks is MSM's own curve
  *   ({@link levelBrightness}, TL5), not the client's.
  * - **Night.** Sky light is drawn {@link skyDarkening} levels darker by the area's clock; a chosen
- *   **Sky** brings its dimension type's ambient light, fixed time and sky light (`sky.ts`).
+ *   **Sky** brings its dimension type's ambient light, fixed time (drawn at that time, B1180) and
+ *   sky light (`sky.ts`).
  * - **Only what changed.** The light goes on each block's mesh as deepslate's chunk builder
  *   finishes it ({@link LightDrawing.install}), before the chunk is uploaded. A light change
  *   lights again, in place, only the chunks whose vertices can read a changed cell, from each
@@ -73,7 +74,8 @@ export function cellBrightness(block: number, sky: number, look: LightLook): num
 export function lightLookAt(timeOfDay: number, sky: SkyLight | null): LightLook {
   const light = sky ?? OVERWORLD_SKY_LIGHT;
   return {
-    darken: light.fixedTime ? 0 : skyDarkening(timeOfDay),
+    // A fixed time is drawn at that time (B1180), not as day.
+    darken: skyDarkening(timeOfDay, light),
     ambient: light.ambient,
     skylight: light.skylight,
   };

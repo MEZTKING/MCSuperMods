@@ -10,6 +10,9 @@
  *   own frame pictures. Any other particle (a vanilla id such as `minecraft:flame`, an options
  *   object such as dust, or an id the project does not define) is a small neutral dot, with
  *   one "Only in Minecraft" line per id: no Mojang sprite sheet is read. Dust keeps its colour.
+ * - Light (B1180, as B1173 lights the mobs): a particle is drawn as bright as the light of the
+ *   cell it is in (`LightDrawing.current`); an `emissive` one keeps its full colour, as the game
+ *   draws it at full brightness.
  * - Emission is seeded: the field draws lifetimes and random frames from the `random` it is
  *   given, so a test run is repeatable.
  * - {@link ParticlePass} is the WebGL pass: one small shader of its own, one texture per frame
@@ -31,6 +34,7 @@ import {
   size,
   step,
 } from '../../studios/blocks-items/particle-sim';
+import type { LightReader } from './light';
 
 /** The most particles alive at once (B394). */
 export const MAX_PARTICLES = 500;
@@ -387,8 +391,15 @@ export interface ParticleQuad {
   readonly dot: boolean;
 }
 
-/** The quads of the field's particles at `alpha` (0..1) between the last tick and the next. */
-export function particleQuads(particles: readonly LiveParticle[], alpha: number): ParticleQuad[] {
+/**
+ * The quads of the field's particles at `alpha` (0..1) between the last tick and the next, each
+ * lit by the light of its cell when `light` is given (B1180; an emissive particle is not).
+ */
+export function particleQuads(
+  particles: readonly LiveParticle[],
+  alpha: number,
+  light: LightReader | null = null,
+): ParticleQuad[] {
   const t = unit(alpha);
   const out: ParticleQuad[] = [];
   for (const particle of particles) {
@@ -396,13 +407,21 @@ export function particleQuads(particles: readonly LiveParticle[], alpha: number)
     const index = frame(spec, particle.age, particle.life, sprites.length, particle.randomFrame);
     const colour = rgba(spec, particle.age, particle.life);
     if (colour[3] <= 0) continue;
+    const x = particle.px + (particle.x - particle.px) * t;
+    const y = particle.py + (particle.y - particle.py) * t;
+    const z = particle.pz + (particle.z - particle.pz) * t;
+    const shade =
+      light === null || spec.emissive
+        ? 1
+        : light.brightness(Math.floor(x), Math.floor(y), Math.floor(z));
     out.push({
-      x: particle.px + (particle.x - particle.px) * t,
-      y: particle.py + (particle.y - particle.py) * t,
-      z: particle.pz + (particle.z - particle.pz) * t,
+      x,
+      y,
+      z,
       half: size(spec, particle.age, particle.life, t),
       roll: roll(spec, particle.age),
-      rgba: colour,
+      rgba:
+        shade === 1 ? colour : [colour[0] * shade, colour[1] * shade, colour[2] * shade, colour[3]],
       sprite: sprites[index] ?? null,
       translucent: spec.translucent,
       dot: particle.look.dot,
@@ -647,6 +666,87 @@ export class QuadBatch {
   }
 }
 
+/**
+ * Quads gathered from several passes in a frame (B1180: the mobs' boxes and plates, the practice
+ * players and the held and displayed items), drawn by one {@link QuadBatch.draw}: one upload,
+ * one shader switch and as few draw calls as the pictures allow. Solid runs draw first, then the
+ * late ones (name plates, which write no depth) from far to near as they were added.
+ */
+export class QuadCollector {
+  /** The batch that draws them; its plain textures are the ones to use. */
+  readonly batch: QuadBatch;
+  private vertices = new Float32Array(0);
+  private offset = 0;
+  private readonly solid: QuadRun[] = [];
+  private readonly late: QuadRun[] = [];
+
+  constructor(batch: QuadBatch) {
+    this.batch = batch;
+  }
+
+  /** Vertices gathered so far. */
+  get vertexCount(): number {
+    return this.offset / FLOATS_PER_VERTEX;
+  }
+
+  /** Runs gathered so far (after merging). */
+  get runCount(): number {
+    return this.solid.length + this.late.length;
+  }
+
+  /**
+   * Makes room for `vertices` more vertices and returns the array and the offset to write them
+   * at; hand the offset the writer returns to {@link add}.
+   */
+  reserve(vertices: number): { out: Float32Array; offset: number } {
+    const needed = this.offset + vertices * FLOATS_PER_VERTEX;
+    if (this.vertices.length < needed) {
+      const grown = new Float32Array(Math.max(needed, this.vertices.length * 2, 4096));
+      grown.set(this.vertices.subarray(0, this.offset));
+      this.vertices = grown;
+    }
+    return { out: this.vertices, offset: this.offset };
+  }
+
+  /**
+   * Takes the vertices written from the reserved offset up to `end` as one run with `texture`;
+   * it joins the run before it when that draws the same way and ends where it starts.
+   */
+  add(
+    end: number,
+    texture: WebGLTexture,
+    how: { cutout: number; depthWrite: boolean; late?: boolean },
+  ): void {
+    const first = this.offset / FLOATS_PER_VERTEX;
+    const count = (end - this.offset) / FLOATS_PER_VERTEX;
+    this.offset = end;
+    if (count <= 0) return;
+    const runs = how.late === true ? this.late : this.solid;
+    const last = runs[runs.length - 1];
+    if (
+      last !== undefined &&
+      last.texture === texture &&
+      last.cutout === how.cutout &&
+      last.depthWrite === how.depthWrite &&
+      last.first + last.count === first
+    ) {
+      last.count += count;
+      return;
+    }
+    runs.push({ texture, first, count, cutout: how.cutout, depthWrite: how.depthWrite });
+  }
+
+  /** Draws everything gathered with `clip` and empties the collector; returns the runs drawn. */
+  flush(clip: ArrayLike<number>): number {
+    const runs = this.solid.concat(this.late);
+    if (runs.length > 0) this.batch.draw(clip, this.vertices.subarray(0, this.offset), runs);
+    this.offset = 0;
+    this.solid.length = 0;
+    this.late.length = 0;
+    return runs.length;
+  }
+}
+
 /** Where the draw pass reads frame pictures from. */
 export interface ParticlePictureSource {
   files: SimFiles;
@@ -756,7 +856,8 @@ export class ParticlePass {
 
   /**
    * Draws the field's particles at `alpha` between ticks. `view` is the camera's view matrix,
-   * `clip` projection times view. Returns how many particles were drawn.
+   * `clip` projection times view; `light` the area's light (B1180), absent for none. Returns how
+   * many particles were drawn.
    */
   draw(
     field: ParticleField,
@@ -764,8 +865,9 @@ export class ParticlePass {
     view: ArrayLike<number>,
     clip: ArrayLike<number>,
     eye: { x: number; y: number; z: number },
+    light: LightReader | null = null,
   ): number {
-    const quads = particleQuads(field.particles(), alpha);
+    const quads = particleQuads(field.particles(), alpha, light);
     if (quads.length === 0) return 0;
     const needed = quads.length * 6 * FLOATS_PER_VERTEX;
     if (this.vertices.length < needed) this.vertices = new Float32Array(needed);
