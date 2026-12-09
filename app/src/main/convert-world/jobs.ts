@@ -344,10 +344,13 @@ export async function runConvertJob<T extends ConvertJobRequest>(
   throw new Error('Not a job.');
 }
 
-/** The `--max-old-space-size` this process was started with, or `null`. */
+/**
+ * The heap cap this process was started with, or `null`: V8's `--max-old-space-size`, given to
+ * a utility process inside `--js-flags` (it ignores the plain flag, B1123b).
+ */
 function heapLimitMb(): number | null {
   for (const argument of process.execArgv) {
-    const match = /^--max-old-space-size=(\d+)$/.exec(argument);
+    const match = /^(?:--js-flags=)?--max-old-space-size=(\d+)$/.exec(argument);
     if (match !== null) return Number(match[1]);
   }
   return null;

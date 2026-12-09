@@ -479,15 +479,18 @@ async function builtInRouteTargets(): Promise<RouteTarget[]> {
   return out;
 }
 
+/** The jobs process's entry in `out/main`, beside `index.js`. */
+export const CONVERT_WORLD_PROCESS_ENTRY = 'convert-world-process.js';
+
 /** Starts the bundled jobs process (an Electron utility process). */
 async function startUtilityJobs(): Promise<JobsChild> {
-  const [{ utilityProcess }, { default: modulePath }] = await Promise.all([
-    import('electron'),
-    import('./convert-world-process?modulePath'),
-  ]);
-  const child = utilityProcess.fork(modulePath, [], {
+  const { utilityProcess } = await import('electron');
+  // Main's third entry, built beside `index.js` so the code it shares with main is one chunk
+  // (`electron.vite.config.ts`; the way of Copy a building's worker, B1123b).
+  const child = utilityProcess.fork(join(import.meta.dirname, CONVERT_WORLD_PROCESS_ENTRY), [], {
     serviceName: 'MSM world converter',
-    execArgv: [`--max-old-space-size=${CONVERT_JOBS_HEAP_MB}`],
+    // V8's own flag: a utility process ignores a plain `--max-old-space-size` (B1123b).
+    execArgv: [`--js-flags=--max-old-space-size=${CONVERT_JOBS_HEAP_MB}`],
     stdio: 'ignore',
   });
   return {

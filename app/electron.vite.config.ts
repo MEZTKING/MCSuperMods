@@ -263,6 +263,8 @@ export default defineConfig({
         entry: {
           index: 'src/main/index.ts',
           'copy-building-worker': 'src/main/platform/copy-building-worker.ts',
+          // B1145: Convert a world's jobs process, started the same way.
+          'convert-world-process': 'src/main/platform/convert-world-process.ts',
         },
       },
       // TypeScript only requires `source-map-support` from `tryEnableSourceMapsForHost`, which
