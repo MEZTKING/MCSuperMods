@@ -413,5 +413,5 @@ export const ONLY_IN_MINECRAFT_LINES: Readonly<Partial<Record<RedstonePartFamily
   bell: 'a bell rung by a signal is heard only in Minecraft; the preview says it rings',
   tnt: 'the blocks lit TNT breaks and the things it throws happen only in Minecraft (it is lit and explodes here)',
   sculk_sensor:
-    'vibrations of players, mobs and things happen only in Minecraft (blocks placed, broken and used are heard here)',
+    'sculk shriekers, catalysts and the warden happen only in Minecraft (sensors hear players, mobs, things and blocks here)',
 };
