@@ -562,6 +562,7 @@ function drawMobs(
     alpha: extras.partialTick,
     nowMs: scene.animationMs,
     elapsedMs: extras.elapsedMs,
+    light: scene.light?.current ?? null,
   });
 }
 
@@ -786,6 +787,8 @@ function drawFrame(
     eye: pose.eye,
     partialTick: extras.partialTick,
     mobs: extras.mobs,
+    light: scene.light?.current ?? null,
+    elapsedMs: extras.elapsedMs,
   };
   if (drawPlayers(after) + drawHeld(after) > 0) resetGlForDeepslate(gl);
   const vehicles = drawVehicles(scene, internals.projMatrix, view, extras);

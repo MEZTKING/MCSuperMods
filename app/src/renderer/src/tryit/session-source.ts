@@ -507,6 +507,8 @@ export class TryItArea {
       ...(portal === undefined ? {} : { defaultPortalParticle: portal }),
     });
     this.mobField = new MobField({ catalogue: this.source.mobs, log });
+    // Mobs that shoot take the target's aiming pose (ADR 0142 D6, B1173).
+    this.mobField.aimPose = options.target.client?.heldItems.aimPose;
     this.emitters = new TryItEmitters(options.files, options.target.client?.emitters.maxPerTick);
     this.clock = new SimClock((tick) => this.tick(tick));
     this.effects = new TryItEffects({
@@ -752,6 +754,7 @@ export class TryItArea {
     if (newTarget) void this.loadVanillaRecipes(target);
     this.particles.setFiles(files);
     this.emitters.setFiles(files, target.client?.emitters.maxPerTick);
+    this.mobField.aimPose = target.client?.heldItems.aimPose;
     this.ambient.setFiles(files);
     this.effects.setFiles(files);
     this.hums.setFiles(files);
@@ -1035,6 +1038,7 @@ export class TryItArea {
         heldItem: this.source.heldItem,
         eye: this.source.player.eyePosition(1),
         yaw: this.source.player.yaw,
+        boneAt: (entity, bone) => this.mobField.boneAt(entity, bone),
       },
       this.particles.sink,
     );

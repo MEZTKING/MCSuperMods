@@ -1495,6 +1495,8 @@ export default function TryItView(props: TryItViewProps) {
                 chips={area.effects.chips}
                 captions={area.effects.captions}
                 mobName={(entity) => area.source.entities.entity(entity)?.kind.displayName}
+                mobs={area.mobField}
+                partialTick={() => area.clock.alpha}
               />
             )}
             {area !== null && (
