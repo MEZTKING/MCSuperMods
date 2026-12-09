@@ -124,6 +124,45 @@ describe.each(targets.map((target) => [target.id, target] as const))(
       }
     });
 
+    it('places a block from its companion item and grows it with bone meal (B1179)', () => {
+      const source = area();
+      // The berries plant the bush; bone meal grows it a stage at a time, not picking it.
+      source.act({
+        type: 'place',
+        pos: floor(4, 6),
+        face: 'up',
+        hit: UP,
+        block: id('blue_berries'),
+      });
+      const bush = { x: 4, y: 0, z: 6 };
+      expect(nameAt(source, bush)).toBe(id('blue_berry_bush'));
+      for (let i = 0; i < 3; i += 1) {
+        source.act({ type: 'use', pos: bush, face: 'up', hit: UP, item: 'minecraft:bone_meal' });
+      }
+      expect(props(source, bush)?.age).toBe('3');
+      // The beans go on a block's side as the pod, also when used from the hand.
+      placeOn(source, 'tin', floor(8, 6));
+      source.act({
+        type: 'use',
+        pos: { x: 8, y: 0, z: 6 },
+        face: 'east',
+        hit: { x: 1, y: 0.5, z: 0.5 },
+        item: id('coffee_beans'),
+      });
+      expect(nameAt(source, { x: 9, y: 0, z: 6 })).toBe(id('coffee_pod'));
+      expect(props(source, { x: 9, y: 0, z: 6 })?.facing).toBe('west');
+    });
+
+    it('gives the plant of a potted plant back and leaves an empty flower pot (B1179)', () => {
+      const source = area();
+      const at = { x: 6, y: 0, z: 9 };
+      source.world.set(at, { name: id('potted_grass_tuft'), properties: {} });
+      source.act({ type: 'use', pos: at, face: 'up', hit: UP });
+      expect(nameAt(source, at)).toBe('minecraft:flower_pot');
+      const plant = source.catalogue.get(id('potted_grass_tuft'))?.types2?.plant as string;
+      expect(source.inventory.count(plant)).toBe(1);
+    });
+
     it('cuts a cake slice by slice and fires its on_eat', () => {
       const source = area();
       const at = { x: 3, y: 0, z: 3 };
@@ -158,8 +197,20 @@ describe.each(targets.map((target) => [target.id, target] as const))(
       placeOn(source, 'tallow_candle', candle, 'up');
       placeOn(source, 'tallow_candle', candle, 'north');
       expect(props(source, candle)?.candles).toBe('3');
+      // By hand an unlit candle stays out; flint and steel lights it, a hand puts it out (B1179).
       source.act({ type: 'use', pos: candle, face: 'up', hit: UP });
+      expect(props(source, candle)?.lit).toBe('false');
+      source.act({
+        type: 'use',
+        pos: candle,
+        face: 'up',
+        hit: UP,
+        item: 'minecraft:flint_and_steel',
+      });
       expect(props(source, candle)?.lit).toBe('true');
+      expect(source.world.get({ x: 5, y: 1, z: 5 })).toBeNull();
+      source.act({ type: 'use', pos: candle, face: 'up', hit: UP });
+      expect(props(source, candle)?.lit).toBe('false');
       const layer = { x: 7, y: 0, z: 5 };
       placeOn(source, 'ash_layer', floor(7, 5));
       placeOn(source, 'ash_layer', layer, 'up');

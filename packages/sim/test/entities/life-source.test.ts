@@ -51,6 +51,21 @@ describe.each(targets.map((one) => ({ id: one.target.id, ...one })))(
       expect(s.entities.entity(id)).toBeUndefined();
     });
 
+    it('restarts the attack cooldown when the main hand changes a tick before the hit (B1179)', () => {
+      // A full-strength sword hit, against one taken a tick before the swing.
+      const rested = area(true);
+      rested.s.act({ type: 'hit', entity: rested.id, item: 'minecraft:iron_sword' });
+      const full = 20 - (rested.s.entities.entity(rested.id)?.health ?? 20);
+      const { s, id } = area(true);
+      s.held.select('minecraft:iron_sword');
+      s.tick();
+      s.act({ type: 'hit', entity: id, item: 'minecraft:iron_sword' });
+      const weak = 20 - (s.entities.entity(id)?.health ?? 20);
+      expect(full).toBe(6);
+      expect(weak).toBeGreaterThan(0);
+      expect(weak).toBeLessThan(full / 2);
+    });
+
     it('still removes a mob at the first hit before the facts have loaded', () => {
       const { s, id } = area(false);
       s.act({ type: 'hit', entity: id, item: 'minecraft:iron_sword' });

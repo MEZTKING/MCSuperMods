@@ -9,6 +9,9 @@
 import { type BlockCatalogue, readJsonFile } from '../blocks/catalogue.js';
 import type { BlockChange } from '../blocks/neighbours.js';
 import { isType2 } from '../blocks/types2/facts.js';
+
+export { BONE_MEAL } from '../blocks/types2/facts.js';
+
 import { growType2 } from '../blocks/types2/tools.js';
 import { isType3 } from '../blocks/types3/facts.js';
 import { growType3 } from '../blocks/types3/grow.js';

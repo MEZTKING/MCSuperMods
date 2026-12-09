@@ -23,6 +23,7 @@ import type { BlockCatalogue, CatalogueBlock } from '../catalogue.js';
 import { updateNeighbours } from '../neighbours.js';
 import { VanillaBlockRules } from '../vanilla-rules.js';
 import { light3Of } from './facts.js';
+import { chestPartner } from './neighbours.js';
 import { useType3 } from './use.js';
 
 /** What the area part works with. */
@@ -174,15 +175,9 @@ export class Types3Area {
    */
   screenRows(state: BlockState, rows: number): number {
     const block = this.host.catalogue().blockFor(state.name);
-    // A vanilla double chest opens as one screen of both halves too (B1174).
-    if (block?.prop === true && isVanillaDoubleChest(state)) {
-      this.host.sayOnce(
-        `double-chest:${state.name}`,
-        `each half of a double ${block.displayName} keeping its own 27 items (the preview keeps the 54 slots in the half you opened)`,
-        block.origin,
-      );
-      return rows * 2;
-    }
+    // A vanilla double chest opens as one screen of both halves too (B1174), each half keeping
+    // its own 27 items ({@link vanillaChestHalves}, B1179).
+    if (block?.prop === true && isVanillaDoubleChest(state)) return rows * 2;
     if (block?.storage === undefined) return rows;
     if (block.storage.perPlayer) {
       this.host.sayOnce(
@@ -328,6 +323,22 @@ export class Types3Area {
       );
     }
   }
+}
+
+/**
+ * The two halves of a vanilla double chest whose items one screen shows, in the game's order:
+ * the right half's 27 slots first, then the left half's (B1179); `undefined` for a single chest
+ * or a half without its partner.
+ */
+export function vanillaChestHalves(
+  world: SimWorld,
+  pos: BlockPos,
+  state: BlockState,
+): readonly BlockPos[] | undefined {
+  if (!isVanillaDoubleChest(state)) return undefined;
+  const partner = chestPartner(world, pos, state);
+  if (partner === undefined) return undefined;
+  return state.properties.type === 'right' ? [pos, partner] : [partner, pos];
 }
 
 /**

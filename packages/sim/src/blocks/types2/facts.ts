@@ -78,6 +78,8 @@ export interface Types2Facts {
   readonly fruit?: string;
   /** A potted plant's plant block. */
   readonly plant?: string;
+  /** A potted plant's pot (the schema's default: vanilla's flower pot). */
+  readonly pot?: string;
   /** A sign's or hanging sign's vanilla wood type (its sounds and, by Q1, maybe its board). */
   readonly woodType?: string;
   /** A bed's rule (`bed` or `straw_bed`) and dye colour. */
@@ -128,6 +130,12 @@ export const TYPE_LIGHT: Readonly<Partial<Record<SimBlockType2, number>>> = Obje
 
 /** A lit candle's light per candle (B447: 3 per lit candle). */
 export const CANDLE_LIGHT_PER_CANDLE = 3;
+
+/** The pot a `potted_plant` without `pot` stands in (the schema's default). */
+export const DEFAULT_POT = 'minecraft:flower_pot';
+
+/** Vanilla's bone meal: used on a block it grows it as the Grow tool does (B1179). */
+export const BONE_MEAL = 'minecraft:bone_meal';
 
 /** The most bites a cake takes before it is gone (`bites` 0..6). */
 export const CAKE_MAX_BITES = 6;
@@ -283,6 +291,7 @@ export function types2Facts(type: SimBlockType2, id: string, definition: JsonObj
   if (type === 'potted_plant') {
     const plant = text(definition.plant);
     if (plant !== undefined) facts.plant = plant;
+    facts.pot = text(definition.pot) ?? DEFAULT_POT;
   }
   if (type === 'sign' || type === 'hanging_sign') {
     const wood = text(definition.wood_type);

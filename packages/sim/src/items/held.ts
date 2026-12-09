@@ -168,6 +168,16 @@ export class HeldItems {
     return this.selected === null ? this.lastMain : this.selected.item;
   }
 
+  /**
+   * What the main hand holds now, with the item of the last click (`click`) when the view has
+   * not chosen a slot (B1179): the mobs' life reads it each tick, so a sword chosen a tick
+   * before a swing starts the attack cooldown again, as in the game.
+   */
+  mainOr(click: string | undefined): string | undefined {
+    if (this.swapped !== null) return this.swapped.item;
+    return this.selected === null ? click : this.selected.item;
+  }
+
   /** What the off hand holds now. */
   get off(): string | undefined {
     return this.offNow;

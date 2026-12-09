@@ -104,6 +104,26 @@ export interface VanillaStateFacts {
   replaceable(state: BlockState, how: ReplaceHow): boolean | undefined;
   /** The fluid the state holds; `null` for none, `undefined` when not measured. */
   fluid?(state: BlockState): FluidInState | null | undefined;
+  /** A block's properties and default state as the game has them (B1179); `undefined` unmeasured. */
+  properties?(blockId: string): StatePropertyRows | undefined;
+}
+
+/** A block's properties, each with its values in the game's order, and the default state's values. */
+export interface StatePropertyRows {
+  readonly properties: Readonly<Record<string, readonly string[]>>;
+  readonly defaults: Readonly<Record<string, string>>;
+}
+
+/** The properties and defaults of a measured row (B1179). */
+export function rowProperties(rows: BlockStateRows): StatePropertyRows {
+  const defaults = valueIndices(rows, rows.defaultState);
+  const properties: Record<string, readonly string[]> = {};
+  const values: Record<string, string> = {};
+  rows.properties.forEach(([name, list], i) => {
+    properties[name] = list;
+    values[name] = list[defaults[i] as number] as string;
+  });
+  return Object.freeze({ properties: Object.freeze(properties), defaults: Object.freeze(values) });
 }
 
 const ZERO: Vec3 = Object.freeze({ x: 0, y: 0, z: 0 });
@@ -130,6 +150,7 @@ export const NO_STATE_FACTS: VanillaStateFacts = Object.freeze({
   surface: () => PLAIN_SURFACE,
   replaceable: () => undefined,
   fluid: () => undefined,
+  properties: () => undefined,
 });
 
 /**
@@ -238,9 +259,20 @@ export function fromPreviewFacts(facts: PreviewFacts): VanillaStateFacts {
     const flags = read(state, (rows) => rows.flags);
     return flags === undefined ? undefined : (flags & bit) !== 0;
   };
+  const propertyRows = new Map<string, StatePropertyRows>();
   return Object.freeze({
     facts,
     has: (id: string) => table.blocks[id] !== undefined,
+    properties(id: string) {
+      const rows = table.blocks[id];
+      if (rows === undefined) return undefined;
+      let out = propertyRows.get(id);
+      if (out === undefined) {
+        out = rowProperties(rows);
+        propertyRows.set(id, out);
+      }
+      return out;
+    },
     collision(state: BlockState, who: CollisionBy = 'above') {
       const rows = table.blocks[state.name];
       // Scaffolding holds what stands on it by its top, and a bottom piece what is above its

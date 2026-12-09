@@ -16,8 +16,17 @@ import type { SimWorld } from '../../world/sim-world.js';
 import type { BlockCatalogue, CatalogueBlock } from '../catalogue.js';
 import { isHorizontal } from '../directions.js';
 import type { BlockChange } from '../neighbours.js';
-import { CAKE_MAX_BITES, type SimBlockType2 } from './facts.js';
+import { BONE_MEAL, CAKE_MAX_BITES, type SimBlockType2 } from './facts.js';
 import { isWater } from './placement.js';
+
+/** A berry bush's last age, when its berries are full (B443). */
+const AGE_FULL_BUSH = 3;
+
+/** The items that light a candle (vanilla's flint and steel and fire charge, B1179). */
+const CANDLE_LIGHTERS: readonly string[] = Object.freeze([
+  'minecraft:flint_and_steel',
+  'minecraft:fire_charge',
+]);
 
 /** Which side of a sign. */
 export type SignSide = 'front' | 'back';
@@ -111,6 +120,8 @@ export function useType2(
       const age = Number(state.properties.age ?? 0);
       const berry = block.types2?.berry;
       if (age < 2 || berry === undefined) return NOT_TAKEN;
+      // Bone meal grows a bush not yet full instead of picking it, as the game does (B1179).
+      if (input.item === BONE_MEAL && age < AGE_FULL_BUSH) return NOT_TAKEN;
       const count = between(age >= 3 ? berry.full : berry.ripe, input.random);
       return {
         handled: true,
@@ -123,21 +134,33 @@ export function useType2(
       };
     }
     case 'candle': {
-      // A held candle adds one instead (the item's own placing); a hand puts it out or lights it.
-      if (input.item !== undefined) return NOT_TAKEN;
-      if (isWater(state)) {
-        return { handled: true, changes: [], message: `${name} cannot be lit under water.` };
-      }
+      // Flint and steel or a fire charge lights it; an empty hand puts a lit one out; any other
+      // item (a held candle adds one, its own placing) leaves it, as the game does (B1179).
       const lit = state.properties.lit === 'true';
+      const lighter = input.item !== undefined && CANDLE_LIGHTERS.includes(input.item);
+      if (input.item !== undefined && !lighter) return NOT_TAKEN;
+      if (lighter) {
+        if (lit) return NOT_TAKEN;
+        if (isWater(state)) {
+          return { handled: true, changes: [], message: `${name} cannot be lit under water.` };
+        }
+        return {
+          handled: true,
+          changes: set(catalogue.withProperties(state, { lit: 'true' })),
+          message: `You lit ${name}.`,
+        };
+      }
+      if (!lit) {
+        return {
+          handled: true,
+          changes: [],
+          message: `Light ${name} with flint and steel or a fire charge.`,
+        };
+      }
       return {
         handled: true,
-        changes: set(catalogue.withProperties(state, { lit: String(!lit) })),
-        message: lit ? `You put ${name} out.` : `You lit ${name}.`,
-        ...(lit
-          ? {}
-          : {
-              onlyInMinecraft: `lighting ${name} needs flint and steel or a fire charge; the preview lights it by hand`,
-            }),
+        changes: set(catalogue.withProperties(state, { lit: 'false' })),
+        message: `You put ${name} out.`,
       };
     }
     case 'sign':
@@ -162,12 +185,26 @@ export function useType2(
         message: `You lay down in ${name}.`,
         onlyInMinecraft: `sleeping in ${name}: the night passes, your spawn point is set, and in the Nether or the End the bed explodes`,
       };
-    case 'potted_plant':
+    case 'potted_plant': {
+      // An empty hand takes the plant out and leaves the empty pot, as the game does (B1179).
+      const plant = block.types2?.plant;
+      const pot =
+        block.types2?.pot === undefined ? undefined : catalogue.defaultState(block.types2.pot);
+      if (input.item !== undefined || plant === undefined || pot === undefined) {
+        return {
+          handled: true,
+          changes: [],
+          onlyInMinecraft: `using an item on ${name}`,
+        };
+      }
+      const plantName = catalogue.blockFor(plant)?.displayName ?? plant;
       return {
         handled: true,
-        changes: [],
-        onlyInMinecraft: `taking the plant out of ${name} with an empty hand`,
+        changes: set(pot),
+        give: { id: plant, count: 1 },
+        message: `You took ${plantName} out of ${name}.`,
       };
+    }
     default:
       return NOT_TAKEN;
   }

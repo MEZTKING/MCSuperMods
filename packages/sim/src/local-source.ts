@@ -97,7 +97,7 @@ import { Types2Area } from './blocks/types2/area.js';
 import { isType2 } from './blocks/types2/facts.js';
 import { placeType2 } from './blocks/types2/placement.js';
 import { EXPLODE_TOOL, EXPLOSION_RADIUS } from './blocks/types2/tools.js';
-import { Types3Area } from './blocks/types3/area.js';
+import { Types3Area, vanillaChestHalves } from './blocks/types3/area.js';
 import { isType3 } from './blocks/types3/facts.js';
 import { placeType3 } from './blocks/types3/placement.js';
 import { TIME_LAPSE_TICKS } from './blocks/weathering.js';
@@ -215,7 +215,7 @@ import { StepSounds } from './sounds/steps.js';
 import type { DataLookup } from './tags/api.js';
 import { filesLookup, layeredLookup } from './tags/lookup.js';
 import { createTagResolver } from './tags/resolve.js';
-import type { TreeGrower } from './tick/growth.js';
+import { BONE_MEAL, GROW_TOOL, type TreeGrower } from './tick/growth.js';
 import { POWER_TOOL, powerBlock } from './tick/power.js';
 import { BlockTimers } from './tick/timers.js';
 import { applyTool } from './tick/tools.js';
@@ -631,7 +631,8 @@ export class LocalWorldSource implements WorldSource {
         // The mobs' life (B1167): a definition's health, a project item's damage, the hurt and
         // death sounds and `msm:on_hurt` from a hit that lands.
         files: () => this.files,
-        heldItem: () => this.heldNow,
+        // The hotbar's main hand (B1179): a change the view made is seen at the next tick.
+        heldItem: () => this.held.mainOr(this.heldNow),
         effect: (effect) => this.emit({ type: 'effect', effect }),
         mobHurt: (mob) => {
           const at = mob.position;
@@ -1906,7 +1907,13 @@ export class LocalWorldSource implements WorldSource {
         };
         return;
       case 'place':
-        this.placeHeld(action.pos, action.face, action.hit, action.block);
+        // An item of another name places its block (berries, beans, seeds; B1179).
+        this.placeHeld(
+          action.pos,
+          action.face,
+          action.hit,
+          this.blockCatalogue.blockOfItem(action.block) ?? action.block,
+        );
         return;
       case 'break': {
         const target = this.world.get(action.pos);
@@ -2451,6 +2458,11 @@ export class LocalWorldSource implements WorldSource {
     if (item === undefined) return;
     // A portal's igniter lights its frame, or flint and steel a fire (B1169).
     if (this.travel.useIgniter({ pos: action.pos, face: action.face, item })) return;
+    // Bone meal grows what it is used on, as the Grow tool does (B1179).
+    if (item === BONE_MEAL && target !== null) {
+      this.act({ type: 'tool', tool: GROW_TOOL, pos: action.pos });
+      return;
+    }
     const point = {
       x: action.pos.x + action.hit.x,
       y: action.pos.y + action.hit.y,
@@ -2501,8 +2513,9 @@ export class LocalWorldSource implements WorldSource {
       if (spawned.spawned) this.triggers.mobSpawned(spawned.entity.id);
       return;
     }
-    if (this.blockCatalogue.blockFor(item) !== undefined) {
-      this.placeHeld(action.pos, action.face, action.hit, item);
+    const placed = this.blockCatalogue.blockOfItem(item) ?? item;
+    if (this.blockCatalogue.blockFor(placed) !== undefined) {
+      this.placeHeld(action.pos, action.face, action.hit, placed);
       return;
     }
     if (this.triggers.itemUsed(item).fired) return;
@@ -2537,12 +2550,15 @@ export class LocalWorldSource implements WorldSource {
         ? { ...spec, rows: this.parity3.screenRows(state, spec.rows) }
         : spec;
     this.screenNow = { pos, block: state.name, displayName, spec: shown, origin };
+    // A vanilla double chest's halves each keep their own 27 items (B1179).
+    const halves = block?.prop === true ? vanillaChestHalves(this.world, pos, state) : undefined;
     this.screenItems.opened({
       pos,
       block: state.name,
       ...(shown.kind === 'container' && state.name !== CRAFTING_TABLE
         ? { size: shown.rows * shown.columns }
         : {}),
+      ...(halves === undefined ? {} : { halves }),
     });
     if (state.properties.open === 'false') {
       this.world.set(pos, { name: state.name, properties: { ...state.properties, open: 'true' } });

@@ -220,16 +220,16 @@ describe.each(targets.map((one) => one.id))('portals on %s (B1169)', (id) => {
     }
   });
 
-  it('travels after the survival wait of 82 ticks, not at 81', () => {
+  it('travels on the 81st tick standing in the portal, not the 80th (B1179)', () => {
     const s = source(target());
     frame(s, MIN, 'x', 2, 3, SKY_STONE);
     s.travel.ignite({ pos: below(MIN), face: 'up', item: FLINT });
     const travels: TravelRequest[] = [];
     s.onTravel((travel) => travels.push(travel));
     s.player.teleport({ x: 11, y: 1, z: 10.5 });
-    for (let i = 0; i < 81; i += 1) s.tick();
+    for (let i = 0; i < 80; i += 1) s.tick();
     expect(travels).toEqual([]);
-    expect(s.travel.waiting).toMatchObject({ portalName: 'Sky Portal', ticks: 81, needed: 82 });
+    expect(s.travel.waiting).toMatchObject({ portalName: 'Sky Portal', ticks: 80, needed: 81 });
     s.tick();
     expect(travels).toHaveLength(1);
     expect(travels[0]).toMatchObject({
@@ -294,7 +294,7 @@ describe.each(targets.map((one) => one.id))('portals on %s (B1169)', (id) => {
     for (let i = 0; i < 10; i += 1) s.tick();
     expect(s.travel.cooldown).toBe(0);
     s.player.teleport(inExit);
-    for (let i = 0; i < 81; i += 1) s.tick();
+    for (let i = 0; i < 80; i += 1) s.tick();
     expect(travels).toEqual([]);
     s.tick();
     expect(travels[0]).toMatchObject({ dimension: 'minecraft:overworld', from: `${NS}:sky_realm` });

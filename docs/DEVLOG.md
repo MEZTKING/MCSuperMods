@@ -19643,3 +19643,26 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Next**
 - Below the bar of 20 on this machine, as was the parent on the same runs: a run on a quiet machine decides it.
 - Wiring outside this brief's files: the canvas passing `light` and `elapsedMs`, the session passing `boneAt` and `thrown` to the emitters, `EntitySnapshot.goal` in `@msm/sim`, particles tinted by light, offset plants.
+## 2026-12-09 — executor — b1179 Try it matches the game where the parity scenarios disagreed
+
+**What**
+- Ten of the eleven `known` entries of `fixtures/sim-parity/scenarios.json` now match on both targets and are off the list; the scenarios' recorded values are unchanged.
+- Vanilla props take their properties and default state from the measured rows (`VanillaStateFacts.properties`, `rowProperties` over `PreviewFacts.blockStates`; props made before the facts arrive are made again): a light block keeps its `level` (emission 7), stairs their `facing` (the face rule stops light), a furnace its `lit` (set while it burns). Fixes `light_from_the_light_block`, `light_through_stairs_in_a_tunnel`, `furnace_smelts_raw_iron_with_coal`.
+- A wall hanging sign faces away from the look across the face (`wallHangingFacing`), not `clockwise(face)`.
+- Portal travel on the 81st tick standing in the portal (`PORTAL_WAIT_EXTRA` 1).
+- A block item named differently (the definition's `item.id`: berries, beans, seeds) places its block, from a place or a use (`BlockCatalogue.blockOfItem`); bone meal used on a block grows it as the Grow tool does; bone meal on a berry bush not yet full grows it instead of picking it.
+- Candles light with flint and steel or a fire charge; an empty hand puts a lit one out and leaves an unlit one with a line.
+- An empty hand takes the plant out of a project potted plant in its pot (`pot`, vanilla's flower pot by default), leaving the empty pot and giving the plant.
+- The mobs' life reads the hotbar's main hand (`HeldItems.mainOr`), so a weapon chosen a tick before a swing restarts the attack cooldown as in the game.
+- A vanilla double chest's halves each keep their own 27 items, the right half's shown first (`vanillaChestHalves`, `ScreenBlock.halves`).
+- Tests: `test/blocks/wall-hanging-sign.test.ts`, `test/blocks/prop-properties.test.ts`, new cases in `types2.test.ts`, `life-source.test.ts`, `smaller-fixes-source.test.ts`, `travel/portals.test.ts`; `@msm/sim` 2280 tests green, lint and typecheck clean.
+
+**Decisions**
+- Props' properties come from the measured facts (A18) rather than a jar's block state files, which list only what their variants name.
+- `type_stem_needs_farmland` stays known: a stem's soil is the tag `minecraft:supports_melon_stem` (`TargetFacts.blocks.stemTags.soil`), whose members only the jar's data gives, and the scenario is not `vanilla_data`; Try it plants stems on anything, as it does crops and saplings.
+- The right half of a vanilla double chest is shown first, as the game's compound container orders the halves (to check in the game).
+
+**Next**
+- The stem's soil: a fact with the soil tag's members in `packages/targets`, or the scenario marked `vanilla_data` with block tags read from the jar in the harness; its `known` reason should then say "Try it plants the stem on stone".
+- The view should call `area.source.held.select(item)` when the hotbar slot changes, so the cooldown restarts from the hotbar in the app as in the tests.
+- Project double chests (`storage.double`) still keep 54 slots in the half opened.

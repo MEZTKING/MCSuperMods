@@ -72,6 +72,11 @@ export interface ScreenBlock {
   readonly block: string;
   /** The container's slots when the source knows them (a double chest's 54); else by the block. */
   readonly size?: number;
+  /**
+   * The blocks whose items the screen shows one after the other, an equal share each (B1179: a
+   * vanilla double chest's two halves, each keeping its own 27 items); else `pos` alone.
+   */
+  readonly halves?: readonly BlockPos[];
 }
 
 /** What the screens work on. Everything but `log` and `now` is B1165's, and optional. */
@@ -141,7 +146,13 @@ export const CRAFTING_TABLE = 'minecraft:crafting_table';
 
 /** The open working screen. */
 type Working =
-  | { readonly kind: 'container'; readonly pos: BlockPos; readonly size: number }
+  | {
+      readonly kind: 'container';
+      readonly pos: BlockPos;
+      readonly size: number;
+      /** The blocks holding the slots, an equal share each in order (a double chest's halves). */
+      readonly halves?: readonly BlockPos[];
+    }
   | { readonly kind: 'cooker'; readonly pos: BlockPos; readonly cooker: Cooker }
   | { readonly kind: 'crafting'; readonly pos: BlockPos }
   | {
@@ -235,6 +246,9 @@ export class ScreenInventories {
         kind: 'container',
         pos: screen.pos,
         size: screen.size ?? this.containerSlots(screen.block),
+        ...(screen.halves === undefined || screen.halves.length < 2
+          ? {}
+          : { halves: screen.halves }),
       };
     }
   }
@@ -399,9 +413,14 @@ export class ScreenInventories {
       default: {
         const size = working.kind === 'cooker' ? 3 : working.size;
         const row: SlotRow = new Array(size).fill(null);
-        for (const { slot, stack } of containerItems(this.host.world?.blockEntity(working.pos))) {
-          if (slot >= 0 && slot < size) row[slot] = stack;
-        }
+        const parts =
+          working.kind === 'container' ? (working.halves ?? [working.pos]) : [working.pos];
+        const share = Math.floor(size / parts.length);
+        parts.forEach((pos, part) => {
+          for (const { slot, stack } of containerItems(this.host.world?.blockEntity(pos))) {
+            if (slot >= 0 && slot < share) row[part * share + slot] = stack;
+          }
+        });
         return row;
       }
     }
@@ -417,8 +436,17 @@ export class ScreenInventories {
       case 'bag':
         this.bags.set(working.item, [...row]);
         return;
-      default:
-        this.writeBlock(working.pos, row);
+      default: {
+        const parts =
+          working.kind === 'container' ? (working.halves ?? [working.pos]) : [working.pos];
+        const share = Math.floor(row.length / parts.length);
+        parts.forEach((pos, part) => {
+          this.writeBlock(
+            pos,
+            parts.length === 1 ? row : row.slice(part * share, (part + 1) * share),
+          );
+        });
+      }
     }
   }
 

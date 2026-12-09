@@ -28,7 +28,12 @@ import {
   type VanillaPartShape,
   withMovement,
 } from './shapes.js';
-import { NO_STATE_FACTS, type ReplaceHow, type VanillaStateFacts } from './state-facts.js';
+import {
+  NO_STATE_FACTS,
+  type ReplaceHow,
+  type StatePropertyRows,
+  type VanillaStateFacts,
+} from './state-facts.js';
 import { types2Entries } from './types2/catalogue.js';
 import { isType2, type SimBlockType2, type Types2Facts } from './types2/facts.js';
 import { types3Entries } from './types3/catalogue.js';
@@ -540,6 +545,20 @@ export class BlockCatalogue implements BlockShapes {
   }
 
   private readonly potted = new Map<string, { readonly pot: string; readonly plant: string }>();
+  private readonly blockItems = new Map<string, string>();
+
+  /**
+   * Records that the item `item` places the block `block` (B1179): a block whose block item has
+   * another name, as ADR 0094's berries, beans and seeds do.
+   */
+  registerBlockItem(item: string, block: string): void {
+    if (!this.blockItems.has(item)) this.blockItems.set(item, block);
+  }
+
+  /** The project block an item of another name places (B1179), else `undefined`. */
+  blockOfItem(item: string): string | undefined {
+    return this.blockItems.get(item);
+  }
 
   /** Records that `block` is `plant` in the project pot `pot` (a `potted_plant` naming it, B519). */
   registerPotted(block: string, pot: string, plant: string): void {
@@ -583,8 +602,16 @@ export class BlockCatalogue implements BlockShapes {
     // engine runs it, so it gets no "prop for looks only" line.
     const part =
       this.target.redstone === undefined ? undefined : partProperties(this.target.redstone, id);
-    const block = propBlock(id, plainName(id), blockstate, part, this.vanillaPartOf(id));
+    const block = propBlock(
+      id,
+      plainName(id),
+      blockstate,
+      part,
+      this.vanillaPartOf(id),
+      this.stateFactsNow.properties?.(id),
+    );
     this.blocks.set(id, block);
+    this.madeProps.add(id);
     if (part === undefined && this.options.quietProps?.(id) !== true) {
       this.sayOnce(
         `prop:${id}`,
@@ -821,6 +848,8 @@ export class BlockCatalogue implements BlockShapes {
   }
 
   private stateFactsNow: VanillaStateFacts = NO_STATE_FACTS;
+  /** The props {@link blockFor} made, made again when the facts change. */
+  private readonly madeProps = new Set<string>();
   private readonly emission = new Map<string, number>();
 
   /** Minecraft's measured state facts (B1160); {@link NO_STATE_FACTS} until the app has them. */
@@ -835,6 +864,9 @@ export class BlockCatalogue implements BlockShapes {
   setStateFacts(facts: VanillaStateFacts): void {
     if (facts === this.stateFactsNow) return;
     this.stateFactsNow = facts;
+    // Props take their properties from the measured rows (B1179), so they are made again.
+    for (const id of this.madeProps) this.blocks.delete(id);
+    this.madeProps.clear();
     this.shapeCache.clear();
     this.shapeByObject = new WeakMap();
   }
@@ -884,8 +916,16 @@ function propBlock(
     readonly defaults: Record<string, string>;
   },
   vanillaPart?: VanillaPartShape,
+  measured?: StatePropertyRows,
 ): CatalogueBlock {
   const table: PropertyTable = {};
+  // The game's own properties and defaults, where measured (B1179): a light block keeps its
+  // level, stairs their facing and a furnace its `lit`, which a block state file may not list.
+  if (measured !== undefined) {
+    for (const [name, values] of Object.entries(measured.properties)) {
+      table[name] = { values, fallback: measured.defaults[name] as string };
+    }
+  }
   if (part !== undefined) {
     for (const [name, values] of Object.entries(part.properties)) {
       table[name] = { values, fallback: part.defaults[name] as string };
@@ -990,6 +1030,9 @@ export function buildCatalogue(
       asProp('has a definition the preview cannot read');
       continue;
     }
+    // A block item named differently (ADR 0094's companions: berries, beans, seeds) places it.
+    const itemId = isRecord(definition.item) ? nonEmpty(definition.item.id) : undefined;
+    if (itemId !== undefined && itemId !== id) catalogue.registerBlockItem(itemId, id);
     const rawType = definition.type ?? 'block';
     const sounds = blockSoundsOf(definition);
     if (typeof rawType === 'string' && isType3(rawType)) {

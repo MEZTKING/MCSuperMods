@@ -27,10 +27,11 @@ import type { SimWorld } from '../../world/sim-world.js';
 import type { BlockCatalogue, CatalogueBlock } from '../catalogue.js';
 import {
   axisOf,
-  clockwise,
   HORIZONTALS,
+  type Horizontal,
   isHorizontal,
   lookHorizontal,
+  lookVector,
   offset,
   opposite,
 } from '../directions.js';
@@ -131,6 +132,18 @@ function scaffoldingTarget(
   return undefined;
 }
 
+/**
+ * A wall hanging sign's facing on a side face: along the wall, away from where the player looks
+ * across it (the game takes the nearest look direction off the face's axis and turns it round;
+ * `sim-parity`'s `hanging_sign_under_a_block_and_on_a_wall`).
+ */
+export function wallHangingFacing(face: Horizontal, yaw: number): Horizontal {
+  const look = lookVector(yaw, 0);
+  const across: Horizontal =
+    axisOf(face) === 'x' ? (look.z > 0 ? 'south' : 'north') : look.x > 0 ? 'east' : 'west';
+  return opposite(across);
+}
+
 /** A block of `type`'s state at `at` from the click, or why it cannot go there. */
 function stateFor(
   world: SimWorld,
@@ -187,7 +200,9 @@ function stateFor(
     case 'hanging_sign': {
       if (face === 'up') return { reason: 'a hanging sign hangs under a block or from its side' };
       if (isHorizontal(face)) {
-        return { state: set({ facing: clockwise(face) }, companionId(block.id, 'wall')) };
+        return {
+          state: set({ facing: wallHangingFacing(face, input.yaw) }, companionId(block.id, 'wall')),
+        };
       }
       const rotation = rotationFromYaw(input.yaw);
       return input.sneak === true

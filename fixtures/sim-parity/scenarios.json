@@ -3,48 +3,8 @@
   "namespace": "sim_parity",
   "known": [
     {
-      "scenario": "mob_stronger_hit_while_hurt_deals_the_difference",
-      "reason": "The game restarts the attack cooldown on the first tick that sees a new item in the main hand, so the sword taken a tick before the swing hits weakly (18.7923). Try it's mobs read the item sent with the click, not the hotbar's main hand, so a change seen only at the swing counts as long held (17.8707): the mobs' life (B1167) should take the change from the held items (B1166)."
-    },
-    {
-      "scenario": "furnace_smelts_raw_iron_with_coal",
-      "reason": "Try it smelts with the screen closed and on the game's ticks, but does not set the furnace's lit state while it burns (the working screens, B1165)."
-    },
-    {
-      "scenario": "light_from_the_light_block",
-      "reason": "Try it's light gives the light block 15 whatever its level property (7 here): the light engine's emission by state (B1162)."
-    },
-    {
-      "scenario": "light_through_stairs_in_a_tunnel",
-      "reason": "Block light leaves a bottom stair facing east through its full east face in Try it (11 beyond it); the game stops it there (0), as B1156 measured in TQ3: the face rule for stairs (B1162)."
-    },
-    {
-      "scenario": "type_berry_bush_ripens_by_bone_meal_and_is_picked",
-      "reason": "Try it places only an item named like its block: the berries, the bush's own item, are said not to be a block of the project, so nothing is planted (placing, ADR 0094's companion items)."
-    },
-    {
-      "scenario": "type_cocoa_on_a_jungle_log_grows_by_bone_meal",
-      "reason": "Try it places only an item named like its block: the coffee beans, the pod's own item, are said not to be a block of the project, so nothing is placed (placing, ADR 0094's companion items)."
-    },
-    {
       "scenario": "type_stem_needs_farmland",
       "reason": "Try it places only an item named like its block: the gourd seeds, the stem's own item, are said not to be a block of the project, so nothing is planted (placing, ADR 0094's companion items)."
-    },
-    {
-      "scenario": "type_potted_plant_gives_its_plant_back",
-      "reason": "Taking the plant out of a project potted plant in vanilla's flower pot is said to be only in the game; the game leaves an empty flower pot."
-    },
-    {
-      "scenario": "type_candles_stack_light_and_go_out",
-      "reason": "Try it lights a candle by hand and not with flint and steel (said); the game lights it with flint and steel and puts it out by hand."
-    },
-    {
-      "scenario": "hanging_sign_under_a_block_and_on_a_wall",
-      "reason": "A hanging sign placed on a block's east face while looking south faces north in the game and south in Try it: B1174 matches the wall facing to this scenario."
-    },
-    {
-      "scenario": "portal_travel_after_the_wait",
-      "reason": "The game travels on the 81st tick the player stands in the portal (vanilla counts the default delay of 80 from the tick the player enters it); Try it waits 82 (delay + 2, B1169's reading of B1156's TQ7, whose count began a tick earlier)."
     }
   ],
   "scenarios": [

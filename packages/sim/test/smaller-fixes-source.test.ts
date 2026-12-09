@@ -6,7 +6,7 @@
  */
 import type { PreviewFacts, Target } from '@msm/plugin-api';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { LocalWorldSource } from '../src/index.js';
+import { containerItems, LocalWorldSource } from '../src/index.js';
 import { testFiles } from './blocks/helpers.js';
 import { builtInTargets } from './lower-fixture.js';
 import { scriptedArea, scriptFiles } from './script/helpers.js';
@@ -92,6 +92,31 @@ describe('a vanilla double chest', () => {
     s.act({ type: 'use', pos: { x: 6, y: 0, z: 6 }, face: 'north', hit: UP });
     const spec = s.screen?.spec;
     expect(spec?.kind === 'container' && spec.rows).toBe(6);
+  });
+
+  it('keeps 27 items in each half, the right half shown first (B1179)', () => {
+    const s = area();
+    const left = { x: 6, y: 0, z: 6 };
+    const right = { x: 7, y: 0, z: 6 };
+    s.world.set(left, { name: 'minecraft:chest', properties: { facing: 'north', type: 'left' } });
+    s.world.set(right, { name: 'minecraft:chest', properties: { facing: 'north', type: 'right' } });
+    const holds = { Items: [{ Slot: 0, id: 'minecraft:stone', count: 5 }] };
+    s.world.setBlockEntity(left, holds);
+    s.act({ type: 'use', pos: left, face: 'north', hit: UP });
+    // The left half's first slot shows after the right half's 27.
+    expect(s.screenItems.view()?.slots[27]).toMatchObject({ id: 'minecraft:stone', count: 5 });
+    expect(s.screenItems.view()?.slots[0]).toBeNull();
+    // An item shift-clicked in goes to the right half's first slot, kept in that half.
+    s.inventory.give('minecraft:dirt', 3);
+    const slot = s.inventory.slots.findIndex((one) => one?.id === 'minecraft:dirt');
+    s.act({ type: 'screen', click: { where: 'hotbar', slot, button: 'left', shift: true } });
+    s.closeScreen();
+    expect(containerItems(s.world.blockEntity(right))).toEqual([
+      { slot: 0, stack: { id: 'minecraft:dirt', count: 3 } },
+    ]);
+    expect(containerItems(s.world.blockEntity(left))).toEqual([
+      { slot: 0, stack: { id: 'minecraft:stone', count: 5 } },
+    ]);
   });
 });
 

@@ -14,8 +14,8 @@
  *   steel then lights a fire, its own use. The igniter is not worn down (the hotbar stays
  *   creative-like).
  * - Standing in a portal for the survival wait (the portal's `delay_ticks`, else the game rule
- *   `players_nether_portal_default_delay`, plus 2: 82 ticks by default) travels; in creative the
- *   game travels at once, which the travel bar says.
+ *   `players_nether_portal_default_delay`, plus 1: the 81st tick by default, counting the tick the
+ *   player enters) travels; in creative the game travels at once, which the travel bar says.
  * - The destination window is centred on the position scaled by the portal's `travel.scale`, else
  *   the two dimension types' coordinate scales; the player arrives with a 10-tick portal cooldown
  *   and the same yaw, in a 2 by 3 exit of the frame block (`arrival: "portal"`) or on the surface.
@@ -60,8 +60,12 @@ export * from './frame.js';
 export * from './keep.js';
 export * from './portals.js';
 
-/** Ticks added to the wait before a player travels (B1156: delay + 2, 82 at the default 80). */
-export const PORTAL_WAIT_EXTRA = 2;
+/**
+ * Ticks added to the wait before a player travels: the game travels on the 81st tick the player
+ * stands in the portal at the default delay of 80, counting the tick it enters (`sim-parity`'s
+ * `portal_travel_after_the_wait`, B1179; B1156's TQ7 read 82 with a count that began a tick early).
+ */
+export const PORTAL_WAIT_EXTRA = 1;
 
 /** The survival wait the preview uses when the target does not give the game rule's default. */
 export const FALLBACK_PORTAL_DELAY = 80;
