@@ -130,6 +130,10 @@ The [Java project export](eject.md) draws every mob with GeckoLib, including bui
 
 Three more sections of the Entity Studio give a mob something to do with the player's hands and pockets: **Trader** (it sells things through the villager trading screen, with levels and restocking), **Storage** (a chest's worth of slots, opened by sneaking and using it, or with the inventory key while riding) and **Shoulder** (a tamed pet that jumps onto its owner's shoulder, two a player). **Taming** and **Riding** work together with them: a shoulder pet must be an animal with **Taming**, and a pack animal is usually a mount. The whole story, with the Creator's **Wandering merchant** flow and the village job, is in [Villagers, traders and pets that carry things](villagers-and-traders.md).
 
+## In Try it
+
+[Try it](try-it.md#mobs) runs these goals about right: **Wander**, **Look at player**, **Look around**, **Tempted by items**, **Follow**, **Flee**, **Panic when hurt**, **Melee attack**, **Leap at target** and **Ranged attack** (a blow or a shot at you is a chip, "Would hit you for 3"), with hovering, flying through walls and swimming. A mob shooting at you raises its arms to aim and holds its items at its hands. Swooping, roosting, collecting, digging, bartering, playing dead, the dash, breeding, taming and riding are only in the game, and Try it says so once in **What happened**.
+
 ## Limits
 
 - **Riding moves on the rider's game.** In Minecraft a ridden mob follows what the rider's client says, so steering, speed and jumping run the rider's copy of the mob. Server and player must have the same version of the mod. Launching, teleporting or knocking back a ridden mob may be lost or jitter.

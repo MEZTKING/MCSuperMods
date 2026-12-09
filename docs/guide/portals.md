@@ -100,6 +100,10 @@ Keep your own frame block out of the dimension's flat layers and features: a van
 | `blocks-items.light-portal-not-portal` | A **Light a portal** action names a block that is not a portal. |
 | `blocks-items.component-not-for-type` | A portal takes only breakable, light, break, place, random tick and entity-inside settings. |
 
+## In Try it
+
+Build the frame in [Try it](try-it.md#portals) (F6) and use the igniter on it: "You lit Sky Portal (2 by 3).", or why not, for example "Sky Portal did not light: the inside is lower than 3 blocks." Stand in the lit portal for its travel time and you go through your portal to a window of its dimension's land: a bar says "You are in Sky Realm (a window of it)." with **Back**, which takes you back to the area you left. A Nether portal of obsidian takes you to Minecraft's Nether the same way once your Minecraft folder is set up. Portal travel there is about right: the window is 48 by 48 blocks, and one area is kept to come back to.
+
 ## What it cannot do
 
 - **Portals need the Fabric mod jar.** Vanilla data and resource packs cannot add a block, so they carry the dimension and the travel function, not the portal.

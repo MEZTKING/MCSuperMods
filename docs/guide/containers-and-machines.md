@@ -138,6 +138,10 @@ A machine recipe names a type that only the mod knows. A vanilla game cannot loa
 
 Screens of your own, machines with more slots and what a block shows report problems of their own: see [Screens and displays](screens-and-displays.md#problems-it-reports).
 
+## In Try it
+
+In [Try it](try-it.md#screens-that-work) (F6) your containers and machines, and Minecraft's chest, barrel, hopper, dispenser, dropper, crafting table, furnace, smoker and blast furnace, open screens that work: items move by click, right click (half a stack) and Shift and click, and stay in the block. A machine and a furnace cook their recipes with fuel over the recipe's time, the arrow and flame filling as in the game, so you can check that your machine works before you play. A crafting table uses your project's recipes first, then Minecraft's (read from your game once your Minecraft folder is set up). Special recipes the game makes in its own code are said by name, not crafted.
+
 ## Limits
 
 - **A window of your own holds slots, pictures, words and bars.** Without one, a container or machine opens a vanilla window with vanilla textures. A screen of your own has no buttons or text boxes, at most 54 slots and four bars ([Screens and displays](screens-and-displays.md#limits)).

@@ -6,7 +6,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.29.
+Try it comes much closer to the game: Minecraft's blocks take their real shapes, screens work, mobs follow their goals and can be hurt, light and night are drawn, Minecraft's sounds play, portals take you somewhere, and From my world reads any dimension of a save.
+
+### Added
+
+- **Moving like the game.** Minecraft's blocks stop and hold you in their real shapes (stairs, slabs, carpets, fences and the rest, measured on the game for both versions); ice slides, slime and honey slow you, soul sand slows you. Sprint with R held or W twice, sneaking stops you at an edge, and you swim in water and lava, all about right.
+- **Screens that work.** Your containers, bags and machines, and Minecraft's chest, barrel, hopper, dispenser, dropper, crafting table, furnace, smoker and blast furnace, move items by click, right click and Shift and click and keep them. Furnaces and machines cook with fuel over the recipe's time; a crafting table uses your recipes first, then Minecraft's (read from your game once). The **Mock-up** label stays only on merchants and the sign screen.
+- **Mobs that follow their goals and can be hurt.** Mobs wander, look at you, follow you for their items, run away or chase you, about right, and their plate says what they do ("chases you, about right"). A hit deals what you hold, shows the mob's health ("14 of 20") and kills it at 0, and **What happened** lists what it would drop.
+- **Light and night.** The **Light and night** switch draws light from lamps and the sky and darkens the area at night; the side panel says "Light here: 12 from blocks, 15 from the sky".
+- **Minecraft's sounds.** With your Minecraft folder set up, blocks, steps, doors, containers and mobs make Minecraft's own sounds; the **Sounds** switch turns them off.
+- **Portals take you there.** Light your portal's frame with its igniter, stand in it, and you arrive in a window of its dimension; **Back** brings you home.
+- **From my world** reads the Nether, the End and a save's own dimensions, starts from **Where I last stood**, and brings chests' items, signs, banners, command blocks, item frames and your own mobs along.
+- **Saplings grow into trees** with **Grow**, about right. Animated textures play and large pictures keep their size. The off hand (F swaps) and four armour slots run your held and worn items' events.
+- **Software drawing.** When the graphics card is blocked, Try it and every preview offer **Use software drawing**; Settings → Looks has **Draw without the graphics card**. It is slower and never turns on by itself.
+- Search finds all this by words such as "footsteps", "sprint", "off hand", "armour slots", "mob health", "animated texture", "where I stood", "software drawing" and "graphics card"; the Try it guide page has a section for each.
+- **The smaller fixes.** Torches, lanterns, vines, plants, rails, buttons and levers drop when the block holding them goes; scaffolding holds you and falls when nothing holds it within six blocks; doors age both halves together; opening a door, trapdoor or gate shows in **What happened**; the picker finds any Minecraft block.
 
 ## [1.5.29] - 2026-12-09
 

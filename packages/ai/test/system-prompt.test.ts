@@ -1024,7 +1024,11 @@ describe('the prompt in topic files (B681)', () => {
   // Rules and games topics (110,230 characters).
   // B1131 moved it for Home's tiles Copy a building and Convert a world in the app map's tile
   // list (110,268 characters); the budget unchanged.
-  const PINNED = 'ad8bcaf4cdae82f8eb2af793f82540ea0e891ab969f545cea6a5453d24073bd2';
+  // B1177 moved it for the Try it follow-ups (ADR 0147): the Try it paragraph's limits say what is
+  // now about right (block shapes, sprinting and swimming, working screens and furnaces, mobs'
+  // goals, health and death, light and night, Minecraft's sounds, saplings' trees, portals to a
+  // window) and no longer "one Overworld" (110,295 characters); the budget unchanged.
+  const PINNED = 'db10deba89094bb3bef41eb0a00058884ea32bf3fea454d06ee24c07080e803c';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

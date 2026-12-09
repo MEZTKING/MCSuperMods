@@ -115,6 +115,10 @@ The preview is a guide, not the game:
 
 When the preview and the game differ, the game is right; please report it.
 
+## In Try it
+
+Hatch the mob from its spawn egg in [Try it](try-it.md#mobs) (F6) to see it live among your blocks. It follows its **Goals** in priority order, about right: it wanders, looks at you, follows you for its tempting items, runs away, or chases you (a blow is a chip, "Would hit you for 3", since you have no health there). Its plate says "moves about right in the preview", or the goal it follows, for example "chases you, about right". Hit it and it takes the damage of what you hold, shows its health ("14 of 20") and dies at 0, and **What happened** lists what its loot table would drop: "Would drop 2 Leather; nothing is given in the preview." Its hurt and death events run. Shift and hit removes it at once. With your Minecraft folder set up, its sounds play.
+
 ## Export the mod jar and the renderer
 
 Export as for blocks and items: press **Share my mod**, or open **More → Export** on the toolbar and choose **Fabric mod (.jar)…**, or **File → Export → Fabric mod (.jar)…**, or "Export Fabric mod jar…" in the command palette. Every error in **Problems** blocks the export (for example a model that no longer exists); warnings do not.

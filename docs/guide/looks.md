@@ -19,6 +19,12 @@ Under **Size of everything** choose how big all text and pictures are: **Automat
 
 The **View** menu does the same a step at a time: **Bigger** (Ctrl+= or Ctrl+Plus; Cmd on a Mac), **Smaller** (Ctrl+-) and **Normal size** (Ctrl+0, back to Automatic).
 
+## Software drawing
+
+When your graphics card is blocked (by a driver, a remote desktop or a company's settings), Try it and the previews say "Preview unavailable: WebGL is disabled." with **Use software drawing**. The same switch is on this page: **Draw without the graphics card**. With it on, MCSuperMods draws Try it and every preview with your computer's processor: slower, but every preview works. Changing it restarts MCSuperMods. Under it, **In use now:** says how this run draws, for example "In use now: the graphics card." or "In use now: software drawing.".
+
+Software drawing is always used once it is on, until you turn it off here, and MCSuperMods never turns it on by itself, because it is slower. **Smaller picture (faster)** in Try it is on while it is used.
+
 ## Themes from plugins
 
 A plugin can bring colour themes (see [Plugins](plugins.md)). Each theme has a light and a dark set of colours, and **a theme follows your computer for light or dark**: on a computer set to dark it uses its dark colours. To have dark colours always, choose **Dark**.

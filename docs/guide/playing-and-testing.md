@@ -2,7 +2,7 @@
 
 **Play** puts your mod in Minecraft with one click. **Reload** sends your next change to the game while it is running. Both are on the toolbar, and they are the quickest way to see what you made. This page also says when the game has to start again and why.
 
-For a quick look without Minecraft at all, press **Try it** (F6): a small test area inside MCSuperMods where you walk around your blocks, open your doors and hatch your mobs. It is a preview, not the game, so check in Minecraft with Play before you share a mod ([Try it](try-it.md)).
+For a quick look without Minecraft at all, press **Try it** (F6): a small test area inside MCSuperMods where you walk around your blocks, open your doors and chests, cook in your machines, hatch and hit your mobs, light your portals and go through them, and grow your saplings into trees. It is a preview, not the game, so check in Minecraft with Play before you share a mod ([Try it](try-it.md)).
 
 For a one-off test with another launcher, or to install the mod into a world you already play, use **Test in Minecraft…** from the Export menu ([Blocks and items](blocks-and-items.md#test-in-minecraft)). Play is for trying things while you build.
 

@@ -147,7 +147,7 @@ export const SETTINGS_CATALOGUE: readonly SettingsCatalogueEntry[] = [
     title: 'Draw without the graphics card',
     sentence: 'Software drawing: slower, but works with a blocked graphics card.',
     section: 'Looks',
-    words: ['webgl', 'gpu'],
+    words: ['webgl', 'gpu', 'software drawing', 'graphics card'],
   },
   {
     id: 'showcase-clips',

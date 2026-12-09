@@ -19684,3 +19684,21 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Next**
 - The runs spread too much on a loaded machine to call the gain; a quiet-machine run at the close (B1178) decides the bar of 20.
 - `e2e/tryit-path` step 9 fails on the base commit too (`data-pointed` reads "the floor" after three ArrowDown presses; the kept look, B1174): for its owner.
+
+## 2026-12-09 — executor — b1177 e2e, guide, search, changelog, AI words (Try it follow-ups, ADR 0147)
+
+**What**
+- `app/e2e/tryit-2-path.spec.ts` un-skipped and written: a made-up save's Nether from From my world (Where I last stood), a slab step, a furnace's items in a working screen, light and the **Light and night** switch, the **Sounds** switch, a mob hit to death with its drops listed, a lit portal travelled and **Back**, the off hand and the head slot with their events, a sapling grown into a tree. Green three times after a fresh build (36.7 to 42.7 s); `redstone-path` and `redstone-2-path` pass.
+- `docs/guide/try-it.md`: new sections Walking, sprinting and swimming; Screens that work; Mobs (with Mob health and hitting a mob); Light and night; Sounds; From my world; Portals; Trees; Animated textures and large pictures; Held items, the off hand and armour slots; The smaller fixes (with B1179's and B1180's lines); Software drawing. The keys table follows `TRY_IT_KEYS`; Limits rewritten to TL1 to TL17 and ADR 0085's standing limits; "wanders only in the preview" gone. Sections "In Try it" in entities-and-models, mob-behaviours, portals and containers-and-machines; playing-and-testing's intro; looks.md's Software drawing.
+- Search: six words on the Try it command, two on the software drawing setting; 27 golden queries. First 482 of 493 (97.8 %) before, 509 of 520 (97.9 %) after; with the names file and the sample mod 504 of 516 (97.7 %) before, 531 of 543 (97.8 %) after; the misses are the same seven.
+- CHANGELOG `[Unreleased]`: one section for the Try it follow-ups.
+- The AI prompt's Try it paragraph says what is now about right and drops "one Overworld"; 110,295 of 110,300 characters; the pin in `packages/ai/test/system-prompt.test.ts` moved.
+- First paint 5,621,960 before, 5,622,072 after (+112 bytes), measured from an empty `app/out`.
+
+**Decisions**
+- Generic words (light, night, sounds, crafting, furnace, swim) keep their make answers first; Try it's sections are in their top three. Try it's own words (footsteps, sprint, off hand, armour slots, mob health, animated texture, where I stood, hd texture) find Try it or its sections first.
+- Section headings were chosen so search finds them ("Mob health and hitting a mob", "Held items, the off hand and armour slots", "Animated textures and large pictures").
+
+**Next**
+- `tryit-path` fails at its step 9 since B1174 kept the look after a Studio: the three ArrowDown presses at about line 421 should go (checked green on a copy).
+- Files not mine: the light engine takes no sky light from a ground's dimension (a From my world Nether area reads sky 15); hotbar.ts lists a portal igniter only when it has held or worn events; WornSlots overlaps the hotbar at the e2e window size.

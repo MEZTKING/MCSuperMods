@@ -3813,6 +3813,244 @@
       "expect": "command:convertWorld",
       "same": ["guide:convert-a-world#convert-a-world", "command:copyBuilding"],
       "reason": "B1149 (ADR 0146, Convert a world): the palette's Convert a world… and its guide page are found by the words players use for moving a world between Java and Bedrock or between versions."
+    },
+    {
+      "q": "light",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "flow:lights",
+      "top3": ["guide:try-it#light-and-night"],
+      "reason": "B1177 (ADR 0147, the Try it follow-ups): the words players use for what Try it now does (light, sounds, portals, screens, mobs, trees, pictures, held and worn items, software drawing, moving) find Try it, its guide sections or the setting, or the thing to make when the word asks for one."
+    },
+    {
+      "q": "night",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "template:predicate_night",
+      "same": ["rule:condition:is_night"],
+      "top3": ["guide:try-it#light-and-night"],
+      "reason": "B1177 (ADR 0147, the Try it follow-ups): the words players use for what Try it now does (light, sounds, portals, screens, mobs, trees, pictures, held and worn items, software drawing, moving) find Try it, its guide sections or the setting, or the thing to make when the word asks for one."
+    },
+    {
+      "q": "dark",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "template:predicate_night",
+      "same": ["rule:condition:is_night", "vanilla:effect:darkness"],
+      "top3": ["guide:try-it#light-and-night"],
+      "reason": "B1177 (ADR 0147, the Try it follow-ups): the words players use for what Try it now does (light, sounds, portals, screens, mobs, trees, pictures, held and worn items, software drawing, moving) find Try it, its guide sections or the setting, or the thing to make when the word asks for one."
+    },
+    {
+      "q": "sounds",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "flow:music-disc-item",
+      "same": ["example:example_jukebox_song", "template:jukebox_song"],
+      "top3": ["guide:try-it#sounds"],
+      "reason": "B1177 (ADR 0147, the Try it follow-ups): the words players use for what Try it now does (light, sounds, portals, screens, mobs, trees, pictures, held and worn items, software drawing, moving) find Try it, its guide sections or the setting, or the thing to make when the word asks for one."
+    },
+    {
+      "q": "footsteps",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:tryIt",
+      "same": ["guide:try-it#sounds"],
+      "reason": "B1177 (ADR 0147, the Try it follow-ups): the words players use for what Try it now does (light, sounds, portals, screens, mobs, trees, pictures, held and worn items, software drawing, moving) find Try it, its guide sections or the setting, or the thing to make when the word asks for one."
+    },
+    {
+      "q": "portal travel",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "flow:portal",
+      "same": ["rule:trigger:portal_travelled", "guide:try-it#portals", "guide:portals#in-try-it"],
+      "reason": "B1177 (ADR 0147, the Try it follow-ups): the words players use for what Try it now does (light, sounds, portals, screens, mobs, trees, pictures, held and worn items, software drawing, moving) find Try it, its guide sections or the setting, or the thing to make when the word asks for one."
+    },
+    {
+      "q": "go through my portal",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "rule:trigger:portal_travelled",
+      "same": ["flow:portal", "guide:try-it#portals", "guide:portals#in-try-it"],
+      "reason": "B1177 (ADR 0147, the Try it follow-ups): the words players use for what Try it now does (light, sounds, portals, screens, mobs, trees, pictures, held and worn items, software drawing, moving) find Try it, its guide sections or the setting, or the thing to make when the word asks for one."
+    },
+    {
+      "q": "my nether",
+      "class": "mine",
+      "mode": "very-easy",
+      "expect": "entry:msm.library:nether-dimension",
+      "same": ["entry:msm.library:nether-portal"],
+      "top3": ["guide:try-it#from-my-world"],
+      "reason": "B1177 (ADR 0147, the Try it follow-ups): the words players use for what Try it now does (light, sounds, portals, screens, mobs, trees, pictures, held and worn items, software drawing, moving) find Try it, its guide sections or the setting, or the thing to make when the word asks for one."
+    },
+    {
+      "q": "chest contents",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "flow:storage-crate",
+      "same": ["example:example_msm_shulker_crate"],
+      "top3": ["guide:try-it#from-my-world"],
+      "reason": "B1177 (ADR 0147, the Try it follow-ups): the words players use for what Try it now does (light, sounds, portals, screens, mobs, trees, pictures, held and worn items, software drawing, moving) find Try it, its guide sections or the setting, or the thing to make when the word asks for one."
+    },
+    {
+      "q": "where I stood",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:tryIt",
+      "same": ["guide:try-it#from-my-world"],
+      "reason": "B1177 (ADR 0147, the Try it follow-ups): the words players use for what Try it now does (light, sounds, portals, screens, mobs, trees, pictures, held and worn items, software drawing, moving) find Try it, its guide sections or the setting, or the thing to make when the word asks for one."
+    },
+    {
+      "q": "animated texture",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:try-it#animated-textures-and-large-pictures",
+      "same": ["command:tryIt"],
+      "reason": "B1177 (ADR 0147, the Try it follow-ups): the words players use for what Try it now does (light, sounds, portals, screens, mobs, trees, pictures, held and worn items, software drawing, moving) find Try it, its guide sections or the setting, or the thing to make when the word asks for one."
+    },
+    {
+      "q": "hd texture",
+      "class": "slang",
+      "mode": "easy",
+      "expect": "command:tryIt",
+      "same": ["guide:try-it#animated-textures-and-large-pictures"],
+      "top3": ["starter:resource_pack"],
+      "reason": "B1177 (ADR 0147, the Try it follow-ups): the words players use for what Try it now does (light, sounds, portals, screens, mobs, trees, pictures, held and worn items, software drawing, moving) find Try it, its guide sections or the setting, or the thing to make when the word asks for one."
+    },
+    {
+      "q": "grow a tree",
+      "class": "how-to",
+      "mode": "very-easy",
+      "expect": "tile:plant",
+      "same": ["flow:tree", "template:feature_sapling_tree"],
+      "top3": ["guide:try-it#trees"],
+      "reason": "B1177 (ADR 0147, the Try it follow-ups): the words players use for what Try it now does (light, sounds, portals, screens, mobs, trees, pictures, held and worn items, software drawing, moving) find Try it, its guide sections or the setting, or the thing to make when the word asks for one."
+    },
+    {
+      "q": "mob health",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:try-it#mob-health-and-hitting-a-mob",
+      "same": ["command:tryIt"],
+      "top3": ["flow:custom_mob"],
+      "reason": "B1177 (ADR 0147, the Try it follow-ups): the words players use for what Try it now does (light, sounds, portals, screens, mobs, trees, pictures, held and worn items, software drawing, moving) find Try it, its guide sections or the setting, or the thing to make when the word asks for one."
+    },
+    {
+      "q": "hit a mob",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "rule:trigger:item_hit_mob",
+      "same": ["rule:trigger:thrown_hit_mob"],
+      "top3": ["guide:try-it#mob-health-and-hitting-a-mob"],
+      "reason": "B1177 (ADR 0147, the Try it follow-ups): the words players use for what Try it now does (light, sounds, portals, screens, mobs, trees, pictures, held and worn items, software drawing, moving) find Try it, its guide sections or the setting, or the thing to make when the word asks for one."
+    },
+    {
+      "q": "mob chases",
+      "class": "behaviour",
+      "mode": "easy",
+      "expect": "example:example_msm_hostile_mob",
+      "same": ["template:msm_entity_monster"],
+      "top3": ["guide:try-it#mobs"],
+      "reason": "B1177 (ADR 0147, the Try it follow-ups): the words players use for what Try it now does (light, sounds, portals, screens, mobs, trees, pictures, held and worn items, software drawing, moving) find Try it, its guide sections or the setting, or the thing to make when the word asks for one."
+    },
+    {
+      "q": "crafting",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "starter:recipe_pack",
+      "same": ["example:example_recipe", "entry:msm.datapack:crafting-recipe"],
+      "top3": ["guide:try-it#screens-that-work"],
+      "reason": "B1177 (ADR 0147, the Try it follow-ups): the words players use for what Try it now does (light, sounds, portals, screens, mobs, trees, pictures, held and worn items, software drawing, moving) find Try it, its guide sections or the setting, or the thing to make when the word asks for one."
+    },
+    {
+      "q": "smelting",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "starter:recipe_pack",
+      "same": [
+        "example:example_recipe",
+        "entry:msm.datapack:crafting-recipe",
+        "entry:msm.library:furnace"
+      ],
+      "top3": ["guide:try-it#screens-that-work"],
+      "reason": "B1177 (ADR 0147, the Try it follow-ups): the words players use for what Try it now does (light, sounds, portals, screens, mobs, trees, pictures, held and worn items, software drawing, moving) find Try it, its guide sections or the setting, or the thing to make when the word asks for one."
+    },
+    {
+      "q": "furnace",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "entry:msm.library:furnace",
+      "same": ["vanilla:thing:furnace", "flow:machine"],
+      "top3": ["guide:try-it#screens-that-work"],
+      "reason": "B1177 (ADR 0147, the Try it follow-ups): the words players use for what Try it now does (light, sounds, portals, screens, mobs, trees, pictures, held and worn items, software drawing, moving) find Try it, its guide sections or the setting, or the thing to make when the word asks for one."
+    },
+    {
+      "q": "machine works",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "rule:trigger:machine_started",
+      "same": ["flow:machine", "guide:containers-and-machines#in-try-it"],
+      "reason": "B1177 (ADR 0147, the Try it follow-ups): the words players use for what Try it now does (light, sounds, portals, screens, mobs, trees, pictures, held and worn items, software drawing, moving) find Try it, its guide sections or the setting, or the thing to make when the word asks for one."
+    },
+    {
+      "q": "armour slots",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:try-it#held-items-the-off-hand-and-armour-slots",
+      "same": ["command:tryIt"],
+      "top3": ["entry:msm.library:armour"],
+      "reason": "B1177 (ADR 0147, the Try it follow-ups): the words players use for what Try it now does (light, sounds, portals, screens, mobs, trees, pictures, held and worn items, software drawing, moving) find Try it, its guide sections or the setting, or the thing to make when the word asks for one."
+    },
+    {
+      "q": "off hand",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:try-it#held-items-the-off-hand-and-armour-slots",
+      "same": ["command:tryIt"],
+      "reason": "B1177 (ADR 0147, the Try it follow-ups): the words players use for what Try it now does (light, sounds, portals, screens, mobs, trees, pictures, held and worn items, software drawing, moving) find Try it, its guide sections or the setting, or the thing to make when the word asks for one."
+    },
+    {
+      "q": "software drawing",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "setting:software-drawing",
+      "same": ["guide:looks#software-drawing", "guide:try-it#software-drawing"],
+      "reason": "B1177 (ADR 0147, the Try it follow-ups): the words players use for what Try it now does (light, sounds, portals, screens, mobs, trees, pictures, held and worn items, software drawing, moving) find Try it, its guide sections or the setting, or the thing to make when the word asks for one."
+    },
+    {
+      "q": "graphics card",
+      "class": "setting",
+      "mode": "very-easy",
+      "expect": "setting:software-drawing",
+      "same": ["guide:looks#software-drawing", "guide:try-it#software-drawing"],
+      "reason": "B1177 (ADR 0147, the Try it follow-ups): the words players use for what Try it now does (light, sounds, portals, screens, mobs, trees, pictures, held and worn items, software drawing, moving) find Try it, its guide sections or the setting, or the thing to make when the word asks for one."
+    },
+    {
+      "q": "webgl",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "setting:software-drawing",
+      "same": ["guide:looks#software-drawing", "guide:try-it#software-drawing"],
+      "reason": "B1177 (ADR 0147, the Try it follow-ups): the words players use for what Try it now does (light, sounds, portals, screens, mobs, trees, pictures, held and worn items, software drawing, moving) find Try it, its guide sections or the setting, or the thing to make when the word asks for one."
+    },
+    {
+      "q": "sprint",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:try-it#walking-sprinting-and-swimming",
+      "same": ["command:tryIt"],
+      "reason": "B1177 (ADR 0147, the Try it follow-ups): the words players use for what Try it now does (light, sounds, portals, screens, mobs, trees, pictures, held and worn items, software drawing, moving) find Try it, its guide sections or the setting, or the thing to make when the word asks for one."
+    },
+    {
+      "q": "swim",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "flow:water-mob",
+      "same": [
+        "flow:fluid",
+        "entry:msm.library:axolotl",
+        "guide:try-it#walking-sprinting-and-swimming"
+      ],
+      "reason": "B1177 (ADR 0147, the Try it follow-ups): the words players use for what Try it now does (light, sounds, portals, screens, mobs, trees, pictures, held and worn items, software drawing, moving) find Try it, its guide sections or the setting, or the thing to make when the word asks for one."
     }
   ]
 }
