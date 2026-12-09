@@ -128,18 +128,19 @@ describe('the scaffold (B1160)', () => {
     expect(s.screenItems.open).toBeNull();
   });
 
-  it('says a save extras it does not bring in, and nothing for none', () => {
+  it("brings a save's own mobs in, counts Minecraft's, and says nothing for none (B1170)", () => {
     const { s } = source();
     s.loadGround('flat', undefined, NO_GROUND_EXTRAS);
-    expect(s.lines.some((line) => line.onlyInMinecraft && line.text.includes('chests'))).toBe(
-      false,
-    );
+    expect(s.lines.some((line) => line.onlyInMinecraft && line.text.includes('mobs'))).toBe(false);
     s.loadGround('flat', undefined, {
       ...NO_GROUND_EXTRAS,
-      mobs: [{ type: 'zoo:cow', position: { x: 4, y: 1, z: 4 } }],
+      mobs: [
+        { type: 'zoo:cow', position: { x: 4, y: 1, z: 4 } },
+        { type: 'minecraft:zombie', position: { x: 8, y: 1, z: 8 } },
+      ],
     });
     expect(s.lines.some((line) => line.onlyInMinecraft && line.text.includes('mobs'))).toBe(true);
-    expect(s.entities.count).toBe(0);
+    expect(s.entities.count).toBe(1);
   });
 
   it('asks the tree grower at a sapling’s last stage, and says it without one', () => {

@@ -442,6 +442,7 @@ describe('countJavaWorld', () => {
       '/src/convert/count-java.ts',
       '/src/world/nbt-bytes.ts',
       '/src/world/region.ts',
+      '/src/world/lz4.ts',
       '/src/convert/counts.ts',
     ]);
   });
