@@ -3633,7 +3633,7 @@ export class ProjectSession {
     // stops the whole data pack from loading, so vanilla packs leave potions out entirely.
     // ADR 0066: files naming ids only the mod jar registers stop a vanilla data pack loading,
     // so the data pack leaves them out, makes tag entries optional and warns.
-    const { report, project, target } = await this.#runPipeline(
+    const { report, project, target, expansion } = await this.#runPipeline(
       pack === 'data' ? dataPackExporter : resourcePackExporter,
       sink,
       undefined,
@@ -3646,6 +3646,7 @@ export class ProjectSession {
     const warned = withRulesNeedJar(
       pack === 'data' ? withPotionNeedsJar(report, project) : report,
       project,
+      expansion.project,
     );
     const noted = withClientNeedsJar(
       withCommandsNeedJar(
@@ -4935,8 +4936,12 @@ export function withPotionNeedsJar(report: ExportReport, project: Project): Expo
  * @param report - A vanilla pack export report.
  * @param project - The exported project.
  */
-export function withRulesNeedJar(report: ExportReport, project: Project): ExportReport {
-  const note = rulesNeedJarProblem(project);
+export function withRulesNeedJar(
+  report: ExportReport,
+  project: Project,
+  expanded?: Project,
+): ExportReport {
+  const note = rulesNeedJarProblem(project, expanded);
   return note === undefined ? report : { ...report, problems: [...report.problems, note] };
 }
 
