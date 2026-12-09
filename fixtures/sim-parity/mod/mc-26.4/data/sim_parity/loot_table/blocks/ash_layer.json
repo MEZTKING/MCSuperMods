@@ -1,0 +1,97 @@
+{
+  "pools": [
+    {
+      "entries": [
+        {
+          "modifier": [
+            {
+              "condition": {
+                "blocks": "sim_parity:ash_layer",
+                "state": {
+                  "layers": "2"
+                },
+                "type": "minecraft:match_block"
+              },
+              "count": 2,
+              "type": "minecraft:set_count"
+            },
+            {
+              "condition": {
+                "blocks": "sim_parity:ash_layer",
+                "state": {
+                  "layers": "3"
+                },
+                "type": "minecraft:match_block"
+              },
+              "count": 3,
+              "type": "minecraft:set_count"
+            },
+            {
+              "condition": {
+                "blocks": "sim_parity:ash_layer",
+                "state": {
+                  "layers": "4"
+                },
+                "type": "minecraft:match_block"
+              },
+              "count": 4,
+              "type": "minecraft:set_count"
+            },
+            {
+              "condition": {
+                "blocks": "sim_parity:ash_layer",
+                "state": {
+                  "layers": "5"
+                },
+                "type": "minecraft:match_block"
+              },
+              "count": 5,
+              "type": "minecraft:set_count"
+            },
+            {
+              "condition": {
+                "blocks": "sim_parity:ash_layer",
+                "state": {
+                  "layers": "6"
+                },
+                "type": "minecraft:match_block"
+              },
+              "count": 6,
+              "type": "minecraft:set_count"
+            },
+            {
+              "condition": {
+                "blocks": "sim_parity:ash_layer",
+                "state": {
+                  "layers": "7"
+                },
+                "type": "minecraft:match_block"
+              },
+              "count": 7,
+              "type": "minecraft:set_count"
+            },
+            {
+              "condition": {
+                "blocks": "sim_parity:ash_layer",
+                "state": {
+                  "layers": "8"
+                },
+                "type": "minecraft:match_block"
+              },
+              "count": 8,
+              "type": "minecraft:set_count"
+            },
+            {
+              "type": "minecraft:explosion_decay"
+            }
+          ],
+          "name": "sim_parity:ash_layer",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "sim_parity:blocks/ash_layer",
+  "type": "minecraft:block"
+}

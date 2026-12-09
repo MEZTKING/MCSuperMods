@@ -1,6 +1,12 @@
 {
   "values": [
+    "sim_parity:brass_chain",
+    "sim_parity:exposed_tin",
     "sim_parity:goo_cauldron",
-    "sim_parity:magma_cauldron"
+    "sim_parity:magma_cauldron",
+    "sim_parity:paper_lantern",
+    "sim_parity:tin",
+    "sim_parity:waxed_tin",
+    "sim_parity:weathered_tin"
   ]
 }

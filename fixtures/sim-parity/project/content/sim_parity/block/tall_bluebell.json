@@ -1,0 +1,28 @@
+{
+  "data": {
+    "components": {
+      "msm:breakable": {
+        "hardness": 0,
+        "resistance": 0
+      }
+    },
+    "display_name": "Tall Bluebell",
+    "format": 1,
+    "item": {
+      "creative_tab": "minecraft:building_blocks"
+    },
+    "loot": "self",
+    "sound_type": "grass",
+    "textures": {
+      "bottom": "sim_parity:block/tall_bluebell_bottom",
+      "top": "sim_parity:block/tall_bluebell_top"
+    },
+    "type": "tall_plant"
+  },
+  "formatVersion": 1,
+  "id": "sim_parity:tall_bluebell",
+  "kind": "msm:block",
+  "meta": {
+    "createdAt": "2026-11-15T00:00:00.000Z"
+  }
+}

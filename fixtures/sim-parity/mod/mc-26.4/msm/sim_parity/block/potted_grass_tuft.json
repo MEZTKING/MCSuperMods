@@ -1,0 +1,12 @@
+{
+  "components": {
+    "msm:breakable": {
+      "hardness": 0,
+      "resistance": 0
+    }
+  },
+  "format": 1,
+  "item": false,
+  "plant": "minecraft:sugar_cane",
+  "type": "potted_plant"
+}

@@ -1,6 +1,60 @@
 {
   "format": 1,
   "namespace": "sim_parity",
+  "known": [
+    {
+      "scenario": "mob_stronger_hit_while_hurt_deals_the_difference",
+      "reason": "The game restarts the attack cooldown on the first tick that sees a new item in the main hand, so the sword taken a tick before the swing hits weakly (18.7923). Try it's mobs read the item sent with the click, not the hotbar's main hand, so a change seen only at the swing counts as long held (17.8707): the mobs' life (B1167) should take the change from the held items (B1166)."
+    },
+    {
+      "scenario": "furnace_smelts_raw_iron_with_coal",
+      "reason": "Try it smelts with the screen closed and on the game's ticks, but does not set the furnace's lit state while it burns (the working screens, B1165)."
+    },
+    {
+      "scenario": "light_from_the_light_block",
+      "reason": "Try it's light gives the light block 15 whatever its level property (7 here): the light engine's emission by state (B1162)."
+    },
+    {
+      "scenario": "light_through_stairs_in_a_tunnel",
+      "reason": "Block light leaves a bottom stair facing east through its full east face in Try it (11 beyond it); the game stops it there (0), as B1156 measured in TQ3: the face rule for stairs (B1162)."
+    },
+    {
+      "scenario": "type_berry_bush_ripens_by_bone_meal_and_is_picked",
+      "reason": "Try it places only an item named like its block: the berries, the bush's own item, are said not to be a block of the project, so nothing is planted (placing, ADR 0094's companion items)."
+    },
+    {
+      "scenario": "type_cocoa_on_a_jungle_log_grows_by_bone_meal",
+      "reason": "Try it places only an item named like its block: the coffee beans, the pod's own item, are said not to be a block of the project, so nothing is placed (placing, ADR 0094's companion items)."
+    },
+    {
+      "scenario": "type_stem_needs_farmland",
+      "reason": "Try it places only an item named like its block: the gourd seeds, the stem's own item, are said not to be a block of the project, so nothing is planted (placing, ADR 0094's companion items)."
+    },
+    {
+      "scenario": "type_potted_plant_gives_its_plant_back",
+      "reason": "Taking the plant out of a project potted plant in vanilla's flower pot is said to be only in the game; the game leaves an empty flower pot."
+    },
+    {
+      "scenario": "type_carpet_goes_with_the_block_below",
+      "reason": "Try it keeps a carpet where it was put when the block under it goes (said); support by type is B1174's (what holds torches, lanterns, carpets and plants)."
+    },
+    {
+      "scenario": "type_candles_stack_light_and_go_out",
+      "reason": "Try it lights a candle by hand and not with flint and steel (said); the game lights it with flint and steel and puts it out by hand."
+    },
+    {
+      "scenario": "hanging_sign_under_a_block_and_on_a_wall",
+      "reason": "A hanging sign placed on a block's east face while looking south faces north in the game and south in Try it: B1174 matches the wall facing to this scenario."
+    },
+    {
+      "scenario": "type_scaffolding_builds_out_six_and_falls",
+      "reason": "Breaking a scaffolding column's foot brings the column and its arm down in the game; Try it keeps them: B1174 makes scaffolding fall beyond its distance as the runtime does."
+    },
+    {
+      "scenario": "portal_travel_after_the_wait",
+      "reason": "The game travels on the 81st tick the player stands in the portal (vanilla counts the default delay of 80 from the tick the player enters it); Try it waits 82 (delay + 2, B1169's reading of B1156's TQ7, whose count began a tick earlier)."
+    }
+  ],
   "scenarios": [
     {
       "name": "pillar_axis_from_face",
@@ -2194,7 +2248,15 @@
         {
           "step": "wait",
           "ticks": 3,
-          "expect": {"blocks": [{"pos": [1, 1, 1], "state": "minecraft:gold_block"}, {"pos": [3, 1, 1], "state": "minecraft:diamond_block"}, {"pos": [3, 1, 2], "state": "minecraft:air"}, {"pos": [5, 1, 1], "state": "minecraft:air"}, {"pos": [5, 1, 2], "state": "minecraft:emerald_block"}]}
+          "expect": {
+            "blocks": [
+              {"pos": [1, 1, 1], "state": "minecraft:gold_block"},
+              {"pos": [3, 1, 1], "state": "minecraft:diamond_block"},
+              {"pos": [3, 1, 2], "state": "minecraft:air"},
+              {"pos": [5, 1, 1], "state": "minecraft:air"},
+              {"pos": [5, 1, 2], "state": "minecraft:emerald_block"}
+            ]
+          }
         }
       ],
       "events": [],
@@ -2253,14 +2315,30 @@
       "description": "When the impulse block runs, the chain command blocks in front of it run, the walk turning where a chain block faces another way; a chain block off the path does not run (B744, K29).",
       "steps": [
         {"step": "command", "command": "setblock ~1 ~ ~1 minecraft:command_block[facing=east]{Command:\"setblock ~ ~1 ~ minecraft:gold_block\"}"},
-        {"step": "command", "command": "setblock ~2 ~ ~1 minecraft:chain_command_block[facing=south]{auto:1b,Command:\"setblock ~ ~1 ~ minecraft:diamond_block\"}"},
-        {"step": "command", "command": "setblock ~2 ~ ~2 minecraft:chain_command_block[facing=south]{auto:1b,Command:\"setblock ~ ~1 ~ minecraft:emerald_block\"}"},
-        {"step": "command", "command": "setblock ~3 ~ ~1 minecraft:chain_command_block[facing=east]{auto:1b,Command:\"setblock ~ ~1 ~ minecraft:gold_block\"}"},
+        {
+          "step": "command",
+          "command": "setblock ~2 ~ ~1 minecraft:chain_command_block[facing=south]{auto:1b,Command:\"setblock ~ ~1 ~ minecraft:diamond_block\"}"
+        },
+        {
+          "step": "command",
+          "command": "setblock ~2 ~ ~2 minecraft:chain_command_block[facing=south]{auto:1b,Command:\"setblock ~ ~1 ~ minecraft:emerald_block\"}"
+        },
+        {
+          "step": "command",
+          "command": "setblock ~3 ~ ~1 minecraft:chain_command_block[facing=east]{auto:1b,Command:\"setblock ~ ~1 ~ minecraft:gold_block\"}"
+        },
         {"step": "command", "command": "setblock ~0 ~ ~1 minecraft:redstone_block"},
         {
           "step": "wait",
           "ticks": 3,
-          "expect": {"blocks": [{"pos": [1, 1, 1], "state": "minecraft:gold_block"}, {"pos": [2, 1, 1], "state": "minecraft:diamond_block"}, {"pos": [2, 1, 2], "state": "minecraft:emerald_block"}, {"pos": [3, 1, 1], "state": "minecraft:air"}]}
+          "expect": {
+            "blocks": [
+              {"pos": [1, 1, 1], "state": "minecraft:gold_block"},
+              {"pos": [2, 1, 1], "state": "minecraft:diamond_block"},
+              {"pos": [2, 1, 2], "state": "minecraft:emerald_block"},
+              {"pos": [3, 1, 1], "state": "minecraft:air"}
+            ]
+          }
         }
       ],
       "events": [],
@@ -2271,13 +2349,25 @@
       "description": "A chain command block with auto:0b and no power of its own does not run, and the chain goes on past it (B744, K29).",
       "steps": [
         {"step": "command", "command": "setblock ~1 ~ ~2 minecraft:command_block[facing=east]{Command:\"setblock ~ ~1 ~ minecraft:gold_block\"}"},
-        {"step": "command", "command": "setblock ~2 ~ ~2 minecraft:chain_command_block[facing=east]{Command:\"setblock ~ ~1 ~ minecraft:diamond_block\"}"},
-        {"step": "command", "command": "setblock ~3 ~ ~2 minecraft:chain_command_block[facing=east]{auto:1b,Command:\"setblock ~ ~1 ~ minecraft:emerald_block\"}"},
+        {
+          "step": "command",
+          "command": "setblock ~2 ~ ~2 minecraft:chain_command_block[facing=east]{Command:\"setblock ~ ~1 ~ minecraft:diamond_block\"}"
+        },
+        {
+          "step": "command",
+          "command": "setblock ~3 ~ ~2 minecraft:chain_command_block[facing=east]{auto:1b,Command:\"setblock ~ ~1 ~ minecraft:emerald_block\"}"
+        },
         {"step": "command", "command": "setblock ~0 ~ ~2 minecraft:redstone_block"},
         {
           "step": "wait",
           "ticks": 3,
-          "expect": {"blocks": [{"pos": [1, 1, 2], "state": "minecraft:gold_block"}, {"pos": [2, 1, 2], "state": "minecraft:air"}, {"pos": [3, 1, 2], "state": "minecraft:emerald_block"}]}
+          "expect": {
+            "blocks": [
+              {"pos": [1, 1, 2], "state": "minecraft:gold_block"},
+              {"pos": [2, 1, 2], "state": "minecraft:air"},
+              {"pos": [3, 1, 2], "state": "minecraft:emerald_block"}
+            ]
+          }
         }
       ],
       "events": [],
@@ -2287,17 +2377,38 @@
       "name": "command_block_conditional_reads_the_block_behind",
       "description": "A conditional command block runs only when the command block behind it (opposite its facing) last succeeded, not the one that ran before it (B744, K29).",
       "steps": [
-        {"step": "command", "command": "setblock ~1 ~ ~1 minecraft:command_block[facing=east]{Command:\"execute if block ~ ~1 ~ minecraft:diamond_block\"}"},
-        {"step": "command", "command": "setblock ~2 ~ ~1 minecraft:chain_command_block[facing=east,conditional=true]{auto:1b,Command:\"setblock ~ ~1 ~ minecraft:gold_block\"}"},
-        {"step": "command", "command": "setblock ~3 ~ ~1 minecraft:chain_command_block[facing=south]{auto:1b,Command:\"execute if block ~ ~1 ~ minecraft:diamond_block\"}"},
+        {
+          "step": "command",
+          "command": "setblock ~1 ~ ~1 minecraft:command_block[facing=east]{Command:\"execute if block ~ ~1 ~ minecraft:diamond_block\"}"
+        },
+        {
+          "step": "command",
+          "command": "setblock ~2 ~ ~1 minecraft:chain_command_block[facing=east,conditional=true]{auto:1b,Command:\"setblock ~ ~1 ~ minecraft:gold_block\"}"
+        },
+        {
+          "step": "command",
+          "command": "setblock ~3 ~ ~1 minecraft:chain_command_block[facing=south]{auto:1b,Command:\"execute if block ~ ~1 ~ minecraft:diamond_block\"}"
+        },
         {"step": "command", "command": "setblock ~2 ~ ~2 minecraft:command_block{SuccessCount:1}"},
-        {"step": "command", "command": "setblock ~3 ~ ~2 minecraft:chain_command_block[facing=east,conditional=true]{auto:1b,Command:\"setblock ~ ~1 ~ minecraft:diamond_block\"}"},
-        {"step": "command", "command": "setblock ~4 ~ ~2 minecraft:chain_command_block[facing=east,conditional=true]{auto:1b,Command:\"setblock ~ ~1 ~ minecraft:emerald_block\"}"},
+        {
+          "step": "command",
+          "command": "setblock ~3 ~ ~2 minecraft:chain_command_block[facing=east,conditional=true]{auto:1b,Command:\"setblock ~ ~1 ~ minecraft:diamond_block\"}"
+        },
+        {
+          "step": "command",
+          "command": "setblock ~4 ~ ~2 minecraft:chain_command_block[facing=east,conditional=true]{auto:1b,Command:\"setblock ~ ~1 ~ minecraft:emerald_block\"}"
+        },
         {"step": "command", "command": "setblock ~0 ~ ~1 minecraft:redstone_block"},
         {
           "step": "wait",
           "ticks": 3,
-          "expect": {"blocks": [{"pos": [2, 1, 1], "state": "minecraft:air"}, {"pos": [3, 1, 2], "state": "minecraft:diamond_block"}, {"pos": [4, 1, 2], "state": "minecraft:emerald_block"}]}
+          "expect": {
+            "blocks": [
+              {"pos": [2, 1, 1], "state": "minecraft:air"},
+              {"pos": [3, 1, 2], "state": "minecraft:diamond_block"},
+              {"pos": [4, 1, 2], "state": "minecraft:emerald_block"}
+            ]
+          }
         }
       ],
       "events": [],
@@ -2309,12 +2420,22 @@
       "steps": [
         {"step": "command", "command": "gamerule max_command_sequence_length 1"},
         {"step": "command", "command": "setblock ~1 ~ ~3 minecraft:command_block[facing=east]{Command:\"setblock ~ ~1 ~ minecraft:gold_block\"}"},
-        {"step": "command", "command": "fill ~2 ~ ~3 ~4 ~ ~3 minecraft:chain_command_block[facing=east]{auto:1b,Command:\"setblock ~ ~1 ~ minecraft:diamond_block\"}"},
+        {
+          "step": "command",
+          "command": "fill ~2 ~ ~3 ~4 ~ ~3 minecraft:chain_command_block[facing=east]{auto:1b,Command:\"setblock ~ ~1 ~ minecraft:diamond_block\"}"
+        },
         {"step": "command", "command": "setblock ~0 ~ ~3 minecraft:redstone_block"},
         {
           "step": "wait",
           "ticks": 3,
-          "expect": {"blocks": [{"pos": [1, 1, 3], "state": "minecraft:gold_block"}, {"pos": [2, 1, 3], "state": "minecraft:diamond_block"}, {"pos": [3, 1, 3], "state": "minecraft:air"}, {"pos": [4, 1, 3], "state": "minecraft:air"}]}
+          "expect": {
+            "blocks": [
+              {"pos": [1, 1, 3], "state": "minecraft:gold_block"},
+              {"pos": [2, 1, 3], "state": "minecraft:diamond_block"},
+              {"pos": [3, 1, 3], "state": "minecraft:air"},
+              {"pos": [4, 1, 3], "state": "minecraft:air"}
+            ]
+          }
         },
         {"step": "command", "command": "gamerule max_command_sequence_length 65536"}
       ],
@@ -2342,9 +2463,17 @@
         {"step": "command", "command": "give @s minecraft:stone 80", "as": "player"},
         {"step": "command", "command": "give @s minecraft:dirt 3", "as": "player"},
         {"step": "command", "command": "execute store result score #b882_clear b882_parity run clear @s minecraft:stone", "as": "player"},
-        {"step": "command", "command": "execute if score #b882_clear b882_parity matches 144 run setblock ~1 ~ ~1 minecraft:gold_block", "expect": {"blocks": [{"pos": [1, 0, 1], "state": "minecraft:gold_block"}]}},
+        {
+          "step": "command",
+          "command": "execute if score #b882_clear b882_parity matches 144 run setblock ~1 ~ ~1 minecraft:gold_block",
+          "expect": {"blocks": [{"pos": [1, 0, 1], "state": "minecraft:gold_block"}]}
+        },
         {"step": "command", "command": "execute store result score #b882_clear_dirt b882_parity run clear @s minecraft:dirt", "as": "player"},
-        {"step": "command", "command": "execute if score #b882_clear_dirt b882_parity matches 3 run setblock ~2 ~ ~2 minecraft:gold_block", "expect": {"blocks": [{"pos": [2, 0, 2], "state": "minecraft:gold_block"}]}}
+        {
+          "step": "command",
+          "command": "execute if score #b882_clear_dirt b882_parity matches 3 run setblock ~2 ~ ~2 minecraft:gold_block",
+          "expect": {"blocks": [{"pos": [2, 0, 2], "state": "minecraft:gold_block"}]}
+        }
       ],
       "events": [],
       "actions": []
@@ -2353,10 +2482,24 @@
       "name": "head_slot_holds_what_item_replace_puts_there",
       "description": "item replace entity armor.head puts a banner on a player's head and execute if items finds it there until it is replaced by air (B882, K35: the flag carrier).",
       "steps": [
-        {"step": "command", "command": "item replace entity @s armor.head with minecraft:red_banner[minecraft:enchantments={\"minecraft:vanishing_curse\":1}]", "as": "player"},
-        {"step": "command", "command": "execute if items entity @s armor.head minecraft:red_banner run setblock ~1 ~ ~1 minecraft:gold_block", "as": "player", "expect": {"blocks": [{"pos": [1, 0, 1], "state": "minecraft:gold_block"}]}},
+        {
+          "step": "command",
+          "command": "item replace entity @s armor.head with minecraft:red_banner[minecraft:enchantments={\"minecraft:vanishing_curse\":1}]",
+          "as": "player"
+        },
+        {
+          "step": "command",
+          "command": "execute if items entity @s armor.head minecraft:red_banner run setblock ~1 ~ ~1 minecraft:gold_block",
+          "as": "player",
+          "expect": {"blocks": [{"pos": [1, 0, 1], "state": "minecraft:gold_block"}]}
+        },
         {"step": "command", "command": "item replace entity @s armor.head with minecraft:air", "as": "player"},
-        {"step": "command", "command": "execute unless items entity @s armor.head minecraft:red_banner run setblock ~2 ~ ~2 minecraft:gold_block", "as": "player", "expect": {"blocks": [{"pos": [2, 0, 2], "state": "minecraft:gold_block"}]}}
+        {
+          "step": "command",
+          "command": "execute unless items entity @s armor.head minecraft:red_banner run setblock ~2 ~ ~2 minecraft:gold_block",
+          "as": "player",
+          "expect": {"blocks": [{"pos": [2, 0, 2], "state": "minecraft:gold_block"}]}
+        }
       ],
       "events": [],
       "actions": []
@@ -2369,11 +2512,25 @@
         {"step": "command", "command": "fill ~1 ~ ~1 ~3 ~2 ~3 minecraft:stone"},
         {"step": "command", "command": "setblock ~1 ~2 ~1 minecraft:air"},
         {"step": "command", "command": "setblock ~2 ~2 ~2 minecraft:air"},
-        {"step": "command", "command": "execute store result score #b882_fill1 b882_parity run fill ~1 ~ ~1 ~3 ~2 ~3 minecraft:cave_air replace minecraft:air"},
+        {
+          "step": "command",
+          "command": "execute store result score #b882_fill1 b882_parity run fill ~1 ~ ~1 ~3 ~2 ~3 minecraft:cave_air replace minecraft:air"
+        },
         {"step": "command", "command": "setblock ~3 ~2 ~3 minecraft:air"},
-        {"step": "command", "command": "execute store result score #b882_fill2 b882_parity run fill ~1 ~ ~1 ~3 ~2 ~3 minecraft:cave_air replace minecraft:air"},
-        {"step": "command", "command": "execute if score #b882_fill1 b882_parity matches 2 run setblock ~5 ~ ~5 minecraft:gold_block", "expect": {"blocks": [{"pos": [5, 0, 5], "state": "minecraft:gold_block"}]}},
-        {"step": "command", "command": "execute if score #b882_fill2 b882_parity matches 1 run setblock ~6 ~ ~6 minecraft:gold_block", "expect": {"blocks": [{"pos": [6, 0, 6], "state": "minecraft:gold_block"}, {"pos": [2, 2, 2], "state": "minecraft:air"}]}}
+        {
+          "step": "command",
+          "command": "execute store result score #b882_fill2 b882_parity run fill ~1 ~ ~1 ~3 ~2 ~3 minecraft:cave_air replace minecraft:air"
+        },
+        {
+          "step": "command",
+          "command": "execute if score #b882_fill1 b882_parity matches 2 run setblock ~5 ~ ~5 minecraft:gold_block",
+          "expect": {"blocks": [{"pos": [5, 0, 5], "state": "minecraft:gold_block"}]}
+        },
+        {
+          "step": "command",
+          "command": "execute if score #b882_fill2 b882_parity matches 1 run setblock ~6 ~ ~6 minecraft:gold_block",
+          "expect": {"blocks": [{"pos": [6, 0, 6], "state": "minecraft:gold_block"}, {"pos": [2, 2, 2], "state": "minecraft:air"}]}
+        }
       ],
       "events": [],
       "actions": []
@@ -2387,15 +2544,35 @@
         {"step": "command", "command": "setblock ~1 ~ ~1 minecraft:dirt"},
         {"step": "command", "command": "fill ~4 ~ ~1 ~5 ~ ~2 minecraft:stone"},
         {"step": "command", "command": "setblock ~4 ~ ~1 minecraft:dirt"},
-        {"step": "command", "command": "execute if blocks ~1 ~ ~1 ~2 ~ ~2 ~4 ~ ~1 all run setblock ~1 ~2 ~1 minecraft:gold_block", "expect": {"blocks": [{"pos": [1, 2, 1], "state": "minecraft:gold_block"}]}},
+        {
+          "step": "command",
+          "command": "execute if blocks ~1 ~ ~1 ~2 ~ ~2 ~4 ~ ~1 all run setblock ~1 ~2 ~1 minecraft:gold_block",
+          "expect": {"blocks": [{"pos": [1, 2, 1], "state": "minecraft:gold_block"}]}
+        },
         {"step": "command", "command": "execute store result score #b882_blocks_all b882_parity if blocks ~1 ~ ~1 ~2 ~ ~2 ~4 ~ ~1 all"},
-        {"step": "command", "command": "execute if score #b882_blocks_all b882_parity matches 4 run setblock ~1 ~3 ~1 minecraft:diamond_block", "expect": {"blocks": [{"pos": [1, 3, 1], "state": "minecraft:diamond_block"}]}},
+        {
+          "step": "command",
+          "command": "execute if score #b882_blocks_all b882_parity matches 4 run setblock ~1 ~3 ~1 minecraft:diamond_block",
+          "expect": {"blocks": [{"pos": [1, 3, 1], "state": "minecraft:diamond_block"}]}
+        },
         {"step": "command", "command": "setblock ~5 ~ ~2 minecraft:dirt"},
-        {"step": "command", "command": "execute unless blocks ~1 ~ ~1 ~2 ~ ~2 ~4 ~ ~1 all run setblock ~2 ~2 ~2 minecraft:gold_block", "expect": {"blocks": [{"pos": [2, 2, 2], "state": "minecraft:gold_block"}]}},
+        {
+          "step": "command",
+          "command": "execute unless blocks ~1 ~ ~1 ~2 ~ ~2 ~4 ~ ~1 all run setblock ~2 ~2 ~2 minecraft:gold_block",
+          "expect": {"blocks": [{"pos": [2, 2, 2], "state": "minecraft:gold_block"}]}
+        },
         {"step": "command", "command": "setblock ~2 ~ ~2 minecraft:air"},
-        {"step": "command", "command": "execute if blocks ~1 ~ ~1 ~2 ~ ~2 ~4 ~ ~1 masked run setblock ~3 ~2 ~3 minecraft:emerald_block", "expect": {"blocks": [{"pos": [3, 2, 3], "state": "minecraft:emerald_block"}]}},
+        {
+          "step": "command",
+          "command": "execute if blocks ~1 ~ ~1 ~2 ~ ~2 ~4 ~ ~1 masked run setblock ~3 ~2 ~3 minecraft:emerald_block",
+          "expect": {"blocks": [{"pos": [3, 2, 3], "state": "minecraft:emerald_block"}]}
+        },
         {"step": "command", "command": "execute store result score #b882_blocks_masked b882_parity if blocks ~1 ~ ~1 ~2 ~ ~2 ~4 ~ ~1 masked"},
-        {"step": "command", "command": "execute if score #b882_blocks_masked b882_parity matches 3 run setblock ~3 ~3 ~3 minecraft:diamond_block", "expect": {"blocks": [{"pos": [3, 3, 3], "state": "minecraft:diamond_block"}]}}
+        {
+          "step": "command",
+          "command": "execute if score #b882_blocks_masked b882_parity matches 3 run setblock ~3 ~3 ~3 minecraft:diamond_block",
+          "expect": {"blocks": [{"pos": [3, 3, 3], "state": "minecraft:diamond_block"}]}
+        }
       ],
       "events": [],
       "actions": []
@@ -2411,7 +2588,17 @@
         {"step": "command", "command": "setblock ~5 ~0 ~2 minecraft:redstone_wire"},
         {"step": "command", "command": "setblock ~6 ~0 ~2 minecraft:redstone_wire"},
         {"step": "command", "command": "setblock ~7 ~0 ~2 minecraft:redstone_wire"},
-        {"step": "wait", "ticks": 4, "expect": {"blocks": [{"pos": [2, 0, 2], "state": "minecraft:redstone_wire[power=15]"}, {"pos": [4, 0, 2], "state": "minecraft:redstone_wire[power=13]"}, {"pos": [7, 0, 2], "state": "minecraft:redstone_wire[power=10]"}]}}
+        {
+          "step": "wait",
+          "ticks": 4,
+          "expect": {
+            "blocks": [
+              {"pos": [2, 0, 2], "state": "minecraft:redstone_wire[power=15]"},
+              {"pos": [4, 0, 2], "state": "minecraft:redstone_wire[power=13]"},
+              {"pos": [7, 0, 2], "state": "minecraft:redstone_wire[power=10]"}
+            ]
+          }
+        }
       ],
       "events": [],
       "actions": []
@@ -2426,12 +2613,41 @@
         {"step": "command", "command": "setblock ~3 ~3 ~3 minecraft:redstone_torch"},
         {"step": "command", "command": "setblock ~3 ~4 ~3 minecraft:stone"},
         {"step": "command", "command": "setblock ~3 ~5 ~3 minecraft:redstone_torch"},
-        {"step": "wait", "ticks": 12, "expect": {"blocks": [{"pos": [3, 1, 3], "state": "minecraft:redstone_torch[lit=true]"}, {"pos": [3, 3, 3], "state": "minecraft:redstone_torch[lit=false]"}, {"pos": [3, 5, 3], "state": "minecraft:redstone_torch[lit=true]"}]}},
+        {
+          "step": "wait",
+          "ticks": 12,
+          "expect": {
+            "blocks": [
+              {"pos": [3, 1, 3], "state": "minecraft:redstone_torch[lit=true]"},
+              {"pos": [3, 3, 3], "state": "minecraft:redstone_torch[lit=false]"},
+              {"pos": [3, 5, 3], "state": "minecraft:redstone_torch[lit=true]"}
+            ]
+          }
+        },
         {"step": "command", "command": "setblock ~3 ~0 ~2 minecraft:repeater[delay=1,facing=north]"},
         {"step": "wait", "ticks": 4},
         {"step": "command", "command": "setblock ~3 ~0 ~1 minecraft:redstone_block"},
-        {"step": "wait", "ticks": 6, "expect": {"blocks": [{"pos": [3, 1, 3], "state": "minecraft:redstone_torch[lit=false]"}, {"pos": [3, 5, 3], "state": "minecraft:redstone_torch[lit=true]"}]}},
-        {"step": "wait", "ticks": 6, "expect": {"blocks": [{"pos": [3, 1, 3], "state": "minecraft:redstone_torch[lit=false]"}, {"pos": [3, 3, 3], "state": "minecraft:redstone_torch[lit=true]"}, {"pos": [3, 5, 3], "state": "minecraft:redstone_torch[lit=false]"}]}}
+        {
+          "step": "wait",
+          "ticks": 6,
+          "expect": {
+            "blocks": [
+              {"pos": [3, 1, 3], "state": "minecraft:redstone_torch[lit=false]"},
+              {"pos": [3, 5, 3], "state": "minecraft:redstone_torch[lit=true]"}
+            ]
+          }
+        },
+        {
+          "step": "wait",
+          "ticks": 6,
+          "expect": {
+            "blocks": [
+              {"pos": [3, 1, 3], "state": "minecraft:redstone_torch[lit=false]"},
+              {"pos": [3, 3, 3], "state": "minecraft:redstone_torch[lit=true]"},
+              {"pos": [3, 5, 3], "state": "minecraft:redstone_torch[lit=false]"}
+            ]
+          }
+        }
       ],
       "events": [],
       "actions": []
@@ -2444,8 +2660,26 @@
         {"step": "command", "command": "setblock ~3 ~0 ~3 minecraft:redstone_lamp"},
         {"step": "wait", "ticks": 4},
         {"step": "command", "command": "setblock ~1 ~0 ~3 minecraft:redstone_block"},
-        {"step": "wait", "ticks": 4, "expect": {"blocks": [{"pos": [2, 0, 3], "state": "minecraft:repeater[powered=false]"}, {"pos": [3, 0, 3], "state": "minecraft:redstone_lamp[lit=false]"}]}},
-        {"step": "wait", "ticks": 8, "expect": {"blocks": [{"pos": [2, 0, 3], "state": "minecraft:repeater[powered=true]"}, {"pos": [3, 0, 3], "state": "minecraft:redstone_lamp[lit=true]"}]}}
+        {
+          "step": "wait",
+          "ticks": 4,
+          "expect": {
+            "blocks": [
+              {"pos": [2, 0, 3], "state": "minecraft:repeater[powered=false]"},
+              {"pos": [3, 0, 3], "state": "minecraft:redstone_lamp[lit=false]"}
+            ]
+          }
+        },
+        {
+          "step": "wait",
+          "ticks": 8,
+          "expect": {
+            "blocks": [
+              {"pos": [2, 0, 3], "state": "minecraft:repeater[powered=true]"},
+              {"pos": [3, 0, 3], "state": "minecraft:redstone_lamp[lit=true]"}
+            ]
+          }
+        }
       ],
       "events": [],
       "actions": []
@@ -2460,9 +2694,27 @@
         {"step": "command", "command": "setblock ~3 ~0 ~2 minecraft:redstone_block"},
         {"step": "wait", "ticks": 6, "expect": {"blocks": [{"pos": [3, 0, 4], "state": "minecraft:repeater[locked=true,powered=false]"}]}},
         {"step": "command", "command": "setblock ~2 ~0 ~4 minecraft:redstone_block"},
-        {"step": "wait", "ticks": 6, "expect": {"blocks": [{"pos": [3, 0, 4], "state": "minecraft:repeater[locked=true,powered=false]"}, {"pos": [4, 0, 4], "state": "minecraft:redstone_lamp[lit=false]"}]}},
+        {
+          "step": "wait",
+          "ticks": 6,
+          "expect": {
+            "blocks": [
+              {"pos": [3, 0, 4], "state": "minecraft:repeater[locked=true,powered=false]"},
+              {"pos": [4, 0, 4], "state": "minecraft:redstone_lamp[lit=false]"}
+            ]
+          }
+        },
         {"step": "command", "command": "setblock ~3 ~0 ~2 minecraft:air"},
-        {"step": "wait", "ticks": 6, "expect": {"blocks": [{"pos": [3, 0, 4], "state": "minecraft:repeater[locked=false,powered=true]"}, {"pos": [4, 0, 4], "state": "minecraft:redstone_lamp[lit=true]"}]}}
+        {
+          "step": "wait",
+          "ticks": 6,
+          "expect": {
+            "blocks": [
+              {"pos": [3, 0, 4], "state": "minecraft:repeater[locked=false,powered=true]"},
+              {"pos": [4, 0, 4], "state": "minecraft:redstone_lamp[lit=true]"}
+            ]
+          }
+        }
       ],
       "events": [],
       "actions": []
@@ -2478,7 +2730,16 @@
         {"step": "command", "command": "setblock ~4 ~0 ~4 minecraft:redstone_wire"},
         {"step": "command", "command": "setblock ~5 ~0 ~4 minecraft:redstone_wire"},
         {"step": "command", "command": "setblock ~6 ~0 ~4 minecraft:redstone_block"},
-        {"step": "wait", "ticks": 6, "expect": {"blocks": [{"pos": [3, 0, 4], "state": "minecraft:redstone_wire[power=13]"}, {"pos": [2, 0, 5], "state": "minecraft:redstone_wire[power=2]"}]}}
+        {
+          "step": "wait",
+          "ticks": 6,
+          "expect": {
+            "blocks": [
+              {"pos": [3, 0, 4], "state": "minecraft:redstone_wire[power=13]"},
+              {"pos": [2, 0, 5], "state": "minecraft:redstone_wire[power=2]"}
+            ]
+          }
+        }
       ],
       "events": [],
       "actions": []
@@ -2487,10 +2748,22 @@
       "name": "redstone_comparator_reads_a_container",
       "description": "A comparator reads a dropper holding four full stacks of nine slots as 7 (the fill rule, B902, R6).",
       "steps": [
-        {"step": "command", "command": "setblock ~2 ~0 ~3 minecraft:dropper[facing=up]{Items:[{Slot:0b,id:\"minecraft:stone\",count:64},{Slot:1b,id:\"minecraft:stone\",count:64},{Slot:2b,id:\"minecraft:stone\",count:64},{Slot:3b,id:\"minecraft:stone\",count:64}]}"},
+        {
+          "step": "command",
+          "command": "setblock ~2 ~0 ~3 minecraft:dropper[facing=up]{Items:[{Slot:0b,id:\"minecraft:stone\",count:64},{Slot:1b,id:\"minecraft:stone\",count:64},{Slot:2b,id:\"minecraft:stone\",count:64},{Slot:3b,id:\"minecraft:stone\",count:64}]}"
+        },
         {"step": "command", "command": "setblock ~3 ~0 ~3 minecraft:comparator[facing=west]"},
         {"step": "command", "command": "setblock ~4 ~0 ~3 minecraft:redstone_wire"},
-        {"step": "wait", "ticks": 6, "expect": {"blocks": [{"pos": [3, 0, 3], "state": "minecraft:comparator[powered=true]"}, {"pos": [4, 0, 3], "state": "minecraft:redstone_wire[power=7]"}]}}
+        {
+          "step": "wait",
+          "ticks": 6,
+          "expect": {
+            "blocks": [
+              {"pos": [3, 0, 3], "state": "minecraft:comparator[powered=true]"},
+              {"pos": [4, 0, 3], "state": "minecraft:redstone_wire[power=7]"}
+            ]
+          }
+        }
       ],
       "events": [],
       "actions": []
@@ -2504,7 +2777,16 @@
         {"step": "wait", "ticks": 6},
         {"step": "command", "command": "setblock ~3 ~0 ~2 minecraft:stone"},
         {"step": "wait", "ticks": 4, "expect": {"blocks": [{"pos": [3, 0, 4], "state": "minecraft:redstone_lamp[lit=true]"}]}},
-        {"step": "wait", "ticks": 10, "expect": {"blocks": [{"pos": [3, 0, 3], "state": "minecraft:observer[powered=false]"}, {"pos": [3, 0, 4], "state": "minecraft:redstone_lamp[lit=false]"}]}}
+        {
+          "step": "wait",
+          "ticks": 10,
+          "expect": {
+            "blocks": [
+              {"pos": [3, 0, 3], "state": "minecraft:observer[powered=false]"},
+              {"pos": [3, 0, 4], "state": "minecraft:redstone_lamp[lit=false]"}
+            ]
+          }
+        }
       ],
       "events": [],
       "actions": []
@@ -2522,9 +2804,32 @@
         {"step": "wait", "ticks": 4},
         {"step": "command", "command": "setblock ~1 ~0 ~2 minecraft:redstone_block"},
         {"step": "command", "command": "setblock ~1 ~0 ~6 minecraft:redstone_block"},
-        {"step": "wait", "ticks": 6, "expect": {"blocks": [{"pos": [1, 0, 3], "state": "minecraft:piston[extended=true]"}, {"pos": [2, 0, 3], "state": "minecraft:piston_head[facing=east]"}, {"pos": [5, 0, 3], "state": "minecraft:stone"}, {"pos": [1, 0, 5], "state": "minecraft:piston[extended=false]"}, {"pos": [2, 0, 5], "state": "minecraft:obsidian"}]}},
+        {
+          "step": "wait",
+          "ticks": 6,
+          "expect": {
+            "blocks": [
+              {"pos": [1, 0, 3], "state": "minecraft:piston[extended=true]"},
+              {"pos": [2, 0, 3], "state": "minecraft:piston_head[facing=east]"},
+              {"pos": [5, 0, 3], "state": "minecraft:stone"},
+              {"pos": [1, 0, 5], "state": "minecraft:piston[extended=false]"},
+              {"pos": [2, 0, 5], "state": "minecraft:obsidian"}
+            ]
+          }
+        },
         {"step": "command", "command": "setblock ~1 ~0 ~2 minecraft:air"},
-        {"step": "wait", "ticks": 6, "expect": {"blocks": [{"pos": [1, 0, 3], "state": "minecraft:piston[extended=false]"}, {"pos": [2, 0, 3], "state": "minecraft:air"}, {"pos": [3, 0, 3], "state": "minecraft:stone"}, {"pos": [5, 0, 3], "state": "minecraft:stone"}]}}
+        {
+          "step": "wait",
+          "ticks": 6,
+          "expect": {
+            "blocks": [
+              {"pos": [1, 0, 3], "state": "minecraft:piston[extended=false]"},
+              {"pos": [2, 0, 3], "state": "minecraft:air"},
+              {"pos": [3, 0, 3], "state": "minecraft:stone"},
+              {"pos": [5, 0, 3], "state": "minecraft:stone"}
+            ]
+          }
+        }
       ],
       "events": [],
       "actions": []
@@ -2583,7 +2888,16 @@
         {"step": "command", "command": "setblock ~5 ~0 ~3 minecraft:redstone_wire"},
         {"step": "wait", "ticks": 4},
         {"step": "command", "command": "setblock ~2 ~0 ~2 minecraft:redstone_block"},
-        {"step": "wait", "ticks": 2, "expect": {"blocks": [{"pos": [2, 0, 3], "state": "minecraft:dropper[triggered=true]"}, {"pos": [5, 0, 3], "state": "minecraft:redstone_wire[power=0]"}]}},
+        {
+          "step": "wait",
+          "ticks": 2,
+          "expect": {
+            "blocks": [
+              {"pos": [2, 0, 3], "state": "minecraft:dropper[triggered=true]"},
+              {"pos": [5, 0, 3], "state": "minecraft:redstone_wire[power=0]"}
+            ]
+          }
+        },
         {"step": "wait", "ticks": 8, "expect": {"blocks": [{"pos": [5, 0, 3], "state": "minecraft:redstone_wire[power=1]"}]}}
       ],
       "events": [],
@@ -2596,9 +2910,22 @@
         {"step": "command", "command": "setblock ~2 ~0 ~3 minecraft:piston[facing=east]"},
         {"step": "wait", "ticks": 4},
         {"step": "command", "command": "setblock ~2 ~2 ~3 minecraft:redstone_block"},
-        {"step": "wait", "ticks": 6, "expect": {"blocks": [{"pos": [2, 0, 3], "state": "minecraft:piston[extended=false]"}, {"pos": [3, 0, 3], "state": "minecraft:air"}]}},
+        {
+          "step": "wait",
+          "ticks": 6,
+          "expect": {"blocks": [{"pos": [2, 0, 3], "state": "minecraft:piston[extended=false]"}, {"pos": [3, 0, 3], "state": "minecraft:air"}]}
+        },
         {"step": "command", "command": "setblock ~1 ~0 ~3 minecraft:stone"},
-        {"step": "wait", "ticks": 6, "expect": {"blocks": [{"pos": [2, 0, 3], "state": "minecraft:piston[extended=true]"}, {"pos": [3, 0, 3], "state": "minecraft:piston_head[facing=east]"}]}}
+        {
+          "step": "wait",
+          "ticks": 6,
+          "expect": {
+            "blocks": [
+              {"pos": [2, 0, 3], "state": "minecraft:piston[extended=true]"},
+              {"pos": [3, 0, 3], "state": "minecraft:piston_head[facing=east]"}
+            ]
+          }
+        }
       ],
       "events": [],
       "actions": []
@@ -2615,9 +2942,1430 @@
         {"step": "command", "command": "setblock ~2 ~1 ~5 minecraft:stone"},
         {"step": "wait", "ticks": 4},
         {"step": "command", "command": "setblock ~0 ~1 ~4 minecraft:redstone_block"},
-        {"step": "wait", "ticks": 6, "expect": {"blocks": [{"pos": [1, 1, 4], "state": "minecraft:sticky_piston[extended=true]"}, {"pos": [2, 1, 4], "state": "minecraft:piston_head[facing=east,type=sticky]"}, {"pos": [3, 1, 4], "state": "minecraft:slime_block"}, {"pos": [3, 2, 4], "state": "minecraft:stone"}, {"pos": [3, 1, 5], "state": "minecraft:stone"}, {"pos": [2, 2, 4], "state": "minecraft:air"}, {"pos": [2, 1, 5], "state": "minecraft:air"}, {"pos": [2, 0, 4], "state": "minecraft:obsidian"}, {"pos": [3, 0, 4], "state": "minecraft:obsidian"}]}},
+        {
+          "step": "wait",
+          "ticks": 6,
+          "expect": {
+            "blocks": [
+              {"pos": [1, 1, 4], "state": "minecraft:sticky_piston[extended=true]"},
+              {"pos": [2, 1, 4], "state": "minecraft:piston_head[facing=east,type=sticky]"},
+              {"pos": [3, 1, 4], "state": "minecraft:slime_block"},
+              {"pos": [3, 2, 4], "state": "minecraft:stone"},
+              {"pos": [3, 1, 5], "state": "minecraft:stone"},
+              {"pos": [2, 2, 4], "state": "minecraft:air"},
+              {"pos": [2, 1, 5], "state": "minecraft:air"},
+              {"pos": [2, 0, 4], "state": "minecraft:obsidian"},
+              {"pos": [3, 0, 4], "state": "minecraft:obsidian"}
+            ]
+          }
+        },
         {"step": "command", "command": "setblock ~0 ~1 ~4 minecraft:air"},
-        {"step": "wait", "ticks": 6, "expect": {"blocks": [{"pos": [1, 1, 4], "state": "minecraft:sticky_piston[extended=false]"}, {"pos": [2, 1, 4], "state": "minecraft:slime_block"}, {"pos": [2, 2, 4], "state": "minecraft:stone"}, {"pos": [2, 1, 5], "state": "minecraft:stone"}, {"pos": [3, 1, 4], "state": "minecraft:air"}, {"pos": [3, 2, 4], "state": "minecraft:air"}, {"pos": [3, 1, 5], "state": "minecraft:air"}]}}
+        {
+          "step": "wait",
+          "ticks": 6,
+          "expect": {
+            "blocks": [
+              {"pos": [1, 1, 4], "state": "minecraft:sticky_piston[extended=false]"},
+              {"pos": [2, 1, 4], "state": "minecraft:slime_block"},
+              {"pos": [2, 2, 4], "state": "minecraft:stone"},
+              {"pos": [2, 1, 5], "state": "minecraft:stone"},
+              {"pos": [3, 1, 4], "state": "minecraft:air"},
+              {"pos": [3, 2, 4], "state": "minecraft:air"},
+              {"pos": [3, 1, 5], "state": "minecraft:air"}
+            ]
+          }
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "light_torch_in_a_closed_room",
+      "description": "A torch on the floor of a closed stone room: block light 14 at the torch, one less a block, no sky light inside (A3, B1156 TQ3).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "fill ~0 ~0 ~0 ~6 ~5 ~6 minecraft:stone hollow"},
+        {"step": "command", "command": "setblock ~3 ~1 ~3 minecraft:torch"},
+        {
+          "step": "wait",
+          "ticks": 4,
+          "expect": {
+            "light": [
+              {"pos": [3, 1, 3], "block": 14, "sky": 0},
+              {"pos": [3, 2, 3], "block": 13, "sky": 0},
+              {"pos": [1, 1, 1], "block": 10, "sky": 0},
+              {"pos": [5, 4, 5], "block": 7, "sky": 0},
+              {"pos": [1, 4, 5], "block": 7, "sky": 0}
+            ]
+          }
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "light_two_sources_meet",
+      "description": "A torch and the project's glowing block (level 12) in one room: each cell takes the higher of the two (A3).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "fill ~0 ~0 ~0 ~6 ~5 ~6 minecraft:stone hollow"},
+        {"step": "command", "command": "setblock ~1 ~1 ~1 minecraft:torch"},
+        {"step": "command", "command": "setblock ~5 ~1 ~5 sim_parity:glow"},
+        {
+          "step": "wait",
+          "ticks": 4,
+          "expect": {
+            "light": [
+              {"pos": [3, 1, 3], "block": 10, "sky": 0},
+              {"pos": [4, 1, 4], "block": 10, "sky": 0},
+              {"pos": [5, 2, 5], "block": 11, "sky": 0},
+              {"pos": [1, 2, 1], "block": 13, "sky": 0},
+              {"pos": [5, 1, 5], "block": 12, "sky": 0}
+            ]
+          }
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "light_lamp_switched_on_and_off",
+      "description": "A redstone lamp lit by a redstone block gives light 15; when the block goes the lamp goes out after its delay and the light with it (A3: read after a settle).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "fill ~0 ~0 ~0 ~6 ~5 ~6 minecraft:stone hollow"},
+        {"step": "command", "command": "setblock ~3 ~1 ~3 minecraft:redstone_lamp"},
+        {"step": "command", "command": "setblock ~3 ~1 ~4 minecraft:redstone_block"},
+        {
+          "step": "wait",
+          "ticks": 6,
+          "expect": {
+            "light": [{"pos": [3, 2, 3], "block": 14, "sky": 0}, {"pos": [3, 1, 2], "block": 14, "sky": 0}, {"pos": [1, 1, 1], "block": 11, "sky": 0}],
+            "blocks": [{"pos": [3, 1, 3], "state": "minecraft:redstone_lamp[lit=true]"}]
+          }
+        },
+        {"step": "command", "command": "setblock ~3 ~1 ~4 minecraft:stone"},
+        {
+          "step": "wait",
+          "ticks": 12,
+          "expect": {
+            "light": [{"pos": [3, 2, 3], "block": 0, "sky": 0}, {"pos": [3, 1, 2], "block": 0, "sky": 0}, {"pos": [1, 1, 1], "block": 0, "sky": 0}],
+            "blocks": [{"pos": [3, 1, 3], "state": "minecraft:redstone_lamp[lit=false]"}]
+          }
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "light_goes_when_the_torch_is_broken",
+      "description": "A torch broken by the player: the room goes dark once the light has settled (A3).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "fill ~0 ~0 ~0 ~6 ~5 ~6 minecraft:stone hollow"},
+        {"step": "command", "command": "setblock ~3 ~1 ~3 minecraft:torch"},
+        {"step": "wait", "ticks": 4, "expect": {"light": [{"pos": [3, 2, 3], "block": 13, "sky": 0}]}},
+        {"step": "break", "pos": [3, 1, 3]},
+        {
+          "step": "wait",
+          "ticks": 4,
+          "expect": {
+            "light": [{"pos": [3, 2, 3], "block": 0, "sky": 0}, {"pos": [3, 1, 3], "block": 0, "sky": 0}, {"pos": [1, 1, 1], "block": 0, "sky": 0}]
+          }
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "light_through_a_bottom_slab_in_a_wall",
+      "description": "A stone wall across the room with a bottom slab in it: block light passes the slab sideways into the other half (A3's face rule).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "fill ~0 ~0 ~0 ~6 ~5 ~6 minecraft:stone hollow"},
+        {"step": "command", "command": "fill ~3 ~1 ~1 ~3 ~4 ~5 minecraft:stone"},
+        {"step": "command", "command": "setblock ~3 ~1 ~3 minecraft:stone_slab[type=bottom]"},
+        {"step": "command", "command": "setblock ~1 ~1 ~3 sim_parity:glow"},
+        {
+          "step": "wait",
+          "ticks": 4,
+          "expect": {
+            "light": [
+              {"pos": [2, 1, 3], "block": 11, "sky": 0},
+              {"pos": [3, 1, 3], "block": 10, "sky": 0},
+              {"pos": [4, 1, 3], "block": 9, "sky": 0},
+              {"pos": [5, 1, 3], "block": 8, "sky": 0},
+              {"pos": [5, 1, 1], "block": 6, "sky": 0},
+              {"pos": [4, 4, 3], "block": 6, "sky": 0}
+            ]
+          }
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "light_sky_through_a_glass_roof",
+      "description": "A room whose roof is glass over two rows: sky light 15 straight down under the glass, less a level a block beside it under stone (A3).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "fill ~0 ~0 ~0 ~6 ~5 ~6 minecraft:stone hollow"},
+        {"step": "command", "command": "fill ~1 ~5 ~1 ~2 ~5 ~5 minecraft:glass"},
+        {
+          "step": "wait",
+          "ticks": 4,
+          "expect": {
+            "light": [
+              {"pos": [1, 1, 3], "block": 0, "sky": 15},
+              {"pos": [2, 4, 3], "block": 0, "sky": 15},
+              {"pos": [3, 1, 3], "block": 0, "sky": 14},
+              {"pos": [5, 1, 3], "block": 0, "sky": 12},
+              {"pos": [5, 4, 5], "block": 0, "sky": 12}
+            ]
+          }
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "mob_hand_hits_inside_and_after_the_hurt_window",
+      "description": "The bare hand deals 1 to a 20-health mob; a hit 5 ticks later, while it is hurt, does nothing; one 10 ticks after that lands (A6).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "summon sim_parity:em_dummy ~4.5 ~ ~4.5"},
+        {"step": "wait", "ticks": 20},
+        {"step": "hit", "entity": "sim_parity:em_dummy", "expect": {"mobs": [{"entity": "sim_parity:em_dummy", "health": 19}]}},
+        {"step": "wait", "ticks": 5},
+        {"step": "hit", "entity": "sim_parity:em_dummy", "expect": {"mobs": [{"entity": "sim_parity:em_dummy", "health": 19}]}},
+        {"step": "wait", "ticks": 10},
+        {"step": "hit", "entity": "sim_parity:em_dummy", "expect": {"mobs": [{"entity": "sim_parity:em_dummy", "health": 18}]}}
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "mob_stronger_hit_while_hurt_deals_the_difference",
+      "description": "The hand, then an iron sword taken 4 ticks later and swung a tick after that, while the mob is hurt: the sword deals only what it exceeds the hand by, scaled by the cooldown its change started (A6).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "summon sim_parity:em_dummy ~4.5 ~ ~4.5"},
+        {"step": "wait", "ticks": 20},
+        {"step": "hit", "entity": "sim_parity:em_dummy", "expect": {"mobs": [{"entity": "sim_parity:em_dummy", "health": 19}]}},
+        {"step": "wait", "ticks": 4},
+        {"step": "hold", "item": "minecraft:iron_sword"},
+        {"step": "wait", "ticks": 1},
+        {"step": "hit", "entity": "sim_parity:em_dummy", "expect": {"mobs": [{"entity": "sim_parity:em_dummy", "health": 18.7923}]}}
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "mob_project_blade_and_the_attack_cooldown",
+      "description": "A project sword of the iron tier held a second deals 6; a second swing 11 ticks later is scaled by the attack cooldown (A6).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "summon sim_parity:em_dummy ~4.5 ~ ~4.5"},
+        {"step": "hold", "item": "sim_parity:blade"},
+        {"step": "wait", "ticks": 20},
+        {"step": "hit", "entity": "sim_parity:em_dummy", "expect": {"mobs": [{"entity": "sim_parity:em_dummy", "health": 14}]}},
+        {"step": "wait", "ticks": 11},
+        {"step": "hit", "entity": "sim_parity:em_dummy", "expect": {"mobs": [{"entity": "sim_parity:em_dummy", "health": 8.7373}]}}
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "mob_dies_and_is_removed_twenty_ticks_later",
+      "description": "Four full swings of the held project sword kill the mob; it stays at 0 health and is removed 20 ticks after the killing hit (A6).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "summon sim_parity:em_dummy ~4.5 ~ ~4.5"},
+        {"step": "hold", "item": "sim_parity:blade"},
+        {"step": "wait", "ticks": 20},
+        {"step": "hit", "entity": "sim_parity:em_dummy"},
+        {"step": "wait", "ticks": 25},
+        {"step": "hit", "entity": "sim_parity:em_dummy"},
+        {"step": "wait", "ticks": 25},
+        {"step": "hit", "entity": "sim_parity:em_dummy"},
+        {"step": "wait", "ticks": 25},
+        {"step": "hit", "entity": "sim_parity:em_dummy", "expect": {"mobs": [{"entity": "sim_parity:em_dummy", "health": 0}]}},
+        {"step": "wait", "ticks": 10, "expect": {"mobs": [{"entity": "sim_parity:em_dummy", "health": 0}]}},
+        {"step": "wait", "ticks": 15, "expect": {"mobs": [{"entity": "sim_parity:em_dummy", "health": null}]}}
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "craft_two_by_two_stone_gives_the_project_bricks",
+      "description": "Four stone in a crafting table's 2 by 2 corner give the project's bricks, not stone bricks: a project recipe with vanilla's pattern wins (A7, B1156 TQ6).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "setblock ~2 ~ ~2 minecraft:crafting_table"},
+        {"step": "stand", "pos": [4, 0, 4]},
+        {"step": "use", "pos": [2, 0, 2], "yaw": 0},
+        {"step": "give", "item": "minecraft:stone", "count": 4},
+        {"step": "click", "where": "hotbar", "slot": 0, "button": "left", "shift": false},
+        {"step": "click", "where": "screen", "slot": 0, "button": "right", "shift": false},
+        {"step": "click", "where": "screen", "slot": 1, "button": "right", "shift": false},
+        {"step": "click", "where": "screen", "slot": 3, "button": "right", "shift": false},
+        {
+          "step": "click",
+          "where": "screen",
+          "slot": 4,
+          "button": "right",
+          "shift": false,
+          "expect": {
+            "screen": [{"slot": "result", "item": "sim_parity:bricks", "count": 4}, {"slot": 0, "item": "minecraft:stone", "count": 1}],
+            "hotbar": [{"slot": 0, "item": "minecraft:air", "count": 0}]
+          }
+        },
+        {"step": "close"}
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "craft_vanilla_planks_from_a_log",
+      "description": "An oak log anywhere in the grid gives four oak planks by vanilla's own recipe, read from the game (A7).",
+      "source": true,
+      "vanilla_data": true,
+      "steps": [
+        {"step": "command", "command": "setblock ~2 ~ ~2 minecraft:crafting_table"},
+        {"step": "stand", "pos": [4, 0, 4]},
+        {"step": "use", "pos": [2, 0, 2], "yaw": 0},
+        {"step": "give", "item": "minecraft:oak_log", "count": 2},
+        {"step": "click", "where": "hotbar", "slot": 0, "button": "left", "shift": false},
+        {
+          "step": "click",
+          "where": "screen",
+          "slot": 8,
+          "button": "right",
+          "shift": false,
+          "expect": {"screen": [{"slot": "result", "item": "minecraft:oak_planks", "count": 4}]}
+        },
+        {
+          "step": "click",
+          "where": "screen",
+          "slot": "result",
+          "button": "left",
+          "shift": true,
+          "expect": {"screen": [{"slot": "result", "item": "minecraft:air", "count": 0}, {"slot": 8, "item": "minecraft:air", "count": 0}]}
+        },
+        {"step": "close"}
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "chest_clicks_move_items",
+      "description": "A chest's screen: a shift-click from the hotbar goes into the chest's first empty slot, a right-click takes half rounded up, a right-click on an empty slot puts one, a shift-click back goes to the hotbar's last slot (A7, B1156 menus).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "setblock ~2 ~ ~2 minecraft:chest[facing=south]"},
+        {"step": "stand", "pos": [4, 0, 4]},
+        {"step": "use", "pos": [2, 0, 2], "yaw": 0},
+        {"step": "give", "item": "minecraft:stone", "count": 9},
+        {
+          "step": "click",
+          "where": "hotbar",
+          "slot": 0,
+          "button": "left",
+          "shift": true,
+          "expect": {"screen": [{"slot": 0, "item": "minecraft:stone", "count": 9}], "hotbar": [{"slot": 0, "item": "minecraft:air", "count": 0}]}
+        },
+        {
+          "step": "click",
+          "where": "screen",
+          "slot": 0,
+          "button": "right",
+          "shift": false,
+          "expect": {"screen": [{"slot": 0, "item": "minecraft:stone", "count": 4}]}
+        },
+        {
+          "step": "click",
+          "where": "screen",
+          "slot": 1,
+          "button": "right",
+          "shift": false,
+          "expect": {"screen": [{"slot": 0, "item": "minecraft:stone", "count": 4}, {"slot": 1, "item": "minecraft:stone", "count": 1}]}
+        },
+        {
+          "step": "click",
+          "where": "screen",
+          "slot": 0,
+          "button": "left",
+          "shift": true,
+          "expect": {"screen": [{"slot": 0, "item": "minecraft:air", "count": 0}], "hotbar": [{"slot": 8, "item": "minecraft:stone", "count": 4}]}
+        },
+        {
+          "step": "close",
+          "expect": {
+            "items": [
+              {"pos": [2, 0, 2], "slot": 1, "item": "minecraft:stone", "count": 1},
+              {"pos": [2, 0, 2], "slot": 0, "item": "minecraft:air", "count": 0}
+            ]
+          }
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "furnace_smelts_raw_iron_with_coal",
+      "description": "Raw iron and coal shift-clicked into a furnace: lit at once, an ingot every 200 ticks (checked with a margin), the coal used up (A7, B1156 TQ6).",
+      "source": true,
+      "vanilla_data": true,
+      "steps": [
+        {"step": "command", "command": "setblock ~2 ~ ~2 minecraft:furnace[facing=south]"},
+        {"step": "stand", "pos": [4, 0, 4]},
+        {"step": "use", "pos": [2, 0, 2], "yaw": 0},
+        {"step": "give", "item": "minecraft:raw_iron", "count": 3},
+        {"step": "give", "item": "minecraft:coal", "count": 1},
+        {"step": "click", "where": "hotbar", "slot": 0, "button": "left", "shift": true},
+        {
+          "step": "click",
+          "where": "hotbar",
+          "slot": 1,
+          "button": "left",
+          "shift": true,
+          "expect": {"screen": [{"slot": 0, "item": "minecraft:raw_iron", "count": 3}, {"slot": 1, "item": "minecraft:coal", "count": 1}]}
+        },
+        {"step": "close"},
+        {
+          "step": "wait",
+          "ticks": 5,
+          "expect": {
+            "blocks": [{"pos": [2, 0, 2], "state": "minecraft:furnace[lit=true]"}],
+            "items": [
+              {"pos": [2, 0, 2], "slot": 1, "item": "minecraft:air", "count": 0},
+              {"pos": [2, 0, 2], "slot": 0, "item": "minecraft:raw_iron", "count": 3}
+            ]
+          }
+        },
+        {"step": "wait", "ticks": 185, "expect": {"items": [{"pos": [2, 0, 2], "slot": 2, "item": "minecraft:air", "count": 0}]}},
+        {
+          "step": "wait",
+          "ticks": 20,
+          "expect": {
+            "items": [
+              {"pos": [2, 0, 2], "slot": 2, "item": "minecraft:iron_ingot", "count": 1},
+              {"pos": [2, 0, 2], "slot": 0, "item": "minecraft:raw_iron", "count": 2}
+            ]
+          }
+        },
+        {
+          "step": "wait",
+          "ticks": 400,
+          "expect": {
+            "items": [
+              {"pos": [2, 0, 2], "slot": 2, "item": "minecraft:iron_ingot", "count": 3},
+              {"pos": [2, 0, 2], "slot": 0, "item": "minecraft:air", "count": 0}
+            ]
+          }
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "machine_grinds_cobblestone_with_coal",
+      "description": "The project's grinder (ADR 0075) turns cobblestone into gravel every 40 ticks with coal, firing its on_start and on_finish (A7, B1156 TQ6).",
+      "source": true,
+      "steps": [
+        {
+          "step": "command",
+          "command": "setblock ~2 ~ ~2 sim_parity:grinder[facing=south]{Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:2},{Slot:1b,id:\"minecraft:coal\",count:1}]}"
+        },
+        {
+          "step": "wait",
+          "ticks": 30,
+          "expect": {
+            "items": [
+              {"pos": [2, 0, 2], "slot": 2, "item": "minecraft:air", "count": 0},
+              {"pos": [2, 0, 2], "slot": 0, "item": "minecraft:cobblestone", "count": 2}
+            ]
+          }
+        },
+        {"step": "wait", "ticks": 20, "expect": {"items": [{"pos": [2, 0, 2], "slot": 2, "item": "minecraft:gravel", "count": 1}]}},
+        {
+          "step": "wait",
+          "ticks": 45,
+          "expect": {
+            "items": [
+              {"pos": [2, 0, 2], "slot": 2, "item": "minecraft:gravel", "count": 2},
+              {"pos": [2, 0, 2], "slot": 0, "item": "minecraft:air", "count": 0}
+            ]
+          }
+        }
+      ],
+      "events": [
+        {"owner": "sim_parity:grinder", "event": "sim_parity:grinding", "depth": 1, "pos": [2, 0, 2]},
+        {"owner": "sim_parity:grinder", "event": "sim_parity:ground", "depth": 1, "pos": [2, 0, 2]},
+        {"owner": "sim_parity:grinder", "event": "sim_parity:grinding", "depth": 1, "pos": [2, 0, 2]},
+        {"owner": "sim_parity:grinder", "event": "sim_parity:ground", "depth": 1, "pos": [2, 0, 2]}
+      ],
+      "actions": [
+        {"event": "sim_parity:grinding", "type": "play_sound"},
+        {"event": "sim_parity:ground", "type": "play_sound"},
+        {"event": "sim_parity:grinding", "type": "play_sound"},
+        {"event": "sim_parity:ground", "type": "play_sound"}
+      ]
+    },
+    {
+      "name": "held_purse_fires_every_ten_ticks_in_either_hand",
+      "description": "A held item with while_held every 10 ticks fires 4 times in any 40 ticks in the main hand, 3 in 30 in the off hand, never once put away (A11: counts and spacing, not ticks).",
+      "source": true,
+      "steps": [
+        {"step": "stand", "pos": [4, 0, 4]},
+        {"step": "hold", "item": "sim_parity:purse"},
+        {
+          "step": "wait",
+          "ticks": 40,
+          "expect": {"fired": [{"owner": "sim_parity:purse", "event": "sim_parity:purse_held", "count": 4, "gaps": [10, 10, 10]}]}
+        },
+        {"step": "hold"},
+        {"step": "wait", "ticks": 20, "expect": {"fired": [{"owner": "sim_parity:purse", "event": "sim_parity:purse_held", "count": 0, "gaps": []}]}},
+        {"step": "hold", "item": "sim_parity:purse", "hand": "off"},
+        {
+          "step": "wait",
+          "ticks": 30,
+          "expect": {"fired": [{"owner": "sim_parity:purse", "event": "sim_parity:purse_held", "count": 3, "gaps": [10, 10]}]}
+        },
+        {"step": "hold", "hand": "off"},
+        {"step": "wait", "ticks": 20, "expect": {"fired": [{"owner": "sim_parity:purse", "event": "sim_parity:purse_held", "count": 0, "gaps": []}]}}
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "worn_crown_fires_only_on_the_head",
+      "description": "A helmet with while_worn every 10 ticks fires 3 times in 30 ticks on the head and never held in the hand (A11).",
+      "source": true,
+      "steps": [
+        {"step": "stand", "pos": [4, 0, 4]},
+        {"step": "wear", "item": "sim_parity:crown"},
+        {
+          "step": "wait",
+          "ticks": 30,
+          "expect": {"fired": [{"owner": "sim_parity:crown", "event": "sim_parity:crown_worn", "count": 3, "gaps": [10, 10]}]}
+        },
+        {"step": "wear", "slot": "head"},
+        {"step": "hold", "item": "sim_parity:crown"},
+        {"step": "wait", "ticks": 30, "expect": {"fired": [{"owner": "sim_parity:crown", "event": "sim_parity:crown_worn", "count": 0, "gaps": []}]}},
+        {"step": "hold"}
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "portal_frame_of_two_by_three_lights",
+      "description": "Flint and steel on the bottom of a whole sky stone frame with a 2 by 3 inside fills it with the project's portal block (A8).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "fill ~1 ~0 ~3 ~4 ~4 ~3 sim_parity:sky_stone"},
+        {"step": "command", "command": "fill ~2 ~1 ~3 ~3 ~3 ~3 minecraft:air"},
+        {
+          "step": "use",
+          "pos": [2, 0, 3],
+          "yaw": 180,
+          "item": "minecraft:flint_and_steel",
+          "expect": {
+            "blocks": [
+              {"pos": [2, 1, 3], "state": "sim_parity:sky_portal[axis=x]"},
+              {"pos": [3, 3, 3], "state": "sim_parity:sky_portal[axis=x]"},
+              {"pos": [3, 1, 3], "state": "sim_parity:sky_portal"}
+            ]
+          }
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "portal_frame_too_narrow_is_refused",
+      "description": "A frame with a 1 by 3 inside is refused: flint and steel makes a fire instead (A8).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "fill ~1 ~0 ~3 ~3 ~4 ~3 sim_parity:sky_stone"},
+        {"step": "command", "command": "fill ~2 ~1 ~3 ~2 ~3 ~3 minecraft:air"},
+        {
+          "step": "use",
+          "pos": [2, 0, 3],
+          "yaw": 180,
+          "item": "minecraft:flint_and_steel",
+          "expect": {"blocks": [{"pos": [2, 1, 3], "state": "minecraft:fire"}, {"pos": [2, 2, 3], "state": "minecraft:air"}]}
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "light_torch_in_the_open",
+      "description": "A torch on open ground: 14 at the torch, one less a block, sky light 15 all round (A3, B1156 TQ3).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "setblock ~3 ~ ~3 minecraft:torch"},
+        {
+          "step": "wait",
+          "ticks": 4,
+          "expect": {
+            "light": [
+              {"pos": [3, 0, 3], "block": 14, "sky": 15},
+              {"pos": [4, 0, 3], "block": 13, "sky": 15},
+              {"pos": [6, 0, 6], "block": 8, "sky": 15},
+              {"pos": [3, 3, 3], "block": 11, "sky": 15}
+            ]
+          }
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "light_flows_out_of_a_broken_wall",
+      "description": "A torch in a closed room, then a wall block broken: block light flows out through the hole and sky light comes in (A3).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "fill ~0 ~0 ~0 ~6 ~5 ~6 minecraft:stone hollow"},
+        {"step": "command", "command": "setblock ~3 ~1 ~3 minecraft:torch"},
+        {"step": "wait", "ticks": 4, "expect": {"light": [{"pos": [7, 1, 3], "block": 0, "sky": 15}]}},
+        {"step": "break", "pos": [6, 1, 3]},
+        {
+          "step": "wait",
+          "ticks": 4,
+          "expect": {
+            "light": [
+              {"pos": [6, 1, 3], "block": 11, "sky": 14},
+              {"pos": [7, 1, 3], "block": 10, "sky": 15},
+              {"pos": [5, 1, 3], "block": 12, "sky": 13},
+              {"pos": [3, 1, 3], "block": 14, "sky": 11}
+            ]
+          }
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "light_sky_under_leaves",
+      "description": "A layer of leaves over a room's open top: sky light is one less under the leaves and falls by one a block below (A3).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "fill ~0 ~0 ~0 ~6 ~4 ~6 minecraft:stone hollow"},
+        {"step": "command", "command": "fill ~0 ~4 ~0 ~6 ~4 ~6 minecraft:oak_leaves[persistent=true]"},
+        {
+          "step": "wait",
+          "ticks": 4,
+          "expect": {
+            "light": [
+              {"pos": [3, 4, 3], "block": 0, "sky": 14},
+              {"pos": [3, 3, 3], "block": 0, "sky": 13},
+              {"pos": [3, 1, 3], "block": 0, "sky": 11},
+              {"pos": [1, 1, 1], "block": 0, "sky": 11}
+            ]
+          }
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "light_sky_down_a_water_column",
+      "description": "A column of water in a stone shaft open to the sky: one sky level less a block down (A3).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "fill ~2 ~0 ~2 ~4 ~5 ~4 minecraft:stone"},
+        {"step": "command", "command": "fill ~3 ~0 ~3 ~3 ~5 ~3 minecraft:water"},
+        {
+          "step": "wait",
+          "ticks": 4,
+          "expect": {
+            "light": [
+              {"pos": [3, 5, 3], "block": 0, "sky": 14},
+              {"pos": [3, 4, 3], "block": 0, "sky": 13},
+              {"pos": [3, 2, 3], "block": 0, "sky": 11},
+              {"pos": [3, 0, 3], "block": 0, "sky": 9}
+            ]
+          }
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "light_sky_under_a_stone_roof",
+      "description": "A stone roof on pillars: under it sky light is 15 less the distance to the roof's edge (A3).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "fill ~1 ~4 ~1 ~5 ~4 ~5 minecraft:stone"},
+        {
+          "step": "wait",
+          "ticks": 4,
+          "expect": {
+            "light": [
+              {"pos": [3, 3, 3], "block": 0, "sky": 12},
+              {"pos": [1, 3, 1], "block": 0, "sky": 14},
+              {"pos": [3, 0, 3], "block": 0, "sky": 12},
+              {"pos": [0, 0, 0], "block": 0, "sky": 15}
+            ]
+          }
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "light_from_the_light_block",
+      "description": "The light block at level 7 and at 15 in a closed room: each gives its own level (A3).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "fill ~0 ~0 ~0 ~6 ~5 ~6 minecraft:stone hollow"},
+        {"step": "command", "command": "setblock ~1 ~1 ~1 minecraft:light[level=7]"},
+        {"step": "command", "command": "setblock ~5 ~1 ~5 minecraft:light[level=15]"},
+        {
+          "step": "wait",
+          "ticks": 4,
+          "expect": {
+            "light": [
+              {"pos": [1, 1, 1], "block": 7, "sky": 0},
+              {"pos": [2, 1, 1], "block": 8, "sky": 0},
+              {"pos": [5, 1, 5], "block": 15, "sky": 0},
+              {"pos": [4, 1, 5], "block": 14, "sky": 0},
+              {"pos": [3, 1, 3], "block": 11, "sky": 0}
+            ]
+          }
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "light_through_stairs_in_a_tunnel",
+      "description": "A 1 by 1 tunnel lit at one end with bottom stairs across it: light passes a stair only where its face is not full (A3).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "fill ~0 ~0 ~2 ~7 ~2 ~4 minecraft:stone"},
+        {"step": "command", "command": "fill ~0 ~1 ~3 ~6 ~1 ~3 minecraft:air"},
+        {"step": "command", "command": "setblock ~0 ~1 ~3 minecraft:glowstone"},
+        {"step": "command", "command": "setblock ~3 ~1 ~3 minecraft:stone_stairs[facing=east,half=bottom]"},
+        {
+          "step": "wait",
+          "ticks": 4,
+          "expect": {
+            "light": [
+              {"pos": [1, 1, 3], "block": 14, "sky": 0},
+              {"pos": [2, 1, 3], "block": 13, "sky": 0},
+              {"pos": [3, 1, 3], "block": 12, "sky": 0},
+              {"pos": [4, 1, 3], "block": 0, "sky": 0},
+              {"pos": [6, 1, 3], "block": 0, "sky": 0}
+            ]
+          }
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "light_sky_through_thin_blocks",
+      "description": "A stone room roofed with a snow layer, farmland, a carpet, a bottom slab and glass: which let sky light down (A3).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "fill ~0 ~0 ~0 ~6 ~5 ~6 minecraft:stone hollow"},
+        {"step": "command", "command": "setblock ~1 ~5 ~1 minecraft:snow[layers=1]"},
+        {"step": "command", "command": "setblock ~3 ~5 ~1 minecraft:farmland"},
+        {"step": "command", "command": "setblock ~5 ~5 ~1 minecraft:white_carpet"},
+        {"step": "command", "command": "setblock ~1 ~5 ~5 minecraft:stone_slab[type=bottom]"},
+        {"step": "command", "command": "setblock ~5 ~5 ~5 minecraft:glass"},
+        {
+          "step": "wait",
+          "ticks": 4,
+          "expect": {
+            "light": [
+              {"pos": [1, 4, 1], "block": 0, "sky": 11},
+              {"pos": [3, 4, 1], "block": 0, "sky": 13},
+              {"pos": [5, 4, 1], "block": 0, "sky": 15},
+              {"pos": [1, 4, 5], "block": 0, "sky": 11},
+              {"pos": [5, 4, 5], "block": 0, "sky": 15},
+              {"pos": [3, 1, 3], "block": 0, "sky": 11}
+            ]
+          }
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "type_cake_is_eaten_a_slice_at_a_time",
+      "description": "A project cake is eaten a slice a click (ADR 0094), firing its on_eat each time.",
+      "source": true,
+      "steps": [
+        {
+          "step": "place",
+          "block": "sim_parity:honey_cake",
+          "pos": [3, -1, 3],
+          "face": "up",
+          "hit": [0.5, 1, 0.5],
+          "yaw": 180,
+          "pitch": 0,
+          "expect": {"blocks": [{"pos": [3, 0, 3], "state": "sim_parity:honey_cake[bites=0]"}]}
+        },
+        {"step": "use", "pos": [3, 0, 3], "yaw": 180},
+        {"step": "use", "pos": [3, 0, 3], "yaw": 180, "expect": {"blocks": [{"pos": [3, 0, 3], "state": "sim_parity:honey_cake[bites=2]"}]}}
+      ],
+      "events": [
+        {"owner": "sim_parity:honey_cake", "event": "sim_parity:honey_cake_eaten", "depth": 1, "pos": [3, 0, 3]},
+        {"owner": "sim_parity:honey_cake", "event": "sim_parity:honey_cake_eaten", "depth": 1, "pos": [3, 0, 3]}
+      ],
+      "actions": [{"event": "sim_parity:honey_cake_eaten", "type": "play_sound"}, {"event": "sim_parity:honey_cake_eaten", "type": "play_sound"}]
+    },
+    {
+      "name": "type_berry_bush_ripens_by_bone_meal_and_is_picked",
+      "description": "A berry bush planted on grass grows a stage a bone meal and goes back to stage 1 when its berries are picked (ADR 0094).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "setblock ~3 ~ ~3 minecraft:grass_block"},
+        {
+          "step": "place",
+          "block": "sim_parity:blue_berries",
+          "pos": [3, 0, 3],
+          "face": "up",
+          "hit": [0.5, 1, 0.5],
+          "yaw": 180,
+          "pitch": 0,
+          "expect": {"blocks": [{"pos": [3, 1, 3], "state": "sim_parity:blue_berry_bush[age=0]"}]}
+        },
+        {"step": "use", "pos": [3, 1, 3], "yaw": 180, "item": "minecraft:bone_meal"},
+        {"step": "use", "pos": [3, 1, 3], "yaw": 180, "item": "minecraft:bone_meal"},
+        {
+          "step": "use",
+          "pos": [3, 1, 3],
+          "yaw": 180,
+          "item": "minecraft:bone_meal",
+          "expect": {"blocks": [{"pos": [3, 1, 3], "state": "sim_parity:blue_berry_bush[age=3]"}]}
+        },
+        {"step": "use", "pos": [3, 1, 3], "yaw": 180, "expect": {"blocks": [{"pos": [3, 1, 3], "state": "sim_parity:blue_berry_bush[age=1]"}]}}
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "type_tall_plant_has_two_halves",
+      "description": "A tall plant takes two blocks and goes with either half (ADR 0094).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "setblock ~3 ~ ~3 minecraft:grass_block"},
+        {
+          "step": "place",
+          "block": "sim_parity:tall_bluebell",
+          "pos": [3, 0, 3],
+          "face": "up",
+          "hit": [0.5, 1, 0.5],
+          "yaw": 180,
+          "pitch": 0,
+          "expect": {
+            "blocks": [
+              {"pos": [3, 1, 3], "state": "sim_parity:tall_bluebell[half=lower]"},
+              {"pos": [3, 2, 3], "state": "sim_parity:tall_bluebell[half=upper]"}
+            ]
+          }
+        },
+        {
+          "step": "break",
+          "pos": [3, 2, 3],
+          "expect": {"blocks": [{"pos": [3, 1, 3], "state": "minecraft:air"}, {"pos": [3, 2, 3], "state": "minecraft:air"}]}
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "type_potted_plant_gives_its_plant_back",
+      "description": "A project potted plant gives its plant back to an empty hand and leaves an empty flower pot (ADR 0094).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "setblock ~3 ~ ~3 sim_parity:potted_grass_tuft"},
+        {"step": "use", "pos": [3, 0, 3], "yaw": 180, "expect": {"blocks": [{"pos": [3, 0, 3], "state": "minecraft:flower_pot"}]}}
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "type_vine_hangs_on_the_clicked_side",
+      "description": "A vine placed on the side of a block hangs on that side (ADR 0094).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "setblock ~3 ~1 ~3 minecraft:stone"},
+        {
+          "step": "place",
+          "block": "sim_parity:ivy",
+          "pos": [3, 1, 3],
+          "face": "east",
+          "hit": [1, 0.5, 0.5],
+          "yaw": 180,
+          "pitch": 0,
+          "expect": {"blocks": [{"pos": [4, 1, 3], "state": "sim_parity:ivy[east=false,north=false,south=false,up=false,west=true]"}]}
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "type_sea_pickles_stack_to_three",
+      "description": "Sea pickle style blocks stack in one block when placed on themselves (ADR 0094); dry, they stay unlit.",
+      "source": true,
+      "steps": [
+        {"step": "place", "block": "sim_parity:glow_pod", "pos": [3, -1, 3], "face": "up", "hit": [0.5, 1, 0.5], "yaw": 180, "pitch": 0},
+        {"step": "place", "block": "sim_parity:glow_pod", "pos": [3, 0, 3], "face": "up", "hit": [0.5, 0.375, 0.5], "yaw": 180, "pitch": 0},
+        {
+          "step": "place",
+          "block": "sim_parity:glow_pod",
+          "pos": [3, 0, 3],
+          "face": "up",
+          "hit": [0.5, 0.375, 0.5],
+          "yaw": 180,
+          "pitch": 0,
+          "expect": {"blocks": [{"pos": [3, 0, 3], "state": "sim_parity:glow_pod[pickles=3,waterlogged=false]"}]}
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "type_carpet_goes_with_the_block_below",
+      "description": "A carpet on a block goes when the block under it is broken (ADR 0094).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "setblock ~3 ~0 ~3 minecraft:stone"},
+        {
+          "step": "place",
+          "block": "sim_parity:moss_rug",
+          "pos": [3, 0, 3],
+          "face": "up",
+          "hit": [0.5, 1, 0.5],
+          "yaw": 180,
+          "pitch": 0,
+          "expect": {"blocks": [{"pos": [3, 1, 3], "state": "sim_parity:moss_rug"}]}
+        },
+        {"step": "break", "pos": [3, 0, 3]},
+        {"step": "wait", "ticks": 2, "expect": {"blocks": [{"pos": [3, 1, 3], "state": "minecraft:air"}]}}
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "type_layers_stack_a_layer_a_click",
+      "description": "Layer blocks gain a layer each time one is placed on them (ADR 0094).",
+      "source": true,
+      "steps": [
+        {"step": "place", "block": "sim_parity:ash_layer", "pos": [3, -1, 3], "face": "up", "hit": [0.5, 1, 0.5], "yaw": 180, "pitch": 0},
+        {"step": "place", "block": "sim_parity:ash_layer", "pos": [3, 0, 3], "face": "up", "hit": [0.5, 0.125, 0.5], "yaw": 180, "pitch": 0},
+        {
+          "step": "place",
+          "block": "sim_parity:ash_layer",
+          "pos": [3, 0, 3],
+          "face": "up",
+          "hit": [0.5, 0.25, 0.5],
+          "yaw": 180,
+          "pitch": 0,
+          "expect": {"blocks": [{"pos": [3, 0, 3], "state": "sim_parity:ash_layer[layers=3]"}]}
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "type_cocoa_on_a_jungle_log_grows_by_bone_meal",
+      "description": "A cocoa style pod goes on the side of a jungle log facing it and grows a stage by bone meal (ADR 0094).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "setblock ~3 ~ ~3 minecraft:jungle_log"},
+        {
+          "step": "place",
+          "block": "sim_parity:coffee_beans",
+          "pos": [3, 0, 3],
+          "face": "east",
+          "hit": [1, 0.5, 0.5],
+          "yaw": 180,
+          "pitch": 0,
+          "expect": {"blocks": [{"pos": [4, 0, 3], "state": "sim_parity:coffee_pod[age=0,facing=west]"}]}
+        },
+        {
+          "step": "use",
+          "pos": [4, 0, 3],
+          "yaw": 180,
+          "item": "minecraft:bone_meal",
+          "expect": {"blocks": [{"pos": [4, 0, 3], "state": "sim_parity:coffee_pod[age=1,facing=west]"}]}
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "type_candles_stack_light_and_go_out",
+      "description": "Candles stack in a block, light with flint and steel and go out by hand (ADR 0094).",
+      "source": true,
+      "steps": [
+        {"step": "place", "block": "sim_parity:tallow_candle", "pos": [3, -1, 3], "face": "up", "hit": [0.5, 1, 0.5], "yaw": 180, "pitch": 0},
+        {"step": "place", "block": "sim_parity:tallow_candle", "pos": [3, 0, 3], "face": "up", "hit": [0.5, 0.375, 0.5], "yaw": 180, "pitch": 0},
+        {
+          "step": "use",
+          "pos": [3, 0, 3],
+          "yaw": 180,
+          "item": "minecraft:flint_and_steel",
+          "expect": {"blocks": [{"pos": [3, 0, 3], "state": "sim_parity:tallow_candle[candles=2,lit=true]"}]}
+        },
+        {
+          "step": "use",
+          "pos": [3, 0, 3],
+          "yaw": 180,
+          "expect": {"blocks": [{"pos": [3, 0, 3], "state": "sim_parity:tallow_candle[candles=2,lit=false]"}]}
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "type_bed_has_a_foot_and_a_head",
+      "description": "A bed takes two blocks, its head away from the player, and goes with either part (ADR 0094).",
+      "source": true,
+      "steps": [
+        {
+          "step": "place",
+          "block": "sim_parity:cosy_bed",
+          "pos": [3, -1, 3],
+          "face": "up",
+          "hit": [0.5, 1, 0.5],
+          "yaw": 180,
+          "pitch": 0,
+          "expect": {
+            "blocks": [
+              {"pos": [3, 0, 3], "state": "sim_parity:cosy_bed[facing=north,part=foot]"},
+              {"pos": [3, 0, 2], "state": "sim_parity:cosy_bed[facing=north,part=head]"}
+            ]
+          }
+        },
+        {"step": "break", "pos": [3, 0, 2]},
+        {
+          "step": "wait",
+          "ticks": 1,
+          "expect": {"blocks": [{"pos": [3, 0, 3], "state": "minecraft:air"}, {"pos": [3, 0, 2], "state": "minecraft:air"}]}
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "type_ladder_on_a_wall",
+      "description": "A ladder goes on the side of a block, facing out of it (ADR 0094).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "setblock ~3 ~0 ~3 minecraft:stone"},
+        {
+          "step": "place",
+          "block": "sim_parity:rope_ladder",
+          "pos": [3, 0, 3],
+          "face": "east",
+          "hit": [1, 0.5, 0.5],
+          "yaw": 180,
+          "pitch": 0,
+          "expect": {"blocks": [{"pos": [4, 0, 3], "state": "sim_parity:rope_ladder[facing=east]"}]}
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "type_torch_on_the_floor_and_on_a_wall",
+      "description": "A torch stands on the floor and becomes its wall torch on a side (ADR 0094).",
+      "source": true,
+      "steps": [
+        {
+          "step": "place",
+          "block": "sim_parity:ember_torch",
+          "pos": [1, -1, 1],
+          "face": "up",
+          "hit": [0.5, 1, 0.5],
+          "yaw": 180,
+          "pitch": 0,
+          "expect": {"blocks": [{"pos": [1, 0, 1], "state": "sim_parity:ember_torch"}]}
+        },
+        {"step": "command", "command": "setblock ~3 ~0 ~3 minecraft:stone"},
+        {
+          "step": "place",
+          "block": "sim_parity:ember_torch",
+          "pos": [3, 0, 3],
+          "face": "east",
+          "hit": [1, 0.5, 0.5],
+          "yaw": 180,
+          "pitch": 0,
+          "expect": {"blocks": [{"pos": [4, 0, 3], "state": "sim_parity:ember_torch_wall[facing=east]"}]}
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "type_lantern_stands_and_hangs",
+      "description": "A lantern stands on a block and hangs under one (ADR 0094).",
+      "source": true,
+      "steps": [
+        {
+          "step": "place",
+          "block": "sim_parity:paper_lantern",
+          "pos": [1, -1, 1],
+          "face": "up",
+          "hit": [0.5, 1, 0.5],
+          "yaw": 180,
+          "pitch": 0,
+          "expect": {"blocks": [{"pos": [1, 0, 1], "state": "sim_parity:paper_lantern[hanging=false]"}]}
+        },
+        {"step": "command", "command": "setblock ~3 ~2 ~3 minecraft:stone"},
+        {
+          "step": "place",
+          "block": "sim_parity:paper_lantern",
+          "pos": [3, 2, 3],
+          "face": "down",
+          "hit": [0.5, 0, 0.5],
+          "yaw": 180,
+          "pitch": -60,
+          "expect": {"blocks": [{"pos": [3, 1, 3], "state": "sim_parity:paper_lantern[hanging=true]"}]}
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "type_chain_runs_along_the_clicked_axis",
+      "description": "A chain runs along the axis of the face it is placed on (ADR 0094).",
+      "source": true,
+      "steps": [
+        {
+          "step": "place",
+          "block": "sim_parity:brass_chain",
+          "pos": [1, -1, 1],
+          "face": "up",
+          "hit": [0.5, 1, 0.5],
+          "yaw": 180,
+          "pitch": 0,
+          "expect": {"blocks": [{"pos": [1, 0, 1], "state": "sim_parity:brass_chain[axis=y]"}]}
+        },
+        {"step": "command", "command": "setblock ~3 ~0 ~3 minecraft:stone"},
+        {
+          "step": "place",
+          "block": "sim_parity:brass_chain",
+          "pos": [3, 0, 3],
+          "face": "east",
+          "hit": [1, 0.5, 0.5],
+          "yaw": 180,
+          "pitch": 0,
+          "expect": {"blocks": [{"pos": [4, 0, 3], "state": "sim_parity:brass_chain[axis=x]"}]}
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "type_rod_faces_out_of_the_clicked_face",
+      "description": "A rod faces out of the face it is placed on (ADR 0094).",
+      "source": true,
+      "steps": [
+        {
+          "step": "place",
+          "block": "sim_parity:crystal_rod",
+          "pos": [1, -1, 1],
+          "face": "up",
+          "hit": [0.5, 1, 0.5],
+          "yaw": 180,
+          "pitch": 0,
+          "expect": {"blocks": [{"pos": [1, 0, 1], "state": "sim_parity:crystal_rod[facing=up]"}]}
+        },
+        {"step": "command", "command": "setblock ~3 ~0 ~3 minecraft:stone"},
+        {
+          "step": "place",
+          "block": "sim_parity:crystal_rod",
+          "pos": [3, 0, 3],
+          "face": "east",
+          "hit": [1, 0.5, 0.5],
+          "yaw": 180,
+          "pitch": 0,
+          "expect": {"blocks": [{"pos": [4, 0, 3], "state": "sim_parity:crystal_rod[facing=east]"}]}
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "type_sign_stands_and_goes_on_walls",
+      "description": "A sign stands turned to the player on the floor and becomes its wall sign on a side (ADR 0094).",
+      "source": true,
+      "steps": [
+        {
+          "step": "place",
+          "block": "sim_parity:cedar_sign",
+          "pos": [1, -1, 1],
+          "face": "up",
+          "hit": [0.5, 1, 0.5],
+          "yaw": 180,
+          "pitch": 0,
+          "expect": {"blocks": [{"pos": [1, 0, 1], "state": "sim_parity:cedar_sign[rotation=0]"}]}
+        },
+        {"step": "command", "command": "setblock ~3 ~0 ~3 minecraft:stone"},
+        {
+          "step": "place",
+          "block": "sim_parity:cedar_sign",
+          "pos": [3, 0, 3],
+          "face": "east",
+          "hit": [1, 0.5, 0.5],
+          "yaw": 180,
+          "pitch": 0,
+          "expect": {"blocks": [{"pos": [4, 0, 3], "state": "sim_parity:cedar_sign_wall[facing=east]"}]}
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "hanging_sign_under_a_block_and_on_a_wall",
+      "description": "A hanging sign hangs under a block turned to the player; on a block's side it becomes its wall sign, facing along the wall by the look (ADR 0094, ADR 0147 D17).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "setblock ~1 ~2 ~1 minecraft:stone"},
+        {
+          "step": "place",
+          "block": "sim_parity:cedar_hanging_sign",
+          "pos": [1, 2, 1],
+          "face": "down",
+          "hit": [0.5, 0, 0.5],
+          "yaw": 180,
+          "pitch": -60,
+          "expect": {"blocks": [{"pos": [1, 1, 1], "state": "sim_parity:cedar_hanging_sign[attached=false,rotation=0]"}]}
+        },
+        {"step": "command", "command": "setblock ~3 ~1 ~3 minecraft:stone"},
+        {
+          "step": "place",
+          "block": "sim_parity:cedar_hanging_sign",
+          "pos": [3, 1, 3],
+          "face": "east",
+          "hit": [1, 0.5, 0.5],
+          "yaw": 180,
+          "pitch": 0,
+          "expect": {"blocks": [{"pos": [4, 1, 3], "state": "sim_parity:cedar_hanging_sign_wall[facing=south]"}]}
+        },
+        {"step": "command", "command": "setblock ~3 ~1 ~5 minecraft:stone"},
+        {
+          "step": "place",
+          "block": "sim_parity:cedar_hanging_sign",
+          "pos": [3, 1, 5],
+          "face": "east",
+          "hit": [1, 0.5, 0.5],
+          "yaw": 0,
+          "pitch": 0,
+          "expect": {"blocks": [{"pos": [4, 1, 5], "state": "sim_parity:cedar_hanging_sign_wall[facing=north]"}]}
+        },
+        {"step": "command", "command": "setblock ~1 ~1 ~6 minecraft:stone"},
+        {
+          "step": "place",
+          "block": "sim_parity:cedar_hanging_sign",
+          "pos": [1, 1, 6],
+          "face": "north",
+          "hit": [0.5, 0.5, 0],
+          "yaw": 90,
+          "pitch": 0,
+          "expect": {"blocks": [{"pos": [1, 1, 5], "state": "sim_parity:cedar_hanging_sign_wall[facing=east]"}]}
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "type_stem_needs_farmland",
+      "description": "Stem seeds plant on farmland and not on stone (ADR 0094).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "setblock ~3 ~ ~3 minecraft:farmland"},
+        {"step": "command", "command": "setblock ~1 ~0 ~1 minecraft:stone"},
+        {
+          "step": "place",
+          "block": "sim_parity:gourd_seeds",
+          "pos": [3, 0, 3],
+          "face": "up",
+          "hit": [0.5, 1, 0.5],
+          "yaw": 180,
+          "pitch": 0,
+          "expect": {"blocks": [{"pos": [3, 1, 3], "state": "sim_parity:gourd_stem[age=0]"}]}
+        },
+        {
+          "step": "place",
+          "block": "sim_parity:gourd_seeds",
+          "pos": [1, 0, 1],
+          "face": "up",
+          "hit": [0.5, 1, 0.5],
+          "yaw": 180,
+          "pitch": 0,
+          "expect": {"blocks": [{"pos": [1, 1, 1], "state": "minecraft:air"}]}
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "type_scaffolding_builds_out_six_and_falls",
+      "description": "Scaffolding climbs its column from a side click and builds out along the look from a top click, a distance more a block up to six; when the column's foot is broken it all comes down (ADR 0094, ADR 0147 D17).",
+      "source": true,
+      "steps": [
+        {
+          "step": "place",
+          "block": "sim_parity:bamboo_frame",
+          "pos": [1, -1, 1],
+          "face": "up",
+          "hit": [0.5, 1, 0.5],
+          "yaw": 180,
+          "pitch": 0,
+          "expect": {"blocks": [{"pos": [1, 0, 1], "state": "sim_parity:bamboo_frame[bottom=false,distance=0]"}]}
+        },
+        {"step": "place", "block": "sim_parity:bamboo_frame", "pos": [1, 0, 1], "face": "east", "hit": [1, 0.5, 0.5], "yaw": 180, "pitch": 0},
+        {
+          "step": "place",
+          "block": "sim_parity:bamboo_frame",
+          "pos": [1, 0, 1],
+          "face": "east",
+          "hit": [1, 0.5, 0.5],
+          "yaw": 180,
+          "pitch": 0,
+          "expect": {"blocks": [{"pos": [1, 2, 1], "state": "sim_parity:bamboo_frame[bottom=false,distance=0]"}]}
+        },
+        {"step": "place", "block": "sim_parity:bamboo_frame", "pos": [1, 2, 1], "face": "up", "hit": [0.5, 1, 0.5], "yaw": -90, "pitch": 0},
+        {"step": "place", "block": "sim_parity:bamboo_frame", "pos": [1, 2, 1], "face": "up", "hit": [0.5, 1, 0.5], "yaw": -90, "pitch": 0},
+        {"step": "place", "block": "sim_parity:bamboo_frame", "pos": [1, 2, 1], "face": "up", "hit": [0.5, 1, 0.5], "yaw": -90, "pitch": 0},
+        {"step": "place", "block": "sim_parity:bamboo_frame", "pos": [1, 2, 1], "face": "up", "hit": [0.5, 1, 0.5], "yaw": -90, "pitch": 0},
+        {"step": "place", "block": "sim_parity:bamboo_frame", "pos": [1, 2, 1], "face": "up", "hit": [0.5, 1, 0.5], "yaw": -90, "pitch": 0},
+        {
+          "step": "place",
+          "block": "sim_parity:bamboo_frame",
+          "pos": [1, 2, 1],
+          "face": "up",
+          "hit": [0.5, 1, 0.5],
+          "yaw": -90,
+          "pitch": 0,
+          "expect": {
+            "blocks": [
+              {"pos": [2, 2, 1], "state": "sim_parity:bamboo_frame[bottom=true,distance=1]"},
+              {"pos": [7, 2, 1], "state": "sim_parity:bamboo_frame[bottom=true,distance=6]"}
+            ]
+          }
+        },
+        {"step": "wait", "ticks": 2},
+        {"step": "break", "pos": [1, 0, 1]},
+        {
+          "step": "wait",
+          "ticks": 40,
+          "expect": {
+            "blocks": [
+              {"pos": [1, 1, 1], "state": "minecraft:air"},
+              {"pos": [1, 2, 1], "state": "minecraft:air"},
+              {"pos": [4, 2, 1], "state": "minecraft:air"},
+              {"pos": [7, 2, 1], "state": "minecraft:air"}
+            ]
+          }
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "weathering_ages_a_stage_a_time_to_the_last",
+      "description": "A weathering block alone ages one stage on a random tick that passes the chance, and stops at its last stage (ADR 0094 D7).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "setblock ~3 ~ ~3 sim_parity:tin"},
+        {"step": "age", "expect": {"blocks": [{"pos": [3, 0, 3], "state": "sim_parity:exposed_tin"}]}},
+        {"step": "age", "expect": {"blocks": [{"pos": [3, 0, 3], "state": "sim_parity:weathered_tin"}]}},
+        {"step": "age", "expect": {"blocks": [{"pos": [3, 0, 3], "state": "sim_parity:weathered_tin"}]}}
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "weathering_is_held_by_a_lower_stage_nearby",
+      "description": "A weathering block with a lower stage within four blocks does not age; the lower one does (ADR 0094 D7).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "setblock ~1 ~ ~3 sim_parity:exposed_tin"},
+        {"step": "command", "command": "setblock ~3 ~ ~3 sim_parity:tin"},
+        {
+          "step": "age",
+          "expect": {"blocks": [{"pos": [1, 0, 3], "state": "sim_parity:exposed_tin"}, {"pos": [3, 0, 3], "state": "sim_parity:exposed_tin"}]}
+        },
+        {
+          "step": "age",
+          "expect": {"blocks": [{"pos": [1, 0, 3], "state": "sim_parity:weathered_tin"}, {"pos": [3, 0, 3], "state": "sim_parity:weathered_tin"}]}
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "weathering_waxed_never_ages",
+      "description": "A waxed copy never ages (ADR 0094 D7).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "setblock ~3 ~ ~3 sim_parity:waxed_tin"},
+        {"step": "age", "expect": {"blocks": [{"pos": [3, 0, 3], "state": "sim_parity:waxed_tin"}]}}
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "door_ages_both_halves_together",
+      "description": "A weathering door ages both halves together, keeping its facing and hinge (ADR 0147 D17).",
+      "source": true,
+      "steps": [
+        {"step": "place", "block": "sim_parity:tin_door", "pos": [3, -1, 3], "face": "up", "hit": [0.25, 1, 0.5], "yaw": 180, "pitch": 0},
+        {
+          "step": "age",
+          "expect": {
+            "blocks": [
+              {"pos": [3, 0, 3], "state": "sim_parity:exposed_tin_door[facing=north,half=lower,hinge=left,open=false]"},
+              {"pos": [3, 1, 3], "state": "sim_parity:exposed_tin_door[facing=north,half=upper,hinge=left,open=false]"}
+            ]
+          }
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "entity_inside_fires_with_its_cooldown",
+      "description": "A block with msm:on_entity_inside fires while the player stands in it, at most once in its cooldown of 20 ticks (ADR 0061).",
+      "source": true,
+      "steps": [
+        {"step": "command", "command": "setblock ~4 ~ ~4 sim_parity:mist"},
+        {"step": "stand", "pos": [4, 0, 4]},
+        {"step": "wait", "ticks": 50, "expect": {"fired": [{"owner": "sim_parity:mist", "event": "sim_parity:misted", "count": 3, "gaps": [20, 20]}]}}
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "portal_travel_after_the_wait",
+      "description": "A survival player standing in a lit project portal travels to its dimension after the wait: the default delay of 80 ticks and 2 (A8, B1156 TQ7).",
+      "source": true,
+      "survival": true,
+      "steps": [
+        {"step": "command", "command": "fill ~1 ~0 ~3 ~4 ~4 ~3 sim_parity:sky_stone"},
+        {"step": "command", "command": "fill ~2 ~1 ~3 ~3 ~3 ~3 minecraft:air"},
+        {
+          "step": "use",
+          "pos": [2, 0, 3],
+          "yaw": 180,
+          "item": "minecraft:flint_and_steel",
+          "expect": {"blocks": [{"pos": [2, 1, 3], "state": "sim_parity:sky_portal"}]}
+        },
+        {"step": "stand", "pos": [2, 1, 3]},
+        {"step": "wait", "ticks": 80, "expect": {"dimension": "minecraft:overworld"}},
+        {"step": "wait", "ticks": 1, "expect": {"dimension": "minecraft:the_nether"}},
+        {"step": "wait", "ticks": 1, "expect": {"dimension": "minecraft:the_nether"}}
       ],
       "events": [],
       "actions": []

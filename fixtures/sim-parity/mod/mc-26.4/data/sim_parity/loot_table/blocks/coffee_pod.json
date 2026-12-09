@@ -1,0 +1,31 @@
+{
+  "pools": [
+    {
+      "entries": [
+        {
+          "modifier": [
+            {
+              "condition": {
+                "blocks": "sim_parity:coffee_pod",
+                "state": {
+                  "age": "2"
+                },
+                "type": "minecraft:match_block"
+              },
+              "count": 3,
+              "type": "minecraft:set_count"
+            },
+            {
+              "type": "minecraft:explosion_decay"
+            }
+          ],
+          "name": "sim_parity:coffee_beans",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "sim_parity:blocks/coffee_pod",
+  "type": "minecraft:block"
+}

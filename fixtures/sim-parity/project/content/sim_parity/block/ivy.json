@@ -1,0 +1,28 @@
+{
+  "data": {
+    "components": {
+      "msm:breakable": {
+        "hardness": 0.2,
+        "resistance": 0.2,
+        "tool": "axe"
+      }
+    },
+    "display_name": "Ivy",
+    "format": 1,
+    "item": {
+      "creative_tab": "minecraft:building_blocks"
+    },
+    "loot": "self",
+    "sound_type": "grass",
+    "textures": {
+      "texture": "sim_parity:block/ivy"
+    },
+    "type": "vine"
+  },
+  "formatVersion": 1,
+  "id": "sim_parity:ivy",
+  "kind": "msm:block",
+  "meta": {
+    "createdAt": "2026-11-15T00:00:00.000Z"
+  }
+}

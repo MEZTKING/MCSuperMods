@@ -19604,3 +19604,22 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 - B1177 guide lines: "Torches, lanterns, vines, pods, carpets, plants, rails, buttons and levers drop when the block holding them goes (about right)"; "Scaffolding falls when nothing holds it within six blocks"; "Opening a door, trapdoor or gate shows in What happened"; "Search the picker for any Minecraft block".
 - At merge with B1172: `treeGrowerFor(area, { beforePlace: (ids) => loadVanillaStatesRef.current(ids) })` in TryItView (the ref is in place).
 - A double chest's two halves keeping their own items needs the screens module (B1165's).
+## 2026-12-09 — executor — b1175 sim-parity scenarios
+
+**What**
+- `fixtures/sim-parity/scenarios.json`: 110 scenarios to 163. The 53 new ones have `"source": true`: `@msm/sim` plays them in Try it's own `LocalWorldSource` with the target's preview facts (the new step reader `packages/sim/test/sim-parity-source.ts`), and `MsmSimParityGameTest` with its mock player ticked once a game tick through `helper.onEachTick` (never a nested `runAfterDelay`). Steps `hit`, `hold`, `wear`, `stand`, `give`, `click`, `close` and `age`; checks `light` (after a settle), `mobs`, `items`, `screen`, `hotbar`, `fired` (a count and the gaps, A11) and `dimension`. They cover ADR 0147 D17 as amended by A3, A6, A7, A8 and A11: light, hits and health, crafting, smelting and a machine, a portal frame lit and filled, travel, moving items, held and worn items, the twenty types of ADR 0094, weathering, `on_entity_inside`, the hanging sign's wall facing, doors ageing and scaffolding falling.
+- The fixture project gained `msm.entities` and `msm.models-anim`, the 24 elements of `sample-vanilla-blocks`, and its own mob (`em_dummy`), items, blocks, a portal and a recipe; `mod/` relowered for both targets.
+- Recorded in the game with `-PupdateSimParity` on 26.3 and 26.4: the same values on both. The whole file is now in the Java writer's layout (older lines re-wrapped, values unchanged).
+- A top-level `known` list names 13 scenarios where Try it and the game still disagree, each with its reason and owning brief; Vitest requires each to fail, so a fix shows as a failure until the entry goes.
+- Checks: `sim-parity.test.ts` and `lower.test.ts` 328 tests green; `./gradlew build` twice on 26.3 and twice with `-Pmc=26.4`, all 971 required GameTests passed each time (918 before, with `everyScenarioHasAGameTest`); lint and typecheck clean.
+
+**Decisions**
+- TQ6 crafts the fixture's own `sim_parity:bricks` from 2 by 2 stone rather than `sample-mod`'s ruby bricks: the GameTest server loads only this fixture's mod.
+- A hit takes what the hand holds (no `item` field): the game applies a weapon's damage, and resets the attack cooldown, only after a tick has seen it in the hand, so scenarios `hold` the weapon first.
+- A furnace is filled through its screen: one set by NBT without its cooking time finishes its first item at once.
+- The mob's name starts with `em_` so `MsmEntityGameTest`'s count of the runtime's own mobs leaves it out.
+- `on_trade` and vehicles' events were not written: each needs a trader or a ridden vehicle driven by the mock player, more than the time allowed.
+
+**Next**
+- The owners of the `known` entries: B1166/B1167 (a held weapon and the hurt window), B1165 (the furnace's lit state), B1162 (the light block's level, the stairs face rule), companion items and candles lit by flint and steel, the potted plant, B1174 (support, the hanging sign's facing, scaffolding falling), B1169 (travel on the 81st tick, not the 82nd).
+- Scenarios for `on_trade` and vehicles' events.

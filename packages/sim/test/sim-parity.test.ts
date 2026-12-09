@@ -45,7 +45,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Target } from '@msm/plugin-api';
+import type { PreviewFacts, Target } from '@msm/plugin-api';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   addFluidBlocks,
@@ -82,6 +82,15 @@ import {
   VanillaBlockRules,
 } from '../src/index.js';
 import { builtInTargets, lowerFixture, REPO_ROOT } from './lower-fixture.js';
+import { vanillaFromJar } from './screens/helpers.js';
+import {
+  type AnyStep,
+  firedEvents,
+  SourceArea,
+  type SourceExpectations,
+  type SourceSetup,
+  type SourceStep,
+} from './sim-parity-source.js';
 
 type Triple = readonly [number, number, number];
 
@@ -96,7 +105,7 @@ interface ShapeExpectation {
   readonly collision: readonly number[] | null;
 }
 
-interface Expectations {
+interface Expectations extends SourceExpectations {
   readonly blocks?: readonly BlockExpectation[];
   readonly shapes?: readonly ShapeExpectation[];
 }
@@ -122,6 +131,7 @@ type Step = { readonly expect?: Expectations } & (
   | { readonly step: 'wait'; readonly ticks: number }
   | { readonly step: 'break'; readonly pos: Triple }
   | { readonly step: 'command'; readonly command: string; readonly as?: 'player' }
+  | SourceStep
 );
 
 interface EventRecord {
@@ -139,15 +149,29 @@ interface ActionRecord {
 interface Scenario {
   readonly name: string;
   readonly description: string;
+  /** Played in Try it's own `LocalWorldSource` with the measured facts (B1175). */
+  readonly source?: boolean;
+  /** Needs vanilla's recipes and tags from the Loom cache's jar; skipped without one (B1175). */
+  readonly vanilla_data?: boolean;
+  /** A survival player in the game (the portal wait); Try it always waits the survival time. */
+  readonly survival?: boolean;
   readonly steps: readonly Step[];
   readonly events: readonly EventRecord[];
   readonly actions: readonly ActionRecord[];
+}
+
+/** A scenario the preview does not match yet, by target or on every one, with the reason (B1175). */
+interface KnownDifference {
+  readonly scenario: string;
+  readonly target?: string;
+  readonly reason: string;
 }
 
 interface ScenarioFile {
   readonly format: number;
   readonly namespace: string;
   readonly scenarios: readonly Scenario[];
+  readonly known?: readonly KnownDifference[];
 }
 
 const FILE = JSON.parse(
@@ -315,6 +339,15 @@ class ParityArea {
       }
       case 'command':
         throw new Error('A command step plays in a command scenario (playCommandScenario).');
+      case 'hit':
+      case 'hold':
+      case 'wear':
+      case 'stand':
+      case 'give':
+      case 'click':
+      case 'close':
+      case 'age':
+        throw new Error(`A ${step.step} step plays in a source scenario ("source": true).`);
       case 'step_on': {
         const [x, y, z] = step.pos;
         const state = this.world.get(toPos(step.pos));
@@ -348,12 +381,20 @@ function eventsOf(trace: readonly TraceEntry[], namespace: string): EventRecord[
   return out;
 }
 
-/** The actions of a trace in run order; an action that wrote several entries counts once. */
+/**
+ * The actions of a trace in run order; an action that wrote several entries counts once. A new
+ * trigger starts a new run, so the same event fired twice in one tick counts its actions twice
+ * (two slices of cake eaten in a tick, B1175).
+ */
 function actionsOf(trace: readonly TraceEntry[], namespace: string): ActionRecord[] {
   const out: ActionRecord[] = [];
   let last: TraceEntry | undefined;
   for (const entry of trace) {
-    if (entry.kind === 'trigger' || entry.action === undefined) continue;
+    if (entry.kind === 'trigger') {
+      last = undefined;
+      continue;
+    }
+    if (entry.action === undefined) continue;
     if (entry.actionIndex === undefined || entry.origin.eventId === undefined) continue;
     if (!entry.origin.elementId?.startsWith(`${namespace}:`)) continue;
     const same =
@@ -475,13 +516,49 @@ function playCommandScenario(scenario: Scenario, files: SimFiles, target: Target
   return problems;
 }
 
+/** Plays a scenario with `"source": true` in a `LocalWorldSource` (B1175). */
+function playSourceScenario(scenario: Scenario, setup: SourceSetup): string[] {
+  const steps = scenario.steps as readonly AnyStep[];
+  const area = new SourceArea(setup, firedEvents(steps));
+  const problems: string[] = [];
+  steps.forEach((step, index) => {
+    const from = area.source.trace.length;
+    const did = area.play(step);
+    if (step.expect === undefined) return;
+    const found = [
+      ...checkStep(area.source, step.expect as Expectations),
+      ...area.check(step, from),
+    ];
+    for (const problem of found) {
+      problems.push(
+        `${scenario.name}, step ${index + 1} (${step.step}; ${did}): ${problem} [${setup.target.id}]`,
+      );
+    }
+  });
+  const events = eventsOf(area.traced(), FILE.namespace);
+  if (JSON.stringify(events) !== JSON.stringify(scenario.events)) {
+    problems.push(
+      `${scenario.name}, events: expected ${JSON.stringify(scenario.events)}, got ${JSON.stringify(events)} [${setup.target.id}]`,
+    );
+  }
+  const actions = actionsOf(area.traced(), FILE.namespace);
+  if (JSON.stringify(actions) !== JSON.stringify(scenario.actions)) {
+    problems.push(
+      `${scenario.name}, actions: expected ${JSON.stringify(scenario.actions)}, got ${JSON.stringify(actions)} [${setup.target.id}]`,
+    );
+  }
+  return problems;
+}
+
 /** Plays a scenario; every mismatch in words, each naming the scenario and the step. */
 function playScenario(
   scenario: Scenario,
   files: SimFiles,
   target: Target,
   catalogue: BlockCatalogue,
+  setup: SourceSetup,
 ): string[] {
+  if (scenario.source === true) return playSourceScenario(scenario, setup);
   if (scenario.steps.some((step) => step.step === 'command')) {
     return playCommandScenario(scenario, files, target);
   }
@@ -516,6 +593,12 @@ it('reads format 1 of the sim_parity scenarios', () => {
   expect(FILE.namespace).toBe('sim_parity');
   expect(FILE.scenarios.length).toBeGreaterThanOrEqual(30);
   expect(new Set(FILE.scenarios.map((one) => one.name)).size).toBe(FILE.scenarios.length);
+  // Every known difference names a scenario of the file and says why (B1175).
+  const names = new Set(FILE.scenarios.map((one) => one.name));
+  for (const known of FILE.known ?? []) {
+    expect(names.has(known.scenario), known.scenario).toBe(true);
+    expect(known.reason.length).toBeGreaterThan(10);
+  }
 });
 
 describe.each(TARGETS.map((target) => [target.id, target] as const))(
@@ -523,6 +606,7 @@ describe.each(TARGETS.map((target) => [target.id, target] as const))(
   (_id, target) => {
     let files: SimFiles;
     let catalogue: BlockCatalogue;
+    let setup: SourceSetup;
 
     beforeAll(async () => {
       const lowered = await lowerFixture('sim-parity/project', target);
@@ -531,12 +615,32 @@ describe.each(TARGETS.map((target) => [target.id, target] as const))(
       catalogue = buildCatalogue(files, target, QUIET);
       // Project fluids' liquid blocks and cauldrons, as `LocalWorldSource` adds them (B540).
       addFluidBlocks(catalogue, readFluids(files, target));
+      // The source scenarios' measured facts and, with a Loom jar, vanilla's recipes (B1175).
+      const facts = (await target.loadPreviewFacts?.()) as PreviewFacts;
+      const vanilla = vanillaFromJar(target);
+      setup = { files, target, facts, ...(vanilla === undefined ? {} : { vanilla }) };
     }, 60_000);
 
     it.each(FILE.scenarios.map((scenario) => [scenario.name, scenario] as const))(
       '%s',
       (_name, scenario) => {
-        expect(playScenario(scenario, files, target, catalogue)).toEqual([]);
+        // Without the Loom cache's jar a scenario of vanilla's recipes cannot be played here.
+        if (scenario.vanilla_data === true && setup.vanilla === undefined) return;
+        const problems = playScenario(scenario, files, target, catalogue, setup);
+        const known = (FILE.known ?? []).find(
+          (one) =>
+            one.scenario === scenario.name &&
+            (one.target === undefined || one.target === target.id),
+        );
+        if (known === undefined) {
+          expect(problems).toEqual([]);
+          return;
+        }
+        // A known difference that starts to match fails, so the list stays true.
+        expect(
+          problems,
+          `${scenario.name} matches now on ${target.id}: take it off the known list (${known.reason})`,
+        ).not.toEqual([]);
       },
     );
   },

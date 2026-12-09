@@ -1,0 +1,27 @@
+{
+  "data": {
+    "components": {
+      "msm:breakable": {
+        "hardness": 0,
+        "resistance": 0
+      }
+    },
+    "display_name": "Crystal Rod",
+    "format": 1,
+    "item": {
+      "creative_tab": "minecraft:building_blocks"
+    },
+    "loot": "self",
+    "sound_type": "glass",
+    "textures": {
+      "texture": "sim_parity:block/crystal_rod"
+    },
+    "type": "rod"
+  },
+  "formatVersion": 1,
+  "id": "sim_parity:crystal_rod",
+  "kind": "msm:block",
+  "meta": {
+    "createdAt": "2026-11-15T00:00:00.000Z"
+  }
+}

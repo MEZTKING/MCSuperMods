@@ -1,0 +1,28 @@
+{
+  "modifier": {
+    "type": "minecraft:explosion_decay"
+  },
+  "pools": [
+    {
+      "entries": [
+        {
+          "modifier": [
+            {
+              "count": {
+                "n": 3,
+                "p": 0.53333333,
+                "type": "minecraft:binomial"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "sim_parity:gourd_seeds",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "sim_parity:blocks/gourd_stem_attached",
+  "type": "minecraft:block"
+}

@@ -1,0 +1,15 @@
+{
+  "components": {
+    "msm:breakable": {
+      "hardness": 0,
+      "resistance": 0
+    }
+  },
+  "format": 1,
+  "item": {
+    "creative_tab": "minecraft:building_blocks"
+  },
+  "particle": "minecraft:soul_fire_flame",
+  "sound_type": "wood",
+  "type": "torch"
+}

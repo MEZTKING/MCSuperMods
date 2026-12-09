@@ -1,0 +1,18 @@
+{
+  "data": {
+    "display_name": "Parity Bricks",
+    "format": 1,
+    "item": {
+      "creative_tab": "minecraft:building_blocks"
+    },
+    "loot": "self",
+    "model": "minecraft:block/bricks",
+    "sound_type": "stone"
+  },
+  "formatVersion": 1,
+  "id": "sim_parity:bricks",
+  "kind": "msm:block",
+  "meta": {
+    "createdAt": "2026-12-09T00:00:00.000Z"
+  }
+}

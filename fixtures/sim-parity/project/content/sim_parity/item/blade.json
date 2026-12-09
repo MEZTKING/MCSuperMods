@@ -1,0 +1,19 @@
+{
+  "data": {
+    "components": {
+      "msm:tool": {
+        "tier": "iron",
+        "type": "sword"
+      }
+    },
+    "display_name": "Parity Blade",
+    "format": 1,
+    "model": "minecraft:item/iron_sword"
+  },
+  "formatVersion": 1,
+  "id": "sim_parity:blade",
+  "kind": "msm:item",
+  "meta": {
+    "createdAt": "2026-12-09T00:00:00.000Z"
+  }
+}

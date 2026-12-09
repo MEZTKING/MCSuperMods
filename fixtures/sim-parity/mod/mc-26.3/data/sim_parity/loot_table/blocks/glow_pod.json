@@ -1,0 +1,53 @@
+{
+  "pools": [
+    {
+      "entries": [
+        {
+          "modifier": [
+            {
+              "condition": {
+                "blocks": "sim_parity:glow_pod",
+                "state": {
+                  "pickles": "2"
+                },
+                "type": "minecraft:match_block"
+              },
+              "count": 2,
+              "type": "minecraft:set_count"
+            },
+            {
+              "condition": {
+                "blocks": "sim_parity:glow_pod",
+                "state": {
+                  "pickles": "3"
+                },
+                "type": "minecraft:match_block"
+              },
+              "count": 3,
+              "type": "minecraft:set_count"
+            },
+            {
+              "condition": {
+                "blocks": "sim_parity:glow_pod",
+                "state": {
+                  "pickles": "4"
+                },
+                "type": "minecraft:match_block"
+              },
+              "count": 4,
+              "type": "minecraft:set_count"
+            },
+            {
+              "type": "minecraft:explosion_decay"
+            }
+          ],
+          "name": "sim_parity:glow_pod",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "sim_parity:blocks/glow_pod",
+  "type": "minecraft:block"
+}

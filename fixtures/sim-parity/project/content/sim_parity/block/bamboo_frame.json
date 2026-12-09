@@ -1,0 +1,29 @@
+{
+  "data": {
+    "components": {
+      "msm:breakable": {
+        "hardness": 0,
+        "resistance": 0
+      }
+    },
+    "display_name": "Bamboo Frame",
+    "format": 1,
+    "item": {
+      "creative_tab": "minecraft:building_blocks"
+    },
+    "loot": "self",
+    "sound_type": "bamboo",
+    "textures": {
+      "bottom": "sim_parity:block/bamboo_frame_bottom",
+      "side": "sim_parity:block/bamboo_frame_side",
+      "top": "sim_parity:block/bamboo_frame_top"
+    },
+    "type": "scaffolding"
+  },
+  "formatVersion": 1,
+  "id": "sim_parity:bamboo_frame",
+  "kind": "msm:block",
+  "meta": {
+    "createdAt": "2026-11-15T00:00:00.000Z"
+  }
+}

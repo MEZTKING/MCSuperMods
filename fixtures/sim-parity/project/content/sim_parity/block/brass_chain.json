@@ -1,0 +1,29 @@
+{
+  "data": {
+    "components": {
+      "msm:breakable": {
+        "hardness": 5,
+        "resistance": 5,
+        "tool": "pickaxe"
+      }
+    },
+    "display_name": "Brass Chain",
+    "format": 1,
+    "item": {
+      "creative_tab": "minecraft:building_blocks"
+    },
+    "loot": "self",
+    "sound_type": "metal",
+    "textures": {
+      "item": "sim_parity:item/brass_chain",
+      "texture": "sim_parity:block/brass_chain"
+    },
+    "type": "chain"
+  },
+  "formatVersion": 1,
+  "id": "sim_parity:brass_chain",
+  "kind": "msm:block",
+  "meta": {
+    "createdAt": "2026-11-15T00:00:00.000Z"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "data": {
+    "components": {
+      "msm:breakable": {
+        "hardness": 0.2
+      },
+      "msm:on_entity_inside": {
+        "cooldown_ticks": 20,
+        "event": "sim_parity:misted"
+      },
+      "msm:shape": {
+        "preset": "cross"
+      }
+    },
+    "display_name": "Parity Mist",
+    "events": {
+      "sim_parity:misted": {
+        "actions": [
+          {
+            "sound": "minecraft:block.wool.step",
+            "type": "play_sound"
+          }
+        ]
+      }
+    },
+    "format": 1,
+    "item": {
+      "creative_tab": "minecraft:natural_blocks"
+    },
+    "loot": "self",
+    "model": "minecraft:block/cobweb",
+    "sound_type": "wool"
+  },
+  "formatVersion": 1,
+  "id": "sim_parity:mist",
+  "kind": "msm:block",
+  "meta": {
+    "createdAt": "2026-12-09T00:00:00.000Z"
+  }
+}

@@ -11,12 +11,18 @@ import dev.mcsupermods.runtime.events.Action;
 import dev.mcsupermods.runtime.events.EventContext;
 import dev.mcsupermods.runtime.events.EventListener;
 import dev.mcsupermods.runtime.events.EventRunner;
+import dev.mcsupermods.runtime.registry.weathering.Weathering;
 import java.io.IOException;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,17 +36,28 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.AbstractCraftingMenu;
+import net.minecraft.world.inventory.AbstractFurnaceMenu;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.BasePressurePlateBlock;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -83,12 +100,56 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * ran for a {@code sim_parity} block in the area: owner, event, depth, position) and {@code actions} (each action
  * with its event), in order, compared at the end.
  *
+ * <p>A scenario with {@code "source": true} (B1175, ADR 0147 D17 as amended by A3, A6, A7, A8 and A11) is the one
+ * {@code @msm/sim} plays in Try it's own {@code LocalWorldSource}. Here its mock player flies (as Try it's) and is
+ * ticked once a game tick through {@code doTick}, as the server ticks a connected player, so its attack cooldown,
+ * held and worn items and portal wait run; once it stands somewhere, the blocks it is in are handed it every tick
+ * ({@code applyEffectsFromBlocks}, as the movement handler does). With {@code "survival": true} it is a survival
+ * player (the portal wait). Its steps:
+ *
+ * <ul>
+ *   <li>{@code hit}: the player hits the first {@code entity} in or near the area ({@code Player.attack}) with what its
+ *       main hand holds (a weapon taken with {@code hold} a tick or more before: its attack damage applies once a tick
+ *       has seen it).</li>
+ *   <li>{@code hold}: {@code item} (or nothing) in the main hand, or with {@code "hand": "off"} the off hand.</li>
+ *   <li>{@code wear}: {@code item} into its own equipment slot; without one, {@code slot} is emptied.</li>
+ *   <li>{@code stand}: the player stands at the block's bottom centre and stays there.</li>
+ *   <li>{@code give}: {@code count} of {@code item} into the inventory (the hotbar first).</li>
+ *   <li>{@code click}: a click in the open menu: {@code where} {@code screen} (the block's slots: a crafting grid's
+ *       0 to 8, a furnace's or machine's input, fuel and output; {@code result} for the result) or {@code hotbar},
+ *       {@code button} {@code left} or {@code right}, {@code shift} for a quick move; {@code close} closes it.</li>
+ *   <li>{@code age}: every ageing block in the area ({@code Weathering.Ageing} that ticks randomly), lowest first,
+ *       gets one random tick from a random source that always gives 0, so every chance passes: the neighbour rule
+ *       and the next stage are compared, never the odds.</li>
+ * </ul>
+ *
+ * <p>Its checks, besides {@code blocks} and {@code shapes}: {@code light} (block and sky light of cells, read only
+ * after the light engine has run the work queued so far, A3), {@code mobs} (the health of the first mob of each type,
+ * {@code null} when there is none), {@code items} (a container's slot), {@code screen} and {@code hotbar} (the open
+ * menu's slots and the hotbar's), {@code fired} (on a wait: how many times an event fired during it and the ticks
+ * between the firings, never the tick itself, A11; those events are left out of {@code events} and {@code actions})
+ * and {@code dimension} (where the player is). The fixture's {@code known} list names the scenarios the preview does
+ * not match yet; the game plays them like any other.
+ *
  * <p>With {@code -PupdateSimParity} ({@code msm.sim.parity.update}) nothing is compared: each scenario writes the
  * values it saw back into the file, keeping the positions and the property names listed.
  */
 public class MsmSimParityGameTest {
     private static final String NS = "sim_parity";
     private static final int MAX_TICKS = 200;
+    /** A source scenario's limit: the longest waits a furnace's three items (610 ticks). */
+    private static final int SOURCE_MAX_TICKS = 1000;
+    /** A random source whose rolls always pass: every float is 0. */
+    private static final class Always extends LegacyRandomSource {
+        Always() {
+            super(0L);
+        }
+
+        @Override
+        public float nextFloat() {
+            return 0f;
+        }
+    }
     /** The scenario's area: the 8 by 8 by 8 empty structure. */
     private static final int AREA = 8;
     private static final double EPS = 1e-6;
@@ -661,6 +722,273 @@ public class MsmSimParityGameTest {
 
     // The file and the fixture
 
+    // Source scenarios (B1175)
+
+    @GameTest(maxTicks = LightWait.MAX_TICKS)
+    public void lightTorchInAClosedRoom(GameTestHelper helper) {
+        play(helper, "light_torch_in_a_closed_room");
+    }
+
+    @GameTest(maxTicks = LightWait.MAX_TICKS)
+    public void lightTwoSourcesMeet(GameTestHelper helper) {
+        play(helper, "light_two_sources_meet");
+    }
+
+    @GameTest(maxTicks = LightWait.MAX_TICKS)
+    public void lightLampSwitchedOnAndOff(GameTestHelper helper) {
+        play(helper, "light_lamp_switched_on_and_off");
+    }
+
+    @GameTest(maxTicks = LightWait.MAX_TICKS)
+    public void lightGoesWhenTheTorchIsBroken(GameTestHelper helper) {
+        play(helper, "light_goes_when_the_torch_is_broken");
+    }
+
+    @GameTest(maxTicks = LightWait.MAX_TICKS)
+    public void lightThroughABottomSlabInAWall(GameTestHelper helper) {
+        play(helper, "light_through_a_bottom_slab_in_a_wall");
+    }
+
+    @GameTest(maxTicks = LightWait.MAX_TICKS)
+    public void lightSkyThroughAGlassRoof(GameTestHelper helper) {
+        play(helper, "light_sky_through_a_glass_roof");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void mobHandHitsInsideAndAfterTheHurtWindow(GameTestHelper helper) {
+        play(helper, "mob_hand_hits_inside_and_after_the_hurt_window");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void mobStrongerHitWhileHurtDealsTheDifference(GameTestHelper helper) {
+        play(helper, "mob_stronger_hit_while_hurt_deals_the_difference");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void mobProjectBladeAndTheAttackCooldown(GameTestHelper helper) {
+        play(helper, "mob_project_blade_and_the_attack_cooldown");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void mobDiesAndIsRemovedTwentyTicksLater(GameTestHelper helper) {
+        play(helper, "mob_dies_and_is_removed_twenty_ticks_later");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void craftTwoByTwoStoneGivesTheProjectBricks(GameTestHelper helper) {
+        play(helper, "craft_two_by_two_stone_gives_the_project_bricks");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void craftVanillaPlanksFromALog(GameTestHelper helper) {
+        play(helper, "craft_vanilla_planks_from_a_log");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void chestClicksMoveItems(GameTestHelper helper) {
+        play(helper, "chest_clicks_move_items");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void furnaceSmeltsRawIronWithCoal(GameTestHelper helper) {
+        play(helper, "furnace_smelts_raw_iron_with_coal");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void machineGrindsCobblestoneWithCoal(GameTestHelper helper) {
+        play(helper, "machine_grinds_cobblestone_with_coal");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void heldPurseFiresEveryTenTicksInEitherHand(GameTestHelper helper) {
+        play(helper, "held_purse_fires_every_ten_ticks_in_either_hand");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void wornCrownFiresOnlyOnTheHead(GameTestHelper helper) {
+        play(helper, "worn_crown_fires_only_on_the_head");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void portalFrameOfTwoByThreeLights(GameTestHelper helper) {
+        play(helper, "portal_frame_of_two_by_three_lights");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void portalFrameTooNarrowIsRefused(GameTestHelper helper) {
+        play(helper, "portal_frame_too_narrow_is_refused");
+    }
+
+    @GameTest(maxTicks = LightWait.MAX_TICKS)
+    public void lightTorchInTheOpen(GameTestHelper helper) {
+        play(helper, "light_torch_in_the_open");
+    }
+
+    @GameTest(maxTicks = LightWait.MAX_TICKS)
+    public void lightFlowsOutOfABrokenWall(GameTestHelper helper) {
+        play(helper, "light_flows_out_of_a_broken_wall");
+    }
+
+    @GameTest(maxTicks = LightWait.MAX_TICKS)
+    public void lightSkyUnderLeaves(GameTestHelper helper) {
+        play(helper, "light_sky_under_leaves");
+    }
+
+    @GameTest(maxTicks = LightWait.MAX_TICKS)
+    public void lightSkyDownAWaterColumn(GameTestHelper helper) {
+        play(helper, "light_sky_down_a_water_column");
+    }
+
+    @GameTest(maxTicks = LightWait.MAX_TICKS)
+    public void lightSkyUnderAStoneRoof(GameTestHelper helper) {
+        play(helper, "light_sky_under_a_stone_roof");
+    }
+
+    @GameTest(maxTicks = LightWait.MAX_TICKS)
+    public void lightFromTheLightBlock(GameTestHelper helper) {
+        play(helper, "light_from_the_light_block");
+    }
+
+    @GameTest(maxTicks = LightWait.MAX_TICKS)
+    public void lightThroughStairsInATunnel(GameTestHelper helper) {
+        play(helper, "light_through_stairs_in_a_tunnel");
+    }
+
+    @GameTest(maxTicks = LightWait.MAX_TICKS)
+    public void lightSkyThroughThinBlocks(GameTestHelper helper) {
+        play(helper, "light_sky_through_thin_blocks");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void typeCakeIsEatenASliceAtATime(GameTestHelper helper) {
+        play(helper, "type_cake_is_eaten_a_slice_at_a_time");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void typeBerryBushRipensByBoneMealAndIsPicked(GameTestHelper helper) {
+        play(helper, "type_berry_bush_ripens_by_bone_meal_and_is_picked");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void typeTallPlantHasTwoHalves(GameTestHelper helper) {
+        play(helper, "type_tall_plant_has_two_halves");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void typePottedPlantGivesItsPlantBack(GameTestHelper helper) {
+        play(helper, "type_potted_plant_gives_its_plant_back");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void typeVineHangsOnTheClickedSide(GameTestHelper helper) {
+        play(helper, "type_vine_hangs_on_the_clicked_side");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void typeSeaPicklesStackToThree(GameTestHelper helper) {
+        play(helper, "type_sea_pickles_stack_to_three");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void typeCarpetGoesWithTheBlockBelow(GameTestHelper helper) {
+        play(helper, "type_carpet_goes_with_the_block_below");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void typeLayersStackALayerAClick(GameTestHelper helper) {
+        play(helper, "type_layers_stack_a_layer_a_click");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void typeCocoaOnAJungleLogGrowsByBoneMeal(GameTestHelper helper) {
+        play(helper, "type_cocoa_on_a_jungle_log_grows_by_bone_meal");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void typeCandlesStackLightAndGoOut(GameTestHelper helper) {
+        play(helper, "type_candles_stack_light_and_go_out");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void typeBedHasAFootAndAHead(GameTestHelper helper) {
+        play(helper, "type_bed_has_a_foot_and_a_head");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void typeLadderOnAWall(GameTestHelper helper) {
+        play(helper, "type_ladder_on_a_wall");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void typeTorchOnTheFloorAndOnAWall(GameTestHelper helper) {
+        play(helper, "type_torch_on_the_floor_and_on_a_wall");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void typeLanternStandsAndHangs(GameTestHelper helper) {
+        play(helper, "type_lantern_stands_and_hangs");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void typeChainRunsAlongTheClickedAxis(GameTestHelper helper) {
+        play(helper, "type_chain_runs_along_the_clicked_axis");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void typeRodFacesOutOfTheClickedFace(GameTestHelper helper) {
+        play(helper, "type_rod_faces_out_of_the_clicked_face");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void typeSignStandsAndGoesOnWalls(GameTestHelper helper) {
+        play(helper, "type_sign_stands_and_goes_on_walls");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void hangingSignUnderABlockAndOnAWall(GameTestHelper helper) {
+        play(helper, "hanging_sign_under_a_block_and_on_a_wall");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void typeStemNeedsFarmland(GameTestHelper helper) {
+        play(helper, "type_stem_needs_farmland");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void typeScaffoldingBuildsOutSixAndFalls(GameTestHelper helper) {
+        play(helper, "type_scaffolding_builds_out_six_and_falls");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void weatheringAgesAStageATimeToTheLast(GameTestHelper helper) {
+        play(helper, "weathering_ages_a_stage_a_time_to_the_last");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void weatheringIsHeldByALowerStageNearby(GameTestHelper helper) {
+        play(helper, "weathering_is_held_by_a_lower_stage_nearby");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void weatheringWaxedNeverAges(GameTestHelper helper) {
+        play(helper, "weathering_waxed_never_ages");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void doorAgesBothHalvesTogether(GameTestHelper helper) {
+        play(helper, "door_ages_both_halves_together");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void entityInsideFiresWithItsCooldown(GameTestHelper helper) {
+        play(helper, "entity_inside_fires_with_its_cooldown");
+    }
+
+    @GameTest(maxTicks = SOURCE_MAX_TICKS)
+    public void portalTravelAfterTheWait(GameTestHelper helper) {
+        play(helper, "portal_travel_after_the_wait");
+    }
+
     @GameTest
     public void everyScenarioHasAGameTest(GameTestHelper helper) {
         TreeSet<String> inFile = new TreeSet<>();
@@ -762,6 +1090,19 @@ public class MsmSimParityGameTest {
         private final List<String> problems = new ArrayList<>();
         private final JsonArray events = new JsonArray();
         private final JsonArray actions = new JsonArray();
+        /** A source scenario (B1175): the player is ticked once a game tick. */
+        private final boolean source;
+        /** The events a {@code fired} check counts, and the game times they fired at in the current wait. */
+        private final Set<String> firedNames = new HashSet<>();
+        private final Map<String, List<Long>> firings = new HashMap<>();
+        /** Whether the player stands somewhere (a {@code stand} step) rather than parked. */
+        private boolean standing;
+        /** A source scenario's wait in progress: the ticks left and what runs after them. */
+        private int ticksLeft;
+        private Runnable afterWait;
+        /** The light work a {@code light} check waits for, and what runs once it is done. */
+        private CompletableFuture<?> lightRun;
+        private Runnable afterLightRun;
 
         Run(GameTestHelper helper, JsonObject scenario) {
             this.helper = helper;
@@ -769,8 +1110,19 @@ public class MsmSimParityGameTest {
             this.name = scenario.get("name").getAsString();
             this.level = helper.getLevel();
             this.origin = helper.absolutePos(BlockPos.ZERO);
+            this.source = scenario.has("source") && scenario.get("source").getAsBoolean();
             this.player = helper.makeMockServerPlayerInLevel();
-            player.setGameMode(GameType.CREATIVE);
+            boolean survival = scenario.has("survival") && scenario.get("survival").getAsBoolean();
+            player.setGameMode(survival ? GameType.SURVIVAL : GameType.CREATIVE);
+            if (source && !survival) {
+                player.getAbilities().flying = true;
+            }
+            for (JsonElement step : scenario.getAsJsonArray("steps")) {
+                JsonObject expect = step.getAsJsonObject().getAsJsonObject("expect");
+                if (expect != null && expect.has("fired")) {
+                    expect.getAsJsonArray("fired").forEach(f -> firedNames.add(f.getAsJsonObject().get("event").getAsString()));
+                }
+            }
             park();
         }
 
@@ -781,6 +1133,16 @@ public class MsmSimParityGameTest {
                 }
             }
             EventRunner.addListener(this);
+            if (source) {
+                helper.onEachTick(() -> {
+                    try {
+                        onTick();
+                    } catch (RuntimeException e) {
+                        EventRunner.removeListener(this);
+                        throw e;
+                    }
+                });
+            }
             runFrom(0);
         }
 
@@ -792,6 +1154,14 @@ public class MsmSimParityGameTest {
                     String where = "step " + (i + 1) + " (" + step.get("step").getAsString() + ")";
                     if (step.get("step").getAsString().equals("wait")) {
                         int next = i + 1;
+                        if (source) {
+                            firings.clear();
+                            waitTicks(step.get("ticks").getAsInt(), () -> afterLight(step, () -> {
+                                expect(step, where);
+                                runFrom(next);
+                            }));
+                            return;
+                        }
                         helper.runAfterDelay(step.get("ticks").getAsInt(), () -> {
                             expect(step, where);
                             runFrom(next);
@@ -808,8 +1178,73 @@ public class MsmSimParityGameTest {
             finish();
         }
 
+        /**
+         * {@code ticks} game ticks with the player ticked in each, then {@code then}. A source scenario is driven by one
+         * {@code onEachTick} callback ({@link #onTick}) rather than a {@code runAfterDelay} a tick, which nested in its
+         * own callback once crashed the GameTest server (B541, engine-mod's notes).
+         */
+        private void waitTicks(int ticks, Runnable then) {
+            if (ticks <= 0) {
+                then.run();
+                return;
+            }
+            ticksLeft = ticks;
+            afterWait = then;
+        }
+
+        /** One game tick of a source scenario: a tick of a wait, or a look at the light engine's work. */
+        private void onTick() {
+            if (ticksLeft > 0) {
+                tickPlayer();
+                ticksLeft--;
+                if (ticksLeft == 0) {
+                    Runnable then = afterWait;
+                    afterWait = null;
+                    then.run();
+                }
+                return;
+            }
+            if (lightRun != null && lightRun.isDone()) {
+                Runnable then = afterLightRun;
+                lightRun = null;
+                afterLightRun = null;
+                then.run();
+            }
+        }
+
+        /** The player's tick, as the server gives a connected player: the blocks it stands in, then {@code doTick}. */
+        private void tickPlayer() {
+            if (standing) {
+                player.applyEffectsFromBlocks(player.position(), player.position());
+            }
+            player.doTick();
+        }
+
+        /**
+         * Runs {@code then} once the light engine has run the light work queued so far for the cells a {@code light}
+         * check reads (A3: never at an exact tick; see {@link LightWait}); at once when the step reads no light.
+         */
+        private void afterLight(JsonObject step, Runnable then) {
+            JsonObject expect = step.getAsJsonObject("expect");
+            if (expect == null || !expect.has("light")) {
+                then.run();
+                return;
+            }
+            List<BlockPos> cells = new ArrayList<>();
+            for (JsonElement entry : expect.getAsJsonArray("light")) {
+                JsonArray pos = entry.getAsJsonObject().getAsJsonArray("pos");
+                cells.add(new BlockPos(pos.get(0).getAsInt(), pos.get(1).getAsInt() + 1, pos.get(2).getAsInt()));
+            }
+            lightRun = LightWait.queued(helper, cells.toArray(BlockPos[]::new));
+            afterLightRun = then;
+        }
+
         private void finish() {
             EventRunner.removeListener(this);
+            if (player.level() != level) {
+                // A traveller (portal_travel_after_the_wait) leaves the other dimension with the test.
+                level.getServer().getPlayerList().remove(player);
+            }
             if (updating()) {
                 scenario.add("events", events);
                 scenario.add("actions", actions);
@@ -903,6 +1338,34 @@ public class MsmSimParityGameTest {
                 case "break" -> player.gameMode.destroyBlock(abs(step.getAsJsonArray("pos")));
                 case "command" -> command(step.get("command").getAsString(),
                         step.has("as") && step.get("as").getAsString().equals("player"));
+                case "hit" -> hit(step, where);
+                case "hold" -> player.setItemInHand(
+                        step.has("hand") && step.get("hand").getAsString().equals("off") ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND,
+                        step.has("item") ? new ItemStack(item(step.get("item").getAsString(), where)) : ItemStack.EMPTY);
+                case "wear" -> {
+                    if (step.has("item")) {
+                        ItemStack stack = new ItemStack(item(step.get("item").getAsString(), where));
+                        player.setItemSlot(player.getEquipmentSlotForItem(stack), stack);
+                    } else {
+                        player.setItemSlot(EquipmentSlot.byName(step.get("slot").getAsString()), ItemStack.EMPTY);
+                    }
+                }
+                case "stand" -> {
+                    standing = true;
+                    player.setPos(Vec3.atBottomCenterOf(abs(step.getAsJsonArray("pos"))));
+                    player.setDeltaMovement(Vec3.ZERO);
+                }
+                case "give" -> player.getInventory().add(new ItemStack(item(step.get("item").getAsString(), where), step.get("count").getAsInt()));
+                case "click" -> {
+                    AbstractContainerMenu menu = openMenu(where);
+                    boolean shift = step.has("shift") && step.get("shift").getAsBoolean();
+                    int button = step.has("button") && step.get("button").getAsString().equals("right") ? 1 : 0;
+                    menu.clicked(menuSlot(menu, step.get("where").getAsString(), step.get("slot"), where), button,
+                            shift ? ContainerInput.QUICK_MOVE : ContainerInput.PICKUP, player);
+                    menu.broadcastChanges();
+                }
+                case "close" -> player.closeContainer();
+                case "age" -> age();
                 default -> throw new IllegalStateException(where + ": unknown step");
             }
         }
@@ -922,6 +1385,74 @@ public class MsmSimParityGameTest {
                 source = source.withEntity(player);
             }
             level.getServer().getCommands().performPrefixedCommand(source, command);
+        }
+
+        /**
+         * A hit as the network handler hands one over, with what the main hand holds: a weapon is taken with {@code hold}
+         * a tick or more before, since its attack damage applies only once a tick has seen it in the hand.
+         */
+        private void hit(JsonObject step, String where) {
+            Entity mob = mob(step.get("entity").getAsString());
+            if (mob == null) {
+                throw new IllegalStateException(where + ": no " + step.get("entity").getAsString() + " to hit");
+            }
+            player.attack(mob);
+        }
+
+        /** The first entity of {@code type} in or near the area (a knocked-back mob may leave it a little). */
+        private Entity mob(String type) {
+            AABB box = new AABB(Vec3.atLowerCornerOf(origin), Vec3.atLowerCornerOf(origin).add(AREA, AREA, AREA)).inflate(4);
+            List<Entity> found = level.getEntitiesOfClass(Entity.class, box,
+                    e -> BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString().equals(type) && !e.isRemoved());
+            return found.isEmpty() ? null : found.getFirst();
+        }
+
+        private AbstractContainerMenu openMenu(String where) {
+            AbstractContainerMenu menu = player.containerMenu;
+            if (menu == player.inventoryMenu) {
+                throw new IllegalStateException(where + ": no screen is open");
+            }
+            return menu;
+        }
+
+        /**
+         * The menu slot of a scenario slot: a crafting menu's result is 0 and its grid 1 to 9, a furnace's (or a machine
+         * in its layout) result is its output, 2; any other screen's slots are its own first; the hotbar is the menu's
+         * last nine.
+         */
+        private static int menuSlot(AbstractContainerMenu menu, String where, JsonElement slot, String step) {
+            if (where.equals("hotbar")) {
+                return menu.slots.size() - 9 + slot.getAsInt();
+            }
+            boolean crafting = menu instanceof AbstractCraftingMenu;
+            if (slot.isJsonPrimitive() && slot.getAsJsonPrimitive().isString()) {
+                if (crafting) {
+                    return 0;
+                }
+                if (menu instanceof AbstractFurnaceMenu) {
+                    return 2;
+                }
+                throw new IllegalStateException(step + ": this screen has no result slot");
+            }
+            return crafting ? slot.getAsInt() + 1 : slot.getAsInt();
+        }
+
+        /** Every ageing block of the area gets one random tick whose rolls all pass, lowest first. */
+        private void age() {
+            List<BlockPos> ageing = new ArrayList<>();
+            for (BlockPos at : BlockPos.betweenClosed(origin, origin.offset(AREA - 1, AREA - 1, AREA - 1))) {
+                BlockState state = level.getBlockState(at);
+                if (state.getBlock() instanceof Weathering.Ageing && state.isRandomlyTicking()) {
+                    ageing.add(at.immutable());
+                }
+            }
+            ageing.sort(Comparator.comparingInt((BlockPos at) -> at.getY()).thenComparingInt(at -> at.getZ()).thenComparingInt(at -> at.getX()));
+            for (BlockPos at : ageing) {
+                BlockState state = level.getBlockState(at);
+                if (state.getBlock() instanceof Weathering.Ageing && state.isRandomlyTicking()) {
+                    state.randomTick(level, at, new Always());
+                }
+            }
         }
 
         private static Item item(String name, String where) {
@@ -944,9 +1475,10 @@ public class MsmSimParityGameTest {
             } else {
                 hit = Vec3.atCenterOf(at).add(face.getStepX() * 0.5, face.getStepY() * 0.5, face.getStepZ() * 0.5);
             }
+            ItemStack held = player.getMainHandItem();
             player.setItemInHand(InteractionHand.MAIN_HAND, stack);
             player.gameMode.useItemOn(player, level, stack, InteractionHand.MAIN_HAND, new BlockHitResult(hit, face, at, false));
-            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            player.setItemInHand(InteractionHand.MAIN_HAND, held);
         }
 
         /**
@@ -971,9 +1503,10 @@ public class MsmSimParityGameTest {
             player.setYRot(yaw);
             player.setYHeadRot(yaw);
             player.setXRot(pitch);
+            ItemStack held = player.getMainHandItem();
             player.setItemInHand(InteractionHand.MAIN_HAND, stack);
             player.gameMode.useItem(player, level, stack, InteractionHand.MAIN_HAND);
-            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            player.setItemInHand(InteractionHand.MAIN_HAND, held);
             park();
         }
 
@@ -1024,6 +1557,98 @@ public class MsmSimParityGameTest {
                         compareBounds(where, shape, "collision", collision);
                     }
                 }
+            }
+            if (expect.has("light")) {
+                for (JsonElement entry : expect.getAsJsonArray("light")) {
+                    JsonObject cell = entry.getAsJsonObject();
+                    BlockPos at = abs(cell.getAsJsonArray("pos"));
+                    int block = level.getBrightness(LightLayer.BLOCK, at);
+                    int sky = level.getBrightness(LightLayer.SKY, at);
+                    if (updating()) {
+                        cell.addProperty("block", block);
+                        cell.addProperty("sky", sky);
+                    } else if (block != cell.get("block").getAsInt() || sky != cell.get("sky").getAsInt()) {
+                        problems.add(where + ": light at " + cell.get("pos") + " expected block " + cell.get("block") + " and sky "
+                                + cell.get("sky") + ", got " + block + " and " + sky);
+                    }
+                }
+            }
+            if (expect.has("mobs")) {
+                for (JsonElement entry : expect.getAsJsonArray("mobs")) {
+                    JsonObject mob = entry.getAsJsonObject();
+                    Entity found = mob(mob.get("entity").getAsString());
+                    JsonElement health = found instanceof LivingEntity living ? CompactJson.number(living.getHealth()) : JsonNull.INSTANCE;
+                    JsonElement wanted = mob.has("health") ? mob.get("health") : JsonNull.INSTANCE;
+                    boolean same = wanted.isJsonNull() || health.isJsonNull()
+                            ? wanted.isJsonNull() == health.isJsonNull()
+                            : Math.abs(wanted.getAsDouble() - health.getAsDouble()) < 1e-3;
+                    if (updating()) {
+                        mob.add("health", health);
+                    } else if (!same) {
+                        problems.add(where + ": " + mob.get("entity").getAsString() + "'s health expected " + wanted + ", got " + health);
+                    }
+                }
+            }
+            if (expect.has("items")) {
+                for (JsonElement entry : expect.getAsJsonArray("items")) {
+                    JsonObject slot = entry.getAsJsonObject();
+                    BlockEntity entity = level.getBlockEntity(abs(slot.getAsJsonArray("pos")));
+                    ItemStack stack = entity instanceof Container container ? container.getItem(slot.get("slot").getAsInt()) : ItemStack.EMPTY;
+                    compareSlot(where, "slot " + slot.get("slot") + " at " + slot.get("pos"), slot, stack);
+                }
+            }
+            if (expect.has("screen")) {
+                AbstractContainerMenu menu = openMenu(where);
+                for (JsonElement entry : expect.getAsJsonArray("screen")) {
+                    JsonObject slot = entry.getAsJsonObject();
+                    ItemStack stack = menu.getSlot(menuSlot(menu, "screen", slot.get("slot"), where)).getItem();
+                    compareSlot(where, "screen slot " + slot.get("slot"), slot, stack);
+                }
+            }
+            if (expect.has("hotbar")) {
+                for (JsonElement entry : expect.getAsJsonArray("hotbar")) {
+                    JsonObject slot = entry.getAsJsonObject();
+                    compareSlot(where, "hotbar slot " + slot.get("slot"), slot, player.getInventory().getItem(slot.get("slot").getAsInt()));
+                }
+            }
+            if (expect.has("fired")) {
+                for (JsonElement entry : expect.getAsJsonArray("fired")) {
+                    JsonObject fired = entry.getAsJsonObject();
+                    List<Long> times = firings.getOrDefault(fired.get("owner").getAsString() + " " + fired.get("event").getAsString(), List.of());
+                    JsonArray gaps = new JsonArray();
+                    for (int i = 1; i < times.size(); i++) {
+                        gaps.add(times.get(i) - times.get(i - 1));
+                    }
+                    if (updating()) {
+                        fired.addProperty("count", times.size());
+                        fired.add("gaps", gaps);
+                    } else if (times.size() != fired.get("count").getAsInt() || !gaps.equals(fired.getAsJsonArray("gaps"))) {
+                        problems.add(where + ": " + fired.get("owner").getAsString() + "'s " + fired.get("event").getAsString() + " expected "
+                                + fired.get("count") + " firings " + CompactJson.inline(fired.get("gaps")) + " apart, got " + times.size() + " "
+                                + CompactJson.inline(gaps) + " apart");
+                    }
+                }
+            }
+            if (expect.has("dimension")) {
+                String dimension = player.level().dimension().identifier().toString();
+                if (updating()) {
+                    expect.addProperty("dimension", dimension);
+                } else if (!dimension.equals(expect.get("dimension").getAsString())) {
+                    problems.add(where + ": dimension expected " + expect.get("dimension").getAsString() + ", got " + dimension);
+                }
+            }
+        }
+
+        /** A slot as the scenarios write it: {@code minecraft:air} and 0 for an empty one. */
+        private void compareSlot(String where, String what, JsonObject slot, ItemStack stack) {
+            String item = stack.isEmpty() ? "minecraft:air" : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+            int count = stack.isEmpty() ? 0 : stack.getCount();
+            if (updating()) {
+                slot.addProperty("item", item);
+                slot.addProperty("count", count);
+            } else if (!item.equals(slot.get("item").getAsString()) || count != slot.get("count").getAsInt()) {
+                problems.add(where + ": " + what + " expected " + slot.get("item").getAsString() + " " + slot.get("count") + ", got " + item
+                        + " " + count);
             }
         }
 
@@ -1092,6 +1717,10 @@ public class MsmSimParityGameTest {
             if (!owner.getNamespace().equals(NS) || ctx.base() == null || !inArea(ctx.base())) {
                 return;
             }
+            if (firedNames.contains(event.toString())) {
+                firings.computeIfAbsent(owner + " " + event, k -> new ArrayList<>()).add(level.getGameTime());
+                return;
+            }
             JsonObject entry = new JsonObject();
             entry.addProperty("owner", owner.toString());
             entry.addProperty("event", event.toString());
@@ -1102,7 +1731,7 @@ public class MsmSimParityGameTest {
 
         @Override
         public void onAction(Identifier owner, Identifier event, Action action, EventContext ctx) {
-            if (!owner.getNamespace().equals(NS) || ctx.base() == null || !inArea(ctx.base())) {
+            if (!owner.getNamespace().equals(NS) || ctx.base() == null || !inArea(ctx.base()) || firedNames.contains(event.toString())) {
                 return;
             }
             JsonObject entry = new JsonObject();

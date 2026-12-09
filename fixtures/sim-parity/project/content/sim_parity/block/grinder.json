@@ -1,0 +1,63 @@
+{
+  "data": {
+    "components": {
+      "msm:machine": {
+        "default_time": 40,
+        "on_finish": "sim_parity:ground",
+        "on_start": "sim_parity:grinding",
+        "power": "fuel"
+      }
+    },
+    "display_name": "Parity Grinder",
+    "events": {
+      "sim_parity:grinding": {
+        "actions": [
+          {
+            "sound": "minecraft:block.note_block.bell",
+            "type": "play_sound",
+            "volume": 0.1
+          }
+        ]
+      },
+      "sim_parity:ground": {
+        "actions": [
+          {
+            "sound": "minecraft:block.note_block.bell",
+            "type": "play_sound",
+            "volume": 0.1
+          }
+        ]
+      }
+    },
+    "format": 1,
+    "item": {
+      "creative_tab": "minecraft:functional_blocks"
+    },
+    "loot": "self",
+    "recipes": [
+      {
+        "ingredient": "minecraft:cobblestone",
+        "result": "minecraft:gravel"
+      },
+      {
+        "ingredient": "minecraft:gravel",
+        "result": "minecraft:flint",
+        "time": 20
+      }
+    ],
+    "sound_type": "stone",
+    "textures": {
+      "front": "minecraft:block/furnace_front",
+      "front_lit": "minecraft:block/furnace_front_on",
+      "side": "minecraft:block/furnace_side",
+      "top": "minecraft:block/furnace_top"
+    },
+    "type": "horizontal"
+  },
+  "formatVersion": 1,
+  "id": "sim_parity:grinder",
+  "kind": "msm:block",
+  "meta": {
+    "createdAt": "2026-12-09T00:00:00.000Z"
+  }
+}

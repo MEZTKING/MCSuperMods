@@ -1,0 +1,16 @@
+{
+  "components": {
+    "msm:breakable": {
+      "hardness": 0,
+      "resistance": 0
+    }
+  },
+  "format": 1,
+  "fruit": "sim_parity:gourd",
+  "item": {
+    "creative_tab": "minecraft:building_blocks",
+    "id": "sim_parity:gourd_seeds"
+  },
+  "sound_type": "wood",
+  "type": "stem"
+}

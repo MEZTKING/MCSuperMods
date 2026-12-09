@@ -1,0 +1,30 @@
+{
+  "pools": [
+    {
+      "condition": {
+        "terms": [
+          {
+            "blocks": "sim_parity:honey_cake",
+            "state": {
+              "bites": "0"
+            },
+            "type": "minecraft:match_block"
+          },
+          {
+            "type": "minecraft:survives_explosion"
+          }
+        ],
+        "type": "minecraft:all_of"
+      },
+      "entries": [
+        {
+          "name": "sim_parity:honey_cake",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "sim_parity:blocks/honey_cake",
+  "type": "minecraft:block"
+}

@@ -1,0 +1,36 @@
+{
+  "components": {
+    "msm:machine": {
+      "default_time": 40,
+      "on_finish": "sim_parity:ground",
+      "on_start": "sim_parity:grinding",
+      "power": "fuel"
+    }
+  },
+  "events": {
+    "sim_parity:grinding": {
+      "actions": [
+        {
+          "sound": "minecraft:block.note_block.bell",
+          "type": "play_sound",
+          "volume": 0.1
+        }
+      ]
+    },
+    "sim_parity:ground": {
+      "actions": [
+        {
+          "sound": "minecraft:block.note_block.bell",
+          "type": "play_sound",
+          "volume": 0.1
+        }
+      ]
+    }
+  },
+  "format": 1,
+  "item": {
+    "creative_tab": "minecraft:functional_blocks"
+  },
+  "sound_type": "stone",
+  "type": "horizontal"
+}

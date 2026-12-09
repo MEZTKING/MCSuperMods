@@ -1,0 +1,21 @@
+{
+  "components": {
+    "msm:breakable": {
+      "hardness": 3,
+      "requires_tool": true,
+      "resistance": 3
+    },
+    "msm:waxable": {
+      "into": "sim_parity:waxed_tin"
+    },
+    "msm:weathering": {
+      "next": "sim_parity:exposed_tin",
+      "stage": "unaffected"
+    }
+  },
+  "format": 1,
+  "item": {
+    "creative_tab": "minecraft:building_blocks"
+  },
+  "sound_type": "copper"
+}

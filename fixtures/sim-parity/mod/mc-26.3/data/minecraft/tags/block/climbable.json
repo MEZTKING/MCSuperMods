@@ -1,8 +1,11 @@
 {
   "values": [
+    "sim_parity:bamboo_frame",
     "sim_parity:glow_strand",
     "sim_parity:glow_strand_plant",
+    "sim_parity:ivy",
     "sim_parity:ribbon",
-    "sim_parity:ribbon_plant"
+    "sim_parity:ribbon_plant",
+    "sim_parity:rope_ladder"
   ]
 }

@@ -1,0 +1,26 @@
+{
+  "data": {
+    "category": "creature",
+    "components": {
+      "msm:animated_model": {
+        "model": "sim_parity:entity/dummy",
+        "texture": "sim_parity:entity/dummy"
+      },
+      "msm:health": {
+        "max": 20
+      }
+    },
+    "display_name": "Parity Dummy",
+    "format": 1,
+    "size": {
+      "height": 1.8,
+      "width": 0.6
+    }
+  },
+  "formatVersion": 1,
+  "id": "sim_parity:em_dummy",
+  "kind": "msm:entity",
+  "meta": {
+    "createdAt": "2026-12-09T00:00:00.000Z"
+  }
+}

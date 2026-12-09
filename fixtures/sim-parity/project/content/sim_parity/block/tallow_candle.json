@@ -1,0 +1,29 @@
+{
+  "data": {
+    "components": {
+      "msm:breakable": {
+        "hardness": 0.1,
+        "resistance": 0.1
+      }
+    },
+    "display_name": "Tallow Candle",
+    "format": 1,
+    "item": {
+      "creative_tab": "minecraft:building_blocks"
+    },
+    "loot": "self",
+    "sound_type": "wool",
+    "textures": {
+      "candle": "sim_parity:block/tallow_candle",
+      "item": "sim_parity:item/tallow_candle",
+      "lit": "sim_parity:block/tallow_candle_lit"
+    },
+    "type": "candle"
+  },
+  "formatVersion": 1,
+  "id": "sim_parity:tallow_candle",
+  "kind": "msm:block",
+  "meta": {
+    "createdAt": "2026-11-15T00:00:00.000Z"
+  }
+}

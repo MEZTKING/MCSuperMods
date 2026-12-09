@@ -1,0 +1,31 @@
+{
+  "data": {
+    "components": {
+      "msm:breakable": {
+        "hardness": 1,
+        "resistance": 1,
+        "tool": "axe"
+      }
+    },
+    "display_name": "Cedar Sign",
+    "format": 1,
+    "item": {
+      "creative_tab": "minecraft:building_blocks",
+      "max_stack_size": 16
+    },
+    "loot": "self",
+    "textures": {
+      "all": "sim_parity:block/cedar_planks",
+      "item": "sim_parity:item/cedar_sign",
+      "sign": "sim_parity:gui/signs/cedar_sign"
+    },
+    "type": "sign",
+    "wood_type": "spruce"
+  },
+  "formatVersion": 1,
+  "id": "sim_parity:cedar_sign",
+  "kind": "msm:block",
+  "meta": {
+    "createdAt": "2026-11-15T00:00:00.000Z"
+  }
+}

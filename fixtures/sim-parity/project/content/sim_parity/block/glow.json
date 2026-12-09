@@ -1,0 +1,23 @@
+{
+  "data": {
+    "components": {
+      "msm:light_emitter": {
+        "level": 12
+      }
+    },
+    "display_name": "Glow Parity Block",
+    "format": 1,
+    "item": {
+      "creative_tab": "minecraft:building_blocks"
+    },
+    "loot": "self",
+    "model": "minecraft:block/glowstone",
+    "sound_type": "glass"
+  },
+  "formatVersion": 1,
+  "id": "sim_parity:glow",
+  "kind": "msm:block",
+  "meta": {
+    "createdAt": "2026-12-09T00:00:00.000Z"
+  }
+}

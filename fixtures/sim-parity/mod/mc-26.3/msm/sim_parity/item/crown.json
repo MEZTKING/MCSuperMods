@@ -1,0 +1,24 @@
+{
+  "components": {
+    "msm:armor": {
+      "material": "gold",
+      "slot": "helmet"
+    },
+    "msm:while_worn": {
+      "event": "sim_parity:crown_worn",
+      "interval_ticks": 10
+    }
+  },
+  "events": {
+    "sim_parity:crown_worn": {
+      "actions": [
+        {
+          "sound": "minecraft:block.note_block.bell",
+          "type": "play_sound",
+          "volume": 0.1
+        }
+      ]
+    }
+  },
+  "format": 1
+}

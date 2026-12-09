@@ -1,0 +1,34 @@
+{
+  "data": {
+    "components": {
+      "msm:armor": {
+        "material": "gold",
+        "slot": "helmet"
+      },
+      "msm:while_worn": {
+        "event": "sim_parity:crown_worn",
+        "interval_ticks": 10
+      }
+    },
+    "display_name": "Parity Crown",
+    "events": {
+      "sim_parity:crown_worn": {
+        "actions": [
+          {
+            "sound": "minecraft:block.note_block.bell",
+            "type": "play_sound",
+            "volume": 0.1
+          }
+        ]
+      }
+    },
+    "format": 1,
+    "model": "minecraft:item/golden_helmet"
+  },
+  "formatVersion": 1,
+  "id": "sim_parity:crown",
+  "kind": "msm:item",
+  "meta": {
+    "createdAt": "2026-12-09T00:00:00.000Z"
+  }
+}

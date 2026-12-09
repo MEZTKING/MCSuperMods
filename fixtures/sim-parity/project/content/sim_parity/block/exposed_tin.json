@@ -1,0 +1,29 @@
+{
+  "data": {
+    "components": {
+      "msm:breakable": {
+        "hardness": 3,
+        "resistance": 3,
+        "tool": "pickaxe"
+      },
+      "msm:weathering": {
+        "next": "sim_parity:weathered_tin",
+        "stage": "exposed"
+      }
+    },
+    "display_name": "Exposed Tin",
+    "format": 1,
+    "item": {
+      "creative_tab": "minecraft:building_blocks"
+    },
+    "loot": "self",
+    "model": "minecraft:block/exposed_copper",
+    "sound_type": "copper"
+  },
+  "formatVersion": 1,
+  "id": "sim_parity:exposed_tin",
+  "kind": "msm:block",
+  "meta": {
+    "createdAt": "2026-11-15T00:00:00.000Z"
+  }
+}

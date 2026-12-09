@@ -1,0 +1,14 @@
+{
+  "components": {
+    "msm:breakable": {
+      "hardness": 0.1,
+      "resistance": 0.1
+    }
+  },
+  "format": 1,
+  "item": {
+    "creative_tab": "minecraft:building_blocks"
+  },
+  "sound_type": "moss",
+  "type": "carpet"
+}

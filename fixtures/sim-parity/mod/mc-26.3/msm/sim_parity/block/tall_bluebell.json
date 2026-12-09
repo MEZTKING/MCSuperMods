@@ -1,0 +1,14 @@
+{
+  "components": {
+    "msm:breakable": {
+      "hardness": 0,
+      "resistance": 0
+    }
+  },
+  "format": 1,
+  "item": {
+    "creative_tab": "minecraft:building_blocks"
+  },
+  "sound_type": "grass",
+  "type": "tall_plant"
+}

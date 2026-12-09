@@ -1,0 +1,6 @@
+{
+  "destination": "minecraft:the_nether",
+  "format": 1,
+  "frame": "sim_parity:sky_stone",
+  "type": "portal"
+}

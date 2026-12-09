@@ -1,0 +1,18 @@
+{
+  "data": {
+    "destination": "minecraft:the_nether",
+    "display_name": "Parity Sky Portal",
+    "format": 1,
+    "frame": "sim_parity:sky_stone",
+    "textures": {
+      "portal": "minecraft:block/nether_portal"
+    },
+    "type": "portal"
+  },
+  "formatVersion": 1,
+  "id": "sim_parity:sky_portal",
+  "kind": "msm:block",
+  "meta": {
+    "createdAt": "2026-12-09T00:00:00.000Z"
+  }
+}

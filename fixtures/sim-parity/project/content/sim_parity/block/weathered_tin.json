@@ -1,0 +1,28 @@
+{
+  "data": {
+    "components": {
+      "msm:breakable": {
+        "hardness": 3,
+        "resistance": 3,
+        "tool": "pickaxe"
+      },
+      "msm:weathering": {
+        "stage": "weathered"
+      }
+    },
+    "display_name": "Weathered Tin",
+    "format": 1,
+    "item": {
+      "creative_tab": "minecraft:building_blocks"
+    },
+    "loot": "self",
+    "model": "minecraft:block/weathered_copper",
+    "sound_type": "copper"
+  },
+  "formatVersion": 1,
+  "id": "sim_parity:weathered_tin",
+  "kind": "msm:block",
+  "meta": {
+    "createdAt": "2026-12-09T00:00:00.000Z"
+  }
+}

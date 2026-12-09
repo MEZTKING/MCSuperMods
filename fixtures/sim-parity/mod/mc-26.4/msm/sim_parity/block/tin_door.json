@@ -1,0 +1,15 @@
+{
+  "components": {
+    "msm:weathering": {
+      "next": "sim_parity:exposed_tin_door",
+      "stage": "unaffected"
+    }
+  },
+  "format": 1,
+  "item": {
+    "creative_tab": "minecraft:building_blocks"
+  },
+  "set_type": "copper",
+  "sound_type": "copper",
+  "type": "door"
+}

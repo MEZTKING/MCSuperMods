@@ -1,0 +1,25 @@
+{
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "condition": {
+            "blocks": "sim_parity:cosy_bed",
+            "state": {
+              "part": "head"
+            },
+            "type": "minecraft:match_block"
+          },
+          "name": "sim_parity:cosy_bed",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "sim_parity:blocks/cosy_bed",
+  "type": "minecraft:block"
+}

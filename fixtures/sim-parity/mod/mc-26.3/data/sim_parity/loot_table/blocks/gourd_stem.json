@@ -1,0 +1,140 @@
+{
+  "modifier": {
+    "type": "minecraft:explosion_decay"
+  },
+  "pools": [
+    {
+      "entries": [
+        {
+          "modifier": [
+            {
+              "condition": {
+                "blocks": "sim_parity:gourd_stem",
+                "state": {
+                  "age": "0"
+                },
+                "type": "minecraft:match_block"
+              },
+              "count": {
+                "n": 3,
+                "p": 0.06666667,
+                "type": "minecraft:binomial"
+              },
+              "type": "minecraft:set_count"
+            },
+            {
+              "condition": {
+                "blocks": "sim_parity:gourd_stem",
+                "state": {
+                  "age": "1"
+                },
+                "type": "minecraft:match_block"
+              },
+              "count": {
+                "n": 3,
+                "p": 0.13333333,
+                "type": "minecraft:binomial"
+              },
+              "type": "minecraft:set_count"
+            },
+            {
+              "condition": {
+                "blocks": "sim_parity:gourd_stem",
+                "state": {
+                  "age": "2"
+                },
+                "type": "minecraft:match_block"
+              },
+              "count": {
+                "n": 3,
+                "p": 0.2,
+                "type": "minecraft:binomial"
+              },
+              "type": "minecraft:set_count"
+            },
+            {
+              "condition": {
+                "blocks": "sim_parity:gourd_stem",
+                "state": {
+                  "age": "3"
+                },
+                "type": "minecraft:match_block"
+              },
+              "count": {
+                "n": 3,
+                "p": 0.26666667,
+                "type": "minecraft:binomial"
+              },
+              "type": "minecraft:set_count"
+            },
+            {
+              "condition": {
+                "blocks": "sim_parity:gourd_stem",
+                "state": {
+                  "age": "4"
+                },
+                "type": "minecraft:match_block"
+              },
+              "count": {
+                "n": 3,
+                "p": 0.33333333,
+                "type": "minecraft:binomial"
+              },
+              "type": "minecraft:set_count"
+            },
+            {
+              "condition": {
+                "blocks": "sim_parity:gourd_stem",
+                "state": {
+                  "age": "5"
+                },
+                "type": "minecraft:match_block"
+              },
+              "count": {
+                "n": 3,
+                "p": 0.4,
+                "type": "minecraft:binomial"
+              },
+              "type": "minecraft:set_count"
+            },
+            {
+              "condition": {
+                "blocks": "sim_parity:gourd_stem",
+                "state": {
+                  "age": "6"
+                },
+                "type": "minecraft:match_block"
+              },
+              "count": {
+                "n": 3,
+                "p": 0.46666667,
+                "type": "minecraft:binomial"
+              },
+              "type": "minecraft:set_count"
+            },
+            {
+              "condition": {
+                "blocks": "sim_parity:gourd_stem",
+                "state": {
+                  "age": "7"
+                },
+                "type": "minecraft:match_block"
+              },
+              "count": {
+                "n": 3,
+                "p": 0.53333333,
+                "type": "minecraft:binomial"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "sim_parity:gourd_seeds",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "sim_parity:blocks/gourd_stem",
+  "type": "minecraft:block"
+}

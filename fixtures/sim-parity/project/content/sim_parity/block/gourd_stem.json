@@ -1,0 +1,30 @@
+{
+  "data": {
+    "components": {
+      "msm:breakable": {
+        "hardness": 0,
+        "resistance": 0
+      }
+    },
+    "display_name": "Gourd Stem",
+    "format": 1,
+    "fruit": "sim_parity:gourd",
+    "item": {
+      "creative_tab": "minecraft:building_blocks",
+      "id": "sim_parity:gourd_seeds"
+    },
+    "loot": "self",
+    "sound_type": "wood",
+    "textures": {
+      "attached": "sim_parity:block/attached_gourd_stem",
+      "stem": "sim_parity:block/gourd_stem"
+    },
+    "type": "stem"
+  },
+  "formatVersion": 1,
+  "id": "sim_parity:gourd_stem",
+  "kind": "msm:block",
+  "meta": {
+    "createdAt": "2026-11-15T00:00:00.000Z"
+  }
+}

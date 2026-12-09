@@ -1,6 +1,8 @@
 {
   "values": [
+    "sim_parity:blue_berry_bush",
     "sim_parity:glow_strand",
-    "sim_parity:glow_strand_plant"
+    "sim_parity:glow_strand_plant",
+    "sim_parity:gourd_stem"
   ]
 }

@@ -1,0 +1,47 @@
+{
+  "data": {
+    "components": {
+      "msm:breakable": {
+        "hardness": 0.5,
+        "resistance": 0.5
+      }
+    },
+    "display_name": "Honey Cake",
+    "events": {
+      "sim_parity:honey_cake_eaten": {
+        "actions": [
+          {
+            "sound": "minecraft:entity.player.burp",
+            "type": "play_sound"
+          }
+        ]
+      }
+    },
+    "food": {
+      "nutrition": 3,
+      "saturation": 0.3
+    },
+    "format": 1,
+    "item": {
+      "creative_tab": "minecraft:building_blocks",
+      "max_stack_size": 1
+    },
+    "loot": "self",
+    "on_eat": "sim_parity:honey_cake_eaten",
+    "sound_type": "wool",
+    "textures": {
+      "bottom": "sim_parity:block/honey_cake_bottom",
+      "inside": "sim_parity:block/honey_cake_inner",
+      "item": "sim_parity:item/honey_cake",
+      "side": "sim_parity:block/honey_cake_side",
+      "top": "sim_parity:block/honey_cake_top"
+    },
+    "type": "cake"
+  },
+  "formatVersion": 1,
+  "id": "sim_parity:honey_cake",
+  "kind": "msm:block",
+  "meta": {
+    "createdAt": "2026-11-15T00:00:00.000Z"
+  }
+}
