@@ -90,7 +90,7 @@ import net.minecraft.world.phys.Vec3;
  * ({@link #PHASE}), so a daylight detector, which looks at the sky when the game time is a multiple of 20, looks in the
  * same ticks on every run (RL2): during tick 0's level tick the game time is a multiple of 20. The world's time of day
  * is set to 1000 before each case (no daylight cycle; a case may set it), random ticks and weather are off and the
- * difficulty is peaceful, as in the spike.
+ * difficulty is peaceful, as in the spike, and no mob spawns by itself ({@code spawn_mobs}, B1191b).
  *
  * <p>Two tests: {@code plays_vanilla_cases} (the B900 spike's vanilla cases, the three RL9 cases, the B1076 spike's
  * kept cases (B1086; recorded here, not by the spike's tracer) and the showroom's 29 contraptions) and
@@ -427,6 +427,10 @@ public class RedstoneParityTest {
                     if (s == driver.server) driver.end();
                 });
                 driver.command("gamerule random_tick_speed 0");
+                // No animal spawns on a case's grass floor by itself (B1191b): a rabbit came into things_lightning's
+                // place on a local run, and an animal moving about three blocks from a sculk sensor of vib_distance is
+                // what set it off at power 10 after its cooldown on CI (the release run of 1.5.30, attempt 2).
+                driver.command("gamerule spawn_mobs false");
                 driver.command("gamerule advance_time false");
                 driver.command("gamerule advance_weather false");
                 driver.command("gamerule send_command_feedback false");
@@ -772,6 +776,14 @@ public class RedstoneParityTest {
         void finish(Trace done) {
             recording = false;
             Job job = cur;
+            // What lives in the case's place at its end (B1191b): only what its steps made; a mob that came by itself
+            // would be heard by a sculk sensor or stand on a plate.
+            Map<String, Integer> living = new TreeMap<>();
+            for (Entity e : level.getEntities((Entity) null, new AABB(minX - 3, minY - 3, minZ - 3, maxX + 4, maxY + 6,
+                    maxZ + 4), x -> x instanceof net.minecraft.world.entity.LivingEntity && !(x instanceof Player))) {
+                living.merge(net.minecraft.world.entity.EntityType.getKey(e.getType()).toString(), 1, Integer::sum);
+            }
+            if (!living.isEmpty()) log("case " + job.name() + ": living things in its place at its end: " + living);
             cur = null;
             state = 0;
             killEntities();
