@@ -236,12 +236,15 @@ function buildParents(): Record<string, JsonObject> {
 const WHOLE_MODELS: readonly string[] = [
   'amethyst_block',
   'barrel',
+  'bricks',
   'calcite',
   'cobweb',
   'copper_block',
   'crying_obsidian',
   'dispenser',
   'emerald_ore',
+  'end_stone',
+  'exposed_copper',
   'glass',
   'glowstone',
   'lodestone',
@@ -259,6 +262,7 @@ const WHOLE_MODELS: readonly string[] = [
   'smooth_stone_slab',
   'stone',
   'stripped_dark_oak_log',
+  'weathered_copper',
 ];
 
 function buildWholeModels(): Record<string, JsonObject> {
