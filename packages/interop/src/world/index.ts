@@ -1,6 +1,9 @@
 /**
- * Read-only access to a save's Overworld for Try it (ADR 0087): Anvil region files, 1.18+
- * chunk sections and palettes, `level.dat` facts, and {@link readWorldArea}.
+ * A save's worlds: read-only access to the Overworld for Try it (ADR 0087: Anvil region files,
+ * 1.18+ chunk sections and palettes, `level.dat` facts, and {@link readWorldArea}), and Copy a
+ * building's box of any dimension, its top-down map, the region writer and the world lock check
+ * (ADR 0145 D4, D11: {@link readWorldBox}, {@link readWorldHeights}, {@link writeWorldBox},
+ * {@link isWorldOpen}).
  */
 export {
   blockIdOf,
@@ -16,6 +19,26 @@ export {
   type WorldReadErrorCode,
 } from './area';
 export {
+  type DefaultStates,
+  dimensionFolders,
+  type ReadWorldBoxOptions,
+  readWorldBox,
+  WORLD_BOX_LIMITS,
+  type WorldBox,
+  WorldBoxError,
+  type WorldBoxErrorCode,
+  type WorldBoxRead,
+  type WorldBoxReport,
+  type WorldChunkState,
+  type WorldDimensionFolders,
+  type WorldFacts,
+  type WorldFolderLayout,
+  type WorldSaveFacts,
+  type WorldWriteFacts,
+  worldBoxFromNbt,
+  worldBoxToNbt,
+} from './box';
+export {
   AIR_IDS,
   bitsForPalette,
   blockStateString,
@@ -29,7 +52,23 @@ export {
   parseEntityChunk,
   sectionIndexAt,
 } from './chunk';
+export { type RandomBytes, WORLD_BOX_ENTITY_IDS } from './entities';
+export {
+  type ReadWorldHeightsOptions,
+  readWorldHeights,
+  WORLD_HEIGHT_NONE,
+  WORLD_HEIGHTS_MAX_RADIUS,
+  type WorldHeights,
+} from './heights';
 export { type LevelSummary, readLevelSummary } from './level';
+export {
+  isWorldOpen,
+  lockedInodes,
+  PROC_LOCKS_PATH,
+  SESSION_LOCK_FILE,
+  type WorldLockFileSystem,
+  type WorldOpenState,
+} from './lock';
 export {
   isMapFolderName,
   isMapJarFileName,
@@ -73,3 +112,12 @@ export {
   WORLD_GEN_SETTINGS_PATH,
   worldSeedOf,
 } from './worldgen-settings';
+export {
+  type Deflate,
+  type WorldChunkRefusal,
+  type WorldFileSystem,
+  type WorldWriteRefusalReason,
+  type WriteWorldBoxOptions,
+  type WriteWorldBoxResult,
+  writeWorldBox,
+} from './write';
