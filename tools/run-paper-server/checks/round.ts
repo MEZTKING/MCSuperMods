@@ -631,6 +631,11 @@ export class Round {
       const player = { name, bot };
       this.players.push(player);
       joined.push(player);
+      // The game takes no damage on a player still loading in: `kill` answers "Killed" and
+      // nothing dies until the server has handled the stand-in's `player_loaded` (B1108: the
+      // flake in players-die-and-respawn under load). The marker command of `sync` is handled
+      // after it on the server's thread, so its answer means the player has finished loading.
+      await this.sync(player);
       const pos = at?.(i);
       // Placed where the Java test makes the stand-in, unless the game's first join has already
       // run for it (that sends it where the game wants it, after the GameTest's placing too).

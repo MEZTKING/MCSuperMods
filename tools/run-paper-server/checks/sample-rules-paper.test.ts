@@ -32,7 +32,7 @@ describe('the scenario file', () => {
   it('is format 1 for the fixture, and every column has its scenarios', () => {
     expect(file.format).toBe(1);
     expect(scenariosOf(file, 'fabric')).toHaveLength(41);
-    expect(scenariosOf(file, 'paper')).toHaveLength(40);
+    expect(scenariosOf(file, 'paper')).toHaveLength(41);
     expect(scenariosOf(file, 'datapack')).toHaveLength(13);
     // The data pack's scenarios are the paper column's too.
     const paper = new Set(scenariosOf(file, 'paper').map((s) => s.id));
