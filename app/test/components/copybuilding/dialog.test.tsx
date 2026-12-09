@@ -110,7 +110,7 @@ describe('Copy a building', () => {
         onClose={onClose}
       />,
     );
-    expect(screen.getByTestId('copy-building-source-world')).toHaveProperty('disabled', true);
+    expect(screen.getByTestId('copy-building-source-world')).toHaveProperty('disabled', false);
     expect(screen.getByTestId('copy-building-source-photos').textContent).toContain(
       'Coming in this version',
     );

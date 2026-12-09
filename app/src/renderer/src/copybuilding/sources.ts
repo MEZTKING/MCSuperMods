@@ -74,7 +74,7 @@ export const SOURCES: readonly SourceCard[] = [
     id: 'world',
     title: 'From one of my worlds',
     sentence: 'A box of blocks out of a world you played, a server’s world too.',
-    load: null,
+    load: () => import('./world/FromWorld'),
   },
   {
     id: 'model',
