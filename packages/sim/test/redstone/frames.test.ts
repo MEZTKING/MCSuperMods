@@ -330,21 +330,26 @@ describe('the B1076 reader (shared)', () => {
     }
   });
 
-  it('plays every step kind the cases use', () => {
+  it('uses only the step kinds the preview plays', () => {
     const kinds = new Set<string>();
     for (const target of B1076_TARGETS) {
       for (const one of loadAllB1076Cases(target)) for (const step of one.steps) kinds.add(step.do);
     }
-    const unplayable = new Set<string>();
-    for (const { id, facts } of targets) {
-      for (const one of loadAllB1076Cases(id)) {
-        for (const what of playB1076Case(one, id, facts).unplayable) {
-          // Only summoned things wait for the things brief (B1084); no step kind is left.
-          if (!/^summon (arrow|minecart|lightning_bolt) /.test(what)) unplayable.add(what);
-        }
-      }
-    }
     expect([...kinds].sort()).toEqual(['break', 'cmd', 'frame', 'items', 'place', 'use']);
-    expect([...unplayable]).toEqual([]);
+  });
+
+  // One test a case: every case of both targets in one test outran the time limit under load.
+  it.each(
+    B1076_TARGETS.flatMap((id) =>
+      loadAllB1076Cases(id).map((one) => [`${id} ${one.name}`, id, one] as const),
+    ),
+  )('plays every step of %s', (_name, id, one) => {
+    const facts = targets.find((t) => t.id === id)?.facts;
+    if (facts === undefined) return;
+    const unplayable = playB1076Case(one, id, facts).unplayable.filter(
+      // Only summoned things wait for the things brief (B1084); no step kind is left.
+      (what) => !/^summon (arrow|minecart|lightning_bolt) /.test(what),
+    );
+    expect(unplayable).toEqual([]);
   });
 });
