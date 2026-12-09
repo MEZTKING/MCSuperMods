@@ -7,9 +7,10 @@
  *
  * Enforced (thresholds in {@link BUDGETS}, rationale in README.md):
  *
- * 1. `app.asar` in the unpacked build is at most 32 MB (ADR 0037: room for two targets'
- *    vendored data; ADR 0079: that data is compacted at build, and ADR 0123: gzipped, so the
- *    budget is kept).
+ * 1. `app.asar` in the unpacked build is at most 34 MB (ADR 0037: room for two targets'
+ *    vendored data; ADR 0079: that data is compacted at build, and ADR 0123: gzipped; raised
+ *    from 32 MB by ADR 0126's amendment of 2026-12-09 for Copy a building, Convert a world
+ *    and Rules on Paper, stop line 33 MB).
  * 2. The renderer output (`app/out/renderer`) is at most 21 MB in total (ADR 0031 D6: the
  *    lazy Monaco TypeScript worker is about 7 MB on its own; ADR 0091 D5, ADR 0123 D4 and
  *    ADR 0126 D4's amendment: lazy chunks cost disk only, which the asar budget covers), and
@@ -42,7 +43,7 @@ const KB = 1024;
 
 /** Size thresholds in bytes. */
 export const BUDGETS = {
-  asarBytes: 32 * MB,
+  asarBytes: 34 * MB,
   rendererBytes: 21 * MB,
   /** The first-paint set of the renderer (ADR 0126 D4, amended). */
   firstPaintBytes: 6 * MB,
