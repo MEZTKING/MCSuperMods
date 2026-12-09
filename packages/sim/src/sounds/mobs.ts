@@ -8,6 +8,12 @@
  * `ambient_interval_ticks`) below zero, so a mob speaks about every four to five seconds. A mob
  * without its own sounds is silent here (the game's defaults for its base are not known to Try it).
  * Seeded: the same area plays the same sounds.
+ *
+ * {@link MobSteps} counts each mob's walk for the sculk sensors (ADR 0138 D21 as amended, the
+ * B1184 probe's R49; plan brief B1089): a mob that walks on sends a step every `mob` blocks of the
+ * target's `vibrations.stepCadence`, to the host's sink (which sends `step` at its feet to the
+ * redstone engine). The paths differ between runs in the game, so when a step falls is about
+ * right (RL19); a mob's hurt and death are `entities/life.ts`'s.
  */
 import type { Json, JsonObject } from '@msm/plugin-api';
 import { readJsonFile } from '../blocks/catalogue.js';
@@ -149,5 +155,44 @@ export class MobSounds {
       pitch: (this.random() - this.random()) * 0.2 + 1,
       origin: { elementId: entity.type, pointer },
     };
+  }
+}
+
+/** Where a mob's steps go (the host sends `step` at its feet to the redstone engine). */
+export type MobStepSink = (entity: EntitySnapshot) => void;
+
+/** A vertical move bigger than this in a tick is a fall or a jump, not a walk. */
+const WALK_RISE = 0.6;
+
+/** Each mob's walk, counted into steps (see the module comment). */
+export class MobSteps {
+  private readonly walked = new Map<number, number>();
+  private readonly every: number;
+
+  /** `every`: blocks between two steps (the target's `vibrations.stepCadence.mob`). */
+  constructor(every: number) {
+    this.every = every > 0 ? every : 1;
+  }
+
+  /** One tick of the mobs after they moved: each that walked a step on tells `sink`. */
+  tick(entities: readonly EntitySnapshot[], sink: MobStepSink): void {
+    const seen = new Set<number>();
+    for (const entity of entities) {
+      seen.add(entity.id);
+      const from = entity.previousPosition;
+      const to = entity.position;
+      if (entity.walking !== true || Math.abs(to.y - from.y) > WALK_RISE) continue;
+      const walked = (this.walked.get(entity.id) ?? 0) + Math.hypot(to.x - from.x, to.z - from.z);
+      if (walked >= this.every) {
+        this.walked.set(entity.id, walked - this.every);
+        sink(entity);
+      } else this.walked.set(entity.id, walked);
+    }
+    for (const id of [...this.walked.keys()]) if (!seen.has(id)) this.walked.delete(id);
+  }
+
+  /** Forgets every mob's walk (a new ground, Clear the area). */
+  reset(): void {
+    this.walked.clear();
   }
 }

@@ -1,182 +1,362 @@
 /**
- * Vibrations a sculk sensor hears (ADR 0138 D14 as accepted after the spike, the B1076 spike's
- * R38; plan brief B1084). The engine tells {@link Vibrations.heard} of every block change it
- * makes or is told of; a sensor in range hears the ones R38 found heard in every run:
+ * Vibrations a sculk sensor hears (ADR 0138 D14 and D21 as amended after the B1184 probe; plan
+ * briefs B1084 and B1089). A sensor hears **game events**: the engine's own block changes, each
+ * mapped onto the event the game sends for it, and the events the host and the engine's things
+ * send ({@link Vibrations.gameEvent}: steps, landings, a mob hurt or dying, TNT, lightning). Every
+ * number and list is the target's (`vibrations`, plugin API 1.48.0):
  *
- * - **Heard** (`vibrations.heard`): a block broken, a block the player places, a lever thrown, a
- *   piston starting to move (its base; the game hears it in the block-events phase, so one tick
- *   after a lever beside it), a note block played, a door or trapdoor opened or shut.
- * - **Not heard** (`vibrations.notHeard`): a block set without an event (a build's `place` step,
- *   `setblock`), dust, a lamp, a repeater, a dispenser; a block a piston moves or lands, an
- *   observer, a comparator. What the facts do not name (a fence gate) is said, not run.
- * - **When.** A change at game time `g`, `d` blocks away (centre to centre), reaches the sensor at
- *   `g + floor(d) + 1 + vibrations.delayAfterDistance` and turns it on in the block-entities
- *   phase, with power `max(1, 15 - floor(d * 15 / range))` (`vibrationPower`). Of the changes of
- *   one game time the nearest wins; while one is on its way, or while the sensor is on or cooling
- *   down, the sensor hears nothing (those changes are lost).
- * - **Wool** on the line between the two centres stops it (`vibrations.woolOnLineBlocks`).
- * - **A calibrated sensor** has twice the range and takes the signal from its back as the
- *   frequency it listens for (`vibrations.calibratedInputFrom`): with one, it hears only changes of
- *   that frequency (a block broken 12, a block placed by the player 13; the game's numbers, kept
- *   here as approximations); with none it hears every change.
+ * - **Which events** (R46): the event table `vibrations.events`; an event a sensor does not hear
+ *   (not in the tag `vibrations`) is dropped, and one the table marks `silencedBySneaking` is not
+ *   heard from a sneaking player (a player who moves while sneaking sends no step at all, R48:
+ *   the host sends none).
+ * - **The engine's changes** (R47, `vibrations.causeEvents`): a block broken `block_destroy`, one
+ *   the player places `block_place`, a lever, a button or a plate on and off, a piston pushing out
+ *   and pulling back `block_activate` and `block_deactivate`, a door, a trapdoor or a fence gate
+ *   `block_open` and `block_close` (the lower half of a door), a note block `note_block_play`,
+ *   an empty dispenser firing `block_activate` (when it fires, `timing.dropperDispenser` after it
+ *   was triggered). A block set by a command or a build, dust, lamps, repeaters, comparators,
+ *   observers, torches, daylight detectors and the blocks a piston moves send nothing.
+ * - **How strong and how soon** (R51): the strength by the distance `b` between the event's block
+ *   (its point floored) and the sensor's, `max(1, 15 - floor(15 b / range))`, heard while
+ *   `b <= range` (`range`, or `calibratedRange` for a calibrated sensor); the sensor turns active
+ *   `max(1, floor(d) + 1 + delayAfterDistance)` ticks after the event's tick, `d` the exact
+ *   distance from the event's point to the sensor's centre. A thing's event at the sensor's own
+ *   block is heard at 15; a block's own event there is not.
+ * - **The choice** (R51): of the events of one tick the nearest wins, and at equal distance the
+ *   higher frequency; once one is on its way, and while the sensor is active and cooling down,
+ *   nothing else is heard (those events are lost).
+ * - **Occluding and dampening** (R52): a whole occluding block (`vibrations.occluders`, the
+ *   wools) on the straight line from the event's point to the sensor's centre stops it; a step or
+ *   a landing on a dampening block, and a dampening item landing anywhere
+ *   (`vibrations.dampeners`), is sent but not heard.
+ * - **A calibrated sensor** (R54): the signal into its back `k` (1 to 15) makes it hear frequency
+ *   `k` only; with none it hears every frequency; a side input is ignored.
+ * - **The comparator** (R53): a sensor keeps its last frequency (in its block data); a comparator
+ *   reads it while the sensor is active ({@link sensorReading}); the comparator's own delay gives
+ *   the reading's measured window (`comparatorReads`, 2 ticks after it turns active until 2 after
+ *   its active phase ends).
+ * - **Resonance** (R55): a resonator (`vibrations.resonance`, the amethyst block) beside a sensor
+ *   that turns active sends `resonate_<frequency>` from its own centre in that tick, heard by
+ *   other sensors by the same rules. A sensor turning on sends nothing else another sensor hears.
+ * - **Before tick 0** (D22 as replaced, R56): {@link Vibrations.preTick} takes the events a build
+ *   sends before the first tick (the parity harness's) and runs the sensors' phases from them.
  *
  * The sensor's own tick (on, cooling down, off again) is its part's (`parts/others.ts`). Without
- * the target's `vibrations` facts nothing is heard and the part says so.
- *
- * Out of the preview (R38): the stand-in player's own steps and moves, mobs and things moving,
- * and a comparator reading a sensor's last frequency (the cases `comparator_reads` and
- * `piston_movers` stay named in `test/redstone/not-matched/vibrations.ts`).
- *
- * **Game events (ADR 0138 D21 and D22 as amended; plan brief B1185's seams, filled by B1089).**
- * {@link Vibrations.gameEvent} takes a game event by its name at its exact point with its source
- * (`RedstoneEngine.gameEvent`), and {@link Vibrations.preTick} the events a build sends before
- * tick 0 (the B1184 probe's R56). Both are stubs: nothing is heard from them yet.
+ * the target's `vibrations` facts, or without its event table, nothing is heard and it is said.
+ * Steps and other movement are "about right" for when they fall (RL19); shriekers, catalysts and
+ * the warden do not hear (RL20).
  *
  * @packageDocumentation
  */
 
 import type {
+  JsonObject,
   RedstoneChangeCause,
+  RedstoneVibrationEventFacts,
   RedstoneVibrationFacts,
   VibrationEventName,
 } from '@msm/plugin-api';
 import type { BlockPos, BlockState, Vec3 } from '../types.js';
-import { dirOf, opposite, type PartContext, step } from './parts/part.js';
-import type { RedstoneGameEventSource, RedstoneTimedGameEvent } from './types.js';
+import { factId } from './facts.js';
+import { itemsAt } from './parts/hopper.js';
+import { DIRS, dirOf, opposite, type PartContext, step } from './parts/part.js';
+import type { RedstoneEngine, RedstoneGameEventSource, RedstoneTimedGameEvent } from './types.js';
 
-/** A calibrated sensor's frequencies for the kinds it can tell apart (the game's numbers). */
-const FREQUENCY: Partial<Record<RedstoneChangeCause, number>> = {
-  block_destroy: 12,
-  block_place_by_player: 13,
-};
-
-/** Whether a block stops vibrations on a line through it (the game's wool tag). */
-export function occludes(state: BlockState | null): boolean {
-  return state?.name.endsWith('_wool') === true;
-}
+/** Where a sensor keeps the frequency of the last vibration it heard (its block data). */
+export const FREQUENCY_KEY = 'msmLastFrequency';
 
 /** Whether a state is the calibrated sensor. */
 export function isCalibrated(state: BlockState): boolean {
   return state.name === 'minecraft:calibrated_sculk_sensor';
 }
 
-/** A change a sensor could hear, sent before the engine settled. */
+/** The frequency of the last vibration the sensor at `pos` heard (0 before any). */
+export function lastFrequency(ctx: Pick<PartContext, 'blockEntity'>, pos: BlockPos): number {
+  return Vibrations.lastFrequency(ctx.blockEntity(pos));
+}
+
+/**
+ * What a comparator reads from a sensor (R53): its last frequency while it is active, else 0 (the
+ * comparator's own delay makes the measured window, `vibrations.comparatorReads`).
+ */
+export function sensorReading(ctx: PartContext, pos: BlockPos, state: BlockState): number {
+  const facts = ctx.facts.vibrationFacts();
+  if (facts?.events === undefined) return 0;
+  const reads = facts.comparatorReads;
+  const delay = ctx.facts.facts.timing.comparator;
+  if (reads !== undefined && (reads.from !== delay || reads.until !== delay)) {
+    ctx.say(
+      'sculk_sensor.reading',
+      "a comparator's reading of a sculk sensor at other times than its own delay after the sensor's phases",
+    );
+  }
+  if ((state.properties.sculk_sensor_phase ?? 'inactive') !== 'active') return 0;
+  return lastFrequency(ctx, pos);
+}
+
+/**
+ * Sends a game event through the engine a part's context is (the engine is every part's
+ * context; a context without game events sends none).
+ */
+export function sendGameEvent(
+  ctx: PartContext,
+  name: VibrationEventName,
+  at: Vec3,
+  source?: RedstoneGameEventSource,
+  affected?: BlockState | null,
+): void {
+  (ctx as PartContext & Pick<RedstoneEngine, 'gameEvent'>).gameEvent?.(name, at, source, affected);
+}
+
+/** An event's words in What happened ("The sculk sensor hears footsteps"). */
+const WORDS: Readonly<Record<string, string>> = {
+  step: 'footsteps',
+  swim: 'swimming',
+  splash: 'a splash',
+  hit_ground: 'something land',
+  projectile_land: 'something land',
+  projectile_shoot: 'a shot',
+  block_destroy: 'a block break',
+  block_place: 'a block placed',
+  block_activate: 'something switch on',
+  block_deactivate: 'something switch off',
+  block_open: 'something open',
+  block_close: 'something shut',
+  block_change: 'a block change',
+  note_block_play: 'a note block',
+  container_open: 'a container open',
+  container_close: 'a container shut',
+  entity_damage: 'something hurt',
+  entity_die: 'something die',
+  entity_place: 'something put down',
+  explode: 'an explosion',
+  prime_fuse: 'a fuse lit',
+  lightning_strike: 'lightning',
+  eat: 'eating',
+  drink: 'drinking',
+  item_interact_finish: 'an item used',
+  fluid_place: 'something poured',
+  fluid_pickup: 'something scooped up',
+};
+
+/** The words of an event (see {@link WORDS}). */
+export function heardWords(name: string): string {
+  return WORDS[name] ?? (name.startsWith('resonate_') ? 'amethyst ring' : 'a vibration');
+}
+
+/** An event sent, waiting for the engine to settle. */
 interface Sent {
-  readonly pos: BlockPos;
-  readonly kind: RedstoneChangeCause;
-  /** The game time of the change. */
+  readonly name: string;
+  readonly frequency: number;
+  /** Its exact point in area coordinates. */
+  readonly at: Vec3;
+  /** The game time it carries (a step-phase event belongs to the tick before, R51). */
   readonly from: number;
+  /** A thing or the player sent it (heard at the sensor's own block). */
+  readonly bySomething: boolean;
+  /** A block's own event: the cell it comes from (never heard by a sensor in that cell). */
+  readonly cell?: BlockPos;
 }
 
 /** One vibration on its way to a sensor. */
 interface Travelling {
   readonly pos: BlockPos;
-  /** The game time of the change it carries. */
   readonly from: number;
-  /** The game time it arrives. */
   readonly due: number;
   readonly distance: number;
   readonly power: number;
+  readonly frequency: number;
+  readonly name: string;
+}
+
+/** An empty dispenser that fires later (R47). */
+interface Firing {
+  readonly pos: BlockPos;
+  readonly due: number;
+}
+
+/** The lists of the facts as sets, by facts object. */
+interface Lists {
+  readonly occluders: ReadonlySet<string> | undefined;
+  readonly blocks: ReadonlySet<string>;
+  readonly items: ReadonlySet<string>;
+}
+
+const LISTS = new WeakMap<RedstoneVibrationFacts, Lists>();
+
+function listsOf(facts: RedstoneVibrationFacts): Lists {
+  let lists = LISTS.get(facts);
+  if (lists === undefined) {
+    lists = {
+      occluders: facts.occluders === undefined ? undefined : new Set(facts.occluders),
+      blocks: new Set(facts.dampeners?.blocks ?? []),
+      items: new Set(facts.dampeners?.items ?? []),
+    };
+    LISTS.set(facts, lists);
+  }
+  return lists;
+}
+
+const centre = (pos: BlockPos): Vec3 => ({ x: pos.x + 0.5, y: pos.y + 0.5, z: pos.z + 0.5 });
+
+const same = (a: BlockPos, b: BlockPos) => a.x === b.x && a.y === b.y && a.z === b.z;
+
+/** A sensor's phase. */
+const phaseOf = (state: BlockState) => state.properties.sculk_sensor_phase ?? 'inactive';
+
+/** The game event a block change sends, with whether a player sent it (R47). */
+interface ChangeEvent {
+  readonly name: VibrationEventName;
+  readonly byPlayer: boolean;
 }
 
 /**
- * What kind of change the game hears from `before` to `after`, given the host's or the engine's
- * `cause`, or `undefined` for a change no sensor hears (see the file's comment).
+ * The game event the game sends for a change from `before` to `after` by `cause` (R47), or
+ * `undefined` for a change that sends none (see the file's comment).
  */
-export function vibrationKind(
+export function changeEvent(
   ctx: PartContext,
   before: BlockState | null | undefined,
   after: BlockState | null | undefined,
   cause: RedstoneChangeCause | undefined,
-): RedstoneChangeCause | undefined {
+): ChangeEvent | undefined {
   const was = before ?? null;
   const now = after ?? null;
+  const event = (of: RedstoneChangeCause, on = true, byPlayer = false) => {
+    const name = ctx.facts.causeEvent(of, on);
+    return typeof name === 'string' ? { name, byPlayer } : undefined;
+  };
   switch (cause) {
     case 'command':
     case 'set_without_event':
       return undefined;
     case 'block_destroy':
+      return event('block_destroy');
     case 'block_place_by_player':
-      return cause;
-    case 'piston': {
-      // Of a piston's own changes only its base starting to pull back is heard; the moving
-      // blocks, its head and what lands are not.
+      return event('block_place_by_player', true, true);
+    case 'piston':
+      // Of a piston's own changes only its base pulling back sends here (its push sends by
+      // its state); the moving blocks, its head and what lands send nothing.
       if (was === null || now?.name !== 'minecraft:moving_piston') return undefined;
-      return ctx.facts.familyOf(was.name) === 'piston' ? 'piston' : undefined;
-    }
+      return ctx.facts.familyOf(was.name) === 'piston' ? event('piston', false) : undefined;
     case 'player':
-      if (was === null && now !== null) return 'block_place_by_player';
-      if (was !== null && now === null) return 'block_destroy';
-      return byFamily(ctx, was, now);
+      if (was === null && now !== null) return event('block_place_by_player', true, true);
+      if (was !== null && now === null) return event('block_destroy', true, true);
+      return byFamily(ctx, was, now, event);
     case undefined:
-      return byFamily(ctx, was, now);
-    default:
-      return cause;
+      return byFamily(ctx, was, now, event);
+    default: {
+      // A host naming the change: on or off by the block now (a lever on, a door open).
+      const props = now?.properties ?? {};
+      return event(
+        cause,
+        props.open === 'true' || props.powered === 'true' || props.extended === 'true',
+      );
+    }
   }
 }
 
-/** A change of a part's state by what the part is (a lever thrown, a door opened). */
+/** A part's change of state by what the part is (a lever thrown, a door opened). */
 function byFamily(
   ctx: PartContext,
   was: BlockState | null,
   now: BlockState | null,
-): RedstoneChangeCause | undefined {
+  event: (of: RedstoneChangeCause, on?: boolean) => ChangeEvent | undefined,
+): ChangeEvent | undefined {
   if (was === null || now === null || was.name !== now.name) return undefined;
   const changed = (property: string) => was.properties[property] !== now.properties[property];
+  const isOn = (state: BlockState, property: string) => state.properties[property] === 'true';
   switch (ctx.facts.familyOf(now.name)) {
     case 'lever':
-      return changed('powered') ? 'lever' : undefined;
+    case 'button':
+      // A button sends what a lever sends (R47).
+      return changed('powered') ? event('lever', isOn(now, 'powered')) : undefined;
+    case 'plate': {
+      // On when it starts to give a signal, off when it stops (R47: the item's plate).
+      const signal = (state: BlockState) =>
+        isOn(state, 'powered') || Number(state.properties.power ?? '0') > 0;
+      return signal(was) !== signal(now) ? event('lever', signal(now)) : undefined;
+    }
     case 'note_block':
-      return (was.properties.powered !== 'true' && now.properties.powered === 'true') ||
-        changed('note')
-        ? 'note_block'
+      return (!isOn(was, 'powered') && isOn(now, 'powered')) || changed('note')
+        ? event('note_block')
         : undefined;
     case 'door':
-      return changed('open') ? 'door' : undefined;
+      // Both halves change; the game sends from the lower one.
+      if (now.properties.half === 'upper') return undefined;
+      return changed('open') ? event('door', isOn(now, 'open')) : undefined;
     case 'trapdoor':
-      return changed('open') ? 'trapdoor' : undefined;
+      return changed('open') ? event('trapdoor', isOn(now, 'open')) : undefined;
     case 'fence_gate':
-      if (changed('open')) {
-        ctx.say(
-          'vibrations.fence_gate',
-          'a sculk sensor hearing a fence gate (not measured in the spike, R38)',
-        );
-      }
-      return undefined;
+      // A fence gate sends what a door sends (R47).
+      return changed('open') ? event('door', isOn(now, 'open')) : undefined;
     case 'piston':
-      return was.properties.extended !== 'true' && now.properties.extended === 'true'
-        ? 'piston'
-        : undefined;
+      return !isOn(was, 'extended') && isOn(now, 'extended') ? event('piston') : undefined;
     default:
       return undefined;
   }
 }
 
-/** Whether wool stands on the line between the centres of `a` and `b` (not at either end). */
-export function lineBlocked(ctx: PartContext, a: BlockPos, b: BlockPos): boolean {
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const dz = b.z - a.z;
-  const length = Math.sqrt(dx * dx + dy * dy + dz * dz);
-  const samples = Math.max(1, Math.ceil(length * 32));
-  let last = '';
-  for (let i = 1; i < samples; i++) {
-    const t = i / samples;
-    const cell = {
-      x: Math.floor(a.x + 0.5 + dx * t),
-      y: Math.floor(a.y + 0.5 + dy * t),
-      z: Math.floor(a.z + 0.5 + dz * t),
-    };
-    const id = `${cell.x},${cell.y},${cell.z}`;
-    if (id === last) continue;
-    last = id;
-    if (
-      (cell.x === a.x && cell.y === a.y && cell.z === a.z) ||
-      (cell.x === b.x && cell.y === b.y && cell.z === b.z)
-    ) {
-      continue;
+/**
+ * Whether a whole occluding block stands on the straight line from `from` to `to` (R52), the
+ * cells of either end left out; `occluders` by name without `minecraft:`, or the wools without
+ * the list.
+ */
+export function lineBlocked(
+  ctx: PartContext,
+  from: Vec3,
+  to: Vec3,
+  occluders?: ReadonlySet<string>,
+): boolean {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const dz = to.z - from.z;
+  let x = Math.floor(from.x);
+  let y = Math.floor(from.y);
+  let z = Math.floor(from.z);
+  const ex = Math.floor(to.x);
+  const ey = Math.floor(to.y);
+  const ez = Math.floor(to.z);
+  const stepOf = (d: number) => (d > 0 ? 1 : d < 0 ? -1 : 0);
+  const sx = stepOf(dx);
+  const sy = stepOf(dy);
+  const sz = stepOf(dz);
+  const first = (p: number, cell: number, d: number) =>
+    d > 0 ? (cell + 1 - p) / d : d < 0 ? (p - cell) / -d : Number.POSITIVE_INFINITY;
+  let tx = first(from.x, x, dx);
+  let ty = first(from.y, y, dy);
+  let tz = first(from.z, z, dz);
+  const ddx = sx === 0 ? Number.POSITIVE_INFINITY : 1 / Math.abs(dx);
+  const ddy = sy === 0 ? Number.POSITIVE_INFINITY : 1 / Math.abs(dy);
+  const ddz = sz === 0 ? Number.POSITIVE_INFINITY : 1 / Math.abs(dz);
+  const sx0 = x;
+  const sy0 = y;
+  const sz0 = z;
+  for (let guard = 0; guard < 128; guard++) {
+    if (x === ex && y === ey && z === ez) return false;
+    if (!(x === sx0 && y === sy0 && z === sz0)) {
+      const cell = { x, y, z };
+      if (ctx.inBounds(cell)) {
+        const state = ctx.get(cell);
+        if (state !== null) {
+          const id = factId(state.name);
+          if (occluders === undefined ? id.endsWith('_wool') : occluders.has(id)) return true;
+        }
+      }
     }
-    if (ctx.inBounds(cell) && occludes(ctx.get(cell))) return true;
+    if (tx <= ty && tx <= tz) {
+      if (tx > 1) return false;
+      x += sx;
+      tx += ddx;
+    } else if (ty <= tz) {
+      if (ty > 1) return false;
+      y += sy;
+      ty += ddy;
+    } else {
+      if (tz > 1) return false;
+      z += sz;
+      tz += ddz;
+    }
   }
   return false;
 }
@@ -195,8 +375,18 @@ export class Vibrations {
   private readonly sensors = new Map<number, BlockPos>();
   /** The vibration on its way to each sensor, by the sensor's key. */
   private readonly travelling = new Map<number, Travelling>();
-  /** Changes sent since the engine last settled. */
+  /** Events sent since the engine last settled. */
   private readonly sent: Sent[] = [];
+  /** Events of the build given for later ticks ({@link preTick}). */
+  private readonly queued: Sent[] = [];
+  /** Empty dispensers that fire later. */
+  private readonly firing: Firing[] = [];
+
+  /** The frequency of the last vibration the sensor at `pos` heard (0 before any). */
+  static lastFrequency(data: Readonly<Record<string, unknown>> | undefined): number {
+    const value = data?.[FREQUENCY_KEY];
+    return typeof value === 'number' ? value : 0;
+  }
 
   /** The cell `key` holds a sensor. */
   track(key: number, pos: BlockPos): void {
@@ -209,9 +399,9 @@ export class Vibrations {
   }
 
   /**
-   * A block changed at `pos` by `cause` (R38): a change a sensor could hear waits until the
-   * engine has settled ({@link Vibrations.settled}), as the game makes the change, updates its
-   * neighbours and only then sends the vibration (a calibrated sensor's input is already there).
+   * A block changed at `pos` by `cause`: the event it sends (R47) waits until the engine has
+   * settled ({@link Vibrations.settled}), as the game makes the change, updates its neighbours
+   * and only then sends it (a calibrated sensor's input is already there).
    */
   heard(
     ctx: PartContext,
@@ -221,85 +411,98 @@ export class Vibrations {
     cause?: RedstoneChangeCause,
   ): void {
     if (this.sensors.size === 0) return;
-    const kind = vibrationKind(ctx, before, after, cause);
-    if (kind === undefined) return;
-    if (ctx.facts.vibrationFacts() === undefined) {
-      ctx.say('sculk_sensor.hear', 'a sculk sensor hearing a vibration happens only in Minecraft');
-      return;
+    const facts = this.factsOf(ctx);
+    if (facts === undefined) return;
+    if (
+      before?.name === after?.name &&
+      after != null &&
+      before?.properties.triggered !== 'true' &&
+      after.properties.triggered === 'true' &&
+      ctx.facts.familyOf(after.name) === 'dispenser' &&
+      !itemsAt(ctx, pos).some((one) => one.stack.count > 0)
+    ) {
+      this.firing.push({ pos, due: ctx.now + ctx.facts.facts.timing.dropperDispenser });
     }
-    if (!ctx.facts.vibrationHeard(kind)) return;
-    this.sent.push({ pos, kind, from: ctx.now });
+    const event = changeEvent(ctx, before, after, cause);
+    if (event === undefined) return;
+    const known = ctx.facts.vibrationEvent(event.name);
+    if (known === undefined || !known.heard) return;
+    this.sent.push({
+      name: known.name,
+      frequency: known.frequency,
+      at: centre(pos),
+      from: ctx.now,
+      bySomething: event.byPlayer,
+      cell: pos,
+    });
   }
 
   /**
    * A game event at the exact point `at` (area coordinates) from `source` (none for the world's
-   * own change), concerning the block `affected` where it has one (ADR 0138 D21 as amended, the
-   * B1184 probe's R46 to R52). Plan brief B1185's seam: hears nothing yet (B1089 fills it).
+   * own change), concerning the block `affected` where it has one (a step's or a landing's block):
+   * heard by the rules of the file's comment, once the engine settles.
    */
   gameEvent(
-    _ctx: PartContext,
-    _name: VibrationEventName,
-    _at: Vec3,
-    _source?: RedstoneGameEventSource,
-    _affected?: BlockState | null,
-  ): void {}
+    ctx: PartContext,
+    name: VibrationEventName,
+    at: Vec3,
+    source?: RedstoneGameEventSource,
+    affected?: BlockState | null,
+  ): void {
+    if (this.sensors.size === 0) return;
+    const one = this.accept(ctx, name, at, ctx.now, source, affected);
+    if (one !== undefined) this.sent.push(one);
+  }
 
   /**
-   * The game events a build sent before tick 0, with their ticks (D22 as replaced, the B1184
-   * probe's R56): the sensors' phases run from them, so a sensor is on or cooling down at tick 0
-   * as in the game. Plan brief B1185's seam for the parity harness (B1186): runs nothing yet
-   * (B1089 fills it).
+   * The game events a build sent before tick 0, with their ticks (D22 as replaced, R56): an
+   * event of a tick still to come waits for it; the sensors' phases run from the rest, so a sensor
+   * is on or cooling down now as in the game (a comparator beside it follows after its own
+   * delay).
    */
-  preTick(_ctx: PartContext, _events: readonly RedstoneTimedGameEvent[]): void {}
+  preTick(ctx: PartContext, events: readonly RedstoneTimedGameEvent[]): void {
+    const past: Sent[] = [];
+    for (const one of events) {
+      const from = one.phase === 'step' ? one.tick - 1 : one.tick;
+      const sent = this.accept(ctx, one.name, one.at, from, one.source, one.affected);
+      if (sent === undefined) continue;
+      if (from >= ctx.now) this.queued.push(sent);
+      else past.push(sent);
+    }
+    this.queued.sort((a, b) => a.from - b.from);
+    if (past.length > 0) this.fastForward(ctx, past);
+  }
 
-  /** The engine has settled: the sensors in range hear the changes sent since. */
+  /** The engine has settled: the sensors in range hear the events sent since. */
   settled(ctx: PartContext): void {
     if (this.sent.length === 0) return;
-    const facts = ctx.facts.vibrationFacts();
+    const facts = this.factsOf(ctx);
     const sent = this.sent.splice(0, this.sent.length);
     if (facts === undefined) return;
-    for (const one of sent) this.reach(ctx, facts, one);
+    for (const one of sent) this.reach(ctx, facts, one, this.travelling, undefined);
   }
 
-  /** One change reaches the sensors in range (see the file's comment). */
-  private reach(ctx: PartContext, facts: RedstoneVibrationFacts, one: Sent): void {
-    const { pos, kind, from } = one;
-    for (const [key, at] of this.sensors) {
-      if (at.x === pos.x && at.y === pos.y && at.z === pos.z) continue;
-      const sensor = ctx.get(at);
-      if (sensor === null || ctx.facts.familyOf(sensor.name) !== 'sculk_sensor') continue;
-      if ((sensor.properties.sculk_sensor_phase ?? 'inactive') !== 'inactive') continue;
-      const calibrated = isCalibrated(sensor);
-      const distance = Math.hypot(at.x - pos.x, at.y - pos.y, at.z - pos.z);
-      const power = ctx.facts.vibrationPower(distance, calibrated);
-      if (power <= 0) continue;
-      if (calibrated && !this.listensFor(ctx, at, sensor, kind)) continue;
-      const waiting = this.travelling.get(key);
-      if (waiting !== undefined && (waiting.from !== from || waiting.distance <= distance)) {
-        continue;
-      }
-      if (facts.woolOnLineBlocks && lineBlocked(ctx, pos, at)) continue;
-      this.travelling.set(key, {
-        pos: at,
-        from,
-        due: from + Math.floor(distance) + 1 + facts.delayAfterDistance,
-        distance,
-        power,
-      });
-    }
-  }
-
-  /** The block-entities phase: vibrations that arrive turn their sensors on. */
+  /**
+   * The block-entities phase: the build's events of this tick go out, empty dispensers that fire
+   * now send theirs, and vibrations that arrive turn their sensors on.
+   */
   tick(ctx: PartContext): void {
-    if (this.travelling.size === 0) return;
     const facts = ctx.facts.vibrationFacts();
+    if (this.queued.length > 0 && facts !== undefined) {
+      while (this.queued.length > 0 && (this.queued[0] as Sent).from <= ctx.now) {
+        this.reach(ctx, facts, this.queued.shift() as Sent, this.travelling, undefined);
+      }
+    }
+    if (this.firing.length > 0) this.fire(ctx);
+    if (this.travelling.size === 0) return;
     for (const [key, one] of [...this.travelling]) {
       if (one.due > ctx.now) continue;
       this.travelling.delete(key);
       const sensor = ctx.get(one.pos);
       if (sensor === null || ctx.facts.familyOf(sensor.name) !== 'sculk_sensor') continue;
-      if ((sensor.properties.sculk_sensor_phase ?? 'inactive') !== 'inactive') continue;
+      if (phaseOf(sensor) !== 'inactive') continue;
       const calibrated = isCalibrated(sensor);
+      this.keepFrequency(ctx, one.pos, one.frequency);
       ctx.set(
         one.pos,
         ctx.with(sensor, { sculk_sensor_phase: 'active', power: String(one.power) }),
@@ -307,8 +510,9 @@ export class Vibrations {
       ctx.unschedule(one.pos);
       ctx.schedule(one.pos, activeTicks(ctx, facts, calibrated), 0);
       ctx.line(
-        `${calibrated ? 'The calibrated sculk sensor' : 'The sculk sensor'} hears a vibration (strength ${one.power}).`,
+        `${calibrated ? 'The calibrated sculk sensor' : 'The sculk sensor'} hears ${heardWords(one.name)} (strength ${one.power}).`,
       );
+      if (facts !== undefined) this.resonate(ctx, facts, one.pos, one.frequency);
     }
   }
 
@@ -322,26 +526,237 @@ export class Vibrations {
     this.travelling.clear();
     this.sensors.clear();
     this.sent.length = 0;
+    this.queued.length = 0;
+    this.firing.length = 0;
   }
 
-  /** Whether a calibrated sensor listens for a change of `kind` now (its back input). */
-  private listensFor(
-    ctx: PartContext,
-    pos: BlockPos,
-    state: BlockState,
-    kind: RedstoneChangeCause,
-  ): boolean {
-    const input = calibratedInput(ctx, pos, state);
-    if (input <= 0) return true;
-    const frequency = FREQUENCY[kind];
-    if (frequency === undefined) {
-      ctx.say(
-        'vibrations.frequency',
-        "a calibrated sculk sensor's frequencies other than a block broken (12) and placed (13)",
-      );
-      return false;
+  // ---------------------------------------------------------------------------------------------
+
+  /** The facts with the event table, or `undefined` (said once). */
+  private factsOf(ctx: PartContext): RedstoneVibrationFacts | undefined {
+    const facts = ctx.facts.vibrationFacts();
+    if (facts === undefined) {
+      ctx.say('sculk_sensor.hear', 'a sculk sensor hearing a vibration happens only in Minecraft');
+      return undefined;
     }
-    return frequency === input;
+    if (facts.events === undefined) {
+      ctx.say(
+        'sculk_sensor.events',
+        "a sculk sensor hearing a vibration (the target has no table of the game's events)",
+      );
+      return undefined;
+    }
+    return facts;
+  }
+
+  /** An event as sent, or `undefined` when no sensor hears it (R46, R48, R52). */
+  private accept(
+    ctx: PartContext,
+    name: VibrationEventName,
+    at: Vec3,
+    from: number,
+    source: RedstoneGameEventSource | undefined,
+    affected: BlockState | null | undefined,
+  ): Sent | undefined {
+    const facts = this.factsOf(ctx);
+    if (facts === undefined) return undefined;
+    const event: RedstoneVibrationEventFacts | undefined = ctx.facts.vibrationEvent(name);
+    if (event === undefined || !event.heard) return undefined;
+    if (source?.kind === 'player' && source.sneaking && event.silencedBySneaking) return undefined;
+    const lists = listsOf(facts);
+    if (affected != null && lists.blocks.has(factId(affected.name))) return undefined;
+    if (
+      source?.kind === 'thing' &&
+      source.item !== undefined &&
+      lists.items.has(factId(source.item))
+    )
+      return undefined;
+    return {
+      name: event.name,
+      frequency: event.frequency,
+      at,
+      from,
+      bySomething: source !== undefined,
+    };
+  }
+
+  /**
+   * One event reaches the sensors in range (see the file's comment), into `travelling`; `free`,
+   * when given, says whether a sensor can hear at the event's tick (the fast-forward of
+   * {@link preTick}); otherwise its phase now does.
+   */
+  private reach(
+    ctx: PartContext,
+    facts: RedstoneVibrationFacts,
+    one: Sent,
+    travelling: Map<number, Travelling>,
+    free: ((key: number, from: number) => boolean) | undefined,
+  ): void {
+    const { at, from } = one;
+    const bx = Math.floor(at.x);
+    const by = Math.floor(at.y);
+    const bz = Math.floor(at.z);
+    const reachMost = Math.max(facts.range, facts.calibratedRange);
+    for (const [key, pos] of this.sensors) {
+      const ox = pos.x - bx;
+      const oy = pos.y - by;
+      const oz = pos.z - bz;
+      const b2 = ox * ox + oy * oy + oz * oz;
+      if (b2 > reachMost * reachMost) continue;
+      if (one.cell !== undefined && same(one.cell, pos)) continue;
+      if (b2 === 0 && !one.bySomething) continue;
+      const sensor = ctx.get(pos);
+      if (sensor === null || ctx.facts.familyOf(sensor.name) !== 'sculk_sensor') continue;
+      if (free === undefined ? phaseOf(sensor) !== 'inactive' : !free(key, from)) continue;
+      const calibrated = isCalibrated(sensor);
+      const range = calibrated ? facts.calibratedRange : facts.range;
+      const b = Math.sqrt(b2);
+      if (b > range) continue;
+      const power = Math.max(1, 15 - Math.floor((15 * b) / range));
+      if (calibrated) {
+        const input = calibratedInput(ctx, pos, sensor);
+        if (input > 0 && input !== one.frequency) continue;
+      }
+      const distance = Math.hypot(pos.x + 0.5 - at.x, pos.y + 0.5 - at.y, pos.z + 0.5 - at.z);
+      const waiting = travelling.get(key);
+      if (waiting !== undefined) {
+        if (waiting.from !== from) continue;
+        const nearer = distance < waiting.distance - 1e-9;
+        const tie = Math.abs(distance - waiting.distance) <= 1e-9;
+        if (!nearer && !(tie && one.frequency > waiting.frequency)) continue;
+      }
+      if (facts.woolOnLineBlocks && lineBlocked(ctx, at, centre(pos), listsOf(facts).occluders)) {
+        continue;
+      }
+      travelling.set(key, {
+        pos,
+        from,
+        due: from + Math.max(1, Math.floor(distance) + 1 + facts.delayAfterDistance),
+        distance,
+        power,
+        frequency: one.frequency,
+        name: one.name,
+      });
+    }
+  }
+
+  /**
+   * The build's events of past ticks (see {@link preTick}): each sensor's choice tick by tick,
+   * then its phase now.
+   */
+  private fastForward(ctx: PartContext, past: Sent[]): void {
+    const facts = this.factsOf(ctx);
+    if (facts === undefined) return;
+    past.sort((a, b) => a.from - b.from);
+    const freeFrom = new Map<number, number>();
+    for (const [key, pos] of this.sensors) {
+      const state = ctx.get(pos);
+      freeFrom.set(
+        key,
+        state !== null && phaseOf(state) === 'inactive' && !this.travelling.has(key)
+          ? Number.NEGATIVE_INFINITY
+          : Number.POSITIVE_INFINITY,
+      );
+    }
+    const heard = new Map<number, Travelling>();
+    for (let i = 0; i < past.length; ) {
+      const from = (past[i] as Sent).from;
+      const chosen = new Map<number, Travelling>();
+      for (; i < past.length && (past[i] as Sent).from === from; i++) {
+        this.reach(
+          ctx,
+          facts,
+          past[i] as Sent,
+          chosen,
+          (key, at) => at >= (freeFrom.get(key) ?? 0),
+        );
+      }
+      for (const [key, one] of chosen) {
+        const state = ctx.get(one.pos) as BlockState;
+        const active = activeTicks(ctx, facts, isCalibrated(state));
+        freeFrom.set(key, one.due + active + facts.cooldownTicks);
+        heard.set(key, one);
+      }
+    }
+    for (const [key, one] of heard) {
+      const state = ctx.get(one.pos) as BlockState;
+      const active = activeTicks(ctx, facts, isCalibrated(state));
+      const now = ctx.now;
+      if (now < one.due) {
+        this.travelling.set(key, one);
+        continue;
+      }
+      this.keepFrequency(ctx, one.pos, one.frequency);
+      ctx.unschedule(one.pos);
+      if (now < one.due + active) {
+        ctx.set(
+          one.pos,
+          ctx.with(state, { sculk_sensor_phase: 'active', power: String(one.power) }),
+        );
+        ctx.schedule(one.pos, one.due + active - now, 0);
+      } else if (now < one.due + active + facts.cooldownTicks) {
+        ctx.set(one.pos, ctx.with(state, { sculk_sensor_phase: 'cooldown', power: '0' }));
+        ctx.schedule(one.pos, one.due + active + facts.cooldownTicks - now, 0);
+      }
+    }
+  }
+
+  /** Empty dispensers that fire now send `block_activate` from their centre (R47). */
+  private fire(ctx: PartContext): void {
+    const due = this.firing.filter((one) => one.due <= ctx.now);
+    if (due.length === 0) return;
+    this.firing.splice(0, this.firing.length, ...this.firing.filter((one) => one.due > ctx.now));
+    for (const one of due) {
+      const state = ctx.get(one.pos);
+      if (state === null || ctx.facts.familyOf(state.name) !== 'dispenser') continue;
+      if (itemsAt(ctx, one.pos).some((item) => item.stack.count > 0)) continue;
+      const name = ctx.facts.causeEvent('dispenser');
+      if (typeof name !== 'string') continue;
+      const event = ctx.facts.vibrationEvent(name);
+      if (event === undefined || !event.heard) continue;
+      this.sent.push({
+        name: event.name,
+        frequency: event.frequency,
+        at: centre(one.pos),
+        from: one.due,
+        bySomething: false,
+        cell: one.pos,
+      });
+    }
+  }
+
+  /** A resonator beside a sensor that turned active sends `resonate_<frequency>` (R55). */
+  private resonate(
+    ctx: PartContext,
+    facts: RedstoneVibrationFacts,
+    pos: BlockPos,
+    frequency: number,
+  ): void {
+    const resonance = facts.resonance;
+    if (resonance === undefined || frequency <= 0) return;
+    for (const d of DIRS) {
+      const next = step(pos, d);
+      if (!ctx.inBounds(next)) continue;
+      const state = ctx.get(next);
+      if (state === null || !resonance.resonators.includes(factId(state.name))) continue;
+      const event = ctx.facts.vibrationEvent(`${resonance.eventPrefix}${frequency}`);
+      if (event === undefined || !event.heard) continue;
+      this.sent.push({
+        name: event.name,
+        frequency: event.frequency,
+        at: centre(next),
+        from: ctx.now,
+        bySomething: false,
+        cell: next,
+      });
+    }
+  }
+
+  /** The sensor keeps the frequency it heard (its block data, read by a comparator). */
+  private keepFrequency(ctx: PartContext, pos: BlockPos, frequency: number): void {
+    const data: JsonObject = { ...((ctx.blockEntity(pos) as JsonObject | undefined) ?? {}) };
+    data[FREQUENCY_KEY] = frequency;
+    ctx.setBlockEntity(pos, data);
   }
 }
 

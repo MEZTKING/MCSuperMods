@@ -3,7 +3,8 @@
  * TNT is lit (the block goes and lit TNT counts down in `things.ts`; the crater is said, R37),
  * powered and activator rails pass power up to eight rails along a straight line, a detector rail
  * is powered while a minecart stands on it (R37), sculk sensors turn on when they hear a
- * vibration (`vibrations.ts`, R38) and cool down, crafters and bells follow their signal and say
+ * vibration (`vibrations.ts`, R38 and the B1184 probe's R46 to R55), cool down and are read by a
+ * comparator, crafters and bells follow their signal and say
  * what only happens in the game, command blocks are read by a comparator
  * (`SuccessCount`; running them is the command block engine's), jukeboxes and copper golem
  * statues are read by a comparator, shelves follow their signal, and slime and honey blocks only
@@ -13,7 +14,7 @@
  */
 
 import type { BlockPos, BlockState } from '../../types.js';
-import { activeTicks, cooldownTicks, isCalibrated } from '../vibrations.js';
+import { activeTicks, cooldownTicks, isCalibrated, sensorReading } from '../vibrations.js';
 import { itemsAt } from './hopper.js';
 import {
   type Dir,
@@ -115,7 +116,9 @@ export const railPart: Part = {
 
 /**
  * A sculk sensor: on with the power of the vibration it heard (`vibrations.ts`), then cooling
- * down, then listening again. A calibrated sensor gives no signal into its back (its input).
+ * down, then listening again. A calibrated sensor gives no signal into its back (its input). A
+ * comparator reads the frequency of the last vibration it heard while it is on (R53,
+ * `sensorReading`).
  */
 export const sculkSensorPart: Part = {
   family: 'sculk_sensor',
@@ -143,7 +146,7 @@ export const sculkSensorPart: Part = {
       ctx.schedule(pos, activeTicks(ctx, ctx.facts.vibrationFacts(), isCalibrated(state)), 0);
     } else if (phase === 'cooldown') ctx.schedule(pos, cooldownTicks(ctx), 0);
   },
-  analog: () => 0,
+  analog: (ctx, pos, state) => sensorReading(ctx, pos, state),
   strength: (_ctx, _pos, state) => num(state, 'power'),
 };
 

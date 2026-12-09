@@ -4,22 +4,50 @@
  * canvas places over the picture every frame (`SignalLayer`, fed the view's clip matrix by
  * `render/TryItCanvas.tsx`). The labels themselves come from the area (`redstone-area.ts`
  * `TryItRedstone.labels`). The dust's own colour by strength is the client tint the game uses
- * (`dustColour`), the same deepslate applies to the dust's model.
+ * (`dustColour`), the same deepslate applies to the dust's model. A sculk sensor shows the
+ * frequency of the last vibration it heard (plan brief B1089, R53: what a comparator beside it
+ * reads while it is on), in the sculk's own teal ({@link sensorLabel}).
  *
  * Part of the lazy Try it chunk.
  */
 
-import type { Vec3 } from '@msm/sim';
+import type { BlockPos, Vec3 } from '@msm/sim';
 
-/** One label: a dust's strength or a powered block's mark. */
+/** One label: a dust's strength, a powered block's mark or a sensor's last frequency. */
 export interface SignalLabel {
   /** Where it stands, in area blocks. */
   readonly pos: Vec3;
-  readonly kind: 'strength' | 'powered';
-  /** The strength (dust) or the signal reaching the block (a mark). */
+  readonly kind: 'strength' | 'powered' | 'frequency';
+  /**
+   * The strength (dust), the signal reaching the block (a mark) or the frequency of the last
+   * vibration a sculk sensor heard (1 to 15).
+   */
   readonly strength: number;
-  /** The words drawn: the number for dust, nothing for a mark. */
+  /** The words drawn: the number for dust and a sensor, nothing for a mark. */
   readonly text: string;
+}
+
+/** The sculk sensor's label colour (the sculk's teal). */
+export const SENSOR_CSS = '#0b6f78';
+
+/**
+ * A sculk sensor's label: the frequency of the last vibration it heard, over the block; none
+ * before it has heard one (frequency 0).
+ */
+export function sensorLabel(pos: BlockPos, frequency: number): SignalLabel | null {
+  if (!(frequency > 0)) return null;
+  return {
+    pos: { x: pos.x + 0.5, y: pos.y + 0.75, z: pos.z + 0.5 },
+    kind: 'frequency',
+    strength: frequency,
+    text: String(frequency),
+  };
+}
+
+/** The background of a label of `kind`. */
+function labelCss(label: SignalLabel): string {
+  if (label.kind === 'strength') return dustCss(label.strength);
+  return label.kind === 'frequency' ? SENSOR_CSS : '#ff3218';
 }
 
 /**
@@ -90,7 +118,7 @@ export class SignalLayer {
       span.dataset.strength = String(label.strength);
       if (span.textContent !== label.text) span.textContent = label.text;
       span.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y)}px) translate(-50%, -50%)`;
-      span.style.background = label.kind === 'strength' ? dustCss(label.strength) : '#ff3218';
+      span.style.background = labelCss(label);
       span.style.display = '';
     }
     for (let i = used; i < this.pool.length; i += 1) {
@@ -145,6 +173,15 @@ export function SignalLegend(props: SignalLegendProps) {
         style={{ background: '#ff3218' }}
       />
       A red mark is a block that gets a signal.
+      <span
+        aria-hidden
+        className="mx-1 inline-block rounded-sm px-0.5 font-mono text-xs text-white"
+        style={{ background: SENSOR_CSS }}
+      >
+        5
+      </span>
+      A teal number on a sculk sensor is the frequency of the last vibration it heard, which a
+      comparator beside it reads while it is on.
     </p>
   );
 }

@@ -6,8 +6,10 @@
  * through slime (ADR 0138 D18, plan brief B1079) at most 0.5 ms for the tick of each move at the
  * median; the B1076 spike's flying machine (`contraption_flying_machine_a`, plan brief B1082) at
  * most 0.2 ms a tick at the median; and a 48 by 48 floor flooding from one water source (plan
- * brief B1082) at most 2 ms a tick at the median while it floods. The figures are printed for the
- * report. Each is measured after a
+ * brief B1082) at most 2 ms a tick at the median while it floods; and vibrations (ADR 0138 D25,
+ * plan brief B1089): 16 sculk sensors hearing 24 walking mobs and the walking player, their steps
+ * counted and sent, at most 0.1 ms a tick at the median, timed as each tick's quickest of three
+ * runs. The figures are printed for the report. Each is measured after a
  * warm-up run, and the bars read the best median of three runs, so a shared runner's load does
  * not count as the engine's cost.
  */
@@ -16,7 +18,9 @@ import type { RedstoneFacts, Target } from '@msm/plugin-api';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { PLAYER } from '../../src/events/actions.js';
 import { createRedstoneEngine } from '../../src/redstone/index.js';
-import type { BlockPos, BlockState } from '../../src/types.js';
+import { MobSteps } from '../../src/sounds/mobs.js';
+import { StepSounds } from '../../src/sounds/steps.js';
+import type { BlockPos, BlockState, EntitySnapshot, Vec3 } from '../../src/types.js';
 import { SimWorld } from '../../src/world/sim-world.js';
 import { builtInTargets } from '../lower-fixture.js';
 import { loadB1076Cases, playB1076Case } from './b1076.js';
@@ -272,5 +276,91 @@ describe('redstone engine cost', () => {
     );
     expect(tickMedian).toBeLessThanOrEqual(2 * scale);
     expect(fluidMedian).toBeLessThanOrEqual(2 * scale);
+  });
+
+  it('hears 24 walking mobs and the walking player with 16 sensors within 0.1 ms a tick', () => {
+    const cadence = facts.vibrations?.stepCadence;
+    expect(cadence).toBeDefined();
+    if (cadence === undefined) return;
+    const size = 48;
+    const ticks = 200;
+    const stone: BlockState = { name: 'minecraft:stone', properties: {} };
+    const sensor: BlockState = {
+      name: 'minecraft:sculk_sensor',
+      properties: { power: '0', sculk_sensor_phase: 'inactive', waterlogged: 'false' },
+    };
+    const run = (): { ticks: number[]; heard: number } => {
+      const world = new SimWorld(size, 4, size);
+      for (let x = 0; x < size; x++)
+        for (let z = 0; z < size; z++) world.set({ x, y: 0, z }, stone);
+      let heard = 0;
+      const engine = createRedstoneEngine({
+        facts,
+        world,
+        log: {
+          info: (text) => {
+            if (text.includes('hears')) heard += 1;
+          },
+          onlyInMinecraft: () => {},
+        },
+      });
+      // A 4 by 4 grid of sensors, 12 blocks apart.
+      for (let i = 0; i < 16; i++) {
+        const pos: BlockPos = { x: 6 + 12 * (i % 4), y: 1, z: 6 + 12 * Math.floor(i / 4) };
+        world.set(pos, sensor);
+        engine.onBlockChanged(pos, undefined, sensor, 'set_without_event');
+      }
+      const steps = new StepSounds();
+      steps.setEvents(
+        (name, at, under) =>
+          engine.gameEvent?.(name, at, { kind: 'player', sneaking: false }, under),
+        { walk: cadence.walk, swim: cadence.swim },
+      );
+      const mobSteps = new MobSteps(cadence.mob);
+      // Mobs walk round circles at a pig's pace; the player walks round the middle.
+      const mobAt = (i: number, t: number): Vec3 => {
+        const angle = (t * 0.135) / 5 + i;
+        return {
+          x: 4 + 5.5 * (i % 6) + 5 * Math.cos(angle) + 3,
+          y: 1,
+          z: 4 + 9 * Math.floor(i / 6) + 5 * Math.sin(angle) + 3,
+        };
+      };
+      const out: number[] = [];
+      for (let t = 1; t <= ticks; t++) {
+        const mobs: EntitySnapshot[] = Array.from({ length: 24 }, (_, i) => ({
+          id: i + 1,
+          type: 'minecraft:pig',
+          position: mobAt(i, t),
+          previousPosition: mobAt(i, t - 1),
+          yaw: 0,
+          pitch: 0,
+          walking: true,
+        }));
+        const angle = (t * 0.216) / 12;
+        const player = { x: 24 + 12 * Math.cos(angle), y: 1, z: 24 + 12 * Math.sin(angle) };
+        const started = performance.now();
+        steps.tick({ position: player, onGround: true, under: stone });
+        mobSteps.tick(mobs, (mob) =>
+          engine.gameEvent?.('step', mob.position, { kind: 'mob', type: mob.type }, stone),
+        );
+        for (const phase of facts.phases) engine.tick(phase);
+        out.push(performance.now() - started);
+      }
+      return { ticks: out, heard };
+    };
+    run();
+    const scale = Math.max(1, calibrate() / CALIBRATION_REFERENCE_MS);
+    const runs = [run(), run(), run()];
+    for (const one of runs) expect(one.heard).toBeGreaterThan(16);
+    // Each tick's quickest of the three runs, then the median of those.
+    const quickest = Array.from({ length: ticks }, (_, i) =>
+      Math.min(...runs.map((one) => one.ticks[i] as number)),
+    );
+    const tickMedian = median(quickest);
+    console.log(
+      `vibrations, 16 sensors, 24 walking mobs and the player: median ${tickMedian.toFixed(4)} ms a tick (${runs[0]?.heard} heard); bar scaled by ${scale.toFixed(2)} for this machine`,
+    );
+    expect(tickMedian).toBeLessThanOrEqual(0.1 * scale);
   });
 });

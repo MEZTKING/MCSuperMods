@@ -11,8 +11,10 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { PLAYER } from '../../src/events/actions.js';
 import { RedstoneEngineImpl } from '../../src/redstone/index.js';
 import type { RedstoneChangeCause } from '../../src/redstone/types.js';
-import { vibrationKind } from '../../src/redstone/vibrations.js';
-import type { BlockPos, BlockState } from '../../src/types.js';
+import { changeEvent, lastFrequency } from '../../src/redstone/vibrations.js';
+import { MobSteps } from '../../src/sounds/mobs.js';
+import { StepSounds } from '../../src/sounds/steps.js';
+import type { BlockPos, BlockState, EntitySnapshot } from '../../src/types.js';
 import { SimWorld } from '../../src/world/sim-world.js';
 import { builtInTargets } from '../lower-fixture.js';
 import { loadB1076Cases, playB1076Case } from './b1076.js';
@@ -179,32 +181,54 @@ describe('vibrations a sculk sensor hears (B1084)', () => {
     }
   });
 
-  it('classifies a change as the game hears it', () => {
-    const { facts } = targets[0] as { facts: RedstoneFacts };
-    const a = area(facts);
-    const kind = (
-      before: BlockState | null,
-      after: BlockState | null,
-      cause?: RedstoneChangeCause,
-    ) => vibrationKind(a.engine, before, after, cause);
-    const piston = (extended: string) => block('piston', { extended, facing: 'up' });
-    expect(kind(piston('false'), piston('true'))).toBe('piston');
-    expect(
-      kind(piston('true'), block('moving_piston', { facing: 'up', type: 'normal' }), 'piston'),
-    ).toBe('piston');
-    expect(kind(block('moving_piston'), block('stone'), 'piston')).toBeUndefined();
-    expect(kind(null, block('stone'), 'player')).toBe('block_place_by_player');
-    expect(kind(block('stone'), null, 'player')).toBe('block_destroy');
-    expect(kind(block('stone'), null, 'command')).toBeUndefined();
-    expect(kind(block('note_block', { note: '0' }), block('note_block', { note: '1' }))).toBe(
-      'note_block',
-    );
-    expect(kind(block('oak_door', { open: 'false' }), block('oak_door', { open: 'true' }))).toBe(
-      'door',
-    );
-    expect(
-      kind(block('redstone_lamp', { lit: 'false' }), block('redstone_lamp', { lit: 'true' })),
-    ).toBeUndefined();
+  it('maps a change onto the game event the game sends (R47)', () => {
+    for (const { id, facts } of targets) {
+      const a = area(facts);
+      const kind = (
+        before: BlockState | null,
+        after: BlockState | null,
+        cause?: RedstoneChangeCause,
+      ) => changeEvent(a.engine, before, after, cause)?.name;
+      const piston = (extended: string) => block('piston', { extended, facing: 'up' });
+      expect(kind(piston('false'), piston('true')), id).toBe('block_activate');
+      expect(
+        kind(piston('true'), block('moving_piston', { facing: 'up', type: 'normal' }), 'piston'),
+        id,
+      ).toBe('block_deactivate');
+      expect(kind(block('moving_piston'), block('stone'), 'piston'), id).toBeUndefined();
+      expect(kind(null, block('stone'), 'player'), id).toBe('block_place');
+      expect(kind(block('stone'), null, 'player'), id).toBe('block_destroy');
+      expect(kind(block('stone'), null, 'block_destroy'), id).toBe('block_destroy');
+      expect(kind(block('stone'), null, 'command'), id).toBeUndefined();
+      expect(kind(null, block('stone'), 'set_without_event'), id).toBeUndefined();
+      expect(kind(block('note_block', { note: '0' }), block('note_block', { note: '1' })), id).toBe(
+        'note_block_play',
+      );
+      const door = (open: string, half = 'lower') => block('oak_door', { half, open });
+      expect(kind(door('false'), door('true')), id).toBe('block_open');
+      expect(kind(door('true'), door('false')), id).toBe('block_close');
+      expect(kind(door('false', 'upper'), door('true', 'upper')), id).toBeUndefined();
+      const gate = (open: string) => block('oak_fence_gate', { open });
+      expect(kind(gate('false'), gate('true')), id).toBe('block_open');
+      expect(kind(gate('true'), gate('false')), id).toBe('block_close');
+      const button = (powered: string) => block('stone_button', { powered });
+      expect(kind(button('false'), button('true')), id).toBe('block_activate');
+      expect(kind(button('true'), button('false')), id).toBe('block_deactivate');
+      const plate = (powered: string) => block('oak_pressure_plate', { powered });
+      expect(kind(plate('false'), plate('true')), id).toBe('block_activate');
+      const weighted = (power: string) => block('light_weighted_pressure_plate', { power });
+      expect(kind(weighted('0'), weighted('3')), id).toBe('block_activate');
+      expect(kind(weighted('3'), weighted('5')), id).toBeUndefined();
+      expect(kind(weighted('5'), weighted('0')), id).toBe('block_deactivate');
+      expect(
+        kind(block('redstone_lamp', { lit: 'false' }), block('redstone_lamp', { lit: 'true' })),
+        id,
+      ).toBeUndefined();
+      expect(
+        kind(block('redstone_wire', { power: '0' }), block('redstone_wire', { power: '15' })),
+        id,
+      ).toBeUndefined();
+    }
   });
 
   it('gives a calibrated sensor twice the range and hears only the frequency at its back', () => {
@@ -315,5 +339,307 @@ describe("B1076's vibrations cases through the engine (B1084)", () => {
     }
     expect(report).toEqual([]);
     expect(played).toBe(10);
+  });
+});
+
+describe("vibrations from game events (B1089, the B1184 probe's R51 to R55)", () => {
+  /** Sends `name` at `at` in the player-actions phase of the next tick, then runs `ticks`. */
+  const send = (
+    a: ReturnType<typeof area>,
+    facts: RedstoneFacts,
+    name: string,
+    at: { x: number; y: number; z: number },
+    source?: Parameters<NonNullable<RedstoneEngineImpl['gameEvent']>>[2],
+    affected?: BlockState | null,
+  ): void => {
+    for (const phase of facts.phases) {
+      a.engine.tick(phase);
+      if (phase === 'player_actions') a.engine.gameEvent(name, at, source, affected);
+    }
+  };
+
+  it("hears a thing's event by its floored block and turns on at least a tick later (R51)", () => {
+    for (const { id, facts } of targets) {
+      // Half a block from the centre, inside the sensor's own block: a thing's event is heard
+      // at 15 the next tick; the same event with no source is not heard.
+      const a = area(facts);
+      const sensor = at(5, 1, 5);
+      a.put(sensor, 'sculk_sensor', SENSOR);
+      a.run();
+      send(a, facts, 'flap', { x: 5.9, y: 1.5, z: 5.5 }, { kind: 'player', sneaking: false });
+      expect(a.phase(sensor), `${id} on`).toBe('active');
+      expect(a.power(sensor), id).toBe('15');
+      const b = area(facts);
+      b.put(sensor, 'sculk_sensor', SENSOR);
+      b.run();
+      send(b, facts, 'flap', { x: 5.9, y: 1.5, z: 5.5 });
+      b.run(3);
+      expect(b.phase(sensor), `${id} no source`).toBe('inactive');
+      // One whole block east of the centre: the block beside, strength 14, still one tick.
+      const c = area(facts);
+      c.put(sensor, 'sculk_sensor', SENSOR);
+      c.run();
+      send(c, facts, 'flap', { x: 6.0, y: 1.5, z: 5.5 }, { kind: 'mob' });
+      expect(c.power(sensor), id).toBe('14');
+    }
+  });
+
+  it('takes the nearest of one tick, and at equal distance the higher frequency (R51)', () => {
+    for (const { id, facts } of targets) {
+      for (const order of [0, 1]) {
+        const a = area(facts);
+        const sensor = at(8, 1, 5);
+        a.put(sensor, 'sculk_sensor', SENSOR);
+        a.run();
+        const low = { x: 11.5, y: 1.5, z: 5.5 };
+        const high = { x: 5.5, y: 1.5, z: 5.5 };
+        for (const phase of facts.phases) {
+          a.engine.tick(phase);
+          if (phase !== 'player_actions') continue;
+          const both: [string, typeof low][] = [
+            ['entity_dismount', low],
+            ['block_activate', high],
+          ];
+          for (const [name, where] of order === 0 ? both : [...both].reverse()) {
+            a.engine.gameEvent(name, where);
+          }
+        }
+        a.run(3);
+        expect(a.phase(sensor), `${id} ${order}`).toBe('active');
+        expect(lastFrequency(a.engine, sensor), `${id} ${order}`).toBe(10);
+      }
+    }
+  });
+
+  it('is stopped by a whole wool block on the exact line, not by one the line passes over (R52)', () => {
+    for (const { id, facts } of targets) {
+      for (const [y, heard] of [
+        [0.5, false],
+        [1.0, false],
+        [2.0, true],
+      ] as const) {
+        const a = area(facts);
+        const sensor = at(5, 1, 5);
+        a.put(sensor, 'sculk_sensor', SENSOR);
+        a.put(at(7, 1, 5), 'white_wool');
+        a.run();
+        send(a, facts, 'block_destroy', { x: 9.5, y: 1 + y, z: 5.5 });
+        a.run(6);
+        expect(a.phase(sensor), `${id} y ${y}`).toBe(heard ? 'active' : 'inactive');
+      }
+    }
+  });
+
+  it("does not hear a step on wool, a wool item landing or a sneaking player's step (R48, R52)", () => {
+    for (const { id, facts } of targets) {
+      const cases: [string, Parameters<typeof send>[4], BlockState | null][] = [
+        ['step', { kind: 'player', sneaking: false }, block('white_carpet')],
+        [
+          'hit_ground',
+          { kind: 'thing', thing: 'item', item: 'minecraft:white_wool' },
+          block('stone'),
+        ],
+        ['step', { kind: 'player', sneaking: true }, block('stone')],
+      ];
+      for (const [name, source, under] of cases) {
+        const a = area(facts);
+        const sensor = at(5, 1, 5);
+        a.put(sensor, 'sculk_sensor', SENSOR);
+        a.run();
+        send(a, facts, name, { x: 7.5, y: 1, z: 5.5 }, source, under);
+        a.run(4);
+        expect(a.phase(sensor), `${id} ${name}`).toBe('inactive');
+      }
+      const b = area(facts);
+      b.put(at(5, 1, 5), 'sculk_sensor', SENSOR);
+      b.run();
+      send(
+        b,
+        facts,
+        'step',
+        { x: 7.5, y: 1, z: 5.5 },
+        { kind: 'player', sneaking: false },
+        block('stone'),
+      );
+      b.run(4);
+      expect(b.phase(at(5, 1, 5)), `${id} a step on stone`).toBe('active');
+    }
+  });
+
+  it("lets a comparator read the sensor's last frequency while it is on (R53)", () => {
+    for (const { id, facts } of targets) {
+      const v = facts.vibrations;
+      if (v === undefined) continue;
+      expect(v.comparatorReads, id).toEqual({
+        from: facts.timing.comparator,
+        until: facts.timing.comparator,
+      });
+      const a = area(facts);
+      const sensor = at(5, 1, 5);
+      const comparator = at(6, 1, 5);
+      a.put(sensor, 'sculk_sensor', SENSOR);
+      a.put(comparator, 'comparator', { facing: 'west', mode: 'compare', powered: 'false' });
+      a.run();
+      send(a, facts, 'entity_dismount', { x: 2.5, y: 1.5, z: 5.5 });
+      // Three blocks: on three ticks after the event's tick (the step phase belongs to the
+      // tick before); the comparator reads the frequency two ticks later, until two ticks
+      // after the active phase ends.
+      a.run(1);
+      expect(a.phase(sensor), id).toBe('inactive');
+      a.run(1);
+      expect(a.phase(sensor), id).toBe('active');
+      const reads: number[] = [];
+      for (let i = 0; i < v.activeTicks + 4; i++) {
+        a.run(1);
+        reads.push(a.engine.strengthOf(comparator));
+      }
+      const frequency = lastFrequency(a.engine, sensor);
+      expect(frequency, id).toBeGreaterThan(0);
+      expect(reads.slice(0, 1), id).toEqual([0]);
+      expect(new Set(reads.slice(1, v.activeTicks + 1)), id).toEqual(new Set([frequency]));
+      expect(reads.slice(v.activeTicks + 1), id).toEqual([0, 0, 0]);
+    }
+  });
+
+  it('makes a calibrated sensor hear only the frequency at its back (R54)', () => {
+    for (const { id, facts } of targets) {
+      // A redstone block at the back is an input of 15: an explosion (15) is heard, a block
+      // switching on (10) is not; the same block at a side is ignored, so both are heard.
+      for (const [where, name, heard] of [
+        ['back', 'explode', true],
+        ['back', 'block_activate', false],
+        ['side', 'explode', true],
+        ['side', 'block_activate', true],
+      ] as const) {
+        const a = area(facts);
+        const sensor = at(5, 1, 5);
+        a.put(sensor, 'calibrated_sculk_sensor', { facing: 'north', ...SENSOR });
+        a.put(where === 'back' ? at(5, 1, 6) : at(6, 1, 5), 'redstone_block');
+        a.run(2);
+        send(a, facts, name, { x: 2.5, y: 1.5, z: 5.5 });
+        a.run(4);
+        expect(a.phase(sensor), `${id} ${where} ${name}`).toBe(heard ? 'active' : 'inactive');
+      }
+    }
+  });
+
+  it('lets an amethyst block beside a sensor that turns on send resonance to another (R55)', () => {
+    for (const { id, facts } of targets) {
+      for (const amethyst of [true, false]) {
+        const a = area(facts);
+        a.put(at(5, 1, 5), 'sculk_sensor', SENSOR);
+        if (amethyst) a.put(at(5, 1, 6), 'amethyst_block');
+        a.put(at(11, 1, 5), 'sculk_sensor', SENSOR);
+        a.run();
+        send(a, facts, 'flap', { x: 2.5, y: 1.5, z: 5.5 });
+        a.run(2);
+        expect(a.phase(at(5, 1, 5)), id).toBe('active');
+        a.run(6);
+        expect(a.phase(at(11, 1, 5)), `${id} amethyst ${amethyst}`).toBe(
+          amethyst ? 'active' : 'inactive',
+        );
+        if (amethyst) expect(lastFrequency(a.engine, at(11, 1, 5)), id).toBe(1);
+      }
+    }
+  });
+
+  it("hears a button, a plate's item, a fence gate and an empty dispenser (R47)", () => {
+    for (const { id, facts } of targets) {
+      const a = area(facts);
+      const sensor = at(5, 1, 5);
+      a.put(sensor, 'sculk_sensor', SENSOR);
+      a.put(at(5, 1, 8), 'dispenser', { facing: 'up', triggered: 'false' });
+      a.run();
+      a.put(at(4, 1, 8), 'redstone_block');
+      // It fires `timing.dropperDispenser` later, then the vibration travels three blocks.
+      a.run(facts.timing.dropperDispenser + 2);
+      expect(a.phase(sensor), `${id} not yet`).toBe('inactive');
+      a.run(1);
+      expect(a.phase(sensor), `${id} dispenser`).toBe('active');
+      expect(lastFrequency(a.engine, sensor), id).toBe(10);
+      const b = area(facts);
+      b.put(sensor, 'sculk_sensor', SENSOR);
+      b.put(at(5, 1, 8), 'oak_fence_gate', {
+        facing: 'north',
+        in_wall: 'false',
+        open: 'false',
+        powered: 'false',
+      });
+      b.run();
+      b.engine.use(at(5, 1, 8), PLAYER);
+      b.run(3);
+      expect(b.phase(sensor), `${id} gate`).toBe('active');
+      const c = area(facts);
+      c.put(sensor, 'sculk_sensor', SENSOR);
+      c.put(at(5, 1, 8), 'stone_button', { face: 'floor', facing: 'north', powered: 'false' });
+      c.run();
+      c.engine.use(at(5, 1, 8), PLAYER);
+      c.run(3);
+      expect(c.phase(sensor), `${id} button`).toBe('active');
+    }
+  });
+});
+
+describe("the movement events' sources (R48, R49)", () => {
+  const stone = block('stone');
+  it('sends a step every `stepCadence.walk` blocks, none sneaking or for a teleport, and a landing', () => {
+    for (const { id, facts } of targets) {
+      const cadence = facts.vibrations?.stepCadence;
+      expect(cadence, id).toBeDefined();
+      if (cadence === undefined) continue;
+      const walk = (sneaking: boolean) => {
+        const sent: string[] = [];
+        const steps = new StepSounds();
+        steps.setEvents((name) => sent.push(name), { walk: cadence.walk, swim: cadence.swim });
+        // Twelve blocks at walking pace (0.21585 a tick), as the probe walked Pat.
+        for (let t = 0; t <= 56; t++) {
+          steps.tick({
+            position: { x: 0.5 + 0.21585 * t, y: 1, z: 0.5 },
+            onGround: true,
+            under: stone,
+            sneaking,
+          });
+        }
+        return sent;
+      };
+      const walked = walk(false);
+      expect(walked.length, id).toBe(Math.floor((0.21585 * 56) / cadence.walk));
+      expect(new Set(walked), id).toEqual(new Set(['step']));
+      expect(walk(true), `${id} sneaking`).toEqual([]);
+      const sent: string[] = [];
+      const steps = new StepSounds();
+      steps.setEvents((name) => sent.push(name), { walk: cadence.walk, swim: cadence.swim });
+      steps.tick({ position: { x: 0.5, y: 1, z: 0.5 }, onGround: true, under: stone });
+      steps.tick({ position: { x: 6.5, y: 1, z: 0.5 }, onGround: true, under: stone });
+      expect(sent, `${id} teleport`).toEqual([]);
+      steps.tick({ position: { x: 6.5, y: 2, z: 0.5 }, onGround: false, under: null });
+      steps.tick({ position: { x: 6.5, y: 1, z: 0.5 }, onGround: true, under: stone });
+      expect(sent, `${id} landing`).toEqual(['hit_ground']);
+    }
+  });
+
+  it("sends a mob's step every `stepCadence.mob` blocks it walks on level ground", () => {
+    for (const { id, facts } of targets) {
+      const cadence = facts.vibrations?.stepCadence;
+      if (cadence === undefined) continue;
+      const mobSteps = new MobSteps(cadence.mob);
+      let count = 0;
+      const at = (t: number) => ({ x: 0.5 + 0.13 * t, y: 1, z: 0.5 });
+      for (let t = 1; t <= 100; t++) {
+        const mob: EntitySnapshot = {
+          id: 1,
+          type: 'minecraft:pig',
+          position: at(t),
+          previousPosition: at(t - 1),
+          yaw: 0,
+          pitch: 0,
+          walking: true,
+        };
+        mobSteps.tick([mob], () => {
+          count += 1;
+        });
+      }
+      expect(count, id).toBe(Math.floor((0.13 * 100) / cadence.mob));
+    }
   });
 });

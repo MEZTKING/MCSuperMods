@@ -25,6 +25,10 @@
  *   given; it is removed `removeAfterDeathTicks` (20) ticks later, and a hit meanwhile does
  *   nothing.
  * - **Shift and hit** removes a mob at once, as before (ADR 0085 D6).
+ * - **Game events** (ADR 0138 D21 as amended, the B1184 probe's R49; plan brief B1089): a hit
+ *   that lands sends `entity_damage` at the mob, and a death `entity_damage` and `entity_die` in
+ *   the same tick, through {@link MobHooks.gameEvent} (the host hands them to the sculk
+ *   sensors). The drops are listed, not dropped, so their landings are not sent (RL19).
  *
  * Without the facts (they load lazily), a hit removes the mob at once, as before B1167. Armour,
  * enchantments, critical hits, knock-back and a script cancelling `entity.hurt` are said once.
@@ -91,6 +95,8 @@ export interface MobHooks {
   effect?(effect: SimEffect): void;
   /** Fires the mob's `msm:on_hurt` (B1167): a hit landed and it lives. */
   mobHurt?(mob: SimEntity, amount: number): void;
+  /** A game event of the mob's (R49): hurt (`entity_damage`) or dead (`entity_die`). */
+  gameEvent?(name: 'entity_damage' | 'entity_die', mob: SimEntity): void;
 }
 
 /** What {@link MobLife} works on. */
@@ -224,6 +230,7 @@ export class MobLife {
         kind.origin,
       );
       this.sound(mob, 'hurt', files);
+      hooks.gameEvent?.('entity_damage', mob);
       hooks.mobHurt?.(mob, result.dealt);
       hooks.scriptEvent('entity.damaged', this.payload(mob, lost));
       return 'hurt';
@@ -235,6 +242,8 @@ export class MobLife {
       kind.origin,
     );
     this.sound(mob, 'death', files);
+    hooks.gameEvent?.('entity_damage', mob);
+    hooks.gameEvent?.('entity_die', mob);
     this.listDrops(mob, definition, by.item);
     hooks.scriptEvent('entity.damaged', this.payload(mob, lost));
     return 'died';

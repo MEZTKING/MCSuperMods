@@ -19,6 +19,15 @@
  * - **A killed mob's body** stays `things.mobBodyTicks` (a plate under it holds until its next
  *   recheck after the body is gone); the mob's drops are random in the game and are said (R37).
  *
+ * **Game events** (ADR 0138 D21 as amended, the B1184 probe's R50; plan brief B1089): each thing
+ * sends what the game sends, to the sensors (`vibrations.ts`): an item's first landing
+ * `hit_ground` and an arrow's `projectile_land` (on the block it lands on, for dampening; an
+ * item the host names, `item`, for the dampening items), a summoned arrow's `projectile_shoot`
+ * after its first move, TNT lit by redstone `prime_fuse` and its explosion `explode`, a bolt's
+ * `lightning_strike`, and a thing taken out `entity_die`. A resting item's repeated landings, which
+ * one target's game sends, are not sent (RL21); a minecart does not roll, so it sends no steps
+ * (RL15).
+ *
  * The motion numbers are the game's, as approximations in one place (the package's rule for
  * movement numbers); `things.test.ts` pins them to each target's measured `things` facts (an
  * item from 2 above lands on a plate after `itemFallFrom2Ticks`, an arrow after
@@ -36,6 +45,13 @@ import type {
   RedstoneThingSummon,
   RedstoneThingView,
 } from './types.js';
+import { sendGameEvent } from './vibrations.js';
+
+/**
+ * A summon with the item a dropped item is (`minecraft:white_wool`), when the host knows it: a
+ * dampening item's landing is not heard (R52).
+ */
+type SummonWithItem = RedstoneThingSummon & { readonly item?: string };
 
 /** An item's fall a tick: gravity first, then drag (the game's item motion; approximations). */
 export const ITEM_GRAVITY = 0.04;
@@ -84,6 +100,10 @@ interface Thing {
   until?: number;
   /** A lightning bolt that has struck. */
   struck?: boolean;
+  /** An arrow that has made its first move (its shot is sent then, R50). */
+  shot?: boolean;
+  /** The item a dropped item is, when the host named it. */
+  readonly item?: string;
 }
 
 function boxOf(thing: Thing): Box {
@@ -119,6 +139,8 @@ export function targetStrength(centre: number, fx: number, fz: number): number {
 export class RedstoneThings {
   private readonly list = new Map<string, Thing>();
   private made = 0;
+  /** The engine the things last ran in, for the events of a thing taken out. */
+  private host: PartContext | undefined;
 
   /** The things facts, or `undefined` (the target runs no things). */
   private factsOf(ctx: PartContext): RedstoneThingFacts | undefined {
@@ -126,7 +148,8 @@ export class RedstoneThings {
   }
 
   /** A thing comes into the area; returns its id, or `undefined` when none is run. */
-  summon(ctx: PartContext, summon: RedstoneThingSummon): string | undefined {
+  summon(ctx: PartContext, summon: SummonWithItem): string | undefined {
+    this.host = ctx;
     const facts = this.factsOf(ctx);
     if (facts === undefined) {
       ctx.say(
@@ -154,6 +177,7 @@ export class RedstoneThings {
       z: summon.pos.z,
       vy: motion.y,
       still: summon.kind === 'minecart',
+      ...(summon.item === undefined ? {} : { item: summon.item }),
     };
     if (summon.kind === 'tnt') {
       // The fuse counts down in the entities phase from this tick on: a fuse of `f` explodes
@@ -175,6 +199,7 @@ export class RedstoneThings {
   /** TNT at `pos` is lit by redstone: the block goes and the fuse starts (R37). */
   prime(ctx: PartContext, pos: BlockPos, state: BlockState): void {
     ctx.set(pos, null);
+    sendGameEvent(ctx, 'prime_fuse', { x: pos.x + 0.5, y: pos.y + 0.5, z: pos.z + 0.5 });
     if (this.factsOf(ctx) === undefined) {
       ctx.line(`${capital(ctx.nameOf(state))} is lit.`);
       ctx.say('tnt.explode', 'lit TNT and its explosion happen only in Minecraft');
@@ -206,9 +231,13 @@ export class RedstoneThings {
     });
   }
 
-  /** Takes a thing out; returns whether there was one. */
+  /** Takes a thing out; returns whether there was one. A thing taken out dies (`entity_die`). */
   remove(id: string): boolean {
-    return this.list.delete(id);
+    const thing = this.list.get(id);
+    if (thing === undefined) return false;
+    this.list.delete(id);
+    this.died(thing);
+    return true;
   }
 
   /** Takes every thing of a kind out; returns how many. */
@@ -217,6 +246,7 @@ export class RedstoneThings {
     for (const [id, thing] of this.list) {
       if (thing.kind !== kind) continue;
       this.list.delete(id);
+      this.died(thing);
       count += 1;
     }
     return count;
@@ -259,6 +289,7 @@ export class RedstoneThings {
   /** The entities phase: every thing takes its tick, in the order they came. */
   tick(ctx: PartContext): void {
     if (this.list.size === 0) return;
+    this.host = ctx;
     for (const thing of [...this.list.values()]) {
       if (!this.list.has(thing.id)) continue;
       switch (thing.kind) {
@@ -287,6 +318,27 @@ export class RedstoneThings {
   /** Forgets every thing (the engine is reset). */
   clear(): void {
     this.list.clear();
+  }
+
+  /** Who sends a thing's events (R50). */
+  private sourceOf(thing: Thing) {
+    return {
+      kind: 'thing' as const,
+      ...(thing.kind === 'body' ? {} : { thing: thing.kind }),
+      ...(thing.item === undefined ? {} : { item: thing.item }),
+      id: thing.id,
+    };
+  }
+
+  /** A thing taken out sends `entity_die` where it was (R47's plate item). */
+  private died(thing: Thing): void {
+    if (this.host === undefined || thing.kind === 'body' || thing.kind === 'lightning_bolt') return;
+    sendGameEvent(
+      this.host,
+      'entity_die',
+      { x: thing.x, y: thing.y, z: thing.z },
+      this.sourceOf(thing),
+    );
   }
 
   // ---------------------------------------------------------------------------------------------
@@ -319,10 +371,23 @@ export class RedstoneThings {
       }
     }
     thing.y = to;
+    if (thing.kind === 'arrow' && thing.shot !== true) {
+      // A summoned arrow's shot, from where its first move takes it (R50).
+      thing.shot = true;
+      sendGameEvent(ctx, 'projectile_shoot', { x: thing.x, y: thing.y, z: thing.z });
+    }
     if (landedOn !== undefined) {
       thing.still = true;
       thing.vy = 0;
-      const state = ctx.get(landedOn);
+      const state = ctx.inBounds(landedOn) ? ctx.get(landedOn) : null;
+      // Its first landing, on the block it lands on (R50; the repeats one target sends are not, RL21).
+      sendGameEvent(
+        ctx,
+        thing.kind === 'arrow' ? 'projectile_land' : 'hit_ground',
+        { x: thing.x, y: thing.y, z: thing.z },
+        this.sourceOf(thing),
+        state,
+      );
       if (thing.kind === 'arrow' && state !== null && ctx.facts.familyOf(state.name) === 'target') {
         this.hitTarget(ctx, landedOn, state, thing);
       }
@@ -378,6 +443,12 @@ export class RedstoneThings {
     thing.until = ctx.stamp + 1;
     const cell = cellOf(thing.x, thing.y - 1e-6, thing.z);
     const state = ctx.inBounds(cell) ? ctx.get(cell) : null;
+    sendGameEvent(
+      ctx,
+      'lightning_strike',
+      { x: thing.x, y: thing.y, z: thing.z },
+      this.sourceOf(thing),
+    );
     ctx.say(
       'things.lightning',
       'lightning setting fire and hurting things happens only in Minecraft',
@@ -396,6 +467,7 @@ export class RedstoneThings {
   /** Lit TNT explodes; what it breaks is said (random in the game, R37). */
   private explode(ctx: PartContext, thing: Thing): void {
     this.list.delete(thing.id);
+    sendGameEvent(ctx, 'explode', { x: thing.x, y: thing.y, z: thing.z }, this.sourceOf(thing));
     ctx.line('The TNT explodes.');
     ctx.say(
       'tnt.crater',
