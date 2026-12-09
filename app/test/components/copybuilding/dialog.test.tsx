@@ -111,9 +111,7 @@ describe('Copy a building', () => {
       />,
     );
     expect(screen.getByTestId('copy-building-source-world')).toHaveProperty('disabled', false);
-    expect(screen.getByTestId('copy-building-source-photos').textContent).toContain(
-      'Coming in this version',
-    );
+    expect(screen.getByTestId('copy-building-source-photos')).toHaveProperty('disabled', false);
     expect(screen.getByTestId('copy-building-source-photos').textContent).toContain(
       'Read my photos',
     );

@@ -1159,7 +1159,13 @@ export function App({
     if (aiController === null) return undefined;
     const detach = aiController.attach();
     void aiController.refresh();
-    return detach;
+    // Copy a building's Read my photos (B1127) starts its run through this controller.
+    const link = import('./copybuilding/photos/helper-link');
+    void link.then((l) => l.linkPhotoHelper(aiController));
+    return () => {
+      detach();
+      void link.then((l) => l.linkPhotoHelper(null));
+    };
   }, [aiController]);
   const aiKeySet = useAiPanelStore((state) => state.keyStatus?.set === true);
   const aiModel = useAiPanelStore((state) => state.settings?.model);

@@ -245,6 +245,8 @@ const MAIN_LIBRARY_SIDE_EFFECTS = [
 const RENDERER_SIDE_EFFECTS = [
   ...DEEPSLATE_SIDE_EFFECTS,
   { test: /[\\/]packages[\\/]plugins[\\/]worldgen[\\/]src[\\/]design[\\/]/, sideEffects: false },
+  // B1127: the photo run's request stays in its lazy chunk, out of `@msm/ai`'s first-paint one.
+  { test: /[\\/]packages[\\/]ai[\\/]src[\\/]building-plan-request\.ts$/, sideEffects: false },
 ];
 
 export default defineConfig({
