@@ -835,3 +835,102 @@ describe('Play service', () => {
     off();
   });
 });
+
+describe('Play service: run_function and the player (ADR 0145 D11)', () => {
+  const spot = {
+    targetId: 't',
+    function: 'ruby:build/castle/turned_90',
+    dimension: 'minecraft:the_nether',
+    position: [10.5, 64, -3] as [number, number, number],
+  };
+  const runSchema = ipcContract[InvokeChannels.playRunFunction];
+
+  /** The runtime's `status.json` with the newer fields. */
+  async function writeRuntimeStatus(fields: Record<string, unknown>): Promise<void> {
+    await mkdir(join(gameDir(), 'msm-dev'), { recursive: true });
+    await writeFile(
+      devFile('status.json'),
+      `${JSON.stringify({ format: 1, handled: null, runtime: '1.8.0', state: 'world', time: clock, world: WORLD, ...fields })}\n`,
+    );
+  }
+
+  it('writes a run_function request for the open world and answers its seq', async () => {
+    await playIntoWorld();
+    expect(runSchema.request.parse(spot)).toEqual(spot);
+    const answer = await service.runFunction(spot);
+    expect(runSchema.response.parse(answer)).toEqual({ seq: 2 });
+    expect(parseDevRequest(await readFile(devFile('request.json'), 'utf8'))).toEqual({
+      format: 1,
+      seq: 2,
+      action: 'run_function',
+      assets: false,
+      changes: 0,
+      function: 'ruby:build/castle/turned_90',
+      dimension: 'minecraft:the_nether',
+      position: [10.5, 64, -3],
+    });
+    // A second one while the first is unanswered (an older runtime never answers) goes on.
+    expect(await service.runFunction(spot)).toEqual({ seq: 3 });
+  });
+
+  it('passes the game’s answer and the player’s place on in the status', async () => {
+    await playIntoWorld();
+    await writeRuntimeStatus({
+      handled: { seq: 2, ok: true, result: 'started' },
+      player: { dimension: 'minecraft:overworld', x: 1.5, y: 70, z: -12.25 },
+    });
+    const status = await service.status('t');
+    expect(status.handled).toEqual({ seq: 2, ok: true, result: 'started' });
+    expect(status.player).toEqual({ dimension: 'minecraft:overworld', x: 1.5, y: 70, z: -12.25 });
+    expect(playStatusSchema.parse(status)).toEqual(status);
+
+    const refused = 'This world has no dimension minecraft:moon.';
+    await writeRuntimeStatus({ handled: { seq: 3, ok: false, message: refused } });
+    const after = await service.status('t');
+    expect(after.handled).toEqual({ seq: 3, ok: false, message: refused });
+    expect(after).not.toHaveProperty('player');
+
+    // Outside a world, or once the game has stopped, no place is passed on.
+    await writeRuntimeStatus({
+      state: 'title',
+      world: null,
+      player: { dimension: 'minecraft:overworld', x: 0, y: 0, z: 0 },
+    });
+    expect(await service.status('t')).not.toHaveProperty('player');
+    await writeRuntimeStatus({ player: { dimension: 'minecraft:overworld', x: 0, y: 0, z: 0 } });
+    clock += 600_000;
+    expect(await service.status('t')).not.toHaveProperty('player');
+  });
+
+  it('refuses when Play is not running or not in a world, and writes nothing', async () => {
+    const noWorld = 'Play’s game is not in a world: press Play, then try again.';
+    await expect(service.runFunction(spot)).rejects.toThrow(noWorld);
+    await service.play(input());
+    clock += 20_000;
+    await writeStatus('title', null, { seq: 1, ok: true });
+    await expect(service.runFunction(spot)).rejects.toThrow(noWorld);
+    await writeStatus('world', WORLD, { seq: 1, ok: true });
+    clock += 600_000;
+    await expect(service.runFunction(spot)).rejects.toThrow(noWorld);
+    expect(writes.filter((path) => path.endsWith('request.json'))).toEqual([]);
+  });
+
+  it('refuses a function outside build/, and never writes over a Reload still to handle', async () => {
+    await playIntoWorld();
+    await expect(service.runFunction({ ...spot, function: 'ruby:castle' })).rejects.toThrow(
+      /not a build function/,
+    );
+    await expect(service.runFunction({ ...spot, function: 'other:build/castle' })).rejects.toThrow(
+      /not a build function/,
+    );
+    const outputs = replace(baseOutputs(), 'data/ruby/recipe/ruby.json', { type: 'shapeless' });
+    const reload = await service.reload({ targetId: 't', modId: 'ruby', outputs });
+    expect(reload).toMatchObject({ ok: true, action: 'reload', seq: 2 });
+    await expect(service.runFunction(spot)).rejects.toThrow(
+      'The game is still handling the last request: try again in a moment.',
+    );
+    expect(parseDevRequest(await readFile(devFile('request.json'), 'utf8'))?.action).toBe('reload');
+    await writeStatus('world', WORLD, { seq: 2, ok: true });
+    expect(await service.runFunction(spot)).toEqual({ seq: 3 });
+  });
+});

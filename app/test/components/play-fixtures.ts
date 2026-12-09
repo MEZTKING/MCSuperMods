@@ -300,6 +300,7 @@ export interface FakeBridge extends PlayBridge {
     reload: Mock<PlayPlatform['reload']>;
     restart: Mock<PlayPlatform['restart']>;
     newWorld: Mock<PlayPlatform['newWorld']>;
+    runFunction: Mock<PlayPlatform['runFunction']>;
     onStatus: PlayPlatform['onStatus'];
   };
   /** Pushes a status as main would. */
@@ -325,6 +326,7 @@ export function fakeBridge(initial: PlayStatus = statusFor('not-running')): Fake
       reload: vi.fn(async () => reloadOk()),
       restart: vi.fn(async () => ({ ...PLAY_OK, restarted: true })),
       newWorld: vi.fn(async () => newWorld),
+      runFunction: vi.fn(async () => ({ seq: 1 })),
       onStatus(listener: (status: PlayStatus) => void) {
         listeners.add(listener);
         return () => listeners.delete(listener);

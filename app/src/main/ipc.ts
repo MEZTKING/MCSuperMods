@@ -381,6 +381,7 @@ export function createIpcHandlers(
         ...(req.names === undefined ? {} : { names: req.names }),
       }),
     [InvokeChannels.playRestart]: (req) => platform.play.restart(playInput(req)),
+    [InvokeChannels.playRunFunction]: (req) => platform.play.runFunction(req),
     [InvokeChannels.playNewWorld]: (req) =>
       platform.play.newTestWorld(req.targetId, req.namespace, req.kind ?? 'test'),
     [InvokeChannels.instancesPlan]: (req) => platform.instances.plan(planRequest(req)),

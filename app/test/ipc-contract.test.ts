@@ -1251,7 +1251,14 @@ const samples: Record<
   },
   [InvokeChannels.playStatus]: {
     request: [{ targetId: 'mc-26.3' }, { targetId: '' }],
-    response: [playStatus, { ...playStatus, state: 'flying' }],
+    response: [
+      {
+        ...playStatus,
+        handled: { seq: 4, ok: true, result: 'started' },
+        player: { dimension: 'minecraft:the_nether', x: 1.5, y: 70, z: -3.25 },
+      },
+      { ...playStatus, state: 'flying' },
+    ],
   },
   [InvokeChannels.playPlay]: {
     request: [playInput, { ...playInput, outputs: [{ path: '../x', contents: 1 }] }],
@@ -1275,6 +1282,23 @@ const samples: Record<
       { ok: false, code: 'game-not-closing', message: 'Close Minecraft, then press Play again.' },
       { ok: false, code: 'oops', message: 'x' },
     ],
+  },
+  [InvokeChannels.playRunFunction]: {
+    request: [
+      {
+        targetId: 'mc-26.3',
+        function: 'ruby:build/castle/turned_90',
+        dimension: 'minecraft:overworld',
+        position: [10.5, 64, -3],
+      },
+      {
+        targetId: 'mc-26.3',
+        function: 'ruby:build/castle',
+        dimension: 'minecraft:overworld',
+        position: [10, 64],
+      },
+    ],
+    response: [{ seq: 4 }, { seq: 0 }],
   },
   [InvokeChannels.playNewWorld]: {
     request: [

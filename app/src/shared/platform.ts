@@ -1138,8 +1138,16 @@ export interface PlayStatus {
    * random), or `null` outside a world or from an older runtime.
    */
   seed: string | null;
-  /** The outcome of the last request the game handled, or `null`. */
-  handled: { seq: number; ok: boolean; message?: string } | null;
+  /**
+   * The outcome of the last request the game handled, or `null`. `result` is `started` when a
+   * `run_function` request's function has returned (ADR 0145 D11; B1122).
+   */
+  handled: { seq: number; ok: boolean; message?: string; result?: 'started' } | null;
+  /**
+   * Where the player stands while the game is in a world (**Where I am standing now**, ADR 0145
+   * D4, D11): absent outside a world and from a runtime of 1.5.28 or older.
+   */
+  player?: PlayPlayer;
   /** Whether Reload can run now (the game is in the test world or the game world). */
   canReload: boolean;
   /** The last Reload's restart reasons, until the next Play. */
@@ -1150,6 +1158,26 @@ export interface PlayStatus {
   busy: 'play' | 'reload' | 'restart' | null;
   /** The one progress line while busy ("Installing the mod…"), else `null`. */
   progress: string | null;
+}
+
+/** The player's place in Play's game, as the runtime reports it in `status.json`. */
+export interface PlayPlayer {
+  /** The dimension's id, for example `minecraft:the_nether`. */
+  dimension: string;
+  x: number;
+  y: number;
+  z: number;
+}
+
+/** A building's function and where Play's game runs it (ADR 0145 D11). */
+export interface PlayRunFunctionInput {
+  targetId: string;
+  /** `<namespace>:build/...` of the project's namespaces (a turned building is its own function). */
+  function: string;
+  /** The dimension's id, for example `minecraft:overworld`. */
+  dimension: string;
+  /** x, y, z in blocks. */
+  position: [number, number, number];
 }
 
 /** One-click Play and Reload (ADR 0084), served by main. */
@@ -1171,6 +1199,14 @@ export interface PlayPlatform {
    * `msm-game-<namespace>`: "Start over") to `...-old-<n>`; the next Play creates a fresh world.
    */
   newWorld(targetId: string, namespace: string, kind?: PlayWorldKind): Promise<TestWorldResult>;
+  /**
+   * Asks the running game to run a building's function at a spot (ADR 0145 D11): writes a
+   * `run_function` request and answers its `seq`; the game's answer comes in
+   * {@link PlayStatus.handled}. Rejects with a plain sentence when Play's game is not in a world,
+   * Play or Reload is running, the game has a request still to handle, or the function is not
+   * one of the project's `build/` functions.
+   */
+  runFunction(input: PlayRunFunctionInput): Promise<{ seq: number }>;
   /** Subscribes to status changes (every second while a window is focused, and after each operation). */
   onStatus(listener: (status: PlayStatus) => void): () => void;
 }

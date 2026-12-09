@@ -358,6 +358,13 @@ const bridge: MsmBridge = {
         ...(input.names === undefined ? {} : { names: { ...input.names } }),
       }),
     restart: (input) => ipcRenderer.invoke(InvokeChannels.playRestart, playRequest(input)),
+    runFunction: (input) =>
+      ipcRenderer.invoke(InvokeChannels.playRunFunction, {
+        targetId: input.targetId,
+        function: input.function,
+        dimension: input.dimension,
+        position: [input.position[0], input.position[1], input.position[2]],
+      }),
     newWorld: (targetId, namespace, kind) =>
       ipcRenderer.invoke(InvokeChannels.playNewWorld, {
         targetId,

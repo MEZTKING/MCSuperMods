@@ -17,6 +17,7 @@ import type {
   CopyBuildingWorld,
   CopyBuildingWorldDetail,
 } from '../../../src/shared/copy-building';
+import type { MsmBridge, PlayStatus } from '../../../src/shared/platform';
 
 afterEach(cleanup);
 beforeEach(() => window.localStorage.clear());
@@ -210,6 +211,74 @@ describe('From one of my worlds', () => {
     await user.type(wide, '600');
     expect(screen.getByText(/A copy can be at most 512 by 384 by 512 blocks/)).toBeTruthy();
     expect(screen.queryByTestId('copy-building-read-box')).toBeNull();
+  });
+
+  it('offers Where I am standing now only while Play has the chosen world open', async () => {
+    const user = userEvent.setup();
+    const PLAY: CopyBuildingWorld = {
+      ...HOME,
+      id: 'msm-play/msm-test-ruby',
+      name: 'msm-test-ruby',
+      folder: 'msm-test-ruby',
+      gameFolder: { id: 'msm-play', name: 'MCSuperMods Test (26.3)' },
+    };
+    const { platform, client } = stand();
+    platform.listWorldBox.mockImplementation(async (request: { world?: string }) =>
+      request.world === PLAY.id
+        ? { worlds: [HOME, PLAY], detail: detail(PLAY) }
+        : request.world === HOME.id
+          ? { worlds: [HOME, PLAY], detail: detail(HOME) }
+          : { worlds: [HOME, PLAY] },
+    );
+    const listeners = new Set<(status: PlayStatus) => void>();
+    const status = (over: Partial<Record<keyof PlayStatus, unknown>>): PlayStatus =>
+      ({
+        targetId: 'mc-26.3',
+        instanceName: 'MCSuperMods Test (26.3)',
+        world: 'msm-test-ruby',
+        player: { dimension: 'minecraft:the_end', x: 10.7, y: 64.2, z: -3.5 },
+        ...over,
+      }) as PlayStatus;
+    const play = {
+      status: vi.fn(async () => status({})),
+      onStatus: (listener: (status: PlayStatus) => void) => {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
+    };
+    const saved = window.msm;
+    window.msm = { play } as unknown as MsmBridge;
+    try {
+      render(<FromWorld client={client} onCopy={() => {}} />);
+      const select = await screen.findByTestId('copy-building-world-select');
+      await waitFor(() => expect(select.textContent).toContain('msm-test-ruby'));
+      fireEvent.change(select, { target: { value: HOME.id } });
+      await screen.findByTestId('copy-building-where-i-stood');
+      expect(play.status).toHaveBeenCalledWith('mc-26.3');
+      // Another world than Play's: no button.
+      expect(screen.queryByTestId('copy-building-standing')).toBeNull();
+
+      fireEvent.change(select, { target: { value: PLAY.id } });
+      await user.click(await screen.findByTestId('copy-building-standing'));
+      expect(screen.getByTestId('copy-building-dimension')).toHaveProperty(
+        'value',
+        'minecraft:the_end',
+      );
+      expect(
+        [0, 1, 2].map(
+          (axis) => (screen.getByTestId(`copy-building-spot-${axis}`) as HTMLInputElement).value,
+        ),
+      ).toEqual(['10', '64', '-4']);
+
+      // The game left the world: the button goes.
+      for (const listener of listeners) listener(status({ world: null, player: undefined }));
+      await waitFor(() => expect(screen.queryByTestId('copy-building-standing')).toBeNull());
+      // Another project's target is not this one's.
+      for (const listener of listeners) listener(status({ targetId: 'mc-26.4' }));
+      expect(screen.queryByTestId('copy-building-standing')).toBeNull();
+    } finally {
+      window.msm = saved;
+    }
   });
 
   it('chooses a server’s world folder, remembered for this project', async () => {

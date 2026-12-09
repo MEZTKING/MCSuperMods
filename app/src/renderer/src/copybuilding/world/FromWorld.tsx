@@ -4,18 +4,20 @@
  * folders beside it), a dimension, and a box by two corners or around a spot, dragged on the
  * top-down map. The size and D9's limits are said before the read; main's copy process reads the
  * box from the save by its path, and the review step takes it from there. What was chosen is
- * remembered for the project.
+ * remembered for the project. While Play's game has the chosen world open, **Where I am standing
+ * now** takes the player's place from Play's status (B1122, B1129b).
  *
  * @packageDocumentation
  */
 
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, type ReactNode, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   CopyBuildingReadWorldBoxAnswer,
   CopyBuildingVec3,
   CopyBuildingWorld,
   CopyBuildingWorldDetail,
 } from '../../../../shared/copy-building';
+import type { MsmBridge, PlayStatus } from '../../../../shared/platform';
 import { Button } from '../../components/ui/Button';
 import { useUiStore } from '../../store/ui-store';
 import { answered, sentencesOf } from '../client';
@@ -43,7 +45,11 @@ import {
   type WorldMemory,
   worldsFor,
 } from './box-model';
-import HeightsMapView from './HeightsMap';
+
+/** The map is its own chunk, loaded with the first map read (it keeps this chunk under 15 KB). */
+const HeightsMapView = lazy(() => import('./HeightsMap'));
+
+const drawing = <p className="m-0 text-muted text-sm">Drawing the map around the box…</p>;
 
 const load = (key: string): WorldMemory => {
   try {
@@ -130,6 +136,16 @@ export default function FromWorld(props: SourceStepProps) {
   const [map, setMap] = useState<{ of: string; map: HeightsMap } | null>(null);
   const work = useWork();
   const asked = useRef(0);
+  const [play, setPlay] = useState<PlayStatus | null>(null);
+  useEffect(() => {
+    const bridge = (window.msm as Partial<MsmBridge> | undefined)?.play;
+    if (bridge === undefined) return;
+    const take = (status: PlayStatus) => {
+      if (status.targetId === client.targetId) setPlay(status);
+    };
+    bridge.status(client.targetId).then(take, () => {});
+    return bridge.onStatus(take);
+  }, [client.targetId]);
 
   const change = (next: Partial<WorldMemory>) => setMemory((old) => ({ ...old, ...next }));
   useEffect(() => {
@@ -147,6 +163,14 @@ export default function FromWorld(props: SourceStepProps) {
       ? boxAround(memory.around)
       : boxFromCorners(memory.corners.from, memory.corners.to);
   const limits = limitLines(box);
+  // Play's world as `place-model`'s `isPlayWorld` tells it (not imported: its chunk is B1129's).
+  const standing =
+    world !== null &&
+    play?.player !== undefined &&
+    play.world === world.folder &&
+    (world.gameFolder?.id === 'msm-play' || world.gameFolder?.name === play.instanceName)
+      ? play.player
+      : null;
 
   const open = async (id: string, given?: CopyBuildingWorldDetail) => {
     setNotes([]);
@@ -424,6 +448,26 @@ export default function FromWorld(props: SourceStepProps) {
                   >
                     Where I stood when the game last saved
                   </Button>
+                  {standing !== null && (
+                    <Button
+                      data-testid="copy-building-standing"
+                      onClick={() =>
+                        change({
+                          around: {
+                            ...memory.around,
+                            spot: [standing.x, standing.y, standing.z].map(
+                              Math.floor,
+                            ) as CopyBuildingVec3,
+                          },
+                          ...(detail.dimensions.includes(standing.dimension)
+                            ? { dimension: standing.dimension }
+                            : {}),
+                        })
+                      }
+                    >
+                      Where I am standing now
+                    </Button>
+                  )}
                 </Row>
                 <Row label="Size">
                   <Three
@@ -456,18 +500,20 @@ export default function FromWorld(props: SourceStepProps) {
             )}
           </fieldset>
           {shown === null ? (
-            <p className="m-0 text-muted text-sm">Drawing the map around the box…</p>
+            drawing
           ) : (
-            <HeightsMapView
-              map={shown}
-              box={box}
-              label={`Map of ${detail.name} around the box, ${dimensionName(memory.dimension)}`}
-              onMove={move}
-              onPoint={(x, z) => {
-                const c = centreOf(box);
-                move(x - c.x, z - c.z);
-              }}
-            />
+            <Suspense fallback={drawing}>
+              <HeightsMapView
+                map={shown}
+                box={box}
+                label={`Map of ${detail.name} around the box, ${dimensionName(memory.dimension)}`}
+                onMove={move}
+                onPoint={(x, z) => {
+                  const c = centreOf(box);
+                  move(x - c.x, z - c.z);
+                }}
+              />
+            </Suspense>
           )}
           <Line testId="copy-building-world-size">
             {sizeLine(box)} {limits.note}

@@ -1538,6 +1538,27 @@ const reloadResult = z.union([
   playFailure,
 ]);
 /** `PlayStatus` as a schema. */
+/** A dimension or function id as the runtime reads one (`namespace:path`). */
+const playResourceId = z.string().regex(/^[a-z0-9_.-]{1,64}:[a-z0-9_./-]{1,448}$/);
+/** The player's place in Play's game (ADR 0145 D4, D11). */
+const playPlayer = z
+  .object({
+    dimension: playResourceId,
+    x: z.number().finite(),
+    y: z.number().finite(),
+    z: z.number().finite(),
+  })
+  .strict();
+/** `play:runFunction`: a building's function at a spot (ADR 0145 D11; main checks the rest). */
+const playRunFunctionInput = z
+  .object({
+    targetId,
+    function: playResourceId,
+    dimension: playResourceId,
+    position: z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]),
+  })
+  .strict();
+
 export const playStatusSchema = z
   .object({
     targetId,
@@ -1564,9 +1585,11 @@ export const playStatusSchema = z
         seq: z.number().int().positive(),
         ok: z.boolean(),
         message: z.string().optional(),
+        result: z.literal('started').optional(),
       })
       .strict()
       .nullable(),
+    player: playPlayer.optional(),
     canReload: z.boolean(),
     restartNeeded: z.array(playRestartReason),
     label: z.string().max(128),
@@ -2630,6 +2653,10 @@ export const ipcContract = {
   [InvokeChannels.playPlay]: { request: playInput, response: playResult },
   [InvokeChannels.playReload]: { request: reloadInput, response: reloadResult },
   [InvokeChannels.playRestart]: { request: playInput, response: playResult },
+  [InvokeChannels.playRunFunction]: {
+    request: playRunFunctionInput,
+    response: z.object({ seq: z.number().int().positive() }).strict(),
+  },
   [InvokeChannels.playNewWorld]: {
     request: z
       .object({ targetId, namespace: playNamespace, kind: z.enum(['test', 'game']).optional() })

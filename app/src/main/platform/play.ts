@@ -20,6 +20,11 @@
  * `status.json`. Its setup function has no lines (no test area, chests or game rules). Reload
  * works in it as in the test world; Start over renames it as New test world does.
  *
+ * Put it in my world (ADR 0145 D11, B1122): `runFunction` writes a `run_function` request for
+ * the game's open world (a project's `build/` function at a spot); the game answers in
+ * `status.json`, whose `handled.result` and `player` (Where I am standing now) the status
+ * passes on.
+ *
  * File formats, change sorting and the setup function live in `@msm/interop` `fabric/`; this
  * module adds the managed instance, path containment, scripts, the clock and the spawn.
  *
@@ -70,6 +75,7 @@ import {
   managedInstanceName,
   nextPlayRequest,
   nextRequest,
+  nextRunFunctionRequest,
   ONBOARD_ACCESSIBILITY_KEY,
   oldWorldFolder,
   overlayAfterReload,
@@ -106,6 +112,7 @@ import type {
   PlayOutputFile,
   PlayRestartReason,
   PlayResult,
+  PlayRunFunctionInput,
   PlayStatus,
   PlayWorldKind,
   ReloadInput,
@@ -166,6 +173,12 @@ export interface PlayService {
    * `<world>-old-<n>`; the next Play creates a fresh one.
    */
   newTestWorld(targetId: string, namespace: string, kind?: PlayWorldKind): Promise<TestWorldResult>;
+  /**
+   * Writes a `run_function` request for the game's open world and answers its `seq` (ADR 0145
+   * D11). Throws a plain sentence when the game is not in a world, Play or Reload runs, another
+   * request waits for the game, or the function is not one of the project's `build/` functions.
+   */
+  runFunction(input: PlayRunFunctionInput): Promise<{ seq: number }>;
   /** Subscribes to status changes (polls and operations); returns an unsubscribe function. */
   onStatus(listener: (status: PlayStatus) => void): () => void;
   /**
@@ -514,7 +527,10 @@ export function createPlayService(deps: PlayDeps): PlayService {
       testWorld,
       world: running ? (status?.world ?? null) : null,
       seed: running && status?.state === 'world' ? (status.seed ?? null) : null,
-      handled: status?.handled ?? null,
+      handled: playHandled(status?.handled ?? null),
+      ...(running && status?.state === 'world' && status.player !== undefined
+        ? { player: { ...status.player } }
+        : {}),
       canReload: state === 'test-world' || state === 'game-world',
       label,
     };
@@ -958,6 +974,39 @@ export function createPlayService(deps: PlayDeps): PlayService {
     }
   };
 
+  const runFunction = async (input: PlayRunFunctionInput): Promise<{ seq: number }> => {
+    const { targetId } = input;
+    watchedTarget = targetId;
+    if (busy !== null)
+      throw new Error('Play or Reload is running: try again when it has finished.');
+    const managed = await findManaged(targetId);
+    if (managed.kind !== 'ready') throw new Error(NO_PLAY_WORLD);
+    const { location } = managed;
+    const gameDir = normalize(location.gameDir);
+    const session = await readSession(gameDir);
+    const { info, status, request } = session;
+    if (info === null || !isGameRunning(status, now()) || status?.state !== 'world') {
+      throw new Error(NO_PLAY_WORLD);
+    }
+    // A Reload, reopen or quit the game has not handled yet would be lost under a new request.
+    // An unanswered `run_function` is passed over: an older runtime never answers one.
+    if (request !== null && request.action !== 'run_function' && !isHandled(status, request.seq)) {
+      throw new Error('The game is still handling the last request: try again in a moment.');
+    }
+    const next = nextRunFunctionRequest(
+      sequence(session),
+      {
+        function: input.function,
+        dimension: input.dimension,
+        position: [input.position[0], input.position[1], input.position[2]],
+      },
+      info.namespaces,
+    );
+    await writeInGame(location, new Set(), session.paths.request, text(next));
+    void push(targetId);
+    return { seq: next.seq };
+  };
+
   const poll = (): void => {
     if (watchedTarget !== null) void push(watchedTarget);
   };
@@ -970,6 +1019,7 @@ export function createPlayService(deps: PlayDeps): PlayService {
     play: (input) => guarded(input.targetId, () => runPlay(input, 'play')),
     restart: (input) => guarded(input.targetId, () => runPlay(input, 'restart')),
     reload: (input) => guarded(input.targetId, () => runReload(input)),
+    runFunction,
     async newTestWorld(targetId, namespace, kind = 'test') {
       watchedTarget = targetId;
       try {
@@ -1022,6 +1072,20 @@ export function createPlayService(deps: PlayDeps): PlayService {
         pollHandle = null;
       }
     },
+  };
+}
+
+/** Why `runFunction` cannot ask the game. */
+const NO_PLAY_WORLD = 'Play’s game is not in a world: press Play, then try again.';
+
+/** The status's `handled`, with only what the window reads. */
+function playHandled(handled: DevStatus['handled']): PlayStatus['handled'] {
+  if (handled === null) return null;
+  return {
+    seq: handled.seq,
+    ok: handled.ok,
+    ...(handled.message === undefined ? {} : { message: handled.message }),
+    ...(handled.result === undefined ? {} : { result: handled.result }),
   };
 }
 
