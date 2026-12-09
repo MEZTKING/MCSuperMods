@@ -1301,6 +1301,8 @@ const aiStartRequest = z
     limits: aiRunLimitsSchema.strict().optional(),
     // Skills from plugins (B854), outside the pinned prompt; main counts them again.
     pluginTools: z.array(aiPluginToolSchema.strict()).max(PLUGIN_TOOLS_MAX).optional(),
+    // Copy a building's photo run (B1124): the run offers `propose_building_plan`.
+    photoRun: z.literal(true).optional(),
   })
   .strict();
 /** `AppSettings.ai` as sent by the renderer. */

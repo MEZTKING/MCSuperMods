@@ -364,6 +364,18 @@ const aiService = createAiService({
     const { createAnthropicModelClient } = await import('@msm/ai/sdk');
     return createAnthropicModelClient({ apiKey });
   },
+  // Copy a building (B1124): the plan tool of a photo run, its schema and checker from
+  // `@msm/buildings`, loaded at the first photo run.
+  async buildingPlanTool() {
+    const plan = await import('@msm/buildings/plan');
+    return {
+      inputSchema: plan.buildingPlanProposalJsonSchema('lean') as unknown as Record<
+        string,
+        unknown
+      >,
+      check: plan.checkBuildingPlanProposal,
+    };
+  },
   ...(e2eAiScript === null ? {} : { scriptedClient: new ScriptedModelClient(e2eAiScript) }),
 });
 
