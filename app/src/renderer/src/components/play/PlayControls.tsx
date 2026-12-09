@@ -6,7 +6,8 @@
  * Play's tip; the open world's seed in Play my game is a line of the menu (`play-seed`). The
  * menu has "Play my game", "Play without mods" (ADR 0133 D6, B766: `PlainPlay.tsx`), "Play with
  * friends" (D7, B769: `server-words.ts`, the panel a lazy chunk) and "Start
- * over" (ADR 0116 D1), "New test world", "Restart" and "Open the test instance's folder". It takes no props: it reads the session and the bridge through
+ * over" (ADR 0116 D1), "New test world", "Restart", "Open the test instance's folder" and
+ * "Convert a world…" (ADR 0146 D1, `convertworld/open.ts`). It takes no props: it reads the session and the bridge through
  * the Play store ({@link connectPlay}) and renders nothing until the store is connected and a
  * mod is open. The Restart needed dialog and the Prism setup panel open from here. The
  * container carries the state as `data-state` (`checking` before the first status).
@@ -17,6 +18,7 @@
 import { ChevronDown, Play, RotateCw } from 'lucide-react';
 import { DropdownMenu } from 'radix-ui';
 import { useCallback, useSyncExternalStore } from 'react';
+import { openConvertWorld } from '../../convertworld/open';
 import type { SessionSnapshot } from '../../session/project-session';
 import {
   gameRunning,
@@ -261,6 +263,13 @@ export function PlayControls() {
               testId="play-menu-open-folder"
               reason={(status?.gameDir ?? null) === null ? PLAY_CONTROL_LABELS.openFolderOff : null}
               onSelect={() => void store.openInstanceFolder()}
+            />
+            {/* ADR 0146 D1: a world of the game for Bedrock or another version (B1146). */}
+            <MenuItem
+              label="Convert a world…"
+              testId="play-menu-convert-world"
+              reason={null}
+              onSelect={openConvertWorld}
             />
           </DropdownMenu.Content>
         </DropdownMenu.Portal>

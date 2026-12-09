@@ -300,6 +300,8 @@ export const MENU_COMMANDS = [
   'importBlockbench',
   // ADR 0145 D1: File > "Copy a building…".
   'copyBuilding',
+  // ADR 0146 D1: File > "Convert a world…".
+  'convertWorld',
   'exportResourcePack',
   'exportDataPack',
   'exportCombined',

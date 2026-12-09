@@ -180,6 +180,8 @@ export function installMenu(recent: readonly RecentProject[] = currentRecent): v
         { label: 'Bring in a Blockbench model…', click: () => send('importBlockbench') },
         // ADR 0048: a screenshot, image or skin as a picture.
         { label: 'Turn a photo into a picture…', click: () => send('pictureToTexture') },
+        // ADR 0146 D1: a world for Bedrock or another Java version.
+        { label: 'Convert a world…', click: () => send('convertWorld') },
         { type: 'separator' },
         {
           label: 'Export',

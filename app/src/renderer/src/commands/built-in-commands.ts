@@ -32,6 +32,8 @@ export const BUILT_IN_COMMAND_IDS = [
   'importBlockbench',
   // Copy a building (ADR 0145 D1; B1125).
   'copyBuilding',
+  // Convert a world (ADR 0146 D1; B1146).
+  'convertWorld',
   'exportResourcePack',
   'exportDataPack',
   'exportCombined',
@@ -203,6 +205,20 @@ export const BUILT_IN_COMMANDS: Readonly<
     sentence: 'A schematic, a world, a 3D model or photos as a building.',
     // The plugin's search doors carry the other words (litematica, worldedit, voxel, B1121).
     words: ['litematic'],
+  },
+  convertWorld: {
+    title: 'Convert a world…',
+    sentence: 'Java to Bedrock, Bedrock to Java, or to another Java version.',
+    // "convert a world", "java to bedrock" and "bedrock to java" are in the title and sentence.
+    words: [
+      'world converter',
+      'mcworld',
+      'mcstructure',
+      'chunker',
+      'downgrade world',
+      'upgrade world',
+      'old world',
+    ],
   },
   exportResourcePack: {
     title: 'Export resource pack (.zip)…',

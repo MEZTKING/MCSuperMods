@@ -190,6 +190,7 @@ import { WelcomeDialog } from './components/WelcomeDialog';
 import { WhatsNewDialog } from './components/WhatsNewDialog';
 import { WishlistDialog } from './components/WishlistDialog';
 import { WorldPickerDialog } from './components/WorldPickerDialog';
+import { onOpenConvertWorld } from './convertworld/open';
 import type { ChangeOptions } from './forms';
 import type { HubTabId } from './gamehub/hub-model';
 import { hubProjectKey, useHubStore } from './gamehub/hub-store';
@@ -368,6 +369,8 @@ const ExportPaperDialog = lazy(() => import('./components/ExportPaperDialog'));
 /** Copy a building (ADR 0145 D1; B1125), a lazy chunk with the building view in one of its own. */
 const copyBuilding = () => import('./copybuilding/Host');
 const CopyBuildingHost = lazy(copyBuilding);
+/** Convert a world (ADR 0146 D1; B1146), a lazy chunk; needs no mod. */
+const ConvertWorldDialog = lazy(() => import('./convertworld/ConvertWorldDialog'));
 
 /** The search's actions (`run-action.ts`), loaded with the panel (ADR 0124 D9; B664). */
 let searchActions: typeof import('./search/run-action') | null = null;
@@ -619,6 +622,7 @@ type DialogState =
   | { type: 'rename-thing'; id: ResourceLocation; name: string }
   | { type: 'import'; namespace?: string }
   | { type: 'copy-building'; start?: import('./copybuilding/CopyBuildingDialog').CopyBuildingStart }
+  | { type: 'convert-world' }
   | {
       type: 'import-files';
       mode: ImportMode;
@@ -3322,6 +3326,7 @@ export function App({
     importStructure: needsNamespace(() => setDialog({ type: 'import-files', mode: 'structure' })),
     importBlockbench: needsNamespace(() => setDialog({ type: 'import-files', mode: 'blockbench' })),
     copyBuilding: needsNamespace(() => setDialog({ type: 'copy-building' })),
+    convertWorld: () => setDialog({ type: 'convert-world' }),
     exportResourcePack: exportResourceZip,
     exportDataPack: exportDataZip,
     exportCombined,
@@ -3438,6 +3443,7 @@ export function App({
     importBlockbench:
       canAddElement && importersFor('blockbench').length > 0 ? handlers.importBlockbench : null,
     copyBuilding: canAddElement && bridge.copyBuilding ? handlers.copyBuilding : null,
+    convertWorld: bridge.convertWorld ? handlers.convertWorld : null,
     exportResourcePack: exportReason === null ? exportResourceZip : null,
     exportDataPack: dataExportReason === null ? exportDataZip : null,
     exportCombined: combinedReason === null ? exportCombined : null,
@@ -4191,6 +4197,8 @@ export function App({
   };
 
   useEffect(() => bridge.onMenu((command) => dispatch(command, 'menu')));
+  // The Play menu's Convert a world… (B1146).
+  useEffect(() => onOpenConvertWorld(() => handlers.convertWorld()));
 
   useEffect(() => bridge.onMenuOpenRecent((root) => openRecent(root)), [bridge, openRecent]);
   // Picture files dropped anywhere on the window open Picture to texture with them (ADR 0054).
@@ -5854,6 +5862,16 @@ export function App({
                     session={session}
                     platform={bridge.copyBuilding}
                     start={dialog.start}
+                    onClose={() => setDialog(null)}
+                  />
+                </Suspense>
+              )}
+              {dialog?.type === 'convert-world' && bridge.convertWorld && (
+                <Suspense fallback={null}>
+                  <ConvertWorldDialog
+                    platform={bridge.convertWorld}
+                    copyBuilding={bridge.copyBuilding}
+                    session={session}
                     onClose={() => setDialog(null)}
                   />
                 </Suspense>
