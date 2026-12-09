@@ -1,6 +1,7 @@
 {
   "@msm/app": ["*"],
   "@msm/ai": ["@msm/plugin-api"],
+  "@msm/buildings": ["@msm/plugin-api", "@msm/plugin-structures"],
   "@msm/core": ["@msm/plugin-api", "@msm/schemas"],
   "@msm/exporters": [
     "@msm/plugin-api",

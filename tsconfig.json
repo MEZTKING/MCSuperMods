@@ -7,6 +7,7 @@
     { "path": "fixtures/sample-app-plugin" },
     { "path": "fixtures/sample-plugin" },
     { "path": "packages/ai" },
+    { "path": "packages/buildings" },
     { "path": "packages/core" },
     { "path": "packages/exporters" },
     { "path": "packages/interop" },

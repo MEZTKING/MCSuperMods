@@ -1,0 +1,37 @@
+{
+  "name": "@msm/buildings",
+  "version": "0.0.0",
+  "description": "Copy a building's pure half: the model of a copied building, its pieces, replacements and block colours (ADR 0145). Run in main's worker; the window imports types only.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./mesh": {
+      "types": "./src/mesh/index.ts",
+      "default": "./src/mesh/index.ts"
+    },
+    "./models": {
+      "types": "./src/models/index.ts",
+      "default": "./src/models/index.ts"
+    },
+    "./plan": {
+      "types": "./src/plan/index.ts",
+      "default": "./src/plan/index.ts"
+    }
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@msm/plugin-api": "workspace:*",
+    "@msm/plugin-structures": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "vitest": "catalog:"
+  }
+}
