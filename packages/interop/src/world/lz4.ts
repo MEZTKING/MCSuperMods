@@ -19,8 +19,11 @@
  * @packageDocumentation
  */
 
-/** The eight bytes every frame starts with: `LZ4Block`. */
-export const LZ4_BLOCK_MAGIC: Uint8Array = new Uint8Array([
+/**
+ * The eight bytes every frame starts with: `LZ4Block`. Marked pure so a bundle that does not read
+ * LZ4 (the renderer's first paint) leaves it out.
+ */
+export const LZ4_BLOCK_MAGIC: Uint8Array = /* @__PURE__ */ new Uint8Array([
   0x4c, 0x5a, 0x34, 0x42, 0x6c, 0x6f, 0x63, 0x6b,
 ]);
 

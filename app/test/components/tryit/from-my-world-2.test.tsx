@@ -148,7 +148,8 @@ describe('From my world 2 (B1170)', () => {
     expect(extras.mobs?.map((mob) => mob.type)).toEqual(['minecraft:zombie', 'zoo:cow']);
     expect(extras.counted).toEqual({ 'minecraft:armor_stand': 1 });
     // An old area without the new fields brings nothing.
-    const bare = worldGroundExtras(area({ blockEntities: undefined, entities: undefined }));
+    const { blockEntities: _blockEntities, entities: _entities, ...old } = area();
+    const bare = worldGroundExtras(old);
     expect([bare.blockEntities, bare.frames, bare.mobs]).toEqual([[], [], []]);
   });
 
