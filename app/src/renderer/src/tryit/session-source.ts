@@ -47,6 +47,7 @@ import {
   GROUND_AIR,
   type GroundBlocks,
   type GroundEdit,
+  type GroundExtras,
   type GroundKind,
   type GroundLoadResult,
   generatedGround,
@@ -54,6 +55,7 @@ import {
   LocalWorldSource,
   liftedFeet,
   type PlayerAction,
+  type PreviewFactsShape,
   piecesOnLand,
   type RuleBookInfo,
   ruleBooksFrom,
@@ -324,6 +326,32 @@ export interface TryItAreaOptions {
   readonly takesFunctionRuns?: boolean;
 }
 
+/** A target with plugin API 1.47.0's `loadPreviewFacts` (B1158), read structurally until it merges. */
+type PreviewFactsTarget = Target & { loadPreviewFacts?: () => Promise<PreviewFactsShape> };
+
+const previewFactsByTarget = new WeakMap<Target, Promise<PreviewFactsShape | undefined>>();
+
+/**
+ * Minecraft's measured state facts of a target (B1160, ADR 0147 D16): loaded once per target, on
+ * first use (the tables are a lazy chunk of the targets); `undefined` without them or when they
+ * cannot be loaded, so Try it keeps its own answers.
+ */
+export function previewFactsOf(target: Target): Promise<PreviewFactsShape | undefined> {
+  let facts = previewFactsByTarget.get(target);
+  if (facts === undefined) {
+    const load = (target as PreviewFactsTarget).loadPreviewFacts;
+    facts =
+      typeof load === 'function'
+        ? load.call(target).then(
+            (loaded) => loaded,
+            () => undefined,
+          )
+        : Promise.resolve(undefined);
+    previewFactsByTarget.set(target, facts);
+  }
+  return facts;
+}
+
 /** The vanilla data folders Try it's functions read (B613). */
 export const TRY_IT_VANILLA_FOLDERS: readonly string[] = Object.freeze([
   'predicate',
@@ -405,6 +433,8 @@ export class TryItArea {
   private vanillaVersion: string | null = null;
   /** Whether this area takes Run in Try it's requests (Try it's own area). */
   private readonly takesRuns: boolean;
+  /** The terrain link and hooks My world generation last used, for portal travel (B1160). */
+  private generatedVia: { link: GroundTerrainLink; hooks: GeneratedHooks } | null = null;
 
   constructor(options: TryItAreaOptions) {
     this.takesRuns = options.takesFunctionRuns === true;
@@ -466,7 +496,18 @@ export class TryItArea {
     this.vanillaReader =
       given === null ? null : given === undefined ? defaultVanillaData : () => given;
     void this.loadVanillaData(options.target);
+    void this.loadStateFacts(options.target);
     this.takeFunctionRuns();
+  }
+
+  /**
+   * Hands the target's measured state facts to the source once they are loaded (B1160); a newer
+   * target wins over an older one still loading.
+   */
+  loadStateFacts(target: Target = this.targetNow): Promise<void> {
+    return previewFactsOf(target).then((facts) => {
+      if (!this.disposed && this.targetNow === target) this.source.setStateFacts(facts);
+    });
   }
 
   /**
@@ -647,9 +688,11 @@ export class TryItArea {
     target: Target = this.targetNow,
     vanillaBlockstates?: ReadonlyMap<string, string>,
   ): void {
+    const newTarget = target !== this.targetNow;
     this.filesNow = files;
     this.targetNow = target;
     this.source.setFiles(files, target, vanillaBlockstates);
+    if (newTarget) void this.loadStateFacts(target);
     this.redstone.setFacts(target.redstone);
     void this.loadVanillaData(target);
     this.particles.setFiles(files);
@@ -682,18 +725,21 @@ export class TryItArea {
   /**
    * Replaces the area with a ground (B405): the simulation's `loadGround`, then the particles,
    * mobs, chips and captions go. `lines` are written to "What happened" after the ground's own.
+   * `extras` (a save's block entities, frames and mobs, B1160's seam for B1170) go in with it;
+   * portal travel (B1169) loads its destinations here too.
    */
   loadGround(
     kind: GroundKind,
     ground: GroundBlocks | undefined,
     description: string,
     lines: readonly string[] = [],
+    extras?: GroundExtras,
   ): GroundLoadResult {
     if (kind !== 'generated') this.stopGenerated();
     this.loadingGround = true;
     let result: GroundLoadResult;
     try {
-      result = this.source.loadGround(kind, ground);
+      result = this.source.loadGround(kind, ground, extras);
     } finally {
       this.loadingGround = false;
     }
@@ -753,6 +799,7 @@ export class TryItArea {
     hooks: GeneratedHooks = {},
   ): Promise<void> {
     this.stopGenerated();
+    this.generatedVia = { link, hooks };
     const controller = new GeneratedGround(link, spec, {
       ...hooks,
       fill: (land, window, description) => this.fillGenerated(land, window, description),
@@ -768,6 +815,33 @@ export class TryItArea {
     });
     this.generatedNow = controller;
     return controller.start();
+  }
+
+  /**
+   * Makes a window of another world's land the ground (B1160's seam for portal travel, B1169):
+   * centred on `centre` in world blocks, through the terrain link and hooks My world generation
+   * last used in this area. Rejects when this area never made generated land.
+   */
+  requestGeneratedWindow(
+    source: TerrainSource,
+    centre: { readonly x: number; readonly z: number },
+    about: { readonly label?: string; readonly elementId?: string; readonly seed?: string } = {},
+  ): Promise<void> {
+    const via = this.generatedVia;
+    if (via === null) {
+      return Promise.reject(new Error('This test area has made no generated land to travel to.'));
+    }
+    return this.useGenerated(
+      via.link,
+      {
+        source,
+        seed: about.seed ?? this.generatedNow?.seed ?? '0',
+        centre: { x: Math.floor(centre.x), z: Math.floor(centre.z) },
+        label: about.label ?? 'Another world',
+        elementId: about.elementId ?? '',
+      },
+      via.hooks,
+    );
   }
 
   private stopGenerated(): void {
@@ -937,6 +1011,9 @@ export class TryItArea {
         this.addEntry(event.line, own ? last.kind : undefined, own ? last.ruleStep : undefined);
         break;
       }
+      case 'blockSound':
+        // Heard from B1164 (B1160's seam); nothing for the view to redraw.
+        return;
       case 'blockChanged':
         if (!this.loadingGround) {
           this.changedSinceGround = true;

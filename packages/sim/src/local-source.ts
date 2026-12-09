@@ -91,6 +91,12 @@ import { type BlockCatalogue, buildCatalogue, type CatalogueTarget } from './blo
 import { useBlock, useVanillaPart } from './blocks/interact.js';
 import { breakBlock, placeBlock } from './blocks/placement.js';
 import { type ScreenSpec, screensFromFiles } from './blocks/screens.js';
+import {
+  fromPreviewFacts,
+  NO_STATE_FACTS,
+  type PreviewFactsShape,
+  type VanillaStateFacts,
+} from './blocks/state-facts.js';
 import { Types2Area } from './blocks/types2/area.js';
 import { EXPLODE_TOOL, EXPLOSION_RADIUS } from './blocks/types2/tools.js';
 import { Types3Area } from './blocks/types3/area.js';
@@ -150,6 +156,7 @@ import {
 import { pourVanillaSource } from './fluids/index.js';
 import { type GamesProject, NO_GAMES } from './games/data.js';
 import { GamesArea } from './games/games-area.js';
+import { applyGroundExtras, type GroundExtras } from './grounds/extras.js';
 import {
   emptyGround,
   GROUND_AIR,
@@ -157,6 +164,8 @@ import {
   type GroundKind,
   groundState,
 } from './grounds/ground.js';
+import { HeldItems } from './items/held.js';
+import { FullLight, type LightEngine } from './light/engine.js';
 import { applyItemModifier, rollLoot } from './loot/api.js';
 import type { BlockLookup } from './player/collide.js';
 import { REACH } from './player/constants.js';
@@ -179,6 +188,7 @@ import type {
   RedstoneProjectBlocks,
   RedstoneThingSummon,
 } from './redstone/types.js';
+import { ScreenInventories } from './screens/index.js';
 import type { ScriptApiDescription } from './script/api.js';
 import {
   ScriptBridge as Bridge,
@@ -193,14 +203,17 @@ import {
 import type { EncodedValue } from './script/protocol.js';
 import type { ScriptRunner } from './script/runner.js';
 import type { CompiledScript, ScriptProblem } from './script/sources.js';
+import { StepSounds } from './sounds/steps.js';
 import type { DataLookup } from './tags/api.js';
 import { filesLookup, layeredLookup } from './tags/lookup.js';
 import { createTagResolver } from './tags/resolve.js';
+import type { TreeGrower } from './tick/growth.js';
 import { POWER_TOOL, powerBlock } from './tick/power.js';
 import { BlockTimers } from './tick/timers.js';
 import { applyTool } from './tick/tools.js';
 import { TraderArea } from './traders/area.js';
 import type { TradersTarget } from './traders/catalogue.js';
+import { PortalTravel, type TravelRequest } from './travel/index.js';
 import type {
   BlockPos,
   BlockShapes,
@@ -528,6 +541,20 @@ export class LocalWorldSource implements WorldSource {
   private landLoaded: BlockPos[] | null = null;
   /** The structure templates' files by id, for the item frames among their entities (R35). */
   private templateFiles: ReadonlyMap<string, unknown> = new Map();
+  /** Minecraft's measured state facts (B1160); none until the app hands them in. */
+  private stateFactsNow: VanillaStateFacts = NO_STATE_FACTS;
+  /** The area's light (B1160's seam; B1162's engine). */
+  readonly light: LightEngine = new FullLight();
+  /** The player's footsteps (B1160's seam; B1164's). */
+  readonly steps = new StepSounds();
+  /** Held and worn items' events (B1160's seam; B1166's). */
+  readonly held = new HeldItems();
+  /** Portal travel (B1160's seam; B1169's). */
+  readonly travel = new PortalTravel();
+  /** The working screens of containers and machines (B1160's seam; B1165's). */
+  readonly screenItems: ScreenInventories;
+  private readonly travelListeners = new Set<(travel: TravelRequest) => void>();
+  private treeGrower: TreeGrower | undefined;
 
   /** The log every part of the simulation writes to; lines go out as `log` events. */
   readonly log: SimLog = {
@@ -562,13 +589,16 @@ export class LocalWorldSource implements WorldSource {
       z: this.world.sizeZ / 2 + 0.5,
     };
     this.player = new PlayerController(lookup, this.shapes, start);
-    this.entities = new EntityWorld(
-      this.world,
-      this.shapes,
-      this.entityCatalogue,
-      this.log,
-      options.seed === undefined ? {} : { seed: options.seed },
-    );
+    this.entities = new EntityWorld(this.world, this.shapes, this.entityCatalogue, this.log, {
+      ...(options.seed === undefined ? {} : { seed: options.seed }),
+      hooks: {
+        now: () => this.ticks,
+        scriptEvent: (name, payload) => this.scriptEvent(name, payload),
+        rollLoot: (id, situation) => this.rollTable(id, situation),
+        stateFacts: () => this.stateFactsNow,
+      },
+    });
+    this.screenItems = new ScreenInventories({ log: this.log, now: () => this.ticks });
     this.timers = new BlockTimers(this.world, this.blockCatalogue);
     this.vehicles = new VehicleWorld(
       {
@@ -612,6 +642,7 @@ export class LocalWorldSource implements WorldSource {
           );
         }
       }
+      this.light.changed(change.pos);
       this.emit({ type: 'blockChanged', pos: change.pos, state: change.state });
     });
     this.traceNow = new SimTrace(this.log, () => this.ticks);
@@ -1204,6 +1235,7 @@ export class LocalWorldSource implements WorldSource {
     });
     // Project fluids' liquid blocks (B483).
     addFluidBlocks(catalogue, readFluids(this.files, this.target));
+    catalogue.setStateFacts(this.stateFactsNow);
     return catalogue;
   }
 
@@ -1219,7 +1251,15 @@ export class LocalWorldSource implements WorldSource {
    * dropped, missing ones set to their defaults); blocks neither the project nor Minecraft has
    * (another mod's) are left out with a line. "Clear the area" later brings this ground back.
    */
-  loadGround(kind: GroundKind, ground: GroundWithFrames = emptyGround()): GroundLoadResult {
+  loadGround(
+    kind: GroundKind,
+    ground: GroundWithFrames = emptyGround(),
+    extras?: GroundExtras,
+  ): GroundLoadResult {
+    // A save's frames go to the engine as a ground's own do (B1160's seam, B1170).
+    if (extras !== undefined && extras.frames.length > 0) {
+      ground = { ...ground, frames: [...(ground.frames ?? []), ...extras.frames] };
+    }
     this.groundKind = kind;
     // A games ground (B558) takes the plan `games.prepare` gave it: its corner in the world.
     this.games.groundLoaded(kind);
@@ -1232,6 +1272,24 @@ export class LocalWorldSource implements WorldSource {
     this.groundIds = ids;
     const result = this.fillGround();
     this.traceNow.clear();
+    if (extras !== undefined) {
+      applyGroundExtras(
+        {
+          log: this.log,
+          setBlockEntity: (pos, data) => this.world.setBlockEntity(pos, data),
+          spawnMob: (mob) =>
+            this.entities.spawn(mob.type, {
+              pos: {
+                x: Math.floor(mob.position.x),
+                y: Math.floor(mob.position.y) - 1,
+                z: Math.floor(mob.position.z),
+              },
+              face: 'up',
+            }).spawned,
+        },
+        extras,
+      );
+    }
     if (kind !== 'grid') {
       if (result.props > 0) {
         this.log.onlyInMinecraft(
@@ -1280,6 +1338,7 @@ export class LocalWorldSource implements WorldSource {
     this.mobs2.clear();
     this.functions.clear();
     this.games.clear();
+    this.resetSeams();
     this.emit({ type: 'entities', entities: [] });
     const ground = this.groundBlocks;
     const { size } = ground;
@@ -1581,6 +1640,7 @@ export class LocalWorldSource implements WorldSource {
     const screen = this.screenNow;
     if (screen === null) return;
     this.screenNow = null;
+    this.screenItems.closed();
     const state = this.world.get(screen.pos);
     if (state === null || state.name !== screen.block) return;
     if (state.properties.open === 'true') {
@@ -1589,7 +1649,70 @@ export class LocalWorldSource implements WorldSource {
         properties: { ...state.properties, open: 'false' },
       });
     }
+    this.blockSound(this.world.get(screen.pos), 'close', screen.pos);
     this.triggers.blockClosed(screen.pos);
+  }
+
+  /** Minecraft's measured state facts the area uses (B1160); none until {@link setStateFacts}. */
+  get stateFacts(): VanillaStateFacts {
+    return this.stateFactsNow;
+  }
+
+  /**
+   * Takes Minecraft's measured state facts (plugin API 1.47.0's `PreviewFacts`, loaded by the
+   * app with `Target.loadPreviewFacts`), or forgets them with `undefined`. The catalogue keeps
+   * them; what uses them comes with the briefs after B1160.
+   */
+  setStateFacts(facts: PreviewFactsShape | VanillaStateFacts | undefined): void {
+    this.stateFactsNow =
+      facts === undefined
+        ? NO_STATE_FACTS
+        : 'blockStates' in facts
+          ? fromPreviewFacts(facts)
+          : facts;
+    this.blockCatalogue.setStateFacts(this.stateFactsNow);
+  }
+
+  /** Sends a Script API event to the scripts, when the area runs any (B1160's route). */
+  scriptEvent(name: string, payload: Readonly<Record<string, EncodedValue>>): void {
+    this.scripts?.fire(name, payload);
+  }
+
+  /**
+   * Listens for portal travel (B1160's seam, B1169): the view makes the destination's land.
+   * Returns a function that stops it.
+   */
+  onTravel(listener: (travel: TravelRequest) => void): () => void {
+    this.travelListeners.add(listener);
+    return () => {
+      this.travelListeners.delete(listener);
+    };
+  }
+
+  /**
+   * Who grows a sapling at its last stage into a tree (B1160's seam, B1172: the terrain worker);
+   * without one the Grow tool says it, as before.
+   */
+  setTreeGrower(grower: TreeGrower | undefined): void {
+    this.treeGrower = grower;
+  }
+
+  /** Empties the seams' state with the area (a new ground, Clear the area). */
+  private resetSeams(): void {
+    this.light.reset();
+    this.steps.reset();
+    this.held.clear();
+    this.travel.clear();
+    this.screenItems.clear();
+  }
+
+  /** Tells the view of a block's sound (B1160's seam; heard from B1164). */
+  private blockSound(
+    state: BlockState | null,
+    action: 'place' | 'break' | 'open' | 'close',
+    pos: BlockPos,
+  ): void {
+    if (state !== null) this.emit({ type: 'blockSound', state, action, pos });
   }
 
   subscribe(listener: WorldListener): () => void {
@@ -1650,7 +1773,11 @@ export class LocalWorldSource implements WorldSource {
         this.use(action);
         return;
       case 'hit':
+        if (action.item !== undefined) this.heldNow = action.item;
         this.hit(action.entity);
+        return;
+      case 'screen':
+        this.screenItems.act(action.click);
         return;
       case 'interact':
         this.heldNow = action.item;
@@ -1702,6 +1829,7 @@ export class LocalWorldSource implements WorldSource {
             ? (at) =>
                 this.withRedstone((engine) => engine.summon?.({ kind: 'lightning_bolt', pos: at }))
             : undefined,
+          this.treeGrower,
         );
         this.triggers.powerChanged(action.pos, before, this.world.get(action.pos));
         return;
@@ -1759,7 +1887,11 @@ export class LocalWorldSource implements WorldSource {
     if (this.input.toggleFly) this.input = { ...this.input, toggleFly: false };
     // Shoulder pets get off before the mobs step (B540).
     this.mobs2.tick();
-    const snapshots = this.entities.step();
+    const snapshots = this.entities.step({
+      now: this.ticks,
+      player: this.player.position,
+      held: this.heldNow,
+    });
     this.emit({ type: 'entities', entities: snapshots });
     this.timers.tick([this.player.box, ...this.entities.boxes(), ...this.vehicles.boxes()]);
     // Plates and strings feel the boxes that moved; then pistons finish and hoppers move items.
@@ -1777,6 +1909,35 @@ export class LocalWorldSource implements WorldSource {
     this.traders.tick();
     this.scripts?.tick();
     this.fluids.settle();
+    // B1160's seams, each a stub until its brief: held and worn items, screens, footsteps,
+    // portal travel, and the light applied at the end of the tick (A3).
+    this.held.tick({ now: this.ticks, main: this.heldNow });
+    this.screenItems.tick();
+    const feet = this.player.position;
+    const under = this.world.get({
+      x: Math.floor(feet.x),
+      y: Math.floor(feet.y - 0.2),
+      z: Math.floor(feet.z),
+    });
+    for (const effect of this.steps.tick({
+      position: feet,
+      onGround: this.player.onGround,
+      under,
+    })) {
+      this.emit({ type: 'effect', effect });
+    }
+    const inside = this.world.get({
+      x: Math.floor(feet.x),
+      y: Math.floor(feet.y),
+      z: Math.floor(feet.z),
+    });
+    const travel = this.travel.tick({
+      now: this.ticks,
+      position: feet,
+      inPortal: inside?.name,
+    });
+    if (travel !== undefined) for (const listener of [...this.travelListeners]) listener(travel);
+    this.light.endOfTick();
   }
 
   /** A time-lapse step of weathering: one in-game day of random ticks at once (B463). */
@@ -2017,6 +2178,7 @@ export class LocalWorldSource implements WorldSource {
     this.engineThings.clear();
     this.mobBoxes.clear();
     this.traceNow.clear();
+    this.resetSeams();
     this.emit({ type: 'entities', entities: [] });
     this.log.info('You cleared the area.');
   }
@@ -2099,6 +2261,10 @@ export class LocalWorldSource implements WorldSource {
           yaw: this.player.yaw,
         });
         if (result.handled && result.message !== undefined) this.log.info(result.message);
+        const used = this.world.get(action.pos);
+        if (result.handled && used?.properties.open !== undefined) {
+          this.blockSound(used, used.properties.open === 'true' ? 'open' : 'close', action.pos);
+        }
         this.timers.afterUse(action.pos, result);
         if (result.handled) this.parity3.usedByHand(action.pos, target);
         taken = result.handled;
@@ -2193,9 +2359,11 @@ export class LocalWorldSource implements WorldSource {
         ? { ...spec, rows: this.parity3.screenRows(state, spec.rows) }
         : spec;
     this.screenNow = { pos, block: state.name, displayName, spec: shown, origin };
+    this.screenItems.opened({ pos, block: state.name });
     if (state.properties.open === 'false') {
       this.world.set(pos, { name: state.name, properties: { ...state.properties, open: 'true' } });
     }
+    this.blockSound(this.world.get(pos), 'open', pos);
     this.triggers.screenOpened({ id: state.name, displayName, origin });
     return true;
   }
@@ -2313,7 +2481,12 @@ export class LocalWorldSource implements WorldSource {
     const name = mob.kind.displayName;
     // A trader that remembers the player counts the hit and stays (B540).
     if (this.traders.hit(id, this.player.sneaking) === 'counted') return;
-    if (!this.entities.hit(id)) return;
+    // Its life decides (B1160's seam, B1167): today every hit removes the mob and it dies.
+    const outcome = this.entities.hitBy(id, {
+      item: this.heldNow,
+      sneaking: this.player.sneaking,
+    });
+    if (outcome !== 'died') return;
     // B727: the kill criteria move (`totalKillCount`, `minecraft.killed:<type>`).
     countKill(this.functions.state, PREVIEW_PLAYER_NAME, type);
     this.storyCriteria.killed(PLAYER, type);
@@ -2399,6 +2572,7 @@ export class LocalWorldSource implements WorldSource {
       this.log.info(`${this.nameOf(block)} was not placed: you or a mob stand where it would go.`);
       return null;
     }
+    this.blockSound(this.world.get(result.pos), 'place', result.pos);
     this.triggers.blockPlaced(result.pos);
     this.parity2.placed(result.pos);
     this.parity3.placed(result.pos);
@@ -2415,11 +2589,13 @@ export class LocalWorldSource implements WorldSource {
     // Adventure mode set by a games join (B558).
     if (!this.games.mayBreak()) return;
     if (this.screenNow !== null && samePos(this.screenNow.pos, pos)) this.closeScreen();
-    if (this.world.get(pos) !== null) {
+    const was = this.world.get(pos);
+    if (was !== null) {
       this.triggers.blockBreaking(pos);
       this.parity3.breaking(pos);
     }
     this.causedBy('block_destroy', () => breakBlock(this.world, this.blockCatalogue, pos));
+    if (was !== null && this.world.get(pos) === null) this.blockSound(was, 'break', pos);
   }
 
   /** A `run_script` firing as the `ActionEvent` scripts get (ADR 0032 D4). */

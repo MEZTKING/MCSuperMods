@@ -146,6 +146,12 @@ export interface TryItState {
   /** B904: whether **Signal strength** draws the numbers over dust (on by default, F7). */
   signalStrength: boolean;
   setSignalStrength(on: boolean): void;
+  /** B1160's seam (ADR 0147 D7, B1163): whether light and night are drawn; on by default. */
+  light: boolean;
+  setLight(on: boolean): void;
+  /** B1160's seam (ADR 0147 D8, B1164): whether Minecraft's sounds play; on by default. */
+  sounds: boolean;
+  setSounds(on: boolean): void;
   /**
    * A ground the view should open its picker on once the area is ready (B587: a Studio's
    * **Walk in it** asks for My world generation on one of the project's worlds), or `null`.
@@ -193,6 +199,14 @@ export const useTryItStore = create<TryItState>((set, get) => ({
   signalStrength: true,
   setSignalStrength(signalStrength) {
     set({ signalStrength });
+  },
+  light: true,
+  setLight(light) {
+    set({ light });
+  },
+  sounds: true,
+  setSounds(sounds) {
+    set({ sounds });
   },
   groundRequest: null,
   openView() {

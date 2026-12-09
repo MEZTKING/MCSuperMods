@@ -26,6 +26,7 @@ import {
   supportsCentre,
   type VanillaPartShape,
 } from './shapes.js';
+import { NO_STATE_FACTS, type VanillaStateFacts } from './state-facts.js';
 import { types2Entries } from './types2/catalogue.js';
 import { isType2, type SimBlockType2, type Types2Facts } from './types2/facts.js';
 import { types3Entries } from './types3/catalogue.js';
@@ -689,6 +690,42 @@ export class BlockCatalogue implements BlockShapes {
   /** Whether the block's middle reaches its top (a plate can rest on it, as on a fence post). */
   supportsCentre(state: BlockState): boolean {
     return supportsCentre(this.collision(state));
+  }
+
+  private stateFactsNow: VanillaStateFacts = NO_STATE_FACTS;
+  private readonly emission = new Map<string, number>();
+
+  /** Minecraft's measured state facts (B1160); {@link NO_STATE_FACTS} until the app has them. */
+  get stateFacts(): VanillaStateFacts {
+    return this.stateFactsNow;
+  }
+
+  /** Takes the measured facts (`LocalWorldSource.setStateFacts`); shapes do not use them yet. */
+  setStateFacts(facts: VanillaStateFacts): void {
+    this.stateFactsNow = facts;
+  }
+
+  /**
+   * The light a state gives (B1160, ADR 0147 D7): a project block's `msm:light_emitter` level,
+   * else the measured emission of a vanilla state, else 0. Nothing draws it until B1162.
+   */
+  lightOf(state: BlockState): number {
+    const own = this.emission.get(state.name) ?? this.readEmission(state.name);
+    return own >= 0 ? own : (this.stateFactsNow.lightEmission(state) ?? 0);
+  }
+
+  /** A project block's `msm:light_emitter` level, or -1 without one (kept per block). */
+  private readEmission(id: string): number {
+    const colon = id.indexOf(':');
+    const definition = readJsonFile(
+      this.files,
+      `msm/${id.slice(0, colon)}/block/${id.slice(colon + 1)}.json`,
+    );
+    const components = isRecord(definition) ? definition.components : undefined;
+    const emitter = isRecord(components) ? components['msm:light_emitter'] : undefined;
+    const level = isRecord(emitter) && typeof emitter.level === 'number' ? emitter.level : -1;
+    this.emission.set(id, level);
+    return level;
   }
 
   /** Writes an "Only in Minecraft" line once per key for the catalogue's life. */

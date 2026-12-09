@@ -14,6 +14,8 @@ import type { BlockPos, BlockShapes, BlockState, EntitySnapshot, SimLog, Vec3 } 
 import type { SimWorld } from '../world/sim-world.js';
 import { type CatalogueEntity, type EntityCatalogue, plainList } from './catalogue.js';
 import { ENTITY_CAP } from './constants.js';
+import { type GoalContext, MobGoals } from './goals/index.js';
+import { type MobHitBy, type MobHitOutcome, type MobHooks, MobLife } from './life.js';
 import { SimEntity } from './sim-entity.js';
 import { type EntityHit, pickEntityBox, type SpawnAt, spawnPosition } from './spawn.js';
 import { mixSeed } from './wander.js';
@@ -24,6 +26,8 @@ export interface EntityWorldOptions {
   readonly seed?: number;
   /** The most mobs at once; defaults to {@link ENTITY_CAP}. */
   readonly cap?: number;
+  /** What the source gives the mobs' life and goals (B1160's seams). */
+  readonly hooks?: MobHooks;
 }
 
 /** What {@link EntityWorld.spawn} did. */
@@ -44,6 +48,10 @@ export class EntityWorld {
   private readonly said = new Set<string>();
   private nextId = 1;
   private ticks = 0;
+  /** The mobs' health and death (B1160's seam, B1167's). */
+  readonly life: MobLife;
+  /** The mobs' goals (B1160's seam, B1168's). */
+  readonly goals: MobGoals;
 
   constructor(
     world: SimWorld,
@@ -59,6 +67,14 @@ export class EntityWorld {
     this.log = log;
     this.seed = (options.seed ?? 1) >>> 0;
     this.cap = options.cap ?? ENTITY_CAP;
+    const hooks = options.hooks === undefined ? {} : { hooks: options.hooks };
+    this.life = new MobLife({
+      log,
+      remove: (id) => this.mobs.delete(id),
+      sayOnce: (key, what, kind) => this.sayOnce(key, what, kind),
+      ...hooks,
+    });
+    this.goals = new MobGoals({ lookup: this.lookup, shapes: () => this.shapes, ...hooks });
   }
 
   /** How many mobs there are. */
@@ -179,21 +195,18 @@ export class EntityWorld {
   }
 
   /**
-   * Hits a mob: it is removed at once, with a log line, and the first hit of each type says that
-   * health, damage and drops are only in the game. False when there is no such mob.
+   * Hits a mob, through {@link MobLife} (today it is removed at once, with a log line, and the
+   * first hit of each type says that health, damage and drops are only in the game). False when
+   * there is no such mob.
    */
   hit(id: number): boolean {
+    return this.hitBy(id, { item: undefined, sneaking: false }) !== undefined;
+  }
+
+  /** Hits a mob with what the player holds; `undefined` when there is no such mob. */
+  hitBy(id: number, by: MobHitBy): MobHitOutcome | undefined {
     const mob = this.mobs.get(id);
-    if (mob === undefined) return false;
-    this.mobs.delete(id);
-    const kind = mob.kind;
-    this.log.info(`You hit ${kind.displayName}; it is gone from the preview.`, kind.origin);
-    this.sayOnce(
-      `hit:${kind.id}`,
-      `${kind.displayName}'s health, hurting, death and drops; a hit in the preview removes it`,
-      kind,
-    );
-    return true;
+    return mob === undefined ? undefined : this.life.hit(mob, by);
   }
 
   /** Removes a mob without a log line (the view's own clean-up). False when there is none. */
@@ -204,6 +217,7 @@ export class EntityWorld {
   /** Removes every mob ("Clear the area"). Ids keep counting up. */
   clear(): void {
     this.mobs.clear();
+    this.goals.clear();
   }
 
   /**
@@ -227,9 +241,16 @@ export class EntityWorld {
     }
   }
 
-  /** Steps every mob one tick, in id order, and returns their snapshots. */
-  step(): EntitySnapshot[] {
-    for (const mob of this.mobs.values()) mob.step(this.lookup, this.shapes);
+  /**
+   * Steps every mob one tick, in id order, and returns their snapshots: their life first, then
+   * each mob's goals or, when they want nothing (always until B1168), its wander.
+   */
+  step(context?: GoalContext): EntitySnapshot[] {
+    this.life.tick();
+    for (const mob of this.mobs.values()) {
+      const steer = context === undefined ? false : this.goals.step(mob, context);
+      mob.step(this.lookup, this.shapes, steer === false ? undefined : steer);
+    }
     this.ticks++;
     return this.snapshots();
   }

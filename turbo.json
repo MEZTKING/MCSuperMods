@@ -17,6 +17,22 @@
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/engine-mod/gradle.properties"],
       "outputs": []
     },
+    "@msm/sim#test": {
+      "dependsOn": ["transit"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/fixtures/sim-parity/**",
+        "$TURBO_ROOT$/fixtures/live-views/**",
+        "$TURBO_ROOT$/fixtures/redstone-parity/**",
+        "$TURBO_ROOT$/fixtures/redstone-spike-cases/**",
+        "$TURBO_ROOT$/fixtures/goldens/**",
+        "$TURBO_ROOT$/fixtures/vehicle-physics/**",
+        "$TURBO_ROOT$/fixtures/sample-*/**",
+        "$TURBO_ROOT$/packages/plugins/*/src/**",
+        "$TURBO_ROOT$/packages/targets/*/src/**"
+      ],
+      "outputs": []
+    },
     "@msm/site#build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/docs/guide/**"],

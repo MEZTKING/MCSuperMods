@@ -7,7 +7,7 @@ import { EXPLODE_TOOL, WATER_TOOL, waterBlock } from '../blocks/types2/tools.js'
 import { LIGHTNING_TOOL, strikeLightning } from '../blocks/types3/lightning.js';
 import type { BlockPos, SimLog, Vec3 } from '../types.js';
 import type { SimWorld } from '../world/sim-world.js';
-import { GROW_TOOL, growBlock, type ToolResult } from './growth.js';
+import { GROW_TOOL, growBlock, type ToolResult, type TreeGrower } from './growth.js';
 import { POWER_TOOL, powerBlock } from './power.js';
 
 /** The tools the simulation knows, by id, with their labels in plain words. */
@@ -35,10 +35,11 @@ export function applyTool(
   pos: BlockPos,
   random: () => number = () => 0,
   bolt?: (at: Vec3) => void,
+  growTree?: TreeGrower,
 ): ToolResult {
   switch (tool) {
     case GROW_TOOL:
-      return growBlock(world, catalogue, log, pos, random);
+      return growBlock(world, catalogue, log, pos, random, growTree);
     case LIGHTNING_TOOL: {
       const state = world.get(pos);
       const name =

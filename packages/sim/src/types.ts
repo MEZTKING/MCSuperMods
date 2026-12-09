@@ -84,6 +84,8 @@ export interface EntitySnapshot {
   readonly variant?: string;
   /** The items in its hands (ADR 0142 D6, B1011), when its type has `msm:held_items`. */
   readonly held?: { readonly main?: string; readonly off?: string };
+  /** Its name plate's text when it has one to show (health while hurt, B1160's seam). */
+  readonly plate?: string;
 }
 
 /** A visible or audible effect the simulation asks the view to show. */
@@ -184,7 +186,29 @@ export type WorldEvent =
       /** A line for the log panel. */
       readonly type: 'log';
       readonly line: SimLogLine;
-    };
+    }
+  | BlockSoundEvent;
+
+/**
+ * A block was placed, broken or used (B1160's seam, ADR 0147 D8): the view plays the state's
+ * sound for the action (B1164); until then it is not heard.
+ */
+export interface BlockSoundEvent {
+  readonly type: 'blockSound';
+  /** The state whose sound it is: the placed or used state, or the broken one. */
+  readonly state: BlockState;
+  readonly action: 'place' | 'break' | 'step' | 'hit' | 'fall' | 'open' | 'close';
+  readonly pos: BlockPos;
+}
+
+/** A click in an open block screen (B1160's seam, ADR 0147 D3; B1165 runs it). */
+export interface ScreenClick {
+  /** Where: a slot of the screen (by its index, or the crafting `result`), or of the hotbar. */
+  readonly where: 'screen' | 'hotbar';
+  readonly slot: number | 'result';
+  readonly button: 'left' | 'right';
+  readonly shift: boolean;
+}
 
 /** What a player does, sent to `WorldSource.act` (ADR 0085 D14). */
 export type PlayerAction =
@@ -234,6 +258,13 @@ export type PlayerAction =
       /** Hit (left-click) a mob by its id (B390). */
       readonly type: 'hit';
       readonly entity: number;
+      /** The held thing's id, when the hand is not empty (B1160: what the hit deals). */
+      readonly item?: string;
+    }
+  | {
+      /** A click in the open block screen (B1160). */
+      readonly type: 'screen';
+      readonly click: ScreenClick;
     }
   | {
       /**

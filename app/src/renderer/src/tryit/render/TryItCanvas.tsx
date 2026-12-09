@@ -30,6 +30,10 @@
  *   hidden from deepslate as portals are), and the sky is MSM's own colour or, when the view
  *   chooses one, a project dimension type's sky colour (`sky.ts`).
  *
+ * - B1160's seams, stubs until their briefs: the rebuilt chunks go through `light.ts`'s
+ *   `lightPass` (B1163), the atlas is wrapped in `atlas.ts`'s `TryItAtlas` and ticked each frame
+ *   (B1171), and `players.ts` and `held.ts` draw after the mobs (B1173).
+ *
  * This module is the lazy chunk: `TryItScene` imports it with `lazy()` after checking WebGL.
  */
 
@@ -46,6 +50,7 @@ import { type FluidLook, FluidPass, viewFog } from '../fluids/fluid-pass';
 import { type PistonDrawSource, PistonPass } from '../redstone/piston-pass';
 import { type SignalLabel, SignalLayer } from '../redstone/SignalOverlay';
 import { type VehicleDrawSource, VehiclePass } from '../vehicles/vehicle-pass';
+import { TryItAtlas } from './atlas';
 import {
   boxInFrustum,
   type CameraPose,
@@ -53,8 +58,11 @@ import {
   type PickedOutline,
   viewMatrixFor,
 } from './camera';
+import { drawHeld } from './held';
+import { lightPass } from './light';
 import { type MobField, type MobFrameStats, MobPass } from './mobs';
 import { type ParticleField, ParticlePass, QuadBatch } from './particles';
+import { type AfterMobsPass, drawPlayers } from './players';
 import {
   PortalIndex,
   type PortalLook,
@@ -163,6 +171,8 @@ export interface TryItCanvasProps {
   sky?: PerFrame<readonly [number, number, number] | null>;
   /** "Smaller picture": draws at half the resolution and scales it up. */
   smaller?: boolean;
+  /** **Light** in the side panel (ADR 0147 D7, B1163); default on. */
+  light?: boolean;
   /**
    * The most device pixels per CSS pixel the picture is drawn at (ADR 0128 D3: the showcase's
    * clips pass 2). Absent: the screen's own `devicePixelRatio`, however high.
@@ -372,6 +382,8 @@ interface Scene {
   fluidIndex: PortalIndex;
   /** Milliseconds drawn so far, for the portal pictures' frames. */
   animationMs: number;
+  /** The blocks' atlas (B1160's seam, B1171). */
+  atlas: TryItAtlas | null;
 }
 
 function createScene(): Scene | null {
@@ -402,6 +414,7 @@ function createScene(): Scene | null {
     portalIndex: new PortalIndex(),
     fluidIndex: new PortalIndex(),
     animationMs: 0,
+    atlas: null,
   };
 }
 
@@ -429,8 +442,11 @@ function uploadAtlas(scene: Scene, image: ImageData): void {
   gl.generateMipmap(gl.TEXTURE_2D);
 }
 
-/** Rebuilds the chunks the grid changed since the last frame; returns the time it took. */
-function rebuildDirty(scene: Scene, structure: WorldStructure): number {
+/**
+ * Rebuilds the chunks the grid changed since the last frame, then lights them (B1160's seam);
+ * returns the time it took.
+ */
+function rebuildDirty(scene: Scene, structure: WorldStructure, light: boolean): number {
   if (scene.renderer === null || !structure.hasDirty) return 0;
   const started = performance.now();
   const dirty = structure.takeDirty();
@@ -439,7 +455,28 @@ function rebuildDirty(scene: Scene, structure: WorldStructure): number {
     const renderer = scene.renderer;
     structure.withScope(dirty.chunks, () => renderer.updateStructureBuffers(dirty.chunks));
   }
+  const builder = scene.internals?.chunkBuilder;
+  if (builder !== undefined) {
+    const meshes: Mesh[] = [];
+    for (const at of dirty.all ? allChunks(structure) : dirty.chunks) {
+      const chunk = builder.getChunk(at);
+      meshes.push(chunk.mesh, chunk.transparentMesh);
+    }
+    lightPass({ meshes, on: light });
+  }
   return performance.now() - started;
+}
+
+/** Every chunk of the area. */
+function allChunks(structure: WorldStructure): [number, number, number][] {
+  const [sizeX, sizeY, sizeZ] = structure.getSize();
+  const out: [number, number, number][] = [];
+  for (let cx = 0; cx * TRYIT_CHUNK_SIZE < sizeX; cx += 1) {
+    for (let cy = 0; cy * TRYIT_CHUNK_SIZE < sizeY; cy += 1) {
+      for (let cz = 0; cz * TRYIT_CHUNK_SIZE < sizeZ; cz += 1) out.push([cx, cy, cz]);
+    }
+  }
+  return out;
 }
 
 /** What Try it's own passes draw in a frame, besides the blocks. */
@@ -709,6 +746,16 @@ function drawFrame(
   // Mobs first, keeping the depth buffer, then the see-through passes; the geo renderer leaves
   // face culling off, so deepslate's state is put back whatever drew.
   const mobs = drawMobs(scene, internals.projMatrix, view, pose, extras);
+  // Practice players and held items after the mobs (B1160's seams, B1173).
+  const after: AfterMobsPass = {
+    gl,
+    projection: internals.projMatrix,
+    view,
+    eye: pose.eye,
+    partialTick: extras.partialTick,
+    mobs: extras.mobs,
+  };
+  if (drawPlayers(after) + drawHeld(after) > 0) resetGlForDeepslate(gl);
   const vehicles = drawVehicles(scene, internals.projMatrix, view, extras);
   const pistons = drawPistons(scene, extras);
   const drawn = drawExtras(scene, view, pose, extras);
@@ -846,6 +893,7 @@ export default function TryItCanvas(props: TryItCanvasProps) {
           if (cancelled || scene === null || current === null) return;
           preparedRef.current = prepared;
           scene.switcher.set(prepared.resources);
+          scene.atlas = new TryItAtlas(prepared.resources.getTextureAtlas());
           if (scene.renderer === null) {
             scene.renderer = new StructureRenderer(scene.gl, current, scene.switcher.resources, {
               chunkSize: TRYIT_CHUNK_SIZE,
@@ -940,8 +988,10 @@ export default function TryItCanvas(props: TryItCanvasProps) {
           canvas.height = pixelHeight;
         }
         scene.renderer.setViewport(0, 0, pixelWidth, pixelHeight);
-        const rebuildMs = rebuildDirty(scene, structure);
+        const rebuildMs = rebuildDirty(scene, structure, current.light !== false);
         scene.animationMs += elapsed;
+        // Animated pictures (B1160's seam, B1171): the atlas says when it changed.
+        if (scene.atlas?.tick(scene.animationMs) === true) uploadAtlas(scene, scene.atlas.image);
         const pose = read(current.camera);
         const drawn = drawFrame(scene, structure, pose, read(current.picked ?? null), {
           grid: current.grid,

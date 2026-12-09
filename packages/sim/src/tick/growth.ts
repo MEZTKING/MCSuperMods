@@ -4,7 +4,7 @@
  * not decay. A sapling at its last stage would become a tree in the game; here it stays a
  * sapling and says so.
  */
-import type { BlockCatalogue } from '../blocks/catalogue.js';
+import { type BlockCatalogue, readJsonFile } from '../blocks/catalogue.js';
 import type { BlockChange } from '../blocks/neighbours.js';
 import { isType2 } from '../blocks/types2/facts.js';
 import { growType2 } from '../blocks/types2/tools.js';
@@ -12,6 +12,28 @@ import { isType3 } from '../blocks/types3/facts.js';
 import { growType3 } from '../blocks/types3/grow.js';
 import type { BlockPos, SimLog } from '../types.js';
 import type { SimWorld } from '../world/sim-world.js';
+
+/**
+ * Grows a tree where a sapling at its last stage stands (B1160's seam, ADR 0147 D12; B1172 places
+ * the feature through the terrain worker): `feature` is the sapling definition's `tree`, or
+ * `undefined` for a vanilla sapling. True when it took the sapling (it then says what happened);
+ * false lets the Grow tool say it grows only in the game, as before.
+ */
+export type TreeGrower = (pos: BlockPos, feature: string | undefined) => boolean;
+
+/** A project sapling's tree feature (its definition's `tree`), else `undefined`. */
+export function treeFeatureOf(catalogue: BlockCatalogue, id: string): string | undefined {
+  const colon = id.indexOf(':');
+  const definition = readJsonFile(
+    catalogue.sourceFiles,
+    `msm/${id.slice(0, colon)}/block/${id.slice(colon + 1)}.json`,
+  );
+  const tree =
+    typeof definition === 'object' && definition !== null && !Array.isArray(definition)
+      ? definition.tree
+      : undefined;
+  return typeof tree === 'string' && tree !== '' ? tree : undefined;
+}
 
 /** The id of the Grow tool in a `tool` action. */
 export const GROW_TOOL = 'grow';
@@ -45,6 +67,7 @@ export function growBlock(
   log: SimLog,
   pos: BlockPos,
   random: () => number = () => 0,
+  growTree?: TreeGrower,
 ): ToolResult {
   const state = world.get(pos);
   if (state === null) {
@@ -86,7 +109,9 @@ export function growBlock(
   const next = nextValue(block.properties[property], state.properties[property]);
   if (next === undefined) {
     if (block.type === 'crop') log.info(`${name} is fully grown`, origin);
-    else log.onlyInMinecraft(`${name} grows into a tree`, origin);
+    else if (growTree?.(pos, treeFeatureOf(catalogue, block.id)) !== true) {
+      log.onlyInMinecraft(`${name} grows into a tree`, origin);
+    }
     return NOTHING;
   }
   const grown = catalogue.withProperties(state, { [property]: next });

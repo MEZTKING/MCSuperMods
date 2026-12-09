@@ -31,6 +31,7 @@ import {
   WALKING_THRESHOLD,
   WANDER_SPEED_PER_POINT,
 } from './constants.js';
+import type { GoalIntent } from './goals/index.js';
 import { SimRandom, Wander, type WanderStyle } from './wander.js';
 
 /**
@@ -107,6 +108,15 @@ export class SimEntity {
   private blocked = false;
   /** Where a perched pet sits now (B540), or `null` while it moves by itself. */
   private perch: (() => { position: Vec3; yaw: number } | null) | null = null;
+
+  /** Its health (B1167); absent until mobs have health. */
+  health?: number;
+  /** The tick its hurt time ends (B1167). */
+  hurtUntil?: number;
+  /** The goal it follows now, in plain words (B1168). */
+  goal?: string;
+  /** Its name plate's text, drawn over it by the view (B1167, B1168); absent for none. */
+  plate?: string;
 
   /** The variant picked at spawn (ADR 0142 D7), by its own draw so the walk is unchanged. */
   private variantId: string | undefined;
@@ -216,8 +226,11 @@ export class SimEntity {
     this.perch = null;
   }
 
-  /** Steps one tick (a twentieth of a second). */
-  step(lookup: BlockLookup, shapes: BlockShapes): void {
+  /**
+   * Steps one tick (a twentieth of a second): by `steer` when its goals want something (B1168),
+   * else by its wander.
+   */
+  step(lookup: BlockLookup, shapes: BlockShapes, steer?: GoalIntent): void {
     this.prevPos = this.pos;
     const seat = this.perch?.() ?? null;
     if (seat !== null) {
@@ -230,8 +243,8 @@ export class SimEntity {
     if (this.perch !== null) this.perch = null;
     this.unstick(lookup, shapes);
     const kind = this.kindNow;
-    const intent = this.wander.next(this.blocked, groundBelow(lookup, shapes, this.pos));
-    const speed = wanderSpeedFor(kind);
+    const intent = steer ?? this.wander.next(this.blocked, groundBelow(lookup, shapes, this.pos));
+    const speed = steer?.speed ?? wanderSpeedFor(kind);
     const flying = wanderStyleFor(kind) === 'fly';
 
     let vx = this.vel.x;
@@ -295,7 +308,8 @@ export class SimEntity {
     const dx = this.pos.x - this.prevPos.x;
     const dz = this.pos.z - this.prevPos.z;
     this.walkingNow = Math.hypot(dx, dz) > WALKING_THRESHOLD;
-    if (this.walkingNow) this.yawDeg = (Math.atan2(-dx, dz) * 180) / Math.PI;
+    if (steer?.yaw !== undefined) this.yawDeg = steer.yaw;
+    else if (this.walkingNow) this.yawDeg = (Math.atan2(-dx, dz) * 180) / Math.PI;
   }
 
   /** The snapshot the view draws (pitch is always level). */
@@ -309,6 +323,7 @@ export class SimEntity {
       pitch: 0,
       walking: this.walkingNow,
       ...(this.variantId === undefined ? {} : { variant: this.variantId }),
+      ...(this.plate === undefined ? {} : { plate: this.plate }),
       ...(this.kindNow.client === undefined ||
       (this.kindNow.client.held.main === undefined && this.kindNow.client.held.off === undefined)
         ? {}

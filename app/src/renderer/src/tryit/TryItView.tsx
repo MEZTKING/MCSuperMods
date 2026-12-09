@@ -130,6 +130,10 @@ import {
   turnLook,
 } from './input';
 import { MockScreen, screenItemsOf } from './MockScreen';
+import { LightPanel } from './panels/LightPanel';
+import { SoundsPanel } from './panels/SoundsPanel';
+import { TravelBar } from './panels/TravelBar';
+import { WornSlots } from './panels/WornSlots';
 import { usePlayRequest } from './play-request';
 import {
   type TryItPluginTool,
@@ -161,6 +165,8 @@ import {
 } from './session-source';
 import { StateReadout, type TryItReadout } from './state-readout';
 import { MerchantScreen } from './traders/MerchantScreen';
+import { followTravel } from './travel';
+import { treeGrowerFor } from './trees';
 import { useTryItStore } from './tryit-store';
 
 /** The games looks (B558): a lazy chunk, loaded only for a project with games. */
@@ -417,8 +423,15 @@ export default function TryItView(props: TryItViewProps) {
   const cardSeen = useTryItStore((state) => state.cardSeen);
   const signalStrength = useTryItStore((state) => state.signalStrength);
   const smallerChoice = useTryItStore((state) => state.smaller);
+  const light = useTryItStore((state) => state.light);
   const [error, setError] = useState<string | null>(null);
   const [, rerender] = useReducer((count: number) => count + 1, 0);
+  // B1160's seams: portal travel (B1169) and the tree grower (B1172) follow the area.
+  useEffect(() => {
+    if (area === null) return;
+    area.source.setTreeGrower(treeGrowerFor(area));
+    return followTravel(area);
+  }, [area]);
   // The plugins' Try it tools (B856): one use at a time.
   const pluginToolList = useTryItPluginTools(props.pluginTools);
   const pluginToolHost = props.pluginTools ?? null;
@@ -1311,6 +1324,7 @@ export default function TryItView(props: TryItViewProps) {
                 }
                 partialTick={() => area.clock.alpha}
                 smaller={smaller}
+                light={light}
                 onFrame={(elapsed) => {
                   // The look turns with a surface vehicle's hull, as a passenger's does.
                   const turn = area.source.vehicles.takeLookTurn();
@@ -1605,6 +1619,7 @@ export default function TryItView(props: TryItViewProps) {
                 </div>
               </div>
             )}
+            {area !== null && <WornSlots area={area} onChanged={rerender} />}
             <ol
               aria-label="Hotbar"
               data-testid="tryit-hotbar"
@@ -1719,6 +1734,7 @@ export default function TryItView(props: TryItViewProps) {
               </Button>
             </div>
             {generated.panel}
+            {area !== null && <TravelBar area={area} onChanged={rerender} />}
             {vanilla === null && area !== null && area.ground !== 'grid' && (
               <p className="text-xs text-muted" data-testid="tryit-ground-no-vanilla">
                 {NO_VANILLA_GROUND_TEXT}{' '}
@@ -1818,6 +1834,8 @@ export default function TryItView(props: TryItViewProps) {
             />
             Smaller picture (faster)
           </label>
+          {area !== null && <LightPanel area={area} onChanged={rerender} />}
+          {area !== null && <SoundsPanel area={area} onChanged={rerender} />}
           {area !== null && (
             <VehiclePanel
               vehicles={area.source.vehicles}

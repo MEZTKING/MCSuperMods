@@ -19292,3 +19292,10 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - A shared base for both targets' facts would save the 46 KB copy; it needs an orchestrator decision (targets may not import each other).
+## 2026-12-09 — executor — B1160 the scaffold
+
+**What:** Try it follow-ups wave T1 (ADR 0147). `@msm/sim` gains `blocks/state-facts.ts` (the `PreviewFacts` shape as `PreviewFactsShape`, `VanillaStateFacts`, `fromPreviewFacts`, `NO_STATE_FACTS`), the catalogue's `stateFacts`, `setStateFacts` and `lightOf`, and stub seams that keep today's behaviour: `light/` (`LightEngine`, `FullLight`), `sounds/` (`StepSounds`), `screens/` (`ScreenInventories`), `items/held.ts`, `travel/` (`PortalTravel`), `grounds/extras.ts`, `entities/life.ts` (`MobLife`, `EntityWorld.hitBy`) and `entities/goals/` (`MobGoals`, the steer passed to `SimEntity.step`), the tree grower in growth and tools, the world event `blockSound` and the actions `screen` and `hit` with an item. `LocalSource` wires them all. The app's `session-source.ts` reads the target's preview facts when the loader exists, `requestGeneratedWindow` and ground extras; `tryit-store` gains `light` and `sounds`; `TryItCanvas` runs the stub light pass, atlas tick and after-mobs passes; `TryItView` mounts four empty panels and follows travel and trees. Tests: `state-facts.test.ts` (hand facts; the real facts once B1158's loader exists), `seams.test.ts`, `scaffold.test.tsx`, `tryit-2-path.spec.ts` (skipped until B1177). `turbo.json` gains `@msm/sim#test` inputs.
+
+**Decisions:** the facts types are written locally against ADR 0147 A18 (B1158 owns `@msm/plugin-api`), to be swapped for the import once it merges. Block sounds are a `WorldEvent`, not an effect, so the canvas can ignore them today. First paint +73 bytes (the two store fields), under the ceiling 5,622,230.
+
+**Next:** the wave T2 briefs fill the seams; replace `PreviewFactsShape` with plugin API 1.47.0's `PreviewFacts` after B1158.
