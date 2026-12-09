@@ -20,7 +20,7 @@ Rules (ADR 0082) can do parts of a lucky block or minigame (fact G11). They have
 - **D2 Conditions.** "The player is in the area" (`execute if predicate`), "The player is on the team", "The score is at least" and "The timer is running", each as a `runCommand` result above zero.
 - **D3 Values.** "The score of", "Time left on the timer" and "Players on the team" (read through `execute store result`; verify at implementation).
 - **D4 Triggers.** "A player enters the area", "A player leaves the area", "A timer ends" and "The one block is broken" (with its phase).
-- **D5 The function bridge.** The rules expander adds one hidden project command per project, `<ns>:msm_signal` (an `msm:command` at permission 2, one word argument). The games kinds' functions run it as the player when an area is entered or left, a timer ends or the one block breaks, and only when a rule listens. Its event fires the matching rules. This holds only if Y13 shows a data pack function can run a project command. If not, reserve B563 adds a runtime command instead.
+- **D5 The function bridge.** *(Amended 2026-12-09 by ADR 0144: on Paper and in data packs a hook of command-only rules runs its run functions instead; see the end.)* The rules expander adds one hidden project command per project, `<ns>:msm_signal` (an `msm:command` at permission 2, one word argument). The games kinds' functions run it as the player when an area is entered or left, a timer ends or the one block breaks, and only when a rule listens. Its event fires the matching rules. This holds only if Y13 shows a data pack function can run a project command. If not, reserve B563 adds a runtime command instead.
 - **D6 Counters stay.** Rules counters remain script data (fact G12). Scores are a separate thing, and the Rules book shows both under "Counters and scores" (limit M10).
 
 ## Consequences
@@ -58,6 +58,8 @@ Reviewed against the merged code of B553, the B557 follow-up and the fix "Rules 
 ## Status
 
 Amendment proposed (2026-12-08): [ADR 0144](0144-rules-on-paper.md) D2 adds a function route to D5's bridge: a hook whose enabled rules are all made of commands gets one data pack function a rule in its hook tag instead of the signal function, on every host.
+
+Amended 2026-12-09 ([ADR 0144](0144-rules-on-paper.md) accepted with findings at the close B1108): D5's bridge stands unchanged with MSM's Fabric mod (the user, 2026-12-08: "for now use paper for whatever fabric cant do"; ADR 0144 A1 vetoed "on every host"). For a Paper plugin, a vanilla data pack, the combined export and a Map, a no-mod overlay (ADR 0144 A2, `applyNoModRules`) puts a hook's run functions `<ns>:msm_rules/run/<book path>/<hook>/<rule key>` in its tag in place of the signal function when every rule on the hook that runs there is made of commands (ADR 0144 D2), and drops the signal functions no tag names; the signal command is then left out of a Paper plugin. B1105b fixed a fault in the bridge on every host: signals are kept one a signal function, not one a hook tag, so a one block's rule for every phase and its rule for one phase both run.
 
 Accepted with findings (2026-11-23, close B562; brief B553, the B557 follow-up and the block_broken fix). Vetoable defaults:
 

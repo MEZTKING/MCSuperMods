@@ -28,7 +28,7 @@ What this batch brings:
 | C5 | Live views and Try it | `app/src/renderer/src/liveviews/structures/assembly/`, `terrain/walk-in.ts`, `tryit/grounds.ts` (`kind: 'structure'`) | The assembly view and Walk in it take an assembly; One of my buildings takes a template id. |
 | C6 | Pictures and the AI helper | ADR 0048 D3 (`AiStartRequest.images`, four pictures); `components/art/DrawPictureDialog.tsx` (Match my picture); `packages/ai/src/prompt/` | Pictures re-encoded in the renderer; the prompt at 110,295 of 110,300 characters. |
 | C7 | Layers | `tools/check-deps/layers.json` | Plugins may use the plugin API, schemas and targets only; a new package needs a line. |
-| C8 | Budgets | B1098's DEVLOG entry; PLAN-rules-on-paper section 3 | First paint 5,675,782 bytes (Rules on Paper's ceiling 5,676,364; stop line 5,767,168); renderer about 185 KB under 20.8 MB, kept at least 150 KB under by Rules on Paper; `app.asar` about 29.9 MB (stop line 31 MB). **Corrected by B1113:** `app.asar` is 32,410,604 bytes (30.9 MiB), 95,252 under the 31 MiB stop line and 1,143,828 under `tools/check-size`'s 32 MiB budget. |
+| C8 | Budgets | B1098's DEVLOG entry; the Rules on Paper plan's section 3 (plan deleted at B1108; ADR 0144 A10 and "Close (B1108)") | First paint 5,675,782 bytes (Rules on Paper's ceiling 5,676,364; stop line 5,767,168); renderer about 185 KB under 20.8 MB, kept at least 150 KB under by Rules on Paper; `app.asar` about 29.9 MB (stop line 31 MB). **Corrected by B1113:** `app.asar` is 32,410,604 bytes (30.9 MiB), 95,252 under the 31 MiB stop line and 1,143,828 under `tools/check-size`'s 32 MiB budget. |
 
 ## 2. Decisions and questions for the user
 

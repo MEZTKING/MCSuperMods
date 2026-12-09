@@ -1,6 +1,6 @@
 # B1096: Rules on a real Paper server, measured
 
-Rules on Paper, wave P0 (`PLAN-rules-on-paper.md` section 5; ADR 0144's questions PR1 to PR16). Measured on 2026-12-08
+Rules on Paper, wave P0 (the plan `PLAN-rules-on-paper.md` section 5, deleted at the close B1108 and folded into ADR 0144; ADR 0144's questions PR1 to PR16). Measured on 2026-12-08
 on **Paper 26.3 build 273** (sha-256 `2279e4e0…2f041364`, through `tools/run-paper-server`'s cache), and for PR6 also on
 the **vanilla 26.3** and **vanilla 26.4-snapshot-7** dedicated servers (the jars in `tools/run-fabric-server`'s cache),
 JDK 25.0.5. Paper's published API only; no Mojang or Paper code was read. The Fabric column is read from MSM's own
