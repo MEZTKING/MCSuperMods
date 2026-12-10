@@ -20172,3 +20172,23 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - `showcase-path` failed once (a hovered world card's live clip drew no colours within 20 s) while two other e2e specs and other executors loaded the machine; it passed twice alone afterwards. Worth watching on CI.
+
+## 2026-12-10 — executor — B1202 search: the four misses
+
+**What**
+- ADR 0148 D8. Measured first on all eight configurations (both targets, with and without the names file, an empty mod and the sample mod): `how do rules work` 4th, `tp to spawn` not in the top five, `how do I make a game` 2nd, `how do I make a machine` 3rd, the same everywhere; first rates 97.92 % (empty mod) and 97.83 % (sample mod).
+- Guide entries carry their heading level as `depth` (`SearchEntry.depth`, `search/sources/guide.ts`). `shallowFirst` (`rank/signals.ts`, `DEPTH_STEP` 0.88 in `weights.ts`) puts the shallower of two guide entries first while it scores at least 0.88 of the deeper one's score per level, among the places guide entries already hold, so no other result moves.
+- A question's intent word counts for the title bonuses where the title says it too: "Make a game" is the exact title of "how do I make a game", and "Make a machine in the Creator" has the words in order and close. Only when the words ask how (learn intent), so "make a potion" still opens the Potion flow.
+- A vocabulary phrase is never read as one of its words: "send to", "move to" (teleport) and "shows up" (spawn) no longer reach every entry that says "sends", "moves" or "shows".
+- A word the index knows only as another word's meaning (the slang `tp`, which no entry holds) gives the exact title bonus to a title that is wholly its meaning (the Rules step Teleport), though the query says more; the missing words are still paid for by the coverage.
+- After: `tp to spawn`, `how do I make a game` and `how do I make a machine` first on all eight; `how do rules work` 3rd. First rates 98.49 % (522 of 530) and 98.37 % (544 of 553); no other query moved on any configuration. Golden-set time (eight builds, eight passes, the best of each, three alternating rounds): base 20.0, 17.8, 15.7 s, after 16.2, 15.1, 16.2 s, so not slower.
+- First paint unchanged at 5,600,905 bytes on this base; renderer 22,262,521 to 22,264,436 bytes (+1,915, the search worker and its sources).
+
+**Decisions**
+- Depth reorders guide entries among their own places instead of being a factor on every entry: as a factor (0.95 a level) it moved `my style` (a level-3 guide section) below a flow and the settings.
+- Not done, tried and measured: capping a same-word's rarity at the typed word's (fixed the rules query, broke eight others such as `sounds`, `crafting`, `minigame hub`), and capping phrases that hold the typed word (broke `kit`, `crafting`). The engine is tuned on rare same-words counting with their own rarity.
+- `tp` is already a slang word of teleport in the Rules plugin's vocabulary (`packages/plugins/rules/src/search/words.ts` line 220), weighed as a same word; nothing to add there.
+
+**Next**
+- `how do rules work` needs a line outside this brief's files: `packages/plugins/rules/src/search/words.ts` lines 15 and 16, move `'trigger', 'triggers'` from `same` to `near` of the idea `rule` (a trigger is part of a rule, not another word for it; through it the Blocks and items section Triggers scores 21.5 against the Rules page's 12.1). Measured with it on this change: first on all eight, first rates 98.68 % and 98.55 %, no other query moved.
+- `docs/reference/search-golden-report.md` could gain a section for this batch (not this brief's file).

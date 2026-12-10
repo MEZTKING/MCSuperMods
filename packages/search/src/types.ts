@@ -58,6 +58,12 @@ export interface SearchEntry {
   readonly available: boolean;
   readonly unavailableReason?: string;
   readonly technical?: boolean;
+  /**
+   * How deep the entry sits in its page's outline: 1 for a page's own title, 2 to 4 for its
+   * headings (ADR 0148 D8). Of two such entries that match about as well, the shallower ranks
+   * first; an entry without it is not weighed by depth.
+   */
+  readonly depth?: number;
   readonly plugin?: string;
   readonly questions?: readonly SearchQuestion[];
   readonly action: SearchAction;

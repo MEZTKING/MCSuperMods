@@ -41,6 +41,7 @@ import {
   rankingIntent,
   type SearchContext,
   type Signal,
+  shallowFirst,
   titleSignal,
   wholeTitleSignal,
 } from './rank/signals';
@@ -216,6 +217,13 @@ interface Term {
   readonly optional: boolean;
   /** Stems that count as this word in a title, one set per word the term stands for. */
   readonly keys: readonly ReadonlySet<string>[];
+  /**
+   * An intent word that is also an ordinary word (`make` in "how do I make a game"): optional,
+   * and counted for the title bonuses of a question only where the title says it too (B1202).
+   */
+  readonly weak?: boolean;
+  /** A word the index has only through its vocabulary meanings (the slang `tp`; B1202). */
+  readonly stands?: boolean;
 }
 
 interface Reading {
@@ -454,6 +462,23 @@ export function createSearchIndex(options: SearchEngineOptions = {}): SearchEngi
     return out;
   };
 
+  /**
+   * The index words of each word of a vocabulary phrase, its stop words left out; `undefined`
+   * when a word is not in the index or fewer than two words are left. A phrase is never read as
+   * one of its words alone: "send to" and "shows up" (teleport, spawn) would otherwise reach
+   * every entry that says "sends" or "shows" (B1202, `tp to spawn`).
+   */
+  const phraseParts = (s: State, form: readonly string[]): (readonly string[])[] | undefined => {
+    const parts = form
+      .filter((part) => !isStopWord(part))
+      .map((part) => s.dictionary.siblings(part));
+    return parts.length >= 2 && parts.every((part) => part.length > 0) ? parts : undefined;
+  };
+
+  /** Whether any entry of the index holds one of these words (the dictionary also has the vocabulary's). */
+  const held = (s: State, words: readonly string[]): boolean =>
+    words.some((word) => s.collection.segments.some((segment) => segment.terms.has(word)));
+
   /** The groups by which an index word (folded) is reached, at `weight` times their own. */
   const expand = (s: State, word: string, weight: number, why: string, typo: boolean): Group[] => {
     const groups: Group[] = [];
@@ -473,12 +498,8 @@ export function createSearchIndex(options: SearchEngineOptions = {}): SearchEngi
           }
           continue;
         }
-        const parts = form
-          .filter((part) => !isStopWord(part))
-          .map((part) => s.dictionary.siblings(part));
-        if (parts.length > 0 && parts.every((part) => part.length > 0)) {
-          groups.push({ parts, weight: w, why: `idea ${sense.idea}`, typo });
-        }
+        const parts = phraseParts(s, form);
+        if (parts !== undefined) groups.push({ parts, weight: w, why: `idea ${sense.idea}`, typo });
       }
       if (singles.size > 0) {
         groups.push({ parts: [[...singles].sort()], weight: w, why: `idea ${sense.idea}`, typo });
@@ -652,8 +673,10 @@ export function createSearchIndex(options: SearchEngineOptions = {}): SearchEngi
         const groups = s.dictionary.has(w)
           ? expand(s, w, EXPANSION.weak, 'intent word', false)
           : [];
-        if (groups.length > 0)
-          terms.push({ start: i, end: i + 1, groups, optional: true, keys: [] });
+        if (groups.length > 0) {
+          const keys = [new Set([s.dictionary.stem(w)])];
+          terms.push({ start: i, end: i + 1, groups, optional: true, keys, weak: true });
+        }
         continue;
       }
       if (/^[0-9]/.test(w)) {
@@ -664,6 +687,7 @@ export function createSearchIndex(options: SearchEngineOptions = {}): SearchEngi
         continue;
       }
       const groups: Group[] = [];
+      let stands = false;
       // The word being typed: read as the start of longer words; corrected only if it starts none.
       const completions =
         typing && i === words.length - 1 && w.length >= 2
@@ -679,6 +703,8 @@ export function createSearchIndex(options: SearchEngineOptions = {}): SearchEngi
         w = to;
       } else if (known(w)) {
         groups.push(...expand(s, w, EXPANSION.exact, `word ${w}`, false));
+        // Known only as a meaning of other words: no entry has the word itself.
+        stands = !held(s, s.dictionary.siblings(w));
       } else if (colour[i] === 0 && completions.length === 0) {
         const all = s.dictionary.typo.correct(w, TYPO_TIES);
         const lead = all[0];
@@ -724,6 +750,7 @@ export function createSearchIndex(options: SearchEngineOptions = {}): SearchEngi
         groups,
         optional: optional || (colour[i] === 1 && !s.dictionary.has(w)),
         keys: keysOf(s, (corrected ?? w).split(' '), groups),
+        ...(stands ? { stands } : {}),
       });
     }
     const correctedFolded = folded.map((w, i) => corrections.get(i) ?? w);
@@ -754,11 +781,8 @@ export function createSearchIndex(options: SearchEngineOptions = {}): SearchEngi
         for (const surface of s.dictionary.siblings(form[0] as string)) singles.add(surface);
         continue;
       }
-      const parts = form
-        .filter((part) => !isStopWord(part))
-        .map((part) => s.dictionary.siblings(part));
-      if (parts.length > 0 && parts.every((part) => part.length > 0))
-        out.push({ parts, weight, why });
+      const parts = phraseParts(s, form);
+      if (parts !== undefined) out.push({ parts, weight, why });
     }
     if (singles.size > 0) out.unshift({ parts: [[...singles].sort()], weight, why });
     if (group !== undefined && group.vanillaIds.length > 0) {
@@ -910,6 +934,22 @@ export function createSearchIndex(options: SearchEngineOptions = {}): SearchEngi
     // Each candidate: signals, answers, why.
     const required = terms.filter((t) => !t.optional);
     const titleTerms = required.flatMap((t) => t.keys);
+    const stands = required.filter((t) => t.stands === true).flatMap((t) => t.keys);
+    const weak =
+      titleTerms.length > 0 && read.intent === 'learn' && terms.some((t) => t.weak === true);
+    /**
+     * The words the title bonuses compare: the required ones, with each intent word the title
+     * says too, in the query's order, when the words ask how ("Make a game" is the whole of "how
+     * do I make a game"). Not when they ask to make: "make a potion" opens the Potion flow, not
+     * the tile or the guide section titled Make a potion.
+     */
+    const titleTermsOf = (titleKeys: readonly string[]): readonly ReadonlySet<string>[] => {
+      if (!weak) return titleTerms;
+      const said = (t: Term): boolean =>
+        t.weak === true && t.keys.every((set) => titleKeys.some((key) => set.has(key)));
+      if (!terms.some(said)) return titleTerms;
+      return terms.filter((t) => !t.optional || said(t)).flatMap((t) => t.keys);
+    };
     const hits: { hit: SearchHit; layer: string }[] = [];
     try {
       for (const g of candidates) {
@@ -953,11 +993,12 @@ export function createSearchIndex(options: SearchEngineOptions = {}): SearchEngi
         const titleKeys = titleOf(segment, doc).map((w) => s.dictionary.stem(w));
         const nameLength = segment.nameLengths[doc] as number;
         const nameKeys = nameLength > 0 ? titleKeys.slice(0, nameLength) : undefined;
-        const title = titleSignal(titleKeys, nameKeys, titleTerms);
+        const compared = titleTermsOf(titleKeys);
+        const title = titleSignal(titleKeys, nameKeys, compared, stands);
         const intent = intentSignal(lean, entry.source);
         signals.push(
           title,
-          orderSignal(titleKeys, titleTerms),
+          orderSignal(titleKeys, compared),
           intent,
           wholeTitleSignal(isWholeTitle(entry.title), titleTerms.length === 0, intent, cueIsStop),
           makesThingSignal(entryReading?.makesThing === true, lean),
@@ -999,7 +1040,7 @@ export function createSearchIndex(options: SearchEngineOptions = {}): SearchEngi
         compareText(a.layer, b.layer),
     );
     const folded = foldHits(
-      hits.map((h) => h.hit),
+      shallowFirst(hits.map((h) => h.hit)),
       (hit) => actionKey(hit.entry.action),
       FOLD_WINDOW,
     );

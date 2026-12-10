@@ -4,8 +4,9 @@
  * each with its first sentence (which can be empty) and its page's title as words. Deeper
  * headings say less, so `####` sections carry their parent page only. A page's own entry carries
  * its subject (its title before a colon) as words, so the page about fluids comes before another
- * page's section titled Fluids (the follow-ups after ADR 0124's close). The action opens the guide
- * reader at the heading's anchor.
+ * page's section titled Fluids (the follow-ups after ADR 0124's close). Each entry carries its
+ * heading's level as its depth, so of two that match about as well the shallower ranks first (ADR
+ * 0148 D8). The action opens the guide reader at the heading's anchor.
  *
  * @packageDocumentation
  */
@@ -18,6 +19,13 @@ import { asAction, asPreview, entryIds, sentenceField, wordsField } from './shar
 function subjectOf(heading: string): string {
   const colon = heading.indexOf(':');
   return (colon > 0 ? heading.slice(0, colon) : heading).trim();
+}
+
+/** A heading's level as an entry's depth (1 for a page's title to 4), when it is one. */
+function depthOf(level: unknown): number | undefined {
+  return typeof level === 'number' && Number.isInteger(level) && level >= 1 && level <= 4
+    ? level
+    : undefined;
 }
 
 /** The guide entries of an index; the first heading with a page and anchor wins. */
@@ -35,6 +43,7 @@ export function guideEntries(index: GuideIndex | null | undefined): SearchEntry[
     seen.add(id);
     const pageTitle = titles.get(section.page) ?? section.page;
     const action = { type: 'guide', page: section.page, anchor } as const;
+    const depth = depthOf(section.level);
     out.push({
       id,
       source: 'guide',
@@ -45,6 +54,7 @@ export function guideEntries(index: GuideIndex | null | undefined): SearchEntry[
         'how to',
         section.level === 1 ? subjectOf(section.heading) : pageTitle,
       ]),
+      ...(depth !== undefined ? { depth } : {}),
       available: true,
       action: asAction(action),
       preview: asPreview(action),

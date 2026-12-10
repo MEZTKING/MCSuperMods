@@ -95,6 +95,20 @@ describe('signals', () => {
     expect(titleSignal(['kettle'], undefined, []).factor).toBe(1);
   });
 
+  it('gives a title that is wholly the meaning of a word the index lacks the exact title bonus', () => {
+    // `kt` stands for kettle and no entry has `kt` itself (B1202's "tp to spawn").
+    const kt = terms(['kt', 'kettle'], ['red']);
+    const stands = [kt[0] as ReadonlySet<string>];
+    expect(titleSignal(['kettle'], undefined, kt, stands)).toEqual({
+      factor: BONUS.exactTitle,
+      why: 'exact title of a word',
+    });
+    expect(titleSignal(['kettle', 'stand'], undefined, kt, stands).factor).toBe(1);
+    expect(titleSignal(['kettle'], undefined, [kt[0] as ReadonlySet<string>], stands).why).toBe(
+      'exact title',
+    );
+  });
+
   it('knows words in order and close together', () => {
     expect(orderSignal(['red', 'kettle'], terms(['red'], ['kettle'])).why).toBe(
       'in order and close',

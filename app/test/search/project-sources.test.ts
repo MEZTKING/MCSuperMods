@@ -207,4 +207,17 @@ describe('the guide source', () => {
       'Rules: make things happen without code',
     ]);
   });
+
+  it('gives each entry its heading level as its depth (ADR 0148 D8)', () => {
+    const entries = guideEntries({
+      pages: [{ page: 'sheds', title: 'Sheds' }],
+      sections: [
+        { page: 'sheds', level: 1, heading: 'Sheds', anchor: 'sheds', sentence: '' },
+        { page: 'sheds', level: 2, heading: 'Make a shed', anchor: 'make', sentence: '' },
+        { page: 'sheds', level: 3, heading: 'Doors', anchor: 'doors', sentence: '' },
+        { page: 'sheds', level: 4, heading: 'Hinges', anchor: 'hinges', sentence: '' },
+      ],
+    });
+    expect(entries.map((entry) => entry.depth)).toEqual([1, 2, 3, 4]);
+  });
 });

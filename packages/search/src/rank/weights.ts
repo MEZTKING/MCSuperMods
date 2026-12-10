@@ -99,6 +99,17 @@ export const BONUS = {
   wholeTitle: 1.25,
 } as const;
 
+/**
+ * How much a page's outline counts between guide entries (ADR 0148 D8, B1202): of two entries
+ * with a depth (1 for a page's title to 4), the shallower is put first while it scores at least
+ * this share of the deeper one's score per level between them. Only entries with a depth are put
+ * in another order, and only among the places they already hold, so every other result keeps its
+ * place. 0.88: the guide's Rules page (level 1) scores 12.1 for "how do rules work" and the
+ * Templates page's level-4 list heading Rules 17.2, which needs a step below 0.89; the golden set
+ * moved no other query between 0.95 and 0.88.
+ */
+export const DEPTH_STEP = 0.88;
+
 /** Coverage: the text score times `floor + (1 - floor) * coverage²`. */
 export const COVERAGE_FLOOR = 0.35;
 

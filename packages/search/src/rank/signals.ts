@@ -6,7 +6,14 @@
 
 import type { SearchIntent } from '../text';
 import type { SearchEntry, SearchMode, SearchRequest, SearchSource } from '../types';
-import { BONUS, CONTEXT, COVERAGE_FLOOR, HISTORY_MAX_TIMES, SOURCE_WEIGHT } from './weights';
+import {
+  BONUS,
+  CONTEXT,
+  COVERAGE_FLOOR,
+  DEPTH_STEP,
+  HISTORY_MAX_TIMES,
+  SOURCE_WEIGHT,
+} from './weights';
 
 /** One signal's effect on a hit: a factor, and why (absent when the factor is one). */
 export interface Signal {
@@ -102,13 +109,15 @@ function sameWords(keys: readonly string[], terms: readonly ReadonlySet<string>[
 
 /**
  * The title bonuses: the title is the query's words (or the name before a colon is), else the
- * title has every query word. `title` and `name` are the stems of their words; each term is the
- * set of stems that count as that query word.
+ * title has every query word, else the title is wholly the meaning of a query word the index
+ * knows only through its meanings (`stands`, the slang `tp`). `title` and `name` are the stems of
+ * their words; each term is the set of stems that count as that query word.
  */
 export function titleSignal(
   title: readonly string[],
   name: readonly string[] | undefined,
   terms: readonly ReadonlySet<string>[],
+  stands: readonly ReadonlySet<string>[] = [],
 ): Signal {
   if (terms.length === 0) return NONE;
   if (name !== undefined && sameWords(name, terms)) {
@@ -117,6 +126,16 @@ export function titleSignal(
   if (sameWords(title, terms)) return { factor: BONUS.exactTitle, why: 'exact title' };
   if (terms.every((term) => title.some((key) => term.has(key)))) {
     return { factor: BONUS.titleHasEvery, why: 'title has every word' };
+  }
+  // A word the index knows only as another word's meaning (the slang `tp`): a title that is
+  // wholly that meaning ("Teleport") is as exact for it as when the word is asked alone, though
+  // the query says more ("tp to spawn"); the words the title lacks are paid for by the coverage.
+  if (
+    terms.length > 1 &&
+    title.length > 0 &&
+    stands.some((term) => title.every((key) => term.has(key)))
+  ) {
+    return { factor: BONUS.exactTitle, why: 'exact title of a word' };
   }
   return NONE;
 }
@@ -178,4 +197,40 @@ export function wholeTitleSignal(
   const lift = cueInTitle && intent.factor < 1 ? 1 / intent.factor : 1;
   const exact = blind ? BONUS.exactTitle : 1;
   return { factor: BONUS.wholeTitle * exact * lift, why: 'whole title' };
+}
+
+/** An entry's depth when it is a whole number from 1 to 4, else none. */
+function depthOf(entry: SearchEntry): number | undefined {
+  const depth = entry.depth;
+  return typeof depth === 'number' && Number.isInteger(depth) && depth >= 1 && depth <= 4
+    ? depth
+    : undefined;
+}
+
+/**
+ * The shallower of two guide entries that match about as well first (ADR 0148 D8): the entries
+ * with a depth are ordered among the places they hold in `hits` (sorted by score) by their score
+ * times {@link DEPTH_STEP} for each level below a page's title, so a page's title comes before a
+ * section that scores less than about an eighth more, and a section before a heading deeper in it
+ * on the same terms. Every hit without a depth keeps its place; ties keep the order given. Pure:
+ * returns a new array.
+ */
+export function shallowFirst<T extends { readonly entry: SearchEntry; readonly score: number }>(
+  hits: readonly T[],
+): T[] {
+  const places: number[] = [];
+  const deep: { hit: T; key: number; at: number }[] = [];
+  hits.forEach((hit, at) => {
+    const depth = depthOf(hit.entry);
+    if (depth === undefined) return;
+    places.push(at);
+    deep.push({ hit, key: hit.score * DEPTH_STEP ** (depth - 1), at });
+  });
+  const out = [...hits];
+  if (deep.length < 2) return out;
+  deep.sort((a, b) => b.key - a.key || a.at - b.at);
+  places.forEach((place, i) => {
+    out[place] = (deep[i] as { hit: T }).hit;
+  });
+  return out;
 }
