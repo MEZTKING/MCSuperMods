@@ -1,9 +1,11 @@
 /**
  * Drafts of the facts that come from upstream services (B810 V20, kind "U"): Fabric Loader from
- * Fabric's meta service, Fabric API and Loom from Fabric's Maven, Java from Mojang's version
- * JSON, and the `fabric.mod.json` range by the rule the targets use. Every value is a draft
- * marked "(verify at implementation)" until a person records it in `CHANGES.md`; a value that
- * could not be read is said so, and the run goes on.
+ * Fabric's meta service, Fabric API from Modrinth (the newest build whose own Minecraft versions
+ * name the pinned version, ADR 0136 F7; Fabric's Maven only when Modrinth cannot be read), Loom
+ * from Fabric's Maven, Java from Mojang's version JSON, and the `fabric.mod.json` range by the
+ * rule the targets use. Every value is a draft marked "(verify at implementation)" until a
+ * person records it in `CHANGES.md`; a value that could not be read is said so, and the run
+ * goes on.
  *
  * @packageDocumentation
  */
@@ -15,12 +17,21 @@ export const FABRIC_META = 'https://meta.fabricmc.net/v2';
 export const FABRIC_MAVEN = 'https://maven.fabricmc.net/net/fabricmc';
 export const FABRIC_API_METADATA = `${FABRIC_MAVEN}/fabric-api/fabric-api/maven-metadata.xml`;
 export const LOOM_METADATA = `${FABRIC_MAVEN}/fabric-loom/maven-metadata.xml`;
+/** Modrinth's API (one GET for the Fabric API builds of a version). */
+export const MODRINTH_API = 'https://api.modrinth.com/v2';
+
+/** The Modrinth request for the Fabric API builds that name `version` among their game versions. */
+export function fabricApiModrinthUrl(version: string): string {
+  return `${MODRINTH_API}/project/fabric-api/version?game_versions=${encodeURIComponent(JSON.stringify([version]))}&loaders=${encodeURIComponent(JSON.stringify(['fabric']))}`;
+}
 
 /** One drafted value: what it is, where it came from, or why it could not be read. */
 export interface DraftValue {
   value?: string;
   source: string;
   problem?: string;
+  /** A second-best reading, said beside the value (the Maven fallback of Fabric API). */
+  note?: string;
 }
 
 /** The drafts for one Minecraft version. */
@@ -59,6 +70,70 @@ export function newestFabricApi(versions: readonly string[], line: string): stri
     .filter((v) => v.endsWith(suffix) && /^[0-9.]+$/.test(v.slice(0, -suffix.length)))
     .sort((a, b) => compareDotted(a.slice(0, -suffix.length), b.slice(0, -suffix.length)))
     .at(-1);
+}
+
+/** One Modrinth version, as far as the draft reads it. */
+interface ModrinthVersion {
+  id: string;
+  version_number: string;
+  game_versions: string[];
+  date_published: string;
+}
+
+/**
+ * The newest Fabric API build Modrinth lists for `version`: among the answer's builds whose own
+ * `game_versions` name `version` (the answer is filtered again here, never trusted), the one
+ * published last, then the highest number. `undefined` when none names it; throws when the
+ * answer is not a list of versions.
+ */
+export function newestModrinthFabricApi(
+  json: unknown,
+  version: string,
+): { number: string; id: string } | undefined {
+  if (!Array.isArray(json)) throw new Error('the Modrinth answer is not a list of versions');
+  const builds = json.filter(
+    (v): v is ModrinthVersion =>
+      typeof v === 'object' &&
+      v !== null &&
+      typeof (v as ModrinthVersion).id === 'string' &&
+      typeof (v as ModrinthVersion).version_number === 'string' &&
+      typeof (v as ModrinthVersion).date_published === 'string' &&
+      Array.isArray((v as ModrinthVersion).game_versions) &&
+      (v as ModrinthVersion).game_versions.includes(version),
+  );
+  const number = (v: ModrinthVersion) => v.version_number.split('+')[0] as string;
+  const best = builds
+    .sort(
+      (a, b) =>
+        (a.date_published < b.date_published ? -1 : a.date_published > b.date_published ? 1 : 0) ||
+        compareDotted(number(a), number(b)),
+    )
+    .at(-1);
+  return best === undefined ? undefined : { number: best.version_number, id: best.id };
+}
+
+/**
+ * The Fabric API draft: Modrinth's newest build for `version` (F7); Fabric's Maven newest
+ * `+<line>` build only when Modrinth cannot be read, with a note that it is right only for the
+ * newest version of the line.
+ */
+export async function draftFabricApi(version: string, fetcher: FetchText): Promise<DraftValue> {
+  const url = fabricApiModrinthUrl(version);
+  let answer: unknown;
+  try {
+    answer = JSON.parse(await fetcher(url));
+  } catch (error) {
+    const reason = (error as Error).message;
+    const fallback = await attempt(FABRIC_API_METADATA, async () =>
+      newestFabricApi(mavenVersions(await fetcher(FABRIC_API_METADATA)), releaseLine(version)),
+    );
+    const note = `Modrinth could not be read (${reason}); this is the newest +${releaseLine(version)} build on Fabric's Maven, right only for the newest version of the line (verify at implementation)`;
+    return { ...fallback, source: `${FABRIC_API_METADATA} (fallback)`, note };
+  }
+  return attempt(`${url} (\`game_versions\` names ${version})`, async () => {
+    const best = newestModrinthFabricApi(answer, version);
+    return best?.number;
+  });
 }
 
 /** The newest Loom release (no `-alpha`, `-beta` or `-SNAPSHOT`). */
@@ -116,9 +191,7 @@ export async function draftUpstream(
     loader: await attempt(loaderUrl, async () =>
       newestLoader(JSON.parse(await fetcher(loaderUrl))),
     ),
-    api: await attempt(FABRIC_API_METADATA, async () =>
-      newestFabricApi(mavenVersions(await fetcher(FABRIC_API_METADATA)), releaseLine(version)),
-    ),
+    api: await draftFabricApi(version, fetcher),
     loom: await attempt(LOOM_METADATA, async () =>
       newestLoom(mavenVersions(await fetcher(LOOM_METADATA))),
     ),
@@ -134,10 +207,13 @@ export async function draftUpstream(
   };
 }
 
-/** The draft of `engine-mod/versions/<line>.properties`. */
-export function propertiesDraft(draft: UpstreamDraft, date: string): string {
+/**
+ * The draft of `engine-mod/versions/<line>.properties`; `line` is the target's line (a patch
+ * release is on its line's file), the version's own release line when left out.
+ */
+export function propertiesDraft(draft: UpstreamDraft, date: string, line?: string): string {
   const value = (d: DraftValue) => d.value ?? '';
-  const line = releaseLine(draft.version);
+  line ??= releaseLine(draft.version);
   return [
     `# Draft for \`./gradlew build -Pmc=${line}\`, written by tools/new-target on ${date}.`,
     '# Every value is a draft (verify at implementation): check each one, record it with its date',
@@ -145,6 +221,9 @@ export function propertiesDraft(draft: UpstreamDraft, date: string): string {
     ...[draft.loader, draft.api, draft.loom]
       .filter((d) => d.problem !== undefined)
       .map((d) => `# Not read: ${d.source}: ${d.problem}`),
+    ...[draft.loader, draft.api, draft.loom]
+      .filter((d) => d.note !== undefined)
+      .map((d) => `# ${d.note}`),
     `minecraft_version=${draft.version}`,
     `loader_version=${value(draft.loader)}`,
     `fabric_api_version=${value(draft.api)}`,

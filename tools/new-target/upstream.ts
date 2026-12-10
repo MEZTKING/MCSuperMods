@@ -15,7 +15,7 @@ import { promisify } from 'node:util';
 import { syncFeatureOrder } from '../sync-feature-order/index.ts';
 import { syncMcdoc } from '../sync-mcdoc/index.ts';
 import { type FetchFile, type ReadTree, syncMcmeta } from '../sync-mcmeta/index.ts';
-import { releaseLine, VERSION_PATTERN } from './derive.ts';
+import { onLine, releaseLine, VERSION_PATTERN } from './derive.ts';
 
 const run = promisify(execFile);
 
@@ -126,15 +126,21 @@ export interface CheckFinding {
   command: string;
 }
 
+/** A target's line: its id without `mc-` (`mc-26.4` is the line `26.4`). */
+export function lineOfTarget(id: string): string {
+  return id.replace(/^mc-/, '');
+}
+
 /**
  * Compares the pinned targets with the manifest: for each target, the newest version on its own
- * line released after its pin; for each newer line no target covers, its newest version.
+ * line released after its pin, patch releases of the line included (`26.3.1` re-pins `mc-26.3`,
+ * ADR 0136 F16); for each newer line no target covers, its newest version.
  */
 export function checkTargets(manifest: Manifest, targets: readonly PinnedTarget[]): CheckFinding[] {
   const time = (id: string): string | undefined =>
     manifest.versions.find((v) => v.id === id)?.releaseTime;
   const findings: CheckFinding[] = [];
-  const lines = new Set(targets.map((t) => releaseLine(t.version)));
+  const lines = targets.map((t) => lineOfTarget(t.id));
   const newest = (versions: ManifestVersion[]) =>
     versions.reduce<ManifestVersion | undefined>(
       (best, v) => (best === undefined || v.releaseTime > best.releaseTime ? v : best),
@@ -145,7 +151,8 @@ export function checkTargets(manifest: Manifest, targets: readonly PinnedTarget[
     if (pinned === undefined) continue;
     const newer = newest(
       manifest.versions.filter(
-        (v) => releaseLine(v.id) === releaseLine(t.version) && v.releaseTime > pinned,
+        (v) =>
+          onLine(v.id, lineOfTarget(t.id)) && VERSION_PATTERN.test(v.id) && v.releaseTime > pinned,
       ),
     );
     if (newer !== undefined) {
@@ -168,7 +175,7 @@ export function checkTargets(manifest: Manifest, targets: readonly PinnedTarget[
     const byLine = new Map<string, ManifestVersion[]>();
     for (const v of manifest.versions) {
       const line = releaseLine(v.id);
-      if (lines.has(line) || v.releaseTime <= after) continue;
+      if (lines.some((l) => onLine(v.id, l)) || v.releaseTime <= after) continue;
       if (v.type !== 'release' && v.type !== 'snapshot') continue;
       if (!VERSION_PATTERN.test(v.id)) continue;
       byLine.set(line, [...(byLine.get(line) ?? []), v]);

@@ -15,9 +15,11 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { additionsText, changeSetText, diffTargets, readTarget } from '../diff-targets/diff.ts';
 import { draftText } from '../diff-targets/draft.ts';
+import type { TargetChange } from '../diff-targets/types.ts';
 import {
   diffVanillaFiles,
   readFileIndex,
+  type VanillaFileChanges,
   vanillaFilesCounts,
   vanillaFilesText,
 } from '../diff-targets/vanilla-files.ts';
@@ -26,6 +28,7 @@ import {
   type FactComparison,
   factDiffLines,
   type Json,
+  onLine,
   plainFacts,
   readVendored,
   releaseLine,
@@ -34,7 +37,13 @@ import {
 } from './derive.ts';
 import { draftUpstream, propertiesDraft } from './fabric-meta.ts';
 import { type FetchText, type Manifest, readManifest, type Syncers } from './upstream.ts';
-import { type ChangeSetSummary, factPaths, verifyText } from './verify.ts';
+import {
+  type ChangeSetSummary,
+  factPaths,
+  NOT_PARITY_FIXTURES,
+  subjectWords,
+  verifyText,
+} from './verify.ts';
 
 /** Folders never copied: installs and build output. */
 const NEVER_COPIED = new Set(['node_modules', 'dist-types', '.turbo']);
@@ -68,6 +77,36 @@ export const REPIN_OUTPUTS = [
   'VERIFY.md',
   'drafts',
 ];
+
+/** The vanilla noise settings files (`data/<namespace>/worldgen/noise_settings/...`). */
+const NOISE_SETTINGS_FILE = /^data\/[^/]+\/worldgen\/noise_settings\//;
+
+/** Every path a vanilla files list names: added, removed, moved (both ends) and changed. */
+export function changedPaths(list: VanillaFileChanges): string[] {
+  return [
+    ...list.added,
+    ...list.removed,
+    ...Object.keys(list.moved),
+    ...Object.values(list.moved),
+    ...list.changed,
+  ];
+}
+
+/**
+ * Whether changes and vanilla file paths touch the vanilla noise settings (their format or
+ * files) or any block state, which `@msm/terrain` and `@msm/sim` follow (ADR 0136 F11).
+ */
+export function touchesOf(
+  changes: readonly TargetChange[],
+  paths: readonly string[],
+): { noiseSettings: boolean; blockStates: boolean } {
+  return {
+    noiseSettings:
+      paths.some((p) => NOISE_SETTINGS_FILE.test(p)) ||
+      changes.some((c) => `${c.registry ?? ''} ${c.subject}`.includes('noise_settings')),
+    blockStates: changes.some((c) => c.area === 'block-states'),
+  };
+}
 
 /** Loads a target folder's facts (its `src/index.ts` `target`), hooks left out. */
 export type LoadFacts = (folder: string) => Promise<Record<string, Json>>;
@@ -334,7 +373,9 @@ export async function runNewTarget(options: RunOptions): Promise<RunResult> {
   if (!(await exists(join(baseFolder, 'src', 'index.ts')))) {
     throw new Error(`no target folder ${posix(relative(root, baseFolder))}`);
   }
-  const id = targetIdOf(version);
+  // A patch release (`26.3.1`) is on its line's target and re-pins it (ADR 0136 F16).
+  const lineTarget = mode === 'repin' && onLine(version, base.slice(3)) ? base : undefined;
+  const id = lineTarget ?? targetIdOf(version);
   if (mode === 'new' && (await exists(join(targets, id)))) {
     throw new Error(`packages/targets/${id} exists: re-pin it with --repin ${id}`);
   }
@@ -376,7 +417,12 @@ export async function runNewTarget(options: RunOptions): Promise<RunResult> {
       log,
     );
 
-    const facts = compareFacts(before, await readVendored(work));
+    // A patch release keeps its line's target id.
+    const facts = compareFacts(before, await readVendored(work)).map((f) =>
+      f.fact === 'id' && lineTarget !== undefined
+        ? { ...f, after: lineTarget, state: f.before === lineTarget ? ('same' as const) : f.state }
+        : f,
+    );
     for (const line of factDiffLines(facts)) log(`fact ${line}`);
 
     const written: string[] = ['vendor/mcmeta', 'vendor/vanilla-mcdoc', 'vendor/worldgen'];
@@ -439,8 +485,10 @@ export async function runNewTarget(options: RunOptions): Promise<RunResult> {
       const beforeIndex = await readFileIndex(join(targets, previous), previousData.version);
       const afterIndex = await readFileIndex(work, newData.version);
       let vanillaFiles: Record<string, number> | undefined;
+      let vanillaPaths: string[] = [];
       if (beforeIndex !== undefined && afterIndex !== undefined) {
         const list = diffVanillaFiles(set.from, set.to, beforeIndex, afterIndex);
+        vanillaPaths = changedPaths(list);
         await write(work, VANILLA_FILES_LIST, vanillaFilesText(list), written);
         vanillaFiles = vanillaFilesCounts(list);
         log(
@@ -459,10 +507,9 @@ export async function runNewTarget(options: RunOptions): Promise<RunResult> {
         to: set.to,
         changes: set.changes.length,
         manual: set.changes.filter((c) => c.handling === 'manual').length,
-        subjects: [
-          ...new Set(set.changes.flatMap((c) => [c.registry ?? '', c.subject.split('/')[0] ?? ''])),
-        ].filter((s) => s.length > 2),
+        subjects: [...new Set(set.changes.flatMap(subjectWords))].sort(),
         ...(vanillaFiles === undefined ? {} : { vanillaFiles }),
+        touches: touchesOf(set.changes, vanillaPaths),
       };
       log(`change set ${set.from} to ${set.to}: ${set.changes.length} changes`);
     } else log('no previous target folder: no change set');
@@ -470,6 +517,22 @@ export async function runNewTarget(options: RunOptions): Promise<RunResult> {
       const since = diffTargets(oldData, newData);
       await write(work, `drafts/since-${oldData.version}.md`, draftText(since), written);
       log(`since ${oldData.version}: ${since.changeSet.changes.length} changes`);
+      if (changeSet !== undefined) {
+        // What moved since the old pin counts too: a re-pin within a line can change the
+        // vanilla noise settings without a format change (B826 section 4).
+        const oldIndex = await readFileIndex(baseFolder, oldData.version);
+        const newIndex = await readFileIndex(work, newData.version);
+        const sincePaths =
+          oldIndex === undefined || newIndex === undefined
+            ? []
+            : changedPaths(diffVanillaFiles(oldData.id, newData.id, oldIndex, newIndex));
+        const extra = touchesOf(since.changeSet.changes, sincePaths);
+        const touches = changeSet.touches ?? { noiseSettings: false, blockStates: false };
+        changeSet.touches = {
+          noiseSettings: touches.noiseSettings || extra.noiseSettings,
+          blockStates: touches.blockStates || extra.blockStates,
+        };
+      }
     }
 
     let manifest: Manifest | undefined;
@@ -479,12 +542,17 @@ export async function runNewTarget(options: RunOptions): Promise<RunResult> {
       log(`Mojang's version manifest could not be read: ${(error as Error).message}`);
     }
     const upstream = await draftUpstream(version, options.fetcher, manifest);
-    await write(work, 'drafts/engine-mod.properties', propertiesDraft(upstream, date), written);
+    await write(
+      work,
+      'drafts/engine-mod.properties',
+      propertiesDraft(upstream, date, id.slice(3)),
+      written,
+    );
 
     const tests = await listNames(join(work, 'test'), (n) => n.endsWith('.test.ts'));
     const fixtures = await listNames(
       join(root, 'fixtures'),
-      (n) => n.startsWith('sample-') || n.endsWith('-parity'),
+      (n) => (n.startsWith('sample-') && !NOT_PARITY_FIXTURES.has(n)) || n.endsWith('-parity'),
     );
     await write(
       work,

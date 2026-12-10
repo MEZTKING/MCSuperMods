@@ -234,13 +234,11 @@ describe('the command report formats', () => {
       },
     };
     const diff = diffCommands(before, after);
+    // The key types' merge is the one change left, folded into one (ADR 0136 F9).
     expect(diff.changes.map((c) => [c.subject, c.from, c.to])).toEqual([
-      [
-        'recipe <recipe>',
-        'minecraft:resource_key{"registry":"minecraft:recipe"}',
-        'minecraft:resource{"registry":"minecraft:recipe"}',
-      ],
+      ['(argument types)', ['minecraft:resource_key'], ['minecraft:resource']],
     ]);
+    expect(diff.merged).toEqual(['recipe <recipe>']);
     expect(diff.additions).toEqual([]);
   });
 });

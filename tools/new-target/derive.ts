@@ -73,6 +73,16 @@ export function releaseLine(version: string): string {
   return version.split('-')[0] as string;
 }
 
+/**
+ * Whether `version` is on a target's line (`line` is the target id without `mc-`): its release
+ * line is the target's, or a patch release of it (`26.3.1` and `26.3.1-rc-1` are on `26.3`; ADR
+ * 0136, "Patch releases": a patch re-pins its line's target, F16).
+ */
+export function onLine(version: string, line: string): boolean {
+  const own = releaseLine(version);
+  return own === line || own.startsWith(`${line}.`);
+}
+
 /** The target id of a version: `mc-` plus its release line. */
 export function targetIdOf(version: string): string {
   return `mc-${releaseLine(version)}`;
@@ -225,6 +235,14 @@ export const DERIVERS: readonly Deriver[] = [
           .filter(([, node]) => node.type === 'literal')
           .map(([name]) => name),
       );
+    },
+  },
+  {
+    fact: 'blocks.soundTypes',
+    source: 'registry `block_sound_set`',
+    derive: ({ data }) => {
+      const ids = registry(data, 'block_sound_set');
+      return ids === undefined ? undefined : sorted(ids);
     },
   },
   {

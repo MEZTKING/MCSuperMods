@@ -64,6 +64,23 @@ export function draftText(diff: TargetDiff): string {
     }
     out.push('');
   }
+  if (diff.knownRenames.length > 0) {
+    out.push('## Renames known from tables', '');
+    for (const k of diff.knownRenames) {
+      out.push(`- ${k.kind}: ${code(k.from)} to ${k.to.map(code).join(', ')}: ${k.reason}.`);
+    }
+    out.push('');
+  }
+  if (diff.mergedCommandPaths.length > 0) {
+    out.push(
+      "## Arguments changed only by the key types' merge",
+      '',
+      `One change (${code('commands:(argument types)')}) for ${diff.mergedCommandPaths.length} command paths; the command a player types is the same:`,
+      '',
+      ...diff.mergedCommandPaths.map((p) => `- ${code(p)}`),
+      '',
+    );
+  }
   const counts = Object.entries(set.additions).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
   if (counts.length > 0) {
     out.push('## Additions (counts)', '', ...counts.map(([k, n]) => `- ${code(k)}: ${n}`), '');

@@ -20249,3 +20249,24 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - After 1.5.31 is published, start wave M0 (B1209). The close B1217 writes HANDOFF "Waiting on the user" item 56 with the five questions; then the 1.5.32 cut.
+
+## 2026-12-10 — executor — B1209 `new-target` and `diff-targets` ready for the release
+
+**What**
+- F7: `tools/new-target` drafts Fabric API from Modrinth (one GET, `game_versions` filtered again in the tool): the newest build whose own Minecraft versions name the pinned version; Fabric's Maven newest `+<line>` only when Modrinth cannot be read, with a comment in `drafts/engine-mod.properties` saying it is right only for the newest version of the line (verify at implementation).
+- F8: `tools/diff-targets` reports a change once, at the named type that changed: a place whose own shape is the same at both versions (every text component holding `Keybind`) is left out, and the reached type is reported at itself even when only new members reach it.
+- F9: `known-renames.ts` reads `sync-mcmeta`'s adapter tables: the five `brigadier:*` number and boolean types renamed, `brigadier:string` split, `resource_key` and `resource_or_tag_key` merged are `member-renamed`, handling `none`, with a candidate of kind `rename`, `split` or `merge` and the reason in the draft; the commands whose argument changed only by the key types' merge are one change, `commands:(argument types)`, its paths listed in the draft.
+- F11: `VERIFY.md` flags a row only by a whole term of a change's subject (registry and member id, a named type's own name, a dispatcher member, a field's last key, a command's root; four letters or more; `STOP_WORDS` such as `type`, `version`, `stable`, `worldgen`); `blocks.soundTypes` is derived from `block_sound_set` (class `D`); `@msm/terrain` and `@msm/sim` are listed with their parity fixtures when the vanilla noise settings (format or files, in the step or since the old pin) or block states change; `fixtures/sample-plugin` and `sample-app-plugin` are not listed as parity fixtures.
+- F16: `--check` suggests `--repin` for a patch release on a target's line (and never a new target), and a re-pin to a patch release keeps the target id and its `engine-mod/versions/<line>.properties`.
+- F13 (the tool's half): the `context_key_set` split keeps both new names as its candidates (already so; now tested).
+- Tests: `tools/diff-targets/test/once.test.ts` (one enum change reached from seven places gives one change; the eight argument types; the merge folded; the split's candidates), new units in `tools/new-target/test/units.test.ts`, the fixture upstream with a Modrinth answer and a changed noise settings file. READMEs of both tools.
+- Dry run `--repin mc-26.4 --version 26.4 --dry-run` (exit 0, 10 s): 26.3 to 26.4 162 changes (44 manual) before, 143 (29 manual) after; since snapshot-7 55 (25 manual) before, 34 (8 manual) after; additions 1,028; vanilla files 866 added, 28 removed, 4 moved, 333 changed; eight derived facts changed (with `blocks.soundTypes` +`fire`); Fabric API `0.169.3+26.4` from Modrinth, Loader 0.20.1, Loom 1.19.7, Java 25, `~26.4`.
+
+**Decisions**
+- The snapshot-7 change set is unchanged by the fixes (`diff-targets --check` "Up to date", 126 changes), so no generated file and no `changes.test.ts` count moved.
+- A known rename's reason lives in the draft and the candidate's kind; the plugin API has no reason field and stays as it is.
+- The merged arguments' change has the subject `(argument types)`; a curated sentence can word it.
+- `sync-mcmeta` is B1210's, so the merged key types' table is in `diff-targets/known-renames.ts` (`MERGED_KEY_TYPES`), named from the adapter's own table.
+
+**Next**
+- B1210: the re-pin. The removed-id view (`idTablesFromChangeSet`) still counts a `member-renamed` handled `none` as a removed id with a rename step; the curated file or the view decides what the eight argument types do.

@@ -8,7 +8,8 @@
  * @packageDocumentation
  */
 
-import { type FactComparison, listDelta, releaseLine, showValue } from './derive.ts';
+import type { TargetChange } from '../diff-targets/types.ts';
+import { type FactComparison, listDelta, showValue } from './derive.ts';
 import type { DraftValue, UpstreamDraft } from './fabric-meta.ts';
 
 /**
@@ -69,7 +70,8 @@ export const FACT_CLASSES: Readonly<Record<string, 'D' | 'D+H' | 'U' | 'H' | 'M'
   'blocks.woodTypes': 'H',
   'blocks.soundModel': 'H',
   'blocks.soundSetEvents': 'H',
-  'blocks.soundTypes': 'H',
+  // Derived from the `block_sound_set` registry (`derive.ts`; the target test ties it, F11).
+  'blocks.soundTypes': 'D',
   'blocks.stemTags': 'D+H',
   'blocks.vanillaPairs': 'H',
   // The client facts (B1002, from the B1000 spike): measured on the client where `H`; the most
@@ -246,16 +248,88 @@ export function changesRows(markdown: string): ChangesRow[] {
   return rows;
 }
 
+/**
+ * Words too common to flag a row by (ADR 0136 F11): they name every kind of thing, not a thing.
+ * Terms shorter than four letters never flag.
+ */
+export const STOP_WORDS: ReadonlySet<string> = new Set([
+  'data',
+  'java',
+  'minecraft',
+  'resource',
+  'stable',
+  'test',
+  'type',
+  'types',
+  'version',
+  'worldgen',
+]);
+
+const bare = (id: string): string => id.replace(/^minecraft:/, '');
+
+/**
+ * The terms of a change's subject that may flag a `CHANGES.md` row (ADR 0136 F11): a registry
+ * member's registry and id; a data format's own name (`::java::util::text::Keybind` gives
+ * `Keybind`) or its dispatcher member (`worldgen/noise_settings`, not the dispatcher, which
+ * names a whole family) and a field's last key; a command's root literal; a block or pack value
+ * as it stands. Each four letters or more and none of the {@link STOP_WORDS}.
+ */
+export function subjectWords(
+  change: Pick<TargetChange, 'area' | 'subject' | 'registry' | 'field'>,
+): string[] {
+  const terms: string[] = [];
+  const { subject, registry } = change;
+  const member =
+    registry !== undefined && subject.startsWith(`${registry}/`)
+      ? subject.slice(registry.length + 1)
+      : undefined;
+  if (change.area === 'commands') terms.push(subject.split(' ')[0] as string);
+  else if (subject.includes('::')) terms.push(subject.split('::').at(-1) as string);
+  else if (change.area === 'formats') terms.push(bare(member ?? subject));
+  else if (change.area === 'ids' && registry !== undefined) {
+    terms.push(bare(registry));
+    if (member !== undefined) terms.push(bare(member));
+  } else terms.push(bare(subject));
+  if (change.field !== undefined) terms.push(change.field.split('/').at(-1) as string);
+  return [
+    ...new Set(
+      terms.filter(
+        (t) => t.length >= 4 && /[A-Za-z]{2}/.test(t) && !STOP_WORDS.has(t.toLowerCase()),
+      ),
+    ),
+  ].sort();
+}
+
+/**
+ * Whether `text` holds `term` as a whole word: not inside a longer identifier (letters, digits
+ * and `_` around it), so `test` is not found in `latest` nor `sound` in `sound_event`.
+ */
+export function hasWord(text: string, term: string): boolean {
+  const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?<![A-Za-z0-9_])${escaped}(?![A-Za-z0-9_])`).test(text);
+}
+
+/** Fixtures under `fixtures/sample-*` that are plugin samples, not projects with parity checks. */
+export const NOT_PARITY_FIXTURES: ReadonlySet<string> = new Set([
+  'sample-app-plugin',
+  'sample-plugin',
+]);
+
 /** A summary of the generated change set, for the header. */
 export interface ChangeSetSummary {
   from: string;
   to: string;
   changes: number;
   manual: number;
-  /** Registries and resources a change names, to flag rows whose data changed nearby. */
+  /** The terms of every change's subject ({@link subjectWords}), to flag rows whose data changed nearby. */
   subjects: string[];
   /** How many vanilla file paths the list beside the set names, by kind (B823). */
   vanillaFiles?: Record<string, number>;
+  /**
+   * Whether the vanilla noise settings (their format or files) or any block state changed, in
+   * the step or since the old pin: `@msm/terrain` and `@msm/sim` are then listed (F11).
+   */
+  touches?: { noiseSettings: boolean; blockStates: boolean };
 }
 
 export interface VerifyInput {
@@ -295,7 +369,8 @@ function draftRow(name: string, d: DraftValue): string {
 
 /** The text of `VERIFY.md`. */
 export function verifyText(input: VerifyInput): string {
-  const line = releaseLine(input.version);
+  // The target's line: a patch release is on its line's files (`engine-mod/versions/<line>`).
+  const line = input.id.replace(/^mc-/, '');
   const pkg = `@msm/target-${input.id}`;
   const folder = `packages/targets/${input.id}`;
   const rows = changesRows(input.changesMd);
@@ -394,7 +469,7 @@ export function verifyText(input: VerifyInput): string {
       section = row.section;
       push('', `### ${section === '' ? 'Rows' : section}`, '');
     }
-    const near = subjects.filter((s) => row.text.includes(`\`${s}\``));
+    const near = subjects.filter((s) => hasWord(row.text, s));
     const when =
       row.dates.length > 0
         ? `last read ${row.dates.at(-1)}`
@@ -449,11 +524,19 @@ export function verifyText(input: VerifyInput): string {
       `${input.id}\`.`,
     `- [ ] \`cd engine-mod && ./gradlew build -Pmc=${line}\` (the runtime's GameTests) and \`./gradlew -p parity build\`.`,
     `- [ ] \`node tools/run-fabric-server/index.ts\` with the runtime jar of ${line}: the server checks and the parity GameTests on the samples' content and ejected jars.`,
-    ...input.fixtures.map((f) =>
-      f.endsWith('-parity')
-        ? `- [ ] ${code(`fixtures/${f}`)}: measured on the real game again.`
-        : `- [ ] ${code(`fixtures/${f}`)}: its parity GameTests and in-game checks.`,
-    ),
+    ...(input.changeSet?.touches?.noiseSettings || input.changeSet?.touches?.blockStates
+      ? [
+          `- [ ] \`pnpm --filter @msm/terrain test\` and its rates in \`fixtures/worldgen-parity\` and \`fixtures/world-designer-parity\`: the ${[input.changeSet.touches.noiseSettings ? 'vanilla noise settings' : '', input.changeSet.touches.blockStates ? 'block states' : ''].filter(Boolean).join(' and ')} changed.`,
+          `- [ ] \`pnpm --filter @msm/sim test\` (Try it's world, redstone and mobs) and \`fixtures/sim-parity\`, \`fixtures/redstone-parity\`: the ${[input.changeSet.touches.noiseSettings ? 'vanilla noise settings' : '', input.changeSet.touches.blockStates ? 'block states' : ''].filter(Boolean).join(' and ')} changed.`,
+        ]
+      : []),
+    ...input.fixtures
+      .filter((f) => !NOT_PARITY_FIXTURES.has(f))
+      .map((f) =>
+        f.endsWith('-parity')
+          ? `- [ ] ${code(`fixtures/${f}`)}: measured on the real game again.`
+          : `- [ ] ${code(`fixtures/${f}`)}: its parity GameTests and in-game checks.`,
+      ),
     '- [ ] `pnpm lint`, `pnpm typecheck`, `node tools/check-deps/index.ts`.',
     '',
   );

@@ -8,20 +8,44 @@ import { describe, expect, it } from 'vitest';
 import { target as target263 } from '../../../packages/targets/mc-26.3/src/index.ts';
 import { target as target264 } from '../../../packages/targets/mc-26.4/src/index.ts';
 import { main, parseArgs } from '../cli.ts';
-import { compareFacts, DERIVERS, listDelta, plainFacts, readVendored } from '../derive.ts';
+import { compareFacts, DERIVERS, listDelta, onLine, plainFacts, readVendored } from '../derive.ts';
 import {
   compareDotted,
+  draftFabricApi,
   draftUpstream,
+  FABRIC_API_METADATA,
+  fabricApiModrinthUrl,
   mavenVersions,
   minecraftDependency,
   newestFabricApi,
   newestLoader,
   newestLoom,
+  newestModrinthFabricApi,
   propertiesDraft,
 } from '../fabric-meta.ts';
-import { isInside, removeStepWiring, replaceOnce, rewriteTargetSource } from '../make.ts';
-import { checkLines, checkTargets, parseManifest, readManifest } from '../upstream.ts';
-import { changesRows, FACT_CLASSES, factPaths, verifyText } from '../verify.ts';
+import {
+  isInside,
+  removeStepWiring,
+  replaceOnce,
+  rewriteTargetSource,
+  touchesOf,
+} from '../make.ts';
+import {
+  checkLines,
+  checkTargets,
+  type Manifest,
+  parseManifest,
+  readManifest,
+} from '../upstream.ts';
+import {
+  changesRows,
+  FACT_CLASSES,
+  factPaths,
+  hasWord,
+  STOP_WORDS,
+  subjectWords,
+  verifyText,
+} from '../verify.ts';
 import { fixtureFetcher, REPO } from './fixture-upstream.ts';
 
 const folder = (name: string) => join(REPO, 'packages/targets', name);
@@ -35,12 +59,25 @@ describe('derived facts', () => {
     async (name, t) => {
       const comparisons = compareFacts(plainFacts(t), await readVendored(folder(name)));
       expect(comparisons.map((c) => c.fact)).toEqual(DERIVERS.map((d) => d.fact));
-      for (const c of comparisons) expect(c.state, c.fact).toBe('same');
+      for (const c of comparisons) {
+        // 26.3 has no `block_sound_set` registry: its sound types are read by hand there.
+        const expected =
+          name === 'mc-26.3' && c.fact === 'blocks.soundTypes' ? 'not-derived' : 'same';
+        expect(c.state, c.fact).toBe(expected);
+      }
     },
   );
 
   it('names every derived fact as derived in the table of fact kinds', () => {
     for (const d of DERIVERS) expect(FACT_CLASSES[d.fact], d.fact).toBe('D');
+  });
+
+  it('derives the block sound sets from the registry (F11)', async () => {
+    const comparisons = compareFacts(plainFacts(target264), await readVendored(folder('mc-26.4')));
+    const soundTypes = comparisons.find((c) => c.fact === 'blocks.soundTypes');
+    expect(soundTypes?.state).toBe('same');
+    expect(soundTypes?.after).toEqual(target264.blocks?.soundTypes);
+    expect(FACT_CLASSES['blocks.soundTypes']).toBe('D');
   });
 
   it('says what a list gained and lost', () => {
@@ -130,6 +167,61 @@ describe('upstream drafts', () => {
     expect(mavenVersions('<version>1</version><version> 2 </version>')).toEqual(['1', '2']);
   });
 
+  it('drafts Fabric API from the build whose own game versions name the version (F7)', () => {
+    const builds = [
+      {
+        id: 'n',
+        version_number: '0.9.0+9.1',
+        game_versions: ['9.1-pre-2'],
+        date_published: '2099-03-01',
+      },
+      {
+        id: 'r',
+        version_number: '0.8.1+9.1',
+        game_versions: ['9.1'],
+        date_published: '2099-02-02',
+      },
+      {
+        id: 'o',
+        version_number: '0.8.0+9.1',
+        game_versions: ['9.1'],
+        date_published: '2099-02-01',
+      },
+      { id: 'x', version_number: 7, game_versions: ['9.1'], date_published: '2099-04-01' },
+    ];
+    expect(newestModrinthFabricApi(builds, '9.1')).toEqual({ number: '0.8.1+9.1', id: 'r' });
+    expect(newestModrinthFabricApi(builds, '9.1-pre-2')).toEqual({ number: '0.9.0+9.1', id: 'n' });
+    expect(newestModrinthFabricApi(builds, '9.2')).toBeUndefined();
+    expect(() => newestModrinthFabricApi({}, '9.1')).toThrow(/list/);
+    expect(fabricApiModrinthUrl('26.4')).toBe(
+      'https://api.modrinth.com/v2/project/fabric-api/version?game_versions=%5B%2226.4%22%5D&loaders=%5B%22fabric%22%5D',
+    );
+  });
+
+  it("falls back to Maven's newest build of the line, marked, only when Modrinth cannot be read", async () => {
+    const maven = '<version>0.8.1+9.1</version><version>0.9.0+9.1</version>';
+    const offline = await draftFabricApi('9.1', async (url) => {
+      if (url === FABRIC_API_METADATA) return maven;
+      throw new Error('refused');
+    });
+    expect(offline.value).toBe('0.9.0+9.1');
+    expect(offline.note).toMatch(
+      /Modrinth could not be read \(refused\).*verify at implementation/,
+    );
+    expect(
+      propertiesDraft(
+        { ...(await draftUpstream('9.1', async () => '[]', undefined)), api: offline },
+        '2099-01-02',
+      ),
+    ).toContain('# Modrinth could not be read (refused)');
+    const none = await draftFabricApi('9.1', async (url) =>
+      url === FABRIC_API_METADATA ? maven : '[]',
+    );
+    expect(none).toMatchObject({ problem: 'not listed' });
+    expect(none.value).toBeUndefined();
+    expect(none.note).toBeUndefined();
+  });
+
   it('drafts the fabric.mod.json range by the targets rule', () => {
     expect(minecraftDependency('9.1')).toBe('~9.1');
     expect(minecraftDependency('9.2-snapshot-3')).toBe('>=9.2- <9.3-');
@@ -175,6 +267,44 @@ describe('--check', () => {
       { id: 'mc-99.1', version: '99.1-pre-1' },
     ];
     expect(checkTargets(await manifest(), targets)).toEqual([]);
+  });
+
+  it('suggests a re-pin for a patch release on a target line, never a new target (F16)', () => {
+    const at = (id: string, type: string, day: string) => ({
+      id,
+      type,
+      url: `https://piston-meta.mojang.com/v1/packages/fixture/${id}.json`,
+      releaseTime: `2099-${day}T10:00:00+00:00`,
+    });
+    const manifest: Manifest = {
+      latest: { release: '98.0.1', snapshot: '98.0.1' },
+      versions: [
+        at('98.0.1', 'release', '02-10'),
+        at('98.0.1-rc-1', 'snapshot', '02-08'),
+        at('98.0', 'release', '01-01'),
+        at('99.0-pre-1', 'snapshot', '01-20'),
+      ],
+    };
+    const targets = [
+      { id: 'mc-98.0', version: '98.0' },
+      { id: 'mc-99.0', version: '99.0-pre-1' },
+    ];
+    const findings = checkTargets(manifest, targets);
+    expect(findings.map((f) => [f.kind, f.target, f.newer.id, f.command])).toEqual([
+      [
+        'repin',
+        'mc-98.0',
+        '98.0.1',
+        'node tools/new-target/index.ts --repin mc-98.0 --version 98.0.1',
+      ],
+    ]);
+    expect(checkLines(targets, findings)[0]).toBe(
+      'mc-98.0 (98.0): 98.0.1 (release, 2099-02-10) is newer. Re-pin: node tools/new-target/index.ts --repin mc-98.0 --version 98.0.1',
+    );
+    expect(onLine('98.0.1', '98.0')).toBe(true);
+    expect(onLine('98.0.1-rc-1', '98.0')).toBe(true);
+    expect(onLine('98.01', '98.0')).toBe(false);
+    expect(onLine('98.1', '98.0')).toBe(false);
   });
 
   it('refuses a manifest without versions', () => {
@@ -252,6 +382,136 @@ describe('VERIFY.md', () => {
     expect(text).toContain('no date of its own (the section says');
     expect(text).not.toContain('### Facts not classified');
     expect(text).not.toContain('### Wiring a new target');
+  });
+
+  it('takes the terms of a change subject that may flag a row, four letters or more and no stop words (F11)', () => {
+    expect(
+      subjectWords({
+        area: 'ids',
+        registry: 'command_argument_type',
+        subject: 'command_argument_type/brigadier:bool',
+      }),
+    ).toEqual(['brigadier:bool', 'command_argument_type']);
+    expect(
+      subjectWords({ area: 'ids', registry: 'tag/entity_type', subject: 'tag/entity_type/x' }),
+    ).toEqual(['tag/entity_type']);
+    expect(subjectWords({ area: 'formats', subject: '::java::util::text::Keybind' })).toEqual([
+      'Keybind',
+    ]);
+    expect(
+      subjectWords({
+        area: 'formats',
+        registry: 'minecraft:resource',
+        subject: 'minecraft:resource/worldgen/noise_settings',
+        field: '/default_block',
+      }),
+    ).toEqual(['default_block', 'worldgen/noise_settings']);
+    expect(subjectWords({ area: 'commands', subject: 'test run <tests>' })).toEqual([]);
+    expect(subjectWords({ area: 'packs', subject: 'stable' })).toEqual([]);
+    expect(subjectWords({ area: 'packs', subject: 'version' })).toEqual([]);
+    for (const word of ['type', 'version', 'stable', 'worldgen'])
+      expect(STOP_WORDS.has(word)).toBe(true);
+    expect(hasWord('read from `block_sound_set` here', 'block_sound_set')).toBe(true);
+    expect(hasWord('see `test/target.test.ts`', 'target')).toBe(true);
+    expect(hasWord('the sound_event registry', 'sound')).toBe(false);
+    expect(hasWord('latest', 'test')).toBe(false);
+  });
+
+  it('flags a row only by whole terms of a change subject, lists plugin samples nowhere and @msm/terrain and @msm/sim when noise settings or block states change (F11)', async () => {
+    const changesMd = [
+      '# T',
+      '',
+      '## Facts',
+      '',
+      '| Fact | Value | Source |',
+      '|---|---|---|',
+      '| `commands.argumentTypes` | 44 | registry `command_argument_type`, 2099-01-01 |',
+      '| A tag of every type, stable version | 1 | worldgen notes, 2099-01-01 |',
+      '| Sounds | 2 | the sound_event registry, 2099-01-01 |',
+      '',
+    ].join('\n');
+    const change = (subject: string, registry?: string) => ({
+      area: 'ids' as const,
+      subject,
+      ...(registry === undefined ? {} : { registry }),
+    });
+    const subjects = [
+      change('command_argument_type/brigadier:bool', 'command_argument_type'),
+      change('tag/entity_type/x', 'tag/entity_type'),
+      change('sound/x', 'sound'),
+      { area: 'packs' as const, subject: 'stable' },
+      { area: 'packs' as const, subject: 'version' },
+    ].flatMap(subjectWords);
+    const base = {
+      mode: 'repin' as const,
+      id: 'mc-9.1',
+      version: '9.1',
+      base: { id: 'mc-9.1', version: '9.1-pre-1' },
+      date: '2099-01-02',
+      changesMd,
+      facts: [],
+      paths: [],
+      upstream: await draftUpstream('9.1', fixtureFetcher, undefined),
+      applied: [],
+      notApplied: [],
+      tests: [],
+      fixtures: ['sample-app-plugin', 'sample-mod', 'sample-plugin', 'worldgen-parity'],
+    };
+    const quiet = verifyText({
+      ...base,
+      changeSet: { from: 'mc-9.0', to: 'mc-9.1', changes: 5, manual: 1, subjects },
+    });
+    const flagged = quiet.split('\n').filter((l) => l.includes('Data near it changed'));
+    expect(flagged).toEqual([
+      expect.stringContaining('- [ ] `commands.argumentTypes`: last read 2099-01-01.'),
+    ]);
+    expect(flagged[0]).toContain('**Data near it changed:** `command_argument_type`.');
+    expect(quiet).not.toContain('sample-plugin');
+    expect(quiet).not.toContain('sample-app-plugin');
+    expect(quiet).toContain('`fixtures/sample-mod`');
+    expect(quiet).not.toContain('@msm/terrain');
+    expect(quiet).not.toContain('@msm/sim');
+    const noise = verifyText({
+      ...base,
+      changeSet: {
+        from: 'mc-9.0',
+        to: 'mc-9.1',
+        changes: 5,
+        manual: 1,
+        subjects,
+        touches: { noiseSettings: true, blockStates: false },
+      },
+    });
+    expect(noise).toContain(
+      '- [ ] `pnpm --filter @msm/terrain test` and its rates in `fixtures/worldgen-parity` and `fixtures/world-designer-parity`: the vanilla noise settings changed.',
+    );
+    expect(noise).toContain('`pnpm --filter @msm/sim test`');
+    expect(noise).toContain('`engine-mod/versions/9.1.properties`');
+  });
+
+  it('sees the noise settings in a format change or a vanilla file, and any block state', () => {
+    const change = (area: 'formats' | 'block-states' | 'ids', subject: string) => ({
+      id: `${area}:${subject}`,
+      area,
+      what: 'type-changed' as const,
+      subject,
+      handling: 'none' as const,
+      source: 'mcdoc' as const,
+    });
+    expect(touchesOf([], [])).toEqual({ noiseSettings: false, blockStates: false });
+    expect(touchesOf([], ['data/minecraft/worldgen/noise_settings/overworld.json'])).toEqual({
+      noiseSettings: true,
+      blockStates: false,
+    });
+    expect(
+      touchesOf([change('formats', 'minecraft:resource/worldgen/noise_settings')], [])
+        .noiseSettings,
+    ).toBe(true);
+    expect(touchesOf([change('block-states', 'jukebox')], []).blockStates).toBe(true);
+    expect(touchesOf([change('ids', 'block/x')], ['data/minecraft/loot_table/x.json'])).toEqual({
+      noiseSettings: false,
+      blockStates: false,
+    });
   });
 
   it('reads table rows but not their headers or separators', () => {

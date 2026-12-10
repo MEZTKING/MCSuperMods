@@ -18,6 +18,7 @@ import { type BlockStates, diffBlocks } from './blocks.ts';
 import { attachRenameCandidates } from './candidates.ts';
 import { sortChanges } from './change.ts';
 import { type CommandReportFormat, type CommandReportNode, diffCommands } from './commands.ts';
+import { applyKnownRenames, type KnownRename } from './known-renames.ts';
 import { diffMcdoc, type McdocSide } from './mcdoc.ts';
 import { diffPacks, type VersionFile } from './packs.ts';
 import { diffRegistries, type Registries } from './registries.ts';
@@ -91,6 +92,10 @@ export interface TargetDiff {
   additions: TargetAddition[];
   mcdocMode: McdocMode;
   commandFormats: { before: CommandReportFormat; after: CommandReportFormat };
+  /** The renames read from tables (F9), each with its change's id and reason. */
+  knownRenames: (KnownRename & { id: string })[];
+  /** The command paths folded into the key types' merge (F9). */
+  mergedCommandPaths: string[];
 }
 
 /** Diffs two targets' data. */
@@ -116,6 +121,7 @@ export function diffTargets(
   };
   const changes = [...registries.changes];
   attachRenameCandidates(changes, registries, mcdocBefore, mcdocAfter);
+  const known = applyKnownRenames(changes, registries, after.registries);
   changes.push(...diffMcdoc(mcdocBefore, mcdocAfter, renames));
   const commands = diffCommands(before.commands, after.commands);
   changes.push(...commands.changes);
@@ -149,6 +155,8 @@ export function diffTargets(
     additions,
     mcdocMode: mode,
     commandFormats: commands.formats,
+    knownRenames: known,
+    mergedCommandPaths: commands.merged,
   };
 }
 

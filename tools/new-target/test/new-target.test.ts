@@ -201,7 +201,9 @@ describe('--from: a new target', () => {
     const properties = await text('drafts/engine-mod.properties');
     expect(properties).toContain('minecraft_version=99.0');
     expect(properties).toContain('loader_version=0.30.1');
-    expect(properties).toContain('fabric_api_version=0.200.10+99.0');
+    // Modrinth's build for 99.0 itself, not Fabric's Maven newest +99.0 (0.200.10; F7).
+    expect(properties).toContain('fabric_api_version=0.200.9+99.0');
+    expect(properties).not.toContain('Modrinth could not be read');
     expect(properties).toContain('loom_version=1.31.0');
     expect(properties).toContain('minecraft_dependency=~99.0');
     expect(properties).toContain('(verify at implementation)');
@@ -217,6 +219,11 @@ describe('--from: a new target', () => {
     for (const row of dated) expect(verify, row.fact).toContain(`- [ ] ${row.fact}:`);
     expect(verify).toContain('`pnpm --filter @msm/target-mc-99.0 test`');
     expect(verify).toContain('`fixtures/sample-mod`');
+    // A plugin sample is not a project with parity checks (F11).
+    expect(verify).not.toContain('sample-plugin');
+    // The fixture upstream changes a vanilla noise settings file (F11).
+    expect(verify).toContain('`pnpm --filter @msm/terrain test`');
+    expect(verify).toContain('`pnpm --filter @msm/sim test`');
     expect(verify).toContain('### Wiring a new target');
     expect(await text('CHANGES.md')).toContain('# Target mc-99.0');
   });

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "FixNewer",
+    "version_number": "0.200.11+99.0",
+    "game_versions": ["99.1-pre-1"],
+    "loaders": ["fabric"],
+    "date_published": "2099-03-02T10:00:00.000000Z",
+    "version_type": "beta"
+  },
+  {
+    "id": "FixRight",
+    "version_number": "0.200.9+99.0",
+    "game_versions": ["99.0"],
+    "loaders": ["fabric"],
+    "date_published": "2099-02-02T10:00:00.000000Z",
+    "version_type": "release"
+  },
+  {
+    "id": "FixOlder",
+    "version_number": "0.200.8+99.0",
+    "game_versions": ["99.0", "99.0-pre-1"],
+    "loaders": ["fabric"],
+    "date_published": "2099-01-21T10:00:00.000000Z",
+    "version_type": "release"
+  }
+]

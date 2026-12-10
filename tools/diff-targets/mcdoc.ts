@@ -18,6 +18,11 @@
  * it in, nor when only members new in the newer version reach it. Registry renames are applied to the older side's ids before comparing, so a moved
  * registry (`rule_test` to `rule_test_type`) does not echo as a retyped field.
  *
+ * A change is reported once, at the type that changed (ADR 0136 F8): a place whose own shape
+ * is the same at both versions, with the difference inside a named type it refers to (every
+ * text component holding the `Keybind` enum), is left out, and that named type is reported at
+ * itself, even when only new members reach it at the top level.
+ *
  * @packageDocumentation
  */
 
@@ -181,8 +186,55 @@ interface Entry {
 const cap = (text: string): string =>
   text.length <= MAX_SHAPE_LENGTH ? text : `${text.slice(0, MAX_SHAPE_LENGTH - 1)}…`;
 
+/**
+ * The named types a node refers to where its shallow description writes `@path`: references
+ * that are not anonymous, found through anonymous ones, struct fields, keys and spreads, list
+ * and tuple items and union members.
+ */
+function namedRefs(node: SchemaNode, out: Set<string>, depth = 0): void {
+  if (depth > 8) return;
+  const next = (n: SchemaNode) => namedRefs(n, out, depth + 1);
+  switch (node.kind) {
+    case 'reference':
+      if (!isAnonymous(node.path)) {
+        out.add(node.path);
+        return;
+      }
+      try {
+        next(node.resolve());
+      } catch {
+        // Unresolvable: nothing to add.
+      }
+      return;
+    case 'struct':
+      for (const f of node.fields) {
+        if (f.keyType) next(f.keyType);
+        next(f.type);
+      }
+      for (const sp of node.spreads) next(sp);
+      return;
+    case 'list':
+      next(node.item);
+      return;
+    case 'tuple':
+      for (const i of node.items) next(i);
+      return;
+    case 'union':
+      for (const m of node.members) next(m);
+      return;
+    default:
+      return;
+  }
+}
+
 class FormatDiffer {
   private readonly renames: ReadonlyMap<string, string>;
+  /**
+   * Named types a place reaches whose shallow description is the same at both versions while
+   * the deep one is not: the change is inside one of these types, which is reported once, at
+   * itself, and not again at every place that only reaches it (ADR 0136 F8).
+   */
+  readonly reached = new Set<string>();
 
   constructor(renames: ReadonlyMap<string, string>) {
     this.renames = renames;
@@ -210,6 +262,12 @@ class FormatDiffer {
     const rb = unref(b);
     if (ra === undefined || rb === undefined) return [];
     if (this.deep(ra, 'before') === this.deep(rb, 'after')) return [];
+    if (this.shallow(ra, 'before') === this.shallow(rb, 'after')) {
+      // Only a named type it refers to changed: reported there.
+      namedRefs(ra, this.reached);
+      namedRefs(rb, this.reached);
+      return [];
+    }
     const leaf: Entry = {
       pointer,
       what: 'field-retyped',
@@ -282,9 +340,16 @@ class FormatDiffer {
           : y.optional
             ? 'field-madeOptional'
             : 'field-madeRequired';
-      const retyped =
-        this.fieldSig(x, 'before', false) !== this.fieldSig(y, 'after', false) &&
-        this.fieldSig(x, 'before', true) !== this.fieldSig(y, 'after', true);
+      const shallowSame = this.fieldSig(x, 'before', false) === this.fieldSig(y, 'after', false);
+      const deepSame = this.fieldSig(x, 'before', true) === this.fieldSig(y, 'after', true);
+      if (shallowSame && !deepSame) {
+        // Only a named type the field refers to changed: reported there.
+        for (const f of [x, y]) {
+          if (f.keyType) namedRefs(f.keyType, this.reached);
+          namedRefs(f.type, this.reached);
+        }
+      }
+      const retyped = !shallowSame && !deepSame;
       if (!retyped) {
         if (optionality) out.push({ pointer: at(key), what: optionality });
         continue;
@@ -524,12 +589,27 @@ export function diffMcdoc(
     reached.delete(p);
     for (const r of reached) covered.add(r);
   }
-  for (const p of named) {
-    if (covered.has(p) || (reachedByNew.has(p) && !reachedByGone.has(p))) continue;
+  const done = new Set<string>();
+  const report = (p: string) => {
+    done.add(p);
     const a = resolves(before.index, p);
     const b = resolves(after.index, p);
-    if (a === undefined || b === undefined) continue;
+    if (a === undefined || b === undefined) return;
     changes.push(...toChanges(p, undefined, differ.node(a, b, '')));
+  };
+  for (const p of named) {
+    if (covered.has(p)) continue;
+    if (reachedByNew.has(p) && !reachedByGone.has(p) && !differ.reached.has(p)) continue;
+    report(p);
+  }
+  // A type reached from a place that did not change at its own level is reported at itself,
+  // even when only new members reach it at the top level; each report can reach further types.
+  for (;;) {
+    const next = sortedStrings(differ.reached).filter(
+      (p) => !done.has(p) && !covered.has(p) && !isAnonymous(p) && after.index.has(p),
+    );
+    if (next.length === 0) break;
+    for (const p of next) report(p);
   }
   return changes;
 }

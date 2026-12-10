@@ -9,7 +9,12 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stringifySorted } from '../../shared/download.ts';
 import type { FetchFile, ReadTree } from '../../sync-mcmeta/index.ts';
-import { FABRIC_API_METADATA, FABRIC_META, LOOM_METADATA } from '../fabric-meta.ts';
+import {
+  FABRIC_API_METADATA,
+  FABRIC_META,
+  fabricApiModrinthUrl,
+  LOOM_METADATA,
+} from '../fabric-meta.ts';
 import { defaultSyncers, type FetchText, MANIFEST_URL, type Syncers } from '../upstream.ts';
 
 export const REPO = fileURLToPath(new URL('../../../', import.meta.url));
@@ -25,6 +30,9 @@ const ANSWERS: Record<string, string> = {
   [`${FABRIC_META}/versions/loader/99.0`]: 'fabric-loader.json',
   [FABRIC_API_METADATA]: 'fabric-api-maven-metadata.xml',
   [LOOM_METADATA]: 'loom-maven-metadata.xml',
+  // Modrinth's answer is filtered by game version on the server; the fixture also lists a newer
+  // build for another version, which the draft must leave out (ADR 0136 F7).
+  [fabricApiModrinthUrl('99.0')]: 'modrinth-fabric-api-99.0.json',
 };
 
 /** The fetcher: fixture answers, and an error for any other URL (the tests are offline). */
@@ -36,7 +44,7 @@ export const fixtureFetcher: FetchText = async (url) => {
 
 /**
  * A temporary repository: `tsconfig.base.json`, the named target folders copied whole (without
- * installs), `mc-26.3`'s vendored data only, two fixture folders, `node_modules` linked to the
+ * installs), `mc-26.3`'s vendored data only, three fixture folders (one a plugin sample), `node_modules` linked to the
  * real target's installs and the packages the targets' tsconfig references linked to the real
  * ones, so a made folder resolves its workspace imports.
  */
@@ -52,7 +60,7 @@ export async function fixtureRepo(): Promise<string> {
   await cp(join(REPO, 'packages/targets/mc-26.3/vendor'), join(targets, 'mc-26.3', 'vendor'), {
     recursive: true,
   });
-  for (const name of ['sample-mod', 'worldgen-parity']) {
+  for (const name of ['sample-mod', 'sample-plugin', 'worldgen-parity']) {
     await mkdir(join(root, 'fixtures', name), { recursive: true });
   }
   await symlink(join(REPO, 'packages/targets/mc-26.4/node_modules'), join(root, 'node_modules'));
@@ -74,7 +82,8 @@ export interface Plant {
 export const PLANTED_FILES = {
   added: 'data/minecraft/loot_table/blocks/fixture_block.json',
   removed: 'assets/minecraft/lang/en_us.json',
-  changed: 'data/minecraft/loot_table/blocks/stone.json',
+  // A vanilla noise settings file: `VERIFY.md` then lists `@msm/terrain` and `@msm/sim` (F11).
+  changed: 'data/minecraft/worldgen/noise_settings/overworld.json',
 } as const;
 
 /**

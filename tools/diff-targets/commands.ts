@@ -21,6 +21,7 @@ import {
   legacyArgument,
 } from '../sync-mcmeta/commands.ts';
 import { makeChange, sortedStrings } from './change.ts';
+import { MERGED_KEY_TYPES } from './known-renames.ts';
 import type { TargetAddition, TargetChange } from './types.ts';
 
 export { type CommandReportFormat, type CommandReportNode, commandReportFormat };
@@ -88,13 +89,34 @@ export interface CommandDiff {
   changes: TargetChange[];
   additions: TargetAddition[];
   formats: { before: CommandReportFormat; after: CommandReportFormat };
+  /** The command paths whose argument changed only by the merge of the key types, sorted. */
+  merged: string[];
+}
+
+/** The subject of the one change that stands for every argument the key types' merge changed. */
+export const MERGED_ARGUMENTS_SUBJECT = '(argument types)';
+
+/**
+ * Whether a node's description changed only by a merged key type (`minecraft:resource_key{...}`
+ * to `minecraft:resource{...}`, all else equal), and the old parser.
+ */
+export function mergedParser(before: string, after: string): string | undefined {
+  for (const [key, general] of Object.entries(MERGED_KEY_TYPES)) {
+    if (!before.startsWith(key) || !['{', ' ', undefined].includes(before[key.length])) continue;
+    if (`${general}${before.slice(key.length)}` === after) return key;
+  }
+  return undefined;
 }
 
 /**
  * Diffs two command reports. A removed root command is one `root-removed` change, a removed
  * sub-command or argument one `path-removed` at its topmost path; a node whose parser,
  * properties, executability or redirect changed is `argument-changed` with both descriptions
- * (a literal too: the plugin API has no other value for it). New paths are additions.
+ * (a literal too: the plugin API has no other value for it). The arguments that changed only by
+ * Mojang's merge of the key types (`resource_key` into `resource`, `resource_or_tag_key` into
+ * `resource_or_tag`, ADR 0136 F9) are one `argument-changed` change, {@link
+ * MERGED_ARGUMENTS_SUBJECT}, from the old parsers to the new ones; the command a player types is
+ * the same. New paths are additions.
  */
 export function diffCommands(before: CommandReportNode, after: CommandReportNode): CommandDiff {
   const a = flattenCommands(before);
@@ -113,10 +135,18 @@ export function diffCommands(before: CommandReportNode, after: CommandReportNode
       }),
     );
   }
+  const merged: string[] = [];
+  const mergedFrom = new Set<string>();
   for (const path of sortedStrings(a.keys())) {
     const x = a.get(path);
     const y = b.get(path);
     if (y === undefined || x === y) continue;
+    const key = mergedParser(x as string, y);
+    if (key !== undefined) {
+      merged.push(path);
+      mergedFrom.add(key);
+      continue;
+    }
     changes.push(
       makeChange({
         area: 'commands',
@@ -124,6 +154,20 @@ export function diffCommands(before: CommandReportNode, after: CommandReportNode
         subject: path,
         from: x as string,
         to: y,
+        handling: 'none',
+        source: 'commands',
+      }),
+    );
+  }
+  if (merged.length > 0) {
+    const from = sortedStrings(mergedFrom);
+    changes.push(
+      makeChange({
+        area: 'commands',
+        what: 'argument-changed',
+        subject: MERGED_ARGUMENTS_SUBJECT,
+        from,
+        to: from.map((key) => MERGED_KEY_TYPES[key] as string),
         handling: 'none',
         source: 'commands',
       }),
@@ -140,5 +184,6 @@ export function diffCommands(before: CommandReportNode, after: CommandReportNode
     changes,
     additions,
     formats: { before: commandReportFormat(before), after: commandReportFormat(after) },
+    merged,
   };
 }
