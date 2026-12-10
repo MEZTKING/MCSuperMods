@@ -20703,3 +20703,15 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - The orchestrator decides the same-id case (see the report); B1243 agrees the kept files' layer and path; B1244 shows the report; B1246 writes the plan.
+## 2026-12-10 — executor — B1300, the Bedrock add-on spike
+
+**What**
+- ADR 0155's BQ1 to BQ21 answered in `docs/reference/spikes/b1300/README.md`, with counts, format version strings and names in `counts.json` (no file body of Mojang's or Microsoft's). Sources: Microsoft's Creator pages on learn.microsoft.com (each with its updated date), `@minecraft/vanilla-data` and `@minecraft/bedrock-schemas` 1.26.60 and 1.26.70 from npm (both MIT, read in scratch folders and deleted), and MSM's own library, targets and build.
+- `bedrock-samples` and Blockception's schemas were not read: the session's rules allowed no GitHub repository but MSM's own. The README says what a later check needs.
+- A throwaway classifier (scratch only) over the 99 starters and 318 (26.3) and 319 (26.4) examples on both targets: 33 entries go with nothing changed, 86 with nothing left out, 177 partly, 151 or 152 not at all; ten most common reasons counted. Sizes from an empty `app/out`: first paint 5,631,593, renderer 22,437,889, `app.asar` 34,317,026.
+
+**Decisions**
+- Proposed for the fold into ADR 0155: keep 1.26.60 (mc-26.3 names nothing that differs in 1.26.70; mc-26.4 has 23 blocks and 24 items only in 1.26.70, to be left out by name until the pin moves); block and item files at format version 1.26.0 or later; vendor `@minecraft/bedrock-schemas` (MIT) rather than Blockception's, with MSM's own schemas for shaped, shapeless and furnace recipes, `sounds.json` and `.lang`; behaviour pack depends on the resource pack one way; the facts' `app.asar` share raised from 15 KB to about 50 KB; two questions for the user on weathering blocks and `survives_explosion` pools.
+
+**Next**
+- The orchestrator folds the README's "What it changes in ADR 0155" into the ADR and the plan before B1302. The `bedrock-samples` counts wait for a session whose rules allow the clone.

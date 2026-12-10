@@ -1,0 +1,1944 @@
+{
+  "about": "B1300 spike counts (2026-12-10). Counts, version strings and names only; no file body, sentence or picture of Mojang's or Microsoft's. Sources in README.md.",
+  "counts": {
+    "bedrockSchemasNpm": {
+      "1.26.60": {
+        "catalogueDocuments": 43,
+        "files": 3789,
+        "recipeDefinitionsCovered": 1,
+        "schemaBytesForMsmFileTypes": 2026124,
+        "schemaFiles": 745,
+        "schemaFilesForMsmFileTypes": 580
+      },
+      "1.26.70": {
+        "files": 3839,
+        "recipeDefinitionsCovered": 1,
+        "schemaFiles": 750
+      }
+    },
+    "documentation": {
+      "bedrockCommandRoots": 82,
+      "blockComponents": 39,
+      "blockComponentsInternalOrDeprecated": 6,
+      "blockPermutationsPerWorldWarning": 65536,
+      "customBlockGeometryMaxPixels": 30,
+      "entityBehaviours": 181,
+      "entityBehavioursInternalOrDeprecated": 1,
+      "entityComponents": 205,
+      "entityComponentsInternalOrDeprecated": 1,
+      "itemComponentRows": 50,
+      "itemComponents": 45,
+      "itemComponentsInternalOrDeprecated": 5,
+      "languages": 29,
+      "lootConditions": 10,
+      "lootFunctions": 27,
+      "materialInstancesMax": 64,
+      "recipeIngredientTags": 51,
+      "recipeStationTags": 8,
+      "simultaneousSounds": 32,
+      "structureMaxSize": [
+        64,
+        384,
+        64
+      ]
+    },
+    "javaCommandRoots": {
+      "mc-26.3": 94,
+      "mc-26.4": 94,
+      "sameNameOnBedrockWithTpAlias": 47
+    },
+    "javaLocales": {
+      "byHand": 1,
+      "mc-26.3": 144,
+      "mc-26.4": 146,
+      "withBedrockCodeOfSameName": 28
+    },
+    "javaNamesAgainstBedrock": {
+      "mc-26.3": {
+        "block": {
+          "1.26.60": {
+            "bedrock": 1466,
+            "sameName": 1100
+          },
+          "1.26.70": {
+            "bedrock": 1493,
+            "sameName": 1100
+          },
+          "java": 1286,
+          "javaNamesOnlyIn1_26_60": [],
+          "javaNamesOnlyIn1_26_70": []
+        },
+        "enchantment": {
+          "1.26.60": {
+            "bedrock": 42,
+            "sameName": 40
+          },
+          "1.26.70": {
+            "bedrock": 42,
+            "sameName": 40
+          },
+          "java": 43,
+          "javaNamesOnlyIn1_26_60": [],
+          "javaNamesOnlyIn1_26_70": []
+        },
+        "entity_type": {
+          "1.26.60": {
+            "bedrock": 131,
+            "sameName": 109
+          },
+          "1.26.70": {
+            "bedrock": 131,
+            "sameName": 109
+          },
+          "java": 161,
+          "javaNamesOnlyIn1_26_60": [],
+          "javaNamesOnlyIn1_26_70": []
+        },
+        "item": {
+          "1.26.60": {
+            "bedrock": 1627,
+            "sameName": 1561
+          },
+          "1.26.70": {
+            "bedrock": 1651,
+            "sameName": 1561
+          },
+          "java": 1658,
+          "javaNamesOnlyIn1_26_60": [],
+          "javaNamesOnlyIn1_26_70": []
+        },
+        "mob_effect": {
+          "1.26.60": {
+            "bedrock": 38,
+            "sameName": 35
+          },
+          "1.26.70": {
+            "bedrock": 38,
+            "sameName": 35
+          },
+          "java": 40,
+          "javaNamesOnlyIn1_26_60": [],
+          "javaNamesOnlyIn1_26_70": []
+        },
+        "worldgen/biome": {
+          "1.26.60": {
+            "bedrock": 90,
+            "sameName": 41
+          },
+          "1.26.70": {
+            "bedrock": 90,
+            "sameName": 41
+          },
+          "java": 67,
+          "javaNamesOnlyIn1_26_60": [],
+          "javaNamesOnlyIn1_26_70": []
+        }
+      },
+      "mc-26.4": {
+        "block": {
+          "1.26.60": {
+            "bedrock": 1466,
+            "sameName": 1102
+          },
+          "1.26.70": {
+            "bedrock": 1493,
+            "sameName": 1125
+          },
+          "java": 1311,
+          "javaNamesOnlyIn1_26_60": [],
+          "javaNamesOnlyIn1_26_70": [
+            "brittle_ice",
+            "calcite_pillar",
+            "calcite_slab",
+            "calcite_stairs",
+            "calcite_wall",
+            "chiseled_packed_ice",
+            "chiseled_soulshale",
+            "packed_ice_brick_slab",
+            "packed_ice_brick_stairs",
+            "packed_ice_brick_wall",
+            "packed_ice_bricks",
+            "polished_calcite",
+            "polished_calcite_brick_slab",
+            "polished_calcite_brick_stairs",
+            "polished_calcite_brick_wall",
+            "polished_calcite_bricks",
+            "polished_calcite_slab",
+            "polished_calcite_stairs",
+            "polished_calcite_wall",
+            "snow_brick_slab",
+            "snow_brick_stairs",
+            "snow_brick_wall",
+            "snow_bricks"
+          ]
+        },
+        "enchantment": {
+          "1.26.60": {
+            "bedrock": 42,
+            "sameName": 40
+          },
+          "1.26.70": {
+            "bedrock": 42,
+            "sameName": 40
+          },
+          "java": 43,
+          "javaNamesOnlyIn1_26_60": [],
+          "javaNamesOnlyIn1_26_70": []
+        },
+        "entity_type": {
+          "1.26.60": {
+            "bedrock": 131,
+            "sameName": 111
+          },
+          "1.26.70": {
+            "bedrock": 131,
+            "sameName": 111
+          },
+          "java": 163,
+          "javaNamesOnlyIn1_26_60": [],
+          "javaNamesOnlyIn1_26_70": []
+        },
+        "item": {
+          "1.26.60": {
+            "bedrock": 1627,
+            "sameName": 1565
+          },
+          "1.26.70": {
+            "bedrock": 1651,
+            "sameName": 1589
+          },
+          "java": 1686,
+          "javaNamesOnlyIn1_26_60": [],
+          "javaNamesOnlyIn1_26_70": [
+            "brittle_ice",
+            "calcite_pillar",
+            "calcite_slab",
+            "calcite_stairs",
+            "calcite_wall",
+            "chiseled_packed_ice",
+            "chiseled_soulshale",
+            "music_disc_flurry",
+            "packed_ice_brick_slab",
+            "packed_ice_brick_stairs",
+            "packed_ice_brick_wall",
+            "packed_ice_bricks",
+            "polished_calcite",
+            "polished_calcite_brick_slab",
+            "polished_calcite_brick_stairs",
+            "polished_calcite_brick_wall",
+            "polished_calcite_bricks",
+            "polished_calcite_slab",
+            "polished_calcite_stairs",
+            "polished_calcite_wall",
+            "snow_brick_slab",
+            "snow_brick_stairs",
+            "snow_brick_wall",
+            "snow_bricks"
+          ]
+        },
+        "mob_effect": {
+          "1.26.60": {
+            "bedrock": 38,
+            "sameName": 36
+          },
+          "1.26.70": {
+            "bedrock": 38,
+            "sameName": 36
+          },
+          "java": 41,
+          "javaNamesOnlyIn1_26_60": [],
+          "javaNamesOnlyIn1_26_70": []
+        },
+        "worldgen/biome": {
+          "1.26.60": {
+            "bedrock": 90,
+            "sameName": 42
+          },
+          "1.26.70": {
+            "bedrock": 90,
+            "sameName": 42
+          },
+          "java": 68,
+          "javaNamesOnlyIn1_26_60": [],
+          "javaNamesOnlyIn1_26_70": []
+        }
+      }
+    },
+    "library": {
+      "blockModels": {
+        "boxModels": 3,
+        "boxModelsWithin30Pixels": 3,
+        "cubeParents": 57,
+        "rotatedBoxes": 0
+      },
+      "blockSoundTypes": 10,
+      "classifier": {
+        "mc-26.3": {
+          "elements": {
+            "changes": 224,
+            "go": 820,
+            "out": 980
+          },
+          "entries": {
+            "example empty": 2,
+            "example not at all": 133,
+            "example partly": 110,
+            "example whole": 23,
+            "example whole with changes": 50,
+            "starter empty": 1,
+            "starter not at all": 18,
+            "starter partly": 67,
+            "starter whole": 10,
+            "starter whole with changes": 3
+          },
+          "reasons": [
+            [
+              "kind is Java-only here (D6 last paragraph)",
+              687
+            ],
+            [
+              "structure: blocks through the measured table, entities left out",
+              90
+            ],
+            [
+              "block: weathering needs code (D6)",
+              64
+            ],
+            [
+              "item tag: only as recipe ingredients",
+              45
+            ],
+            [
+              "function tag: only #minecraft:tick has a twin",
+              39
+            ],
+            [
+              "block: container, machine, redstone or display needs code",
+              25
+            ],
+            [
+              "mob: goals, runtime events or parts without a twin",
+              20
+            ],
+            [
+              "block type needs code: stairs",
+              14
+            ],
+            [
+              "block: slab: no double slab",
+              14
+            ],
+            [
+              "block: events or behaviours without a component",
+              12
+            ],
+            [
+              "recipe result carries item components Bedrock lacks",
+              12
+            ],
+            [
+              "block: box model",
+              10
+            ]
+          ]
+        },
+        "mc-26.4": {
+          "elements": {
+            "changes": 224,
+            "go": 820,
+            "out": 981
+          },
+          "entries": {
+            "example empty": 2,
+            "example not at all": 134,
+            "example partly": 110,
+            "example whole": 23,
+            "example whole with changes": 50,
+            "starter empty": 1,
+            "starter not at all": 18,
+            "starter partly": 67,
+            "starter whole": 10,
+            "starter whole with changes": 3
+          },
+          "reasons": [
+            [
+              "kind is Java-only here (D6 last paragraph)",
+              688
+            ],
+            [
+              "structure: blocks through the measured table, entities left out",
+              90
+            ],
+            [
+              "block: weathering needs code (D6)",
+              64
+            ],
+            [
+              "item tag: only as recipe ingredients",
+              45
+            ],
+            [
+              "function tag: only #minecraft:tick has a twin",
+              39
+            ],
+            [
+              "block: container, machine, redstone or display needs code",
+              25
+            ],
+            [
+              "mob: goals, runtime events or parts without a twin",
+              20
+            ],
+            [
+              "block type needs code: stairs",
+              14
+            ],
+            [
+              "block: slab: no double slab",
+              14
+            ],
+            [
+              "block: events or behaviours without a component",
+              12
+            ],
+            [
+              "recipe result carries item components Bedrock lacks",
+              12
+            ],
+            [
+              "block: box model",
+              10
+            ]
+          ]
+        }
+      },
+      "classifierFunctionRoots": {
+        "mc-26.3": [
+          [
+            "tag",
+            98
+          ],
+          [
+            "team",
+            50
+          ],
+          [
+            "tp",
+            48
+          ],
+          [
+            "execute",
+            27
+          ],
+          [
+            "give",
+            21
+          ],
+          [
+            "title",
+            18
+          ],
+          [
+            "tellraw",
+            15
+          ],
+          [
+            "kill",
+            14
+          ],
+          [
+            "place",
+            12
+          ],
+          [
+            "scoreboard",
+            11
+          ],
+          [
+            "fill",
+            10
+          ],
+          [
+            "function",
+            10
+          ],
+          [
+            "say",
+            9
+          ],
+          [
+            "advancement",
+            9
+          ],
+          [
+            "spawnpoint",
+            7
+          ],
+          [
+            "particle",
+            4
+          ],
+          [
+            "spreadplayers",
+            4
+          ],
+          [
+            "playsound",
+            3
+          ],
+          [
+            "effect",
+            3
+          ],
+          [
+            "clear",
+            2
+          ],
+          [
+            "dialog",
+            1
+          ],
+          [
+            "$effect",
+            1
+          ]
+        ],
+        "mc-26.4": [
+          [
+            "tag",
+            98
+          ],
+          [
+            "team",
+            50
+          ],
+          [
+            "tp",
+            48
+          ],
+          [
+            "execute",
+            27
+          ],
+          [
+            "give",
+            21
+          ],
+          [
+            "title",
+            18
+          ],
+          [
+            "tellraw",
+            15
+          ],
+          [
+            "kill",
+            14
+          ],
+          [
+            "place",
+            12
+          ],
+          [
+            "scoreboard",
+            11
+          ],
+          [
+            "fill",
+            10
+          ],
+          [
+            "function",
+            10
+          ],
+          [
+            "say",
+            9
+          ],
+          [
+            "advancement",
+            9
+          ],
+          [
+            "spawnpoint",
+            7
+          ],
+          [
+            "particle",
+            4
+          ],
+          [
+            "spreadplayers",
+            4
+          ],
+          [
+            "playsound",
+            3
+          ],
+          [
+            "effect",
+            3
+          ],
+          [
+            "clear",
+            2
+          ],
+          [
+            "dialog",
+            1
+          ],
+          [
+            "$effect",
+            1
+          ]
+        ]
+      },
+      "classifierPerKind": {
+        "mc-26.3": {
+          "minecraft:advancement": {
+            "out": 58
+          },
+          "minecraft:atlas": {
+            "out": 1
+          },
+          "minecraft:banner_pattern": {
+            "out": 3
+          },
+          "minecraft:block_definition": {
+            "go": 1
+          },
+          "minecraft:block_transformer": {
+            "out": 1
+          },
+          "minecraft:cat_sound_variant": {
+            "out": 1
+          },
+          "minecraft:cat_variant": {
+            "out": 2
+          },
+          "minecraft:chat_type": {
+            "out": 1
+          },
+          "minecraft:chicken_sound_variant": {
+            "out": 1
+          },
+          "minecraft:chicken_variant": {
+            "out": 1
+          },
+          "minecraft:context_float_provider": {
+            "out": 1
+          },
+          "minecraft:context_int_provider": {
+            "out": 1
+          },
+          "minecraft:cow_sound_variant": {
+            "out": 1
+          },
+          "minecraft:cow_variant": {
+            "out": 1
+          },
+          "minecraft:damage_type": {
+            "out": 1
+          },
+          "minecraft:decorated_pot_pattern": {
+            "out": 3
+          },
+          "minecraft:dialog": {
+            "out": 2
+          },
+          "minecraft:dimension": {
+            "out": 6
+          },
+          "minecraft:dimension_type": {
+            "out": 2
+          },
+          "minecraft:enchantment": {
+            "out": 4
+          },
+          "minecraft:enchantment_provider": {
+            "out": 1
+          },
+          "minecraft:equipment": {
+            "out": 5
+          },
+          "minecraft:font": {
+            "out": 1
+          },
+          "minecraft:frog_variant": {
+            "out": 1
+          },
+          "minecraft:function": {
+            "go": 68,
+            "out": 23
+          },
+          "minecraft:instrument": {
+            "out": 3
+          },
+          "minecraft:item_definition": {
+            "go": 17
+          },
+          "minecraft:item_modifier": {
+            "out": 1
+          },
+          "minecraft:jukebox_song": {
+            "out": 5
+          },
+          "minecraft:lang": {
+            "go": 45
+          },
+          "minecraft:loot_table": {
+            "go": 27,
+            "out": 9
+          },
+          "minecraft:model": {
+            "go": 166
+          },
+          "minecraft:painting_variant": {
+            "out": 3
+          },
+          "minecraft:particle": {
+            "out": 1
+          },
+          "minecraft:pig_sound_variant": {
+            "out": 1
+          },
+          "minecraft:pig_variant": {
+            "out": 1
+          },
+          "minecraft:post_effect": {
+            "out": 1
+          },
+          "minecraft:predicate": {
+            "out": 1
+          },
+          "minecraft:recipe": {
+            "changes": 5,
+            "go": 272,
+            "out": 14
+          },
+          "minecraft:shader": {
+            "out": 1
+          },
+          "minecraft:sounds": {
+            "go": 5
+          },
+          "minecraft:structure_template": {
+            "changes": 90
+          },
+          "minecraft:sulfur_cube_archetype": {
+            "out": 1
+          },
+          "minecraft:tag/banner_pattern": {
+            "out": 3
+          },
+          "minecraft:tag/block": {
+            "out": 7
+          },
+          "minecraft:tag/damage_type": {
+            "out": 1
+          },
+          "minecraft:tag/dialog": {
+            "out": 1
+          },
+          "minecraft:tag/enchantment": {
+            "out": 9
+          },
+          "minecraft:tag/entity_type": {
+            "out": 1
+          },
+          "minecraft:tag/fluid": {
+            "out": 1
+          },
+          "minecraft:tag/function": {
+            "go": 2,
+            "out": 39
+          },
+          "minecraft:tag/game_event": {
+            "out": 1
+          },
+          "minecraft:tag/instrument": {
+            "out": 4
+          },
+          "minecraft:tag/item": {
+            "changes": 45
+          },
+          "minecraft:tag/painting_variant": {
+            "out": 3
+          },
+          "minecraft:tag/point_of_interest_type": {
+            "out": 1
+          },
+          "minecraft:tag/potion": {
+            "out": 1
+          },
+          "minecraft:tag/timeline": {
+            "out": 2
+          },
+          "minecraft:tag/villager_trade": {
+            "out": 21
+          },
+          "minecraft:tag/worldgen/biome": {
+            "out": 10
+          },
+          "minecraft:tag/worldgen/feature": {
+            "out": 1
+          },
+          "minecraft:tag/worldgen/flat_level_generator_preset": {
+            "out": 1
+          },
+          "minecraft:tag/worldgen/structure": {
+            "out": 1
+          },
+          "minecraft:tag/worldgen/world_preset": {
+            "out": 6
+          },
+          "minecraft:test_environment": {
+            "out": 1
+          },
+          "minecraft:test_instance": {
+            "out": 1
+          },
+          "minecraft:timeline": {
+            "out": 1
+          },
+          "minecraft:trade_set": {
+            "out": 5
+          },
+          "minecraft:trial_spawner": {
+            "out": 1
+          },
+          "minecraft:trim_material": {
+            "out": 2
+          },
+          "minecraft:trim_pattern": {
+            "out": 3
+          },
+          "minecraft:villager_trade": {
+            "out": 30
+          },
+          "minecraft:waypoint_style": {
+            "out": 1
+          },
+          "minecraft:wolf_sound_variant": {
+            "out": 1
+          },
+          "minecraft:wolf_variant": {
+            "out": 2
+          },
+          "minecraft:world_clock": {
+            "out": 1
+          },
+          "minecraft:worldgen/biome": {
+            "out": 6
+          },
+          "minecraft:worldgen/block_state_provider": {
+            "out": 1
+          },
+          "minecraft:worldgen/carver": {
+            "out": 1
+          },
+          "minecraft:worldgen/density_function": {
+            "out": 1
+          },
+          "minecraft:worldgen/feature": {
+            "out": 26
+          },
+          "minecraft:worldgen/flat_level_generator_preset": {
+            "out": 1
+          },
+          "minecraft:worldgen/material_condition": {
+            "out": 1
+          },
+          "minecraft:worldgen/material_rule": {
+            "out": 1
+          },
+          "minecraft:worldgen/multi_noise_biome_source_parameter_list": {
+            "out": 1
+          },
+          "minecraft:worldgen/noise": {
+            "out": 1
+          },
+          "minecraft:worldgen/noise_settings": {
+            "out": 1
+          },
+          "minecraft:worldgen/placed_feature": {
+            "out": 25
+          },
+          "minecraft:worldgen/processor_list": {
+            "out": 5
+          },
+          "minecraft:worldgen/structure": {
+            "out": 7
+          },
+          "minecraft:worldgen/structure_set": {
+            "out": 6
+          },
+          "minecraft:worldgen/template_pool": {
+            "out": 20
+          },
+          "minecraft:worldgen/world_preset": {
+            "out": 5
+          },
+          "minecraft:zombie_nautilus_variant": {
+            "out": 1
+          },
+          "msm:animation": {
+            "go": 39
+          },
+          "msm:area": {
+            "out": 49
+          },
+          "msm:biome_addition": {
+            "out": 13
+          },
+          "msm:block": {
+            "changes": 41,
+            "go": 62,
+            "out": 196
+          },
+          "msm:command": {
+            "out": 6
+          },
+          "msm:creative_tab": {
+            "out": 4
+          },
+          "msm:effect": {
+            "out": 6
+          },
+          "msm:entity": {
+            "changes": 20,
+            "go": 19
+          },
+          "msm:fluid": {
+            "out": 4
+          },
+          "msm:game": {
+            "out": 38
+          },
+          "msm:game_rule": {
+            "out": 3
+          },
+          "msm:geo_model": {
+            "go": 51
+          },
+          "msm:hud": {
+            "out": 4
+          },
+          "msm:item": {
+            "changes": 23,
+            "go": 46,
+            "out": 12
+          },
+          "msm:key_bind": {
+            "out": 1
+          },
+          "msm:kit": {
+            "out": 30
+          },
+          "msm:loot_addition": {
+            "out": 3
+          },
+          "msm:main_lobby": {
+            "out": 1
+          },
+          "msm:objective": {
+            "out": 15
+          },
+          "msm:one_block": {
+            "out": 3
+          },
+          "msm:particle": {
+            "out": 4
+          },
+          "msm:potion": {
+            "out": 4
+          },
+          "msm:rules": {
+            "out": 16
+          },
+          "msm:screen": {
+            "out": 3
+          },
+          "msm:script": {
+            "out": 19
+          },
+          "msm:stat": {
+            "out": 2
+          },
+          "msm:story": {
+            "out": 1
+          },
+          "msm:team": {
+            "out": 29
+          },
+          "msm:timer": {
+            "out": 5
+          },
+          "msm:vanilla_block_rules": {
+            "out": 1
+          },
+          "msm:vehicle": {
+            "out": 11
+          },
+          "msm:villager_profession": {
+            "out": 3
+          },
+          "msm:villager_type": {
+            "out": 3
+          },
+          "msm:world_design": {
+            "out": 13
+          },
+          "msm:world_setup": {
+            "out": 41
+          }
+        },
+        "mc-26.4": {
+          "minecraft:advancement": {
+            "out": 58
+          },
+          "minecraft:atlas": {
+            "out": 1
+          },
+          "minecraft:banner_pattern": {
+            "out": 3
+          },
+          "minecraft:block_definition": {
+            "go": 1
+          },
+          "minecraft:block_transformer": {
+            "out": 1
+          },
+          "minecraft:cat_sound_variant": {
+            "out": 1
+          },
+          "minecraft:cat_variant": {
+            "out": 2
+          },
+          "minecraft:chat_type": {
+            "out": 1
+          },
+          "minecraft:chicken_sound_variant": {
+            "out": 1
+          },
+          "minecraft:chicken_variant": {
+            "out": 1
+          },
+          "minecraft:context_float_provider": {
+            "out": 1
+          },
+          "minecraft:context_int_provider": {
+            "out": 1
+          },
+          "minecraft:cow_sound_variant": {
+            "out": 1
+          },
+          "minecraft:cow_variant": {
+            "out": 1
+          },
+          "minecraft:damage_type": {
+            "out": 1
+          },
+          "minecraft:decorated_pot_pattern": {
+            "out": 3
+          },
+          "minecraft:dialog": {
+            "out": 2
+          },
+          "minecraft:dimension": {
+            "out": 6
+          },
+          "minecraft:dimension_type": {
+            "out": 2
+          },
+          "minecraft:dispense_behavior": {
+            "out": 1
+          },
+          "minecraft:enchantment": {
+            "out": 4
+          },
+          "minecraft:enchantment_provider": {
+            "out": 1
+          },
+          "minecraft:equipment": {
+            "out": 5
+          },
+          "minecraft:font": {
+            "out": 1
+          },
+          "minecraft:frog_variant": {
+            "out": 1
+          },
+          "minecraft:function": {
+            "go": 68,
+            "out": 23
+          },
+          "minecraft:instrument": {
+            "out": 3
+          },
+          "minecraft:item_definition": {
+            "go": 17
+          },
+          "minecraft:item_modifier": {
+            "out": 1
+          },
+          "minecraft:jukebox_song": {
+            "out": 5
+          },
+          "minecraft:lang": {
+            "go": 45
+          },
+          "minecraft:loot_table": {
+            "go": 27,
+            "out": 9
+          },
+          "minecraft:model": {
+            "go": 166
+          },
+          "minecraft:painting_variant": {
+            "out": 3
+          },
+          "minecraft:particle": {
+            "out": 1
+          },
+          "minecraft:pig_sound_variant": {
+            "out": 1
+          },
+          "minecraft:pig_variant": {
+            "out": 1
+          },
+          "minecraft:post_effect": {
+            "out": 1
+          },
+          "minecraft:predicate": {
+            "out": 1
+          },
+          "minecraft:recipe": {
+            "changes": 5,
+            "go": 272,
+            "out": 14
+          },
+          "minecraft:shader": {
+            "out": 1
+          },
+          "minecraft:sounds": {
+            "go": 5
+          },
+          "minecraft:structure_template": {
+            "changes": 90
+          },
+          "minecraft:sulfur_cube_archetype": {
+            "out": 1
+          },
+          "minecraft:tag/banner_pattern": {
+            "out": 3
+          },
+          "minecraft:tag/block": {
+            "out": 7
+          },
+          "minecraft:tag/damage_type": {
+            "out": 1
+          },
+          "minecraft:tag/dialog": {
+            "out": 1
+          },
+          "minecraft:tag/enchantment": {
+            "out": 9
+          },
+          "minecraft:tag/entity_type": {
+            "out": 1
+          },
+          "minecraft:tag/fluid": {
+            "out": 1
+          },
+          "minecraft:tag/function": {
+            "go": 2,
+            "out": 39
+          },
+          "minecraft:tag/game_event": {
+            "out": 1
+          },
+          "minecraft:tag/instrument": {
+            "out": 4
+          },
+          "minecraft:tag/item": {
+            "changes": 45
+          },
+          "minecraft:tag/painting_variant": {
+            "out": 3
+          },
+          "minecraft:tag/point_of_interest_type": {
+            "out": 1
+          },
+          "minecraft:tag/potion": {
+            "out": 1
+          },
+          "minecraft:tag/timeline": {
+            "out": 2
+          },
+          "minecraft:tag/villager_trade": {
+            "out": 21
+          },
+          "minecraft:tag/worldgen/biome": {
+            "out": 10
+          },
+          "minecraft:tag/worldgen/feature": {
+            "out": 1
+          },
+          "minecraft:tag/worldgen/flat_level_generator_preset": {
+            "out": 1
+          },
+          "minecraft:tag/worldgen/structure": {
+            "out": 1
+          },
+          "minecraft:tag/worldgen/world_preset": {
+            "out": 6
+          },
+          "minecraft:test_environment": {
+            "out": 1
+          },
+          "minecraft:test_instance": {
+            "out": 1
+          },
+          "minecraft:timeline": {
+            "out": 1
+          },
+          "minecraft:trade_set": {
+            "out": 5
+          },
+          "minecraft:trial_spawner": {
+            "out": 1
+          },
+          "minecraft:trim_material": {
+            "out": 2
+          },
+          "minecraft:trim_pattern": {
+            "out": 3
+          },
+          "minecraft:villager_trade": {
+            "out": 30
+          },
+          "minecraft:waypoint_style": {
+            "out": 1
+          },
+          "minecraft:wolf_sound_variant": {
+            "out": 1
+          },
+          "minecraft:wolf_variant": {
+            "out": 2
+          },
+          "minecraft:world_clock": {
+            "out": 1
+          },
+          "minecraft:worldgen/biome": {
+            "out": 6
+          },
+          "minecraft:worldgen/block_state_provider": {
+            "out": 1
+          },
+          "minecraft:worldgen/carver": {
+            "out": 1
+          },
+          "minecraft:worldgen/density_function": {
+            "out": 1
+          },
+          "minecraft:worldgen/feature": {
+            "out": 26
+          },
+          "minecraft:worldgen/flat_level_generator_preset": {
+            "out": 1
+          },
+          "minecraft:worldgen/material_condition": {
+            "out": 1
+          },
+          "minecraft:worldgen/material_rule": {
+            "out": 1
+          },
+          "minecraft:worldgen/multi_noise_biome_source_parameter_list": {
+            "out": 1
+          },
+          "minecraft:worldgen/noise": {
+            "out": 1
+          },
+          "minecraft:worldgen/noise_settings": {
+            "out": 1
+          },
+          "minecraft:worldgen/placed_feature": {
+            "out": 25
+          },
+          "minecraft:worldgen/processor_list": {
+            "out": 5
+          },
+          "minecraft:worldgen/structure": {
+            "out": 7
+          },
+          "minecraft:worldgen/structure_set": {
+            "out": 6
+          },
+          "minecraft:worldgen/template_pool": {
+            "out": 20
+          },
+          "minecraft:worldgen/world_preset": {
+            "out": 5
+          },
+          "minecraft:zombie_nautilus_variant": {
+            "out": 1
+          },
+          "msm:animation": {
+            "go": 39
+          },
+          "msm:area": {
+            "out": 49
+          },
+          "msm:biome_addition": {
+            "out": 13
+          },
+          "msm:block": {
+            "changes": 41,
+            "go": 62,
+            "out": 196
+          },
+          "msm:command": {
+            "out": 6
+          },
+          "msm:creative_tab": {
+            "out": 4
+          },
+          "msm:effect": {
+            "out": 6
+          },
+          "msm:entity": {
+            "changes": 20,
+            "go": 19
+          },
+          "msm:fluid": {
+            "out": 4
+          },
+          "msm:game": {
+            "out": 38
+          },
+          "msm:game_rule": {
+            "out": 3
+          },
+          "msm:geo_model": {
+            "go": 51
+          },
+          "msm:hud": {
+            "out": 4
+          },
+          "msm:item": {
+            "changes": 23,
+            "go": 46,
+            "out": 12
+          },
+          "msm:key_bind": {
+            "out": 1
+          },
+          "msm:kit": {
+            "out": 30
+          },
+          "msm:loot_addition": {
+            "out": 3
+          },
+          "msm:main_lobby": {
+            "out": 1
+          },
+          "msm:objective": {
+            "out": 15
+          },
+          "msm:one_block": {
+            "out": 3
+          },
+          "msm:particle": {
+            "out": 4
+          },
+          "msm:potion": {
+            "out": 4
+          },
+          "msm:rules": {
+            "out": 16
+          },
+          "msm:screen": {
+            "out": 3
+          },
+          "msm:script": {
+            "out": 19
+          },
+          "msm:stat": {
+            "out": 2
+          },
+          "msm:story": {
+            "out": 1
+          },
+          "msm:team": {
+            "out": 29
+          },
+          "msm:timer": {
+            "out": 5
+          },
+          "msm:vanilla_block_rules": {
+            "out": 1
+          },
+          "msm:vehicle": {
+            "out": 11
+          },
+          "msm:villager_profession": {
+            "out": 3
+          },
+          "msm:villager_type": {
+            "out": 3
+          },
+          "msm:world_design": {
+            "out": 13
+          },
+          "msm:world_setup": {
+            "out": 41
+          }
+        }
+      },
+      "entities": {
+        "mobs": 39,
+        "withMinecraftsBody": 0,
+        "withOwnGeoModel": 39
+      },
+      "entries": {
+        "mc-26.3": {
+          "examples": 318,
+          "examplesNotOffered": 1,
+          "starters": 99
+        },
+        "mc-26.4": {
+          "examples": 319,
+          "starters": 99
+        }
+      },
+      "geoModels": {
+        "boxUvCubes": 292,
+        "documents": 51,
+        "maxBones": 8,
+        "perFaceUvCubes": 0
+      },
+      "minecraftPicturesNamedByProjectElements": 13,
+      "spawnBiomes": {
+        "projectBiomes": 1,
+        "tags": 7,
+        "vanillaNames": 4,
+        "vanillaNamesOnBedrock": 4
+      },
+      "vanillaItemsInRecipes": {
+        "distinct": 65,
+        "sameNameOn1_26_60": 65
+      },
+      "variantWeatheringWithChangesAndSurvivesExplosionDropped": {
+        "mc-26.3": {
+          "changes": 248,
+          "go": 821,
+          "out": 955
+        },
+        "mc-26.4": {
+          "changes": 248,
+          "go": 821,
+          "out": 956
+        }
+      }
+    },
+    "msmCommandForms": {
+      "mc-26.3": {
+        "forms": 154,
+        "formsWithBedrockRootOfSameName": 94,
+        "roots": 42
+      },
+      "mc-26.4": {
+        "forms": 154,
+        "formsWithBedrockRootOfSameName": 94,
+        "roots": 42
+      }
+    },
+    "sizes": {
+      "addonFactsNameCatalogueBytes": 15625,
+      "addonFactsNameCatalogueGzip": 4237,
+      "appAsar": 34317026,
+      "appAsarStopLine": 34603008,
+      "blockTablesSourceBytesPerTarget": 17828,
+      "firstPaint": 5631593,
+      "firstPaintStopLine": 5767168,
+      "mainOutput": 11670411,
+      "measuredAt": "2026-12-10, worktree at the branch point, empty app/out",
+      "renderer": 22437889,
+      "rendererStopLine": 22858956
+    },
+    "vanillaDataNpm": {
+      "1.26.60": {
+        "biomes": 90,
+        "blocks": 1466,
+        "effects": 38,
+        "enchantments": 42,
+        "entities": 131,
+        "items": 1627
+      },
+      "1.26.70": {
+        "biomes": 90,
+        "blocks": 1493,
+        "effects": 38,
+        "enchantments": 42,
+        "entities": 131,
+        "items": 1651
+      },
+      "blocksAdded": 28,
+      "blocksRemovedFrom1_26_60To1_26_70": 1,
+      "itemsAdded": 24
+    }
+  },
+  "names": {
+    "bedrockCommandRootsDocumented": [
+      "aimassist",
+      "allowlist",
+      "camera",
+      "camerashake",
+      "changesetting",
+      "clear",
+      "clearspawnpoint",
+      "clone",
+      "controlscheme",
+      "damage",
+      "daylock",
+      "deop",
+      "dialogue",
+      "difficulty",
+      "effect",
+      "enchant",
+      "event",
+      "execute",
+      "fill",
+      "fog",
+      "function",
+      "gamemode",
+      "gamerule",
+      "gametest",
+      "give",
+      "help",
+      "hud",
+      "inputpermission",
+      "kick",
+      "kill",
+      "list",
+      "locate",
+      "loot",
+      "me",
+      "mobevent",
+      "music",
+      "op",
+      "packstack",
+      "particle",
+      "permission",
+      "place",
+      "playanimation",
+      "playsound",
+      "project",
+      "recipe",
+      "reload",
+      "reloadconfig",
+      "reloadpacketlimitconfig",
+      "replaceitem",
+      "ride",
+      "save",
+      "say",
+      "schedule",
+      "scoreboard",
+      "script",
+      "scriptevent",
+      "sendshowstoreoffer",
+      "setblock",
+      "setmaxplayers",
+      "setworldspawn",
+      "spawnpoint",
+      "spreadplayers",
+      "stop",
+      "stopsound",
+      "structure",
+      "summon",
+      "tag",
+      "teleport",
+      "tell",
+      "tellraw",
+      "testfor",
+      "testforblock",
+      "testforblocks",
+      "tickingarea",
+      "time",
+      "title",
+      "titleraw",
+      "toggledownfall",
+      "transfer",
+      "weather",
+      "wsserver",
+      "xp"
+    ],
+    "blockMenuCategories": [
+      "construction",
+      "equipment",
+      "items",
+      "nature",
+      "none"
+    ],
+    "blockTraitStates": [
+      "minecraft:block_face",
+      "minecraft:cardinal_connections",
+      "minecraft:cardinal_direction",
+      "minecraft:facing_direction",
+      "minecraft:multi_block_part",
+      "minecraft:vertical_half"
+    ],
+    "blockTraits": [
+      "minecraft:connection",
+      "minecraft:multi_block",
+      "minecraft:placement_direction",
+      "minecraft:placement_position"
+    ],
+    "builtInBlockGeometries": [
+      "minecraft:geometry.cross",
+      "minecraft:geometry.full_block",
+      "minecraft:geometry.full_block_v1",
+      "minecraft:geometry.full_cube"
+    ],
+    "clientEntityMaterials": [
+      "entity",
+      "entity_alphablend",
+      "entity_alphatest"
+    ],
+    "flipbookFields": [
+      "atlas_tile",
+      "flipbook_texture",
+      "ticks_per_frame"
+    ],
+    "languageKeyForms": [
+      "entity.<identifier>.name",
+      "item.spawn_egg.entity.<identifier>.name",
+      "tile.<identifier>.name"
+    ],
+    "languages": [
+      "bg_BG",
+      "cs_CZ",
+      "da_DK",
+      "de_DE",
+      "el_GR",
+      "en_GB",
+      "en_US",
+      "es_ES",
+      "es_MX",
+      "fi_FI",
+      "fr_CA",
+      "fr_FR",
+      "hu_HU",
+      "id_ID",
+      "it_IT",
+      "ja_JP",
+      "ko_KR",
+      "nb_NO",
+      "nl_NL",
+      "pl_PL",
+      "pt_BR",
+      "pt_PT",
+      "ru_RU",
+      "sk_SK",
+      "sv_SE",
+      "tr_TR",
+      "uk_UA",
+      "zh_CN",
+      "zh_TW"
+    ],
+    "lootConditions": [
+      "has_mark_variant",
+      "has_variant",
+      "killed_by_entity",
+      "killed_by_player",
+      "killed_by_player_or_pets",
+      "match_tool",
+      "random_chance",
+      "random_chance_with_looting",
+      "random_difficulty_chance",
+      "random_regional_difficulty_chance"
+    ],
+    "lootFunctions": [
+      "enchant_book_for_trading",
+      "enchant_random_gear",
+      "enchant_randomly",
+      "enchant_with_levels",
+      "exploration_map",
+      "explosion_decay",
+      "fill_container",
+      "furnace_smelt",
+      "looting_enchant",
+      "random_aux_value",
+      "random_block_state",
+      "random_dye",
+      "set_actor_id",
+      "set_armor_trim",
+      "set_banner_details",
+      "set_book_contents",
+      "set_count",
+      "set_damage",
+      "set_data",
+      "set_data_from_color_index",
+      "set_lore",
+      "set_name",
+      "set_ominous_bottle_amplifier",
+      "set_potion",
+      "set_stew_effect",
+      "specific_enchants",
+      "trader_material_type"
+    ],
+    "manifestModuleTypes": [
+      "data",
+      "resources",
+      "script",
+      "world_template"
+    ],
+    "manifestProductType": [
+      "addon"
+    ],
+    "mc26_4BlocksInNeither": [
+      "minecraft:ice_crystal",
+      "minecraft:icicle"
+    ],
+    "mc26_4BlocksOnlyIn1_26_70": [
+      "brittle_ice",
+      "calcite_pillar",
+      "calcite_slab",
+      "calcite_stairs",
+      "calcite_wall",
+      "chiseled_packed_ice",
+      "chiseled_soulshale",
+      "packed_ice_brick_slab",
+      "packed_ice_brick_stairs",
+      "packed_ice_brick_wall",
+      "packed_ice_bricks",
+      "polished_calcite",
+      "polished_calcite_brick_slab",
+      "polished_calcite_brick_stairs",
+      "polished_calcite_brick_wall",
+      "polished_calcite_bricks",
+      "polished_calcite_slab",
+      "polished_calcite_stairs",
+      "polished_calcite_wall",
+      "snow_brick_slab",
+      "snow_brick_stairs",
+      "snow_brick_wall",
+      "snow_bricks"
+    ],
+    "mc26_4ItemsOnlyIn1_26_70": [
+      "brittle_ice",
+      "calcite_pillar",
+      "calcite_slab",
+      "calcite_stairs",
+      "calcite_wall",
+      "chiseled_packed_ice",
+      "chiseled_soulshale",
+      "music_disc_flurry",
+      "packed_ice_brick_slab",
+      "packed_ice_brick_stairs",
+      "packed_ice_brick_wall",
+      "packed_ice_bricks",
+      "polished_calcite",
+      "polished_calcite_brick_slab",
+      "polished_calcite_brick_stairs",
+      "polished_calcite_brick_wall",
+      "polished_calcite_bricks",
+      "polished_calcite_slab",
+      "polished_calcite_stairs",
+      "polished_calcite_wall",
+      "snow_brick_slab",
+      "snow_brick_stairs",
+      "snow_brick_wall",
+      "snow_bricks"
+    ],
+    "msmCommandFormRootsWithoutBedrockRoot": [
+      "advancement",
+      "attribute",
+      "bossbar",
+      "data",
+      "defaultgamemode",
+      "dialog",
+      "forceload",
+      "item",
+      "random",
+      "return",
+      "team",
+      "trigger",
+      "worldborder"
+    ],
+    "recipeDefinitions": [
+      "minecraft:recipe_brewing_container",
+      "minecraft:recipe_brewing_mix",
+      "minecraft:recipe_furnace",
+      "minecraft:recipe_shaped",
+      "minecraft:recipe_shapeless",
+      "minecraft:recipe_smithing_transform",
+      "minecraft:recipe_smithing_trim"
+    ],
+    "recipeStationTags": [
+      "blast_furnace",
+      "campfire",
+      "crafting_table",
+      "furnace",
+      "smithing_table",
+      "smoker",
+      "soul_campfire",
+      "stonecutter"
+    ],
+    "recipeUnlockContexts": [
+      "AlwaysUnlocked",
+      "None",
+      "PlayerHasManyItems",
+      "PlayerInWater"
+    ],
+    "renderControllers": [
+      "controller.render.default"
+    ],
+    "renderMethods": [
+      "alpha_test",
+      "alpha_test_single_sided",
+      "alpha_test_single_sided_to_opaque",
+      "alpha_test_to_opaque",
+      "blend",
+      "blend_to_opaque",
+      "double_sided",
+      "opaque"
+    ],
+    "soundFileForms": [
+      ".fsb",
+      ".ogg",
+      ".wav"
+    ],
+    "soundsJsonSections": [
+      "block_sounds",
+      "entity_sounds",
+      "individual_event_sounds",
+      "individual_named_sounds",
+      "interactive_sounds"
+    ],
+    "spawnRuleConditions": [
+      "minecraft:biome_filter",
+      "minecraft:brightness_filter",
+      "minecraft:spawns_on_surface",
+      "minecraft:weight"
+    ],
+    "spawnRulePopulationControls": [
+      "animal",
+      "monster",
+      "water_animal"
+    ],
+    "structureLoadRotations": [
+      "0_degrees",
+      "180_degrees",
+      "270_degrees",
+      "90_degrees"
+    ],
+    "textureListFields": [
+      "num_mip_levels",
+      "padding",
+      "resource_pack_name",
+      "texture_data",
+      "texture_name"
+    ],
+    "tintMethods": [
+      "birch_foliage",
+      "default_foliage",
+      "dry_foliage",
+      "evergreen_foliage",
+      "grass",
+      "none",
+      "water"
+    ]
+  },
+  "sources": {
+    "bedrockSamples": "not measured: no GitHub repository but meztking/mcsupermods may be read under the session's rules",
+    "blockceptionSchemas": "not measured: same reason",
+    "learnMicrosoftCom": "Microsoft Creator documentation pages read 2026-12-10 (CC BY 4.0); each page's updated date in README.md",
+    "npmMinecraftBedrockSchemas": {
+      "licence": "MIT",
+      "package": "@minecraft/bedrock-schemas",
+      "versions": [
+        "1.26.60",
+        "1.26.70"
+      ]
+    },
+    "npmMinecraftVanillaData": {
+      "licence": "MIT",
+      "package": "@minecraft/vanilla-data",
+      "versions": [
+        "1.26.60",
+        "1.26.70"
+      ]
+    }
+  },
+  "versions": {
+    "formatVersionsSeenInDocumentation": {
+      "animation": [
+        "1.8.0"
+      ],
+      "animationController": [
+        "1.10.0"
+      ],
+      "attachable": [
+        "1.19.80",
+        "1.20.30",
+        "1.20.60"
+      ],
+      "block": [
+        "1.19.30",
+        "1.19.40",
+        "1.20.20",
+        "1.21.50",
+        "1.21.80",
+        "1.21.130"
+      ],
+      "blockMinimumForFullBlockJavaOrientation": "1.26.0",
+      "blocksJson": [
+        "1.19.30"
+      ],
+      "clientEntity": [
+        "1.10.0"
+      ],
+      "entityBehaviour": [
+        "1.12.0"
+      ],
+      "geometry": [
+        "1.16.0"
+      ],
+      "item": [
+        "1.20.30",
+        "1.20.60",
+        "1.21.30"
+      ],
+      "itemSchemaVersions": [
+        "1.21.90",
+        "1.26.0"
+      ],
+      "recipe": [
+        "1.12",
+        "1.17",
+        "1.19",
+        "1.20"
+      ],
+      "renderController": [
+        "1.8.0"
+      ],
+      "soundDefinitionsSchemaDefault": "1.14.0",
+      "spawnRules": [
+        "1.8.0"
+      ]
+    },
+    "manifestFormatVersion": 2,
+    "manifestFormatVersionPreview": 3,
+    "msmStored": {
+      "animation": "1.8.0",
+      "geometry": "1.12.0"
+    },
+    "newestStableBedrock": "1.26.70",
+    "npmBedrockSchemasLatest": "1.26.70",
+    "npmVanillaDataLatest": "1.26.70",
+    "pairedBedrock": "1.26.60"
+  }
+}
