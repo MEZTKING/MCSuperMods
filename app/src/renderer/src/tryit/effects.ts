@@ -212,6 +212,11 @@ export interface TryItEffectsOptions {
   audio?: SoundOut | null;
   /** Picks a Minecraft sound's file by weight; seeded by default. */
   random?: () => number;
+  /**
+   * Told when a caption comes after the tick that asked for it (a Minecraft sound waits on the
+   * reads of `sounds.json`), so a paused clock still shows it; the test area's own `changed`.
+   */
+  onLateChange?: () => void;
 }
 
 /** The chips and captions of one test area; see the module comment. */
@@ -438,12 +443,14 @@ export class TryItEffects {
       .then(async (json) => {
         if (json === null) {
           this.caption(id, false, NO_FOLDER_SOUND_NOTE, effect.origin);
+          this.options.onLateChange?.();
           return;
         }
         const resolved = resolveSoundEvent(id, {}, json);
         // An event this version does not have is silent (A2).
         if (resolved.entries.length === 0) return;
         this.caption(id, !this.muted, this.muted ? SOUNDS_OFF_NOTE : undefined, effect.origin);
+        this.options.onLateChange?.();
         if (!play || audio === null || audio === undefined) return;
         const picked = pickEntry(resolved, this.random);
         const key = picked === null ? null : vanillaSoundKey(picked.entry.name);

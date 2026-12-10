@@ -525,6 +525,9 @@ export class TryItArea {
         ? {}
         : { readProjectAsset: options.readProjectAsset }),
       audio: options.audio ?? null,
+      // A Minecraft sound's caption comes after its reads; with the clock paused no tick would
+      // show it (B1214's finding on tryit-path).
+      onLateChange: () => this.changed(),
     });
     const hum = options.target.blocks?.portal?.ambientSound;
     this.hums = new PortalHums({

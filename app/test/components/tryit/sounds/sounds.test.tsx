@@ -167,6 +167,25 @@ describe("Minecraft's sounds in the effects (B1164)", () => {
     ]);
   });
 
+  it('tells the area when a caption comes after its tick, so a paused clock shows it', async () => {
+    const late: number[] = [];
+    for (const json of [SOUNDS_JSON, null]) {
+      const effects = new TryItEffects({
+        files: new Map(),
+        now: () => 0,
+        listener: () => ({ x: 0, y: 0, z: 0 }),
+        onLateChange: () => late.push(effects.captions.length),
+      });
+      effects.setVanillaSounds(fakeReader(json));
+      effects.sound(sound('minecraft:block.stone.place'));
+      expect(effects.captions).toEqual([]);
+      await settle();
+      expect(effects.captions).toHaveLength(1);
+    }
+    // Once with the folder set up and once without, each after its caption was there.
+    expect(late).toEqual([1, 1]);
+  });
+
   it('plays nothing with Sounds off, and at most eight sounds a tick', async () => {
     const { effects, played, next } = effectsWith(fakeReader());
     effects.setMuted(true);
