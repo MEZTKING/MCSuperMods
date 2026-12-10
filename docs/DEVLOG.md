@@ -20715,3 +20715,20 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - The orchestrator folds the README's "What it changes in ADR 0155" into the ADR and the plan before B1302. The `bedrock-samples` counts wait for a session whose rules allow the clone.
+
+## 2026-12-10 — orchestrator — Ids unique within an id space (ADR 0156)
+
+**What**
+- B1242 found that real packs hold two files of different kinds with one resource location (a block state and an item definition in every content mod, block and item tags, configured and placed features, a loot table and a recipe) and that DESIGN section 3 ("`id` ... unique across all kinds of a project") lets only one become an element; it kept the other as `same-name`. Minecraft keys files by registry and id, so the rule broke vanilla parity and ADR 0151 D4.
+- Read at `7220aa74` how ids are used: element files already sit in their kind's folder (`content/<ns>/<kind-folder>/<path>.json`), kind folders are unique and none of the 132 built-in folders is a prefix of another, so two kinds with one id never collide on disk; the rule lives in load's one `seen` set, core's id-only commands and `findElement`, the reference index's `from`, the expander's keys, and the app's selection, session maps and changeset lookups (about 500 `.id` comparisons in the renderer, 107 in the plugins, 59 in `@msm/sim`, 10 in `@msm/terrain`). Typed references already carry their registry and rename already filters by it. `msm:entity` and `msm:vehicle` share the registry `entity_type` and must keep clashing. ADR 0150's `changeOf` opens whatever element has the id, of any kind.
+- Wrote [ADR 0156](adr/0156-ids-unique-per-id-space.md) (Proposed: D1 to D10, four vetoable defaults) and wave I1b in [`PLAN-import-packs-and-mods.md`](PLAN-import-packs-and-mods.md): B1242b core and the plugin API, B1242c the app's session, changeset and copy model, B1242d plugins, `@msm/sim` and `@msm/terrain`, B1242e bring in, B1242f the app's screens, B1242g MSM's own kinds; section 4's rows, B1246's, B1248's and B1255's lines, a section 7 note; notes in section 7 of ADR 0150's, 0152's, 0153's, 0154's and 0155's plans for the files they share; the ROADMAP line, HANDOFF's Next item and `docs/CLAUDE.md`'s plan sentence. DESIGN is unchanged until acceptance; the ADR says what it will say.
+
+**Decisions**
+- An id is unique within an id space; two elements clash when their kinds' spaces meet, and `*` meets everything. `ElementKind.idSpaces?` (plugin API, additive, `@experimental`, the next free minor beside ADR 0155's B1302) declares them; omitted means `*`, today's rule, so third-party kinds and every existing project behave as before. Minecraft's own file kinds hold their registry; MSM's own kinds hold `*` until B1242g measures what each registers and writes.
+- Spaces are registries, not output folders (those are per target and live in `packages/targets`) and not kinds (which would let two entity types share an id).
+- Nothing on disk changes: no migration, no `formatVersion`; an older MSM skips the second file of a pair and leaves it on disk.
+- Core addresses an element by id and kind; a write given only an id for a shared id throws `AmbiguousElementError` rather than editing the wrong element; reads take the first by kind order. Typed references need no kind in the data; a rename of a shared id asks about function lines.
+- Safety net: a pairwise test lowers every built-in kind at one id on both targets and fails if two kinds whose spaces do not meet share an output path; in a project that is still `lowering.conflict`.
+
+**Next**
+- Run B1242b alone (it holds `@msm/plugin-api` only while B1302 does not), then B1242c, B1242d and B1242e at once, then B1242f and B1242g; I2 waits for B1242b to B1242f. The close B1256 accepts ADR 0156 with ADR 0151 and changes DESIGN sections 3 to 5 as D10 says. Ask the user ADR 0156's four vetoable defaults with ADR 0151's questions.
