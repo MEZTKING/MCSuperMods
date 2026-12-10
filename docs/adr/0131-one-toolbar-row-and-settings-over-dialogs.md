@@ -2,7 +2,7 @@
 
 ## Context
 
-ADR 0130 kept one toolbar, but it is the expert one: about 24 controls in two rows (`app/src/renderer/src/components/Toolbar.tsx`). Settings shares the single open-dialog state in `App.tsx`, so opening it from inside the painter, New texture or the Creator closes that dialog and loses what was in it. The user, after 1.5.8 (2026-11-23): "after publishing you can fix the rest of the problems ask fable for support"; the plan is `docs/PLAN-one-mode-rest.md`.
+ADR 0130 kept one toolbar, but it is the expert one: about 24 controls in two rows (`app/src/renderer/src/components/Toolbar.tsx`). Settings shares the single open-dialog state in `App.tsx`, so opening it from inside the painter, New texture or the Creator closes that dialog and loses what was in it. The user, after 1.5.8 (2026-11-23): "after publishing you can fix the rest of the problems ask fable for support"; the plan (the fixes after 1.5.8) is folded into [ADR 0130](0130-one-mode-more-options.md) "From the plan" and was deleted at B1205.
 
 ## Decision
 
@@ -18,4 +18,4 @@ The e2e specs reach moved actions through one helper; the guide and the AI promp
 
 ## Status
 
-Accepted (2026-11-23, the orchestrator's plan on the user's word; D1 to D5 are vetoable defaults: whether mods should save by themselves, and a Make something button in the row, are asked of the user).
+Accepted (2026-11-23, the orchestrator's plan on the user's word; D1 to D5 are vetoable defaults: whether mods should save by themselves, and a Make something button in the row, are asked of the user). Built by B701, B702 and the wiring step I1 (2026-11-23). Neither question was answered; at the close of [ADR 0148](0148-plain-everywhere.md) (B1205, 2026-12-10) both stand as vetoable defaults: Save stays, accented while there are unsaved changes, and no Make something button in the row.

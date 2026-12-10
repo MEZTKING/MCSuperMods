@@ -1,13 +1,13 @@
 # One mode audit
 
-ADR 0130 folds Very easy, Easy and Advanced into one mode: plain by default, the rest under **More options** at the bottom of each Studio section. This page lists where that is done and what is left. Update it when a Studio is split or a surface is swept.
+ADR 0130 folds Very easy, Easy and Advanced into one mode: plain by default, the rest under **More options** at the bottom of each Studio section. This page lists where that is done and what is left. Update it when a Studio is split or a surface is swept. **Since the close of Plain everywhere (B1205, 2026-12-10, [ADR 0148](adr/0148-plain-everywhere.md)) every Studio with sections is split**, the Rule book and the kinds without a Studio are plain without a list, and only the Script and Function editors stand by decision.
 
 ## How a Studio is split
 
 - A Studio entry's `common` list (`StudioEntry.common`, `app/src/renderer/src/studios/plain.ts` and the area `studios.tsx` files) names the sections of its main area. A section on it shows its title, its one-line why (`studios/section-why.ts`) and its common settings, with a **More options** at its bottom for the id fields (sent there by `InMore`) and anything the section passes as `more`. A section not on it shows its title, its why and a More options holding all of it.
 - A Studio without a list shows every section in the main area (never hidden), each with its why and its More options for ids.
 - Every Studio ends with **Every setting** (the kind's whole schema form, before ADR 0130 the Studio's "Advanced (all fields)"), and every open thing with **Name** (id and Change id in More options) and **Where it goes** (Used by, the lowered files and Edit as raw text in More options).
-- The default view of every split Studio is swept with `forbiddenIn` over a real example by `app/test/components/studios/plain-no-ids.test.tsx`; the blocks and items Studios split by B705 also by `app/test/components/studios/blocks-items/plain-split.test.tsx`, which checks that no field was lost with every More options open.
+- The default view of every split Studio is swept with `forbiddenIn` over a real example by `app/test/components/studios/plain-no-ids.test.tsx`; the blocks and items Studios split by B705 also by `app/test/components/studios/blocks-items/plain-split.test.tsx`, which checks that no field was lost with every More options open; the Studios split by ADR 0148 by `studios/worldgen/plain-split.test.tsx` (B1193), `studios/plain-split-built-in.test.tsx` (B1194) and `studios/structures/plain-split.test.tsx` (B1197), each over library examples on both targets with the fields recorded on its base commit.
 
 ## Split (a list of common sections)
 
@@ -31,7 +31,7 @@ ADR 0130 folds Very easy, Easy and Advanced into one mode: plain by default, the
 | Creative tab | `msm:creative_tab` | Preview, Tab, Your own order, What is in it (B705; the order choice in the Tab section's More options) |
 | World addition | `msm:biome_addition` | On the map (new: the live map through the worldgen map line), Biomes, Features, Spawns (B705; each feature's step and Make my own copy, each spawn's category and group sizes in More options) |
 | Extra drops | `msm:loot_addition` | Loot tables, Drops, With and without (B705; the table suggestions and Only when a player kills it in More options) |
-| Vanilla block rules | `msm:vanilla_block_rules` | Axe, shovel, hoe, Burns, Try it here (B705; honeycomb and Ages like copper all in More options). Its live view still names sounds, a drop and Try it's blocks and tools by id (`liveviews/data/block-rules/BlockRules.tsx`) |
+| Vanilla block rules | `msm:vanilla_block_rules` | Axe, shovel, hoe, Burns, Try it here (B705; honeycomb and Ages like copper all in More options). Fully plain since B1203: its live view (`liveviews/data/block-rules/BlockRules.tsx`, also shown for block transformers) names blocks, tools, tags, drops and sounds by name (Minecraft's language file when the folder is set up, else words made from the id; a sound by its subtitle), `KNOWN_LEAKS` empty, and it is in `plain-no-ids.test.tsx` with World addition and Extra drops |
 | How my world starts | `msm:world_setup` | every section |
 | One block | `msm:one_block` | every section |
 | Team, Score, Timer, Area | `msm:team`, `msm:objective`, `msm:timer`, `msm:area` | every section |
@@ -39,37 +39,43 @@ ADR 0130 folds Very easy, Easy and Advanced into one mode: plain by default, the
 | Kit | `msm:kit` | every section (B732): The kit on a player, Kit, Items, Armour and off hand, Effects; swept by `kit-studio.test.tsx` |
 | Main lobby | `msm:main_lobby` | every section (B889, `studios/games/MainLobbyStudio.tsx` and `studios/games/main-lobby/`): The lobby, played as you edit, the games as cards (name, icon, pad, up, down, remove), How players choose (four ways in plain words), After a round (with the board and the welcome line), New here?; ids, the area, the other ways' settings and each game's id in More options; swept with `expectPlain` and an mcdoc walk with every More options open (no field unreachable) by `app/test/components/studios/games/main-lobby/main-lobby-studio.test.tsx` |
 | Story | `msm:story` | every section (B742, `STORY_COMMON_SECTIONS` in `game-sections/common.ts`): The steps (the chart, lit by the step played), What the player sees, Start and tab, People, Steps; ids and rarer settings in each section's More options; swept by `app/test/components/studios/games/story/story-studio.test.tsx` and the Story tab by `story-tab.test.tsx` |
+| Biome | `minecraft:worldgen/biome` | On the map (See it on the map, Walk in it), Climate, Colours, Features, Spawns; Carvers, spawn costs and ambient particles in More options (B1193, lazy). A spawn's mob by name, the id in the section's More options |
+| Placed feature | `minecraft:worldgen/placed_feature` | On the map, Feature, Placement modifiers (each modifier's settings in a More options of its own, "Its settings"), Used in (the biomes by name) (B1193, lazy) |
+| Tree | `minecraft:worldgen/configured_feature` (trees) | On the map, Trunk, Leaves, Below the trunk; Decorators and a block's state in More options (B1193, lazy). Placer and decorator types as words |
+| Dimension type | `minecraft:dimension_type` | On the map, Sky, Light, Time, Rules, Height ("Lowest block"); Spawning in More options; the clock and timelines by name (B1193) |
+| Recipe | `minecraft:recipe` | Crafting grid (or Ingredients, or Cooking) and Result; Recipe book in More options; ingredients by name. Its own Every setting switch gone for the shared one (B1194) |
+| Tag | `minecraft:tag/*` | **What is in it** (members by name with pictures, move, remove, Add through the picker) and Everything in it; Replace, the entries by id and each entry's Optional in More options (B1194, lazy). The live view **Everything in it** still names ids in its rows (ADR 0148 F6) |
+| Names and translations | `minecraft:lang` | **Names in English (US)**, each line by the thing it names ("Ruby, an item"); the language code, search, Add key and the map form in More options (B1194, lazy) |
+| Pack settings | `minecraft:pack_mcmeta` | **About the pack** (name, description, picture shown) and **Made for** ("Made for Minecraft 26.3."); the target id, both pack formats and the whole `pack.mcmeta` form in More options (B1194, lazy) |
+| Structure | `minecraft:structure_template` | Chests and containers, Command blocks, Redstone in this building, Try a processor list on it; **What it is made of** (size, counts, the palette by name) and **Jigsaw blocks** as title, why and More options; the 3D view in the preview dock; its own Every setting switch gone (B1197). The Command blocks and Redstone sections as before (B743, B906) |
+| Template pool | `minecraft:worldgen/template_pool` | See it assembled (Assemble from here) only; **When nothing fits**, **Pieces**, **Connections** and **Used by** as title, why and More options; its own Every setting switch gone (B1197). Pieces and What it is made of under More options are a vetoable default (ADR 0148 "Vetoable defaults as built") |
 
-## Not split yet (every field in the main area)
-
-These show all their sections in the main area. Their id fields are plain (names, pickers) with the ids in each section's More options, and Every setting and Edit as raw text are there, so nothing is out of reach; what is missing is the choice of common settings and a sweep of their default view.
+## Plain without a list of common sections
 
 | Studio | Kind | Note |
 |---|---|---|
-| Rule book | `msm:rules` | Its What this becomes and Copy as my own script are in its own More options; a rule's key in the card's |
-| Script | `msm:script` | The script editor is the Studio, unchanged (ADR 0130 D4) |
-| Structure | `minecraft:structure_template` | Keeps its own "Every setting" switch. Its **Command blocks** section (B743, loaded on demand) is plain: each block's kind, its command through the command builder (sentences in plain words, **Write it myself** under More options), Needs redstone or Always on, "Only if the block behind it succeeded"; swept by `command-blocks-section.test.tsx` and `CommandBuilder.test.tsx`. Its **Redstone in this building** section (B906, loaded on demand when the template holds a redstone part) is plain: the parts in words with a sentence each, dust counted in one line, each part's settings as plain pickers ("Waits 2 ticks" to "Waits 8 ticks", "Takes away the side signal", "Starts Off/On", "By day/At night", "Note n of 25", facings), **What powers what** in sentences, the "Only in Minecraft" and "Works differently by place in Minecraft" sentences; each part's block state under More options; swept with `expectPlain` on the default view (`app/test/components/studios/structures/redstone/`) |
-| Template pool | `minecraft:worldgen/template_pool` | Keeps its own "Every setting" switch |
-| Biome | `minecraft:worldgen/biome` | |
-| Placed feature | `minecraft:worldgen/placed_feature` | |
-| Tree | `minecraft:worldgen/configured_feature` (trees) | |
-| Dimension type | `minecraft:dimension_type` | |
-| Recipe | `minecraft:recipe` | Keeps its own "Every setting" switch |
-| Tag | `minecraft:tag/*` | |
-| Names and translations | `minecraft:lang` | |
-| Pack settings | `minecraft:pack_mcmeta` | |
-| Function | `minecraft:function` | The function editor is the Studio, unchanged (ADR 0130 D4) |
-| Every kind without a Studio | the other vanilla data and resource pack kinds, plugin kinds | The schema form shows field names as the schema writes them |
+| Rule book | `msm:rules` | No sections, so no `common` list: the book is its main area. Its default view passes the sweep over all 16 library books (`app/test/components/studios/rules/plain-book.test.tsx`, B1199); a Run a command step says what the command does ("run a command that moves …"), the command line in the chip's own editor and under the card's More options ("Command: …") beside the rule's key; What this becomes and Copy as my own script in the book's own More options |
+| Every kind without a Studio | the other vanilla data and resource pack kinds, plugin kinds without a layout | The schema form in words where the view is plain (B1195, `forms/field-words.ts`, ADR 0148 D2): labels from keys ("Minimum inclusive"), the mcdoc description as a help line, enum values as words, id fields by name with the id in the field's own More options; the keys as the schema writes them inside More options and in Every setting. Swept by `app/test/components/forms/plain-labels.test.tsx` over five kinds |
 
-Plugin kinds and sections (ADR 0137, closed at B863, 2026-12-03): a plugin kind with `studioLayouts` or a coded Studio (`studios/plugin/`, entry `msm.plugin-layout`) gets a Studio in plain labels with More options as a kit node and the host's Every setting and Where it goes; a section a plugin adds to any Studio is headed "From <plugin>" and sits above Every setting. The plugin writes the labels, so plain words there are checked only by `msm-plugin check` and the catalogue's label lint (labels that look like ids), not by `expectPlain`; a plugin kind without a layout keeps the schema form (the row above).
+## By decision (the editor is the Studio)
+
+| Studio | Kind | Note |
+|---|---|---|
+| Script | `msm:script` | The script editor is the Studio (ADR 0130 D4). Its frame is plain since B1199: the script's name as heading with "Your own code, run in the game.", the summary "When: …" and "Action: …", the id, the typings note and the Paper line in its one More options; swept by `app/test/components/studios/editors-plain.test.tsx` |
+| Function | `minecraft:function` | The function editor is the Studio (ADR 0130 D4). Its frame already passed the sweep over every library function (B1199); the macro values box takes command text and is left out with the editor |
+
+Plugin kinds and sections (ADR 0137, closed at B863, 2026-12-03): a plugin kind with `studioLayouts` or a coded Studio (`studios/plugin/`, entry `msm.plugin-layout`) gets a Studio in plain labels with More options as a kit node and the host's Every setting and Where it goes; a section a plugin adds to any Studio is headed "From <plugin>" and sits above Every setting. The plugin writes the labels, so plain words there are checked only by `msm-plugin check` and the catalogue's label lint (labels that look like ids), not by `expectPlain`; a plugin kind without a layout gets the schema form in words (the row above).
 
 ## Surfaces not swept yet
 
-The Studios' default views are swept; these other surfaces keep words that can name ids or files. They are expert surfaces reached from menus, Settings or a More options, or lists that will move to plain words next.
+Re-checked at B1205 (2026-12-10). Swept since the last list: **Add** (B1198, **Add to your mod** asks for a name; `app/test/components/add-plain.test.tsx` over every template on both targets), the sidebar's asset list (B703) and the **Problems** tab (B1066, ids under **Show ids and files**). What still names ids or paths in a default view:
 
-- **Add** (the New element dialog): kind ids and the id field are in its default view.
-- The sidebar's asset list (picture and sound paths under each namespace).
-- The **Problems** tab (problem messages with ids and paths; **Things to fix** is the plain list).
+- Sixteen lines of Add's template list (ids or "element"), named in `add-plain.test.tsx` (`KNOWN_LEAKS`, `GENERIC_LINE`), which fails when one no longer leaks (ADR 0148 F5).
+- The tag live view **Everything in it** (`liveviews/data/tag/TagMembers.tsx`): each member's id under its name and "comes from your #…" (F6; not seen by the happy-dom sweeps).
+- The Command builder's line beside its sentence, Redstone in this building's "Only in Minecraft: …" sentences (named in the structure split test), a pool's Connections and Used by by id inside their More options (F7).
+- The Java project export's message (a path and **Reveal**) and "New project: <path>" after **Use a folder of my own** (F8).
+- The palette's titles "New project…", "New element…" and "Rename element…" (F9).
+- Try it's What happened echoing the game's own feedback with ids (reserve B1206).
 - The search engine (`@msm/search`) still has its three modes inside; the app always asks it in the plainest one (`SEARCH_MODE`), and the prefixes `@`, `#`, `>` and `?` work for everyone.
 
 ## The Game and map Studio (ADR 0132, batches 1 to 4, B730 to B735, B742 to B745, B889, B907, B908)

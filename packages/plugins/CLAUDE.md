@@ -11,7 +11,7 @@ Built-in plugins contribute element kinds, lowering, commands and library conten
 | Subfolder | Package | Phase |
 |---|---|---|
 | `resourcepack/` | `@msm/plugin-resourcepack` (10 kinds incl. `minecraft:atlas`, `minecraft:font` and `minecraft:particle`; 17 templates incl. Icon font and Retexture a vanilla particle; ADRs 0064 D2, 0081 D4) | 1 |
-| `datapack/` | `@msm/plugin-datapack` (55 kinds: 28 generic incl. the mob variants, cat, pig, cow and chicken sound variants, `instrument`, `enchantment_provider`, `trial_spawner`, `timeline`, `world_clock`, and 21 tag kinds; 66 templates incl. wolf and cat variant, goat horn instrument, trial spawner, two brewing recipes; `wolf_sound_variant` dropped after the vanilla-file check, `trial_spawner` restored through the NBT boolean leniency in `validateJson`; ADRs 0060 D5, 0064) | 2 |
+| `datapack/` | `@msm/plugin-datapack` (55 kinds: 28 generic incl. the mob variants, cat, pig, cow and chicken sound variants, `instrument`, `enchantment_provider`, `trial_spawner`, `timeline`, `world_clock`, and 21 tag kinds; 66 templates incl. wolf and cat variant, goat horn instrument, trial spawner, two brewing recipes; `wolf_sound_variant` dropped after the vanilla-file check and back since B1201 (36 generic kinds, 74 templates; `step_sound` by `@msm/schemas`' named vanilla-mcdoc correction, ADR 0148 D5), `trial_spawner` restored through the NBT boolean leniency in `validateJson`; ADRs 0060 D5, 0064) | 2 |
 | `library/` | `@msm/plugin-library` | 2 add-on |
 | `structures/` | `@msm/plugin-structures` | 3 |
 | `worldgen/` | `@msm/plugin-worldgen` | 3 |

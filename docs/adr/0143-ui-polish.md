@@ -325,7 +325,7 @@ The thirteen defaults above stand as built; no veto has come. The plan's questio
 
 ### Reserves and follow-ups
 
-- **B1073** (named follow-up, the main session's word): the small targets, ids and untitled cut names of AUDIT.md "After U3" listed above, one class or one `title` each.
+- **B1073** (named follow-up, the main session's word): the small targets, ids and untitled cut names of AUDIT.md "After U3" listed above, one class or one `title` each. **Done by B1200** (2026-12-10, `5cb0947b`, in [ADR 0148](0148-plain-everywhere.md)): every listed control at least 24 px, the texture warning in words with its id under More options, My things' names with a `title`; the function live view's `/function <id>` note kept as the command a player types. F3 (dialog widths) by B1198, F5 and F7 by B1203.
 - Not run: **B1067** the light look tuned (the light checks after U3 needed nothing past the tokens), **B1068** density for small windows, **B1069** a theme gallery in Looks (the user's word); **B1074** and **B1075** free. B1070 to B1072 are World designer part 2's.
 - Follow-ups: F1 to F5, F7, F8, F10 to F12 above; the two long Tab walks (F6); a sword look for Weapon (F4).
 
