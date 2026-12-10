@@ -142,12 +142,12 @@ Every B1186 case recorded the same trace on both versions.
 - **Game:** 172 cases on each version (168 vanilla, 4 project blocks), recorded twice on each with
   no case differing between runs, then checked twice on each, green. Of the 163 earlier cases
   only the random craters of `tnt` and `things_tnt` changed outside their `compareOnly`.
-- **Preview:** 329 of 344 runs match tick for tick (165 of 172 on 26.3, 164 of 172 on 26.4); 15
+- **Preview:** 331 of 344 runs match tick for tick (166 of 172 on 26.3, 165 of 172 on 26.4); 13
   named. `comparator_reads` now matches on both by the builds' own events (R56). `piston_movers`'
-  sensor matches (on at -14, cooling down at 16) but the case differs at tick 0: the vault beside
-  the lever turns active as the stand-in stands by it (not run) and the engine leaves the oak
-  door's upper half when the push breaks the lower. `vib_piston` (new) is named: the engine sends
-  a sticky piston's pull-back from its head too. Every other B1186 case matches on both targets.
+  sensor and oak door match (B1186b: a push breaking a door's lower half breaks both halves), but
+  the case differs at tick 0: the vault beside the lever turns active as the stand-in stands by it
+  (not run). `vib_piston` matches since B1186b (a sticky piston's pull-back is heard from its base
+  only). Every other B1186 case matches on both targets.
 
 ## Measured (2026-12-08, B1086)
 
