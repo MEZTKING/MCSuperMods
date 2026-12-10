@@ -1,0 +1,12 @@
+{
+  "sources": [
+    {
+      "resource": "msm_change_probe:probe/probe_mod",
+      "type": "single"
+    },
+    {
+      "resource": "msm_change_probe:probe/g2",
+      "type": "single"
+    }
+  ]
+}

@@ -1,0 +1,1342 @@
+{
+  "mc-26.3": {
+    "server": {
+      "readings": {
+        "broken.advancement.minecraft:recipes/tools/clock": "children 0",
+        "broken.advancement.minecraft:story/mine_stone": "children 1",
+        "broken.advancement.minecraft:story/upgrade_tools": "children 1",
+        "broken.advancements": 1862,
+        "broken.drops.minecraft:gravel": [
+          "1 minecraft:gravel"
+        ],
+        "broken.recipe.minecraft:bowl": "present",
+        "broken.recipe.minecraft:clock": "present",
+        "broken.recipe.minecraft:compass": "present",
+        "broken.recipe.msm_probe_broken:ok": "absent",
+        "broken.recipe.msm_probe_g7:commented": "absent",
+        "broken.reload": "failed",
+        "broken.selected": [
+          "vanilla",
+          "fabric-convention-tags-v2",
+          "fabric-gametest-api-v1",
+          "msm_change_probe",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_change_probe_datapack",
+          "file/msm_change_probe_broken_tag"
+        ],
+        "broken.tag.minecraft:dirt": [
+          "minecraft:coarse_dirt",
+          "minecraft:dirt",
+          "minecraft:emerald_block",
+          "minecraft:gold_block",
+          "minecraft:rooted_dirt"
+        ],
+        "broken.tag.minecraft:flowers": [
+          "31 more"
+        ],
+        "broken_tag.advancement.minecraft:recipes/tools/clock": "children 0",
+        "broken_tag.advancement.minecraft:story/mine_stone": "children 1",
+        "broken_tag.advancement.minecraft:story/upgrade_tools": "children 1",
+        "broken_tag.advancements": 1862,
+        "broken_tag.drops.minecraft:gravel": [
+          "1 minecraft:gravel"
+        ],
+        "broken_tag.recipe.minecraft:bowl": "present",
+        "broken_tag.recipe.minecraft:clock": "present",
+        "broken_tag.recipe.minecraft:compass": "present",
+        "broken_tag.recipe.msm_probe_broken:ok": "absent",
+        "broken_tag.recipe.msm_probe_g7:commented": "absent",
+        "broken_tag.reload": "done",
+        "broken_tag.selected": [
+          "vanilla",
+          "fabric-convention-tags-v2",
+          "fabric-gametest-api-v1",
+          "msm_change_probe",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_change_probe_datapack",
+          "file/msm_change_probe_broken_tag"
+        ],
+        "broken_tag.tag.minecraft:dirt": [
+          "minecraft:coarse_dirt",
+          "minecraft:dirt",
+          "minecraft:emerald_block",
+          "minecraft:gold_block",
+          "minecraft:rooted_dirt"
+        ],
+        "broken_tag.tag.minecraft:flowers": [
+          "31 more"
+        ],
+        "clock.advancement.minecraft:recipes/tools/clock": "children 0",
+        "clock.advancement.minecraft:story/mine_stone": "children 1",
+        "clock.advancement.minecraft:story/upgrade_tools": "children 1",
+        "clock.advancements": 1862,
+        "clock.drops.minecraft:gravel": [
+          "1 minecraft:gravel"
+        ],
+        "clock.recipe.minecraft:bowl": "present",
+        "clock.recipe.minecraft:clock": "present",
+        "clock.recipe.minecraft:compass": "present",
+        "clock.recipe.msm_probe_broken:ok": "absent",
+        "clock.recipe.msm_probe_g7:commented": "absent",
+        "clock.reload": "failed",
+        "clock.selected": [
+          "vanilla",
+          "fabric-convention-tags-v2",
+          "fabric-gametest-api-v1",
+          "msm_change_probe",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_change_probe_datapack",
+          "file/msm_change_probe_broken_tag"
+        ],
+        "clock.tag.minecraft:dirt": [
+          "minecraft:coarse_dirt",
+          "minecraft:dirt",
+          "minecraft:emerald_block",
+          "minecraft:gold_block",
+          "minecraft:rooted_dirt"
+        ],
+        "clock.tag.minecraft:flowers": [
+          "31 more"
+        ],
+        "datapack.advancement.minecraft:nether/fast_travel": "absent",
+        "datapack.advancement.minecraft:recipes/tools/clock": "children 0",
+        "datapack.advancement.minecraft:recipes/tools/fishing_rod": "absent",
+        "datapack.advancement.minecraft:recipes/tools/flint_and_steel": "absent",
+        "datapack.advancement.minecraft:story/cure_zombie_villager": "absent",
+        "datapack.advancement.minecraft:story/mine_stone": "children 1",
+        "datapack.advancement.minecraft:story/upgrade_tools": "children 1",
+        "datapack.advancements": 1862,
+        "datapack.book.minecraft:bowl": [
+          "1 minecraft:diamond"
+        ],
+        "datapack.book.minecraft:clock": [
+          "1 minecraft:clock"
+        ],
+        "datapack.book.minecraft:compass": [
+          "1 minecraft:compass"
+        ],
+        "datapack.book.minecraft:fishing_rod": [],
+        "datapack.book.minecraft:flint_and_steel": [],
+        "datapack.book.minecraft:ladder": [
+          "1 minecraft:emerald"
+        ],
+        "datapack.book.msm_change_probe:probe_hidden": [],
+        "datapack.book.msm_change_probe:probe_recipe": [
+          "1 minecraft:blaze_rod"
+        ],
+        "datapack.book.msm_probe_broken:ok": [],
+        "datapack.book.msm_probe_g7:commented": [],
+        "datapack.book.msm_probe_g9:new": [
+          "1 minecraft:stick"
+        ],
+        "datapack.book.msm_probe_g9:old": [],
+        "datapack.craft.dirt": "minecraft:ladder makes minecraft:emerald",
+        "datapack.craft.gravel": "minecraft:bowl makes minecraft:diamond",
+        "datapack.craft.sand_dirt": "msm_change_probe:probe_recipe makes minecraft:blaze_rod",
+        "datapack.drops.minecraft:dirt": [],
+        "datapack.drops.minecraft:gravel": [
+          "1 minecraft:gravel"
+        ],
+        "datapack.drops.minecraft:sand": [],
+        "datapack.end.height": 256,
+        "datapack.end.min_y": 0,
+        "datapack.end.sea_level": -63,
+        "datapack.loot.minecraft:blocks/dirt": "empty",
+        "datapack.loot.minecraft:blocks/gravel": "a table",
+        "datapack.loot.minecraft:blocks/sand": "empty",
+        "datapack.loot.msm_change_probe:probe_table": "a table",
+        "datapack.noise.end.sea_level": 33,
+        "datapack.recipe.minecraft:bowl": "present",
+        "datapack.recipe.minecraft:clock": "present",
+        "datapack.recipe.minecraft:compass": "present",
+        "datapack.recipe.minecraft:fishing_rod": "absent",
+        "datapack.recipe.minecraft:flint_and_steel": "absent",
+        "datapack.recipe.minecraft:ladder": "present",
+        "datapack.recipe.msm_change_probe:probe_hidden": "absent",
+        "datapack.recipe.msm_change_probe:probe_recipe": "present",
+        "datapack.recipe.msm_probe_broken:ok": "absent",
+        "datapack.recipe.msm_probe_g7:commented": "absent",
+        "datapack.recipe.msm_probe_g9:new": "present",
+        "datapack.recipe.msm_probe_g9:old": "absent",
+        "datapack.reload": "done",
+        "datapack.roll.msm_change_probe:probe_table": [
+          "1 minecraft:golden_apple"
+        ],
+        "datapack.selected": [
+          "vanilla",
+          "fabric-convention-tags-v2",
+          "fabric-gametest-api-v1",
+          "msm_change_probe",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_change_probe_datapack"
+        ],
+        "datapack.tag.minecraft:dirt": [
+          "minecraft:coarse_dirt",
+          "minecraft:dirt",
+          "minecraft:emerald_block",
+          "minecraft:gold_block",
+          "minecraft:rooted_dirt"
+        ],
+        "datapack.tag.minecraft:flowers": [
+          "31 more"
+        ],
+        "datapack.tag.minecraft:sand": [
+          "minecraft:diamond_block"
+        ],
+        "datapack.tag.minecraft:wool": [
+          "minecraft:coal_block"
+        ],
+        "datapack.tag.msm_change_probe:probe": [
+          "minecraft:cobblestone",
+          "minecraft:stone"
+        ],
+        "datapack.tag.msm_change_probe:probe_replaced": [
+          "minecraft:andesite"
+        ],
+        "datapack.template.blocks": {
+          "minecraft:crying_obsidian": 27,
+          "minecraft:lodestone": 0
+        },
+        "datapack.template.place": "result 1",
+        "datapack.template.plains_fountain_01": "3, 3, 3",
+        "datapack.template.plains_meeting_point_1": "3, 3, 3",
+        "datapack.template.plains_meeting_point_2": "3, 3, 3",
+        "datapack.template.plains_meeting_point_3": "3, 3, 3",
+        "datapack.village.blocks": {
+          "minecraft:crying_obsidian": 27,
+          "minecraft:lodestone": 0
+        },
+        "datapack.village.place": "result 1",
+        "g7.advancement.minecraft:recipes/tools/clock": "children 0",
+        "g7.advancement.minecraft:story/mine_stone": "children 1",
+        "g7.advancement.minecraft:story/upgrade_tools": "children 1",
+        "g7.advancements": 1862,
+        "g7.drops.minecraft:gravel": [
+          "1 minecraft:gravel"
+        ],
+        "g7.recipe.minecraft:bowl": "present",
+        "g7.recipe.minecraft:clock": "present",
+        "g7.recipe.minecraft:compass": "present",
+        "g7.recipe.msm_probe_broken:ok": "absent",
+        "g7.recipe.msm_probe_g7:commented": "absent",
+        "g7.reload": "failed",
+        "g7.selected": [
+          "vanilla",
+          "fabric-convention-tags-v2",
+          "fabric-gametest-api-v1",
+          "msm_change_probe",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_change_probe_datapack"
+        ],
+        "g7.tag.minecraft:dirt": [
+          "minecraft:coarse_dirt",
+          "minecraft:dirt",
+          "minecraft:emerald_block",
+          "minecraft:gold_block",
+          "minecraft:rooted_dirt"
+        ],
+        "g7.tag.minecraft:flowers": [
+          "31 more"
+        ],
+        "mod.advancement.minecraft:nether/fast_travel": "absent",
+        "mod.advancement.minecraft:recipes/tools/clock": "children 0",
+        "mod.advancement.minecraft:recipes/tools/fishing_rod": "absent",
+        "mod.advancement.minecraft:recipes/tools/flint_and_steel": "children 0",
+        "mod.advancement.minecraft:story/cure_zombie_villager": "children 0",
+        "mod.advancement.minecraft:story/mine_stone": "children 1",
+        "mod.advancement.minecraft:story/upgrade_tools": "children 1",
+        "mod.advancements": 1864,
+        "mod.book.minecraft:bowl": [
+          "4 minecraft:bowl"
+        ],
+        "mod.book.minecraft:clock": [
+          "1 minecraft:clock"
+        ],
+        "mod.book.minecraft:compass": [
+          "1 minecraft:compass"
+        ],
+        "mod.book.minecraft:fishing_rod": [],
+        "mod.book.minecraft:flint_and_steel": [
+          "1 minecraft:flint_and_steel"
+        ],
+        "mod.book.minecraft:ladder": [
+          "1 minecraft:emerald"
+        ],
+        "mod.book.msm_change_probe:probe_hidden": [
+          "1 minecraft:stick"
+        ],
+        "mod.book.msm_change_probe:probe_recipe": [
+          "1 minecraft:stick"
+        ],
+        "mod.book.msm_probe_broken:ok": [],
+        "mod.book.msm_probe_g7:commented": [],
+        "mod.book.msm_probe_g9:new": [],
+        "mod.book.msm_probe_g9:old": [],
+        "mod.craft.dirt": "minecraft:ladder makes minecraft:emerald",
+        "mod.craft.gravel": "nothing",
+        "mod.craft.sand_dirt": "msm_change_probe:probe_recipe makes minecraft:stick",
+        "mod.drops.minecraft:dirt": [
+          "1 minecraft:dirt"
+        ],
+        "mod.drops.minecraft:gravel": [
+          "1 minecraft:gravel"
+        ],
+        "mod.drops.minecraft:sand": [],
+        "mod.end.height": 256,
+        "mod.end.min_y": 0,
+        "mod.end.sea_level": -63,
+        "mod.loot.minecraft:blocks/dirt": "a table",
+        "mod.loot.minecraft:blocks/gravel": "a table",
+        "mod.loot.minecraft:blocks/sand": "empty",
+        "mod.loot.msm_change_probe:probe_table": "a table",
+        "mod.noise.end.sea_level": 33,
+        "mod.recipe.minecraft:bowl": "present",
+        "mod.recipe.minecraft:clock": "present",
+        "mod.recipe.minecraft:compass": "present",
+        "mod.recipe.minecraft:fishing_rod": "absent",
+        "mod.recipe.minecraft:flint_and_steel": "present",
+        "mod.recipe.minecraft:ladder": "present",
+        "mod.recipe.msm_change_probe:probe_hidden": "present",
+        "mod.recipe.msm_change_probe:probe_recipe": "present",
+        "mod.recipe.msm_probe_broken:ok": "absent",
+        "mod.recipe.msm_probe_g7:commented": "absent",
+        "mod.recipe.msm_probe_g9:new": "absent",
+        "mod.recipe.msm_probe_g9:old": "absent",
+        "mod.roll.msm_change_probe:probe_table": [
+          "1 minecraft:apple"
+        ],
+        "mod.selected": [
+          "vanilla",
+          "fabric-convention-tags-v2",
+          "fabric-gametest-api-v1",
+          "msm_change_probe",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance"
+        ],
+        "mod.tag.minecraft:dirt": [
+          "minecraft:coarse_dirt",
+          "minecraft:dirt",
+          "minecraft:gold_block",
+          "minecraft:rooted_dirt"
+        ],
+        "mod.tag.minecraft:flowers": [
+          "31 more"
+        ],
+        "mod.tag.minecraft:sand": [
+          "minecraft:diamond_block"
+        ],
+        "mod.tag.minecraft:wool": [
+          "minecraft:lapis_block",
+          "minecraft:white_wool",
+          "15 more"
+        ],
+        "mod.tag.msm_change_probe:probe": [
+          "minecraft:stone"
+        ],
+        "mod.tag.msm_change_probe:probe_replaced": [
+          "minecraft:stone"
+        ],
+        "mod.template.blocks": {
+          "minecraft:crying_obsidian": 0,
+          "minecraft:lodestone": 18
+        },
+        "mod.template.place": "result 1",
+        "mod.template.plains_fountain_01": "3, 2, 3",
+        "mod.template.plains_meeting_point_1": "3, 2, 3",
+        "mod.template.plains_meeting_point_2": "3, 2, 3",
+        "mod.template.plains_meeting_point_3": "3, 2, 3",
+        "mod.village.blocks": {
+          "minecraft:crying_obsidian": 0,
+          "minecraft:lodestone": 18
+        },
+        "mod.village.place": "result 1",
+        "parent.advancement.minecraft:recipes/tools/clock": "children 0",
+        "parent.advancement.minecraft:story/mine_stone": "absent",
+        "parent.advancement.minecraft:story/upgrade_tools": "absent",
+        "parent.advancements": 1861,
+        "parent.drops.minecraft:gravel": [
+          "1 minecraft:gravel"
+        ],
+        "parent.recipe.minecraft:bowl": "present",
+        "parent.recipe.minecraft:clock": "present",
+        "parent.recipe.minecraft:compass": "present",
+        "parent.recipe.msm_probe_broken:ok": "absent",
+        "parent.recipe.msm_probe_g7:commented": "absent",
+        "parent.reload": "done",
+        "parent.selected": [
+          "vanilla",
+          "fabric-convention-tags-v2",
+          "fabric-gametest-api-v1",
+          "msm_change_probe",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_change_probe_datapack",
+          "file/msm_change_probe_broken_tag",
+          "file/msm_change_probe_parent"
+        ],
+        "parent.tag.minecraft:dirt": [
+          "minecraft:coarse_dirt",
+          "minecraft:dirt",
+          "minecraft:emerald_block",
+          "minecraft:gold_block",
+          "minecraft:rooted_dirt"
+        ],
+        "parent.tag.minecraft:flowers": [
+          "31 more"
+        ]
+      },
+      "log": [
+        "> Errors in registry minecraft:advancement:",
+        "> Errors in registry minecraft:loot_table:",
+        "> Errors in registry minecraft:recipe:",
+        ">> Errors in element minecraft:compass:",
+        ">> Errors in element minecraft:recipe:",
+        ">> Errors in element minecraft:story/mine_stone:",
+        ">> Errors in element msm_probe_g7:commented:",
+        "Caused by: java.lang.IllegalStateException: No key result in MapLike[{\"msm_probe\":\"a recipe with no type or result\",\"type\":\"minecraft:crafting_shaped\"}]; No key pattern in MapLike[{\"msm_probe\":\"a recipe with no type or result\",\"type\":\"minecraft:crafting_shaped\"}]; No key key in MapLike[{\"msm_probe\":",
+        "Couldn't load advancements: [minecraft:story/deflect_arrow, minecraft:story/enchant_item, minecraft:story/enter_the_end, minecraft:story/enter_the_nether, minecraft:story/follow_ender_eye, minecraft:story/form_obsidian, minecraft:story/iron_tools, minecraft:story/lava_bucket, minecraft:story/mine_di",
+        "Couldn't read tag list minecraft:flowers from minecraft:tags/block/flowers.json in data pack file/msm_change_probe_broken_tag",
+        "java.lang.IllegalStateException: Failed to parse minecraft:blocks/gravel from pack file/msm_change_probe_broken",
+        "java.lang.IllegalStateException: Failed to parse minecraft:compass from pack file/msm_change_probe_broken",
+        "java.lang.IllegalStateException: Failed to parse minecraft:story/mine_stone from pack file/msm_change_probe_broken",
+        "java.lang.IllegalStateException: Failed to parse msm_probe_g7:commented from pack file/msm_change_probe_g7",
+        "java.lang.IllegalStateException: Unbound values in registry ResourceKey[minecraft:root / minecraft:recipe]: [minecraft:clock]",
+        "java.lang.IllegalStateException: Unbound values in registry ResourceKey[minecraft:root / minecraft:recipe]: [minecraft:compass]"
+      ]
+    },
+    "client": {
+      "readings": {
+        "g7.lang.block.minecraft.dirt": "MSM probe dirt (mod)",
+        "g7.lang.block.minecraft.gravel": "MSM probe gravel (pack)",
+        "g7.lang.block.minecraft.sand": "MSM probe sand (pack)",
+        "g7.lang.block.minecraft.stone": "Stone",
+        "g7.lang.msm_change_probe.g4": "pack",
+        "g7.lang.msm_probe.subtitle.shear": "MSM probe shears (pack)",
+        "g7.lang.msm_probe_g7.key": "absent",
+        "g7.lang.msm_probe_g8a.base": "absent",
+        "g7.lang.msm_probe_g8a.overlay": "absent",
+        "g7.lang.msm_probe_g8b.base": "base",
+        "g7.lang.msm_probe_g8b.overlay": "overlay",
+        "g7.lang.msm_probe_g8c.base": "base",
+        "g7.reload": "done",
+        "g7.selected": [
+          "vanilla",
+          "48 of Fabric API's",
+          "msm_change_probe",
+          "file/msm_probe_g8b",
+          "file/msm_probe_g8c",
+          "file/msm_change_probe_rp",
+          "file/msm_probe_g7"
+        ],
+        "mod.atlas.blocks.minecraft:block/stone": "minecraft:block/stone 16x16",
+        "mod.atlas.blocks.msm_change_probe:probe/g2": "msm_change_probe:probe/g2 16x16",
+        "mod.atlas.blocks.msm_change_probe:probe/probe_mod": "msm_change_probe:probe/probe_mod 16x16",
+        "mod.atlas.blocks.msm_change_probe:probe/probe_pack": "minecraft:missingno 16x16",
+        "mod.font.width.U+0057": 6,
+        "mod.font.width.U+0069": 2,
+        "mod.font.width.U+E000": 8,
+        "mod.font.width.U+E001": 6,
+        "mod.font.width.U+E0FF": 6,
+        "mod.gui.widget/button": "minecraft:widget/button 200x20; NineSlice[width=200, height=20, border=Border[left=3, top=3, right=3, bottom=3], stretchInner=false]",
+        "mod.gui.widget/button_disabled": "minecraft:widget/button_disabled 200x20; NineSlice[width=200, height=20, border=Border[left=1, top=1, right=1, bottom=1], stretchInner=false]",
+        "mod.gui.widget/button_highlighted": "minecraft:widget/button_highlighted 200x20; no gui section (stretch)",
+        "mod.lang.block.minecraft.dirt": "MSM probe dirt (mod)",
+        "mod.lang.block.minecraft.gravel": "Gravel",
+        "mod.lang.block.minecraft.sand": "MSM probe sand (mod)",
+        "mod.lang.block.minecraft.stone": "Stone",
+        "mod.lang.msm_change_probe.g4": "mod",
+        "mod.lang.msm_probe.subtitle.shear": "absent",
+        "mod.lang.msm_probe_g7.key": "absent",
+        "mod.lang.msm_probe_g8a.base": "absent",
+        "mod.lang.msm_probe_g8a.overlay": "absent",
+        "mod.lang.msm_probe_g8b.base": "absent",
+        "mod.lang.msm_probe_g8b.overlay": "absent",
+        "mod.lang.msm_probe_g8c.base": "absent",
+        "mod.panorama": "#ff00ff magenta",
+        "mod.selected": [
+          "vanilla",
+          "48 of Fabric API's",
+          "msm_change_probe"
+        ],
+        "mod.shader.gui": "#ff0000 red",
+        "mod.sound.entity.chicken.egg": [
+          "msm_change_probe:probe/mod_tone",
+          "1 of Minecraft's",
+          "weight 2"
+        ],
+        "mod.sound.entity.cow.milk": [
+          "msm_change_probe:probe/mod_tone",
+          "0 of Minecraft's",
+          "weight 1"
+        ],
+        "mod.sound.entity.sheep.shear": [
+          "1 of Minecraft's",
+          "weight 1"
+        ],
+        "mod.subtitle.entity.chicken.egg": "Chicken plops",
+        "mod.subtitle.entity.cow.milk": "none",
+        "mod.subtitle.entity.sheep.shear": "Shears click",
+        "pack.atlas.blocks.minecraft:block/stone": "minecraft:block/stone 16x16",
+        "pack.atlas.blocks.msm_change_probe:probe/g2": "msm_change_probe:probe/g2 32x32",
+        "pack.atlas.blocks.msm_change_probe:probe/probe_mod": "msm_change_probe:probe/probe_mod 16x16",
+        "pack.atlas.blocks.msm_change_probe:probe/probe_pack": "msm_change_probe:probe/probe_pack 16x16",
+        "pack.compatibility.msm_change_probe_rp": "COMPATIBLE",
+        "pack.compatibility.msm_probe_g8a": "not listed",
+        "pack.compatibility.msm_probe_g8b": "COMPATIBLE",
+        "pack.compatibility.msm_probe_g8c": "TOO_OLD",
+        "pack.font.width.U+0057": 6,
+        "pack.font.width.U+0069": 2,
+        "pack.font.width.U+E000": 4,
+        "pack.font.width.U+E001": 4,
+        "pack.font.width.U+E0FF": 6,
+        "pack.gui.widget/button": "minecraft:widget/button 200x20; NineSlice[width=200, height=20, border=Border[left=5, top=5, right=5, bottom=5], stretchInner=false]",
+        "pack.gui.widget/button_disabled": "minecraft:widget/button_disabled 200x20; no gui section (stretch)",
+        "pack.gui.widget/button_highlighted": "minecraft:widget/button_highlighted 200x20; no gui section (stretch)",
+        "pack.lang.block.minecraft.dirt": "MSM probe dirt (mod)",
+        "pack.lang.block.minecraft.gravel": "MSM probe gravel (pack)",
+        "pack.lang.block.minecraft.sand": "MSM probe sand (pack)",
+        "pack.lang.block.minecraft.stone": "Stone",
+        "pack.lang.msm_change_probe.g4": "pack",
+        "pack.lang.msm_probe.subtitle.shear": "MSM probe shears (pack)",
+        "pack.lang.msm_probe_g7.key": "absent",
+        "pack.lang.msm_probe_g8a.base": "absent",
+        "pack.lang.msm_probe_g8a.overlay": "absent",
+        "pack.lang.msm_probe_g8b.base": "base",
+        "pack.lang.msm_probe_g8b.overlay": "overlay",
+        "pack.lang.msm_probe_g8c.base": "base",
+        "pack.panorama": "#00ff00 green",
+        "pack.reload": "done",
+        "pack.selected": [
+          "vanilla",
+          "48 of Fabric API's",
+          "msm_change_probe",
+          "file/msm_probe_g8b",
+          "file/msm_probe_g8c",
+          "file/msm_change_probe_rp"
+        ],
+        "pack.shader.gui": "#0000ff blue",
+        "pack.sound.entity.chicken.egg": [
+          "msm_change_probe:probe/pack_tone",
+          "0 of Minecraft's",
+          "weight 1"
+        ],
+        "pack.sound.entity.cow.milk": [
+          "msm_change_probe:probe/mod_tone",
+          "0 of Minecraft's",
+          "weight 1"
+        ],
+        "pack.sound.entity.sheep.shear": [
+          "msm_change_probe:probe/pack_tone",
+          "1 of Minecraft's",
+          "weight 2"
+        ],
+        "pack.subtitle.entity.chicken.egg": "none",
+        "pack.subtitle.entity.cow.milk": "none",
+        "pack.subtitle.entity.sheep.shear": "Shears click"
+      },
+      "log": [
+        "Failed to read pack file/msm_probe_g8a metadata",
+        "Unable to load languages: [en_us] (com.google.gson.JsonSyntaxException: com.google.gson.stream.MalformedJsonException: Expected name at line 4 column 2 path $.msm_probe_g7.key"
+      ]
+    },
+    "world": {
+      "newWorld": {
+        "started": true,
+        "answers": {
+          "datapack list enabled": "There are 2 data pack(s) enabled: [vanilla (built-in)], [file/msm_probe_world_v1 (world)]",
+          "forceload add 0 0": "Marked chunk [0, 0] in minecraft:overworld to be force loaded",
+          "execute if loaded 0 20 0": "Test passed",
+          "execute if block 0 20 0 minecraft:sandstone": "Test passed",
+          "execute if block 0 20 0 minecraft:red_sandstone": "Test failed",
+          "execute if block 0 50 0 minecraft:air": "Test passed",
+          "execute if block 0 36 0 minecraft:water": "Test passed",
+          "setblock 0 300 0 minecraft:stone": "That position is out of this world!",
+          "setblock 0 250 0 minecraft:stone": "Changed the block at 0, 250, 0"
+        },
+        "log": []
+      },
+      "openWorld": {
+        "started": true,
+        "answers": {
+          "datapack list enabled": "There are 2 data pack(s) enabled: [vanilla (built-in)], [file/msm_probe_world_v2 (world)]",
+          "datapack list available": "There are no more data packs available",
+          "forceload add 0 0": "No chunks were marked for force loading",
+          "execute if loaded 0 20 0": "Test passed",
+          "execute if block 0 20 0 minecraft:sandstone": "Test passed",
+          "execute if block 0 20 0 minecraft:red_sandstone": "Test failed",
+          "execute if block 0 50 0 minecraft:air": "Test passed",
+          "execute if block 0 36 0 minecraft:water": "Test passed",
+          "forceload add 4096 0": "Marked chunk [256, 0] in minecraft:overworld to be force loaded",
+          "execute if loaded 4096 20 0": "Test passed",
+          "execute if block 4096 20 0 minecraft:sandstone": "Test failed",
+          "execute if block 4096 20 0 minecraft:red_sandstone": "Test passed",
+          "execute if block 4096 50 0 minecraft:air": "Test passed",
+          "execute if block 4096 36 0 minecraft:water": "Test passed",
+          "setblock 0 300 0 minecraft:stone": "Changed the block at 0, 300, 0"
+        },
+        "log": [
+          "Missing data pack file/msm_probe_world_v1"
+        ]
+      },
+      "brokenNewWorld": {
+        "started": false,
+        "answers": {},
+        "log": [
+          "> Errors in registry minecraft:dimension_type:",
+          ">> Errors in element minecraft:dimension_type:",
+          "Caused by: java.lang.IllegalStateException: No key monster_spawn_block_light_limit in MapLike[{\"msm_probe\":\"a dimension type with none of its fields\"}]; No key monster_spawn_light_level in MapLike[{\"msm_probe\":\"a dimension type with none of its fields\"}]; No key ambient_light in MapLike[{\"msm_probe\"",
+          "java.lang.IllegalStateException: Failed to parse minecraft:overworld from pack file/msm_probe_world_broken",
+          "java.lang.IllegalStateException: Unbound values in registry ResourceKey[minecraft:root / minecraft:dimension_type]: [minecraft:overworld]",
+          "Registry loading errors:",
+          "> Errors in registry minecraft:dimension_type:",
+          "> Errors in registry minecraft:root:",
+          "Failed to load datapacks, can't proceed with server load. You can either fix your datapacks or reset to vanilla with --safeMode"
+        ]
+      }
+    },
+    "modBroken": {
+      "started": false,
+      "checkExit": 1,
+      "log": [
+        "> Errors in registry minecraft:dimension_type:",
+        ">> Errors in element minecraft:dimension_type:",
+        "Caused by: java.lang.IllegalStateException: No key monster_spawn_block_light_limit in MapLike[{\"msm_probe\":\"a dimension type with none of its fields\"}]; No key monster_spawn_light_level in MapLike[{\"msm_probe\":\"a dimension type with none of its fields\"}]; No key ambient_light in MapLike[{\"msm_probe\"",
+        "java.lang.IllegalStateException: Failed to parse minecraft:the_end from pack msm_change_probe_broken",
+        "java.lang.IllegalStateException: Unbound values in registry ResourceKey[minecraft:root / minecraft:dimension_type]: [minecraft:the_end]",
+        "Registry loading errors:",
+        "> Errors in registry minecraft:dimension_type:",
+        "> Errors in registry minecraft:root:",
+        "[minecraft:the_end]",
+        "Failed to load datapacks, can't proceed with server load. You can either fix your datapacks or reset to vanilla with --safeMode",
+        "Failed to load datapacks, can't proceed with server load. You can either fix your datapacks or reset to vanilla with --safeMode",
+        "Failed to load datapacks, can't proceed with server load. You can either fix your datapacks or reset to vanilla with --safeMode"
+      ]
+    },
+    "modFilter": {
+      "started": false,
+      "checkExit": 1,
+      "log": [
+        ">> Errors in element minecraft:recipe:",
+        "java.lang.IllegalStateException: Unbound values in registry ResourceKey[minecraft:root / minecraft:recipe]: [minecraft:fishing_rod]",
+        "Registry loading errors:",
+        "> Errors in registry minecraft:root:",
+        "[minecraft:fishing_rod]",
+        "Failed to load datapacks, can't proceed with server load. You can either fix your datapacks or reset to vanilla with --safeMode",
+        "Failed to load datapacks, can't proceed with server load. You can either fix your datapacks or reset to vanilla with --safeMode",
+        "Failed to load datapacks, can't proceed with server load. You can either fix your datapacks or reset to vanilla with --safeMode"
+      ]
+    },
+    "paper": {
+      "plugin": {
+        "started": true,
+        "answers": {
+          "datapack list enabled": "There are 3 data pack(s) enabled: [vanilla (built-in)], [msm_sample_rules_paper/msm_pack (plugin)], [paper (built-in)]",
+          "forceload add 0 0": "Marked chunk [0, 0] in minecraft:overworld to be force loaded",
+          "execute if block 0 20 0 minecraft:sandstone": "Test passed",
+          "setblock 0 300 0 minecraft:stone": "That position is out of this world!",
+          "setblock 0 100 0 minecraft:emerald_block": "Changed the block at 0, 100, 0",
+          "execute if block 0 100 0 #minecraft:dirt": "Test passed",
+          "setblock 1 100 0 minecraft:coarse_dirt": "Changed the block at 1, 100, 0",
+          "execute if block 1 100 0 #minecraft:dirt": "Test passed",
+          "setblock 2 100 0 minecraft:white_wool": "Changed the block at 2, 100, 0",
+          "execute if block 2 100 0 #minecraft:wool": "Test failed",
+          "setblock 3 100 0 minecraft:coal_block": "Changed the block at 3, 100, 0",
+          "execute if block 3 100 0 #minecraft:wool": "Test passed",
+          "setblock 0 99 0 minecraft:dirt": "Changed the block at 0, 99, 0",
+          "loot spawn 0 102 0 mine 0 99 0": "Dropped 0 items from loot table minecraft:blocks/dirt",
+          "setblock 1 99 0 minecraft:gravel": "Changed the block at 1, 99, 0",
+          "loot spawn 1 102 0 mine 1 99 0": "Dropped 1 [Gravel] from loot table minecraft:blocks/gravel"
+        },
+        "log": []
+      },
+      "worldPack": {
+        "started": true,
+        "answers": {
+          "datapack list enabled": "There are 3 data pack(s) enabled: [vanilla (built-in)], [file/msm_change_probe_datapack (world)], [paper (built-in)]",
+          "forceload add 0 0": "Marked chunk [0, 0] in minecraft:overworld to be force loaded",
+          "execute if block 0 20 0 minecraft:sandstone": "Test passed",
+          "setblock 0 300 0 minecraft:stone": "That position is out of this world!",
+          "setblock 0 100 0 minecraft:emerald_block": "Changed the block at 0, 100, 0",
+          "execute if block 0 100 0 #minecraft:dirt": "Test passed",
+          "setblock 1 100 0 minecraft:coarse_dirt": "Changed the block at 1, 100, 0",
+          "execute if block 1 100 0 #minecraft:dirt": "Test passed",
+          "setblock 2 100 0 minecraft:white_wool": "Changed the block at 2, 100, 0",
+          "execute if block 2 100 0 #minecraft:wool": "Test failed",
+          "setblock 3 100 0 minecraft:coal_block": "Changed the block at 3, 100, 0",
+          "execute if block 3 100 0 #minecraft:wool": "Test passed",
+          "setblock 0 99 0 minecraft:dirt": "Changed the block at 0, 99, 0",
+          "loot spawn 0 102 0 mine 0 99 0": "Dropped 0 items from loot table minecraft:blocks/dirt",
+          "setblock 1 99 0 minecraft:gravel": "Changed the block at 1, 99, 0",
+          "loot spawn 1 102 0 mine 1 99 0": "Dropped 1 [Gravel] from loot table minecraft:blocks/gravel"
+        },
+        "log": []
+      }
+    }
+  },
+  "mc-26.4": {
+    "server": {
+      "readings": {
+        "broken.advancement.minecraft:recipes/tools/clock": "children 0",
+        "broken.advancement.minecraft:story/mine_stone": "children 1",
+        "broken.advancement.minecraft:story/upgrade_tools": "children 1",
+        "broken.advancements": 1915,
+        "broken.drops.minecraft:gravel": [
+          "1 minecraft:gravel"
+        ],
+        "broken.recipe.minecraft:bowl": "present",
+        "broken.recipe.minecraft:clock": "present",
+        "broken.recipe.minecraft:compass": "present",
+        "broken.recipe.msm_probe_broken:ok": "absent",
+        "broken.recipe.msm_probe_g7:commented": "absent",
+        "broken.reload": "failed",
+        "broken.selected": [
+          "vanilla",
+          "fabric-convention-tags-v2",
+          "fabric-gametest-api-v1",
+          "msm_change_probe",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_change_probe_datapack",
+          "file/msm_change_probe_broken_tag"
+        ],
+        "broken.tag.minecraft:dirt": [
+          "minecraft:coarse_dirt",
+          "minecraft:dirt",
+          "minecraft:emerald_block",
+          "minecraft:gold_block",
+          "minecraft:rooted_dirt"
+        ],
+        "broken.tag.minecraft:flowers": [
+          "31 more"
+        ],
+        "broken_tag.advancement.minecraft:recipes/tools/clock": "children 0",
+        "broken_tag.advancement.minecraft:story/mine_stone": "children 1",
+        "broken_tag.advancement.minecraft:story/upgrade_tools": "children 1",
+        "broken_tag.advancements": 1915,
+        "broken_tag.drops.minecraft:gravel": [
+          "1 minecraft:gravel"
+        ],
+        "broken_tag.recipe.minecraft:bowl": "present",
+        "broken_tag.recipe.minecraft:clock": "present",
+        "broken_tag.recipe.minecraft:compass": "present",
+        "broken_tag.recipe.msm_probe_broken:ok": "absent",
+        "broken_tag.recipe.msm_probe_g7:commented": "absent",
+        "broken_tag.reload": "done",
+        "broken_tag.selected": [
+          "vanilla",
+          "fabric-convention-tags-v2",
+          "fabric-gametest-api-v1",
+          "msm_change_probe",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_change_probe_datapack",
+          "file/msm_change_probe_broken_tag"
+        ],
+        "broken_tag.tag.minecraft:dirt": [
+          "minecraft:coarse_dirt",
+          "minecraft:dirt",
+          "minecraft:emerald_block",
+          "minecraft:gold_block",
+          "minecraft:rooted_dirt"
+        ],
+        "broken_tag.tag.minecraft:flowers": [
+          "31 more"
+        ],
+        "clock.advancement.minecraft:recipes/tools/clock": "children 0",
+        "clock.advancement.minecraft:story/mine_stone": "children 1",
+        "clock.advancement.minecraft:story/upgrade_tools": "children 1",
+        "clock.advancements": 1915,
+        "clock.drops.minecraft:gravel": [
+          "1 minecraft:gravel"
+        ],
+        "clock.recipe.minecraft:bowl": "present",
+        "clock.recipe.minecraft:clock": "present",
+        "clock.recipe.minecraft:compass": "present",
+        "clock.recipe.msm_probe_broken:ok": "absent",
+        "clock.recipe.msm_probe_g7:commented": "absent",
+        "clock.reload": "failed",
+        "clock.selected": [
+          "vanilla",
+          "fabric-convention-tags-v2",
+          "fabric-gametest-api-v1",
+          "msm_change_probe",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_change_probe_datapack",
+          "file/msm_change_probe_broken_tag"
+        ],
+        "clock.tag.minecraft:dirt": [
+          "minecraft:coarse_dirt",
+          "minecraft:dirt",
+          "minecraft:emerald_block",
+          "minecraft:gold_block",
+          "minecraft:rooted_dirt"
+        ],
+        "clock.tag.minecraft:flowers": [
+          "31 more"
+        ],
+        "datapack.advancement.minecraft:nether/fast_travel": "absent",
+        "datapack.advancement.minecraft:recipes/tools/clock": "children 0",
+        "datapack.advancement.minecraft:recipes/tools/fishing_rod": "absent",
+        "datapack.advancement.minecraft:recipes/tools/flint_and_steel": "absent",
+        "datapack.advancement.minecraft:story/cure_zombie_villager": "absent",
+        "datapack.advancement.minecraft:story/mine_stone": "children 1",
+        "datapack.advancement.minecraft:story/upgrade_tools": "children 1",
+        "datapack.advancements": 1915,
+        "datapack.book.minecraft:bowl": [
+          "1 minecraft:diamond"
+        ],
+        "datapack.book.minecraft:clock": [
+          "1 minecraft:clock"
+        ],
+        "datapack.book.minecraft:compass": [
+          "1 minecraft:compass"
+        ],
+        "datapack.book.minecraft:fishing_rod": [],
+        "datapack.book.minecraft:flint_and_steel": [],
+        "datapack.book.minecraft:ladder": [
+          "1 minecraft:emerald"
+        ],
+        "datapack.book.msm_change_probe:probe_hidden": [],
+        "datapack.book.msm_change_probe:probe_recipe": [
+          "1 minecraft:blaze_rod"
+        ],
+        "datapack.book.msm_probe_broken:ok": [],
+        "datapack.book.msm_probe_g7:commented": [],
+        "datapack.book.msm_probe_g9:new": [
+          "1 minecraft:stick"
+        ],
+        "datapack.book.msm_probe_g9:old": [],
+        "datapack.craft.dirt": "minecraft:ladder makes minecraft:emerald",
+        "datapack.craft.gravel": "minecraft:bowl makes minecraft:diamond",
+        "datapack.craft.sand_dirt": "msm_change_probe:probe_recipe makes minecraft:blaze_rod",
+        "datapack.drops.minecraft:dirt": [],
+        "datapack.drops.minecraft:gravel": [
+          "1 minecraft:gravel"
+        ],
+        "datapack.drops.minecraft:sand": [],
+        "datapack.end.height": 256,
+        "datapack.end.min_y": 0,
+        "datapack.end.sea_level": -63,
+        "datapack.loot.minecraft:blocks/dirt": "empty",
+        "datapack.loot.minecraft:blocks/gravel": "a table",
+        "datapack.loot.minecraft:blocks/sand": "empty",
+        "datapack.loot.msm_change_probe:probe_table": "a table",
+        "datapack.noise.end.sea_level": 33,
+        "datapack.recipe.minecraft:bowl": "present",
+        "datapack.recipe.minecraft:clock": "present",
+        "datapack.recipe.minecraft:compass": "present",
+        "datapack.recipe.minecraft:fishing_rod": "absent",
+        "datapack.recipe.minecraft:flint_and_steel": "absent",
+        "datapack.recipe.minecraft:ladder": "present",
+        "datapack.recipe.msm_change_probe:probe_hidden": "absent",
+        "datapack.recipe.msm_change_probe:probe_recipe": "present",
+        "datapack.recipe.msm_probe_broken:ok": "absent",
+        "datapack.recipe.msm_probe_g7:commented": "absent",
+        "datapack.recipe.msm_probe_g9:new": "present",
+        "datapack.recipe.msm_probe_g9:old": "absent",
+        "datapack.reload": "done",
+        "datapack.roll.msm_change_probe:probe_table": [
+          "1 minecraft:golden_apple"
+        ],
+        "datapack.selected": [
+          "vanilla",
+          "fabric-convention-tags-v2",
+          "fabric-gametest-api-v1",
+          "msm_change_probe",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_change_probe_datapack"
+        ],
+        "datapack.tag.minecraft:dirt": [
+          "minecraft:coarse_dirt",
+          "minecraft:dirt",
+          "minecraft:emerald_block",
+          "minecraft:gold_block",
+          "minecraft:rooted_dirt"
+        ],
+        "datapack.tag.minecraft:flowers": [
+          "31 more"
+        ],
+        "datapack.tag.minecraft:sand": [
+          "minecraft:diamond_block"
+        ],
+        "datapack.tag.minecraft:wool": [
+          "minecraft:coal_block"
+        ],
+        "datapack.tag.msm_change_probe:probe": [
+          "minecraft:cobblestone",
+          "minecraft:stone"
+        ],
+        "datapack.tag.msm_change_probe:probe_replaced": [
+          "minecraft:andesite"
+        ],
+        "datapack.template.blocks": {
+          "minecraft:crying_obsidian": 27,
+          "minecraft:lodestone": 0
+        },
+        "datapack.template.place": "result 1",
+        "datapack.template.plains_fountain_01": "3, 3, 3",
+        "datapack.template.plains_meeting_point_1": "3, 3, 3",
+        "datapack.template.plains_meeting_point_2": "3, 3, 3",
+        "datapack.template.plains_meeting_point_3": "3, 3, 3",
+        "datapack.village.blocks": {
+          "minecraft:crying_obsidian": 27,
+          "minecraft:lodestone": 0
+        },
+        "datapack.village.place": "result 1",
+        "g7.advancement.minecraft:recipes/tools/clock": "children 0",
+        "g7.advancement.minecraft:story/mine_stone": "children 1",
+        "g7.advancement.minecraft:story/upgrade_tools": "children 1",
+        "g7.advancements": 1915,
+        "g7.drops.minecraft:gravel": [
+          "1 minecraft:gravel"
+        ],
+        "g7.recipe.minecraft:bowl": "present",
+        "g7.recipe.minecraft:clock": "present",
+        "g7.recipe.minecraft:compass": "present",
+        "g7.recipe.msm_probe_broken:ok": "absent",
+        "g7.recipe.msm_probe_g7:commented": "absent",
+        "g7.reload": "failed",
+        "g7.selected": [
+          "vanilla",
+          "fabric-convention-tags-v2",
+          "fabric-gametest-api-v1",
+          "msm_change_probe",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_change_probe_datapack"
+        ],
+        "g7.tag.minecraft:dirt": [
+          "minecraft:coarse_dirt",
+          "minecraft:dirt",
+          "minecraft:emerald_block",
+          "minecraft:gold_block",
+          "minecraft:rooted_dirt"
+        ],
+        "g7.tag.minecraft:flowers": [
+          "31 more"
+        ],
+        "mod.advancement.minecraft:nether/fast_travel": "absent",
+        "mod.advancement.minecraft:recipes/tools/clock": "children 0",
+        "mod.advancement.minecraft:recipes/tools/fishing_rod": "absent",
+        "mod.advancement.minecraft:recipes/tools/flint_and_steel": "children 0",
+        "mod.advancement.minecraft:story/cure_zombie_villager": "children 0",
+        "mod.advancement.minecraft:story/mine_stone": "children 1",
+        "mod.advancement.minecraft:story/upgrade_tools": "children 1",
+        "mod.advancements": 1917,
+        "mod.book.minecraft:bowl": [
+          "4 minecraft:bowl"
+        ],
+        "mod.book.minecraft:clock": [
+          "1 minecraft:clock"
+        ],
+        "mod.book.minecraft:compass": [
+          "1 minecraft:compass"
+        ],
+        "mod.book.minecraft:fishing_rod": [],
+        "mod.book.minecraft:flint_and_steel": [
+          "1 minecraft:flint_and_steel"
+        ],
+        "mod.book.minecraft:ladder": [
+          "1 minecraft:emerald"
+        ],
+        "mod.book.msm_change_probe:probe_hidden": [
+          "1 minecraft:stick"
+        ],
+        "mod.book.msm_change_probe:probe_recipe": [
+          "1 minecraft:stick"
+        ],
+        "mod.book.msm_probe_broken:ok": [],
+        "mod.book.msm_probe_g7:commented": [],
+        "mod.book.msm_probe_g9:new": [],
+        "mod.book.msm_probe_g9:old": [],
+        "mod.craft.dirt": "minecraft:ladder makes minecraft:emerald",
+        "mod.craft.gravel": "nothing",
+        "mod.craft.sand_dirt": "msm_change_probe:probe_recipe makes minecraft:stick",
+        "mod.drops.minecraft:dirt": [
+          "1 minecraft:dirt"
+        ],
+        "mod.drops.minecraft:gravel": [
+          "1 minecraft:gravel"
+        ],
+        "mod.drops.minecraft:sand": [],
+        "mod.end.height": 256,
+        "mod.end.min_y": 0,
+        "mod.end.sea_level": -63,
+        "mod.loot.minecraft:blocks/dirt": "a table",
+        "mod.loot.minecraft:blocks/gravel": "a table",
+        "mod.loot.minecraft:blocks/sand": "empty",
+        "mod.loot.msm_change_probe:probe_table": "a table",
+        "mod.noise.end.sea_level": 33,
+        "mod.recipe.minecraft:bowl": "present",
+        "mod.recipe.minecraft:clock": "present",
+        "mod.recipe.minecraft:compass": "present",
+        "mod.recipe.minecraft:fishing_rod": "absent",
+        "mod.recipe.minecraft:flint_and_steel": "present",
+        "mod.recipe.minecraft:ladder": "present",
+        "mod.recipe.msm_change_probe:probe_hidden": "present",
+        "mod.recipe.msm_change_probe:probe_recipe": "present",
+        "mod.recipe.msm_probe_broken:ok": "absent",
+        "mod.recipe.msm_probe_g7:commented": "absent",
+        "mod.recipe.msm_probe_g9:new": "absent",
+        "mod.recipe.msm_probe_g9:old": "absent",
+        "mod.roll.msm_change_probe:probe_table": [
+          "1 minecraft:apple"
+        ],
+        "mod.selected": [
+          "vanilla",
+          "fabric-convention-tags-v2",
+          "fabric-gametest-api-v1",
+          "msm_change_probe",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance"
+        ],
+        "mod.tag.minecraft:dirt": [
+          "minecraft:coarse_dirt",
+          "minecraft:dirt",
+          "minecraft:gold_block",
+          "minecraft:rooted_dirt"
+        ],
+        "mod.tag.minecraft:flowers": [
+          "31 more"
+        ],
+        "mod.tag.minecraft:sand": [
+          "minecraft:diamond_block"
+        ],
+        "mod.tag.minecraft:wool": [
+          "minecraft:lapis_block",
+          "minecraft:white_wool",
+          "15 more"
+        ],
+        "mod.tag.msm_change_probe:probe": [
+          "minecraft:stone"
+        ],
+        "mod.tag.msm_change_probe:probe_replaced": [
+          "minecraft:stone"
+        ],
+        "mod.template.blocks": {
+          "minecraft:crying_obsidian": 0,
+          "minecraft:lodestone": 18
+        },
+        "mod.template.place": "result 1",
+        "mod.template.plains_fountain_01": "3, 2, 3",
+        "mod.template.plains_meeting_point_1": "3, 2, 3",
+        "mod.template.plains_meeting_point_2": "3, 2, 3",
+        "mod.template.plains_meeting_point_3": "3, 2, 3",
+        "mod.village.blocks": {
+          "minecraft:crying_obsidian": 0,
+          "minecraft:lodestone": 18
+        },
+        "mod.village.place": "result 1",
+        "parent.advancement.minecraft:recipes/tools/clock": "children 0",
+        "parent.advancement.minecraft:story/mine_stone": "absent",
+        "parent.advancement.minecraft:story/upgrade_tools": "absent",
+        "parent.advancements": 1914,
+        "parent.drops.minecraft:gravel": [
+          "1 minecraft:gravel"
+        ],
+        "parent.recipe.minecraft:bowl": "present",
+        "parent.recipe.minecraft:clock": "present",
+        "parent.recipe.minecraft:compass": "present",
+        "parent.recipe.msm_probe_broken:ok": "absent",
+        "parent.recipe.msm_probe_g7:commented": "absent",
+        "parent.reload": "done",
+        "parent.selected": [
+          "vanilla",
+          "fabric-convention-tags-v2",
+          "fabric-gametest-api-v1",
+          "msm_change_probe",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_change_probe_datapack",
+          "file/msm_change_probe_broken_tag",
+          "file/msm_change_probe_parent"
+        ],
+        "parent.tag.minecraft:dirt": [
+          "minecraft:coarse_dirt",
+          "minecraft:dirt",
+          "minecraft:emerald_block",
+          "minecraft:gold_block",
+          "minecraft:rooted_dirt"
+        ],
+        "parent.tag.minecraft:flowers": [
+          "31 more"
+        ]
+      },
+      "log": [
+        "> Errors in registry minecraft:advancement:",
+        "> Errors in registry minecraft:loot_table:",
+        "> Errors in registry minecraft:recipe:",
+        ">> Errors in element minecraft:compass:",
+        ">> Errors in element minecraft:recipe:",
+        ">> Errors in element minecraft:story/mine_stone:",
+        ">> Errors in element msm_probe_g7:commented:",
+        "Caused by: java.lang.IllegalStateException: No key result in MapLike[{\"msm_probe\":\"a recipe with no type or result\",\"type\":\"minecraft:crafting_shaped\"}]; No key pattern in MapLike[{\"msm_probe\":\"a recipe with no type or result\",\"type\":\"minecraft:crafting_shaped\"}]; No key key in MapLike[{\"msm_probe\":",
+        "Couldn't load advancements: [minecraft:story/deflect_arrow, minecraft:story/enchant_item, minecraft:story/enter_the_end, minecraft:story/enter_the_nether, minecraft:story/follow_ender_eye, minecraft:story/form_obsidian, minecraft:story/iron_tools, minecraft:story/lava_bucket, minecraft:story/mine_di",
+        "Couldn't read tag list minecraft:flowers from minecraft:tags/block/flowers.json in data pack file/msm_change_probe_broken_tag",
+        "java.lang.IllegalStateException: Failed to parse minecraft:blocks/gravel from pack file/msm_change_probe_broken",
+        "java.lang.IllegalStateException: Failed to parse minecraft:compass from pack file/msm_change_probe_broken",
+        "java.lang.IllegalStateException: Failed to parse minecraft:story/mine_stone from pack file/msm_change_probe_broken",
+        "java.lang.IllegalStateException: Failed to parse msm_probe_g7:commented from pack file/msm_change_probe_g7",
+        "java.lang.IllegalStateException: Unbound values in registry ResourceKey[minecraft:root / minecraft:recipe]: [minecraft:clock]",
+        "java.lang.IllegalStateException: Unbound values in registry ResourceKey[minecraft:root / minecraft:recipe]: [minecraft:compass]"
+      ]
+    },
+    "client": {
+      "readings": {
+        "g7.lang.block.minecraft.dirt": "MSM probe dirt (mod)",
+        "g7.lang.block.minecraft.gravel": "MSM probe gravel (pack)",
+        "g7.lang.block.minecraft.sand": "MSM probe sand (pack)",
+        "g7.lang.block.minecraft.stone": "Stone",
+        "g7.lang.msm_change_probe.g4": "pack",
+        "g7.lang.msm_probe.subtitle.shear": "MSM probe shears (pack)",
+        "g7.lang.msm_probe_g7.key": "absent",
+        "g7.lang.msm_probe_g8a.base": "absent",
+        "g7.lang.msm_probe_g8a.overlay": "absent",
+        "g7.lang.msm_probe_g8b.base": "base",
+        "g7.lang.msm_probe_g8b.overlay": "overlay",
+        "g7.lang.msm_probe_g8c.base": "base",
+        "g7.reload": "done",
+        "g7.selected": [
+          "vanilla",
+          "49 of Fabric API's",
+          "msm_change_probe",
+          "file/msm_probe_g8b",
+          "file/msm_probe_g8c",
+          "file/msm_change_probe_rp",
+          "file/msm_probe_g7"
+        ],
+        "mod.atlas.blocks.minecraft:block/stone": "minecraft:block/stone 16x16",
+        "mod.atlas.blocks.msm_change_probe:probe/g2": "msm_change_probe:probe/g2 16x16",
+        "mod.atlas.blocks.msm_change_probe:probe/probe_mod": "msm_change_probe:probe/probe_mod 16x16",
+        "mod.atlas.blocks.msm_change_probe:probe/probe_pack": "minecraft:missingno 16x16",
+        "mod.font.width.U+0057": 6,
+        "mod.font.width.U+0069": 2,
+        "mod.font.width.U+E000": 8,
+        "mod.font.width.U+E001": 6,
+        "mod.font.width.U+E0FF": 6,
+        "mod.gui.widget/button": "minecraft:widget/button 200x20; NineSlice[width=200, height=20, border=Border[left=3, top=3, right=3, bottom=3], stretchInner=false]",
+        "mod.gui.widget/button_disabled": "minecraft:widget/button_disabled 200x20; NineSlice[width=200, height=20, border=Border[left=1, top=1, right=1, bottom=1], stretchInner=false]",
+        "mod.gui.widget/button_highlighted": "minecraft:widget/button_highlighted 200x20; no gui section (stretch)",
+        "mod.lang.block.minecraft.dirt": "MSM probe dirt (mod)",
+        "mod.lang.block.minecraft.gravel": "Gravel",
+        "mod.lang.block.minecraft.sand": "MSM probe sand (mod)",
+        "mod.lang.block.minecraft.stone": "Stone",
+        "mod.lang.msm_change_probe.g4": "mod",
+        "mod.lang.msm_probe.subtitle.shear": "absent",
+        "mod.lang.msm_probe_g7.key": "absent",
+        "mod.lang.msm_probe_g8a.base": "absent",
+        "mod.lang.msm_probe_g8a.overlay": "absent",
+        "mod.lang.msm_probe_g8b.base": "absent",
+        "mod.lang.msm_probe_g8b.overlay": "absent",
+        "mod.lang.msm_probe_g8c.base": "absent",
+        "mod.panorama": "#ff00ff magenta",
+        "mod.selected": [
+          "vanilla",
+          "49 of Fabric API's",
+          "msm_change_probe"
+        ],
+        "mod.shader.gui": "#ff0000 red",
+        "mod.sound.entity.chicken.egg": [
+          "msm_change_probe:probe/mod_tone",
+          "1 of Minecraft's",
+          "weight 2"
+        ],
+        "mod.sound.entity.cow.milk": [
+          "msm_change_probe:probe/mod_tone",
+          "0 of Minecraft's",
+          "weight 1"
+        ],
+        "mod.sound.entity.sheep.shear": [
+          "1 of Minecraft's",
+          "weight 1"
+        ],
+        "mod.subtitle.entity.chicken.egg": "Chicken plops",
+        "mod.subtitle.entity.cow.milk": "none",
+        "mod.subtitle.entity.sheep.shear": "Shears click",
+        "pack.atlas.blocks.minecraft:block/stone": "minecraft:block/stone 16x16",
+        "pack.atlas.blocks.msm_change_probe:probe/g2": "msm_change_probe:probe/g2 32x32",
+        "pack.atlas.blocks.msm_change_probe:probe/probe_mod": "msm_change_probe:probe/probe_mod 16x16",
+        "pack.atlas.blocks.msm_change_probe:probe/probe_pack": "msm_change_probe:probe/probe_pack 16x16",
+        "pack.compatibility.msm_change_probe_rp": "COMPATIBLE",
+        "pack.compatibility.msm_probe_g8a": "not listed",
+        "pack.compatibility.msm_probe_g8b": "COMPATIBLE",
+        "pack.compatibility.msm_probe_g8c": "TOO_OLD",
+        "pack.font.width.U+0057": 6,
+        "pack.font.width.U+0069": 2,
+        "pack.font.width.U+E000": 4,
+        "pack.font.width.U+E001": 4,
+        "pack.font.width.U+E0FF": 6,
+        "pack.gui.widget/button": "minecraft:widget/button 200x20; NineSlice[width=200, height=20, border=Border[left=5, top=5, right=5, bottom=5], stretchInner=false]",
+        "pack.gui.widget/button_disabled": "minecraft:widget/button_disabled 200x20; no gui section (stretch)",
+        "pack.gui.widget/button_highlighted": "minecraft:widget/button_highlighted 200x20; no gui section (stretch)",
+        "pack.lang.block.minecraft.dirt": "MSM probe dirt (mod)",
+        "pack.lang.block.minecraft.gravel": "MSM probe gravel (pack)",
+        "pack.lang.block.minecraft.sand": "MSM probe sand (pack)",
+        "pack.lang.block.minecraft.stone": "Stone",
+        "pack.lang.msm_change_probe.g4": "pack",
+        "pack.lang.msm_probe.subtitle.shear": "MSM probe shears (pack)",
+        "pack.lang.msm_probe_g7.key": "absent",
+        "pack.lang.msm_probe_g8a.base": "absent",
+        "pack.lang.msm_probe_g8a.overlay": "absent",
+        "pack.lang.msm_probe_g8b.base": "base",
+        "pack.lang.msm_probe_g8b.overlay": "overlay",
+        "pack.lang.msm_probe_g8c.base": "base",
+        "pack.panorama": "#00ff00 green",
+        "pack.reload": "done",
+        "pack.selected": [
+          "vanilla",
+          "49 of Fabric API's",
+          "msm_change_probe",
+          "file/msm_probe_g8b",
+          "file/msm_probe_g8c",
+          "file/msm_change_probe_rp"
+        ],
+        "pack.shader.gui": "#0000ff blue",
+        "pack.sound.entity.chicken.egg": [
+          "msm_change_probe:probe/pack_tone",
+          "0 of Minecraft's",
+          "weight 1"
+        ],
+        "pack.sound.entity.cow.milk": [
+          "msm_change_probe:probe/mod_tone",
+          "0 of Minecraft's",
+          "weight 1"
+        ],
+        "pack.sound.entity.sheep.shear": [
+          "msm_change_probe:probe/pack_tone",
+          "1 of Minecraft's",
+          "weight 2"
+        ],
+        "pack.subtitle.entity.chicken.egg": "none",
+        "pack.subtitle.entity.cow.milk": "none",
+        "pack.subtitle.entity.sheep.shear": "Shears click"
+      },
+      "log": [
+        "Failed to read pack file/msm_probe_g8a metadata",
+        "Unable to load languages: [en_us] (com.google.gson.JsonSyntaxException: com.google.gson.stream.MalformedJsonException: Expected name at line 4 column 2 path $.msm_probe_g7.key"
+      ]
+    },
+    "world": {
+      "newWorld": {
+        "started": true,
+        "answers": {
+          "datapack list enabled": "There are 2 data pack(s) enabled: [vanilla (built-in)], [file/msm_probe_world_v1 (world)]",
+          "forceload add 0 0": "Marked chunk [0, 0] in minecraft:overworld to be force loaded",
+          "execute if loaded 0 20 0": "Test passed",
+          "execute if block 0 20 0 minecraft:sandstone": "Test passed",
+          "execute if block 0 20 0 minecraft:red_sandstone": "Test failed",
+          "execute if block 0 50 0 minecraft:air": "Test passed",
+          "execute if block 0 36 0 minecraft:water": "Test passed",
+          "setblock 0 300 0 minecraft:stone": "That position is out of this world!",
+          "setblock 0 250 0 minecraft:stone": "Changed the block at 0, 250, 0"
+        },
+        "log": []
+      },
+      "openWorld": {
+        "started": true,
+        "answers": {
+          "datapack list enabled": "There are 2 data pack(s) enabled: [vanilla (built-in)], [file/msm_probe_world_v2 (world)]",
+          "datapack list available": "There are no more data packs available",
+          "forceload add 0 0": "No chunks were marked for force loading",
+          "execute if loaded 0 20 0": "Test passed",
+          "execute if block 0 20 0 minecraft:sandstone": "Test passed",
+          "execute if block 0 20 0 minecraft:red_sandstone": "Test failed",
+          "execute if block 0 50 0 minecraft:air": "Test passed",
+          "execute if block 0 36 0 minecraft:water": "Test passed",
+          "forceload add 4096 0": "Marked chunk [256, 0] in minecraft:overworld to be force loaded",
+          "execute if loaded 4096 20 0": "Test passed",
+          "execute if block 4096 20 0 minecraft:sandstone": "Test failed",
+          "execute if block 4096 20 0 minecraft:red_sandstone": "Test passed",
+          "execute if block 4096 50 0 minecraft:air": "Test passed",
+          "execute if block 4096 36 0 minecraft:water": "Test passed",
+          "setblock 0 300 0 minecraft:stone": "Changed the block at 0, 300, 0"
+        },
+        "log": [
+          "Missing data pack file/msm_probe_world_v1"
+        ]
+      },
+      "brokenNewWorld": {
+        "started": false,
+        "answers": {},
+        "log": [
+          "> Errors in registry minecraft:dimension_type:",
+          ">> Errors in element minecraft:dimension_type:",
+          "Caused by: java.lang.IllegalStateException: No key monster_spawn_block_light_limit in MapLike[{\"msm_probe\":\"a dimension type with none of its fields\"}]; No key monster_spawn_light_level in MapLike[{\"msm_probe\":\"a dimension type with none of its fields\"}]; No key ambient_light in MapLike[{\"msm_probe\"",
+          "java.lang.IllegalStateException: Failed to parse minecraft:overworld from pack file/msm_probe_world_broken",
+          "java.lang.IllegalStateException: Unbound values in registry ResourceKey[minecraft:root / minecraft:dimension_type]: [minecraft:overworld]",
+          "Registry loading errors:",
+          "> Errors in registry minecraft:dimension_type:",
+          "> Errors in registry minecraft:root:",
+          "Failed to load datapacks, can't proceed with server load. You can either fix your datapacks or reset to vanilla with --safeMode"
+        ]
+      }
+    },
+    "modBroken": {
+      "started": false,
+      "checkExit": 1,
+      "log": [
+        "> Errors in registry minecraft:dimension_type:",
+        ">> Errors in element minecraft:dimension_type:",
+        "Caused by: java.lang.IllegalStateException: No key monster_spawn_block_light_limit in MapLike[{\"msm_probe\":\"a dimension type with none of its fields\"}]; No key monster_spawn_light_level in MapLike[{\"msm_probe\":\"a dimension type with none of its fields\"}]; No key ambient_light in MapLike[{\"msm_probe\"",
+        "java.lang.IllegalStateException: Failed to parse minecraft:the_end from pack msm_change_probe_broken",
+        "java.lang.IllegalStateException: Unbound values in registry ResourceKey[minecraft:root / minecraft:dimension_type]: [minecraft:the_end]",
+        "Registry loading errors:",
+        "> Errors in registry minecraft:dimension_type:",
+        "> Errors in registry minecraft:root:",
+        "[minecraft:the_end]",
+        "Failed to load datapacks, can't proceed with server load. You can either fix your datapacks or reset to vanilla with --safeMode",
+        "Failed to load datapacks, can't proceed with server load. You can either fix your datapacks or reset to vanilla with --safeMode",
+        "Failed to load datapacks, can't proceed with server load. You can either fix your datapacks or reset to vanilla with --safeMode"
+      ]
+    },
+    "modFilter": {
+      "started": false,
+      "checkExit": 1,
+      "log": [
+        ">> Errors in element minecraft:recipe:",
+        "java.lang.IllegalStateException: Unbound values in registry ResourceKey[minecraft:root / minecraft:recipe]: [minecraft:fishing_rod]",
+        "Registry loading errors:",
+        "> Errors in registry minecraft:root:",
+        "[minecraft:fishing_rod]",
+        "Failed to load datapacks, can't proceed with server load. You can either fix your datapacks or reset to vanilla with --safeMode",
+        "Failed to load datapacks, can't proceed with server load. You can either fix your datapacks or reset to vanilla with --safeMode",
+        "Failed to load datapacks, can't proceed with server load. You can either fix your datapacks or reset to vanilla with --safeMode"
+      ]
+    }
+  }
+}

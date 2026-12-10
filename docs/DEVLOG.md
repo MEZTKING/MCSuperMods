@@ -20845,3 +20845,17 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - B1276 computes `sha256` and `bodySha256` (`elementBodyBytes`) and writes with the store names; B1279 builds ADR 0045 effects from `assetWrites` and `assetRemovals` and passes ADR 0156's id-space check as `clashes`; B1282 calls `choosePrune` with main's blob sizes.
+## 2026-12-10 — executor — B1223 the spike: how the game takes a changed file
+
+**What**
+- Answered S1 to S14 on 26.3 and the 26.4 release (Paper 26.3 build 273 for S14) and the import plan's G1 to G10 but G6: `docs/reference/spikes/b1223/README.md` (one line per answer, what B1227, B1228 and B1229 must do differently, the evidence) and `measured.json` (every reading and log line, by version and step).
+- The probe: the server GameTest `OverrideProbeTest` and the client GameTest `OverrideProbeClientGameTest` in the parity mod (with a `ProbeFillScreen` seam per version), and `fixtures/change-minecraft-probe/` (MSM's own packs and a mod; `probe.ts` generates the pictures, templates and jars, runs the server, client, world, broken-mod and Paper steps and compares with `measured.json`).
+
+**Decisions**
+- Every answer is the same on both versions. Three differ from ADR 0150's assumptions: a recipe taken out by `filter` without its recipe advancement fails the whole pack (unbound recipe), an advancement taken out takes its subtree with it, and `sounds.json`'s `replace: true` drops the subtitle unless the event names one (a subtitle without `replace` is ignored).
+- A Fabric mod jar's own `pack.mcmeta` filter is honoured; loot tables can be taken out safely.
+- The client GameTest runs through `runClient` with an init script (`client-probe.init.gradle`), leaving `parity/build.gradle.kts` untouched.
+
+**Next**
+- B1227: the subtitle rule. B1228: filter each recipe with its recipe advancement; warn on an advancement's children. B1229: `id` palette keys; new land only in open worlds; `material_rule` on 26.4.
+- Not measured: a broken core shader in a resource pack; G6; the mod route's End land.

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "msm_change_probe_broken",
+  "version": "1.0.0",
+  "name": "MSM change probe (broken)",
+  "description": "A broken dimension type at Minecraft's own path, for the B1223 spike's S13 (fixtures/change-minecraft-probe). No code.",
+  "license": "MIT",
+  "environment": "*",
+  "depends": {
+    "minecraft": "*"
+  }
+}

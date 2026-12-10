@@ -1,0 +1,31 @@
+{
+  "default_block": "minecraft:red_sandstone",
+  "default_fluid": "minecraft:water",
+  "disable_mob_generation": false,
+  "legacy_random_source": false,
+  "material_rule": {
+    "sequence": [
+      {
+        "result_state": "minecraft:red_sandstone",
+        "type": "minecraft:block"
+      }
+    ],
+    "type": "minecraft:sequence"
+  },
+  "noise": {
+    "height": 256,
+    "min_y": 0
+  },
+  "noise_router": {
+    "chunk_surface_level": 0,
+    "continents": 0,
+    "depth": 0,
+    "erosion": 0,
+    "final_density": "msm_probe_world:probe_gradient",
+    "ridges": 0,
+    "temperature": 0,
+    "vegetation": 0
+  },
+  "sea_level": 40,
+  "spawn_target": []
+}

@@ -1,0 +1,13 @@
+{
+  "entity.chicken.egg": {
+    "sounds": [
+      "msm_change_probe:probe/mod_tone"
+    ]
+  },
+  "entity.cow.milk": {
+    "replace": true,
+    "sounds": [
+      "msm_change_probe:probe/mod_tone"
+    ]
+  }
+}

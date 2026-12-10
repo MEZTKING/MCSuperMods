@@ -1,0 +1,15 @@
+// The B1223 spike's client probe (fixtures/change-minecraft-probe/probe.ts runs it): turns the parity build's
+// `runClient` into a client GameTest run of OverrideProbeClientGameTest with the probe mod added, without changing the
+// parity build. MSM_CHANGE_PROBE_MOD names the probe mod's jar. The game runs in the parity build's own run folder
+// (engine-mod/parity/run, ignored by git); the test empties its own packs there before copying them in.
+gradle.projectsEvaluated {
+    gradle.rootProject.allprojects { project ->
+        project.tasks.matching { it.name == 'runClient' }.configureEach { task ->
+            def mod = System.getenv('MSM_CHANGE_PROBE_MOD')
+            if (mod == null) {
+                throw new GradleException('client-probe.init.gradle needs MSM_CHANGE_PROBE_MOD')
+            }
+            task.jvmArgs('-Dfabric.client.gametest', "-Dfabric.addMods=${mod}")
+        }
+    }
+}

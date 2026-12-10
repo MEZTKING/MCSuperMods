@@ -1,0 +1,4 @@
+{
+  // MSM's own comment: does the game read a language file with comments and a trailing comma?
+  "msm_probe_g7.key": "commented",
+}

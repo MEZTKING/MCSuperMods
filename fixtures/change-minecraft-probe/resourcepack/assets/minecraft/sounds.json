@@ -1,0 +1,14 @@
+{
+  "entity.chicken.egg": {
+    "replace": true,
+    "sounds": [
+      "msm_change_probe:probe/pack_tone"
+    ]
+  },
+  "entity.sheep.shear": {
+    "sounds": [
+      "msm_change_probe:probe/pack_tone"
+    ],
+    "subtitle": "msm_probe.subtitle.shear"
+  }
+}

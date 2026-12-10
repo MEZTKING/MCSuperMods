@@ -1,0 +1,26 @@
+{
+  "default_block": "minecraft:end_stone",
+  "default_fluid": "minecraft:air",
+  "disable_mob_generation": true,
+  "legacy_random_source": false,
+  "material_rule": {
+    "sequence": [],
+    "type": "minecraft:sequence"
+  },
+  "noise": {
+    "height": 256,
+    "min_y": 0
+  },
+  "noise_router": {
+    "chunk_surface_level": 0,
+    "continents": 0,
+    "depth": 0,
+    "erosion": 0,
+    "final_density": "msm_change_probe:probe_gradient",
+    "ridges": 0,
+    "temperature": 0,
+    "vegetation": 0
+  },
+  "sea_level": 33,
+  "spawn_target": []
+}

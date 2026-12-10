@@ -1,0 +1,13 @@
+{
+  "providers": [
+    {
+      "ascent": 7,
+      "chars": [
+        ""
+      ],
+      "file": "msm_change_probe:font/probe_pack.png",
+      "height": 8,
+      "type": "bitmap"
+    }
+  ]
+}

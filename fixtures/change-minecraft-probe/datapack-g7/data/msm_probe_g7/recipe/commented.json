@@ -1,0 +1,13 @@
+{
+  // MSM's own comment: does the game read JSON with comments and a trailing comma?
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:dirt",
+    "minecraft:dirt",
+    "minecraft:dirt",
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:stick"
+  }
+}

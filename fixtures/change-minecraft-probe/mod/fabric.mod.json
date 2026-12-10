@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "msm_change_probe",
+  "version": "1.0.0",
+  "name": "MSM change probe",
+  "description": "MSM's own files at Minecraft's own paths, for the B1223 spike (fixtures/change-minecraft-probe). No code.",
+  "license": "MIT",
+  "environment": "*",
+  "depends": {
+    "minecraft": "*"
+  }
+}
