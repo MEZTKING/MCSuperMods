@@ -1,17 +1,20 @@
 /**
  * A change of Minecraft's sound events (ADR 0150 D3, D4; B1227), as pure code the Sounds Studio
  * draws and edits. The change is the `minecraft:sounds` element of the `minecraft` namespace and
- * holds only the events the user changed. How the game takes it (verify at implementation, the
- * spike B1223 S2): `sounds.json` is merged event by event across packs; an event without
- * `replace` adds its sounds to Minecraft's, and an event with `replace: true` drops the lower
- * packs' sounds of that event, so only the sounds it lists play.
+ * holds only the events the user changed. How the game takes it (measured on both targets by the
+ * spike B1223, S2): `sounds.json` is merged event by event across packs; an event without
+ * `replace` adds its sounds to Minecraft's and its `subtitle` is ignored (the lower one stays); an
+ * event with `replace: true` drops the lower packs' sounds of that event, so only the sounds it
+ * lists play, and drops the subtitle too unless the event names one.
  *
  * So an event of the change is worked out from what the user wants of it:
  *
- * - Every one of Minecraft's files kept: the event lists only the user's own sounds, without
- *   `replace` (Minecraft's stay and the user's are added).
- * - Any of Minecraft's files left out: `replace: true`, and the event lists Minecraft's files the
- *   user keeps (named with `minecraft:` written out) and then the user's own.
+ * - Every one of Minecraft's files kept and Minecraft's subtitle: the event lists only the user's
+ *   own sounds, without `replace` (Minecraft's stay and the user's are added).
+ * - Any of Minecraft's files left out, or a subtitle of the user's: `replace: true`, the event
+ *   lists Minecraft's files the user keeps (named with `minecraft:` written out) and then the
+ *   user's own, and it always names a subtitle (the user's, else Minecraft's own key), so the
+ *   subtitle never goes.
  * - Nothing of the user's and nothing left out (and no subtitle of the user's): the event is not
  *   a change, so it goes from the element.
  *
@@ -141,7 +144,11 @@ export function eventModel(
     minecraftFiles,
     own: ownRows,
     replaces,
-    subtitle: typeof own?.subtitle === 'string' ? own.subtitle : undefined,
+    // Under `replace` the change names Minecraft's own subtitle again to keep it: that is Minecraft's.
+    subtitle:
+      typeof own?.subtitle === 'string' && own.subtitle !== minecraftSubtitle(minecraft)
+        ? own.subtitle
+        : undefined,
     changed: own !== null,
   };
 }
@@ -181,8 +188,12 @@ export function eventData(
       if (name !== 'sounds' && name !== 'replace' && name !== 'subtitle') rest[name] = value;
     }
   }
+  const theirSubtitle = minecraftSubtitle(model.minecraft);
+  const subtitle = wish.subtitle === theirSubtitle ? undefined : wish.subtitle;
   const leftOut = model.minecraftFiles.some((_, index) => wish.kept[index] === false);
-  const sounds: Json[] = leftOut
+  // A subtitle is read only under `replace` (B1223 S2), so a subtitle of the user's replaces too.
+  const replaces = leftOut || subtitle !== undefined;
+  const sounds: Json[] = replaces
     ? [
         ...model.minecraftFiles
           .filter((_, index) => wish.kept[index] !== false)
@@ -190,15 +201,22 @@ export function eventData(
         ...wish.own.map((raw) => structuredClone(raw)),
       ]
     : wish.own.map((raw) => structuredClone(raw));
-  if (!leftOut && wish.own.length === 0 && wish.subtitle === undefined) {
+  if (!replaces && wish.own.length === 0) {
     return Object.keys(rest).length === 0 ? undefined : rest;
   }
+  // `replace: true` drops the subtitle unless the event names one (B1223 S2): name Minecraft's.
+  const written = subtitle ?? (replaces ? theirSubtitle : undefined);
   return {
     ...rest,
-    ...(leftOut ? { replace: true } : {}),
+    ...(replaces ? { replace: true } : {}),
     sounds,
-    ...(wish.subtitle === undefined ? {} : { subtitle: wish.subtitle }),
+    ...(written === undefined ? {} : { subtitle: written }),
   };
+}
+
+/** Minecraft's own subtitle key of an event, when it has one. */
+function minecraftSubtitle(minecraft: JsonObject | null): string | undefined {
+  return typeof minecraft?.subtitle === 'string' ? minecraft.subtitle : undefined;
 }
 
 /** **Replace with my sound**: Minecraft's files all left out, the user's sound added. */

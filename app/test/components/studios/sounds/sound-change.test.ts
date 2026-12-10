@@ -30,12 +30,18 @@ const MOO = {
 const OGG = new Uint8Array([0x4f, 0x67, 0x67, 0x53, 0, 2, 0, 0]);
 
 describe('a change of Minecraft sound events (B1227)', () => {
-  it('replaces an event: replace true, only the user sound listed', () => {
+  it('replaces an event: replace true, only the user sound listed, Minecraft subtitle named', () => {
     const model = eventModel('test.moo', MOO, undefined);
     expect(model.changed).toBe(false);
     expect(model.minecraftFiles.map((row) => row.kept)).toEqual([true, true]);
     const data = eventData(model, replaceWith(model, 'demo:my_moo'), undefined);
-    expect(data).toEqual({ replace: true, sounds: ['demo:my_moo'] });
+    // B1223 S2: replace drops the subtitle unless the event names one.
+    expect(data).toEqual({
+      replace: true,
+      sounds: ['demo:my_moo'],
+      subtitle: 'subtitles.test.moo',
+    });
+    expect(eventModel('test.moo', MOO, data).subtitle).toBeUndefined();
   });
 
   it('adds a sound: no replace, Minecraft sounds stay the game own', () => {
@@ -51,6 +57,7 @@ describe('a change of Minecraft sound events (B1227)', () => {
     expect(data).toEqual({
       replace: true,
       sounds: [{ name: 'minecraft:test/moo2', volume: 0.5 }],
+      subtitle: 'subtitles.test.moo',
     });
     const again = eventModel('test.moo', MOO, data);
     expect(again.replaces).toBe(true);
@@ -73,7 +80,7 @@ describe('a change of Minecraft sound events (B1227)', () => {
     expect(eventData(plain, wishOf(plain), undefined)).toBeUndefined();
   });
 
-  it('keeps a subtitle of the user and other keys of the event', () => {
+  it('a subtitle of the user replaces, keeping Minecraft files named, and other keys of the event', () => {
     const model = eventModel('test.moo', MOO, { stream: true, sounds: ['demo:a'] } as never);
     const data = eventData(
       model,
@@ -83,7 +90,22 @@ describe('a change of Minecraft sound events (B1227)', () => {
         sounds: ['demo:a'],
       },
     );
-    expect(data).toEqual({ stream: true, sounds: ['demo:a'], subtitle: 'subtitles.demo.moo' });
+    // B1223 S2: a subtitle is read only under replace, so Minecraft's kept files are listed again.
+    expect(data).toEqual({
+      stream: true,
+      replace: true,
+      sounds: ['minecraft:test/moo1', { name: 'minecraft:test/moo2', volume: 0.5 }, 'demo:a'],
+      subtitle: 'subtitles.demo.moo',
+    });
+    const again = eventModel('test.moo', MOO, data);
+    expect(again.subtitle).toBe('subtitles.demo.moo');
+    expect(again.minecraftFiles.map((row) => row.kept)).toEqual([true, true]);
+    expect(again.own.map((row) => row.name)).toEqual(['demo:a']);
+    // Back to Minecraft's subtitle with nothing else changed: no replace, only the user's sound.
+    expect(eventData(again, { ...wishOf(again), subtitle: undefined }, data)).toEqual({
+      stream: true,
+      sounds: ['demo:a'],
+    });
   });
 
   it('brings a picked sound into the user namespace under a free name', () => {

@@ -147,6 +147,7 @@ describe('the Sounds Studio (B1227)', () => {
     expect(onChange).toHaveBeenCalledWith('/test.moo', {
       replace: true,
       sounds: ['minecraft:test/moo2'],
+      subtitle: 'subtitles.test.moo',
     });
   });
 
@@ -175,7 +176,9 @@ describe('the Sounds Studio (B1227)', () => {
     });
     expect(items[1]).toMatchObject({
       op: 'update',
-      after: { 'test.moo': { replace: true, sounds: ['demo:moo'] } },
+      after: {
+        'test.moo': { replace: true, sounds: ['demo:moo'], subtitle: 'subtitles.test.moo' },
+      },
     });
   });
 
