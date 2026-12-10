@@ -10,7 +10,8 @@
  * access wideners); and the leaf tints, mirroring `MsmRuntimeClient`: Fabric's
  * `BlockColorRegistry.register(List.of(source), block)` with vanilla's `BlockTintSources`
  * (`foliage`, `grass`, `dryFoliage`, or `constant` with full alpha); and one particle provider per
- * project particle type (`particles.ts`), as `MsmRuntimeClient.registerParticleProviders`.
+ * project particle type (`particles.ts`), as `MsmRuntimeClient.registerParticleProviders`; and,
+ * through `context.clientInit` (`fluids.ts`), a fluid's cauldron in its `tint` (ADR 0148 D6).
  * Minecraft 26.3 and GeckoLib 5, Mojang names.
  *
  * @packageDocumentation

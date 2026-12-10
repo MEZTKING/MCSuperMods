@@ -19988,3 +19988,17 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 - A code brief (or B1204, which owns the guide and words) may sweep the old plan file name out of code comments, pointing them at ADR 0132.
 - The 26.4 re-pin at the release, by ADR 0136 "Close (B827)"'s seven steps; `node tools/new-target/index.ts --check` at each release cut.
 - Ask the user item 54 with the batch's close.
+## 2026-12-10 — executor — B1196 a project cauldron in its fluid's colour
+
+**What**
+- Read vanilla's `template_cauldron_level1`, `_level2` and `_full` from both targets' client jars (26.3 and the 26.4 snapshot): the content face (`up` of the last element) already carries `tintindex: 0` on both, so the lowering keeps its models unchanged (its doc comment records the finding; no golden moved).
+- Runtime: `MsmCauldrons.tintedCauldrons()` lists each registered project cauldron whose fluid has a `tint`; `MsmRuntimeClient` registers that colour with Fabric's `BlockColorRegistry` as `BlockTintSources.constant(0xFF000000 | rgb)`, beside the leaf tints. A fluid without a tint registers nothing and keeps its picture's colours, as before. ADR 0112 limit N17 is lifted for single fluids (no mixtures).
+- 26.3 eject: `fluids.ts` adds a client line per tinted cauldron through `context.clientInit` (`BuiltInRegistries.BLOCK.getOptional(<id>_cauldron).ifPresent(block -> BlockColorRegistry.register(List.of(BlockTintSources.constant(0xFFRRGGBB)), block))`, looked up by id since a taken id leaves the cauldron unregistered); new `test/java-project/cauldron-tint.test.ts`; the sample mobs and commands eject's tree hash re-recorded (maple syrup's cauldron is tinted).
+- Client GameTest: `MsmFluidClientGameTest` places the new test fluid `tinted_pot` (water-like, levels, tint `0xE0A020`, white content picture) at levels 1 to 3, each seen from above (`msm_cauldron_tint_level1` to `3`): at least 2,000 pixels within 10 of the tint on each channel and white under a twentieth of that; `mix_goo` (no tint) registers no colour.
+- What the user sees in the game: a mod's cauldron of a coloured fluid (maple syrup, tea) now shows the liquid in the fluid's colour instead of the grey or white of its picture, at every level, in the mod and in the 26.3 eject.
+
+**Decisions**
+- The cauldron check rides in `MsmFluidClientGameTest` (an owner file) rather than a new class, so the gametest `fabric.mod.json` stays untouched; the test fluid's definition, block state and three models are new gametest resources.
+
+**Next**
+- In-game check with the user: a tinted fluid's cauldron at each level beside vanilla's water cauldron.

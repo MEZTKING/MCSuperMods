@@ -7,7 +7,7 @@
  * the mixing rules at server start. A fluid with events gets `fluid/<Name>FluidEvents.java`, whose
  * methods are the definition's events (the actor of `on_entity_inside` is the entity inside, of
  * `bottle.on_drink` the drinker). The client entrypoint registers the renderers
- * (`client/fluid/FluidRenderers`). The shared classes are copied from the runtime
+ * (`client/fluid/FluidRenderers`) and draws a cauldron in its fluid's `tint` (ADR 0148 D6). The shared classes are copied from the runtime
  * (`templates/fluids-java.ts`).
  *
  * Minecraft 26.3, Mojang names.
@@ -88,6 +88,7 @@ export function generateFluids(
   );
   const entries: FluidEntry[] = [];
   const fogs: FluidFog[] = [];
+  const tintedCauldrons: { id: string; rgb: number }[] = [];
   let mixes = false;
   for (const fluid of fluids) {
     const reader = readDefinition(fluid);
@@ -170,6 +171,9 @@ export function generateFluids(
       cauldron === undefined
         ? 'null'
         : `new ${spec}.Cauldron(${cauldron.boolean('levels', false) && !lava})`;
+    if (cauldron !== undefined && tint >= 0) {
+      tintedCauldrons.push({ id: `${fluid.id}_cauldron`, rgb: tint });
+    }
     const bottle = reader.object('bottle');
     let bottleExpression = 'null';
     let drink: string | undefined;
@@ -267,10 +271,39 @@ export function generateFluids(
     contents: fluidRenderersJava(packageOf(context, 'client.fluid'), fluidPackage, modId),
   });
   writeFluidFogs(context, fogs);
+  if (tintedCauldrons.length > 0) {
+    context.clientInit.push((clientFile: JavaFile) =>
+      cauldronTintLines(clientFile, tintedCauldrons),
+    );
+  }
   const after: string[] = [];
   if (mixes) after.push('fluid.FluidMixing');
   if (entries.some((entry) => entry.hasCompanions)) after.push('fluid.FluidCauldrons');
   return { before: 'ModFluids', after };
+}
+
+/**
+ * The client lines that draw each cauldron of a fluid with a `tint` in that colour (ADR 0148 D6),
+ * as the runtime's `MsmRuntimeClient` does: Fabric's `BlockColorRegistry` with a constant source
+ * of full alpha, for the content face (vanilla's cauldron templates give it tint index 0). A
+ * cauldron whose id was taken is not registered (`FluidCauldrons`), so it is looked up by id.
+ */
+function cauldronTintLines(
+  file: JavaFile,
+  cauldrons: readonly { id: string; rgb: number }[],
+): string[] {
+  const colours = file.use('net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry');
+  const list = file.use('java.util.List');
+  const sources = file.use('net.minecraft.client.color.block.BlockTintSources');
+  const blocks = file.use('net.minecraft.core.registries.BuiltInRegistries');
+  return [
+    "// Fluid cauldrons in their fluid's colour: the content face's tint index 0.",
+    ...cauldrons.map(({ id, rgb }) => {
+      const argb = (0xff000000 | rgb) >>> 0;
+      const colour = `0x${argb.toString(16).toUpperCase().padStart(8, '0')}`;
+      return `${blocks}.BLOCK.getOptional(${identifierExpression(file, id)}).ifPresent(block -> ${colours}.register(${list}.of(${sources}.constant(${colour})), block));`;
+    }),
+  ];
 }
 
 /** `fluid/<Name>FluidEvents.java`: the fluid's events, fired by its hooks. */

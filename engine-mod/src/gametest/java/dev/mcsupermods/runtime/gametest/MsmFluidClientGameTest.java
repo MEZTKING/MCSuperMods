@@ -2,6 +2,7 @@ package dev.mcsupermods.runtime.gametest;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.mcsupermods.runtime.client.fluid.FluidClient;
+import dev.mcsupermods.runtime.registry.fluid.MsmCauldrons;
 import dev.mcsupermods.runtime.registry.fluid.MsmFluids;
 import java.io.IOException;
 import java.io.InputStream;
@@ -29,7 +30,9 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -47,12 +50,18 @@ import net.minecraft.world.level.block.state.BlockState;
  *       times the tint).
  * </ul>
  *
+ * <p>Then the cauldron of {@code tinted_pot} (ADR 0148 D6): its content picture is the test's opaque white, and the
+ * fluid's {@code tint} {@code 0xE0A020} is registered as the cauldron's block colour, so each level seen from above
+ * ({@code msm_cauldron_tint_level<n>}) holds at least {@link #TINT_PIXELS} pixels within {@link #TINT_DISTANCE} of the
+ * tint on each channel and almost no white; {@code mix_goo}, without a tint, registers no colour.
+ *
  * <p>Then a villager in the project profession {@code pf_potter} (ADR 0098 D2; B482): a villager without a job facing
  * the camera, then the same villager given the job; the job's picture ({@code msm_test:entity/villager/profession/
  * pf_potter}, a magenta apron over the body and robe) must be drawn over it, so the second screenshot holds magenta
  * pixels and the first none. The pixels are counted rather than compared, as the entity's lighting shades them.
  *
- * <p>The screenshots ({@code msm_fluid_still_<fluid>}, {@code msm_fluid_flowing}, {@code msm_villager_no_job},
+ * <p>The screenshots ({@code msm_fluid_still_<fluid>}, {@code msm_fluid_flowing}, {@code msm_cauldron_tint_level1} to
+ * {@code 3}, {@code msm_villager_no_job},
  * {@code msm_villager_pf_potter}) land in {@code build/run/clientGameTest/screenshots/}; the fluid ones are the still
  * and flowing pictures the Try it preview follows.
  */
@@ -65,6 +74,13 @@ public class MsmFluidClientGameTest implements FabricClientGameTest {
     /** Where the villager stands: open stone ground between the pools and the flowing fluids, away from both. */
     private static final double VILLAGER_X = 60.5;
     private static final double VILLAGER_Z = -10.5;
+    /** Where the tinted cauldrons stand, one per level, west to east: open ground south of the villager. */
+    private static final int CAULDRON_X = 4;
+    private static final int CAULDRON_Z = -8;
+    /** How far (each channel, 0..255) a content pixel may be from the tint. */
+    static final int TINT_DISTANCE = 10;
+    /** How many pixels of a cauldron screenshot must be the tint. */
+    static final int TINT_PIXELS = 2000;
 
     private static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath("msm_test", path);
@@ -97,6 +113,7 @@ public class MsmFluidClientGameTest implements FabricClientGameTest {
             for (int i = 0; i < POOLS.size(); i++) {
                 still(context, world, i);
             }
+            cauldrons(context, world);
             flowing(context, world);
             villager(context, world);
         }
@@ -212,6 +229,45 @@ public class MsmFluidClientGameTest implements FabricClientGameTest {
         };
         if (expected != null) {
             assertColour(context, "msm_fluid_still_tint_" + path, expected);
+        }
+    }
+
+    /**
+     * A cauldron of {@code tinted_pot} at each level, six blocks apart, each seen from straight above: the content is the
+     * white picture times the fluid's tint. {@code mix_goo} (no tint) registers no block colour.
+     */
+    private static void cauldrons(ClientGameTestContext context, TestSingleplayerContext world) {
+        MsmCauldrons.Companions tinted = MsmCauldrons.get(id("tinted_pot")).orElseThrow(() -> new AssertionError("tinted_pot has no cauldron"));
+        check(tinted.cauldron() != null, "tinted_pot has no cauldron");
+        Block block = tinted.cauldron().block();
+        int tint = entry("tinted_pot").definition().tint().orElseThrow();
+        Map<Block, Integer> registered = MsmCauldrons.tintedCauldrons();
+        check(Integer.valueOf(tint).equals(registered.get(block)), "tinted_pot's cauldron colour " + registered.get(block));
+        Block goo = MsmCauldrons.get(id("mix_goo")).orElseThrow().cauldron().block();
+        check(!registered.containsKey(goo), "mix_goo has no tint but its cauldron is coloured");
+        world.getServer().runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            for (int n = 1; n <= 3; n++) {
+                level.setBlock(new BlockPos(CAULDRON_X + (n - 1) * 6, Y, CAULDRON_Z),
+                        block.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, n), 3);
+            }
+        });
+        int r = (tint >> 16) & 255;
+        int g = (tint >> 8) & 255;
+        int b = tint & 255;
+        for (int n = 1; n <= 3; n++) {
+            int x = CAULDRON_X + (n - 1) * 6;
+            lookDown(context, world, x + 0.5, Y + 2, CAULDRON_Z + 0.5);
+            BlockPos at = new BlockPos(x, Y, CAULDRON_Z);
+            int level = n;
+            boolean there = context.computeOnClient(mc -> mc.level.getBlockState(at).is(block)
+                    && mc.level.getBlockState(at).getValue(LayeredCauldronBlock.LEVEL) == level);
+            check(there, "the client has no tinted_pot cauldron at level " + n + " at " + at);
+            Path shot = context.takeScreenshot("msm_cauldron_tint_level" + n);
+            int coloured = ClientBatchPixels.count(shot, p -> ClientBatchPixels.near(p, r, g, b, TINT_DISTANCE));
+            int white = ClientBatchPixels.count(shot, p -> ClientBatchPixels.near(p, 255, 255, 255, TINT_DISTANCE));
+            check(coloured >= TINT_PIXELS, "level " + n + ": only " + coloured + " pixels of the tint (" + white + " white)");
+            check(white * 20 < coloured, "level " + n + ": " + white + " white pixels against " + coloured + " of the tint");
         }
     }
 

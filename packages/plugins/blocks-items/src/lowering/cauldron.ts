@@ -13,7 +13,10 @@
  *   fallback as the liquid block's); `inside`, `top`, `bottom`, `side` and `particle` are
  *   vanilla's cauldron pictures, named, never bundled (the user's client jar supplies them and
  *   the templates; their texture variables were read from the cached client jar's listing and
- *   the templates' `#` references, B531).
+ *   the templates' `#` references, B531). The templates' content face (`up` of the last
+ *   element) carries `tintindex: 0` on both targets (read from both targets' client jars,
+ *   B1196), so the models need no faces of their own: the runtime colours that
+ *   face with the fluid's `tint` (ADR 0148 D6) and a fluid without one keeps its picture.
  * - It has no item, as vanilla's filled cauldrons have none: its loot table
  *   `<ns>:blocks/<path>_cauldron` drops `minecraft:cauldron` when it survives the explosion.
  * - Block tags `#minecraft:cauldrons` and `#minecraft:mineable/pickaxe`, as vanilla's cauldrons.

@@ -1,0 +1,8 @@
+{
+  "behaves_like": "water",
+  "cauldron": {
+    "levels": true
+  },
+  "format": 1,
+  "tint": 14721056
+}

@@ -18,6 +18,7 @@ import dev.mcsupermods.runtime.loader.BlockType;
 import dev.mcsupermods.runtime.registry.MsmEntityRegistrar;
 import dev.mcsupermods.runtime.registry.MsmParticles;
 import dev.mcsupermods.runtime.registry.MsmThrownItem;
+import dev.mcsupermods.runtime.registry.fluid.MsmCauldrons;
 import dev.mcsupermods.runtime.registry.types.BlockTypes;
 import java.util.List;
 import java.util.Map;
@@ -54,6 +55,8 @@ public final class MsmRuntimeClient implements ClientModInitializer {
         }
         registerVanillaRenderers();
         BlockTypes.tintedLeaves().forEach((block, tint) -> BlockColorRegistry.register(List.of(tintSource(tint)), block));
+        // Project cauldrons in their fluid's colour (ADR 0148 D6): the content face's tint index 0.
+        MsmCauldrons.tintedCauldrons().forEach((block, rgb) -> BlockColorRegistry.register(List.of(cauldronTint(rgb)), block));
         registerParticleProviders();
         // Vehicles, project and runtime keys, HUD elements (ADRs 0088 to 0090).
         VehicleClient.init();
@@ -101,6 +104,11 @@ public final class MsmRuntimeClient implements ClientModInitializer {
             count++;
         }
         MsmRuntime.LOGGER.info("[{}] registered {} vanilla entity renderer(s)", MsmRuntime.MOD_ID, count);
+    }
+
+    /** The tint source of a project cauldron's content: the fluid's RGB colour with full alpha. */
+    static BlockTintSource cauldronTint(int rgb) {
+        return BlockTintSources.constant(0xFF000000 | (rgb & 0xFFFFFF));
     }
 
     /** The vanilla tint source of a leaf tint; a constant colour gets full alpha, as vanilla's spruce and birch leaves. */

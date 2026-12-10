@@ -104,6 +104,22 @@ public final class MsmCauldrons {
         return Optional.ofNullable(BY_FLUID.get(id));
     }
 
+    /**
+     * The registered project cauldrons whose fluid has a {@code tint}, each with that RGB colour, in registration order
+     * (ADR 0148 D6, ADR 0112 limit N17 lifted). The client draws the content face (vanilla's cauldron templates give it
+     * {@code tintindex} 0) in that colour; a cauldron whose fluid has no tint is left out and keeps its picture's colours.
+     */
+    public static Map<Block, Integer> tintedCauldrons() {
+        Map<Block, Integer> out = new LinkedHashMap<>();
+        for (Companions companions : BY_FLUID.values()) {
+            if (companions.cauldron() != null) {
+                companions.fluid().definition().tint()
+                        .ifPresent(rgb -> out.put(companions.cauldron().block(), rgb & 0xFFFFFF));
+            }
+        }
+        return out;
+    }
+
     /** The cauldron block id of a fluid: {@code <ns>:<path>_cauldron} (ADR 0108 D2). */
     public static Identifier cauldronId(Identifier id) {
         return id.withSuffix("_cauldron");
