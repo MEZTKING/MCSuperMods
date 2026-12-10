@@ -20801,3 +20801,18 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - B1302 once B1242b has merged. B1330 when a session may read `bedrock-samples`. The user's eleven questions at the close B1319.
+## 2026-12-10 — executor — B1289: reading the lines (Will it slow the game?)
+
+**What**
+- `@msm/sim` `perf/` (pure, ADR 0154 D2 and D3): `read.ts` (`readPerfFunctions`, `readPerfLine`: each line through the engine's own `compileLine`, or `lineSupport` for a macro line, then its shape: `execute as|at` scopes in order, conditions, calls (plain, `execute ... run`, tags, `if function`, with arguments), schedules with delays in ticks, every selector with its arguments and role, `fill`/`clone`/`setblock`/`place` with the box's volume when both corners are fixed or both relative, entity NBT reads, `forceload add` chunks, `return`, a call guarded by a condition or a conditional `return` above it, lines after an unconditional `return` unreachable; the kinds a function names for B1292's Add type=); `starters.ts` (`perfStarters`: the load and tick tags through tags naming tags, advancement rewards, enchantments' `run_function` effects (under a `tick` component every tick), dialogs' `run_command` actions; `PerfRate` every tick, often, once, nothing); `call-graph.ts` (`perfCallGraph`: edges, starters with calls and schedules, rates by fixpoint, a function scheduled again by itself is often, cycles with and without a condition, the worst case of one call with each loop counted once and marked, calls under `as|at` over many entities marked, functions under many and from load, missing callees, groups; Tarjan without recursion); `findings.ts` (the eleven findings of D3, `perfLimits` from `GameRuleFacts.defaults` with the rules a target lacks listed as known only in Minecraft, `readPerformance` for all of it). One export line in `src/index.ts`.
+- Tests in `test/perf/` (40 cases, MSM's own made-up functions): each finding with a function that triggers it and one that must not, a cycle with and without a condition, a tag of tick functions through a tag, a fill over the limit, a target without defaults, both built-in targets' limits, and the time of 500 functions.
+- Time: 500 functions of 20 lines read in 108 to 127 ms (best of three after a warm-up, the machine at load 10), 229 ms while other test files ran beside it; the first, cold run 150 to 320 ms.
+
+**Decisions**
+- The reader is named `readPerfFunctions` (the engine already exports `readFunctions`); every export is prefixed `Perf`/`perf`.
+- Levels of findings are Busy or Heavy (recursion, over-limit, a refused fill, many-against-many running often, entity NBT over many, a tick past 10,000 commands); the thresholds (1,000 and 10,000 commands, a tenth of the block limit, 64 forceloaded chunks) are named constants, MSM's rule of thumb for B1290 to calibrate.
+- A big fill in a function run only at load is `perf.load-heavy` rather than `perf.big-fill`, unless the game refuses it; setblock loops are left to B1290's run (`max_block_modifications` is per command).
+- `data ... entity` takes one entity in the game, so `@s` under `execute as @e|@a` counts as reading many entities' NBT.
+
+**Next**
+- B1290: the meter and levels over `readPerformance`'s rates and costs; B1291: the `perf` lane calls `readPerformance(files, target)`; B1292: findings by id, `names.kind` for Add type=.
