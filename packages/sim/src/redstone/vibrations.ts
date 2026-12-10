@@ -236,8 +236,11 @@ export function changeEvent(
       return event('block_place_by_player', true, true);
     case 'piston':
       // Of a piston's own changes only its base pulling back sends here (its push sends by
-      // its state); the moving blocks, its head and what lands send nothing.
+      // its state); the moving blocks, its head and what lands send nothing. The head turning
+      // into a moving piston as a sticky piston pulls back is of the piston family too, but the
+      // game sends the pull-back from the base only (R47; parity case `vib_piston`, B1186).
       if (was === null || now?.name !== 'minecraft:moving_piston') return undefined;
+      if (was.name === 'minecraft:piston_head') return undefined;
       return ctx.facts.familyOf(was.name) === 'piston' ? event('piston', false) : undefined;
     case 'player':
       if (was === null && now !== null) return event('block_place_by_player', true, true);

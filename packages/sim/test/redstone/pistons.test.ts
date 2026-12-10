@@ -181,6 +181,22 @@ describe('slime and honey sticking with the push limit (D8)', () => {
     }
   });
 
+  it('breaks both halves of a door whose lower half a push breaks (B1186b)', () => {
+    for (const { id, facts } of targets) {
+      const a = area(facts, [8, 6, 6]);
+      a.put(at(1, 1, 2), 'piston', piston('east'));
+      a.put(at(2, 1, 2), 'stone');
+      a.put(at(3, 1, 2), 'oak_door', { half: 'lower', facing: 'north' });
+      a.put(at(3, 2, 2), 'oak_door', { half: 'upper', facing: 'north' });
+      const plan = resolveStructure(a.engine, at(1, 1, 2), 5, true);
+      expect(plan.ok && plan.breaks, id).toEqual([at(3, 1, 2), at(3, 2, 2)]);
+      a.put(at(0, 1, 2), 'redstone_block');
+      a.run(4);
+      expect(a.name(at(3, 1, 2)), id).toBe('stone');
+      expect(a.name(at(3, 2, 2)), id).toBe('air');
+    }
+  });
+
   it('moves slime and honey like any block, and says so, on a target without the sticking facts', () => {
     const { facts } = targets[0] as { facts: RedstoneFacts };
     const { sticking: _gone, ...pistons } = facts.pistons;

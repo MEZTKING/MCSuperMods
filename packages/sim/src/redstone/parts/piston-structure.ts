@@ -116,7 +116,12 @@ export function resolveStructure(
   if (firstTreat !== 'moves') {
     if (!extending) return empty;
     if (firstTreat === 'stays') return { ok: false, why: 'will_not_move', at: start };
-    return { ok: true, moves: [], breaks: [start], stuck: false };
+    return {
+      ok: true,
+      moves: [],
+      breaks: withUpperHalves(world, [start], new Set()),
+      stuck: false,
+    };
   }
 
   const structure = new Map<string, MovedBlock>();
@@ -190,7 +195,36 @@ export function resolveStructure(
   if (structure.size > limit) return { ok: false, why: 'too_many' };
   // A block the structure breaks that also moves (pushed in by one block, stuck to another) moves.
   for (const key of structure.keys()) breaks.delete(key);
-  return { ok: true, moves: [...structure.values()], breaks: [...breaks.values()], stuck };
+  const broken = withUpperHalves(world, [...breaks.values()], new Set(structure.keys()));
+  return { ok: true, moves: [...structure.values()], breaks: broken, stuck };
+}
+
+/**
+ * The blocks a move breaks with the upper half of each door whose lower half it breaks: the game
+ * breaks both halves in the same tick (the parity case `piston_movers`, B1186). Only doors: what
+ * the game does to the other half of a tall plant, or to a bed's other part, when a push breaks
+ * one is not recorded yet, and a push that breaks a door's upper half is not either. An upper half
+ * that moves or already breaks is left to that.
+ */
+function withUpperHalves(
+  world: StructureWorld,
+  breaks: readonly BlockPos[],
+  moving: ReadonlySet<string>,
+): BlockPos[] {
+  const out = [...breaks];
+  const taken = new Set([...breaks.map(keyOf), ...moving]);
+  for (const at of breaks) {
+    const state = world.get(at);
+    if (state === null || state.properties.half !== 'lower') continue;
+    if (world.facts.familyOf(state.name) !== 'door') continue;
+    const above = step(at, 1);
+    if (!world.inBounds(above) || taken.has(keyOf(above))) continue;
+    const upper = world.get(above);
+    if (upper === null || upper.name !== state.name || upper.properties.half !== 'upper') continue;
+    taken.add(keyOf(above));
+    out.push(above);
+  }
+  return out;
 }
 
 /** The face of a block a part is on, seen from that block: the part is `d` from it. */

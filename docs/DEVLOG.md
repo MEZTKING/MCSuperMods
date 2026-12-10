@@ -19884,3 +19884,11 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - The engine's owner: send a sticky piston's pull-back only from its base (`vib_piston`), and break a door's upper half with its lower when a push breaks it (`piston_movers`).
+
+## 2026-12-09 — executor — B1186b two engine differences from the parity run
+
+**What:** the two engine differences B1186's parity run on the game found, fixed in `@msm/sim`'s redstone engine. A sticky piston pulling back no longer sends `block_deactivate` from its head as the head turns into a moving piston (`vibrations.ts` `changeEvent`): the game sends it from the base only, so `vib_piston` matches on both targets and leaves the named list. A push that breaks a door's lower half now breaks its upper half in the same tick (`parts/piston-structure.ts` `withUpperHalves`, on both of `resolveStructure`'s returns), as the game does in `piston_movers`; that case stays named for the vault turning active as the stand-in stands by it (a vault noticing a player is not run). New `it`s: the door's halves in `test/redstone/pistons.test.ts`, the head's pull-back in `test/redstone/vibrations.test.ts`. Parity: 331 of 344 runs match tick for tick with 13 named (was 329 with 15); spike traces 164 of 172, B1076 engine 53 of 58 unchanged. `@msm/sim` 129 files and 2560 tests green, the Try it app tests 70 files and 445 tests, lint and typecheck clean.
+
+**Decisions:** doors only, and only a broken lower half taking its upper half: the parity trace records that and nothing else. What a push does to the other half of a tall plant (sunflower, tall grass, small dripleaf, pitcher plant, tall seagrass), to a bed's other part, or to a door whose upper half alone is broken is not recorded (the B1076 sweep places the other half but reads only the pushed block), so it is not guessed.
+
+**Next:** record a case with a piston breaking a tall plant's lower half, a bed's foot and a door's upper half, then widen `withUpperHalves` by what the game does; `fixtures/redstone-parity/README.md` "Measured (B1186)" and `packages/sim/CLAUDE.md` still give 329 of 344 with 15 named (now 331 with 13).

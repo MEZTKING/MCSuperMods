@@ -3,15 +3,14 @@
  * the game, with the cause (ADR 0138 "Close (B1088)", notes). Owned by B1084 (ADR 0138
  * D14), then B1186 (D22 as replaced): the harness gives the engine the builds' own events before
  * tick 0 (the B1184 probe's R56), so `comparator_reads` matches on both targets and
- * `piston_movers`' sensor does; the stand-in sends nothing (R56).
+ * `piston_movers`' sensor does; the stand-in sends nothing (R56). B1186b sends a sticky piston's
+ * pull-back from its base only, so `vib_piston` matches on both targets.
  */
 
 /** Same on both targets. */
 export const VIBRATIONS: Readonly<Record<string, string>> = {
-  vib_piston:
-    'the sticky piston pulling back at 50 is heard from its head, nearer the sensor (tick 54 at -3,0,4: strength 8), where the game sends `block_deactivate` from its base only (tick 55, strength 6; R47): the engine sends the pull-back for the head turning into a moving piston too (`vibrations.ts` `changeEvent`, for the engine’s owner); the push at 0 matches',
   piston_movers:
-    'its sculk sensor now hears the cactus breaking at the build as the game does (R56: on at tick -14, cooling down at 16), but the case differs at tick 0, where the stand-in uses the lever at 0,0,122: the vault at 2,0,120 turns active as the stand-in stands by it (a vault noticing a player is not run), and the oak door’s upper half at 2,1,46 stays when the sticky piston’s push breaks its lower half (the game breaks both halves; an engine difference, for the engine’s owner)',
+    'its sculk sensor hears the cactus breaking at the build as the game does (R56: on at tick -14, cooling down at 16), and the sticky piston’s push breaks both halves of the oak door at 2,0,46 as the game does (B1186b), but the case differs at tick 0, where the stand-in uses the lever at 0,0,122: the vault at 2,0,120 turns active as the stand-in stands by it (a vault noticing a player is not run in the preview)',
 };
 
 /**

@@ -196,6 +196,16 @@ describe('vibrations a sculk sensor hears (B1084)', () => {
         id,
       ).toBe('block_deactivate');
       expect(kind(block('moving_piston'), block('stone'), 'piston'), id).toBeUndefined();
+      // A sticky piston's head turning into a moving piston as it pulls back sends nothing: the
+      // game sends the pull-back from the base only (parity case `vib_piston`, B1186b).
+      expect(
+        kind(
+          block('piston_head', { facing: 'up', type: 'sticky' }),
+          block('moving_piston', { facing: 'up', type: 'sticky' }),
+          'piston',
+        ),
+        id,
+      ).toBeUndefined();
       expect(kind(null, block('stone'), 'player'), id).toBe('block_place');
       expect(kind(block('stone'), null, 'player'), id).toBe('block_destroy');
       expect(kind(block('stone'), null, 'block_destroy'), id).toBe('block_destroy');
