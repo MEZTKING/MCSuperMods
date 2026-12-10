@@ -6,6 +6,10 @@
  * `minecraft:soil_beneath_tree`), the leaf state filled in for project leaves, and the
  * decorators list. Everything else (minimum size, roots, vines) is behind "Advanced (all
  * fields)".
+ *
+ * Split (ADR 0148 D1, B1193): the map line, Trunk, Leaves and Below the trunk are the main area
+ * (`studios.tsx`), the shapes in words and the blocks by name with their ids and block states
+ * in More options; Decorators is all in its More options.
  */
 
 import type { Json } from '@msm/core';
@@ -13,9 +17,11 @@ import type { SchemaNode } from '@msm/schemas';
 import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { Button, iconButtonClass } from '../../components/ui/Button';
+import { InMore } from '../../components/ui/MoreOptions';
 import { IdInput, idSuggestions, inputClass, ProblemList } from '../../forms';
 import { defaultObject, resolveNode, stripMinecraft, structShape } from '../../forms/schema-utils';
 import type { StudioProps } from '../types';
+import { NamedId } from './BiomeStudio';
 import { MapLine } from './MapLine';
 import { Section, SubForm } from './parts';
 import {
@@ -29,6 +35,9 @@ import {
   withLeavesState,
 } from './tree-model';
 import { asObject, fieldOf, humanise, listItem, moved, normaliseId } from './worldgen-model';
+
+/** The test id of the Tree Feature Studio's On the map section (B1193). */
+export const TREE_MAP_SECTION = 'tree-map';
 
 /** The sub-forms hide the type; the picker above them sets it. */
 const HIDDEN_TYPE: readonly string[] = ['/type'];
@@ -75,11 +84,11 @@ function TypeSelect({
         </option>
       )}
       {current !== '' && !choices.includes(current) && (
-        <option value={current}>{stripMinecraft(current)}</option>
+        <option value={current}>{humanise(stripMinecraft(current))}</option>
       )}
       {choices.map((choice) => (
         <option key={choice} value={choice}>
-          {stripMinecraft(choice)}
+          {humanise(stripMinecraft(choice))}
         </option>
       ))}
     </select>
@@ -167,7 +176,7 @@ function ProviderPart({ field, label, props, leaves, defaultReference }: Provide
           onChange={(event) => setMode(event.target.value)}
         >
           <option value="block">One block</option>
-          <option value="reference">Registered provider</option>
+          <option value="reference">One of Minecraft's choices</option>
           {mode === 'other' && (
             <option value="other" disabled>
               Other provider
@@ -175,42 +184,60 @@ function ProviderPart({ field, label, props, leaves, defaultReference }: Provide
           )}
         </select>
         {mode === 'block' && (
-          <IdInput
+          <NamedId
+            label="Block"
             value={shape.mode === 'block' ? shape.id : ''}
-            label={label}
-            placeholder="namespace:block"
-            suggestions={(text) => idSuggestions(suggest, 'block', text)}
+            registry="block"
+            testId={`tree-${field}-block`}
             onCommit={commitBlock}
-          />
+          >
+            <IdInput
+              value={shape.mode === 'block' ? shape.id : ''}
+              label={label}
+              placeholder="namespace:block"
+              suggestions={(text) => idSuggestions(suggest, 'block', text)}
+              onCommit={commitBlock}
+            />
+          </NamedId>
         )}
         {mode === 'reference' && (
-          <IdInput
+          <NamedId
+            label="Choice"
             value={shape.mode === 'reference' ? shape.id : ''}
-            label={`${label} provider`}
-            placeholder="namespace:id"
-            suggestions={(text) => idSuggestions(suggest, TREE_REGISTRIES.provider, text)}
-            onCommit={(text) => onChange(pointer, text.trim())}
-          />
+            registry={TREE_REGISTRIES.provider}
+            testId={`tree-${field}-reference`}
+            onCommit={(text) => onChange(pointer, text)}
+          >
+            <IdInput
+              value={shape.mode === 'reference' ? shape.id : ''}
+              label={`${label} provider`}
+              placeholder="namespace:id"
+              suggestions={(text) => idSuggestions(suggest, TREE_REGISTRIES.provider, text)}
+              onCommit={(text) => onChange(pointer, text.trim())}
+            />
+          </NamedId>
         )}
       </div>
       {shape.mode === 'other' && (
         <p className="text-muted text-xs">
-          A {humanise(shape.type) || 'typed'} provider; edit it under Advanced, or pick a source
-          above to replace it.
+          A {humanise(shape.type).toLowerCase() || 'mixed'} choice of blocks; edit it under Every
+          setting, or pick one block above to replace it.
         </p>
       )}
       {shape.mode === 'block' && Object.keys(shape.properties).length > 0 && (
-        <p className="text-muted text-xs">
-          State:{' '}
-          {Object.entries(shape.properties)
-            .map(([key, entry]) => `${key}=${entry}`)
-            .join(', ')}
-        </p>
+        <InMore fallbackKey={`tree-${field}-state`}>
+          <p className="text-muted text-xs">
+            State:{' '}
+            {Object.entries(shape.properties)
+              .map(([key, entry]) => `${key}=${entry}`)
+              .join(', ')}
+          </p>
+        </InMore>
       )}
       {lacksLeavesState(shape, leaves) && shape.mode === 'block' && (
         <div className="flex items-center gap-2">
           <p className="text-warning text-xs">
-            Project leaves need distance 7 and persistent false here to decay like vanilla leaves.
+            Leaves of this mod decay like Minecraft's only with their leaf state filled in.
           </p>
           <Button
             className="text-xs"
@@ -347,13 +374,19 @@ export function TreeFeatureStudio(props: StudioProps) {
       data-testid="tree-feature-studio"
       className="flex flex-col gap-4"
     >
-      <MapLine
-        project={project}
-        target={props.target}
-        element={props.element}
-        mode="host"
-        words="A world of yours where this tree grows; in Try it, trees are about right."
-      />
+      <Section
+        title="On the map"
+        testId={TREE_MAP_SECTION}
+        why="Where this tree grows in a world, drawn live as you change it."
+      >
+        <MapLine
+          project={project}
+          target={props.target}
+          element={props.element}
+          mode="host"
+          words="A world of yours where this tree grows; in Try it, trees are about right."
+        />
+      </Section>
       <Section title="Trunk" testId="tree-trunk-section">
         <PlacerPart field="trunk_placer" label="Trunk shape" choices={trunkPlacers} props={props} />
         <ProviderPart
@@ -379,7 +412,7 @@ export function TreeFeatureStudio(props: StudioProps) {
           defaultReference={defaultReference}
         />
         <p className="text-muted text-xs">
-          Leaves decay only when the trunk block is in the minecraft:logs tag.
+          Leaves decay only when the trunk block is in the Logs group.
         </p>
       </Section>
       <Section title="Below the trunk" testId="tree-below-section">
@@ -395,7 +428,7 @@ export function TreeFeatureStudio(props: StudioProps) {
         <DecoratorsPart choices={decorators} props={props} />
       </Section>
       <p className="text-muted text-xs">
-        Tree shapes are vanilla's placers only. Minimum size, roots and vines are under Advanced.
+        Tree shapes are Minecraft's own. Minimum size, roots and vines are under Every setting.
       </p>
     </section>
   );

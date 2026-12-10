@@ -3,6 +3,9 @@
  * of its own): the sections Sky (with the sky swatch), Light, Time, Rules, Height and Spawning
  * over the target's schema and environment attributes; every other field is under "Advanced
  * (all fields)", which is the same element's schema form.
+ *
+ * Split (ADR 0148 D1, B1193): the map line, Sky, Light, Time, Rules and Height are the main area
+ * (`studios.tsx`); Spawning is in its More options.
  */
 
 import type { Json } from '@msm/core';
@@ -18,7 +21,11 @@ import {
   TimeSection,
 } from './dimension-type-sections';
 import { MapLine } from './MapLine';
+import { Section } from './parts';
 import { asObject, writeAt } from './worldgen-model';
+
+/** The test id of the On the map section (written out in `studios.tsx`'s common list). */
+const DIMENSION_MAP_SECTION = 'dimension-map';
 
 export default function DimensionTypeStudio(props: StudioProps) {
   const { element, node, target, problems, completions, suggest, onChange } = props;
@@ -68,13 +75,19 @@ export default function DimensionTypeStudio(props: StudioProps) {
         A dimension type holds a dimension's sky, light, time and rules. A dimension uses it through
         its type; open or reload a world to see a change.
       </p>
-      <MapLine
-        project={props.project}
-        target={target}
-        element={element}
-        mode="host"
-        words="A world of this type; its Side cut draws the lowest and highest blocks."
-      />
+      <Section
+        title="On the map"
+        testId={DIMENSION_MAP_SECTION}
+        why="A world of this type, drawn live as you change it."
+      >
+        <MapLine
+          project={props.project}
+          target={target}
+          element={element}
+          mode="host"
+          words="A world of this type; its Side cut draws the lowest and highest blocks."
+        />
+      </Section>
       <SkySection {...sections} />
       <LightSection {...sections} />
       <TimeSection {...sections} />

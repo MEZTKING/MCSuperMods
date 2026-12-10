@@ -237,7 +237,8 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         foliage_provider: { id: 'minecraft:oak_leaves' },
       });
       render(<TreeFeatureStudio {...propsFor(bare, projectWith(leavesBlock()), onChange)} />);
-      const leaves = within(screen.getByTestId('tree-foliage_provider'));
+      // The block's id field is in the Leaves section's More options (B1193).
+      const leaves = within(screen.getByTestId('tree-leaves-section'));
       const input = leaves.getByLabelText('Leaves block');
       fireEvent.change(input, { target: { value: 'demo:maple_leaves' } });
       fireEvent.blur(input);
@@ -265,7 +266,8 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
     it('shows the below-trunk reference and switches it to one block', () => {
       const onChange = vi.fn();
       render(<TreeFeatureStudio {...propsFor(tree(), projectWith(), onChange)} />);
-      const below = within(screen.getByTestId('tree-below_trunk_provider'));
+      // The provider's id field is in the section's More options (B1193).
+      const below = within(screen.getByTestId('tree-below-section'));
       expect((below.getByLabelText('Ground block provider') as HTMLInputElement).value).toBe(
         'minecraft:soil_beneath_tree',
       );

@@ -2,6 +2,9 @@
  * The sections of the Dimension Type Studio (ADR 0100 D1): Sky (with the swatch of D4), Light,
  * Time, Rules, Height and Spawning. Each attribute field appears only when the target's
  * `worldgen.environmentAttributes` lists it; anything else stays in the Advanced form.
+ *
+ * Plain (ADR 0148 D1, B1193): choices and numbers in words, the clock and the timelines by name
+ * with their ids in More options, the ambient particles in More options.
  */
 
 import type { Json } from '@msm/core';
@@ -9,6 +12,7 @@ import type { SchemaNode } from '@msm/schemas';
 import { X } from 'lucide-react';
 import { type ReactNode, useId } from 'react';
 import { iconButtonClass } from '../../components/ui/Button';
+import { InMore } from '../../components/ui/MoreOptions';
 import {
   type CompletionSource,
   type FormProblem,
@@ -19,6 +23,7 @@ import {
 } from '../../forms';
 import { typingKey } from '../../forms/context';
 import { childPointer } from '../../forms/pointer';
+import { NamedId } from './BiomeStudio';
 import {
   AMBIENT_PARTICLES,
   type AttributeField,
@@ -45,7 +50,14 @@ import {
   writeColour,
 } from './dimension-type-model';
 import { Section, SubForm } from './parts';
-import { asObject, choicesOf, entryValueNode, fieldOf, wildcardOf } from './worldgen-model';
+import {
+  asObject,
+  choicesOf,
+  entryValueNode,
+  fieldOf,
+  humanise,
+  wildcardOf,
+} from './worldgen-model';
 
 type JsonObject = { [key: string]: Json };
 
@@ -144,7 +156,7 @@ function ColourRow({
         {field.label}
       </label>
       {other ? (
-        <span className="text-muted text-xs">Set by a modifier; edit it under Advanced.</span>
+        <span className="text-muted text-xs">Set by a modifier; edit it under Every setting.</span>
       ) : (
         <>
           <input
@@ -210,7 +222,7 @@ function FlagRow({
     <div className="flex flex-wrap items-center gap-2 text-sm">
       <span className={LABEL}>{label}</span>
       {choice === null ? (
-        <span className="text-muted text-xs">Set by a modifier; edit it under Advanced.</span>
+        <span className="text-muted text-xs">Set by a modifier; edit it under Every setting.</span>
       ) : (
         <select
           aria-label={label}
@@ -262,7 +274,7 @@ function AttributeRow({ field, props }: { field: AttributeField; props: Dimensio
     row =
       value !== undefined && plain === undefined ? (
         <p className="text-muted text-xs">
-          {field.label}: set by a modifier; edit it under Advanced.
+          {field.label}: set by a modifier; edit it under Every setting.
         </p>
       ) : (
         <NumberRow
@@ -363,10 +375,12 @@ function ChoiceRow({
         onChange={(event) => onChange(event.target.value === '' ? undefined : event.target.value)}
       >
         <option value="">As usual</option>
-        {current !== '' && !choices.includes(current) && <option value={current}>{current}</option>}
+        {current !== '' && !choices.includes(current) && (
+          <option value={current}>{humanise(current)}</option>
+        )}
         {choices.map((choice) => (
           <option key={choice} value={choice}>
-            {choice}
+            {humanise(choice)}
           </option>
         ))}
       </select>
@@ -402,18 +416,20 @@ export function SkySection(props: DimensionSectionProps) {
           <AttributeRow key={field.id} field={field} props={props} />
         ))}
       {attributesField !== undefined && particlesNode !== undefined && (
-        <div className="flex flex-col gap-1" data-testid="dimension-ambient-particles">
-          <h4 className="text-sm">Ambient particles</h4>
-          <SubForm
-            node={particlesNode}
-            value={attributes[particlesKey]}
-            pointer={childPointer('/attributes', particlesKey)}
-            label="Ambient particles"
-            problems={props.problems}
-            completions={props.completions}
-            onChange={props.subChange}
-          />
-        </div>
+        <InMore fallbackKey="dimension-ambient-particles">
+          <div className="flex flex-col gap-1" data-testid="dimension-ambient-particles">
+            <h4 className="text-sm">Ambient particles</h4>
+            <SubForm
+              node={particlesNode}
+              value={attributes[particlesKey]}
+              pointer={childPointer('/attributes', particlesKey)}
+              label="Ambient particles"
+              problems={props.problems}
+              completions={props.completions}
+              onChange={props.subChange}
+            />
+          </div>
+        </InMore>
       )}
     </Section>
   );
@@ -484,7 +500,13 @@ export function LightSection(props: DimensionSectionProps) {
   const cardinal = fieldOf(node, 'cardinal_light', data);
   return (
     <Section title="Light" testId="dimension-light">
-      <FieldNumber props={props} keyName="ambient_light" label="Ambient light" step={0.05} />
+      <FieldNumber
+        props={props}
+        keyName="ambient_light"
+        label="Ambient light"
+        step={0.05}
+        hint="0 as in the Overworld, 0.1 as in the Nether; higher is brighter."
+      />
       <FieldFlag props={props} keyName="has_skylight" label="Sky light" />
       <FieldFlag props={props} keyName="has_ceiling" label="Ceiling (a roof of bedrock)" />
       {cardinal !== undefined && (
@@ -535,38 +557,56 @@ export function TimeSection(props: DimensionSectionProps) {
         </p>
       )}
       {clockField !== undefined && (
-        <div className="flex items-center gap-2 text-sm">
-          <span className={LABEL}>Clock</span>
-          <IdInput
-            value={typeof data.default_clock === 'string' ? data.default_clock : ''}
-            label="Clock"
-            testId="dimension-default_clock"
-            placeholder="minecraft:overworld"
-            suggestions={(text) => idSuggestions(suggest, 'world_clock', text)}
-            onCommit={(text) =>
-              props.setPath(['default_clock'], text.trim() === '' ? undefined : text.trim())
-            }
-            className="w-56"
-          />
-        </div>
-      )}
-      <ProblemList problems={props.problemsAt(['default_clock'])} />
-      {timelinesField !== undefined &&
-        (data.timelines === undefined || typeof data.timelines === 'string') && (
+        <NamedId
+          label="Clock"
+          value={typeof data.default_clock === 'string' ? data.default_clock : ''}
+          registry="world_clock"
+          testId="dimension-default_clock"
+          emptyLabel="As usual"
+          onCommit={(text) => props.setPath(['default_clock'], text === '' ? undefined : text)}
+        >
           <div className="flex items-center gap-2 text-sm">
-            <span className={LABEL}>Timelines</span>
+            <span className={LABEL}>Clock</span>
             <IdInput
-              value={typeof data.timelines === 'string' ? data.timelines : ''}
-              label="Timelines"
-              testId="dimension-timelines"
-              placeholder="#minecraft:in_overworld"
-              suggestions={(text) => idSuggestions(suggest, 'timeline', text)}
+              value={typeof data.default_clock === 'string' ? data.default_clock : ''}
+              label="Clock"
+              testId="dimension-default_clock"
+              placeholder="minecraft:overworld"
+              suggestions={(text) => idSuggestions(suggest, 'world_clock', text)}
               onCommit={(text) =>
-                props.setPath(['timelines'], text.trim() === '' ? undefined : text.trim())
+                props.setPath(['default_clock'], text.trim() === '' ? undefined : text.trim())
               }
               className="w-56"
             />
           </div>
+        </NamedId>
+      )}
+      <ProblemList problems={props.problemsAt(['default_clock'])} />
+      {timelinesField !== undefined &&
+        (data.timelines === undefined || typeof data.timelines === 'string') && (
+          <NamedId
+            label="Timelines"
+            value={typeof data.timelines === 'string' ? data.timelines : ''}
+            registry="timeline"
+            testId="dimension-timelines"
+            emptyLabel="None"
+            onCommit={(text) => props.setPath(['timelines'], text === '' ? undefined : text)}
+          >
+            <div className="flex items-center gap-2 text-sm">
+              <span className={LABEL}>Timelines</span>
+              <IdInput
+                value={typeof data.timelines === 'string' ? data.timelines : ''}
+                label="Timelines"
+                testId="dimension-timelines"
+                placeholder="#minecraft:in_overworld"
+                suggestions={(text) => idSuggestions(suggest, 'timeline', text)}
+                onCommit={(text) =>
+                  props.setPath(['timelines'], text.trim() === '' ? undefined : text.trim())
+                }
+                className="w-56"
+              />
+            </div>
+          </NamedId>
         )}
       <ProblemList problems={props.problemsAt(['timelines'])} />
     </Section>
@@ -616,7 +656,7 @@ export function RulesSection(props: DimensionSectionProps) {
               </option>
             ))}
             {bedValue !== undefined && preset === null && (
-              <option value="other">Own rule (edit it under Advanced)</option>
+              <option value="other">Own rule (edit it under Every setting)</option>
             )}
           </select>
         </label>
@@ -634,16 +674,16 @@ export function HeightSection(props: DimensionSectionProps) {
       <FieldNumber
         props={props}
         keyName="min_y"
-        label="Lowest block (min y)"
+        label="Lowest block"
         step={16}
-        hint="A multiple of 16."
+        hint="A multiple of 16, like -64 in the Overworld."
       />
       <FieldNumber
         props={props}
         keyName="height"
         label="Height"
         step={16}
-        hint="A multiple of 16; the top is min y + height - 1."
+        hint="A multiple of 16; the top block is the lowest block plus the height, less one."
       />
       <FieldNumber
         props={props}
@@ -672,7 +712,7 @@ export function SpawningSection(props: DimensionSectionProps) {
       {levelField !== undefined &&
         (range === null ? (
           <p className="text-muted text-xs">
-            The monster light test is not a plain range; edit it under Advanced.
+            The monster light test is not a plain range; edit it under Every setting.
           </p>
         ) : (
           <div className="flex flex-wrap items-center gap-2 text-sm">

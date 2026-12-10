@@ -219,9 +219,12 @@ describe('Biome Studio', () => {
     render(<BiomeStudio {...propsFor(biome(), projectWith(), onChange)} />);
     const key = target.worldgen.biomeAttributes?.naturalMobSpawns as string;
     const creature = within(screen.getByTestId('biome-spawns-creature'));
-    expect((creature.getByLabelText('Creature spawn 1 entity') as HTMLInputElement).value).toBe(
+    // The mob's id field is in the Spawns section's More options (B1193); the row names it.
+    const spawns = within(screen.getByTestId('biome-spawns'));
+    expect((spawns.getByLabelText('Creature spawn 1 entity') as HTMLInputElement).value).toBe(
       'minecraft:sheep',
     );
+    expect(creature.getByTestId('biome-spawn-creature-0-plain').textContent).toBe('Sheep');
     fireEvent.click(creature.getByRole('button', { name: 'Add spawn to Creature' }));
     const [pointer, value] = onChange.mock.calls.at(-1) as [string, Json[]];
     expect(pointer).toBe(`/attributes/${key.replaceAll('/', '~1')}/spawns_by_category/creature`);
@@ -281,7 +284,9 @@ describe('Placed Feature Studio', () => {
     fireEvent.blur(feature);
     expect(onChange).toHaveBeenCalledWith('/feature', 'minecraft:ore_iron');
     const used = within(screen.getByTestId('placed-feature-used-in'));
-    expect(used.getByText('demo:glade')).toBeTruthy();
+    // The biome by name, not by id (B1193).
+    expect(used.getByText('Glade', { exact: false })).toBeTruthy();
+    expect(used.queryByText('demo:glade', { exact: false })).toBeNull();
     expect(
       used.getByText(humanise(target.worldgen.featureSteps[6] as string), { exact: false }),
     ).toBeTruthy();

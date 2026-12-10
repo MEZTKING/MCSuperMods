@@ -10,16 +10,24 @@
  * - Spawns: the target's natural mob spawns attribute, one list per mob category (categories
  *   from the schema's map key type), plus its spawn costs as a schema sub-form.
  * - Carvers as a schema sub-form; everything else in "Every setting".
+ *
+ * Split (ADR 0148 D1, B1193): the map line, Climate, Colours, Features and Spawns are the main
+ * area (`studios.tsx`); mobs by name with their ids in More options; spawn costs and the carvers
+ * in More options.
  */
 
 import type { Json } from '@msm/core';
 import type { SchemaNode } from '@msm/schemas';
 import { Plus, X } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Button, iconButtonClass } from '../../components/ui/Button';
+import { InMore } from '../../components/ui/MoreOptions';
 import { IdInput, idSuggestions, inputClass, ProblemList } from '../../forms';
 import { typingKey } from '../../forms/context';
 import { childPointer, isJsonObject, parsePointer, valueAt } from '../../forms/pointer';
 import { defaultValue, flattenUnion, resolveNode, structShape } from '../../forms/schema-utils';
+import { usePlain } from '../plain';
+import { PlainIdField } from '../plain-things';
 import type { StudioProps } from '../types';
 import { ColourField } from './ColourField';
 import { MapLine } from './MapLine';
@@ -38,6 +46,43 @@ import {
 } from './worldgen-model';
 
 type JsonObject = { [key: string]: Json };
+
+/** The test id of the Biome Studio's On the map section (B1193). */
+export const BIOME_MAP_SECTION = 'biome-map';
+
+/**
+ * An id field in plain words (ADR 0130 D2, B1193): the thing's name (picked by name where the
+ * registry has a picker), with `children`, the id field itself, in the section's More options.
+ * Inside an open More options it is the id field alone.
+ */
+export function NamedId(props: {
+  label: string;
+  value: string;
+  registry: string;
+  onCommit(text: string): void;
+  testId: string;
+  emptyLabel?: string;
+  children: ReactNode;
+}) {
+  const plain = usePlain();
+  if (!plain) return <>{props.children}</>;
+  return (
+    <>
+      <PlainIdField
+        label={props.label}
+        value={props.value}
+        registry={props.registry}
+        testId={`${props.testId}-plain`}
+        emptyLabel={props.emptyLabel}
+        onCommit={(text) => props.onCommit(text.trim())}
+      />
+      <InMore fallbackKey={`id-${props.testId}`}>{props.children}</InMore>
+    </>
+  );
+}
+
+/** A choice of the schema's enum in words ("dark_forest" reads "Dark forest"). */
+const choiceWords = (choice: string): string => humanise(choice);
 
 /** The `min_inclusive`/`max_inclusive` of an int provider, or `null` for other forms. */
 function countRange(count: Json | undefined): [number, number] | null {
@@ -123,10 +168,12 @@ function ChoiceSelect({
         onChange={(event) => onChange(event.target.value === '' ? undefined : event.target.value)}
       >
         {(optional || current === '') && <option value="">(not set)</option>}
-        {current !== '' && !choices.includes(current) && <option value={current}>{current}</option>}
+        {current !== '' && !choices.includes(current) && (
+          <option value={current}>{choiceWords(current)}</option>
+        )}
         {choices.map((choice) => (
           <option key={choice} value={choice}>
-            {choice}
+            {choiceWords(choice)}
           </option>
         ))}
       </select>
@@ -287,7 +334,7 @@ export function BiomeStudio(props: StudioProps) {
       </p>
       {data.features !== undefined && !Array.isArray(data.features) ? (
         <p className="text-muted text-sm">
-          The features are not step lists; edit them under Advanced.
+          The features are not step lists; edit them under Every setting.
         </p>
       ) : (
         steps.map((step, index) => {
@@ -300,7 +347,7 @@ export function BiomeStudio(props: StudioProps) {
               </h4>
               {list === null ? (
                 <p className="text-muted text-xs">
-                  This step is not a list of ids; edit it under Advanced.
+                  This step is not a plain list; edit it under Every setting.
                 </p>
               ) : (
                 <IdList
@@ -320,7 +367,7 @@ export function BiomeStudio(props: StudioProps) {
       {lists.length > steps.length && (
         <p role="status" className="text-warning text-xs">
           The biome lists {lists.length} steps; this version has {steps.length}. Remove the extra
-          lists under Advanced.
+          lists under Every setting.
         </p>
       )}
     </Section>
@@ -355,7 +402,7 @@ export function BiomeStudio(props: StudioProps) {
       <Section title="Spawns" testId="biome-spawns">
         {!plainSpawns ? (
           <p className="text-muted text-sm">
-            The spawns are set by a modifier or keyframes; edit them under Advanced.
+            The spawns are set by a modifier or keyframes; edit them under Every setting.
           </p>
         ) : (
           <>
@@ -395,16 +442,26 @@ export function BiomeStudio(props: StudioProps) {
                         setEntry(index, 'count', value, typingKey(`${pointer}/count`));
                       }
                     };
+                    const mob = typeof spawn.type === 'string' ? spawn.type : '';
                     return (
-                      <div key={index} className="flex flex-wrap items-center gap-1">
-                        <IdInput
-                          value={typeof spawn.type === 'string' ? spawn.type : ''}
-                          label={`${name} entity`}
-                          placeholder="minecraft:pig"
-                          suggestions={(text) => idSuggestions(suggest, 'entity_type', text)}
-                          onCommit={(text) => setEntry(index, 'type', text.trim())}
-                          className="w-48"
-                        />
+                      <div key={index} className="flex flex-wrap items-end gap-1">
+                        <NamedId
+                          label="Mob"
+                          value={mob}
+                          registry="entity_type"
+                          testId={`biome-spawn-${category}-${index}`}
+                          emptyLabel="Pick a mob"
+                          onCommit={(text) => setEntry(index, 'type', text)}
+                        >
+                          <IdInput
+                            value={mob}
+                            label={`${name} entity`}
+                            placeholder="minecraft:pig"
+                            suggestions={(text) => idSuggestions(suggest, 'entity_type', text)}
+                            onCommit={(text) => setEntry(index, 'type', text.trim())}
+                            className="w-48"
+                          />
+                        </NamedId>
                         <input
                           type="number"
                           aria-label={`${name} weight`}
@@ -418,7 +475,9 @@ export function BiomeStudio(props: StudioProps) {
                           }}
                         />
                         {range === null ? (
-                          <span className="text-muted text-xs">Count: edit under Advanced.</span>
+                          <span className="text-muted text-xs">
+                            Group size: edit it under Every setting.
+                          </span>
                         ) : (
                           <>
                             <input
@@ -474,18 +533,20 @@ export function BiomeStudio(props: StudioProps) {
               );
             })}
             {spawnCostsField !== undefined && (
-              <div className="flex flex-col gap-1" data-testid="biome-spawn-costs">
-                <h4 className="text-sm">Spawn costs</h4>
-                <SubForm
-                  node={spawnCostsField.type}
-                  value={asObject(spawnsValue).spawn_costs}
-                  pointer={pointerOf(['attributes', spawnsKey, 'spawn_costs'])}
-                  label="Spawn costs"
-                  problems={problems}
-                  completions={completions}
-                  onChange={subChange}
-                />
-              </div>
+              <InMore fallbackKey="biome-spawn-costs">
+                <div className="flex flex-col gap-1" data-testid="biome-spawn-costs">
+                  <h4 className="text-sm">Spawn costs</h4>
+                  <SubForm
+                    node={spawnCostsField.type}
+                    value={asObject(spawnsValue).spawn_costs}
+                    pointer={pointerOf(['attributes', spawnsKey, 'spawn_costs'])}
+                    label="Spawn costs"
+                    problems={problems}
+                    completions={completions}
+                    onChange={subChange}
+                  />
+                </div>
+              </InMore>
             )}
           </>
         )}
@@ -511,13 +572,19 @@ export function BiomeStudio(props: StudioProps) {
 
   return (
     <section aria-label="Biome Studio" data-testid="biome-studio" className="flex flex-col gap-4">
-      <MapLine
-        project={props.project}
-        target={target}
-        element={element}
-        mode="element"
-        words="Where this biome lies in a world of yours, or a plain world of it."
-      />
+      <Section
+        title="On the map"
+        testId={BIOME_MAP_SECTION}
+        why="Where it lies in a world, drawn live as you change it."
+      >
+        <MapLine
+          project={props.project}
+          target={target}
+          element={element}
+          mode="element"
+          words="Where this biome lies in a world of yours, or a plain world of it."
+        />
+      </Section>
       {climate}
       {colours}
       {featureSection}

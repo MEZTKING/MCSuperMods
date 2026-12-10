@@ -20035,3 +20035,18 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Next**
 - Everything in it (`liveviews/data/tag/TagMembers.tsx`) still names each member's id under its name in the default view (its rows' notes and "comes from your #…"); happy-dom does not run its worker, so the sweep cannot see it. A brief that owns the live view should say names there.
 - B1204: the new sentences for the guide and changelog are listed in B1194's report.
+## 2026-12-10 — executor — B1193 the worldgen Studios split
+
+**What**
+- ADR 0148 D1 (was B706): the Biome, Placed feature, Tree and Dimension type Studios have `common` lists in `studios/worldgen/studios.tsx`. Main area: an **On the map** section in each (See it on the map, Walk in it; test ids `biome-map`, `placed-feature-map`, `tree-map`, `dimension-map`); Biome: Climate, Colours, Features, Spawns (Carvers in its More options); Placed feature: Feature, Placement modifiers, Used in; Tree: Trunk, Leaves, Below the trunk (Decorators in its More options); Dimension type: Sky, Light, Time, Rules, Height (Spawning in its More options).
+- Ids by name: `NamedId` (in `BiomeStudio.tsx`) shows the thing's name (a picker where the registry has one) with the id field in the section's More options: a biome spawn's mob, the placed feature's feature, a tree's blocks and ready-made choices, a dimension type's clock and timelines. Used in names the biomes. Spawn costs, ambient particles and a tree block's state are in More options; each placement modifier's settings in a More options of its own ("Its settings"). Schema choices (modifier, placer and decorator types, temperature modifier, sky picture, light on block sides) show as words. Dimension type: "Lowest block" (was "Lowest block (min y)"), the height and ambient light hints in words. "Edit it under Advanced" now says Every setting.
+- The Biome, Placed feature and Tree Studios are lazy chunks like the Dimension type Studio (`lazyStudio` in `studios.tsx`).
+- Test `app/test/components/studios/worldgen/plain-split.test.tsx`: the default view plain over six library examples on both targets, no field lost with every More options open (BEFORE recorded on the base commit), each list holds its map. Two older tests look for the moved id fields in their section.
+- Measured: first paint 5,625,148 to 5,602,648 bytes (-22,500: the three Studios out of it); renderer 22,239,279 to 22,248,661 (+9,382, lazy).
+
+**Decisions**
+- The Studios went lazy because their plain parts alone were about 7 KB over the brief's 300-byte share while eager.
+- The section ids in the common lists are written out so the lists do not load the chunks.
+
+**Next**
+- The schema sub-forms inside the main area (a placer's or modifier's settings) still label fields by key until B1195's words land.
