@@ -1,0 +1,1110 @@
+{
+ "about": "B1214's dispense behaviours (group B1214), played only on a target whose game has them, with the project items of targets/<target id>/. Written by make_builds.ts; positions relative to the case's origin (x east, y up, z south; y 0 stands on the floor at y -1).",
+ "format": 1,
+ "cases": [
+  {
+   "name": "dispense_project_items",
+   "group": "B1214",
+   "about": "Project items whose behaviour drops the item (z 0), shoots it with no spread (z 4), places its block (b1214:placed, z 8), tries to place a block for an item that is none and then drops it (z 12), and puts it into the container in front (b1214:packer naming b1214:pack, a chest at z 16, air at z 20); one of each, so the comparator shows it leaving. A floor lever north of each dispenser at 0; a comparator west of it into dust.",
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:dispenser[facing=east]"
+    ],
+    [
+     [
+      -1,
+      0,
+      0
+     ],
+     "minecraft:comparator[facing=east]"
+    ],
+    [
+     [
+      -2,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      -1
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      0,
+      0,
+      4
+     ],
+     "minecraft:dispenser[facing=east]"
+    ],
+    [
+     [
+      -1,
+      0,
+      4
+     ],
+     "minecraft:comparator[facing=east]"
+    ],
+    [
+     [
+      -2,
+      0,
+      4
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      3
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      0,
+      0,
+      8
+     ],
+     "minecraft:dispenser[facing=east]"
+    ],
+    [
+     [
+      -1,
+      0,
+      8
+     ],
+     "minecraft:comparator[facing=east]"
+    ],
+    [
+     [
+      -2,
+      0,
+      8
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      7
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      0,
+      0,
+      12
+     ],
+     "minecraft:dispenser[facing=east]"
+    ],
+    [
+     [
+      -1,
+      0,
+      12
+     ],
+     "minecraft:comparator[facing=east]"
+    ],
+    [
+     [
+      -2,
+      0,
+      12
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      11
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      0,
+      0,
+      16
+     ],
+     "minecraft:dispenser[facing=east]"
+    ],
+    [
+     [
+      -1,
+      0,
+      16
+     ],
+     "minecraft:comparator[facing=east]"
+    ],
+    [
+     [
+      -2,
+      0,
+      16
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      1,
+      0,
+      16
+     ],
+     "minecraft:chest[facing=west]"
+    ],
+    [
+     [
+      2,
+      0,
+      16
+     ],
+     "minecraft:comparator[facing=west]"
+    ],
+    [
+     [
+      3,
+      0,
+      16
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      15
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      0,
+      0,
+      20
+     ],
+     "minecraft:dispenser[facing=east]"
+    ],
+    [
+     [
+      -1,
+      0,
+      20
+     ],
+     "minecraft:comparator[facing=east]"
+    ],
+    [
+     [
+      -2,
+      0,
+      20
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      19
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ]
+   ],
+   "setup": [
+    "item replace block $(0,0,0) container.0 with b1214:dropping 1",
+    "item replace block $(0,0,4) container.0 with b1214:shooting 1",
+    "item replace block $(0,0,8) container.0 with b1214:placed 1",
+    "item replace block $(0,0,12) container.0 with b1214:not_a_block 1",
+    "item replace block $(0,0,16) container.0 with b1214:packer 1",
+    "item replace block $(0,0,20) container.0 with b1214:packer 1"
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      -1
+     ]
+    },
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      7
+     ]
+    },
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      11
+     ]
+    },
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      19
+     ]
+    }
+   ],
+   "lo": [
+    -4,
+    -1,
+    -3
+   ],
+   "hi": [
+    5,
+    3,
+    22
+   ]
+  },
+  {
+   "name": "dispense_fire_and_tnt",
+   "group": "B1214",
+   "about": "Project items that ignite (air in front at z 0, TNT at z 4, an unlit campfire at z 8) and spawn lit TNT (z 12). Ended at tick 30, before the fire on grass first ticks (its delay and age are random); the lit TNT is killed at 29, before it explodes beside the next case.",
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:dispenser[facing=east]"
+    ],
+    [
+     [
+      -1,
+      0,
+      0
+     ],
+     "minecraft:comparator[facing=east]"
+    ],
+    [
+     [
+      -2,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      -1
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      0,
+      0,
+      4
+     ],
+     "minecraft:dispenser[facing=east]"
+    ],
+    [
+     [
+      -1,
+      0,
+      4
+     ],
+     "minecraft:comparator[facing=east]"
+    ],
+    [
+     [
+      -2,
+      0,
+      4
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      1,
+      0,
+      4
+     ],
+     "minecraft:tnt"
+    ],
+    [
+     [
+      0,
+      0,
+      3
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      0,
+      0,
+      8
+     ],
+     "minecraft:dispenser[facing=east]"
+    ],
+    [
+     [
+      -1,
+      0,
+      8
+     ],
+     "minecraft:comparator[facing=east]"
+    ],
+    [
+     [
+      -2,
+      0,
+      8
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      1,
+      0,
+      8
+     ],
+     "minecraft:campfire[facing=north,lit=false]"
+    ],
+    [
+     [
+      0,
+      0,
+      7
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      0,
+      0,
+      12
+     ],
+     "minecraft:dispenser[facing=east]"
+    ],
+    [
+     [
+      -1,
+      0,
+      12
+     ],
+     "minecraft:comparator[facing=east]"
+    ],
+    [
+     [
+      -2,
+      0,
+      12
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      11
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ]
+   ],
+   "setup": [
+    "item replace block $(0,0,0) container.0 with b1214:lighter 1",
+    "item replace block $(0,0,4) container.0 with b1214:lighter 1",
+    "item replace block $(0,0,8) container.0 with b1214:lighter 1",
+    "item replace block $(0,0,12) container.0 with b1214:tnt_maker 1"
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      -1
+     ]
+    },
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      7
+     ]
+    },
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      11
+     ]
+    },
+    {
+     "at": 29,
+     "do": "cmd",
+     "cmd": "kill @e[type=minecraft:tnt]"
+    }
+   ],
+   "lo": [
+    -4,
+    -1,
+    -3
+   ],
+   "hi": [
+    3,
+    3,
+    14
+   ],
+   "cap": 30
+  },
+  {
+   "name": "dispense_buckets_and_bottles",
+   "group": "B1214",
+   "about": "A project item that fills a bucket (z 0) and a bucket (z 4) before a water source; a project item that empties a bucket, else drops (z 8), and a water bucket (z 12) before air; a project item that fills a bottle (z 16) and a glass bottle (z 20) before a water source. The water is held by stone on three sides.",
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:dispenser[facing=east]"
+    ],
+    [
+     [
+      -1,
+      0,
+      0
+     ],
+     "minecraft:comparator[facing=east]"
+    ],
+    [
+     [
+      -2,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      1,
+      0,
+      -1
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      0,
+      1
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      2,
+      0,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:water"
+    ],
+    [
+     [
+      0,
+      0,
+      -1
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      0,
+      0,
+      4
+     ],
+     "minecraft:dispenser[facing=east]"
+    ],
+    [
+     [
+      -1,
+      0,
+      4
+     ],
+     "minecraft:comparator[facing=east]"
+    ],
+    [
+     [
+      -2,
+      0,
+      4
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      1,
+      0,
+      3
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      0,
+      5
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      2,
+      0,
+      4
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      0,
+      4
+     ],
+     "minecraft:water"
+    ],
+    [
+     [
+      0,
+      0,
+      3
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      0,
+      0,
+      8
+     ],
+     "minecraft:dispenser[facing=east]"
+    ],
+    [
+     [
+      -1,
+      0,
+      8
+     ],
+     "minecraft:comparator[facing=east]"
+    ],
+    [
+     [
+      -2,
+      0,
+      8
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      7
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      0,
+      0,
+      12
+     ],
+     "minecraft:dispenser[facing=east]"
+    ],
+    [
+     [
+      -1,
+      0,
+      12
+     ],
+     "minecraft:comparator[facing=east]"
+    ],
+    [
+     [
+      -2,
+      0,
+      12
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      11
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      0,
+      0,
+      16
+     ],
+     "minecraft:dispenser[facing=east]"
+    ],
+    [
+     [
+      -1,
+      0,
+      16
+     ],
+     "minecraft:comparator[facing=east]"
+    ],
+    [
+     [
+      -2,
+      0,
+      16
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      1,
+      0,
+      15
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      0,
+      17
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      2,
+      0,
+      16
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      0,
+      16
+     ],
+     "minecraft:water"
+    ],
+    [
+     [
+      0,
+      0,
+      15
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      0,
+      0,
+      20
+     ],
+     "minecraft:dispenser[facing=east]"
+    ],
+    [
+     [
+      -1,
+      0,
+      20
+     ],
+     "minecraft:comparator[facing=east]"
+    ],
+    [
+     [
+      -2,
+      0,
+      20
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      1,
+      0,
+      19
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      0,
+      21
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      2,
+      0,
+      20
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      0,
+      20
+     ],
+     "minecraft:water"
+    ],
+    [
+     [
+      0,
+      0,
+      19
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ]
+   ],
+   "setup": [
+    "item replace block $(0,0,0) container.0 with b1214:scoop 1",
+    "item replace block $(0,0,4) container.0 with minecraft:bucket 1",
+    "item replace block $(0,0,8) container.0 with b1214:pour 1",
+    "item replace block $(0,0,12) container.0 with minecraft:water_bucket 1",
+    "item replace block $(0,0,16) container.0 with b1214:bottler 1",
+    "item replace block $(0,0,20) container.0 with minecraft:glass_bottle 1"
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      -1
+     ]
+    },
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      7
+     ]
+    },
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      11
+     ]
+    },
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      19
+     ]
+    }
+   ],
+   "lo": [
+    -4,
+    -1,
+    -3
+   ],
+   "hi": [
+    4,
+    3,
+    23
+   ]
+  },
+  {
+   "name": "dispense_dropper",
+   "group": "B1214",
+   "about": "Droppers (their own behaviour, read from the data: into the container in front, else drop): a project item into a chest (z 0) and before air (z 4), a stone into a chest (z 8).",
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:dropper[facing=east]"
+    ],
+    [
+     [
+      -1,
+      0,
+      0
+     ],
+     "minecraft:comparator[facing=east]"
+    ],
+    [
+     [
+      -2,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:chest[facing=west]"
+    ],
+    [
+     [
+      2,
+      0,
+      0
+     ],
+     "minecraft:comparator[facing=west]"
+    ],
+    [
+     [
+      3,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      -1
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      0,
+      0,
+      4
+     ],
+     "minecraft:dropper[facing=east]"
+    ],
+    [
+     [
+      -1,
+      0,
+      4
+     ],
+     "minecraft:comparator[facing=east]"
+    ],
+    [
+     [
+      -2,
+      0,
+      4
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      3
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      0,
+      0,
+      8
+     ],
+     "minecraft:dropper[facing=east]"
+    ],
+    [
+     [
+      -1,
+      0,
+      8
+     ],
+     "minecraft:comparator[facing=east]"
+    ],
+    [
+     [
+      -2,
+      0,
+      8
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      1,
+      0,
+      8
+     ],
+     "minecraft:chest[facing=west]"
+    ],
+    [
+     [
+      2,
+      0,
+      8
+     ],
+     "minecraft:comparator[facing=west]"
+    ],
+    [
+     [
+      3,
+      0,
+      8
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      7
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ]
+   ],
+   "setup": [
+    "item replace block $(0,0,0) container.0 with b1214:dropping 1",
+    "item replace block $(0,0,4) container.0 with b1214:dropping 1",
+    "item replace block $(0,0,8) container.0 with minecraft:stone 1"
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      -1
+     ]
+    },
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      7
+     ]
+    }
+   ],
+   "lo": [
+    -4,
+    -1,
+    -3
+   ],
+   "hi": [
+    5,
+    3,
+    10
+   ]
+  }
+ ]
+}

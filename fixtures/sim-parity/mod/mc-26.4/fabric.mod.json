@@ -5,7 +5,7 @@
   "depends": {
     "fabric-api": "*",
     "fabricloader": ">=0.20.1",
-    "minecraft": ">=26.4- <26.5-"
+    "minecraft": "~26.4"
   },
   "description": "Try it parity fixture: one block of each placement type and a block with four triggers (ADR 0085 D10).",
   "environment": "*",

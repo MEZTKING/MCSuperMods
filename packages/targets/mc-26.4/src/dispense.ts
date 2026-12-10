@@ -12,9 +12,10 @@
  * registries, mcdoc and files list by `all/test/dispense.test.ts`; the item patterns there expand
  * over the vendored item registry to each `itemCount`.
  *
- * `dropper` is read from the data, not measured: `minecraft:dropper` is the one behaviour no item
- * names, and its entries are what a dropper does (put the item into the container in front, else
- * drop it). B1214's parity cases confirm it on the game (verify at implementation).
+ * `dropper` is read from the data: `minecraft:dropper` is the one behaviour no item names, and its
+ * entries are what a dropper does (put the item into the container in front, else drop it),
+ * confirmed on the release's game by B1214 (2026-12-10, `fixtures/redstone-parity`
+ * `dispense_dropper`: a project item and a stone into a chest, a project item dropped before air).
  */
 import type { DispenseBehaviourFacts, VanillaDispenseBehaviourFacts } from '@msm/plugin-api';
 

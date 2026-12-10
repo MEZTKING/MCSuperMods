@@ -38,6 +38,7 @@ import { readFileSync } from 'node:fs';
 import type { JsonObject, PreviewFacts, RedstoneFacts } from '@msm/plugin-api';
 import { parseSnbt } from '../../src/commands/vanilla.js';
 import { PLAYER } from '../../src/events/actions.js';
+import type { DispenseHost } from '../../src/redstone/dispense.js';
 import {
   createRedstoneEngine,
   hangFrameByHand,
@@ -166,6 +167,12 @@ export interface Placement {
    * (R41 to R45) need them; without them the frame steps of B1186 cannot be played.
    */
   readonly previewFacts?: PreviewFacts;
+  /**
+   * What dispensers and droppers do with an item (ADR 0149 D4, B1214's `builds/dispense.json`): the
+   * fixture's project items and behaviours over the target's facts, as Try it reads them. Without
+   * it the older preview plays (a target without dispense behaviours).
+   */
+  readonly dispense?: DispenseHost;
 }
 
 /** The things a `kill @e[type=…]` takes out of the engine (B1084). */
@@ -182,9 +189,11 @@ const STACK_16 = new Set([
   'minecraft:snowball',
   'minecraft:egg',
   'minecraft:honey_bottle',
+  // An empty bucket stacks to 16 on both targets (the game's item components report, B1214).
+  'minecraft:bucket',
 ]);
 const STACK_1 =
-  /_(sword|pickaxe|axe|shovel|hoe|helmet|chestplate|leggings|boots)$|^minecraft:(bucket|water_bucket|lava_bucket|bow|crossbow|shears|totem_of_undying)$/;
+  /_(sword|pickaxe|axe|shovel|hoe|helmet|chestplate|leggings|boots)$|^minecraft:(water_bucket|lava_bucket|potion|bow|crossbow|shears|totem_of_undying)$/;
 
 export function maxStackOf(item: string): number {
   if (STACK_16.has(item)) return 16;
@@ -413,9 +422,10 @@ export function playCase(
             z: (player.box[2] + player.box[5]) / 2,
           },
     log: { info: (text) => lines.push(text), onlyInMinecraft: (what) => said.push(what) },
-    project: SPIKE_PROJECT(world, (pos, before, after) =>
-      engine.onBlockChanged(pos, before, after),
-    ),
+    project: {
+      ...SPIKE_PROJECT(world, (pos, before, after) => engine.onBlockChanged(pos, before, after)),
+      ...(placement.dispense === undefined ? {} : { dispense: () => placement.dispense }),
+    },
     ...(placement.previewFacts === undefined ? {} : { previewFacts: () => placement.previewFacts }),
   });
   const unplayable: string[] = [];

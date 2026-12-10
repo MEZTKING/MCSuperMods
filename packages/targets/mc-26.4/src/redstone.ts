@@ -20,6 +20,13 @@
  * beside a sensor, resonance and the step cadence (`redstone-vibrations.ts`); item frames by hand
  * are in the lazy preview facts (`preview-facts/frames.ts`).
  *
+ * Measured again on the 26.4 release (2026-12-08, Mojang's version manifest) by plan brief B1214 on
+ * 2026-12-10 (ADR 0149 D2; `docs/reference/spikes/b1214/README.md`): `fixtures/redstone-parity`
+ * recorded twice on the release's dedicated server (176 cases, no case differing between the two
+ * runs) left every one of the 172 earlier cases with the snapshot's trace but the random craters of
+ * `tnt` and `things_tnt` outside their compared blocks, and the push sweep agreed with every
+ * outcome, so no fact was read again by the spikes' method and every value here is kept.
+ *
  * @packageDocumentation
  */
 

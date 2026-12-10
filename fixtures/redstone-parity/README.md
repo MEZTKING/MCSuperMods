@@ -15,6 +15,8 @@ push sweep (`pistons.sweep`, below).
 | `builds/cases.json` | 134 cases: the B900 spike's 86 (`spike-src/cases.py`, through B902's copy in `packages/sim/test/fixtures/redstone-spike-cases.json`, without its traces), the four R18 cases of project blocks among them; the three RL9 cases (group `RL9`); and 45 of the B1076 spike's cases (`docs/reference/spikes/b1076/results/mc-26.3/cases-<subject>.json`, the subject as the group): every case of its ten subjects but the flying machine designs b to f, with the random lanes cut (`things_mob`'s two weighted plate lanes, `vib_events`' dispenser and observer lanes, and `things_tnt` ended at its explosion, tick 79, and compared at the TNT and the dust beside it); and B1186's nine (group `B1186`, ADR 0138 D24 as amended, below). 143 cases in all. |
 | `builds/contraptions.json` | The showroom's 29 contraptions (`@msm/plugin-library` `redstone/`, B905, B1081, B1092), built from each example's own template for target 26.3 in the template's order, its containers filled by setup lines, its steps from the showroom entry. |
 | `r18/` | Project blocks in the runtime's definition format. Namespace `b900`: the R18 cases' emitter, listener, crate, press and the press recipe, copied from the B900 spike (`docs/reference/spikes/b900/spike-src/r18/`). Namespace `b1076`: one block of each runtime block type (`t_<type>`, 43), copied from the B1076 spike (`spike-src/r18-types/`) for the push sweep, with three references to the spike's own test namespace taken out (a pressure plate's waxing and weathering, a trapdoor's set sounds, a sapling's trees, now `minecraft:oak` and `minecraft:mega_spruce`). The parity build packs them into a fixture jar beside `msm_runtime`. |
+| `builds/dispense.json` | B1214's four cases of dispense behaviours (group `B1214`, ADR 0149 D4, below), played only on a target whose game has them. |
+| `targets/<target id>/` | Content only that version's game loads, packed into the fixture jar beside `r18/` for that version alone: for `mc-26.4` the B1214 project items (namespace `b1214`), one a first-level dispense type, the block `b1214:placed` whose item places it, and the behaviour file `b1214:pack`. |
 | `expectations.json` | The game's trace of every case on `mc-26.3` and `mc-26.4`: for each tick from the build (tick -20) to the end, the last state of every block that changed in that tick. Written only by the record run. |
 | `make_builds.ts` | Writes `builds/` (`node fixtures/redstone-parity/make_builds.ts` from the repository root). |
 | `record.sh` | Rewrites `builds/` and records `expectations.json` on both versions. |
@@ -136,6 +138,54 @@ the reading through the dust it feeds.
 | `vib_resonance` | An amethyst block beside a sensor resonating to a second sensor out of the lever's reach (R55). |
 
 Every B1186 case recorded the same trace on both versions.
+
+## B1214: dispense behaviours (2026-12-10)
+
+ADR 0149 D4's first-level types on the game, each through a project item whose **When a
+dispenser uses it** is that type (B1212's live view is Try it's dispenser). Each lane: a dispenser
+(or dropper) facing east holding one item, a floor lever north of it used at tick 0, a comparator
+west of it reading its slots into dust (an item leaving or changing shows), and what stands in
+front: air, a water source held by stone on three sides, a chest read by a comparator, TNT or an
+unlit campfire. `RedstoneParityTest`'s third test, `plays_dispense_behaviours`, plays them on a
+game with the item component `dispense_behavior` and says it plays nothing on another.
+
+| Case | Lanes (the parity case behind each type) |
+| --- | --- |
+| `dispense_project_items` | `drop_item` (`b1214:dropping`), `shoot_projectile` with no spread (`b1214:shooting`), `place_block` (`b1214:placed`), `place_block` then `drop_item` for an item that is no block (`b1214:not_a_block`), `insert_into_container` named by the file `b1214:pack` before a chest and before air (`b1214:packer`) |
+| `dispense_fire_and_tnt` | `ignite` before air, TNT and an unlit campfire (`b1214:lighter`), `spawn_tnt` (`b1214:tnt_maker`); ended at tick 30, the lit TNT killed at 29 |
+| `dispense_buckets_and_bottles` | `fill_bucket` (`b1214:scoop`) and vanilla's bucket before water; `empty_bucket` then `drop_item` (`b1214:pour`) and vanilla's water bucket before air; `fill_bottle` (`b1214:bottler`) and vanilla's glass bottle before water |
+| `dispense_dropper` | the dropper's own behaviour (read from the data, `insert_into_container` then `drop_item`): a project item into a chest and before air, a stone into a chest |
+
+What the game did (the same on every run): the project items drop, place, light (fire as
+`fire[age=0,…]` on the floor, TNT primed, the campfire lit), spawn TNT, fill a bucket from the
+source (the item becoming a water bucket), fill a bottle (a potion) and go into the chest as their
+types say; an item that is no block passes over `place_block` to `drop_item`; one that is no
+bucket passes over `empty_bucket` to `drop_item`; a plain project item is **not** shot by
+`shoot_projectile` and stays in the dispenser; `insert_into_container` before air does nothing.
+The dropper puts the item into the chest, else drops it, as the facts read it from the data.
+
+The preview plays all four cases tick for tick after three changes to `@msm/sim`'s
+`redstone/dispense.ts` and `parts/dropper.ts` (B1214): a project block's item reads its setting from
+the block's `item` (as the runtime does), `empty_bucket` passes over an item that is no bucket,
+`shoot_projectile` with a project item is said (the preview cannot tell a project throwable from
+a plain item; the game keeps a plain one), and a lit fire has the game's placed state. Every
+first-level type is played; none went back to "said".
+
+## Measured on the 26.4 release (2026-12-10, B1214)
+
+- **Game:** 176 cases on 26.4 (168 vanilla, 4 project blocks, 4 dispense), recorded twice with no
+  case differing between the runs, then checked, green; 172 on 26.3, checked, green, and the
+  dispense test played nothing there. Against snapshot-7's recording every one of the 172 earlier
+  cases kept its trace but the random craters of `tnt` and `things_tnt` outside their
+  `compareOnly`, so no redstone, vibration or frame fact went back to measurement. One earlier
+  record of the dispense cases differed once at a build tick (comparators powered a tick later in
+  the second run) while the fire case's lit TNT was still alive beside the next case's place; the
+  TNT is now killed at the end of its case. The dispense test recorded alone twice and two full
+  records since showed no difference between runs.
+- **Preview:** 335 of 348 runs match tick for tick (166 of 172 on 26.3, 169 of 176 on 26.4); the
+  same 13 named.
+- **The push sweep:** green on both: 1336 blocks on 26.3 and 1361 on 26.4 (1307 of the registry,
+  54 project blocks, 4083 tries), every outcome as `pistons.sweep` says.
 
 ## Measured (2026-12-10, B1186)
 

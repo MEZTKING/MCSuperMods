@@ -1,0 +1,12 @@
+{
+  "components": {
+    "msm:components": {
+      "minecraft:dispense_behavior": [
+        {
+          "type": "minecraft:fill_bucket"
+        }
+      ]
+    }
+  },
+  "format": 1
+}

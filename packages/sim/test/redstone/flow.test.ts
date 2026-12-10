@@ -82,7 +82,10 @@ function area(facts: RedstoneFacts, size = 21) {
 const at = (world: SimWorld, x: number, y: number, z: number) => world.get({ x, y, z });
 
 describe('water and lava in the redstone engine (B1082)', () => {
-  it('plays the B1076 spike’s nine fluids cases tick for tick on both targets', () => {
+  // Some seconds alone, more beside the other test files on a busy machine (5 s timed out).
+  it('plays the B1076 spike’s nine fluids cases tick for tick on both targets', {
+    timeout: 30_000,
+  }, () => {
     const report: string[] = [];
     let played = 0;
     for (const { id, facts } of targets) {

@@ -1,0 +1,16 @@
+{
+  "components": {},
+  "format": 1,
+  "item": {
+    "components": {
+      "msm:components": {
+        "minecraft:dispense_behavior": [
+          {
+            "type": "minecraft:place_block"
+          }
+        ]
+      }
+    }
+  },
+  "type": "block"
+}

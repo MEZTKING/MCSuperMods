@@ -14,6 +14,12 @@
  * same encoding. The facts sit in the start-up bundle (ADR 0138 D25 as amended), so the table is
  * written as short as it reads.
  *
+ * Measured again on the 26.4 release (2026-12-08, Mojang's version manifest) by plan brief B1214 on
+ * 2026-12-10 (ADR 0149 D2; `docs/reference/spikes/b1214/README.md`): the nine B1186 cases of
+ * `fixtures/redstone-parity` (frames by hand, vibrations, the calibrated table, resonance) recorded
+ * on the release the snapshot's traces, so no case or decoded fact sent anything back to the B1184
+ * probe and every value is kept.
+ *
  * @packageDocumentation
  */
 

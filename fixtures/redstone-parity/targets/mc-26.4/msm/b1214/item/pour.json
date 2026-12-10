@@ -1,0 +1,15 @@
+{
+  "components": {
+    "msm:components": {
+      "minecraft:dispense_behavior": [
+        {
+          "type": "minecraft:empty_bucket"
+        },
+        {
+          "type": "minecraft:drop_item"
+        }
+      ]
+    }
+  },
+  "format": 1
+}

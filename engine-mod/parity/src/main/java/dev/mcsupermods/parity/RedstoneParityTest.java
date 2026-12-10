@@ -97,10 +97,11 @@ import net.minecraft.world.phys.Vec3;
  * is set to 1000 before each case (no daylight cycle; a case may set it), random ticks and weather are off and the
  * difficulty is peaceful, as in the spike, and no mob spawns by itself ({@code spawn_mobs}, B1191b).
  *
- * <p>Two tests: {@code plays_vanilla_cases} (the B900 spike's vanilla cases, the three RL9 cases, the B1076 spike's
+ * <p>Tests: {@code plays_vanilla_cases} (the B900 spike's vanilla cases, the three RL9 cases, the B1076 spike's
  * kept cases (B1086; recorded here, not by the spike's tracer) and the showroom's 29 contraptions) and
  * {@code plays_project_blocks} (R18: the four cases of the spike's project blocks, {@code b900:*},
- * whose content is the fixture jar's {@code msm/} files, run by the MSM runtime). {@code MSM_REDSTONE_FIXTURE} names the
+ * whose content is the fixture jar's {@code msm/} files, run by the MSM runtime); since B1214 a third,
+ * {@code plays_dispense_behaviours}, on a game with dispense behaviours only. {@code MSM_REDSTONE_FIXTURE} names the
  * fixture folder, {@code MSM_REDSTONE_TARGET} the target ({@code mc-26.3}); without {@code MSM_REDSTONE_UPDATE} each
  * case's trace is compared exactly with the file (only at {@code compareOnly} positions where a case lists them: the
  * tripwire trap's hooks and dispenser, RL4). With it (the task's {@code -PupdateRedstoneParity}) every case is played
@@ -152,6 +153,25 @@ public class RedstoneParityTest {
         }
         helper.assertTrue(cases.size() == 4, "expected the four R18 cases, found " + cases.size());
         play(helper, "project blocks", cases);
+    }
+
+    /**
+     * B1214 (ADR 0149 D4): {@code builds/dispense.json}, a dispenser or dropper with each first-level dispense type,
+     * played with the project items of the fixture's {@code targets/<target id>/} folder (in the fixture jar for that
+     * version only). A game without the item component {@code minecraft:dispense_behavior} has none of this: the test
+     * then plays nothing and says so.
+     */
+    @GameTest(maxTicks = MAX_TICKS)
+    public void playsDispenseBehaviours(GameTestHelper helper) {
+        if (!BuiltInRegistries.DATA_COMPONENT_TYPE.containsKey(Identifier.withDefaultNamespace("dispense_behavior"))) {
+            log("dispense behaviours: this game has none; builds/dispense.json not played");
+            helper.succeed();
+            return;
+        }
+        helper.assertTrue(BuiltInRegistries.ITEM.containsKey(Identifier.fromNamespaceAndPath("b1214", "dropping")),
+                "the project item b1214:dropping is not registered; run with the redstone fixture jar of this version"
+                        + " (fixtures/redstone-parity/targets/" + target(helper) + "/) and msm_runtime");
+        play(helper, "dispense behaviours", readCases(helper, "dispense.json"));
     }
 
     // --- the tests' side ----------------------------------------------------------------------------------------------

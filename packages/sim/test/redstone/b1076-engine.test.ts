@@ -70,7 +70,10 @@ function firstDifference(result: PlayResult): string | undefined {
 }
 
 describe('the B1076 spike’s cases through the engine (B1092)', () => {
-  it('plays every case tick for tick on both targets, but the named ones', () => {
+  // Some seconds alone, more beside the other test files on a busy machine (5 s timed out).
+  it('plays every case tick for tick on both targets, but the named ones', {
+    timeout: 30_000,
+  }, () => {
     const report: string[] = [];
     let played = 0;
     let matched = 0;

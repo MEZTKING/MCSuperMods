@@ -432,7 +432,7 @@ tasks.register<Exec>("sampleBuildingsParity") {
 
 // The redstone parity fixture (ADR 0138 D2, B909): fixtures/redstone-parity/r18 (the B900 spike's four project blocks
 // in the runtime's own format, and since B1086 one block of each of the runtime's block types, b1076:t_<type>, for the
-// sweep) as a mod jar of its own, loaded only by redstoneParity and pistonSweepParity with msm_runtime beside it, so
+// sweep; since B1214 also targets/mc-<mc>/, the dispense behaviours' project items) as a mod jar of its own, loaded only by redstoneParity and pistonSweepParity with msm_runtime beside it, so
 // its blocks are never registered in another parity run. The builds and expectations are read from the fixture folder.
 val redstoneFixture: Directory = layout.projectDirectory.dir("../../fixtures/redstone-parity")
 
@@ -449,6 +449,11 @@ val redstoneFixtureJar = tasks.register<Jar>("redstoneFixtureJar") {
         expand("version" to version)
     }
     from(redstoneFixture.dir("r18")) {
+        include("msm/**", "data/**")
+    }
+    // Content only some versions' games load (B1214: dispense behaviours, ADR 0149 D4), by target id; a version
+    // without its folder adds nothing.
+    from(redstoneFixture.dir("targets/mc-$mc")) {
         include("msm/**", "data/**")
     }
 }

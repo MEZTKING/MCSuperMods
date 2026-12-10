@@ -24072,6 +24072,288 @@
           }
         }
       },
+      "dispense_buckets_and_bottles": {
+        "end": 118,
+        "trace": {
+          "-19": {
+            "-1,0,0": "comparator[facing=east,mode=compare,powered=true]",
+            "-1,0,12": "comparator[facing=east,mode=compare,powered=true]",
+            "-1,0,16": "comparator[facing=east,mode=compare,powered=true]",
+            "-1,0,20": "comparator[facing=east,mode=compare,powered=true]",
+            "-1,0,4": "comparator[facing=east,mode=compare,powered=true]",
+            "-1,0,8": "comparator[facing=east,mode=compare,powered=true]",
+            "-2,0,0": "redstone_wire[east=side,north=none,power=1,south=none,west=side]",
+            "-2,0,12": "redstone_wire[east=side,north=none,power=2,south=none,west=side]",
+            "-2,0,16": "redstone_wire[east=side,north=none,power=1,south=none,west=side]",
+            "-2,0,20": "redstone_wire[east=side,north=none,power=1,south=none,west=side]",
+            "-2,0,4": "redstone_wire[east=side,north=none,power=1,south=none,west=side]",
+            "-2,0,8": "redstone_wire[east=side,north=none,power=1,south=none,west=side]"
+          },
+          "-20": {
+            "-1,0,0": "comparator[facing=east,mode=compare,powered=false]",
+            "-1,0,12": "comparator[facing=east,mode=compare,powered=false]",
+            "-1,0,16": "comparator[facing=east,mode=compare,powered=false]",
+            "-1,0,20": "comparator[facing=east,mode=compare,powered=false]",
+            "-1,0,4": "comparator[facing=east,mode=compare,powered=false]",
+            "-1,0,8": "comparator[facing=east,mode=compare,powered=false]",
+            "-2,0,0": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+            "-2,0,12": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+            "-2,0,16": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+            "-2,0,20": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+            "-2,0,4": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+            "-2,0,8": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+            "0,0,-1": "lever[face=floor,facing=north,powered=false]",
+            "0,0,0": "dispenser[facing=east,triggered=false]",
+            "0,0,11": "lever[face=floor,facing=north,powered=false]",
+            "0,0,12": "dispenser[facing=east,triggered=false]",
+            "0,0,15": "lever[face=floor,facing=north,powered=false]",
+            "0,0,16": "dispenser[facing=east,triggered=false]",
+            "0,0,19": "lever[face=floor,facing=north,powered=false]",
+            "0,0,20": "dispenser[facing=east,triggered=false]",
+            "0,0,3": "lever[face=floor,facing=north,powered=false]",
+            "0,0,4": "dispenser[facing=east,triggered=false]",
+            "0,0,7": "lever[face=floor,facing=north,powered=false]",
+            "0,0,8": "dispenser[facing=east,triggered=false]",
+            "1,0,-1": "stone",
+            "1,0,0": "water[level=0]",
+            "1,0,1": "stone",
+            "1,0,15": "stone",
+            "1,0,16": "water[level=0]",
+            "1,0,17": "stone",
+            "1,0,19": "stone",
+            "1,0,20": "water[level=0]",
+            "1,0,21": "stone",
+            "1,0,3": "stone",
+            "1,0,4": "water[level=0]",
+            "1,0,5": "stone",
+            "2,0,0": "stone",
+            "2,0,16": "stone",
+            "2,0,20": "stone",
+            "2,0,4": "stone"
+          },
+          "0": {
+            "0,0,-1": "lever[face=floor,facing=north,powered=true]",
+            "0,0,0": "dispenser[facing=east,triggered=true]",
+            "0,0,11": "lever[face=floor,facing=north,powered=true]",
+            "0,0,12": "dispenser[facing=east,triggered=true]",
+            "0,0,15": "lever[face=floor,facing=north,powered=true]",
+            "0,0,16": "dispenser[facing=east,triggered=true]",
+            "0,0,19": "lever[face=floor,facing=north,powered=true]",
+            "0,0,20": "dispenser[facing=east,triggered=true]",
+            "0,0,3": "lever[face=floor,facing=north,powered=true]",
+            "0,0,4": "dispenser[facing=east,triggered=true]",
+            "0,0,7": "lever[face=floor,facing=north,powered=true]",
+            "0,0,8": "dispenser[facing=east,triggered=true]"
+          },
+          "13": {
+            "3,0,12": "water[level=2]"
+          },
+          "18": {
+            "4,0,12": "water[level=3]"
+          },
+          "3": {
+            "1,0,0": "air",
+            "1,0,12": "water[level=0]",
+            "1,0,4": "air"
+          },
+          "5": {
+            "-1,0,8": "comparator[facing=east,mode=compare,powered=false]",
+            "-2,0,0": "redstone_wire[east=side,north=none,power=2,south=none,west=side]",
+            "-2,0,12": "redstone_wire[east=side,north=none,power=1,south=none,west=side]",
+            "-2,0,16": "redstone_wire[east=side,north=none,power=2,south=none,west=side]",
+            "-2,0,20": "redstone_wire[east=side,north=none,power=2,south=none,west=side]",
+            "-2,0,4": "redstone_wire[east=side,north=none,power=2,south=none,west=side]",
+            "-2,0,8": "redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+          },
+          "8": {
+            "2,0,12": "water[level=1]"
+          }
+        }
+      },
+      "dispense_dropper": {
+        "end": 105,
+        "trace": {
+          "-19": {
+            "-1,0,0": "comparator[facing=east,mode=compare,powered=true]",
+            "-1,0,4": "comparator[facing=east,mode=compare,powered=true]",
+            "-1,0,8": "comparator[facing=east,mode=compare,powered=true]",
+            "-2,0,0": "redstone_wire[east=side,north=none,power=1,south=none,west=side]",
+            "-2,0,4": "redstone_wire[east=side,north=none,power=1,south=none,west=side]",
+            "-2,0,8": "redstone_wire[east=side,north=none,power=1,south=none,west=side]"
+          },
+          "-20": {
+            "-1,0,0": "comparator[facing=east,mode=compare,powered=false]",
+            "-1,0,4": "comparator[facing=east,mode=compare,powered=false]",
+            "-1,0,8": "comparator[facing=east,mode=compare,powered=false]",
+            "-2,0,0": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+            "-2,0,4": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+            "-2,0,8": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+            "0,0,-1": "lever[face=floor,facing=north,powered=false]",
+            "0,0,0": "dropper[facing=east,triggered=false]",
+            "0,0,3": "lever[face=floor,facing=north,powered=false]",
+            "0,0,4": "dropper[facing=east,triggered=false]",
+            "0,0,7": "lever[face=floor,facing=north,powered=false]",
+            "0,0,8": "dropper[facing=east,triggered=false]",
+            "1,0,0": "chest[facing=west,type=single,waterlogged=false]",
+            "1,0,8": "chest[facing=west,type=single,waterlogged=false]",
+            "2,0,0": "comparator[facing=west,mode=compare,powered=false]",
+            "2,0,8": "comparator[facing=west,mode=compare,powered=false]",
+            "3,0,0": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+            "3,0,8": "redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+          },
+          "0": {
+            "0,0,-1": "lever[face=floor,facing=north,powered=true]",
+            "0,0,0": "dropper[facing=east,triggered=true]",
+            "0,0,3": "lever[face=floor,facing=north,powered=true]",
+            "0,0,4": "dropper[facing=east,triggered=true]",
+            "0,0,7": "lever[face=floor,facing=north,powered=true]",
+            "0,0,8": "dropper[facing=east,triggered=true]"
+          },
+          "5": {
+            "-1,0,0": "comparator[facing=east,mode=compare,powered=false]",
+            "-1,0,4": "comparator[facing=east,mode=compare,powered=false]",
+            "-1,0,8": "comparator[facing=east,mode=compare,powered=false]",
+            "-2,0,0": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+            "-2,0,4": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+            "-2,0,8": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+            "2,0,0": "comparator[facing=west,mode=compare,powered=true]",
+            "2,0,8": "comparator[facing=west,mode=compare,powered=true]",
+            "3,0,0": "redstone_wire[east=side,north=none,power=1,south=none,west=side]",
+            "3,0,8": "redstone_wire[east=side,north=none,power=1,south=none,west=side]"
+          }
+        }
+      },
+      "dispense_fire_and_tnt": {
+        "end": 30,
+        "trace": {
+          "-19": {
+            "-1,0,0": "comparator[facing=east,mode=compare,powered=true]",
+            "-1,0,12": "comparator[facing=east,mode=compare,powered=true]",
+            "-1,0,4": "comparator[facing=east,mode=compare,powered=true]",
+            "-1,0,8": "comparator[facing=east,mode=compare,powered=true]",
+            "-2,0,0": "redstone_wire[east=side,north=none,power=1,south=none,west=side]",
+            "-2,0,12": "redstone_wire[east=side,north=none,power=1,south=none,west=side]",
+            "-2,0,4": "redstone_wire[east=side,north=none,power=1,south=none,west=side]",
+            "-2,0,8": "redstone_wire[east=side,north=none,power=1,south=none,west=side]"
+          },
+          "-20": {
+            "-1,0,0": "comparator[facing=east,mode=compare,powered=false]",
+            "-1,0,12": "comparator[facing=east,mode=compare,powered=false]",
+            "-1,0,4": "comparator[facing=east,mode=compare,powered=false]",
+            "-1,0,8": "comparator[facing=east,mode=compare,powered=false]",
+            "-2,0,0": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+            "-2,0,12": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+            "-2,0,4": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+            "-2,0,8": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+            "0,0,-1": "lever[face=floor,facing=north,powered=false]",
+            "0,0,0": "dispenser[facing=east,triggered=false]",
+            "0,0,11": "lever[face=floor,facing=north,powered=false]",
+            "0,0,12": "dispenser[facing=east,triggered=false]",
+            "0,0,3": "lever[face=floor,facing=north,powered=false]",
+            "0,0,4": "dispenser[facing=east,triggered=false]",
+            "0,0,7": "lever[face=floor,facing=north,powered=false]",
+            "0,0,8": "dispenser[facing=east,triggered=false]",
+            "1,0,4": "tnt[unstable=false]",
+            "1,0,8": "campfire[facing=north,lit=false,signal_fire=false,waterlogged=false]"
+          },
+          "0": {
+            "0,0,-1": "lever[face=floor,facing=north,powered=true]",
+            "0,0,0": "dispenser[facing=east,triggered=true]",
+            "0,0,11": "lever[face=floor,facing=north,powered=true]",
+            "0,0,12": "dispenser[facing=east,triggered=true]",
+            "0,0,3": "lever[face=floor,facing=north,powered=true]",
+            "0,0,4": "dispenser[facing=east,triggered=true]",
+            "0,0,7": "lever[face=floor,facing=north,powered=true]",
+            "0,0,8": "dispenser[facing=east,triggered=true]"
+          },
+          "3": {
+            "1,0,0": "fire[age=0,east=false,north=false,south=false,up=false,west=false]",
+            "1,0,4": "air",
+            "1,0,8": "campfire[facing=north,lit=true,signal_fire=false,waterlogged=false]"
+          },
+          "5": {
+            "-1,0,12": "comparator[facing=east,mode=compare,powered=false]",
+            "-2,0,12": "redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+          }
+        }
+      },
+      "dispense_project_items": {
+        "end": 105,
+        "trace": {
+          "-19": {
+            "-1,0,0": "comparator[facing=east,mode=compare,powered=true]",
+            "-1,0,12": "comparator[facing=east,mode=compare,powered=true]",
+            "-1,0,16": "comparator[facing=east,mode=compare,powered=true]",
+            "-1,0,20": "comparator[facing=east,mode=compare,powered=true]",
+            "-1,0,4": "comparator[facing=east,mode=compare,powered=true]",
+            "-1,0,8": "comparator[facing=east,mode=compare,powered=true]",
+            "-2,0,0": "redstone_wire[east=side,north=none,power=1,south=none,west=side]",
+            "-2,0,12": "redstone_wire[east=side,north=none,power=1,south=none,west=side]",
+            "-2,0,16": "redstone_wire[east=side,north=none,power=1,south=none,west=side]",
+            "-2,0,20": "redstone_wire[east=side,north=none,power=1,south=none,west=side]",
+            "-2,0,4": "redstone_wire[east=side,north=none,power=1,south=none,west=side]",
+            "-2,0,8": "redstone_wire[east=side,north=none,power=1,south=none,west=side]"
+          },
+          "-20": {
+            "-1,0,0": "comparator[facing=east,mode=compare,powered=false]",
+            "-1,0,12": "comparator[facing=east,mode=compare,powered=false]",
+            "-1,0,16": "comparator[facing=east,mode=compare,powered=false]",
+            "-1,0,20": "comparator[facing=east,mode=compare,powered=false]",
+            "-1,0,4": "comparator[facing=east,mode=compare,powered=false]",
+            "-1,0,8": "comparator[facing=east,mode=compare,powered=false]",
+            "-2,0,0": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+            "-2,0,12": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+            "-2,0,16": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+            "-2,0,20": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+            "-2,0,4": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+            "-2,0,8": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+            "0,0,-1": "lever[face=floor,facing=north,powered=false]",
+            "0,0,0": "dispenser[facing=east,triggered=false]",
+            "0,0,11": "lever[face=floor,facing=north,powered=false]",
+            "0,0,12": "dispenser[facing=east,triggered=false]",
+            "0,0,15": "lever[face=floor,facing=north,powered=false]",
+            "0,0,16": "dispenser[facing=east,triggered=false]",
+            "0,0,19": "lever[face=floor,facing=north,powered=false]",
+            "0,0,20": "dispenser[facing=east,triggered=false]",
+            "0,0,3": "lever[face=floor,facing=north,powered=false]",
+            "0,0,4": "dispenser[facing=east,triggered=false]",
+            "0,0,7": "lever[face=floor,facing=north,powered=false]",
+            "0,0,8": "dispenser[facing=east,triggered=false]",
+            "1,0,16": "chest[facing=west,type=single,waterlogged=false]",
+            "2,0,16": "comparator[facing=west,mode=compare,powered=false]",
+            "3,0,16": "redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+          },
+          "0": {
+            "0,0,-1": "lever[face=floor,facing=north,powered=true]",
+            "0,0,0": "dispenser[facing=east,triggered=true]",
+            "0,0,11": "lever[face=floor,facing=north,powered=true]",
+            "0,0,12": "dispenser[facing=east,triggered=true]",
+            "0,0,15": "lever[face=floor,facing=north,powered=true]",
+            "0,0,16": "dispenser[facing=east,triggered=true]",
+            "0,0,19": "lever[face=floor,facing=north,powered=true]",
+            "0,0,20": "dispenser[facing=east,triggered=true]",
+            "0,0,3": "lever[face=floor,facing=north,powered=true]",
+            "0,0,4": "dispenser[facing=east,triggered=true]",
+            "0,0,7": "lever[face=floor,facing=north,powered=true]",
+            "0,0,8": "dispenser[facing=east,triggered=true]"
+          },
+          "3": {
+            "1,0,8": "b1214:placed"
+          },
+          "5": {
+            "-1,0,0": "comparator[facing=east,mode=compare,powered=false]",
+            "-1,0,12": "comparator[facing=east,mode=compare,powered=false]",
+            "-1,0,16": "comparator[facing=east,mode=compare,powered=false]",
+            "-1,0,8": "comparator[facing=east,mode=compare,powered=false]",
+            "-2,0,0": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+            "-2,0,12": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+            "-2,0,16": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+            "-2,0,8": "redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+            "2,0,16": "comparator[facing=west,mode=compare,powered=true]",
+            "3,0,16": "redstone_wire[east=side,north=none,power=1,south=none,west=side]"
+          }
+        }
+      },
       "doorbell": {
         "end": 149,
         "trace": {
@@ -35751,15 +36033,16 @@
             "1,-1,2": "air",
             "1,0,-1": "air",
             "1,0,0": "air",
+            "1,0,1": "air",
             "2,-1,-1": "air",
             "2,-1,-2": "air",
             "2,-1,-3": "air",
             "2,-1,0": "air",
             "2,-1,1": "air",
             "2,-1,2": "air",
-            "2,-1,3": "air",
             "2,0,-1": "air",
             "2,0,-2": "air",
+            "2,0,-3": "air",
             "2,0,0": "air",
             "2,0,2": "air",
             "3,-1,-1": "air",
@@ -35792,11 +36075,9 @@
             "5,0,3": "air",
             "6,-1,-1": "air",
             "6,-1,-2": "air",
-            "6,-1,-3": "air",
             "6,-1,0": "air",
             "6,-1,1": "air",
             "6,-1,2": "air",
-            "6,-1,3": "air",
             "6,0,-1": "air",
             "6,0,-2": "air",
             "6,0,1": "air",
@@ -35804,8 +36085,8 @@
             "7,-1,-2": "air",
             "7,-1,0": "air",
             "7,-1,1": "air",
-            "7,-1,2": "air",
-            "7,0,-1": "air"
+            "7,0,-1": "air",
+            "7,0,2": "air"
           }
         }
       },
@@ -35827,10 +36108,7 @@
             "-1,-1,0": "air",
             "-1,-1,1": "air",
             "-1,-1,2": "air",
-            "-2,-1,-1": "air",
             "-2,-1,0": "air",
-            "-2,-1,1": "air",
-            "-2,-1,2": "air",
             "0,-1,-1": "air",
             "0,-1,-2": "air",
             "0,-1,0": "air",
@@ -35854,8 +36132,10 @@
             "3,-1,1": "air",
             "3,-1,2": "air",
             "4,-1,-1": "air",
+            "4,-1,-2": "air",
             "4,-1,0": "air",
-            "4,-1,1": "air"
+            "4,-1,1": "air",
+            "4,-1,2": "air"
           }
         }
       },

@@ -38,6 +38,20 @@ const DZ = [0, 0, -1, 1, 0, 0];
 const itemWords = (id: string): string => id.replace('minecraft:', '').replace(/_/g, ' ');
 const capital = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
+/**
+ * The fire a dispenser lights in front, as the game places it on a floor (B1214's
+ * `dispense_fire_and_tnt`): age 0 and no burning side. Fire beside burnable blocks with nothing
+ * under it burns on their sides in the game; the preview does not draw those.
+ */
+const FIRE_PLACED: Readonly<Record<string, string>> = Object.freeze({
+  age: '0',
+  east: 'false',
+  north: 'false',
+  south: 'false',
+  up: 'false',
+  west: 'false',
+});
+
 /** The dropper's own behaviour where the facts name none: into a container, else drop. */
 const DROPPER_FALLBACK: DispenseBehaviourRead = {
   own: false,
@@ -154,7 +168,8 @@ function play(
       return;
     }
     case 'fire':
-      ctx.set(front, { name: 'minecraft:fire', properties: {} });
+      // The game's fire as placed on a floor: age 0, burning on no side (B1214's parity case).
+      ctx.set(front, { name: 'minecraft:fire', properties: FIRE_PLACED });
       ctx.line(`${capital(name)} sets fire in front.`);
       ctx.say('dispense.fire', 'fire burning and spreading, and the flint wearing down');
       return;

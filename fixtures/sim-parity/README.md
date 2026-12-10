@@ -1,6 +1,6 @@
 # sim-parity: shared scenarios for Try it
 
-[ADR 0085](../../docs/adr/0085-try-it-in-app-test-area.md) D10: small scripted scenarios over a fixture project, played in the real server by the runtime's GameTests and in Vitest by `@msm/sim`, so the two cannot drift apart unseen. The expectations are what the runtime does on Minecraft 26.3; they are the same on 26.4 (a difference would be split by target in the file and noted here).
+[ADR 0085](../../docs/adr/0085-try-it-in-app-test-area.md) D10: small scripted scenarios over a fixture project, played in the real server by the runtime's GameTests and in Vitest by `@msm/sim`, so the two cannot drift apart unseen. The expectations are what the runtime does on Minecraft 26.3; they are the same on 26.4 (a difference would be split by target in the file and noted here). Measured again on the 26.4 release by B1214 (2026-12-10): `./gradlew runGameTest -Pmc=26.4 -PupdateSimParity` left `scenarios.json` unchanged (163 scenarios, the one `known` as before), and `./gradlew build -Pmc=26.4` passed all 971 required GameTests; `mod/mc-26.4/fabric.mod.json` carries the release's range `~26.4`.
 
 ## What is here
 

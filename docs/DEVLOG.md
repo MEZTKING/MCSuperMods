@@ -20545,3 +20545,22 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - B1216: guide `targets.md` ("When 26.4 is released") and the AI prompt's words for `export.no-paper-target`; search golden queries for the version words.
+## 2026-12-10 — executor — B1214 Try it and redstone facts on the release
+
+**What**
+- Block state sweep on the 26.4 release (`blockStateSweepParity -PupdateBlockStates`, then `tools/measure-block-states`): one sound type more, `fire`, used by fire and soul fire in place of wool; nothing else moved. `preview-facts.test.ts` green again.
+- Push sweep green on both versions (1,361 blocks on 26.4, 1,336 on 26.3); `redstone-sweep.ts` kept.
+- `fixtures/redstone-parity` recorded twice on 26.4 (176 cases, no case differing between runs) and checked on both versions: every earlier case kept the snapshot's trace but the random craters of `tnt` and `things_tnt`, so the B900, B1076, B1184 and frame facts keep their values; each 26.4 module's header names the release.
+- B1212's dispense types on the game: `builds/dispense.json` (four cases, group B1214) with project items in `fixtures/redstone-parity/targets/mc-26.4/`, packed into the fixture jar for that version only; `RedstoneParityTest.playsDispenseBehaviours`; the harness and `redstone-parity.test.ts` play them where the target has dispense behaviours. The dropper's behaviour read from the data is confirmed.
+- The preview after the game (`@msm/sim` `redstone/dispense.ts`, `parts/dropper.ts`): a project block's item reads its dispense setting from the block's `item`; `empty_bucket` passes over an item that is no bucket; shooting a project item is said (the game keeps a plain one); a lit fire has the game's placed state. Preview 335 of 348 runs (snapshot-7: 331 of 344); every first-level type played.
+- `structures-parity` lowered again (templates at data version 5136) and green on both; `sim-parity` unchanged on 26.4 (`-PupdateSimParity`), its mod file on `~26.4`; `./gradlew build -Pmc=26.4` 971 GameTests and 1,564 JUnit (GeoParityTest green), so the runtime's `ComponentPassthrough` change builds and runs.
+- `docs/reference/spikes/b1214/README.md`; the four fixtures' READMEs.
+
+**Decisions**
+- Per-version fixture content goes in `fixtures/redstone-parity/targets/<target id>/`, packed when present, so no version is named in the build.
+- The fire case kills its lit TNT before it ends: one record had differed at a build tick while that TNT was alive beside the next case.
+- The 26.3 eject leaves `dispense_behavior` out of its late components by name (`LEFT_OUT`).
+- The trace-playing tests of `packages/sim/test/redstone/` get 30 s timeouts: they ran past 5 s beside other test files on a loaded machine.
+
+**Next**
+- Try it's sound captions added while the clock is paused do not show until something else redraws (`tryit/effects.ts` caption from an asynchronous `sounds.json` read, `session-source.ts` redraws only on ticks): the cause of `tryit-path`'s rule test failing since the samples moved to 26.4; outside this brief's files.

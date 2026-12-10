@@ -68,7 +68,10 @@ describe('the B900 spike traces through the redstone engine', () => {
     targets = await builtInTargets();
   });
 
-  it('plays every kept trace tick for tick on both targets, but the named ones', () => {
+  // Some seconds alone, more beside the other test files on a busy machine (5 s timed out).
+  it('plays every kept trace tick for tick on both targets, but the named ones', {
+    timeout: 30_000,
+  }, () => {
     const cases = loadSpikeCases();
     expect(cases.length).toBe(86);
     const compareOnly = compareOnlyByCase();

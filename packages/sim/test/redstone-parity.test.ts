@@ -15,9 +15,10 @@
  * true). The counts are printed for the batch's report.
  */
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import type { PreviewFacts, RedstoneFacts, Target } from '@msm/plugin-api';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { type DispenseHost, readDispenseBook } from '../src/redstone/dispense.js';
 import { builtInTargets, REPO_ROOT } from './lower-fixture.js';
 import { type PlayResult, playCase, type SpikeCase, type SpikeStep } from './redstone/harness.js';
 import { NOT_MATCHED, NOT_MATCHED_ON } from './redstone/not-matched/index.js';
@@ -50,9 +51,55 @@ function readJson<T>(path: string): T {
 /** The game's floor round a case: grass under its box and one block round it (`prepare()`). */
 const CLEARED = { floor: 'cleared' } as const;
 
-/** How a case is played on a target: the cleared floor, and the target's preview facts (frames). */
-function placementOf(preview: PreviewFacts | undefined) {
-  return preview === undefined ? CLEARED : { ...CLEARED, previewFacts: preview };
+/**
+ * How a case is played on a target: the cleared floor, the target's preview facts (frames) and,
+ * on a target with dispense behaviours, the fixture's project items and behaviours (B1214).
+ */
+function placementOf(preview: PreviewFacts | undefined, dispense: DispenseHost | undefined) {
+  return {
+    ...CLEARED,
+    ...(preview === undefined ? {} : { previewFacts: preview }),
+    ...(dispense === undefined ? {} : { dispense }),
+  };
+}
+
+/** Every file below `dir`, by its path from `dir` (`/` between parts). */
+function filesBelow(dir: string, prefix = ''): Map<string, string> {
+  const out = new Map<string, string>();
+  if (!existsSync(dir)) return out;
+  for (const name of readdirSync(dir).sort()) {
+    const path = `${dir}/${name}`;
+    if (statSync(path).isDirectory()) {
+      for (const [key, value] of filesBelow(path, `${prefix}${name}/`)) out.set(key, value);
+    } else out.set(`${prefix}${name}`, readFileSync(path, 'utf8'));
+  }
+  return out;
+}
+
+/**
+ * The dispense behaviours of the fixture's project on a target (ADR 0149 D4, B1214): the files of
+ * `targets/<target id>/` (the fixture jar's content for that version) read as Try it reads a
+ * project's lowered files, over the target's facts; a project item whose block file exists places
+ * that block, any other project item none, and a vanilla item is not asked (none of the cases
+ * places one). `undefined` on a target without dispense behaviours.
+ */
+function dispenseOf(target: Target): DispenseHost | undefined {
+  const files = filesBelow(`${FIXTURE}targets/${target.id}`);
+  const book = readDispenseBook(
+    files,
+    target.items?.dispenseBehaviours,
+    target.folders.dataSince?.dispense_behavior,
+  );
+  if (book === undefined) return undefined;
+  return {
+    book,
+    blockOf: (item) => {
+      const colon = item.indexOf(':');
+      if (item.startsWith('minecraft:') || colon < 0) return undefined;
+      const block = `msm/${item.slice(0, colon)}/block/${item.slice(colon + 1)}.json`;
+      return files.has(block) ? { name: item, properties: {} } : null;
+    },
+  };
 }
 
 /** A fixture case with the game's recorded trace for one target, in the harness's shape. */
@@ -81,9 +128,10 @@ function play(
   recorded: Recorded,
   facts: RedstoneFacts,
   preview: PreviewFacts | undefined,
+  dispense: DispenseHost | undefined,
 ): PlayResult {
   const spike = asSpikeCase(one, key, recorded);
-  const placement = placementOf(preview);
+  const placement = placementOf(preview, dispense);
   if (one.compareOnly === undefined) return playCase(spike, key, facts, placement);
   const only = new Set(one.compareOnly.map((pos) => pos.join(',')));
   const own = JSON.parse(playCase(spike, key, facts, placement).trace) as Record<
@@ -120,10 +168,13 @@ describe('the redstone parity fixture through the signal engine (B909)', () => {
   it('plays every recorded case tick for tick on both targets, but the named ones', {
     timeout: 60_000,
   }, () => {
-    const cases = [
+    const everywhere = [
       ...readJson<{ cases: FixtureCase[] }>('builds/cases.json').cases,
       ...readJson<{ cases: FixtureCase[] }>('builds/contraptions.json').cases,
     ];
+    // B1214: played only on a target whose game has dispense behaviours.
+    const dispenseCases = readJson<{ cases: FixtureCase[] }>('builds/dispense.json').cases;
+    const cases = [...everywhere, ...dispenseCases];
     const expectations = readJson<{ targets: Record<string, Record<string, Recorded>> }>(
       'expectations.json',
     );
@@ -139,14 +190,15 @@ describe('the redstone parity fixture through the signal engine (B909)', () => {
         report.push(`expectations.json has no ${target.id}`);
         continue;
       }
-      for (const one of cases) {
+      const dispense = dispenseOf(target);
+      for (const one of dispense === undefined ? everywhere : cases) {
         const recorded = section[one.name];
         if (recorded === undefined) {
           report.push(`${key} ${one.name}: not recorded on the game`);
           continue;
         }
         played += 1;
-        const result = play(one, key, recorded, facts, previews.get(target.id));
+        const result = play(one, key, recorded, facts, previews.get(target.id), dispense);
         const expectedOff = NOT_MATCHED[one.name] ?? NOT_MATCHED_ON[key]?.[one.name];
         const same = result.mismatches.length === 0;
         if (same) matched += 1;
@@ -165,7 +217,7 @@ describe('the redstone parity fixture through the signal engine (B909)', () => {
       }
     }
     console.log(
-      `redstone parity: ${matched} of ${played} recorded runs match tick for tick (${cases.length} cases on ${targets.length} targets; ${namedOff} named with their cause)`,
+      `redstone parity: ${matched} of ${played} recorded runs match tick for tick (${everywhere.length} cases on ${targets.length} targets and ${dispenseCases.length} where the game has dispense behaviours; ${namedOff} named with their cause)`,
     );
     const names = new Set(cases.map((one) => one.name));
     for (const name of [

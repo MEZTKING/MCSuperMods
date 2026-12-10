@@ -12,6 +12,12 @@
  * pull), three blocks a character of {@link DIGITS}, trailing zeros left out. `project` and
  * `attached` are described where they are decoded.
  *
+ * Measured again on the 26.4 release (2026-12-08, Mojang's version manifest) by plan brief B1214 on
+ * 2026-12-10 (ADR 0149 D2; `docs/reference/spikes/b1214/README.md`): `pistonSweepParity` on the
+ * release pushed, pulled and slime-pulled 1,361 blocks (1,307 of the registry, 54 project blocks;
+ * 4,083 tries) and found every outcome as encoded here, so the encoding is kept as the B1076 spike
+ * wrote it.
+ *
  * @packageDocumentation
  */
 

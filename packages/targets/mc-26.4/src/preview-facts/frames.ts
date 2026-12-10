@@ -8,6 +8,10 @@
  * these cost the start-up bundle nothing. `index.ts` adds them as `PreviewFacts.frames`. `packages/targets/all/test/redstone-vibrations.test.ts`
  * compares them with the probe's files.
  *
+ * Measured again on the 26.4 release (2026-12-08, Mojang's version manifest) by plan brief B1214 on
+ * 2026-12-10 (ADR 0149 D2; `docs/reference/spikes/b1214/README.md`): the B1186 frame cases recorded
+ * on the release the snapshot's traces; every value is kept.
+ *
  * @packageDocumentation
  */
 

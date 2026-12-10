@@ -1,0 +1,8 @@
+{
+  "components": {
+    "msm:components": {
+      "minecraft:dispense_behavior": "b1214:pack"
+    }
+  },
+  "format": 1
+}

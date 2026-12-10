@@ -15,6 +15,13 @@
  * is not split into one of its own beside this chunk. Since plugin API 1.48.0 the facts also
  * carry `solidFlips`, item frames' flip list (`solid-flips.ts`), and `frames`, item frames by
  * hand (`frames.ts`).
+ *
+ * Measured again on the 26.4 release (2026-12-08, Mojang's version manifest) by plan brief B1214 on
+ * 2026-12-10 (ADR 0149 D2; `docs/reference/spikes/b1214/README.md`): `blockStateSweepParity` read
+ * every block state and item on the release's server (`measured.jsonl`, rewritten with
+ * `-PupdateBlockStates`, then packed by the tool): against snapshot-7 one sound type was added,
+ * `fire` (breaking `block.fire.extinguish`, the rest wool's), and `fire` and `soul_fire` use it in
+ * place of `wool`; nothing else moved.
  */
 import type { PreviewFacts, SoundSetFacts } from '@msm/plugin-api';
 import { MEASURED } from './base.generated';

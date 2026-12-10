@@ -182,6 +182,24 @@ function readJson(files: SimFiles, path: string): Json | undefined {
   }
 }
 
+/**
+ * A project block's item settings (`item` of `msm/<ns>/block/<name>.json`) for the item `id`: the
+ * block of the same id whose item keeps it, or a block whose item names `id` (B1214: a block's item
+ * sets **When a dispenser uses it** there, as the runtime reads it).
+ */
+function blockItemOf(files: SimFiles, id: string): Json | undefined {
+  const colon = id.indexOf(':');
+  const own = readJson(files, `msm/${id.slice(0, colon)}/block/${id.slice(colon + 1)}.json`);
+  if (isRecord(own) && isRecord(own.item) && (own.item.id ?? id) === id) return own.item;
+  for (const path of files.keys()) {
+    const match = /^msm\/([a-z0-9_.-]+)\/block\/(.+)\.json$/.exec(path);
+    if (match === null || `${match[1]}:${match[2]}` === id) continue;
+    const block = readJson(files, path);
+    if (isRecord(block) && isRecord(block.item) && block.item.id === id) return block.item;
+  }
+  return undefined;
+}
+
 /** Whether a vanilla item id matches a facts pattern list (`VanillaDispenseBehaviourFacts.items`). */
 export function itemMatches(patterns: readonly string[], item: string): boolean {
   let matched = false;
@@ -239,10 +257,9 @@ export function readDispenseBook(
     behaviourOf(item) {
       const colon = item.indexOf(':');
       if (colon > 0 && !item.startsWith('minecraft:')) {
-        const definition = readJson(
-          files,
-          `msm/${item.slice(0, colon)}/item/${item.slice(colon + 1)}.json`,
-        );
+        const definition =
+          readJson(files, `msm/${item.slice(0, colon)}/item/${item.slice(colon + 1)}.json`) ??
+          blockItemOf(files, item);
         const passthrough = isRecord(definition)
           ? (definition.components as Json | undefined)
           : undefined;
@@ -305,7 +322,10 @@ function entryAct(
     case 'drop_item':
       return 'drop';
     case 'shoot_projectile':
-      return ARROWS.has(item) ? 'shoot_arrow' : 'shoot_other';
+      if (ARROWS.has(item)) return 'shoot_arrow';
+      // Only a projectile item is shot: the game keeps a plain project item in the block (B1214's
+      // parity case), and the preview cannot tell a project throwable from one, so it is said.
+      return item.startsWith('minecraft:') ? 'shoot_other' : 'said';
     case 'place_block':
       if (block === null) return null;
       return isAir(front) || front.block === WATER || front.block === LAVA ? 'place' : null;
@@ -320,7 +340,11 @@ function entryAct(
         ? 'fill_bucket'
         : null;
     case 'empty_bucket':
-      if (item !== DISPENSE_BUCKETS.water && item !== DISPENSE_BUCKETS.lava) return 'said';
+      // Only a bucket pours: the game passes over an item that is none (B1214's parity case);
+      // a bucket the preview does not pour (powder snow, a fish, a project fluid's) is said.
+      if (item !== DISPENSE_BUCKETS.water && item !== DISPENSE_BUCKETS.lava) {
+        return item.endsWith('_bucket') ? 'said' : null;
+      }
       return isAir(front) || ((front.block === WATER || front.block === LAVA) && !isSource(front))
         ? 'empty_bucket'
         : null;

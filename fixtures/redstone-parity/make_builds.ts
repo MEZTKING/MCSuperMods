@@ -702,6 +702,127 @@ const STONE = `${M}stone`;
 }
 cases.push(...B1186.map(ordered));
 
+// --- B1214: dispense behaviours (ADR 0149 D4) ---------------------------------------------------
+
+/**
+ * What a dispenser does with an item whose behaviour is each first-level type the preview plays
+ * (ADR 0149 D4, plan brief B1214), and the dropper's own behaviour, on a game that has dispense
+ * behaviours (`builds/dispense.json`, played only on such a target). The project items are the
+ * fixture's `targets/<target id>/` files (namespace `b1214`): one item a type, its behaviour
+ * written in place, `b1214:packer` naming the project's behaviour file `b1214:pack`, and the
+ * block `b1214:placed` whose item places it; a few vanilla items beside them (a bucket, a water
+ * bucket, a glass bottle) play vanilla's own behaviours from the target's facts.
+ *
+ * Each lane: a dispenser (or dropper) facing east at x 0, a floor lever north of it used at tick
+ * 0, a comparator west of it reading its slots into dust (so what leaves or changes in it shows),
+ * and what stands in front at x 1: air, a water source held by stone on three sides, a chest read
+ * by a comparator east of it, TNT or an unlit campfire. Lanes stand 4 blocks apart in z.
+ */
+const DISPENSE: Case[] = [];
+{
+  interface Lane {
+    readonly block?: 'dispenser' | 'dropper';
+    readonly item: string;
+    readonly front?: 'air' | 'water' | 'chest' | 'tnt' | 'campfire';
+  }
+  const lanes = (
+    name: string,
+    about: string,
+    list: readonly Lane[],
+    extra: Partial<Case> = {},
+    after: readonly Step[] = [],
+  ) => {
+    const build: [Pos, string][] = [];
+    const setup: string[] = [];
+    const steps: Step[] = [];
+    list.forEach((lane, k) => {
+      const z = 4 * k;
+      build.push(
+        b(0, 0, z, `${lane.block ?? 'dispenser'}[facing=east]`),
+        b(-1, 0, z, 'comparator[facing=east]'),
+        b(-2, 0, z, 'redstone_wire'),
+      );
+      switch (lane.front ?? 'air') {
+        case 'water':
+          build.push(
+            b(1, 0, z - 1, 'stone'),
+            b(1, 0, z + 1, 'stone'),
+            b(2, 0, z, 'stone'),
+            b(1, 0, z, 'water'),
+          );
+          break;
+        case 'chest':
+          build.push(
+            b(1, 0, z, 'chest[facing=west]'),
+            b(2, 0, z, 'comparator[facing=west]'),
+            b(3, 0, z, 'redstone_wire'),
+          );
+          break;
+        case 'tnt':
+          build.push(b(1, 0, z, 'tnt'));
+          break;
+        case 'campfire':
+          build.push(b(1, 0, z, 'campfire[facing=north,lit=false]'));
+          break;
+        case 'air':
+          break;
+      }
+      build.push(b(0, 0, z - 1, 'lever[face=floor,facing=north]'));
+      setup.push(`item replace block $(0,0,${z}) container.0 with ${lane.item} 1`);
+      steps.push({ at: 0, do: 'use', pos: [0, 0, z - 1] });
+    });
+    steps.push(...after);
+    DISPENSE.push(
+      ordered({ name, group: 'B1214', about, build, setup, steps, ...box(build), ...extra }),
+    );
+  };
+  lanes(
+    'dispense_project_items',
+    'Project items whose behaviour drops the item (z 0), shoots it with no spread (z 4), places its block (b1214:placed, z 8), tries to place a block for an item that is none and then drops it (z 12), and puts it into the container in front (b1214:packer naming b1214:pack, a chest at z 16, air at z 20); one of each, so the comparator shows it leaving. A floor lever north of each dispenser at 0; a comparator west of it into dust.',
+    [
+      { item: 'b1214:dropping' },
+      { item: 'b1214:shooting' },
+      { item: 'b1214:placed' },
+      { item: 'b1214:not_a_block' },
+      { item: 'b1214:packer', front: 'chest' },
+      { item: 'b1214:packer' },
+    ],
+  );
+  lanes(
+    'dispense_fire_and_tnt',
+    'Project items that ignite (air in front at z 0, TNT at z 4, an unlit campfire at z 8) and spawn lit TNT (z 12). Ended at tick 30, before the fire on grass first ticks (its delay and age are random); the lit TNT is killed at 29, before it explodes beside the next case.',
+    [
+      { item: 'b1214:lighter' },
+      { item: 'b1214:lighter', front: 'tnt' },
+      { item: 'b1214:lighter', front: 'campfire' },
+      { item: 'b1214:tnt_maker' },
+    ],
+    { cap: 30 },
+    [{ at: 29, do: 'cmd', cmd: 'kill @e[type=minecraft:tnt]' }],
+  );
+  lanes(
+    'dispense_buckets_and_bottles',
+    'A project item that fills a bucket (z 0) and a bucket (z 4) before a water source; a project item that empties a bucket, else drops (z 8), and a water bucket (z 12) before air; a project item that fills a bottle (z 16) and a glass bottle (z 20) before a water source. The water is held by stone on three sides.',
+    [
+      { item: 'b1214:scoop', front: 'water' },
+      { item: 'minecraft:bucket', front: 'water' },
+      { item: 'b1214:pour' },
+      { item: 'minecraft:water_bucket' },
+      { item: 'b1214:bottler', front: 'water' },
+      { item: 'minecraft:glass_bottle', front: 'water' },
+    ],
+  );
+  lanes(
+    'dispense_dropper',
+    'Droppers (their own behaviour, read from the data: into the container in front, else drop): a project item into a chest (z 0) and before air (z 4), a stone into a chest (z 8).',
+    [
+      { block: 'dropper', item: 'b1214:dropping', front: 'chest' },
+      { block: 'dropper', item: 'b1214:dropping' },
+      { block: 'dropper', item: 'minecraft:stone', front: 'chest' },
+    ],
+  );
+}
+
 // --- the showroom's contraptions --------------------------------------------------------------
 
 const target = builtInTargets.find(
@@ -815,9 +936,13 @@ writeFileSync(
   `${JSON.stringify({ about: header("The B900 spike's cases (R18 among them), three for RL9, the B1076 spike's kept cases (group: its subject) and B1186's frames by hand and vibrations (group B1186)."), format: 1, cases }, null, 1)}\n`,
 );
 writeFileSync(
+  join(here, 'builds/dispense.json'),
+  `${JSON.stringify({ about: header("B1214's dispense behaviours (group B1214), played only on a target whose game has them, with the project items of targets/<target id>/."), format: 1, cases: DISPENSE }, null, 1)}\n`,
+);
+writeFileSync(
   join(here, 'builds/contraptions.json'),
   `${JSON.stringify({ about: header(`The Redstone showroom's ${contraptions.length} contraptions, from their templates.`), format: 1, cases: contraptions }, null, 1)}\n`,
 );
 console.log(
-  `${cases.length} cases (${b1076.length} of B1076, ${B1186.length} of B1186), ${contraptions.length} contraptions`,
+  `${cases.length} cases (${b1076.length} of B1076, ${B1186.length} of B1186), ${DISPENSE.length} of B1214, ${contraptions.length} contraptions`,
 );

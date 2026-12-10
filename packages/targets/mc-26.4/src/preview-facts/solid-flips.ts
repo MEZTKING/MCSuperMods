@@ -7,6 +7,10 @@
  * sets the list uses, so this lazy chunk does not share a module with the start-up bundle),
  * decoded by `index.ts` with the rest of the preview facts, so it costs first paint nothing. `packages/targets/all/test/redstone-vibrations.test.ts`
  * decodes it and compares it with `r41.json` `solidFlips`.
+ *
+ * Measured again on the 26.4 release (2026-12-08, Mojang's version manifest) by plan brief B1214 on
+ * 2026-12-10 (ADR 0149 D2; `docs/reference/spikes/b1214/README.md`): the B1186 frame cases recorded
+ * on the release the snapshot's traces; the list is kept.
  */
 export const SOLID_FLIPS =
   'amethyst_cluster azalea bamboo_sapling big_dripleaf chorus_flower cobweb conduit dead_brain_coral dead_brain_coral_fan dead_brain_coral_wall_fan dead_bubble_coral dead_bubble_coral_fan dead_bubble_coral_wall_fan dead_fire_coral dead_fire_coral_fan dead_fire_coral_wall_fan dead_horn_coral dead_horn_coral_fan dead_horn_coral_wall_fan dead_tube_coral dead_tube_coral_fan dead_tube_coral_wall_fan dried_ghast end_rod flowering_azalea icicle ladder lantern moving_piston pointed_dripstone polished_blackstone_pressure_plate scaffolding sculk_vein soul_lantern stone_pressure_plate sulfur_spike turtle_egg {C}_banner {C}_wall_banner {K}copper_lantern {W}_hanging_sign {W}_pressure_plate {W}_sign {W}_wall_hanging_sign {W}_wall_sign {heavy,light}_weighted_pressure_plate {large,medium,small}_amethyst_bud';
