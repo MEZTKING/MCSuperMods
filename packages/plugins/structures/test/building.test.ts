@@ -375,6 +375,20 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       const files = await buildingKind.lower(element, target);
       const bySource = new Map(files.map((file) => [functionId(file, target), text(file)]));
       const chunk = (value: number): number => Math.floor(value / 16);
+      // Columns as cells of two flat grids, not sets of numbers: a part's areas hold hundreds of
+      // thousands of columns, and sets of them, with an expect a chunk below, made this test time
+      // out on a loaded runner (CI, 2026-12-10). The building is 512 blocks across, so a turned
+      // column lies within 544 of the spot.
+      const OFFSET = 544;
+      const GRID = OFFSET * 2;
+      const wanted = new Uint8Array(GRID * GRID);
+      const held = new Uint8Array(GRID * GRID);
+      const key = (x: number, z: number): number => {
+        if (Math.abs(x) >= OFFSET || Math.abs(z) >= OFFSET) {
+          throw new Error(`column ${x}, ${z} lies off the grid`);
+        }
+        return (x + OFFSET) * GRID + (z + OFFSET);
+      };
       for (const turn of lazy.BUILDING_TURNS) {
         const map = turn.rotation === undefined ? undefined : facts.rotations[turn.rotation];
         parts.forEach((part, index) => {
@@ -385,8 +399,13 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           // The columns under the part's pieces, each a piece's size, cut at the building's, and
           // the box `place template` checks: from the piece's position by its size unturned, one
           // block past its end (measured, B1130b).
-          const key = (x: number, z: number): number => (x + 4096) * 8192 + (z + 4096);
-          const wanted = new Set<number>();
+          wanted.fill(0);
+          held.fill(0);
+          let wantedSize = 0;
+          const want = (k: number): void => {
+            if (wanted[k] === 0) wantedSize += 1;
+            wanted[k] = 1;
+          };
           for (const at of part) {
             const piece = shape.pieces[at] as { offset: number[] };
             const fromX = (piece.offset[0] as number) - shape.origin[0];
@@ -396,17 +415,17 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
             for (let x = fromX; x < fromX + sizeX; x += 1) {
               for (let z = fromZ; z < fromZ + sizeZ; z += 1) {
                 const [tx, tz] = map === undefined ? [x, z] : apply(map, x, z);
-                wanted.add(key(tx, tz));
+                want(key(tx, tz));
               }
             }
             const [px, pz] = map === undefined ? [fromX, fromZ] : apply(map, fromX, fromZ);
             for (let x = px; x <= px + sizeX; x += 1) {
-              for (let z = pz; z <= pz + sizeZ; z += 1) wanted.add(key(x, z));
+              for (let z = pz; z <= pz + sizeZ; z += 1) want(key(x, z));
             }
           }
           // The columns the areas hold: none twice, none that is not wanted, and none of those
           // left out.
-          const held = new Set<number>();
+          let heldSize = 0;
           let twice = 0;
           let stray = 0;
           let mostChunks = 0;
@@ -423,15 +442,17 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
             }
             for (let x = area.x1; x <= area.x2; x += 1) {
               for (let z = area.z1; z <= area.z2; z += 1) {
-                if (held.has(key(x, z))) twice += 1;
-                if (!wanted.has(key(x, z))) stray += 1;
-                held.add(key(x, z));
+                const k = key(x, z);
+                if (held[k] === 1) twice += 1;
+                else heldSize += 1;
+                if (wanted[k] === 0) stray += 1;
+                held[k] = 1;
               }
             }
           }
           expect(mostChunks).toBeLessThanOrEqual(facts.maxChunksPerForceload);
           expect([twice, stray]).toEqual([0, 0]);
-          expect(held.size).toBe(wanted.size);
+          expect(heldSize).toBe(wantedSize);
           // Before it loads them the step asks, for one column in every chunk of its areas
           // wherever the spot lies, whether it is forceloaded already, and tags the marker if so.
           const asked = queried(source);
@@ -444,13 +465,17 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
               const seen = new Set(
                 asked.map(([x, z]) => key(chunk(x + shiftX), chunk(z + shiftZ))),
               );
+              // Counted, then checked once: an expect per chunk made this test time out on a
+              // loaded runner (CI, 2026-12-10).
+              let unasked = 0;
               for (const area of added) {
                 for (let cx = chunk(area.x1 + shiftX); cx <= chunk(area.x2 + shiftX); cx += 1) {
                   for (let cz = chunk(area.z1 + shiftZ); cz <= chunk(area.z2 + shiftZ); cz += 1) {
-                    expect(seen.has(key(cx, cz))).toBe(true);
+                    if (!seen.has(key(cx, cz))) unasked += 1;
                   }
                 }
               }
+              expect(unasked).toBe(0);
             }
           }
           const lines = source.split('\n');
