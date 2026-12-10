@@ -20401,3 +20401,23 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 - B1214: parity cases for each played type and the dropper; the types Try it only says.
 - B1213: plain words for `datapack.not-in-this-version` and the three blocks-items codes.
 - Gradle: the runtime's `ComponentPassthrough` change compiles and its test runs with the next engine-mod build.
+
+## 2026-12-10 — executor — B1224 The picker and the two ways in
+
+**What**
+- `components/minecraft-files/`: `MinecraftFilesDialog.tsx` (lazy, wide): the groups as a list with counts, a search over names (and ids while More options is open), the Pictures folder chips in B1226's words, small pictures drawn pixel-sharp as they come into view (`EntryList.tsx`, a listbox with type-ahead, Arrow, Page, Home and End keys, 200 rows and Show more), `EntryPreview.tsx` (the live view through `BundleLiveView`, a picture at a whole scale, a language file's first lines, a sound event with Play), `NameStep.tsx` for **Start from this** (a name, the id under More options), **Change this in Minecraft** with "This changes Minecraft itself, in every world that uses your pack or mod." and **Open my change** when the project already changes the file; the set-up line and **Set up Minecraft folder** when the game's files cannot be read. `use-minecraft-files.ts` holds the host, the catalogue and both actions; `open.ts` opens the picker from anywhere (`openMinecraftFiles({ group, way, query })`).
+- Each action is one `applyChangeset` step, then the element is selected and its Studio opens; a picture opens in the painter with Minecraft's sidecar (`pickSidecar`), and its Save is the step.
+- The tile **Change something in Minecraft** (group looks, id `minecraft-texture` kept for the golden queries) replaces **Change a Minecraft texture**; `changeMinecraftTexture` opens the picker on Pictures; palette commands **Change something in Minecraft…** and **Start from something in Minecraft…**.
+- `App.tsx`: the old texture picker dialog gone; the texture host is `minecraftTexturesHostOf` over the reader (B1226's Next); `groups.ts` `PICTURE_FOLDERS` is B1226's `MC_TEXTURE_FOLDERS`.
+- Tests: `test/components/minecraft-files/` (`dialog.test.tsx` 11: not set up, empty search, ids under More options, picked texture, recipe, sound event, Open my change, the name step, keyboard and focus; `undo.test.ts` 5: one undo step per action), `Home.test.tsx`, `settings-over-dialog.test.tsx`, `mc-textures/catalogue.test.ts`. Pictures at device scale 2 in `docs/reference/spikes/b1224/` (MSM stand-ins).
+- Sizes from an empty `app/out` over 53822c51: first paint 5,610,866 to 5,612,324 (+1,458, of which 518 are the reader host's wiring); renderer 22,285,307 to 22,328,157; the dialog's chunk 41,270 bytes.
+
+**Decisions**
+- The tile's sentence is "Pictures, sounds, words, recipes, drops: the game uses yours." (the card limit of 65 characters).
+- A Change on a file the project already changes opens it without a step.
+- No Studio has a "start from" place beyond pictures yet; `openMinecraftFiles({ group, way: 'start' })` is ready for one.
+
+**Next**
+- `minecraft-textures-path` expects the old picker from the tile and, with the reader host, no longer meets the set-up line first: its holder updates it (a proposed spec that passes was handed to the orchestrator) and starts it without a Minecraft folder.
+- The AI prompt's map still names **Change a Minecraft texture** (`ai-prompt-truth`, +3 characters against the budget).
+- A recipe shows "This kind has no live view yet." in the picker.

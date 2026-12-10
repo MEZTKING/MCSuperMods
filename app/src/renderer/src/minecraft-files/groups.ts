@@ -8,6 +8,8 @@
  * @packageDocumentation
  */
 
+import { MC_TEXTURE_FOLDERS } from '../components/mc-textures/listing';
+
 /** The groups, in the order the picker shows them, with their words. */
 export const MINECRAFT_GROUPS = [
   { id: 'pictures', label: 'Pictures' },
@@ -129,26 +131,12 @@ export function groupOfKind(kindId: string): MinecraftGroupId {
 }
 
 /**
- * The words of the picture folders (ADR 0150 D4), in the order **Pictures** shows them. A folder
- * this list does not name shows after them, its name in words.
+ * The words of the picture folders (ADR 0150 D4), in the order **Pictures** shows them: the
+ * texture picker's own list (`MC_TEXTURE_FOLDERS` of `components/mc-textures/listing.ts`), so the
+ * two pickers name a folder alike. A folder this list does not name shows after them, its name
+ * in words.
  */
-export const PICTURE_FOLDERS: readonly { id: string; label: string }[] = Object.freeze([
-  { id: 'block', label: 'Blocks' },
-  { id: 'item', label: 'Items' },
-  { id: 'entity', label: 'Mobs' },
-  { id: 'particle', label: 'Particles' },
-  { id: 'gui', label: 'GUI' },
-  { id: 'painting', label: 'Paintings' },
-  { id: 'environment', label: 'Sky and weather' },
-  { id: 'misc', label: 'Screen effects' },
-  { id: 'effect', label: 'More screen effects' },
-  { id: 'map', label: 'Maps' },
-  { id: 'colormap', label: 'Grass and leaf colours' },
-  { id: 'font', label: 'Letters' },
-  { id: 'mob_effect', label: 'Effect icons' },
-  { id: 'trims', label: 'Armour trims' },
-  { id: 'palettes', label: 'Colour palettes' },
-]);
+export const PICTURE_FOLDERS: readonly { id: string; label: string }[] = MC_TEXTURE_FOLDERS;
 
 /** `colour_map` as `Colour map`. */
 export function words(part: string): string {

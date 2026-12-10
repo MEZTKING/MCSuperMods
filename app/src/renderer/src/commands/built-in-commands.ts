@@ -60,6 +60,9 @@ export const BUILT_IN_COMMAND_IDS = [
   'newWithAi',
   'pictureToTexture',
   'changeMinecraftTexture',
+  // Change anything in Minecraft (ADR 0150 D12; B1224).
+  'changeSomethingInMinecraft',
+  'startFromMinecraft',
   'wishlist',
   'checkForUpdates',
   'aiHelper',
@@ -376,6 +379,17 @@ export const BUILT_IN_COMMANDS: Readonly<
       'draw on minecraft textures',
       'texture pack',
     ],
+  },
+  changeSomethingInMinecraft: {
+    title: 'Change something in Minecraft…',
+    sentence:
+      "Pick one of Minecraft's own files from your game and change it; the game uses yours.",
+    words: ['override vanilla', 'change vanilla'],
+  },
+  startFromMinecraft: {
+    title: 'Start from something in Minecraft…',
+    sentence: "Copy one of Minecraft's own files from your game into your mod and make it yours.",
+    words: ['copy vanilla'],
   },
   wishlist: {
     title: 'Wishlist: what MCSuperMods could not make yet…',

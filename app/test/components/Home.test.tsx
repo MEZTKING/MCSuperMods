@@ -8,6 +8,10 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Tooltip } from 'radix-ui';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  CHANGE_MINECRAFT_COMMAND,
+  CHANGE_MINECRAFT_TILE,
+} from '../../src/renderer/src/components/home/change-minecraft-tile';
 import { Home, type HomeProps } from '../../src/renderer/src/components/home/Home';
 import { MakeChooser } from '../../src/renderer/src/components/home/MakeChooser';
 import { copyData, copyId, thingCards } from '../../src/renderer/src/components/home/things';
@@ -20,6 +24,7 @@ import {
 import { ASK_THE_HELPER, ThingsToFix } from '../../src/renderer/src/components/ThingsToFix';
 import { Toolbar, type ToolbarProps } from '../../src/renderer/src/components/Toolbar';
 import { WelcomeDialog } from '../../src/renderer/src/components/WelcomeDialog';
+import { tileEntries } from '../../src/renderer/src/search/sources/tiles';
 import { usePreferences } from '../../src/renderer/src/store/preferences';
 import { commonSection } from '../../src/renderer/src/studios/plain';
 
@@ -104,7 +109,7 @@ describe('Home tiles', () => {
       'worlds: Change drops and trades',
       'games: Make a game',
       'looks: Change how Minecraft looks',
-      'looks: Change a Minecraft texture',
+      'looks: Change something in Minecraft',
       'looks: Make a painting or pattern',
       'looks: Make a sound or music',
       'looks: Paint a picture',
@@ -117,6 +122,23 @@ describe('Home tiles', () => {
     const groups = MAKE_TILES.map((tile) => order.indexOf(tile.group));
     expect(groups).toEqual([...groups].sort((a, b) => a - b));
     expect(new Set(MAKE_TILES.map((tile) => tile.id)).size).toBe(MAKE_TILES.length);
+  });
+
+  it('offers Change something in Minecraft under Looks and sounds, found as its palette command (ADR 0150 D12)', () => {
+    const shown = shownTiles({ flowAvailable: () => false, rules: false, ai: false });
+    expect(shown.map((entry) => entry.tile)).toContain(CHANGE_MINECRAFT_TILE);
+    expect(CHANGE_MINECRAFT_TILE.group).toBe('looks');
+    expect(CHANGE_MINECRAFT_TILE.sentence).toBe(
+      'Pictures, sounds, words, recipes, drops: the game uses yours.',
+    );
+    expect(MAKE_TILES.some((tile) => tile.label === 'Change a Minecraft texture')).toBe(false);
+    const entry = tileEntries({
+      flowAvailable: () => false,
+      starterAvailable: () => false,
+      rules: false,
+    }).find((each) => each.id === 'tile:minecraft-texture');
+    expect(entry?.title).toBe('Change something in Minecraft');
+    expect(entry?.action).toEqual({ type: 'command', command: CHANGE_MINECRAFT_COMMAND });
   });
 
   it('reaches every Creator flow of the library from some tile', async () => {

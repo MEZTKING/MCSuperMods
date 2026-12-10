@@ -10,7 +10,7 @@
  * @packageDocumentation
  */
 
-import { MINECRAFT_TEXTURE_TILE } from './minecraft-texture-tile';
+import { CHANGE_MINECRAFT_TILE } from './change-minecraft-tile';
 
 // ---------------------------------------------------------------------------------------------
 // Very easy picks (ADR 0101 D4): the new kinds of block and item that "Make a block" and "Make
@@ -255,7 +255,7 @@ export type MakeTileAction =
   | { readonly type: 'paint' }
   /** The AI helper's Build mode. */
   | { readonly type: 'ai' }
-  /** Change a Minecraft texture (ADR 0129 D4): pick, paint and save as an override. */
+  /** Change something in Minecraft (ADR 0150 D12): the picker of Minecraft's own files. */
   | { readonly type: 'minecraft-texture' }
   /** Copy a building (ADR 0145 D1): the dialog of its four sources. */
   | { readonly type: 'copy-building' }
@@ -502,7 +502,7 @@ export const MAKE_TILES: readonly MakeTile[] = [
     group: 'looks',
     action: choices(['mob-skin'], ['resource_pack']),
   },
-  MINECRAFT_TEXTURE_TILE,
+  CHANGE_MINECRAFT_TILE,
   {
     id: 'painting',
     label: 'Make a painting or pattern',

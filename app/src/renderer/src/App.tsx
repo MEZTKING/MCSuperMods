@@ -150,19 +150,16 @@ import {
 import { OfferCardHost } from './components/instances/OfferCard';
 import { openPlayWithFriends, playWithFriendsAvailable } from './components/instances/server-words';
 import { mainLayout } from './components/main-layout';
-import { MC_TEXTURES_PREFIX } from './components/mc-textures/catalogue';
 import {
-  type McTexturePick,
   MinecraftTexturesContext,
   type MinecraftTexturesHost,
+  minecraftTexturesHostOf,
 } from './components/mc-textures/host';
+import { metaChange, pictureChange } from './components/mc-textures/picture-change';
 import {
-  hasOverride,
-  metaChange,
-  overrideOf,
-  pictureChange,
-} from './components/mc-textures/picture-change';
-import { LazyMinecraftTexturePicker } from './components/mc-textures/StartFromMinecraftButton';
+  type MinecraftFilesRequest,
+  onOpenMinecraftFiles,
+} from './components/minecraft-files/open';
 import { NewElementDialog, NewNamespaceDialog } from './components/NewElementDialog';
 import { modFolder, NewModDialog, NewProjectDialog } from './components/NewProjectDialog';
 import { PluginExportDialog } from './components/PluginExportDialog';
@@ -375,6 +372,9 @@ const copyBuilding = () => import('./copybuilding/Host');
 const CopyBuildingHost = lazy(copyBuilding);
 /** Convert a world (ADR 0146 D1; B1146), a lazy chunk; needs no mod. */
 const ConvertWorldDialog = lazy(() => import('./convertworld/ConvertWorldDialog'));
+const MinecraftFilesDialog = lazy(
+  () => import('./components/minecraft-files/MinecraftFilesDialog'),
+);
 
 /** The search's actions (`run-action.ts`), loaded with the panel (ADR 0124 D9; B664). */
 let searchActions: typeof import('./search/run-action') | null = null;
@@ -670,8 +670,8 @@ type DialogState =
       /** The painter's title in place of "Paint <namespace>:<path>". */
       title?: string;
     }
-  /** Change a Minecraft texture (ADR 0129 D4): the picker, then the painter on the pick. */
-  | { type: 'minecraft-texture' }
+  /** Change something in Minecraft (ADR 0150 D1): the picker of Minecraft's files. */
+  | { type: 'minecraft-files'; request: MinecraftFilesRequest }
   | { type: 'new-texture'; namespace: string }
   | {
       type: 'picture';
@@ -2717,7 +2717,7 @@ export function App({
         if (ownNamespace !== undefined) setDialog({ type: 'new-texture', namespace: ownNamespace });
         return;
       case 'minecraft-texture':
-        setDialog({ type: 'minecraft-texture' });
+        setDialog({ type: 'minecraft-files', request: {} });
         return;
       case 'copy-building':
         handlers.copyBuilding();
@@ -3465,6 +3465,9 @@ export function App({
       .catch(() => {});
   };
 
+  /** Opens Change something in Minecraft on `request` (ADR 0150 D12), with a mod open. */
+  const minecraftFiles = (request: MinecraftFilesRequest) =>
+    project === null ? null : () => setDialog({ type: 'minecraft-files', request });
   const commandHandlers: CommandHandlers = {
     newProject: handlers.new,
     newProjectFromStarter: handlers.newProjectFromStarter,
@@ -3515,8 +3518,9 @@ export function App({
     openWorldDesigner: designerAvailable && canAddElement ? () => startDesign() : null,
     newWithAi: aiController === null ? null : buildWithAi,
     pictureToTexture: canAddElement ? handlers.pictureToTexture : null,
-    changeMinecraftTexture:
-      project === null ? null : () => setDialog({ type: 'minecraft-texture' }),
+    changeMinecraftTexture: minecraftFiles({ group: 'pictures' }),
+    changeSomethingInMinecraft: minecraftFiles({}),
+    startFromMinecraft: minecraftFiles({ way: 'start' }),
     wishlist: project === null ? null : handlers.wishlist,
     aiHelper: aiController === null ? null : buildWithAi,
     aiExplainProblem:
@@ -4242,6 +4246,11 @@ export function App({
   useEffect(() => bridge.onMenu((command) => dispatch(command, 'menu')));
   // The Play menu's Convert a world… (B1146).
   useEffect(() => onOpenConvertWorld(() => handlers.convertWorld()));
+  useEffect(() =>
+    onOpenMinecraftFiles((request) => {
+      if (session.snapshot.project !== null) setDialog({ type: 'minecraft-files', request });
+    }),
+  );
 
   useEffect(() => bridge.onMenuOpenRecent((root) => openRecent(root)), [bridge, openRecent]);
   // Picture files dropped anywhere on the window open Picture to texture with them (ADR 0054).
@@ -4440,37 +4449,21 @@ export function App({
         : null,
     [cacheReady, mcVersion, bridge],
   );
-  /** The user's own Minecraft textures for the picker (ADR 0129 D4), from the asset cache. */
+  /**
+   * The user's own Minecraft textures for the picker (ADR 0129 D4, ADR 0150 D2): read from the
+   * user's own game by the reader, else from the asset cache.
+   */
+  const minecraftStatus = minecraft.status;
   const minecraftTexturesHost = useMemo<MinecraftTexturesHost | null>(
     () =>
-      mcVersion === null
-        ? null
-        : {
-            ready: cacheReady,
-            list: () => bridge.minecraft.listAssets(mcVersion, MC_TEXTURES_PREFIX),
-            read: (path) => bridge.minecraft.readAsset(mcVersion, path),
-            openSetUp,
-          },
-    [cacheReady, mcVersion, bridge, openSetUp],
+      minecraftTexturesHostOf({
+        minecraft: bridge.minecraft,
+        mcVersion,
+        status: minecraftStatus,
+        openSetUp,
+      }),
+    [minecraftStatus, mcVersion, bridge, openSetUp],
   );
-  /**
-   * Change a Minecraft texture (ADR 0129 D4): the painter on the user's own override when the
-   * project has one, else on the picked picture, saved at the same path in `minecraft`.
-   */
-  const paintMinecraftTexture = async (pick: McTexturePick): Promise<void> => {
-    const { namespace, path } = overrideOf(pick.texture);
-    const existing = hasOverride(project, pick.texture);
-    const bytes = existing ? await session.readAsset(namespace, path) : pick.bytes;
-    setDialog({
-      type: 'paint',
-      namespace,
-      path,
-      bytes,
-      isNew: !existing,
-      mcmeta: pick.mcmeta,
-      title: `Change how ${pick.texture.name} looks in Minecraft`,
-    });
-  };
   const readProjectAsset = useCallback(
     (namespace: string, path: string) =>
       session.readAsset(namespace, path).catch((): Uint8Array | null => null),
@@ -5792,16 +5785,23 @@ export function App({
                   onClose={() => setDialog(null)}
                 />
               )}
-              {dialog?.type === 'minecraft-texture' && minecraftTexturesHost !== null && (
+              {dialog?.type === 'minecraft-files' && (
                 <Suspense fallback={null}>
-                  <LazyMinecraftTexturePicker
-                    host={minecraftTexturesHost}
-                    title="Change a Minecraft texture"
-                    onPick={paintMinecraftTexture}
+                  <MinecraftFilesDialog
+                    minecraft={bridge.minecraft}
+                    session={session}
+                    target={target}
+                    project={project}
+                    namespace={ownNamespace}
+                    vanilla={vanilla}
+                    projectRoot={snapshot.root}
+                    request={dialog.request}
+                    retry={minecraft.status}
+                    assetsChanged={() => setAssetRevision((revision) => revision + 1)}
+                    paint={(request) => setDialog({ type: 'paint', ...request })}
+                    openSetUp={openSetUp}
                     onClose={() =>
-                      setDialog((current) =>
-                        current?.type === 'minecraft-texture' ? null : current,
-                      )
+                      setDialog((current) => (current?.type === 'minecraft-files' ? null : current))
                     }
                   />
                 </Suspense>

@@ -122,6 +122,13 @@ async function renderApp(options: { ready?: boolean } = {}): Promise<Harness> {
       readAsset: async (_version, path) =>
         path.endsWith('.mcmeta') ? null : PATHS.includes(path) ? picture(4, 4) : null,
       listAssets: async () => [...PATHS],
+      // The reader of Minecraft's own files (ADR 0150 D2): the same made-up paths.
+      listFiles: async (version) =>
+        harness.ready
+          ? { version, jar: PATHS.map((path) => ({ path, size: 10 })), store: [] }
+          : null,
+      readFiles: async (_version, paths) =>
+        paths.map((path) => ({ path, ok: true as const, bytes: picture(4, 4) })),
       readWorldgenFiles: unavailable,
       readDataFiles: unavailable,
       installResourcePack: unavailable,
@@ -316,23 +323,27 @@ describe('Settings over the open dialog (ADR 0131 D5)', () => {
     expect(kind.value).toBe(other);
   });
 
-  it('keeps the Minecraft texture picker and its search text under Settings', async () => {
+  it('keeps the Change something in Minecraft picker and its search text under Settings', async () => {
     const harness = await renderApp({ ready: true });
     await harness.menu('home');
     fireEvent.click(await screen.findByTestId('home-tile-minecraft-texture', {}, LAZY));
-    const picker = await screen.findByTestId('mc-texture-picker', {}, LAZY);
+    const picker = await screen.findByTestId('mc-files-dialog', {}, LAZY);
     const search = (await within(picker).findByTestId(
-      'mc-texture-search',
+      'mc-files-search',
+      {},
+      { timeout: 20_000 },
+    )) as HTMLInputElement;
+    await within(picker).findByTestId(
+      'mc-files-entry-assets-minecraft-textures-block-stone-png',
       {},
       LAZY,
-    )) as HTMLInputElement;
-    await within(picker).findByTestId('mc-texture-block-stone', {}, LAZY);
+    );
     fireEvent.change(search, { target: { value: 'stone' } });
     await harness.menu('settings');
     await screen.findByTestId('settings-dialog', {}, LAZY);
-    expect(screen.getByTestId('mc-texture-picker')).toBe(picker);
+    expect(screen.getByTestId('mc-files-dialog')).toBe(picker);
     await closeSettings();
-    expect(screen.getByTestId('mc-texture-picker')).toBe(picker);
+    expect(screen.getByTestId('mc-files-dialog')).toBe(picker);
     expect(search.value).toBe('stone');
   });
 

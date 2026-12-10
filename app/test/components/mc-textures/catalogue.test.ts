@@ -154,7 +154,7 @@ describe('Minecraft textures (ADR 0129 D4)', () => {
     ]);
   });
 
-  it('offers Change a Minecraft texture on Home, found by search as the palette command', () => {
+  it('keeps the tile’s place for Change something in Minecraft, found as its palette command (ADR 0150 D12)', () => {
     const shown = shownTiles({ flowAvailable: () => false, rules: false, ai: false });
     expect(shown.map((entry) => entry.tile.id)).toContain('minecraft-texture');
     const entries = tileEntries({
@@ -163,7 +163,7 @@ describe('Minecraft textures (ADR 0129 D4)', () => {
       rules: false,
     });
     const tile = entries.find((entry) => entry.id === 'tile:minecraft-texture');
-    expect(tile?.title).toBe('Change a Minecraft texture');
-    expect(tile?.action).toEqual({ type: 'command', command: 'changeMinecraftTexture' });
+    expect(tile?.title).toBe('Change something in Minecraft');
+    expect(tile?.action).toEqual({ type: 'command', command: 'changeSomethingInMinecraft' });
   });
 });
