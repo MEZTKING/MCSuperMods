@@ -33,7 +33,6 @@ import type {
 import {
   clientPlainProblemsLoaded,
   minecraftPlainProblemsLoaded,
-  PLAIN_PROBLEMS,
   plainProblem,
 } from '../../src/renderer/src/session/plain-problems';
 import { MINECRAFT_PLAIN_PROBLEMS } from '../../src/renderer/src/session/plain-problems-minecraft';
