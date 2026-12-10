@@ -1119,12 +1119,18 @@ importers:
       '@msm/core':
         specifier: workspace:*
         version: link:../packages/core
+      '@msm/interop':
+        specifier: workspace:*
+        version: link:../packages/interop
       '@msm/plugin-api':
         specifier: workspace:*
         version: link:../packages/plugin-api
       '@msm/plugin-library':
         specifier: workspace:*
         version: link:../packages/plugins/library
+      '@msm/schemas':
+        specifier: workspace:*
+        version: link:../packages/schemas
       '@msm/targets':
         specifier: workspace:*
         version: link:../packages/targets/all

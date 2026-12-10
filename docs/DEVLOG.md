@@ -20564,3 +20564,18 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - Try it's sound captions added while the clock is paused do not show until something else redraws (`tryit/effects.ts` caption from an asynchronous `sounds.json` read, `session-source.ts` redraws only on ticks): the cause of `tryit-path`'s rule test failing since the samples moved to 26.4; outside this brief's files.
+
+## 2026-12-10 — executor — B1237 the census: what real packs and mods hold
+
+**What**
+- `tools/pack-census/` (new; run by hand, never in CI): samples Modrinth's most downloaded data packs, resource packs, Fabric mods, Fabric content mods, Forge, NeoForge and Quilt mods for each target's Minecraft version and the largest packs under 1 GB; downloads each file into a folder of its own, checks its SHA-512, reads it only through B1238's pack reader and deletes it. `classify.ts` places every file as the bring-in will (B1222's `placeOf` in any namespace, the tool's copy of B1242's option), parses JSON strictly and leniently, validates each placed element with `validateJson`, lowers it in memory for D7's round trip (structure templates through the structures plugin's own `.nbt` importer) and reads a mod's metadata, Mixin configurations and `@Mixin` targets (names only).
+- `docs/reference/spikes/b1237/README.md` answers C1 to C14 with their counts and what B1238, B1240, B1242, B1243, B1246, B1248, B1250, B1251 and B1253 must do differently; `census.json` holds the counts, slugs and licence ids of 361 files on both targets.
+- `tools/package.json` gains `@msm/interop` and `@msm/schemas` (workspace devDependencies, no new outside package) and `tools/tsconfig.json` a reference to `packages/interop`, so the tool can import them.
+- Downloads went to the session's scratch folder `b1237-downloads/`; it was empty at the end and was removed, with the work folder and its sampled problem messages.
+
+**Decisions**
+- The most downloaded Fabric mods add almost no blocks or items, so C10 has a second sample of content categories with library, optimisation and utility mods passed over.
+- Structure templates are validated as they are read, against Minecraft's own ids only, so a structure pack's largest data never waits in memory.
+
+**Next**
+- Findings for the plan: the reader refuses Zip64 (one of the ten largest packs, under every D2 limit); D6's default would keep most failing files only for unknown fields the game ignores (Blockbench's `credit` above all); 16 of 35 data packs listed for 26.4 declare 26.3's format only; structure-heavy packs make validation and structure reading the slow part of a bring-in. Details and words in the README.

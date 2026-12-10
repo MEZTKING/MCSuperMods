@@ -9,8 +9,10 @@
   },
   "devDependencies": {
     "@msm/core": "workspace:*",
+    "@msm/interop": "workspace:*",
     "@msm/plugin-api": "workspace:*",
     "@msm/plugin-library": "workspace:*",
+    "@msm/schemas": "workspace:*",
     "@msm/targets": "workspace:*",
     "@spyglassmc/mcdoc-cli": "catalog:",
     "@types/node": "catalog:",
