@@ -222,6 +222,8 @@ test('Try it: an item frame hung by hand, filled, turned, emptied and falling at
   // The next tick is its first check: it falls.
   await stepTicks(canvas, state, 1);
   await expect(falls).toHaveCount(1);
+  // One line for the fall, not "taken down" as well.
+  await expect(logLines(window, 'An item frame is taken down.')).toHaveCount(0);
   expect(await tickOf(state)).toBe(hungIn + FRAME_FIRST_CHECK);
 });
 

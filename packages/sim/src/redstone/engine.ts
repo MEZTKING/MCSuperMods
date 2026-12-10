@@ -423,11 +423,15 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext, FrameTic
     this.frameChanged(frame);
   }
 
-  takeFrame(pos: BlockPos, facing?: RedstoneFrameFacing): RedstoneItemFrame | undefined {
+  takeFrame(
+    pos: BlockPos,
+    facing?: RedstoneFrameFacing,
+    line = 'An item frame is taken down.',
+  ): RedstoneItemFrame | undefined {
     this.flush();
     const frame = this.itemFrames.take(pos, facing);
     if (frame !== undefined) {
-      this.line('An item frame is taken down.');
+      this.line(line);
       this.frameChanged(frame);
     }
     return frame;

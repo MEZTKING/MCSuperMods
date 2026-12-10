@@ -74,7 +74,12 @@ export interface FrameTickContext extends PartContext {
     source?: RedstoneGameEventSource,
     affected?: BlockState | null,
   ): void;
-  takeFrame(pos: BlockPos, facing?: RedstoneFrameFacing): RedstoneItemFrame | undefined;
+  /** Takes a frame down; `line` is What happened's one line for it (a fall says why, not "taken down"). */
+  takeFrame(
+    pos: BlockPos,
+    facing?: RedstoneFrameFacing,
+    line?: string,
+  ): RedstoneItemFrame | undefined;
   previewFacts(): PreviewFacts | undefined;
   /** Item frames by hand (`PreviewFacts.frames`), once the host has the preview facts. */
   frameHandFacts(): RedstoneItemFrameHandFacts | undefined;
@@ -249,9 +254,12 @@ export class ItemFrames {
       }
     }
     for (const frame of falling) {
-      const taken = ctx.takeFrame(frame.pos, frame.facing);
+      const taken = ctx.takeFrame(
+        frame.pos,
+        frame.facing,
+        'Nothing holds it up any more, so it falls.',
+      );
       if (taken === undefined || facts === undefined) continue;
-      ctx.line('Nothing holds it up any more, so it falls.');
       sendFrameEvents(ctx, facts, 'fall', taken, undefined);
     }
   }
