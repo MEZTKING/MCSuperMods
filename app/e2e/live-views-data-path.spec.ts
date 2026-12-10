@@ -141,8 +141,8 @@ test('the data views: Roll it with a weight edit and a new seed, a predicate, a 
   }
 
   // A weight edit in the form: stone from 1 to 10 makes it the likeliest drop (10 of 19).
-  await window.getByRole('button', { name: 'Expand entries item 1', exact: true }).click();
-  const weight = window.getByRole('spinbutton', { name: 'weight', exact: true });
+  await window.getByRole('button', { name: 'Expand Entries item 1', exact: true }).click();
+  const weight = window.getByRole('spinbutton', { name: 'Weight', exact: true });
   await expect(weight).toHaveValue('1');
   const edited = Date.now();
   await weight.fill('10');

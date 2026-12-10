@@ -172,8 +172,8 @@ test('plugins: the sample plugin loads, its kind has a schema form and exports',
   // The generic form comes from the plugin's mcdoc schema.
   await window.getByTestId(`element-row-${elementId}`).click();
   const form = window.getByTestId('schema-form');
-  const message = form.getByLabel('message', { exact: true });
-  const colour = form.getByLabel('colour', { exact: true });
+  const message = form.getByLabel('Message', { exact: true });
+  const colour = form.getByLabel('Colour', { exact: true });
   await expect(message).toBeVisible();
   await expect(message).toHaveValue(`Hello from hello!`);
   await expect(colour).toHaveValue('gold');
