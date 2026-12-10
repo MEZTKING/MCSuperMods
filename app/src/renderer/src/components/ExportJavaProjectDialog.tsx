@@ -100,7 +100,7 @@ export function ExportJavaProjectDialog({
     <Modal
       title="Export Java project"
       error={null}
-      wide
+      size="medium"
       testId="java-project-dialog"
       submitLabel="Choose folder…"
       onCancel={onClose}

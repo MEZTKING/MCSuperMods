@@ -20065,3 +20065,22 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Next**
 - The Command builder's line (`components/command-builder/CommandBuilder.tsx`) shows the command with ids beside its sentence; `redstone-model.ts`'s sentences could drop the colon after "Minecraft". Both for a brief that owns them (B1203).
 - Connections and Used by name pools and buildings by id inside their More options; names there would be kinder.
+## 2026-12-10 — executor — B1198 Add asks for a name
+
+**What**
+- ADR 0148 D3 (was B710's Add half): Add (`components/NewElementDialog.tsx`, titled "Add to your mod") asks for a name in words, placeholder "Ruby block", with no rule line. The id is made from the name (`idFromName`: lower case, spaces to `_`, other characters dropped) and numbered on a clash (`freePath`: `ruby_block_2`) with an element of the open mod (read from the UI store's snapshot). A template's own default name (`en_us`, `tick`, `sounds`) is never numbered.
+- More options holds the namespace, the new editable id field `new-element-id-field` (editing it stops it following the name) and "Creates …" (`new-element-id`). The new-namespace warning moved there and reads "This adds a new part to your mod."; the submit button always says Create.
+- Where the template's data has a shown name (`display_name`), the typed words become it, as the Creator's flows write it (`withShownName`).
+- `Modal` takes `size` small, medium or wide on ADR 0143 D17's widths (440, 640, 1,200 px through `DialogContent`'s `size`); the old `wide` and `large` flags map to medium and wide, and no flag to small. The Fabric jar, Java project and map export dialogs take medium.
+- Test `app/test/components/add-plain.test.tsx`: the default view plain over every template on both targets, "Ruby block" to `demo:ruby_block` with that shown name, `ruby_block_2` and `ruby_block_3` on clashes with the open mod, an edited id kept, the message for an empty or letterless name, no field lost with More options open, the widths. Two cases of `NewElementDialog.test.tsx` follow the new warning and button words.
+- Measured: first paint 5,595,583 to 5,596,149 bytes (+566); renderer 22,254,501 to 22,255,081 (+580). e2e `golden-path`, `creator-path`, `datapack-path` green. Pictures in the scratchpad's `shots/B1198/` (Add and the Fabric jar export at 1366 and 1920).
+
+**Decisions**
+- A clash is any element of the mod with the same id (not only the same kind): the session refuses a duplicate id of any kind.
+- Fifteen templates' lines, as their plugins write them, still name an id or say "element" (`function_tick`, `function_load`, three tag templates, `block_transformer`, the two number providers, three placed features, two dimensions, the lit portal block, the monster), and so does the generic entry of a kind without a template ("An element of this kind with its default data.", `studios/templates.ts`). The template list is outside this brief; the new test names them (`KNOWN_LEAKS`, `GENERIC_LINE`) and fails when a named line no longer leaks, so the list shrinks as lines are put into words.
+- First paint kept within the 600-byte share: the clash check reads the store without a memo, and an empty or letterless name gets one message.
+- Dialogs that pass no width (Welcome, the world picker and others) now open at D17's small 440 px instead of 380 px, and the `wide` ones at 640 px instead of 560 px.
+
+**Next**
+- The plugins' owners put the fifteen template lines and the generic line into words (and B1202's search golden check, since the templates source reads them).
+- B1204: the new sentences ("Add to your mod", "Ruby block", "This adds a new part to your mod.", "Enter a name, for example \"Ruby block\".") for the guide and changelog.

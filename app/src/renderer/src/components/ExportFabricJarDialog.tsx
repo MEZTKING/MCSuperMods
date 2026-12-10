@@ -165,7 +165,7 @@ export function ExportFabricJarDialog({
     <Modal
       title={FABRIC_JAR_DIALOG_TITLE}
       error={null}
-      wide
+      size="medium"
       testId="fabric-jar-dialog"
       submitLabel="Export…"
       onCancel={onClose}

@@ -358,6 +358,7 @@ export default function ExportMapDialog(props: ExportMapDialogProps) {
     <Modal
       title="Export as a map"
       error={error}
+      size="medium"
       testId="export-map-dialog"
       submitLabel="Choose world…"
       busy={sources === null || source === undefined || source.worlds.length === 0}

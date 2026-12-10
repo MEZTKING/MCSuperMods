@@ -1,5 +1,5 @@
 import type { Json, ResourceLocation } from '@msm/core';
-import type { MaybePromise, TargetFacts } from '@msm/plugin-api';
+import type { JsonObject, MaybePromise, TargetFacts } from '@msm/plugin-api';
 import { Dialog } from 'radix-ui';
 import { type FormEvent, type ReactNode, useId, useState } from 'react';
 import { exactFirst, matchesLocally, useLocalWords } from '../search/local-match';
@@ -23,9 +23,14 @@ export function Modal(props: {
   /** Disables the submit button. */
   busy?: boolean;
   testId?: string;
-  /** Wider content for pickers. */
+  /**
+   * One of ADR 0143 D17's widths: small (questions; the default), medium (forms), wide (the
+   * large one: a picker that lists many things).
+   */
+  size?: 'small' | 'medium' | 'wide';
+  /** The medium width; kept for the dialogs that still pass it. */
   wide?: boolean;
-  /** A large dialog (ADR 0143 D17): a picker that lists many things. */
+  /** The large width; kept for the dialogs that still pass it. */
   large?: boolean;
 }) {
   const submit = (event: FormEvent): void => {
@@ -45,8 +50,12 @@ export function Modal(props: {
         <DialogContent
           aria-describedby={undefined}
           data-testid={props.testId}
-          {...(props.large === true ? { size: 'large' as const } : {})}
-          className={`fixed top-1/2 left-1/2 z-50 max-h-[90vh] -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-md border border-border bg-panel p-4 text-text shadow-lg ${props.large === true ? '' : props.wide === true ? 'w-[min(94vw,560px)]' : 'w-[min(90vw,380px)]'}`}
+          size={
+            props.large === true || props.size === 'wide'
+              ? 'large'
+              : (props.size ?? (props.wide === true ? 'medium' : 'small'))
+          }
+          className="fixed top-1/2 left-1/2 z-50 -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-md border border-border bg-panel p-4 text-text shadow-lg"
         >
           <form onSubmit={submit} className="flex flex-col gap-1.5">
             <Dialog.Title className="mb-1.5 text-base font-semibold">{props.title}</Dialog.Title>
@@ -201,13 +210,50 @@ export function templateGroups(
 }
 
 /**
- * The "New element" template picker: a template (Block model, Item model, Blockstate, …,
- * grouped under category headings, with a filter box), a
- * namespace and a name. The template sets the id prefix or default name, the starting data
- * and optionally a default namespace (`minecraft` for the tick and load function tags). A
- * namespace the project does not have yet is offered too; the dialog says that creating the
- * element adds it (the session adds it in the same undo step). Without a template default the
- * namespace is {@link fallbackNamespace}, remembered in the UI store across opens.
+ * The id path made from a name in words (ADR 0148 D3): lower case, spaces to `_`, other
+ * characters outside an id dropped. "Ruby block" makes `ruby_block`; a name already
+ * written as an id stays as it is.
+ */
+export function idFromName(name: string): string {
+  return name
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, '_')
+    .replace(/[^a-z0-9_.\-/]/g, '');
+}
+
+/** The first of `path`, `path_2`, `path_3`, … that `taken` does not hold. */
+export function freePath(path: string, taken: (path: string) => boolean): string {
+  let free = path;
+  for (let number = 2; taken(free); number += 1) free = `${path}_${number}`;
+  return free;
+}
+
+/** `data` with its shown name (`display_name`) set to `name`, when the template writes one. */
+export function withShownName(data: Json, name: string): Json {
+  return typeof (data as { display_name?: unknown } | null)?.display_name === 'string'
+    ? { ...(data as JsonObject), display_name: name }
+    : data;
+}
+
+/** The ids of the open mod's elements, for {@link NewElementDialog}'s clash check. */
+function useOpenIds(): ReadonlySet<string> {
+  const project = useUiStore((state) => state.snapshot?.project);
+  return new Set(
+    (project?.namespaces ?? []).flatMap((entry) => entry.elements.map((element) => element.id)),
+  );
+}
+
+/**
+ * The "Add" template picker: a template (Block model, Item model, Blockstate, …, grouped under
+ * category headings, with a filter box) and a name in words (ADR 0148 D3). The id is made from
+ * the name ({@link idFromName}, a number added on a clash with an element of the open mod) and,
+ * with the namespace, sits under More options, where editing it stops it following the name.
+ * The template sets the id prefix or default name, the starting data (its shown name becomes the
+ * typed words) and optionally a default namespace (`minecraft` for the tick and load function
+ * tags). A namespace the project does not have yet is offered too; More options says that
+ * creating the element adds it (the session adds it in the same undo step). Without a template
+ * default the namespace is {@link fallbackNamespace}, remembered in the UI store across opens.
  */
 export function NewElementDialog(props: {
   namespaces: readonly string[];
@@ -221,6 +267,7 @@ export function NewElementDialog(props: {
 }) {
   const lastNamespace = useUiStore((state) => state.lastNamespace);
   const setLastNamespace = useUiStore((state) => state.setLastNamespace);
+  const takenIds = useOpenIds();
   const firstNamespace = fallbackNamespace(props.namespaces, lastNamespace);
   const [namespace, setNamespace] = useState(
     props.templates[0]?.defaultNamespace ?? firstNamespace,
@@ -231,19 +278,44 @@ export function NewElementDialog(props: {
   const namespaceOptions = isNewNamespace ? [...props.namespaces, namespace] : props.namespaces;
   const newNamespaceId = useId();
   const [name, setName] = useState(template?.defaultName ?? '');
+  /** The id as edited under More options, or `null` while it follows the name. */
+  const [idEdit, setIdEdit] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const namespaceId = useId();
   const nameId = useId();
-  const nameHintId = useId();
+  const idFieldId = useId();
   const filterId = useId();
   const [filter, setFilter] = useState('');
   // Re-reads the filter once the plugins' word groups are loaded.
   useLocalWords();
   const visible = filterTemplates(props.templates, filter);
 
+  const fixed = template?.fixedName === true;
+  const typed = (fixed ? (template?.defaultName ?? '') : name).trim();
+  const madePath = idFromName(typed);
+  const idOf = (path: string): string | null => {
+    if (template === undefined) return null;
+    try {
+      return templateElementId(template, namespace, path);
+    } catch {
+      return null;
+    }
+  };
+  // A template's own default name (`en_us`, `tick`) names one file: never numbered.
+  const autoPath =
+    fixed || typed === template?.defaultName
+      ? madePath
+      : freePath(madePath, (path) => takenIds.has(idOf(path) ?? ''));
+  const path = fixed ? autoPath : (idEdit ?? autoPath);
+
   const choose = (next: ElementTemplate): void => {
-    if (next.defaultName !== undefined) setName(next.defaultName);
-    else if (template?.defaultName !== undefined && name === template.defaultName) setName('');
+    if (next.defaultName !== undefined) {
+      setName(next.defaultName);
+      setIdEdit(null);
+    } else if (template?.defaultName !== undefined && name === template.defaultName) {
+      setName('');
+      setIdEdit(null);
+    }
     if (next.defaultNamespace !== undefined) setNamespace(next.defaultNamespace);
     else if (template?.defaultNamespace !== undefined && namespace === template.defaultNamespace) {
       // The namespace is still the template's own: leave it for the usual default.
@@ -253,29 +325,25 @@ export function NewElementDialog(props: {
     setError(null);
   };
 
-  let preview = '';
-  if (template !== undefined) {
-    try {
-      preview = templateElementId(template, namespace, name);
-    } catch {
-      preview = '';
-    }
-  }
+  const preview = idOf(path) ?? '';
 
   return (
     <Modal
-      title="New element"
+      title="Add to your mod"
       error={error}
-      large
+      size="wide"
       testId="new-element-dialog"
-      submitLabel={isNewNamespace ? 'Add namespace and create' : 'Create'}
+      submitLabel="Create"
       onCancel={props.onCancel}
       onSubmit={() => {
         let id: ResourceLocation;
         let data: MaybePromise<Json>;
         try {
           if (template === undefined) throw new Error('Choose what to create.');
-          id = templateElementId(template, namespace, name);
+          if (path === '') {
+            throw new Error('Enter a name, for example "Ruby block".');
+          }
+          id = templateElementId(template, namespace, path);
           data = template.data(
             templateContext(id, props.namespaces, props.kindDefault(template.kind), props.target),
           );
@@ -284,9 +352,15 @@ export function NewElementDialog(props: {
           return;
         }
         const chosen = template;
+        // The words typed become the thing's shown name, as the Creator's flows write it.
+        const shown = !fixed && typed !== '' && typed !== madePath ? typed : null;
         const submit = (value: Json): void =>
           attempt(() => {
-            props.onSubmit({ id, kind: chosen.kind, data: value });
+            props.onSubmit({
+              id,
+              kind: chosen.kind,
+              data: shown === null ? value : withShownName(value, shown),
+            });
             if (chosen.defaultNamespace === undefined) setLastNamespace(namespace);
           }, setError);
         // Built-in templates answer at once; a third-party plugin's resolves through its
@@ -376,26 +450,12 @@ export function NewElementDialog(props: {
       <input
         id={nameId}
         data-testid="new-element-name"
-        aria-describedby={nameHintId}
         className={`${fieldClass} max-w-[640px]`}
-        value={template?.fixedName === true ? (template.defaultName ?? '') : name}
-        disabled={template?.fixedName === true}
-        placeholder="ruby_block"
-        spellCheck={false}
+        value={fixed ? (template?.defaultName ?? '') : name}
+        disabled={fixed}
+        placeholder="Ruby block"
         onChange={(event) => setName(event.target.value)}
       />
-      <p id={nameHintId} className="text-muted text-sm">
-        Lower-case letters, digits, "_", "-", "." and "/".
-      </p>
-      {isNewNamespace && (
-        <p
-          id={newNamespaceId}
-          className="text-sm text-warning"
-          data-testid="new-element-new-namespace"
-        >
-          The project has no namespace "{namespace}" yet; creating this element adds it.
-        </p>
-      )}
       <MoreOptions storageKey="new-element">
         <label htmlFor={namespaceId}>Namespace</label>
         <select
@@ -412,6 +472,25 @@ export function NewElementDialog(props: {
             </option>
           ))}
         </select>
+        {isNewNamespace && (
+          <p
+            id={newNamespaceId}
+            className="text-sm text-warning"
+            data-testid="new-element-new-namespace"
+          >
+            This adds a new part to your mod.
+          </p>
+        )}
+        <label htmlFor={idFieldId}>Id</label>
+        <input
+          id={idFieldId}
+          data-testid="new-element-id-field"
+          className={`${fieldClass} max-w-[640px] font-mono`}
+          value={path}
+          disabled={fixed}
+          spellCheck={false}
+          onChange={(event) => setIdEdit(event.target.value)}
+        />
         {preview !== '' && (
           <p className="text-muted text-sm" data-testid="new-element-id">
             Creates <code className="font-mono">{preview}</code>

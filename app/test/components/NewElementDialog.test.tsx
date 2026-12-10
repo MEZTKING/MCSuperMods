@@ -313,9 +313,12 @@ describe('NewElementDialog default namespace', () => {
     await user.click(screen.getByTestId('template-function_tick'));
     const select = screen.getByTestId('new-element-namespace') as HTMLSelectElement;
     expect(select.value).toBe('minecraft');
-    expect(screen.getByTestId('new-element-new-namespace').textContent).toMatch(/minecraft/);
+    expect(screen.getByTestId('new-element-new-namespace').textContent).toBe(
+      'This adds a new part to your mod.',
+    );
+    expect(select.selectedOptions[0]?.textContent).toBe('minecraft (new)');
     const submit = screen.getByTestId('new-element-dialog-submit');
-    expect(submit.textContent).toBe('Add namespace and create');
+    expect(submit.textContent).toBe('Create');
     await user.click(submit);
     expect(onSubmit.mock.calls[0]?.[0]).toEqual({
       id: 'minecraft:tick',
