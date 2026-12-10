@@ -1021,11 +1021,14 @@ export const clientPlainProblemsLoaded: Promise<void> = import('./plain-problems
  * The words of the checks on changes to Minecraft's own files (ADR 0150 D8, B1225): a chunk of
  * their own, `plain-problems-minecraft.ts`, merged the same way as the client side's.
  */
-export const minecraftPlainProblemsLoaded: Promise<void> = import('./plain-problems-minecraft').then(
-  (words) => {
-    Object.assign(PLAIN_PROBLEMS as Record<string, PlainProblemEntry>, words.MINECRAFT_PLAIN_PROBLEMS);
-  },
-);
+export const minecraftPlainProblemsLoaded: Promise<void> = import(
+  './plain-problems-minecraft'
+).then((words) => {
+  Object.assign(
+    PLAIN_PROBLEMS as Record<string, PlainProblemEntry>,
+    words.MINECRAFT_PLAIN_PROBLEMS,
+  );
+});
 
 /** What "Things to fix" and the Rule cards show for one problem. */
 export interface PlainProblem {
