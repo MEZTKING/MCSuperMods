@@ -7,7 +7,7 @@ MCSuperMods does not run Minecraft for this. It works each view out from your pr
 ## Where you see them
 
 - **The Preview tab.** Select one of these elements in the sidebar and look at the live preview beside the form; after **Hide preview** in the element's header, the **Preview** tab on the right shows it, and **Show preview** brings it back beside the form.
-- **Studio sections.** The Tag Studio shows **Everything in it** beside the list you edit. The **Extra drops** Studio has a section **With and without**, and the **Vanilla block rules** Studio a section **Try it here**.
+- **Studio sections.** The Tag Studio shows **Everything in it** beside **What is in it**, the list you edit, by name. The **Extra drops** Studio has a section **With and without**, and the **Vanilla block rules** Studio a section **Try it here**.
 - **The Function editor.** Each line has a mark beside it, and **Run in Try it** sits under the editor (see [Functions](#functions)).
 - **The Creator's Live tab.** The Creator's preview has a tab **Live** that draws the view of each thing the flow makes, one at a time, with the others in a strip above it to pick from. It follows your answers. A flow whose main thing is not a block or an item (a mob, a vehicle, a particle, a liquid, trades, extra drops) opens on **Live**. Mobs, vehicles, particles, liquids, effects, potions, traders, blocks, items and mob skins show the previews you already know from their Studios there. When a flow makes nothing that has a view, the tab says "Nothing to picture yet." See [The Creator](creator.md).
 - **The AI helper's See it.** When the AI helper proposes changes, the review starts with **See it**: the same views of each thing the proposal makes, drawn over your project as it would be with the changes you keep. Nothing is added by looking; you still choose **Add to my mod** (**Make these changes** when it changes something already in your mod) or **Throw away**. While the helper is still working, the pane says "More may follow." See [The AI helper](ai-helper.md).
@@ -131,7 +131,7 @@ A timeline's **Day strip** draws each thing it sets across one day: numbers as a
 
 Wolf, cat, pig, cow, chicken and frog variants are drawn on a body wearing the picture, turning slowly (drag it or use the arrow keys to turn it). Wolves have **Wild**, **Tame** and **Angry**; a variant with a baby picture has **Grown-up** and **Baby**. Under the body, where the variant appears, in words, with biome tags opened up. The bodies are MSM's own stand-ins, measured from what the game shows. The zombie nautilus has no body yet: its picture is shown flat, with the parts that were measured named.
 
-The cat, pig, cow and chicken sound variants have a **Play** button for each sound, grown-up and baby. A **Sulfur cube** is drawn at **Small**, **Middle** or **Big**, with the path of one hit drawn from its numbers and its sounds with **Play**.
+The wolf, cat, pig, cow and chicken sound variants have a **Play** button for each sound, grown-up and baby. A **Sulfur cube** is drawn at **Small**, **Middle** or **Big**, with the path of one hit drawn from its numbers and its sounds with **Play**.
 
 The **Villager look Studio** and the **Profession Studio** draw the look on a villager at the top of **Pictures**, and a job's clothes over it at each level from **Novice** to **Master**.
 

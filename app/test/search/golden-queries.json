@@ -4132,6 +4132,37 @@
       "expect": "command:tryIt",
       "same": ["guide:redstone#what-a-sculk-sensor-hears"],
       "reason": "B1187 (ADR 0138 Part 3, the Redstone follow-ups; the notes of B1091, B1089 and B1089b): item frames by hand and what a sculk sensor hears in Try it are found by the words people use, as Try it's command words and the guide's sections Item frames by hand and What a sculk sensor hears."
+    },
+    {
+      "q": "wolf sounds",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "template:wolf_sound_variant",
+      "same": ["kind:minecraft:wolf_sound_variant", "example:example_wolf_sound_variant"],
+      "reason": "B1204 (ADR 0148, Plain everywhere): the batch's new words are found as people say them: B1201's wolf sound variant by its template and example, Add's name-only dialog (B1198) and the shared Every setting (B1194, B1197) by the guide's sections that explain them."
+    },
+    {
+      "q": "wolf bark",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "template:wolf_sound_variant",
+      "same": ["kind:minecraft:wolf_sound_variant", "example:example_wolf_sound_variant"],
+      "reason": "B1204 (ADR 0148, Plain everywhere): the batch's new words are found as people say them: B1201's wolf sound variant by its template and example, Add's name-only dialog (B1198) and the shared Every setting (B1194, B1197) by the guide's sections that explain them."
+    },
+    {
+      "q": "add a block by name",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:more-options#add-a-block-an-item-or-anything-else-by-name",
+      "same": ["guide:templates-and-examples#element-templates", "command:newElement"],
+      "reason": "B1204 (ADR 0148, Plain everywhere): the batch's new words are found as people say them: B1201's wolf sound variant by its template and example, Add's name-only dialog (B1198) and the shared Every setting (B1194, B1197) by the guide's sections that explain them."
+    },
+    {
+      "q": "every setting",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:more-options#every-setting",
+      "reason": "B1204 (ADR 0148, Plain everywhere): the batch's new words are found as people say them: B1201's wolf sound variant by its template and example, Add's name-only dialog (B1198) and the shared Every setting (B1194, B1197) by the guide's sections that explain them."
     }
   ]
 }

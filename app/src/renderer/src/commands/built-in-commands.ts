@@ -177,7 +177,7 @@ export const BUILT_IN_COMMANDS: Readonly<
   newElement: {
     title: 'New element…',
     shortcut: 'Mod+N',
-    sentence: 'Add a new thing to the mod from a template.',
+    sentence: 'Add a new thing to the mod from a template, by its name.',
     words: ['add', 'add element', 'new thing', 'create', 'template'],
   },
   addNamespace: {

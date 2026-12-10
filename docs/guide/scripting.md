@@ -38,10 +38,10 @@ The script is listed under **Scripts** in the sidebar. Its id (`<namespace>:glow
 
 Selecting a script opens the Script Studio:
 
-- the script's id, and the note "Typings: Completions come from msm-runtime.d.ts, also written to .msm/.";
+- the script's name as its heading, with the line "Your own code, run in the game."; its id, the typings note ("Completions come from msm-runtime.d.ts, also written to .msm/.") and the Paper line are under the Studio's **More options**;
 - the editor (**Script source**), a TypeScript editor: type `msm.` and a list of what comes next appears (Ctrl+Space opens it at any point); hover a name to read what it does; mistakes are underlined as you type;
 - under the editor, **Script problems**: each problem as **Line <n>: <message>**; click one to put the caret on that line;
-- **Events and handlers**: the game events (**Event block.interact**) and action handlers (**Handler mymod:guard**) the script registers, or "This script registers no events or handlers yet."
+- **Events and handlers**: the game events (**When: Block interact**) and action handlers (**Action: Guard**) the script registers, in words, or "This script registers no events or handlers yet." The exact names are in the code above.
 
 The same problems are listed in **Problems** at the bottom, with the script's id and `line <n>`. There are two kinds:
 

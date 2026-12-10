@@ -20192,3 +20192,21 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Next**
 - `how do rules work` needs a line outside this brief's files: `packages/plugins/rules/src/search/words.ts` lines 15 and 16, move `'trigger', 'triggers'` from `same` to `near` of the idea `rule` (a trigger is part of a rule, not another word for it; through it the Blocks and items section Triggers scores 21.5 against the Rules page's 12.1). Measured with it on this change: first on all eight, first rates 98.68 % and 98.55 %, no other query moved.
 - `docs/reference/search-golden-report.md` could gain a section for this batch (not this brief's file).
+
+## 2026-12-10 — executor — B1204 e2e, guide, search words, changelog, AI words
+
+**What**
+- e2e `app/e2e/plain-everywhere-path.spec.ts` (87 spec files), every More options closed: over a copy of `examples/all-kinds`, **Add to your mod** with a name only ("Ruby block" to `msm_examples:ruby_block`, a second one to `ruby_block_2` with the namespace, id field and "Creates …" under More options); a biome, a recipe, a structure and an advancement (schema form in words) open plain by the unit sweeps' rule (`forbiddenIn` over text, values and the readable attributes, in the page), then More options shows the ids and one is edited (the recipe's result to Soul lantern, the advancement's icon, **Change id…** for the structure and the biome); the Rule book opens plain. A second test writes a wolf sound variant naming the mod's own sound and plays it from the preview's grown-up **Play** (audio out faked). `fixtures.ts` gains `fakeAudioOut` and `playedSounds`.
+- Guide: `more-options.md` (**Every setting**, **Add a block, an item or anything else by name**, **Every editor in plain words** with a table of the ten split editors, **Things without an editor of their own**, the export messages and Fabric's mod library), `templates-and-examples.md` (Add asks for a name; the Wolf sounds template and the Wolf sound variant example rows; the recipe book), `worldgen.md` (On the map, the common parts, Every setting for Advanced, Lowest block), `structures.md` (What it is made of, the pool's parts with their whys), `rules.md` (Run a command in words), `scripting.md` (the Script Studio's frame), `fluids.md` (the cauldron's colour), `adding-to-vanilla.md` (wolf sounds a kind, its absence gone), `live-views.md` (the wolf's Play, What is in it).
+- Search: four golden queries, all first on the eight configurations: "wolf sounds" and "wolf bark" (the Wolf sounds template), "add a block by name" and "every setting" (the guide's new sections). First rates 98.69 % (527 of 534) and 98.56 % (549 of 557), no other query moved. The palette's version command already reads "Move to another Minecraft version…"; New element's sentence says "by its name".
+- AI prompt: how to speak says Add asks just a name ("Ruby block") with the id made from it, kinds with no Studio show keys as words, every key is in Every setting; paid for by the app map's More options clause (now said once), a shorter My things menu clause and picture service clause and the review's buttons in fewer words: 110,298 of 110,300 characters, hash re-pinned. Wolf sound variants were already said by B1201's prompt change.
+- `CHANGELOG.md` `[Unreleased]` for everything after 1.5.30 (B1193 to B1204 and map-rc).
+- Measured: first paint 5,601,128 to 5,601,147 bytes (+19, share 200); renderer 22,266,491 to 22,271,869 (+5,378, the guide); `app.asar` 34,089,628 bytes (+35,826 on the plan's base 34,053,802).
+
+**Decisions**
+- The new spec's sweep lives in the spec, not `fixtures.ts`: it imports the renderer's `ai-words`, and every other spec loads `fixtures.ts`.
+- "add a block by name" is found through the guide section's heading (the command's words did not lift it); the heading names a block and an item as people ask.
+
+**Next**
+- The palette's titles still say "New project…", "New element…" and "Rename element…" (the toolbar says "New mod…" and "Add from the full list…"); a words brief could align them with the golden queries that name them.
+- `docs/guide/templates-and-examples.md`'s counts at its top (309 templates, 82 starters, 265 examples) are older than the library's; the close could recount them.

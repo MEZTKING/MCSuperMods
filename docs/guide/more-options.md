@@ -21,6 +21,48 @@ Each More options remembers whether you left it open, on this computer. Nothing 
 - **Every setting** lists every setting the thing has in one list, the rare ones too, under **Show every setting**.
 - **Where it goes** says what in your mod uses it. Its More options lists those things with their ids, **Show the files** (the files the thing becomes when you play or share your mod) and **Edit as raw text**, the whole thing as text with **Apply** and **Revert**. The command palette's **Edit as raw text** opens it at once.
 
+## Every setting
+
+Below a thing's own parts, **Every setting** lists every setting the thing has in one form, the rare ones too, under **Show every setting**. It is the same for every kind of thing: the Recipe, Structure and Template pool editors no longer have a switch of their own. Its fields keep the names Minecraft uses inside, so a guide or a forum post that names a setting finds it there.
+
+## Add a block, an item or anything else by name
+
+**Add from the full list…** opens **Add to your mod**: find a template, pick it and type a name in words, for example "Ruby block". MCSuperMods makes the id from the name (`ruby_block`), and when your mod already has one of that name it numbers the new one (`ruby_block_2`). The name you typed is also the name players see, where the thing has one. An empty name says: 'Enter a name, for example "Ruby block".'
+
+The dialog's **More options** holds the rest: the **Namespace**, the **Id** (change it and it stops following the name) and the line "Creates …" with the id that will be made. A namespace your mod does not have yet says "This adds a new part to your mod." Some templates keep a name of their own (Names in English, the sounds list, the tick and load function tags), and their name field cannot be changed.
+
+## Every editor in plain words
+
+These editors show the parts most people set first, each with a line saying what it is for; their other parts show their title and that line, and keep everything in them under their **More options**. None of them has an **Every setting** switch of its own any more: the shared **Every setting** below the parts shows the whole form. The live view stays in the main part of each.
+
+| Editor | First | Under More options |
+|---|---|---|
+| Biome | **On the map** ("Where it lies in a world, drawn live as you change it."), **Climate**, **Colours**, **Features**, **Spawns** | **Carvers**; each mob's id and its spawn costs |
+| Placed feature | **On the map** ("Where it grows in a world, drawn live as you change it."), **Feature**, **Placement modifiers**, **Used in** | the feature's id; each placement step's settings ("Its settings") |
+| Tree | **On the map** ("Where this tree grows in a world, drawn live as you change it."), **Trunk**, **Leaves**, **Below the trunk** | **Decorators**; each block's id and state |
+| Dimension type | **On the map** ("A world of this type, drawn live as you change it."), **Sky**, **Light**, **Time**, **Rules**, **Height** | **Spawning**; the clock's and timelines' ids |
+| Recipe | **Crafting grid** (or **Ingredients**, or **Cooking**) and **Result** ("What the recipe makes, and how many.") | **Recipe book** ("Which tab of the recipe book shows it, and which recipes it sits with."); each square's and the result's id |
+| Tag | **What is in it** ("The things this group stands for, wherever the game asks for one of them."), by name with their pictures, beside **Everything in it** | the entries by id, **Replace** and each entry's **Optional** |
+| Names and translations | **Names in English (US)** ("What players read for each thing of your mod, and for any of Minecraft's you rename."), each line by the thing it names ("Ruby, an item") | the language code, the search, **Add key** and the whole list as a form |
+| Pack settings | **About the pack** ("What players see of your mod in the game's pack list.") and **Made for** ("Made for Minecraft 26.3.") | the version's id, both pack formats and the whole `pack.mcmeta` form |
+| Structure | **Chests and containers**, **Command blocks**, **Redstone in this building** and **Try a processor list on it** | **What it is made of** ("Its size and the blocks it is built from, with how many of each.") and **Jigsaw blocks** |
+| Template pool | **See it assembled** with **Assemble from here** | **When nothing fits**, **Pieces**, **Connections** and **Used by** |
+
+A field that picks a thing (a mob, a block, a feature) shows the thing by name, with a picker where there is one; its id is in the part's More options.
+
+The **Rule book** says a **Run a command** step in words, as the **Command blocks** tab does: "run a command that moves the chosen mobs and things to whoever runs it". The command itself is in the step's own editor and in the card's More options ("Command: …"). The **Script Studio**'s heading is the script's name, with the line "Your own code, run in the game.", and its summary reads "When: Block interact" and "Action: Glow"; the id and the typings note are under its More options.
+
+## Things without an editor of their own
+
+A kind with no Studio of its own (an advancement, a loot table, a damage type, a font, an enchantment and many more) shows its form in words: each field's label is made from its key ("Minimum inclusive" for `min_inclusive`), a choice reads as words, and the help under a label comes from Minecraft's own description of the field. A field that names a thing shows it by name, with a picker where there is one, and the id in that field's own **More options**. Other words you may see there:
+
+- "Choose a type to see its settings." when a part can be one of several types and none is chosen yet;
+- "The settings of this type cannot be shown here." and "Some settings here cannot be shown; change them as raw text." for the few parts the form has no fields for;
+- "This part is changed as raw text, under More options." for a part kept as text, with the text editor inside its More options;
+- "Choose one..." in an empty choice, and "(old)" after a choice the game no longer uses.
+
+Inside **More options** and in **Every setting** the fields keep the names Minecraft uses inside, so a guide that names a key still finds it there.
+
 ## Finding things
 
 - The list on the left shows your things by name, grouped by what they are; the files behind them sit under **More** at its end. Ids are not shown there: search finds them.
@@ -192,7 +234,9 @@ If a mistake stops the mod from being built, **Play** and **Share my mod** send 
 
 ## Share my mod
 
-**Share my mod** builds the Fabric mod jar with the usual settings and saves it where you choose. It then says: "Your mod is saved. Give the file to friends: they put it in their mods folder." **Where is it?** shows the file. Friends need Fabric Loader and Fabric API, like for any Fabric mod; the jar carries MCSuperMods' small runtime, so nothing else is needed. (The same file is **Fabric mod (.jar)…** under **More → Export** on the toolbar; see [Blocks and items](blocks-and-items.md#export-a-fabric-mod-jar).)
+**Share my mod** builds the Fabric mod jar with the usual settings and saves it where you choose. It then says: "Your mod is saved. Give the file to friends: they put it in their mods folder." **Where is it?** shows the file. Friends need Fabric Loader and Fabric's mod library (Fabric API), like for any Fabric mod; the jar carries MCSuperMods' small runtime, so nothing else is needed. (The same file is **Fabric mod (.jar)…** under **More → Export** on the toolbar; see [Blocks and items](blocks-and-items.md#export-a-fabric-mod-jar).)
+
+The line after an export, an install or a test says what was done without the file's path, for example "Exported the Fabric mod jar to the place you chose. Put it in the mods folder with Fabric's mod library." Where a file was written it has **Show in folder**, which opens the folder with the file.
 
 To share the mod with everyone, not only your friends, add the project to the [MCSuperMods community repository](https://github.com/MEZTKING/MCSuperMods-Community): copy your project folder (the one with `msm.project.json` in it) into its `mods/` folder with a short README, a picture and a licence, and open a pull request. Its checks open and export every shared mod on both Minecraft versions, and refuse Minecraft's own pictures and sounds. The repository also has every example of MCSuperMods as a project you can open; its `CONTRIBUTING.md` explains each step.
 

@@ -1035,7 +1035,12 @@ describe('the prompt in topic files (B681)', () => {
   // B1201 (Plain everywhere, ADR 0148 D5) moved it: wolf sound variants are a kind again, so the
   // absence goes, the more data kinds name minecraft:wolf_sound_variant and the looks name five
   // sound sets, paid for by a shorter sulfur cube clause; the budget unchanged.
-  const PINNED = '6d682a4410c8ab2e0ad8f9cf7725ba7b7efe2275317c6d71c0ecc90a3a4a70bd';
+  // B1204 (Plain everywhere, ADR 0148 D3, D2) moved it: how to speak says Add asks just a name
+  // ("Ruby block") and makes the id from it, kinds with no Studio show their keys as words and
+  // every key is in Every setting, paid for by the app map's More options clause (said once, in
+  // how to speak), a shorter My things menu and picture service clause and the review's buttons
+  // in fewer words (110,298 characters); the budget unchanged.
+  const PINNED = '76855ca0ec77de7bb5ae76b23b905a1db2b0fbb7385dbb557715d410859bb8f4';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

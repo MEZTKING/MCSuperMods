@@ -58,14 +58,16 @@ Biomes only appear in **new** worlds: choose the World Type when creating the wo
 
 ## The Biome Studio
 
-Select a biome to open the Biome Studio. **Every setting** switches to the full form for anything the Studio does not show.
+Select a biome to open the Biome Studio. Its first part is **On the map** ("Where it lies in a world, drawn live as you change it."); then **Climate**, **Colours**, **Features** and **Spawns**. **Carvers** shows its title and what it is for, with the carvers under its **More options**. A mob, a feature or a carver shows by name; its id is under the part's More options. **Every setting**, below the parts, shows the full form for anything the Studio does not show ([Plain words and More options](more-options.md#every-editor-in-plain-words)).
 
 - **Climate**: **Temperature**, **Downfall**, **Precipitation** and **Temperature modifier**. Temperature also decides snow and the colour of grass and leaves when you do not set them.
 - **Colours**: seven colour pickers, for the water, grass, foliage and dry foliage colours and the sky, fog and water fog colours, plus the **Grass colour modifier**. In Minecraft 26.3 the sky, fog and water fog colours are stored as `minecraft:visual/*` attributes of the biome, not as effects; the Studio writes them in the right place. Clear a colour to fall back to the game's default.
-- **See it on the map** opens a live map of a world of yours that uses the biome (**Hide the map** closes it), and **Walk in it** opens it in [Try it](try-it.md#my-world-generation). The Placed Feature, Tree and Dimension Type Studios have the same line ([The live world map](live-world.md#in-the-creator-and-the-studios)).
+- **On the map**: **See it on the map** opens a live map of a world of yours that uses the biome (**Hide the map** closes it), and **Walk in it** opens it in [Try it](try-it.md#my-world-generation). The Placed Feature, Tree and Dimension Type Studios start with the same part: "Where it grows in a world", "Where this tree grows in a world" and "A world of this type", each "drawn live as you change it" ([The live world map](live-world.md#in-the-creator-and-the-studios)).
 - **Features**: one list of placed features for each of the eleven generation steps, named from the target (Raw generation, Lakes, Local modifications, … Vegetal decoration, Top layer modification). Features run step by step and, within a step, in list order. See [Features and steps](#features-and-steps).
-- **Spawns**: the mobs that spawn naturally, one list per category (monster, creature, ambient and so on), each entry with an entity, a weight and a minimum and maximum count. In 26.3 they are stored in the `minecraft:gameplay/natural_mob_spawns` attribute. **Spawn costs** follows below them.
-- **Carvers**: the cave and canyon carvers.
+- **Spawns**: the mobs that spawn naturally, one list per category (monster, creature, ambient and so on), each entry with an entity, a weight and a minimum and maximum count. In 26.3 they are stored in the `minecraft:gameplay/natural_mob_spawns` attribute. **Spawn costs** is under the part's More options.
+- **Carvers** (under its More options): the cave and canyon carvers.
+
+The **Placed Feature Studio** shows **On the map**, **Feature** (the feature it places, by name), **Placement modifiers** (each step's type in words, its settings under "Its settings") and **Used in** (the biomes that use it, by name). The **Tree Studio** shows **On the map**, **Trunk**, **Leaves** and **Below the trunk**, with **Decorators** under its More options; a block's id and state are under the part's More options.
 
 ## Features and steps
 
@@ -109,15 +111,15 @@ There are three ways:
 - **Add from the full list…** (Ctrl+N), the templates **Moon dimension type** (a black starry sky, the sun standing still low in the sky, no clouds, no sleeping, though beds still set your spawn) and **Nether-like dimension type** (no sky and a bedrock ceiling, red fog, fast lava, water that evaporates, beds that explode, working respawn anchors and one block here for eight in the overworld), both under **Dimensions**;
 - any element of the kind `dimension_type`, edited in the **Dimension Type Studio**.
 
-The Dimension Type Studio has seven sections. Only the settings your Minecraft version has are shown; anything else stays in **Advanced**.
+The Dimension Type Studio starts with **On the map**, then six sections; **Spawning** shows its title and what it is for, with its settings under its **More options**. Only the settings your Minecraft version has are shown; anything else stays in **Every setting**.
 
-- **Sky**: a small swatch of the sky, then **Sky colour**, **Fog colour**, **Cloud colour**, **Sunrise colour**, **Cloud height**, **Sun angle**, **Moon angle**, **Star angle**, **Star brightness**, **Sky hidden above** and the **Ambient particles** of the dimension.
+- **Sky**: a small swatch of the sky, then **Sky colour**, **Fog colour**, **Cloud colour**, **Sunrise colour**, **Cloud height**, **Sun angle**, **Moon angle**, **Star angle**, **Star brightness**, **Sky hidden above**, with the **Ambient particles** of the dimension under its More options.
 - **Light**: **Ambient light**, **Sky light**, **Ceiling (a roof of bedrock)**, **Light on block sides** and the light colours.
 - **Time**: **Time of day** is **Day and night (follows the clock)** or **Fixed: the sun stands still**, with the clock and timelines the day uses.
 - **Rules**: **Beds** is **As usual**, **Beds work: sleep at night and set your spawn**, **Beds explode when used** or **No sleeping, but beds set your spawn**; then yes-or-no switches: **Respawn anchors work**, **Piglins turn into zombies**, **Monsters burn in daylight**, **Lava flows fast**, **Water evaporates**, **Raids can start**, **Pillager patrols**, **Portals spawn zombified piglins**, **Snow golems melt** and **Fire burns out faster**.
-- **Height**: **Lowest block (min y)**, **Height**, **Logical height** (how high portals and chorus fruit reach) and **Distance scale** (one block here is this many blocks in the overworld, as 8 in the nether).
+- **Height**: **Lowest block**, **Height**, **Logical height** (how high portals and chorus fruit reach) and **Distance scale** (one block here is this many blocks in the overworld, as 8 in the nether).
 - **Spawning**: the monster spawn light levels and the block light limit.
-- **Advanced**: every field of the type.
+- **Every setting**: every field of the type.
 
 **Problems** checks the height in plain words: the lowest block and the height must be multiples of 16 within the game's limits, the height must be at least 16, and the logical height may not be above the height. A setting that your version of Minecraft does not know is an error, because the game refuses the whole data pack; the message says to pick one the Studio lists.
 

@@ -37,19 +37,20 @@ To update a template after rebuilding it in the game, select it and choose **Rep
 
 Select a structure template to open the Structure Studio. The **Preview** tab of the dock shows the template in 3D (with your vanilla assets extracted; blocks without a model are drawn with a checker texture).
 
-- The summary shows the **Size**, the number of **Blocks**, the **Palette entries** and the **Jigsaw blocks**.
-- **Palette** lists every block state with how many times it is used.
+The main part holds what most people change: **Chests and containers**, **Command blocks**, **Redstone in this building** and **Try a processor list on it**. Two parts show their title and what they are for, with the rest under their **More options**:
+
+- **What it is made of** ("Its size and the blocks it is built from, with how many of each."): the **Size**, the number of **Blocks**, the **Palette entries** and the **Jigsaw blocks**, then every block by name with how many times it is used; the blocks' ids are under its More options.
 - **Jigsaw blocks** has one card per jigsaw block: **Pool** (with whether the pool is In project, Vanilla or Missing), **Name**, **Target**, **Final state**, **Joint**, **Placement priority** and **Selection priority**.
 - **Export structures (.nbt)…** and **Export structures (.schem)…** export every structure template in the project, as described in [Export structures](#export-structures).
 - **Redstone in this building** (when the template holds a redstone part) lists the parts in plain words and lets you change their settings; the preview's **Run its redstone** runs them ([Redstone](redstone.md#run-its-redstone)). The **Redstone showroom**'s **Put it in a building** copies a working contraption into a building.
 - **Try a processor list on it** opens the processor list view under the button, on this building, with your mod's processor lists to pick from (see [Try a processor list on a building](#try-a-processor-list-on-a-building)).
-- **Every setting** shows the whole element as a form.
+- **Every setting**, below the parts, shows the whole element as a form.
 
 Blocks themselves cannot be edited in MCSuperMods: change them in the game and use **Replace from file…**. Only the first palette is read when a file has several random palettes.
 
 ## Chests and containers
 
-Under the jigsaw blocks, **Chests and containers** lists every chest, barrel, shulker box and other block with an inventory in the template, by name and place. For each:
+In the Structure Studio's main part, **Chests and containers** lists every chest, barrel, shulker box and other block with an inventory in the template, by name and place. For each:
 
 - **Loot table** fills it from a loot table, yours or Minecraft's (**None: only the items below** for none). The loot is rolled when a player first opens it; the items below are there as well. **Loot seed (empty: a new roll each world)** makes the roll the same every time.
 - The items: an **Item**, **How many** and the **Slot** for each, **Add an item** for another.
@@ -69,13 +70,13 @@ You can also leave these fields blank in the game and fill them in the Structure
 
 ## Pools and connections
 
-Select a template pool to open the Template Pool Studio.
+Select a template pool to open the Template Pool Studio. Its main part is **See it assembled**, with **Assemble from here** ([See it assembled](#see-it-assembled)). The other parts show their title and what they are for, with everything in them under their **More options**:
 
-- **Fallback pool** is used when a piece does not fit or the structure has reached its size limit. Terminator pools (small pieces that open no further jigsaws) make good fallbacks.
-- **Pieces** lists the pool's elements. Each has a **Weight** (how likely it is picked), an **Element type** (a single structure template, a list, a feature or the empty element), the **Location** of the structure template, its **Processors** (a processor list, for example one that mosses some cobblestone) and its **Projection** (`rigid` keeps the piece's shape, `terrain_matching` follows the ground, as paths do). Use **Add piece**, the move buttons and remove to change the list.
-- **Connections** shows, for every jigsaw block in the pool's pieces from your project, the pool it asks for (In project, Vanilla or Missing) and whether that pool has a piece with a jigsaw of the right name: "<target> found", "No jigsaw named <target>", or "Not checked" when the pool is a vanilla one.
-- **Used by** lists the structures that start with this pool and the pools whose pieces point their jigsaws at it; select an id to go there.
-- **Every setting** shows the whole element as a form.
+- **When nothing fits** ("The pool tried at the edge of the structure, or when no piece here fits.") holds the **Fallback pool**, which is used when a piece does not fit or the structure has reached its size limit. Terminator pools (small pieces that open no further jigsaws) make good fallbacks.
+- **Pieces** ("The buildings this pool picks from, each with how often it is picked.") lists the pool's elements. Each has a **Weight** (how likely it is picked), an **Element type** (a single structure template, a list, a feature or the empty element), the **Location** of the structure template, its **Processors** (a processor list, for example one that mosses some cobblestone) and its **Projection** (`rigid` keeps the piece's shape, `terrain_matching` follows the ground, as paths do). Use **Add piece**, the move buttons and remove to change the list.
+- **Connections** ("How the jigsaw blocks of this pool's buildings join on to other pools.") shows, for every jigsaw block in the pool's pieces from your project, the pool it asks for (In project, Vanilla or Missing) and whether that pool has a piece with a jigsaw of the right name: "<target> found", "No jigsaw named <target>", or "Not checked" when the pool is a vanilla one.
+- **Used by** ("The structures and pools in the mod that start from or join on to this pool.") lists the structures that start with this pool and the pools whose pieces point their jigsaws at it; select an id to go there.
+- **Every setting**, below the parts, shows the whole element as a form.
 
 The **Problems** tab warns about the same things: `structures.jigsaw-target-missing` when no piece of the target pool has a jigsaw of that name, and `structures.pool-empty` when a pool has no pieces and no fallback.
 

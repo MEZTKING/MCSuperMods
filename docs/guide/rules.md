@@ -39,7 +39,9 @@ The **Rule book** shows each rule as a card with a name, an **On** switch, **Mov
 
 Every blank in the sentence is a button, for example "Item: Ruby". Choose it to pick another thing, a number or a place. Things are chosen in the picker, which shows **Your things** first, then Minecraft's. Pictures of Minecraft things appear once MSM has found your Minecraft (Settings, Game locations); until then you see a generic icon. Alt+Up and Alt+Down move the selected step, condition or rule.
 
-A rule's **key** (a to z, 0 to 9 and `_`, at most 32 characters, different in each book) is made for you. **Problems** shows what is wrong with a rule on the rule's card, in words: a message you can read, then the step it is about.
+A **Run a command** step says what the command does, in the words of the **Command blocks** tab: the chip reads "Moves the chosen mobs and things to whoever runs it" and the rule's sentence "run a command that moves the chosen mobs and things to whoever runs it". The command line itself is in the chip's own editor, and the card's **More options** lists it ("Command: …") beside the rule's key.
+
+A rule's **key** (a to z, 0 to 9 and `_`, at most 32 characters, different in each book) is made for you; it is under the card's **More options**. **Problems** shows what is wrong with a rule on the rule's card, in words: a message you can read, then the step it is about.
 
 ## When: the moments
 

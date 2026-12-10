@@ -66,6 +66,8 @@ A mixing rule says what forms where your liquid meets **water**, **lava** or one
 
 **Has a cauldron** makes the block `<id>_cauldron`. Your bucket fills Minecraft's empty cauldron and takes a full one back. With **Fills in levels**, a cauldron of a water-like liquid has three levels, as water's has: a glass bottle takes one, a bottle of the liquid adds one, and the bucket takes only a full one. Without it, or on a lava-like liquid, the cauldron is only full or empty, as lava's is. A mob or player inside gets the liquid's **While a mob or player is in it** event; a water-like cauldron puts out burning things and uses up a level each time.
 
+A cauldron of a liquid with its own colour shows the liquid in that colour at every level, in the mod and in the Java project, as a water cauldron shows its water; a liquid without a colour keeps its picture's own colours.
+
 **Has a bottle** makes the item `<id>_bottle`. A glass bottle used on a source of the liquid, or on its cauldron with levels, fills it. It is drunk like a potion in 1.6 seconds, gives its hunger and effects, runs **When drunk** and leaves a glass bottle. Bottles stack to 16.
 
 ## Something inside

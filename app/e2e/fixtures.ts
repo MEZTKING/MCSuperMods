@@ -412,3 +412,76 @@ export async function makeGameTypeInNewMod(
   await expect(nameDialog).toHaveCount(0);
   return newMod;
 }
+
+/**
+ * Fakes the page's audio out (as `live-views-looks-path` does): the player makes its
+ * `AudioContext` at its first sound, so this runs before any Play press. Nothing is heard; every
+ * sound started is recorded in `window.__msmPlayed` with its file's length (from the Ogg header),
+ * its volume and its pitch.
+ */
+export async function fakeAudioOut(window: Page): Promise<void> {
+  await window.evaluate(() => {
+    interface FakeBuffer {
+      duration: number;
+      length: number;
+      numberOfChannels: number;
+    }
+    interface FakeGain {
+      gain: { value: number };
+      connect(node: unknown): unknown;
+    }
+    const played: { seconds: number; volume: number; pitch: number }[] = [];
+    (window as unknown as { __msmPlayed: typeof played }).__msmPlayed = played;
+    const proto = (
+      globalThis as unknown as { AudioContext: { prototype: Record<string, unknown> } }
+    ).AudioContext.prototype;
+    proto.decodeAudioData = (data: ArrayBuffer): Promise<FakeBuffer> => {
+      const bytes = new Uint8Array(data);
+      let last = -1;
+      for (let i = 0; i + 4 <= bytes.length; i += 1) {
+        if (bytes[i] === 0x4f && bytes[i + 1] === 0x67 && bytes[i + 2] === 0x67) {
+          if (bytes[i + 3] === 0x53) last = i;
+        }
+      }
+      if (last < 0) return Promise.reject(new Error('Not an Ogg file.'));
+      const granule = new DataView(data).getUint32(last + 6, true);
+      return Promise.resolve({ duration: granule / 44_100, length: granule, numberOfChannels: 1 });
+    };
+    proto.createGain = (): FakeGain => ({ gain: { value: 1 }, connect: (node) => node });
+    proto.createBufferSource = () => {
+      let out: FakeGain | null = null;
+      const source = {
+        buffer: null as FakeBuffer | null,
+        playbackRate: { value: 1 },
+        onended: null as (() => void) | null,
+        connect(node: FakeGain) {
+          out = node;
+          return node;
+        },
+        start() {
+          played.push({
+            seconds: source.buffer?.duration ?? -1,
+            volume: out?.gain.value ?? -1,
+            pitch: source.playbackRate.value,
+          });
+        },
+        stop() {
+          const ended = source.onended;
+          source.onended = null;
+          ended?.();
+        },
+      };
+      return source;
+    };
+  });
+}
+
+/** The sounds the fake audio out of {@link fakeAudioOut} has started so far. */
+export function playedSounds(
+  window: Page,
+): Promise<{ seconds: number; volume: number; pitch: number }[]> {
+  return window.evaluate(() => [
+    ...(window as unknown as { __msmPlayed: { seconds: number; volume: number; pitch: number }[] })
+      .__msmPlayed,
+  ]);
+}

@@ -140,7 +140,7 @@ These vanilla data kinds have no Studio: **Add from the full list…** offers ea
 
 | Kind | Sidebar | What it does |
 |---|---|---|
-| `minecraft:cat_sound_variant`, `pig_sound_variant`, `cow_sound_variant`, `chicken_sound_variant` | **Cat sounds**, **Pig sounds**, **Cow sounds**, **Chicken sounds** | Another set of sounds for that animal, picked like a skin |
+| `minecraft:wolf_sound_variant`, `cat_sound_variant`, `pig_sound_variant`, `cow_sound_variant`, `chicken_sound_variant` | **Wolf sounds**, **Cat sounds**, **Pig sounds**, **Cow sounds**, **Chicken sounds** | Another set of sounds for that animal, picked like a skin |
 | `minecraft:enchantment_provider` | **Enchantment providers** | A named choice of enchantments, as the game uses for the gear some mobs spawn with |
 | `minecraft:timeline` | **Timelines** | Values that change over time, following a world clock |
 | `minecraft:world_clock` | **World clocks** | A clock that timelines follow |
@@ -149,6 +149,8 @@ These vanilla data kinds have no Studio: **Add from the full list…** offers ea
 | `minecraft:test_environment`, `minecraft:test_instance` | **Test environments**, **Test instances** | Game tests for map makers: where they run, and a test that places a structure and waits for a test block; run with `/test run` |
 | `minecraft:sulfur_cube_archetype` | **Sulfur cube kinds** | A kind of sulfur cube and what feeding it does; its fields differ between Minecraft versions |
 | `minecraft:context_int_provider`, `minecraft:context_float_provider` | **Whole-number providers**, **Decimal-number providers** | A named number the game reads, such as a compost chance or a cooking speed; one named after a vanilla one changes it |
+
+**Wolf sounds.** A wolf's barks, growls and whines are a set of their own, as a cat's, pig's, cow's and chicken's are. The template **Wolf sounds** (category **Mobs**) gives a grown wolf the big wolf's deeper voice and a pup the classic pup's; the example **Wolf sound variant** growls like the angry wolf and whines like the sad one. Each wolf names seven sounds for a grown wolf and seven for a pup: its bark, death, growl, hurt, pant, step and whine. The preview lists them under **Grown-up** and **Baby** with **Play** beside each, so you hear the set as you change it ([Live views](live-views.md#looks-and-sounds)).
 
 There are also tags for eight more registries: banner patterns, dialogs, instruments, points of interest, potions, timelines, features and superflat presets (the tag kinds in **Add from the full list…**). The examples gallery has an example of each kind and tag ([Templates, starters and examples](templates-and-examples.md#all-examples)).
 
@@ -177,7 +179,6 @@ These are planned for later, so nobody waits for them in this release:
 - fuel or compost values on vanilla items, and compost chances other than the five vanilla ones;
 - removing vanilla features or spawns from biomes, cave carvers (new villager jobs are possible: see [Villagers and traders](villagers-and-traders.md));
 - a trigger when an item is crafted (`on_crafted`);
-- wolf sound variants: the game needs a step sound the schema data MCSuperMods checks them against does not have yet, so the kind is left out until that data is updated;
 - slot sources, which have no data folder in either Minecraft version.
 
 ## Try it in the game

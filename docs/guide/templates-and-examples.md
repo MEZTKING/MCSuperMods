@@ -14,12 +14,13 @@ No starter or example contains Mojang files. Textures are small pictures that Bl
 
 ## Element templates
 
-Open a project, then choose **More → Add from the full list…** on the toolbar (or press Ctrl+N, or run "New element…" from the command palette). The dialog lists the templates under category headings.
+Open a project, then choose **More → Add from the full list…** on the toolbar (or press Ctrl+N, or run "New element…" from the command palette). The dialog, **Add to your mod**, lists the templates under category headings.
 
 1. Type in **Find a template** to filter the list ("loot", "tag", "model", "smelting").
-2. Pick a template. Some fill in the **Name** for you (`en_us`, `pack`, `root`, `load`, `tick`) or put a folder in front of the name you type (`block/`, `item/`, `blocks/`, `chests/`).
-3. Choose the **Namespace**. The Tick and Load function tags preselect `minecraft`, because the game reads `#minecraft:tick` and `#minecraft:load`.
-4. Type a name and choose **Create**. The line under the name shows the id that will be created.
+2. Pick a template.
+3. Type a **Name** in words, for example "Ruby block", and choose **Create**. The id is made from the name (`ruby_block`); when your mod already has that id the new one is numbered (`ruby_block_2`). Where the thing has a name players see, it is the name you typed. An empty name says: 'Enter a name, for example "Ruby block".'
+
+The id and where it goes are under the dialog's **More options**: the **Namespace**, the **Id** itself (editing it stops it following the name) and the line "Creates …" with the id that will be made. A namespace your mod does not have yet says "This adds a new part to your mod." Some templates fill in the name for you and keep it (`en_us`, `pack`, `root`, `load`, `tick`) or put a folder in front of the id (`block/`, `item/`, `blocks/`, `chests/`). The Tick and Load function tags preselect the namespace `minecraft`, because the game reads `#minecraft:tick` and `#minecraft:load`.
 
 Templates that refer to other project content say so in their description. The child advancements, for example, point at `<namespace>:root`: create the **Root advancement** first. Model templates point at a texture with the same name as the model (`<namespace>:block/<name>`), so import a texture with that name (see [Replacing the placeholders](#replacing-the-placeholders)).
 
@@ -98,7 +99,7 @@ Screen effects and shader programs work in a plain resource pack. Their `.vsh`, 
 
 #### Recipes
 
-To add a recipe, choose **Add from the full list…** (Ctrl+N), type `recipe` into **Find a template** and pick the kind of recipe below, or search for "recipe" and choose **Add to my mod** on one. A shaped recipe opens in the Recipe Studio with a 3 by 3 crafting grid ("Pick what goes in each square."): each square and the result show the thing by name ("Gold nugget", "Any planks", "Stick or Bone"), and choosing one opens the picker; shapeless and cooking recipes list their ingredients the same way. Each part's ids are under its **More options**. **Category** is in words (**Building**, **Redstone**, **Equipment**, **Food**, **Blocks**, **Other things**), and the preview names the recipe and where it is made ("Lucky lantern (Crafting table)"). Most Creator flows (a block, a food, a weapon, a gear set) ask for a crafting recipe of their own, and the **Recipe pack** starter holds one recipe of each common type. Recipes are data pack files: they work in the vanilla data pack export and in the Fabric mod jar, and in the game `/reload` reads them again.
+To add a recipe, choose **Add from the full list…** (Ctrl+N), type `recipe` into **Find a template** and pick the kind of recipe below, or search for "recipe" and choose **Add to my mod** on one. A shaped recipe opens in the Recipe Studio with a 3 by 3 crafting grid ("Pick what goes in each square."): each square and the result show the thing by name ("Gold nugget", "Any planks", "Stick or Bone"), and choosing one opens the picker; shapeless and cooking recipes list their ingredients the same way. Each part's ids are under its **More options**, and **Recipe book** ("Which tab of the recipe book shows it, and which recipes it sits with.") shows its title, with its settings under its More options. **Category** is in words (**Building**, **Redstone**, **Equipment**, **Food**, **Blocks**, **Other things**), and the preview names the recipe and where it is made ("Lucky lantern (Crafting table)"). Most Creator flows (a block, a food, a weapon, a gear set) ask for a crafting recipe of their own, and the **Recipe pack** starter holds one recipe of each common type. Recipes are data pack files: they work in the vanilla data pack export and in the Fabric mod jar, and in the game `/reload` reads them again.
 
 | Template | id | Kind | Notes |
 |---|---|---|---|
@@ -215,12 +216,13 @@ To add a recipe, choose **Add from the full list…** (Ctrl+N), type `recipe` in
 
 #### Mobs
 
-New skins for vanilla animals (see [Mob skins](adding-to-vanilla.md#mob-skins)), a trial spawner wave and a sulfur cube kind.
+New skins for vanilla animals (see [Mob skins](adding-to-vanilla.md#mob-skins)), a wolf's sounds, a trial spawner wave and a sulfur cube kind.
 
 | Template | id | Kind | Notes |
 |---|---|---|---|
 | Wolf variant | `wolf_variant` | `minecraft:wolf_variant` | A wolf skin that appears in taiga biomes; uses vanilla textures until you add your own. |
 | Cat variant | `cat_variant` | `minecraft:cat_variant` | A cat skin that appears in swamps; uses vanilla textures until you add your own. |
+| Wolf sounds | `wolf_sound_variant` | `minecraft:wolf_sound_variant` | The barks, growls and whines of a wolf: here a grown wolf has the big wolf's deeper voice and a pup the classic pup's. Uses vanilla sounds until you add your own. |
 | Trial spawner | `trial_spawner` | `minecraft:trial_spawner` | A trial spawner wave of baby zombies, like the trial chambers' small melee spawner; place a trial spawner and point its block entity at this id. |
 | Sulfur cube kind | `sulfur_cube_archetype` | `minecraft:sulfur_cube_archetype` | A sulfur cube that turns bouncy and light when fed slime balls, with the bouncy sounds. |
 
@@ -827,6 +829,7 @@ There is one example for each of the 124 element kinds (the six games kinds unde
 | Pig sound variant | `example_pig_sound_variant` | Mob sounds | `minecraft:pig_sound_variant` | A pig that grunts like the big pig and squeals like the mini one when hurt. |
 | Cow sound variant | `example_cow_sound_variant` | Mob sounds | `minecraft:cow_sound_variant` | A cow that moos like the moody cow but steps like the classic one. |
 | Chicken sound variant | `example_chicken_sound_variant` | Mob sounds | `minecraft:chicken_sound_variant` | A chicken that clucks like the picky chicken. |
+| Wolf sound variant | `example_wolf_sound_variant` | Mob sounds | `minecraft:wolf_sound_variant` | A wolf that growls like the angry wolf and whines like the sad one. |
 | Custom goat horn | `example_custom_goat_horn` | Goat horns | `minecraft:instrument` | A goat horn with its own call, length and range, crafted from a goat horn and an echo shard, that goats can drop. |
 | Trial spawner wave | `example_trial_spawner` | Mob variants | `minecraft:trial_spawner` | A trial spawner configuration that sends husks and baby zombies, with its own rewards. |
 | Enchantment provider | `example_enchantment_provider` | Enchantments | `minecraft:enchantment_provider` | A rule that enchants gear like a level 5 to 20 enchanting table. |

@@ -6,7 +6,33 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.30.
+Plain everywhere: the editors that still showed ids and raw keys now speak in words, with the ids waiting under **More options**. **Add** asks only for a name, things without an editor of their own read in words, wolves get their own sounds back, and a mod's cauldron shows its liquid's colour.
+
+### Added
+
+- **Wolf sounds.** A wolf's barks, growls and whines are a set of their own again, as a cat's, pig's, cow's and chicken's are: the template **Wolf sounds**, the example **Wolf sound variant** (it growls like the angry wolf and whines like the sad one) and **Wolf sounds** in the list. Its preview has **Play** for each of the seven sounds, grown-up and pup. Search finds it by "wolf sounds" and "wolf bark".
+- **A cauldron in its liquid's colour.** A mod's cauldron of a coloured liquid now shows the liquid in the liquid's colour at every level, in the mod and in the Java project, as a water cauldron shows its water.
+
+### Changed
+
+- **Add asks only for a name.** **Add to your mod** asks for a name in words ("Ruby block"); the id is made from it, and numbered when your mod already has one (`ruby_block_2`). The namespace, the id and "Creates …" are under the dialog's **More options**, where a new namespace says "This adds a new part to your mod." The name you type is also the name players see. Dialogs now open at three widths.
+- **The worldgen editors in plain words.** The Biome, Placed feature, Tree and Dimension type editors start with **On the map** (See it on the map, Walk in it), then the parts most people change; Carvers, Decorators and Spawning show what they are for, with their settings under **More options**. Mobs, features and blocks show by name, their ids under **More options**, and the three editors open faster.
+- **Recipes, tags, names and pack settings in plain words.** A recipe shows its **Crafting grid** (or **Ingredients**, or **Cooking**) and **Result**, with the **Recipe book** under More options. A tag shows **What is in it** by name with pictures, beside **Everything in it**. Names and translations shows **Names in English (US)**, each line by the thing it names ("Ruby, an item"). Pack settings shows **About the pack** and "Made for Minecraft 26.3.", with the formats and the raw file under More options.
+- **Structures and template pools in plain words.** A structure shows its chests and containers, command blocks, redstone and processor view first; **What it is made of** and **Jigsaw blocks** show what they are for, with the rest under More options. A pool shows **See it assembled** first; **When nothing fits**, **Pieces**, **Connections** and **Used by** wait under their More options.
+- **One Every setting.** The Recipe, Structure and Template pool editors lost their own switch: the shared **Every setting** below every editor shows the whole form.
+- **Things without an editor speak in words.** An advancement, a loot table, a damage type and every other kind without an editor of its own label its fields in words ("Minimum inclusive"), read its choices as words, help with Minecraft's own description of each field, and show a thing a field names by name, with its id in that field's **More options**. A part kept as text says "This part is changed as raw text, under More options." Inside More options and in Every setting the fields keep their keys.
+- **The Rule book and the Script Studio in words.** A **Run a command** step says what the command does ("run a command that moves the chosen mobs and things to whoever runs it"); the command line is in the step's editor and under the card's More options. The Script Studio's heading is the script's name, "Your own code, run in the game.", and its summary reads "When: Block interact" and "Action: Glow".
+- **Messages without paths.** The lines after an export, an install, Test in Minecraft and a modpack export say what was done without the file's path, with **Show in folder** where a file was written, and say "Fabric's mod library" for Fabric API.
+- **Vanilla block rules by name.** The preview of vanilla block rules names blocks, tools, drops and sounds in words ("Drops Moss Carpet once.").
+- **Set up Minecraft folder** opens Settings at **Vanilla assets**, and "Loading the test area…" sits on its own background.
+- **Bigger targets.** Small checkboxes, selects and buttons in the Block, Item and Mob editors, the preview, Home and the Game Studio are at least 24 pixels high; My things shows a cut name in full when you point at it, and the Block editor's see-through texture warning is in words.
+- **Search finds the page.** "how do rules work", "tp to spawn", "how do I make a game" and "how do I make a machine" open the right page first; "add a block by name" and "every setting" find the guide's new sections.
+- **The guide** says all of this: **Plain words and More options** has **Every setting**, **Add a block, an item or anything else by name**, **Every editor in plain words** and **Things without an editor of their own**; the Worldgen, Structures, Rules, Scripting, Fluids, Templates and Adding to vanilla pages follow.
+- **The AI helper** knows that Add asks just a name and that kinds without an editor show their keys as words, and it can make wolf sound variants.
+
+### Fixed
+
+- The live world map redraws an edit promptly again: Home's world pictures stopped being made after you opened a mod, instead of running on for seconds.
 
 ## [1.5.30] - 2026-12-10
 
