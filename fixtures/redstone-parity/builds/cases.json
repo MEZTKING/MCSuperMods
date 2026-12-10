@@ -1,5 +1,5 @@
 {
- "about": "The B900 spike's cases (R18 among them), three for RL9 and the B1076 spike's kept cases (group: its subject). Written by make_builds.ts; positions relative to the case's origin (x east, y up, z south; y 0 stands on the floor at y -1).",
+ "about": "The B900 spike's cases (R18 among them), three for RL9, the B1076 spike's kept cases (group: its subject) and B1186's frames by hand and vibrations (group B1186). Written by make_builds.ts; positions relative to the case's origin (x east, y up, z south; y 0 stands on the floor at y -1).",
  "format": 1,
  "cases": [
   {
@@ -51383,6 +51383,1647 @@
     22
    ],
    "cap": 100
+  },
+  {
+   "name": "frames_hand",
+   "group": "B1186",
+   "about": "A frame (z 0) and a glow frame (z 4) hung by the stand-in on the west face of stone at 0 (sneaking); used with stone at 5, empty-handed at 10 and 15, with stone at 20, sneaking at 25, empty-handed at 30, 35 and 40; hit at 50; used empty-handed at 55; with stone at 60; empty-handed at 65; hit sneaking at 70 and hit at 75; hung again at 80 and given a compass at 85. A comparator behind the stone into dust.",
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:comparator[facing=west]"
+    ],
+    [
+     [
+      2,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      4
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      0,
+      4
+     ],
+     "minecraft:comparator[facing=west]"
+    ],
+    [
+     [
+      2,
+      0,
+      4
+     ],
+     "minecraft:redstone_wire"
+    ]
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "hang_frame",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "face": "west",
+     "item": "minecraft:item_frame"
+    },
+    {
+     "at": 5,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      0
+     ],
+     "facing": "west",
+     "hand": "minecraft:stone"
+    },
+    {
+     "at": 10,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      0
+     ],
+     "facing": "west"
+    },
+    {
+     "at": 15,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      0
+     ],
+     "facing": "west"
+    },
+    {
+     "at": 20,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      0
+     ],
+     "facing": "west",
+     "hand": "minecraft:stone"
+    },
+    {
+     "at": 25,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      0
+     ],
+     "facing": "west",
+     "sneak": true
+    },
+    {
+     "at": 30,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      0
+     ],
+     "facing": "west"
+    },
+    {
+     "at": 35,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      0
+     ],
+     "facing": "west"
+    },
+    {
+     "at": 40,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      0
+     ],
+     "facing": "west"
+    },
+    {
+     "at": 50,
+     "do": "hit_frame",
+     "pos": [
+      -1,
+      0,
+      0
+     ],
+     "facing": "west"
+    },
+    {
+     "at": 55,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      0
+     ],
+     "facing": "west"
+    },
+    {
+     "at": 60,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      0
+     ],
+     "facing": "west",
+     "hand": "minecraft:stone"
+    },
+    {
+     "at": 65,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      0
+     ],
+     "facing": "west"
+    },
+    {
+     "at": 70,
+     "do": "hit_frame",
+     "pos": [
+      -1,
+      0,
+      0
+     ],
+     "facing": "west",
+     "sneak": true
+    },
+    {
+     "at": 75,
+     "do": "hit_frame",
+     "pos": [
+      -1,
+      0,
+      0
+     ],
+     "facing": "west"
+    },
+    {
+     "at": 80,
+     "do": "hang_frame",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "face": "west",
+     "item": "minecraft:item_frame"
+    },
+    {
+     "at": 85,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      0
+     ],
+     "facing": "west",
+     "hand": "minecraft:compass"
+    },
+    {
+     "at": 0,
+     "do": "hang_frame",
+     "pos": [
+      0,
+      0,
+      4
+     ],
+     "face": "west",
+     "item": "minecraft:glow_item_frame"
+    },
+    {
+     "at": 5,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      4
+     ],
+     "facing": "west",
+     "hand": "minecraft:stone"
+    },
+    {
+     "at": 10,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      4
+     ],
+     "facing": "west"
+    },
+    {
+     "at": 15,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      4
+     ],
+     "facing": "west"
+    },
+    {
+     "at": 20,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      4
+     ],
+     "facing": "west",
+     "hand": "minecraft:stone"
+    },
+    {
+     "at": 25,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      4
+     ],
+     "facing": "west",
+     "sneak": true
+    },
+    {
+     "at": 30,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      4
+     ],
+     "facing": "west"
+    },
+    {
+     "at": 35,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      4
+     ],
+     "facing": "west"
+    },
+    {
+     "at": 40,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      4
+     ],
+     "facing": "west"
+    },
+    {
+     "at": 50,
+     "do": "hit_frame",
+     "pos": [
+      -1,
+      0,
+      4
+     ],
+     "facing": "west"
+    },
+    {
+     "at": 55,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      4
+     ],
+     "facing": "west"
+    },
+    {
+     "at": 60,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      4
+     ],
+     "facing": "west",
+     "hand": "minecraft:stone"
+    },
+    {
+     "at": 65,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      4
+     ],
+     "facing": "west"
+    },
+    {
+     "at": 70,
+     "do": "hit_frame",
+     "pos": [
+      -1,
+      0,
+      4
+     ],
+     "facing": "west",
+     "sneak": true
+    },
+    {
+     "at": 75,
+     "do": "hit_frame",
+     "pos": [
+      -1,
+      0,
+      4
+     ],
+     "facing": "west"
+    },
+    {
+     "at": 80,
+     "do": "hang_frame",
+     "pos": [
+      0,
+      0,
+      4
+     ],
+     "face": "west",
+     "item": "minecraft:glow_item_frame"
+    },
+    {
+     "at": 85,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      4
+     ],
+     "facing": "west",
+     "hand": "minecraft:compass"
+    }
+   ],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "hi": [
+    4,
+    3,
+    6
+   ]
+  },
+  {
+   "name": "frames_hand_heard",
+   "group": "B1186",
+   "about": "A frame hung by the stand-in on the west face of stone at 0, given stone at 50, turned at 100, emptied by a hit at 150, taken down by a hit at 200 and a glow frame hung at 250; a sculk sensor 4 blocks south of the frame, a comparator beside it into dust.",
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      -1,
+      0,
+      4
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      0,
+      0,
+      4
+     ],
+     "minecraft:comparator[facing=west]"
+    ],
+    [
+     [
+      1,
+      0,
+      4
+     ],
+     "minecraft:redstone_wire"
+    ]
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "hang_frame",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "face": "west",
+     "item": "minecraft:item_frame"
+    },
+    {
+     "at": 50,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      0
+     ],
+     "facing": "west",
+     "hand": "minecraft:stone"
+    },
+    {
+     "at": 100,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      0
+     ],
+     "facing": "west"
+    },
+    {
+     "at": 150,
+     "do": "hit_frame",
+     "pos": [
+      -1,
+      0,
+      0
+     ],
+     "facing": "west"
+    },
+    {
+     "at": 200,
+     "do": "hit_frame",
+     "pos": [
+      -1,
+      0,
+      0
+     ],
+     "facing": "west"
+    },
+    {
+     "at": 250,
+     "do": "hang_frame",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "face": "west",
+     "item": "minecraft:glow_item_frame"
+    }
+   ],
+   "lo": [
+    -3,
+    -1,
+    -2
+   ],
+   "hi": [
+    3,
+    3,
+    6
+   ],
+   "cap": 320
+  },
+  {
+   "name": "frames_down",
+   "group": "B1186",
+   "about": "Lanes 14 apart along z (0 break, 14 air_back_late, 28 piston_pull, 42 piston_away_and_back, 56 glass, 70 air_back_early): a frame hung by the stand-in on the west face of stone at 0 and given stone at 2, a comparator behind the stone into dust, a sculk sensor 3 blocks off; at 20 the block behind is broken, set to air (and stone again at 110 or 95), pulled away by a sticky piston, pushed away and pulled back at 45, or set to glass.",
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:comparator[facing=west]"
+    ],
+    [
+     [
+      2,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -3,
+      0,
+      3
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      0,
+      0,
+      14
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      0,
+      14
+     ],
+     "minecraft:comparator[facing=west]"
+    ],
+    [
+     [
+      2,
+      0,
+      14
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -3,
+      0,
+      17
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      0,
+      0,
+      26
+     ],
+     "minecraft:redstone_block"
+    ],
+    [
+     [
+      0,
+      0,
+      27
+     ],
+     "minecraft:sticky_piston[extended=true,facing=south]"
+    ],
+    [
+     [
+      0,
+      0,
+      28
+     ],
+     "minecraft:piston_head[facing=south,short=false,type=sticky]"
+    ],
+    [
+     [
+      0,
+      0,
+      29
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      0,
+      29
+     ],
+     "minecraft:comparator[facing=west]"
+    ],
+    [
+     [
+      2,
+      0,
+      29
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -3,
+      0,
+      32
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      0,
+      0,
+      41
+     ],
+     "minecraft:sticky_piston[facing=south]"
+    ],
+    [
+     [
+      0,
+      0,
+      42
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      0,
+      42
+     ],
+     "minecraft:comparator[facing=west]"
+    ],
+    [
+     [
+      2,
+      0,
+      42
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      56
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      0,
+      56
+     ],
+     "minecraft:comparator[facing=west]"
+    ],
+    [
+     [
+      2,
+      0,
+      56
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -3,
+      0,
+      59
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      0,
+      0,
+      70
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      0,
+      70
+     ],
+     "minecraft:comparator[facing=west]"
+    ],
+    [
+     [
+      2,
+      0,
+      70
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      -3,
+      0,
+      73
+     ],
+     "minecraft:sculk_sensor"
+    ]
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "hang_frame",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "face": "west",
+     "item": "minecraft:item_frame"
+    },
+    {
+     "at": 0,
+     "do": "hang_frame",
+     "pos": [
+      0,
+      0,
+      14
+     ],
+     "face": "west",
+     "item": "minecraft:item_frame"
+    },
+    {
+     "at": 0,
+     "do": "hang_frame",
+     "pos": [
+      0,
+      0,
+      29
+     ],
+     "face": "west",
+     "item": "minecraft:item_frame"
+    },
+    {
+     "at": 0,
+     "do": "hang_frame",
+     "pos": [
+      0,
+      0,
+      42
+     ],
+     "face": "west",
+     "item": "minecraft:item_frame"
+    },
+    {
+     "at": 0,
+     "do": "hang_frame",
+     "pos": [
+      0,
+      0,
+      56
+     ],
+     "face": "west",
+     "item": "minecraft:item_frame"
+    },
+    {
+     "at": 0,
+     "do": "hang_frame",
+     "pos": [
+      0,
+      0,
+      70
+     ],
+     "face": "west",
+     "item": "minecraft:item_frame"
+    },
+    {
+     "at": 2,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      0
+     ],
+     "facing": "west",
+     "hand": "minecraft:stone"
+    },
+    {
+     "at": 2,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      14
+     ],
+     "facing": "west",
+     "hand": "minecraft:stone"
+    },
+    {
+     "at": 2,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      29
+     ],
+     "facing": "west",
+     "hand": "minecraft:stone"
+    },
+    {
+     "at": 2,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      42
+     ],
+     "facing": "west",
+     "hand": "minecraft:stone"
+    },
+    {
+     "at": 2,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      56
+     ],
+     "facing": "west",
+     "hand": "minecraft:stone"
+    },
+    {
+     "at": 2,
+     "do": "use_frame",
+     "pos": [
+      -1,
+      0,
+      70
+     ],
+     "facing": "west",
+     "hand": "minecraft:stone"
+    },
+    {
+     "at": 20,
+     "do": "break",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 20,
+     "do": "cmd",
+     "cmd": "setblock $(0,0,14) minecraft:air"
+    },
+    {
+     "at": 20,
+     "do": "cmd",
+     "cmd": "setblock $(0,0,26) minecraft:air"
+    },
+    {
+     "at": 20,
+     "do": "cmd",
+     "cmd": "setblock $(0,0,40) minecraft:redstone_block"
+    },
+    {
+     "at": 20,
+     "do": "cmd",
+     "cmd": "setblock $(0,0,56) minecraft:glass"
+    },
+    {
+     "at": 20,
+     "do": "cmd",
+     "cmd": "setblock $(0,0,70) minecraft:air"
+    },
+    {
+     "at": 45,
+     "do": "cmd",
+     "cmd": "setblock $(0,0,40) minecraft:air"
+    },
+    {
+     "at": 95,
+     "do": "cmd",
+     "cmd": "setblock $(0,0,70) minecraft:stone"
+    },
+    {
+     "at": 110,
+     "do": "cmd",
+     "cmd": "setblock $(0,0,14) minecraft:stone"
+    }
+   ],
+   "lo": [
+    -5,
+    -1,
+    -2
+   ],
+   "hi": [
+    4,
+    3,
+    75
+   ],
+   "cap": 140
+  },
+  {
+   "name": "vib_piston",
+   "group": "B1186",
+   "about": "A sticky piston at (0,0,0) facing south with stone in front; a redstone block set behind it at 0 and taken away at 50 by commands; a sculk sensor at (-3,0,4), 5 blocks from the base and about 4 from the head.",
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:sticky_piston[facing=south]"
+    ],
+    [
+     [
+      0,
+      0,
+      1
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      -3,
+      0,
+      4
+     ],
+     "minecraft:sculk_sensor"
+    ]
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "cmd",
+     "cmd": "setblock $(0,0,-1) minecraft:redstone_block"
+    },
+    {
+     "at": 50,
+     "do": "cmd",
+     "cmd": "setblock $(0,0,-1) minecraft:air"
+    }
+   ],
+   "lo": [
+    -5,
+    -1,
+    -3
+   ],
+   "hi": [
+    2,
+    3,
+    6
+   ]
+  },
+  {
+   "name": "vib_comparator",
+   "group": "B1186",
+   "about": "A lever at (0,0,0) used at 0 and 60; a plain sculk sensor (3,0,-4), a calibrated one (3,0,0) and a plain one (3,0,4), each read by a comparator into dust: beside it, beside it, and through a stone.",
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      3,
+      0,
+      -4
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      4,
+      0,
+      -4
+     ],
+     "minecraft:comparator[facing=west]"
+    ],
+    [
+     [
+      5,
+      0,
+      -4
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      3,
+      0,
+      0
+     ],
+     "minecraft:calibrated_sculk_sensor[facing=north]"
+    ],
+    [
+     [
+      4,
+      0,
+      0
+     ],
+     "minecraft:comparator[facing=west]"
+    ],
+    [
+     [
+      5,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      3,
+      0,
+      4
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      4,
+      0,
+      4
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      5,
+      0,
+      4
+     ],
+     "minecraft:comparator[facing=west]"
+    ],
+    [
+     [
+      6,
+      0,
+      4
+     ],
+     "minecraft:redstone_wire"
+    ]
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 60,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "lo": [
+    -2,
+    -1,
+    -6
+   ],
+   "hi": [
+    8,
+    3,
+    6
+   ]
+  },
+  {
+   "name": "vib_calibrated_inputs",
+   "group": "B1186",
+   "about": "Calibrated sculk sensors facing north at (4,0,-6) with no input, (4,0,0) with a comparator reading a chest of eight stacks of stone into its back (5) and (4,0,6) with a redstone block at its back (15); the stand-in uses a lever at (0,0,0) at 0 and 50, places stone on (0,0,-2) at 100, the level breaks it at 150, a frame is hung on the west face of (0,0,-2) at 200 and taken down at 250.",
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      0,
+      0,
+      -2
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      4,
+      0,
+      -6
+     ],
+     "minecraft:calibrated_sculk_sensor[facing=north]"
+    ],
+    [
+     [
+      4,
+      0,
+      0
+     ],
+     "minecraft:calibrated_sculk_sensor[facing=north]"
+    ],
+    [
+     [
+      4,
+      0,
+      2
+     ],
+     "minecraft:chest[facing=north]"
+    ],
+    [
+     [
+      4,
+      0,
+      1
+     ],
+     "minecraft:comparator[facing=south]"
+    ],
+    [
+     [
+      4,
+      0,
+      6
+     ],
+     "minecraft:calibrated_sculk_sensor[facing=north]"
+    ],
+    [
+     [
+      4,
+      0,
+      7
+     ],
+     "minecraft:redstone_block"
+    ]
+   ],
+   "setup": [
+    "item replace block $(4,0,2) container.0 with minecraft:stone 64",
+    "item replace block $(4,0,2) container.1 with minecraft:stone 64",
+    "item replace block $(4,0,2) container.2 with minecraft:stone 64",
+    "item replace block $(4,0,2) container.3 with minecraft:stone 64",
+    "item replace block $(4,0,2) container.4 with minecraft:stone 64",
+    "item replace block $(4,0,2) container.5 with minecraft:stone 64",
+    "item replace block $(4,0,2) container.6 with minecraft:stone 64",
+    "item replace block $(4,0,2) container.7 with minecraft:stone 64",
+    "item replace entity Pat weapon.mainhand with minecraft:stone"
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 50,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 100,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      -2
+     ],
+     "face": "up"
+    },
+    {
+     "at": 150,
+     "do": "break",
+     "pos": [
+      0,
+      1,
+      -2
+     ]
+    },
+    {
+     "at": 200,
+     "do": "hang_frame",
+     "pos": [
+      0,
+      0,
+      -2
+     ],
+     "face": "west",
+     "item": "minecraft:item_frame"
+    },
+    {
+     "at": 250,
+     "do": "hit_frame",
+     "pos": [
+      -1,
+      0,
+      -2
+     ],
+     "facing": "west"
+    }
+   ],
+   "lo": [
+    -2,
+    -1,
+    -8
+   ],
+   "hi": [
+    6,
+    3,
+    9
+   ],
+   "cap": 320
+  },
+  {
+   "name": "vib_things",
+   "group": "B1186",
+   "about": "Lanes 12 apart along z (0 item on stone, 12 item on white_wool, 24 arrow on stone, 36 arrow on white_wool): at 10 a stone item (no motion) at (0.5,2,z+0.5) or an arrow (moving 0.1 down) at (0.5,6,z+0.5) falls onto the block at (0,0,z); a sculk sensor at (3,0,z) for an item and (7,0,z) for an arrow, with a comparator into dust. Ends at 58.",
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      3,
+      0,
+      0
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      4,
+      0,
+      0
+     ],
+     "minecraft:comparator[facing=west]"
+    ],
+    [
+     [
+      5,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      12
+     ],
+     "minecraft:white_wool"
+    ],
+    [
+     [
+      3,
+      0,
+      12
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      4,
+      0,
+      12
+     ],
+     "minecraft:comparator[facing=west]"
+    ],
+    [
+     [
+      5,
+      0,
+      12
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      24
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      7,
+      0,
+      24
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      8,
+      0,
+      24
+     ],
+     "minecraft:comparator[facing=west]"
+    ],
+    [
+     [
+      9,
+      0,
+      24
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      0,
+      0,
+      36
+     ],
+     "minecraft:white_wool"
+    ],
+    [
+     [
+      7,
+      0,
+      36
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      8,
+      0,
+      36
+     ],
+     "minecraft:comparator[facing=west]"
+    ],
+    [
+     [
+      9,
+      0,
+      36
+     ],
+     "minecraft:redstone_wire"
+    ]
+   ],
+   "steps": [
+    {
+     "at": 10,
+     "do": "drop",
+     "pos": [
+      0.5,
+      2,
+      0.5
+     ],
+     "thing": "item"
+    },
+    {
+     "at": 10,
+     "do": "drop",
+     "pos": [
+      0.5,
+      2,
+      12.5
+     ],
+     "thing": "item"
+    },
+    {
+     "at": 10,
+     "do": "drop",
+     "pos": [
+      0.5,
+      6,
+      24.5
+     ],
+     "thing": "arrow"
+    },
+    {
+     "at": 10,
+     "do": "drop",
+     "pos": [
+      0.5,
+      6,
+      36.5
+     ],
+     "thing": "arrow"
+    }
+   ],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "hi": [
+    11,
+    3,
+    38
+   ],
+   "cap": 58
+  },
+  {
+   "name": "vib_mob",
+   "group": "B1186",
+   "about": "A pig with no AI summoned at (0.5,0,0.5) at the build; the stand-in hits it at 10 and kills it with an attack at 60; a sculk sensor at (0,0,4) with a comparator into dust. Ends at 100.",
+   "build": [
+    [
+     [
+      0,
+      0,
+      4
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      1,
+      0,
+      4
+     ],
+     "minecraft:comparator[facing=west]"
+    ],
+    [
+     [
+      2,
+      0,
+      4
+     ],
+     "minecraft:redstone_wire"
+    ]
+   ],
+   "setup": [
+    "summon pig $f(0.5,0,0.5) {NoAI:1b,PersistenceRequired:1b,Rotation:[0f,0f]}"
+   ],
+   "steps": [
+    {
+     "at": 10,
+     "do": "attack",
+     "pos": [
+      0.5,
+      0,
+      0.5
+     ]
+    },
+    {
+     "at": 60,
+     "do": "attack",
+     "pos": [
+      0.5,
+      0,
+      0.5
+     ],
+     "kill": true
+    }
+   ],
+   "lo": [
+    -2,
+    -1,
+    2
+   ],
+   "hi": [
+    4,
+    3,
+    6
+   ],
+   "cap": 100
+  },
+  {
+   "name": "vib_resonance",
+   "group": "B1186",
+   "about": "A lever at (0,0,0) used at 0 and 60; a sculk sensor at (3,0,0) with an amethyst block at (4,0,0) and a comparator (3,0,1) into dust; a second sensor at (10,0,0), out of the lever’s reach, with a comparator into dust.",
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:lever[face=floor,facing=north]"
+    ],
+    [
+     [
+      3,
+      0,
+      0
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      4,
+      0,
+      0
+     ],
+     "minecraft:amethyst_block"
+    ],
+    [
+     [
+      3,
+      0,
+      1
+     ],
+     "minecraft:comparator[facing=north]"
+    ],
+    [
+     [
+      3,
+      0,
+      2
+     ],
+     "minecraft:redstone_wire"
+    ],
+    [
+     [
+      10,
+      0,
+      0
+     ],
+     "minecraft:sculk_sensor"
+    ],
+    [
+     [
+      11,
+      0,
+      0
+     ],
+     "minecraft:comparator[facing=west]"
+    ],
+    [
+     [
+      12,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire"
+    ]
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 60,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "hi": [
+    14,
+    3,
+    4
+   ]
   }
  ]
 }

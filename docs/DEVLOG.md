@@ -19868,3 +19868,19 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - The Redstone group's "Only in Minecraft" line for the sculk sensor (`app/src/renderer/src/tryit/redstone/redstone-things.ts`, `ONLY_IN_MINECRAFT_LINES.sculk_sensor`) still says vibrations of players, mobs and things happen only in Minecraft; it belongs to B1187 with the guide lines.
+## 2026-12-10 — executor — b1186 parity on the game
+
+**What**
+- B1186 (ADR 0138 D22 as replaced, D24 as amended): `RedstoneParityTest` gains five steps the stand-in plays as the B1184 probe drove him: `hang_frame` (sneak-placing a frame or glow frame on a block's face), `use_frame` (with what the step puts in the hand, sneaking or not), `hit_frame`, `drop` (a stone item or an arrow straight down) and `attack` (a hit, or with `kill` an attack of 100). `gamerule spawn_mobs false` (B1191b) kept.
+- `fixtures/redstone-parity/make_builds.ts` writes nine new cases (group `B1186`): `frames_hand`, `frames_hand_heard`, `frames_down`, `vib_piston`, `vib_comparator`, `vib_calibrated_inputs`, `vib_things`, `vib_mob`, `vib_resonance`; 143 cases and 29 contraptions. Recorded on 26.3 and 26.4 with `record.sh` (every case twice on each, no difference), then checked twice on each version (green); `pistonSweepParity` run once a version, unchanged.
+- `packages/sim/test/redstone/harness.ts`: each command told to the engine one at a time (`commandDone`, Part 2's F12); the target's preview facts (`Placement.previewFacts`); the new steps through Try it's own frame-hand functions and the engine's `summon` and `gameEvent`; the builds' own events before tick 0 through `Vibrations.preTick` (R56): `block_change` for a setup line on a jukebox or chiseled bookshelf, `block_destroy` for a cactus the build breaks, nothing for the blocks the probe found silent, and an unmeasured form in a case with a sensor makes the case unplayable instead of guessed.
+- `not-matched/vibrations.ts`: `comparator_reads` off the list (matches on both targets); `piston_movers` keeps its name with the sharper cause (its sensor now matches; at tick 0 the vault turns active by the stand-in and the engine leaves the door's upper half); `vib_piston` named (the engine sends a sticky piston's pull-back from its head too).
+- Preview: 329 of 344 runs match (165 of 172 on 26.3, 164 of 172 on 26.4), 15 named; before 311 of 326, 15 named. Sim 128 files, 2,551 tests; lint green.
+
+**Decisions**
+- "The blocks the engine's support rules break as the build is placed" are the build's blocks the game's build tick shows as air, which the harness already leaves out (R2); the event each sends is the measured one by block (cactus, tripwire hook), nothing guessed.
+- `frames_down`'s pushed-away-and-back lane has no sensor (its comparator shows the frame staying); the piston's pull-back difference it showed is its own case, `vib_piston`, named for the engine's owner.
+- `vib_things` drops the arrow from (0.5,6) with its sensor 7 blocks off, so the arrow's shot is out of reach and the landing is heard: an arrow landing on wool is sent but not heard, like an item (R50's open point, now recorded).
+
+**Next**
+- The engine's owner: send a sticky piston's pull-back only from its base (`vib_piston`), and break a door's upper half with its lower when a push breaks it (`piston_movers`).

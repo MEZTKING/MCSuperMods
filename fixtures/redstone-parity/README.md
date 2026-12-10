@@ -1,9 +1,9 @@
 # Redstone parity fixture
 
-Plan brief B909 (ADR 0138 D2), grown by B1086 (ADR 0138 Part 2). The redstone builds of the B900
-spike, three cases the spike did not measure (RL9), the B1076 spike's kept cases and the Redstone
-showroom's 29 contraptions, with what the real game does with each of them, tick by tick, on both
-targets. The same file is played on the real server by a GameTest and through MSM's signal engine
+Plan brief B909 (ADR 0138 D2), grown by B1086 (ADR 0138 Part 2) and B1186 (Part 3). The redstone
+builds of the B900 spike, three cases the spike did not measure (RL9), the B1076 spike's kept
+cases, nine cases of frames by hand and vibrations (B1186) and the Redstone showroom's 29
+contraptions, with what the real game does with each of them, tick by tick, on both targets. The same file is played on the real server by a GameTest and through MSM's signal engine
 (`@msm/sim`) by a unit test, so the preview's redstone is checked against the game on every CI run.
 A second GameTest pushes, pulls and slime-pulls every block of the registry and checks the targets'
 push sweep (`pistons.sweep`, below).
@@ -12,7 +12,7 @@ push sweep (`pistons.sweep`, below).
 
 | File | What it holds |
 | --- | --- |
-| `builds/cases.json` | 134 cases: the B900 spike's 86 (`spike-src/cases.py`, through B902's copy in `packages/sim/test/fixtures/redstone-spike-cases.json`, without its traces), the four R18 cases of project blocks among them; the three RL9 cases (group `RL9`); and 45 of the B1076 spike's cases (`docs/reference/spikes/b1076/results/mc-26.3/cases-<subject>.json`, the subject as the group): every case of its ten subjects but the flying machine designs b to f, with the random lanes cut (`things_mob`'s two weighted plate lanes, `vib_events`' dispenser and observer lanes, and `things_tnt` ended at its explosion, tick 79, and compared at the TNT and the dust beside it). |
+| `builds/cases.json` | 134 cases: the B900 spike's 86 (`spike-src/cases.py`, through B902's copy in `packages/sim/test/fixtures/redstone-spike-cases.json`, without its traces), the four R18 cases of project blocks among them; the three RL9 cases (group `RL9`); and 45 of the B1076 spike's cases (`docs/reference/spikes/b1076/results/mc-26.3/cases-<subject>.json`, the subject as the group): every case of its ten subjects but the flying machine designs b to f, with the random lanes cut (`things_mob`'s two weighted plate lanes, `vib_events`' dispenser and observer lanes, and `things_tnt` ended at its explosion, tick 79, and compared at the TNT and the dust beside it); and B1186's nine (group `B1186`, ADR 0138 D24 as amended, below). 143 cases in all. |
 | `builds/contraptions.json` | The showroom's 29 contraptions (`@msm/plugin-library` `redstone/`, B905, B1081, B1092), built from each example's own template for target 26.3 in the template's order, its containers filled by setup lines, its steps from the showroom entry. |
 | `r18/` | Project blocks in the runtime's definition format. Namespace `b900`: the R18 cases' emitter, listener, crate, press and the press recipe, copied from the B900 spike (`docs/reference/spikes/b900/spike-src/r18/`). Namespace `b1076`: one block of each runtime block type (`t_<type>`, 43), copied from the B1076 spike (`spike-src/r18-types/`) for the push sweep, with three references to the spike's own test namespace taken out (a pressure plate's waxing and weathering, a trapdoor's set sounds, a sapling's trees, now `minecraft:oak` and `minecraft:mega_spruce`). The parity build packs them into a fixture jar beside `msm_runtime`. |
 | `expectations.json` | The game's trace of every case on `mc-26.3` and `mc-26.4`: for each tick from the build (tick -20) to the end, the last state of every block that changed in that tick. Written only by the record run. |
@@ -24,7 +24,8 @@ push sweep (`pistons.sweep`, below).
 
 The spike's, unchanged (format 1): `build` (positions and block states, placed in order with
 every update), `steps` (`at` a tick: `use`, `close`, `place`, `break`, `cmd`, `step_on`,
-`step_off`, `items`, `frame`, `probe`), the box `lo`/`hi` that is compared, optional `setup`
+`step_off`, `items`, `frame`, `probe`; since B1186 also `hang_frame`, `use_frame`, `hit_frame`,
+`drop` and `attack`, below), the box `lo`/`hi` that is compared, optional `setup`
 lines (`$(x,y,z)` is a position in the world, `$c(...)` its coordinates as integers), `settle`
 (ticks between the build and tick 0; 20 by default), `quiet` (ticks without a change that end a
 case; 100), `cap` (the last tick; 400) and, for a few cases, `compareOnly`: the blocks compared,
@@ -32,6 +33,18 @@ where the rest of the box is random in the game (below).
 
 A trace names blocks without `minecraft:`, properties sorted, `air` for nothing. The build tick
 names every block the build placed (also those that dropped at once).
+
+B1186's steps, as the B1184 probe drove the stand-in (R41 to R55):
+
+- `hang_frame`: `pos` a block, `face` its face, `item` `minecraft:item_frame` or
+  `minecraft:glow_item_frame`: the stand-in, sneaking, places the frame against that face (it
+  hangs in the cell in front, facing away), then holds what it held before.
+- `use_frame` and `hit_frame`: `pos` the frame's cell, `facing` its facing; `use_frame` holds
+  `hand` (an empty hand when absent) and uses the frame, `hit_frame` hits it; `sneak: true` sneaks.
+- `drop`: `pos` a point, `thing` `item` (a stone item, no motion, no pick-up) or `arrow` (moving
+  0.1 a tick down, no pick-up).
+- `attack`: `pos` a point; the stand-in hits the mob nearest it, or with `kill: true` attacks it
+  for 100 (a kill).
 
 ## How the game is played
 
@@ -92,6 +105,49 @@ through B902's harness (`packages/sim/test/redstone/harness.ts`) and compares th
 of every tick (blocks only, RL1; not the order inside a tick, RL5). Cases the engine does not play
 the same are named there with their cause; a new difference fails, and so does a named case that
 starts to match.
+
+Since B1186 the harness also: tells the engine each command one at a time (`commandDone`, as Try
+it does; Part 2's F12); hands it the target's preview facts, which frames by hand and their check
+read; plays the stand-in's hand on frames through Try it's own `hangFrameByHand`,
+`useFrameByHand` and `hitFrameByHand`; and gives it **the builds' own game events before tick 0**
+(ADR 0138 D22 as replaced, the B1184 probe's R56) through `Vibrations.preTick`: `block_change`
+(no source, before the world's tick) for a setup line on a jukebox or a chiseled bookshelf, nothing
+for one on a chest, crafter, decorated pot, furnace, brewing stand, lectern or command block, and
+`block_destroy` (no source, in the world's tick) for a cactus the build breaks, nothing for a
+tripwire hook; any other setup line or broken block in a case with a sensor is not guessed but
+makes the case unplayable, so it is named.
+
+## B1186: frames by hand and vibrations (2026-12-10)
+
+Nine cases (group `B1186`), each lasting past what it checks; sensors stand more than 8 blocks
+from another lane's events, and a comparator beside a sensor (or behind a frame's block) shows
+the reading through the dust it feeds.
+
+| Case | What it checks |
+| --- | --- |
+| `frames_hand` | A frame and a glow frame hung by hand, filled, turned through all eight steps (with an item, an empty hand, sneaking), emptied by a hit with the rotation kept, an empty hand on an empty frame, filled again, emptied sneaking, taken down, hung again and given a compass (R42, R45): the comparator behind reads rotation + 1 one tick after each action. |
+| `frames_hand_heard` | A sensor 4 blocks off hears each hand action 50 ticks apart: hung, filled, turned, emptied, taken down, a glow frame hung (R44). |
+| `frames_down` | Frames whose block is broken, set to air (put back at 110), pulled away by a sticky piston, turned to glass, set to air and put back at 95, or pushed away and back at 45 (R43): the comparator follows the block at the change; a frame its block no longer holds falls at its check (100 ticks after hanging), which its sensor hears at 103; glass and a block back before the check keep it. Ends at 140. |
+| `vib_piston` | A sticky piston pushing out and pulling back, a sensor nearer its head than its base (R47: both events from the base). |
+| `vib_comparator` | A comparator beside a plain sensor, beside a calibrated one and through a stone (R53), a lever on and off. |
+| `vib_calibrated_inputs` | Calibrated sensors with back inputs 0, 5 (a comparator reading a chest of eight stacks) and 15 against a lever on and off, the stand-in placing stone, the level breaking it, a frame hung and taken down (R54): input 0 hears all six, input 5 none, input 15 the frame's take-down only. |
+| `vib_things` | A stone item and an arrow landing on stone and on white wool (R50, R52): heard on stone, not on wool, arrows too; the arrow's shot out of the sensor's reach. Ends at 58, before the first cooldown ends (RL21). |
+| `vib_mob` | A pig with no AI hurt by the stand-in and killed by its attack (R49). Ends at 100, before the death's cooldown ends (its drops are random). |
+| `vib_resonance` | An amethyst block beside a sensor resonating to a second sensor out of the lever's reach (R55). |
+
+Every B1186 case recorded the same trace on both versions.
+
+## Measured (2026-12-10, B1186)
+
+- **Game:** 172 cases on each version (168 vanilla, 4 project blocks), recorded twice on each with
+  no case differing between runs, then checked twice on each, green. Of the 163 earlier cases
+  only the random craters of `tnt` and `things_tnt` changed outside their `compareOnly`.
+- **Preview:** 329 of 344 runs match tick for tick (165 of 172 on 26.3, 164 of 172 on 26.4); 15
+  named. `comparator_reads` now matches on both by the builds' own events (R56). `piston_movers`'
+  sensor matches (on at -14, cooling down at 16) but the case differs at tick 0: the vault beside
+  the lever turns active as the stand-in stands by it (not run) and the engine leaves the oak
+  door's upper half when the push breaks the lower. `vib_piston` (new) is named: the engine sends
+  a sticky piston's pull-back from its head too. Every other B1186 case matches on both targets.
 
 ## Measured (2026-12-08, B1086)
 

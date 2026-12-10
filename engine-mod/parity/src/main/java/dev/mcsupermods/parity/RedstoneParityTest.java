@@ -43,6 +43,7 @@ import net.minecraft.network.protocol.game.ClientboundChunkBatchFinishedPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
 import net.minecraft.network.protocol.game.ServerboundChunkBatchReceivedPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerInputPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -51,7 +52,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -79,7 +82,9 @@ import net.minecraft.world.phys.Vec3;
  * puts in its hand), ticked at the end of every
  * server tick as a client would tick it, parked looking south before each case). A step uses a block (from two
  * blocks above it, looking at the used face), stands on one or steps off, places or breaks a block, runs a command,
- * drops items, closes a screen, or hangs and turns an item frame (RL9; the spike's summon line was refused). At the
+ * drops items, closes a screen, or hangs and turns an item frame (RL9; the spike's summon line was refused); since
+ * B1186 (ADR 0138 D24 as amended) the stand-in also hangs a frame by hand (sneaking), uses and hits one, drops an item
+ * or an arrow straight down and hurts or kills a mob, as the B1184 probe drove him (R41 to R55). At the
  * end of every tick the box is read and every block that differs from the end of the tick before is the trace of that
  * tick: the state a block was left in, written as the spike wrote it (the id without {@code minecraft:}, the
  * properties sorted, {@code air} for air); the build tick names every block of the build,
@@ -124,6 +129,8 @@ public class RedstoneParityTest {
     /** The stand-in's rotation when parked ({@code yaw pitch}): south, level. */
     static final String PARKED = "0 0";
     static final String R18 = "R18";
+    /** A player's attack that kills any mob of the cases ({@code attack} with {@code kill}; the B1184 probe's 100). */
+    static final float KILL_DAMAGE = 100f;
 
     @GameTest(maxTicks = MAX_TICKS)
     public void playsVanillaCases(GameTestHelper helper) {
@@ -738,6 +745,11 @@ public class RedstoneParityTest {
                     }
                 }
                 case "frame" -> frame(st);
+                case "hang_frame" -> hangFrame(st);
+                case "use_frame" -> useFrame(st);
+                case "hit_frame" -> hitFrame(st);
+                case "drop" -> drop(st);
+                case "attack" -> attack(st);
                 case "probe" -> {}
                 default -> throw new IllegalArgumentException("unknown step " + d);
             }
@@ -771,6 +783,127 @@ public class RedstoneParityTest {
                 frame.setItem(new ItemStack(BuiltInRegistries.ITEM.getValue(id)));
             }
             if (st.has("rotation")) frame.setRotation(st.get("rotation").getAsInt());
+        }
+
+        /**
+         * Pat hangs an item frame by hand (B1186; the B1184 probe's R41): the frame item ({@code item}, an item frame or
+         * a glow item frame) in the hand, sneaking (so a block's own use never takes the click), a click on {@code face}
+         * of the block at {@code pos} from two blocks over it, looking into that face; then the hand as it was.
+         */
+        void hangFrame(JsonObject st) {
+            BlockPos p = abs(st.getAsJsonArray("pos"));
+            Direction face = Direction.byName(st.get("face").getAsString());
+            command("tp " + PAT + " " + (p.getX() + 0.5) + " " + (p.getY() + 2) + " " + (p.getZ() + 0.5) + " "
+                    + look(face));
+            ServerPlayer player = pat.player();
+            ItemStack before = player.getMainHandItem().copy();
+            player.setItemInHand(InteractionHand.MAIN_HAND, stack(st.get("item").getAsString()));
+            sneak(player, true);
+            BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(p)
+                    .add(Vec3.atLowerCornerOf(face.getUnitVec3i()).scale(0.5)), face, p, false);
+            player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+            sneak(player, false);
+            player.setItemInHand(InteractionHand.MAIN_HAND, before);
+        }
+
+        /**
+         * Pat uses the frame hanging in the cell {@code pos} facing {@code facing} (R42), with {@code hand} in the hand
+         * (an empty hand when it is absent), sneaking when {@code sneak} says so; then the hand as it was.
+         */
+        void useFrame(JsonObject st) {
+            ItemFrame frame = frameAt(st);
+            if (frame == null) {
+                log("case " + cur.name() + ": no frame to use at tick " + st.get("at").getAsInt());
+                return;
+            }
+            ServerPlayer player = pat.player();
+            ItemStack before = player.getMainHandItem().copy();
+            player.setItemInHand(InteractionHand.MAIN_HAND, st.has("hand") ? stack(st.get("hand").getAsString())
+                    : ItemStack.EMPTY);
+            boolean sneaking = st.has("sneak") && st.get("sneak").getAsBoolean();
+            sneak(player, sneaking);
+            player.interactOn(frame, InteractionHand.MAIN_HAND, Vec3.ZERO);
+            sneak(player, false);
+            player.setItemInHand(InteractionHand.MAIN_HAND, before);
+        }
+
+        /** Pat hits the frame in the cell {@code pos} facing {@code facing} (R42), sneaking when {@code sneak} says so. */
+        void hitFrame(JsonObject st) {
+            ItemFrame frame = frameAt(st);
+            if (frame == null) {
+                log("case " + cur.name() + ": no frame to hit at tick " + st.get("at").getAsInt());
+                return;
+            }
+            ServerPlayer player = pat.player();
+            boolean sneaking = st.has("sneak") && st.get("sneak").getAsBoolean();
+            sneak(player, sneaking);
+            player.attack(frame);
+            sneak(player, false);
+        }
+
+        /** The frame hanging in the cell {@code pos} (facing {@code facing} when the step names one), or none. */
+        ItemFrame frameAt(JsonObject st) {
+            BlockPos p = abs(st.getAsJsonArray("pos"));
+            Direction facing = st.has("facing") ? Direction.byName(st.get("facing").getAsString()) : null;
+            for (ItemFrame one : level.getEntitiesOfClass(ItemFrame.class, new AABB(p).inflate(0.5))) {
+                if (one.isRemoved() || !one.getPos().equals(p)) continue;
+                if (facing == null || one.getDirection() == facing) return one;
+            }
+            return null;
+        }
+
+        /**
+         * Drops a thing straight down from the point {@code pos} (R50): an item ({@code thing} {@code item}, the item
+         * {@code item}, stone when absent) with no motion and no pick-up, or an arrow ({@code arrow}) moving 0.1 a tick
+         * down that cannot be picked up, as the B1184 probe summoned them.
+         */
+        void drop(JsonObject st) {
+            JsonArray a = st.getAsJsonArray("pos");
+            String at = String.format(Locale.ROOT, "%.4f %.4f %.4f", origin.getX() + a.get(0).getAsDouble(),
+                    origin.getY() + a.get(1).getAsDouble(), origin.getZ() + a.get(2).getAsDouble());
+            String thing = st.get("thing").getAsString();
+            switch (thing) {
+                case "item" -> command("summon item " + at + " {Item:{id:\"" + (st.has("item") ? st.get("item")
+                        .getAsString() : "minecraft:stone") + "\",count:1},PickupDelay:32767,Motion:[0.0,0.0,0.0]}");
+                case "arrow" -> command("summon arrow " + at + " {Motion:[0.0,-0.1,0.0],pickup:0b}");
+                default -> throw new IllegalArgumentException("drop " + thing);
+            }
+        }
+
+        /**
+         * Pat attacks the mob standing nearest the point {@code pos} (R49): his own hit, or, with {@code kill}, a
+         * player's attack of {@value #KILL_DAMAGE} that kills it, as the B1184 probe hurt and killed its mobs.
+         */
+        void attack(JsonObject st) {
+            JsonArray a = st.getAsJsonArray("pos");
+            Vec3 at = new Vec3(origin.getX() + a.get(0).getAsDouble(), origin.getY() + a.get(1).getAsDouble(),
+                    origin.getZ() + a.get(2).getAsDouble());
+            LivingEntity mob = null;
+            for (LivingEntity one : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(1.0),
+                    x -> !(x instanceof Player) && x.isAlive())) {
+                if (mob == null || one.distanceToSqr(at) < mob.distanceToSqr(at)) mob = one;
+            }
+            if (mob == null) {
+                log("case " + cur.name() + ": no mob to attack at tick " + st.get("at").getAsInt());
+                return;
+            }
+            ServerPlayer player = pat.player();
+            if (st.has("kill") && st.get("kill").getAsBoolean()) {
+                mob.hurtServer(level, level.damageSources().playerAttack(player), KILL_DAMAGE);
+            } else {
+                player.attack(mob);
+            }
+        }
+
+        ItemStack stack(String item) {
+            return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(item)));
+        }
+
+        /** The stand-in sneaks or stands up, as a client says it (its input) and the server keeps it. */
+        static void sneak(ServerPlayer player, boolean on) {
+            player.connection.handlePlayerInput(new ServerboundPlayerInputPacket(new Input(false, false, false, false,
+                    false, on, false)));
+            player.setShiftKeyDown(on);
         }
 
         void finish(Trace done) {

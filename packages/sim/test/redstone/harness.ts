@@ -20,14 +20,31 @@
  * (a killed pig leaves its body for the engine's things), `data merge block`, `setblock` and
  * `fill` (with neighbour updates, as the game's), a structure block saving its region when a
  * redstone block powers it, and `place template` (blocks set with no neighbour update and frames
- * hung quietly, B1076 R35). A command left is `unplayable`: the case cannot match.
+ * hung quietly, B1076 R35). A command left is `unplayable`: the case cannot match. Each command is
+ * told to the engine one at a time (`commandDone`, as Try it does since B1095; Part 2's F12).
+ *
+ * B1186 (ADR 0138 D22 as replaced and D24 as amended) adds the stand-in's hand on item frames
+ * (`hang_frame` sneaking, `use_frame` with what the step puts in the hand, `hit_frame`, through
+ * the same `hangFrameByHand`, `useFrameByHand` and `hitFrameByHand` as Try it, with the target's
+ * preview facts, `Placement.previewFacts`), `drop` (an item or an arrow straight down) and
+ * `attack` (the stand-in hurting or killing a mob: `entity_damage`, and `entity_die` with its
+ * body left, sent as Try it's host sends them), and the builds' own game events before tick 0
+ * (the B1184 probe's R56): from the build's tick, the events the game sends for its setup lines
+ * and for the blocks it breaks as the build is placed, as measured ({@link SETUP_SENDS},
+ * {@link BUILD_DROP_SENDS}), given to the engine through `Vibrations.preTick`.
  */
 
 import { readFileSync } from 'node:fs';
-import type { JsonObject, RedstoneFacts } from '@msm/plugin-api';
+import type { JsonObject, PreviewFacts, RedstoneFacts } from '@msm/plugin-api';
 import { parseSnbt } from '../../src/commands/vanilla.js';
 import { PLAYER } from '../../src/events/actions.js';
-import { createRedstoneEngine } from '../../src/redstone/index.js';
+import {
+  createRedstoneEngine,
+  hangFrameByHand,
+  hitFrameByHand,
+  RedstoneEngineImpl,
+  useFrameByHand,
+} from '../../src/redstone/index.js';
 import { DIR_NAMES, dirOf, step as stepTo } from '../../src/redstone/parts/part.js';
 import { parseTraceState, traceState } from '../../src/redstone/trace.js';
 import type {
@@ -37,6 +54,7 @@ import type {
   RedstoneFrameFacing,
   RedstoneItemFrame,
   RedstoneProjectBlocks,
+  RedstoneTimedGameEvent,
 } from '../../src/redstone/types.js';
 import type { BlockPos, BlockState } from '../../src/types.js';
 import { SimWorld } from '../../src/world/sim-world.js';
@@ -55,6 +73,14 @@ export interface SpikeStep {
   readonly facing?: string;
   readonly item?: string;
   readonly rotation?: number;
+  /** `use_frame`: what the stand-in holds (an empty hand when absent). */
+  readonly hand?: string;
+  /** `use_frame`, `hit_frame`: the stand-in sneaks. */
+  readonly sneak?: boolean;
+  /** `drop`: what falls (`item` or `arrow`). */
+  readonly thing?: string;
+  /** `attack`: a player's attack that kills the mob (the stand-in's own hit, which hurts it, when absent). */
+  readonly kill?: boolean;
 }
 
 export interface SpikeTarget {
@@ -135,6 +161,11 @@ export interface Placement {
   readonly ignore?: readonly string[];
   /** Compare only up to this tick (lit TNT's crater after it is said, not run, R37). */
   readonly until?: number;
+  /**
+   * The target's preview facts (`Target.loadPreviewFacts`): item frames by hand and their check
+   * (R41 to R45) need them; without them the frame steps of B1186 cannot be played.
+   */
+  readonly previewFacts?: PreviewFacts;
 }
 
 /** The things a `kill @e[type=…]` takes out of the engine (B1084). */
@@ -266,6 +297,40 @@ function SPIKE_PROJECT(
   };
 }
 
+/**
+ * The builds' own game events before tick 0 (ADR 0138 D22 as replaced, the B1184 probe's R56,
+ * `docs/reference/spikes/b1184/results/<target>/stand-in.json`): what the game sends, by block,
+ * for a setup line run on it as the build is placed (`item replace block` or `data merge block`),
+ * as measured: a jukebox and a chiseled bookshelf change their state and send `block_change` (no
+ * source, while the setup runs, before the world's tick); a chest, a crafter, a decorated pot, a
+ * furnace, a brewing stand (`item replace`), a lectern and a command block (`data merge`) send
+ * nothing. A setup line on any other block, in a case with a sculk sensor, is not guessed: the
+ * case says it cannot be played (`unplayable`) and is named.
+ */
+const SETUP_SENDS: Readonly<Record<string, 'block_change' | null>> = {
+  'minecraft:jukebox': 'block_change',
+  'minecraft:chiseled_bookshelf': 'block_change',
+  'minecraft:chest': null,
+  'minecraft:crafter': null,
+  'minecraft:decorated_pot': null,
+  'minecraft:furnace': null,
+  'minecraft:brewing_stand': null,
+  'minecraft:lectern': null,
+  'minecraft:command_block': null,
+};
+
+/**
+ * A block of the build the game breaks as the build is placed (its trace's build tick shows it
+ * as air: placed before what holds it, R2), as measured (R56): a cactus beside a block breaks in
+ * the build tick's world tick and sends `block_destroy` (no source); a tripwire hook with nothing
+ * behind it goes with no event. Any other such block, in a case with a sculk sensor, is not
+ * guessed (`unplayable`, named).
+ */
+const BUILD_DROP_SENDS: Readonly<Record<string, 'block_destroy' | null>> = {
+  'minecraft:cactus': 'block_destroy',
+  'minecraft:tripwire_hook': null,
+};
+
 /** Plays one case on one target's facts. */
 export function playCase(
   spike: SpikeCase,
@@ -351,9 +416,12 @@ export function playCase(
     project: SPIKE_PROJECT(world, (pos, before, after) =>
       engine.onBlockChanged(pos, before, after),
     ),
+    ...(placement.previewFacts === undefined ? {} : { previewFacts: () => placement.previewFacts }),
   });
   const unplayable: string[] = [];
   const opened: BlockPos[] = [];
+  /** Whether the case holds a sculk sensor (the builds' own events matter only then, R56). */
+  const hearing = spike.build.some(([, text]) => /sculk_sensor/.test(text));
 
   // The game's states, tick by tick.
   const gameTicks = Object.keys(game.trace)
@@ -722,6 +790,8 @@ export function playCase(
       }
       case 'cmd':
         command(one.cmd as string, one.at);
+        // Each command is told to the engine one at a time, as Try it does (B1095; Part 2's F12).
+        engine.commandDone?.();
         break;
       case 'close':
         for (const at of opened.splice(0)) engine.closed?.(at);
@@ -745,12 +815,104 @@ export function playCase(
         });
         break;
       }
+      case 'hang_frame':
+      case 'use_frame':
+      case 'hit_frame':
+        frameByHand(one);
+        break;
+      case 'drop': {
+        // Straight down from the point (R50): an item with no motion, an arrow moving 0.1 down.
+        if (one.item !== undefined && one.item !== 'minecraft:stone') {
+          unplayable.push(`drop ${one.item}`);
+          break;
+        }
+        const thing = one.thing === 'arrow' ? 'arrow' : 'item';
+        engine.summon?.({
+          kind: thing,
+          pos: exactly(one.pos as number[]),
+          ...(thing === 'arrow' ? { motion: { x: 0, y: -0.1, z: 0 } } : {}),
+        });
+        break;
+      }
+      case 'attack': {
+        // The stand-in hits the mob nearest the point (R49): `entity_damage` at its feet, and with
+        // `kill` also `entity_die`, its body left (as `kill` leaves one).
+        const at = exactly(one.pos as number[]);
+        const found = mobs
+          .map((mob) => ({
+            mob,
+            d: Math.hypot(
+              (mob.entity.box[0] + mob.entity.box[3]) / 2 - at.x,
+              mob.entity.box[1] - at.y,
+              (mob.entity.box[2] + mob.entity.box[5]) / 2 - at.z,
+            ),
+          }))
+          .filter((one) => one.d <= 1)
+          .sort((a, b) => a.d - b.d)[0];
+        if (found === undefined) {
+          unplayable.push(`attack at ${(one.pos as number[]).join(',')}`);
+          break;
+        }
+        const { box } = found.mob.entity;
+        const feet = { x: (box[0] + box[3]) / 2, y: box[1], z: (box[2] + box[5]) / 2 };
+        const source = { kind: 'mob' as const, type: found.mob.type };
+        engine.gameEvent?.('entity_damage', feet, source);
+        if (one.kill === true) {
+          engine.gameEvent?.('entity_die', feet, source);
+          mobs.splice(mobs.indexOf(found.mob), 1);
+          const i = entities.indexOf(found.mob.entity);
+          if (i >= 0) entities.splice(i, 1);
+          engine.bodyLeft?.(box);
+        }
+        break;
+      }
       case 'probe':
       case 'wait':
         break;
       default:
         unplayable.push(one.do);
     }
+  };
+
+  /**
+   * The stand-in's hand on item frames (B1186; R41 to R44): `hang_frame` sneak-places a frame (or
+   * a glow frame) on a block's face where R41's rule lets it hang, `use_frame` fills or turns the
+   * frame in a cell with what the step puts in the hand, `hit_frame` empties or takes it down, each
+   * with the game events the game sends, as Try it's hand does (`hangFrameByHand` and the rest).
+   */
+  const frameByHand = (one: SpikeStep): void => {
+    const facts = engine instanceof RedstoneEngineImpl ? engine.frameHandFacts() : undefined;
+    if (facts === undefined || !(engine instanceof RedstoneEngineImpl)) {
+      unplayable.push(`${one.do} (no frame facts)`);
+      return;
+    }
+    const actor = { sneaking: one.do === 'hang_frame' || one.sneak === true };
+    if (one.do === 'hang_frame') {
+      const block = toArea(one.pos as number[]);
+      const face = one.face as RedstoneFrameFacing;
+      const d = dirOf(face);
+      const state = world.get(block);
+      if (d === undefined || state === null) return;
+      const hangs = engine.facts.frameHangs(state, face, placement.previewFacts);
+      if (hangs === undefined) {
+        unplayable.push(`hang_frame on ${state.name} (not measured)`);
+        return;
+      }
+      if (!hangs) return;
+      hangFrameByHand(
+        engine,
+        facts,
+        stepTo(block, d),
+        face,
+        one.item === 'minecraft:glow_item_frame',
+        actor,
+      );
+      return;
+    }
+    const cell = toArea(one.pos as number[]);
+    const facing = one.facing as RedstoneFrameFacing;
+    if (one.do === 'use_frame') useFrameByHand(engine, facts, cell, facing, one.hand, actor);
+    else hitFrameByHand(engine, facts, cell, facing, actor);
   };
 
   // The build, from the game's states of its first tick.
@@ -769,12 +931,24 @@ export function playCase(
       if (phase !== 'player_actions') continue;
       if (tick === buildTick) {
         const placed: BlockPos[] = [];
+        const events: RedstoneTimedGameEvent[] = [];
+        const centreOf = (pos: BlockPos) => ({ x: pos.x + 0.5, y: pos.y + 0.5, z: pos.z + 0.5 });
         for (const [p, text] of spike.build) {
           const pos = toArea(p);
           const key = keyOf(pos);
           const own = buildStates[key];
-          // The game dropped it (placed before the block that holds it, R2): so does the case.
-          if (own === 'air') continue;
+          // The game dropped it (placed before the block that holds it, R2): so does the case,
+          // with the event the game's break sends (R56).
+          if (own === 'air') {
+            const name = parseTraceState(text)?.name ?? text;
+            const sends = BUILD_DROP_SENDS[name];
+            if (sends === undefined) {
+              if (hearing) unplayable.push(`the build's ${name} breaking (not measured, R56)`);
+            } else if (sends !== null) {
+              events.push({ name: sends, at: centreOf(pos), tick: buildTick, phase: 'tick' });
+            }
+            continue;
+          }
           const state = buildState(
             text,
             typeof own === 'string' ? own : laterState(key, buildTick),
@@ -784,8 +958,26 @@ export function playCase(
           setBlock(pos, state);
           placed.push(pos);
         }
-        for (const text of spike.setup ?? []) command(text, buildTick);
+        for (const text of spike.setup ?? []) {
+          const on = /^(?:item replace|data merge) block \$\((-?\d+),(-?\d+),(-?\d+)\)/.exec(text);
+          if (on !== null) {
+            const pos = toArea([Number(on[1]), Number(on[2]), Number(on[3])]);
+            const name = world.get(pos)?.name ?? 'minecraft:air';
+            const sends = SETUP_SENDS[name];
+            if (sends === undefined) {
+              if (hearing) unplayable.push(`a setup line on ${name} (not measured, R56): ${text}`);
+            } else if (sends !== null) {
+              events.push({ name: sends, at: centreOf(pos), tick: buildTick, phase: 'step' });
+            }
+          }
+          command(text, buildTick);
+          engine.commandDone?.();
+        }
         engine.settle?.(placed);
+        // The build's own events, heard from the build's tick on (D22 as replaced, R56).
+        if (events.length > 0 && engine instanceof RedstoneEngineImpl) {
+          engine.vibrations.preTick(engine, events);
+        }
       }
       for (const one of spike.steps) if (one.at === tick) step(one);
     }

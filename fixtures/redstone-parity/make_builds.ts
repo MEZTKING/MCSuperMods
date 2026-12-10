@@ -342,6 +342,366 @@ for (const subject of B1076_SUBJECTS) {
 }
 cases.push(...b1076);
 
+// --- B1186: frames by hand and vibrations in full (ADR 0138 D24 as amended) ------------------
+
+/**
+ * The first-level behaviours of ADR 0138 D20 and D21 as the B1184 probe found them (R41 to R55),
+ * played by the stand-in's hand on the game (group `B1186`). Each case lasts past what it checks.
+ * A sculk sensor shows what it hears in its own state (its power and phase), and a comparator
+ * beside it shows the frequency through the dust it feeds; a comparator behind a frame's block
+ * shows the frame's reading the same way. Sensors stand more than 8 blocks from any other lane's
+ * events (a plain sensor's range), so each hears its own lane only.
+ */
+const B1186: Case[] = [];
+const FRAME = `${M}item_frame`;
+const GLOW = `${M}glow_item_frame`;
+const STONE = `${M}stone`;
+
+// R42, R45: a frame and a glow frame hung by hand on the west face of stone, filled, turned
+// through all eight steps (with an item, with an empty hand, sneaking), emptied by a hit (its
+// rotation kept), used empty-handed while empty (nothing), filled again, emptied sneaking, taken
+// down by a hit and hung again; a comparator behind the stone reads rotation + 1 into dust.
+{
+  const build: [Pos, string][] = [];
+  const steps: Step[] = [];
+  for (const [z, item] of [
+    [0, FRAME],
+    [4, GLOW],
+  ] as const) {
+    build.push(
+      b(0, 0, z, 'stone'),
+      b(1, 0, z, 'comparator[facing=west]'),
+      b(2, 0, z, 'redstone_wire'),
+    );
+    const cell: Pos = [-1, 0, z];
+    const at = (tick: number, step: Record<string, unknown>) =>
+      steps.push({ at: tick, ...step } as Step);
+    const use = (tick: number, extra: Record<string, unknown> = {}) =>
+      at(tick, { do: 'use_frame', pos: cell, facing: 'west', ...extra });
+    const hit = (tick: number, extra: Record<string, unknown> = {}) =>
+      at(tick, { do: 'hit_frame', pos: cell, facing: 'west', ...extra });
+    at(0, { do: 'hang_frame', pos: [0, 0, z], face: 'west', item });
+    use(5, { hand: STONE });
+    use(10);
+    use(15);
+    use(20, { hand: STONE });
+    use(25, { sneak: true });
+    use(30);
+    use(35);
+    use(40);
+    hit(50);
+    use(55);
+    use(60, { hand: STONE });
+    use(65);
+    hit(70, { sneak: true });
+    hit(75);
+    at(80, { do: 'hang_frame', pos: [0, 0, z], face: 'west', item });
+    use(85, { hand: `${M}compass` });
+  }
+  B1186.push({
+    name: 'frames_hand',
+    group: 'B1186',
+    about:
+      'A frame (z 0) and a glow frame (z 4) hung by the stand-in on the west face of stone at 0 (sneaking); used with stone at 5, empty-handed at 10 and 15, with stone at 20, sneaking at 25, empty-handed at 30, 35 and 40; hit at 50; used empty-handed at 55; with stone at 60; empty-handed at 65; hit sneaking at 70 and hit at 75; hung again at 80 and given a compass at 85. A comparator behind the stone into dust.',
+    build,
+    steps,
+    ...box(build),
+  });
+}
+
+// R44 heard: a sensor 4 blocks from the frame hears each hand action (50 ticks apart, past its
+// active and cooldown ticks); a comparator beside the sensor shows each event's frequency.
+{
+  const build = [
+    b(0, 0, 0, 'stone'),
+    b(-1, 0, 4, 'sculk_sensor'),
+    b(0, 0, 4, 'comparator[facing=west]'),
+    b(1, 0, 4, 'redstone_wire'),
+  ];
+  const cell: Pos = [-1, 0, 0];
+  B1186.push({
+    name: 'frames_hand_heard',
+    group: 'B1186',
+    about:
+      'A frame hung by the stand-in on the west face of stone at 0, given stone at 50, turned at 100, emptied by a hit at 150, taken down by a hit at 200 and a glow frame hung at 250; a sculk sensor 4 blocks south of the frame, a comparator beside it into dust.',
+    build,
+    steps: [
+      { at: 0, do: 'hang_frame', pos: [0, 0, 0], face: 'west', item: FRAME },
+      { at: 50, do: 'use_frame', pos: cell, facing: 'west', hand: STONE },
+      { at: 100, do: 'use_frame', pos: cell, facing: 'west' },
+      { at: 150, do: 'hit_frame', pos: cell, facing: 'west' },
+      { at: 200, do: 'hit_frame', pos: cell, facing: 'west' },
+      { at: 250, do: 'hang_frame', pos: [0, 0, 0], face: 'west', item: GLOW },
+    ],
+    ...box(build),
+    cap: 320,
+  });
+}
+
+// R43: frames hung by hand at 0 and given stone at 2, each on the west face of stone with a
+// comparator behind it into dust and a sensor 3 blocks off (lanes 14 apart). At 20 the block is
+// broken (lane 0), set to air and put back after the frame's check at 100 (lane 1, back at 110),
+// pulled away by a sticky piston (lane 2), pushed away and back before the check (lane 3, back at
+// 45), turned to glass (lane 4), and set to air and put back before the check (lane 5, back at
+// 95). A frame whose block does not hold it at its check (100 ticks after hanging) falls, which
+// its sensor hears; one whose block holds it then stays, and its comparator reads it again. The
+// case ends at 140, before a fallen frame's dropped items could be heard after the sensor's
+// cooldown (26.4 repeats their landings, RL21).
+{
+  const build: [Pos, string][] = [];
+  const steps: Step[] = [];
+  const lanes = [
+    'break',
+    'air_back_late',
+    'piston_pull',
+    'piston_away_and_back',
+    'glass',
+    'air_back_early',
+  ];
+  lanes.forEach((what, i) => {
+    const z = 14 * i;
+    const back = what === 'piston_pull' ? z + 1 : z;
+    if (what === 'piston_pull') {
+      build.push(
+        b(0, 0, z - 2, 'redstone_block'),
+        b(0, 0, z - 1, 'sticky_piston[extended=true,facing=south]'),
+        b(0, 0, z, 'piston_head[facing=south,short=false,type=sticky]'),
+      );
+    }
+    if (what === 'piston_away_and_back') build.push(b(0, 0, z - 1, 'sticky_piston[facing=south]'));
+    build.push(
+      b(0, 0, back, 'stone'),
+      b(1, 0, back, 'comparator[facing=west]'),
+      b(2, 0, back, 'redstone_wire'),
+    );
+    // The lane whose frame stays shows it by its comparator alone: its sensor would hear the
+    // piston pulling back at 45 (`vib_piston` checks that).
+    if (what !== 'piston_away_and_back') build.push(b(-3, 0, back + 3, 'sculk_sensor'));
+    steps.push(
+      { at: 0, do: 'hang_frame', pos: [0, 0, back], face: 'west', item: FRAME },
+      { at: 2, do: 'use_frame', pos: [-1, 0, back], facing: 'west', hand: STONE },
+    );
+    const set = (tick: number, block: string, pos: Pos = [0, 0, back]) =>
+      steps.push({ at: tick, do: 'cmd', cmd: `setblock $(${pos.join(',')}) ${M}${block}` });
+    switch (what) {
+      case 'break':
+        steps.push({ at: 20, do: 'break', pos: [0, 0, back] });
+        break;
+      case 'air_back_late':
+        set(20, 'air');
+        set(110, 'stone');
+        break;
+      case 'piston_pull':
+        set(20, 'air', [0, 0, z - 2]);
+        break;
+      case 'piston_away_and_back':
+        set(20, 'redstone_block', [0, 0, z - 2]);
+        set(45, 'air', [0, 0, z - 2]);
+        break;
+      case 'glass':
+        set(20, 'glass');
+        break;
+      case 'air_back_early':
+        set(20, 'air');
+        set(95, 'stone');
+        break;
+    }
+  });
+  B1186.push({
+    name: 'frames_down',
+    group: 'B1186',
+    about: `Lanes 14 apart along z (${lanes.map((what, i) => `${14 * i} ${what}`).join(', ')}): a frame hung by the stand-in on the west face of stone at 0 and given stone at 2, a comparator behind the stone into dust, a sculk sensor 3 blocks off; at 20 the block behind is broken, set to air (and stone again at 110 or 95), pulled away by a sticky piston, pushed away and pulled back at 45, or set to glass.`,
+    build,
+    steps: steps.sort((x, y) => x.at - y.at),
+    ...box(build),
+    cap: 140,
+  });
+}
+
+// R47: a sticky piston pushing out at 0 and pulling back at 50 (a redstone block set behind it
+// and taken away by commands, which send nothing), a sculk sensor nearer its head than its base:
+// the game sends `block_activate` and `block_deactivate` from the base.
+{
+  const build = [
+    b(0, 0, 0, 'sticky_piston[facing=south]'),
+    b(0, 0, 1, 'stone'),
+    b(-3, 0, 4, 'sculk_sensor'),
+  ];
+  B1186.push({
+    name: 'vib_piston',
+    group: 'B1186',
+    about:
+      'A sticky piston at (0,0,0) facing south with stone in front; a redstone block set behind it at 0 and taken away at 50 by commands; a sculk sensor at (-3,0,4), 5 blocks from the base and about 4 from the head.',
+    build,
+    steps: [
+      { at: 0, do: 'cmd', cmd: `setblock $(0,0,-1) ${M}redstone_block` },
+      { at: 50, do: 'cmd', cmd: `setblock $(0,0,-1) ${M}air` },
+    ],
+    ...box([...build, b(0, 0, -1, 'redstone_block')]),
+  });
+}
+
+// R53: a comparator beside a plain sculk sensor, beside a calibrated one and through a stone from
+// a plain one, each into dust; a lever 3 blocks west of the sensors on at 0 and off at 60.
+{
+  const build = [
+    b(0, 0, 0, 'lever[face=floor,facing=north]'),
+    b(3, 0, -4, 'sculk_sensor'),
+    b(4, 0, -4, 'comparator[facing=west]'),
+    b(5, 0, -4, 'redstone_wire'),
+    b(3, 0, 0, 'calibrated_sculk_sensor[facing=north]'),
+    b(4, 0, 0, 'comparator[facing=west]'),
+    b(5, 0, 0, 'redstone_wire'),
+    b(3, 0, 4, 'sculk_sensor'),
+    b(4, 0, 4, 'stone'),
+    b(5, 0, 4, 'comparator[facing=west]'),
+    b(6, 0, 4, 'redstone_wire'),
+  ];
+  B1186.push({
+    name: 'vib_comparator',
+    group: 'B1186',
+    about:
+      'A lever at (0,0,0) used at 0 and 60; a plain sculk sensor (3,0,-4), a calibrated one (3,0,0) and a plain one (3,0,4), each read by a comparator into dust: beside it, beside it, and through a stone.',
+    build,
+    steps: [
+      { at: 0, do: 'use', pos: [0, 0, 0] },
+      { at: 60, do: 'use', pos: [0, 0, 0] },
+    ],
+    ...box(build),
+  });
+}
+
+// R54: three calibrated sensors facing north, with nothing at their backs (input 0), a comparator
+// reading a chest of eight stacks (input 5) and a redstone block (input 15), against events of
+// six frequencies 50 ticks apart near (0,0,0): a lever on (10) and off (9), the stand-in placing
+// stone (13), the level breaking it (12), a frame hung (14) and taken down (15, with 11).
+{
+  const build = [
+    b(0, 0, 0, 'lever[face=floor,facing=north]'),
+    b(0, 0, -2, 'stone'),
+    b(4, 0, -6, 'calibrated_sculk_sensor[facing=north]'),
+    b(4, 0, 0, 'calibrated_sculk_sensor[facing=north]'),
+    b(4, 0, 2, 'chest[facing=north]'),
+    b(4, 0, 1, 'comparator[facing=south]'),
+    b(4, 0, 6, 'calibrated_sculk_sensor[facing=north]'),
+    b(4, 0, 7, 'redstone_block'),
+  ];
+  B1186.push({
+    name: 'vib_calibrated_inputs',
+    group: 'B1186',
+    about:
+      'Calibrated sculk sensors facing north at (4,0,-6) with no input, (4,0,0) with a comparator reading a chest of eight stacks of stone into its back (5) and (4,0,6) with a redstone block at its back (15); the stand-in uses a lever at (0,0,0) at 0 and 50, places stone on (0,0,-2) at 100, the level breaks it at 150, a frame is hung on the west face of (0,0,-2) at 200 and taken down at 250.',
+    build,
+    setup: [
+      ...[0, 1, 2, 3, 4, 5, 6, 7].map(
+        (slot) => `item replace block $(4,0,2) container.${slot} with ${STONE} 64`,
+      ),
+      `item replace entity Pat weapon.mainhand with ${STONE}`,
+    ],
+    steps: [
+      { at: 0, do: 'use', pos: [0, 0, 0] },
+      { at: 50, do: 'use', pos: [0, 0, 0] },
+      { at: 100, do: 'use', pos: [0, 0, -2], face: 'up' },
+      { at: 150, do: 'break', pos: [0, 1, -2] },
+      { at: 200, do: 'hang_frame', pos: [0, 0, -2], face: 'west', item: FRAME },
+      { at: 250, do: 'hit_frame', pos: [-1, 0, -2], facing: 'west' },
+    ],
+    ...box(build),
+    cap: 320,
+  });
+}
+
+// R50, R52: a stone item falling from (0.5,2) and an arrow from (0.5,6) onto stone and onto white
+// wool (lanes 12 apart), a sensor east of each landing with a comparator into dust: 3 blocks off
+// for an item (it lands on the block's top), 7 for an arrow (it lands in the block), out of reach
+// of the arrow's shot as it is summoned (R50: `projectile_shoot` after its first move), so the
+// sensor is free for the landing. The case ends at 58, before the first vibration's cooldown
+// ends, so 26.4's repeated landings of an item (RL21) are not read.
+{
+  const build: [Pos, string][] = [];
+  const steps: Step[] = [];
+  const lanes = [
+    ['stone', 'item'],
+    ['white_wool', 'item'],
+    ['stone', 'arrow'],
+    ['white_wool', 'arrow'],
+  ] as const;
+  lanes.forEach(([block, thing], i) => {
+    const z = 12 * i;
+    const x = thing === 'item' ? 3 : 7;
+    build.push(
+      b(0, 0, z, block),
+      b(x, 0, z, 'sculk_sensor'),
+      b(x + 1, 0, z, 'comparator[facing=west]'),
+      b(x + 2, 0, z, 'redstone_wire'),
+    );
+    steps.push({ at: 10, do: 'drop', pos: [0.5, thing === 'item' ? 2 : 6, z + 0.5], thing });
+  });
+  B1186.push({
+    name: 'vib_things',
+    group: 'B1186',
+    about: `Lanes 12 apart along z (${lanes.map(([block, thing], i) => `${12 * i} ${thing} on ${block}`).join(', ')}): at 10 a stone item (no motion) at (0.5,2,z+0.5) or an arrow (moving 0.1 down) at (0.5,6,z+0.5) falls onto the block at (0,0,z); a sculk sensor at (3,0,z) for an item and (7,0,z) for an arrow, with a comparator into dust. Ends at 58.`,
+    build,
+    steps,
+    ...box(build),
+    cap: 58,
+  });
+}
+
+// R49: a pig with no AI hit by the stand-in at 10 and killed by its attack at 60, a sensor 4
+// blocks off with a comparator into dust. The case ends at 100, before the death's cooldown ends,
+// so the drops' landings are not read (random in the game, R37).
+{
+  const build = [
+    b(0, 0, 4, 'sculk_sensor'),
+    b(1, 0, 4, 'comparator[facing=west]'),
+    b(2, 0, 4, 'redstone_wire'),
+  ];
+  B1186.push({
+    name: 'vib_mob',
+    group: 'B1186',
+    about:
+      'A pig with no AI summoned at (0.5,0,0.5) at the build; the stand-in hits it at 10 and kills it with an attack at 60; a sculk sensor at (0,0,4) with a comparator into dust. Ends at 100.',
+    build,
+    setup: [`summon pig $f(0.5,0,0.5) {NoAI:1b,PersistenceRequired:1b,Rotation:[0f,0f]}`],
+    steps: [
+      { at: 10, do: 'attack', pos: [0.5, 0, 0.5] },
+      { at: 60, do: 'attack', pos: [0.5, 0, 0.5], kill: true },
+    ],
+    ...box(build),
+    cap: 100,
+  });
+}
+
+// R55: a lever 3 blocks from a sensor with an amethyst block beside it; a second sensor 10 blocks
+// from the lever (out of a plain sensor's range) and 6 from the amethyst hears the resonance. Each
+// sensor read by a comparator into dust; the lever on at 0 and off at 60.
+{
+  const build = [
+    b(0, 0, 0, 'lever[face=floor,facing=north]'),
+    b(3, 0, 0, 'sculk_sensor'),
+    b(4, 0, 0, 'amethyst_block'),
+    b(3, 0, 1, 'comparator[facing=north]'),
+    b(3, 0, 2, 'redstone_wire'),
+    b(10, 0, 0, 'sculk_sensor'),
+    b(11, 0, 0, 'comparator[facing=west]'),
+    b(12, 0, 0, 'redstone_wire'),
+  ];
+  B1186.push({
+    name: 'vib_resonance',
+    group: 'B1186',
+    about:
+      'A lever at (0,0,0) used at 0 and 60; a sculk sensor at (3,0,0) with an amethyst block at (4,0,0) and a comparator (3,0,1) into dust; a second sensor at (10,0,0), out of the lever’s reach, with a comparator into dust.',
+    build,
+    steps: [
+      { at: 0, do: 'use', pos: [0, 0, 0] },
+      { at: 60, do: 'use', pos: [0, 0, 0] },
+    ],
+    ...box(build),
+  });
+}
+cases.push(...B1186.map(ordered));
+
 // --- the showroom's contraptions --------------------------------------------------------------
 
 const target = builtInTargets.find(
@@ -452,12 +812,12 @@ const header = (what: string): string =>
   `${what} Written by make_builds.ts; positions relative to the case's origin (x east, y up, z south; y 0 stands on the floor at y -1).`;
 writeFileSync(
   join(here, 'builds/cases.json'),
-  `${JSON.stringify({ about: header("The B900 spike's cases (R18 among them), three for RL9 and the B1076 spike's kept cases (group: its subject)."), format: 1, cases }, null, 1)}\n`,
+  `${JSON.stringify({ about: header("The B900 spike's cases (R18 among them), three for RL9, the B1076 spike's kept cases (group: its subject) and B1186's frames by hand and vibrations (group B1186)."), format: 1, cases }, null, 1)}\n`,
 );
 writeFileSync(
   join(here, 'builds/contraptions.json'),
   `${JSON.stringify({ about: header(`The Redstone showroom's ${contraptions.length} contraptions, from their templates.`), format: 1, cases: contraptions }, null, 1)}\n`,
 );
 console.log(
-  `${cases.length} cases (${b1076.length} of B1076), ${contraptions.length} contraptions`,
+  `${cases.length} cases (${b1076.length} of B1076, ${B1186.length} of B1186), ${contraptions.length} contraptions`,
 );

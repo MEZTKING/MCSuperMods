@@ -2,7 +2,8 @@
  * The redstone parity fixture through the signal engine (ADR 0138 D2, plan brief B909): every
  * build of `fixtures/redstone-parity/builds/` (the B900 spike's cases, the three RL9 cases, the
  * four R18 cases of project blocks, the B1076 spike's 45 kept cases with their random lanes cut
- * (B1086) and the Redstone showroom's 29 contraptions) is played on both
+ * (B1086), B1186's nine cases of frames by hand and vibrations (with the target's preview facts,
+ * which frames by hand read) and the Redstone showroom's 29 contraptions) is played on both
  * targets' facts by B902's harness (`redstone/harness.ts`, `playCase`), and the area is compared
  * with the trace `RedstoneParityTest` recorded on the real game (`expectations.json`) at the end
  * of every tick, blocks only (RL1) and not the order inside a tick (RL5). A case that lists
@@ -15,7 +16,7 @@
  */
 
 import { readFileSync } from 'node:fs';
-import type { RedstoneFacts, Target } from '@msm/plugin-api';
+import type { PreviewFacts, RedstoneFacts, Target } from '@msm/plugin-api';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { builtInTargets, REPO_ROOT } from './lower-fixture.js';
 import { type PlayResult, playCase, type SpikeCase, type SpikeStep } from './redstone/harness.js';
@@ -49,6 +50,11 @@ function readJson<T>(path: string): T {
 /** The game's floor round a case: grass under its box and one block round it (`prepare()`). */
 const CLEARED = { floor: 'cleared' } as const;
 
+/** How a case is played on a target: the cleared floor, and the target's preview facts (frames). */
+function placementOf(preview: PreviewFacts | undefined) {
+  return preview === undefined ? CLEARED : { ...CLEARED, previewFacts: preview };
+}
+
 /** A fixture case with the game's recorded trace for one target, in the harness's shape. */
 function asSpikeCase(one: FixtureCase, key: string, recorded: Recorded): SpikeCase {
   return {
@@ -69,11 +75,18 @@ function asSpikeCase(one: FixtureCase, key: string, recorded: Recorded): SpikeCa
  * Plays a case; where it lists `compareOnly`, the other blocks of the game's trace are replaced
  * by the engine's own (a first play), so only the listed blocks can differ.
  */
-function play(one: FixtureCase, key: string, recorded: Recorded, facts: RedstoneFacts): PlayResult {
+function play(
+  one: FixtureCase,
+  key: string,
+  recorded: Recorded,
+  facts: RedstoneFacts,
+  preview: PreviewFacts | undefined,
+): PlayResult {
   const spike = asSpikeCase(one, key, recorded);
-  if (one.compareOnly === undefined) return playCase(spike, key, facts, CLEARED);
+  const placement = placementOf(preview);
+  if (one.compareOnly === undefined) return playCase(spike, key, facts, placement);
   const only = new Set(one.compareOnly.map((pos) => pos.join(',')));
-  const own = JSON.parse(playCase(spike, key, facts, CLEARED).trace) as Record<
+  const own = JSON.parse(playCase(spike, key, facts, placement).trace) as Record<
     string,
     Record<string, string>
   >;
@@ -91,16 +104,19 @@ function play(one: FixtureCase, key: string, recorded: Recorded, facts: Redstone
     if (Number(tick) === (one.settle === 0 ? 0 : -20)) Object.assign(merged, recorded.trace[tick]);
     trace[tick] = merged;
   }
-  return playCase(asSpikeCase(one, key, { end: recorded.end, trace }), key, facts, CLEARED);
+  return playCase(asSpikeCase(one, key, { end: recorded.end, trace }), key, facts, placement);
 }
 
 describe('the redstone parity fixture through the signal engine (B909)', () => {
   let targets: readonly Target[] = [];
+  const previews = new Map<string, PreviewFacts | undefined>();
   beforeAll(async () => {
     targets = await builtInTargets();
+    // Item frames by hand and their check read the lazy preview facts (B1186; R41 to R45).
+    for (const target of targets) previews.set(target.id, await target.loadPreviewFacts?.());
   });
 
-  // 326 runs take about 5 s alone, more beside the other test files.
+  // 344 runs take about 5 s alone, more beside the other test files.
   it('plays every recorded case tick for tick on both targets, but the named ones', {
     timeout: 60_000,
   }, () => {
@@ -130,7 +146,7 @@ describe('the redstone parity fixture through the signal engine (B909)', () => {
           continue;
         }
         played += 1;
-        const result = play(one, key, recorded, facts);
+        const result = play(one, key, recorded, facts, previews.get(target.id));
         const expectedOff = NOT_MATCHED[one.name] ?? NOT_MATCHED_ON[key]?.[one.name];
         const same = result.mismatches.length === 0;
         if (same) matched += 1;
