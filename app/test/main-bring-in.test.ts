@@ -28,6 +28,7 @@ import {
   createBringInService,
   PROCESS_ENDED,
 } from '../src/main/platform/bring-in';
+import { createLazyBringInService } from '../src/main/platform/bring-in-lazy';
 import {
   BRING_IN_ANSWER_MAX_BYTES,
   type BringInOpened,
@@ -508,6 +509,35 @@ describe('the service', () => {
     ]);
     expect(seen).toContain('open-1:reading');
     expect(seen).toContain('write-1:copying');
+    service.dispose();
+  });
+
+  it('is made on first use when loaded lazily, with listeners added before it', async () => {
+    const path = await fileOf('Lazy pack.zip', zipOf(madeUpDataPack()));
+    let started = 0;
+    const service = createLazyBringInService({
+      dialogs: { openFiles: async () => [], pickDirectory: async () => null },
+      locations: {
+        resolve: async () => ({ locations: [], selected: null, targetMissing: false }) as never,
+      },
+      managedGameDir: () => null,
+      cacheDir: join(temp, 'downloads'),
+      start: async () => {
+        started += 1;
+        return inPlaceChild();
+      },
+    });
+    const seen: string[] = [];
+    const stop = service.onProgress((progress) => seen.push(progress.id));
+    expect(started).toBe(0);
+    const answer = await service.open({ source: { type: 'path', path }, progressId: 'lazy' });
+    expect(answer.ok).toBe(true);
+    expect(started).toBe(1);
+    expect(seen).toContain('lazy');
+    stop();
+    seen.length = 0;
+    await service.open({ source: { type: 'path', path }, progressId: 'quiet' });
+    expect(seen).toEqual([]);
     service.dispose();
   });
 

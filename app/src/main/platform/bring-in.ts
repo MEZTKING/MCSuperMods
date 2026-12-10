@@ -22,6 +22,7 @@ import {
   type BringInWriteAnswer,
 } from '../../shared/bring-in';
 import { findGameSources, type GameSourceFolder } from '../bring-in/game-sources';
+import { isPortableName } from '../bring-in/names';
 import type {
   BringInJobProgress,
   BringInJobRequest,
@@ -30,7 +31,6 @@ import type {
   ToBringIn,
 } from '../bring-in/protocol';
 import { readRegistered } from '../bring-in/registered';
-import { isPortableName } from '../bring-in/write-project';
 import type { LocationResolver } from './locations';
 import type { NativeDialogs } from './node-platform';
 

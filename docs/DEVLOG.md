@@ -20761,6 +20761,7 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 - The reader refuses `read` and copy instructions for class files and nested archives: a mod's code is named, never handed on.
 - A plan's files may go only to `msm.project.json` and below `content/`, copies only below `assets/`; `original/` is main's alone. Names Windows cannot hold are refused so a mod brought in on Linux opens on Windows.
 - Without a Zip64 locator, the 16- and 32-bit fields are read as written (a zip of exactly 65,535 entries needs no Zip64), so a saturated count without one is a damaged zip, not a Zip64 one.
+- Main loads the bring-in and online services on first use (`platform/bring-in-lazy.ts`); their chunks and the process entry are minified. Main grew by 65,131 bytes in all (`index.js` by 9,059), over B1240's 40 KB share of `app.asar`: the process entry is 29,544 bytes of it. First paint unchanged.
 
 **Next**
 - B1244 and B1245 build the dialog on these channels; B1246 turns B1242's places into `writeProject`'s plan; B1251 writes `registered.json` in the format above.

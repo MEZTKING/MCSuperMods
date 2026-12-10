@@ -34,7 +34,8 @@ import {
   type RootResult,
 } from '../../shared/platform';
 import { createArtStyleService } from './art-style';
-import { type BringInDeps, type BringInService, createBringInService } from './bring-in';
+import type { BringInDeps, BringInService } from './bring-in';
+import { createLazyBringInService, createLazyOnlinePacksService } from './bring-in-lazy';
 import {
   type ConvertWorldDeps,
   type ConvertWorldService,
@@ -60,11 +61,7 @@ import { createMapExportService } from './map-export';
 import { createMcfunctionBroker } from './mcfunction';
 import { createMinecraftService, type MinecraftService } from './minecraft';
 import { createModpackService, type ModpackService } from './modpacks';
-import {
-  createOnlinePacksService,
-  type OnlinePacksDeps,
-  type OnlinePacksService,
-} from './online-packs';
+import type { OnlinePacksDeps, OnlinePacksService } from './online-packs';
 import { createPlainWorlds } from './plain-play';
 import { createPlayService, type PlayService } from './play';
 import { readRecentSummary } from './recent-summary';
@@ -565,14 +562,14 @@ export function createNodePlatform(deps: NodePlatformDeps): MainPlatform {
   });
   // ADR 0151 (B1240): Bring in a pack or mod; every brought-in file is read in a utility
   // process; Modrinth's files go into the download cache's `bring-in/`.
-  const bringIn = createBringInService({
+  const bringIn = createLazyBringInService({
     dialogs: deps.dialogs,
     locations,
     managedGameDir: () => playGameDir,
     cacheDir: downloadsDir,
     ...deps.bringIn,
   });
-  const onlinePacks = createOnlinePacksService({ cacheDir: downloadsDir, ...deps.onlinePacks });
+  const onlinePacks = createLazyOnlinePacksService({ cacheDir: downloadsDir, ...deps.onlinePacks });
   // ADR 0133 D1 to D5: the managed instances of every purpose, in Prism Launcher for now.
   const instances = createInstancesService({
     queue: launcherFolders,

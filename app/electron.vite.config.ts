@@ -115,7 +115,8 @@ const MINIFIED_CHUNK_PREFIXES = [
   'ai-client',
   'copy-building-worker',
   'convert-world-process',
-  'bring-in-process',
+  'bring-in',
+  'online-packs',
 ] as const;
 
 function minifyLazyChunks(prefixes: readonly string[] = MINIFIED_CHUNK_PREFIXES): Plugin {
@@ -234,6 +235,10 @@ const DEEPSLATE_SIDE_EFFECTS = [
 const MAIN_LIBRARY_SIDE_EFFECTS = [
   { test: /[\\/]packages[\\/]plugins[\\/]library[\\/]src[\\/]/, sideEffects: false },
   { test: /[\\/]packages[\\/]plugins[\\/]structures[\\/]src[\\/]/, sideEffects: false },
+  // B1240: the pack reader's modules only declare constants and functions; without this they
+  // land in the chunk main shares with the bring-in process, unminified, though only the
+  // process (minified) runs them.
+  { test: /[\\/]packages[\\/]interop[\\/]src[\\/]packs[\\/]/, sideEffects: false },
 ];
 
 /**
