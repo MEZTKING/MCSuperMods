@@ -2,7 +2,13 @@
  * Output path helpers for data pack lowering. Folder names always come from the target
  * (`target.folders.data`), never from this plugin.
  */
-import type { DataFolderKey, ResourceLocation, Target } from '@msm/plugin-api';
+import type {
+  DataFolderKey,
+  ResourceLocation,
+  Target,
+  TargetFacts,
+  VersionedDataFolderKey,
+} from '@msm/plugin-api';
 
 /** Thrown by lowering when an element cannot be turned into an output file. */
 export class DataPackLoweringError extends Error {
@@ -45,27 +51,59 @@ export function splitResourceLocation(id: ResourceLocation | string): {
 
 const SUBFOLDER_PATTERN = PATH_PATTERN;
 
+/** A data folder every target has, or one only some targets have (plugin API 1.49.0). */
+export type AnyDataFolderKey = DataFolderKey | VersionedDataFolderKey;
+
+/** The data folders only some targets have (`folders.dataSince`, ADR 0149 D4). */
+const VERSIONED_KEYS: readonly VersionedDataFolderKey[] = ['dispense_behavior'];
+
+/** Whether `key` names a folder only some targets have. */
+export function isVersionedDataFolder(key: AnyDataFolderKey): key is VersionedDataFolderKey {
+  return (VERSIONED_KEYS as readonly string[]).includes(key);
+}
+
+/**
+ * The target's folder name for `key`: from `folders.data`, or for a folder only some targets have
+ * from `folders.dataSince` (ADR 0149 D4), `undefined` where the target's game has no such folder.
+ *
+ * @param target - The target supplying the folder name.
+ * @param key - Which data folder.
+ * @returns The folder name, or `undefined` for a versioned folder the target lacks.
+ */
+export function dataFolder(
+  target: Pick<TargetFacts, 'folders'>,
+  key: AnyDataFolderKey,
+): string | undefined {
+  return isVersionedDataFolder(key) ? target.folders.dataSince?.[key] : target.folders.data[key];
+}
+
 /**
  * The output path of a data file under `data/<namespace>/<folder>[/<subfolder>]/<path><ext>`.
  *
  * @param target - The target supplying the folder name.
- * @param key - Which data folder.
+ * @param key - Which data folder; a versioned one must exist on the target.
  * @param namespace - The resource namespace.
  * @param path - The resource path without extension.
  * @param extension - The file extension including the dot, `.json` by default.
  * @param subfolder - An optional folder below the target's folder, such as a tag registry.
  * @returns The output-relative path.
- * @throws {@link DataPackLoweringError} If `subfolder` is not a safe relative path.
+ * @throws {@link DataPackLoweringError} If `subfolder` is not a safe relative path, or the target
+ *   has no folder for a versioned `key`.
  */
 export function dataPath(
   target: Target,
-  key: DataFolderKey,
+  key: AnyDataFolderKey,
   namespace: string,
   path: string,
   extension = '.json',
   subfolder?: string,
 ): string {
-  const folder = target.folders.data[key];
+  const folder = dataFolder(target, key);
+  if (folder === undefined) {
+    throw new DataPackLoweringError(
+      `The target ${target.id} has no data folder for ${JSON.stringify(key)}.`,
+    );
+  }
   if (subfolder === undefined) return `data/${namespace}/${folder}/${path}${extension}`;
   if (
     !SUBFOLDER_PATTERN.test(subfolder) ||

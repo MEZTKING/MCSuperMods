@@ -1,4 +1,4 @@
-import type { Element, ElementKind, Json } from '@msm/plugin-api';
+import type { Element, ElementKind, Json, TargetFacts } from '@msm/plugin-api';
 import { builtInTargets, type TargetBundle } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import plugin, {
@@ -15,6 +15,8 @@ import plugin, {
   TAG_REGISTRIES,
   tagKind,
   tagKinds,
+  VERSIONED_DATA_REGISTRIES,
+  versionedGenericKinds,
 } from '../src/index';
 import { blockingProblems, indexesFor } from './support';
 
@@ -82,8 +84,16 @@ const LIVE_VIEW_KINDS: ReadonlySet<string> = new Set([
     'world_clock',
     'decorated_pot_pattern',
     'sulfur_cube_archetype',
+    // ADR 0149 D4: on the targets that have the folder.
+    'dispense_behavior',
   ].map((registry) => `minecraft:${registry}`),
 ]);
+
+/** Whether the kind writes a folder the target has (all but the versioned ones on older targets). */
+const onTarget = (kind: ElementKind, target: TargetFacts): boolean =>
+  !(VERSIONED_DATA_REGISTRIES as readonly string[]).includes(kind.folder) ||
+  target.folders.dataSince?.[kind.folder as (typeof VERSIONED_DATA_REGISTRIES)[number]] !==
+    undefined;
 
 describe('@msm/plugin-datapack', () => {
   it('declares its id and API range', () => {
@@ -100,7 +110,7 @@ describe('@msm/plugin-datapack', () => {
         schema: `tag:${registry}`,
         folder: `tags/${registry}`,
       })),
-      ...GENERIC_DATA_REGISTRIES.map((registry) => ({
+      ...[...GENERIC_DATA_REGISTRIES, ...VERSIONED_DATA_REGISTRIES].map((registry) => ({
         id: `minecraft:${registry}`,
         schema: `resource:${registry}`,
         folder: registry,
@@ -111,6 +121,7 @@ describe('@msm/plugin-datapack', () => {
     expect(dataPackKinds.map((kind) => kind.id)).toEqual(expected.map((kind) => kind.id));
     expect(tagKinds).toHaveLength(21);
     expect(genericKinds).toHaveLength(36);
+    expect(versionedGenericKinds.map((kind) => kind.id)).toEqual(['minecraft:dispense_behavior']);
     expect(new Set(kinds().map((kind) => kind.id)).size).toBe(kinds().length);
     expect(new Set(kinds().map((kind) => kind.folder)).size).toBe(kinds().length);
     for (const kind of kinds()) {
@@ -119,7 +130,7 @@ describe('@msm/plugin-datapack', () => {
         LIVE_VIEW_KINDS.has(kind.id) ? 'live_view' : undefined,
       );
     }
-    expect(LIVE_VIEW_KINDS.size).toBe(54);
+    expect(LIVE_VIEW_KINDS.size).toBe(55);
   });
 
   it('builds tag kinds for any registry', async () => {
@@ -168,6 +179,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
     it('resolves every kind schema', async () => {
       const { schemaIndex } = await indexesFor(bundle);
       for (const kind of kinds()) {
+        if (!onTarget(kind, bundle.target)) continue;
         expect(() => schemaIndex.resolveSchemaRef(kind.schema), kind.id).not.toThrow();
       }
     });
@@ -175,6 +187,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
     it('has defaults that validate with no errors and no unknown ids', async () => {
       const indexes = await indexesFor(bundle);
       for (const kind of kinds()) {
+        if (!onTarget(kind, bundle.target)) continue;
         expect(blockingProblems(indexes, kind.schema, kind.defaultData ?? {}), kind.id).toEqual([]);
       }
     });
@@ -254,7 +267,8 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           element(kind.id, 'example:thing', kind.defaultData ?? {}),
           bundle.target,
         );
-        expect(files, kind.id).toHaveLength(1);
+        // A folder only newer targets have: no file on the others (a validator says why).
+        expect(files, kind.id).toHaveLength(onTarget(kind, bundle.target) ? 1 : 0);
         const [file] = files;
         if (file?.schema !== undefined) {
           expect(blockingProblems(indexes, file.schema, file.contents as Json), kind.id).toEqual(
@@ -307,6 +321,35 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
 
 describe('lowering', () => {
   const folders = firstTarget.folders.data;
+
+  it.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] as const))(
+    'lowers a dispense behaviour on %s only where the target has the folder (ADR 0149 D4)',
+    async (_id, target) => {
+      const [kind] = versionedGenericKinds;
+      const files = await (kind as ElementKind).lower(
+        element('minecraft:dispense_behavior', 'example:shoot', [{ type: 'minecraft:drop_item' }]),
+        target,
+      );
+      const folder = target.folders.dataSince?.dispense_behavior;
+      expect(files).toEqual(
+        folder === undefined
+          ? []
+          : [
+              {
+                path: `data/example/${folder}/shoot.json`,
+                contents: [{ type: 'minecraft:drop_item' }],
+                layer: 'datapack',
+                schema: 'resource:dispense_behavior',
+              },
+            ],
+      );
+      if (folder === undefined) {
+        expect(() => dataPath(target, 'dispense_behavior', 'example', 'shoot')).toThrow(
+          DataPackLoweringError,
+        );
+      }
+    },
+  );
 
   it('builds data paths from the target folders', () => {
     expect(dataPath(firstTarget, 'recipe', 'example', 'tools/ruby_sword')).toBe(

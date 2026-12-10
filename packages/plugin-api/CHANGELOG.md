@@ -2,6 +2,13 @@
 
 All changes to the `@msm/plugin-api` surface. The package follows semver; every breaking change is a major bump with a migration note.
 
+## 1.49.0 — 2026-12-10
+
+Minecraft 26.4, the release: dispense behaviours (ADR 0149 D4; plan brief B1212 of `PLAN-minecraft-26-4.md`). `API_VERSION` is `1.49.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. The newer built-in target gives the facts, read from the release's data (mcmeta `26.4-summary` and `26.4-data`, 2026-12-10); the older one has no such registry and gives none.
+
+- `VersionedDataFolderKey` (`'dispense_behavior'`) and `TargetFacts.folders.dataSince?`: the data pack folders only some targets have. A `DataFolderKey` must name a folder on every target, so a folder the game added later is keyed here and asked for with `folders.dataSince?.[key]`; `undefined` means the target's game has no such folder.
+- `ItemFacts.dispenseBehaviours?` (`DispenseBehaviourFacts`): the item component's name (`component`), every behaviour type with the names of its settings (`DispenseBehaviourTypeFacts`: `id`, `settings`, `optional`), every vanilla behaviour with the types of its entries and the vanilla items that name it (`VanillaDispenseBehaviourFacts`: `id`, `types`, `items` as ids or `*`-endings over the item registry, `itemCount`), the behaviour of every other item (`fallback`) and the dropper's (`dropper`).
+
 ## 1.48.0 — 2026-12-09
 
 Redstone follow-ups, the facts (ADR 0138 D23 as amended after the probe B1184; plan brief B1185 of `PLAN-redstone-follow-ups.md`). `API_VERSION` is `1.48.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Facts only: no engine reads them yet (B1091 and B1089 do), so no output changes. Both built-in targets give them, from the probe's results (`docs/reference/spikes/b1184/results/`).

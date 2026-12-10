@@ -21,6 +21,7 @@ import { displayValidators } from './validators-display';
 import { fluidValidators } from './validators-fluids';
 import { furnitureValidators } from './validators-furniture';
 import { inventoryValidators } from './validators-inventory';
+import { itemDataValidators } from './validators-item-data';
 import { particleValidators } from './validators-particles';
 import { plants2Validators } from './validators-plants-2';
 import { plants3Validators } from './validators-plants-3';
@@ -216,6 +217,7 @@ export {
   INVENTORY_PROBLEM_CODES,
   inventoryValidators,
 } from './validators-inventory';
+export { ITEM_DATA_PROBLEM_CODES, itemDataValidators } from './validators-item-data';
 export {
   AMBIENT_PARTICLES_COMPONENT,
   EMITTER_PROBLEM_CODES,
@@ -281,6 +283,7 @@ export default definePlugin({
       ...boatValidators,
       ...screenValidators,
       ...displayValidators,
+      ...itemDataValidators,
     ],
     searchData: () => import('./search').then((m) => m.SEARCH),
   },

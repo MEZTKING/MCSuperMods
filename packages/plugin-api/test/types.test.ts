@@ -36,6 +36,8 @@ import type {
   DesignerSeaThresholds,
   DevFacts,
   DimensionHeightFacts,
+  DispenseBehaviourFacts,
+  DispenseBehaviourTypeFacts,
   Element,
   ElementKind,
   ElementPatch,
@@ -58,6 +60,7 @@ import type {
   GeneratedFile,
   HorizontalMap,
   ItemCombatFacts,
+  ItemFacts,
   JavaProjectGenerator,
   JavaProjectInput,
   Json,
@@ -159,10 +162,12 @@ import type {
   TradeSoundFacts,
   ValidationInput,
   ValidationRegistry,
+  VanillaDispenseBehaviourFacts,
   VanillaFileChanges,
   VanillaPairFacts,
   VanillaTradeSetFacts,
   VehicleFacts,
+  VersionedDataFolderKey,
   VibrationEventName,
   WorldDesignerFacts,
   WorldFacts,
@@ -376,6 +381,8 @@ describe('0.3.0 additions', () => {
     expectTypeOf<Target['folders']>().toEqualTypeOf<{
       resource: Readonly<Record<ResourceFolderKey, string>>;
       data: Readonly<Record<DataFolderKey, string>>;
+      // Since 1.49.0 (ADR 0149 D4).
+      dataSince?: Readonly<Partial<Record<VersionedDataFolderKey, string>>>;
     }>();
   });
 });
@@ -2259,5 +2266,42 @@ describe('1.48.0 additions', () => {
   it('keeps the deprecated button member', () => {
     const buttons: RedstoneButtonFacts = { arrowHoldsWooden: true, releaseAfterArrowGone: 1 };
     expect(buttons.releaseAfterArrowGone).toBe(1);
+  });
+});
+
+describe('1.49.0 additions', () => {
+  const facts: DispenseBehaviourFacts = {
+    component: 'dispense_behavior',
+    types: [
+      { id: 'drop_item', settings: [] },
+      {
+        id: 'shoot_projectile',
+        settings: ['scale', 'offset', 'uncertainty', 'power', 'sound'],
+        optional: ['sound'],
+      },
+    ],
+    vanilla: [
+      { id: 'boat', types: ['place_boat', 'drop_item'], items: ['*_boat'], itemCount: 2 },
+      { id: 'default', types: ['drop_item'], items: [], itemCount: 1 },
+    ],
+    fallback: 'default',
+    dropper: 'dropper',
+  };
+
+  it('types the versioned data folders and the dispense behaviours', () => {
+    expectTypeOf<VersionedDataFolderKey>().toEqualTypeOf<'dispense_behavior'>();
+    expectTypeOf<TargetFacts['folders']['dataSince']>().toEqualTypeOf<
+      Readonly<Partial<Record<VersionedDataFolderKey, string>>> | undefined
+    >();
+    expectTypeOf<ItemFacts['dispenseBehaviours']>().toEqualTypeOf<
+      DispenseBehaviourFacts | undefined
+    >();
+    expectTypeOf<
+      DispenseBehaviourFacts['types'][number]
+    >().toEqualTypeOf<DispenseBehaviourTypeFacts>();
+    expectTypeOf<
+      DispenseBehaviourFacts['vanilla'][number]
+    >().toEqualTypeOf<VanillaDispenseBehaviourFacts>();
+    expect(facts.vanilla.map((one) => one.id)).toEqual(['boat', 'default']);
   });
 });

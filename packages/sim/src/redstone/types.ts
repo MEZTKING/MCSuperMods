@@ -18,6 +18,7 @@ import type {
 } from '@msm/plugin-api';
 import type { Actor } from '../events/actions.js';
 import type { BlockPos, BlockState, Box, Vec3 } from '../types.js';
+import type { DispenseHost } from './dispense.js';
 
 /**
  * One line of a redstone trace: the state a block was left in at the end of a game tick (ADR
@@ -133,6 +134,12 @@ export interface RedstoneProjectBlocks {
   blockType?(state: BlockState): string | undefined;
   /** The block's power changed in this tick (the host fires `on_powered` or `on_unpowered`). */
   powerChanged?(pos: BlockPos, on: boolean): void;
+  /**
+   * The dispense behaviours of the project on its target (ADR 0149 D4, `dispense.ts`), or
+   * `undefined` where the target has none: dispensers and droppers then keep the older preview
+   * (an arrow shot, the rest said).
+   */
+  dispense?(): DispenseHost | undefined;
 }
 
 /**

@@ -162,6 +162,8 @@ describe('@msm/plugin-blocks-items', () => {
       'msm.blocks-items.cauldrons',
       'msm.blocks-items.screens',
       'msm.blocks-items.displays',
+      'msm.blocks-items.dispense-behaviour',
+      'msm.blocks-items.repair-tag',
     ]);
     expect(blocksItemsValidators).toHaveLength(23);
   });

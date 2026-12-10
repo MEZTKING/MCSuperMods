@@ -10,6 +10,7 @@ import { RedstoneEngineImpl } from './engine.js';
 import type { RedstoneEngine, RedstoneEngineOptions, RedstoneWorld } from './types.js';
 
 export { partProperties } from './defaults.js';
+export * from './dispense.js';
 export { RedstoneEngineImpl } from './engine.js';
 export { frameBoxInCell, RedstoneFactsIndex } from './facts.js';
 export { RedstoneFlow } from './flow.js';

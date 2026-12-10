@@ -4,4 +4,11 @@
 
 export { lowerFunction, MCFUNCTION_LANGUAGE } from './function';
 export { lowerJsonData } from './json-data';
-export { DataPackLoweringError, dataPath, splitResourceLocation } from './paths';
+export {
+  type AnyDataFolderKey,
+  DataPackLoweringError,
+  dataFolder,
+  dataPath,
+  isVersionedDataFolder,
+  splitResourceLocation,
+} from './paths';

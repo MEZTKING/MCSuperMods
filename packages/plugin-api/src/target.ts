@@ -531,6 +531,20 @@ export type DataFolderKey =
   | 'context_float_provider';
 
 /**
+ * Keys of {@link TargetFacts.folders}`.dataSince`: data pack folders that only some targets have,
+ * because the game added them in a later version. A {@link DataFolderKey} must name a folder on
+ * every target; one of these names a folder only where the target lists it, so a plugin asks
+ * `folders.dataSince?.[key]` and gets `undefined` on a target whose game has no such folder.
+ *
+ * - `dispense_behavior`: dispense behaviours, what a dispenser does with an item (ADR 0149 D4).
+ *
+ * Since 1.49.0.
+ *
+ * @experimental
+ */
+export type VersionedDataFolderKey = 'dispense_behavior';
+
+/**
  * World generation facts of a target. Since 0.5.0.
  */
 export interface WorldgenFacts {
@@ -3229,6 +3243,83 @@ export interface ItemFacts {
    * vanilla tier. Since 1.4.0 (ADR 0050).
    */
   vanillaTools?: Readonly<Record<string, Readonly<Record<string, VanillaToolStats>>>>;
+  /**
+   * Dispense behaviours: what a dispenser does with an item, data since the game made them a data
+   * pack registry (the folder {@link TargetFacts.folders}`.dataSince.dispense_behavior`) that an
+   * item names in a data component. Absent on a target whose game has no such registry. Since
+   * 1.49.0 (ADR 0149 D4).
+   *
+   * @experimental
+   */
+  dispenseBehaviours?: DispenseBehaviourFacts;
+}
+
+/**
+ * The dispense behaviours of a target (ADR 0149 D4): the types a behaviour file's entries take
+ * with their settings, the vanilla behaviours, and which vanilla items use which. A behaviour file
+ * is a list of entries; the dispenser tries them in order and the first one that can happen does.
+ * Since 1.49.0.
+ *
+ * @experimental
+ */
+export interface DispenseBehaviourFacts {
+  /**
+   * The data component (unprefixed id, for example `dispense_behavior`) an item names its
+   * behaviour in: a behaviour's id, or a list of entries written in place.
+   */
+  component: string;
+  /** Every behaviour type, in the order of the game's registry (unprefixed ids). */
+  types: readonly DispenseBehaviourTypeFacts[];
+  /** Every vanilla behaviour, sorted by id. */
+  vanilla: readonly VanillaDispenseBehaviourFacts[];
+  /**
+   * The vanilla behaviour (unprefixed id) of every item that names no other: in the game's own
+   * item data each item without a behaviour of its own names it.
+   */
+  fallback: string;
+  /**
+   * The vanilla behaviour (unprefixed id) the dropper block uses for every item, where droppers
+   * read one; absent where the dropper has no behaviour of its own.
+   */
+  dropper?: string;
+}
+
+/**
+ * One dispense behaviour type (ADR 0149 D4). Since 1.49.0.
+ *
+ * @experimental
+ */
+export interface DispenseBehaviourTypeFacts {
+  /** The type's id without `minecraft:`, for example `shoot_projectile`. */
+  id: string;
+  /**
+   * The settings an entry of this type takes besides `type`, in the schema's order; empty for a
+   * type that takes none.
+   */
+  settings: readonly string[];
+  /** The settings of {@link settings} an entry may leave out. */
+  optional?: readonly string[];
+}
+
+/**
+ * One vanilla dispense behaviour and the vanilla items that name it (ADR 0149 D4). Since 1.49.0.
+ *
+ * @experimental
+ */
+export interface VanillaDispenseBehaviourFacts {
+  /** The behaviour's id without `minecraft:`, for example `filled_bucket`. */
+  id: string;
+  /** The types of its entries, in order (unprefixed ids). */
+  types: readonly string[];
+  /**
+   * The vanilla items (unprefixed ids) whose component names it, as patterns read in order: a
+   * plain id names one item, `*` followed by an ending names every vanilla item whose id ends so,
+   * and `!` followed by an id leaves that item out again. Empty for the
+   * {@link DispenseBehaviourFacts.fallback} (every other item) and for a behaviour no item names.
+   */
+  items: readonly string[];
+  /** How many vanilla items name it (the patterns over the target's item registry give as many). */
+  itemCount: number;
 }
 
 /** One vanilla tool's numbers (ADR 0050). Since 1.4.0. */
@@ -3792,6 +3883,16 @@ export interface TargetFacts {
      * `worldgen` the parent of the world generation registry folders.
      */
     data: Readonly<Record<DataFolderKey, string>>;
+    /**
+     * Folder names under `data/<namespace>/` of the data pack folders only some targets have,
+     * keyed by {@link VersionedDataFolderKey}. A key is present only on a target whose game reads
+     * that folder; absent (or the whole record absent) means the target's game has no such
+     * folder, and a kind that writes there lowers to no file and says so. Every value is a single
+     * path segment. Since 1.49.0 (ADR 0149 D4).
+     *
+     * @experimental
+     */
+    dataSince?: Readonly<Partial<Record<VersionedDataFolderKey, string>>>;
   };
   /**
    * The game's data version (the world and NBT format version), written as `DataVersion`

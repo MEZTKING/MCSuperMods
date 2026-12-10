@@ -41,6 +41,9 @@ public final class ComponentPassthrough {
      * vanilla's or the project's own). {@code can_break} and {@code can_place_on} (ADR 0117 Y16, adventure mode) name
      * blocks and block tags: the block registry is built in, but its tags are bound only with the data packs and the
      * project's own blocks may not be registered yet, so a value that does not decode at once waits for them.
+     * {@code dispense_behavior} (ADR 0149 D4, on a target whose game has it) names an entry of the data pack registry
+     * {@code dispense_behavior}, vanilla's or the project's, or lists the entries in place; on a target without the
+     * component the id is unknown and the entry is skipped as any unknown component.
      */
     public static final Set<Identifier> DELAYED = Set.of(
             Identifier.withDefaultNamespace("jukebox_playable"),
@@ -52,7 +55,8 @@ public final class ComponentPassthrough {
             Identifier.withDefaultNamespace("block_transformer"),
             Identifier.withDefaultNamespace("enchantments"),
             Identifier.withDefaultNamespace("can_break"),
-            Identifier.withDefaultNamespace("can_place_on"));
+            Identifier.withDefaultNamespace("can_place_on"),
+            Identifier.withDefaultNamespace("dispense_behavior"));
 
     private static RegistryAccess staticRegistries;
 

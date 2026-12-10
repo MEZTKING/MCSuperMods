@@ -72,6 +72,14 @@ export const CLIENT_VIEWS: Readonly<Record<string, LiveViewLoader>> = Object.fre
   'msm:screen': () => import('../studios/screen/ScreenLiveView'),
 });
 
+/**
+ * The dispense behaviour's view (ADR 0149 D4, B1212): what a dispenser does with it before a few
+ * things in front, by Try it's own decision (`studios/dispense/`). One index like the others.
+ */
+export const DISPENSE_VIEWS: Readonly<Record<string, LiveViewLoader>> = Object.freeze({
+  'minecraft:dispense_behavior': () => import('../studios/dispense/DispenseLiveView'),
+});
+
 /** Every live view by element kind id. */
 export const LIVE_VIEWS: Readonly<Record<string, LiveViewLoader>> = Object.freeze({
   ...DATA_VIEWS,
@@ -84,6 +92,8 @@ export const LIVE_VIEWS: Readonly<Record<string, LiveViewLoader>> = Object.freez
   ...STRUCTURES_VIEWS,
   // B1010: the client batch's views (ADR 0142 D14).
   ...CLIENT_VIEWS,
+  // B1212: dispense behaviours (ADR 0149 D4).
+  ...DISPENSE_VIEWS,
 });
 
 /** The views of plugin kinds by mode; `none` and an unusable entry say why there is none. */

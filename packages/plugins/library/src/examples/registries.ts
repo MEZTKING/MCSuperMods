@@ -262,6 +262,28 @@ export const registryExamples: readonly ExampleProject[] = [
     }),
   }),
   defineExample({
+    id: 'example_dispense_behaviour',
+    title: 'Sprinkler dispenser',
+    description:
+      'What a dispenser does with an item: pour out a bucket, else drop it. Items name it to use it.',
+    kind: KINDS.dispenseBehaviour,
+    category: 'Dispensers',
+    tags: ['dispenser', 'dispense', 'bucket', 'redstone'],
+    // Dispense behaviours are data only from the version that has their folder (B1212).
+    supports: (target) => target.folders.dataSince?.dispense_behavior !== undefined,
+    build: ({ namespace }) => ({
+      elements: [
+        element(
+          rl(namespace, 'sprinkler'),
+          KINDS.dispenseBehaviour,
+          [{ type: 'minecraft:empty_bucket' }, { type: 'minecraft:drop_item' }],
+          'A dispense behaviour is a list of steps: the dispenser tries each in turn and the first that can act does. empty_bucket pours a water or lava bucket in front; drop_item drops the item. An item uses it through its dispense_behavior component (in the Item Studio: When a dispenser uses it).',
+        ),
+      ],
+      assets: [],
+    }),
+  }),
+  defineExample({
     id: 'example_dialog',
     title: 'Notice dialog',
     description: 'A welcome screen with a message and an OK button, opened from a function.',

@@ -113,6 +113,7 @@ export const GROUP_LABELS: Readonly<Record<string, string>> = {
   'minecraft:banner_pattern': 'Banner patterns',
   'minecraft:trim_pattern': 'Trim patterns',
   'minecraft:dialog': 'Dialogs',
+  'minecraft:dispense_behavior': 'Dispense behaviours',
   'minecraft:villager_trade': 'Villager trades',
   'minecraft:trade_set': 'Trade sets',
   'minecraft:trial_spawner': 'Trial spawners',

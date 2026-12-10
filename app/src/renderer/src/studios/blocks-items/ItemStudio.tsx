@@ -9,7 +9,8 @@
  * and the Boat section (B538, ADR 0110 D1: `BoatSection.tsx`); "Never wears out" and "Starts
  * with enchantments" with their tooltip (ADR 0127 D2, D3: `ItemWearFields.tsx`); the Adventure
  * mode section, Can break and Can place on (ADR 0117 Y16: `AdventureSection.tsx`), whose lines
- * join the same tooltip.
+ * join the same tooltip; **When a dispenser uses it** (ADR 0149 D4: `../dispense/`), where the
+ * target has dispense behaviours.
  * Choices come from the schema; everything
  * else is in "Every setting".
  */
@@ -46,6 +47,8 @@ import { FuelCompostFields, TriggersSection } from './triggers';
 const RulesSection = lazy(() => import('../rules/RulesSection'));
 /** **Particles in the hand** and **Trail** (ADR 0142 D8, B1011). */
 const ItemParticlesSection = lazy(() => import('./ItemParticlesSection'));
+/** **When a dispenser uses it** (ADR 0149 D4, B1212), a chunk of its own in `studios/dispense/`. */
+const ItemDispenseSection = lazy(() => import('../dispense/ItemDispenseSection'));
 
 /** New component values when a component is switched on (ADR 0025 D3 examples). */
 const NEW_FOOD = { nutrition: 4, saturation: 0.3 };
@@ -495,6 +498,24 @@ export function ItemStudio(props: StudioProps) {
         problems={problems}
         setPassthrough={setPassthrough}
       />
+      {(props.target.items?.dispenseBehaviours !== undefined ||
+        asObject(components['msm:components'])['minecraft:dispense_behavior'] !== undefined ||
+        asObject(components['msm:components']).dispense_behavior !== undefined) && (
+        <Suspense fallback={null}>
+          <ItemDispenseSection
+            project={project}
+            data={element.data}
+            target={props.target}
+            problems={problems}
+            passthrough={
+              components['msm:components'] === undefined
+                ? undefined
+                : asObject(components['msm:components'])
+            }
+            setPassthrough={setPassthrough}
+          />
+        </Suspense>
+      )}
       <FuelCompostFields
         base={[]}
         data={element.data}

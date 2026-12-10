@@ -99,6 +99,7 @@ const KIND_IDS = [
   'minecraft:painting_variant',
   'minecraft:trim_material',
   'minecraft:trim_pattern',
+  'minecraft:dispense_behavior',
   'minecraft:dialog',
   'minecraft:villager_trade',
   'minecraft:trade_set',
@@ -669,8 +670,8 @@ describe('project starters', () => {
 });
 
 describe('examples', () => {
-  it('has 128 per-kind examples, one per built-in kind, 59 behaviour examples, 7 worlds, 8 games, 43 flow examples, 17 popular ideas and 11 starter projects', () => {
-    expect(kindExamples).toHaveLength(128);
+  it('has 129 per-kind examples, one per built-in kind, 59 behaviour examples, 7 worlds, 8 games, 43 flow examples, 17 popular ideas and 11 starter projects', () => {
+    expect(kindExamples).toHaveLength(129);
     expect(kindExamples.map((example) => example.kind)).toEqual(KIND_IDS);
     expect(starterExamples.map((example) => example.id)).toEqual(
       [
@@ -811,9 +812,9 @@ describe('examples', () => {
     // 270 with the story's per-kind example (B749); 271 with the main lobby's (B889); 272 with the
     // World designer flow's world (B924); 275 with the client batch's screen, workshop and
     // archers' camp (B1012); 276 with Crimson Isles, a world with its own Nether (B1042); 277 with
-    // the wolf sound variant's per-kind example (B1201).
+    // the wolf sound variant's per-kind example (B1201); 278 with the dispense behaviour's (B1212).
     expect(libraryExamples).toHaveLength(
-      277 +
+      278 +
         communityGamesSkyExamples.length +
         communityGamesRunExamples.length +
         communityGamesHiddenExamples.length +

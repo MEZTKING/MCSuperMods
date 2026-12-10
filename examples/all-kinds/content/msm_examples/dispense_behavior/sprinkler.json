@@ -1,0 +1,21 @@
+{
+  "data": [
+    {
+      "type": "minecraft:empty_bucket"
+    },
+    {
+      "type": "minecraft:drop_item"
+    }
+  ],
+  "formatVersion": 1,
+  "id": "msm_examples:sprinkler",
+  "kind": "minecraft:dispense_behavior",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "A dispense behaviour is a list of steps: the dispenser tries each in turn and the first that can act does. empty_bucket pours a water or lava bucket in front; drop_item drops the item. An item uses it through its dispense_behavior component (in the Item Studio: When a dispenser uses it).",
+    "tags": [
+      "example",
+      "dispensers"
+    ]
+  }
+}

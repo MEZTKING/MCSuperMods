@@ -30,7 +30,7 @@ async function run(elements: Element[], index = 0): Promise<Problem[]> {
 
 describe.each(builtInTargets.map((_, i) => i))('datapack validators, target %i', (index) => {
   it('lists its codes', () => {
-    expect(DATAPACK_PROBLEM_CODES).toHaveLength(5);
+    expect(DATAPACK_PROBLEM_CODES).toHaveLength(6);
   });
 
   it('refuses a predicate or item modifier file that is a list or a bare id', async () => {
@@ -131,4 +131,34 @@ describe.each(builtInTargets.map((_, i) => i))('datapack validators, target %i',
       ['datapack.block-transformer-state', 'demo:old', '/0/block_state_provider/state'],
     ]);
   });
+});
+
+describe('datapack.not-in-this-version (ADR 0149 D4)', () => {
+  const behaviour = el('minecraft:dispense_behavior', 'demo:shoot', [
+    { type: 'minecraft:drop_item' },
+  ]);
+
+  it.each(builtInTargets.map((bundle, index) => [bundle.target.id, index] as const))(
+    'on %s: an error exactly where the target has no dispense behaviours',
+    async (_id, index) => {
+      const target = builtInTargets[index]?.target;
+      const problems = await run([behaviour], index);
+      if (target?.folders.dataSince?.dispense_behavior !== undefined) {
+        expect(problems).toEqual([]);
+        return;
+      }
+      expect(problems).toEqual([
+        expect.objectContaining({
+          severity: 'error',
+          code: 'datapack.not-in-this-version',
+          elementId: 'demo:shoot',
+        }),
+      ]);
+      // The words name the project's own version from the facts, never a typed one.
+      expect(problems[0]?.message).toContain(
+        `Minecraft ${target?.mcVersion} has no dispense behaviours`,
+      );
+      expect(problems[0]?.message).toContain('Move your mod to a newer Minecraft');
+    },
+  );
 });

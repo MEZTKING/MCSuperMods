@@ -15,6 +15,7 @@
 import type { Element, Json, Problem, Project } from '@msm/core';
 import type { ElementKind } from '@msm/plugin-api';
 import type { SchemaNode } from '@msm/schemas';
+import { builtInTargets } from '@msm/targets';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MoreOptions } from '../components/ui/MoreOptions';
 import { type ChangeOptions, type FormProblem, SchemaForm, type SchemaFormHandle } from '../forms';
@@ -433,6 +434,16 @@ export function ElementForm(props: ElementFormProps & { studios?: readonly Studi
     return <p className="text-muted">Loading the schema…</p>;
   }
   if (node instanceof Error) {
+    const target = schema.context.target;
+    if (newerOnly(kind.id, target.folders.dataSince)) {
+      return (
+        <p role="status" className="text-warning" data-testid="element-form-newer-only">
+          Minecraft {target.mcVersion} does not have this: it is new in a later version, so it has
+          no settings here and is left out of the mod. Move your mod to a newer Minecraft with File,
+          Move to another Minecraft version… to edit it.
+        </p>
+      );
+    }
     return (
       <p role="alert" className="text-error">
         The schema {kind.schema} is not available for this target: {node.message}
@@ -548,4 +559,21 @@ export function ElementForm(props: ElementFormProps & { studios?: readonly Studi
       </PlainThingsContext.Provider>
     </CommonSectionsContext.Provider>
   );
+}
+
+/**
+ * Whether a `minecraft:` data kind's folder is one some built-in target has only from a version
+ * on (`folders.dataSince`, plugin API 1.49.0) and the target in hand lacks (B1212): its schema is
+ * missing there by design, so the form says so in words.
+ */
+function newerOnly(
+  kindId: string,
+  here: Readonly<Record<string, string | undefined>> | undefined,
+): boolean {
+  if (!kindId.startsWith('minecraft:')) return false;
+  const key = kindId.slice('minecraft:'.length);
+  if (here?.[key] !== undefined) return false;
+  const since = (bundle: (typeof builtInTargets)[number]) =>
+    bundle.target.folders.dataSince as Readonly<Record<string, string | undefined>> | undefined;
+  return builtInTargets.some((bundle) => since(bundle)?.[key] !== undefined);
 }

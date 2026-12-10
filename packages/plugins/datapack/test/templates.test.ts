@@ -24,7 +24,7 @@ const {
   ...FIRST_TARGET
 } = (builtInTargets[0] as TargetBundle).target;
 
-/** The 74 template ids, in picker order (library plan section 2.1). */
+/** The 81 template ids, in picker order (library plan section 2.1, then ADR 0149 D4's seven). */
 const IDS = [
   'recipe_shaped',
   'recipe_shapeless',
@@ -100,6 +100,14 @@ const IDS = [
   'trade_item_for_emeralds',
   'trade_set',
   'tag_villager_trade_fletcher',
+  // ADR 0149 D4: shown only on targets with dispense behaviours.
+  'dispense_place_block',
+  'dispense_shoot_projectile',
+  'dispense_drop_item',
+  'dispense_fill_bucket',
+  'dispense_empty_bucket',
+  'dispense_spawn_mob',
+  'dispense_ignite',
 ];
 
 /** The ids the app offered before templates moved into the plugin (kept for the e2e specs). */
@@ -164,9 +172,9 @@ const byId = (id: string): ElementTemplate => {
 };
 
 describe('data pack templates', () => {
-  it('has the 74 ids in picker order, unique, and contributed by the plugin', () => {
+  it('has the 81 ids in picker order, unique, and contributed by the plugin', () => {
     expect(dataPackTemplates.map((template) => template.id)).toEqual(IDS);
-    expect(new Set(IDS).size).toBe(74);
+    expect(new Set(IDS).size).toBe(81);
     expect(plugin.contributes.elementTemplates?.map((template) => template.id)).toEqual(IDS);
     for (const id of KEPT) expect(IDS).toContain(id);
   });
@@ -340,36 +348,47 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       );
     }, 60_000);
 
-    it.each(dataPackTemplates.map((template) => [template.id, template] as const))(
-      '%s validates and lowers cleanly',
-      async (_id, template) => {
-        const indexes = await indexesFor(bundle);
-        const kind = kindOf(template);
-        const context = contextFor(template, bundle.target);
-        const data = await template.data(context);
-        expect(blockingProblems(indexes, kind.schema, data)).toEqual([]);
+    it('offers the dispense behaviour templates exactly where the target has the folder', () => {
+      const offered = dataPackTemplates
+        .filter((template) => template.kind === 'minecraft:dispense_behavior')
+        .map((template) => template.supports?.(bundle.target) ?? true);
+      expect(offered).toHaveLength(7);
+      expect(new Set(offered)).toEqual(
+        new Set([bundle.target.folders.dataSince?.dispense_behavior !== undefined]),
+      );
+    });
 
-        const files = await kind.lower(
-          {
-            formatVersion: 1,
-            id: context.id,
-            kind: kind.id,
-            data,
-            meta: { createdAt: '2026-01-01T00:00:00.000Z' },
-          },
-          bundle.target,
-        );
-        expect(files).toHaveLength(1);
-        const [file] = files;
-        if (file === undefined) throw new Error('no output');
-        expect(file.layer).toBe('datapack');
-        if (file.language === undefined) {
-          expect(blockingProblems(indexes, file.schema ?? '', file.contents as Json)).toEqual([]);
-        } else {
-          expect(file.language).toBe('mcfunction');
-        }
-      },
-    );
+    it.each(
+      dataPackTemplates
+        .filter((template) => template.supports?.(bundle.target) ?? true)
+        .map((template) => [template.id, template] as const),
+    )('%s validates and lowers cleanly', async (_id, template) => {
+      const indexes = await indexesFor(bundle);
+      const kind = kindOf(template);
+      const context = contextFor(template, bundle.target);
+      const data = await template.data(context);
+      expect(blockingProblems(indexes, kind.schema, data)).toEqual([]);
+
+      const files = await kind.lower(
+        {
+          formatVersion: 1,
+          id: context.id,
+          kind: kind.id,
+          data,
+          meta: { createdAt: '2026-01-01T00:00:00.000Z' },
+        },
+        bundle.target,
+      );
+      expect(files).toHaveLength(1);
+      const [file] = files;
+      if (file === undefined) throw new Error('no output');
+      expect(file.layer).toBe('datapack');
+      if (file.language === undefined) {
+        expect(blockingProblems(indexes, file.schema ?? '', file.contents as Json)).toEqual([]);
+      } else {
+        expect(file.language).toBe('mcfunction');
+      }
+    });
 
     it.each(
       dataPackTemplates

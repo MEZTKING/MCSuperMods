@@ -4,7 +4,7 @@
  * They have no studios; the schema form is their editor. Their templates live in
  * `templates/registries.ts`.
  */
-import type { DataFolderKey, ElementKind, Json } from '@msm/plugin-api';
+import type { DataFolderKey, ElementKind, Json, VersionedDataFolderKey } from '@msm/plugin-api';
 import { lowerJsonData } from '../lowering/json-data';
 
 /** The registries with a generic kind, in a stable order. Each is also a `DataFolderKey`. */
@@ -53,10 +53,22 @@ export const GENERIC_DATA_REGISTRIES = Object.freeze([
 export type GenericDataRegistry = (typeof GENERIC_DATA_REGISTRIES)[number];
 
 /**
+ * The registries with a generic kind whose folder only some targets have (`folders.dataSince`,
+ * plugin API 1.49.0, ADR 0149 D4): on a target without the folder the kind lowers to no file and
+ * the validator `datapack.not-in-this-version` says why. Each is a `VersionedDataFolderKey`.
+ */
+export const VERSIONED_DATA_REGISTRIES = Object.freeze([
+  'dispense_behavior',
+] as const satisfies readonly VersionedDataFolderKey[]);
+
+/** A registry with a generic kind on some targets only. */
+export type VersionedDataRegistry = (typeof VERSIONED_DATA_REGISTRIES)[number];
+
+/**
  * The generic kinds that Live views 2 (ADR 0120 D1) and 3 (ADR 0121) give a view in the panel; the
  * batch 3 registries are listed after the batch 2 ones.
  */
-const LIVE_VIEW_REGISTRIES: readonly GenericDataRegistry[] = [
+const LIVE_VIEW_REGISTRIES: readonly (GenericDataRegistry | VersionedDataRegistry)[] = [
   'enchantment',
   'damage_type',
   'chat_type',
@@ -87,6 +99,8 @@ const LIVE_VIEW_REGISTRIES: readonly GenericDataRegistry[] = [
   'world_clock',
   'decorated_pot_pattern',
   'sulfur_cube_archetype',
+  // ADR 0149 D4: the dispense behaviour Studio's preview and Try it's dispenser (B1212).
+  'dispense_behavior',
 ];
 
 /** A mob variant that applies everywhere: one spawn condition with the lowest priority. */
@@ -319,22 +333,35 @@ const DEFAULTS: Readonly<Record<GenericDataRegistry, Json>> = {
 };
 
 /**
+ * Minimal valid data of the registries some targets have: a dispense behaviour that drops the item,
+ * as vanilla's `minecraft:default` does when nothing else happens.
+ */
+const VERSIONED_DEFAULTS: Readonly<Record<VersionedDataRegistry, Json>> = {
+  dispense_behavior: [{ type: 'minecraft:drop_item' }],
+};
+
+/**
  * Creates the generic kind of one registry: id `minecraft:<registry>`, schema
  * `resource:<registry>`, kind-folder `<registry>`, output folder
  * `target.folders.data[<registry>]`.
  *
- * @param registry - One of {@link GENERIC_DATA_REGISTRIES}.
+ * @param registry - One of {@link GENERIC_DATA_REGISTRIES} or {@link VERSIONED_DATA_REGISTRIES}.
  * @returns The element kind.
  */
-export function genericKind(registry: GenericDataRegistry): ElementKind {
+export function genericKind(registry: GenericDataRegistry | VersionedDataRegistry): ElementKind {
   const schema = `resource:${registry}`;
+  const data = (VERSIONED_DATA_REGISTRIES as readonly string[]).includes(registry)
+    ? VERSIONED_DEFAULTS[registry as VersionedDataRegistry]
+    : DEFAULTS[registry as GenericDataRegistry];
   return {
     id: `minecraft:${registry}`,
     schema,
     folder: registry,
-    defaultData: structuredClone(DEFAULTS[registry]),
+    defaultData: structuredClone(data),
     // Live views 2 and 3 (ADR 0120 D2, ADR 0121): the kinds that have a view in the registry of the app.
-    ...(LIVE_VIEW_REGISTRIES.includes(registry) ? { previewKind: 'live_view' } : {}),
+    ...((LIVE_VIEW_REGISTRIES as readonly string[]).includes(registry)
+      ? { previewKind: 'live_view' }
+      : {}),
     lower: (element, target) => lowerJsonData(element, target, registry, schema),
   };
 }
@@ -342,4 +369,12 @@ export function genericKind(registry: GenericDataRegistry): ElementKind {
 /** The generic kinds of {@link GENERIC_DATA_REGISTRIES}, in the same order. */
 export const genericKinds: readonly ElementKind[] = Object.freeze(
   GENERIC_DATA_REGISTRIES.map(genericKind),
+);
+
+/**
+ * The generic kinds of {@link VERSIONED_DATA_REGISTRIES}, in the same order: written only on a
+ * target whose `folders.dataSince` names the folder.
+ */
+export const versionedGenericKinds: readonly ElementKind[] = Object.freeze(
+  VERSIONED_DATA_REGISTRIES.map(genericKind),
 );

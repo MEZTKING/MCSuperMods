@@ -38,12 +38,6 @@
       "why": "Vanilla's built-in feature packs (experiments) are whole data packs; a mod's own data pack is exported as a pack of its own."
     },
     {
-      "entry": "data/dispense_behavior",
-      "on": "the kind minecraft:dispense_behavior (ADR 0149 D4, brief B1212)",
-      "reason": "waits",
-      "why": "Dispense behaviours are new in the Minecraft 26.4 release; their kind, Studio and live view come with the next brief of the batch, which removes this line."
-    },
-    {
       "adr": "0064",
       "entry": "data/tags/block_sound_set",
       "on": "the re-pin of the target that has sound sets (ADR 0064 D4)",
@@ -56,12 +50,6 @@
       "on": "msm:block",
       "reason": "covered-by",
       "why": "A block's own sounds are written as a block_sound_set entry under the block's id where the target has the registry."
-    },
-    {
-      "entry": "registry/dispense_behavior",
-      "on": "the kind minecraft:dispense_behavior (ADR 0149 D4, brief B1212)",
-      "reason": "waits",
-      "why": "Dispense behaviours are new in the Minecraft 26.4 release; their kind, Studio and live view come with the next brief of the batch, which removes this line."
     },
     {
       "entry": "registry/game_event",

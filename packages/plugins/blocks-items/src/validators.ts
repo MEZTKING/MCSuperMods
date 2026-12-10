@@ -215,7 +215,8 @@ export function potionNeedsJarProblem(elementId?: Element['id']): Problem {
  * `ComponentPassthrough.DELAYED` in `engine-mod`), so they may name data pack registry entries.
  * `enchantments` (ADR 0127 D2) lets an item start enchanted, with vanilla or project enchantments.
  * `can_break` and `can_place_on` (ADR 0117 Y16) name block tags, bound only with the data packs,
- * and may name the project's own blocks.
+ * and may name the project's own blocks. `dispense_behavior` (ADR 0149 D4) names an entry of the
+ * data pack registry of dispense behaviours, vanilla's or the project's.
  */
 export const DELAYED_PASSTHROUGH_COMPONENTS: readonly string[] = Object.freeze([
   'block_transformer',
@@ -224,6 +225,7 @@ export const DELAYED_PASSTHROUGH_COMPONENTS: readonly string[] = Object.freeze([
   'can_place_on',
   'damage_resistant',
   'damage_type',
+  'dispense_behavior',
   'enchantments',
   'jukebox_playable',
   'provides_trim_material',

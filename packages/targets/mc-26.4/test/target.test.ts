@@ -583,6 +583,7 @@ describe('target mc-26.4', () => {
       'cow_variant',
       'damage_type',
       'decorated_pot_pattern',
+      'dispense_behavior',
       'enchantment',
       'frog_variant',
       'instrument',

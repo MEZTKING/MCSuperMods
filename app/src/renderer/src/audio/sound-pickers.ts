@@ -168,6 +168,11 @@ export const SOUND_PICKERS: readonly SoundPickerPlace[] = [
     via: 'SoundPlayButton',
   },
   {
+    file: 'studios/dispense/DispenseStudio.tsx',
+    place: "Dispense behaviour Studio: a shooting step's sound (B1212)",
+    via: 'IdField',
+  },
+  {
     file: 'studios/entities/EntityStudio.tsx',
     place: 'Mob Studio: Sounds',
     via: 'IdField',

@@ -186,6 +186,7 @@ import { entityConditionMatches, PracticePlayers } from './players/practice.js';
 import { type EvalContext, type Situation, testPredicate } from './predicates/api.js';
 import { unsupportedWords } from './predicates/words.js';
 import { partProperties } from './redstone/defaults.js';
+import { type DispenseHost, readDispenseBook } from './redstone/dispense.js';
 import { frameBoxInCell, RedstoneFactsIndex } from './redstone/facts.js';
 import {
   type FrameHandOutcome,
@@ -261,7 +262,12 @@ import { SimWorld, sameState, stateKey, type WorldChange } from './world/sim-wor
  * What the local source reads from a target: folder names, the block names of the version and,
  * when it has them, the runtime's vehicle keys (B429).
  */
-export type LocalSourceTarget = CatalogueTarget & ControlsTarget & CommandsTarget & TradersTarget;
+export type LocalSourceTarget = CatalogueTarget &
+  ControlsTarget &
+  CommandsTarget &
+  TradersTarget &
+  // ADR 0149 D4 (B1212): the dispense behaviours, where the target has them.
+  Partial<Pick<TargetFacts, 'items'>>;
 
 /** The size of a summoned thing the redstone engine feels (B902), by type; others are mob-sized. */
 const THING_SIZES: Readonly<Record<string, { readonly width: number; readonly height: number }>> = {
@@ -1380,6 +1386,8 @@ export class LocalWorldSource implements WorldSource {
       machine: (state) => this.redstoneProject.machine?.(state) === true,
       containerSlots: (state) => this.redstoneProject.containerSlots?.(state),
       powerChanged: (pos, on) => this.redstoneProject.powerChanged?.(pos, on),
+      // ADR 0149 D4 (B1212): the project's dispense behaviours on a target that has them.
+      dispense: () => this.dispenseHost(),
     };
     return createRedstoneEngine({
       facts: this.target.redstone,
@@ -1398,6 +1406,40 @@ export class LocalWorldSource implements WorldSource {
       // Item frames' hanging rule and checks read Minecraft's measured facts (B1091).
       previewFacts: () => this.stateFactsNow.facts,
     });
+  }
+
+  /** The dispense behaviours read from the current files, once per set of files (B1212). */
+  private dispenseNow: { files: SimFiles; host: DispenseHost | undefined } | undefined;
+
+  /**
+   * What dispensers and droppers do with an item (ADR 0149 D4): the project's behaviours over
+   * the target's, and the block an item places (a project block, or Minecraft's default state once
+   * the preview facts are loaded); `undefined` on a target without dispense behaviours.
+   */
+  private dispenseHost(): DispenseHost | undefined {
+    if (this.dispenseNow?.files === this.files) return this.dispenseNow.host;
+    const book = readDispenseBook(
+      this.files,
+      this.target.items?.dispenseBehaviours,
+      this.target.folders.dataSince?.dispense_behavior,
+    );
+    const host: DispenseHost | undefined =
+      book === undefined
+        ? undefined
+        : {
+            book,
+            blockOf: (item) => {
+              const id = this.blockCatalogue.blockOfItem(item) ?? item;
+              const own = this.blockCatalogue.get(id);
+              if (own !== undefined) return own.defaultState;
+              if (!id.startsWith('minecraft:')) return null;
+              const rows = this.stateFactsNow.properties?.(id);
+              if (rows !== undefined) return { name: id, properties: rows.defaults };
+              return this.stateFactsNow.facts === undefined ? undefined : null;
+            },
+          };
+    this.dispenseNow = { files: this.files, host };
+    return host;
   }
 
   /** The player, the mobs and the vehicles as things that press plates and trip strings. */

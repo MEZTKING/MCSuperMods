@@ -10,6 +10,7 @@ import featureOrder from '../vendor/worldgen/feature-order.json' with { type: 'j
 import { changeSet } from './changes/index';
 import { controls } from './controls';
 import { designer } from './designer';
+import { dispenseBehaviours } from './dispense';
 import { createMigrateFrom, migrationTables } from './migrate';
 import { redstoneFacts } from './redstone';
 import { soundSetEvents } from './sound-sets';
@@ -210,6 +211,9 @@ export const target: Target = {
       context_int_provider: 'context_int_provider',
       context_float_provider: 'context_float_provider',
     },
+    // dataSince (ADR 0149 D4; plugin API 1.49.0): the release's new data pack folder, in the
+    // vendored files list as `data/minecraft/dispense_behavior/` (27 files; B1212, 2026-12-10).
+    dataSince: { dispense_behavior: 'dispense_behavior' },
   },
   dataVersion: 5136,
   worldgen: {
@@ -502,11 +506,15 @@ export const target: Target = {
         spear: { attackDamage: 5, attackSpeed: 0.87, durability: 2031, enchantability: 15 },
       },
     },
+    // dispenseBehaviours (ADR 0149 D4; plugin API 1.49.0): `./dispense.ts`, from the release's data.
+    dispenseBehaviours,
     // dataPackComponents (ADR 0050): data components whose value names a data pack registry
     // entry, derived 2026-11-07 from this target's vendored vanilla-mcdoc; the targets tests
     // derive it again from the mcdoc and must agree. `block_transformer` added 2026-11-22: javap
     // shows `DataComponents.BLOCK_TRANSFORMER` is a `Holder<BlockTransformer>` of the data pack
     // registry `block_transformer`, which the tests' list of data pack registries had missed.
+    // `dispense_behavior` added 2026-12-10 (B1212): the release's component names an entry of the
+    // data pack registry `dispense_behavior`, or a list of entries in place.
     dataPackComponents: [
       'banner_patterns',
       'block_transformer',
@@ -519,6 +527,7 @@ export const target: Target = {
       'cow/variant',
       'damage_resistant',
       'damage_type',
+      'dispense_behavior',
       'enchantments',
       'frog/variant',
       'instrument',

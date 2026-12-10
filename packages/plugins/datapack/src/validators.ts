@@ -13,8 +13,16 @@
  *   tag written without its `#`.
  * - `datapack.block-transformer-state`: a block state in a block transformer is `{ id,
  *   properties }`; the old `{ Name }` form (or no `id`) stops the server ("List is too short: 0").
+ *
+ * And one for the kinds whose folder only some targets have (ADR 0149 D4):
+ *
+ * - `datapack.not-in-this-version`: an element of such a kind (a dispense behaviour) in a project
+ *   whose target has no such folder. Lowering writes no file for it, so this error says why and
+ *   how to use it (move the mod to a version that has the folder).
  */
-import type { Element, Json, Problem, ProjectValidator } from '@msm/plugin-api';
+import type { Element, Json, Problem, ProjectValidator, TargetFacts } from '@msm/plugin-api';
+import { VERSIONED_DATA_REGISTRIES } from './kinds/generic';
+import { dataFolder } from './lowering/paths';
 
 /** Every code these validators report. */
 export const DATAPACK_PROBLEM_CODES: readonly string[] = Object.freeze([
@@ -23,6 +31,7 @@ export const DATAPACK_PROBLEM_CODES: readonly string[] = Object.freeze([
   'datapack.time-check-no-clock',
   'datapack.damage-tag-no-hash',
   'datapack.block-transformer-state',
+  'datapack.not-in-this-version',
 ]);
 
 const PREDICATE = 'minecraft:predicate';
@@ -126,6 +135,34 @@ function walkStates(element: Element, value: Json, at: string, out: Problem[]): 
     walkStates(element, child, pointer(at, key), out);
 }
 
+/** The kind ids whose folder only some targets have, with what their elements are called. */
+const VERSIONED_KINDS: Readonly<
+  Record<string, { folder: (typeof VERSIONED_DATA_REGISTRIES)[number]; what: string }>
+> = Object.fromEntries(
+  VERSIONED_DATA_REGISTRIES.map((registry) => [
+    `minecraft:${registry}`,
+    { folder: registry, what: 'dispense behaviours' },
+  ]),
+);
+
+/** One error for each element of a kind the target has no folder for (ADR 0149 D4). */
+function notInThisVersion(elements: readonly Element[], target: TargetFacts): Problem[] {
+  const problems: Problem[] = [];
+  for (const element of elements) {
+    const versioned = VERSIONED_KINDS[element.kind];
+    if (versioned === undefined || dataFolder(target, versioned.folder) !== undefined) continue;
+    const what = versioned.what;
+    problems.push({
+      severity: 'error',
+      code: 'datapack.not-in-this-version',
+      elementId: element.id,
+      path: '',
+      message: `Minecraft ${target.mcVersion} has no ${what}: they are new in a later version, so this one is left out of the mod. Move your mod to a newer Minecraft with File, Move to another Minecraft version… to use it.`,
+    });
+  }
+  return problems;
+}
+
 export const datapackValidators: readonly ProjectValidator[] = Object.freeze([
   {
     id: 'msm.datapack.formats',
@@ -147,5 +184,10 @@ export const datapackValidators: readonly ProjectValidator[] = Object.freeze([
       }
       return problems;
     },
+  },
+  {
+    id: 'msm.datapack.not-in-this-version',
+    kinds: Object.keys(VERSIONED_KINDS),
+    validate: ({ elements, target }) => notInThisVersion(elements, target),
   },
 ]);

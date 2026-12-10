@@ -68,6 +68,7 @@ export const KINDS = Object.freeze({
   trimMaterial: 'minecraft:trim_material',
   trimPattern: 'minecraft:trim_pattern',
   dialog: 'minecraft:dialog',
+  dispenseBehaviour: 'minecraft:dispense_behavior',
   villagerTrade: 'minecraft:villager_trade',
   tradeSet: 'minecraft:trade_set',
   wolfVariant: 'minecraft:wolf_variant',

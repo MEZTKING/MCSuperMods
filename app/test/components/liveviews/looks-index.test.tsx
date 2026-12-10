@@ -17,6 +17,7 @@ import { bodyFor } from '../../../src/renderer/src/liveviews/looks/bodies';
 import { spriteIndex } from '../../../src/renderer/src/liveviews/looks/waypoint/sprites';
 import {
   CLIENT_VIEWS,
+  DISPENSE_VIEWS,
   hasLiveView,
   LIVE_VIEWS,
   type LiveViewProps,
@@ -50,6 +51,7 @@ describe('the looks index (B620)', () => {
       looks: LOOKS_VIEWS,
       structures: STRUCTURES_VIEWS,
       client: CLIENT_VIEWS,
+      dispense: DISPENSE_VIEWS,
     };
     const seen = new Map<string, string>();
     for (const [name, index] of Object.entries(indexes)) {
