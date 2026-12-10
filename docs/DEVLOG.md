@@ -20686,3 +20686,20 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - Start P0 (B1261), H0 (B1274, B1275) and F0 (B1289 at once, B1288 within the Gradle limit) beside the other plans; the later waves as each plan's section 4 says. The closes B1270, B1284 and B1296 ask the plans' questions and add their DESIGN sections.
+
+## 2026-12-10 — executor — B1242 what becomes what
+
+**What**
+- `app/src/renderer/src/bring-in/` (new, pure, not yet imported by any screen): `places.ts` places every file of a brought-in pack or mod by the kinds' own folders in any namespace, the exported asset folders, `pack.mcmeta` (the kind that lowers to it, found by a probe) and `pack.png`; `reasons.ts` holds the kept and left-out reasons in the census's words and D6's verdict on a file's schema problems; `lenient-json.ts` reads JSON strictly, then through B1238's lenient reader, and counts keys written twice; `versions.ts` chooses the version a pack comes in on from its formats, its overlays' formats and B1241's pack history (D5), names the versions in words and renames the older data pack folders; `map.ts` turns the reader's answer into the plan (one outcome a file: element, asset, kept or left out; overlays laid over or kept; changes to Minecraft's files by ADR 0150's classification and changes for other mods; elements checked by an injected validator, `schemaValidator` over the app's schema context); `report.ts` is **What this pack is made of** as a model with its sentences; `groups.ts` adds **Functions** and the pack's own settings to the picker's groups.
+- `minecraft-files/catalogue.ts`: `placeOf(packPath, places, { namespace })`, default `minecraft`, so every caller of Change something in Minecraft is unchanged; `app/test/minecraft-files/place-namespace.test.ts`.
+- `app/test/bring-in/` (new): made-up packs opened through B1238's `findPackRoot`, `identifyPack` and `readPackMeta`, formats from the targets and the pack history; 27 cases, one of them against MSM's own schemas; the app suite 8,043 passed. Mapping 8,001 made-up files takes about 0.2 s unchecked and about 23 s with every element checked.
+- `app/tsconfig.node.json`: the new folder listed beside `minecraft-files`, as the tests need.
+
+**Decisions**
+- D6 as amended: only unknown fields comes in editable (noted with "Settings Minecraft does not read", or "for another version" when the pack is older); a mod's own type is kept, found by `schema.unknown-dispatch-key` or, as recipes read, an unknown `type` id of another namespace beside errors; a missing discriminator is "Written for an older Minecraft"; anything else is kept with Things to fix's own sentence. Warnings never keep a file.
+- Validation and reading structure templates are optional (injected): the census found both slow (8,000 files checked in about 23 s here), so B1246 can do them after writing; a template not read now comes in as an element whose data is read when first opened.
+- Two files with one id (a block state and an item definition, a block tag and an item tag) cannot both be elements, since an id is unique across kinds (DESIGN section 3): the first by path comes in and the other is kept as is with the reason "same name", ready for a decision.
+- Older folder names are renamed only for a pack whose oldest format predates the rename; a newer pack's plural folder is kept as is, as the game no longer reads it.
+
+**Next**
+- The orchestrator decides the same-id case (see the report); B1243 agrees the kept files' layer and path; B1244 shows the report; B1246 writes the plan.

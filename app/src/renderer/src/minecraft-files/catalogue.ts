@@ -277,17 +277,32 @@ function kindFolderOf(
   return best;
 }
 
+/** Options of {@link placeOf}. */
+export interface PlaceOfOptions {
+  /**
+   * The namespace a path must be in to be placed: `minecraft` (the default, Change something in
+   * Minecraft's own files), another namespace, or `any` (Bring in a pack or mod, ADR 0151 D4:
+   * a pack's files are placed by the kinds' folders whatever their namespace).
+   */
+  readonly namespace?: string;
+}
+
 /**
  * Where a file at `packPath` goes: a kind (and, for a language file, the sound events or a
  * kind's source file, the role it plays), a picture's role, a `texts/` file, a named reason it is
- * not offered, or `null` when nothing places it (a file of another namespace, or one no kind, role
- * or rule knows: a gap the `files.json` test reports).
+ * not offered, or `null` when nothing places it (a file of another namespace than
+ * `options.namespace`, or one no kind, role or rule knows: a gap the `files.json` test reports).
  */
-export function placeOf(packPath: string, places: MinecraftPlaces): MinecraftPlace | null {
+export function placeOf(
+  packPath: string,
+  places: MinecraftPlaces,
+  options: PlaceOfOptions = {},
+): MinecraftPlace | null {
   const rule = notOfferedRule(packPath);
   if (rule !== undefined) return { notOffered: rule };
   const split = splitPackPath(packPath);
-  if (split === null || split.namespace !== MINECRAFT_NAMESPACE) return null;
+  const wanted = options.namespace ?? MINECRAFT_NAMESPACE;
+  if (split === null || (wanted !== 'any' && split.namespace !== wanted)) return null;
   const { root, rest } = split;
   if (root === 'assets') {
     const top = places.kinds.find((place) => place.root === root && place.file === rest);
