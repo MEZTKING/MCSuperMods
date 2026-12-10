@@ -1,0 +1,131 @@
+/**
+ * Which of a project's files change Minecraft itself, and how (ADR 0150 D8): against the listing
+ * of the user's own jar and store when the reader has given one, else by namespace and kind. A
+ * change is known by its path (D13: nothing is stored about where a copy came from). The element
+ * list's **Changes to Minecraft**, the asset list, My things, the exports' counts and the checks
+ * of Things to fix read it (B1225). Pure.
+ *
+ * @packageDocumentation
+ */
+
+import { type Element, findElement, type Project, type ResourceLocation } from '@msm/core';
+import {
+  howOfKind,
+  idPathOf,
+  MINECRAFT_NAMESPACE,
+  type MinecraftHow,
+  type MinecraftListing,
+  type MinecraftPlaces,
+  placeOf,
+  splitPackPath,
+  storeKeyPackPath,
+} from './catalogue';
+
+const listed = new WeakMap<MinecraftListing, ReadonlySet<string>>();
+
+/** Every pack path of a listing (the jar's paths and the store's keys as pack paths), kept per listing. */
+export function listedPackPaths(listing: MinecraftListing): ReadonlySet<string> {
+  const held = listed.get(listing);
+  if (held !== undefined) return held;
+  const paths = new Set<string>([
+    ...listing.jar.map((entry) => entry.path),
+    ...listing.store.map((entry) => storeKeyPackPath(entry.key)),
+  ]);
+  listed.set(listing, paths);
+  return paths;
+}
+
+/**
+ * How the project's file at `packPath` changes Minecraft's (`replaces`, `by-key`, `adds-to`), or
+ * `null` when it does not change one of Minecraft's files: it is not in the `minecraft` namespace,
+ * or (with a listing) Minecraft has no file at that path on this version (it adds a file rather
+ * than changing one), or (without a listing) no kind or role of Minecraft's places it. A tag change
+ * that says `replace: true` replaces Minecraft's list; one that only adds, adds to it.
+ */
+export function minecraftChangeOf(
+  project: Project,
+  packPath: string,
+  listing: MinecraftListing | null,
+  places: MinecraftPlaces,
+): MinecraftHow | null {
+  const split = splitPackPath(packPath);
+  if (split === null || split.namespace !== MINECRAFT_NAMESPACE) return null;
+  const inListing = listing === null ? undefined : listedPackPaths(listing).has(packPath);
+  if (inListing === false) return null;
+  const place = placeOf(packPath, places);
+  if (place === null || 'notOffered' in place) return inListing === true ? 'replaces' : null;
+  if (place.kind === undefined) return 'replaces';
+  if (place.role === 'language' || place.role === 'sound-event') return 'by-key';
+  if (place.role === 'source') return 'replaces';
+  const how = howOfKind(place.kind);
+  if (place.kind.merge === 'tag') {
+    const id = `${MINECRAFT_NAMESPACE}:${idPathOf(place.kind, split.rest)}` as ResourceLocation;
+    const data = findElement(project, id)?.data;
+    const replace =
+      typeof data === 'object' && data !== null && !Array.isArray(data) && data.replace === true;
+    return replace ? 'replaces' : how;
+  }
+  return how;
+}
+
+/**
+ * The pack path an element's file has (`data/minecraft/recipe/stone_bricks.json`), from where its
+ * kind's files go; `null` for a kind with no one file of its own (an MSM kind, the Rules).
+ */
+export function elementPackPath(
+  element: Pick<Element, 'id' | 'kind'>,
+  places: MinecraftPlaces,
+): string | null {
+  const place = places.kinds.find((entry) => entry.kindId === element.kind);
+  if (place === undefined) return null;
+  const colon = element.id.indexOf(':');
+  const namespace = element.id.slice(0, colon);
+  const path = element.id.slice(colon + 1);
+  if (place.file !== undefined) return `${place.root}/${namespace}/${place.file}`;
+  return `${place.root}/${namespace}/${place.folder}/${path}${place.extension}`;
+}
+
+/** The pack path of a project asset (`assets/<namespace>/<path>`). */
+export function assetPackPath(namespace: string, path: string): string {
+  return `assets/${namespace}/${path}`;
+}
+
+/** One of a project's changes to Minecraft. */
+export interface MinecraftChangeRecord {
+  readonly packPath: string;
+  readonly how: MinecraftHow;
+  /** The element holding the change, for an element. */
+  readonly element?: ResourceLocation;
+  /** The asset path in the `minecraft` namespace, for a picture or other file. */
+  readonly asset?: string;
+}
+
+/**
+ * Every change to Minecraft in the project: its elements and assets in the `minecraft` namespace
+ * that {@link minecraftChangeOf} classifies (a picture's sidecar is counted with its picture).
+ */
+export function minecraftChangesOf(
+  project: Project,
+  listing: MinecraftListing | null,
+  places: MinecraftPlaces,
+): MinecraftChangeRecord[] {
+  const namespace = project.namespaces.find((entry) => entry.name === MINECRAFT_NAMESPACE);
+  if (namespace === undefined) return [];
+  const out: MinecraftChangeRecord[] = [];
+  for (const element of namespace.elements) {
+    const packPath = elementPackPath(element, places);
+    if (packPath === null) continue;
+    const how = minecraftChangeOf(project, packPath, listing, places);
+    if (how !== null) out.push({ packPath, how, element: element.id });
+  }
+  const assets = new Set(namespace.assets.map((asset) => asset.path));
+  for (const asset of namespace.assets) {
+    if (asset.path.endsWith('.png.mcmeta') && assets.has(asset.path.slice(0, -'.mcmeta'.length))) {
+      continue;
+    }
+    const packPath = assetPackPath(MINECRAFT_NAMESPACE, asset.path);
+    const how = minecraftChangeOf(project, packPath, listing, places);
+    if (how !== null) out.push({ packPath, how, asset: asset.path });
+  }
+  return out.sort((a, b) => a.packPath.localeCompare(b.packPath));
+}

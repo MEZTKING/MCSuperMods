@@ -1,0 +1,535 @@
+/**
+ * The two ways in of ADR 0150 D3, and the way back, as changeset items the session applies in
+ * one undo step (`session.applyChangeset(items, label, { writes })`, ADR 0045):
+ *
+ * - {@link startFrom}: **Start from Minecraft's …** copies one file into the user's own namespace
+ *   under the name the user gives (the id made from it as **Add to your mod** makes it). The copy
+ *   keeps naming Minecraft's own things; only a reference to the copied file itself is rewritten
+ *   (through the injected {@link RewriteSelf}, the F2 rename's schema references). Nothing marks
+ *   it as Minecraft's afterwards (D13).
+ * - {@link changeOf}: **Change Minecraft's …** writes the file at Minecraft's own path in the
+ *   `minecraft` namespace: the whole file when the game replaces it, an empty change when the
+ *   game merges it by key (a language's lines, the sound events: B1227 fills them) or adds to
+ *   Minecraft's (a tag with no entries and no `replace`, a font or atlas with no providers or
+ *   sources). A file the project already changes opens instead.
+ * - {@link putBack}: **Put Minecraft's back** removes a change: an element, a picture and its
+ *   sidecar, one language line, one sound event, one tag change.
+ *
+ * Pure: the bytes come from the reader (B1221) and go only into the user's project, on the
+ * user's pick, one file at a time (D9).
+ *
+ * @packageDocumentation
+ */
+
+import {
+  CommandStack,
+  commands,
+  createElement,
+  createEmptyProject,
+  findElement,
+  type Json,
+  type Project,
+  type Reference,
+  type ResourceLocation,
+  stableStringify,
+} from '@msm/core';
+import type { ChangeAsset, ChangeItem } from '../changeset/changeset';
+import { textureChange } from '../components/ai-pictures/texture-write';
+import { MINECRAFT_NAMESPACE, type MinecraftEntry, splitPackPath } from './catalogue';
+
+/**
+ * The id path made from a name in words, by the rule **Add to your mod** uses (`idFromName` of
+ * `NewElementDialog`, which a test holds this to): lower case, spaces to `_`, other characters
+ * outside an id dropped. Kept here so this module stays free of the dialog's React code.
+ */
+export function idFromName(name: string): string {
+  return name
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, '_')
+    .replace(/[^a-z0-9_.\-/]/g, '');
+}
+
+/** The first of `path`, `path_2`, `path_3`, … that `taken` does not hold (as Add numbers a clash). */
+export function freePath(path: string, taken: (path: string) => boolean): string {
+  let free = path;
+  for (let number = 2; taken(free); number += 1) free = `${path}_${number}`;
+  return free;
+}
+
+/** What the Studio opens after a change: an element (a sound event's key with it), or an asset. */
+export type MinecraftOpen =
+  | { readonly element: ResourceLocation; readonly kind: string; readonly key?: string }
+  | { readonly asset: { readonly namespace: string; readonly path: string } };
+
+/** One Start from or Change, ready for `session.applyChangeset(items, label, { writes })`. */
+export interface MinecraftChange {
+  readonly items: ChangeItem[];
+  readonly writes: ChangeAsset[];
+  /** What to open afterwards (the user's existing change when nothing is written). */
+  readonly opens: MinecraftOpen;
+  /** The undo label. */
+  readonly label: string;
+}
+
+/**
+ * Rewrites the references `data` (an element `from` of `kindId`) holds to itself so they name
+ * `to`. The host builds it on the F2 rename's references ({@link selfRewriter}).
+ */
+export type RewriteSelf = (
+  data: Json,
+  kindId: string,
+  from: ResourceLocation,
+  to: ResourceLocation,
+) => Json;
+
+/** Turns a structure template's `.nbt` bytes into a `minecraft:structure_template` element's data. */
+export type ImportStructure = (bytes: Uint8Array) => Json | null;
+
+/** A file that cannot be copied, with the reason in plain words. */
+export class MinecraftCopyError extends Error {
+  override readonly name = 'MinecraftCopyError';
+}
+
+/** The asset path of an entry below `assets/minecraft/` (`textures/block/stone.png`). */
+export function assetPathOf(entry: Pick<MinecraftEntry, 'packPath'>): string {
+  const split = splitPackPath(entry.packPath);
+  if (split === null) throw new MinecraftCopyError(`${entry.packPath} is not a pack path.`);
+  return split.rest;
+}
+
+/** The id's path of an entry (`minecraft:block/stone` is `block/stone`). */
+function idPathOfEntry(entry: Pick<MinecraftEntry, 'id'>): string {
+  return entry.id.slice(entry.id.indexOf(':') + 1);
+}
+
+/** The parent folders of an id path, with a trailing slash (`block/stone` is `block/`). */
+function folderOf(path: string): string {
+  const slash = path.lastIndexOf('/');
+  return slash < 0 ? '' : path.slice(0, slash + 1);
+}
+
+/** The file name without its extension, `sounds.json` is `sounds`. */
+function stem(name: string): string {
+  const base = name.slice(name.lastIndexOf('/') + 1);
+  const dot = base.lastIndexOf('.');
+  return dot <= 0 ? base : base.slice(0, dot);
+}
+
+function isObject(value: unknown): value is { [key: string]: Json } {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** The JSON of Minecraft's file. */
+function parseFile(entry: MinecraftEntry, bytes: Uint8Array): Json {
+  try {
+    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)) as Json;
+  } catch {
+    throw new MinecraftCopyError(`Minecraft's ${entry.name} could not be read.`);
+  }
+}
+
+/** The element `id` of the project, when it has one. */
+function elementOf(project: Project | null, id: ResourceLocation) {
+  return project === null ? undefined : findElement(project, id);
+}
+
+/** Whether the project records the asset `namespace:path`. */
+function hasAsset(project: Project | null, namespace: string, path: string): boolean {
+  return (
+    project?.namespaces
+      .find((entry) => entry.name === namespace)
+      ?.assets.some((asset) => asset.path === path) ?? false
+  );
+}
+
+function createItem(id: ResourceLocation, kind: string, data: Json): ChangeItem {
+  return {
+    itemId: `minecraft-file:create:${id}`,
+    op: 'create',
+    elementId: id,
+    kind,
+    after: data,
+    accepted: true,
+    problems: [],
+  };
+}
+
+function updateItem(id: ResourceLocation, kind: string, before: Json, after: Json): ChangeItem {
+  return {
+    itemId: `minecraft-file:update:${id}`,
+    op: 'update',
+    elementId: id,
+    kind,
+    before,
+    after,
+    accepted: true,
+    problems: [],
+  };
+}
+
+function deleteItem(id: ResourceLocation, kind: string, before: Json): ChangeItem {
+  return {
+    itemId: `minecraft-file:delete:${id}`,
+    op: 'delete',
+    elementId: id,
+    kind,
+    before,
+    accepted: true,
+    problems: [],
+  };
+}
+
+/** The items and writes that put `bytes` at `assets/<namespace>/<path>` (over a recorded file: a write). */
+function assetWrite(
+  project: Project | null,
+  namespace: string,
+  path: string,
+  bytes: Uint8Array,
+): { items: ChangeItem[]; writes: ChangeAsset[] } {
+  const change = textureChange(project, namespace, path, bytes);
+  return {
+    items: change.items.map((item) => ({
+      ...item,
+      itemId: `minecraft-file:asset:${namespace}:${path}`,
+    })),
+    writes: change.writes,
+  };
+}
+
+/** A picture with its sidecar (Minecraft's own `.png.mcmeta`, copied as it is, D4). */
+function pictureWrite(
+  project: Project | null,
+  namespace: string,
+  path: string,
+  bytes: Uint8Array,
+  sidecar: Uint8Array | null | undefined,
+): { items: ChangeItem[]; writes: ChangeAsset[] } {
+  const picture = assetWrite(project, namespace, path, bytes);
+  if (sidecar === null || sidecar === undefined) return picture;
+  const meta = assetWrite(project, namespace, `${path}.mcmeta`, sidecar);
+  return { items: [...picture.items, ...meta.items], writes: [...picture.writes, ...meta.writes] };
+}
+
+/**
+ * The start of a change of a file the game adds to (D3): Minecraft's file with every list
+ * emptied and no `replace`, so it adds nothing and takes nothing out until the user says
+ * (a tag's `values`, a font's `providers`, an atlas's `sources`).
+ */
+export function emptied(data: Json): Json {
+  if (!isObject(data)) return {};
+  const out: { [key: string]: Json } = {};
+  for (const [key, value] of Object.entries(data)) {
+    if (key === 'replace') continue;
+    out[key] = Array.isArray(value) ? [] : structuredClone(value);
+  }
+  return out;
+}
+
+/** A tag value's id (`{ id, required }` or a string), with `minecraft:` written out. */
+export function tagValueId(value: Json): string {
+  const raw = isObject(value) && typeof value.id === 'string' ? value.id : String(value);
+  const tag = raw.startsWith('#');
+  const id = tag ? raw.slice(1) : raw;
+  return `${tag ? '#' : ''}${id.includes(':') ? id : `${MINECRAFT_NAMESPACE}:${id}`}`;
+}
+
+/** A tag change and the entries of Minecraft's it takes out. */
+export interface TagChange {
+  /** The element's data: `{ values }`, with `replace: true` only when something is taken out. */
+  readonly data: Json;
+  /** Minecraft's entries the change takes out (then other mods' additions go too, D3). */
+  readonly takenOut: readonly string[];
+}
+
+/**
+ * The data of a tag change that makes Minecraft's list `minecraftValues` into `wanted` (D3): the
+ * user's additions without `replace` while every entry of Minecraft's stays (the game merges it
+ * with Minecraft's and other mods' lists), else the whole wanted list with `replace: true`, which
+ * also takes out what other mods add.
+ */
+export function tagChange(minecraftValues: readonly Json[], wanted: readonly Json[]): TagChange {
+  const kept = new Set(wanted.map(tagValueId));
+  const theirs = new Set(minecraftValues.map(tagValueId));
+  const takenOut = [...theirs].filter((id) => !kept.has(id));
+  if (takenOut.length === 0) {
+    const seen = new Set<string>();
+    const added = wanted.filter((value) => {
+      const id = tagValueId(value);
+      if (theirs.has(id) || seen.has(id)) return false;
+      seen.add(id);
+      return true;
+    });
+    return { data: { values: added.map((value) => structuredClone(value)) }, takenOut };
+  }
+  return {
+    data: { replace: true, values: wanted.map((value) => structuredClone(value)) },
+    takenOut,
+  };
+}
+
+/** The element ids a project holds. */
+function takenIds(project: Project | null): Set<string> {
+  return new Set(
+    (project?.namespaces ?? []).flatMap((entry) => entry.elements.map((element) => element.id)),
+  );
+}
+
+/** A sound's name with `minecraft:` written out, so it still names Minecraft's file in another namespace. */
+function minecraftSound(sound: Json): Json {
+  if (typeof sound === 'string')
+    return sound.includes(':') ? sound : `${MINECRAFT_NAMESPACE}:${sound}`;
+  if (isObject(sound) && typeof sound.name === 'string' && !sound.name.includes(':')) {
+    return { ...sound, name: `${MINECRAFT_NAMESPACE}:${sound.name}` };
+  }
+  return structuredClone(sound);
+}
+
+/** Options of {@link startFrom}. */
+export interface StartFromOptions {
+  /** The user's namespace the copy goes to. */
+  readonly namespace: string;
+  /** The name in words the user gives; the id is made from it. */
+  readonly name: string;
+  readonly project: Project | null;
+  /** For a picture: Minecraft's `.png.mcmeta`, copied beside it. */
+  readonly sidecar?: Uint8Array | null;
+  /** For a structure template: the importer (`importStructureFile` with the target's data version). */
+  readonly importStructure?: ImportStructure;
+  /** Rewrites the copy's references to itself ({@link selfRewriter}); without it none are. */
+  readonly rewriteSelf?: RewriteSelf;
+}
+
+/**
+ * **Start from Minecraft's …** (D3): the items that copy `entry` (its file's `bytes`; for a sound
+ * event the whole `sounds.json`) into `options.namespace` as a new element or asset named after
+ * `options.name`, or `null` for a file that can only be changed (a language, a `texts/` file, a
+ * shader's source: the game reads only Minecraft's own path).
+ *
+ * @throws MinecraftCopyError When the name makes no id, or the file cannot be read.
+ */
+export function startFrom(
+  entry: MinecraftEntry,
+  bytes: Uint8Array,
+  options: StartFromOptions,
+): MinecraftChange | null {
+  const { namespace, project } = options;
+  if (entry.role === 'language' || entry.role === 'texts' || entry.role === 'source') return null;
+  if (entry.role === 'texture-meta') return null;
+  const made = idFromName(options.name);
+  if (made === '' || made.replaceAll('/', '') === '') {
+    throw new MinecraftCopyError('Give it a name first.');
+  }
+  const label = `Start from Minecraft's ${entry.name}`;
+  if (entry.role === 'texture') {
+    const old = assetPathOf(entry);
+    const prefix = folderOf(old);
+    const path = `${prefix}${freePath(made, (candidate) => hasAsset(project, namespace, `${prefix}${candidate}.png`))}.png`;
+    const change = pictureWrite(project, namespace, path, bytes, options.sidecar);
+    return { ...change, opens: { asset: { namespace, path } }, label };
+  }
+  const kind = entry.kindId;
+  if (kind === undefined) return null;
+  if (entry.role === 'sound-event') {
+    const sounds = parseFile(entry, bytes);
+    const event = entry.key === undefined || !isObject(sounds) ? undefined : sounds[entry.key];
+    if (!isObject(event))
+      throw new MinecraftCopyError(`Minecraft's ${entry.name} could not be read.`);
+    const copy: { [key: string]: Json } = structuredClone(event);
+    if (Array.isArray(event.sounds)) copy.sounds = event.sounds.map(minecraftSound);
+    delete copy.replace;
+    const id = `${namespace}:${stem(entry.packPath)}` as ResourceLocation;
+    const existing = elementOf(project, id);
+    const before = isObject(existing?.data) ? existing.data : {};
+    const key = freePath(made.replaceAll('/', '.'), (candidate) => candidate in before);
+    const after = { ...structuredClone(before), [key]: copy };
+    return {
+      items: [
+        existing === undefined ? createItem(id, kind, after) : updateItem(id, kind, before, after),
+      ],
+      writes: [],
+      opens: { element: id, kind, key },
+      label,
+    };
+  }
+  const oldPath = idPathOfEntry(entry);
+  const prefix = folderOf(oldPath);
+  const taken = takenIds(project);
+  const path = `${prefix}${freePath(made, (candidate) => taken.has(`${namespace}:${prefix}${candidate}`))}`;
+  const id = `${namespace}:${path}` as ResourceLocation;
+  let data: Json;
+  if (entry.packPath.endsWith('.json')) {
+    data = parseFile(entry, bytes);
+  } else {
+    const imported = options.importStructure?.(bytes) ?? null;
+    if (imported === null)
+      throw new MinecraftCopyError(`Minecraft's ${entry.name} could not be read.`);
+    data = imported;
+  }
+  const from = entry.id as ResourceLocation;
+  const rewritten =
+    options.rewriteSelf === undefined ? data : options.rewriteSelf(data, kind, from, id);
+  return {
+    items: [createItem(id, kind, rewritten)],
+    writes: [],
+    opens: { element: id, kind },
+    label,
+  };
+}
+
+/** Options of {@link changeOf}. */
+export interface ChangeOfOptions {
+  /** For a picture: Minecraft's `.png.mcmeta`, copied beside it (D4). */
+  readonly sidecar?: Uint8Array | null;
+  /** For a structure template: the importer. */
+  readonly importStructure?: ImportStructure;
+}
+
+/**
+ * **Change Minecraft's …** (D3): the items that write `entry` at Minecraft's own path in the
+ * `minecraft` namespace, or none (and what to open) when the project already changes it. `bytes`
+ * is Minecraft's file; a language or sound event change starts empty and does not read it.
+ *
+ * @throws MinecraftCopyError When the file cannot be read.
+ */
+export function changeOf(
+  entry: MinecraftEntry,
+  bytes: Uint8Array | null,
+  project: Project | null,
+  options: ChangeOfOptions = {},
+): MinecraftChange {
+  const label = `Change Minecraft's ${entry.name}`;
+  const need = (): Uint8Array => {
+    if (bytes === null)
+      throw new MinecraftCopyError(`Minecraft's ${entry.name} could not be read.`);
+    return bytes;
+  };
+  if (entry.role === 'texture' || entry.role === 'texts' || entry.role === 'source') {
+    const path = assetPathOf(entry);
+    const opens = { asset: { namespace: MINECRAFT_NAMESPACE, path } };
+    if (hasAsset(project, MINECRAFT_NAMESPACE, path))
+      return { items: [], writes: [], opens, label };
+    const change =
+      entry.role === 'texture'
+        ? pictureWrite(project, MINECRAFT_NAMESPACE, path, need(), options.sidecar)
+        : assetWrite(project, MINECRAFT_NAMESPACE, path, need());
+    return { ...change, opens, label };
+  }
+  const kind = entry.kindId;
+  if (kind === undefined)
+    throw new MinecraftCopyError(`Minecraft's ${entry.name} cannot be changed.`);
+  if (entry.role === 'sound-event') {
+    const id = `${MINECRAFT_NAMESPACE}:${stem(entry.packPath)}` as ResourceLocation;
+    const opens = { element: id, kind, ...(entry.key === undefined ? {} : { key: entry.key }) };
+    const items = elementOf(project, id) === undefined ? [createItem(id, kind, {})] : [];
+    return { items, writes: [], opens, label };
+  }
+  const id = entry.id as ResourceLocation;
+  const opens = { element: id, kind };
+  if (elementOf(project, id) !== undefined) return { items: [], writes: [], opens, label };
+  let data: Json;
+  if (entry.role === 'language' || entry.how === 'by-key') {
+    data = {};
+  } else if (entry.packPath.endsWith('.json')) {
+    const parsed = parseFile(entry, need());
+    data = entry.how === 'adds-to' ? emptied(parsed) : parsed;
+  } else {
+    const imported = options.importStructure?.(need()) ?? null;
+    if (imported === null)
+      throw new MinecraftCopyError(`Minecraft's ${entry.name} could not be read.`);
+    data = imported;
+  }
+  return { items: [createItem(id, kind, data)], writes: [], opens, label };
+}
+
+/** What {@link putBack} puts back. */
+export type PutBackTarget =
+  /** A whole change: an element in the `minecraft` namespace (a tag change included). */
+  | { readonly element: ResourceLocation }
+  /** A changed picture or file at this path in the `minecraft` namespace, with its sidecar. */
+  | { readonly asset: string }
+  /** One line of a language change. */
+  | { readonly element: ResourceLocation; readonly line: string }
+  /** One sound event of the sound change. */
+  | { readonly element: ResourceLocation; readonly event: string };
+
+/** The way back: items, and the assets whose records go in the same step. */
+export interface PutBack {
+  readonly items: ChangeItem[];
+  readonly writes: ChangeAsset[];
+  /**
+   * Assets to remove in the same undo step (a picture and its sidecar). `applyChangeset` has no
+   * asset removal yet: the brief that adds **Put Minecraft's back** to the UI (B1225) gives it one.
+   */
+  readonly removeAssets: readonly { readonly namespace: string; readonly path: string }[];
+  readonly label: string;
+}
+
+/**
+ * **Put Minecraft's back** (D3, D8): removes one change. Nothing when the project does not have
+ * it. `name` is the thing's name in words, for the undo label.
+ */
+export function putBack(project: Project, target: PutBackTarget, name?: string): PutBack {
+  const label = name === undefined ? "Put Minecraft's back" : `Put Minecraft's ${name} back`;
+  const none: PutBack = { items: [], writes: [], removeAssets: [], label };
+  if ('asset' in target) {
+    const paths = [target.asset, `${target.asset}.mcmeta`].filter((path) =>
+      hasAsset(project, MINECRAFT_NAMESPACE, path),
+    );
+    if (!paths.includes(target.asset)) return none;
+    return {
+      ...none,
+      removeAssets: paths.map((path) => ({ namespace: MINECRAFT_NAMESPACE, path })),
+    };
+  }
+  const element = findElement(project, target.element);
+  if (element === undefined) return none;
+  const key = 'line' in target ? target.line : 'event' in target ? target.event : undefined;
+  if (key === undefined) {
+    return { ...none, items: [deleteItem(element.id, element.kind, element.data)] };
+  }
+  if (!isObject(element.data) || !(key in element.data)) return none;
+  const after: { [key: string]: Json } = structuredClone(element.data);
+  delete after[key];
+  const item =
+    Object.keys(after).length === 0
+      ? deleteItem(element.id, element.kind, element.data)
+      : updateItem(element.id, element.kind, element.data, after);
+  return { ...none, items: [item] };
+}
+
+/** The namespace of an id. */
+function namespaceOf(id: string): string {
+  return id.slice(0, id.indexOf(':'));
+}
+
+/**
+ * A {@link RewriteSelf} over the F2 rename's references (`session.referencesForRename`): the copy
+ * alone in a scratch project is renamed from Minecraft's id to the new one, so the references
+ * the schema says name the copied file itself follow, and nothing else does (a model's parent,
+ * a painting's picture and the other things of Minecraft's it names stay).
+ */
+export function selfRewriter(
+  referencesForRename: (project: Project, id: ResourceLocation) => readonly Reference[],
+): RewriteSelf {
+  return (data, kindId, from, to) => {
+    const scratch = createEmptyProject('copy');
+    scratch.namespaces.push({
+      name: namespaceOf(from),
+      elements: [createElement({ id: from, kind: kindId, data: structuredClone(data) })],
+      assets: [],
+    });
+    const references = referencesForRename(scratch, from).filter((entry) => entry.from === from);
+    if (references.length === 0) return data;
+    const stack = new CommandStack(scratch, { limit: 1 });
+    if (namespaceOf(to) !== namespaceOf(from))
+      stack.execute(commands.addNamespace(namespaceOf(to)));
+    stack.execute(commands.renameElement(from, to, references));
+    return structuredClone(findElement(stack.state, to)?.data ?? data);
+  };
+}
+
+/** Whether `a` and `b` are the same JSON (key order ignored), for "the same as Minecraft's". */
+export function sameAsMinecraft(a: Json, b: Json): boolean {
+  return stableStringify(a) === stableStringify(b);
+}

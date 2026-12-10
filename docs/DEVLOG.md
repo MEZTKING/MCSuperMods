@@ -20342,3 +20342,21 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - B1222 and B1224 build the catalogue and the picker over `listFiles` and `readFiles`.
+
+## 2026-12-10 — executor — B1222 The catalogue and the copy model
+
+**What**
+- New pure folder `app/src/renderer/src/minecraft-files/` (ADR 0150 D1, D3, D8): `catalogue.ts` (`minecraftPlaces`, `placeOf`, `minecraftCatalogue`, `soundEventsOf`, the `MinecraftListing` shape of B1221's answer typed here), `groups.ts` (the twenty groups of D1 in their words and order, plus **Other files**, and the picture folders' words of D4), `not-offered.ts` (eleven named rules with plain reasons: sound files, the built-in resource and data packs, the letter archives, `gpu_warnlist.json`, `regional_compliancies.json`, `deprecated.json`, the newer target's block sound sets and their tags, the window icons, Realms), `names.ts` (names from the user's language file where a file names a block, item, mob, biome, enchantment or effect, else from the file name; languages by code; sound events by subtitle), `copy-model.ts` (`startFrom`, `changeOf`, `putBack`, `tagChange`, `emptied`, `selfRewriter` over the F2 rename's references), `classify.ts` (`minecraftChangeOf`, `minecraftChangesOf`, `elementPackPath`).
+- Tests in `app/test/minecraft-files/` (32) and `app/test/components/minecraft-files-id.test.ts` (1): every path of both targets' vendored `files.json` is offered or named, every named rule used; places, groups, names, sidecars, sound events, languages from jar and store; each merge rule; one undo step for Change, Start from and Put back of elements and lines, and for a picture with Minecraft's sidecar, through the session. Stand-ins only: made-up paths, MSM's own words and PNGs.
+
+**Decisions**
+- Where a kind's files go is learned by lowering a probe element (`minecraft:msm_catalogue_probe`) of each kind named in Minecraft's namespace against the target, not from a table: five resource kinds keep their folder as a plugin constant (equipment, particles, post effects, shaders, waypoint styles) and the target's records have no key for them. The lowering reads `Target.folders` and `dataSince?` as the exporters do, so B1212's kind is placed without a change here. The sound events kind is probed by the target's `sounds_file` name.
+- How a change reaches the game comes from the probe's `merge` (`tag`: adds to; `object`: by key) and a two-kind set for fonts and atlases (adds to; verify at implementation, the spike B1223).
+- A shader's GLSL files and other non-JSON files in a kind's folder are offered as the role `source` (copied whole); `texts/` is the one folder named in code (no target record has it).
+- `startFrom` gives `null` for a language, a `texts/` file or a shader source (the game reads only Minecraft's path); a Start from sound event writes `minecraft:` before Minecraft's sound names so the copy still plays them.
+- The id made from a name is `copy-model.ts`'s own `idFromName` and `freePath`, held to `NewElementDialog`'s by a test, so the folder stays free of React and joins `tsconfig.node.json`'s list.
+- `putBack` of a picture returns the assets to remove beside its items: `applyChangeset` has no asset removal, so that one step waits for the session (see Next).
+
+**Next**
+- `applyChangeset` needs an asset removal in the same undo step for **Put Minecraft's back** on a picture and its sidecar (`ApplyChangesetOptions.removes`, records removed in the command, bytes to the trash by the existing sync): a line for B1225 or the orchestrator.
+- B1224 and B1226 build the picker and the texture picker on `minecraftPlaces` and `minecraftCatalogue` with B1221's listing.
