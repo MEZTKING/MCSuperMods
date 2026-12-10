@@ -20614,3 +20614,16 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - The orchestrator: move the runtime's fire key off R on 26.4 or keep it; drop `parity.test.ts`'s 26.4 `nether_wastes` hold (now 0.874); the `Keybind` row of `curated.ts` (the debug keys were not renamed in the game).
+
+## 2026-12-10 — executor — B1215b: the vehicles' fire key moves from R to B
+
+**What**
+- The runtime's "Vehicle: fire" key defaults to B on both targets (`KeyBinds.FIRE`, `controls.runtimeKeys.fire` in `mc-26.3` and `mc-26.4`): the 26.4 release binds R to `key.repeatRecipeOrTrade`, and ADR 0088 D5 and D9 keep the runtime's defaults off every vanilla plain binding. B is only F3+B (hit boxes) on both targets, no other runtime key, none of Try it's own keys, no key bind in the library or the sample fixtures, and none of the GameTest mod's keys (Z, K, J, M, Y, U). The 26.4 test's named clash is gone; it now checks R is `key.repeatRecipeOrTrade`.
+- Words that named R as the fire key now name B: the guide (`vehicles.md`, `keys-and-hud.md`, `scripting.md`, `try-it.md`), the AI prompt's vehicles topic (same length, 110,296 characters; the hash repinned with a comment), the tank starter and example notes (the `examples/` mirror regenerated: three `notes`), the sample vehicles' status key text and README (and its golden and parity strings; the sample vehicles jar hashes of both targets move with that text, by `UPDATE_GOLDENS=1`), comments in the runtime and `@msm/sim`, and the tests.
+- Checks: `./gradlew build -Pmc=26.4` and `-Pmc=26.3` (971 required GameTests each), the parity build compiles, the targets, `@msm/sim`, controls, library, plugin API, exporters and AI tests, the app's AI truth, external plugin, tool executor and controls and entities Studio tests, `pnpm lint`, `pnpm typecheck`, `sync-runtime-sources --check` (up to date: the eject carries no vehicle keys).
+
+**Decisions**
+- B over the other free letters (I, N and the GameTest mod's keys): reachable beside WASD, free of every plain binding on both targets and of Try it's keys, and one key for both targets so the guide says one thing. The schema conformance fixtures' key binds on R stay: they are about the key bind format, not the vehicles.
+
+**Next**
+- The user's in-game check of the sample vehicles: B fires the tank's cannon, and Controls shows no clash on 26.4.

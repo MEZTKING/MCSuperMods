@@ -19,7 +19,7 @@ A headless Fabric server with the content jar should log `[msm_runtime] register
 | `msm_sample_vehicles:biplane` | vehicle, **in the air** | Biplane: forwards opens the throttle up to 20 blocks a second, back closes it, the nose follows your view; below 10 blocks a second it sinks, so it rolls along the ground until it lifts off; two seats; **coal**; propeller and wheels spin. Health 40 |
 | `msm_sample_vehicles:hovercraft` | vehicle, **hovering** | Hovercraft: up to 10 blocks a second, turns to your view, **jump climbs** slowly and **Vehicle: descend** (Left Alt) sinks, otherwise it holds its height; runs on **dried kelp blocks**; a fan spins at the back. Health 40 |
 | `msm_sample_vehicles:helicopter` | vehicle, **hovering** | Helicopter: as the hovercraft but climbs faster; **coal**; the main **rotor** spins flat above it and the tail rotor at the back (the sample's only rotor). Health 40 |
-| `msm_sample_vehicles:battle_tank` | vehicle, **on the ground** | Battle Tank: up to 5 blocks a second, **turns on the spot**; one seat; runs on **blaze rods**; a **turret** that follows your view (the barrel up to 20 degrees up and 10 down, 4 degrees a tick); the **cannon** (R) fires the tank's own shell every 3 seconds and needs **shells loaded** (up to 16), pushes the tank back a little (recoil) and puffs smoke after each shot; the **machine gun** (V) fires arrows while held, never runs out; hurts mobs it drives into above 3 blocks a second; **fire does not hurt it**; **explodes** when destroyed. Health 120 |
+| `msm_sample_vehicles:battle_tank` | vehicle, **on the ground** | Battle Tank: up to 5 blocks a second, **turns on the spot**; one seat; runs on **blaze rods**; a **turret** that follows your view (the barrel up to 20 degrees up and 10 down, 4 degrees a tick); the **cannon** (B) fires the tank's own shell every 3 seconds and needs **shells loaded** (up to 16), pushes the tank back a little (recoil) and puffs smoke after each shot; the **machine gun** (V) fires arrows while held, never runs out; hurts mobs it drives into above 3 blocks a second; **fire does not hurt it**; **explodes** when destroyed. Health 120 |
 | `msm_sample_vehicles:battle_tank_shell` | item | Battle Tank Shell (Combat tab, stacks to 16): the cannon's ammunition; also thrown by hand. Where it lands it makes a small explosion (power 1.5) that breaks no blocks. Recipe: gunpowder and an iron ingot make four |
 | `msm_sample_vehicles:repair_kit` | item | Repair Kit (Tools and Utilities tab): using it on any vehicle takes 10 damage away (20 on the tank). Recipe: four iron ingots around a copper ingot make two |
 | `msm_sample_vehicles:flare` | key bind | **Send up a flare**, J by default, group **Sample vehicles** in Controls: works only while you sit in a vehicle, at most once every 2 seconds; it calls the script, which spends 25 flare charge and sends a burst of firework sparks up above you with a launch sound, or says "The flare is not charged yet." |
@@ -75,7 +75,7 @@ Things that are limits of this batch, not faults, are marked "known limit" with 
 | Title screen, **Mods** | `MSM Sample Vehicles` and `MSM Runtime` |
 | `logs/latest.log` (Prism: the instance's **Minecraft Log**) | `[msm_runtime] registered 7 vehicle type(s)`, `registered 2 key bind(s)`, `registered 4 HUD element(s)`, `registered 0 block(s) and 2 item(s) from ... definition file(s); 0 error(s), 0 warning(s)`; after the world opens `loaded 1 script(s); 0 error(s)`; nothing at warning or error level from `msm_runtime` |
 | Creative tabs | The seven vehicles and the Repair Kit in **Tools and Utilities**; the Battle Tank Shell in **Combat**. Each item shows its own small picture, never the purple and black cube |
-| **Options, Controls, Key Binds** | A group **MSM Vehicles** with Vehicle: fire (R), Vehicle: second weapon (V), Vehicle: horn (H) and Vehicle: descend (Left Alt); a group **Sample vehicles** with Send up a flare (J) and Show the vehicle keys (K). None is shown in red (no clash with a vanilla key) |
+| **Options, Controls, Key Binds** | A group **MSM Vehicles** with Vehicle: fire (B), Vehicle: second weapon (V), Vehicle: horn (H) and Vehicle: descend (Left Alt); a group **Sample vehicles** with Send up a flare (J) and Show the vehicle keys (K). None is shown in red (no clash with a vanilla key) |
 | Change Send up a flare to another key, leave, restart the game | The new key is kept (it is saved in `options.txt`) and works below; set it back to J afterwards |
 
 ### Placing, getting in and picking up
@@ -117,9 +117,9 @@ Things that are limits of this batch, not faults, are marked "known limit" with 
 |---|---|
 | In the tank, look around | The **turret turns** to where you look, at its own pace (4 degrees a tick), not at once; turning the hull does not turn the turret's aim |
 | Look up and down | The **barrel** follows up to about 20 degrees up and 10 down, no further |
-| Press R with no shells loaded | Nothing fires; the dashboard and "Shells: 0" on the left say why |
+| Press B with no shells loaded | Nothing fires; the dashboard and "Shells: 0" on the left say why |
 | Use shells on the tank (seated or from outside) | "Shells:" and the dashboard count up to 16 at most; extra shells stay in your hand |
-| Press R | A shell flies from the end of the barrel where the turret points; you hear the cannon at once with a **muzzle flash** at the barrel; the tank is **pushed back** a little; smoke puffs around the tank; where the shell lands there is a small explosion that breaks no blocks; the count goes down by one. A second press within 3 seconds does nothing (the dashboard shows the reload) |
+| Press B | A shell flies from the end of the barrel where the turret points; you hear the cannon at once with a **muzzle flash** at the barrel; the tank is **pushed back** a little; smoke puffs around the tank; where the shell lands there is a small explosion that breaks no blocks; the count goes down by one. A second press within 3 seconds does nothing (the dashboard shows the reload) |
 | Hold V | The machine gun fires arrows from the right of the hull, straight ahead of the hull (not the turret), several a second, for as long as you hold it; it never runs out |
 | Fire the cannon at a wall right in front of the tank | The explosion also damages the tank (known limit, B467: a tank's own shell bursting close by hurts it) |
 | Drive the tank into a mob faster than 3 blocks a second | The mob is hurt (4 damage) |
@@ -150,7 +150,7 @@ Things that are limits of this batch, not faults, are marked "known limit" with 
 | Drive the car | The speedometer counts up to about 9 (one decimal) and back down |
 | Press J in a vehicle | A burst of firework sparks above you and a launch sound; the bar loses a quarter. Press it four times (2 seconds apart): then "The flare is not charged yet." in the chat; the bar refills by a twentieth a second |
 | Press J on foot | Nothing happens |
-| Hold K (anywhere) | "J flare, R cannon, V machine gun, H horn, Left Alt down" at the top of the screen; it goes away when you let go |
+| Hold K (anywhere) | "J flare, B cannon, V machine gun, H horn, Left Alt down" at the top of the screen; it goes away when you let go |
 | Drive the tank | "Shells: N" on the left; it is not shown in the other vehicles or as a passenger |
 | Press H in a vehicle with a horn (car, motorboat, buggy, hovercraft) | Nothing yet: the horn does not play (known open item: the horn needs a server listener, assigned to B421). Report it if it does play: then tick it here |
 | Open the chat or the inventory and press J or K | Nothing happens (known limit V6) |

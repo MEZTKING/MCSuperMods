@@ -809,7 +809,7 @@ describe('target mc-26.3', () => {
   it('sets runtime keys no vanilla control uses as a plain key (ADR 0088 D5)', () => {
     const facts = target.controls;
     expect(facts?.runtimeKeys).toEqual({
-      fire: 'key.keyboard.r',
+      fire: 'key.keyboard.b',
       second: 'key.keyboard.v',
       horn: 'key.keyboard.h',
       descend: 'key.keyboard.left.alt',

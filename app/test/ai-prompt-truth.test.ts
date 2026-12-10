@@ -996,9 +996,9 @@ describe('the prompt against the code (ADR 0125 D7)', () => {
         ).toContain(attribute);
       }
       expect(target.worldgen.environmentAttributes ?? []).toContain('minecraft:gameplay/bed_rule');
-      // "the runtime's own keys are fire (R), second fire (V), horn (H) and descend (Left Alt)".
+      // "the runtime's own keys are fire (B), second fire (V), horn (H) and descend (Left Alt)".
       expect(target.controls?.runtimeKeys, target.mcVersion).toMatchObject({
-        fire: 'key.keyboard.r',
+        fire: 'key.keyboard.b',
         second: 'key.keyboard.v',
         horn: 'key.keyboard.h',
         descend: 'key.keyboard.left.alt',

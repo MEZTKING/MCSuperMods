@@ -99,7 +99,7 @@ public class SampleVehiclesParityTest {
     private static final int HUD_SPEEDOMETER = 1;
     private static final int HUD_STATUS_LINE = 2;
     private static final int HUD_TANK_SHELLS = 3;
-    private static final String STATUS_TEXT = "J flare, R cannon, V machine gun, H horn, Left Alt down";
+    private static final String STATUS_TEXT = "J flare, B cannon, V machine gun, H horn, Left Alt down";
     private static final Identifier EXPLODE = Identifier.withDefaultNamespace("entity.generic.explode");
     private static final Identifier ARROW_SHOOT = Identifier.withDefaultNamespace("entity.arrow.shoot");
     private static final Identifier FIREWORK_LAUNCH = Identifier.withDefaultNamespace("entity.firework_rocket.launch");
@@ -602,7 +602,7 @@ public class SampleVehiclesParityTest {
     }
 
     /**
-     * A press of "Vehicle: fire" (R) in the tank fires one shell, owned by the player, from the barrel forwards (+z, the
+     * A press of "Vehicle: fire" (B) in the tank fires one shell, owned by the player, from the barrel forwards (+z, the
      * tank facing south); the cannon then holds 15, the tank is pushed back by the 0.1 recoil and everyone else hears the
      * explosion sound. Within the 60-tick cooldown a press fires nothing; after it the next shell goes.
      */

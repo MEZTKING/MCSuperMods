@@ -55,13 +55,13 @@ A vehicle in the sidebar (heading **Vehicles**) opens the Vehicle Studio. Its se
 - **Get in** by using it. The first seat drives; later riders take the next free seat. Only players ride vehicles.
 - **Drive** with W, A, S and D. A car must be moving to turn; a tank turns on the spot. A plane adds throttle with W and takes it away with S, follows your look and sinks below its take-off speed. A helicopter or hovercraft moves with W, A, S and D relative to its facing, climbs with Space and sinks with the descend key. A boat floats on the water.
 - **Fuel, repair, paint, ammunition.** Use a fuel item to fill the tank, a repair item to take damage away, a paint's dye to repaint it and an ammunition item to load a weapon. The order used when you click is: fuel, repair, paint, load, get in.
-- **Fire** with **R** (the first weapon key) or **V** (the second weapon key). A tap fires once; an automatic weapon keeps firing while the key is held. The turret follows where you look, within its limits.
+- **Fire** with **B** (the first weapon key) or **V** (the second weapon key). A tap fires once; an automatic weapon keeps firing while the key is held. The turret follows where you look, within its limits.
 - **Horn**: **H**. It sounds for everyone within about 16 blocks; only the driver can use it, there is half a second between blasts and holding the key sounds it once.
 - **Descend** (hovering vehicles): **Left Alt**.
 - **Pick up** by hitting an empty vehicle while sneaking. You get the item back with its fuel, damage, ammunition, paint and name kept. Storage must be empty (otherwise its contents drop).
 - **Break** it by hitting it: each hit adds damage, and at full damage it is destroyed (events first, then passengers get out, the explosion, then drops). Creative players break it at once.
 
-These four keys are listed in Minecraft's **Controls** screen under **MSM Vehicles**, and only when the world has a vehicle. The tank's cannon is on R and its machine gun on V in the sample. See [Keys and the screen](keys-and-hud.md#the-vehicle-keys).
+These four keys are listed in Minecraft's **Controls** screen under **MSM Vehicles**, and only when the world has a vehicle. The tank's cannon is on B and its machine gun on V in the sample. See [Keys and the screen](keys-and-hud.md#the-vehicle-keys).
 
 ## Moving and multiplayer
 

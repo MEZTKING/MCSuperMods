@@ -19,7 +19,7 @@
  * block below the player is the base, effects happen at the player, the player is self and
  * other. The Script API's `key.pressed` follows a counted press's `msm:on_press` and
  * `key.released` its `msm:on_release`, with the player and the key bind's id (B1166, through
- * {@link KeyBindEngine.sendScriptEvents}). The runtime's own vehicle keys (fire, second weapon, horn: R, V, H by default) are the
+ * {@link KeyBindEngine.sendScriptEvents}). The runtime's own vehicle keys (fire, second weapon, horn: B, V, H by default) are the
  * game's: pressing one in a vehicle says so once (weapons and the horn are not simulated).
  */
 import type { RuntimeKeyFacts } from '@msm/plugin-api';

@@ -471,7 +471,7 @@ const FLARE_PRESSED = ns('flare_pressed');
 const STATUS_PRESSED = ns('status_pressed');
 const STATUS_RELEASED = ns('status_released');
 /** The status key's line. */
-const STATUS_TEXT = 'J flare, R cannon, V machine gun, H horn, Left Alt down';
+const STATUS_TEXT = 'J flare, B cannon, V machine gun, H horn, Left Alt down';
 
 /** Flare charge: the script's data key, full value, cost of one flare and refill a second. */
 const CHARGE = { key: 'flare_charge', full: 100, cost: 25, refill: 5 } as const;

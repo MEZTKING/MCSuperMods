@@ -49,7 +49,7 @@ import net.minecraft.server.level.ServerPlayer;
 public final class KeyBinds {
     /** The runtime's own keys (ADR 0088 D5): registered only when at least one vehicle type is loaded. */
     public enum RuntimeKey {
-        FIRE("vehicle_fire", "key.keyboard.r"),
+        FIRE("vehicle_fire", "key.keyboard.b"),
         SECOND("vehicle_fire_second", "key.keyboard.v"),
         HORN("vehicle_horn", "key.keyboard.h"),
         DESCEND("vehicle_descend", "key.keyboard.left.alt");

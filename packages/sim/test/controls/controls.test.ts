@@ -24,7 +24,7 @@ const TARGET = {
   ...FAKE_TARGET,
   controls: {
     runtimeKeys: {
-      fire: 'key.keyboard.r',
+      fire: 'key.keyboard.b',
       second: 'key.keyboard.v',
       horn: 'key.keyboard.h',
       descend: 'key.keyboard.left.alt',
@@ -248,18 +248,18 @@ describe('key binds in Try it', () => {
 
   it('says the runtime vehicle keys are the game’s, once, only in a vehicle that has them', () => {
     const s = source();
-    s.controls.keys.press('key.keyboard.r');
-    expect(s.lines.some((line) => line.text.startsWith('R (Vehicle: fire)'))).toBe(false);
-    s.controls.keys.release('key.keyboard.r');
+    s.controls.keys.press('key.keyboard.b');
+    expect(s.lines.some((line) => line.text.startsWith('B (Vehicle: fire)'))).toBe(false);
+    s.controls.keys.release('key.keyboard.b');
     getIn(s);
-    for (const key of ['key.keyboard.r', 'key.keyboard.v', 'key.keyboard.h']) {
+    for (const key of ['key.keyboard.b', 'key.keyboard.v', 'key.keyboard.h']) {
       s.controls.keys.press(key);
       s.controls.keys.release(key);
       s.controls.keys.press(key);
       s.controls.keys.release(key);
     }
     const only = s.lines.filter((line) => line.onlyInMinecraft).map((line) => line.text);
-    expect(only.filter((text) => text.startsWith('R (Vehicle: fire) fires Kart'))).toHaveLength(1);
+    expect(only.filter((text) => text.startsWith('B (Vehicle: fire) fires Kart'))).toHaveLength(1);
     expect(only.some((text) => text.startsWith('V ('))).toBe(false);
     expect(only).toContain("H (Vehicle: horn) sounds Kart's horn only in the game");
   });

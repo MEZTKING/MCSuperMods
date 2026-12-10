@@ -10,7 +10,7 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 
 /**
- * The runtime's own keys (ADR 0088 D5): "Vehicle: fire" (R), "Vehicle: second weapon" (V), "Vehicle: horn" (H) and
+ * The runtime's own keys (ADR 0088 D5): "Vehicle: fire" (B), "Vehicle: second weapon" (V), "Vehicle: horn" (H) and
  * "Vehicle: descend" (Left Alt) in the Controls category "MSM Vehicles", registered only when at least one vehicle type
  * is loaded ({@link KeyBinds#runtimeKeysActive()}), so a pack without vehicles shows none. They are sent on
  * {@code key_v1} with the ids of {@link RuntimeKey} like project keys; the server keeps them held for the vehicle

@@ -635,7 +635,7 @@ describe('0.8.0 additions', () => {
       ],
       mouseNamesByCode: ['key.mouse.0', 'key.mouse.left'],
       runtimeKeys: {
-        fire: 'key.keyboard.r',
+        fire: 'key.keyboard.b',
         second: 'key.keyboard.v',
         horn: 'key.keyboard.h',
         descend: 'key.keyboard.left.alt',

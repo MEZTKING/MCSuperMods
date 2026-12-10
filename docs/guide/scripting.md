@@ -207,7 +207,7 @@ Script API 1.5 (runtime 1.5.2 or later; each member says "Since runtime 1.5.2") 
 - **Screen.** `player.showHud(id)`, `player.hideHud(id)` and `player.setHud(id, number | string)` show, hide and set an element ([Keys and the screen](keys-and-hud.md)). They return `false` for an id the project does not have.
 - **Entities.** `entity.vehicle` (what it rides), `entity.passengers`, `entity.isVehicle` and `entity.asVehicle()`.
 - **Vehicle** (extends the entity): `fuel` and `setFuel(ticks)`, `damageTaken` and `setDamageTaken(n)` (at or above the maximum the vehicle is destroyed with its normal events), `ammo(weapon)` and `setAmmo(weapon, n)` (a weapon id or index; an unknown one is a `RangeError`) and `driver`.
-- **Events.** `key.pressed` and `key.released` (`player`, `key`; keys of your project only, not the vehicle keys R, V, H and Left Alt), `vehicle.mounted`, `vehicle.dismounted`, `vehicle.fired` and `vehicle.destroyed`. A script handler runs after the definition's own event; `vehicle.destroyed` comes before each `vehicle.dismounted`.
+- **Events.** `key.pressed` and `key.released` (`player`, `key`; keys of your project only, not the vehicle keys B, V, H and Left Alt), `vehicle.mounted`, `vehicle.dismounted`, `vehicle.fired` and `vehicle.destroyed`. A script handler runs after the definition's own event; `vehicle.destroyed` comes before each `vehicle.dismounted`.
 
 Limits: `entity.health` and `maxHealth` read 0 on a vehicle, and `entity.kill()` on a vehicle skips its `on_destroy` event; use `setDamageTaken`.
 

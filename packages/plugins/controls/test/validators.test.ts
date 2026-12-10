@@ -91,7 +91,7 @@ describe('controls validators', () => {
     });
 
     it('controls.runtime-key-clash: only when the project has a vehicle', async () => {
-      const key = keyBind('demo:a', { default_key: 'key.keyboard.r' });
+      const key = keyBind('demo:a', { default_key: 'key.keyboard.b' });
       expect(withCode(await validate([key]), 'runtime-key-clash')).toEqual([]);
       const problems = await validate([key, vehicle('demo:tank')]);
       expect(withCode(problems, 'runtime-key-clash')).toEqual([
@@ -220,7 +220,7 @@ describe('controls validators', () => {
         [
           keyBind('demo:a', { default_key: 'key.keyboard.nope' }),
           keyBind('demo:b', { default_key: 'key.keyboard.p' }),
-          keyBind('demo:c', { default_key: 'key.keyboard.r' }),
+          keyBind('demo:c', { default_key: 'key.keyboard.b' }),
           vehicle('demo:tank'),
         ],
         { target },

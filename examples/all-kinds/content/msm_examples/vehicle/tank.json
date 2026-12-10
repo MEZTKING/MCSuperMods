@@ -90,7 +90,7 @@
   "kind": "msm:vehicle",
   "meta": {
     "createdAt": "2026-11-04T00:00:00.000Z",
-    "notes": "A slow, tough tank that turns on the spot. movement.mode ground drives it on the vanilla movement keys; turns_in_place lets it spin without moving. The turret follows where the driver looks, within pitch_limit, and the weapon cannon is fired with the Vehicle: fire key (R by default, changeable in Controls) every 60 ticks, using one fire charge from its ammunition (loaded by using fire charges on the tank, up to 16). health.repair lets iron ingots mend it, and explodes makes it blow up when destroyed. Its geometry, texture, item model and item picture are in this example, named after the vehicle. A vehicle needs the Fabric mod jar export; its item places it on the ground.",
+    "notes": "A slow, tough tank that turns on the spot. movement.mode ground drives it on the vanilla movement keys; turns_in_place lets it spin without moving. The turret follows where the driver looks, within pitch_limit, and the weapon cannon is fired with the Vehicle: fire key (B by default, changeable in Controls) every 60 ticks, using one fire charge from its ammunition (loaded by using fire charges on the tank, up to 16). health.repair lets iron ingots mend it, and explodes makes it blow up when destroyed. Its geometry, texture, item model and item picture are in this example, named after the vehicle. A vehicle needs the Fabric mod jar export; its item places it on the ground.",
     "tags": [
       "example",
       "vehicles"

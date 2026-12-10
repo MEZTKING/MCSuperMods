@@ -60,7 +60,7 @@ export const VEHICLE_TANK_PARAMETERS: readonly StarterParameter[] = Object.freez
     id: 'cannon',
     label: 'Has a cannon',
     description:
-      'A cannon on the turret, fired with the "Vehicle: fire" key (R), shooting exploding shells every three seconds.',
+      'A cannon on the turret, fired with the "Vehicle: fire" key (B), shooting exploding shells every three seconds.',
     group: 'Cannon',
     type: 'boolean',
     default: true,
@@ -210,7 +210,7 @@ export function vehicleTankBundle(context: BundleContext): ContentBundle {
   const cannonWords =
     made === undefined
       ? ' It has no cannon.'
-      : ` The turret bone follows where the driver looks (turret, the barrel within pitch_limit), and the weapon cannon fires the ${name.lower} shell (${made.id}) with the Vehicle: fire key (R by default, changeable in Controls) every 60 ticks.${needsShells ? ` It needs ammunition: use shells on the tank to load up to ${TANK_SHELL_CAPACITY}; one is used per shot.` : ' It never runs out (no ammo).'}`;
+      : ` The turret bone follows where the driver looks (turret, the barrel within pitch_limit), and the weapon cannon fires the ${name.lower} shell (${made.id}) with the Vehicle: fire key (B by default, changeable in Controls) every 60 ticks.${needsShells ? ` It needs ammunition: use shells on the tank to load up to ${TANK_SHELL_CAPACITY}; one is used per shot.` : ' It never runs out (no ammo).'}`;
   const notes = `A slow, tough tank: movement.mode ground at up to ${maxSpeed} blocks a tick, and turns_in_place lets it spin without moving. It has ${numberWord(seats.length)} seat${seats.length === 1 ? '' : 's'}; the first drives${seats.length > 1 ? ' and aims, the second rides on the back' : ''}. ${fuel.words}${cannonWords} It takes 120 damage before it is destroyed (and explodes, power 2), iron ingots repair it and fire does not hurt it (immune_to #minecraft:is_fire).`;
 
   return vehicleFlowBundle({

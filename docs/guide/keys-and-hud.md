@@ -23,11 +23,11 @@ The key runs its events as the player who pressed it, with the permissions an it
 
 ### Keys that clash
 
-The Studio warns when your default key is a vanilla control's key (Controls shows a clash in red). In Minecraft 26.3 **G is "Quick actions"**, so a key on G warns as a clash. A vanilla control that is part of an F3 combination does not count. The four vehicle keys are also checked: a project that has a vehicle and a key on **R**, **V**, **H** or **Left Alt** gets a warning.
+The Studio warns when your default key is a vanilla control's key (Controls shows a clash in red). In Minecraft 26.3 **G is "Quick actions"**, so a key on G warns as a clash. A vanilla control that is part of an F3 combination does not count. The four vehicle keys are also checked: a project that has a vehicle and a key on **B**, **V**, **H** or **Left Alt** gets a warning.
 
 ### The vehicle keys
 
-Worlds with at least one vehicle add four keys under **MSM Vehicles**: **R** fires the first weapon, **V** fires the second, **H** is the horn and **Left Alt** descends. They are not yours to change in the project; players rebind them in **Controls** like any key.
+Worlds with at least one vehicle add four keys under **MSM Vehicles**: **B** fires the first weapon, **V** fires the second, **H** is the horn and **Left Alt** descends. They are not yours to change in the project; players rebind them in **Controls** like any key.
 
 ## Make something on the screen
 

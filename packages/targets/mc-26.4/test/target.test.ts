@@ -850,10 +850,10 @@ describe('target mc-26.4', () => {
     );
   });
 
-  it('sets runtime keys no vanilla control uses as a plain key but the named clash (ADR 0088 D5)', () => {
+  it('sets runtime keys no vanilla control uses as a plain key (ADR 0088 D5)', () => {
     const facts = target.controls;
     expect(facts?.runtimeKeys).toEqual({
-      fire: 'key.keyboard.r',
+      fire: 'key.keyboard.b',
       second: 'key.keyboard.v',
       horn: 'key.keyboard.h',
       descend: 'key.keyboard.left.alt',
@@ -866,18 +866,15 @@ describe('target mc-26.4', () => {
     );
     const defaults = Object.values(facts.runtimeKeys);
     expect(new Set(defaults).size).toBe(defaults.length);
-    // The one known clash, by name (B1215): the release's `key.repeatRecipeOrTrade` (inventory
-    // screens) takes R, the runtime's fire key; the runtime keeps R until the orchestrator moves it.
-    const knownClashes: Record<string, string[]> = {
-      'key.keyboard.r': ['key.repeatRecipeOrTrade'],
-    };
     for (const key of defaults) {
       expect(facts.keyNames, key).toContain(key);
       expect(
         plain.filter(([, bound]) => bound === key).map(([control]) => control),
         key,
-      ).toEqual(knownClashes[key] ?? []);
+      ).toEqual([]);
     }
+    // The fire key is not R: R is the release's `key.repeatRecipeOrTrade` (B1215, B1215b).
+    expect(facts.vanillaKeys['key.repeatRecipeOrTrade']).toBe('key.keyboard.r');
     // The second weapon is not G: G is `key.quickActions` (B406).
     expect(facts.vanillaKeys['key.quickActions']).toBe('key.keyboard.g');
   });

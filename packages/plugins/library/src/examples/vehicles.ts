@@ -121,7 +121,7 @@ function tankBattle(namespace: string) {
           turret: { bone: 'turret', pitch_bone: 'barrel', pitch_limit: [-20, 10], turn_rate: 4 },
           camera: { distance: 8 },
         },
-        `A slow, tough tank that turns on the spot. movement.mode ground drives it on the vanilla movement keys; turns_in_place lets it spin without moving. The turret follows where the driver looks, within pitch_limit, and the weapon cannon is fired with the Vehicle: fire key (R by default, changeable in Controls) every 60 ticks, using one fire charge from its ammunition (loaded by using fire charges on the tank, up to 16). health.repair lets iron ingots mend it, and explodes makes it blow up when destroyed. ${MODEL_NOTE} A vehicle needs the Fabric mod jar export; its item places it on the ground.`,
+        `A slow, tough tank that turns on the spot. movement.mode ground drives it on the vanilla movement keys; turns_in_place lets it spin without moving. The turret follows where the driver looks, within pitch_limit, and the weapon cannon is fired with the Vehicle: fire key (B by default, changeable in Controls) every 60 ticks, using one fire charge from its ammunition (loaded by using fire charges on the tank, up to 16). health.repair lets iron ingots mend it, and explodes makes it blow up when destroyed. ${MODEL_NOTE} A vehicle needs the Fabric mod jar export; its item places it on the ground.`,
       ),
       ...looks.elements,
       element(

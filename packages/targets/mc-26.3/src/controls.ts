@@ -781,11 +781,13 @@ export const controls: ControlFacts = {
     'key.keyboard.unknown',
     'key.keyboard.unknown',
   ],
-  // The runtime's vehicle keys (ADR 0088 D5). None is a vanilla control's plain key on either
-  // target (`test/target.test.ts`): R and Left Alt are free; H and V are taken only by debug
-  // combinations (F3+H, F3+V). The second weapon is not G, which is `key.quickActions` (B406).
+  // The runtime's vehicle keys (ADR 0088 D5), the runtime's own defaults (`KeyBinds`). None is a
+  // vanilla control's plain key on either target (`test/target.test.ts`): Left Alt is free; B, H
+  // and V are taken only by debug combinations (F3+B, F3+H, F3+V).
+  // The fire key is B, not R: the 26.4 release binds R to `key.repeatRecipeOrTrade` (B1215,
+  // B1215b), and both targets keep one key. The second weapon is not G, `key.quickActions` (B406).
   runtimeKeys: {
-    fire: 'key.keyboard.r',
+    fire: 'key.keyboard.b',
     second: 'key.keyboard.v',
     horn: 'key.keyboard.h',
     descend: 'key.keyboard.left.alt',

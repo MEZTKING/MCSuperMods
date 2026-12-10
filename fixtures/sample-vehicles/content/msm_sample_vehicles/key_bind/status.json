@@ -10,7 +10,7 @@
           {
             "hud": "msm_sample_vehicles:status_line",
             "type": "set_hud",
-            "value": "J flare, R cannon, V machine gun, H horn, Left Alt down"
+            "value": "J flare, B cannon, V machine gun, H horn, Left Alt down"
           },
           {
             "hud": "msm_sample_vehicles:status_line",

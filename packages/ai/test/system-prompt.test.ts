@@ -422,7 +422,7 @@ describe('systemPrompt vehicles, key binds and HUD paragraphs (ADR 0091 D8)', ()
         '"Plane" (vehicle-plane)',
         '"Boat" (vehicle-boat)',
         'car_name',
-        'fire (R), second fire (V), horn (H) and descend (Left Alt)',
+        'fire (B), second fire (V), horn (H) and descend (Left Alt)',
         'never a key bind',
         'default_key',
         'key.keyboard.j',
@@ -1043,7 +1043,9 @@ describe('the prompt in topic files (B681)', () => {
   // B1224 (Change anything in Minecraft, ADR 0150 D12) moved it: the app map's tile list names
   // Change something in Minecraft in the place of Change a Minecraft texture, paid for by the
   // effects topic's jukebox example in fewer words (110,296 characters); the budget unchanged.
-  const PINNED = '3957b68809b7b6f71210d0495fe8b3a80800fcebacbeec555df094b311187211';
+  // B1215b moved it: the vehicles topic names B as the runtime's fire key in the place of R, which
+  // the newest release binds to key.repeatRecipeOrTrade (110,296 characters); the budget unchanged.
+  const PINNED = 'c38691b7dc62de84ec3802e1eec1eb12e4a93c5e3199e7919881cadca84d5a47';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');
