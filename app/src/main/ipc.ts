@@ -183,6 +183,13 @@ export function createIpcHandlers(
       platform.minecraft.readAssetObject(req.mcVersion, req.key),
     [InvokeChannels.minecraftStructureTemplates]: (req) =>
       platform.minecraft.readStructureTemplates(req.mcVersion, req.ids),
+    // ADR 0150 D2 (B1221): Minecraft's own files, read from the user's game when asked.
+    [InvokeChannels.minecraftListFiles]: (req) =>
+      platform.minecraft.listMinecraftFiles(req.mcVersion),
+    [InvokeChannels.minecraftReadFile]: (req) =>
+      platform.minecraft.readMinecraftFile(req.mcVersion, req.path),
+    [InvokeChannels.minecraftReadFiles]: (req) =>
+      platform.minecraft.readMinecraftFiles(req.mcVersion, req.paths),
     [InvokeChannels.minecraftInstallResourcePack]: (req) =>
       platform.minecraft.installResourcePack(req.fileName, req.data),
     [InvokeChannels.minecraftListWorlds]: () => platform.minecraft.listWorlds(),

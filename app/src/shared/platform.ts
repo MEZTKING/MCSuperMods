@@ -510,6 +510,39 @@ export type AssetObjectAnswer =
   | { ok: false; reason: AssetObjectFailureView };
 
 /**
+ * Why one of Minecraft's own files could not be read (ADR 0150 D2, B1221): no launcher MSM found
+ * holds the version (or its jar or asset store cannot be read), the jar or the store does not
+ * list it, it is larger than 16 MB (or would take the answer past 32 MB), or the path is not one
+ * the reader serves.
+ */
+export type MinecraftFileFailure = 'no-minecraft' | 'not-found' | 'too-large' | 'not-allowed';
+
+/**
+ * One of Minecraft's own files, read from the user's own jar or asset store when asked and never
+ * cached (ADR 0150 D2); or why not. The renderer writes a copy only into the user's project, on
+ * the user's pick (ADR 0150 D3, D9).
+ */
+export type MinecraftFileAnswer =
+  | { ok: true; bytes: Uint8Array }
+  | { ok: false; reason: MinecraftFileFailure };
+
+/** One answer of `minecraft:readFiles`, with the path it answers. */
+export type MinecraftPathAnswer = { path: string } & MinecraftFileAnswer;
+
+/**
+ * The answer of `minecraft:listFiles` (ADR 0150 D2): the installed version that serves the
+ * request, every jar entry below `assets/minecraft/` and `data/minecraft/` with its inflated
+ * size, and every allowed key of the launcher's asset store (the language files, the store's
+ * pictures, `sounds.json`, the sounds and the unifont files) with its size; both sorted. Paths
+ * and sizes only.
+ */
+export interface MinecraftFilesListing {
+  version: string;
+  jar: { path: string; size: number }[];
+  store: { key: string; size: number }[];
+}
+
+/**
  * Mirrors `WorldgenFileMap` in `@msm/terrain` (ADR 0119 D4): registry folder key
  * (`worldgen/noise_settings`, `dimension_type`, `tags/worldgen/biome`, ...) to id
  * (`minecraft:overworld`) to the file's JSON.
@@ -2298,6 +2331,26 @@ export interface PlatformAdapter {
      * optional so that test doubles written before it may omit it.
      */
     readAssetObject?(mcVersion: string, key: string): Promise<AssetObjectAnswer>;
+    /**
+     * Every one of Minecraft's own files of `mcVersion` a pack can change, as paths and sizes
+     * (ADR 0150 D2, B1221): the jar's `assets/minecraft/` and `data/minecraft/` entries and the
+     * asset store's allowed keys, read from the user's own game when asked; `null` when no
+     * launcher MSM found holds the version. The preload always provides it; optional so that test
+     * doubles written before it may omit it.
+     */
+    listFiles?(mcVersion: string): Promise<MinecraftFilesListing | null>;
+    /**
+     * One of Minecraft's own files by its jar path (`assets/minecraft/...`,
+     * `data/minecraft/...`) or asset store key (`minecraft/lang/de_de.json`), at most 16 MB,
+     * read from the user's own game when asked and never cached (ADR 0150 D2). Optional for
+     * test doubles.
+     */
+    readFile?(mcVersion: string, path: string): Promise<MinecraftFileAnswer>;
+    /**
+     * Up to 64 of Minecraft's own files in the order asked, at most 16 MB each and 32 MB in all
+     * (the files past that answer `too-large`). Optional for test doubles.
+     */
+    readFiles?(mcVersion: string, paths: readonly string[]): Promise<MinecraftPathAnswer[]>;
     /**
      * Some vanilla structure templates of `mcVersion` by id (`minecraft:<path>`, at most 256 ids)
      * as the bytes the jar stores (ADR 0122, B636), from the local cache (schema 7); `null` when

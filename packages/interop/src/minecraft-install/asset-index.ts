@@ -7,7 +7,10 @@
  *
  * Objects are read on demand, one at a time, size-capped and only for the keys of
  * {@link ASSET_OBJECT_KEY_PATTERNS}. Nothing here copies, caches or writes an object: the bytes
- * go to the caller and are never put into MSM's asset cache, a project or an export.
+ * go to the caller and are never put into MSM's asset cache. ADR 0150 D9 amends ADR 0121 D3 for
+ * the language files and the store's pictures: the user may pick one to copy into their own
+ * project (the app writes it there, one file at a time); MSM still never caches, bundles or
+ * exports an object by itself, and never copies a sound file of Minecraft's.
  */
 
 import { isPathInside } from '../launchers/paths';
@@ -25,13 +28,20 @@ const MAX_INHERITS = 4;
 
 /**
  * The index keys that may be read (B619's list for B621): vanilla's `sounds.json`, its sound
- * files, and the unifont archives and their include files. Any other key is refused.
+ * files, and the unifont archives and their include files; since ADR 0150 D2 (B1221) also the
+ * language files (`minecraft/lang/<code>.json`) and the store's pictures
+ * (`minecraft/textures/**.png`, such as the title screen's panorama). Any other key (the
+ * built-in resource packs, `minecraft/realms/...`, icons) is refused.
  */
-export const ASSET_OBJECT_KEY_PATTERNS: readonly RegExp[] = Object.freeze([
+// Pure, so the renderer's bundle (which imports this package's index for other things) drops
+// the list when it does not use it (B1221: no first-paint cost).
+export const ASSET_OBJECT_KEY_PATTERNS: readonly RegExp[] = /* @__PURE__ */ Object.freeze([
   /^minecraft\/sounds\.json$/,
   /^minecraft\/sounds\/(?:[a-z0-9_.-]+\/)*[a-z0-9_.-]+\.ogg$/,
   /^minecraft\/font\/unifont[a-z0-9_.-]*\.zip$/,
   /^minecraft\/font\/include\/unifont[a-z0-9_.-]*\.json$/,
+  /^minecraft\/lang\/[a-z0-9_]+\.json$/,
+  /^minecraft\/textures\/(?:[a-z0-9_.-]+\/)*[a-z0-9_.-]+\.png$/,
 ]);
 
 /** Whether `key` is an index key that may be read: one of {@link ASSET_OBJECT_KEY_PATTERNS}. */

@@ -262,6 +262,11 @@ const bridge: MsmBridge & { drawing: DrawingBridge } = {
       ipcRenderer.invoke(InvokeChannels.minecraftAssetObject, { mcVersion, key }),
     readStructureTemplates: (mcVersion, ids) =>
       ipcRenderer.invoke(InvokeChannels.minecraftStructureTemplates, { mcVersion, ids: [...ids] }),
+    listFiles: (mcVersion) => ipcRenderer.invoke(InvokeChannels.minecraftListFiles, { mcVersion }),
+    readFile: (mcVersion, path) =>
+      ipcRenderer.invoke(InvokeChannels.minecraftReadFile, { mcVersion, path }),
+    readFiles: (mcVersion, paths) =>
+      ipcRenderer.invoke(InvokeChannels.minecraftReadFiles, { mcVersion, paths: [...paths] }),
     installResourcePack: (fileName, data) =>
       ipcRenderer.invoke(InvokeChannels.minecraftInstallResourcePack, { fileName, data }),
     listWorlds: () => ipcRenderer.invoke(InvokeChannels.minecraftListWorlds),

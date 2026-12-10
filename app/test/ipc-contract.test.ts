@@ -1426,6 +1426,37 @@ const samples: Record<
       { version: '1.0', templates: { 'minecraft:made_up/hut': 'bytes' }, missing: [], refused: [] },
     ],
   },
+  [InvokeChannels.minecraftListFiles]: {
+    request: [{ mcVersion: '1.0' }, { mcVersion: '../1.0' }],
+    response: [
+      {
+        version: '1.0',
+        jar: [{ path: 'data/minecraft/recipe/made_up.json', size: 12 }],
+        store: [{ key: 'minecraft/lang/xx_msm.json', size: 3 }],
+      },
+      { version: '1.0', jar: [{ path: 'x', size: -1 }], store: [] },
+    ],
+  },
+  [InvokeChannels.minecraftReadFile]: {
+    request: [
+      { mcVersion: '1.0', path: 'assets/minecraft/lang/en_us.json' },
+      { mcVersion: '1.0', path: 'data/minecraft/../../pack.png' },
+    ],
+    response: [
+      { ok: true, bytes: new Uint8Array([1, 2, 3]) },
+      { ok: false, reason: 'outside' },
+    ],
+  },
+  [InvokeChannels.minecraftReadFiles]: {
+    request: [
+      { mcVersion: '1.0', paths: ['minecraft/lang/xx_msm.json'] },
+      { mcVersion: '1.0', paths: [] },
+    ],
+    response: [
+      [{ path: 'minecraft/lang/xx_msm.json', ok: false, reason: 'not-found' }],
+      [{ path: 'minecraft/lang/xx_msm.json', ok: true, bytes: 'x' }],
+    ],
+  },
   [InvokeChannels.minecraftAssetObject]: {
     request: [
       { mcVersion: '1.0', key: 'minecraft/sounds/mob/made_up/hum1.ogg' },

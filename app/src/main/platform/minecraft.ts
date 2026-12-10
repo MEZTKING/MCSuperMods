@@ -5,7 +5,9 @@
  * answer for the live world generation preview (ADR 0119 D4), the cached vanilla data files of
  * some folders in one answer for the live views (ADR 0120 D11), one object of the launcher's asset
  * store by its index key on demand (sounds and the unifont archives, ADR 0121 D3; never cached or
- * copied), cached vanilla structure templates by id (ADR 0122, B636), installing resource packs into the
+ * copied), cached vanilla structure templates by id (ADR 0122, B636), Minecraft's own files listed
+ * and read from the user's jar and asset store when asked (ADR 0150 D2, B1221,
+ * `minecraft-files.ts`; never cached but the jar's index), installing resource packs into the
  * selected game location, listing its worlds and installing data packs into a world's
  * `datapacks/` folder.
  *
@@ -22,7 +24,9 @@ import { dirname, normalize } from 'node:path';
 import {
   type AssetCacheInfo,
   type AssetIndex,
+  type AssetStore,
   assetCacheDir,
+  type ClientJarMatch,
   extractPreviewAssets,
   findAssetStore,
   findClientJar,
@@ -67,6 +71,7 @@ import type {
   WorldInfo,
 } from '../../shared/platform';
 import { type LocationResolver, targetWarnings, toLocationView } from './locations';
+import { createMinecraftFiles, type MinecraftFiles, type RangeFile } from './minecraft-files';
 import { LANG_FILE_PATH, parseLangNames } from './vanilla-names';
 import { locationSlug, type WorldBackupService } from './world-backups';
 
@@ -100,8 +105,8 @@ function isSameOrInside(parent: string, child: string): boolean {
   return isSamePath(parent, child) || isPathInside(parent, child);
 }
 
-/** The main-process Minecraft service. */
-export interface MinecraftService {
+/** The main-process Minecraft service (with the reader of Minecraft's own files, ADR 0150 D2). */
+export interface MinecraftService extends MinecraftFiles {
   status(mcVersion: string): Promise<MinecraftStatus>;
   /** Discovered game locations and the selected one (ADR 0019). */
   listLocations(mcVersion: string): Promise<GameLocationList>;
@@ -220,6 +225,10 @@ export interface MinecraftServiceDeps {
    * `worldgen-biome-lists.ts`), or `null`. Defaults to none.
    */
   resolvedBiomeLists?(mcVersion: string): Promise<ResolvedBiomeListsView | null>;
+  /** Opens a file for range reads (the jar reader). Defaults to `openNodeRangeFile`. */
+  openRangeFile?(absPath: string): Promise<RangeFile>;
+  /** The SHA-1 of a file (the jar reader's index key). Defaults to `sha1OfFile`. */
+  hashFile?(absPath: string): Promise<string>;
 }
 
 async function defaultModifiedAt(absPath: string): Promise<string | null> {
@@ -428,6 +437,48 @@ export function createMinecraftService(deps: MinecraftServiceDeps): MinecraftSer
     return info;
   };
 
+  /** The client jar serving `mcVersion`, found the way `extract` finds it, or `null`. */
+  const jarFor = async (mcVersion: string): Promise<ClientJarMatch | null> => {
+    try {
+      const { locations, selected } = await deps.locations.resolve();
+      return await findClientJar(fs, locations, selected, mcVersion);
+    } catch {
+      return null;
+    }
+  };
+
+  /** The asset store of a jar's launcher and version with its parsed index (kept, two at most). */
+  const storeFor = async (
+    match: ClientJarMatch,
+  ): Promise<
+    | { ok: true; store: AssetStore; index: AssetIndex }
+    | { ok: false; reason: 'not_set_up' | 'no_index' }
+  > => {
+    const found = await findAssetStore(fs, match.launcher, match.root, match.versionId);
+    if (!found.ok) return found;
+    let index = indexes.get(found.store.indexPath);
+    if (index === undefined) {
+      const read = await readAssetIndex(fs, found.store);
+      if (read === null) return { ok: false, reason: 'no_index' };
+      index = read;
+      indexes.set(found.store.indexPath, read);
+      // Two versions at most (the two targets).
+      while (indexes.size > 2) indexes.delete(indexes.keys().next().value as string);
+    }
+    return { ok: true, store: found.store, index };
+  };
+
+  const files = createMinecraftFiles({
+    fs,
+    findJar: jarFor,
+    async findStore(match) {
+      const found = await storeFor(match);
+      return found.ok ? { store: found.store, index: found.index } : null;
+    },
+    ...(deps.openRangeFile === undefined ? {} : { openFile: deps.openRangeFile }),
+    ...(deps.hashFile === undefined ? {} : { hashFile: deps.hashFile }),
+  });
+
   const walk = async (dir: string, relative: string, out: string[]): Promise<void> => {
     for (const entry of await fs.readDir(dir)) {
       const path = relative === '' ? entry.name : `${relative}/${entry.name}`;
@@ -569,27 +620,14 @@ export function createMinecraftService(deps: MinecraftServiceDeps): MinecraftSer
 
     async readAssetObject(mcVersion, key) {
       if (!isAllowedAssetKey(key)) return { ok: false, reason: 'not_allowed' };
-      let match: Awaited<ReturnType<typeof findClientJar>>;
-      try {
-        const { locations, selected } = await deps.locations.resolve();
-        match = await findClientJar(fs, locations, selected, mcVersion);
-      } catch {
-        match = null;
-      }
+      const match = await jarFor(mcVersion);
       if (match === null) return { ok: false, reason: 'not_set_up' };
-      const found = await findAssetStore(fs, match.launcher, match.root, match.versionId);
+      const found = await storeFor(match);
       if (!found.ok) return { ok: false, reason: found.reason };
-      let index = indexes.get(found.store.indexPath);
-      if (index === undefined) {
-        const read = await readAssetIndex(fs, found.store);
-        if (read === null) return { ok: false, reason: 'no_index' };
-        index = read;
-        indexes.set(found.store.indexPath, read);
-        // Two versions at most (the two targets).
-        while (indexes.size > 2) indexes.delete(indexes.keys().next().value as string);
-      }
-      return readAssetObject(fs, found.store, index, key);
+      return readAssetObject(fs, found.store, found.index, key);
     },
+
+    ...files,
 
     async readStructureTemplates(mcVersion, ids) {
       if (ids.length > STRUCTURE_TEMPLATES_MAX_IDS) {

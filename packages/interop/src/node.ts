@@ -3,10 +3,22 @@
  */
 
 import { createHash } from 'node:crypto';
-import { mkdir, readdir, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
+import {
+  mkdir,
+  open,
+  readdir,
+  readFile,
+  realpath,
+  rename,
+  rm,
+  stat,
+  writeFile,
+} from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { normalize } from 'node:path';
 import type { InstallDirEntry, InstallEnv, InstallFileSystem } from './minecraft-install/index';
+import type { RangeReader } from './minecraft-install/jar-index';
 
 /** Options of {@link createNodeInstallFileSystem}. */
 export interface NodeInstallFileSystemOptions {
@@ -89,6 +101,63 @@ export function createNodeInstallFileSystem(
 /** Lower-case hex SHA-1 of the bytes, for `AssetCacheInfo.jarSha1`. */
 export function sha1Hex(bytes: Uint8Array): string {
   return createHash('sha1').update(bytes).digest('hex');
+}
+
+/** One file opened for range reads ({@link openNodeRangeFile}). */
+export interface NodeRangeFile {
+  /** The file's size in bytes when it was opened. */
+  size: number;
+  /** The file's modification time in milliseconds when it was opened. */
+  modifiedMs: number;
+  /** Reads a range; answers fewer bytes only at the end of the file. */
+  read: RangeReader;
+  /** Closes the file. */
+  close(): Promise<void>;
+}
+
+/**
+ * Opens a file for range reads (the jar reader's adapter, ADR 0150 D2): only the asked ranges
+ * are read, never the whole file. Close it when done.
+ */
+export async function openNodeRangeFile(absPath: string): Promise<NodeRangeFile> {
+  const handle = await open(normalize(absPath), 'r');
+  try {
+    const info = await handle.stat();
+    if (!info.isFile()) throw new Error(`${absPath} is not a file.`);
+    return {
+      size: info.size,
+      modifiedMs: info.mtimeMs,
+      async read(offset, length) {
+        if (!Number.isSafeInteger(offset) || !Number.isSafeInteger(length) || offset < 0) {
+          throw new RangeError('A range read needs a whole, non-negative offset and length.');
+        }
+        const wanted = Math.max(0, Math.min(length, info.size - offset));
+        const buffer = new Uint8Array(wanted);
+        let done = 0;
+        while (done < wanted) {
+          const { bytesRead } = await handle.read(buffer, done, wanted - done, offset + done);
+          if (bytesRead === 0) break;
+          done += bytesRead;
+        }
+        return done === wanted ? buffer : buffer.subarray(0, done);
+      },
+      close: () => handle.close(),
+    };
+  } catch (error) {
+    await handle.close();
+    throw error;
+  }
+}
+
+/** Lower-case hex SHA-1 of a file, streamed (the file is never held whole). */
+export function sha1OfFile(absPath: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const hash = createHash('sha1');
+    createReadStream(normalize(absPath))
+      .on('data', (chunk) => hash.update(chunk))
+      .on('error', reject)
+      .on('end', () => resolve(hash.digest('hex')));
+  });
 }
 
 /**

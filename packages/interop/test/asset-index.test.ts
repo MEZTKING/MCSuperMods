@@ -26,6 +26,10 @@ const HASH_TEXTURE = 'dd44444444444444444444444444444444444444';
 const HASH_MISSING = 'ee55555555555555555555555555555555555555';
 const HASH_BIG = 'ff66666666666666666666666666666666666666';
 const HASH_LINKED = '1077777777777777777777777777777777777777';
+const HASH_PACK = '2088888888888888888888888888888888888888';
+const HASH_LANG = '3099999999999999999999999999999999999999';
+/** MSM's own words at a language file's key. */
+const LANG = strToU8(JSON.stringify({ 'msm.test': 'A made-up line' }));
 const VERSION = '9.1';
 const INDEX_ID = '42';
 
@@ -36,6 +40,8 @@ function index(): string {
       'minecraft/sounds.json': { hash: HASH_SOUNDS_JSON, size: SOUNDS_JSON.byteLength },
       'minecraft/font/unifont.zip': { hash: HASH_FONT, size: FONT_ZIP.byteLength },
       'minecraft/textures/block/stone.png': { hash: HASH_TEXTURE, size: 1 },
+      'minecraft/lang/xx_msm.json': { hash: HASH_LANG, size: LANG.byteLength },
+      'minecraft/resourcepacks/made_up.zip': { hash: HASH_PACK, size: 2 },
       'minecraft/sounds/gone.ogg': { hash: HASH_MISSING, size: 4 },
       'minecraft/sounds/music/long.ogg': { hash: HASH_BIG, size: ASSET_OBJECT_MAX_BYTES + 1 },
       'minecraft/sounds/linked.ogg': { hash: HASH_LINKED, size: 6 },
@@ -79,6 +85,8 @@ function fakeInstall(launcher: LauncherKind): MemoryInstallFileSystem {
   fs.seed(assetObjectPath(store, HASH_FONT), FONT_ZIP);
   fs.seed(assetObjectPath(store, HASH_TEXTURE), strToU8('x'));
   fs.seed(assetObjectPath(store, HASH_BIG), strToU8('big'));
+  fs.seed(assetObjectPath(store, HASH_LANG), LANG);
+  fs.seed(assetObjectPath(store, HASH_PACK), strToU8('PK'));
   // A link out of the store: its target lies outside `objects/`.
   fs.seed('/elsewhere/secret', strToU8('secret'));
   fs.link(assetObjectPath(store, HASH_LINKED), '/elsewhere/secret');
@@ -108,7 +116,7 @@ describe('asset store paths (B619 3S1)', () => {
 });
 
 describe('allowed keys', () => {
-  it('allows only sounds.json, sounds, unifont archives and their include files', () => {
+  it('allows only sounds.json, sounds, unifont files, languages and pictures', () => {
     for (const key of [
       'minecraft/sounds.json',
       'minecraft/sounds/mob/wolf/bark1.ogg',
@@ -116,12 +124,22 @@ describe('allowed keys', () => {
       'minecraft/font/unifont.zip',
       'minecraft/font/unifont_jp.zip',
       'minecraft/font/include/unifont.json',
+      // ADR 0150 D2 (B1221): the language files and the store's pictures.
+      'minecraft/lang/de_de.json',
+      'minecraft/textures/block/stone.png',
+      'minecraft/textures/gui/title/background/panorama_0.png',
     ]) {
       expect(isAllowedAssetKey(key), key).toBe(true);
     }
     for (const key of [
-      'minecraft/lang/de_de.json',
-      'minecraft/textures/block/stone.png',
+      'minecraft/realms/textures/x.png',
+      'minecraft/resourcepacks/made_up.zip',
+      'minecraft/lang/de_de.txt',
+      'minecraft/lang/sub/de_de.json',
+      'minecraft/textures/block/stone.png.mcmeta',
+      'minecraft/textures/../lang/de_de.json',
+      'minecraft/icons/icon_16x16.png',
+      'realms/lang/en_us.json',
       'minecraft/sounds/../lang/de_de.json',
       'minecraft/sounds/mob/wolf/bark1.wav',
       'minecraft/sounds//x.ogg',
@@ -169,10 +187,17 @@ describe('reading objects with a fake install of each launcher kind', () => {
     if (parsed === null) throw new Error('no index');
     const read = (key: string) => readAssetObject(fs, found.store, parsed, key);
     // Listed, but not a key MSM reads.
-    expect(await read('minecraft/textures/block/stone.png')).toEqual({
+    expect(await read('minecraft/resourcepacks/made_up.zip')).toEqual({
       ok: false,
       reason: 'not_allowed',
     });
+    // A language file and a picture are read in place (ADR 0150 D2).
+    expect(await read('minecraft/lang/xx_msm.json')).toEqual({ ok: true, bytes: LANG });
+    expect(await read('minecraft/textures/block/stone.png')).toEqual({
+      ok: true,
+      bytes: strToU8('x'),
+    });
+    expect(fs.log).toEqual([]);
     expect(await read('minecraft/sounds/nope.ogg')).toEqual({ ok: false, reason: 'not_listed' });
     expect(await read('minecraft/sounds/bad.ogg')).toEqual({ ok: false, reason: 'not_listed' });
     expect(await read('minecraft/sounds/gone.ogg')).toEqual({ ok: false, reason: 'missing' });

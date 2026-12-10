@@ -52,7 +52,7 @@ async function seedInstall(): Promise<void> {
         'minecraft/sounds.json': { hash: HASH_SOUNDS_JSON, size: SOUNDS_JSON.byteLength },
         'minecraft/sounds/mob/made_up/hum1.ogg': { hash: HASH_SOUND, size: SOUND.byteLength },
         'minecraft/sounds/linked.ogg': { hash: HASH_LINKED, size: 6 },
-        'minecraft/lang/made_up.json': { hash: HASH_LANG, size: 2 },
+        'minecraft/realms/lang/made_up.json': { hash: HASH_LANG, size: 2 },
       },
     }),
   );
@@ -121,7 +121,7 @@ describe('the asset store read (ADR 0121 D3, B621)', () => {
 
   it('refuses a key outside the list and a file outside the asset store', async () => {
     await seedInstall();
-    expect(await service.readAssetObject(VERSION, 'minecraft/lang/made_up.json')).toEqual({
+    expect(await service.readAssetObject(VERSION, 'minecraft/realms/lang/made_up.json')).toEqual({
       ok: false,
       reason: 'not_allowed',
     });

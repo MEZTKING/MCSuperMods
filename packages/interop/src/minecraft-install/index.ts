@@ -56,6 +56,20 @@ export {
 } from './extract';
 export { type InstallDirEntry, type InstallFileSystem, joinInstallPath } from './fs';
 export {
+  crc32Of,
+  EOCD_SEARCH_BYTES,
+  isSafeJarPath,
+  type JarIndex,
+  type JarIndexEntry,
+  JarIndexError,
+  type JarIndexErrorCode,
+  type RangeReader,
+  type ReadJarEntryOptions,
+  type ReadJarIndexOptions,
+  readJarEntry,
+  readJarIndex,
+} from './jar-index';
+export {
   defaultMinecraftDir,
   type InstallEnv,
   type InstalledVersion,

@@ -316,6 +316,53 @@ const assetObjectAnswer = z.union([
     })
     .strict(),
 ]);
+/** The largest of Minecraft's own files the reader answers (ADR 0150 D2). */
+export const MINECRAFT_FILE_MAX_BYTES = 16 * 1024 * 1024;
+/** The most bytes one `minecraft:readFiles` answer carries in all. */
+export const MINECRAFT_FILES_ANSWER_MAX_BYTES = 32 * 1024 * 1024;
+/** The most paths one `minecraft:readFiles` request asks for. */
+export const MINECRAFT_FILES_MAX_PATHS = 64;
+/** The most jar entries and store keys a listing carries (a jar holds at most 65,535 entries). */
+export const MINECRAFT_FILES_LIST_MAX = 100_000;
+/**
+ * A path of one of Minecraft's own files: a jar path below `assets/minecraft/` or
+ * `data/minecraft/`, or an asset store key below `minecraft/`; main checks it further.
+ */
+const minecraftFilePath = z
+  .string()
+  .min(1)
+  .max(1024)
+  .regex(/^(?:assets\/minecraft|data\/minecraft|minecraft)\/[A-Za-z0-9_.+/-]+$/)
+  .refine((value) => !value.split('/').some((part) => part === '' || /^\.+$/.test(part)), {
+    message: "Not a path of Minecraft's files",
+  });
+const minecraftFileFailure = z.enum(['no-minecraft', 'not-found', 'too-large', 'not-allowed']);
+const minecraftFileBytes = z.custom<Uint8Array>(
+  (value) => value instanceof Uint8Array && value.byteLength <= MINECRAFT_FILE_MAX_BYTES,
+  { message: 'Expected a Uint8Array of at most 16 MB' },
+);
+const minecraftFileAnswer = z.union([
+  z.object({ ok: z.literal(true), bytes: minecraftFileBytes }).strict(),
+  z.object({ ok: z.literal(false), reason: minecraftFileFailure }).strict(),
+]);
+const minecraftPathAnswer = z.union([
+  z.object({ path: z.string().max(1024), ok: z.literal(true), bytes: minecraftFileBytes }).strict(),
+  z
+    .object({ path: z.string().max(1024), ok: z.literal(false), reason: minecraftFileFailure })
+    .strict(),
+]);
+const minecraftFileSize = z.number().int().nonnegative();
+const minecraftFilesListing = z
+  .object({
+    version: z.string().max(128),
+    jar: z
+      .array(z.object({ path: z.string().max(1024), size: minecraftFileSize }).strict())
+      .max(MINECRAFT_FILES_LIST_MAX),
+    store: z
+      .array(z.object({ key: z.string().max(512), size: minecraftFileSize }).strict())
+      .max(MINECRAFT_FILES_LIST_MAX),
+  })
+  .strict();
 /** A built-in target id (main looks it up; an unknown one is refused there). */
 const knownTargetId = z
   .string()
@@ -2182,6 +2229,31 @@ export const ipcContract = {
   [InvokeChannels.minecraftAssetObject]: {
     request: z.object({ mcVersion, key: assetKey }).strict(),
     response: assetObjectAnswer,
+  },
+  [InvokeChannels.minecraftListFiles]: {
+    request: z.object({ mcVersion }).strict(),
+    response: minecraftFilesListing.nullable(),
+  },
+  [InvokeChannels.minecraftReadFile]: {
+    request: z.object({ mcVersion, path: minecraftFilePath }).strict(),
+    response: minecraftFileAnswer,
+  },
+  [InvokeChannels.minecraftReadFiles]: {
+    request: z
+      .object({
+        mcVersion,
+        paths: z.array(minecraftFilePath).min(1).max(MINECRAFT_FILES_MAX_PATHS),
+      })
+      .strict(),
+    response: z
+      .array(minecraftPathAnswer)
+      .max(MINECRAFT_FILES_MAX_PATHS)
+      .refine(
+        (answers) =>
+          answers.reduce((sum, answer) => sum + (answer.ok ? answer.bytes.byteLength : 0), 0) <=
+          MINECRAFT_FILES_ANSWER_MAX_BYTES,
+        { message: 'Too many bytes in one answer' },
+      ),
   },
   [InvokeChannels.minecraftStructureTemplates]: {
     request: z

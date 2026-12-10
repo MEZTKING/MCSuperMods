@@ -218,7 +218,9 @@ describe('bedrock/mcworld: round trips', () => {
   });
 
   it('streams a large file in pieces, both ways', async () => {
-    const large = new Uint8Array(5 * 1024 * 1024);
+    // Three times the 1 MB piece: enough to stream in pieces, small enough to stay well inside
+    // the default timeout on a busy machine (5 MB took 2.4 s alone and timed out under load).
+    const large = new Uint8Array(3 * 1024 * 1024);
     // Bytes that do not compress, as a table's blocks are.
     const random = seeded(7);
     for (let i = 0; i < large.length; i += 1) large[i] = Math.floor(random() * 256);
