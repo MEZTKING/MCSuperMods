@@ -175,3 +175,4 @@ export function nodeEnv(): InstallEnv {
 }
 
 export * from './bedrock/node';
+export * from './packs/node';

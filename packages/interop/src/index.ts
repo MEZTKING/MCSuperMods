@@ -23,6 +23,7 @@ export * from './launchers/index';
 export * from './minecraft-install/index';
 export * from './modrinth/index';
 export * from './nbt/index';
+export * from './packs/index';
 export { PngFormatError, type PngHeader, readPngHeader } from './png';
 export * from './server/index';
 export * from './world/index';

@@ -20475,3 +20475,23 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Next**
 - First paint is over this brief's 500-byte share (+3,150) and the renderer over its 25 KB (+26,493): reported to the orchestrator.
 - The merge line in `plain-problems.ts` once the 26.4 plan's M2 frees it; the pack export dialogs' count (not in this brief's files).
+## 2026-12-10 — executor — B1238 the reader
+
+**What**
+- `packages/interop/src/packs/` (ADR 0151 D2), new and pure but for `node.ts`:
+  - `archive.ts`: `openPackArchive(read, size, { limits? })` over B1221's `readJarIndex` with every entry kept, `readPackEntry` over `readJarEntry`; a listing of path, inflated size, `nested` (an archive inside, listed and never opened or read) and `tooLarge`; the zip reader's errors turned into `PackReadError` sentences.
+  - `folder.ts`: `openPackFolder(reader, dir)` gives the same answer for a folder through an injected `PackFolderReader`: folders walked in name order, every real path checked to lie inside the chosen folder (a link out refuses the folder), a link back to a folder already walked followed once; `node.ts` `createNodePackFolderReader` (exported from `@msm/interop/node`) reads only.
+  - `root.ts`: the archive's top, or the one top folder holding `pack.mcmeta`, `fabric.mod.json`, `quilt.mod.json`, `modrinth.index.json`, `manifest.json`, `level.dat` or `META-INF/`; paths relative to it, junk listed apart.
+  - `pack-meta.ts`: `parseLenientJson` (a byte order mark, both kinds of comment, trailing commas, each noted; exported for B1242's `lenient-json.ts`), `readPackMeta` (`pack_format`, `supported_formats` as a number, a list or an object, `min_format` and `max_format` as numbers or major and minor lists, the range the pack works on, the description and its plain words, overlays with their formats, the filter, the features; a field in a form it does not read is a sentence in `problems`, not a refusal).
+  - `identity.ts`: `identifyPack` names a data pack, a resource pack, both, a Fabric, Quilt, Forge or NeoForge mod, a Modrinth modpack, a Bedrock pack (its `manifest.json` read first), a world or the unknown.
+  - `mod-meta.ts`: `readFabricModJson`, `readQuiltModJson`, `readModsToml` over a small TOML reader of tables and simple values (`readTomlTables`), `readMixinConfig` and `mixinClassPath`.
+  - `class-names.ts`: `readClassNames` reads the constant pool, the class's own name and the classes a `@Mixin` names (`value` and `targets`) from the class's annotations; fields' and methods' attributes are stepped over by length, never read; anything that does not hold together answers `null`.
+  - `junk.ts`, `limits.ts` (1 GB a file, 100,000 entries, 64 MB a file, 4 GB in all; the census has not reported, so the ADR's numbers stand).
+- Tests (`test/packs/`, 50) over `test/helpers/made-up-packs.ts`: MSM's made-up packs and jars, pictures from `makePng`, class files written byte by byte, a folder in memory with links, and a real temporary folder through the Node adapter. Opening and listing a made-up pack of 10,000 entries took 61 ms.
+
+**Decisions**
+- A path outside the archive (B1221 skips and counts it) refuses the whole file, as D2's "no path outside the root" reads.
+- The test packs use made-up format numbers (9001, 8001, 7001), not the targets' facts: `@msm/interop` does not depend on `@msm/targets`, and the reader names no format.
+
+**Next**
+- B1240 runs the reader in the bring-in process; B1242 imports `parseLenientJson`.
