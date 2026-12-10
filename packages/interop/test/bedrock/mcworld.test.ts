@@ -276,7 +276,10 @@ describe('bedrock/mcworld: round trips', () => {
         { onProgress: (step) => progress.push(step.bytes) },
       ),
     );
-    expect(sink.files.get('db/000005.ldb')).toEqual(large);
+    // Compared byte by byte without toEqual, which took 2 of the test's 2.7 s on 3 MB.
+    const back = sink.files.get('db/000005.ldb') ?? new Uint8Array(0);
+    expect(back.length).toBe(large.length);
+    expect(Buffer.compare(back, large)).toBe(0);
     expect(read.totalBytes).toBe(large.length + LEVEL.length + 'Zipped'.length);
     expect(progress[progress.length - 1]).toBe(read.totalBytes);
     expect(writes.length).toBeGreaterThan(4);

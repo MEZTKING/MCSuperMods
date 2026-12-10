@@ -334,8 +334,11 @@ describe('writeWorldBox', () => {
   it('marks the chunks beside the box to be lit again when asked, and changes nothing else in them', async () => {
     // Take it back out (B1130b, F6): light the building shed beside its chunks goes.
     const world = new MemoryWorld();
+    // Three sections around the house (y 48 to 95) are all this needs: 36 chunks of the full
+    // height took most of the test's 2.3 s, and it timed out on a busy machine.
+    const sections = { minSection: 3, maxSection: 5 };
     world.addLand(REGION, [-2, -2], [3, 3], land, (cx, cz) =>
-      cx === 2 && cz === -1 ? { status: 'minecraft:features' } : {},
+      cx === 2 && cz === -1 ? { ...sections, status: 'minecraft:features' } : sections,
     );
     const before = copyOf(world);
     const result = await written(write(world, house(), [10, 64, 10], { relightBeside: true }));

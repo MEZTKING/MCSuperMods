@@ -20495,3 +20495,21 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - B1240 runs the reader in the bring-in process; B1242 imports `parseLenientJson`.
+## 2026-12-10 — executor — B1239 Modrinth
+
+**What**
+- `packages/interop/src/modrinth/` (ADR 0151 D3), pure over an injected `GET`:
+  - `api.ts` (new, shared by the three calls): `ModrinthGet` answers the status, the headers and the bytes; `ModrinthApi { get, base? }`; `modrinthAddressAllowed` (HTTPS on `api.modrinth.com` and `cdn.modrinth.com` only, or below a stub base on this machine for B1240's `MSM_E2E_MODRINTH`); `ModrinthError` with codes (`rate-limited` with `retryAfterSeconds`, `unreachable`, `bad-answer`, `bad-request`, `refused-address`, `too-large`, `hash-mismatch`), each message a sentence for the user; a 429's `x-ratelimit-reset` (or `retry-after`) turned into "Try again in N seconds/minutes"; `createModrinthFetch` over the global `fetch` with the generic `MODRINTH_USER_AGENT` and nothing else.
+  - `search.ts`: `searchModrinth(api, { query, type, mcVersion?, loader?, sort?, offset?, limit? })`; facets `project_type:<type>` (data packs by `project_type:datapack`), `versions:<mc>` unless **Any version**, `categories:<loader>`; sorts relevance, downloads, newest; hits read field by field (`projectId`, `slug`, `title`, `author`, `description`, `downloads`, `iconUrl` on Modrinth's file host only, `licenceId`, `updated`, `types` from `all_project_types`) and `total`.
+  - `projects.ts`: `modrinthProject` (licence `{ id, name, url }`, `sourceUrl`, `issuesUrl` as web pages only, `pageUrl`, the team's user names from `/members`), `modrinthVersions` (the newest first by date, files with a safe one-segment name and a Modrinth address only, hashes lower-case hex or empty), `modrinthVersionByHash` (`null` on 404), `primaryFile`.
+  - `download.ts`: `downloadChecked(download, file, { maxBytes?, sha512?, api? })`: refused off Modrinth, without a listed SHA-512, over the cap (1 GB by default) before and after the download; a hash that differs is an error and no bytes are handed back.
+  - `licences.ts`: `licenceFamily(id)` for SPDX ids and expressions (`OR` the freer side, `AND` the stricter, the author's own terms winning under `AND`, brackets, `WITH`, `+`), `LicenseRef-All-Rights-Reserved` and `ARR`, `LicenseRef-*` as own terms, `LicenseRef-Unknown` and empty as none. No words: B1253 writes them.
+- Tests (`test/modrinth/`, 38): hand-written answers in Modrinth's shapes with made-up names and a made-up Minecraft version, a lying hash, a 404, 429s with and without the reset header, a 503, an unreachable Modrinth, an answer that is not JSON, hostile file names and ids, the stub base; `live.test.ts` runs against Modrinth only with `MSM_MODRINTH_LIVE=1` (run once: green, counts only).
+- Two slow interop tests fixed at their cause: `world/write.test.ts` "marks the chunks beside the box…" builds its 36 chunks with three sections instead of 24 (2.3 s alone to 0.4 s); `bedrock/mcworld.test.ts` "streams a large file in pieces, both ways" compares its 3 MB with `Buffer.compare` instead of `toEqual`, which took 2 of its 2.7 s (to 1.2 s under load).
+
+**Decisions**
+- The calls take a `ModrinthGet` answering status and headers rather than the bytes-only `Downloader`, so a 429's wait can be read; the file download keeps the `Downloader`.
+- A non-Modrinth base is honoured only on `127.0.0.1`, `localhost` or `[::1]`, so the stub cannot point the app anywhere else.
+
+**Next**
+- B1240 wires `createModrinthFetch` (or its own `GET` with the app's user agent) and the download cache; B1245 and B1253 use the families.
