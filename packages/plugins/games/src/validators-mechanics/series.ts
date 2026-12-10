@@ -42,7 +42,14 @@ export const checkSeries: MechanicCheck = (mechanic, { game, path }): Problem[] 
     at: string,
     message: string,
   ): void => {
-    problems.push({ severity, code, elementId: game.id, path: at, message });
+    problems.push({
+      severity,
+      code,
+      elementId: game.id,
+      elementKind: game.kind,
+      path: at,
+      message,
+    });
   };
   const model = readGame(game);
   const settings = readSeries(mechanic);

@@ -38,6 +38,7 @@ export const checkFallOut: MechanicCheck = (
         severity: 'warning',
         code: 'games.fall-out.above-floor',
         elementId: game.id,
+        elementKind: game.kind,
         path: `${path}/below_y`,
         message: `Players stand on the floor at height ${top + 1}, below ${belowY}, so they would fall out at once. Pick a height under the floor.`,
       });
@@ -48,6 +49,7 @@ export const checkFallOut: MechanicCheck = (
       severity: 'info',
       code: 'games.fall-out.back-endless',
       elementId: game.id,
+      elementKind: game.kind,
       path: `${path}/action`,
       message: 'A player who falls is put back where they joined the game.',
     });

@@ -56,6 +56,7 @@ const problem = (
   severity,
   code,
   elementId: element.id,
+  elementKind: element.kind,
   ...(path === undefined ? {} : { path }),
   message,
 });
@@ -221,8 +222,9 @@ export function checkLobby(game: Element, elements: readonly Element[]): Problem
       const set =
         keepsBestOn(elements, id) ||
         elements.some((one) => {
-          if (one.id === id) return false;
-          const value = one.id === game.id ? withoutBoard(one) : (one.data as Json);
+          // The objective itself and the game, by element: two may share an id (ADR 0156 D6).
+          if (one === objective) return false;
+          const value = one === game ? withoutBoard(one) : (one.data as Json);
           return mentions(value, id, name);
         });
       if (!set) {

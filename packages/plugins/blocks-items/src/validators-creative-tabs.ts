@@ -80,6 +80,7 @@ function unknownIcons(elements: readonly Element[], registry: ValidationRegistry
       severity: 'warning',
       code: 'blocks-items.creative-tab-icon-unknown',
       elementId: element.id,
+      elementKind: element.kind,
       path: '/icon',
       message: `The tab's icon "${icon}" is not an item of the game or of this project, so the tab shows no picture. Pick an item for the icon.`,
     });
@@ -106,6 +107,7 @@ function handOrder(elements: readonly Element[], registry: ValidationRegistry): 
           severity: 'warning',
           code: 'blocks-items.creative-tab-items-unused',
           elementId: element.id,
+          elementKind: element.kind,
           path: '/items',
           message:
             'The tab has a list of items, but its order is not "by hand", so the list is not used. Set the order to "by hand" or remove the list.',
@@ -118,6 +120,7 @@ function handOrder(elements: readonly Element[], registry: ValidationRegistry): 
         severity: 'warning',
         code: 'blocks-items.creative-tab-items-missing',
         elementId: element.id,
+        elementKind: element.kind,
         path: '/order',
         message:
           'The tab is ordered by hand but lists no items, so it shows its items in the order the game registers them. Add the items in the order you want.',
@@ -133,6 +136,7 @@ function handOrder(elements: readonly Element[], registry: ValidationRegistry): 
           severity: 'warning',
           code: 'blocks-items.creative-tab-item-repeated',
           elementId: element.id,
+          elementKind: element.kind,
           path: itemPointer(index),
           message: `"${entry}" is listed more than once; the tab shows it once, at its first place.`,
         });
@@ -144,6 +148,7 @@ function handOrder(elements: readonly Element[], registry: ValidationRegistry): 
         severity: 'warning',
         code: 'blocks-items.creative-tab-item-unknown',
         elementId: element.id,
+        elementKind: element.kind,
         path: itemPointer(index),
         message: `"${entry}" is not an item of the game or of this project, so the tab leaves it out.`,
       });

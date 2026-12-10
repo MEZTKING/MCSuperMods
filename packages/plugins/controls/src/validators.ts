@@ -165,6 +165,7 @@ function vehicleProblems(
       severity: 'error',
       code: isKey ? 'controls.vehicle-without-when' : 'controls.vehicle-without-show',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer('vehicle'),
       message: isKey
         ? `A vehicle only counts when the key works "in a vehicle" or "while driving", so the game ignores it now. Set "when" to "in_vehicle" or "driving", or remove the vehicle.`
@@ -177,6 +178,7 @@ function vehicleProblems(
       severity: 'error',
       code: 'controls.unknown-vehicle',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer('vehicle'),
       message: `"${vehicle}" is not one of this project's vehicles, so this never matches. Pick a vehicle made in this project, or remove it to mean any vehicle.`,
     });
@@ -199,6 +201,7 @@ function keyFactProblems(
         severity: 'error',
         code: 'controls.unknown-key',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('default_key'),
         message: `"${key}" is not a key the game knows, so the key cannot be bound. Use a name such as "key.keyboard.k" or "key.mouse.4", or press the key in the Key bind Studio.`,
       },
@@ -216,6 +219,7 @@ function keyFactProblems(
       severity: 'warning',
       code: 'controls.vanilla-key-clash',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer('default_key'),
       message: `The ${keyLabel(key)} key already does something in Minecraft (${quoted(clashes)}), so pressing it does both. Pick a free key; players can still change it in Controls.`,
     });
@@ -230,6 +234,7 @@ function keyFactProblems(
         severity: 'warning',
         code: 'controls.runtime-key-clash',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('default_key'),
         message: `The ${keyLabel(key)} key is also the vehicles' ${runtime.join(' and ')} key, so pressing it in a vehicle does both. Pick another key.`,
       });
@@ -254,6 +259,7 @@ function duplicateKeys(keyBinds: readonly Element[], unbound: string | undefined
         severity: 'warning',
         code: 'controls.duplicate-key',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('default_key'),
         message: `${quoted(others)} also uses the ${keyLabel(key)} key, so one press fires both. Give each key bind its own key.`,
       });
@@ -302,6 +308,7 @@ function nameConflicts(keyBinds: readonly Element[]): Problem[] {
         severity: 'error',
         code: 'controls.name-conflict',
         elementId: use.element.id,
+        elementKind: use.element.kind,
         path: pointer(use.field),
         message: `This name "${use.value}" goes in the language key "${key}", which ${others.join(', ')} also writes, so the export cannot choose. Use the same text in both, or a different ${use.field === 'category_name' ? 'category' : 'name'}.`,
       });
@@ -321,6 +328,7 @@ function eventProblems(element: Element): Problem[] {
       severity: 'error',
       code: 'controls.unknown-event',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer(trigger),
       message: `There is no event "${name}" in this key bind's events, so pressing the key does nothing. Add the event, or pick one of its events.`,
     });
@@ -331,6 +339,7 @@ function eventProblems(element: Element): Problem[] {
       severity: 'info',
       code: 'controls.key-runs-function',
       elementId: element.id,
+      elementKind: element.kind,
       path: runsFunction.path,
       message:
         'Every player can press this key as often as the cooldown allows, so it is a button for this function. Make sure the function is safe to run that way.',
@@ -358,6 +367,7 @@ function keyBindProblems(
       severity: 'error',
       code: 'controls.bad-category',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer('category'),
       message: `"${category}" cannot be a Controls group id: use lower-case letters, digits and _ - . / only, such as "abilities".`,
     });
@@ -402,6 +412,7 @@ function hudProblems(
       severity: 'error',
       code: 'controls.icons-need-icon',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer('type'),
       message:
         'A row of icons needs a picture for a full icon, so nothing is drawn now. Pick an icon sprite, or make it a bar.',
@@ -414,6 +425,7 @@ function hudProblems(
       severity: 'error',
       code: 'controls.bad-color',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer(field),
       message: `"${value}" is not a colour the game can read. Write it as # and six hex digits, such as "#e0c040".`,
     });
@@ -430,6 +442,7 @@ function hudProblems(
           severity: 'warning',
           code: 'controls.field-not-for-type',
           elementId: element.id,
+          elementKind: element.kind,
           path: pointer(field),
           message: `"${field}" is only used by ${fieldUsers(field)}, so ${TYPE_LABELS[type]?.one ?? 'this element'} ignores it. Remove it, or change the type.`,
         });
@@ -448,6 +461,7 @@ function hudProblems(
       severity: 'info',
       code: 'controls.unknown-objective',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer(...path, 'objective'),
       message: `No function or script of this project creates the scoreboard objective "${objective}", so this shows nothing until something does. Add "scoreboard objectives add ${objective} dummy" to a load function.`,
     });
@@ -471,6 +485,7 @@ function hudReferences(elements: readonly Element[]): Problem[] {
         severity: 'error',
         code: 'controls.unknown-hud',
         elementId: element.id,
+        elementKind: element.kind,
         path: `${path}/hud`,
         message: `"${hud}" is not a HUD element of this project, so this step does nothing. Pick one of the project's HUD elements.`,
       });

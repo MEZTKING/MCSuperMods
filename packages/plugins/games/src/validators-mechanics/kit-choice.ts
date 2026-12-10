@@ -39,7 +39,14 @@ export const checkKitChoice: MechanicCheck = (mechanic, { game, path, input }): 
     at: string,
     message: string,
   ): void => {
-    problems.push({ severity, code, elementId: game.id, path: at, message });
+    problems.push({
+      severity,
+      code,
+      elementId: game.id,
+      elementKind: game.kind,
+      path: at,
+      message,
+    });
   };
   const kits = new Set<string>(
     input.elements.filter((one) => one.kind === 'msm:kit').map((one) => one.id),

@@ -391,6 +391,7 @@ function unknownEvents(elements: readonly Element[]): Problem[] {
         severity: 'error',
         code: 'blocks-items.unknown-event',
         elementId: element.id,
+        elementKind: element.kind,
         path: reference.path,
         message: `Event "${reference.event}" is not declared in this element's "events". Add it there or pick an existing event.`,
       });
@@ -456,6 +457,7 @@ function eventCycles(elements: readonly Element[]): Problem[] {
         severity: 'error',
         code: 'blocks-items.event-cycle',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('events', cycle[0] as string),
         message: `Events ${names} trigger each other in a loop. The game stops such a chain after 16 steps and logs an error; remove one of the "trigger_event" actions.`,
       });
@@ -475,6 +477,7 @@ function badModIds(elements: readonly Element[]): Problem[] {
         severity: 'error',
         code: 'blocks-items.reserved-mod-id',
         elementId: element.id,
+        elementKind: element.kind,
         path: '/mod_id',
         message: `Mod id "${modId}" is reserved for ${modId === 'msm_runtime' ? 'the MSM runtime' : 'the game or Fabric'}: choose another id, for example "mod_${modId}".`,
       });
@@ -485,6 +488,7 @@ function badModIds(elements: readonly Element[]): Problem[] {
       severity: 'error',
       code: 'blocks-items.bad-mod-id',
       elementId: element.id,
+      elementKind: element.kind,
       path: '/mod_id',
       message: `Mod id "${modId}" is not valid for Fabric: use a lower-case letter, then 1 to 63 lower-case letters, digits, "_" or "-".`,
     });
@@ -506,6 +510,7 @@ function unknownToolTiers(
       severity: 'error',
       code: 'blocks-items.unknown-tool-tier',
       elementId: element.id,
+      elementKind: element.kind,
       path,
       message: `Tool tier "${name}" does not exist in ${targetId}: the target has no "${incorrectForTierTag(name)}" block tag.`,
     });
@@ -545,6 +550,7 @@ function unknownArmorMaterials(
       severity: 'error',
       code: 'blocks-items.unknown-armor-material',
       elementId: element.id,
+      elementKind: element.kind,
       path: ARMOR_MATERIAL_PATH,
       message: `Armour material "${material}" does not exist in ${targetId}. Use one of ${materials.map((name) => `"${name}"`).join(', ')}, or a custom material.`,
     });
@@ -584,6 +590,7 @@ function unknownEquipmentAssets(
         severity: 'warning',
         code: 'blocks-items.unknown-equipment-asset',
         elementId: element.id,
+        elementKind: element.kind,
         path: assetPath,
         message: `Equipment asset "${asset}" is neither an equipment element of this project nor a vanilla one, so the armour is invisible when worn. Add a "${id}" equipment element or pick an existing one.`,
       });
@@ -596,6 +603,7 @@ function unknownEquipmentAssets(
       severity: 'warning',
       code: 'blocks-items.unknown-equipment-asset',
       elementId: element.id,
+      elementKind: element.kind,
       path: assetPath,
       message: `Equipment asset "${asset}" has no "${layer}" layer, so this ${armor?.slot} armour is invisible when worn. Add a "${layer}" layer to the "${id}" equipment element.`,
     });
@@ -620,6 +628,7 @@ function throwableConflicts(element: Element, components: JsonObject): Problem[]
       severity: 'error',
       code: 'blocks-items.component-conflict',
       elementId: element.id,
+      elementKind: element.kind,
       path,
       message: `An item cannot have both "msm:throwable" and "${other}": both decide what using the item does, so the game would apply neither. Remove one of them.`,
     }),
@@ -629,6 +638,7 @@ function throwableConflicts(element: Element, components: JsonObject): Problem[]
       severity: 'error',
       code: 'blocks-items.component-conflict',
       elementId: element.id,
+      elementKind: element.kind,
       path,
       message:
         'A mace cannot be thrown: "msm:throwable" and an "msm:tool" of type "mace" both decide how the item works, so the game would apply neither. Remove "msm:throwable" or pick another tool type.',
@@ -658,6 +668,7 @@ function blockItemConflicts(element: Element): Problem[] {
       severity: 'error',
       code: 'blocks-items.component-conflict',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer('item', 'components', 'msm:components', key),
       message: `The block item's "${setter}" field and the "msm:components" entry "${key}" both set the vanilla "${vanillaComponentId(key)}" component; the "${setter}" field wins. Remove "${key}" from "msm:components" or remove the "${setter}" field.`,
     });
@@ -679,6 +690,7 @@ function componentConflicts(elements: readonly Element[]): Problem[] {
         severity: 'error',
         code: 'blocks-items.component-conflict',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', second),
         message: `An item cannot have both "${first}" and "${second}": the game would register neither. Remove one of them.`,
       });
@@ -704,6 +716,7 @@ function componentConflicts(elements: readonly Element[]): Problem[] {
         severity: 'error',
         code: 'blocks-items.component-conflict',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', 'msm:components', key),
         message: `${describeSetter(setter)} and the "msm:components" entry "${key}" both set the vanilla "${vanillaComponentId(key)}" component; ${describeSetter(setter)} wins. Remove "${key}" from "msm:components" or remove ${describeSetter(setter)}.`,
       });
@@ -729,6 +742,7 @@ function passthroughNeedsDataPack(
         severity: 'warning',
         code: 'blocks-items.passthrough-needs-data-pack',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', 'msm:components', key),
         message: `"${key}" names an entry of a data pack registry (an enchantment, a variant or a pattern), which the game does not know yet when it registers items: the runtime logs an error and the item gets no "${id}". Only ${DELAYED_PASSTHROUGH_COMPONENTS.map((entry) => `"${entry}"`).join(', ')} can wait for the data packs. Give the item this through a loot table, a recipe result or a command instead.`,
       });
@@ -753,6 +767,7 @@ function missingModels(elements: readonly Element[]): Problem[] {
       severity: 'warning',
       code: 'blocks-items.missing-model',
       elementId: element.id,
+      elementKind: element.kind,
       path: '/model',
       message: `This ${what} has no model, so it shows as the purple and black missing-model cube. Pick a model.`,
     });
@@ -773,6 +788,7 @@ function itemCollisions(elements: readonly Element[]): Problem[] {
       severity: 'error',
       code: 'blocks-items.item-collision',
       elementId: element.id,
+      elementKind: element.kind,
       message: `Block "${element.id}" already registers an item with this id. Rename the item, or set "item": false on the block.`,
     });
   }
@@ -799,6 +815,7 @@ function missingPullModels(elements: readonly Element[]): Problem[] {
       severity: 'warning',
       code: 'blocks-items.missing-pull-model',
       elementId: element.id,
+      elementKind: element.kind,
       path: '/model',
       message: `This ${pull.type} shows ${missing.join(', ')} while it is ${pull.type === 'bow' ? 'drawn' : 'charged or loaded'}, but the project has no such model, so it would show the missing-model cube. Add those models (for example copies of "${model}" with pulled-string textures), or use a vanilla ${pull.type} model.`,
     });
@@ -866,6 +883,7 @@ function modelsNotCube(elements: readonly Element[]): Problem[] {
       severity: 'warning',
       code: 'blocks-items.model-not-cube',
       elementId: element.id,
+      elementKind: element.kind,
       path: '/model',
       message: `Model "${model}" is not a full cube (${reason}), but this block has no shape, so it collides and hides its neighbours' faces as a full cube. Give the block a shape (a preset, or "From model"), or use a cube model.`,
     });
@@ -891,6 +909,7 @@ function whileWornWithoutArmor(elements: readonly Element[]): Problem[] {
       severity: 'error',
       code: 'blocks-items.while-worn-without-armor',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer('components', 'msm:while_worn'),
       message:
         '"msm:while_worn" fires while the item is worn in its armour slot, but this item has no "msm:armor", so it can never be worn. Add "msm:armor" or use "msm:while_held" instead.',
@@ -929,6 +948,7 @@ function entityInsideSolidBlocks(elements: readonly Element[]): Problem[] {
       severity: 'warning',
       code: 'blocks-items.entity-inside-solid-block',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer('components', 'msm:on_entity_inside'),
       message:
         'This block is a full solid cube, so no entity can be inside it and "msm:on_entity_inside" never fires. Give the block a smaller shape (for example the "carpet" or "slab_bottom" preset) or make it walk-through.',
@@ -997,6 +1017,7 @@ function fastTickTriggers(elements: readonly Element[]): Problem[] {
         severity: 'info',
         code: 'blocks-items.fast-tick-trigger',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', component, field),
         message: `"${component}" fires every ${interval} ticks and its event runs "${action}", which costs more than other actions. With many of these in the world the game can slow down; consider ${DEFAULT_TICK_INTERVAL} ticks or more.`,
       });
@@ -1025,6 +1046,7 @@ function spawnGroupSizes(elements: readonly Element[]): Problem[] {
         severity: 'error',
         code: 'blocks-items.spawn-group-size',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('spawns', index, 'max_group'),
         message: `The largest group (${max}) is smaller than the smallest group (${min}), so the game rejects this spawn. Make "max_group" at least ${min}.`,
       });
@@ -1094,6 +1116,7 @@ function duplicateBiomeFeatures(
           severity: 'warning',
           code: 'blocks-items.duplicate-biome-feature',
           elementId: element.id,
+          elementKind: element.kind,
           path: pointer('features', index, 'feature'),
           message,
         });
@@ -1123,6 +1146,7 @@ function additionVanillaFeatures(elements: readonly Element[]): Problem[] {
         severity: 'warning',
         code: 'blocks-items.addition-vanilla-feature',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('features', index, 'feature'),
         message: `"${id}" is a vanilla placed feature. Added features go to the end of their step, after features vanilla runs later; this can stop worlds with "Feature order cycle". Make your own placed feature from the same configured feature instead.`,
       });
@@ -1168,6 +1192,7 @@ function lootAdditionPools(elements: readonly Element[], registry: ValidationReg
           severity: 'error',
           code: 'blocks-items.bad-loot-pool',
           elementId: element.id,
+          elementKind: element.kind,
           path: pointer('pools', index, ...bad.path),
           message: `This pool cannot be added: ${bad.reason}. The game skips it and logs an error.`,
         });
@@ -1184,6 +1209,7 @@ function lootAdditionPools(elements: readonly Element[], registry: ValidationReg
           severity: 'warning',
           code: 'blocks-items.unknown-loot-item',
           elementId: element.id,
+          elementKind: element.kind,
           path: pointer('pools', index, 'entries', entryIndex, 'name'),
           message: `Item "${name}" is neither a vanilla item nor an item of this project, so this entry drops nothing. Pick an existing item.`,
         });
@@ -1220,6 +1246,7 @@ function potionEffectsMissing(
         severity: 'error',
         code: 'blocks-items.potion-effect-missing',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('effects', index, 'id'),
         message: `The effect "${id}" is neither a vanilla effect nor one of this project's effects. The game skips the whole potion. Pick an existing effect or make "${id}" as a status effect.`,
       });
@@ -1273,6 +1300,7 @@ function potionDuplicateBrewing(elements: readonly Element[]): Problem[] {
         severity: 'warning',
         code: 'blocks-items.potion-duplicate-brewing',
         elementId: element.id,
+        elementKind: element.kind,
         path,
         message: `Adding "${step.reagent}" to a ${BOTTLE_NAMES[step.inputBottle]} of "${step.input}" already brews ${other}, so the brewing stand makes only one of them. Use a different ingredient or base potion.`,
       });
@@ -1298,6 +1326,7 @@ function potionIdCollisions(elements: readonly Element[]): Problem[] {
         severity: 'error',
         code: 'blocks-items.potion-id-collision',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer(field),
         message: `The ${field === 'long' ? 'longer' : 'stronger'} version of this potion gets the id "${id}", which another potion already has. Rename one of the two potions.`,
       });
@@ -1340,6 +1369,7 @@ function unknownCreativeTabs(elements: readonly Element[]): Problem[] {
         severity: 'warning',
         code: 'blocks-items.creative-tab-unknown',
         elementId: element.id,
+        elementKind: element.kind,
         path,
         message: `No creative tab "${tab}" is made in this project, so the game lists this in no tab. Make the tab, or pick another one.`,
       });

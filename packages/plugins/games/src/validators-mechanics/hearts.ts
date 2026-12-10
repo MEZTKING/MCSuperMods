@@ -63,7 +63,14 @@ export const checkHearts: MechanicCheck = (mechanic: JsonObject, { game, path })
     at: string,
     message: string,
   ): void => {
-    problems.push({ severity, code, elementId: game.id, path: `${path}${at}`, message });
+    problems.push({
+      severity,
+      code,
+      elementId: game.id,
+      elementKind: game.kind,
+      path: `${path}${at}`,
+      message,
+    });
   };
   const settings = readHearts(mechanic);
   if (typeof mechanic.start === 'number' && typeof mechanic.most === 'number') {

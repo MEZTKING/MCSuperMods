@@ -87,6 +87,7 @@ function dispenseProblems(
         severity: 'error',
         code: 'blocks-items.dispense-not-in-version',
         elementId: element.id,
+        elementKind: element.kind,
         path,
         message: `Minecraft ${target.mcVersion} has no dispense behaviours, so "When a dispenser uses it" does nothing here and the item is made without it. Move your mod to a newer Minecraft with File, Move to another Minecraft version… to use it, or remove the setting.`,
       });
@@ -100,6 +101,7 @@ function dispenseProblems(
           severity: 'error',
           code: 'blocks-items.dispense-behavior-unknown',
           elementId: element.id,
+          elementKind: element.kind,
           path,
           message: `There is no dispense behaviour "${value}", in Minecraft or in this project, so Minecraft would not load the item. Pick one that exists, or make it (Add, Dispensers).`,
         });
@@ -114,6 +116,7 @@ function dispenseProblems(
         severity: 'error',
         code: 'blocks-items.dispense-behavior-unknown',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer(...settings.at, 'components', 'msm:components', key, index, 'type'),
         message: `A dispenser cannot do "${type}" in Minecraft ${target.mcVersion}, so Minecraft would not load the item. Pick one of the things a dispenser does.`,
       });
@@ -143,6 +146,7 @@ function repairTagProblems(elements: readonly Element[], registry: ValidationReg
         severity: 'error',
         code: 'blocks-items.repair-tag-unknown',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', component, field, 'repair_items'),
         message: `No pack has the item tag "${tag}", so nothing repairs this on an anvil, and newer versions of Minecraft refuse to load the world. Make the tag (Add, Item tag) or name one that exists.`,
       });

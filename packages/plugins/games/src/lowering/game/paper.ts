@@ -63,6 +63,7 @@ import type {
   OutputFile,
   ProjectExpander,
 } from '@msm/plugin-api';
+import { kindIfShared } from '../kind-if-shared';
 import { bool, dataOf, isRecord, teamName } from '../shared-functions';
 import { readFloor } from './mechanics/floor';
 import { readHearts } from './mechanics/hearts';
@@ -329,6 +330,7 @@ export function paperAreaPatches(elements: readonly Element[]): ElementPatch[] {
     elements.filter((one) => one.kind === 'msm:area').map((one) => [one.id, dataOf(one.data)]),
   );
   const patches: ElementPatch[] = [];
+  const kindOf = kindIfShared(elements);
   for (const game of elements.filter((one) => one.kind === 'msm:game')) {
     const data = dataOf(game.data);
     const paper = data.on_paper;
@@ -337,13 +339,14 @@ export function paperAreaPatches(elements: readonly Element[]): ElementPatch[] {
     const id = dataOf(data.round ?? null).play_area;
     const area = typeof id === 'string' ? areas.get(id) : undefined;
     if (area === undefined || !isPos(area.from) || !isPos(area.to)) continue;
-    const origin = { elementId: game.id, pointer: '/round/play_area' };
+    const origin = { elementId: game.id, ...kindOf(game), pointer: '/round/play_area' };
     for (const [corner, from] of [
       ['play_from', 'from'],
       ['play_to', 'to'],
     ] as const) {
       patches.push({
         elementId: game.id,
+        ...kindOf(game),
         path: ['on_paper', corner],
         value: area[from] as Json,
         origin,

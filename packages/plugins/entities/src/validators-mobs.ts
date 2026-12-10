@@ -140,6 +140,7 @@ function componentsNeedingBase(elements: readonly Element[]): Problem[] {
         severity: 'error',
         code: 'entities.component-needs-base',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', name),
         message: `"${name}" needs "base" set to "animal" (this mob's base is "${base}"); the game leaves the component out with a load error. Set "base" to "animal", or remove the component.`,
       });
@@ -158,6 +159,7 @@ function rangedGoalsAndComponents(elements: readonly Element[]): Problem[] {
         severity: 'warning',
         code: 'entities.ranged-goal-without-component',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', 'msm:ai_goals', 'goals', goal.index),
         message:
           'This mob has a ranged attack goal but no "msm:ranged_attack" component, so the game leaves the goal out and the mob never shoots. Add "msm:ranged_attack" with a projectile, or remove the goal.',
@@ -168,6 +170,7 @@ function rangedGoalsAndComponents(elements: readonly Element[]): Problem[] {
         severity: 'info',
         code: 'entities.ranged-without-goal',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', RANGED_ATTACK),
         message:
           'This mob has "msm:ranged_attack" but no "ranged_attack" goal, so it never shoots. Add a "ranged_attack" goal with targets.',
@@ -196,6 +199,7 @@ function unknownProjectiles(elements: readonly Element[], target: TargetFacts): 
       severity: 'error',
       code: 'entities.unknown-projectile',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer('components', RANGED_ATTACK, 'projectile'),
       message:
         item === undefined
@@ -216,6 +220,7 @@ function controlledByOwner(elements: readonly Element[]): Problem[] {
       severity: 'warning',
       code: 'entities.controlled-by-owner-needs-tameable',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer('components', RIDEABLE, 'controlled_by'),
       message:
         'Only the owner may steer this mob, but it has no "msm:tameable" component, so it never has an owner and nobody can steer it. Add "msm:tameable" (with "base" "animal"), or set "controlled_by" to "anyone".',
@@ -250,6 +255,7 @@ function variantChecks(elements: readonly Element[], registry: ValidationRegistr
             severity: 'error',
             code: 'entities.duplicate-variant-id',
             elementId: element.id,
+            elementKind: element.kind,
             path: pointer('components', VARIANTS, 'variants', index, 'id'),
             message: `Variant id "${id}" is used more than once. The id is saved in the mob's data, so each variant needs its own; rename one of them.`,
           });
@@ -264,6 +270,7 @@ function variantChecks(elements: readonly Element[], registry: ValidationRegistr
         severity: 'warning',
         code: 'entities.variant-texture-missing',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', VARIANTS, 'variants', index, 'texture'),
         message: empty
           ? `Variant "${String(id ?? index)}" has no texture, so it renders with the missing-texture pattern. Pick a texture.`
@@ -280,6 +287,7 @@ function variantChecks(elements: readonly Element[], registry: ValidationRegistr
         severity: 'info',
         code: 'entities.variants-without-biomes',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', VARIANTS, 'choose'),
         message:
           'Variants are chosen by biome, but no variant lists "biomes", so every spawn picks at random. Add biomes to the variants that belong somewhere, or set "choose" to "random".',
@@ -324,6 +332,7 @@ function saddleBones(elements: readonly Element[]): Problem[] {
       severity: 'warning',
       code: 'entities.saddle-bone-unknown',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer('components', RIDEABLE, 'saddle_bone'),
       message: `Bone "${bone}" is not in geo model "${model.id}", so no saddle is shown. Pick one of: ${[...names].sort().join(', ') || '(none)'}.`,
     });
@@ -426,6 +435,7 @@ function rendererChecks(elements: readonly Element[], target: TargetFacts): Prob
         severity: 'error',
         code: 'entities.geckolib-renderer-target',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', ANIMATED_MODEL, 'renderer'),
         message: `This mob draws only with GeckoLib, which has no build for ${target.mcVersion}, so it cannot be exported for this version. Set "renderer" to "auto" or "vanilla" to draw it with the vanilla renderer.`,
       });
@@ -462,6 +472,7 @@ function rendererChecks(elements: readonly Element[], target: TargetFacts): Prob
       severity: 'warning',
       code: 'entities.vanilla-renderer-subset',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer(
         'components',
         ANIMATED_MODEL,
@@ -487,6 +498,7 @@ function categoryChecks(elements: readonly Element[]): Problem[] {
         severity: 'info',
         code: 'entities.mode-category',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', 'msm:movement', 'mode'),
         message: `This mob swims but is in the "${category}" category, which spawns on land and counts against land mobs' cap. Water creatures usually use "water_creature" or "water_ambient".`,
       });
@@ -495,6 +507,7 @@ function categoryChecks(elements: readonly Element[]): Problem[] {
         severity: 'info',
         code: 'entities.mode-category',
         elementId: element.id,
+        elementKind: element.kind,
         path: '/category',
         message: `This mob is in the water category "${category}" but walks. Set "msm:movement" "mode" to "swim" or "amphibious", or pick a land category.`,
       });
@@ -504,6 +517,7 @@ function categoryChecks(elements: readonly Element[]): Problem[] {
         severity: 'info',
         code: 'entities.monster-base-creature',
         elementId: element.id,
+        elementKind: element.kind,
         path: '/base',
         message: `This mob is a monster but spawns in the "${category}" category, so it shares that category's spawn cap and spawns as those mobs do. That is allowed; use the "monster" category for a usual hostile mob.`,
       });

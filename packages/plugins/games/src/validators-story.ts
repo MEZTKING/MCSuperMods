@@ -87,7 +87,7 @@ function checkStory(story: Element, elements: readonly Element[], secret: boolea
     path: string,
     message: string,
   ): void => {
-    problems.push({ severity, code, elementId: story.id, path, message });
+    problems.push({ severity, code, elementId: story.id, elementKind: story.kind, path, message });
   };
   const model = readStory(story.data);
   const ids = new Map<string, Set<string>>();

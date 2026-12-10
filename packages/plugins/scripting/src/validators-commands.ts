@@ -122,7 +122,7 @@ const problem = (
   element: Element,
   path: string,
   message: string,
-): Problem => ({ severity, code, elementId: element.id, path, message });
+): Problem => ({ severity, code, elementId: element.id, elementKind: element.kind, path, message });
 
 function badNames(elements: readonly Element[]): Problem[] {
   const problems: Problem[] = [];

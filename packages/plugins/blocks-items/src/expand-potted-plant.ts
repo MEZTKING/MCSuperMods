@@ -10,6 +10,7 @@
  * plant's potted companion drops with the pot.
  */
 import type { Element, ExpansionInput, ExpansionResult, ProjectExpander } from '@msm/plugin-api';
+import { kindIfShared } from './kind-if-shared';
 import { blockItemIdOf } from './lowering/block-item';
 import { isRecord } from './lowering/paths';
 import { flowerPotPlantsOf } from './lowering/types/flower-pot';
@@ -37,6 +38,7 @@ function otherItemOf(blocks: ReadonlyMap<string, Element>, plantId: string): str
 function flowerPotPatches(
   blocks: ReadonlyMap<string, Element>,
   pot: Element,
+  kindOf: (element: Element) => { elementKind?: string },
 ): ExpansionResult['patches'] {
   const patches: ExpansionResult['patches'] = [];
   const listed = isRecord(pot.data) && Array.isArray(pot.data.plants) ? pot.data.plants : [];
@@ -46,9 +48,10 @@ function flowerPotPatches(
     const at = listed.indexOf(plantId);
     patches.push({
       elementId: pot.id,
+      ...kindOf(pot),
       path: [POTTED_PLANT_ITEM_FIELD, plantId],
       value: item,
-      origin: { elementId: pot.id, pointer: `/plants/${Math.max(at, 0)}` },
+      origin: { elementId: pot.id, ...kindOf(pot), pointer: `/plants/${Math.max(at, 0)}` },
     });
   }
   return patches;
@@ -59,10 +62,11 @@ export function expandPottedPlants({ elements }: ExpansionInput): ExpansionResul
   const blocks = new Map<string, Element>();
   for (const element of elements) if (element.kind === BLOCK_KIND) blocks.set(element.id, element);
   const patches: ExpansionResult['patches'] = [];
+  const kindOf = kindIfShared(elements);
   for (const pot of [...blocks.values()].sort(byId)) {
     if (!isRecord(pot.data)) continue;
     if (pot.data.type === 'flower_pot') {
-      patches.push(...flowerPotPatches(blocks, pot));
+      patches.push(...flowerPotPatches(blocks, pot, kindOf));
       continue;
     }
     if (pot.data.type !== 'potted_plant') continue;
@@ -71,9 +75,10 @@ export function expandPottedPlants({ elements }: ExpansionInput): ExpansionResul
     if (item === undefined) continue;
     patches.push({
       elementId: pot.id,
+      ...kindOf(pot),
       path: [POTTED_PLANT_ITEM_FIELD],
       value: item,
-      origin: { elementId: pot.id, pointer: '/plant' },
+      origin: { elementId: pot.id, ...kindOf(pot), pointer: '/plant' },
     });
   }
   return { patches, problems: [] };

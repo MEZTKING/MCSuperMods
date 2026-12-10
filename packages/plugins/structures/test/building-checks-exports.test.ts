@@ -166,6 +166,7 @@ describe('the building checks', () => {
         severity: 'error',
         code: 'buildings.piece-missing',
         elementId: 'example:hall',
+        elementKind: 'msm:building',
         path: '/pieces/1/structure',
         message: expect.stringContaining(
           'the piece example:hall/piece_0_0_1 is not in the project',
@@ -192,6 +193,7 @@ describe('the building checks', () => {
         severity: 'error',
         code: 'buildings.piece-too-large',
         elementId: 'example:hall',
+        elementKind: 'msm:building',
         path: '/pieces/2/structure',
         message: expect.stringContaining(
           'the piece example:hall/piece_1_0_0 is 8 by 33 by 32 blocks',
@@ -216,6 +218,7 @@ describe('the building checks', () => {
         severity: 'warning',
         code: 'buildings.too-large',
         elementId: 'example:hall',
+        elementKind: 'msm:building',
         path: '/size',
         message: expect.stringContaining('513 by 384 by 512 blocks, past 512 by 384 by 512'),
       },
@@ -281,6 +284,7 @@ describe('the building checks', () => {
         severity: 'info',
         code: 'buildings.blocks-replaced',
         elementId: 'example:hall',
+        elementKind: 'msm:building',
         path: '/replaced',
         message: expect.stringContaining(
           '42 blocks were changed when the building was copied (2 kinds',

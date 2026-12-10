@@ -109,6 +109,7 @@ function typeAndShape(blocks: readonly DisplayBlock[], target: TargetFacts): Pro
         severity: 'error',
         code: 'blocks-items.display-not-for-type',
         elementId: element.id,
+        elementKind: element.kind,
         path: at(),
         message: `A ${type.replaceAll('_', ' ')} block cannot show things on itself. Use the block, pillar, horizontal or directional type, or remove "What it shows".`,
       });
@@ -120,6 +121,7 @@ function typeAndShape(blocks: readonly DisplayBlock[], target: TargetFacts): Pro
         severity: 'error',
         code: 'blocks-items.display-empty',
         elementId: element.id,
+        elementKind: element.kind,
         path: at(),
         message:
           'This display shows nothing: it has no items and no model. Show items of its slots, a model, or both.',
@@ -132,6 +134,7 @@ function typeAndShape(blocks: readonly DisplayBlock[], target: TargetFacts): Pro
         severity: 'error',
         code: 'blocks-items.display-too-many-items',
         elementId: element.id,
+        elementKind: element.kind,
         path: at('items'),
         message: `A block shows at most ${String(maxItems)} items; this one lists ${String(items.length)}. Remove some.`,
       });
@@ -142,6 +145,7 @@ function typeAndShape(blocks: readonly DisplayBlock[], target: TargetFacts): Pro
         severity: 'error',
         code: 'blocks-items.display-items-need-slots',
         elementId: element.id,
+        elementKind: element.kind,
         path: at('items'),
         message:
           'The items a block shows are the contents of its slots, but this block has none. Make it a container or a machine, or show only a model.',
@@ -155,6 +159,7 @@ function typeAndShape(blocks: readonly DisplayBlock[], target: TargetFacts): Pro
         severity: 'error',
         code: 'blocks-items.display-slot-past-block',
         elementId: element.id,
+        elementKind: element.kind,
         path: at('items', index, 'slot'),
         message: `Slot ${String(slot)} is past the block's ${String(slots)} slots (0 to ${String(slots - 1)}), so nothing would show. Pick a slot the block has.`,
       });
@@ -186,6 +191,7 @@ function modelChecks(blocks: readonly DisplayBlock[], elements: readonly Element
         severity: 'error',
         code: 'blocks-items.display-unknown-model',
         elementId: element.id,
+        elementKind: element.kind,
         path: at('model', 'geometry'),
         message: `Geo model "${geometry}" is not in the project, so the block shows no model. Add or import it, or pick an existing geo model.`,
       });
@@ -197,6 +203,7 @@ function modelChecks(blocks: readonly DisplayBlock[], elements: readonly Element
         severity: 'error',
         code: 'blocks-items.display-unknown-animations',
         elementId: element.id,
+        elementKind: element.kind,
         path: at('model', 'animations'),
         message: `Animation set "${setId}" is not in the project, so the model never moves. Add or import it, or pick an existing animation set.`,
       });
@@ -212,6 +219,7 @@ function modelChecks(blocks: readonly DisplayBlock[], elements: readonly Element
           severity: 'warning',
           code: 'blocks-items.display-unknown-animation-name',
           elementId: element.id,
+          elementKind: element.kind,
           path: at('model', 'play', state),
           message: `Animation "${name}" has no animation set to come from, so nothing plays. Pick the model's animation set.`,
         });
@@ -220,6 +228,7 @@ function modelChecks(blocks: readonly DisplayBlock[], elements: readonly Element
           severity: 'warning',
           code: 'blocks-items.display-unknown-animation-name',
           elementId: element.id,
+          elementKind: element.kind,
           path: at('model', 'play', state),
           message: `Animation "${name}" is not in animation set "${setId}", so nothing plays. Pick one of: ${[...names].sort().join(', ') || '(none)'}.`,
         });
@@ -232,6 +241,7 @@ function modelChecks(blocks: readonly DisplayBlock[], elements: readonly Element
           severity: 'info',
           code: 'blocks-items.display-state-unused',
           elementId: element.id,
+          elementKind: element.kind,
           path: at('model', 'play', state),
           message:
             state === 'open'
@@ -256,6 +266,7 @@ export function displayNeedsJarProblems(elements: readonly Element[]): Problem[]
     severity: 'info' as const,
     code: DISPLAY_NEEDS_JAR_CODE,
     elementId: element.id,
+    elementKind: element.kind,
     path: at(),
     message: `What ${element.id} shows on itself is drawn only by the Fabric mod jar: a vanilla pack cannot draw items or a model on a block, so the vanilla packs leave it out.`,
   }));

@@ -61,6 +61,7 @@ function topLevel(element: Element, what: string, code: string): Problem[] {
       severity: 'error',
       code,
       elementId: element.id,
+      elementKind: element.kind,
       path: '',
       message: `A ${what} file must be one JSON object, but this one is ${form}. The game refuses to start with it. Put the ${Array.isArray(data) ? 'entries inside one object (for example an "all_of" or "sequence" of them)' : 'object itself here, not a reference to another file'}.`,
     },
@@ -90,6 +91,7 @@ function walkConditions(
       severity: 'error',
       code: 'datapack.time-check-no-clock',
       elementId: element.id,
+      elementKind: element.kind,
       path: at,
       message:
         'A time check must say which clock it reads. Add "clock": "minecraft:overworld" (or another world clock); without it the game refuses to start.',
@@ -104,6 +106,7 @@ function walkConditions(
         severity: 'error',
         code: 'datapack.damage-tag-no-hash',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer(pointer(pointer(at, 'tags'), index), 'id'),
         message: `"${tag.id}" is not a damage type, so it reads as a damage tag, and a tag is written with a "#" in front: "#${tag.id}". The game refuses to start without it.`,
       });
@@ -126,6 +129,7 @@ function walkStates(element: Element, value: Json, at: string, out: Problem[]): 
       severity: 'error',
       code: 'datapack.block-transformer-state',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer(at, 'state'),
       message:
         'A block state here is written {"id": "namespace:block", "properties": {...}}; "Name" is the old form. The game refuses to start with it.',
@@ -156,6 +160,7 @@ function notInThisVersion(elements: readonly Element[], target: TargetFacts): Pr
       severity: 'error',
       code: 'datapack.not-in-this-version',
       elementId: element.id,
+      elementKind: element.kind,
       path: '',
       message: `Minecraft ${target.mcVersion} has no ${what}: they are new in a later version, so this one is left out of the mod. Move your mod to a newer Minecraft with File, Move to another Minecraft version… to use it.`,
     });

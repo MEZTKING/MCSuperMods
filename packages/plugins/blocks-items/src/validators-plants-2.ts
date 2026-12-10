@@ -95,6 +95,7 @@ function unknownBerries(elements: readonly Element[], registry: ValidationRegist
       severity: 'error',
       code: 'blocks-items.berry-unknown',
       elementId: element.id,
+      elementKind: element.kind,
       path: '/berry',
       message: `Berry "${berry}" is neither an item of this project nor a vanilla item, so harvesting the bush would drop nothing. Pick an item, or give the bush its own block item and use that id.`,
     });
@@ -135,6 +136,7 @@ function pottedPlantProblems(
         severity: 'warning',
         code: 'blocks-items.potted-plant-not-plant',
         elementId: element.id,
+        elementKind: element.kind,
         path: '/plant',
         message: reason,
       });
@@ -162,6 +164,7 @@ function pottedPlantProblems(
         severity: 'error',
         code: 'blocks-items.potted-plant-unknown',
         elementId: element.id,
+        elementKind: element.kind,
         path: '/plant',
         message: `Plant "${plant}" is neither a block of this project nor a vanilla block, so nothing can go in the pot. Pick a plant block.`,
       });
@@ -188,6 +191,7 @@ function lightFixedByState(elements: readonly Element[]): Problem[] {
         severity: 'warning',
         code: 'blocks-items.light-fixed-by-state',
         elementId: element.id,
+        elementKind: element.kind,
         path: `/components/${LIGHT_EMITTER}`,
         message: `A ${type.replace('_', ' ')} gives light by its state (${LIGHT_BY_STATE[type]}), so "${LIGHT_EMITTER}" changes nothing. Remove the component.`,
       });

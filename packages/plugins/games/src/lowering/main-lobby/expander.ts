@@ -21,6 +21,7 @@ import type { Element, ElementPatch, Json, JsonObject, ProjectExpander } from '@
 import { MAIN_LOBBY_KIND_LISTED } from '../../kinds/main-lobby';
 import { floorAreaPatches } from '../game/mechanics/floor';
 import { minesAreaPatches } from '../game/mechanics/mines';
+import { kindIfShared } from '../kind-if-shared';
 import { dataOf, isRecord } from '../shared-functions';
 
 const MAIN_LOBBY = 'msm:main_lobby';
@@ -57,6 +58,7 @@ export function mainLobbyPatches(elements: readonly Element[]): ElementPatch[] {
     elements.filter((one) => one.kind === GAME).map((one) => [one.id, one]),
   );
   const patches: ElementPatch[] = [];
+  const kindOf = kindIfShared(elements);
 
   // The main lobbies' entries: a name for each listed game whose entry has none.
   for (const lobby of elements.filter((one) => one.kind === MAIN_LOBBY)) {
@@ -70,9 +72,10 @@ export function mainLobbyPatches(elements: readonly Element[]): ElementPatch[] {
       if (typeof name !== 'string' || name === '') return;
       patches.push({
         elementId: lobby.id,
+        ...kindOf(lobby),
         path: ['games', index, 'name'],
         value: name,
-        origin: { elementId: lobby.id, pointer: `/games/${index}/game` },
+        origin: { elementId: lobby.id, ...kindOf(lobby), pointer: `/games/${index}/game` },
       });
     });
   }
@@ -85,16 +88,22 @@ export function mainLobbyPatches(elements: readonly Element[]): ElementPatch[] {
       if (data.behind === on.lobby.id) continue;
       patches.push({
         elementId: game.id,
+        ...kindOf(game),
         path: ['behind'],
         value: on.lobby.id,
-        origin: { elementId: on.lobby.id, pointer: `/games/${on.index}/game` },
+        origin: {
+          elementId: on.lobby.id,
+          ...kindOf(on.lobby),
+          pointer: `/games/${on.index}/game`,
+        },
       });
     } else if (data.behind !== undefined) {
       patches.push({
         elementId: game.id,
+        ...kindOf(game),
         path: [],
         value: withoutBehind(game, elements),
-        origin: { elementId: game.id, pointer: '/behind' },
+        origin: { elementId: game.id, ...kindOf(game), pointer: '/behind' },
       });
     }
   }
@@ -110,6 +119,7 @@ function withoutBehind(game: Element, elements: readonly Element[]): Json {
   const copy = structuredClone(rest) as JsonObject;
   for (const patch of [...floorAreaPatches(elements), ...minesAreaPatches(elements)]) {
     if (patch.elementId !== game.id) continue;
+    if (patch.elementKind !== undefined && patch.elementKind !== game.kind) continue;
     let at: Json = copy;
     const path = patch.path;
     for (const key of path.slice(0, -1)) {

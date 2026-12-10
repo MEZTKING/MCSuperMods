@@ -159,6 +159,7 @@ function generatedItemClashes(elements: readonly Element[]): Problem[] {
           severity: 'error',
           code: 'blocks-items.generated-item-clash',
           elementId: element.id,
+          elementKind: element.kind,
           ...(what === 'bottle' ? { path: '/bottle' } : {}),
           message,
         });
@@ -187,6 +188,7 @@ function flowRanges(fluids: readonly Element[]): Problem[] {
       severity: 'warning',
       code: 'blocks-items.fluid-flow-range',
       elementId: element.id,
+      elementKind: element.kind,
       path: flowPath(data),
       message: `This fluid looks ${flow.slopeDistance} blocks ahead for a way down, but with a drop-off of ${flow.dropOff} it only spreads ${spread} ${spread === 1 ? 'block' : 'blocks'} from its source. Lower the slope distance to ${spread} or less, or lower the drop-off.`,
     });
@@ -205,6 +207,7 @@ function missingTextures(fluids: readonly Element[]): Problem[] {
         severity: 'warning',
         code: 'blocks-items.fluid-texture-missing',
         elementId: element.id,
+        elementKind: element.kind,
         path: `/textures/${slot}`,
         message: `This fluid has no ${TEXTURE_WORDS[slot]} picture, so it shows vanilla ${vanilla}'s there. Pick a picture.`,
       });
@@ -224,6 +227,7 @@ function missingFog(fluids: readonly Element[], target: TargetFacts): Problem[] 
         severity: 'warning' as const,
         code: 'blocks-items.fluid-no-fog',
         elementId: element.id,
+        elementKind: element.kind,
         path: '/behaves_like',
         message: `On Minecraft ${target.mcVersion} a fluid that behaves like nothing has no fog under its surface, so players see through it as through air. Give it a fog of its own, or make it behave like water or lava to give it their fog.`,
       }))
@@ -242,6 +246,7 @@ function fogRanges(fluids: readonly Element[]): Problem[] {
       severity: 'warning',
       code: 'blocks-items.fluid-fog-range',
       elementId: element.id,
+      elementKind: element.kind,
       path: '/fog/start',
       message: `The fog starts at ${String(start)} blocks but is full at ${String(end)}, so players see nothing under the surface beyond the camera. Make the start smaller than the end.`,
     });
@@ -266,6 +271,7 @@ function unknownFluidEvents(fluids: readonly Element[]): Problem[] {
         severity: 'error',
         code: 'blocks-items.fluid-unknown-event',
         elementId: element.id,
+        elementKind: element.kind,
         path,
         message: `Event "${event}" is not in this fluid's own "events", so the runtime would refuse the fluid. Add the event there or pick one of its events.`,
       });
@@ -319,6 +325,7 @@ function mixingProblems(fluids: readonly Element[], target: TargetFacts): Proble
           severity: 'error',
           code: 'blocks-items.fluid-mixing-empty',
           elementId: element.id,
+          elementKind: element.kind,
           path,
           message:
             'This mixing rule turns nothing into a block: give it a block for the source, for flowing fluid, or both.',
@@ -332,6 +339,7 @@ function mixingProblems(fluids: readonly Element[], target: TargetFacts): Proble
           severity: 'error',
           code: 'blocks-items.fluid-mixing-self',
           elementId: element.id,
+          elementKind: element.kind,
           path: `${path}/with`,
           message:
             'This mixing rule mixes the fluid with itself, which never happens. Pick water, lava or another fluid.',
@@ -345,6 +353,7 @@ function mixingProblems(fluids: readonly Element[], target: TargetFacts): Proble
           severity: 'warning',
           code: 'blocks-items.fluid-mixing-duplicate',
           elementId: element.id,
+          elementKind: element.kind,
           path: `${path}/with`,
           message: `Mixing rule ${first + 1} already says what happens with "${withValue}", and the first matching rule wins, so this one is never used. Remove it or merge the two.`,
         });
@@ -358,6 +367,7 @@ function mixingProblems(fluids: readonly Element[], target: TargetFacts): Proble
           severity: 'warning',
           code: 'blocks-items.fluid-mixing-liquid-result',
           elementId: element.id,
+          elementKind: element.kind,
           path: `${path}/${field}`,
           message: `This mixing rule turns the fluid into the liquid "${block}", so the two liquids can keep mixing. Pick a solid block, as lava makes obsidian and cobblestone.`,
         });

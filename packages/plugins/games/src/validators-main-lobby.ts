@@ -54,6 +54,7 @@ const problem = (
   severity,
   code,
   elementId: element.id,
+  elementKind: element.kind,
   ...(path === undefined ? {} : { path }),
   message,
 });
@@ -77,7 +78,11 @@ function checkMainLobby(
 ): Problem[] {
   const problems: Problem[] = [];
   const data = dataOf(lobby.data);
-  const byId = new Map<string, Element>(elements.map((one) => [one.id, one]));
+  // Areas and games by id: each looked up within its own kind (ADR 0156 D6).
+  const ofKind = (kind: string): Map<string, Element> =>
+    new Map(elements.filter((one) => one.kind === kind).map((one) => [one.id, one]));
+  const areas = ofKind(AREA);
+  const games = ofKind(GAME);
   const list = Array.isArray(data.games) ? data.games : [];
   const entries = list.flatMap((entry, index) => (isRecord(entry) ? [{ entry, index }] : []));
   if (entries.length < 2) {
@@ -91,7 +96,7 @@ function checkMainLobby(
       ),
     );
   }
-  if (typeof data.area === 'string' && byId.get(data.area)?.kind !== AREA) {
+  if (typeof data.area === 'string' && !areas.has(data.area)) {
     problems.push(
       problem(
         'error',
@@ -108,8 +113,8 @@ function checkMainLobby(
   for (const { entry, index } of entries) {
     const id = entry.game;
     if (typeof id !== 'string') continue;
-    const game = byId.get(id);
-    if (game?.kind !== GAME) {
+    const game = games.get(id);
+    if (game === undefined) {
       problems.push(
         problem(
           'error',
@@ -133,8 +138,8 @@ function checkMainLobby(
     seen.add(id);
     const pad = entry.pad;
     if (typeof pad === 'string') {
-      const area = byId.get(pad);
-      if (area?.kind !== AREA) {
+      const area = areas.get(pad);
+      if (area === undefined) {
         problems.push(
           problem(
             'error',

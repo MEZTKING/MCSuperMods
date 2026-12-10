@@ -39,6 +39,7 @@ export function checkMostPointsWin(
       severity: 'error',
       code: 'games.most-points.no-objective',
       elementId: game.id,
+      elementKind: game.kind,
       path: `${path}/objective`,
       message: `The objective ${JSON.stringify(win.objective ?? '')} is not one of your project's objectives. Pick the one whose score counts.`,
     });
@@ -49,6 +50,7 @@ export function checkMostPointsWin(
       severity: 'warning',
       code: 'games.most-points.no-end',
       elementId: game.id,
+      elementKind: game.kind,
       path: `${path}/type`,
       message: 'Nothing ends the round, so nobody is named: give the round a length.',
     });

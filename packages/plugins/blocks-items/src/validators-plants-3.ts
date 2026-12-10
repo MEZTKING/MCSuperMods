@@ -112,7 +112,14 @@ function dripleafProblems(elements: readonly Element[]): Problem[] {
     const size = dripleafSizeOf(data);
     const growsInto = text(data.grows_into);
     const problem = (code: string, path: string, message: string): void => {
-      problems.push({ severity: 'error', code, elementId: element.id, path, message });
+      problems.push({
+        severity: 'error',
+        code,
+        elementId: element.id,
+        elementKind: element.kind,
+        path,
+        message,
+      });
     };
     if (size === 'small' && growsInto === undefined) {
       problem(
@@ -163,6 +170,7 @@ function columnHeightProblems(elements: readonly Element[]): Problem[] {
       severity: 'error',
       code: 'blocks-items.column-min-above-max',
       elementId: element.id,
+      elementKind: element.kind,
       path: '/min_height',
       message: `The shortest stop (${data.min_height}) is above the tallest stop (${max}${written ? '' : `, the default for ${columnStyleOf(data)}`}), so the game refuses the block. Lower the shortest stop or raise the tallest.`,
     });
@@ -222,6 +230,7 @@ function dryFeatures(elements: readonly Element[]): Problem[] {
       severity: 'warning',
       code: 'blocks-items.water-plant-feature-dry',
       elementId: element.id,
+      elementKind: element.kind,
       message: `This feature places "${plant}", which lives in or beside water, but nothing in it or its placement checks for water, so most of it would break as soon as it is placed. Place it only where there is water (a "matching fluids" check for minecraft:water, or "would survive").`,
     });
   }
@@ -236,6 +245,7 @@ function growingPlantWarnings(elements: readonly Element[]): Problem[] {
         severity: 'warning',
         code: 'blocks-items.water-plant-grows-down',
         elementId: element.id,
+        elementKind: element.kind,
         path: '/direction',
         message:
           'A plant that lives in water grows up, as kelp does, so the game grows it up anyway. Make it grow up, or turn "Lives in water" off.',
@@ -246,6 +256,7 @@ function growingPlantWarnings(elements: readonly Element[]): Problem[] {
         severity: 'warning',
         code: 'blocks-items.berries-ignore-bonemeal',
         elementId: element.id,
+        elementKind: element.kind,
         path: '/bonemeal_growth',
         message:
           'Bone meal ripens the berries of a plant with berries instead of growing it, as with cave vines, so this setting does nothing. Remove it, or remove the berries.',
@@ -281,6 +292,7 @@ function potProblems(elements: readonly Element[], registry: ValidationRegistry)
           severity: 'warning',
           code: 'blocks-items.pot-plant-repeated',
           elementId: element.id,
+          elementKind: element.kind,
           path,
           message:
             first === plant
@@ -307,6 +319,7 @@ function potProblems(elements: readonly Element[], registry: ValidationRegistry)
           severity: 'error',
           code: 'blocks-items.pot-plant-unfit',
           elementId: element.id,
+          elementKind: element.kind,
           path,
           message: `"${plant}" ${unfit}, so it cannot be potted and the game skips it. Remove it from the pot.`,
         });
@@ -327,6 +340,7 @@ function potProblems(elements: readonly Element[], registry: ValidationRegistry)
           severity: 'error',
           code: 'blocks-items.potted-plant-pot-not-pot',
           elementId: element.id,
+          elementKind: element.kind,
           path: '/pot',
           message: `"${pot}" is not a flower pot, so nothing can be potted in it and the game refuses this block. Pick vanilla's flower pot or a flower pot of this project.`,
         });
@@ -339,6 +353,7 @@ function potProblems(elements: readonly Element[], registry: ValidationRegistry)
         severity: 'error',
         code: 'blocks-items.pot-plant-also-potted',
         elementId: element.id,
+        elementKind: element.kind,
         path: '/plant',
         message: `The pot "${pot}" already lists "${plant}" in the plants it takes, which makes its own potted block, so the game refuses this one. Remove this block, or remove "${pathOf(plant)}" from the pot's plants.`,
       });

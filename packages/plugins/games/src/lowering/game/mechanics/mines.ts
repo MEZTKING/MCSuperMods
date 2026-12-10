@@ -45,6 +45,7 @@ import type {
   ProjectExpander,
   TargetFacts,
 } from '@msm/plugin-api';
+import { kindIfShared } from '../../kind-if-shared';
 import { areaTag, blockPos, dataOf, isRecord, num, str, titleOf } from '../../shared-functions';
 import type { GameNames } from '../names';
 import type { MechanicLowering } from './index';
@@ -463,6 +464,7 @@ export function minesAreaPatches(elements: readonly Element[]): ElementPatch[] {
     elements.filter((one) => one.kind === 'msm:area').map((one) => [one.id, dataOf(one.data)]),
   );
   const patches: ElementPatch[] = [];
+  const kindOf = kindIfShared(elements);
   for (const game of elements.filter((one) => one.kind === 'msm:game')) {
     const mechanics = dataOf(game.data).mechanics;
     if (!Array.isArray(mechanics)) continue;
@@ -474,10 +476,15 @@ export function minesAreaPatches(elements: readonly Element[]): ElementPatch[] {
         if (!isRecord(mine) || (isPos(mine.from) && isPos(mine.to))) return;
         const area = typeof mine.area === 'string' ? areas.get(mine.area) : undefined;
         if (area === undefined || !isPos(area.from) || !isPos(area.to)) return;
-        const origin = { elementId: game.id, pointer: `/mechanics/${index}/mines/${m}/area` };
+        const origin = {
+          elementId: game.id,
+          ...kindOf(game),
+          pointer: `/mechanics/${index}/mines/${m}/area`,
+        };
         for (const corner of ['from', 'to'] as const) {
           patches.push({
             elementId: game.id,
+            ...kindOf(game),
             path: ['mechanics', index, 'mines', m, corner],
             value: area[corner] as Json,
             origin,

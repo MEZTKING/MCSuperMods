@@ -179,6 +179,7 @@ function unknownSounds(elements: readonly Element[], registry: ValidationRegistr
         severity: 'warning',
         code: 'blocks-items.block-sound-unknown',
         elementId: element.id,
+        elementKind: element.kind,
         path,
         message: `Sound "${sound}" is neither a vanilla sound event nor a sound of this project, so nothing plays there. Pick an existing sound, or add it to the project's sounds.`,
       });
@@ -199,6 +200,7 @@ function soundSetLimits(elements: readonly Element[], target: TargetFacts): Prob
         severity: 'warning',
         code: 'blocks-items.block-sounds-partial',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer(BLOCK_SOUNDS_FIELD),
         message: `On Minecraft ${target.mcVersion} a block's own sounds are one data entry, and MCSuperMods does not know the sounds of its sound type there, so ${missing.map((event) => `"${event}"`).join(', ')} ${missing.length === 1 ? 'is' : 'are'} silent. Give every sound to keep them.`,
       });
@@ -208,6 +210,7 @@ function soundSetLimits(elements: readonly Element[], target: TargetFacts): Prob
         severity: 'warning',
         code: 'blocks-items.block-sounds-range',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer(BLOCK_SOUNDS_FIELD, 'pitch'),
         message: `On Minecraft ${target.mcVersion} a block's sounds play at a pitch of at most ${String(SOUND_SET_MAX_PITCH)}, so ${String(sounds.pitch)} plays as ${String(SOUND_SET_MAX_PITCH)}.`,
       });
@@ -217,6 +220,7 @@ function soundSetLimits(elements: readonly Element[], target: TargetFacts): Prob
         severity: 'warning',
         code: 'blocks-items.block-sounds-range',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer(BLOCK_SOUNDS_FIELD, 'volume'),
         message: `On Minecraft ${target.mcVersion} a block's sounds cannot have a volume of 0, so they play almost too quietly to hear instead. Remove the sounds you do not want rather than muting them.`,
       });
@@ -238,6 +242,7 @@ function unknownSoundTypes(elements: readonly Element[], target: TargetFacts): P
         severity: 'error',
         code: 'blocks-items.sound-type-unknown',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('sound_type'),
         message: `"${name}" is not a sound type Minecraft ${target.mcVersion} has, so the game refuses the block. Pick one of the listed sound types.`,
       },
@@ -264,6 +269,7 @@ function unusedSetTypeFields(elements: readonly Element[]): Problem[] {
         severity: 'info',
         code: 'blocks-items.set-type-field-unused',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('set_type', ...field.split('/')),
         message: `A ${type.replaceAll('_', ' ')} never uses "${field.replace('sounds/', '')}" of its set type, so it does nothing here.`,
       });
@@ -328,6 +334,7 @@ function vanillaRuleProblems(elements: readonly Element[], target: TargetFacts):
         severity: 'warning',
         code: 'blocks-items.vanilla-pair-override',
         elementId: element.id,
+        elementKind: element.kind,
         path,
         message:
           rule.rule === 'age'
@@ -341,6 +348,7 @@ function vanillaRuleProblems(elements: readonly Element[], target: TargetFacts):
         severity: 'warning',
         code: 'blocks-items.vanilla-rule-duplicate',
         elementId: element.id,
+        elementKind: element.kind,
         path,
         message: `"${block}" already has a "${rule.rule}" rule earlier in this project's rules; the last one wins, so the earlier one does nothing. Keep one.`,
       });
@@ -351,6 +359,7 @@ function vanillaRuleProblems(elements: readonly Element[], target: TargetFacts):
         severity: 'warning',
         code: 'blocks-items.vanilla-rule-same-block',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer(rule.rule, index, rule.into),
         message: `"${block}" turns into itself here, so the rule does nothing. Pick the block it should become.`,
       });
@@ -360,6 +369,7 @@ function vanillaRuleProblems(elements: readonly Element[], target: TargetFacts):
         severity: 'info',
         code: 'blocks-items.vanilla-rule-project-block',
         elementId: element.id,
+        elementKind: element.kind,
         path,
         message: `"${block}" is a block of this project: give it "${rule.component}" instead, which does the same and shows in its Studio.`,
       });

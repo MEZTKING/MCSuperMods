@@ -30,6 +30,7 @@ export const checkGrace: MechanicCheck = (
       severity: 'warning',
       code: 'games.grace.whole-round',
       elementId: game.id,
+      elementKind: game.kind,
       path: `${path}/seconds`,
       message: `The round lasts ${length} seconds and the safe start ${seconds}, so players never fight. Make the safe start shorter.`,
     });
@@ -39,6 +40,7 @@ export const checkGrace: MechanicCheck = (
       severity: 'warning',
       code: 'games.grace.no-rule',
       elementId: game.id,
+      elementKind: game.kind,
       path: `${path}/type`,
       message: `Minecraft ${input.target.id} has no game rule to stop players hurting each other, so the safe start does nothing there.`,
     });

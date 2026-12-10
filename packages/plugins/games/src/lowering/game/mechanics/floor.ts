@@ -37,6 +37,7 @@ import type {
   OutputFile,
   ProjectExpander,
 } from '@msm/plugin-api';
+import { kindIfShared } from '../../kind-if-shared';
 import { itemArgument } from '../../kit';
 import { blockPos, bool, dataOf, isRecord } from '../../shared-functions';
 import { type GameBuild, gameBuild } from '../build';
@@ -275,6 +276,7 @@ export function floorAreaPatches(elements: readonly Element[]): ElementPatch[] {
     elements.filter((one) => one.kind === 'msm:area').map((one) => [one.id, dataOf(one.data)]),
   );
   const patches: ElementPatch[] = [];
+  const kindOf = kindIfShared(elements);
   for (const game of elements.filter((one) => one.kind === 'msm:game')) {
     const mechanics = dataOf(game.data).mechanics;
     if (!Array.isArray(mechanics)) continue;
@@ -283,10 +285,15 @@ export function floorAreaPatches(elements: readonly Element[]): ElementPatch[] {
       if (isPos(mechanic.from) && isPos(mechanic.to)) return;
       const area = typeof mechanic.area === 'string' ? areas.get(mechanic.area) : undefined;
       if (area === undefined || !isPos(area.from) || !isPos(area.to)) return;
-      const origin = { elementId: game.id, pointer: `/mechanics/${index}/area` };
+      const origin = {
+        elementId: game.id,
+        ...kindOf(game),
+        pointer: `/mechanics/${index}/area`,
+      };
       for (const corner of ['from', 'to'] as const) {
         patches.push({
           elementId: game.id,
+          ...kindOf(game),
           path: ['mechanics', index, corner],
           value: area[corner] as Json,
           origin,

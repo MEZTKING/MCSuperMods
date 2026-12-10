@@ -27,6 +27,7 @@ const problem = (code: PaperCode, element: Element, path: string, message: strin
   severity: 'error',
   code,
   elementId: element.id,
+  elementKind: element.kind,
   path,
   message,
 });

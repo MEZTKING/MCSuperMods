@@ -99,6 +99,7 @@ function boatProblems(elements: readonly Element[], registry: ValidationRegistry
           severity: 'warning',
           code: 'blocks-items.boat-fields-unused',
           elementId: element.id,
+          elementKind: element.kind,
           path: `/${field}`,
           message:
             'This item is not a boat, so its boat pictures and chest boat name are left out. Make it a boat or remove them.',
@@ -119,6 +120,7 @@ function boatProblems(elements: readonly Element[], registry: ValidationRegistry
           severity: 'warning',
           code: 'blocks-items.boat-fields-unused',
           elementId: element.id,
+          elementKind: element.kind,
           path,
           message:
             'This boat has no chest boat, so the chest boat picture and name are left out. Give it a chest boat or remove them.',
@@ -132,6 +134,7 @@ function boatProblems(elements: readonly Element[], registry: ValidationRegistry
         severity: 'error',
         code: 'blocks-items.component-conflict',
         elementId: element.id,
+        elementKind: element.kind,
         path: `/components/${token(other)}`,
         message: `A boat cannot also have "${other}": using a boat item places the boat. Remove one of them.`,
       });
@@ -141,6 +144,7 @@ function boatProblems(elements: readonly Element[], registry: ValidationRegistry
         severity: 'error',
         code: 'blocks-items.max-stack-size',
         elementId: element.id,
+        elementKind: element.kind,
         path: '/max_stack_size',
         message: `Boats stack to 1, as vanilla's do, so a stack size of ${data.max_stack_size} is never used. Set it to 1 or remove it.`,
       });
@@ -154,6 +158,7 @@ function boatProblems(elements: readonly Element[], registry: ValidationRegistry
             severity: 'error',
             code: 'blocks-items.boat-chest-clash',
             elementId: element.id,
+            elementKind: element.kind,
             path: `/components/${token(BOAT_COMPONENT)}/chest`,
             message:
               other === undefined
@@ -171,6 +176,7 @@ function boatProblems(elements: readonly Element[], registry: ValidationRegistry
         severity: 'warning',
         code: 'blocks-items.boat-planks-missing',
         elementId: element.id,
+        elementKind: element.kind,
         message: `This boat is crafted from "${planks}", as vanilla's boats are from their wood's planks, but the project has no such item, so the recipe cannot be crafted. Add the planks (the Wood set makes them) or rename the boat after its wood.`,
       });
     }
@@ -184,6 +190,7 @@ function boatProblems(elements: readonly Element[], registry: ValidationRegistry
           severity: 'warning',
           code: 'blocks-items.boat-texture-missing',
           elementId: element.id,
+          elementKind: element.kind,
           path: `/boat_textures/${slot}`,
           message: `This ${slot === 'boat' ? 'boat' : 'chest boat'} has no picture, so it shows the missing-picture pattern. Pick a ${slot === 'boat' ? '128 x 64' : '128 x 128'} picture, or name a vanilla wood such as "minecraft:oak" as its wood pictures.`,
         });
@@ -206,6 +213,7 @@ function cauldronProblems(elements: readonly Element[], vanilla: ReadonlySet<str
         severity: 'warning',
         code: 'blocks-items.cauldron-levels-ignored',
         elementId: element.id,
+        elementKind: element.kind,
         path: '/cauldron/levels',
         message:
           "A lava-like fluid's cauldron is always full, as vanilla's lava cauldron, so it never fills in levels. Turn levels off, or make the fluid water-like.",
@@ -229,6 +237,7 @@ function cauldronProblems(elements: readonly Element[], vanilla: ReadonlySet<str
         severity: 'error',
         code: 'blocks-items.cauldron-id-clash',
         elementId: element.id,
+        elementKind: element.kind,
         path: '/cauldron',
         message,
       });

@@ -30,7 +30,14 @@ export const checkTracker: MechanicCheck = (mechanic: JsonObject, { game, path }
     at: string,
     message: string,
   ): void => {
-    problems.push({ severity, code, elementId: game.id, path: `${path}${at}`, message });
+    problems.push({
+      severity,
+      code,
+      elementId: game.id,
+      elementKind: game.kind,
+      path: `${path}${at}`,
+      message,
+    });
   };
   const roles = readGame(game).roles;
   const holder = str(mechanic.holder, '');

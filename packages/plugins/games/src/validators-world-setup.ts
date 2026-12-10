@@ -81,7 +81,14 @@ function checkWorldSetup(
     path: string,
     message: string,
   ): void => {
-    problems.push({ severity, code, message, elementId: element.id, path });
+    problems.push({
+      severity,
+      code,
+      message,
+      elementId: element.id,
+      elementKind: element.kind,
+      path,
+    });
   };
   const world = isObject(data.world) ? data.world : {};
   const type = world.type;
@@ -276,6 +283,7 @@ export const worldSetupValidator: ProjectValidator = {
           code: 'games.world-setup.one-per-project',
           message: `A project has one world setup; ${setups[0]?.id} is the first. Remove this one or merge it into that one.`,
           elementId: setup.id,
+          elementKind: setup.kind,
           path: '',
         });
       }
@@ -302,6 +310,7 @@ export const generatedPathValidator: ProjectValidator = {
           code: 'games.generated-path',
           message: `Functions under ${GAMES_FUNCTION_ROOT}/ are made by MSM's game kits. Give this function another name.`,
           elementId: element.id,
+          elementKind: element.kind,
           path: '',
         }),
       ),

@@ -69,6 +69,7 @@ function checkKit(kit: Element): Problem[] {
       severity,
       code,
       elementId: kit.id,
+      elementKind: kit.kind,
       ...(path === undefined ? {} : { path }),
       message,
     });

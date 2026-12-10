@@ -133,6 +133,7 @@ function notForType(blocks: readonly Block[]): Problem[] {
       severity: 'error',
       code: 'blocks-items.component-not-for-type',
       elementId: block.element.id,
+      elementKind: block.element.kind,
       path: pointer('components', key),
       message: `A ${block.type} block cannot have "${key}": ${why} Remove the component, or change the type to ${allowed.join(', ')}.`,
     });
@@ -172,6 +173,7 @@ function nextUnknown({ blocks, known }: Context): Problem[] {
         severity: 'error',
         code: 'blocks-items.weathering-next-unknown',
         elementId: element.id,
+        elementKind: element.kind,
         path: NEXT_PATH,
         message: `The next stage "${next}" is neither a block of this project nor a vanilla block. Pick an existing block, or leave "next" out on the last stage.`,
       } satisfies Problem,
@@ -203,6 +205,7 @@ function cycles({ blocks, byId }: Context): Problem[] {
       severity: 'error',
       code: 'blocks-items.weathering-cycle',
       elementId: element.id,
+      elementKind: element.kind,
       path: NEXT_PATH,
       message: `The stages after "${element.id}" come back to it, so it would never stop ageing. Leave "next" out on the last stage.`,
     }));
@@ -218,6 +221,7 @@ function stageOrder({ blocks, byId }: Context): Problem[] {
         severity: 'warning',
         code: 'blocks-items.weathering-stage-order',
         elementId: element.id,
+        elementKind: element.kind,
         path: NEXT_PATH,
         message: `"${weathering.stage}" is the last stage, but this block still ages into "${weathering.next}". Leave "next" out, or give this block an earlier stage.`,
       });
@@ -229,6 +233,7 @@ function stageOrder({ blocks, byId }: Context): Problem[] {
       severity: 'warning',
       code: 'blocks-items.weathering-stage-order',
       elementId: element.id,
+      elementKind: element.kind,
       path: NEXT_PATH,
       message: `This block is "${weathering.stage}", so its next stage should be "${after}", but "${weathering.next}" is "${stage}". Neighbours at a lower stage slow ageing as with copper, so mixed-up stages age unevenly.`,
     });
@@ -250,6 +255,7 @@ function waxing(context: Context): Problem[] {
         severity: 'error',
         code: 'blocks-items.waxable-not-weathering',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', WAXABLE_COMPONENT),
         message: `Only a block that ages can be waxed: add "${WEATHERING_COMPONENT}" or remove "${WAXABLE_COMPONENT}".`,
       });
@@ -261,6 +267,7 @@ function waxing(context: Context): Problem[] {
         severity: 'error',
         code: 'blocks-items.waxable-target-unknown',
         elementId: element.id,
+        elementKind: element.kind,
         path: INTO_PATH,
         message: `The waxed block "${into}" is neither a block of this project nor a vanilla block. Make a waxed copy of this block and pick it.`,
       });
@@ -271,6 +278,7 @@ function waxing(context: Context): Problem[] {
         severity: 'error',
         code: 'blocks-items.waxed-block-invalid',
         elementId: element.id,
+        elementKind: element.kind,
         path: INTO_PATH,
         message: `The waxed block "${into}" ages itself ("${WEATHERING_COMPONENT}"), but a waxed block must stay as it is. Remove "${WEATHERING_COMPONENT}" from "${into}".`,
       });

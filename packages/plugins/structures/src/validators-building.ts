@@ -91,6 +91,7 @@ export function buildingProblems(
             severity: 'error',
             code: 'buildings.piece-missing',
             elementId: element.id,
+            elementKind: element.kind,
             path,
             message: `${element.id}: the piece ${piece.structure} is not in the project, so the building cannot be placed whole. Copy the building again, or take the piece out of it.`,
           });
@@ -102,6 +103,7 @@ export function buildingProblems(
           severity: 'error',
           code: 'buildings.piece-too-large',
           elementId: element.id,
+          elementKind: element.kind,
           path,
           message: `${element.id}: the piece ${piece.structure} is ${size.join(' by ')} blocks. A piece of a building is at most ${BUILDING_PIECE_SIZE} blocks each way, so that it is placed in one go; copy the building again to cut it into pieces.`,
         });
@@ -114,6 +116,7 @@ export function buildingProblems(
           severity: 'warning',
           code: 'buildings.too-large',
           elementId: element.id,
+          elementKind: element.kind,
           path,
           message: `${element.id}: ${message} A building this large is slow to place and to show.`,
         });
@@ -152,12 +155,26 @@ export function buildingProblems(
         severity: 'info',
         code: 'buildings.blocks-replaced',
         elementId: element.id,
+        elementKind: element.kind,
         path: '/replaced',
         message: `${element.id}: ${whole(count)} ${count === 1 ? 'block was' : 'blocks were'} changed when the building was copied (${whole(kinds)} ${kinds === 1 ? 'kind' : 'kinds'} of block the target does not have as the source wrote ${kinds === 1 ? 'it' : 'them'}).`,
       });
     }
   }
   return problems;
+}
+
+/**
+ * `{ elementKind }` of an element whose id another element shares, else nothing (ADR 0156 D6):
+ * a patch names its kind only where the id alone is not enough. Kept here, not imported, as the
+ * building's code shares no module with the entry.
+ */
+function kindIfShared(
+  elements: readonly Element[],
+): (element: Element) => { elementKind?: string } {
+  const count = new Map<string, number>();
+  for (const element of elements) count.set(element.id, (count.get(element.id) ?? 0) + 1);
+  return (element) => ((count.get(element.id) ?? 0) > 1 ? { elementKind: element.kind } : {});
 }
 
 /**
@@ -171,6 +188,7 @@ export function buildingProblems(
 export function buildingEntryPatches(input: Pick<ExpansionInput, 'elements'>): ExpansionResult {
   const templates = templatesOf(input.elements);
   const patches: ExpansionResult['patches'] = [];
+  const kindOf = kindIfShared(input.elements);
   for (const element of input.elements) {
     if (element.kind !== BUILDING_KIND) continue;
     const pieces =
@@ -178,6 +196,7 @@ export function buildingEntryPatches(input: Pick<ExpansionInput, 'elements'>): E
     if (pieces.length === 0) continue;
     patches.push({
       elementId: element.id,
+      ...kindOf(element),
       path: ['generated_entries'],
       value: pieces.map(
         (piece) =>
@@ -187,7 +206,7 @@ export function buildingEntryPatches(input: Pick<ExpansionInput, 'elements'>): E
               : undefined,
           ) ?? FULL_PIECE_ENTRIES,
       ),
-      origin: { elementId: element.id, pointer: '/pieces' },
+      origin: { elementId: element.id, ...kindOf(element), pointer: '/pieces' },
     });
   }
   return { patches, problems: [] };

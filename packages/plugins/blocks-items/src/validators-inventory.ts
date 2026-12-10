@@ -91,6 +91,7 @@ function stackSizes(items: readonly HoldingItem[]): Problem[] {
         severity: 'error',
         code: 'blocks-items.max-stack-size',
         elementId: item.element.id,
+        elementKind: item.element.kind,
         path: '/max_stack_size',
         message: `${what(item)} holds its things in one item, so it stacks to 1, not ${stack}. Set "max_stack_size" to 1.`,
       } satisfies Problem,
@@ -111,6 +112,7 @@ function conflicts(items: readonly HoldingItem[]): Problem[] {
         severity: 'error',
         code: 'blocks-items.component-conflict',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', BUNDLE_COMPONENT),
         message: `An item cannot be both a bag ("${ITEM_INVENTORY_COMPONENT}") and a bundle ("${BUNDLE_COMPONENT}"). Remove one of them.`,
       });
@@ -121,6 +123,7 @@ function conflicts(items: readonly HoldingItem[]): Problem[] {
         severity: 'error',
         code: 'blocks-items.component-conflict',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', other),
         message: `An item cannot have both "${own}" and "${other}": both decide what the item is and what using it does. Remove one of them.`,
       });
@@ -141,6 +144,7 @@ function conflicts(items: readonly HoldingItem[]): Problem[] {
         severity: 'error',
         code: 'blocks-items.component-conflict',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', 'msm:components', key),
         message: `"${setter}" and the "msm:components" entry "${key}" both set the vanilla "${id}" component; "${setter}" wins. Remove "${key}" from "msm:components".`,
       });
@@ -159,6 +163,7 @@ function bagFields(items: readonly HoldingItem[]): Problem[] {
         severity: 'warning',
         code: 'blocks-items.container-layout-fields',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', ITEM_INVENTORY_COMPONENT, 'rows'),
         message: `"rows" is only used by the chest layout; a ${layout} bag has a fixed number of slots, so the rows are ignored. Remove "rows" or pick the chest layout.`,
       });
@@ -171,6 +176,7 @@ function bagFields(items: readonly HoldingItem[]): Problem[] {
         severity: 'error',
         code: 'blocks-items.container-event-unknown',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', ITEM_INVENTORY_COMPONENT, field),
         message: `Event "${event}" is not declared in this item's "events". Add it there or pick an existing event.`,
       });

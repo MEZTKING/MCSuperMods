@@ -121,6 +121,7 @@ function movementChecks(elements: readonly Element[], target: TargetFacts): Prob
         severity: 'error',
         code: 'vehicles.unknown-mode',
         elementId: element.id,
+        elementKind: element.kind,
         path: '/movement/mode',
         message: `"${mode}" is not a way vehicles move in ${target.mcVersion}. Pick one of: ${facts.modes.join(', ')}.`,
       });
@@ -131,6 +132,7 @@ function movementChecks(elements: readonly Element[], target: TargetFacts): Prob
         severity: 'error',
         code: 'vehicles.too-fast',
         elementId: element.id,
+        elementKind: element.kind,
         path: '/movement/max_speed',
         message: `A top speed of ${maxSpeed} blocks a tick is above the ${facts.maxSpeed} the game allows in ${target.mcVersion}; the server would pull the vehicle back. Lower "max_speed".`,
       });
@@ -142,6 +144,7 @@ function movementChecks(elements: readonly Element[], target: TargetFacts): Prob
         severity: 'warning',
         code: 'vehicles.takeoff-too-fast',
         elementId: element.id,
+        elementKind: element.kind,
         path: '/movement/takeoff_speed',
         message: `This plane needs ${takeoff} blocks a tick to take off but its top speed is ${top}, so it never leaves the ground. Lower "takeoff_speed" or raise "max_speed".`,
       });
@@ -196,6 +199,7 @@ function rendererSubset(element: Element, set: Element): Problem | undefined {
     severity: 'warning',
     code: 'vehicles.vanilla-renderer-subset',
     elementId: element.id,
+    elementKind: element.kind,
     path: '/model/animations',
     message: `Vehicles are drawn by MSM's own renderer, which plays a subset of animation set "${set.id}": ${parts.join('; ')}. Use plain numbers and linear or catmullrom keyframes.`,
   };
@@ -215,6 +219,7 @@ function modelChecks(elements: readonly Element[]): Problem[] {
         severity: 'warning',
         code: 'vehicles.unknown-geometry',
         elementId: element.id,
+        elementKind: element.kind,
         path: '/model/geometry',
         message:
           geometryId.length === 0
@@ -230,6 +235,7 @@ function modelChecks(elements: readonly Element[]): Problem[] {
           severity: 'warning',
           code: 'vehicles.unknown-bone',
           elementId: element.id,
+          elementKind: element.kind,
           path,
           message: `Bone "${bone}" is not in geo model "${geometry.id}", so nothing turns there. Pick one of: ${[...names].sort().join(', ') || '(none)'}.`,
         });
@@ -243,6 +249,7 @@ function modelChecks(elements: readonly Element[]): Problem[] {
         severity: 'warning',
         code: 'vehicles.unknown-animations',
         elementId: element.id,
+        elementKind: element.kind,
         path: '/model/animations',
         message:
           setId.length === 0
@@ -277,6 +284,7 @@ function projectileChecks(elements: readonly Element[], target: TargetFacts): Pr
         severity: 'error',
         code: 'vehicles.unknown-projectile',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('weapons', index, 'projectile'),
         message:
           item === undefined
@@ -301,6 +309,7 @@ function weaponAndSeatChecks(elements: readonly Element[]): Problem[] {
           severity: 'error',
           code: 'vehicles.duplicate-weapon-id',
           elementId: element.id,
+          elementKind: element.kind,
           path: pointer('weapons', index, 'id'),
           message: `Weapon id "${id}" is used more than once. Seats name weapons by id and the vehicle keeps each weapon's ammunition under it; rename one of them.`,
         });
@@ -315,6 +324,7 @@ function weaponAndSeatChecks(elements: readonly Element[]): Problem[] {
           severity: 'error',
           code: 'vehicles.unknown-seat-weapon',
           elementId: element.id,
+          elementKind: element.kind,
           path: pointer('seats', seatIndex, 'weapons', index),
           message: `Seat ${seatIndex + 1} fires weapon "${weapon}", which this vehicle does not have. Pick one of: ${[...ids].sort().join(', ') || '(none)'}.`,
         });
@@ -327,6 +337,7 @@ function weaponAndSeatChecks(elements: readonly Element[]): Problem[] {
         severity: 'error',
         code: 'vehicles.turret-seat-missing',
         elementId: element.id,
+        elementKind: element.kind,
         path: '/turret/seat',
         message: `The turret is aimed from seat ${turretSeat + 1}, but the vehicle has ${seatCount} seat${seatCount === 1 ? '' : 's'}, so nobody aims it. Pick a seat from 0 to ${seatCount - 1}, or add seats.`,
       });
@@ -383,6 +394,7 @@ function itemChecks(elements: readonly Element[]): Problem[] {
         severity: 'warning',
         code: 'vehicles.item-used-twice',
         elementId: element.id,
+        elementKind: element.kind,
         path: use.path,
         message:
           first.job === use.job
@@ -399,6 +411,7 @@ function itemChecks(elements: readonly Element[]): Problem[] {
           severity: 'error',
           code: 'vehicles.duplicate-paint-id',
           elementId: element.id,
+          elementKind: element.kind,
           path: pointer('model', 'paints', index, 'id'),
           message: `Paint id "${id}" is used more than once. The vehicle and its item keep the paint by id; rename one of them.`,
         });
@@ -414,6 +427,7 @@ function itemChecks(elements: readonly Element[]): Problem[] {
         severity: 'warning',
         code: 'vehicles.item-picture-missing',
         elementId: element.id,
+        elementKind: element.kind,
         path: item === undefined ? '/item' : '/item/texture',
         message:
           'The vehicle\'s item has no picture, so it shows as the missing-model cube. Set "item" "texture" to an item picture, or "model" to an item model.',
@@ -459,6 +473,7 @@ function eventChecks(elements: readonly Element[]): Problem[] {
         severity: 'error',
         code: 'vehicles.unknown-event',
         elementId: element.id,
+        elementKind: element.kind,
         path,
         message: `Event "${event}" is not declared in this vehicle's "events". Add it there or pick an existing event.`,
       });

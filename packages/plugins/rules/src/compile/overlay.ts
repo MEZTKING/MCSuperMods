@@ -30,6 +30,7 @@
 import type { Element, Json, JsonObject, ResourceLocation, TargetFacts } from '@msm/plugin-api';
 import { asObject, bookRules, num, str } from '../book';
 import { triggerById } from '../catalogue';
+import { elementIndex } from '../element-index';
 import { DATAPACK_NEEDS, type RuleRoute, ruleRoutes } from '../hosts';
 import { FunctionWriter, type PhaseCheck, rulesObjective } from './function';
 import {
@@ -140,8 +141,7 @@ export function compileOverlays(
   }
   if (outside.size > 0) compiled = compilePaper();
 
-  const byId = new Map(elements.map((element) => [element.id as string, element]));
-  const games = gamesContext(byId, target);
+  const games = gamesContext(elementIndex(elements), target);
   const overlays = new Map<ResourceLocation, BookOverlay>();
   // The four player triggers (A9): every book's run functions, fired by the host's tick function.
   const players = {

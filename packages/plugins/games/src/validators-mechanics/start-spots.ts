@@ -25,7 +25,14 @@ type StartSpotsCode = (typeof START_SPOTS_PROBLEM_CODES)[number];
 export const checkStartSpots: MechanicCheck = (mechanic: JsonObject, { game, path }): Problem[] => {
   const problems: Problem[] = [];
   const report = (code: StartSpotsCode, at: string, message: string): void => {
-    problems.push({ severity: 'warning', code, elementId: game.id, path: `${path}${at}`, message });
+    problems.push({
+      severity: 'warning',
+      code,
+      elementId: game.id,
+      elementKind: game.kind,
+      path: `${path}${at}`,
+      message,
+    });
   };
   const { spots, per } = readStartSpots(mechanic);
   if (spots.length === 0) return problems;

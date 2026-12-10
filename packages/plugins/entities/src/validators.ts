@@ -161,6 +161,7 @@ function unknownEvents(elements: readonly Element[]): Problem[] {
         severity: 'error',
         code: 'entities.unknown-event',
         elementId: element.id,
+        elementKind: element.kind,
         path: reference.path,
         message: `Event "${reference.event}" is not declared in this entity's "events". Add it there or pick an existing event.`,
       });
@@ -226,6 +227,7 @@ function eventCycles(elements: readonly Element[]): Problem[] {
         severity: 'error',
         code: 'entities.event-cycle',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('events', cycle[0] as string),
         message: `Events ${names} trigger each other in a loop. The game stops such a chain after 16 steps and logs an error; remove one of the "trigger_event" actions.`,
       });
@@ -250,6 +252,7 @@ function unknownModels(elements: readonly Element[]): Problem[] {
         severity: 'error',
         code: 'entities.unknown-model',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', ANIMATED_MODEL, 'model'),
         message:
           model.length === 0
@@ -263,6 +266,7 @@ function unknownModels(elements: readonly Element[]): Problem[] {
         severity: 'error',
         code: 'entities.unknown-animations',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', ANIMATED_MODEL, 'animations'),
         message:
           animations.length === 0
@@ -297,6 +301,7 @@ function unknownAnimationNames(elements: readonly Element[]): Problem[] {
         severity: 'warning',
         code: 'entities.unknown-animation-name',
         elementId: element.id,
+        elementKind: element.kind,
         path,
         message: `Animation "${name}" is not in animation set "${set.id}", so nothing plays. Pick one of: ${[...names].sort().join(', ') || '(none)'}.`,
       });
@@ -324,6 +329,7 @@ function missingTextures(elements: readonly Element[], registry: ValidationRegis
       severity: 'warning',
       code: 'entities.missing-texture',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer('components', ANIMATED_MODEL, 'texture'),
       message:
         texture.length === 0
@@ -347,6 +353,7 @@ function eggTextures(elements: readonly Element[], registry: ValidationRegistry)
       severity: 'warning',
       code: 'entities.egg-texture-missing',
       elementId: element.id,
+      elementKind: element.kind,
       path: missing ? '/spawn_egg' : '/spawn_egg/texture',
       message: missing
         ? 'The spawn egg has no texture, so it shows as the missing-model cube. Pick an item texture, or set "spawn_egg" to false.'
@@ -367,6 +374,7 @@ function groupRanges(elements: readonly Element[]): Problem[] {
       severity: 'error',
       code: 'entities.group-range',
       elementId: element.id,
+      elementKind: element.kind,
       path: '/spawn/max_group',
       message: `The largest group (${max}) is smaller than the smallest group (${min}). Raise "max_group" or lower "min_group".`,
     });
@@ -388,6 +396,7 @@ function goalsWithoutTargets(elements: readonly Element[]): Problem[] {
         severity: 'warning',
         code: 'entities.goal-needs-targets',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', 'msm:ai_goals', 'goals', index),
         message:
           'This melee attack has no targets and does not retaliate, so the mob never attacks. Add targets such as "minecraft:player", or turn on "retaliate".',
@@ -410,6 +419,7 @@ function meleeWithoutAttack(elements: readonly Element[]): Problem[] {
       severity: 'warning',
       code: 'entities.melee-without-attack',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer('components', 'msm:ai_goals', 'goals', index),
       message:
         'This mob has a melee attack goal but no "msm:attack" component, so the game leaves the goal out and the mob never attacks. Add "msm:attack" with a damage value, or remove the goal.',

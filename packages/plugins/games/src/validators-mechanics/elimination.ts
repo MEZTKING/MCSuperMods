@@ -28,6 +28,7 @@ export const checkElimination: MechanicCheck = (
       severity: 'warning',
       code: 'games.elimination.no-lobby',
       elementId: game.id,
+      elementKind: game.kind,
       path: `${path}/out`,
       message:
         'Players who are out should go back to the lobby, but the game has no lobby: they watch as spectators.',
@@ -38,6 +39,7 @@ export const checkElimination: MechanicCheck = (
       severity: 'info',
       code: 'games.elimination.endless',
       elementId: game.id,
+      elementKind: game.kind,
       path: `${path}/lives`,
       message:
         'This game never ends by itself, so a player who runs out of lives watches until the game is stopped.',

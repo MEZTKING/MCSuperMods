@@ -80,6 +80,7 @@ export function templateCommandBlockProblems(
       severity,
       code,
       elementId: element.id,
+      elementKind: element.kind,
       path: commandBlockPath(block),
       message,
     });
@@ -186,6 +187,7 @@ export async function commandBlockCheckProblems(
         severity: problem.severity,
         code: problem.code,
         elementId: element.id,
+        elementKind: element.kind,
         path: commandBlockPath(block),
         message: `${where(block)}: ${problem.message}`,
       },

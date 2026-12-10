@@ -50,6 +50,7 @@ import {
   type TriggerEntry,
   triggerById,
 } from '../catalogue';
+import { type ElementIndex, elementIndex } from '../element-index';
 import { ruleSentence, whenSentence } from '../sentence';
 import { type CheckContext, checkRule, Reporter } from './check';
 import { handMadeEvents, ruleEventId, ruleHandlerId } from './events';
@@ -227,27 +228,24 @@ interface SharedGroup {
 }
 
 /** What the compiler knows of the games around the books (ADR 0115), from the project. */
-export function gamesContext(
-  byId: ReadonlyMap<string, Element>,
-  target: TargetFacts,
-): GamesContext {
+export function gamesContext(index: ElementIndex, target: TargetFacts): GamesContext {
   return {
     form: (name) => commandForm(target, name),
     timer: (id) => {
-      const element = byId.get(id);
-      if (element?.kind !== TIMER_KIND) return undefined;
+      const element = index.get(id, [TIMER_KIND]);
+      if (element === undefined) return undefined;
       const data = asObject(element.data);
       return { seconds: num(data, 'seconds') ?? 0, up: str(data, 'count') === 'up' };
     },
     areaHasReset: (id) => {
-      const element = byId.get(id);
-      return element?.kind === AREA_KIND && asObject(element.data)?.reset !== undefined;
+      const element = index.get(id, [AREA_KIND]);
+      return element !== undefined && asObject(element.data)?.reset !== undefined;
     },
     // A game with the `hearts` mechanic (B725): "Set most hearts" changes its hearts score.
     gameHasHearts: (id) => {
-      const element = byId.get(id);
+      const element = index.get(id, [GAME_KIND]);
       return (
-        element?.kind === GAME_KIND &&
+        element !== undefined &&
         asArray(asObject(element.data)?.mechanics).some(
           (mechanic) => asObject(mechanic)?.type === 'hearts',
         )
@@ -276,20 +274,20 @@ export function compileRuleBooks(
   keep?: (book: ResourceLocation, index: number) => boolean,
 ): CompiledRuleBooks {
   const names = namesFromElements(elements);
-  const byId = new Map(elements.map((element) => [element.id as string, element]));
+  const index = elementIndex(elements);
   const argumentsOf = (subject: Element | undefined): ReadonlyMap<string, string> | undefined =>
     subject?.kind === COMMAND_KIND ? commandArguments(subject) : undefined;
   const gameRuleKind = (id: string): string | undefined => {
-    const element = byId.get(id);
-    return element?.kind === GAME_RULE_KIND ? str(asObject(element.data), 'kind') : undefined;
+    const element = index.get(id, [GAME_RULE_KIND]);
+    return element === undefined ? undefined : str(asObject(element.data), 'kind');
   };
   const shared = new Map<string, SharedGroup>();
   const passes: BookPass[] = [];
-  const games = gamesContext(byId, target);
+  const games = gamesContext(index, target);
   const context: Omit<CheckContext, 'commandArguments'> = {
     gameRuleKind,
     gameHasHearts: games.gameHasHearts,
-    elementKind: (id) => byId.get(id)?.kind,
+    isKind: (id, kind) => index.has(id, kind),
     hasForm: (name) => commandForm(target, name) !== undefined,
   };
 
@@ -302,7 +300,7 @@ export function compileRuleBooks(
       scriptGroups: new Map(),
     };
     passes.push(pass);
-    collectRules(pass, data, byId, shared, context);
+    collectRules(pass, data, index, shared, context);
   }
 
   const scriptRule = (compiled: Compiled): ScriptRule => ({
@@ -363,6 +361,7 @@ export function compileRuleBooks(
     const eventId = ruleEventId(subject.id, trigger.id);
     const origin = {
       elementId: first.pass.book.id,
+      ...index.kindIfShared(first.pass.book),
       pointer: `/rules/${first.rules[0]?.index ?? 0}`,
     };
     const existingEvents = asObject(subjectData.events) ?? {};
@@ -407,10 +406,12 @@ export function compileRuleBooks(
         argumentsOf(subject),
       );
     }
-    let patches = subjects.get(subject.id);
+    // By kind and id: two elements may share an id (ADR 0156 D6).
+    const subjectKey = `${subject.kind} ${subject.id}`;
+    let patches = subjects.get(subjectKey);
     if (patches === undefined) {
-      patches = new SubjectPatches(subject);
-      subjects.set(subject.id, patches);
+      patches = new SubjectPatches(subject, index.kindIfShared(subject));
+      subjects.set(subjectKey, patches);
     }
     patches.event(eventId, { actions }, origin);
     patches.trigger(
@@ -451,7 +452,7 @@ export function compileRuleBooks(
         options,
         `${whenSentence(asObject(first?.rule.when), names)}.`,
         kept.map(scriptRule),
-        argumentsOf(byId.get(group.subject ?? '')),
+        argumentsOf(index.get(group.subject ?? '', [COMMAND_KIND])),
         signal === undefined
           ? undefined
           : { commandId: signalCommandId(hostNamespace), word: signalWord(signal) },
@@ -519,7 +520,7 @@ function subjectLooks(
 function collectRules(
   pass: BookPass,
   data: JsonObject,
-  byId: ReadonlyMap<string, Element>,
+  project: ElementIndex,
   shared: Map<string, SharedGroup>,
   baseContext: Omit<CheckContext, 'commandArguments'>,
 ): void {
@@ -539,8 +540,9 @@ function collectRules(
       continue;
     }
     const subjectId = str(when, 'subject');
-    const command = trigger.subject === 'command' ? byId.get(subjectId ?? '') : undefined;
-    const own = subjectId === undefined ? undefined : byId.get(subjectId);
+    const command =
+      trigger.subject === 'command' ? project.get(subjectId ?? '', [COMMAND_KIND]) : undefined;
+    const own = subjectId === undefined ? undefined : project.get(subjectId, trigger.subjectKinds);
     const context: CheckContext = {
       ...baseContext,
       ...(command?.kind === COMMAND_KIND ? { commandArguments: commandArguments(command) } : {}),
@@ -550,7 +552,8 @@ function collectRules(
     const compiled: Compiled = { rule, index, key: str(rule, 'key') ?? '' };
     if (trigger.signal !== undefined) {
       // A games kind's subject, fired through the function bridge (ADR 0115 D4, D5).
-      const subject = subjectId === undefined ? undefined : byId.get(subjectId);
+      const subject =
+        subjectId === undefined ? undefined : project.get(subjectId, trigger.subjectKinds);
       if (subject === undefined || !trigger.subjectKinds.includes(subject.kind)) {
         reporter.error(
           CODES.unknownSubject,
@@ -597,7 +600,8 @@ function collectRules(
       group.rules.push(compiled);
       continue;
     }
-    const subject = subjectId === undefined ? undefined : byId.get(subjectId);
+    const subject =
+      subjectId === undefined ? undefined : project.get(subjectId, trigger.subjectKinds);
     if (subject === undefined || !trigger.subjectKinds.includes(subject.kind)) {
       reporter.error(
         CODES.unknownSubject,
@@ -696,13 +700,16 @@ type Origin = ElementPatch['origin'];
 /** The patches of one subject, merged per component so no path is patched twice. */
 class SubjectPatches {
   private readonly subject: Element;
+  /** The subject's kind, named on its patches when another element shares its id. */
+  private readonly kind: { elementKind?: string };
   private readonly data: JsonObject;
   private readonly events = new Map<string, { value: Json; origin: Origin }>();
   private readonly components = new Map<string, { value: JsonObject; origin: Origin }>();
   private readonly fields = new Map<string, { value: Json; origin: Origin }>();
 
-  constructor(subject: Element) {
+  constructor(subject: Element, kind: { elementKind?: string }) {
     this.subject = subject;
+    this.kind = kind;
     this.data = asObject(subject.data) ?? {};
   }
 
@@ -777,11 +784,12 @@ class SubjectPatches {
   patches(): ElementPatch[] {
     const out: ElementPatch[] = [];
     const elementId = this.subject.id;
+    const kind = this.kind;
     const group = (field: string, entries: Map<string, { value: Json; origin: Origin }>): void => {
       if (entries.size === 0) return;
       if (asObject(this.data[field]) !== undefined) {
         for (const [key, { value, origin }] of entries) {
-          out.push({ elementId, path: [field, key], value, origin });
+          out.push({ elementId, ...kind, path: [field, key], value, origin });
         }
         return;
       }
@@ -791,12 +799,12 @@ class SubjectPatches {
         value[key] = entry.value;
         origin ??= entry.origin;
       }
-      if (origin !== undefined) out.push({ elementId, path: [field], value, origin });
+      if (origin !== undefined) out.push({ elementId, ...kind, path: [field], value, origin });
     };
     group('events', this.events);
     group('components', this.components);
     for (const [field, { value, origin }] of this.fields) {
-      out.push({ elementId, path: [field], value, origin });
+      out.push({ elementId, ...kind, path: [field], value, origin });
     }
     return out;
   }

@@ -30,7 +30,14 @@ export const checkShop: MechanicCheck = (
 ): Problem[] => {
   const problems: Problem[] = [];
   const report = (severity: Problem['severity'], code: ShopCode, at: string, message: string) => {
-    problems.push({ severity, code, elementId: game.id, path: `${path}${at}`, message });
+    problems.push({
+      severity,
+      code,
+      elementId: game.id,
+      elementKind: game.kind,
+      path: `${path}${at}`,
+      message,
+    });
   };
   const teams = new Set<string>(
     input.elements.filter((one) => one.kind === 'msm:team').map((one) => one.id),

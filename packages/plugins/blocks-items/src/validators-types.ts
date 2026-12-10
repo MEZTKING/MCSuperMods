@@ -211,6 +211,7 @@ function componentsNotForType(blocks: readonly TypedBlock[]): Problem[] {
         severity: 'error',
         code: 'blocks-items.component-not-for-type',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', key),
         message: `A ${name} block cannot have "${key}": it keeps ${KEPT_INSTEAD[key] ?? "vanilla's own behaviour"}. Remove the component${NOT_ON_VANILLA_PARITY_TYPES.includes(key) ? '' : ', or change the type to block, pillar, horizontal or directional'}.`,
       });
@@ -240,6 +241,7 @@ function typesNeedAppearance(blocks: readonly TypedBlock[]): Problem[] {
       severity: 'error' as const,
       code: 'blocks-items.type-needs-appearance',
       elementId: element.id,
+      elementKind: element.kind,
       message: `This ${type.replaceAll('_', ' ')} block has no textures and no models, so it would show as the missing-model cube. Pick its textures (or its own models).`,
     }));
 }
@@ -256,6 +258,7 @@ function modelSlotProblems(blocks: readonly TypedBlock[]): Problem[] {
         severity: 'error',
         code: 'blocks-items.unknown-model-slot',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('models', slot),
         message: `A ${type} block has no model slot "${slot}", so this model is never used. Its slots are ${allowed.map((name) => `"${name}"`).join(', ')}.`,
       });
@@ -277,6 +280,7 @@ function modelSlotProblems(blocks: readonly TypedBlock[]): Problem[] {
       severity: 'warning',
       code: 'blocks-items.missing-model-slot',
       elementId: element.id,
+      elementKind: element.kind,
       path: '/models',
       message: `The models leave ${missing.map((slot) => `"${slot}"`).join(', ')} empty, so ${missing.length === 1 ? 'that state shows' : 'those states show'} the block's first model. Give a model for each slot, or textures to generate them.`,
     });
@@ -321,6 +325,7 @@ function generatedModelClashes(blocks: readonly TypedBlock[], elements: readonly
         severity: 'error',
         code: 'blocks-items.generated-model-clash',
         elementId: element.id,
+        elementKind: element.kind,
         path: '/textures',
         message: `This block generates the model "${id}" from its textures, but the project already has a model with that id. Rename that model, or use it through "models" instead of textures.`,
       });
@@ -351,6 +356,7 @@ function unknownSetAndWoodTypes(blocks: readonly TypedBlock[], target: TargetFac
         severity: 'error',
         code: 'blocks-items.unknown-set-type',
         elementId: element.id,
+        elementKind: element.kind,
         path: '/set_type',
         message: `Set type "${setType}" does not exist in ${target.id}. Use one of ${list(facts.setTypes)}.`,
       });
@@ -361,6 +367,7 @@ function unknownSetAndWoodTypes(blocks: readonly TypedBlock[], target: TargetFac
         severity: 'error',
         code: 'blocks-items.unknown-wood-type',
         elementId: element.id,
+        elementKind: element.kind,
         path: '/wood_type',
         message: `Wood type "${woodType}" does not exist in ${target.id}. Use one of ${list(facts.woodTypes)}.`,
       });
@@ -419,6 +426,7 @@ function strippableTargets(blocks: readonly TypedBlock[], registry: ValidationRe
       severity: 'error',
       code: 'blocks-items.strippable-target-unknown',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer('components', 'msm:strippable', 'into'),
       message: `Stripped block "${into}" is neither a block of this project nor a vanilla block. Pick an existing block, such as the stripped log.`,
     });
@@ -440,6 +448,7 @@ function cropProblems(blocks: readonly TypedBlock[]): Problem[] {
         severity: 'warning',
         code: 'blocks-items.crop-stage-heights-length',
         elementId: element.id,
+        elementKind: element.kind,
         path: '/stage_heights',
         message: `The crop has ${maxAge + 1} stages (max age ${maxAge}) but ${heights.length} stage heights, so the game uses vanilla's heights instead. Give one height per stage.`,
       });
@@ -454,6 +463,7 @@ function cropProblems(blocks: readonly TypedBlock[]): Problem[] {
         severity: 'error',
         code: 'blocks-items.crop-bonemeal-range',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('bonemeal_growth', 'min'),
         message: `Bone meal growth goes from ${growth.min} to ${growth.max}: the smallest growth is larger than the largest. Swap the two numbers.`,
       });
@@ -463,6 +473,7 @@ function cropProblems(blocks: readonly TypedBlock[]): Problem[] {
         severity: 'error',
         code: 'blocks-items.crop-without-produce',
         elementId: element.id,
+        elementKind: element.kind,
         path: '/crop_drops',
         message:
           'The crop loot needs the item harvested when the crop is fully grown. Pick the produce, or the seed item itself for a crop planted from its produce.',
@@ -553,6 +564,7 @@ function saplingProblems(
           severity: 'error',
           code: 'blocks-items.sapling-tree-unknown',
           elementId: element.id,
+          elementKind: element.kind,
           path: pointer(field),
           message: `Tree "${id}" is neither a feature of this project nor a vanilla feature, so the sapling would never grow. Pick a tree feature, or add one to the project.`,
         });
@@ -565,6 +577,7 @@ function saplingProblems(
           severity: 'warning',
           code: 'blocks-items.sapling-tree-not-tree',
           elementId: element.id,
+          elementKind: element.kind,
           path: pointer(field),
           message: `Feature "${id}" is a ${featureType} feature, not a tree. The sapling still grows it, but saplings are meant for tree features.`,
         });
@@ -581,6 +594,7 @@ function saplingProblems(
         severity: 'warning',
         code: 'blocks-items.leaves-will-decay',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer(field),
         message: `The leaves of tree "${id}" will decay: leaves stay only next to blocks in #minecraft:logs, and no project tag puts ${trunks.map((block) => `"${block}"`).join(', ')} there. Add the trunk to the minecraft:logs block tag.`,
       });
@@ -599,6 +613,7 @@ function tintedLeavesParticles(blocks: readonly TypedBlock[]): Problem[] {
       severity: 'warning' as const,
       code: 'blocks-items.particle-on-tinted-leaves',
       elementId: element.id,
+      elementKind: element.kind,
       path: '/falling_particle',
       message:
         'Tinted leaves drop falling leaf particles in their tint colour, so this particle is never used. Remove it, or remove the tint.',
@@ -630,6 +645,7 @@ function blockItemIdClashes(blocks: readonly TypedBlock[], elements: readonly El
       severity: 'error',
       code: 'blocks-items.block-item-id-clash',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer('item', 'id'),
       message: `Block item id "${itemId}" is already used by ${others.join(', ')}. Pick another id for this block's item.`,
     });

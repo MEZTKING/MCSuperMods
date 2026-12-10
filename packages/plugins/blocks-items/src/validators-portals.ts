@@ -164,6 +164,7 @@ function destinations(
         severity: 'error',
         code: 'blocks-items.portal-destination-unknown',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer(field),
         message: `Dimension "${value}" is neither a dimension of this project nor a vanilla dimension, so the portal could not take anyone there. Pick an existing dimension, or add it to the project.`,
       });
@@ -175,6 +176,7 @@ function destinations(
       severity: 'error',
       code: 'blocks-items.portal-same-dimension',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer(returnTo === undefined ? 'destination' : 'return_to'),
       message: `The portal leads to "${back}" and back to "${back}", so it would go nowhere. Pick a different destination${returnTo === undefined ? ' (the portal leads back to the overworld unless "Comes back to" is set)' : ' or a different dimension to come back to'}.`,
     });
@@ -206,6 +208,7 @@ function frames(
           severity: 'error',
           code: 'blocks-items.portal-frame-unknown',
           elementId: element.id,
+          elementKind: element.kind,
           path: pointer('frame'),
           message: `Frame ${isTag ? 'tag' : 'block'} "${frame}" is neither ${isTag ? 'a block tag of this project nor a vanilla block tag' : 'a block of this project nor a vanilla block'}, so no frame could ever be lit. Pick an existing ${isTag ? 'tag' : 'block'}.`,
         });
@@ -216,6 +219,7 @@ function frames(
         severity: 'error',
         code: 'blocks-items.portal-frame-unknown',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('frame_block'),
         message: `Block "${frameBlock}" is neither a block of this project nor a vanilla block, so exit portals could not be built of it. Pick an existing block.`,
       });
@@ -225,6 +229,7 @@ function frames(
         severity: 'error',
         code: 'blocks-items.portal-frame-block-needed',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('frame_block'),
         message: `The frame is the tag "${frame}", so the game does not know which block to build exit portals of. Pick the block exit portals are built of, such as one block of the tag.`,
       });
@@ -259,6 +264,7 @@ function igniters(
       severity: 'error',
       code: 'blocks-items.portal-igniter-unknown',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer('igniter'),
       message: `Igniter ${isTag ? 'tag' : 'item'} "${igniter}" is neither ${isTag ? 'an item tag of this project nor a vanilla item tag' : 'an item of this project nor a vanilla item'}, so nothing could light the portal. Pick an existing ${isTag ? 'tag' : 'item'}, or "Nothing" to light it with the light_portal action only.`,
     });
@@ -289,6 +295,7 @@ function frameClashes(portals: readonly Portal[]): Problem[] {
       severity: 'warning',
       code: 'blocks-items.portal-frame-clash',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer('frame'),
       message: `Portal "${winner}" has the same frame and igniter, and the game lights the first portal by id, so this one is never lit by its igniter. Use another frame or igniter, or light it with the light_portal action.`,
     });
@@ -310,6 +317,7 @@ function particleOptions(portals: readonly Portal[]): Problem[] {
       severity: 'error',
       code: 'blocks-items.portal-particle-options',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer('particles', 'type'),
       message: `Only dust particles take a colour, so the colour cannot apply to "${type}". Remove the particle type (a colour alone gives coloured dust), set it to ${DUST_PARTICLE}, or remove the colour.`,
     });
@@ -355,6 +363,7 @@ function portalSounds(
         severity: 'warning',
         code: 'blocks-items.portal-sound-unknown',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('sounds', field),
         message: `Sound "${sound}" is neither a vanilla sound event nor a sound of this project, so the portal plays nothing there. Pick an existing sound, or remove it for the portal's own ${field} sound (${defaults[field]}).`,
       });
@@ -375,6 +384,7 @@ function travelEvents(portals: readonly Portal[]): Problem[] {
       severity: 'error',
       code: 'blocks-items.portal-event-unknown',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer('on_travel'),
       message: `Event "${event}" is not declared in this block's "events", so nothing runs when someone travels. Add it there or pick an existing event.`,
     });
@@ -401,6 +411,7 @@ function lightPortalActions(elements: readonly Element[]): Problem[] {
           severity: 'error',
           code: 'blocks-items.light-portal-not-portal',
           elementId: element.id,
+          elementKind: element.kind,
           path: pointer('events', name, 'actions', index, 'portal'),
           message: `"${portal}" is not a portal block of this project, so this action lights nothing (the game drops it with an error). Pick a block of type portal.`,
         });
@@ -432,6 +443,7 @@ function emptyOverlays(portals: readonly Portal[]): Problem[] {
       severity: 'info',
       code: 'blocks-items.portal-overlay-empty',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer('travel', 'overlay'),
       message:
         'This overlay has no picture, colour, sound or wobble, so standing in the portal shows nothing, as with no overlay at all. Add a picture or a colour, or turn the overlay off.',
@@ -452,6 +464,7 @@ function portalComponents(portals: readonly Portal[]): Problem[] {
         severity: 'error',
         code: 'blocks-items.component-not-for-type',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', key),
         message: `A portal block cannot have "${key}": the game drops it with an error. A portal takes only ${PORTAL_COMPONENTS.map((name) => `"${name}"`).join(', ')}.`,
       });

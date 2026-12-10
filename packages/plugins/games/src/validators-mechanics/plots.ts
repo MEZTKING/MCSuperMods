@@ -34,6 +34,7 @@ export const checkPlots: MechanicCheck = (mechanic: JsonObject, { game, path }):
       severity: 'warning',
       code: 'games.plots.too-few',
       elementId: game.id,
+      elementKind: game.kind,
       path: `${path}/count`,
       message: `The game takes ${model.max} players but has ${settings.count} plots, so the players past the last plot watch. Add plots, or take fewer players.`,
     });
@@ -44,6 +45,7 @@ export const checkPlots: MechanicCheck = (mechanic: JsonObject, { game, path }):
       severity: 'error',
       code: 'games.plots.out-of-world',
       elementId: game.id,
+      elementKind: game.kind,
       path: `${path}/origin`,
       message: `The plots' walls reach from height ${walls.min[1]} to ${walls.max[1]}, past the world's ${WORLD_BOTTOM} to ${WORLD_TOP}. Move them, or make them lower.`,
     });

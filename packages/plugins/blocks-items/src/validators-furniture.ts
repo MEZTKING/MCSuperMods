@@ -58,6 +58,7 @@ function generatedBlockClashes(elements: readonly Element[]): Problem[] {
           severity: 'error',
           code: 'blocks-items.generated-block-clash',
           elementId: element.id,
+          elementKind: element.kind,
           path: '/type',
           message: `This ${typeOf(dataOf(element)).replace('_', ' ')} registers a second block "${companion}", but the project already has an element with that id, so the game would load neither. Rename that element, or this one.`,
         });
@@ -66,6 +67,7 @@ function generatedBlockClashes(elements: readonly Element[]): Problem[] {
           severity: 'error',
           code: 'blocks-items.generated-block-clash',
           elementId: element.id,
+          elementKind: element.kind,
           path: '/type',
           message: `This block registers a second block "${companion}", and "${other}" registers one with the same id. Rename one of them.`,
         });
@@ -97,6 +99,7 @@ function unknownStemFruits(elements: readonly Element[], registry: ValidationReg
       severity: 'error',
       code: 'blocks-items.stem-fruit-unknown',
       elementId: element.id,
+      elementKind: element.kind,
       path: '/fruit',
       message: `Fruit "${fruit}" is neither a block of this project nor a vanilla block, so the stem would never grow one. Pick a block, usually a block or horizontal block of this project.`,
     });
@@ -115,6 +118,7 @@ function torchParticles(elements: readonly Element[], target: TargetFacts): Prob
       severity: 'error',
       code: 'blocks-items.torch-particle-not-simple',
       elementId: element.id,
+      elementKind: element.kind,
       path: '/particle',
       message: `Particle "${particle}" needs options (such as a colour), and a torch's flame must be a particle without options. Pick another particle, such as "${target.blocks?.defaultTorchParticle ?? 'minecraft:flame'}", or one of this project's particles.`,
     });

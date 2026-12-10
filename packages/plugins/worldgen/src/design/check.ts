@@ -105,13 +105,14 @@ const isSet = (value: Json | undefined): boolean =>
 function worldDesignProblems(element: Element, target: TargetFacts): Problem[] {
   const problems: Problem[] = [];
   const elementId = element.id;
+  const elementKind = element.kind;
   const report = (
     severity: Problem['severity'],
     code: string,
     path: string,
     message: string,
   ): void => {
-    problems.push({ severity, code, elementId, path, message });
+    problems.push({ severity, code, elementId, elementKind, path, message });
   };
   if (!isRecord(element.data)) return problems;
   const design = element.data as unknown as WorldDesignData;
@@ -356,7 +357,14 @@ function netherAndEndProblems(
     path: string,
     message: string,
   ): void => {
-    problems.push({ severity, code, elementId: element.id, path, message });
+    problems.push({
+      severity,
+      code,
+      elementId: element.id,
+      elementKind: element.kind,
+      path,
+      message,
+    });
   };
   /** A biome list's checks: each from `known` once, the shares, something usable. */
   const checkList = (
@@ -529,7 +537,7 @@ export function worldDesigns(elements: readonly Element[], target: TargetFacts):
   const problems = designs.flatMap((design) => worldDesignProblems(design, target));
   const designer = target.worldgen.designer;
   if (designer === undefined) return problems;
-  const owners = new Map<string, { design: string; index: number }>();
+  const owners = new Map<string, { design: string; kind: string; index: number }>();
   const synthesised: Element[] = [];
   for (const element of designs) {
     if (!isRecord(element.data)) continue;
@@ -544,7 +552,7 @@ export function worldDesigns(elements: readonly Element[], target: TargetFacts):
     const lands = Array.isArray(design.lands) ? design.lands : [];
     for (const biome of landBiomes(ctx)) {
       const index = lands.findIndex((own) => ctx.own(own.id) === biome.id);
-      owners.set(biome.id, { design: element.id, index });
+      owners.set(biome.id, { design: element.id, kind: element.kind, index });
       synthesised.push({ id: biome.id, kind: BIOME, data: biome.data } as Element);
     }
   }
@@ -562,6 +570,7 @@ export function worldDesigns(elements: readonly Element[], target: TargetFacts):
       severity: problem.code === 'worldgen.feature-order' ? 'error' : 'warning',
       code: 'worldgen.design-feature-order',
       elementId: owner.design as ResourceLocation,
+      elementKind: owner.kind,
       path: `/lands/${owner.index}`,
       message: `The land kind "${problem.elementId}": ${problem.message}`,
     });

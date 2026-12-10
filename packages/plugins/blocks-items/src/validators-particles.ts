@@ -107,6 +107,7 @@ function lifetimeRanges(particles: readonly Element[]): Problem[] {
       severity: 'error',
       code: 'blocks-items.particle-lifetime-range',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer('lifetime', 'min'),
       message: `The shortest lifetime (${min} ticks) is longer than the longest (${max} ticks), so the game refuses this particle. Swap them, or make them equal for a fixed lifetime.`,
     });
@@ -123,6 +124,7 @@ function unusedFrameTicks(particles: readonly Element[]): Problem[] {
       severity: 'warning',
       code: 'blocks-items.particle-frame-ticks-unused',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer('frame_ticks'),
       message:
         'Ticks per frame only apply when the frames loop, so this value is not used. Set the animation to "loop", or remove it.',
@@ -142,6 +144,7 @@ function descriptionClashes(elements: readonly Element[]): Problem[] {
       severity: 'error',
       code: 'blocks-items.particle-description-clash',
       elementId: element.id,
+      elementKind: element.kind,
       path: '',
       message: `"${element.id}" is also a particle of this project, which writes its own picture list there. Edit the particle's pictures instead, or give this description another id.`,
     });
@@ -256,6 +259,7 @@ function ignoredWhens(elements: readonly Element[]): Problem[] {
         severity: 'info',
         code: 'blocks-items.emitter-when-ignored',
         elementId: element.id,
+        elementKind: element.kind,
         path: `${path}/when`,
         message: `"${when}" is read only on mobs; particles of an item in a hand or in flight are always given off. Remove it.`,
       });
@@ -279,6 +283,7 @@ function needsOptionsProblem(
     severity: 'error',
     code: 'blocks-items.particle-needs-options',
     elementId: element.id,
+    elementKind: element.kind,
     path,
     message: `"${id}" is a particle type that takes options (a colour, a block or an item), so the game refuses it as a plain id here. ${fix}`,
   };
@@ -294,6 +299,7 @@ function portalNeedsOptions(element: Element, withOptions: ReadonlySet<string>):
       severity: 'error',
       code: 'blocks-items.particle-needs-options',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer('particles', 'type'),
       message: `"${type}" is a particle type that takes options, so the portal cannot show it and keeps its own particle. Pick a particle type without options, or remove the type and set a colour for coloured dust.`,
     },
@@ -335,6 +341,7 @@ function particleReferences(
           severity: 'error',
           code: 'blocks-items.particle-options-unknown-type',
           elementId: element.id,
+          elementKind: element.kind,
           path: `${field.path}/type`,
           message: `"${type}" is neither a particle type of the game nor a particle of this project, so nothing can be sent. Pick an existing particle type.`,
         });
@@ -349,6 +356,7 @@ function particleReferences(
         severity: 'error',
         code: 'blocks-items.particle-options-invalid',
         elementId: element.id,
+        elementKind: element.kind,
         path: `${field.path}${pointer(extra[0] as string)}`,
         message: `"${type}" takes no options, so ${extra.map((key) => `"${key}"`).join(', ')} cannot apply. Remove ${extra.length === 1 ? 'it' : 'them'}, or write the particle as the plain id "${type}".`,
       });

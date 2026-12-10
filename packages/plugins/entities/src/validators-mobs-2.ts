@@ -136,6 +136,7 @@ function bucketChecks(elements: readonly Element[]): Problem[] {
           severity: 'error',
           code: 'entities.bucketable-needs-swim',
           elementId: element.id,
+          elementKind: element.kind,
           path: pointer('components', BUCKETABLE_COMPONENT),
           message: `Only swimming mobs can be caught in a bucket, and this mob's movement is "${mode}"; the game leaves "${BUCKETABLE_COMPONENT}" out. Set "msm:movement" "mode" to "swim", or remove the component.`,
         });
@@ -149,6 +150,7 @@ function bucketChecks(elements: readonly Element[]): Problem[] {
         severity: 'info',
         code: 'entities.bucket-fields-unused',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer(field),
         message: `"${field}" is for the bucket this mob is caught in, but it has no "${BUCKETABLE_COMPONENT}" component, so there is no bucket. Add the component, or remove the field.`,
       });
@@ -167,6 +169,7 @@ function flightChecks(elements: readonly Element[]): Problem[] {
         severity: 'error',
         code: 'entities.dash-needs-walk',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', RIDEABLE, 'dash'),
         message: `A dash is a leap along the ground, and this mob's movement is "${mode}"; the game leaves "${RIDEABLE}" out. Use "walk" or "amphibious" movement, or remove "dash".`,
       });
@@ -177,6 +180,7 @@ function flightChecks(elements: readonly Element[]): Problem[] {
         severity: 'error',
         code: 'entities.swoop-needs-flight',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', AI_GOALS, 'goals', index),
         message: `Only flying mobs can swoop, and this mob's movement is "${mode}", so it cannot circle above its target. Set "msm:movement" "mode" to "fly", "hover" or "phase", or remove the goal.`,
       });
@@ -187,6 +191,7 @@ function flightChecks(elements: readonly Element[]): Problem[] {
         severity: 'info',
         code: 'entities.hover-height-unused',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', MOVEMENT, 'hover_height'),
         message: `"hover_height" is only used by hovering mobs, and this mob's movement is "${mode}". Set "mode" to "hover", or remove the field.`,
       });
@@ -227,6 +232,7 @@ function habitChecks(elements: readonly Element[], registry: ValidationRegistry)
             severity: 'warning',
             code: 'entities.habit-loot-table-unknown',
             elementId: element.id,
+            elementKind: element.kind,
             path: at('loot_table'),
             message: `Loot table "${table}" is not in the project or in the game, so the mob ${goal.type === 'barter' ? 'takes the item and gives nothing back' : 'digs up nothing'}. Make the loot table, or pick one such as ${goal.type === 'barter' ? 'minecraft:gameplay/piglin_bartering' : 'minecraft:gameplay/sniffer_digging'}.`,
           });
@@ -239,6 +245,7 @@ function habitChecks(elements: readonly Element[], registry: ValidationRegistry)
             severity: 'warning',
             code: 'entities.dig-block-unknown',
             elementId: element.id,
+            elementKind: element.kind,
             path: at('dig_blocks', blockIndex),
             message: `"${block}" is not a block or block tag of the project or the game, so the mob never digs there. Pick a block such as minecraft:moss_block, or a tag such as #minecraft:dirt.`,
           });
@@ -249,6 +256,7 @@ function habitChecks(elements: readonly Element[], registry: ValidationRegistry)
           severity: 'info',
           code: 'entities.collect-without-owner',
           elementId: element.id,
+          elementKind: element.kind,
           path: at(),
           message:
             'This mob collects items, but it has no owner (no "msm:tameable") and does not listen to note blocks, so it has nobody to bring them to and keeps them. Add "msm:tameable", or set "note_blocks" to true.',

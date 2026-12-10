@@ -169,6 +169,7 @@ function tradeSetChecks(
         severity: 'warning',
         code: 'entities.trade-set-villager-only',
         elementId: element.id,
+        elementKind: element.kind,
         path,
         message: `Trade set "${id}" holds ${fact.villagerOnlyTrades} of ${fact.trades} trades that only villagers from a certain biome offer, so this mob gets ${none ? 'no offers' : 'fewer offers'} at this level. Pick another trade set, or make your own.`,
       });
@@ -195,6 +196,7 @@ function traderBases(elements: readonly Element[]): Problem[] {
       severity: 'info',
       code: 'entities.trader-monster',
       elementId: element.id,
+      elementKind: element.kind,
       path: '/base',
       message:
         'This trader is a monster, and monsters do not trade at night. That is allowed; use the "mob" or "animal" base for a trader that trades at any time.',
@@ -213,6 +215,7 @@ function onTradeEvents(elements: readonly Element[]): Problem[] {
       severity: 'error',
       code: 'entities.unknown-event',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer('components', TRADER_COMPONENT, 'on_trade'),
       message: `Event "${event}" is not declared in this entity's events. Add it under "events", or pick an existing event.`,
     });
@@ -237,6 +240,7 @@ function jobSites(elements: readonly Element[], target: TargetFacts): Problem[] 
         severity: 'error',
         code: 'entities.job-site-taken',
         elementId: profession.id,
+        elementKind: profession.kind,
         path: '/job_site',
         message: `"${site}" already belongs to the "${poi}" point of interest in ${target.mcVersion}, so it cannot be this job's site and the game refuses the job. Make a block of your own for the job site.`,
       });
@@ -247,6 +251,7 @@ function jobSites(elements: readonly Element[], target: TargetFacts): Problem[] 
         severity: 'error',
         code: 'entities.job-site-unknown',
         elementId: profession.id,
+        elementKind: profession.kind,
         path: '/job_site',
         message:
           site.length === 0
@@ -261,6 +266,7 @@ function jobSites(elements: readonly Element[], target: TargetFacts): Problem[] 
         severity: 'error',
         code: 'entities.job-site-taken',
         elementId: profession.id,
+        elementKind: profession.kind,
         path: '/job_site',
         message: `"${site}" is already the job site of "${other}", and a block can be the site of one job only, so the game refuses this one. Pick another block.`,
       });
@@ -282,6 +288,7 @@ function shoulderChecks(elements: readonly Element[]): Problem[] {
         severity: 'error',
         code: 'entities.shoulder-too-wide',
         elementId: element.id,
+        elementKind: element.kind,
         path: '/size/width',
         message: `This pet is ${width} blocks wide; only pets up to ${SHOULDER_MAX_WIDTH} blocks wide sit on a shoulder. Make it narrower, or remove "${SHOULDER_COMPONENT}".`,
       });
@@ -293,6 +300,7 @@ function shoulderChecks(elements: readonly Element[]): Problem[] {
         severity: 'error',
         code: 'entities.shoulder-needs-tameable',
         elementId: element.id,
+        elementKind: element.kind,
         path,
         message:
           base !== 'animal'
@@ -315,6 +323,7 @@ function storageChecks(elements: readonly Element[]): Problem[] {
       severity: 'info',
       code: 'entities.storage-rows',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer('components', STORAGE_COMPONENT, 'rows'),
       message: `One chest gives this mob ${rows} rows of storage, more than the ${CHEST_ROWS} rows the chest itself holds. That is allowed; use ${CHEST_ROWS} rows or fewer to match a vanilla chest.`,
     });
@@ -339,6 +348,7 @@ function traderReputationAndSites(
           severity: 'error',
           code: 'entities.work-site-unknown',
           elementId: element.id,
+          elementKind: element.kind,
           path,
           message:
             site.length === 0
@@ -352,6 +362,7 @@ function traderReputationAndSites(
           severity: 'warning',
           code: 'entities.work-site-without-restock',
           elementId: element.id,
+          elementKind: element.kind,
           path,
           message: `A work site is where the trader goes for its twice-a-day restock, but "restock" is "${restock}", so the site is never used. Set "restock" to "twice_a_day", or remove "work_site".`,
         });
@@ -363,6 +374,7 @@ function traderReputationAndSites(
         severity: 'info',
         code: 'entities.gift-without-item',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', TRADER_COMPONENT, 'reputation', 'gift'),
         message:
           'Gifts raise a player\'s standing by "gift", but no "gift_item" says what to give, so nobody can give one. Pick a gift item, or remove "gift".',
@@ -392,6 +404,7 @@ function villagerTypeChecks(
         severity: 'error',
         code: 'entities.villager-type-taken',
         elementId: type.id,
+        elementKind: type.kind,
         message: `"${type.id}" is one of vanilla's villager types in ${target.mcVersion}, so the game cannot add it again. Give the type an id in your own namespace.`,
       });
     }
@@ -408,6 +421,7 @@ function villagerTypeChecks(
         severity: 'warning',
         code: 'entities.villager-type-biome-shared',
         elementId: type.id,
+        elementKind: type.kind,
         path: pointer('biomes', index),
         message: `"${biome}" is also listed by villager type "${other}"; villagers there take this type ("${type.id}"), the later one by id. Keep each biome in one type.`,
       });
@@ -419,6 +433,7 @@ function villagerTypeChecks(
       severity: 'warning',
       code: 'entities.villager-type-texture-missing',
       elementId: type.id,
+      elementKind: type.kind,
       path: empty ? '/textures' : pointer('textures', 'villager'),
       message: empty
         ? 'This villager type has no villager picture, so its villagers draw with the missing-texture pattern. Pick or draw one (64 by 64, in the villager layout).'

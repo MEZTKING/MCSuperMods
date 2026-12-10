@@ -37,6 +37,7 @@ export function checkFirstToFinishWin(
     severity,
     code,
     elementId: game.id,
+    elementKind: game.kind,
     path: `${path}/type`,
     message,
   });

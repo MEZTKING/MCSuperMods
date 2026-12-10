@@ -67,6 +67,7 @@ export const setSpacingValidator: ProjectValidator = {
         severity: 'error',
         code: 'structures.set-spacing',
         elementId: set.id,
+        elementKind: set.kind,
         path: '/placement/separation',
         message: `${set.id}: separation (${separation}) must be less than spacing (${spacing}), or the game fails to load the structure set.`,
       });
@@ -95,6 +96,7 @@ export const unplacedStructureValidator: ProjectValidator = {
           severity: 'warning',
           code: 'structures.unplaced-structure',
           elementId: structure.id,
+          elementKind: structure.kind,
           message: `${structure.id} is in no structure set of the project, so it never generates on its own.`,
         }),
       );
@@ -119,6 +121,7 @@ export const poolEmptyValidator: ProjectValidator = {
           severity: 'warning',
           code: 'structures.pool-empty',
           elementId: pool.id,
+          elementKind: pool.kind,
           path: '/elements',
           message: `${pool.id} has no elements and falls back to minecraft:empty, so it never places anything.`,
         }),
@@ -194,6 +197,7 @@ export const jigsawTargetValidator: ProjectValidator = {
           severity: 'warning',
           code: 'structures.jigsaw-target-missing',
           elementId: template.id,
+          elementKind: template.kind,
           path: `/jigsaws/${index}/target`,
           message: `${template.id}: no piece of pool ${pool} (or its fallbacks) has a jigsaw named ${target}, so nothing attaches here.`,
         });
@@ -214,6 +218,7 @@ export const templateSizeValidator: ProjectValidator = {
       return sizeProblems(numbers).map((problem) => ({
         ...problem,
         elementId: template.id,
+        elementKind: template.kind,
         message: `${template.id}: ${problem.message}`,
       }));
     });

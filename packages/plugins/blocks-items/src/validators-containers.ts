@@ -149,6 +149,7 @@ function unknownEventFields(
         severity: 'error',
         code,
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', componentId, field),
         message: `Event "${event}" is not declared in this block's "events", so "${field}" does nothing. Add it there or pick an existing event.`,
       });
@@ -178,6 +179,7 @@ function containerLayoutFields(blocks: readonly ComponentBlock[]): Problem[] {
         severity: 'error',
         code: 'blocks-items.container-layout-fields',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', CONTAINER_COMPONENT, field),
         message: `"${field}" belongs to the "${owner}" layout, but this container's layout is "${layout}". Remove "${field}", or change the layout to "${owner}".`,
       });
@@ -198,6 +200,7 @@ function keepContentsLayout(blocks: readonly ComponentBlock[]): Problem[] {
       severity: 'error',
       code: 'blocks-items.keep-contents-layout',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer('components', CONTAINER_COMPONENT, 'keep_contents'),
       message: `Keeping the contents needs a chest of 3 rows (the shulker box screen), not ${shape}; the game turns the option off and drops the contents. Use the chest layout with 3 rows, or turn "keep_contents" off.`,
     });
@@ -239,6 +242,7 @@ function containerSounds(
         severity: 'warning',
         code: 'blocks-items.container-sound-unknown',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', CONTAINER_COMPONENT, field),
         message: `Sound "${sound}" is neither a vanilla sound event nor a sound of this project, so the container plays nothing there. Pick an existing sound.`,
       });
@@ -257,6 +261,7 @@ function machinesAndContainers(blocks: readonly ComponentBlock[]): Problem[] {
       severity: 'error' as const,
       code: 'blocks-items.machine-and-container',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer('components', CONTAINER_COMPONENT),
       message:
         'A block cannot be both a machine and a container: the game keeps the machine and drops "msm:container". Remove one of them.',
@@ -288,6 +293,7 @@ function unknownRecipeTypes(blocks: readonly ComponentBlock[], target: TargetFac
         severity: 'error',
         code: 'blocks-items.machine-recipe-type-unknown',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', MACHINE_COMPONENT, 'recipe_types', index),
         message: `Recipe type "${type}" is neither this machine, another machine of this project nor a cooking type the game offers machines (${quoted(facts)}), so the game cannot start. Pick one of those.`,
       });
@@ -353,6 +359,7 @@ function unknownRecipeItems(
           severity: 'error',
           code: 'blocks-items.machine-recipe-item-unknown',
           elementId: element.id,
+          elementKind: element.kind,
           path: pointer('recipes', index, ...keys),
           message: `Item "${id}" is neither a vanilla item nor an item of this project, so the game cannot load this recipe. Pick an existing item.`,
         });
@@ -384,6 +391,7 @@ function machinesWithoutRecipes(
       severity: 'warning' as const,
       code: 'blocks-items.machine-without-recipes',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer('components', MACHINE_COMPONENT),
       message:
         'This machine takes its own recipes, but the project has none, so it can only process what its other recipe types offer. Add recipes, or list only vanilla recipe types.',
@@ -401,6 +409,7 @@ function fuelUnused(blocks: readonly ComponentBlock[]): Problem[] {
       severity: 'info' as const,
       code: 'blocks-items.machine-fuel-unused',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer('components', MACHINE_COMPONENT, 'hoppers'),
       message: `A machine powered by ${component.power === 'redstone' ? 'a redstone signal' : 'nothing ("always")'} burns no fuel: its fuel slot stays unused, and hoppers at its sides put nothing in. Hoppers above and below still work.`,
     }));
@@ -420,6 +429,7 @@ function timeRanges(blocks: readonly ComponentBlock[]): Problem[] {
         severity: 'warning',
         code: 'blocks-items.machine-time-range',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', MACHINE_COMPONENT, 'default_time'),
         message: message(defaultTime),
       });
@@ -430,6 +440,7 @@ function timeRanges(blocks: readonly ComponentBlock[]): Problem[] {
         severity: 'warning',
         code: 'blocks-items.machine-time-range',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('recipes', index, 'time'),
         message: message(entry.time),
       });
@@ -456,6 +467,7 @@ function recipesWithoutMachine(elements: readonly Element[]): Problem[] {
         severity: 'warning',
         code: 'blocks-items.machine-recipes-without-machine',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('recipes'),
         message,
       },

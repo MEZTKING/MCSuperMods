@@ -29,6 +29,7 @@ import type { Element, ElementPatch, ExpansionInput, ExpansionResult, Json } fro
 import { asObject } from './book';
 import { compileRuleBooks } from './compile';
 import { compileOverlays } from './compile/overlay';
+import { elementIndex } from './element-index';
 import { registerRulesCompiler } from './expander';
 import { RULES_KIND } from './kinds';
 import { RULES_OVERLAY_FIELD, RULES_SCRIPT_FIELD, RULES_SIGNAL_FIELD } from './lowering';
@@ -42,15 +43,17 @@ export function expandRules({ elements, target }: ExpansionInput): ExpansionResu
   const compiled = compileRuleBooks(books, elements, target);
   const overlays = compileOverlays(books, elements, target);
   const patches: ElementPatch[] = [...compiled.patches];
+  const project = elementIndex(elements);
   for (const book of books) {
     const script = compiled.scripts.get(book.id);
     const saved = asObject(book.data)?.[RULES_SCRIPT_FIELD];
     if (script !== undefined || saved !== undefined) {
       patches.push({
         elementId: book.id,
+        ...project.kindIfShared(book),
         path: [RULES_SCRIPT_FIELD],
         value: script === undefined ? null : [...script],
-        origin: { elementId: book.id, pointer: '' },
+        origin: { elementId: book.id, ...project.kindIfShared(book), pointer: '' },
       });
     }
     const signals = compiled.signals?.host === book.id ? compiled.signals : undefined;
@@ -58,6 +61,7 @@ export function expandRules({ elements, target }: ExpansionInput): ExpansionResu
     if (signals !== undefined || savedSignal !== undefined) {
       patches.push({
         elementId: book.id,
+        ...project.kindIfShared(book),
         path: [RULES_SIGNAL_FIELD],
         value:
           signals === undefined
@@ -66,16 +70,17 @@ export function expandRules({ elements, target }: ExpansionInput): ExpansionResu
                 namespace: signals.namespace,
                 signals: signals.signals.map((signal) => ({ ...signal })),
               },
-        origin: { elementId: book.id, pointer: '' },
+        origin: { elementId: book.id, ...project.kindIfShared(book), pointer: '' },
       });
     }
     const overlay = overlays.get(book.id);
     if (overlay !== undefined || asObject(book.data)?.[RULES_OVERLAY_FIELD] !== undefined) {
       patches.push({
         elementId: book.id,
+        ...project.kindIfShared(book),
         path: [RULES_OVERLAY_FIELD],
         value: overlay === undefined ? null : (overlay as unknown as Json),
-        origin: { elementId: book.id, pointer: '' },
+        origin: { elementId: book.id, ...project.kindIfShared(book), pointer: '' },
       });
     }
   }

@@ -82,6 +82,7 @@ const problem = (
   severity,
   code,
   elementId: element.id,
+  elementKind: element.kind,
   ...(path === undefined ? {} : { path }),
   message,
 });

@@ -39,7 +39,14 @@ export const checkFloor: MechanicCheck = (
 ): Problem[] => {
   const problems: Problem[] = [];
   const report = (severity: Problem['severity'], code: FloorCode, at: string, message: string) => {
-    problems.push({ severity, code, elementId: game.id, path: `${path}${at}`, message });
+    problems.push({
+      severity,
+      code,
+      elementId: game.id,
+      elementKind: game.kind,
+      path: `${path}${at}`,
+      message,
+    });
   };
   const model = readGame(game);
   const area: Element | undefined = input.elements.find(

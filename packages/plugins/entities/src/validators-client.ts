@@ -158,6 +158,7 @@ function handChecks(elements: readonly Element[]): Problem[] {
         severity: 'warning',
         code: 'entities.held-items-without-hands',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', HELD_ITEMS_COMPONENT),
         message:
           'This mob holds items but its model has no hand bones, so the items are not drawn. Pick the bones of its hands in the model.',
@@ -187,6 +188,7 @@ function handChecks(elements: readonly Element[]): Problem[] {
           severity: 'warning',
           code: 'entities.hand-bone-unknown',
           elementId: element.id,
+          elementKind: element.kind,
           path: pointer('components', ANIMATED_MODEL, 'hands', side),
           message: `Bone "${bone}" is not in ${where}, so no item is drawn in that hand. Pick one of: ${listed(names) || '(none)'}.`,
         });
@@ -217,6 +219,7 @@ function variantChecks(elements: readonly Element[]): Problem[] {
           severity: 'error',
           code: 'entities.variant-unknown-model',
           elementId: element.id,
+          elementKind: element.kind,
           path: at('geometry'),
           message: `Geo model "${geometryId}" is not in the project, so variant "${name}" cannot be drawn. Add or import it, or pick an existing geo model.`,
         });
@@ -226,6 +229,7 @@ function variantChecks(elements: readonly Element[]): Problem[] {
           severity: 'error',
           code: 'entities.variant-unknown-animations',
           elementId: element.id,
+          elementKind: element.kind,
           path: at('animations'),
           message: `Animation set "${setOwn}" is not in the project, so variant "${name}" does not move. Add or import it, or pick an existing animation set.`,
         });
@@ -242,6 +246,7 @@ function variantChecks(elements: readonly Element[]): Problem[] {
           severity: 'warning',
           code: 'entities.variant-animation-missing',
           elementId: element.id,
+          elementKind: element.kind,
           path: setOwn === undefined ? at('geometry') : at('animations'),
           message: `Variant "${name}" plays animation set "${set.id}", which has no ${listed(missing)}, so nothing plays there for this variant. Add ${missing.length === 1 ? 'it' : 'them'} to the set, or give the variant a set that has ${missing.length === 1 ? 'it' : 'them'}.`,
         });
@@ -259,6 +264,7 @@ function variantChecks(elements: readonly Element[]): Problem[] {
         severity: 'warning',
         code: 'entities.variant-bone-missing',
         elementId: element.id,
+        elementKind: element.kind,
         path: at('geometry'),
         message: `The model of variant "${name}" has no ${listed(lacking)}, which its animations move; they skip ${lacking.length === 1 ? 'that bone' : 'those bones'}. Add the bones to the model, or use animations made for it.`,
       });
@@ -291,6 +297,7 @@ function particleChecks(
         severity: 'warning',
         code: 'entities.particles-bone-unknown',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', MOB_PARTICLES_COMPONENT, 'bone'),
         message: `Bone "${bone}" is not in geo model "${model.id}", so the particles come from the middle of the body. Pick one of: ${listed(boneNames(model)) || '(none)'}.`,
       });
@@ -306,6 +313,7 @@ function particleChecks(
           severity: 'error',
           code: 'entities.emitter-needs-options',
           elementId: element.id,
+          elementKind: element.kind,
           path,
           message: `"${particle}" is a particle type that takes options (a colour, a block or an item), so the game refuses it as a plain id. Write it with its options, for example { "type": "${particle}", ... }, or pick a particle without options.`,
         });
@@ -319,6 +327,7 @@ function particleChecks(
         severity: 'error',
         code: 'entities.emitter-unknown-particle',
         elementId: element.id,
+        elementKind: element.kind,
         path: `${path}/type`,
         message: `"${type}" is neither a particle type of the game nor a particle of this project, so the mob gives off nothing. Pick an existing particle type.`,
       });
@@ -357,6 +366,7 @@ export function entityClientNeedsJarProblems(elements: readonly Element[]): Prob
       severity: 'info' as const,
       code: ENTITIES_CLIENT_NEEDS_JAR_CODE,
       elementId: element.id,
+      elementKind: element.kind,
       message: `The mob ${element.id} holds items, gives off particles or has variants with a model of their own, which only the Fabric mod jar draws: the vanilla packs leave them out.`,
     }));
 }

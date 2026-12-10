@@ -30,7 +30,14 @@ type LootRefillCode = (typeof LOOT_REFILL_PROBLEM_CODES)[number];
 export const checkLootRefill: MechanicCheck = (mechanic: JsonObject, { game, path }): Problem[] => {
   const problems: Problem[] = [];
   const report = (code: LootRefillCode, at: string, message: string): void => {
-    problems.push({ severity: 'warning', code, elementId: game.id, path: `${path}${at}`, message });
+    problems.push({
+      severity: 'warning',
+      code,
+      elementId: game.id,
+      elementKind: game.kind,
+      path: `${path}${at}`,
+      message,
+    });
   };
   const { chests, every, keepLoaded } = readLootRefill(mechanic);
   if (Array.isArray(mechanic.areas) && mechanic.areas.length > 0) {

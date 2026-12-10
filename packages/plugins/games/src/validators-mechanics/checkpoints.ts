@@ -47,7 +47,14 @@ export const checkCheckpoints: MechanicCheck = (
 ): Problem[] => {
   const problems: Problem[] = [];
   const report = (severity: Problem['severity'], code: Code, at: string, message: string) => {
-    problems.push({ severity, code, elementId: game.id, path: `${path}${at}`, message });
+    problems.push({
+      severity,
+      code,
+      elementId: game.id,
+      elementKind: game.kind,
+      path: `${path}${at}`,
+      message,
+    });
   };
   const settings = readCheckpoints(mechanic);
   const model = readGame(game);

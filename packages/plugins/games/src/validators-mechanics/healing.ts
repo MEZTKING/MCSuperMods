@@ -28,6 +28,7 @@ export const checkHealing: MechanicCheck = (
       severity: 'warning',
       code: 'games.healing.does-nothing',
       elementId: game.id,
+      elementKind: game.kind,
       path: `${path}/natural`,
       message:
         'Health comes back by itself and is shown nowhere, as in a game without this part. Turn healing off, or show health under names or in the list.',
@@ -38,6 +39,7 @@ export const checkHealing: MechanicCheck = (
       severity: 'warning',
       code: 'games.healing.no-rule',
       elementId: game.id,
+      elementKind: game.kind,
       path: `${path}/natural`,
       message: `Minecraft ${input.target.id} has no game rule to stop health coming back, so players still heal by themselves there.`,
     });

@@ -67,6 +67,7 @@ import { hasFunctionForms } from './compile/games';
 import { namesFromElements } from './compile/index';
 import { plainActions } from './compile/plain';
 import { hasPlayerHookFacts, playerHook } from './compile/players';
+import { elementIndex } from './element-index';
 import { ruleSentence } from './sentence';
 
 /** The three routes of ADR 0144 D1. */
@@ -135,6 +136,13 @@ const KIND_NEEDS: Readonly<Record<string, string>> = {
   [VEHICLE_KIND]: "A rule about your own vehicles needs MSM's Fabric mod.",
 };
 
+/**
+ * The kinds a trigger's subject may be among the project's elements: its own subject kinds, or
+ * for a trigger on any block, item or mob (no subject kinds) the kinds only the mod carries.
+ */
+const subjectKindsOf = (trigger: TriggerEntry): readonly string[] =>
+  trigger.subjectKinds.length > 0 ? trigger.subjectKinds : Object.keys(KIND_NEEDS);
+
 /** The kinds of project things only MSM's Fabric mod carries that a rule may name in a slot. */
 const STAT_KIND = 'msm:stat';
 const GAME_RULE_KIND = 'msm:game_rule';
@@ -154,10 +162,10 @@ class RuleParts {
   functionRoute = true;
   /** What a step or condition needs by its shape, not its catalogue entry, by entry id. */
   readonly shapeNeeds = new Map<string, string>();
-  private readonly kindOf: (id: string) => string | undefined;
+  private readonly isKind: (id: string, kind: string) => boolean;
 
-  constructor(rule: JsonObject, kindOf: (id: string) => string | undefined) {
-    this.kindOf = kindOf;
+  constructor(rule: JsonObject, isKind: (id: string, kind: string) => boolean) {
+    this.isKind = isKind;
     this.conditionsOf(asObject(rule.only_if));
     this.stepsOf(rule, 'do');
   }
@@ -229,13 +237,13 @@ class RuleParts {
           break;
         case 'stat':
           // A project statistic has no statistic on a Paper server (ADR 0144 A4, PR7).
-          if (typeof value === 'string' && this.kindOf(value) === STAT_KIND) {
+          if (typeof value === 'string' && this.isKind(value, STAT_KIND)) {
             this.shapeNeeds.set(id, STAT_NEEDS);
           }
           break;
         case 'game_rule':
           // A project game rule is the mod's: no data pack command knows it.
-          if (typeof value === 'string' && this.kindOf(value) === GAME_RULE_KIND) {
+          if (typeof value === 'string' && this.isKind(value, GAME_RULE_KIND)) {
             this.functionRoute = false;
           }
           break;
@@ -341,8 +349,8 @@ export function ruleRoutes(
   host: RuleHost,
 ): RuleRoutes {
   const names = namesFromElements(elements);
-  const byId = new Map(elements.map((element) => [element.id as string, element]));
-  const kindOf = (id: string): string | undefined => byId.get(id)?.kind;
+  const project = elementIndex(elements);
+  const isKind = (id: string, kind: string): boolean => project.has(id, kind);
   const read: ReadRule[] = [];
   for (const book of books) {
     for (const { rule, index } of bookRules(asObject(book.data) ?? {})) {
@@ -351,8 +359,9 @@ export function ruleRoutes(
       const trigger = triggerById(str(when, 'trigger') ?? '');
       if (trigger === undefined) continue;
       const subjectId = str(when, 'subject');
-      const subject = subjectId === undefined ? undefined : byId.get(subjectId);
-      const parts = new RuleParts(rule, kindOf);
+      const subject =
+        subjectId === undefined ? undefined : project.get(subjectId, subjectKindsOf(trigger));
+      const parts = new RuleParts(rule, isKind);
       read.push({
         book,
         index,

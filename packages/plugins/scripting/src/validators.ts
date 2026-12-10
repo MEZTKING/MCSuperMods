@@ -131,6 +131,7 @@ function unknownHandlers(elements: readonly Element[]): Problem[] {
         severity: 'warning',
         code: 'scripting.unknown-handler',
         elementId: element.id,
+        elementKind: element.kind,
         path: action.path,
         message: `No script defines the handler "${action.handler}". Add msm.actions.define("${action.handler}", (e) => { ... }) to a script, or pick a handler a script defines; until then the game logs the missing handler when the event runs.`,
       });
@@ -164,6 +165,7 @@ function duplicateHandlers(elements: readonly Element[]): Problem[] {
         severity: 'warning',
         code: 'scripting.duplicate-handler',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('lines', definition.line),
         range: definition.range,
         message: `The handler "${handler}" is also defined in ${others}. Only the definition loaded last is used; give each handler its own id.`,
@@ -180,6 +182,7 @@ function emptyScripts(elements: readonly Element[]): Problem[] {
       severity: 'info' as const,
       code: 'scripting.empty-script',
       elementId: script.id,
+      elementKind: script.kind,
       path: '/lines',
       message: 'This script is empty and does nothing in the game.',
     }));

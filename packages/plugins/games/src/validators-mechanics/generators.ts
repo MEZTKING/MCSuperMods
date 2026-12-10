@@ -34,6 +34,7 @@ export const checkGenerators: MechanicCheck = (
         severity: 'error',
         code: 'games.generators.unknown-team',
         elementId: game.id,
+        elementKind: game.kind,
         path: `${path}/generators/${i}/team`,
         message: `The team ${JSON.stringify(generator.team)} is not one of your project's teams, so this generator never drops anything. Pick one, or make it first.`,
       });
@@ -47,6 +48,7 @@ export const checkGenerators: MechanicCheck = (
         severity: 'warning',
         code: 'games.generators.same-place',
         elementId: game.id,
+        elementKind: game.kind,
         path: `${path}/generators/${i}/at`,
         message: 'Another generator drops the same item here; the two share one pile and one cap.',
       });

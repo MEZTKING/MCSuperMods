@@ -95,14 +95,22 @@ export async function lowerFixture(name: string, target: Target): Promise<Lowere
   return lowerProjectAt(join(REPO_ROOT, 'fixtures', name), target);
 }
 
-/** Loads the project at `root` (for example a library starter under `examples/`) and lowers it. */
-export async function lowerProjectAt(root: string, target: Target): Promise<LoweredFixture> {
+/**
+ * Loads the project at `root` (for example a library starter under `examples/`) and lowers it,
+ * with the plugins it lists, or with `pluginIds` (a fixture that lists none, such as core's
+ * clash fixture `shared-ids`).
+ */
+export async function lowerProjectAt(
+  root: string,
+  target: Target,
+  pluginIds?: readonly string[],
+): Promise<LoweredFixture> {
   const header = JSON.parse(await readFile(join(root, 'msm.project.json'), 'utf8')) as {
     plugins: string[];
   };
   const registry = new ElementKindRegistry();
   const plugins: Plugin[] = [];
-  for (const pluginId of header.plugins) {
+  for (const pluginId of pluginIds ?? header.plugins) {
     const folder = PLUGIN_FOLDERS[pluginId];
     if (folder === undefined) throw new Error(`No plugin folder for ${pluginId}.`);
     // The rules plugin's `node` entry, as the package's `node` condition gives a test: it

@@ -31,6 +31,7 @@ export const checkBorder: MechanicCheck = (mechanic: JsonObject, { game, path })
       severity: 'warning',
       code: 'games.border.harmless',
       elementId: game.id,
+      elementKind: game.kind,
       path: `${path}/damage/amount`,
       message:
         'The damage is 0, so players outside the border are never hurt. Give it some damage.',
@@ -41,6 +42,7 @@ export const checkBorder: MechanicCheck = (mechanic: JsonObject, { game, path })
       severity: 'info',
       code: 'games.border.warning-unused',
       elementId: game.id,
+      elementKind: game.kind,
       path: `${path}/warning/seconds`,
       message:
         'Players are warned by time only while the border shrinks, and this border stays the same size.',
@@ -52,6 +54,7 @@ export const checkBorder: MechanicCheck = (mechanic: JsonObject, { game, path })
       severity: 'warning',
       code: 'games.border.grows',
       elementId: game.id,
+      elementKind: game.kind,
       path: `${path}/shrink/to`,
       message: `The border starts ${size} blocks across and would grow to ${shrink.to}. Pick a smaller size to shrink to.`,
     });
@@ -62,6 +65,7 @@ export const checkBorder: MechanicCheck = (mechanic: JsonObject, { game, path })
       severity: 'warning',
       code: 'games.border.after-round',
       elementId: game.id,
+      elementKind: game.kind,
       path: `${path}/shrink/after_seconds`,
       message: `The round lasts ${length} seconds, so a border that starts shrinking after ${shrink.after} never does.`,
     });

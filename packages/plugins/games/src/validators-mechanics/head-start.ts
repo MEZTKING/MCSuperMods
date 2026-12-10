@@ -27,6 +27,7 @@ export const checkHeadStart: MechanicCheck = (mechanic: JsonObject, { game, path
       severity: 'error',
       code: 'games.head-start.unknown-role',
       elementId: game.id,
+      elementKind: game.kind,
       path: `${path}/held`,
       message: `The game has no role "${held}" to hold. Pick one of its roles.`,
     });
@@ -40,6 +41,7 @@ export const checkHeadStart: MechanicCheck = (mechanic: JsonObject, { game, path
       severity: 'warning',
       code: 'games.head-start.longer-than-round',
       elementId: game.id,
+      elementKind: game.kind,
       path: `${path}/seconds`,
       message: `The head start (${mechanic.seconds} s) is as long as the round (${model.length} s) or longer, so the held players never move.`,
     });

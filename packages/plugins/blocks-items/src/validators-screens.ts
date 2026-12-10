@@ -169,6 +169,7 @@ function blockChecks(users: readonly ScreenUser[], screenIds: ReadonlySet<string
         severity: 'error',
         code: 'blocks-items.screen-on-holder',
         elementId: element.id,
+        elementKind: element.kind,
         path,
         message:
           'This container has no screen (its layout is "none"), so it cannot use a screen of its own. Pick another layout, or remove the screen.',
@@ -180,6 +181,7 @@ function blockChecks(users: readonly ScreenUser[], screenIds: ReadonlySet<string
       severity: 'error',
       code: 'blocks-items.screen-unknown',
       elementId: element.id,
+      elementKind: element.kind,
       path,
       message: `Screen "${screen}" is not in the project, so the block has no screen to open. Make the screen, or pick an existing one.`,
     });
@@ -202,6 +204,7 @@ function machineSlotsNeedScreen(elements: readonly Element[]): Problem[] {
       severity: 'error',
       code: 'blocks-items.machine-slots-need-screen',
       elementId: element.id,
+      elementKind: element.kind,
       path: pointer('components', MACHINE_COMPONENT, 'slots'),
       message: `This machine has ${String(inputs)} input${inputs === 1 ? '' : 's'} and ${String(outputs)} output${outputs === 1 ? '' : 's'}, but the furnace screen shows only one of each. Give it a screen of its own, or keep one input and one output.`,
     });
@@ -226,6 +229,7 @@ function recipeSlots(elements: readonly Element[]): Problem[] {
           severity: 'error',
           code: 'blocks-items.machine-recipe-too-many-inputs',
           elementId: element.id,
+          elementKind: element.kind,
           path: pointer('recipes', index, 'ingredients'),
           message: `This recipe needs ${String(ingredients)} different inputs, but the machine has ${String(inputs)} input slot${inputs === 1 ? '' : 's'}, so it can never be made. Give the machine more inputs, or need fewer things.`,
         });
@@ -236,6 +240,7 @@ function recipeSlots(elements: readonly Element[]): Problem[] {
           severity: 'info',
           code: 'blocks-items.machine-recipe-more-results-than-outputs',
           elementId: element.id,
+          elementKind: element.kind,
           path: pointer('recipes', index, 'results'),
           message: `This recipe makes ${String(results)} things, but the machine has ${String(outputs)} output slot${outputs === 1 ? '' : 's'}; an extra thing that does not fit is lost. Give the machine more outputs to keep them all.`,
         });
@@ -269,6 +274,7 @@ function outside(screen: Element, target: TargetFacts): Problem[] {
       severity: 'warning',
       code: 'blocks-items.screen-outside',
       elementId: screen.id,
+      elementKind: screen.kind,
       path,
       message: `${what} lies outside the ${String(width)} by ${String(height)} background, so it is drawn off the picture. Move it inside, or make the background larger.`,
     });
@@ -316,6 +322,7 @@ function duplicateSlots(screen: Element): Problem[] {
         severity: 'error',
         code: 'blocks-items.screen-slot-duplicate',
         elementId: screen.id,
+        elementKind: screen.kind,
         path: pointer('slots', slot.at, 'index'),
         message: `Two slots show the block's slot ${String(slot.index)}. Each slot of the block goes in one place; give this one another number.`,
       });
@@ -335,7 +342,14 @@ function againstBlock(screen: Element, user: ScreenUser): Problem[] {
   const hasFuel = roles?.includes('fuel') === true;
   const problems: Problem[] = [];
   const push = (severity: Problem['severity'], code: string, path: string, message: string) =>
-    problems.push({ severity, code: `blocks-items.${code}`, elementId: screen.id, path, message });
+    problems.push({
+      severity,
+      code: `blocks-items.${code}`,
+      elementId: screen.id,
+      elementKind: screen.kind,
+      path,
+      message,
+    });
   for (const slot of slotsOf(data)) {
     const path = pointer('slots', slot.at);
     if (slot.index >= slotCount) {
@@ -411,6 +425,7 @@ function screenChecks(
         severity: 'warning',
         code: 'blocks-items.screen-unused',
         elementId: screen.id,
+        elementKind: screen.kind,
         message:
           'No container or machine uses this screen, so players never see it. Pick it as the screen of a container or machine block.',
       });
@@ -445,6 +460,7 @@ export function screenNeedsJarProblems(elements: readonly Element[]): Problem[] 
       severity: 'info' as const,
       code: SCREEN_NEEDS_JAR_CODE,
       elementId: element.id,
+      elementKind: element.kind,
       message: `The screen ${element.id} works only in the Fabric mod jar: a vanilla pack cannot add a screen, so the vanilla packs leave it out and its blocks open their vanilla screen.`,
     }));
 }

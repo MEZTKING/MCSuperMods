@@ -233,6 +233,7 @@ export function featureOrder(
         severity: 'warning',
         code: 'worldgen.feature-step-differs',
         elementId: occurrence.biome,
+        elementKind: BIOME,
         path: `/features/${occurrence.step}/${occurrence.index}`,
         message: `Placed feature "${feature}" is in step "${stepName(occurrence.step)}" here but in step "${stepName(first.step)}" in biome "${first.biome}". The game accepts this, but the feature runs at a different point of decoration and with a different placement seed in these biomes, which is usually a mistake.`,
       });
@@ -274,6 +275,7 @@ export function featureOrder(
         severity: 'error',
         code: 'worldgen.feature-order',
         elementId: reported,
+        elementKind: BIOME,
         path: `/features/${step}`,
         message: `Placed features ${list(component)} are listed in conflicting orders in step "${stepName(step)}" by ${ordered.length === 1 ? 'this biome' : `biomes ${list(ordered)}`}. Every biome must list shared placed features in the same order, or the game stops with "Feature order cycle".`,
       });
@@ -318,6 +320,7 @@ function vanillaStepOrder(
           severity: 'warning',
           code: 'worldgen.vanilla-feature-order',
           elementId: biome.id,
+          elementKind: BIOME,
           path: `/features/${step}/${index}`,
           message: `Vanilla runs "${feature}" before "${previous}" in step "${name}"; a world with this biome and vanilla biomes stops with "Feature order cycle". Swap them.`,
         });
@@ -361,6 +364,7 @@ function vanillaStepOrder(
       severity: 'warning',
       code: 'worldgen.vanilla-feature-order',
       elementId: reported,
+      elementKind: BIOME,
       path: `/features/${step}`,
       message: `Placed features ${list(component)} in step "${name}" are listed by ${ordered.length === 1 ? 'this biome' : `biomes ${list(ordered)}`} in an order that loops with vanilla's own order; a world with these biomes and vanilla biomes stops with "Feature order cycle". Keep vanilla features in vanilla's order around your own.`,
     });
@@ -438,6 +442,7 @@ function biomeReachability(elements: readonly Element[]): Problem[] {
       severity: 'warning' as const,
       code: 'worldgen.biome-unreachable',
       elementId: biome.id,
+      elementKind: biome.kind,
       message: `Biome "${biome.id}" is not in the biome source of any dimension or world preset of this project, so it never generates. Add it to a world preset's overworld (World Type) or to a dimension.`,
     }));
 }
@@ -455,6 +460,7 @@ function presetTags(elements: readonly Element[]): Problem[] {
       severity: 'info' as const,
       code: 'worldgen.preset-not-selectable',
       elementId: preset.id,
+      elementKind: preset.kind,
       message: `World preset "${preset.id}" is not in the "minecraft:normal" or "minecraft:extended" world preset tag, so it does not appear under World Type. Add a world preset tag "minecraft:normal" listing it.`,
     }));
 }
@@ -469,6 +475,7 @@ function presetOverworld(elements: readonly Element[]): Problem[] {
         severity: 'error',
         code: 'worldgen.preset-missing-overworld',
         elementId: preset.id,
+        elementKind: preset.kind,
         path: '/dimensions',
         message: `World preset "${preset.id}" has no "${OVERWORLD}" dimension; the game rejects a world preset without one.`,
       },
@@ -512,6 +519,7 @@ function placedFeatureUsage(elements: readonly Element[]): Problem[] {
       severity: 'info' as const,
       code: 'worldgen.placed-feature-unused',
       elementId: feature.id,
+      elementKind: feature.kind,
       message: `Placed feature "${feature.id}" is not used by any biome or other element of this project, so it only generates if a vanilla file or another pack names it.`,
     }));
 }
@@ -522,6 +530,7 @@ function placedFeatureUsage(elements: readonly Element[]): Problem[] {
 /** One dimension type to check: its element, its data and where it sits in the element. */
 interface DimensionTypeAt {
   elementId: ResourceLocation;
+  elementKind: string;
   data: JsonRecord;
   /** JSON pointer of the dimension type in the element: empty, or `/type` when inline. */
   base: string;
@@ -532,10 +541,21 @@ function dimensionTypes(elements: readonly Element[]): DimensionTypeAt[] {
   const found: DimensionTypeAt[] = [];
   for (const element of elements) {
     if (element.kind === DIMENSION_TYPE && isRecord(element.data)) {
-      found.push({ elementId: element.id, data: element.data, base: '' });
+      found.push({
+        elementId: element.id,
+        elementKind: element.kind,
+        data: element.data,
+        base: '',
+      });
     } else if (element.kind === DIMENSION && isRecord(element.data)) {
       const inline = element.data.type;
-      if (isRecord(inline)) found.push({ elementId: element.id, data: inline, base: '/type' });
+      if (isRecord(inline))
+        found.push({
+          elementId: element.id,
+          elementKind: element.kind,
+          data: inline,
+          base: '/type',
+        });
     }
   }
   return found;
@@ -552,7 +572,7 @@ function dimensionHeights(elements: readonly Element[], target: TargetFacts): Pr
   if (bounds === undefined) return [];
   const { minY, maxY, step } = bounds;
   const problems: Problem[] = [];
-  for (const { elementId, data, base } of dimensionTypes(elements)) {
+  for (const { elementId, elementKind, data, base } of dimensionTypes(elements)) {
     const { min_y: low, height, logical_height: logical } = data;
     for (const [key, value] of [
       ['min_y', low],
@@ -563,6 +583,7 @@ function dimensionHeights(elements: readonly Element[], target: TargetFacts): Pr
           severity: 'error',
           code: 'worldgen.dimension-height-multiple',
           elementId,
+          elementKind,
           path: `${base}/${key}`,
           message: `${key} is ${value}; it must be a whole multiple of ${step} (for example ${Math.round(value / step) * step}), or the game refuses the dimension type.`,
         });
@@ -573,6 +594,7 @@ function dimensionHeights(elements: readonly Element[], target: TargetFacts): Pr
         severity: 'error',
         code: 'worldgen.dimension-height-range',
         elementId,
+        elementKind,
         path: `${base}/min_y`,
         message: `min_y is ${low}; the lowest the game allows is ${minY}.`,
       });
@@ -582,6 +604,7 @@ function dimensionHeights(elements: readonly Element[], target: TargetFacts): Pr
         severity: 'error',
         code: 'worldgen.dimension-height-range',
         elementId,
+        elementKind,
         path: `${base}/height`,
         message: `height is ${height}; a dimension is at least ${step} blocks high.`,
       });
@@ -590,6 +613,7 @@ function dimensionHeights(elements: readonly Element[], target: TargetFacts): Pr
         severity: 'error',
         code: 'worldgen.dimension-height-range',
         elementId,
+        elementKind,
         path: `${base}/height`,
         message: `min_y ${low} and height ${height} put the top at y ${low + height - 1}; the highest the game allows is y ${maxY}, so the height can be at most ${Math.max(step, Math.floor((maxY + 1 - low) / step) * step)}.`,
       });
@@ -599,6 +623,7 @@ function dimensionHeights(elements: readonly Element[], target: TargetFacts): Pr
         severity: 'error',
         code: 'worldgen.dimension-logical-height',
         elementId,
+        elementKind,
         path: `${base}/logical_height`,
         message: `logical_height is ${logical}, above the height ${height}; it may not be more than the height.`,
       });
@@ -630,7 +655,7 @@ function dimensionAttributes(elements: readonly Element[], target: TargetFacts):
       .filter((id) => !id.startsWith('minecraft:')),
   );
   const problems: Problem[] = [];
-  for (const { elementId, data, base } of dimensionTypes(elements)) {
+  for (const { elementId, elementKind, data, base } of dimensionTypes(elements)) {
     const { attributes } = data;
     if (!isRecord(attributes)) continue;
     for (const [key, value] of Object.entries(attributes)) {
@@ -640,6 +665,7 @@ function dimensionAttributes(elements: readonly Element[], target: TargetFacts):
           severity: 'error',
           code: 'worldgen.dimension-attribute-unknown',
           elementId,
+          elementKind,
           path,
           message: `"${key}" is not an environment attribute of this Minecraft version; the game refuses the whole data pack. Remove it or pick one the Dimension Type Studio lists.`,
         });
@@ -653,6 +679,7 @@ function dimensionAttributes(elements: readonly Element[], target: TargetFacts):
           severity: 'info',
           code: 'worldgen.dimension-attribute-mod-particle',
           elementId,
+          elementKind,
           path,
           message: `"${key}" names your particle ${list(used)}, which only the Fabric mod jar adds, so vanilla data packs leave this dimension type out (a vanilla server would refuse the whole pack). Use a vanilla particle to keep it in vanilla packs.`,
         });

@@ -85,7 +85,14 @@ export const checkOwnIslands: MechanicCheck = (mechanic, { game, path, input }):
     at: string,
     message: string,
   ): void => {
-    problems.push({ severity, code, elementId: game.id, path: `${path}${at}`, message });
+    problems.push({
+      severity,
+      code,
+      elementId: game.id,
+      elementKind: game.kind,
+      path: `${path}${at}`,
+      message,
+    });
   };
   const settings = readOwnIslands(mechanic);
   const elements = input.elements;

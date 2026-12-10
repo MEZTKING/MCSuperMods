@@ -31,7 +31,14 @@ export const checkSelling: MechanicCheck = (
 ): Problem[] => {
   const problems: Problem[] = [];
   const report = (severity: Problem['severity'], code: Code, at: string, message: string) => {
-    problems.push({ severity, code, elementId: game.id, path: `${path}${at}`, message });
+    problems.push({
+      severity,
+      code,
+      elementId: game.id,
+      elementKind: game.kind,
+      path: `${path}${at}`,
+      message,
+    });
   };
   const settings = readSelling(mechanic);
   const has = (kind: string, id: string | undefined): boolean =>

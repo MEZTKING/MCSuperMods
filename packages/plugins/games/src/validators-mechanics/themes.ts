@@ -27,6 +27,7 @@ export const checkThemes: MechanicCheck = (mechanic: JsonObject, { game, path })
         severity: 'warning',
         code: 'games.themes.same-name',
         elementId: game.id,
+        elementKind: game.kind,
         path: `${path}/themes/${i}/name`,
         message: `Two themes are called "${theme.name}". Give each its own name, or raise one's weight.`,
       });
@@ -38,6 +39,7 @@ export const checkThemes: MechanicCheck = (mechanic: JsonObject, { game, path })
       severity: 'info',
       code: 'games.themes.no-plots',
       elementId: game.id,
+      elementKind: game.kind,
       path: `${path}/type`,
       message:
         'The theme is shown when a round starts; add plots so each builder has a place to build it.',

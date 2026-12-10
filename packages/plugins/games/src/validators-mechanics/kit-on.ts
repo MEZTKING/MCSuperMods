@@ -33,6 +33,7 @@ export const checkKitOn: MechanicCheck = (
         severity: 'error',
         code: 'games.kit-on.unknown-kit',
         elementId: game.id,
+        elementKind: game.kind,
         path: `${path}/${field}`,
         message: `The kit ${JSON.stringify(kit)} is not one of your project's kits. Pick one, or make it first.`,
       });
@@ -43,6 +44,7 @@ export const checkKitOn: MechanicCheck = (
       severity: 'warning',
       code: 'games.kit-on.nothing',
       elementId: game.id,
+      elementKind: game.kind,
       path,
       message: 'Pick a kit for the start of a round, for a respawn, or both; this gives nothing.',
     });
@@ -53,6 +55,7 @@ export const checkKitOn: MechanicCheck = (
       severity: 'info',
       code: 'games.kit-on.roles-have-kits',
       elementId: game.id,
+      elementKind: game.kind,
       path,
       message: 'Every role has its own kit, which players get instead of these.',
     });

@@ -28,6 +28,7 @@ export const checkVoting: MechanicCheck = (_mechanic: JsonObject, { game, path }
       severity: 'error',
       code: 'games.voting.no-plots',
       elementId: game.id,
+      elementKind: game.kind,
       path: `${path}/type`,
       message: 'Votes judge the builders’ plots: add plots to the game first.',
     });
@@ -37,6 +38,7 @@ export const checkVoting: MechanicCheck = (_mechanic: JsonObject, { game, path }
       severity: 'warning',
       code: 'games.voting.no-points',
       elementId: game.id,
+      elementKind: game.kind,
       path: `${path}/type`,
       message:
         'The votes count for nobody: add the win "most points" with the objective the votes go to.',
@@ -47,6 +49,7 @@ export const checkVoting: MechanicCheck = (_mechanic: JsonObject, { game, path }
       severity: 'warning',
       code: 'games.voting.no-length',
       elementId: game.id,
+      elementKind: game.kind,
       path: `${path}/type`,
       message:
         'The round has no length, so judging starts only once every builder says they are done. Give the round a length: the build time.',

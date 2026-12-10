@@ -100,6 +100,7 @@ function cubesOutsideTexture(elements: readonly Element[]): Problem[] {
               severity: 'warning',
               code: 'models-anim.cube-outside-texture',
               elementId: element.id,
+              elementKind: element.kind,
               path: pointer(...where),
               message: `A cube of bone "${name}" ${detail} reaches outside the ${width}x${height} texture. Move its UV or enlarge texture_width and texture_height.`,
             });
@@ -148,6 +149,7 @@ function boneStructure(elements: readonly Element[]): Problem[] {
             severity: 'error',
             code: 'models-anim.duplicate-bone',
             elementId: element.id,
+            elementKind: element.kind,
             path: pointer(...path, 'bones', index, 'name'),
             message: `Bone "${bone.name}" is declared more than once. Give every bone a unique name.`,
           });
@@ -161,6 +163,7 @@ function boneStructure(elements: readonly Element[]): Problem[] {
           severity: 'error',
           code: 'models-anim.unknown-parent',
           elementId: element.id,
+          elementKind: element.kind,
           path: pointer(...path, 'bones', index, 'parent'),
           message:
             bone.parent === bone.name
@@ -207,6 +210,7 @@ function unknownAnimationBones(elements: readonly Element[]): Problem[] {
         severity: 'warning',
         code: 'models-anim.animation-unknown-bone',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('animations', name, 'bones', bone),
         message: `Animation "${name}" moves bone "${bone}", which no geo model of the project declares. Import or add the model, or rename the bone.`,
       });
@@ -246,6 +250,7 @@ function molangChannels(elements: readonly Element[]): Problem[] {
           severity: 'info',
           code: 'models-anim.molang-unsupported',
           elementId: element.id,
+          elementKind: element.kind,
           path: pointer('animations', name, 'bones', bone, channel),
           message: `The ${channel} of bone "${bone}" in animation "${name}" uses a Molang expression. The game evaluates it; the preview plays it as 0.`,
         });

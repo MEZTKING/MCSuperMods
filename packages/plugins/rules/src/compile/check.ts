@@ -63,8 +63,11 @@ export interface CheckContext {
   readonly commandArguments?: ReadonlyMap<string, string>;
   /** The kind (`boolean` or `integer`) of a project game rule, or undefined for any other id. */
   readonly gameRuleKind?: (id: string) => string | undefined;
-  /** The kind of the project element with an id, or undefined (ADR 0115). */
-  readonly elementKind?: (id: string) => string | undefined;
+  /**
+   * Whether the project has an element of this id and kind (ADR 0115); by id and kind, as two
+   * elements may share an id (ADR 0156 D6).
+   */
+  readonly isKind?: (id: string, kind: string) => boolean;
   /** Whether the target has a command form (ADR 0115 D1); absent skips the check. */
   readonly hasForm?: (name: RulesFormName) => boolean;
   /** Whether a project game has the `hearts` mechanic (B729); absent skips the check. */
@@ -368,8 +371,7 @@ class RuleChecker {
     const slot = GAME_SLOTS[type];
     if (slot === undefined || typeof value !== 'string') return;
     if (!slot.projectOnly && !value.includes(':')) return;
-    const kind = this.context.elementKind?.(value);
-    if (this.context.elementKind === undefined || kind === slot.kind) return;
+    if (this.context.isKind === undefined || this.context.isKind(value, slot.kind)) return;
     this.reporter.error(
       CODES.unknownSubject,
       path,
@@ -380,7 +382,7 @@ class RuleChecker {
   /** A game named by "Set most hearts" or "Add to most hearts" must keep hearts (B729). */
   private heartsGame(value: Json | undefined, path: string): void {
     if (typeof value !== 'string' || this.context.gameHasHearts === undefined) return;
-    if (this.context.elementKind?.(value) !== GAME_KIND || this.context.gameHasHearts(value))
+    if (this.context.isKind?.(value, GAME_KIND) !== true || this.context.gameHasHearts(value))
       return;
     this.reporter.error(
       CODES.unknownSubject,

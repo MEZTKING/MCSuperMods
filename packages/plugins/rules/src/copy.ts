@@ -34,12 +34,15 @@ import type {
 import { asObject, bookRules, ruleEnabled } from './book';
 import { TRIGGERS, type TriggerEntry, triggerById } from './catalogue';
 import { compileRuleBooks, ruleEventId } from './compile';
+import { elementIndex } from './element-index';
 import { RULES_KIND } from './kinds';
 import { RULES_SCRIPT_FIELD, RULES_SIGNAL_FIELD, ruleScriptPath } from './lowering';
 
 /** One subject's data after the copy. */
 export interface CopiedSubject {
   readonly elementId: ResourceLocation;
+  /** The subject's kind: two elements may share an id (ADR 0156 D6). */
+  readonly elementKind: string;
   /** The subject's saved data with the copied events and trigger references. */
   readonly data: JsonObject;
   /** The events written, by trigger id. */
@@ -245,22 +248,35 @@ export function copyRuleBookAsScript(
   const solo = compileRuleBooks([book], elements, target);
   const generated = full.scripts.get(book.id as ResourceLocation);
 
-  const byElement = new Map(elements.map((element) => [element.id as string, element]));
-  const soloSubjects = [...new Set(solo.patches.map((patch) => patch.elementId as string))].sort();
+  // Each patched subject by its id and kind: two elements may share an id (ADR 0156 D6).
+  const index = elementIndex(elements);
+  const subjectKey = (patch: ElementPatch): string =>
+    `${patch.elementId} ${patch.elementKind ?? ''}`;
+  const soloSubjects = [
+    ...new Map(solo.patches.map((patch) => [subjectKey(patch), patch] as const)).values(),
+  ].sort((a, b) => {
+    const ka = subjectKey(a);
+    const kb = subjectKey(b);
+    return ka < kb ? -1 : ka > kb ? 1 : 0;
+  });
   const subjects: CopiedSubject[] = [];
   const warnings: string[] = [];
 
-  for (const subjectId of soloSubjects) {
-    const subject = byElement.get(subjectId);
+  for (const first of soloSubjects) {
+    const key = subjectKey(first);
+    const subject = index.get(
+      first.elementId,
+      first.elementKind === undefined ? undefined : [first.elementKind],
+    );
     if (subject === undefined) continue;
     const saved = asObject(subject.data) ?? {};
     const mine = patched(
       saved,
-      solo.patches.filter((patch) => patch.elementId === subjectId),
+      solo.patches.filter((patch) => subjectKey(patch) === key),
     );
     const expanded = patched(
       saved,
-      full.patches.filter((patch) => patch.elementId === subjectId),
+      full.patches.filter((patch) => subjectKey(patch) === key),
     );
     const data: JsonObject = structuredClone(saved);
     const events: JsonObject = { ...(asObject(data.events) ?? {}) };
@@ -290,7 +306,12 @@ export function copyRuleBookAsScript(
       }
     }
     if (written.length > 0) {
-      subjects.push({ elementId: subject.id as ResourceLocation, data, events: written });
+      subjects.push({
+        elementId: subject.id as ResourceLocation,
+        elementKind: subject.kind,
+        data,
+        events: written,
+      });
     }
   }
 

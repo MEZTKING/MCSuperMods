@@ -45,7 +45,14 @@ export const checkDisguise: MechanicCheck = (
     field: string,
     message: string,
   ): void => {
-    problems.push({ severity, code, elementId: game.id, path: `${path}/${field}`, message });
+    problems.push({
+      severity,
+      code,
+      elementId: game.id,
+      elementKind: game.kind,
+      path: `${path}/${field}`,
+      message,
+    });
   };
   const model = readGame(game);
   const settings = readDisguise(mechanic);

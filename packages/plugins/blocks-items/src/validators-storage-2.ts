@@ -84,6 +84,7 @@ function doubleChests(blocks: readonly Storage[]): Problem[] {
         severity: 'error',
         code: 'blocks-items.double-chest-layout',
         elementId: element.id,
+        elementKind: element.kind,
         path: fieldPath('double'),
         message:
           container.keep_contents === true
@@ -97,6 +98,7 @@ function doubleChests(blocks: readonly Storage[]): Problem[] {
         severity: 'error',
         code: 'blocks-items.double-chest-type',
         elementId: element.id,
+        elementKind: element.kind,
         path: fieldPath('double'),
         message: `A double chest faces one of four ways, as vanilla's chest does, so a ${type} block cannot be one: its turned looks would not match. Use the block or horizontal type, or turn "Double chest" off.`,
       });
@@ -120,6 +122,7 @@ function perPlayer(blocks: readonly Storage[]): Problem[] {
         severity: 'error',
         code: 'blocks-items.per-player-conflict',
         elementId: element.id,
+        elementKind: element.kind,
         path: fieldPath('per_player'),
         message: `Each player's own chest holds nothing in the block itself, so it cannot be a chest that ${other}; the game turns "Each player's own chest" off. Turn one of them off.`,
       });
@@ -130,6 +133,7 @@ function perPlayer(blocks: readonly Storage[]): Problem[] {
         severity: 'info',
         code: 'blocks-items.per-player-hoppers',
         elementId: element.id,
+        elementKind: element.kind,
         path: fieldPath(field),
         message: `Each player sees their own contents, so ${field === 'hoppers' ? 'hoppers reach nothing' : 'comparators read nothing'} here, as with vanilla's ender chest. "${field}" does nothing.`,
       });
@@ -178,6 +182,7 @@ function ageingContainers(elements: readonly Element[], blocks: readonly Storage
         severity: 'warning',
         code: 'blocks-items.ageing-container-mismatch',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', component, field),
         message:
           otherContainer === undefined
@@ -202,6 +207,7 @@ function ageingMachines(elements: readonly Element[]): Problem[] {
         severity: 'warning',
         code: 'blocks-items.machine-cannot-age',
         elementId: element.id,
+        elementKind: element.kind,
         path: pointer('components', component),
         message: `A machine keeps its working parts, so it cannot ${component === WEATHERING_COMPONENT ? 'age like copper' : 'be waxed'}: the game loads it without "${component}". Remove it, or make the block a container instead.`,
       });
