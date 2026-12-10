@@ -20780,3 +20780,24 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - B1302: `BedrockFacts.loadItemTables?` and the API type over `items-unpack.ts`, the hook in both targets, target-side tests. Named follow-up: Convert a world's report naming item losses from the table.
+
+## 2026-12-10 — orchestrator — Export to Bedrock: B1300 and B1301 folded (gate X1)
+
+**What**
+- ADR 0155 gains "Amended after B1300 and B1301" (A1 to A14) and a pointer in each decision it changes; it stays Proposed. Limits EL15 to EL18 added; vetoable defaults 1 and 5 reworded, 10 and 11 added.
+- `docs/PLAN-export-bedrock.md` follows it: E15 in section 1, questions 10 and 11, the npm rule and the `app.asar` share in section 3, the X1 row, the plugin API, vendor, catalog and `check-deps` rows and the B1302 and B1314 owner rows in section 4, briefs B1302 to B1310, B1314, B1315 and B1319 changed, B1330 assigned, a fold note in section 7. ROADMAP: X0 ticked, X1 at 1.52.0, B1330 named, two more questions. HANDOFF's Next item names the gate as passed. The import plan records the plugin API minors (section 4's row and section 7).
+
+**Decisions**
+- Plugin API 1.52.0 for B1302: ADR 0156's B1242b started first and takes 1.51.0 (A1).
+- 1.26.60 stands; on mc-26.4 the 23 blocks and 24 items only in Bedrock 1.26.70 are left out by name, never stood in for, through a `notInPairedVersion` list read before the tables; block and item files at least format 1.26.0 (A2).
+- `@minecraft/vanilla-data` (MIT, npm) is the first source of Bedrock names after MSM's measurement; B1300's formulas (hardness and blast resistance unchanged, friction 1 minus Java's, light and fire odds unchanged), the 29 languages with `no_no` to `nb_NO`, and the loot twins with five named as having none (A3).
+- B1301's numbers in D7; a Bedrock item is a name and a data value everywhere the add-on names one; recipes with a data-valued item left out unless a form is confirmed (A4).
+- Two new vetoable defaults: weathering blocks go as plain stages with the ageing named (A5); `survives_explosion` dropped and named, the pool kept (A6).
+- The behaviour pack depends on the resource pack only; `product_type` written; `.mcpack` files inside the `.mcaddon` as a fact the user's check can change; icon at most 256 pixels (A7).
+- `/`, `-` and `.` become `_`, each change named (A8); the 30-pixel geometry limit and the traits (A9); no load list, the function folder B1309's to settle (A10).
+- `@minecraft/bedrock-schemas` (MIT, Microsoft) instead of Blockception's, as a devDependency of `@msm/tools` at the exact paired version, never vendored (3,789 files, about 2 MB for the subset) and never in the app; MSM's own schemas only for shaped, shapeless and furnace recipes, `sounds.json` and `.lang`, in each target's `bedrock-schemas/` (A11).
+- `app.asar` share +185 KB, the facts and item tables about 50 KB (A12); 22 KB over the worst-case room, left to the measuring rule.
+- What B1300 could not measure (`bedrock-samples`: counts, block sound groups, Minecraft's picture short names, biome tags, sound categories) is B1330; until then such references are left out by name (EL16) (A13).
+
+**Next**
+- B1302 once B1242b has merged. B1330 when a session may read `bedrock-samples`. The user's eleven questions at the close B1319.

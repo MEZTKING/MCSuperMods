@@ -2,7 +2,7 @@
 
 Drafted by the orchestrator on 2026-12-10, while three plans are open: the Minecraft 26.4 release ([ADR 0149](0149-minecraft-26-4-release.md), [`docs/PLAN-minecraft-26-4.md`](../PLAN-minecraft-26-4.md); M0 to M3 merged), Change anything in Minecraft ([ADR 0150](0150-change-anything-in-minecraft.md), [`docs/PLAN-change-minecraft.md`](../PLAN-change-minecraft.md); C0 and C1 merged) and Bring in a pack or mod ([ADR 0151](0151-bring-in-a-pack-or-mod.md), [`docs/PLAN-import-packs-and-mods.md`](../PLAN-import-packs-and-mods.md); I0 and part of I1 merged, its reserve B1260 "Bedrock packs as a source" approved). Another orchestrator writes ADRs 0152 to 0154 at the same time. Plan: [`docs/PLAN-export-bedrock.md`](../PLAN-export-bedrock.md), briefs B1300 to B1319, reserves B1320 to B1329, ids B1330 to B1339 unassigned.
 
-**Status: Proposed (2026-12-10).**
+**Status: Proposed (2026-12-10); amended the same day after the spike B1300 and the item tables B1301 ("Amended after B1300 and B1301", A1 to A14, below the Consequences). Where an amendment and a decision differ, the amendment wins; each changed decision carries a pointer.**
 
 ## Context
 
@@ -45,11 +45,12 @@ Drafted by the orchestrator on 2026-12-10, while three plans are open: the Minec
 
 - The add-on declares `min_engine_version` of the target's paired Bedrock version, **1.26.60** today on both targets (verify at implementation, BQ2: the array form `[1, 26, 60]` with manifest `format_version` 2). An add-on whose minimum is 1.26.60 loads in 1.26.70 and later, so the user's up-to-date Bedrock takes it.
 - **Why not 1.26.70, the newest stable.** The block tables (and D7's item tables) are measured through the pinned converter, whose newest Bedrock is 1.26.60; writing 1.26.70's minimum with 1.26.60's tables would claim names nobody measured. When a Chunker release writes 1.26.70 or later, ADR 0146's pin moves (a facts change) and both features move with it. The spike B1300 counts the identifiers that differ between the `bedrock-samples` tags of 1.26.60 and 1.26.70 (BQ21); if any of MSM's covered names changed, this decision is amended before B1302.
+- **Amended (A2):** 1.26.60 stands; on mc-26.4 the 23 blocks and 24 items Bedrock has only from 1.26.70 are left out by name (never stood in for); block and item files declare at least 1.26.0.
 - Each file type's `format_version` is a fact of the paired version (BQ1), never typed in code.
 
 ### D4. Plugin API: a Bedrock lowering per kind, lazy facts, and references the exporter resolves
 
-Plugin API **1.51.0** (the next minor after B1241's 1.50.0; if another plan has taken 1.51.0 when B1302 merges, the next free minor), every member `@experimental`, additive (plugins declaring `^1.0.0` load unchanged):
+Plugin API **1.52.0** (A1: ADR 0156's B1242b takes 1.51.0, the next minor after B1241's 1.50.0; if another plan has taken 1.52.0 when B1302 merges, the next free minor), every member `@experimental`, additive (plugins declaring `^1.0.0` load unchanged):
 
 - **`ElementKind.lowerBedrock?(element, ctx: BedrockLowerContext): MaybePromise<BedrockLowering>`**: the kind's own Bedrock files. Pure and deterministic like `lower`. Built-in plugins implement it as a one-line `import()` of the plugin's `bedrock/` folder, so nothing of it reaches first paint (ADR 0126 D4). A kind without it is left out with **`ElementKind.bedrockLeftOut?`** (one plain sentence why; a default sentence when absent).
 - **`BedrockLowering`**: `files` (`BedrockFile`: `pack` `'behaviour' | 'resources'`, `path`, `contents` as JSON, text or bytes, or a `BedrockStructureJob` for a `.mcstructure`); `entries` (`BedrockSharedEntry`: a picture for `terrain_texture.json` or `item_texture.json`, a flipbook, a sound definition, a block's sound group for `blocks.json`, a language line, an entity's sound event); `leftOut` (`BedrockLeftOut`: the element, the part, a reason code from a closed list, and words).
@@ -78,6 +79,8 @@ Plugin API **1.51.0** (the next minor after B1241's 1.50.0; if another plan has 
 
 **Names, never files.** Identifiers, component names, format versions and the names of Bedrock's own pictures, sounds and geometries are facts and may be written into the targets' facts with their source (as MSM writes Java's registries from mcmeta); no file content of Mojang's (a picture, a sound, a model, a JSON body, a sentence) is ever copied. The sources, in order of preference: MSM's own measurement through the pinned converter (D7), Microsoft's Creator documentation (CC BY 4.0, credited in `CHANGES.md`), and names read from `bedrock-samples` at the paired version's tag in a scratch folder (BQ answers record counts; the facts brief writes only names). This is vetoable default 5.
 
+**Amended (A3):** `@minecraft/vanilla-data` (MIT, npm) at the paired version is the first source of Bedrock's own names after MSM's measurement, with `@minecraft/bedrock-schemas` for field names and enumerations; both are devDependencies of `@msm/tools` only. B1300's formulas, the language mapping and the loot twins are fixed in A3.
+
 ### D6. What goes, by part
 
 | Part | MSM source | Bedrock files | Covered at first | Left out (each named in the report) |
@@ -94,11 +97,15 @@ Plugin API **1.51.0** (the next minor after B1241's 1.50.0; if another plan has 
 | Structures | `minecraft:structure`, `msm:building` | BP `structures/<ns>/<name>.mcstructure` | every block with a measured Bedrock state, block entities ADR 0146 carries | blocks that become air on Bedrock (WL21), entities in a template |
 | Pack | the project | both manifests, `pack_icon.png` from the pack picture (else MSM's own icon), `texts/` with the pack's name | always | |
 
+**Amended (A5, A6):** blocks that weather go as plain blocks of each stage with the ageing named (vetoable default 10); a `survives_explosion` condition is dropped and named, the pool kept (vetoable default 11).
+
 Everything else in a project (worldgen, dimensions, biomes, advancements, predicates, item modifiers, tags beyond recipe ingredients, enchantments, trims, banners, paintings, villagers, game rules, statistics, the games kinds, rules, scripts, particles, key binds, the HUD, screens, vehicles, fluids, portals, Paper settings, changes to Minecraft's own files) is left out with one sentence per kind (`bedrockLeftOut`), counted once per element in the report. The reserves (plan section 6) name the next steps for the largest of them.
 
 ### D7. Item tables measured like the block tables
 
 `tools/measure-bedrock-blocks` gains an item pass: the target's server places every item of the target's item registry in chests of the every-state world (one stack each, no components), the pinned converter takes the world to Bedrock, MSM's reader reads each chest slot's item name and data value, and the converter takes it back. The result is `ConversionFacts.bedrock.loadItemTables()` (Java item to Bedrock item and back, and the items that do not carry), packed and written like the block tables (`conversion-facts/tables/items.generated.ts`), with a `--check`. Convert a world's report can use it too (a named follow-up for ADR 0146). Biomes use the existing `biomeIds`; their Bedrock names and spawn-rule tags come from D5's facts.
+
+**Amended (A4):** measured by B1301: 1,657 items on 26.3, 97 renamed, 47 with a data value, 2 become air, 4 come back as another item, 94 come back with a component; 26.4 derived, 1,685 items, 4 reach Bedrock as nothing. The tables are read together with the block tables; a Bedrock item is a name and a data value.
 
 ### D8. Where the work runs
 
@@ -107,15 +114,15 @@ Everything else in a project (worldgen, dimensions, biomes, advancements, predic
 
 ### D9. Manifests, UUIDs, versions and pack icons
 
-- **Two packs**, a behaviour pack (module `data`) and a resource pack (module `resources`), each depending on the other by UUID and version, so importing one brings the other. Manifest `format_version` and `min_engine_version` from the facts; `metadata.generated_with` `{ "mcsupermods": ["<MSM version>"] }`, `metadata.product_type` `"addon"` if BQ2 confirms it at 1.26.60, `metadata.authors` from the pack settings' **Credit** when ADR 0151's B1253 has added it, else left out.
+- **Two packs**, a behaviour pack (module `data`) and a resource pack (module `resources`), the behaviour pack depending on the resource pack by UUID and version, never both ways (A7: every Microsoft example; a two-way dependency is not documented), so turning the behaviour pack on brings the other. Manifest `format_version` and `min_engine_version` from the facts; `metadata.generated_with` `{ "mcsupermods": ["<MSM version>"] }`, `metadata.product_type` `"addon"` (documented, optional; A7), `metadata.authors` from the pack settings' **Credit** when ADR 0151's B1253 has added it, else left out.
 - **Stable UUIDs per project:** four random version 4 UUIDs (each pack's header and module) made at the first Bedrock export and kept in `settings['msm.bedrock']` (`{ uuids: { behaviour, behaviourData, resources, resourcesModule }, version: [major, minor, patch] }`, keys sorted). Re-exports reuse them, so Bedrock replaces the old add-on rather than listing two. A copied project keeps them; **New UUIDs** under More options makes new ones (vetoable default 9). The record is written to the project's settings by the export and saved with it; it is not an undo step (an export is not an edit).
 - **Versions:** Bedrock takes an imported pack only when its version is higher than the one it has. The record's `patch` goes up by one at each export that writes files; the dialog shows the version, and More options lets the user set it (vetoable default 6).
-- **Pack icon:** `pack_icon.png` in each pack, from the project's pack picture (`assets/<ns>/pack.png`) made square on a clear background and scaled to the size BQ4 confirms; without one, MSM's own default icon (MSM's art, never Mojang's).
+- **Pack icon:** `pack_icon.png` in each pack, from the project's pack picture (`assets/<ns>/pack.png`) made square on a clear background and scaled to at most 256 pixels a side (A7: no size is documented; the user's check confirms); without one, MSM's own default icon (MSM's art, never Mojang's).
 - **Names:** the pack's name is the project's name with " (behaviour)" and " (resources)" in words through `texts/` keys; the description is the pack settings' description.
 
 ### D10. Identifiers
 
-- Every exported element keeps its namespace and path: `ruby_mod:ruby_block` stays `ruby_mod:ruby_block`. A Java path with `/` becomes the facts' replacement (BQ3; `_` unless the spike finds `/` allowed); the result is checked against the facts' characters and length.
+- Every exported element keeps its namespace and path: `ruby_mod:ruby_block` stays `ruby_mod:ruby_block`. A Java path with `/` becomes the facts' replacement (BQ3; `_` unless the spike finds `/` allowed); the result is checked against the facts' characters and length. **Amended (A8):** lower case letters, digits and underscores only; `/`, `-` and `.` become `_`, each change named; no length was found.
 - A namespace Bedrock reserves (`minecraft`, `minecon`, any the spike finds) is never written: an element in it is a change to Minecraft's own content and is left out (reserve B1321 for pictures).
 - Two elements that come to the same Bedrock identifier, or one that matches a vanilla Bedrock identifier, are both left out with the reason; nothing is renamed silently.
 - Picture short names in `terrain_texture.json` and `item_texture.json` are `<ns>:<path with / as _>` style names under the facts' rule (BQ14), unique per add-on.
@@ -126,6 +133,7 @@ Everything else in a project (worldgen, dimensions, biomes, advancements, predic
 - **Values:** Java hardness, blast resistance, light, friction, flammability and map colour become the matching components through the facts' formulas (BQ5); a value outside a component's range is clamped and named.
 - **States:** a facing or axis block gets Bedrock states and the trait the facts name (placement direction or placement position) with permutations that turn the geometry; a slab gets its half only (no double slab: a limit). Other Java block properties are left out by name.
 - **Geometry:** a cube with one picture, a column or log, a top-bottom-side block and a facing block use the built-in full-block geometry with per-face material instances. Any other Java block model made of boxes becomes a Bedrock geometry file: each element a cube in pixels with per-face UVs from the model's faces, an element's rotation as a bone's pivot and rotation (Java's 22.5 degree steps fit), parent models flattened; a model outside the facts' limits (BQ6) is left out by name. The project's own Blockbench block models (when ADR 0151 or a later batch brings them in as geometry) are used as they are.
+- **Amended (A9):** the geometry limit is 30 by 30 by 30 pixels with one pixel inside the base block on each axis; geometry and material instances always together; facing by `minecraft:placement_direction`, a slab's half by `minecraft:placement_position` (`vertical_half`), a log's axis by its `block_face`.
 - **Loot:** a block's drop table goes to the loot table part (D6) and the block's `minecraft:loot` names it.
 
 ### D12. The live view (ADR 0119 D1): every exported part seen before export
@@ -139,14 +147,15 @@ Everything else in a project (worldgen, dimensions, biomes, advancements, predic
 - A function file is parsed line by line with `@msm/schemas/mcfunction` on the project's target. A line is carried only when its command path (the literals and argument kinds) matches a row of the facts' `commands` table and every argument passes that row's rewrites: ids through `BedrockRef` (blocks with states through the block table, items through the item table), selectors whose arguments Bedrock has, coordinates as written, plain or translated chat text to `rawtext`, effects with seconds, and the like (BQ15).
 - **A function with any line that does not carry is left out whole** with the first three such lines and their reasons in the report (vetoable default 3): a function with a line missing can do something different from what its maker meant.
 - `#minecraft:tick` functions are listed in BP `functions/tick.json`; `#minecraft:load` has no Bedrock twin and is left out with that reason (BQ15 confirms). Macro lines (`$`) are left out.
+- **Amended (A10):** no load list on Bedrock (confirmed); 47 of 94 Java roots and 94 of 154 MSM forms have a Bedrock root of the same name, a necessary condition only; the folder name (`functions`, one page `function`) is B1309's to settle.
 - The translator lives in the assembler (main) with the command table: the datapack plugin's `lowerBedrock` for a function hands the lines over as a `BedrockRef` of kind `function_lines`.
 
 ### D14. Checking it without Bedrock
 
 - **Structural checks** (`tools/check-bedrock-addon`, also run by the exporter's tests): both manifests well formed with distinct UUIDs and matching dependencies; every file in its folder; every identifier within the rules; every picture, geometry, animation, loot table, sound and language key a file names exists in the add-on or is a name in the facts; no `$msm` reference left; zips deterministic; nothing in the add-on that is not the project's or MSM's own (a list of every file's origin).
-- **Schemas:** each JSON file validated against JSON schemas for its file type, vendored in each target's `vendor/bedrock-schemas/` pinned by commit and never bundled into the app, **if** BQ17 confirms a licence MSM may use (Blockception's, BSD-3-Clause per its page). If not, MSM writes its own schemas for the files it writes from Microsoft's documentation (CC BY 4.0, credited) in the same place.
+- **Schemas:** each JSON file validated against JSON schemas for its file type (**amended (A11)**; first drafted as Blockception's schemas vendored in each target's `vendor/bedrock-schemas/`): from `@minecraft/bedrock-schemas` (MIT, Microsoft) at the paired version, a devDependency of `@msm/tools` used only by `tools/check-bedrock-addon` and its tests, never bundled into the app; MSM's own schemas, from Microsoft's documentation (CC BY 4.0, credited), only for shaped, shapeless and furnace recipes, `sounds.json` and `.lang` files, in each target's `bedrock-schemas/`.
 - **A sample project** of MSM's own, `fixtures/sample-bedrock-addon` (blocks of each covered kind, items, recipes, loot, an animated picture, a sound, two languages, a geo-model mob with spawn rules, functions that carry and one that does not, a structure), exported on both targets with goldens; CI runs the check tool on it and on every library example, and pins the count of examples that export with nothing left out as a floor (a drop fails).
-- **Formats are compared, not copied:** the spike B1300 reads `bedrock-samples` at the paired version's tag in a scratch folder and records counts (files by type and `format_version`, identifiers by character class, components used); nothing of it is committed.
+- **Formats are compared, not copied:** the spike B1300 reads `bedrock-samples` at the paired version's tag in a scratch folder and records counts (files by type and `format_version`, identifiers by character class, components used); nothing of it is committed. **Amended (A13):** B1300 could not read it; the counts and names it would give are B1330's.
 - **The user's check on Windows** (`docs/guide/export-for-bedrock-check.md`): the sample's `.mcaddon` opened from the dialog, both packs imported, a world made with both packs on, each block placed and broken (drops), each item in the creative menu with its icon, a recipe crafted, the mob spawned by its egg and by its spawn rule, its walk animation, a function run with `/function`, the structure loaded with `/structure load`, the words in a second language, the flipbook animating, the sound heard; then exporting again with a change and seeing Bedrock take the new version.
 - **A person's Bedrock server check** is reserve B1320 (a script a person runs against a Bedrock Dedicated Server they downloaded themselves, on the user's word only).
 
@@ -164,7 +173,7 @@ B1260 reads Bedrock packs in (pictures and sounds shown, copied into a Java reso
 
 - **First paint:** at most **+2,200 bytes** for the batch (the menu, toolbar and palette entries and Home's card action 900; the On Bedrock tab's registration 200; each plugin's one-line `lowerBedrock` hook about 150, six plugins 900; 200 spare). Stop line 5,767,168.
 - **Renderer (lazy only):** at most **+95 KB**: the dialog and report view 35 KB, the On Bedrock tab 20 KB, the plugins' `bedrock/` chunks 40 KB together (block model to geometry 12 KB of that). The command translator, the tables and the assembler are in main. Stop line 22,858,956. With the three open plans' shares spent in full, the room left is about 97 KB; each app brief measures the real total from an empty `app/out` and stops if its share no longer fits (the user's call then: raise the stop line, or the close moves the On Bedrock tab's chunk behind a click).
-- **`app.asar`:** at most **+150 KB**: the renderer's 95 KB, the assembler and translator 35 KB, the add-on facts and the item tables 15 KB packed, the main channels 5 KB. Stop line 34,603,008 (room about 163 KB if the other plans spend in full). The vendored schemas are never bundled.
+- **`app.asar`:** at most **+150 KB**: the renderer's 95 KB, the assembler and translator 35 KB, the add-on facts and the item tables 15 KB packed, the main channels 5 KB. **Amended (A12):** at most **+185 KB**, the add-on facts and the item tables about 50 KB (the item tables 11,148 bytes as B1301 wrote them). Stop line 34,603,008 (room about 163 KB if the other plans spend in full). The vendored schemas are never bundled.
 - **The AI prompt:** within 110,300 characters by rewording; a raise is the close's to record in ADR 0125 D7.
 - **e2e:** one spec file, `export-bedrock-path` (91 spec files after the three earlier plans', one more for each spec ADRs 0152 to 0154 add).
 - **Time:** the plan and the build of the sample within 3 s on CI; a 300-element project within 10 s; the On Bedrock tab within 300 ms of an edit.
@@ -213,6 +222,10 @@ Projects, targets, every Java export, Play, Try it and Convert a world are uncha
 - **EL12** The add-on is checked by MSM's tools and the user's game; no Bedrock runs in CI.
 - **EL13** The add-on targets the paired Bedrock version (1.26.60 or newer) only; older Bedrock versions are not offered.
 - **EL14** Structure files carry what ADR 0146's tables carry: a block with no Bedrock state becomes its nearest or air, and is named (ADR 0146 WL21).
+- **EL15** (A5) A block that weathers goes as a plain block of each stage; ageing, waxing and scraping do not happen on Bedrock (vetoable default 10).
+- **EL16** (A13) Names MSM has not yet checked are left out by name until B1330: Minecraft's own pictures drawn by a project block or item, block sound groups other than those the facts confirm (the block goes with Bedrock's default group), Java biome tags in spawn rules.
+- **EL17** (A2) On mc-26.4, the 23 blocks and 24 items Bedrock has only from 26.70 are left out by name while the add-on is for 26.60.
+- **EL18** (A6) Loot pools that use Fortune (`apply_bonus`), `table_bonus`, `block_state_property` or `entity_properties` are left out pool by pool: Bedrock documents no twin.
 
 ## Consequences
 
@@ -223,18 +236,111 @@ Projects, targets, every Java export, Play, Try it and Convert a world are uncha
 - Every new Bedrock version means re-reading the facts (the spike's method, written into `VERIFY.md` by `tools/new-target`'s checklist at B1302).
 - The renderer and `app.asar` rooms are nearly spent after the four plans; the next batch after them starts with a size brief or a raised stop line.
 
+## Amended after B1300 and B1301 (2026-12-10)
+
+The spike B1300 (`24852f57`; [`docs/reference/spikes/b1300/`](../reference/spikes/b1300/README.md), `counts.json` beside it) answered BQ1 to BQ21 from Microsoft's Creator documentation (each page's date in its README), the npm packages `@minecraft/vanilla-data` and `@minecraft/bedrock-schemas` at 1.26.60 and 1.26.70 (both MIT; read in scratch folders, counted, never copied) and MSM's own library, targets and build. It could not read `Mojang/bedrock-samples` or Blockception's schemas: the session's rules allowed no GitHub repository but MSM's own (A13). B1301 (`0cc7f3e4`) measured the item tables (D7). This section is the plan's gate X1 ("B1300 folded into ADR 0155 and this plan; B1301 merged"). Where it and a decision above differ, this section wins.
+
+### A1. Plugin API 1.52.0
+
+ADR 0156's B1242b takes **1.51.0** (wave I1b of ADR 0151's plan, running at the fold). B1302 starts after B1242b has merged and takes **1.52.0**; if another minor lands first, the next free one, recorded in both plans. Nothing else in D4 changes.
+
+### A2. D3, the version: 1.26.60 stands, with the names only 1.26.70 has left out on mc-26.4
+
+- **mc-26.3:** none of the Java names the covered parts can name (items, blocks, entities, biomes, effects, enchantments) changes between 1.26.60 and 1.26.70 (`@minecraft/vanilla-data`: 1.26.70 adds 28 blocks and 24 items and removes `minecraft:disc_press`, none a Java name of 26.3).
+- **mc-26.4:** 23 blocks and 24 items exist by the same name only in 1.26.70 (the brittle ice, calcite, packed ice brick, polished calcite and snow brick sets, `chiseled_packed_ice`, `chiseled_soulshale`, and the item `music_disc_flurry`; `counts.json` `names.mc26_4BlocksOnlyIn1_26_70` and `names.mc26_4ItemsOnlyIn1_26_70`); `ice_crystal` and `icicle` are in neither. Convert a world stands in for them (ADR 0146 A4; B1301's derived 26.4 item rows hand 24 of 28 new items their stand-in block's item). **The add-on never does:** mc-26.4's add-on facts list them (`notInPairedVersion`, blocks and items, sorted, with the version that has them), the resolver reads that list before the measured tables, and a reference to one is left out with "Bedrock 26.60 has no block (or item) called <name>". Moving the pair to 1.26.70 (ADR 0146's pin) empties the list with no other change.
+- **Format versions:** the manifest's `format_version` is **2** (3 is a preview since 1.21.110); `min_engine_version` `[1, 26, 60]`. Block and item files declare **at least 1.26.0** (`minecraft:geometry.full_block` turns its down face as Java does only from 1.26.0; Microsoft documents a `v1.26.0` item schema); the facts give the version: the paired one or the highest the facts brief confirms in the pages or the schemas package. The other file types take the newest version Microsoft's examples show (entity 1.12.0, client entity 1.10.0, spawn rules 1.8.0, geometry 1.12.0 and 1.16.0, animation and render controller 1.8.0, animation controller 1.10.0, recipe 1.20, `blocks.json` 1.19.30, sound definitions 1.14.0 per the schema's default; texture lists have none), each checked against the schemas package by B1314 (verify at implementation). MSM's stored geometry (1.12.0) and animations (1.8.0) are in formats Microsoft's examples use, and go as they are.
+
+### A3. D5, the add-on facts: sources and the contents B1300 fixed
+
+**Sources, in order:** (1) MSM's own measurement (the block and item tables); (2) **`@minecraft/vanilla-data`** at the paired version (MIT, Mojang and Microsoft contributors, npm, versioned by Bedrock release): Bedrock's own identifiers of blocks, items, entities, biomes, effects and enchantments, the first source for Bedrock names, ahead of `bedrock-samples`; (3) **`@minecraft/bedrock-schemas`** at the paired version (MIT, Microsoft): field names and the enumerations its schemas hold (sound categories and `blocks.json` sound groups where it lists them); (4) Microsoft's Creator documentation (CC BY 4.0, credited in `CHANGES.md`); (5) names from `bedrock-samples` (B1330, A13). Both npm packages are **devDependencies of `@msm/tools` only**, pinned to the exact paired version in the workspace catalog (the lockfile's integrity hash is the pin). A small tool, `tools/bedrock-names` (B1302), checks that every Bedrock name in the facts is in the package at that version and that the package's version equals each target's `ConversionFacts.bedrock.version`; nothing of either package reaches the app, a package's runtime code, a fixture or an add-on (names only, as D5 says; vetoable default 5 amended).
+
+**Contents fixed by B1300** (the rest of D5's list as written):
+
+- **Blocks (BQ5):** hardness to `minecraft:destructible_by_mining` `seconds_to_destroy` unchanged; blast resistance to `minecraft:destructible_by_explosion` `explosion_resistance` unchanged; friction is **1 minus Java's slipperiness** (Bedrock's range 0 to 0.9, default 0.4; outside it clamped and named); `light_emission` and `light_dampening` unchanged (0 to 15); Java's fire odds to `catch_chance_modifier` and `destroy_chance_modifier` unchanged, `lava_flammable` from 1.26.30; menu categories `construction`, `nature`, `equipment`, `items`, `none`, a group a language key; 39 documented components.
+- **Items (BQ7):** 45 documented components; the same five menu categories; tool tiers are the item tags `minecraft:wooden_tier` to `minecraft:netherite_tier`.
+- **Entities (BQ8):** MSM's goals to Bedrock behaviours: `wander` to `behavior.random_stroll`, `look_around` to `behavior.random_look_around`, `look_at_player`, `melee_attack`, `panic`, `ranged_attack`, `leap_at_target`, `tempt`, `play_dead` and `barter` to the behaviour of the same name, `flee` to `behavior.avoid_mob_type`, `collect_items` to `behavior.pickup_items`; `roost` has none; `minecraft:breedable`, `tameable`, `rideable`; render controller `controller.render.default`, materials `entity`, `entity_alphatest`, `entity_alphablend`.
+- **Spawn rules (BQ9):** format 1.8.0; population `animal`, `water_animal`, `monster`; `minecraft:biome_filter` by `has_biome_tag`, `brightness_filter`, `spawns_on_surface`, `weight`, `herd`, `density_limit`, `height_filter`, `difficulty_filter`. 41 of 67 (26.3) and 42 of 68 (26.4) Java biomes have a Bedrock biome of the same name; Bedrock's biome tags are B1330's.
+- **Recipes (BQ10):** seven definitions (`recipe_shaped`, `recipe_shapeless`, `recipe_furnace`, `recipe_brewing_container`, `recipe_brewing_mix`, `recipe_smithing_transform`, `recipe_smithing_trim`); station tags `crafting_table`, `stonecutter` (a shapeless recipe), `furnace`, `blast_furnace`, `smoker`, `campfire`, `soul_campfire`, `smithing_table`; `priority`; `unlock` by `context` or `item`; 51 vanilla ingredient tags (the list "as of 1.19.50") plus a project item's own `minecraft:tags`; recipes ignore an item's `data` from format 1.20.0 (A4).
+- **Loot (BQ11):** twins: functions `set_count`, `set_damage`, `set_name`, `set_lore`, `enchant_randomly`, `enchant_with_levels`, `explosion_decay`, `furnace_smelt`, `set_potion`, and Java's `enchanted_count_increase` to `looting_enchant`; conditions `random_chance`, `random_chance_with_looting`, `killed_by_player`, `killed_by_entity`, `match_tool`. **No twin:** `survives_explosion` (A6), `apply_bonus` (Fortune), `table_bonus`, `block_state_property`, `entity_properties`.
+- **Languages (BQ12):** 29 codes (`en_US` to `uk_UA`), `texts/languages.json` a plain array; 28 Java locales map by the same code and Norwegian by hand (`no_no` to `nb_NO`); the others (115 of 144 on 26.3, 117 of 146 on 26.4) are left out by name. Key forms `tile.<id>.name`, `entity.<id>.name`, `item.spawn_egg.entity.<id>.name`; an item's form and the pack's name and description keys were not found (B1302 settles them from the item pages and the schemas package, else writes "(verify at implementation)" and the user's check covers them).
+- **Sounds (BQ13):** `sound_definitions.json` (`category`, `min_distance`, `max_distance`, `sounds` with `name`, `volume`, `pitch`, `load_on_low_memory`, `stream`); `sounds.json` sections `block_sounds`, `entity_sounds`, `individual_event_sounds`, `interactive_sounds`, `individual_named_sounds`; files `.ogg`, `.wav`, `.fsb`; 32 sounds at once. The categories from the schemas package's enumeration if it has one, else B1330.
+- **Pictures (BQ14):** `textures/blocks/`, `textures/items/`, `textures/entity/`; the texture lists' fields `resource_pack_name`, `texture_name` (`atlas.terrain`, `atlas.items`), `padding`, `num_mip_levels`, `texture_data`; a flipbook's `flipbook_texture`, `atlas_tile`, `ticks_per_frame` (Java's `frametime`); Java's frame order and `interpolate` have no field in the schema (B1304 verifies `frames` and `blend_frames`; until then such an animation goes with changes, named).
+- **Structures (BQ16):** the behaviour pack's `structures/`, loaded by `<namespace>:<name>` with `/structure load`, at most 64 by 384 by 64 blocks.
+- **Commands (BQ15):** A10.
+
+### A4. D7, the item tables as measured (B1301)
+
+- **mc-26.3, measured:** 1,657 Java items (every item of the registry but the empty slot) become 1,651 Bedrock items; **97** under another name (`cobweb` to `web`, `bricks` to `brick_block` and the like); **47** with a data value other than 0 (15 banners and 15 beds by colour, 16 explorer maps as `filled_map`, `tipped_arrow` as `arrow` 1); **2** become air (`test_block`, `test_instance_block`); **4** come back as another item (`debug_stick`, `furnace_minecart`, `knowledge_book`, `spectral_arrow`); **94** come back with a component the game gives back (88 spawn eggs' `entity_data`, three potions, the goat horn, the ominous bottle, the stew); no stack size changed; no Bedrock item has two answers.
+- **mc-26.4, derived** (`derive.ts`): 1,685 items; 24 of its 28 new items take their stand-in block's item (Convert a world's rule, not the add-on's: A2); **4** reach Bedrock as nothing (`brittle_ice`, `frostbite_spawn_egg`, `ice_ball`, `music_disc_flurry`).
+- **Form:** `tables/items.generated.ts` and `items-unpack.ts` (the same bytes in both targets) name the items through the block tables, so they are read **with** the block pack: `unpackItemTables(items, blocks)` gives `toBedrock`, `toJava` (keyed `name` or `name:data`), `back` and `notCarried`. The modules are 5,330 and 5,818 bytes (payloads 4,919 and 5,247; within D17's amended share, A12).
+- **A Bedrock item is a name and a data value.** Wherever the add-on names a vanilla item (recipes, loot entries, a block item's placer, repair items, food's leftovers, commands' `give` and `clear`), it writes both, keyed by `bedrockItemKey`; where a field takes only a name, an item with a data value other than 0 is left out of that field by name. Recipes ignore `data` from format 1.20.0 (BQ10): a recipe whose ingredient or result has a data value other than 0 is left out unless B1307 confirms a form that carries it (verify at implementation). The add-on goes one way (`toBedrock`); the items that come back as another item still go. `notCarried`, the two test blocks and A2's list are left out by name. Convert a world's report naming item losses from these tables stays a named follow-up of ADR 0146.
+
+### A5. D6, blocks that weather (vetoable default 10)
+
+D6 leaves out every block that weathers: 64 library blocks, the classifier's second most common reason. **Proposed default:** each stage goes as a plain block (its look, drops, values and states as any block), the ageing, waxing and scraping left out and named under **Goes with changes**, as D6 already treats behaviours with no component. If the user vetoes it, D6 as first written holds. This is a behaviour left out, not a block type made plain, so vetoable default 4 is unchanged.
+
+### A6. D6, `survives_explosion` (vetoable default 11)
+
+**Proposed default:** a `survives_explosion` condition is dropped and named (the pool goes with changes; Bedrock's own rule decides what an explosion drops), rather than the whole pool left out. It keeps 1 more of the 9 library tables that lost every pool; the other 8 also use Fortune (`apply_bonus`), which has no documented Bedrock function, and stay left out pool by pool (EL18). With A5 and A6, 25 fewer library elements are left out (955 instead of 980 on 26.3, 956 instead of 981 on 26.4); no entry's verdict changes, since those entries hold other Java-only parts.
+
+### A7. D9, manifests and the add-on's layout
+
+- The **behaviour pack depends on the resource pack**, not both ways (every Microsoft example; a two-way dependency is not documented).
+- `metadata.product_type` `"addon"` is documented (optional, "does not change how the pack functions") and is written; `generated_with` names `[a-zA-Z0-9_-]`, 32 characters at most, versions semver strings.
+- The **`.mcaddon` layout** and **`pack_icon.png`'s size** are not documented. B1303 writes the two packs as `.mcpack` files inside the `.mcaddon` (the only layout a found guide describes) through a fact (`paths.addonLayout`), so the user's Windows check can move it to pack folders by a facts change; the icon is square, at most 256 pixels a side.
+
+### A8. D10, identifiers
+
+Lower case letters, digits and underscores, a namespace and a name joined by a colon (Microsoft's entity tutorial); no page allows `/`. So `/`, and the `-` and `.` Java paths may hold, become `_`; each change is named under **Goes with changes** (the identifier under More options), and D10's collision rule applies after it. No length limit was found (none is checked; verify at implementation). `minecraft` is reserved (documented); `minecon` was not found and stays reserved. Picture short names may carry a namespace (`demo:goo` in Microsoft's example), so D10's short-name rule stands.
+
+### A9. D11, blocks: limits and traits
+
+- **Geometry:** at most 30 by 30 by 30 pixels, within 30 pixels of the bottom centre in every direction, at least one pixel inside the base block on each axis; at most 64 material instances; `minecraft:geometry` and `minecraft:material_instances` always together (from 1.21.80). Built-in `minecraft:geometry.full_block` (Java's orientation from 1.26.0, A2) and `minecraft:geometry.cross` (for a Java model whose parent is `cross`); `minecraft:geometry.full_cube` is reserved. Bone and rotation limits were not found: the schema check and the user's check decide.
+- **Traits:** facing blocks by `minecraft:placement_direction` (`cardinal_direction` or `facing_direction`, `y_rotation_offset`); a slab's half by `minecraft:placement_position` (`vertical_half`); a log's axis by `placement_position`'s `block_face`. A permutation's condition uses only `query.block_state`; a world warns over 65,536 permutations, so a block writes only the permutations its states need. `minecraft:connection` (1.21.130, behind an experimental toggle) and `minecraft:multi_block` are not used: fences, walls, panes and doors stay left out (EL2, EL3).
+- **The library:** 57 block models with a cube parent take the full block; 3 of 3 models made of boxes fit, none rotated. Typed blocks drawn from vanilla model templates are MSM's to write.
+
+### A10. D13, functions
+
+No load list on Bedrock (confirmed); `functions/tick.json` lists function names under `values`, runs each tick and adds up across packs. The folder is `functions` on every page but one, which says `function`: B1309 settles it from the schemas package and the pages, the facts hold it (`paths`), and the user's check runs `/function`. 47 of Java's 94 roots and 94 of MSM's 154 forms have a Bedrock root of the same name; the 13 MSM roots without one are `advancement`, `attribute`, `bossbar`, `data`, `defaultgamemode`, `dialog`, `forceload`, `item`, `random`, `return`, `team`, `trigger`, `worldborder`. A root of the same name is necessary, not enough: `execute` lacks `store`, `on`, `summon`, `if data`, `if predicate`; item and block arguments take no components or NBT; `tellraw` and `titleraw` take `rawtext`; `place` places features and jigsaws, not templates (a `place template` of a structure the add-on exports may become `/structure load` by a row of B1309's, else it is left out). B1300's classifier leaves out 23 of the library's 91 functions (10 for NBT or components, 7 for an `execute` part, 5 for a root, 1 macro), an upper bound.
+
+### A11. D14, schemas from `@minecraft/bedrock-schemas`, never in the app
+
+- **`@minecraft/bedrock-schemas`** (MIT, "Copyright (c) Microsoft Corporation", npm, by Bedrock release) replaces Blockception's, which B1300 could not read and which is not on npm. At 1.26.60: 3,789 files, 745 JSON schemas (draft-07), 43 document types; the subset for the file types MSM writes is 580 schema files, about 2.0 MB. It pins no `format_version`.
+- **Not copied into `vendor/`.** `vendor/README.md` keeps a third-party package unchanged by tag, and 3,789 files a version would be repository weight with nothing gained over the lockfile's pin. It is a **devDependency of `@msm/tools`** at the exact paired version (A3; B1302 adds it), used only by `tools/check-bedrock-addon` and its tests; `tools/check-deps` refuses it in the app and in every package's runtime code, so it never reaches `app.asar`. Its `LICENSE` stays in the installed package; the tool's README names it and its licence.
+- **MSM's own schemas** only for what the package lacks: shaped, shapeless and furnace recipes (its recipe schema has only `recipe_brewing_mix`, at 1.26.60 and 1.26.70), `sounds.json` (a form, no schema) and `.lang` files (a line rule), written from Microsoft's pages (CC BY 4.0, credited) in each target's `bedrock-schemas/` (outside `src/`, never imported by runtime code, the same bytes in both targets, compared by a test), so a format's version stays in `packages/targets`. `.mcstructure` is binary and is checked with MSM's reader.
+- **The library floor at first** (B1300's classifier, D6 as first written): 33 entries (10 starters, 23 examples) with nothing changed and nothing left out, 86 with nothing left out, on both targets. B1314 pins the floor the real exporter measures, which may differ; the report names the difference.
+
+### A12. D17, `app.asar`
+
+The add-on facts and the item tables take **about 50 KB** of `app.asar`, not 15 KB: the item tables are 11,148 bytes as B1301 wrote them (both targets; the facts are bundled per target), and the add-on facts with the command rows are likely 10 to 20 KB a target (B1300's name catalogue with a 95-row command table is 15,625 bytes of compact JSON a target, 4,237 gzipped); B1302 packs them like the tables if they pass 40 KB together. The batch's share becomes **+185 KB** (the renderer's 95, the assembler and translator 35, the facts and tables 50, the channels 5). At B1300's measure (empty `app/out` at the branch point) `app.asar` was 34,317,026 bytes (room 285,982), the renderer 22,437,889 (room 421,067) and first paint 5,631,593 (room 135,575). If the other plans spend their shares in full, `app.asar`'s room is about 163 KB, 22 KB short of this share: every brief still measures first and stops before crossing a stop line (the user's call then: raise the stop line, or the close moves the On Bedrock tab's chunk behind a click). The renderer's and first paint's shares are unchanged.
+
+### A13. What B1300 could not measure
+
+- **`Mojang/bedrock-samples`** at `v1.26.60.5` and `v1.26.70.3`: BQ1's counts by file type and `format_version`; BQ20's Bedrock block sound group names (10 Java sound types on 287 library blocks; the pages name only `stone`) and Bedrock's short names for Minecraft's pictures (13 pictures, 16 uses in the library); Bedrock's biome tags (7 Java biome tags in the library's spawn rules) and whether a biome's own name is a tag; the full list of sound categories. These become **B1330**, a names check (counts and names only, from a shallow clone of both tags in a scratch folder, in a session whose rules allow it; ADR 0155 D5's rules), outside the waves: its names reach the facts by a facts change. Until then each such reference is left out by name (EL16): a block sound type the facts do not confirm leaves the block with Bedrock's default group, named; a project block or item that draws Minecraft's own picture is left out; a spawn rule's biome condition naming a Java biome tag is left out.
+- **Blockception's schemas:** dropped (A11).
+- **The `.mcaddon` layout, the icon's size, whether the `.mcstructure` writer's files and MSM's geometry and animations load:** the user's Windows check (D14), as before.
+- **Not found in the pages:** bone and rotation limits, identifier lengths, an item's language key form, the pack's name and description keys: verify at implementation.
+
+### A14. Named follow-ups from the fold
+
+- Jukebox songs: Bedrock has the item component `minecraft:record`; D6 leaves them out, a named follow-up (not a reserve).
+- Fortune (`apply_bonus`) and `table_bonus` if Microsoft documents a twin.
+- Convert a world's report naming item losses from B1301's tables (ADR 0146's named follow-up).
+
 ## Vetoable defaults (questions for the user, at the close)
 
-1. The add-on is for Bedrock 26.60 or newer (the version Convert a world uses), moving to 26.70 when the converter does. Right?
+1. The add-on is for Bedrock 26.60 or newer (the version Convert a world uses), moving to 26.70 when the converter does; on Minecraft 26.4, the 23 blocks and 24 items Bedrock has only from 26.70 are left out by name until then (A2). Right?
 2. One `.mcaddon` file by default; two `.mcpack` files or two folders under More options. Right?
 3. A function with any command Bedrock lacks is left out whole, rather than exported without that line. Right?
 4. Block types that need code on Bedrock (doors, beds, signs, crops and the like) are left out, not exported as plain blocks with the same look. Right?
-5. Names (never files) from Microsoft's documentation and Mojang's published Bedrock samples may be written into MSM's facts, as MSM does for Java's registries. Right?
+5. Names (never files) from Mojang's and Microsoft's published packages (`@minecraft/vanilla-data`, `@minecraft/bedrock-schemas`, both MIT, used only by MSM's tools), Microsoft's documentation and Mojang's published Bedrock samples may be written into MSM's facts, as MSM does for Java's registries (A3). Right?
 6. The add-on's version goes up by one at each export, so Bedrock takes the new one. Right?
 7. Mobs drawn with Minecraft's own bodies (no model of your own) are left out until their Bedrock names are checked. Right?
 8. The AI helper can check what goes to Bedrock and explain the report, but never exports by itself. Right?
 9. A copied project makes the same add-on (the same UUIDs) unless you press **New UUIDs**. Right?
+10. Blocks that weather (copper and the like) go to Bedrock as plain blocks of each stage, without the ageing, which is named, rather than being left out (A5). Right?
+11. A loot pool whose only Bedrock-less part is "survives the explosion" goes without that condition, which is named, rather than the pool being left out (A6). Right?
 
 ## Status
 
-Proposed (2026-12-10). The spike B1300 answers BQ1 to BQ21; its findings amend this ADR before B1302 starts. Accepted with findings at the close B1319.
+Proposed (2026-12-10). The spike B1300 answered BQ1 to BQ21 and B1301 measured the item tables; both are folded in as "Amended after B1300 and B1301" (A1 to A14, 2026-12-10), which opens wave X1. Accepted with findings at the close B1319.
