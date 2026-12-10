@@ -2,14 +2,16 @@
  * Recipe Studio: a visual editor for the common recipe types over a `minecraft:recipe`
  * element's data. Shaped recipes get a 3x3 crafting grid (whose cells derive `pattern` and
  * `key`, see `recipe-grid.ts`), shapeless recipes an ingredient list, and the cooking family
- * one ingredient plus experience and cooking time. Any other type shows a notice: the host
- * renders the schema form instead. Presentational: props and callbacks only.
+ * one ingredient plus experience and cooking time, each in a section of its own with the result
+ * (the common sections, ADR 0148 D1) and the recipe book (in its More options). The whole form
+ * is the shared **Every setting** below the Studio (`ElementForm`). Any other type shows a
+ * notice: the host renders the schema form instead. Presentational: props and callbacks only.
  *
  * @packageDocumentation
  */
 
 import type { Json } from '@msm/core';
-import { lazy, type ReactNode, Suspense, useState } from 'react';
+import { lazy, type ReactNode, Suspense } from 'react';
 import {
   type ChangeOptions,
   type CompletionSource,
@@ -51,8 +53,6 @@ export interface RecipeStudioProps {
   problems?: readonly FormProblem[];
   /** Suggested `category` values for the current type (from the schema, by the host). */
   categories?: readonly string[];
-  /** The schema form, shown instead of the Studio when "Advanced" is on. */
-  children?: ReactNode;
 }
 
 function asObject(value: Json | undefined): JsonObject {
@@ -65,21 +65,18 @@ export function RecipeStudio({
   completions,
   problems,
   categories,
-  children,
 }: RecipeStudioProps) {
-  const [advanced, setAdvanced] = useState(false);
   const recipe = asObject(data);
   const layout = recipeLayout(recipe.type);
   const suggestItems = (text: string) =>
     idSuggestions(completions?.suggest.bind(completions), 'item', text);
 
   let body: ReactNode;
-  if (advanced) {
-    body = children ?? null;
-  } else if (layout === undefined) {
+  if (layout === undefined) {
     body = (
       <p role="status" className="px-2 text-muted text-sm">
-        The Recipe Studio does not edit {JSON.stringify(recipe.type ?? null)} recipes; use the form.
+        The Recipe Studio does not edit {JSON.stringify(recipe.type ?? null)} recipes; use Every
+        setting.
       </p>
     );
   } else {
@@ -99,18 +96,6 @@ export function RecipeStudio({
 
   return (
     <section aria-label="Recipe" data-testid="recipe-studio" className="flex flex-col gap-2">
-      {layout !== undefined && (
-        <label className="flex items-center gap-1.5 self-end px-2 text-sm">
-          <input
-            type="checkbox"
-            className="size-[24px] shrink-0"
-            data-testid="recipe-advanced-toggle"
-            checked={advanced}
-            onChange={(event) => setAdvanced(event.target.checked)}
-          />
-          Every setting
-        </label>
-      )}
       {body}
     </section>
   );

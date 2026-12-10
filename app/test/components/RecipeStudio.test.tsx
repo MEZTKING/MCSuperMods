@@ -29,7 +29,7 @@ const completions: CompletionSource = {
 };
 
 /** Renders the Studio and waits for its fields, a lazy chunk (ADR 0143 first paint). */
-async function renderStudio(data: Json, extra: { children?: React.ReactNode } = {}) {
+async function renderStudio(data: Json) {
   const onChange = vi.fn();
   render(
     <RecipeStudio
@@ -37,9 +37,7 @@ async function renderStudio(data: Json, extra: { children?: React.ReactNode } = 
       onChange={onChange}
       completions={completions}
       problems={[{ path: '/key', message: 'Key problem', severity: 'error' }]}
-    >
-      {extra.children}
-    </RecipeStudio>,
+    />,
   );
   const type = typeof data === 'object' && data !== null && !Array.isArray(data) ? data.type : null;
   if (recipeLayout(type) !== undefined) {
@@ -199,17 +197,16 @@ describe('RecipeStudio', () => {
   });
 
   it('shows only a notice for other recipe types', async () => {
-    await renderStudio({ type: 'minecraft:stonecutting' }, { children: <p>Schema form</p> });
+    await renderStudio({ type: 'minecraft:stonecutting' });
     expect(screen.getByRole('status').textContent).toContain('minecraft:stonecutting');
-    expect(screen.queryByText('Schema form')).toBeNull();
     expect(screen.queryByTestId('recipe-advanced-toggle')).toBeNull();
   });
 
-  it('shows the host schema form when Advanced is on', async () => {
-    await renderStudio(shaped, { children: <p>Schema form</p> });
-    expect(screen.queryByText('Schema form')).toBeNull();
-    await userEvent.setup().click(screen.getByTestId('recipe-advanced-toggle'));
-    expect(screen.getByText('Schema form')).toBeTruthy();
-    expect(screen.queryByTestId('recipe-cell-0-0')).toBeNull();
+  it('has no switch of its own: Every setting is the shared one below it', async () => {
+    await renderStudio(shaped);
+    expect(screen.queryByTestId('recipe-advanced-toggle')).toBeNull();
+    expect(screen.getByTestId('recipe-grid-section')).toBeTruthy();
+    expect(screen.getByTestId('recipe-result-section')).toBeTruthy();
+    expect(screen.getByTestId('recipe-book-section')).toBeTruthy();
   });
 });

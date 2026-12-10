@@ -1,6 +1,8 @@
 /**
- * Tag Studio: edits a tag file (`{ replace?, values: (id | { id, required })[] }`) as a
- * `replace` switch and an ordered entry list with id and `#tag` suggestions. Presentational:
+ * Tag Studio: edits a tag file (`{ replace?, values: (id | { id, required })[] }`). Its common
+ * section (ADR 0148 D1, B1194) lists the members by name with their pictures, to reorder,
+ * remove and add from the ThingPicker; its More options hold the `replace` switch and the
+ * ordered entry list by id with `#tag` suggestions and each entry's Optional. Presentational:
  * props and callbacks only. With {@link TagStudioProps.live} it shows **Everything in it**
  * beside the editor (B612): the live view of the tag resolved as the game loads it, again
  * 150 ms after each edit (`liveviews/data/tag/TagMembers.tsx`, loaded when first shown).
@@ -10,8 +12,17 @@
 
 import type { Element, Json, Project } from '@msm/core';
 import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react';
-import { lazy, Suspense, useMemo, useState } from 'react';
-import { Button, iconButtonClass } from '../components/ui/Button';
+import { lazy, Suspense, useContext, useMemo, useState } from 'react';
+import {
+  ThingIcon,
+  ThingPicker,
+  type ThingPicture,
+  type ThingPictures,
+  type ThingSort,
+  thingSections,
+  vanillaPicturePaths,
+} from '../components/thing-picker/ThingPicker';
+import { Button, buttonClass, iconButtonClass } from '../components/ui/Button';
 import {
   type ChangeOptions,
   type FormProblem,
@@ -26,6 +37,8 @@ import { createVanillaDataReader, NOT_SET_UP_VANILLA_DATA } from '../liveviews/v
 import { DEFAULT_PREFS } from '../liveviews/view-prefs';
 import { useUiStore } from '../store/ui-store';
 import { useBlocksItemsStudioHost } from './blocks-items/host';
+import { type PlainThings, PlainThingsContext, plainIdWords, registrySort } from './plain-things';
+import { Section } from './worldgen/parts';
 
 const TagMembersView = lazy(() =>
   import('../liveviews/data/tag/TagMembers').then((module) => ({ default: module.TagMembersView })),
@@ -148,6 +161,188 @@ export function TagStudio(props: TagStudioProps) {
   );
 }
 
+/** A registry in words: `worldgen/biome` reads "biome", `entity_type` "entity type". */
+export function registryWords(registry: string): string {
+  const last = registry.split('/').pop() ?? registry;
+  return last.replace(/_/g, ' ');
+}
+
+/** Where a member's picture may come from: a project texture, else vanilla's; `null` for a tag. */
+export function memberPicture(
+  things: PlainThings | null,
+  id: string,
+  sort: ThingSort | undefined,
+): ThingPicture | null {
+  if (sort === undefined || id.startsWith('#') || !id.includes(':')) return null;
+  const at = id.indexOf(':');
+  const namespace = id.slice(0, at);
+  const path = id.slice(at + 1);
+  const folder = things?.texturesFolder ?? 'textures';
+  if (namespace !== 'minecraft') {
+    const assets =
+      things?.project.namespaces.find((entry) => entry.name === namespace)?.assets ?? [];
+    const found = ['item', 'block']
+      .map((kind) => `${folder}/${kind}/${path}.png`)
+      .find((candidate) => assets.some((asset) => asset.path === candidate));
+    return found === undefined
+      ? null
+      : { from: 'project', assetPath: `assets/${namespace}/${found}` };
+  }
+  return { from: 'vanilla', paths: vanillaPicturePaths(id, sort, folder) };
+}
+
+/** The members by name, each with its picture; Add through the ThingPicker where it has a sort. */
+function MemberList({
+  values,
+  registry,
+  onChange,
+  problems,
+}: {
+  values: readonly Json[];
+  registry: string;
+  onChange: TagStudioProps['onChange'];
+  problems: readonly FormProblem[];
+}) {
+  const things = useContext(PlainThingsContext);
+  const host = useBlocksItemsStudioHost();
+  const [open, setOpen] = useState(false);
+  const sort = registrySort(registry);
+  const vanilla = host?.modelPreview?.vanilla ?? null;
+  const pictures = useMemo<ThingPictures | null>(
+    () =>
+      host === null
+        ? null
+        : {
+            project: host.thumbnail,
+            revision: host.revision,
+            ...(vanilla === null
+              ? {}
+              : { vanilla: (path: string) => vanilla.readAsset(path).catch(() => null) }),
+          },
+    [host, vanilla],
+  );
+  const sections = useMemo(
+    () =>
+      open && things !== null && sort !== undefined
+        ? thingSections({
+            project: things.project,
+            registries: things.registries,
+            sort,
+            texturesFolder: things.texturesFolder,
+          })
+        : [],
+    [open, things, sort],
+  );
+  const move = (from: number, to: number) => {
+    const next = [...values];
+    const [entry] = next.splice(from, 1);
+    if (entry === undefined) return;
+    next.splice(to, 0, entry);
+    onChange('/values', next);
+  };
+  const add = (id: string) => {
+    if (values.some((value) => readTagEntry(value)?.id === id)) return;
+    if (values.length > 0) onChange('/values/-', id);
+    else onChange('/values', [id]);
+  };
+  const own = (pointer: string) => problems.filter((problem) => isWithin(problem.path, pointer));
+  return (
+    <div className="flex flex-col gap-1">
+      {values.length === 0 && <p className="text-muted text-sm">Nothing in it yet.</p>}
+      <ol aria-label="What is in it" className="m-0 flex list-none flex-col gap-1 p-0">
+        {values.map((value, index) => {
+          const entry = readTagEntry(value);
+          const pointer = `/values/${index}`;
+          const words =
+            entry === undefined
+              ? `Entry ${index + 1} (written oddly)`
+              : plainIdWords(
+                  things?.project,
+                  entry.id,
+                  entry.id.startsWith('#') ? undefined : sort,
+                );
+          return (
+            <li
+              key={index}
+              data-testid={`tag-studio-member-${index}`}
+              className="flex flex-col gap-0.5"
+            >
+              <div className="flex items-center gap-1.5">
+                <span className="flex size-6 shrink-0 items-center justify-center">
+                  {sort !== undefined && entry !== undefined && (
+                    <ThingIcon
+                      sort={sort}
+                      picture={memberPicture(things, entry.id, sort)}
+                      pictures={pictures}
+                      size={24}
+                    />
+                  )}
+                </span>
+                <span className="min-w-0 flex-1 truncate text-sm">{words}</span>
+                <button
+                  type="button"
+                  aria-label={`Move ${words} up`}
+                  className={iconButtonClass}
+                  disabled={index === 0}
+                  onClick={() => move(index, index - 1)}
+                >
+                  <ArrowUp size={12} aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Move ${words} down`}
+                  className={iconButtonClass}
+                  disabled={index === values.length - 1}
+                  onClick={() => move(index, index + 1)}
+                >
+                  <ArrowDown size={12} aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Remove ${words}`}
+                  className={iconButtonClass}
+                  onClick={() => onChange(pointer, undefined)}
+                >
+                  <X size={12} aria-hidden />
+                </button>
+              </div>
+              <ProblemList problems={own(pointer)} />
+            </li>
+          );
+        })}
+      </ol>
+      {sort !== undefined && things !== null ? (
+        <div>
+          <button
+            type="button"
+            className={buttonClass}
+            data-testid="tag-studio-member-add"
+            onClick={() => setOpen(true)}
+          >
+            <Plus size={12} aria-hidden />
+            Add
+          </button>
+        </div>
+      ) : (
+        <p className="text-muted text-xs">Add more under More options.</p>
+      )}
+      {open && sort !== undefined && (
+        <ThingPicker
+          title={`Add to this ${registryWords(registry)} group`}
+          sort={sort}
+          sections={sections}
+          pictures={pictures}
+          onCancel={() => setOpen(false)}
+          onPick={(id) => {
+            setOpen(false);
+            if (id !== null) add(id);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
 function TagEditor({ data, registry, onChange, suggest, problems }: TagStudioProps) {
   const tag: JsonObject =
     typeof data === 'object' && data !== null && !Array.isArray(data) ? data : {};
@@ -175,112 +370,132 @@ function TagEditor({ data, registry, onChange, suggest, problems }: TagStudioPro
 
   return (
     <section
-      aria-label={`${registry} tag`}
+      aria-label={`${registryWords(registry)} group`}
       data-testid="tag-studio"
       className="flex flex-col gap-2 px-2"
     >
-      <label className="flex items-center gap-1.5 text-sm">
-        <input
-          type="checkbox"
-          data-testid="tag-replace"
-          checked={tag.replace === true}
-          onChange={(event) => onChange('/replace', event.target.checked)}
+      <Section
+        title="What is in it"
+        testId="tag-studio-members"
+        why="The things this group stands for, wherever the game asks for one of them."
+        more={
+          <div className="flex flex-col gap-2">
+            <label className="flex items-center gap-1.5 text-sm">
+              <input
+                type="checkbox"
+                data-testid="tag-replace"
+                checked={tag.replace === true}
+                onChange={(event) => onChange('/replace', event.target.checked)}
+              />
+              Replace entries from lower-priority packs
+            </label>
+            <ProblemList problems={own('/replace')} />
+            <ol aria-label="Entries" className="flex flex-col gap-1">
+              {values.map((value, index) => {
+                const entry = readTagEntry(value);
+                const pointer = `/values/${index}`;
+                const name = `Entry ${index + 1}`;
+                return (
+                  <li
+                    key={index}
+                    data-testid={`tag-entry-${index}`}
+                    className="flex flex-col gap-0.5"
+                  >
+                    <div className="flex items-center gap-1">
+                      {entry === undefined ? (
+                        <code className="text-error text-xs">{JSON.stringify(value)}</code>
+                      ) : (
+                        <>
+                          <IdInput
+                            value={entry.id}
+                            onCommit={(text) =>
+                              onChange(pointer, writeTagEntry({ ...entry, id: text.trim() }))
+                            }
+                            suggestions={suggestions}
+                            label={name}
+                            invalid={own(pointer).some((problem) => problem.severity === 'error')}
+                            className="max-w-80 font-mono"
+                          />
+                          <label className="flex shrink-0 items-center gap-1 text-xs">
+                            <input
+                              type="checkbox"
+                              aria-label={`${name} optional`}
+                              checked={!entry.required}
+                              onChange={(event) =>
+                                onChange(
+                                  pointer,
+                                  writeTagEntry({ ...entry, required: !event.target.checked }),
+                                )
+                              }
+                            />
+                            Optional
+                          </label>
+                        </>
+                      )}
+                      <button
+                        type="button"
+                        aria-label={`Move ${name} up`}
+                        className={iconButtonClass}
+                        disabled={index === 0}
+                        onClick={() => move(index, index - 1)}
+                      >
+                        <ArrowUp size={12} aria-hidden />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Move ${name} down`}
+                        className={iconButtonClass}
+                        disabled={index === values.length - 1}
+                        onClick={() => move(index, index + 1)}
+                      >
+                        <ArrowDown size={12} aria-hidden />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Remove ${name}`}
+                        className={iconButtonClass}
+                        onClick={() => onChange(pointer, undefined)}
+                      >
+                        <X size={12} aria-hidden />
+                      </button>
+                    </div>
+                    <ProblemList problems={own(pointer)} />
+                  </li>
+                );
+              })}
+            </ol>
+            {values.length === 0 && <p className="text-muted text-sm">No entries yet.</p>}
+            <div className="flex items-center gap-1">
+              <IdDraftInput
+                value={draft}
+                onChange={setDraft}
+                onSubmit={add}
+                suggestions={suggestions}
+                label="New entry"
+                testId="tag-new-entry"
+                placeholder={`minecraft:... or #minecraft:...`}
+                className="max-w-80 font-mono"
+              />
+              <Button
+                className="text-xs"
+                data-testid="tag-add"
+                onClick={add}
+                disabled={draft.trim() === ''}
+              >
+                <Plus size={12} aria-hidden />
+                Add
+              </Button>
+            </div>
+          </div>
+        }
+      >
+        <MemberList
+          values={values}
+          registry={registry}
+          onChange={onChange}
+          problems={problems ?? []}
         />
-        Replace entries from lower-priority packs
-      </label>
-      <ProblemList problems={own('/replace')} />
-      <ol aria-label="Entries" className="flex flex-col gap-1">
-        {values.map((value, index) => {
-          const entry = readTagEntry(value);
-          const pointer = `/values/${index}`;
-          const name = `Entry ${index + 1}`;
-          return (
-            <li key={index} data-testid={`tag-entry-${index}`} className="flex flex-col gap-0.5">
-              <div className="flex items-center gap-1">
-                {entry === undefined ? (
-                  <code className="text-error text-xs">{JSON.stringify(value)}</code>
-                ) : (
-                  <>
-                    <IdInput
-                      value={entry.id}
-                      onCommit={(text) =>
-                        onChange(pointer, writeTagEntry({ ...entry, id: text.trim() }))
-                      }
-                      suggestions={suggestions}
-                      label={name}
-                      invalid={own(pointer).some((problem) => problem.severity === 'error')}
-                      className="max-w-80 font-mono"
-                    />
-                    <label className="flex shrink-0 items-center gap-1 text-xs">
-                      <input
-                        type="checkbox"
-                        aria-label={`${name} optional`}
-                        checked={!entry.required}
-                        onChange={(event) =>
-                          onChange(
-                            pointer,
-                            writeTagEntry({ ...entry, required: !event.target.checked }),
-                          )
-                        }
-                      />
-                      Optional
-                    </label>
-                  </>
-                )}
-                <button
-                  type="button"
-                  aria-label={`Move ${name} up`}
-                  className={iconButtonClass}
-                  disabled={index === 0}
-                  onClick={() => move(index, index - 1)}
-                >
-                  <ArrowUp size={12} aria-hidden />
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Move ${name} down`}
-                  className={iconButtonClass}
-                  disabled={index === values.length - 1}
-                  onClick={() => move(index, index + 1)}
-                >
-                  <ArrowDown size={12} aria-hidden />
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Remove ${name}`}
-                  className={iconButtonClass}
-                  onClick={() => onChange(pointer, undefined)}
-                >
-                  <X size={12} aria-hidden />
-                </button>
-              </div>
-              <ProblemList problems={own(pointer)} />
-            </li>
-          );
-        })}
-      </ol>
-      {values.length === 0 && <p className="text-muted text-sm">No entries yet.</p>}
-      <div className="flex items-center gap-1">
-        <IdDraftInput
-          value={draft}
-          onChange={setDraft}
-          onSubmit={add}
-          suggestions={suggestions}
-          label="New entry"
-          testId="tag-new-entry"
-          placeholder={`minecraft:... or #minecraft:...`}
-          className="max-w-80 font-mono"
-        />
-        <Button
-          className="text-xs"
-          data-testid="tag-add"
-          onClick={add}
-          disabled={draft.trim() === ''}
-        >
-          <Plus size={12} aria-hidden />
-          Add
-        </Button>
-      </div>
+      </Section>
       <ProblemList
         problems={(problems ?? []).filter(
           (problem) => problem.path === '' || problem.path === '/values',

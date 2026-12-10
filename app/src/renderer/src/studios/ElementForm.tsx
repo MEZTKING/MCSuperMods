@@ -3,8 +3,10 @@
  * element's live problems and project completions. Studios are chosen through the Studio
  * registry (`studio-registry.ts`): the built-in ones here route language files
  * (`LangStudio`), pack metadata (`PackSettings`), functions (`FunctionEditor`), recipes of the
- * common types (`RecipeStudio`, with the schema form behind its "Advanced" toggle) and tags
- * (`TagStudio`); area Studios come from `studios/<area>/studios.tsx`. Edits go to
+ * common types (`RecipeStudio`, with the shared **Every setting** below it) and tags
+ * (`TagStudio`); area Studios come from `studios/<area>/studios.tsx`. Each built-in Studio but
+ * the function editor names its common sections (ADR 0148 D1, B1194); the language, pack and
+ * tag Studios are chunks of their own (out of the first paint). Edits go to
  * `session.setElementValue`, so the Raw JSON tab stays in sync.
  *
  * @packageDocumentation
@@ -24,17 +26,30 @@ import {
   type FunctionFocus,
   type FunctionProblem,
 } from './FunctionEditor';
-import { LangStudio } from './LangStudio';
-import { PackSettings } from './PackSettings';
 import { CommonSectionsContext } from './plain';
 import { type PlainThings, PlainThingsContext } from './plain-things';
 import { sectionEntriesFor, viewSectionsFor } from './plugin/plugin-studio-host';
 import { usePluginStudioData } from './plugin/use-plugin-studio-data';
 import { RECIPE_GRID_COALESCE, RecipeStudio, recipeLayout } from './RecipeStudio';
 import { DISCOVERED_STUDIOS, mergeStudios, studioFor } from './studio-registry';
-import { TagStudio } from './TagStudio';
 import type { StudioEntry, StudioProps } from './types';
 import type { SchemaContextState } from './use-schema-context';
+
+/** The language file Studio, a chunk of its own (ADR 0148 D9: new Studio code out of first paint). */
+const LangStudio = lazy(() =>
+  import('./LangStudio').then((module) => ({ default: module.LangStudio })),
+);
+/** Pack settings, a chunk of its own. */
+const PackSettings = lazy(() =>
+  import('./PackSettings').then((module) => ({ default: module.PackSettings })),
+);
+/** The Tag Studio, a chunk of its own. */
+const TagStudio = lazy(() =>
+  import('./TagStudio').then((module) => ({ default: module.TagStudio })),
+);
+
+/** What a built-in Studio shows while its chunk loads. */
+const STUDIO_LOADING = <p className="px-2 text-muted text-sm">Loading…</p>;
 
 /** The kinds with their own Studio. */
 export const RECIPE_KIND = 'minecraft:recipe';
@@ -193,22 +208,45 @@ export const BUILT_IN_STUDIOS: readonly StudioEntry[] = Object.freeze([
   {
     id: 'msm.lang',
     kindId: 'minecraft:lang',
+    // B1194: the names by thing; the keys, the search and the whole map in More options.
+    common: ['lang-names'],
+    handlesFocus: true,
     component: (props: StudioProps) => (
-      <LangStudio
-        ref={props.formRef}
-        element={props.element}
-        node={props.node}
-        problems={props.problems}
-        completions={props.completions}
-        onChange={props.onChange}
-      />
+      <Suspense fallback={STUDIO_LOADING}>
+        <LangStudio
+          formRef={props.formRef}
+          element={props.element}
+          node={props.node}
+          problems={props.problems}
+          completions={props.completions}
+          onChange={props.onChange}
+          focusPointer={props.focusPointer}
+          onFocused={props.onFocused}
+        />
+      </Suspense>
     ),
   },
   {
     id: 'msm.pack-settings',
     kindId: 'minecraft:pack_mcmeta',
+    // B1194: the name, description and picture, and the version in words.
+    common: ['pack-about', 'pack-version'],
+    handlesFocus: true,
     component: (props: StudioProps) => (
-      <PackSettings target={props.context.target}>{props.form}</PackSettings>
+      <Suspense fallback={STUDIO_LOADING}>
+        <PackSettings
+          target={props.context.target}
+          project={props.project}
+          element={props.element}
+          onChange={props.onChange}
+          problems={props.problems}
+          formRef={props.formRef}
+          focusPointer={props.focusPointer}
+          onFocused={props.onFocused}
+        >
+          {props.form}
+        </PackSettings>
+      </Suspense>
     ),
   },
   {
@@ -223,6 +261,14 @@ export const BUILT_IN_STUDIOS: readonly StudioEntry[] = Object.freeze([
     kindId: RECIPE_KIND,
     matches: (element: Element) => recipeLayout(recipeType(element.data)) !== undefined,
     coalesceKeys: [RECIPE_GRID_COALESCE],
+    // B1194: the grid (or the ingredients, or the cooking) and the result; the recipe book in
+    // More options, and the whole form in the shared Every setting.
+    common: [
+      'recipe-grid-section',
+      'recipe-ingredients-section',
+      'recipe-cooking-section',
+      'recipe-result-section',
+    ],
     component: (props: StudioProps) => (
       <RecipeStudio
         key={props.element.id}
@@ -231,41 +277,46 @@ export const BUILT_IN_STUDIOS: readonly StudioEntry[] = Object.freeze([
         completions={props.completions}
         problems={props.problems}
         categories={recipeCategories(props.node, props.element.data)}
-      >
-        <div data-testid="schema-form">{props.form}</div>
-      </RecipeStudio>
+      />
     ),
   },
   {
     id: 'msm.tag',
     matches: (element: Element) => element.kind.startsWith(TAG_KIND_PREFIX),
+    // B1194: the members by name and Everything in it; ids, Replace and Optional in More options.
+    common: ['tag-studio-members', 'tag-studio-live'],
     component: (props: StudioProps) => (
-      <TagStudio
-        key={props.element.id}
-        data={props.element.data}
-        registry={props.element.kind.slice(TAG_KIND_PREFIX.length)}
-        onChange={props.onChange}
-        suggest={props.suggest}
-        problems={props.problems}
-        live={{
-          project: props.project,
-          element: props.element,
-          mcVersion: props.target.mcVersion,
-          registryIds: props.context
-            .registries(props.project, props.element.kind)
-            .ids(props.element.kind.slice(TAG_KIND_PREFIX.length)),
-        }}
-      />
+      <Suspense fallback={STUDIO_LOADING}>
+        <TagStudio
+          key={props.element.id}
+          data={props.element.data}
+          registry={props.element.kind.slice(TAG_KIND_PREFIX.length)}
+          onChange={props.onChange}
+          suggest={props.suggest}
+          problems={props.problems}
+          live={{
+            project: props.project,
+            element: props.element,
+            mcVersion: props.target.mcVersion,
+            registryIds: props.context
+              .registries(props.project, props.element.kind)
+              .ids(props.element.kind.slice(TAG_KIND_PREFIX.length)),
+          }}
+        />
+      </Suspense>
     ),
   },
 ] satisfies StudioEntry[]);
 
-/** The Studios that show the kind's whole list of settings themselves (no "Every setting"). */
+/**
+ * The Studios that show the kind's whole list of settings themselves (no "Every setting"): the
+ * language file and pack settings in their More options, the function as its lines, a tag as
+ * its list. The Recipe Studio takes the shared one (ADR 0148 D1).
+ */
 const SHOWS_OWN_FORM: ReadonlySet<string> = new Set([
   'msm.lang',
   'msm.pack-settings',
   'msm.function',
-  'msm.recipe',
   'msm.tag',
 ]);
 
@@ -430,12 +481,13 @@ export function ElementForm(props: ElementFormProps & { studios?: readonly Studi
     ) : null;
 
   if (studio === undefined) {
+    // The schema form's id fields pick things by name here too (ADR 0148 D2, B1195's note).
     return (
-      <>
+      <PlainThingsContext.Provider value={plainThings}>
         {flowBanner}
         <div data-testid="schema-form">{form}</div>
         {pluginSections}
-      </>
+      </PlainThingsContext.Provider>
     );
   }
   const Studio = studio.component;

@@ -19,13 +19,18 @@ function walk(dir: string): string[] {
   });
 }
 
-/** The literal test ids of the Studios' sections. */
+/**
+ * The literal test ids of the Studios' sections that take their why from `section-why.ts`: a
+ * section that passes its own `why` (plan-plain-everywhere section 3: new whys are inline while
+ * `section-why.ts` is read-only) is left out.
+ */
 function sectionIds(): string[] {
   const ids = new Set<string>();
   for (const path of walk(STUDIOS).filter((file) => file.endsWith('.tsx'))) {
     const source = readFileSync(path, 'utf8');
-    for (const match of source.matchAll(/<Section\b[^>]*?testId="([a-z0-9-]+)"/gs)) {
-      ids.add(match[1] as string);
+    for (const match of source.matchAll(/<Section\b([^>]*?)testId="([a-z0-9-]+)"([^>]*?)>/gs)) {
+      if (/\bwhy=/.test(`${match[1]}${match[3]}`)) continue;
+      ids.add(match[2] as string);
     }
   }
   return [...ids].sort();

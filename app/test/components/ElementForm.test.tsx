@@ -17,7 +17,7 @@ import {
 import type { SchemaContextState } from '../../src/renderer/src/studios/use-schema-context';
 import { element, sampleProject } from './fixtures';
 import { schemaIndex } from './forms/schemas';
-import { LAZY_CHUNK_TIMEOUT_MS } from './lazy-chunks';
+import { LAZY_CHUNK_TIMEOUT_MS, PRELOAD_TIMEOUT_MS, preloadChunks } from './lazy-chunks';
 
 afterEach(cleanup);
 
@@ -25,6 +25,13 @@ const target = (builtInTargets[0] as (typeof builtInTargets)[number]).target;
 let schema: SchemaContextState;
 
 beforeAll(async () => {
+  // The language, pack and tag Studios and the tag's live view are chunks of their own (B1194).
+  await preloadChunks(
+    () => import('../../src/renderer/src/studios/LangStudio'),
+    () => import('../../src/renderer/src/studios/PackSettings'),
+    () => import('../../src/renderer/src/studios/TagStudio'),
+    () => import('../../src/renderer/src/liveviews/data/tag/TagMembers'),
+  );
   const index = await schemaIndex();
   const registries = createRegistryIndex({ vanilla: {} });
   schema = {
@@ -36,7 +43,7 @@ beforeAll(async () => {
       registries: () => registries,
     },
   };
-});
+}, PRELOAD_TIMEOUT_MS);
 
 function renderForm(subject: Element, overrides: Partial<ElementFormProps> = {}) {
   const props: ElementFormProps = {
@@ -104,18 +111,24 @@ describe('ElementForm', () => {
     });
     const props = renderForm(lang);
     const user = userEvent.setup();
-    await user.type(screen.getByTestId('lang-search'), 'item.demo.sapphire');
+    // The language Studio is a chunk of its own (B1194).
+    const search = await screen.findByTestId('lang-search', {}, { timeout: LAZY_CHUNK_TIMEOUT_MS });
+    await user.type(search, 'item.demo.sapphire');
     expect(screen.getByText(/2 key\(s\), 0 shown/)).toBeTruthy();
     await user.click(screen.getByTestId('lang-add-key'));
     expect(props.onChange).toHaveBeenCalledWith('/item.demo.sapphire', '');
   });
 
-  it('shows pack settings with the target and hides pack formats', () => {
+  it('shows pack settings with the target and hides pack formats', async () => {
     const pack = element('demo:pack', 'minecraft:pack_mcmeta', {
       pack: { description: 'Demo', pack_format: 1 },
     });
     renderForm(pack);
-    expect(screen.getByTestId('pack-target').textContent).toContain(target.id);
+    const line = await screen.findByTestId('pack-target', {}, { timeout: LAZY_CHUNK_TIMEOUT_MS });
+    expect(line.textContent).toContain(target.id);
+    expect(screen.getByTestId('pack-made-for').textContent).toBe(
+      `Made for Minecraft ${target.mcVersion}.`,
+    );
     expect(document.querySelector('[data-pointer="/pack/description"]')).not.toBeNull();
     expect(document.querySelector('[data-pointer="/pack/pack_format"]')).toBeNull();
   });
@@ -130,12 +143,15 @@ describe('ElementForm Studio routing', () => {
     result: { id: 'minecraft:emerald_block', count: 1 },
   });
 
-  it('shows the Recipe Studio for shaped recipes, with the schema form behind Advanced', async () => {
+  it('shows the Recipe Studio for shaped recipes, with the shared Every setting below', async () => {
     renderForm(shaped, { kind: kindOf('minecraft:recipe') });
     expect(screen.getByTestId('recipe-studio')).toBeTruthy();
+    expect(screen.queryByTestId('recipe-advanced-toggle')).toBeNull();
     expect(screen.queryByTestId('schema-form')).toBeNull();
-    await userEvent.setup().click(screen.getByTestId('recipe-advanced-toggle'));
-    expect(screen.getByTestId('schema-form')).toBeTruthy();
+    await userEvent.setup().click(screen.getByTestId('more-options-every-setting'));
+    expect(
+      screen.getByTestId('every-setting').querySelector('[data-testid="schema-form"]'),
+    ).not.toBeNull();
   });
 
   it('keeps the schema form for recipe types the Studio does not edit', () => {
@@ -173,10 +189,13 @@ describe('ElementForm Studio routing', () => {
     expect(categories).toContain('misc');
   });
 
-  it('shows the Tag Studio for tag kinds', () => {
+  it('shows the Tag Studio for tag kinds', async () => {
     const tag = element('demo:gems', 'minecraft:tag/item', { values: ['minecraft:emerald'] });
     renderForm(tag, { kind: kindOf('minecraft:tag/item') });
-    expect(screen.getByTestId('tag-studio')).toBeTruthy();
+    expect(
+      await screen.findByTestId('tag-studio', {}, { timeout: LAZY_CHUNK_TIMEOUT_MS }),
+    ).toBeTruthy();
+    expect(screen.getByTestId('tag-studio-member-0').textContent).toContain('Emerald');
     expect(screen.getByTestId('tag-entry-0')).toBeTruthy();
   });
 

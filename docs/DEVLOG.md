@@ -20018,3 +20018,20 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Next**
 - `app/test/components/studios/worldgen/worldgen-studios.test.tsx` line 295 asks for the spinbutton `count` in the Placed feature Studio's modifier sub-form, which now reads `Count`; B1193 (or the orchestrator) changes the name there.
 - `ElementForm`'s no-Studio branch does not provide `PlainThingsContext`, so id fields there show words but no picker by name; one wrap in B1194's file would give them the ThingPicker.
+## 2026-12-10 — executor — B1194 Split: Recipe, Tag, Names and translations, Pack settings
+
+**What**
+- The four built-in Studios have `common` lists (`studios/ElementForm.tsx`) and plain default views (ADR 0148 D1). Recipe: Crafting grid (or Ingredients, or Cooking) and Result are sections of their own and common; Recipe book shows its title, its why and a More options; the Studio's own Every setting switch (`recipe-advanced-toggle`) is gone, so the shared **Every setting** sits below it (`msm.recipe` left `SHOWS_OWN_FORM`). Tag: **What is in it** lists the members by name with their pictures (move, remove, Add through the ThingPicker where the registry has a sort), Everything in it beside it; Replace, the entries by id and each entry's Optional in its More options. Names and translations: **Names in English (US)** lists each line by the thing it names ("Ruby, an item") with its text to edit; the language code, the search, Add key and the map form in a More options (held open while a problem is focused). Pack settings: **About the pack** (the mod's name, the description when it is plain text, the pack picture) and **Made for** ("Made for Minecraft 26.3."); the target id, both pack formats and the whole `pack.mcmeta` form (filters, overlays) in More options.
+- A kind without a Studio now gets `PlainThingsContext` around its schema form too, so its id fields pick by name (B1195's note).
+- The language, pack and tag Studios load as chunks of their own; the language and pack Studios now focus a problem's field themselves (`handlesFocus`).
+- New test `app/test/components/studios/plain-split-built-in.test.tsx` (21 cases over `examples/all-kinds`: the default views plain, no field lost with every More options open against fields recorded on the base, the common lists, the words); `ElementForm.test.tsx` and `RecipeStudio.test.tsx` follow the shared Every setting and the lazy Studios. `section-why.test.ts` leaves out a section that passes its own `why` (the plan keeps `section-why.ts` read-only).
+- Sizes: first paint 5,625,148 bytes on the base, 5,618,089 after (-7,059); renderer 22,239,279 to 22,251,568 (+12,289, lazy). e2e `datapack-path`, `golden-path`, `library-path` green. Pictures in the scratchpad's `shots/B1194/`.
+
+**Decisions**
+- The tag Studio's section and rows use `tag-studio-members` and `tag-studio-member-<n>`, since the live view already uses `tag-members` and `tag-member`.
+- The pack picture is shown, not chosen: no Studio writes `pack.png` today; its More options says what the file is called.
+- The old raw rows (`tag-entry-<n>`, `recipe-cell-<r>-<c>`, `lang-search`, `pack-target`) keep their test ids inside More options, so the e2e specs did not change.
+
+**Next**
+- Everything in it (`liveviews/data/tag/TagMembers.tsx`) still names each member's id under its name in the default view (its rows' notes and "comes from your #…"); happy-dom does not run its worker, so the sweep cannot see it. A brief that owns the live view should say names there.
+- B1204: the new sentences for the guide and changelog are listed in B1194's report.

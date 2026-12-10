@@ -1,8 +1,9 @@
 /**
  * The Recipe Studio's fields (`RecipeStudio.tsx` holds the shell and loads this on demand): the
- * crafting grid, the ingredient list or the cooking fields, the result and the recipe book. Each
- * ingredient and the result is named by its words (ADR 0143 D16), its id in the More options
- * under it.
+ * crafting grid, the ingredient list or the cooking fields, the result and the recipe book, each
+ * a section of its own (ADR 0148 D1: the first three and the result are the Studio's common
+ * sections; the recipe book shows its title, its why and a More options). Each ingredient and
+ * the result is named by its words (ADR 0143 D16), its id in the More options under it.
  *
  * @packageDocumentation
  */
@@ -33,6 +34,7 @@ import {
 } from './recipe-grid';
 import { RECIPE_CATEGORY_WORDS, ThingChip } from './recipe-things';
 import { WordsSelect } from './words-select';
+import { Section } from './worldgen/parts';
 
 type JsonObject = { [key: string]: Json };
 
@@ -95,8 +97,11 @@ function ShapedGrid({ recipe, onChange, suggest, problems }: SectionProps) {
     onChange('/key', key, { coalesce: RECIPE_GRID_COALESCE });
   };
   return (
-    <fieldset className="m-0 flex flex-col gap-1 border-0 p-0">
-      <legend className="mb-1 font-medium text-sm">Crafting grid</legend>
+    <Section
+      title="Crafting grid"
+      testId="recipe-grid-section"
+      why="Where each thing goes in the crafting table, square by square."
+    >
       <div className="grid w-fit grid-cols-3 gap-1" data-testid="recipe-grid-plain">
         {grid.map((row, r) =>
           row.map((cell, c) => (
@@ -138,7 +143,7 @@ function ShapedGrid({ recipe, onChange, suggest, problems }: SectionProps) {
           trimmed.
         </p>
       </MoreOptions>
-    </fieldset>
+    </Section>
   );
 }
 
@@ -161,8 +166,11 @@ function ShapelessList({ recipe, onChange, suggest, problems }: SectionProps) {
   };
   const full = items.length >= MAX_SHAPELESS;
   return (
-    <fieldset className="m-0 flex flex-col gap-1 border-0 p-0">
-      <legend className="mb-1 font-medium text-sm">Ingredients</legend>
+    <Section
+      title="Ingredients"
+      testId="recipe-ingredients-section"
+      why="What goes in the crafting table, in any squares and any order."
+    >
       <ol className="flex flex-col gap-1" data-testid="recipe-ingredients-plain">
         {items.map((item, index) => (
           <li key={index} className="flex items-center gap-1">
@@ -256,14 +264,17 @@ function ShapelessList({ recipe, onChange, suggest, problems }: SectionProps) {
           </Button>
         </div>
       </MoreOptions>
-    </fieldset>
+    </Section>
   );
 }
 
 function CookingFields({ recipe, onChange, suggest, problems }: SectionProps) {
   return (
-    <fieldset className="m-0 flex flex-col gap-1.5 border-0 p-0">
-      <legend className="mb-1 font-medium text-sm">Cooking</legend>
+    <Section
+      title="Cooking"
+      testId="recipe-cooking-section"
+      why="What goes in to cook, how long it takes and the experience it gives."
+    >
       <div className="flex flex-col gap-0.5 text-sm">
         <span aria-hidden>Ingredient</span>
         <ThingChip
@@ -311,7 +322,7 @@ function CookingFields({ recipe, onChange, suggest, problems }: SectionProps) {
           problems={problems}
         />
       </div>
-    </fieldset>
+    </Section>
   );
 }
 
@@ -327,8 +338,11 @@ function ResultFields({ recipe, onChange, suggest, problems }: SectionProps) {
   };
   const id = typeof result.id === 'string' ? result.id : '';
   return (
-    <fieldset className="m-0 flex flex-col gap-1.5 border-0 p-0">
-      <legend className="mb-1 font-medium text-sm">Result</legend>
+    <Section
+      title="Result"
+      testId="recipe-result-section"
+      why="What the recipe makes, and how many."
+    >
       <div className="flex flex-wrap items-end gap-2">
         {/* The wrapper sets the width: the input's own `w-full` would otherwise shrink it to
             the wrapper's content width (too narrow in the cooking layout). */}
@@ -373,7 +387,7 @@ function ResultFields({ recipe, onChange, suggest, problems }: SectionProps) {
           />
         </div>
       </MoreOptions>
-    </fieldset>
+    </Section>
   );
 }
 
@@ -391,8 +405,11 @@ function BookFields({
   const listId = useId();
   const listed = categories !== undefined && categories.length > 0;
   return (
-    <fieldset className="m-0 flex flex-col gap-1.5 border-0 p-0">
-      <legend className="mb-1 font-medium text-sm">Recipe book</legend>
+    <Section
+      title="Recipe book"
+      testId="recipe-book-section"
+      why="Which tab of the recipe book shows it, and which recipes it sits with."
+    >
       <div className="flex flex-wrap gap-3">
         <TextField
           label="Group"
@@ -441,7 +458,7 @@ function BookFields({
           </MoreOptions>
         </>
       )}
-    </fieldset>
+    </Section>
   );
 }
 
