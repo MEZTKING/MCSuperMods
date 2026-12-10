@@ -12,6 +12,7 @@ import {
   type SchemaFormHandle,
   type SchemaFormProps,
 } from '../../../src/renderer/src/forms';
+import { ExpertView } from './expert-view';
 import { schemaIndex } from './schemas';
 
 const MODEL = '::java::assets::model::Model';
@@ -32,7 +33,9 @@ function renderForm(
 ) {
   const onChange = vi.fn();
   const node = typeof ref === 'string' ? index.resolveSchemaRef(ref) : ref;
-  const result = render(<SchemaForm node={node} value={value} onChange={onChange} {...extra} />);
+  const result = render(<SchemaForm node={node} value={value} onChange={onChange} {...extra} />, {
+    wrapper: ExpertView,
+  });
   return { onChange, node, ...result };
 }
 

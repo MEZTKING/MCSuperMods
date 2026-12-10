@@ -7,8 +7,10 @@ import type { SchemaNode } from '@msm/schemas';
 import { ChevronDown, ChevronRight, Info, X } from 'lucide-react';
 import { type ReactNode, useId, useState } from 'react';
 import { iconButtonClass } from '../components/ui/Button';
+import { MoreOptions, usePlain } from '../components/ui/MoreOptions';
 import { Tip } from '../components/ui/Tip';
 import { type FormProblem, useForm, useProblems } from './context';
+import { plainHelp, plainTypeLabel, valueWords } from './field-words';
 import { JsonFallback } from './JsonFallback';
 import { ListEditor, TupleEditor } from './ListEditor';
 import { isJsonObject } from './pointer';
@@ -135,6 +137,7 @@ export function Field({
   headerExtra,
   labelSlot,
   editorOverride,
+  more,
   ...editor
 }: NodeEditorProps & {
   desc?: string | undefined;
@@ -145,8 +148,11 @@ export function Field({
   labelSlot?: ReactNode;
   /** Renders this instead of the node's own editor (dispatcher selects). */
   editorOverride?: ReactNode;
+  /** What the field's own More options holds (a map key's input in the plain view). */
+  more?: ReactNode;
 }) {
   const { hidden } = useForm();
+  const plain = usePlain();
   const problems = useProblems(editor.pointer);
   const composite = isComposite(editor.node, editor.value, {
     siblings: editor.siblings,
@@ -157,6 +163,12 @@ export function Field({
   const problemId = useId();
   if (hidden.has(editor.pointer)) return null;
   const description = desc ?? describeNode(editor.node);
+  // Plain (ADR 0148 D2): the description is the help line under the label, in words.
+  const help = plain ? plainHelp(description) : undefined;
+  const ownMore =
+    more === undefined ? null : (
+      <MoreOptions storageKey={`field${editor.pointer}`}>{more}</MoreOptions>
+    );
   const header = (
     <div className="flex min-w-0 items-center gap-1" data-field-header>
       {composite ? (
@@ -175,7 +187,7 @@ export function Field({
       {deprecated === true && (
         <span className="rounded border border-warning px-1 text-xs text-warning">deprecated</span>
       )}
-      <DescriptionTip label={label} desc={description} />
+      {!plain && <DescriptionTip label={label} desc={description} />}
       {headerExtra}
       {onRemove !== undefined && (
         <button
@@ -199,10 +211,12 @@ export function Field({
         className="flex min-w-0 flex-col gap-1 rounded border border-border p-1.5"
       >
         {header}
+        {help !== undefined && <p className="text-muted text-xs">{help}</p>}
         <ProblemList problems={problems} id={problemId} />
         {open && (
           <div className="flex flex-col gap-1.5 pl-2">
             {editorOverride ?? <NodeEditor label={label} {...editor} />}
+            {ownMore}
           </div>
         )}
       </fieldset>
@@ -211,8 +225,10 @@ export function Field({
   return (
     <div data-pointer={editor.pointer} className="flex min-w-0 flex-col gap-0.5">
       {header}
+      {help !== undefined && <p className="text-muted text-xs">{help}</p>}
       {editorOverride ?? <NodeEditor label={label} {...editor} />}
       <ProblemList problems={problems} id={problemId} />
+      {ownMore}
     </div>
   );
 }
@@ -245,7 +261,8 @@ export function NodeEditor(props: NodeEditorProps) {
       />
     );
   }
-  const scalar = { pointer, label, invalid };
+  // Inside a field's own More options a control is named by the schema's key (ADR 0148 D2).
+  const scalar = { pointer, label, invalid, rawLabel: props.parentKey ?? label };
   switch (node.kind) {
     case 'dispatcher': {
       const field = fieldDispatch(node, {
@@ -332,8 +349,27 @@ function LiteralControl({
   pointer: string;
   label: string;
   invalid: boolean;
+  rawLabel?: string;
 }) {
   const { onChange } = useForm();
+  const plain = usePlain();
+  if (plain) {
+    const words = valueWords(literal);
+    return (
+      <div className="flex items-center gap-2 text-sm">
+        <span>{words}</span>
+        {value !== literal && (
+          <button
+            type="button"
+            className="cursor-pointer text-accent text-xs underline"
+            onClick={() => onChange(pointer, literal)}
+          >
+            Set to {words}
+          </button>
+        )}
+      </div>
+    );
+  }
   return (
     <div className="flex items-center gap-2 text-sm">
       <input
@@ -359,6 +395,7 @@ function LiteralControl({
 /** Variant picker plus the chosen member's editor. */
 function UnionEditor(props: NodeEditorProps & { node: SchemaNode & { kind: 'union' } }) {
   const { onChange } = useForm();
+  const plain = usePlain();
   const { node, value, pointer, label } = props;
   const literals = literalChoices(node);
   if (literals !== undefined) {
@@ -380,7 +417,9 @@ function UnionEditor(props: NodeEditorProps & { node: SchemaNode & { kind: 'unio
     parentKey: props.parentKey,
     scopes: props.scopes,
   });
-  const labels = uniqueLabels(members.map(typeLabel));
+  const labels = uniqueLabels(
+    members.map((member) => (plain ? plainTypeLabel(resolveNode(member)) : typeLabel(member))),
+  );
   const member = members[index];
   return (
     <div className="flex min-w-0 flex-col gap-1">
@@ -396,7 +435,7 @@ function UnionEditor(props: NodeEditorProps & { node: SchemaNode & { kind: 'unio
       >
         {index < 0 && (
           <option value="" disabled>
-            Choose a variant...
+            {plain ? 'Choose one...' : 'Choose a variant...'}
           </option>
         )}
         {labels.map((entry, position) => (

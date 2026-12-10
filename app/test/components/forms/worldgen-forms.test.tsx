@@ -20,6 +20,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { defaultValue, resolveNode, SchemaForm } from '../../../src/renderer/src/forms';
 import { defaultKey } from '../../../src/renderer/src/forms/schema-utils';
+import { ExpertView } from './expert-view';
 import { completionsFrom, registryIndexFor, schemaIndexFor } from './schemas';
 
 const bundle = builtInTargets[0] as TargetBundle;
@@ -47,6 +48,7 @@ function renderForm(node: SchemaNode, value: Json, withCompletions = true) {
       maxDepth={64}
       {...(withCompletions ? { completions: completionsFrom(registries) } : {})}
     />,
+    { wrapper: ExpertView },
   );
 }
 
@@ -119,6 +121,7 @@ describe('dispatchers passed as template type arguments', () => {
         value={{ kind: 'number', cases: [{ when: 3 }] }}
         onChange={() => undefined}
       />,
+      { wrapper: ExpertView },
     );
     expect(fallbackLabels(number.container)).toEqual([]);
     expect((screen.getByRole('spinbutton', { name: 'when' }) as HTMLInputElement).value).toBe('3');
@@ -129,6 +132,7 @@ describe('dispatchers passed as template type arguments', () => {
         value={{ kind: 'text', cases: [{ when: 'x' }] }}
         onChange={() => undefined}
       />,
+      { wrapper: ExpertView },
     );
     expect(fallbackLabels(text.container)).toEqual([]);
     expect((screen.getByRole('textbox', { name: 'when' }) as HTMLInputElement).value).toBe('x');

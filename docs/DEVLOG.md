@@ -20002,3 +20002,19 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - In-game check with the user: a tinted fluid's cauldron at each level beside vanilla's water cauldron.
+## 2026-12-10 — executor — B1195 the schema form in words
+
+**What**
+- ADR 0148 D2: where the view is plain (the main area of a kind without a Studio, and the schema forms inside Studio sections outside More options), the schema form speaks in words. New `app/src/renderer/src/forms/field-words.ts`: `fieldWords` (underscores, dots and camel case to words, the first letter a capital, a short table: min, max, id, nbt, rgb, xp, uv, pos, hp, json and element), `valueWords` (enum and id values, a tag as "… (a group)"), `plainTypeLabel` (the variant picker's choices) and `plainHelp` (the mcdoc description's first paragraph as a help line, ids in words, left out when it still holds a key or code).
+- `NodeEditor`, `StructEditor`, `scalars`, `JsonFallback`, `SchemaForm`: labels and aria-labels read the words; the description is a help line under the label (the tip stays for the expert view); enum, literal and discriminator values read as words; an id field shows the thing by name (a ThingPicker chip where `PlainThingsContext` is there) with the id field in its own More options (`more-options-field<pointer>`), a sound keeping its Play button once; a map entry's key reads as words with its rename input in the entry's More options; the Add field menu lists words; a raw JSON part says "This part is changed as raw text, under More options." with the editor inside one; the root named by an id reads its words. Inside an open More options and in Every setting nothing changes.
+- Tests: `app/test/components/forms/plain-labels.test.tsx` (19 cases) over an advancement, a loot table, a damage type, a font and an enchantment of `examples/all-kinds`; the three older form test files render in the expert view (`expert-view.tsx`), unchanged in meaning.
+- First paint 5,625,148 before, 5,625,293 after (+145 bytes, share 1,500). e2e `datapack-path` and `golden-path` green.
+
+**Decisions**
+- `min` and `max` read "Minimum" and "Maximum" (the brief's table), so `min_inclusive` reads "Minimum inclusive", not the ADR's example "Min inclusive".
+- aria-labels read the words in the plain view (the brief allows it), so a screen reader hears what is shown; the expert view keeps every key.
+- A plain string the schema does not mark as an id (the font's `file`) stays a text field: it is the user's own value.
+
+**Next**
+- `app/test/components/studios/worldgen/worldgen-studios.test.tsx` line 295 asks for the spinbutton `count` in the Placed feature Studio's modifier sub-form, which now reads `Count`; B1193 (or the orchestrator) changes the name there.
+- `ElementForm`'s no-Studio branch does not provide `PlainThingsContext`, so id fields there show words but no picker by name; one wrap in B1194's file would give them the ThingPicker.

@@ -1,6 +1,7 @@
 import type { Json } from '@msm/core';
 import { useEffect, useId, useState } from 'react';
 import { Button } from '../components/ui/Button';
+import { MoreOptions, usePlain } from '../components/ui/MoreOptions';
 import { useForm } from './context';
 
 function format(value: Json | undefined): string {
@@ -8,11 +9,33 @@ function format(value: Json | undefined): string {
 }
 
 /**
+ * The plain view's stand-in (ADR 0148 D2): a sentence in words, and the raw text editor in the
+ * field's own More options.
+ */
+export function JsonFallback(props: {
+  pointer: string;
+  value: Json | undefined;
+  label: string;
+  notice?: string;
+}) {
+  const plain = usePlain();
+  if (!plain) return <RawJsonEditor {...props} />;
+  return (
+    <div className="flex flex-col gap-1">
+      <p className="text-muted text-xs">This part is changed as raw text, under More options.</p>
+      <MoreOptions storageKey={`raw${props.pointer}`}>
+        <RawJsonEditor {...props} />
+      </MoreOptions>
+    </div>
+  );
+}
+
+/**
  * Inline JSON editor for a subtree the form cannot render (`any`, unsupported schema
  * constructs, values of the wrong shape, nesting beyond `maxDepth`). Small textarea, not
  * Monaco; changes apply only on "Apply".
  */
-export function JsonFallback({
+function RawJsonEditor({
   pointer,
   value,
   label,

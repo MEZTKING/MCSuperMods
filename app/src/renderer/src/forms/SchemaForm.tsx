@@ -7,6 +7,7 @@ import type { Json } from '@msm/core';
 import type { SchemaNode } from '@msm/schemas';
 import { Tooltip } from 'radix-ui';
 import { type ReactElement, type Ref, useImperativeHandle, useMemo, useRef } from 'react';
+import { usePlain } from '../components/ui/MoreOptions';
 import {
   type ChangeOptions,
   type CompletionSource,
@@ -14,6 +15,7 @@ import {
   type FormContextValue,
   type FormProblem,
 } from './context';
+import { fieldWords } from './field-words';
 import { NodeEditor, ProblemList } from './NodeEditor';
 import { isWithin } from './pointer';
 
@@ -74,6 +76,9 @@ export function SchemaForm({
   ref,
 }: SchemaFormProps): ReactElement {
   const container = useRef<HTMLFieldSetElement>(null);
+  // Plain (ADR 0148 D2): a root named by an id reads its words ("msm:ruby_edge": "Ruby edge").
+  const plain = usePlain();
+  const rootName = plain && rootLabel.includes(':') ? fieldWords(rootLabel) : rootLabel;
   // Keep the latest callback without invalidating the context on every render.
   const change = useRef(onChange);
   change.current = onChange;
@@ -146,11 +151,11 @@ export function SchemaForm({
         <fieldset
           ref={container}
           data-pointer=""
-          aria-label={rootLabel}
+          aria-label={rootName}
           className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-2"
         >
           <ProblemList problems={rootProblems} />
-          <NodeEditor node={node} value={value} pointer="" label={rootLabel} depth={0} />
+          <NodeEditor node={node} value={value} pointer="" label={rootName} depth={0} />
         </fieldset>
       </Tooltip.Provider>
     </FormContext.Provider>

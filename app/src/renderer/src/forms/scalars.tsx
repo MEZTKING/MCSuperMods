@@ -5,11 +5,16 @@
  */
 import type { Json } from '@msm/core';
 import type { NumericRange, SchemaNode } from '@msm/schemas';
-import { useId, useState } from 'react';
+import { useContext, useId, useMemo, useState } from 'react';
 import { splitSoundId } from '../audio/resolve';
 import { SoundPlayButton } from '../audio/SoundPlayButton';
 import { isSoundEventRegistry, isSoundFileRegistry } from '../audio/sound-pickers';
+import { ThingPicker, thingSections } from '../components/thing-picker/ThingPicker';
+import { buttonClass } from '../components/ui/Button';
+import { MoreOptions, usePlain } from '../components/ui/MoreOptions';
+import { PlainThingsContext, plainIdWords, registrySort } from '../studios/plain-things';
 import { type CompletionSource, typingKey, useForm } from './context';
+import { plainHelp, valueWords } from './field-words';
 import { isFractional, stripMinecraft } from './schema-utils';
 
 const MAX_SUGGESTIONS = 50;
@@ -21,6 +26,8 @@ interface ScalarProps {
   pointer: string;
   label: string;
   invalid: boolean;
+  /** The schema's own key, naming the control inside a field's More options (ADR 0148 D2). */
+  rawLabel?: string;
 }
 
 /** Suggestions for a string node from the host's completion source. */
@@ -60,13 +67,104 @@ function soundPlayFor(registry: string | undefined, value: string) {
 }
 
 /** Text input; typing coalesces into one undo step per field. */
-export function StringControl({
+export function StringControl(
+  props: ScalarProps & { node: SchemaNode & { kind: 'string' }; value: string | undefined },
+) {
+  const plain = usePlain();
+  const registry = props.node.idRegistry;
+  // Plain (ADR 0148 D2): an id field shows the thing by name; the id is in its More options.
+  if (plain && registry !== undefined && registry !== '') {
+    return (
+      <>
+        <span className="flex min-w-0 items-center gap-1">
+          <PlainIdValue
+            label={props.label}
+            registry={registry}
+            value={props.value ?? ''}
+            pointer={props.pointer}
+          />
+          {soundPlayFor(registry, (props.value ?? '').trim())}
+        </span>
+        <MoreOptions storageKey={`field${props.pointer}`}>
+          <StringInput {...props} label={props.rawLabel ?? props.label} withoutPlay />
+        </MoreOptions>
+      </>
+    );
+  }
+  return <StringInput {...props} />;
+}
+
+/** The words of an id field's value, with a picker by name where the registry has one. */
+function PlainIdValue(props: { label: string; registry: string; value: string; pointer: string }) {
+  const { onChange } = useForm();
+  const things = useContext(PlainThingsContext);
+  const [open, setOpen] = useState(false);
+  const sort = registrySort(props.registry);
+  const sections = useMemo(
+    () =>
+      open && things !== null && sort !== undefined
+        ? thingSections({
+            project: things.project,
+            registries: things.registries,
+            sort,
+            texturesFolder: things.texturesFolder,
+          })
+        : [],
+    [open, things, sort],
+  );
+  const words =
+    props.value.trim() === '' ? 'None' : plainIdWords(things?.project, props.value, sort);
+  if (sort === undefined || things === null) {
+    return (
+      <span className="py-0.5 text-sm" data-plain-id>
+        {words}
+      </span>
+    );
+  }
+  return (
+    <>
+      <button
+        type="button"
+        className={`${buttonClass} self-start`}
+        aria-label={`${props.label}: ${words}`}
+        data-plain-id
+        onClick={() => setOpen(true)}
+      >
+        {words}
+      </button>
+      {open && (
+        <ThingPicker
+          title={`${props.label}: pick one`}
+          sort={sort}
+          sections={sections}
+          value={props.value === '' ? undefined : props.value}
+          pictures={null}
+          noneLabel="None"
+          onCancel={() => setOpen(false)}
+          onPick={(id) => {
+            setOpen(false);
+            onChange(props.pointer, id ?? '');
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+/** The text input of a string field, with its suggestions and a sound's Play button. */
+function StringInput({
   node,
   value,
   pointer,
   label,
   invalid,
-}: ScalarProps & { node: SchemaNode & { kind: 'string' }; value: string | undefined }) {
+  withoutPlay,
+}: ScalarProps & {
+  node: SchemaNode & { kind: 'string' };
+  value: string | undefined;
+  /** Set where the Play button already stands beside the field's words (ADR 0148 D2). */
+  withoutPlay?: boolean;
+}) {
   const { onChange, completions } = useForm();
   const [text, setText] = useState(value ?? '');
   const listId = useId();
@@ -77,7 +175,7 @@ export function StringControl({
     setText(value ?? '');
   }
   const suggestions = suggestionsFor(node, completions, text);
-  const sound = soundPlayFor(node.idRegistry, (value ?? '').trim());
+  const sound = withoutPlay === true ? null : soundPlayFor(node.idRegistry, (value ?? '').trim());
   const input = (
     <input
       type="text"
@@ -234,7 +332,7 @@ function matches(choice: Choice['value'], current: Json | undefined): boolean {
  * A current value outside the choices stays visible as an extra option.
  */
 export function ChoiceControl({
-  choices,
+  choices: given,
   value,
   pointer,
   label,
@@ -249,7 +347,19 @@ export function ChoiceControl({
   forceSelect?: boolean;
 }) {
   const { onChange } = useForm();
+  const plain = usePlain();
   const groupName = useId();
+  // Plain (ADR 0148 D2): each value in words, its description only where it reads as words.
+  const choices = !plain
+    ? given
+    : given.map((choice) => {
+        const desc = plainHelp(choice.desc);
+        return {
+          value: choice.value,
+          label: valueWords(choice.value),
+          ...(desc === undefined ? {} : { desc }),
+        };
+      });
   const pick = onPick ?? ((next: Choice['value']) => onChange(pointer, next));
   const selected = choices.findIndex((choice) => matches(choice.value, value));
   if (choices.length <= 4 && forceSelect !== true && (selected >= 0 || value === undefined)) {
@@ -301,7 +411,10 @@ export function ChoiceControl({
       )}
       {otherValue !== undefined && (
         <option value={otherValue} disabled>
-          {JSON.stringify(value)} (not allowed)
+          {plain && (typeof value === 'string' || typeof value === 'number')
+            ? valueWords(value)
+            : JSON.stringify(value)}{' '}
+          (not allowed)
         </option>
       )}
       {choices.map((choice, index) => (

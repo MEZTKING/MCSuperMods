@@ -9,6 +9,7 @@ import { type SchemaIndex, type SchemaNode, validateJson } from '@msm/schemas';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { defaultValue, resolveNode, SchemaForm } from '../../../src/renderer/src/forms';
+import { ExpertView } from './expert-view';
 import { schemaIndex } from './schemas';
 
 let index: SchemaIndex;
@@ -50,7 +51,9 @@ function fallbackLabels(container: HTMLElement): string[] {
 
 function renderCondition(value: Json) {
   const onChange = vi.fn();
-  const view = render(<SchemaForm node={condition} value={value} onChange={onChange} />);
+  const view = render(<SchemaForm node={condition} value={value} onChange={onChange} />, {
+    wrapper: ExpertView,
+  });
   return { onChange, ...view };
 }
 
@@ -99,7 +102,9 @@ describe('SchemaForm field-position dispatchers', () => {
       ingredient: 'minecraft:stone',
       result: { id: 'minecraft:stone_slab', count: 2, components: { 'minecraft:max_damage': 7 } },
     };
-    const { container } = render(<SchemaForm node={recipe} value={data} onChange={vi.fn()} />);
+    const { container } = render(<SchemaForm node={recipe} value={data} onChange={vi.fn()} />, {
+      wrapper: ExpertView,
+    });
     expect(fallbackLabels(container)).toEqual([]);
     const input = screen.getByRole('spinbutton', {
       name: 'minecraft:max_damage',

@@ -8,7 +8,9 @@ import { Plus } from 'lucide-react';
 import { Popover } from 'radix-ui';
 import { useId, useState } from 'react';
 import { Button, buttonClass } from '../components/ui/Button';
+import { usePlain } from '../components/ui/MoreOptions';
 import { type CompletionSource, type FormProblem, useForm } from './context';
+import { fieldWords, plainHelp } from './field-words';
 import { JsonFallback } from './JsonFallback';
 import { Field, type NodeEditorProps, ProblemList } from './NodeEditor';
 import { childPointer, parsePointer } from './pointer';
@@ -51,6 +53,9 @@ export function StructEditor(
   props: NodeEditorProps & { node: StructLike; value: JsonObject | undefined },
 ) {
   const { onChange, hidden, problems, completions } = useForm();
+  const plain = usePlain();
+  // Plain (ADR 0148 D2): labels are words from the keys; the schema's keys in More options.
+  const words = plain ? fieldWords : (key: string) => key;
   const { node, value, pointer, label, depth, parentKey } = props;
   const scopes = childScopes(props);
   const shape = structShape(node, value, parentKey, scopes);
@@ -107,11 +112,15 @@ export function StructEditor(
       {opaque !== undefined && (
         <div className="flex flex-col gap-1">
           <p role="status" className="text-warning text-xs">
-            {opaque.reason === 'unknown-key'
-              ? `Unknown ${opaque.dispatcher.registry} type ${JSON.stringify(opaque.key)}; its fields cannot be shown.`
-              : opaque.reason === 'missing-key'
-                ? `Choose a type to see its fields.`
-                : `The fields for this ${opaque.dispatcher.registry} type cannot be shown as a form.`}
+            {plain
+              ? opaque.reason === 'missing-key'
+                ? 'Choose a type to see its settings.'
+                : 'The settings of this type cannot be shown here.'
+              : opaque.reason === 'unknown-key'
+                ? `Unknown ${opaque.dispatcher.registry} type ${JSON.stringify(opaque.key)}; its fields cannot be shown.`
+                : opaque.reason === 'missing-key'
+                  ? `Choose a type to see its fields.`
+                  : `The fields for this ${opaque.dispatcher.registry} type cannot be shown as a form.`}
           </p>
           {opaque.reason !== 'missing-key' && (
             <JsonFallback pointer={pointer} value={value} label={label} />
@@ -120,7 +129,9 @@ export function StructEditor(
       )}
       {shape.unsupportedSpreads > 0 && (
         <p className="text-muted text-xs">
-          Some fields of this object cannot be shown in the form; use Raw JSON for them.
+          {plain
+            ? 'Some settings here cannot be shown; change them as raw text.'
+            : 'Some fields of this object cannot be shown in the form; use Raw JSON for them.'}
         </p>
       )}
       {present.map((field) => {
@@ -132,7 +143,7 @@ export function StructEditor(
             node={field.type}
             value={has ? object[field.key] : undefined}
             pointer={child}
-            label={field.key}
+            label={words(field.key)}
             depth={depth + 1}
             parentKey={field.key}
             siblings={object}
@@ -194,6 +205,7 @@ function DiscriminatorField({
   scopes: readonly JsonObject[] | undefined;
 }) {
   const { onChange, hidden, completions } = useForm();
+  const plain = usePlain();
   const child = childPointer(pointer, fieldKey);
   const discriminator = shape.discriminators.find((entry) => entry.key === fieldKey);
   if (discriminator === undefined || hidden.has(child)) return null;
@@ -215,13 +227,14 @@ function DiscriminatorField({
       node={{ kind: 'string' }}
       value={object[fieldKey]}
       pointer={child}
-      label={fieldKey}
+      label={plain ? fieldWords(fieldKey) : fieldKey}
       depth={depth + 1}
+      parentKey={fieldKey}
       desc={discriminator.declared?.desc ?? discriminator.dispatcher.desc}
       editorOverride={
         <ChoiceControl
           pointer={child}
-          label={fieldKey}
+          label={plain ? fieldWords(fieldKey) : fieldKey}
           invalid={false}
           forceSelect
           choices={keys.map((key) => ({ value: key, label: key }))}
@@ -301,6 +314,7 @@ function AddFieldMenu({
   onAdd: (field: SchemaField) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const plain = usePlain();
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger
@@ -321,16 +335,18 @@ function AddFieldMenu({
               <li key={field.key}>
                 <button
                   type="button"
-                  title={field.desc}
+                  title={plain ? plainHelp(field.desc) : field.desc}
                   className="w-full cursor-pointer rounded px-2 py-0.5 text-left hover:bg-bg focus:bg-bg"
                   onClick={() => {
                     onAdd(field);
                     setOpen(false);
                   }}
                 >
-                  {field.key}
+                  {plain ? fieldWords(field.key) : field.key}
                   {field.deprecated === true && (
-                    <span className="ml-1 text-warning text-xs">(deprecated)</span>
+                    <span className="ml-1 text-warning text-xs">
+                      {plain ? '(old)' : '(deprecated)'}
+                    </span>
                   )}
                 </button>
               </li>
@@ -383,6 +399,7 @@ function MapEditor({
   scopes: readonly JsonObject[] | undefined;
 }) {
   const { onChange, completions } = useForm();
+  const plain = usePlain();
   const [draft, setDraft] = useState('');
   const listId = useId();
   const taken = (key: string) => Object.hasOwn(object, key) || reserved.has(key);
@@ -404,29 +421,33 @@ function MapEditor({
   };
   return (
     <div className="flex min-w-0 flex-col gap-1.5" data-map-pointer={pointer}>
-      {entries.map((key) => (
-        <Field
-          key={key}
-          node={field.type}
-          value={object[key]}
-          pointer={childPointer(pointer, key)}
-          label={key}
-          depth={depth + 1}
-          parentKey={key}
-          siblings={object}
-          scopes={scopes}
-          desc={field.desc}
-          labelSlot={
-            <KeyInput
-              current={key}
-              label={label}
-              isTaken={(candidate) => candidate !== key && taken(candidate)}
-              onRename={(to) => rename(key, to)}
-            />
-          }
-          onRemove={() => onChange(childPointer(pointer, key), undefined)}
-        />
-      ))}
+      {entries.map((key) => {
+        const keyInput = (
+          <KeyInput
+            current={key}
+            label={label}
+            isTaken={(candidate) => candidate !== key && taken(candidate)}
+            onRename={(to) => rename(key, to)}
+          />
+        );
+        // Plain (ADR 0148 D2): the key in words; renaming it is in the entry's More options.
+        return (
+          <Field
+            key={key}
+            node={field.type}
+            value={object[key]}
+            pointer={childPointer(pointer, key)}
+            label={plain ? fieldWords(key) : key}
+            depth={depth + 1}
+            parentKey={key}
+            siblings={object}
+            scopes={scopes}
+            desc={field.desc}
+            {...(plain ? { more: keyInput } : { labelSlot: keyInput })}
+            onRemove={() => onChange(childPointer(pointer, key), undefined)}
+          />
+        );
+      })}
       <div className="flex items-center gap-1">
         <input
           type="text"
