@@ -491,7 +491,8 @@ test('Try it: See it on the map and Walk in it from the Biome Studio, the ground
   await expect(ground).toHaveAttribute('data-status', 'ready');
   await expect(ground).toHaveAttribute('data-edit-ms', /^\d+$/);
   await expect(state).toHaveAttribute('data-ground', 'generated');
-  for (const key of ['ArrowDown', 'ArrowDown', 'ArrowDown']) await canvas.press(key);
+  // Back in Try it the look is as it was before the Studio (ADR 0147 D14, B1174): still on the
+  // block.
   await expect(state).toHaveAttribute('data-pointed', BLOCK_ID);
   await expect.poll(() => webglColours(view), { timeout: 15_000 }).toBeGreaterThan(1);
 });
