@@ -652,7 +652,7 @@ describe('systemPrompt plants, pots, storage, sounds and vanilla block rules (AD
         'minecraft:waypoint_style',
         'Import assets, Shaders',
         'MSM does not check them',
-        'Wolf sound variants are not available yet',
+        'Wolf sounds: minecraft:wolf_sound_variant',
         // Flows (B508, B518).
         '"Cave plants" (cave-plants',
         '"Desert plants" (desert-plants',
@@ -1032,7 +1032,10 @@ describe('the prompt in topic files (B681)', () => {
   // frames are hung by hand and sculk sensors hear players and mobs (not sneaking), paid for by
   // trims in the same topic (the chat box's sentence, portals to a window, the showroom's
   // sentence) (110,300 characters); the budget unchanged.
-  const PINNED = 'a172475ccce8189eff7d7b842b119801371a01a338a350ddf3ed05f336017c34';
+  // B1201 (Plain everywhere, ADR 0148 D5) moved it: wolf sound variants are a kind again, so the
+  // absence goes, the more data kinds name minecraft:wolf_sound_variant and the looks name five
+  // sound sets, paid for by a shorter sulfur cube clause; the budget unchanged.
+  const PINNED = '6d682a4410c8ab2e0ad8f9cf7725ba7b7efe2275317c6d71c0ecc90a3a4a70bd';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

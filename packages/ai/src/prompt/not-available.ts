@@ -35,11 +35,6 @@ export const PROMPT_NOT_AVAILABLE: readonly PromptAbsence[] = Object.freeze([
     'A trident-like 3D model in flight, a real return flight, custom arrows and instant effects are not available: propose the closest version and call note_missing_feature.',
   ),
   absence(
-    'wolf-sound-variants',
-    ['wolf sound variants'],
-    'Wolf sound variants are not available yet.',
-  ),
-  absence(
     'script-damage-amount',
     ['changing a damage amount from a script'],
     'Changing a damage amount from a script is not available (entity.hurt can only cancel the damage): propose the closest version and call note_missing_feature.',

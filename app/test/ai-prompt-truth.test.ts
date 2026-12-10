@@ -724,8 +724,6 @@ const PROBES: Readonly<Record<string, Probe>> = {
   'custom arrows': (s) =>
     first(kindOrComponent(s, /arrow|ammo/), fieldLike(s, 'RangedWeapon', /ammo|arrow|projectile/)),
   'instant effects': (s) => fieldLike(s, 'EffectCommon', /instant/),
-  // wolf-sound-variants
-  'wolf sound variants': (s) => kindOrComponent(s, /^minecraft:wolf_sound_variant$/),
   // script-damage-amount
   'changing a damage amount from a script': (s) => {
     for (const event of ['entity.hurt', 'entity.damaged']) {

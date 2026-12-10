@@ -27,10 +27,11 @@ export const LOOKS_PROMPT_KINDS = Object.freeze({
   'minecraft:chicken_variant': 'the seven mob variants',
   'minecraft:frog_variant': 'the seven mob variants',
   'minecraft:zombie_nautilus_variant': 'the seven mob variants',
-  'minecraft:cat_sound_variant': 'their four sound sets',
-  'minecraft:pig_sound_variant': 'their four sound sets',
-  'minecraft:cow_sound_variant': 'their four sound sets',
-  'minecraft:chicken_sound_variant': 'their four sound sets',
+  'minecraft:cat_sound_variant': 'their five sound sets',
+  'minecraft:pig_sound_variant': 'their five sound sets',
+  'minecraft:cow_sound_variant': 'their five sound sets',
+  'minecraft:chicken_sound_variant': 'their five sound sets',
+  'minecraft:wolf_sound_variant': 'their five sound sets',
   'minecraft:sulfur_cube_archetype': 'sulfur cubes',
   'minecraft:painting_variant': 'paintings',
   'minecraft:banner_pattern': 'banner patterns',
@@ -61,5 +62,5 @@ export const LOOKS_PROMPT_LABELS = Object.freeze({
 
 const L = LOOKS_PROMPT_LABELS;
 
-export const LOOKS = `- Live views of looks and sounds: the "${L.preview}" tab also draws sounds, with "${L.play}" per event and per file (also beside every sound picker), fonts, particle sprites, waypoint styles, timelines and world clocks as a day strip, the seven mob variants on MSM's own stand-in bodies and their four sound sets, sulfur cubes, paintings, banner patterns, armour trims, pot patterns, shaders and post effects, jukebox songs and horn calls; potions, creative tabs, effects, villager looks and village jobs draw theirs in their Studios; My things' "${L.myThings}" opens each particle and sound. To check one, send the user to "${L.preview}" (your proposal: "${L.seeIt}"); you cannot see or hear them, so never say what they show.
+export const LOOKS = `- Live views of looks and sounds: the "${L.preview}" tab also draws sounds, with "${L.play}" per event and per file (also beside every sound picker), fonts, particle sprites, waypoint styles, timelines and world clocks as a day strip, the seven mob variants on MSM's own stand-in bodies and their five sound sets, sulfur cubes, paintings, banner patterns, armour trims, pot patterns, shaders and post effects, jukebox songs and horn calls; potions, creative tabs, effects, villager looks and village jobs draw theirs in their Studios; My things' "${L.myThings}" opens each particle and sound. To check one, send the user to "${L.preview}" (your proposal: "${L.seeIt}"); you cannot see or hear them, so never say what they show.
 - Limits of the looks: Play is the real check; Minecraft's own sounds and pictures need the Minecraft folder set up (the button says "${L.findMinecraft}"); sounds are heard flat, with no distance or echo; bodies are MSM's stand-ins, "${L.aboutRight}", turning but never walking, and the zombie nautilus is a flat sheet with its parts named; villager hats and babies and pets' collars are not drawn; without WebGL looks are flat pictures, and sounds still play; a bottle leaves Minecraft's own effect colours out; shields are not measured; shaders run only where WebGL 2 compiles them, the game's core shaders are a compile check only, and effects run on MSM's own test picture with stand-in values for what the game fills, else "${L.onlyInGame}"; TrueType and unihex fonts are about right; the creative tab page is a drawing without search or scrolling; a day strip shows values, not the sky; only English text shows.`;
