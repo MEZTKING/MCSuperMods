@@ -1,5 +1,7 @@
 /**
- * Passes project assets (textures, sounds, fonts, texts, shaders) through to the export.
+ * Passes project assets (textures, sounds, fonts, texts, shaders) through to the export, and
+ * writes kept files (`kept/<layer>/<path>`, ADR 0151 D4 and D7) byte for byte at their own
+ * path in their own layer.
  *
  * @packageDocumentation
  */
@@ -7,6 +9,7 @@
 import {
   isProjectRelativePath,
   type OutputFile,
+  type OutputLayer,
   type Problem,
   type Project,
 } from '@msm/plugin-api';
@@ -56,6 +59,58 @@ export function isShaderSourcePath(path: string): boolean {
   return path.startsWith('shaders/') && SHADER_SOURCE_EXTENSIONS.some((ext) => path.endsWith(ext));
 }
 
+/**
+ * The reserved first folder of a kept file: a file of a brought-in pack that MSM has no kind
+ * for (ADR 0151 D4), held as a project asset at `kept/<layer>/<path>` in any namespace.
+ */
+export const KEPT_FOLDER = 'kept';
+
+/**
+ * The layers a kept file may name, as {@link OutputLayer} names them. The `msm` layer is
+ * MSM's own and never holds a brought-in file.
+ */
+export const KEPT_LAYERS: readonly OutputLayer[] = Object.freeze(['resourcepack', 'datapack']);
+
+/** True for a project asset below the reserved {@link KEPT_FOLDER}. */
+export function isKeptPath(path: string): boolean {
+  return path.startsWith(`${KEPT_FOLDER}/`);
+}
+
+/**
+ * Where a kept asset is written: its layer and its path at the root of that layer, or
+ * `undefined` when the asset is not a kept file, names no layer of {@link KEPT_LAYERS}, has
+ * nothing after the layer or is not a safe relative path.
+ *
+ * @example
+ * ```ts
+ * keptPlace('kept/datapack/data/lostcities/profiles/default.json');
+ * // { layer: 'datapack', path: 'data/lostcities/profiles/default.json' }
+ * keptPlace('kept/resourcepack/LICENSE'); // { layer: 'resourcepack', path: 'LICENSE' }
+ * ```
+ *
+ * @param assetPath - The asset's path within its namespace.
+ */
+export function keptPlace(assetPath: string): { layer: OutputLayer; path: string } | undefined {
+  if (!isKeptPath(assetPath) || !isProjectRelativePath(assetPath)) return undefined;
+  const rest = assetPath.slice(KEPT_FOLDER.length + 1);
+  const slash = rest.indexOf('/');
+  if (slash === -1) return undefined;
+  const layer = rest.slice(0, slash) as OutputLayer;
+  const path = rest.slice(slash + 1);
+  if (!KEPT_LAYERS.includes(layer) || !isProjectRelativePath(path)) return undefined;
+  return { layer, path };
+}
+
+/**
+ * The asset path of a file kept at `path` of `layer` (the inverse of {@link keptPlace}).
+ *
+ * @param layer - `resourcepack` or `datapack`.
+ * @param path - The file's path at the root of that layer, such as `optifine/sky/world0/sky1.properties`.
+ */
+export function keptAssetPath(layer: OutputLayer, path: string): string {
+  return `${KEPT_FOLDER}/${layer}/${path}`;
+}
+
 /** True for a texture animation sidecar such as `textures/block/lava.png.mcmeta`. */
 export function isTextureMetaPath(path: string): boolean {
   return path.startsWith('textures/') && path.endsWith('.png.mcmeta');
@@ -69,7 +124,13 @@ export function isTextureMetaPath(path: string): boolean {
  * program JSON under `shaders/` carries {@link SHADER_PROGRAM_SCHEMA}, and GLSL sources carry
  * the language {@link SHADER_SOURCE_LANGUAGE}, so they are counted as unchecked text.
  *
- * Assets outside {@link EXPORTED_ASSET_FOLDERS} yield an `export.asset-skipped` info; an
+ * A kept asset (`kept/<layer>/<path>`, {@link keptPlace}) is written at `<path>` of its layer,
+ * byte for byte, with no schema and no language, whatever its namespace; it meets the other
+ * files at that layer and path like any asset (two at one path are `export.conflict`). One
+ * that names no kept layer, or has an unsafe path, is an `export.asset-skipped` info or an
+ * `export.unsafe-path` error.
+ *
+ * Other assets outside {@link EXPORTED_ASSET_FOLDERS} yield an `export.asset-skipped` info; an
  * unsafe asset path yields an `export.unsafe-path` error and a failed read an
  * `export.asset-read-failed` error, and neither contributes a file.
  *
@@ -87,6 +148,12 @@ export async function assetOutputFiles(
   for (const namespace of namespaces) {
     const assets = [...namespace.assets].sort((a, b) => comparePaths(a.path, b.path));
     for (const asset of assets) {
+      if (isKeptPath(asset.path)) {
+        const kept = await keptOutputFile(namespace.name, asset.path, readAsset);
+        if (kept.file !== undefined) files.push(kept.file);
+        if (kept.problem !== undefined) problems.push(kept.problem);
+        continue;
+      }
       const outputPath = `assets/${namespace.name}/${asset.path}`;
       if (!isProjectRelativePath(asset.path) || !isProjectRelativePath(outputPath)) {
         problems.push({
@@ -127,4 +194,46 @@ export async function assetOutputFiles(
     }
   }
   return { files, problems };
+}
+
+/** The output file of one kept asset, or the problem that keeps it out. */
+async function keptOutputFile(
+  namespace: string,
+  assetPath: string,
+  readAsset: (namespace: string, path: string) => Promise<Uint8Array>,
+): Promise<{ file?: OutputFile; problem?: Problem }> {
+  if (!isProjectRelativePath(assetPath)) {
+    return {
+      problem: {
+        severity: 'error',
+        code: ExportProblemCodes.unsafePath,
+        file: assetPath,
+        message: `Kept file ${JSON.stringify(assetPath)} in namespace ${namespace} does not have a safe relative path.`,
+      },
+    };
+  }
+  const place = keptPlace(assetPath);
+  if (place === undefined) {
+    return {
+      problem: {
+        severity: 'info',
+        code: ExportProblemCodes.assetSkipped,
+        file: assetPath,
+        message: `Kept file ${assetPath} in namespace ${namespace} is not under ${KEPT_LAYERS.map((layer) => `${KEPT_FOLDER}/${layer}/`).join(' or ')} and was not exported.`,
+      },
+    };
+  }
+  try {
+    const contents = await readAsset(namespace, assetPath);
+    return { file: { path: place.path, contents, layer: place.layer } };
+  } catch (error) {
+    return {
+      problem: {
+        severity: 'error',
+        code: ExportProblemCodes.assetReadFailed,
+        file: assetPath,
+        message: `Could not read kept file ${assetPath} in namespace ${namespace}: ${error instanceof Error ? error.message : String(error)}`,
+      },
+    };
+  }
 }

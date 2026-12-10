@@ -20579,3 +20579,19 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - Findings for the plan: the reader refuses Zip64 (one of the ten largest packs, under every D2 limit); D6's default would keep most failing files only for unknown fields the game ignores (Blockbench's `credit` above all); 16 of 35 data packs listed for 26.4 declare 26.3's format only; structure-heavy packs make validation and structure reading the slow part of a bring-in. Details and words in the README.
+## 2026-12-10 — executor — B1243 Kept as is, the source record and original/
+
+**What**
+- `packages/exporters/src/assets.ts`: the kept route (ADR 0151 D4, D7). A project asset at `kept/<layer>/<path>`, in any namespace, with layer `resourcepack` or `datapack`, is written at `<path>` of that layer byte for byte, with no schema and no language. New exports of the module: `KEPT_FOLDER`, `KEPT_LAYERS`, `isKeptPath`, `keptPlace` (asset path to layer and path, `undefined` for any other layer, an empty rest or an unsafe path) and its inverse `keptAssetPath`. A kept asset naming no kept layer is the existing `export.asset-skipped` info, an unsafe one `export.unsafe-path`, an unreadable one `export.asset-read-failed`; a kept file at a lowered file's path, or two namespaces keeping the same path, is the existing `export.conflict`. No new problem code.
+- `packages/exporters/test/kept-files.test.ts` (new, 18 cases over both targets): the place and its inverse; the files and their bytes from `assetOutputFiles`; the vanilla data pack and resource pack (each half of a combined export) with a kept data file, a root file (`LICENSE`, `README.txt`) and an overlay folder; inside the Fabric mod jar the files below `assets/` and `data/`, the root files and overlay folders left out with the existing `export.outside-jar-folders` info as `pack.mcmeta` is; the two conflicts. All bytes MSM's own.
+- `packages/core/test/original-folder.test.ts` (new, 3): a project with `original/` (holding a made-up zip and files that look like a project) and a `notes/` folder loads, saves and loads again with no path under either asked about, read, written or removed, neither is taken for a namespace or asset, and a save that removes element files leaves them in place. Core needed no change.
+- `app/src/renderer/src/bring-in/source-record.ts` (new, pure): `settings['msm.source']` (`SOURCE_SETTING`): `SourceRecord` (name, authors, link, version, licence `{ id?, name?, url? }`, SHA-512, file name, kind, `broughtIn` as ISO UTC, and for an add-on `base` as `{ modrinth: ModrinthModFile }` or `{ original: 'original/<file>' }`), `SOURCE_KINDS` (B1238's `PackKind` less the refused ones), `readSourceRecord` (`none`, `ok`, or `invalid` with the first wrong field), `sourceRecordJson` and `writeSourceRecord` (keys sorted at every level, a wrong record throws), `removeSourceRecord`, `ORIGINAL_DIR`, `originalCopyPath`, `isSafeFileName`. `app/test/bring-in/source-record.test.ts` (new, 33).
+- `app/tsconfig.node.json`: one line, `src/renderer/src/bring-in`, so the app's node tests typecheck the new folder.
+
+**Decisions**
+- Kept files belong to a namespace only because assets do; the namespace plays no part in where they are written.
+- Unknown members of the record are ignored on reading (a newer MSM may add some); a known member with a wrong value makes the whole record invalid.
+- Links may be `http:` or `https:`; a Modrinth base's file address must be `https:`.
+
+**Next**
+- B1242 writes kept files with `keptAssetPath` and the record's shape; B1246 writes the record and the copy at `originalCopyPath`; B1253 words the licence.
