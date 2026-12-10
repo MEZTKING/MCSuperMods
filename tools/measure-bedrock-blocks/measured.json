@@ -1006,6 +1006,38 @@
           }
         }
       }
+    },
+    "items": {
+      "javaItems": 1657,
+      "bedrockItems": 1651,
+      "otherName": 97,
+      "withData": 47,
+      "becameAir": {
+        "items": 2,
+        "names": "minecraft:test_block minecraft:test_instance_block"
+      },
+      "backSame": 1651,
+      "backOtherItem": {
+        "items": 4,
+        "pairs": "minecraft:debug_stick>minecraft:stick minecraft:furnace_minecart>minecraft:minecart minecraft:knowledge_book>minecraft:book minecraft:spectral_arrow>minecraft:arrow"
+      },
+      "backAir": {
+        "items": 2,
+        "names": "minecraft:test_block minecraft:test_instance_block"
+      },
+      "backWithComponents": {
+        "items": 94,
+        "byComponent": {
+          "minecraft:entity_data": 88,
+          "minecraft:potion_contents": 3,
+          "minecraft:instrument": 1,
+          "minecraft:ominous_bottle_amplifier": 1,
+          "minecraft:suspicious_stew_effects": 1
+        }
+      },
+      "countChanged": 0,
+      "bedrockItemsShared": 4,
+      "bedrockItemsWithSeveralAnswers": 0
     }
   },
   "mc-26.4": {
@@ -1115,6 +1147,36 @@
     },
     "droppedProperties": {
       "minecraft:jukebox": "playlist_mode"
+    },
+    "items": {
+      "javaItems": 1685,
+      "standIns": {
+        "minecraft:calcite_pillar": "minecraft:quartz_pillar",
+        "minecraft:calcite_slab": "minecraft:diorite_slab",
+        "minecraft:calcite_stairs": "minecraft:diorite_stairs",
+        "minecraft:calcite_wall": "minecraft:diorite_wall",
+        "minecraft:chiseled_packed_ice": "minecraft:packed_ice",
+        "minecraft:chiseled_soulshale": "minecraft:soul_soil",
+        "minecraft:ice_crystal": "minecraft:amethyst_cluster",
+        "minecraft:icicle": "minecraft:pointed_dripstone",
+        "minecraft:packed_ice_brick_slab": "minecraft:prismarine_slab",
+        "minecraft:packed_ice_brick_stairs": "minecraft:prismarine_stairs",
+        "minecraft:packed_ice_brick_wall": "minecraft:prismarine_wall",
+        "minecraft:packed_ice_bricks": "minecraft:packed_ice",
+        "minecraft:polished_calcite": "minecraft:polished_diorite",
+        "minecraft:polished_calcite_brick_slab": "minecraft:quartz_slab",
+        "minecraft:polished_calcite_brick_stairs": "minecraft:quartz_stairs",
+        "minecraft:polished_calcite_brick_wall": "minecraft:diorite_wall",
+        "minecraft:polished_calcite_bricks": "minecraft:quartz_bricks",
+        "minecraft:polished_calcite_slab": "minecraft:polished_diorite_slab",
+        "minecraft:polished_calcite_stairs": "minecraft:polished_diorite_stairs",
+        "minecraft:polished_calcite_wall": "minecraft:diorite_wall",
+        "minecraft:snow_brick_slab": "minecraft:quartz_slab",
+        "minecraft:snow_brick_stairs": "minecraft:quartz_stairs",
+        "minecraft:snow_brick_wall": "minecraft:diorite_wall",
+        "minecraft:snow_bricks": "minecraft:quartz_bricks"
+      },
+      "notInFormat": "minecraft:brittle_ice minecraft:frostbite_spawn_egg minecraft:ice_ball minecraft:music_disc_flurry"
     }
   }
 }

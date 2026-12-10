@@ -5,12 +5,18 @@
  *
  * Only erasable TypeScript syntax.
  */
+
+import {
+  bedrockItemKey,
+  type UnpackedItemTables,
+} from '../../packages/targets/mc-26.3/src/conversion-facts/tables/items-unpack.ts';
 import {
   bedrockTableKey,
   type UnpackedBlockTables,
 } from '../../packages/targets/mc-26.3/src/conversion-facts/tables/unpack.ts';
 import { type BlockList, parseState } from '../measure-building-facts/states.ts';
-import type { Measured, MeasuredRow } from './measure.ts';
+import type { ItemTableRow } from './encode.ts';
+import type { Measured, MeasuredItem, MeasuredRow } from './measure.ts';
 
 /** One Bedrock block whose block entity decides something of the Java state. */
 export interface Candidate {
@@ -255,5 +261,111 @@ export function sameAsRows(
   }
   if (Object.keys(tables.toBedrock).length !== rows.length) wrong.push('the number of Java states');
   if (Object.keys(tables.toJava).length !== chosen.size) wrong.push('the number of Bedrock states');
+  return wrong;
+}
+
+/** What the item pass says in numbers; lists are words in one text, pairs as `from>to`. */
+export interface ItemSummary {
+  /** The items placed: every item of the registry but the empty slot. */
+  javaItems: number;
+  /** The Bedrock items they became, a name with a data value each. */
+  bedrockItems: number;
+  /** The items whose Bedrock name is not their own. */
+  otherName: number;
+  /** The items whose Bedrock item has a data value other than 0. */
+  withData: number;
+  /** The items that reached Bedrock as an empty slot. */
+  becameAir: { items: number; names: string };
+  /** The items that came back as themselves. */
+  backSame: number;
+  /** The items that came back as another item. */
+  backOtherItem: { items: number; pairs: string };
+  /** The items that came back as an empty slot. */
+  backAir: { items: number; names: string };
+  /** The items that came back with components, by component, most first. */
+  backWithComponents: { items: number; byComponent: Record<string, number> };
+  /** The stacks whose size changed on either way. */
+  countChanged: number;
+  /** The Bedrock items several Java items became, and how many of them came back differently. */
+  bedrockItemsShared: number;
+  bedrockItemsWithSeveralAnswers: number;
+}
+
+export function summariseItems(items: readonly MeasuredItem[]): ItemSummary {
+  const byKey = new Map<string, Set<string>>();
+  const sharedBy = new Map<string, number>();
+  const components: Record<string, number> = {};
+  const air: string[] = [];
+  const backAir: string[] = [];
+  const other: string[] = [];
+  let otherName = 0;
+  let withData = 0;
+  let backSame = 0;
+  let withComponents = 0;
+  let countChanged = 0;
+  for (const item of items) {
+    if (item.bedrock === null) air.push(item.java);
+    else {
+      const key = bedrockItemKey(item.bedrock);
+      byKey.set(key, (byKey.get(key) ?? new Set()).add(item.back));
+      sharedBy.set(key, (sharedBy.get(key) ?? 0) + 1);
+      if (item.bedrock.name !== item.java) otherName += 1;
+      if (item.bedrock.data !== 0) withData += 1;
+    }
+    if (item.back === item.java) backSame += 1;
+    else if (item.back === AIR) backAir.push(item.java);
+    else other.push(`${item.java}>${item.back}`);
+    if (item.backComponents !== undefined) {
+      withComponents += 1;
+      for (const name of item.backComponents) components[name] = (components[name] ?? 0) + 1;
+    }
+    if (item.bedrockCount !== undefined || item.backCount !== undefined) countChanged += 1;
+  }
+  return {
+    javaItems: items.length,
+    bedrockItems: byKey.size,
+    otherName,
+    withData,
+    becameAir: { items: air.length, names: air.sort().join(' ') },
+    backSame,
+    backOtherItem: { items: other.length, pairs: other.sort().join(' ') },
+    backAir: { items: backAir.length, names: backAir.sort().join(' ') },
+    backWithComponents: {
+      items: withComponents,
+      byComponent: Object.fromEntries(
+        Object.entries(components).sort(([a, x], [b, y]) => y - x || (a < b ? -1 : 1)),
+      ),
+    },
+    countChanged,
+    bedrockItemsShared: [...sharedBy.values()].filter((count) => count > 1).length,
+    bedrockItemsWithSeveralAnswers: [...byKey.values()].filter((backs) => backs.size > 1).length,
+  };
+}
+
+/** The item tables unpacked from a pack say exactly what the rows say. */
+export function sameItemsAsRows(
+  tables: UnpackedItemTables,
+  rows: readonly ItemTableRow[],
+): string[] {
+  const wrong: string[] = [];
+  const chosen = new Map<string, string>();
+  for (const row of rows) {
+    const bedrock = tables.toBedrock[row.java];
+    if (JSON.stringify(bedrock ?? null) !== JSON.stringify(row.bedrock)) {
+      wrong.push(`${row.java} to Bedrock`);
+    }
+    if ((row.bedrock === null) !== tables.notCarried.includes(row.java)) {
+      wrong.push(`${row.java} carried`);
+    }
+    if (tables.back[row.java] !== row.back) wrong.push(`${row.java} on the way back`);
+    if (row.bedrock === null) continue;
+    const key = bedrockItemKey(row.bedrock);
+    if (!chosen.has(key) || row.back === row.java) chosen.set(key, row.back);
+  }
+  for (const [key, java] of chosen) {
+    if (tables.toJava[key] !== java) wrong.push(`${key} to Java`);
+  }
+  if (Object.keys(tables.back).length !== rows.length) wrong.push('the number of Java items');
+  if (Object.keys(tables.toJava).length !== chosen.size) wrong.push('the number of Bedrock items');
   return wrong;
 }

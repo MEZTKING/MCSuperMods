@@ -12,13 +12,22 @@ import type { ConversionFacts } from '@msm/plugin-api';
 import { builtInTargets, readVendoredJson, type TargetBundle, targetById } from '@msm/targets';
 import { cachedChunker, chunkerDownloader } from '../../packages/interop/src/index.ts';
 import { createNodeInstallFileSystem } from '../../packages/interop/src/node.ts';
+import { unpackItemTables } from '../../packages/targets/mc-26.3/src/conversion-facts/tables/items-unpack.ts';
 import { unpackBlockTables } from '../../packages/targets/mc-26.3/src/conversion-facts/tables/unpack.ts';
 import type { BlockList } from '../measure-building-facts/states.ts';
 import { serverJar } from '../run-fabric-server/vanilla-datapack.ts';
-import { deriveRows } from './derive.ts';
-import { packTables, type TableRow, tablesModule } from './encode.ts';
+import { deriveItems, deriveRows } from './derive.ts';
+import {
+  type ItemTableRow,
+  itemsModule,
+  packItems,
+  packTables,
+  type TableRow,
+  tablesModule,
+} from './encode.ts';
 import { type Measured, measure } from './measure.ts';
-import { candidates, sameAsRows, summarise } from './report.ts';
+import { itemPlaces } from './plan.ts';
+import { candidates, sameAsRows, sameItemsAsRows, summarise, summariseItems } from './report.ts';
 
 export const USAGE = `Usage: node tools/measure-bedrock-blocks/index.ts [options]
 
@@ -107,6 +116,16 @@ export function tablesPath(root: string, id: string): string {
   );
 }
 
+/** The module the item tables of a target are written to, from the repository root. */
+export function itemsPath(root: string, id: string): string {
+  return join(
+    root,
+    ...'packages/targets'.split('/'),
+    id,
+    ...'src/conversion-facts/tables/items.generated.ts'.split('/'),
+  );
+}
+
 /** The numbers and candidates of every target, from the repository root. */
 export function measuredPath(root: string): string {
   return join(root, 'tools', 'measure-bedrock-blocks', 'measured.json');
@@ -161,6 +180,8 @@ export function biomeDifferences(measured: Measured, facts: ConversionFacts): st
 interface TargetInput {
   bundle: TargetBundle;
   blocks: BlockList;
+  /** Every item of the target's item registry, namespaced, sorted. */
+  items: string[];
   facts: ConversionFacts;
 }
 
@@ -169,9 +190,14 @@ async function inputOf(id: string): Promise<TargetInput> {
   if (bundle === undefined) throw new Error(`no target ${id}`);
   const facts = await bundle.target.loadConversionFacts?.();
   if (facts === undefined) throw new Error(`${id} has no conversion facts`);
+  const registries = (await readVendoredJson(bundle, 'mcmetaRegistries', read)) as Record<
+    string,
+    string[]
+  >;
   return {
     bundle,
     blocks: (await readVendoredJson(bundle, 'mcmetaBlocks', read)) as BlockList,
+    items: (registries.item as string[]).map((name) => `minecraft:${name}`).sort(),
     facts,
   };
 }
@@ -215,6 +241,9 @@ export async function main(argv: readonly string[]): Promise<number> {
       measured = JSON.parse(
         await readFile(perTarget(options.fromDump, target.id), 'utf8'),
       ) as Measured;
+      if (!Array.isArray(measured.items)) {
+        throw new Error(`the dump of ${target.id} has no items: it was made before the item pass`);
+      }
     } else {
       const registries = (await readVendoredJson(input.bundle, 'mcmetaRegistries', read)) as Record<
         string,
@@ -229,6 +258,7 @@ export async function main(argv: readonly string[]): Promise<number> {
           biomes: (registries['worldgen/biome'] as string[])
             .map((name) => `minecraft:${name}`)
             .sort(),
+          items: input.items,
           facts: input.facts,
         },
         {
@@ -260,13 +290,28 @@ export async function main(argv: readonly string[]): Promise<number> {
     const base = baseOf(input);
     const measured = await measuredOf(base);
     let rows: readonly TableRow[] = measured.rows;
+    let itemRows: readonly ItemTableRow[] = measured.items.map(({ java, bedrock, back }) => ({
+      java,
+      bedrock,
+      back,
+    }));
     let note: string;
+    let itemNote: string;
     if (base === input) {
       const differences = biomeDifferences(measured, input.facts);
       for (const difference of differences) log(id)(`biome: ${difference}`);
       wrongBiomes += differences.length;
+      const placed = itemPlaces(input.items).map(({ item }) => item);
+      if (placed.join(' ') !== measured.items.map(({ java }) => java).join(' ')) {
+        throw new Error(`the measured items of ${id} are not the items of its registry`);
+      }
       note = "measured on the target's own dedicated server and the pinned converter.";
-      report[id] = { summary: summarise(measured), candidates: candidates(measured, input.blocks) };
+      itemNote = note;
+      report[id] = {
+        summary: summarise(measured),
+        candidates: candidates(measured, input.blocks),
+        items: summariseItems(measured.items),
+      };
     } else {
       const derived = deriveRows(
         base.blocks,
@@ -275,12 +320,24 @@ export async function main(argv: readonly string[]): Promise<number> {
         input.facts.standIns.blocks,
       );
       rows = derived.rows;
+      const items = deriveItems(
+        itemRows,
+        itemPlaces(input.items).map(({ item }) => item),
+        input.facts.standIns.blocks,
+      );
+      itemRows = items.rows;
       note = `from the rows measured on ${base.bundle.target.id} (Minecraft ${base.bundle.target.mcVersion}): the converter has no format of this target, so a block that format lacks takes its stand-in's rows and a property it lacks is dropped.`;
+      itemNote = `from the rows measured on ${base.bundle.target.id} (Minecraft ${base.bundle.target.mcVersion}): the converter has no format of this target, so an item that format lacks takes the rows of its stand-in block's item, or reaches Bedrock as nothing.`;
       report[id] = {
         from: base.bundle.target.id,
         javaStates: rows.length,
         standIns: derived.standIns,
         droppedProperties: derived.droppedProperties,
+        items: {
+          javaItems: itemRows.length,
+          standIns: items.standIns,
+          notInFormat: items.notInFormat,
+        },
       };
     }
     const packed = packTables(input.blocks, rows);
@@ -293,6 +350,16 @@ export async function main(argv: readonly string[]): Promise<number> {
     const text = tablesModule(id, input.bundle.target.mcVersion, note, packed);
     written.set(tablesPath(root, id), text);
     log(id)(`${rows.length} states packed into ${text.length} bytes`);
+    const packedItems = packItems(input.blocks, itemRows);
+    const wrongItems = sameItemsAsRows(unpackItemTables(packedItems, packed), itemRows);
+    if (wrongItems.length > 0) {
+      throw new Error(
+        `the packed item tables of ${id} do not say what was measured: ${wrongItems.slice(0, 5).join('; ')}`,
+      );
+    }
+    const itemsText = itemsModule(id, input.bundle.target.mcVersion, itemNote, packedItems);
+    written.set(itemsPath(root, id), itemsText);
+    log(id)(`${itemRows.length} items packed into ${itemsText.length} bytes`);
   }
   // The numbers file holds every target's; a run for one target keeps the others' entries.
   const numbers = measuredPath(root);

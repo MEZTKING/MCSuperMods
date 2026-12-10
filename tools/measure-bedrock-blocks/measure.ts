@@ -42,7 +42,9 @@ import {
   type CompoundTag,
   compoundAt,
   listAt,
+  numberAt,
   stringAt,
+  TAG,
   type Tag,
 } from '../measure-building-facts/nbt.ts';
 import {
@@ -56,7 +58,7 @@ import {
 } from '../measure-building-facts/server.ts';
 import { type BlockList, chunkSections, TargetStates } from '../measure-building-facts/states.ts';
 import { SavedWorld } from '../measure-building-facts/world.ts';
-import { biomeCell, type Place, places, plan } from './plan.ts';
+import { biomeCell, type ItemPlace, itemPlaces, type Place, places, plan } from './plan.ts';
 
 export interface MeasureTarget {
   id: string;
@@ -67,6 +69,8 @@ export interface MeasureTarget {
   blocks: BlockList;
   /** Every biome of the target, namespaced, sorted. */
   biomes: string[];
+  /** Every item of the target's item registry, namespaced; left out for no item pass. */
+  items?: string[];
   facts: ConversionFacts;
 }
 
@@ -105,9 +109,34 @@ export interface MeasuredBiome {
   back: string;
 }
 
+/** A Bedrock item as a chest slot holds it: the name and the data value. */
+export interface BedrockItem {
+  /** The namespaced Bedrock item name. */
+  name: string;
+  /** The data value (`Damage`). */
+  data: number;
+}
+
+/** What one chest slot of the item pass holds in each of the three worlds. */
+export interface MeasuredItem {
+  /** The Java item placed, a stack of one without components. */
+  java: string;
+  /** What the Bedrock chest holds in the slot; `null` when the slot is empty. */
+  bedrock: BedrockItem | null;
+  /** The Java item in the slot after the way back; `minecraft:air` when the slot is empty. */
+  back: string;
+  /** The components the stack came back with, sorted; left out when it has none. */
+  backComponents?: string[];
+  /** The stack's size in the Bedrock world, when it is not one. */
+  bedrockCount?: number;
+  /** The stack's size after the way back, when the slot holds one and it is not one. */
+  backCount?: number;
+}
+
 export interface Measured {
   rows: MeasuredRow[];
   biomes: MeasuredBiome[];
+  items: MeasuredItem[];
 }
 
 const NAMESPACE = 'msm_measure';
@@ -313,14 +342,50 @@ function jsonValues(value: unknown): unknown {
   return value;
 }
 
+/** A Java stack as a saved chest holds it. */
+interface JavaStack {
+  id: string;
+  count: number;
+  components: string[];
+}
+
+/** The stack in a slot of a Java chest's saved block entity, or `null` for an empty slot. */
+function javaStackAt(chest: CompoundTag | undefined, slot: number): JavaStack | null {
+  const entry = listAt(chest, 'Items').find(
+    (item: Tag): item is CompoundTag =>
+      item.type === TAG.compound && numberAt(item, 'Slot') === slot,
+  );
+  if (entry === undefined) return null;
+  const components = compoundAt(entry, 'components');
+  return {
+    id: stringAt(entry, 'id') ?? '',
+    count: numberAt(entry, 'count') ?? 1,
+    components: components === undefined ? [] : [...components.value.keys()].sort(),
+  };
+}
+
+/** The stack in a slot of a Bedrock chest's block entity, or `null` for an empty slot. */
+function bedrockStackAt(
+  chest: BedrockNbtCompound | undefined,
+  slot: number,
+): (BedrockItem & { count: number }) | null {
+  const plain = chest === undefined ? {} : (nbtPlain(chest) as Record<string, unknown>);
+  const items = Array.isArray(plain.Items) ? (plain.Items as Record<string, unknown>[]) : [];
+  const entry = items.find((item) => Number(item.Slot) === slot);
+  const name = typeof entry?.Name === 'string' ? entry.Name : '';
+  if (entry === undefined || name === '' || name === AIR) return null;
+  return { name, data: Number(entry.Damage ?? 0), count: Number(entry.Count ?? 1) };
+}
+
 /** Runs the server until it has built and saved the plan's world. */
 async function buildWorld(
   target: MeasureTarget,
   options: MeasureOptions,
   runDir: string,
   placed: readonly Place[],
+  items: readonly ItemPlace[],
 ): Promise<void> {
-  const built = plan(placed, target.biomes);
+  const built = plan(placed, target.biomes, items);
   await prepareServer(runDir, options.serverJar);
   const pack = join(runDir, 'world', 'datapacks', NAMESPACE);
   const functions = join(pack, 'data', NAMESPACE, target.functionFolder);
@@ -374,12 +439,15 @@ export async function measure(target: MeasureTarget, options: MeasureOptions): P
     throw new Error(`the converter has no format of ${target.id}: its tables are differences`);
   }
   const placed = places(target.blocks);
+  const stacks = itemPlaces(target.items ?? []);
   const states = new TargetStates(target.blocks);
   await mkdir(options.workDir, { recursive: true });
   const runDir = join(options.workDir, 'server');
   try {
-    log(`placing ${placed.length} states of ${Object.keys(target.blocks).length} blocks`);
-    await buildWorld(target, options, runDir, placed);
+    log(
+      `placing ${placed.length} states of ${Object.keys(target.blocks).length} blocks and ${stacks.length} items`,
+    );
+    await buildWorld(target, options, runDir, placed, stacks);
     const javaDir = join(runDir, 'world');
     const bedrockDir = join(options.workDir, 'bedrock');
     const backDir = join(options.workDir, 'back');
@@ -463,8 +531,43 @@ export async function measure(target: MeasureTarget, options: MeasureOptions): P
           back: javaBiomeAt(await after.chunk(x >> 4, z >> 4), x, y, z),
         });
       }
-      log(`read ${rows.length} states and ${biomes.length} biomes in the three worlds`);
-      return { rows, biomes };
+      const items: MeasuredItem[] = [];
+      for (const { item, x, y, z, slot } of stacks) {
+        const saved = javaStackAt(await before.blockEntityAt(x, y, z), slot);
+        if (saved?.id !== item || saved.count !== 1 || saved.components.length > 0) {
+          wrong.push(`${item} was saved as ${JSON.stringify(saved)}`);
+          continue;
+        }
+        await chunkAt(x, z);
+        const bedrockStack = bedrockStackAt(
+          entities.get(`${x >> 4},${z >> 4}`)?.get(`${x},${y},${z}`),
+          slot,
+        );
+        const backStack = javaStackAt(await after.blockEntityAt(x, y, z), slot);
+        const measuredItem: MeasuredItem = {
+          java: item,
+          bedrock:
+            bedrockStack === null ? null : { name: bedrockStack.name, data: bedrockStack.data },
+          back: backStack === null || backStack.id === '' ? AIR : backStack.id,
+        };
+        if (backStack !== null && backStack.components.length > 0) {
+          measuredItem.backComponents = backStack.components;
+        }
+        if (bedrockStack !== null && bedrockStack.count !== 1) {
+          measuredItem.bedrockCount = bedrockStack.count;
+        }
+        if (backStack !== null && backStack.count !== 1) measuredItem.backCount = backStack.count;
+        items.push(measuredItem);
+      }
+      if (wrong.length > 0) {
+        throw new Error(
+          `${wrong.length} items were not saved as placed, for example:\n${wrong.slice(0, 10).join('\n')}`,
+        );
+      }
+      log(
+        `read ${rows.length} states, ${biomes.length} biomes and ${items.length} items in the three worlds`,
+      );
+      return { rows, biomes, items };
     } finally {
       await world.close();
     }

@@ -7,6 +7,12 @@ import {
   BLOCK_ENTITY_KINDS,
   BLOCK_ENTITY_STATES_NOT_CARRIED,
 } from '../../packages/targets/mc-26.3/src/conversion-facts/block-entity-kinds.ts';
+import { ITEMS as ITEMS_26_3 } from '../../packages/targets/mc-26.3/src/conversion-facts/tables/items.generated.ts';
+import {
+  inflatePackedItems,
+  type PackedItemTables,
+  unpackItemTables,
+} from '../../packages/targets/mc-26.3/src/conversion-facts/tables/items-unpack.ts';
 import { MEASURED as MEASURED_26_3 } from '../../packages/targets/mc-26.3/src/conversion-facts/tables/measured.generated.ts';
 import {
   bedrockTableKey,
@@ -14,12 +20,42 @@ import {
   unpackBlockTables,
 } from '../../packages/targets/mc-26.3/src/conversion-facts/tables/unpack.ts';
 import type { BlockList } from '../measure-building-facts/states.ts';
-import { biomeDifferences, measuredPath, parseArgs, perTarget, tablesPath } from './cli.ts';
-import { deriveRows } from './derive.ts';
-import { deflatedBase64, packTables, ruleOf, type TableRow, tablesModule } from './encode.ts';
-import { layoutFacts, type Measured, type MeasuredRow, runFacts } from './measure.ts';
-import { biomeCell, minimalState, places, plan, statesOf } from './plan.ts';
-import { type Candidate, candidates, sameAsRows, summarise } from './report.ts';
+import {
+  biomeDifferences,
+  itemsPath,
+  measuredPath,
+  parseArgs,
+  perTarget,
+  tablesPath,
+} from './cli.ts';
+import { deriveItems, deriveRows } from './derive.ts';
+import {
+  deflatedBase64,
+  type ItemTableRow,
+  itemsModule,
+  packItems,
+  packTables,
+  ruleOf,
+  type TableRow,
+  tablesModule,
+} from './encode.ts';
+import {
+  layoutFacts,
+  type Measured,
+  type MeasuredItem,
+  type MeasuredRow,
+  runFacts,
+} from './measure.ts';
+import { biomeCell, itemPlaces, minimalState, places, plan, statesOf } from './plan.ts';
+import {
+  type Candidate,
+  candidates,
+  type ItemSummary,
+  sameAsRows,
+  sameItemsAsRows,
+  summarise,
+  summariseItems,
+} from './report.ts';
 
 const BLOCKS: BlockList = {
   air: [{}, {}],
@@ -103,6 +139,43 @@ const ROWS: MeasuredRow[] = [
   },
 ];
 
+/** What a converter might make of a few items, sorted; `lamp` and `slab` are blocks of {@link BLOCKS}. */
+const ITEMS: MeasuredItem[] = [
+  // Two items on one Bedrock item, each by a data value.
+  {
+    java: 'minecraft:banner_blue',
+    bedrock: { name: 'minecraft:banner', data: 4 },
+    back: 'minecraft:banner_blue',
+  },
+  {
+    java: 'minecraft:banner_red',
+    bedrock: { name: 'minecraft:banner', data: 1 },
+    back: 'minecraft:banner_red',
+  },
+  // An item that becomes another on Bedrock and comes back as that one.
+  {
+    java: 'minecraft:debug_wand',
+    bedrock: { name: 'minecraft:wand', data: 0 },
+    back: 'minecraft:wand',
+  },
+  // An item that reaches Bedrock as an empty slot.
+  { java: 'minecraft:jigsaw_thing', bedrock: null, back: 'minecraft:air' },
+  // A block item under another name, and one under its own that comes back with a component.
+  {
+    java: 'minecraft:lamp',
+    bedrock: { name: 'minecraft:lit_lamp', data: 0 },
+    back: 'minecraft:lamp',
+  },
+  {
+    java: 'minecraft:slab',
+    bedrock: { name: 'minecraft:slab', data: 0 },
+    back: 'minecraft:slab',
+    backComponents: ['minecraft:entity_data'],
+  },
+  { java: 'minecraft:wand', bedrock: { name: 'minecraft:wand', data: 0 }, back: 'minecraft:wand' },
+];
+const ITEM_ROWS: ItemTableRow[] = ITEMS.map(({ java, bedrock, back }) => ({ java, bedrock, back }));
+
 describe('the plan', () => {
   it('lists every state with the last property changing fastest', () => {
     expect(statesOf({ b: ['1', '2'], a: ['x', 'y'] })).toEqual([
@@ -147,6 +220,34 @@ describe('the plan', () => {
     );
     expect(built.biomeCommands[1]).toBe('fillbiome 4 200 100 7 203 103 minecraft:desert');
     expect(biomeCell(25)).toEqual({ x: 4, y: 200, z: 104 });
+  });
+
+  it('puts every item but the empty slot in a slot of its own, 27 a chest', () => {
+    const items = Array.from({ length: 30 }, (_unused, i) => `minecraft:item_${100 + i}`);
+    const placed = itemPlaces(['minecraft:air', ...items].reverse());
+    expect(placed.map(({ item }) => item)).toEqual(items);
+    expect(placed[0]).toEqual({ item: 'minecraft:item_100', x: 0, y: 200, z: 120, slot: 0 });
+    expect(placed[26]).toMatchObject({ x: 0, slot: 26 });
+    expect(placed[27]).toEqual({ item: 'minecraft:item_127', x: 2, y: 200, z: 120, slot: 0 });
+    // The 25th chest starts the second row, a free block from the first.
+    expect(
+      itemPlaces(Array.from({ length: 24 * 27 + 1 }, (_unused, i) => `m:i${1000 + i}`)).at(-1),
+    ).toMatchObject({ x: 0, z: 122, slot: 0 });
+  });
+
+  it('places the chests by strict setblock and fills them by item replace after the blocks', () => {
+    const items = itemPlaces(['minecraft:wand', 'minecraft:lamp']);
+    const built = plan(places(BLOCKS), ['minecraft:plains'], items);
+    expect(Object.keys(built.functions)).toEqual(['place_0', 'items_0']);
+    expect(built.functions.items_0).toBe(
+      [
+        'setblock 0 200 120 minecraft:chest strict',
+        'item replace block 0 200 120 container.0 with minecraft:lamp 1',
+        'item replace block 0 200 120 container.1 with minecraft:wand 1',
+        '',
+      ].join('\n'),
+    );
+    expect(built.setup[1]).toBe('forceload add 0 0 95 120');
   });
 });
 
@@ -217,6 +318,49 @@ describe('the packed tables', () => {
     expect(() => packTables(BLOCKS, rows)).toThrow(/top_bit is stored as b and as i/);
   });
 
+  it('pack the items by the block names and unpack them to exactly their rows', () => {
+    const packed = packItems(BLOCKS, ITEM_ROWS);
+    // The banners, `lamp` and `slab` are blocks of `BLOCKS`; `air`, `vine` and `vine_plant` are
+    // blocks that are no item.
+    expect(packed.blockItems).toEqual([0, 1, 4, 2]);
+    expect(packed.items).toBe('debug_wand jigsaw_thing wand');
+    expect(packed.changed).toEqual([
+      ['banner_blue', 'banner', 4, 0],
+      ['banner_red', 'banner', 1, 0],
+      ['debug_wand', 'wand', 0, 1],
+      ['jigsaw_thing', null, 0, 'air'],
+      ['lamp', 'lit_lamp', 0, 0],
+    ]);
+    const tables = unpackItemTables(packed, packTables(BLOCKS, ROWS));
+    expect(sameItemsAsRows(tables, ITEM_ROWS)).toEqual([]);
+    expect(tables.toBedrock['minecraft:banner_red']).toEqual({ name: 'minecraft:banner', data: 1 });
+    expect(tables.toJava['minecraft:banner:4']).toBe('minecraft:banner_blue');
+    expect(tables.toJava['minecraft:lit_lamp']).toBe('minecraft:lamp');
+    // Two items became the wand; it came back as the wand for both.
+    expect(tables.toJava['minecraft:wand']).toBe('minecraft:wand');
+    expect(tables.back['minecraft:debug_wand']).toBe('minecraft:wand');
+    expect(tables.notCarried).toEqual(['minecraft:jigsaw_thing']);
+    expect(tables.toBedrock['minecraft:jigsaw_thing']).toBeUndefined();
+    expect(tables.back['minecraft:jigsaw_thing']).toBe('minecraft:air');
+  });
+
+  it('notice item tables that say something else, and refuse unsorted item rows', () => {
+    const tables = unpackItemTables(packItems(BLOCKS, ITEM_ROWS), packTables(BLOCKS, ROWS));
+    const rows = ITEM_ROWS.map((row) =>
+      row.java === 'minecraft:lamp'
+        ? { ...row, bedrock: { name: 'minecraft:lamp', data: 0 } }
+        : row,
+    );
+    expect(sameItemsAsRows(tables, rows)).toEqual([
+      'minecraft:lamp to Bedrock',
+      'minecraft:lamp to Java',
+    ]);
+    expect(() => packItems(BLOCKS, [...ITEM_ROWS].reverse())).toThrow(/not sorted/);
+    expect(() =>
+      unpackItemTables({ items: '', blockItems: [1], changed: [] }, packTables(BLOCKS, ROWS)),
+    ).toThrow(/do not fit the block tables/);
+  });
+
   it('writes the same module for the same rows', () => {
     const packed = packTables(BLOCKS, ROWS);
     const text = tablesModule('mc-1.0', '1.0', 'a note.', packed);
@@ -231,6 +375,10 @@ describe('the packed tables', () => {
     expect(JSON.parse(inflateRawSync(Buffer.from(base64, 'base64')).toString('utf8'))).toEqual(
       packed,
     );
+    const items = packItems(BLOCKS, ITEM_ROWS);
+    const itemsText = itemsModule('mc-1.0', '1.0', 'a note.', items);
+    expect(itemsText).toContain(' * The item tables of mc-1.0 (Minecraft 1.0) between');
+    expect(itemsText).toContain(`export const ITEMS =\n  '${deflatedBase64(items)}';\n`);
   });
 });
 
@@ -266,6 +414,45 @@ describe('a target the converter has no format for', () => {
   it('refuses a block with neither rows nor a stand-in', () => {
     expect(() => deriveRows(BLOCKS, ROWS, NEWER, {})).toThrow(/ice_slab .* has no stand-in/);
   });
+
+  it("gives an item the format lacks its stand-in block's item, or nothing", () => {
+    const derived = deriveItems(
+      ITEM_ROWS,
+      [...ITEM_ROWS.map(({ java }) => java), 'minecraft:ice_slab', 'minecraft:frost_disc'],
+      {
+        'minecraft:ice_slab': { to: 'minecraft:slab', states: ['type', 'wet'] },
+        'minecraft:thin_ice': { to: 'minecraft:frosted', states: [] },
+      },
+    );
+    expect(derived.standIns).toEqual({ 'minecraft:ice_slab': 'minecraft:slab' });
+    expect(derived.notInFormat).toBe('minecraft:frost_disc');
+    expect(derived.rows.map(({ java }) => java)).toEqual([
+      'minecraft:banner_blue',
+      'minecraft:banner_red',
+      'minecraft:debug_wand',
+      'minecraft:frost_disc',
+      'minecraft:ice_slab',
+      'minecraft:jigsaw_thing',
+      'minecraft:lamp',
+      'minecraft:slab',
+      'minecraft:wand',
+    ]);
+    expect(derived.rows[3]).toEqual({
+      java: 'minecraft:frost_disc',
+      bedrock: null,
+      back: 'minecraft:air',
+    });
+    expect(derived.rows[4]).toEqual({
+      java: 'minecraft:ice_slab',
+      bedrock: { name: 'minecraft:slab', data: 0 },
+      back: 'minecraft:slab',
+    });
+    const newerRows = deriveRows(BLOCKS, ROWS, NEWER, {
+      'minecraft:ice_slab': { to: 'minecraft:slab', states: ['type', 'wet'] },
+    }).rows;
+    const tables = unpackItemTables(packItems(NEWER, derived.rows), packTables(NEWER, newerRows));
+    expect(sameItemsAsRows(tables, derived.rows)).toEqual([]);
+  });
 });
 
 describe('the numbers and the candidates', () => {
@@ -276,6 +463,7 @@ describe('the numbers and the candidates', () => {
       { java: 'minecraft:desert', bedrock: 2, back: 'minecraft:desert' },
       { java: 'minecraft:the_void', bedrock: 1, back: 'minecraft:plains' },
     ],
+    items: ITEMS,
   };
 
   it('counts what was measured', () => {
@@ -296,6 +484,23 @@ describe('the numbers and the candidates', () => {
       bedrockStatesWithSeveralAnswers: 1,
       bedrockValueTypes: { byte: 2, int: 1, string: 2 },
       biomes: { pairs: 2, sameAfterTheWayBack: 2, withoutBedrockBiome: 'minecraft:the_void' },
+    });
+  });
+
+  it('counts the items', () => {
+    expect(summariseItems(ITEMS)).toEqual<ItemSummary>({
+      javaItems: 7,
+      bedrockItems: 5,
+      otherName: 4,
+      withData: 2,
+      becameAir: { items: 1, names: 'minecraft:jigsaw_thing' },
+      backSame: 5,
+      backOtherItem: { items: 1, pairs: 'minecraft:debug_wand>minecraft:wand' },
+      backAir: { items: 1, names: 'minecraft:jigsaw_thing' },
+      backWithComponents: { items: 1, byComponent: { 'minecraft:entity_data': 1 } },
+      countChanged: 0,
+      bedrockItemsShared: 1,
+      bedrockItemsWithSeveralAnswers: 0,
     });
   });
 
@@ -349,6 +554,9 @@ describe('the command line', () => {
     expect(tablesPath('/r', 'mc-1.0').replaceAll('\\', '/')).toBe(
       '/r/packages/targets/mc-1.0/src/conversion-facts/tables/measured.generated.ts',
     );
+    expect(itemsPath('/r', 'mc-1.0').replaceAll('\\', '/')).toBe(
+      '/r/packages/targets/mc-1.0/src/conversion-facts/tables/items.generated.ts',
+    );
     expect(measuredPath('/r').replaceAll('\\', '/')).toBe(
       '/r/tools/measure-bedrock-blocks/measured.json',
     );
@@ -374,16 +582,27 @@ describe('the committed files', () => {
   const root = new URL('../../', import.meta.url);
   const text = (path: string): Promise<string> => readFile(new URL(path, root), 'utf8');
   const facts = (id: string): string => `packages/targets/${id}/src/conversion-facts/`;
-  let numbers: Record<string, { candidates?: Record<string, Candidate> }>;
+  let numbers: Record<
+    string,
+    { candidates?: Record<string, Candidate>; items?: Record<string, unknown> }
+  >;
   let packed: PackedBlockTables;
+  let packedItems: PackedItemTables;
   let blocks: Record<string, BlockList>;
+  let registryItems: Record<string, string[]>;
 
   beforeAll(async () => {
     numbers = JSON.parse(await text('tools/measure-bedrock-blocks/measured.json'));
     packed = JSON.parse(inflateRawSync(Buffer.from(MEASURED_26_3, 'base64')).toString('utf8'));
+    packedItems = await inflatePackedItems(ITEMS_26_3);
     blocks = {};
+    registryItems = {};
     for (const id of ['mc-26.3', 'mc-26.4']) {
       blocks[id] = JSON.parse(await text(`packages/targets/${id}/vendor/mcmeta/blocks.json`));
+      const registries = JSON.parse(
+        await text(`packages/targets/${id}/vendor/mcmeta/registries.json`),
+      ) as Record<string, string[]>;
+      registryItems[id] = (registries.item as string[]).map((name) => `minecraft:${name}`);
     }
   });
 
@@ -398,7 +617,12 @@ describe('the committed files', () => {
   }
 
   it('are the same in both targets where a target may not import the other', async () => {
-    for (const file of ['block-entity-kinds.ts', 'tables/index.ts', 'tables/unpack.ts']) {
+    for (const file of [
+      'block-entity-kinds.ts',
+      'tables/index.ts',
+      'tables/unpack.ts',
+      'tables/items-unpack.ts',
+    ]) {
       expect(await text(facts('mc-26.4') + file)).toBe(await text(facts('mc-26.3') + file));
     }
   });
@@ -420,12 +644,95 @@ describe('the committed files', () => {
     expect(committed).toContain(
       `'${deflatedBase64(packTables(blocks['mc-26.4'] as BlockList, derived.rows))}'`,
     );
-    expect(numbers['mc-26.4']).toEqual({
+    expect(numbers['mc-26.4']).toMatchObject({
       from: 'mc-26.3',
       javaStates: derived.rows.length,
       standIns: derived.standIns,
       droppedProperties: derived.droppedProperties,
     });
+  });
+
+  /** The measured target's item rows back out of its committed item tables. */
+  function itemRows(): ItemTableRow[] {
+    const tables = unpackItemTables(packedItems, packed);
+    return Object.keys(tables.back).map((java) => ({
+      java,
+      bedrock: tables.toBedrock[java] ?? null,
+      back: tables.back[java] as string,
+    }));
+  }
+
+  it('have one item row for every item of the registry but the empty slot', () => {
+    const rows = itemRows();
+    expect(rows.map(({ java }) => java)).toEqual(
+      itemPlaces(registryItems['mc-26.3'] as string[]).map(({ item }) => item),
+    );
+    expect(rows).toHaveLength(1657);
+    const tables = unpackItemTables(packedItems, packed);
+    expect(tables.notCarried).toEqual(['minecraft:test_block', 'minecraft:test_instance_block']);
+    expect(tables.toBedrock['minecraft:white_bed']).toEqual({ name: 'minecraft:bed', data: 0 });
+    expect(tables.toBedrock['minecraft:red_bed']).toEqual({ name: 'minecraft:bed', data: 14 });
+    expect(tables.toBedrock['minecraft:white_banner']).toEqual({
+      name: 'minecraft:banner',
+      data: 15,
+    });
+    expect(tables.toBedrock['minecraft:cobweb']).toEqual({ name: 'minecraft:web', data: 0 });
+    expect(tables.toBedrock['minecraft:diamond_sword']).toEqual({
+      name: 'minecraft:diamond_sword',
+      data: 0,
+    });
+    expect(tables.toJava['minecraft:banner:1']).toBe('minecraft:red_banner');
+    expect(tables.toJava['minecraft:arrow']).toBe('minecraft:arrow');
+    expect(tables.back['minecraft:spectral_arrow']).toBe('minecraft:arrow');
+    // The numbers file says what the committed rows say.
+    expect(numbers['mc-26.3']?.items).toMatchObject({
+      javaItems: rows.length,
+      bedrockItems: Object.keys(tables.toJava).length,
+      becameAir: { items: 2, names: tables.notCarried.join(' ') },
+      backOtherItem: {
+        items: 4,
+        pairs: rows
+          .filter(({ java, back }) => back !== java && back !== 'minecraft:air')
+          .map(({ java, back }) => `${java}>${back}`)
+          .join(' '),
+      },
+    });
+  });
+
+  it('pack the items again to the same bytes, and the derived target follows', async () => {
+    const rows = itemRows();
+    expect(deflatedBase64(packItems(blocks['mc-26.3'] as BlockList, rows))).toBe(ITEMS_26_3);
+    const newer = await targetById('mc-26.4')?.target.loadConversionFacts?.();
+    if (newer === undefined) throw new Error('no conversion facts');
+    const derived = deriveItems(
+      rows,
+      itemPlaces(registryItems['mc-26.4'] as string[]).map(({ item }) => item),
+      newer.standIns.blocks,
+    );
+    const committed = await text(`${facts('mc-26.4')}tables/items.generated.ts`);
+    expect(committed).toContain(
+      `'${deflatedBase64(packItems(blocks['mc-26.4'] as BlockList, derived.rows))}'`,
+    );
+    expect(numbers['mc-26.4']?.items).toEqual({
+      javaItems: derived.rows.length,
+      standIns: derived.standIns,
+      notInFormat: derived.notInFormat,
+    });
+    // 24 block items take their stand-in's item; the brittle ice's stand-in is no item.
+    expect(Object.keys(derived.standIns)).toHaveLength(24);
+    expect(derived.notInFormat).toBe(
+      'minecraft:brittle_ice minecraft:frostbite_spawn_egg minecraft:ice_ball minecraft:music_disc_flurry',
+    );
+  });
+
+  it('pack the item tables of both targets into 10 KB', async () => {
+    let bytes = 0;
+    for (const id of ['mc-26.3', 'mc-26.4']) {
+      const module = await text(`${facts(id)}tables/items.generated.ts`);
+      bytes += (/'([^']+)';\n$/.exec(module)?.[1] ?? '').length;
+    }
+    expect(bytes).toBeGreaterThan(0);
+    expect(bytes).toBeLessThanOrEqual(10 * 1024);
   });
 
   it('are at most 260 KB together', async () => {

@@ -20765,3 +20765,18 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - B1244 and B1245 build the dialog on these channels; B1246 turns B1242's places into `writeProject`'s plan; B1251 writes `registered.json` in the format above.
+## 2026-12-10 — executor — B1301, items measured
+
+**What**
+- `tools/measure-bedrock-blocks` gains the item pass (ADR 0155 D7): in the same every-state world and frozen run, every item of the target's item registry but the empty slot (1,657 on 26.3), one stack of one without components a slot, 27 to a chest (`setblock ... strict`, then `item replace`), in functions after the blocks'; the pinned converter takes the world to Bedrock 26.60 and back; each slot is read on all three worlds (the Bedrock item's name and data value, the Java item, its size and components on the way back). The tool stops unless every slot was saved as filled.
+- 26.3, measured: 1,657 items become 1,651 Bedrock items; 97 under another name (`cobweb` to `web`, `bricks` to `brick_block` and the like), 47 with a data value other than 0 (15 banners and 15 beds by colour, the black banner and the white bed being 0; 16 explorer maps as `filled_map`; `tipped_arrow` as `arrow` 1); two become air (`test_block`, `test_instance_block`); four come back as another item (`debug_stick` as `stick`, `furnace_minecart` as `minecart`, `knowledge_book` as `book`, `spectral_arrow` as `arrow`); 94 come back with a component the game gives back (88 spawn eggs `entity_data`, three potions, the goat horn, the ominous bottle, the stew); no stack size changed; no Bedrock item has two answers. 26.4 follows by `derive.ts`: 24 of its 28 new items take their stand-in block's item (as Convert a world hands the converter the stand-in's item); `brittle_ice` (its stand-in, frosted ice, is no item), `frostbite_spawn_egg`, `ice_ball` and `music_disc_flurry` reach Bedrock as nothing (B1300: they exist only in Bedrock 26.70).
+- `tables/items.generated.ts` and `items-unpack.ts` (the same bytes in both targets) in each target: the items named through the block tables (run lengths over their sorted names) and by name only for the items that are no block, and only the items whose Bedrock item or way back is not their own listed. Payloads 4,919 and 5,247 bytes (10,166 together, within 10 KiB); the modules 5,330 and 5,818 bytes with their headers. `measured.json` gains `items` per target.
+- Two full runs gave the same bytes, `--check` green, the block tables unchanged.
+
+**Decisions**
+- The item tables are read with the block tables (`unpackItemTables(items, blocks)`): a list of every item name alone would be about 9.2 KB a target.
+- `toJava` is keyed `name` or `name:data`; where Java items share a Bedrock item, the item itself when it is one of them, else the first by name (none differ today).
+- `MeasureTarget.items` is optional, so the world-converter parity check's every-state world is unchanged.
+
+**Next**
+- B1302: `BedrockFacts.loadItemTables?` and the API type over `items-unpack.ts`, the hook in both targets, target-side tests. Named follow-up: Convert a world's report naming item losses from the table.

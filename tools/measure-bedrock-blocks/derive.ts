@@ -8,7 +8,7 @@
  */
 import type { ConversionBlockStandIn } from '@msm/plugin-api';
 import { type BlockList, formatState, parseState } from '../measure-building-facts/states.ts';
-import type { TableRow } from './encode.ts';
+import type { ItemTableRow, TableRow } from './encode.ts';
 import { minimalState, statesOf } from './plan.ts';
 
 export interface Derived {
@@ -85,5 +85,56 @@ export function deriveRows(
       });
     }
   }
+  return derived;
+}
+
+export interface DerivedItems {
+  rows: ItemTableRow[];
+  /** The items that took a stand-in block's item's rows, sorted: the item to the stand-in. */
+  standIns: Record<string, string>;
+  /**
+   * The items the measured format lacks and no stand-in block's item stands in for, sorted, as
+   * words in one text: they reach Bedrock as nothing.
+   */
+  notInFormat: string;
+}
+
+const EMPTY = 'minecraft:air';
+
+/**
+ * The item rows of a target the converter has no format for: an item the measured target has
+ * keeps its measured row; an item it lacks takes the row of its stand-in block's item, as a
+ * run hands the stand-in's item to the converter (ADR 0146 A4); any other item reaches
+ * Bedrock as nothing and comes back as nothing.
+ *
+ * @param baseRows - The measured target's item rows.
+ * @param items - The namespaced items of the target to derive for (the empty slot left out).
+ * @param standIns - That target's block stand-ins, by namespaced block id.
+ */
+export function deriveItems(
+  baseRows: readonly ItemTableRow[],
+  items: readonly string[],
+  standIns: Readonly<Record<string, ConversionBlockStandIn>>,
+): DerivedItems {
+  const measured = new Map(baseRows.map((row) => [row.java, row]));
+  const derived: DerivedItems = { rows: [], standIns: {}, notInFormat: '' };
+  const missing: string[] = [];
+  for (const item of [...items].sort()) {
+    const own = measured.get(item);
+    if (own !== undefined) {
+      derived.rows.push(own);
+      continue;
+    }
+    const to = standIns[item]?.to;
+    const theirs = to === undefined ? undefined : measured.get(to);
+    if (to !== undefined && theirs !== undefined) {
+      derived.standIns[item] = to;
+      derived.rows.push({ java: item, bedrock: theirs.bedrock, back: theirs.back });
+    } else {
+      missing.push(item);
+      derived.rows.push({ java: item, bedrock: null, back: EMPTY });
+    }
+  }
+  derived.notInFormat = missing.join(' ');
   return derived;
 }

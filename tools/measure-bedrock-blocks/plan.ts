@@ -17,6 +17,13 @@ const FUNCTION_LINES = 4096;
 /** One biome a cell of 4 by 4 by 4, 24 cells a row, beside the blocks. */
 const BIOME_ROW = 24;
 const BIOME_Z = 100;
+/** One chest a place for the item pass, 24 a row, beyond the biomes' cells. */
+const CHEST_ROW = 24;
+const CHEST_Z = 120;
+/** The slots of a single chest. */
+export const CHEST_SLOTS = 27;
+/** The item that is an empty slot: it cannot be put in a chest. */
+const EMPTY_ITEM = 'minecraft:air';
 
 export interface Place {
   /** The state with every property, sorted by name: what `setblock` is given. */
@@ -86,6 +93,37 @@ export function biomeCell(i: number): { x: number; y: number; z: number } {
   return { x: (i % BIOME_ROW) * 4, y: BASE_Y, z: BIOME_Z + Math.floor(i / BIOME_ROW) * 4 };
 }
 
+/** One item of the item pass: a stack of one in a slot of a chest. */
+export interface ItemPlace {
+  /** The namespaced Java item. */
+  item: string;
+  x: number;
+  y: number;
+  z: number;
+  slot: number;
+}
+
+/**
+ * Every item of the target's item registry but the empty slot (`minecraft:air`), sorted by
+ * name, each in a slot of its own: 27 a chest, the chests a free block apart beyond the biomes.
+ * `items` are namespaced ids.
+ */
+export function itemPlaces(items: readonly string[]): ItemPlace[] {
+  return [...items]
+    .filter((item) => item !== EMPTY_ITEM)
+    .sort()
+    .map((item, i) => {
+      const chest = Math.floor(i / CHEST_SLOTS);
+      return {
+        item,
+        x: (chest % CHEST_ROW) * STEP,
+        y: BASE_Y,
+        z: CHEST_Z + Math.floor(chest / CHEST_ROW) * STEP,
+        slot: i % CHEST_SLOTS,
+      };
+    });
+}
+
 export interface Plan {
   /** The functions by file name without its ending. */
   functions: Record<string, string>;
@@ -97,8 +135,16 @@ export interface Plan {
   top: number;
 }
 
-/** The functions and commands that build the plan's world. `biomes` are namespaced ids. */
-export function plan(placed: readonly Place[], biomes: readonly string[]): Plan {
+/**
+ * The functions and commands that build the plan's world. `biomes` are namespaced ids. Each
+ * chest of `items` is placed by `setblock ... strict` and filled by `item replace`, one stack of
+ * one without components a slot, in functions after the blocks'.
+ */
+export function plan(
+  placed: readonly Place[],
+  biomes: readonly string[],
+  items: readonly ItemPlace[] = [],
+): Plan {
   const functions: Record<string, string> = {};
   for (let at = 0; at < placed.length; at += FUNCTION_LINES) {
     const lines = placed
@@ -106,9 +152,19 @@ export function plan(placed: readonly Place[], biomes: readonly string[]): Plan 
       .map(({ full, x, y, z }) => `setblock ${x} ${y} ${z} ${full} strict`);
     functions[`place_${at / FUNCTION_LINES}`] = `${lines.join('\n')}\n`;
   }
+  const itemLines: string[] = [];
+  for (const { item, x, y, z, slot } of items) {
+    if (slot === 0) itemLines.push(`setblock ${x} ${y} ${z} minecraft:chest strict`);
+    itemLines.push(`item replace block ${x} ${y} ${z} container.${slot} with ${item} 1`);
+  }
+  for (let at = 0; at < itemLines.length; at += FUNCTION_LINES) {
+    functions[`items_${at / FUNCTION_LINES}`] =
+      `${itemLines.slice(at, at + FUNCTION_LINES).join('\n')}\n`;
+  }
   const lastBiome = biomeCell(Math.max(0, biomes.length - 1));
+  const lastChest = items.reduce((z, place) => Math.max(z, place.z), 0);
   const maxX = Math.max(GRID * STEP - 1, BIOME_ROW * 4 - 1);
-  const maxZ = Math.max(GRID * STEP - 1, lastBiome.z + 3);
+  const maxZ = Math.max(GRID * STEP - 1, lastBiome.z + 3, lastChest);
   return {
     functions,
     setup: ['gamerule random_tick_speed 0', `forceload add 0 0 ${maxX} ${maxZ}`, 'tick freeze'],
