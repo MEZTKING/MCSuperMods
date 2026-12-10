@@ -20231,3 +20231,21 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Next**
 - The main session cuts 1.5.31 (CI green on the tip, then publish), then asks the user HANDOFF item 55.
 - The 26.4 re-pin as its own batch when Minecraft 26.4 is released; until then from the user's word (reserves B1206 to B1208, ADR 0148's follow-ups, or NeoForge with its own plan).
+
+## 2026-12-10 — orchestrator — Minecraft 26.4, the release: planned
+
+**What**
+- Chose the next batch after Plain everywhere (B1205, 1.5.31 cut at `b37485bf`). Minecraft 26.4 is released: Mojang's version manifest lists `26.4` as a release of 2026-12-08 (after `26.4-rc-2` of 2026-12-07), and `node tools/new-target/index.ts --check` names `--repin mc-26.4 --version 26.4`. ADR 0148 question 3's default (the re-pin is the next batch when 26.4 ships) and ADR 0136 "Close (B827)" (seven steps) make it the batch.
+- Read upstream once by hand: mcmeta `26.4-summary` (data version 5136, data pack 129.0, resource pack 104.0; against snapshot-7: three new registries `command_suggestion_type`, `dispense_behavior`, `dispense_behavior_type`, the item component `dispense_behavior`, the `fire` sound set, the `honeycomb` block transformer, the loot context set and argument type renames, one sound event, four tags; no block, item, entity type or biome added or removed), Fabric meta (Loader 0.20.1 stable), Modrinth (Fabric API `0.169.3+26.4`; no GeckoLib build for 26.4), Fabric's Maven (Loom 1.19.7 newest stable), PaperMC's Fill (26.4 builds 1 to 58, all `ALPHA`). Chunker's releases on GitHub could not be reached from this session.
+- Checked in the code at `b37485bf`: `mc-26.4/src/target.ts` (snapshot identity; no `geckolib`, `loadJavaProject` or `paper`), the measured 26.4 modules and their sources, `engine-mod/versions/26.4.properties` (snapshot-7, Fabric API 0.165.4, Loom 1.19.3), `defaultTargetId` (the newest release, so the channel change moves new mods to 26.4 by itself), the examples mirror written on that default, the version picker's snapshot-only hint, the Paper message that calls a target without Paper "a test version", `export.no-java-project-target` without plain words, `Target.folders.data` as a full record (so a 26.4-only folder needs an optional record), Try it's dispenser saying every behaviour but dropping.
+- Wrote [ADR 0149](adr/0149-minecraft-26-4-release.md) (Proposed: D1 the tool's findings then the re-pin; D2 every snapshot-measured fact measured again; D3 the runtime on the release; D4 dispense behaviours as a kind, item setting and live view with plugin API 1.49.0, command suggestion types classified; D5 new mods on 26.4 with the version picker saying what 26.4 lacks; D6 Paper, GeckoLib and the Java project on 26.4 as reserves; D7 budgets; six vetoable defaults), `docs/PLAN-minecraft-26-4.md` (P1 to P12, five questions, rules, waves M0 to M5 with one owner per shared file, briefs B1209 to B1217, reserves B1218 to B1220), the ROADMAP section "Minecraft 26.4, the release" (and the Phase 7 follow-up line pointing at it), a HANDOFF State line and Next item, and `docs/CLAUDE.md`'s open plans.
+
+**Decisions**
+- The re-pin goes ahead now rather than NeoForge or a sweep of follow-ups: 26.4 is the version players move to, every 26.3 mod gets its first upgrade notice from it, the vanilla parity rule turns 26.4's two new registries into bugs once it is a release target, and every 26.4 fact today names a snapshot.
+- New mods start on 26.4 (ADR 0136 default 6) with the three things it lacks said where the user picks the version, rather than holding 26.3 as the default until Paper, GeckoLib and the Java project reach 26.4.
+- Paper on 26.4 waits for a stable PaperMC build (ADR 0134 D1 pins stable builds); GeckoLib waits for a build; the Java project on 26.4 is an architecture choice (the 48,000-line generator cannot be imported across targets) for a spike and an ADR (reserve B1220).
+- A 26.4-only data folder is an optional record on the target (`folders.dataSince?`), not a `DataFolderKey` with an invented 26.3 folder.
+- Only two Gradle briefs at once: B1211 alone in M1 and M2, B1214 and B1215 in M3.
+
+**Next**
+- After 1.5.31 is published, start wave M0 (B1209). The close B1217 writes HANDOFF "Waiting on the user" item 56 with the five questions; then the 1.5.32 cut.
