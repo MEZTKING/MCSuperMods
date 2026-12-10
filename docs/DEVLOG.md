@@ -20816,3 +20816,19 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - B1290: the meter and levels over `readPerformance`'s rates and costs; B1291: the `perf` lane calls `readPerformance(files, target)`; B1292: findings by id, `names.kind` for Add type=.
+
+## 2026-12-10 — executor — B1275, the git reader
+
+**What**
+- `@msm/interop` `git/` (ADR 0153 D8): a read-only reader of a project's git repository over an injected `GitFileReader` (`readFile`, `readRange`, `exists`, `list`) and an injected inflate (`GitInflate`, partial or whole; `fflateGitInflate` by default, Node's `zlib` in main). `findRepository` walks up to the first `.git` (a folder, or a `.git` file's `gitdir:` with its `commondir`, as linked worktrees and submodules write), stopping at the root; `openRepository` reads `config` and `shallow`; `GitRefs` reads `HEAD`, loose refs and `packed-refs`; `GitObjectStore` reads loose objects and version 2 packs with their version 2 index, offset and ref deltas resolved without recursion; `parseCommit`, `parseTag`, `parseTree`; `GitRepository.log({ paths, limit, from })` (first-parent from HEAD, the commits whose entries at the paths differ from their first parent's, newest first, 500 by default), `readTreeFiles(commit, { paths, sizes, lfs })`, `readBlob(id, { maxBytes })`. One export line in `src/index.ts`.
+- Refusals, one sentence each (`GIT_REFUSAL_SENTENCES`): SHA-256 and reftable repositories, a missing object or a shallow end ("Git's history ends here: ..."), packs over 2 GB, objects over 64 MB, delta chains over 4,095, an old pack index, unsafe paths (a ref, a `.git` file or a tree entry that would leave the repository or the project), damaged bytes. Git LFS pointers and submodules are named (`GIT_LFS_SENTENCE`, `GIT_SUBMODULE_SENTENCE`); symbolic links are listed, never followed.
+- Tests (`test/git/`, 50 cases): hand-made loose objects and packs (`test/helpers/made-up-git.ts` writes objects, deltas, packs and indexes from git's documented formats), packed refs, a `.git` file, hostile refs and tree names, every refusal; where `git` is installed, repositories it makes in a temporary folder (loose, after `gc --aggressive`, a linked worktree, a shallow clone, 600 commits by `fast-import`) read back equal to `git log` and `git ls-tree`, with the folder unchanged before and after.
+
+**Decisions**
+- Paths given to and answered by the reader are project-relative; the repository knows the project folder's place in the working tree.
+- A pack entry's compressed span ends where the next entry by offset starts, so no inflater needs to report how much it read.
+- Timings: 500 commits of a made-up repository in memory, 73 ms loose and 156 ms packed with deltas; 500 of 600 commits of a `fast-import` pack on disk, 809 ms with Node's zlib and 1,194 ms with fflate through the test's reader, which opens the file for every range.
+- Size: the reader bundles to about 48 KB as main writes it (unminified) and 26 KB minified, over the plan's 16 KB share; named for the orchestrator.
+
+**Next**
+- B1276: a Node `GitFileReader` and `GitInflate` in main (keep pack files open between ranges), and the place of the reader in main's bundle.
