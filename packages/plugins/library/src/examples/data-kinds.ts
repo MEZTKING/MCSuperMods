@@ -5,8 +5,8 @@
  * provider, the timeline and the world clock; then those of the data kinds sweep 2 (ADR 0106
  * D1, D2; B508): the pot pattern, the block transformer, the test environment and instance,
  * the sulfur cube archetype, the two context providers, and the resource pack's post effect,
- * waypoint style and shader program (the wolf sound variant waits: the game requires a
- * `step_sound` the vendored schema does not know, so no example can be valid in both). Mob textures are plain
+ * waypoint style and shader program; and the wolf sound variant, back with ADR 0148 D5 once
+ * `@msm/schemas` corrects the `step_sound` the vendored schema lacks (B1201). Mob textures are plain
  * placeholder skins of the vanilla sizes and the pot face its slot's placeholder (ADR 0141); sound
  * fields name vanilla sound events. All of them work in vanilla packs.
  */
@@ -19,6 +19,8 @@ import { defineExample } from './define';
 
 const MOBS = 'Mob variants';
 const SOUNDS = 'Mob sounds';
+/** The wolf's sound variant kind (ADR 0148 D5). */
+const WOLF_SOUND_VARIANT = 'minecraft:wolf_sound_variant';
 
 interface VariantExample {
   animal: SkinAnimal;
@@ -147,7 +149,36 @@ const CAT_SOUNDS = [
   'stray_ambient',
 ];
 
+/** The wolf's sounds, the same names for a grown wolf and a pup; the game requires `step`. */
+const WOLF_SOUNDS = ['ambient', 'death', 'growl', 'hurt', 'pant', 'step', 'whine'];
+
 const soundExamples: readonly ExampleProject[] = [
+  defineExample({
+    id: 'example_wolf_sound_variant',
+    title: 'Wolf sound variant',
+    description: 'A wolf that growls like the angry wolf and whines like the sad one.',
+    kind: WOLF_SOUND_VARIANT,
+    category: SOUNDS,
+    tags: ['wolf', 'dog', 'sounds'],
+    build: ({ namespace }) => ({
+      elements: [
+        element(
+          rl(namespace, 'moody_wolf'),
+          WOLF_SOUND_VARIANT,
+          {
+            adult_sounds: {
+              ...vanillaSounds('wolf', WOLF_SOUNDS),
+              growl_sound: 'minecraft:entity.wolf_angry.growl',
+              whine_sound: 'minecraft:entity.wolf_sad.whine',
+            },
+            baby_sounds: vanillaSounds('baby_wolf', WOLF_SOUNDS),
+          },
+          'A wolf sound variant: adult_sounds and baby_sounds name the sound event of each noise a grown wolf and a pup make, step_sound included (the game needs every one). This one growls like the vanilla angry wolf and whines like the sad wolf. The wolf keeps it in its minecraft:wolf/sound_variant component, which new wolves get from the registered variants. Each value is a vanilla sound event id; a sound of your own needs the object form { "sound_id": "<namespace>:<event>" }.',
+        ),
+      ],
+      assets: [],
+    }),
+  }),
   defineExample({
     id: 'example_cat_sound_variant',
     title: 'Cat sound variant',

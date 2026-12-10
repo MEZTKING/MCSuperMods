@@ -1,5 +1,6 @@
 import raw from '../../mcdoc/msm/symbols.json' with { type: 'json' };
 import { parseVanillaMcdocSymbols, type VanillaMcdocSymbols } from '../symbols/parse';
+import { applyVanillaCorrections } from './vanilla-corrections';
 
 /**
  * Schema references for MSM's own types (ADR 0025 D7), compiled from
@@ -287,8 +288,11 @@ export function msmMcdocSymbols(): VanillaMcdocSymbols {
  * its members of `minecraft:` dispatchers (such as `minecraft:structure_placement`'s
  * `dimension_origin`, which the vendored vanilla-mcdoc lacks) join the vanilla dispatcher, and a
  * member the vanilla export has itself still wins.
+ * Before the merge, the named field corrections of `vanilla-corrections.ts` (ADR 0148 D5) are
+ * applied to the vanilla symbols, where vanilla-mcdoc lags the game's own files.
  */
-export function mergeMsmSymbols(vanilla: VanillaMcdocSymbols): VanillaMcdocSymbols {
+export function mergeMsmSymbols(vendored: VanillaMcdocSymbols): VanillaMcdocSymbols {
+  const vanilla = applyVanillaCorrections(vendored);
   const msm = msmMcdocSymbols();
   const dispatchers: VanillaMcdocSymbols['dispatchers'] = { ...msm.dispatchers };
   for (const [registry, members] of Object.entries(vanilla.dispatchers)) {

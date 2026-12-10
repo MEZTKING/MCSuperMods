@@ -100,6 +100,7 @@ const DATA_KINDS = [
   'chicken_variant',
   'frog_variant',
   'zombie_nautilus_variant',
+  'wolf_sound_variant',
   'cat_sound_variant',
   'pig_sound_variant',
   'cow_sound_variant',

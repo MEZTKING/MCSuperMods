@@ -893,6 +893,16 @@
     },
     {
       "area": "formats",
+      "field": "/adult_sounds/step_sound",
+      "handling": "none",
+      "id": "formats:minecraft:resource/wolf_sound_variant#/adult_sounds/step_sound",
+      "registry": "minecraft:resource",
+      "source": "mcdoc",
+      "subject": "minecraft:resource/wolf_sound_variant",
+      "what": "field-madeOptional"
+    },
+    {
+      "area": "formats",
       "field": "/adult_sounds/whine_sound",
       "handling": "none",
       "id": "formats:minecraft:resource/wolf_sound_variant#/adult_sounds/whine_sound",
@@ -946,6 +956,16 @@
       "field": "/baby_sounds/pant_sound",
       "handling": "none",
       "id": "formats:minecraft:resource/wolf_sound_variant#/baby_sounds/pant_sound",
+      "registry": "minecraft:resource",
+      "source": "mcdoc",
+      "subject": "minecraft:resource/wolf_sound_variant",
+      "what": "field-madeOptional"
+    },
+    {
+      "area": "formats",
+      "field": "/baby_sounds/step_sound",
+      "handling": "none",
+      "id": "formats:minecraft:resource/wolf_sound_variant#/baby_sounds/step_sound",
       "registry": "minecraft:resource",
       "source": "mcdoc",
       "subject": "minecraft:resource/wolf_sound_variant",

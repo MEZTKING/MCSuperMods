@@ -37,6 +37,11 @@ export {
   msmMcdocSymbols,
 } from './msm/symbols';
 export {
+  applyVanillaCorrections,
+  VANILLA_FIELD_CORRECTIONS,
+  type VanillaFieldCorrection,
+} from './msm/vanilla-corrections';
+export {
   createRegistryIndex,
   type RegistryIndex,
   type RegistryIndexInput,

@@ -61,13 +61,13 @@ describe('the looks index (B620)', () => {
     expect(Object.keys(LIVE_VIEWS).length).toBe(seen.size);
   });
 
-  it('has an entry for each of the 30 kinds and the two that gain a look', () => {
-    expect(THIRTY).toHaveLength(30);
+  it('has an entry for each of the 30 kinds, the wolf sounds (B1201) and the two that gain a look', () => {
+    expect(THIRTY).toHaveLength(31);
     for (const kind of [...THIRTY, 'msm:effect', 'msm:villager_profession']) {
       expect(hasLiveView(kind), kind).toBe(true);
       expect(Object.hasOwn(LOOKS_VIEWS, kind), kind).toBe(true);
     }
-    expect(Object.keys(LOOKS_VIEWS)).toHaveLength(32);
+    expect(Object.keys(LOOKS_VIEWS)).toHaveLength(33);
   });
 
   it('declares previewKind live_view on the panel kinds and on no studio kind', () => {

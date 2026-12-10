@@ -72,6 +72,7 @@ const LIVE_VIEW_KINDS: ReadonlySet<string> = new Set([
     'chicken_variant',
     'frog_variant',
     'zombie_nautilus_variant',
+    'wolf_sound_variant',
     'cat_sound_variant',
     'pig_sound_variant',
     'cow_sound_variant',
@@ -109,7 +110,7 @@ describe('@msm/plugin-datapack', () => {
     expect(actual).toEqual(expected);
     expect(dataPackKinds.map((kind) => kind.id)).toEqual(expected.map((kind) => kind.id));
     expect(tagKinds).toHaveLength(21);
-    expect(genericKinds).toHaveLength(35);
+    expect(genericKinds).toHaveLength(36);
     expect(new Set(kinds().map((kind) => kind.id)).size).toBe(kinds().length);
     expect(new Set(kinds().map((kind) => kind.folder)).size).toBe(kinds().length);
     for (const kind of kinds()) {
@@ -118,7 +119,7 @@ describe('@msm/plugin-datapack', () => {
         LIVE_VIEW_KINDS.has(kind.id) ? 'live_view' : undefined,
       );
     }
-    expect(LIVE_VIEW_KINDS.size).toBe(53);
+    expect(LIVE_VIEW_KINDS.size).toBe(54);
   });
 
   it('builds tag kinds for any registry', async () => {

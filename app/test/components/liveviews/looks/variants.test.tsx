@@ -555,9 +555,14 @@ describe('the bodies wear the composed picture', () => {
   });
 });
 
-// The four sound variants -------------------------------------------------------------------------
+// The five sound variants (the wolf's back with B1201) -------------------------------------------------------------------------
 
 const SOUND_VARIANTS: readonly { kind: string; adult: Record<string, Json>; sounds: number }[] = [
+  {
+    kind: 'minecraft:wolf_sound_variant',
+    adult: { growl_sound: 'demo:wolf.growl', step_sound: 'minecraft:entity.wolf.step' },
+    sounds: 2,
+  },
   {
     kind: 'minecraft:cat_sound_variant',
     adult: {
@@ -580,7 +585,7 @@ const SOUND_VARIANTS: readonly { kind: string; adult: Record<string, Json>; soun
   },
 ];
 
-describe('the four sound variant views', () => {
+describe('the five sound variant views', () => {
   it('reads each set of sounds with its words', () => {
     expect(soundFieldWords('beg_for_food_sound')).toBe('Beg for food');
     expect(variantSounds({ hiss_sound: { sound_id: 'a:b', range: 8 }, x_sound: '' })).toEqual([

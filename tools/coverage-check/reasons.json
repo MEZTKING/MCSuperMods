@@ -45,13 +45,6 @@
       "why": "ADR 0064 D4 left the sound set tag for the re-pin of the only target with the registry; vanilla has one such tag."
     },
     {
-      "adr": "0148",
-      "entry": "data/wolf_sound_variant",
-      "on": "ADR 0148 D5 (B1201): the named vanilla-mcdoc correction for step_sound",
-      "reason": "waits",
-      "why": "The vendored vanilla-mcdoc has no step_sound in the wolf's sounds, so vanilla's own files fail the schema (ADR 0064 D5)."
-    },
-    {
       "adr": "0105",
       "entry": "registry/block_sound_set",
       "on": "msm:block",
@@ -74,13 +67,6 @@
       "on": "the re-pin of the target that has sound sets (ADR 0064 D4)",
       "reason": "waits",
       "why": "The tag registry of sound sets gets its kind with the folder data/tags/block_sound_set."
-    },
-    {
-      "adr": "0148",
-      "entry": "registry/wolf_sound_variant",
-      "on": "ADR 0148 D5 (B1201): the named vanilla-mcdoc correction for step_sound",
-      "reason": "waits",
-      "why": "The registry returns as a kind with the folder data/wolf_sound_variant."
     }
   ]
 }

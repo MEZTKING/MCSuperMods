@@ -229,6 +229,7 @@ const GENERIC_SAMPLES: Record<GenericDataRegistry, Json> = {
     model: 'warm',
     spawn_conditions: [{ priority: 0 }],
   },
+  wolf_sound_variant: defaultOf('wolf_sound_variant'),
   cat_sound_variant: defaultOf('cat_sound_variant'),
   pig_sound_variant: defaultOf('pig_sound_variant'),
   cow_sound_variant: defaultOf('cow_sound_variant'),

@@ -56,6 +56,7 @@ export const LOOKS_PANEL_KINDS: readonly string[] = Object.freeze([
   'minecraft:chicken_variant',
   'minecraft:frog_variant',
   'minecraft:zombie_nautilus_variant',
+  'minecraft:wolf_sound_variant',
   'minecraft:cat_sound_variant',
   'minecraft:pig_sound_variant',
   'minecraft:cow_sound_variant',
@@ -108,6 +109,8 @@ export const LOOKS_VIEWS: Readonly<Record<string, LiveViewLoader>> = Object.free
   'minecraft:chicken_variant': variant,
   'minecraft:frog_variant': variant,
   'minecraft:zombie_nautilus_variant': variant,
+  // B1201 (ADR 0148 D5): the wolf's sound variant is back as a kind.
+  'minecraft:wolf_sound_variant': soundVariant,
   'minecraft:cat_sound_variant': soundVariant,
   'minecraft:pig_sound_variant': soundVariant,
   'minecraft:cow_sound_variant': soundVariant,

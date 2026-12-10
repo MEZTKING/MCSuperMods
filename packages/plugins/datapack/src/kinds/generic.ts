@@ -28,6 +28,8 @@ export const GENERIC_DATA_REGISTRIES = Object.freeze([
   'chicken_variant',
   'frog_variant',
   'zombie_nautilus_variant',
+  // Back with ADR 0148 D5: `@msm/schemas` corrects vanilla-mcdoc's missing `step_sound`.
+  'wolf_sound_variant',
   'cat_sound_variant',
   'pig_sound_variant',
   'cow_sound_variant',
@@ -38,8 +40,6 @@ export const GENERIC_DATA_REGISTRIES = Object.freeze([
   'timeline',
   'world_clock',
   // Data kinds sweep 2 (ADR 0106 D1).
-  // `wolf_sound_variant` is out (ADR 0064 D5): a vanilla server refuses one without `step_sound`,
-  // which the vendored vanilla-mcdoc lacks in WolfSounds. It returns when vanilla-mcdoc gains `step_sound`.
   'decorated_pot_pattern',
   'block_transformer',
   'test_environment',
@@ -77,6 +77,7 @@ const LIVE_VIEW_REGISTRIES: readonly GenericDataRegistry[] = [
   'chicken_variant',
   'frog_variant',
   'zombie_nautilus_variant',
+  'wolf_sound_variant',
   'cat_sound_variant',
   'pig_sound_variant',
   'cow_sound_variant',
@@ -96,6 +97,7 @@ const sounds = (prefix: string, names: readonly string[]): Json =>
   Object.fromEntries(names.map((name) => [`${name}_sound`, `minecraft:entity.${prefix}.${name}`]));
 
 /** The wolf's sound event names, the same for adults and babies. */
+const WOLF_SOUNDS = ['ambient', 'death', 'growl', 'hurt', 'pant', 'step', 'whine'] as const;
 
 /**
  * Minimal valid data per kind. Only `minecraft:` ids; asset ids name vanilla assets, so a new
@@ -216,6 +218,11 @@ const DEFAULTS: Readonly<Record<GenericDataRegistry, Json>> = {
     spawn_conditions: EVERYWHERE,
   },
   // Sound events are named by id; the inline `{ sound_id }` form is not used in defaults.
+  // The wolf's: the game requires `step_sound` (ADR 0148 D5), so every sound is given.
+  wolf_sound_variant: {
+    adult_sounds: sounds('wolf', WOLF_SOUNDS),
+    baby_sounds: sounds('baby_wolf', WOLF_SOUNDS),
+  },
   cat_sound_variant: {
     adult_sounds: sounds('cat', [
       'ambient',

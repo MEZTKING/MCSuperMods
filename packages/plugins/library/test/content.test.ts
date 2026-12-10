@@ -109,6 +109,7 @@ const KIND_IDS = [
   'minecraft:chicken_variant',
   'minecraft:frog_variant',
   'minecraft:zombie_nautilus_variant',
+  'minecraft:wolf_sound_variant',
   'minecraft:cat_sound_variant',
   'minecraft:pig_sound_variant',
   'minecraft:cow_sound_variant',
@@ -668,8 +669,8 @@ describe('project starters', () => {
 });
 
 describe('examples', () => {
-  it('has 127 per-kind examples, one per built-in kind, 59 behaviour examples, 7 worlds, 8 games, 43 flow examples, 17 popular ideas and 11 starter projects', () => {
-    expect(kindExamples).toHaveLength(127);
+  it('has 128 per-kind examples, one per built-in kind, 59 behaviour examples, 7 worlds, 8 games, 43 flow examples, 17 popular ideas and 11 starter projects', () => {
+    expect(kindExamples).toHaveLength(128);
     expect(kindExamples.map((example) => example.kind)).toEqual(KIND_IDS);
     expect(starterExamples.map((example) => example.id)).toEqual(
       [
@@ -809,9 +810,10 @@ describe('examples', () => {
     // Batch 2's game types add their examples to their own lists (B746 to B748), counted here;
     // 270 with the story's per-kind example (B749); 271 with the main lobby's (B889); 272 with the
     // World designer flow's world (B924); 275 with the client batch's screen, workshop and
-    // archers' camp (B1012); 276 with Crimson Isles, a world with its own Nether (B1042).
+    // archers' camp (B1012); 276 with Crimson Isles, a world with its own Nether (B1042); 277 with
+    // the wolf sound variant's per-kind example (B1201).
     expect(libraryExamples).toHaveLength(
-      276 +
+      277 +
         communityGamesSkyExamples.length +
         communityGamesRunExamples.length +
         communityGamesHiddenExamples.length +

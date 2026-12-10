@@ -61,8 +61,8 @@ describe('the lowered-file index (S13)', () => {
       ).toBe(true);
       expect(registry.get(entry.kind), entry.kind).toBeDefined();
     }
-    // S13's 64 kinds that read back, and the three model kinds.
-    expect(FROM_FILES_KINDS).toHaveLength(67);
+    // S13's 64 kinds that read back, the wolf's sound variant (B1201), and the three model kinds.
+    expect(FROM_FILES_KINDS).toHaveLength(68);
   });
 
   for (const { target: each } of builtInTargets) {

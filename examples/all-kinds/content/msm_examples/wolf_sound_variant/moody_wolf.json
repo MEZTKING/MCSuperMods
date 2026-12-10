@@ -1,0 +1,33 @@
+{
+  "data": {
+    "adult_sounds": {
+      "ambient_sound": "minecraft:entity.wolf.ambient",
+      "death_sound": "minecraft:entity.wolf.death",
+      "growl_sound": "minecraft:entity.wolf_angry.growl",
+      "hurt_sound": "minecraft:entity.wolf.hurt",
+      "pant_sound": "minecraft:entity.wolf.pant",
+      "step_sound": "minecraft:entity.wolf.step",
+      "whine_sound": "minecraft:entity.wolf_sad.whine"
+    },
+    "baby_sounds": {
+      "ambient_sound": "minecraft:entity.baby_wolf.ambient",
+      "death_sound": "minecraft:entity.baby_wolf.death",
+      "growl_sound": "minecraft:entity.baby_wolf.growl",
+      "hurt_sound": "minecraft:entity.baby_wolf.hurt",
+      "pant_sound": "minecraft:entity.baby_wolf.pant",
+      "step_sound": "minecraft:entity.baby_wolf.step",
+      "whine_sound": "minecraft:entity.baby_wolf.whine"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:moody_wolf",
+  "kind": "minecraft:wolf_sound_variant",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "A wolf sound variant: adult_sounds and baby_sounds name the sound event of each noise a grown wolf and a pup make, step_sound included (the game needs every one). This one growls like the vanilla angry wolf and whines like the sad wolf. The wolf keeps it in its minecraft:wolf/sound_variant component, which new wolves get from the registered variants. Each value is a vanilla sound event id; a sound of your own needs the object form { \"sound_id\": \"<namespace>:<event>\" }.",
+    "tags": [
+      "example",
+      "mob-sounds"
+    ]
+  }
+}

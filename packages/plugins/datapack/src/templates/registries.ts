@@ -238,6 +238,34 @@ export const otherDataTemplates: readonly ElementTemplate[] = [
       ],
     },
   ),
+  // Back with ADR 0148 D5. Every sound is named: the game requires step_sound (ADR 0064 D5).
+  entry(
+    'wolf_sound_variant',
+    'wolf_sound_variant',
+    MOBS,
+    'Wolf sounds',
+    "The barks, growls and whines of a wolf: here a grown wolf has the big wolf's deeper voice and a pup the classic pup's. Uses vanilla sounds until you add your own.",
+    {
+      adult_sounds: {
+        ambient_sound: 'minecraft:entity.wolf_big.ambient',
+        death_sound: 'minecraft:entity.wolf_big.death',
+        growl_sound: 'minecraft:entity.wolf_big.growl',
+        hurt_sound: 'minecraft:entity.wolf_big.hurt',
+        pant_sound: 'minecraft:entity.wolf_big.pant',
+        step_sound: 'minecraft:entity.wolf.step',
+        whine_sound: 'minecraft:entity.wolf_big.whine',
+      },
+      baby_sounds: {
+        ambient_sound: 'minecraft:entity.baby_wolf.ambient',
+        death_sound: 'minecraft:entity.baby_wolf.death',
+        growl_sound: 'minecraft:entity.baby_wolf.growl',
+        hurt_sound: 'minecraft:entity.baby_wolf.hurt',
+        pant_sound: 'minecraft:entity.baby_wolf.pant',
+        step_sound: 'minecraft:entity.baby_wolf.step',
+        whine_sound: 'minecraft:entity.baby_wolf.whine',
+      },
+    },
+  ),
   entry(
     'cat_variant',
     'cat_variant',

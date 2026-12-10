@@ -28,6 +28,7 @@ const NEW_KINDS = [
   'minecraft:chicken_variant',
   'minecraft:frog_variant',
   'minecraft:zombie_nautilus_variant',
+  'minecraft:wolf_sound_variant',
   'minecraft:cat_sound_variant',
   'minecraft:pig_sound_variant',
   'minecraft:cow_sound_variant',

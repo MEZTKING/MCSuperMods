@@ -85,6 +85,7 @@ export const GROUP_LABELS: Readonly<Record<string, string>> = {
   'minecraft:chicken_variant': 'Chicken skins',
   'minecraft:frog_variant': 'Frog skins',
   'minecraft:zombie_nautilus_variant': 'Zombie nautilus skins',
+  'minecraft:wolf_sound_variant': 'Wolf sounds',
   'minecraft:cat_sound_variant': 'Cat sounds',
   'minecraft:pig_sound_variant': 'Pig sounds',
   'minecraft:cow_sound_variant': 'Cow sounds',
