@@ -22,6 +22,7 @@ export type { MemoryFileSystem } from './fs/memory-file-system';
 export { createMemoryFileSystem } from './fs/memory-file-system';
 export { assertProjectRelativePath, isProjectRelativePath } from './fs/paths';
 export type { DirEntry, ProjectFileSystem } from './fs/project-file-system';
+export * from './history/index';
 export {
   ASSETS_DIR,
   CONTENT_DIR,
