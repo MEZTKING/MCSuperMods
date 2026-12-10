@@ -19933,3 +19933,22 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 - The main session: review this close, then the 1.5.30 release commit (CI green on the tip, then publish).
 - After the release: ask the user HANDOFF items 52 and 53.
 - Redstone follow-ups: ADR 0138's findings F14 to F27 and the named follow-ups (ROADMAP "Redstone follow-ups"); reserves B1189, B1190 and B1090 on the user's word.
+
+## 2026-12-10 — orchestrator — Plain everywhere planned (ADR 0148)
+
+**What**
+- Chose the next batch after the Redstone follow-ups (ROADMAP had none queued) and checked the three open plans against the code at `38dadcd8`. `PLAN-game-studio.md`: all four batches closed; only its notes and the mock-up are not in ADR 0132. `PLAN-version-upgrades.md`: B810 to B826 and B831 ran, the close B827 never did, so ADR 0136 is still Proposed. `PLAN-one-mode-rest.md`: B704, B706 to B710 and B715 never ran (no DEVLOG entry or commit), and the code shows it: no `common` list in `studios/worldgen/studios.tsx` or `studios/structures/studios.tsx`, the schema form labels fields with raw keys (`forms/StructEditor.tsx` line 135), Recipe, Structure and Template pool keep their own Every setting switches, Add's name field asks for an id (`NewElementDialog.tsx` line 383), Pack settings shows the target id.
+- Walked each target's vendored file list against the built-in plugins' kinds: only `wolf_sound_variant` has no kind (ADR 0064 D5: the vendored vanilla-mcdoc lacks `step_sound`). `docs/COVERAGE-AUDIT.md` section 1 is stale (potions, particles, sound events, mob variants, instruments, atlases, fonts, the eject's scripts still read "No"). `MsmRuntimeClient` registers no tint for project cauldrons (limit N17 still open). `docs/LIVE-VIEW-AUDIT.md` has no kind needing a view.
+- Wrote [ADR 0148](adr/0148-plain-everywhere.md) (Proposed: D1 one mode finished, D2 the schema form in words, D3 Add asks for a name, D4 `tools/coverage-check` and the audit rewritten from it, D5 a named vanilla-mcdoc correction table and `wolf_sound_variant` back, D6 a cauldron in its fluid's colour, D7 the open plans closed, D8 search's four misses, D9 budgets; seven vetoable defaults) and `docs/PLAN-plain-everywhere.md` (sections 1 to 7: facts P1 to P14 with files and lines, four questions with defaults, rules and budgets, waves E0 to E5 with one owner per shared file, briefs B827 and B1192 to B1205, reserves B1206 to B1208).
+- ROADMAP: section "Plain everywhere", and pointer lines under "One mode: the rest" and "Version upgrades". HANDOFF: a State line and "Next" item 0. DESIGN section 8: one line for ADR 0148 (24 H2 headings, none renamed). `docs/CLAUDE.md`: the open plans line.
+
+**Decisions**
+- Chosen over the runners-up because it is what users see on every screen (the Studios and forms they open daily), finishes the oldest open plan, and turns the parity audit back into something a planner can trust; the two real parity gaps found are small and ride along. Runners-up: the 26.4 re-pin (waits on Minecraft 26.4's release; release candidate 1 is on minecraft.net, date unconfirmed), NeoForge (needs its own plan and spike), a follow-ups sweep of the closed batches' findings (no user-visible theme).
+- Whys for new sections are passed inline so `studios/section-why.ts` and `studios/plain.ts` stay read-only and the three split briefs share no file.
+- B1192 owns `docs/COVERAGE-AUDIT.md` section 1 (an exception to the orchestrator-only rule) because the rewrite is the tool's output.
+- B827 runs as the main session's step beside wave E1; the Game and map Studio plan is folded in the same step. Neither plan was deleted here, as their notes are not yet in their ADRs.
+- Not run here: the four search queries' current ranks and the vanilla cauldron templates' tint index (no installed dependencies, no jar); the briefs measure them first.
+
+**Next**
+- After 1.5.30 is published: B827 and wave E1 (B1192 to B1196; B1196 the only Gradle brief).
+- Ask the user the plan's section 2 questions with the close's checks (none blocks a wave).

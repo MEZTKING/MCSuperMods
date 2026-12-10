@@ -1071,6 +1071,7 @@ Not committed; each needs an ADR before work starts.
 - [ ] B715 split Structure and Template pool
 - [x] B644 live views 4 words and guide
 - [x] B645 close of live views 4
+- The briefs not run (B704, B706 to B710 and B715) are taken by the batch "Plain everywhere" (ADR 0148, B1193 to B1199, B1202, B1203; planned 2026-12-10); this plan is folded into ADR 0131 at its close B1205.
 
 ### Other loaders and servers (proposed, user 2026-11-23: "slowly we can start adding support for other mod loaders that are needed that cant be done in fabric")
 
@@ -1216,6 +1217,7 @@ The app notices a newer Minecraft for the open mod, tries the move on a copy, mo
 - [ ] B825 e2e, guide, search, AI helper lines and changelog (wave V5)
 - [ ] B826 The 26.4 run of the tools: dry run now, the re-pin at the release (wave V5; Opus, high; takes over "26.4 release re-pin", was reserve B163)
 - [ ] B827 Close (wave V6; main session)
+- B810 to B826 and B831 ran (DEVLOG 2026-11-25 to 2026-12-03); B827 runs as wave E0 of "Plain everywhere" (ADR 0148 D7, planned 2026-12-10).
 - Reserve: B828 migration-only records for a dropped target, B829 Check all my mods on Home, B830 a quick fix for projects moved before a migration was corrected; B831 to B839 free.
 
 ### App plugins (ADR 0137, accepted with findings at close B863, 2026-12-03; plan deleted; user 2026-11-25: "Make a plugin support system so anybody can add plugins to modify this application")
@@ -1541,3 +1543,16 @@ Design: [ADR 0138](adr/0138-redstone-signal-engine.md) "Part 3: the Redstone fol
 - The four new contraptions stay as they are (the user's answer of 2026-12-08).
 
 **Closed 2026-12-10 (B1188):** ADR 0138 Part 3 accepted with findings, the plan deleted (what shipped, each decision's outcome, the probe's answers as they held with R44 corrected, limits RL18 to RL22, parity counts, budgets, findings F14 to F27 and the plan's notes in the ADR's "Close (B1188)"; DESIGN section 20). In Try it an **Item Frame** and a **Glow Item Frame** hang where the game lets them (a rule over the measured shapes with a flip list, 0 exceptions on both targets), are filled, turned, emptied and taken down by hand as a creative player does, and come down at the game's periodic check after their block goes; sculk sensors hear the 61 measured game events from the engine's changes, the player, mobs and things (nothing while sneaking or for a teleport), with the measured strength, delay, choice, wool, the calibrated table, a comparator reading a sensor and amethyst resonance; **Signal strength** shows a sensor's last frequency. Plugin API 1.48.0. `fixtures/redstone-parity` 163 to 172 cases a version on the game (recorded twice, checked twice); the preview 331 of 344 runs, 13 named (was 311 of 326, 15); spike traces 164 of 172. e2e `redstone-3-path` (86 spec files); ten golden queries (97.92 % first); AI prompt 110,300 of 110,300. First paint 5,625,148 bytes (ceiling 5,626,072); renderer 22,239,557; `app.asar` 34,053,802. In 1.5.30; awaiting the user's checks (HANDOFF "Waiting on the user" item 53).
+
+### Plain everywhere (ADR 0148 proposed, `docs/PLAN-plain-everywhere.md`, planned 2026-12-10 on the user's standing words "keep going and publishing" and "do all the recommended")
+
+Design: [ADR 0148](adr/0148-plain-everywhere.md) (Proposed: D1 to D9, seven vetoable defaults). It finishes one mode (the briefs of `PLAN-one-mode-rest.md` that never ran: B704, B706 to B710 and B715), takes ADR 0143's named follow-up B1073, makes the coverage audit checked by a tool, brings back `wolf_sound_variant`, draws a project cauldron in its fluid's colour (limit N17), and closes the two plans whose work is done, so no plan is open after its close. First paint ceiling 5,629,148 bytes (base 5,625,148; stop line 5,767,168); renderer at most +40 KB, all lazy; `app.asar` at most +80 KB; the AI prompt stays at 110,300 characters.
+
+- [ ] E0 B827 Version upgrades closed (ADR 0136 accepted with findings) and the Game and map Studio plan folded into ADR 0132 (main session; docs only)
+- [ ] E1 B1192 coverage check and the audit made true, B1193 worldgen Studios split, B1194 Recipe, Tag, Names and Pack settings split, B1195 the schema form in words, B1196 a cauldron in its fluid's colour (Gradle)
+- [ ] E2 B1197 Structure and Template pool split, B1198 Add asks for a name, B1199 Rule book, Script and Function frames, B1200 small targets and ids (B1073), B1201 `wolf_sound_variant` back (Gradle for one server check)
+- [ ] E3 B1202 search's four misses, B1203 leftovers (the block rules view by name, messages, Set up Minecraft folder, the loading line)
+- [ ] E4 B1204 e2e `plain-everywhere-path`, guide, search words, changelog, AI words
+- [ ] E5 B1205 close (ADR 0148 accepted with findings; this plan and `PLAN-one-mode-rest.md` folded and deleted)
+- Reserves: B1206 (What happened in plain words, ADR 0143 F8), B1207 (the game type sentences in one place, ADR 0143 F1), B1208 (plugins' settings pages in Settings' list, ADR 0143 F10); on the user's or the main session's word.
+- Questions for the user (plan section 2, defaults in brackets): Add asks only for a name (yes); Every setting keeps the schema's keys (yes); when Minecraft 26.4 ships, the re-pin is the next batch after the running wave (yes); mods save by themselves (no: keep Save).
