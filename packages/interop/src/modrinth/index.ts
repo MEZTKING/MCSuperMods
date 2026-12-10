@@ -10,6 +10,7 @@ export {
   modrinthAddressAllowed,
   rateLimitSentence,
 } from './api';
+export { modrinthProjectOfUrl } from './dependency-projects';
 export {
   type CheckedDownload,
   type DownloadCheckedOptions,
@@ -17,6 +18,17 @@ export {
   MODRINTH_MAX_FILE_BYTES,
 } from './download';
 export { type LicenceFamily, licenceFamily } from './licences';
+export {
+  canonicalJson,
+  MULTIPART_BOUNDARY_LENGTH,
+  type MultipartBody,
+  type MultipartFilePart,
+  type MultipartJsonPart,
+  type MultipartPart,
+  multipartBody,
+  multipartLength,
+  prettyJson,
+} from './multipart';
 export {
   type ModrinthLicence,
   type ModrinthProjectDetails,
@@ -28,6 +40,38 @@ export {
   modrinthVersions,
   primaryFile,
 } from './projects';
+export {
+  type DescribeOptions,
+  describeRequests,
+  MODRINTH_GALLERY_MAX_BYTES,
+  MODRINTH_ICON_MAX_BYTES,
+  MODRINTH_PUBLISH_MAX_BYTES,
+  MODRINTH_PUBLISH_MAX_REQUESTS,
+  MODRINTH_ROUTE_FACTS,
+  MODRINTH_SLUG,
+  MODRINTH_VERSION_NUMBER,
+  type ModrinthEnvironment,
+  type ModrinthFileType,
+  type ModrinthImageExt,
+  NEW_PROJECT_REF,
+  type PlannedFile,
+  type PlannedRequest,
+  type PlannedRequestKind,
+  type PublishDependency,
+  type PublishFile,
+  type PublishGalleryItem,
+  type PublishPicture,
+  type PublishPlan,
+  type PublishProjectData,
+  type PublishProjectStep,
+  type PublishRoute,
+  type PublishVersion,
+  type PublishVersionData,
+  planHash,
+  publishRequests,
+  requestAddress,
+  requestWords,
+} from './publish';
 export {
   MODRINTH_API,
   ModrinthLookupError,
@@ -57,3 +101,29 @@ export {
   type ModrinthUpdatedFile,
   type Poster,
 } from './updates';
+export {
+  MODRINTH_MAX_WAIT_SECONDS,
+  MODRINTH_SCOPE_WORDS,
+  type ModrinthCategory,
+  type ModrinthFetch,
+  type ModrinthFetchInit,
+  type ModrinthFetchResponse,
+  type ModrinthGameVersion,
+  type ModrinthLoader,
+  type ModrinthMadeVersion,
+  type ModrinthMe,
+  type ModrinthOwnProject,
+  type ModrinthPublishAnswer,
+  ModrinthPublishError,
+  type ModrinthSendOptions,
+  type ModrinthSendProgress,
+  type ModrinthSession,
+  type ModrinthTeamMember,
+  modrinthCategories,
+  modrinthGameVersions,
+  modrinthLoaders,
+  modrinthMe,
+  modrinthOwnProject,
+  modrinthSend,
+  modrinthSlugFree,
+} from './write';

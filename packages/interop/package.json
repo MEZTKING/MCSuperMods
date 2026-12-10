@@ -24,6 +24,7 @@
   },
   "devDependencies": {
     "@msm/schemas": "workspace:*",
+    "@msm/targets": "workspace:*",
     "@types/node": "catalog:",
     "vitest": "catalog:"
   }

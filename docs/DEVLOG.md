@@ -20732,3 +20732,17 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - Run B1242b alone (it holds `@msm/plugin-api` only while B1302 does not), then B1242c, B1242d and B1242e at once, then B1242f and B1242g; I2 waits for B1242b to B1242f. The close B1256 accepts ADR 0156 with ADR 0151 and changes DESIGN sections 3 to 5 as D10 says. Ask the user ADR 0156's four vetoable defaults with ADR 0151's questions.
+## 2026-12-10 — executor — B1261: the Modrinth write client and its facts
+
+**What**
+- `@msm/interop` `modrinth/` gains the write half of ADR 0152: `multipart.ts` (MCSuperMods' own `multipart/form-data` writer, CRLF exact, fixed or random boundary of one length, names and file names checked; `canonicalJson`, `multipartLength`), `publish.ts` (`PublishPlan`; `publishRequests(plan)`, the one pure function the dry run and main share: a new project as a draft with its icon, one version a route with `file_parts`, `primary_file` and `file_types`, one request a gallery picture, each file's size, SHA-512 and SHA-1 and each body's length; `planHash` (SHA-256 of a canonical form); `describeRequests`, the dry run's lines, the token only as its last four characters; `MODRINTH_ROUTE_FACTS`), `write.ts` (`modrinthSend`: one request at a time with the injected token and user agent, redirects refused, only `api.modrinth.com/v2` or a loopback stub, at most 64 requests and 500 MB, one wait for a 429 of at most 60 s, Stop between requests, answers read field by field, refusals as `ModrinthPublishError` with the new codes `unauthorised` (with `missingScope`), `slug-taken`, `version-taken`, `file-refused`, `not-a-member`, and what had reached Modrinth in `sent`; the reads `modrinthMe`, `modrinthSlugFree`, `modrinthOwnProject`, `modrinthGameVersions`, `modrinthLoaders`, `modrinthCategories`), `dependency-projects.ts` (`modrinthProjectOfUrl`). Export lines in `modrinth/index.ts`; the five codes added to `ModrinthErrorCode` in `api.ts`.
+- `test/helpers/modrinth-stub.ts`: an in-memory stub of the routes with Modrinth's answer shapes, a strict multipart reader, every request recorded, switches for a taken slug, a 401 naming a scope, a 429 with a reset and a refused file; `madeUpPlan()` for app tests. Tests: `multipart.test.ts`, `publish.test.ts`, `publish-send.test.ts` (32 cases).
+- `docs/reference/spikes/b1261/README.md`: M1 to M12 from Modrinth's OpenAPI file (v2.7.0/366f528) and unauthenticated `GET`s; nothing was sent.
+
+**Decisions**
+- M4: one project takes Fabric, data pack, resource pack and Paper versions side by side (typed `mod`), so vetoable default 2 is not needed. M7: no documented API field sets the AI disclosure; D12's fallback applies. M3: Fabric `client_and_server`, Paper `dedicated_server_only`, packs no environment.
+- `labrinth`'s source was not read (this brief's rules); the error texts, the version file limit, the scope named in a 401 and the icon's size on create stay "(verify at implementation)", listed in the README with the check that settles each.
+- `@msm/targets` added as a workspace dev dependency of `@msm/interop` (allowed by `layers.json`) so the dependency test reads both targets' URLs.
+
+**Next**
+- B1263 imports `publishRequests`, `planHash` and `modrinthSend` in main; B1264 builds the plan; a staging run on the user's word settles the README's open checks.

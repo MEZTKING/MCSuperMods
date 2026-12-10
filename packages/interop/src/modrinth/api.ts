@@ -49,7 +49,13 @@ export type ModrinthErrorCode =
   | 'bad-request'
   | 'refused-address'
   | 'too-large'
-  | 'hash-mismatch';
+  | 'hash-mismatch'
+  // The write half (ADR 0152 D9, B1261): Modrinth's refusals of a publish, in words.
+  | 'unauthorised'
+  | 'slug-taken'
+  | 'version-taken'
+  | 'file-refused'
+  | 'not-a-member';
 
 /** An error with a stable code; its message is one sentence or two for the user. */
 export class ModrinthError extends Error {

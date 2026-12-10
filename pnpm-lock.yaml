@@ -672,6 +672,9 @@ importers:
       '@msm/schemas':
         specifier: workspace:*
         version: link:../schemas
+      '@msm/targets':
+        specifier: workspace:*
+        version: link:../targets/all
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.2
