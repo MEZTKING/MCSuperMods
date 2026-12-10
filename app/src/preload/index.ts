@@ -23,6 +23,7 @@ import {
   isMinecraftProgress,
   isPlayStatusPayload,
   isPluginDevChangePayload,
+  isPublishProgressPayload,
   isUpdateStatus,
 } from '../shared/ipc-channels';
 import type {
@@ -38,6 +39,7 @@ import type {
   PlayPlatform,
   PlayStatus,
 } from '../shared/platform';
+import type { PublishProgress } from '../shared/publish';
 
 type PlayInputOf = Parameters<PlayPlatform['play']>[0];
 type PlayOutputOf = PlayInputOf['outputs'][number];
@@ -605,6 +607,37 @@ const bridge: MsmBridge & { drawing: DrawingBridge } = {
       }),
     byHash: (request) =>
       ipcRenderer.invoke(InvokeChannels.onlinePacksByHash, { sha1: request.sha1 }),
+  },
+  // ADR 0152 (B1263): the token goes in once, to be saved; it never comes back out.
+  publish: {
+    tokenStatus: () => ipcRenderer.invoke(InvokeChannels.publishTokenStatus),
+    setToken: (request) =>
+      ipcRenderer.invoke(InvokeChannels.publishSetToken, { token: request.token }),
+    clearToken: () => ipcRenderer.invoke(InvokeChannels.publishClearToken),
+    checkToken: () => ipcRenderer.invoke(InvokeChannels.publishCheckToken),
+    findProject: (request) =>
+      ipcRenderer.invoke(InvokeChannels.publishFindProject, { idOrSlug: request.idOrSlug }),
+    slugFree: (request) =>
+      ipcRenderer.invoke(InvokeChannels.publishSlugFree, { slug: request.slug }),
+    gameVersions: () => ipcRenderer.invoke(InvokeChannels.publishGameVersions),
+    loaders: () => ipcRenderer.invoke(InvokeChannels.publishLoaders),
+    categories: () => ipcRenderer.invoke(InvokeChannels.publishCategories),
+    dryRun: (request) => ipcRenderer.invoke(InvokeChannels.publishDryRun, { plan: request.plan }),
+    send: (request) =>
+      ipcRenderer.invoke(InvokeChannels.publishSend, { hash: request.hash, files: request.files }),
+    cancel: () => ipcRenderer.invoke(InvokeChannels.publishCancel),
+    screenshots: () => ipcRenderer.invoke(InvokeChannels.publishScreenshots),
+    screenshot: (request) =>
+      ipcRenderer.invoke(InvokeChannels.publishScreenshot, { fileName: request.fileName }),
+    onProgress(listener) {
+      const handler = (_event: IpcRendererEvent, progress: unknown): void => {
+        if (isPublishProgressPayload(progress)) listener(progress as PublishProgress);
+      };
+      ipcRenderer.on(EventChannels.publishProgress, handler);
+      return () => {
+        ipcRenderer.removeListener(EventChannels.publishProgress, handler);
+      };
+    },
   },
   updates: {
     check: () => ipcRenderer.invoke(InvokeChannels.updatesCheck),

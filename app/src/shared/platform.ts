@@ -26,6 +26,7 @@ import type { AiPicturesPlatform } from './ai-pictures';
 import type { BringInPlatform, OnlinePacksPlatform } from './bring-in';
 import type { ConvertWorldPlatform } from './convert-world';
 import type { CopyBuildingPlatform } from './copy-building';
+import type { PublishPlatform } from './publish';
 
 /** The mcfunction IPC's payload types, for the renderer (which may not import Spyglass). */
 export type { McfunctionCompletion, McfunctionProblem };
@@ -2644,6 +2645,13 @@ export interface PlatformAdapter {
    * so that test doubles written before it may omit it.
    */
   onlinePacks?: OnlinePacksPlatform;
+  /**
+   * Publish to Modrinth (ADR 0152 D2, D8, D11; B1263): the user's token kept by main (the window
+   * sees only its last four characters), Modrinth's reads on a press, the dry run and the send
+   * of exactly what it listed. The preload always provides it; optional so that test doubles
+   * written before it may omit it.
+   */
+  publish?: PublishPlatform;
   /**
    * World backups (ADR 0102). The preload always provides it; optional so that test doubles
    * written before it may omit it.

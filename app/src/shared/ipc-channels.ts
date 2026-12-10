@@ -209,6 +209,21 @@ export const InvokeChannels = {
   onlinePacksVersions: 'msm:v1:onlinePacks:versions',
   onlinePacksDownload: 'msm:v1:onlinePacks:download',
   onlinePacksByHash: 'msm:v1:onlinePacks:byHash',
+  // ADR 0152 D2, D8, D11, D13 (B1263): Publish to Modrinth; the token stays in main.
+  publishTokenStatus: 'msm:v1:publish:tokenStatus',
+  publishSetToken: 'msm:v1:publish:setToken',
+  publishClearToken: 'msm:v1:publish:clearToken',
+  publishCheckToken: 'msm:v1:publish:checkToken',
+  publishFindProject: 'msm:v1:publish:findProject',
+  publishSlugFree: 'msm:v1:publish:slugFree',
+  publishGameVersions: 'msm:v1:publish:gameVersions',
+  publishLoaders: 'msm:v1:publish:loaders',
+  publishCategories: 'msm:v1:publish:categories',
+  publishDryRun: 'msm:v1:publish:dryRun',
+  publishSend: 'msm:v1:publish:send',
+  publishCancel: 'msm:v1:publish:cancel',
+  publishScreenshots: 'msm:v1:publish:screenshots',
+  publishScreenshot: 'msm:v1:publish:screenshot',
   /** World backups (ADR 0102 D3). */
   worldBackupsList: 'msm:v1:worldBackups:list',
   worldBackupsRestore: 'msm:v1:worldBackups:restore',
@@ -307,6 +322,11 @@ export const EventChannels = {
    * at most ten a second), payload `BringInProgress`.
    */
   bringInProgress: 'msm:v1:bringIn:progressChanged',
+  /**
+   * Main to renderer: a step of a publish to Modrinth (ADR 0152 D9, B1263), payload
+   * `PublishProgress`; never the token.
+   */
+  publishProgress: 'msm:v1:publish:progress',
 } as const;
 
 /** The name of an invoke channel. */
@@ -580,6 +600,32 @@ export function isBringInProgressPayload(value: unknown): value is {
     (record.step === 'reading' || record.step === 'copying') &&
     typeof record.done === 'number' &&
     typeof record.total === 'number'
+  );
+}
+
+/**
+ * Whether a publish progress payload has the fields the window reads (main builds it; the
+ * preload checks it before handing it on).
+ */
+export function isPublishProgressPayload(value: unknown): value is {
+  hash: string;
+  index: number;
+  total: number;
+  kind: string;
+  route: string | null;
+  bodyLength: number;
+  state: 'sending' | 'sent' | 'waiting';
+} {
+  if (typeof value !== 'object' || value === null) return false;
+  const record = value as Record<string, unknown>;
+  return (
+    typeof record.hash === 'string' &&
+    typeof record.index === 'number' &&
+    typeof record.total === 'number' &&
+    typeof record.kind === 'string' &&
+    (record.route === null || typeof record.route === 'string') &&
+    typeof record.bodyLength === 'number' &&
+    (record.state === 'sending' || record.state === 'sent' || record.state === 'waiting')
   );
 }
 

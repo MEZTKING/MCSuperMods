@@ -20859,3 +20859,21 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Next**
 - B1227: the subtitle rule. B1228: filter each recipe with its recipe advancement; warn on an advancement's children. B1229: `id` palette keys; new land only in open worlds; `material_rule` on 26.4.
 - Not measured: a broken core shader in a resource pack; G6; the mod route's End land.
+
+## 2026-12-10 — executor — B1263: main's token store and the publish channels
+
+**What**
+- `app/src/main/publish/`: `token-store.ts` (`createModrinthTokenStore` over the AI key store with `modrinth-token.bin` and the label "MSM Modrinth publishing"; the status carries the user name **Check my token** read, kept in memory and forgotten when the token changes; `createMemoryTokenStore` for an e2e run; `PublishTokenSource`), `guards.ts` (the only bases written to, D13's limits again, the dry runs kept by hash for 30 minutes and 1 GB, the oldest dropped first, `sameDigests`, every message scrubbed of the token, failures in words), `plan-hash.ts` (the dry run through B1261's `publishRequests`, `planHash` and `describeRequests`), `send.ts` (a kept dry run through `modrinthSend`, never throwing).
+- `app/src/main/platform/publish.ts`, the service, and `publish-lazy.ts`, which loads it on the first call as the minified chunk `publish-*.js`; the shared part of Modrinth's client is the minified `modrinth-client-*.js` (`electron.vite.config.ts`: `@msm/interop`'s `modrinth/` without side effects, a chunk name for it, both prefixes minified).
+- Fourteen channels `msm:v1:publish:tokenStatus|setToken|clearToken|checkToken|findProject|slugFree|gameVersions|loaders|categories|dryRun|send|cancel|screenshots|screenshot` and the event `msm:v1:publish:progress`; types in `shared/publish.ts` (with `publishFileDigests`, the digests the window sends with **Publish**), zod in `shared/publish-contract.ts`; `PlatformAdapter.publish?`; the preload; `registerPublishEvents`.
+- `e2e-hooks.ts`: `e2ePublishDeps` sends to the `MSM_E2E_MODRINTH` stub with a made-up token in memory (`E2E_MODRINTH_TOKEN`), no token file.
+- Tests: `app/test/main-publish.test.ts` (every channel over B1261's stub, the dry run, the send, a send without its dry run, a file changed after it, Stop between requests, a refusal after the project was made, a second send while one runs, no token, the 30 minutes, the byte limit, the lazy service, e2e, the handlers; every answer, event, log line and console line checked for the token), `main-publish-token.test.ts` (the encrypted file, the tail, the owner in memory, an unreadable file, encryption unavailable), the contract's samples (`test/helpers/publish-samples.ts`).
+
+**Decisions**
+- `send` takes the hash and the SHA-512 of every file and picture as the window holds them; main refuses unless both match a kept dry run (and the kept plan still hashes to it), then sends that dry run once: a second press needs a new dry run.
+- The token is read only by `checkToken`, `findProject`, `slugFree` (so the user's own drafts count as taken) and `send`; the tag reads go without it. A thrown error's own text never reaches an answer.
+- Play's screenshots are two channels (`screenshots` lists, `screenshot` reads one) over an injected reader; B1262's `play-screenshots.ts` is not merged yet, so the list answers `available: false` until it is wired in `index.ts`.
+- Main grew by 45,143 bytes (11,736,278 to 11,781,421): `index.js` by 16,271 (the contract 9,231), `publish-*.js` 29,276 minified (B1261's write client with the service), `modrinth-client-*.js` 3,302, `online-packs-*.js` 2,988 smaller. Over the 7 KB and 8 KB shares of B1263 and B1261. Preload 3,138 bytes larger. First paint unchanged (5,632,168).
+
+**Next**
+- B1262 hands `play-screenshots.ts`'s list and read to `createLazyPublishService` in `index.ts`; B1265 calls `window.msm.publish`, sends `publishFileDigests(plan)` with **Publish** and listens to `onProgress`.

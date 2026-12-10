@@ -72,6 +72,7 @@ import {
   UPDATE_STATUS_MESSAGE_MAX,
   VENDORED_KEYS,
 } from './ipc-channels';
+import { publishContract } from './publish-contract';
 import { RECOVERY_NOTICE_PLUGINS_MAX } from './recovery-notice';
 
 export type {
@@ -2830,6 +2831,20 @@ export const ipcContract = {
   [InvokeChannels.onlinePacksVersions]: bringInContract.versions,
   [InvokeChannels.onlinePacksDownload]: bringInContract.download,
   [InvokeChannels.onlinePacksByHash]: bringInContract.byHash,
+  [InvokeChannels.publishTokenStatus]: publishContract.tokenStatus,
+  [InvokeChannels.publishSetToken]: publishContract.setToken,
+  [InvokeChannels.publishClearToken]: publishContract.clearToken,
+  [InvokeChannels.publishCheckToken]: publishContract.checkToken,
+  [InvokeChannels.publishFindProject]: publishContract.findProject,
+  [InvokeChannels.publishSlugFree]: publishContract.slugFree,
+  [InvokeChannels.publishGameVersions]: publishContract.gameVersions,
+  [InvokeChannels.publishLoaders]: publishContract.loaders,
+  [InvokeChannels.publishCategories]: publishContract.categories,
+  [InvokeChannels.publishDryRun]: publishContract.dryRun,
+  [InvokeChannels.publishSend]: publishContract.send,
+  [InvokeChannels.publishCancel]: publishContract.cancel,
+  [InvokeChannels.publishScreenshots]: publishContract.screenshots,
+  [InvokeChannels.publishScreenshot]: publishContract.screenshot,
   [InvokeChannels.worldBackupsList]: { request: noRequest, response: worldBackupList },
   [InvokeChannels.worldBackupsRestore]: {
     request: z

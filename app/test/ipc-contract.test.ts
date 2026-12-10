@@ -36,6 +36,7 @@ import {
 import { bringInSamples, onlinePacksSamples } from './helpers/bring-in-samples';
 import { convertWorldSamples } from './helpers/convert-world-samples';
 import { copyBuildingSamples } from './helpers/copy-building-samples';
+import { publishSamples } from './helpers/publish-samples';
 
 const bytes = new Uint8Array([1, 2, 3]);
 
@@ -1369,6 +1370,20 @@ const samples: Record<
   [InvokeChannels.onlinePacksVersions]: onlinePacksSamples.versions,
   [InvokeChannels.onlinePacksDownload]: onlinePacksSamples.download,
   [InvokeChannels.onlinePacksByHash]: onlinePacksSamples.byHash,
+  [InvokeChannels.publishTokenStatus]: publishSamples.tokenStatus,
+  [InvokeChannels.publishSetToken]: publishSamples.setToken,
+  [InvokeChannels.publishClearToken]: publishSamples.clearToken,
+  [InvokeChannels.publishCheckToken]: publishSamples.checkToken,
+  [InvokeChannels.publishFindProject]: publishSamples.findProject,
+  [InvokeChannels.publishSlugFree]: publishSamples.slugFree,
+  [InvokeChannels.publishGameVersions]: publishSamples.gameVersions,
+  [InvokeChannels.publishLoaders]: publishSamples.loaders,
+  [InvokeChannels.publishCategories]: publishSamples.categories,
+  [InvokeChannels.publishDryRun]: publishSamples.dryRun,
+  [InvokeChannels.publishSend]: publishSamples.send,
+  [InvokeChannels.publishCancel]: publishSamples.cancel,
+  [InvokeChannels.publishScreenshots]: publishSamples.screenshots,
+  [InvokeChannels.publishScreenshot]: publishSamples.screenshot,
   [InvokeChannels.worldBackupsList]: {
     request: [undefined, { all: true }],
     response: [

@@ -107,8 +107,9 @@ function dropVendoredDataFromRenderer(): Plugin {
  * Claude SDK. Unminified they would push `app.asar` over its budget. `copy-building-worker-*.js`
  * (B1123), `convert-world-process-*.js` (B1145, Convert a world's jobs process, which bundles
  * the world readers with their own copies of pako and fflate) and `bring-in-process-*.js` (B1240,
- * Bring in a pack or mod's reader) are separate bundles. The rest of
- * main stays unminified for readable stack traces.
+ * Bring in a pack or mod's reader) are separate bundles. `publish-*.js` (B1263) is Publish to
+ * Modrinth's service with the write half of `@msm/interop`'s Modrinth client, loaded on first
+ * use (`platform/publish-lazy.ts`). The rest of main stays unminified for readable stack traces.
  */
 const MINIFIED_CHUNK_PREFIXES = [
   'scripting-engine',
@@ -117,6 +118,8 @@ const MINIFIED_CHUNK_PREFIXES = [
   'convert-world-process',
   'bring-in',
   'online-packs',
+  'publish',
+  'modrinth-client',
 ] as const;
 
 function minifyLazyChunks(prefixes: readonly string[] = MINIFIED_CHUNK_PREFIXES): Plugin {
@@ -147,10 +150,15 @@ const AI_SDK_ENTRY = /[\\/]packages[\\/]ai[\\/]src[\\/]sdk[\\/]index\.ts$/;
 const AI_SDK_MODULE =
   /[\\/]node_modules[\\/](?:\.pnpm[\\/][^\\/]+[\\/]node_modules[\\/])?@anthropic-ai[\\/]sdk[\\/]/;
 
+/** Modules of `@msm/interop`'s Modrinth client. */
+const MODRINTH_CLIENT_MODULE = /[\\/]packages[\\/]interop[\\/]src[\\/]modrinth[\\/]/;
+
 /**
  * Main chunk file names: the dynamic import of `@msm/ai/sdk` would be named after its file
  * (`index-*.js`); it is named `ai-client-*.js` so the minifier and the size check find it. The
  * SDK's own lazy chunks (its Node helpers) become `ai-client-<name>-*.js` for the same reason.
+ * A chunk of Modrinth's client alone (B1263: the part Find online's and Publish to Modrinth's
+ * lazy chunks share) becomes `modrinth-client-*.js`, minified like them.
  */
 function mainChunkFileName(chunk: {
   name: string;
@@ -162,6 +170,13 @@ function mainChunkFileName(chunk: {
   }
   if (chunk.moduleIds.length > 0 && chunk.moduleIds.every((id) => AI_SDK_MODULE.test(id))) {
     return 'ai-client-[name]-[hash].js';
+  }
+  if (
+    chunk.facadeModuleId === null &&
+    chunk.moduleIds.length > 0 &&
+    chunk.moduleIds.every((id) => MODRINTH_CLIENT_MODULE.test(id))
+  ) {
+    return 'modrinth-client-[hash].js';
   }
   return '[name]-[hash].js';
 }
@@ -239,6 +254,9 @@ const MAIN_LIBRARY_SIDE_EFFECTS = [
   // land in the chunk main shares with the bring-in process, unminified, though only the
   // process (minified) runs them.
   { test: /[\\/]packages[\\/]interop[\\/]src[\\/]packs[\\/]/, sideEffects: false },
+  // B1263: the same for Modrinth's client; without this its write half (B1261) lands in the
+  // shared `src-*.js` chunk, unminified, though only the lazy publish chunk runs it.
+  { test: /[\\/]packages[\\/]interop[\\/]src[\\/]modrinth[\\/]/, sideEffects: false },
 ];
 
 /**

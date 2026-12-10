@@ -32,6 +32,7 @@ import type { DrawingService } from './drawing';
 import { createGuideService, type GuideService, guideDirFor } from './guide';
 import type { MainPlatform } from './platform/node-platform';
 import type { PluginsService } from './platform/plugins';
+import type { PublishService } from './platform/publish';
 import { readTargetNames } from './platform/vanilla-names';
 import type { Updater } from './updater';
 
@@ -90,6 +91,14 @@ const NO_DRAWING: DrawingService = {
   setSoftwareDrawing: () => Promise.reject(new Error('Software drawing is not available.')),
 };
 
+/** Without Publish to Modrinth (older tests): every call fails plainly. */
+const NO_PUBLISH = new Proxy({} as PublishService, {
+  get: (_target, name) =>
+    name === 'onProgress'
+      ? () => () => undefined
+      : () => Promise.reject(new Error('Publishing is not available.')),
+});
+
 /** Per-call services a handler may use. */
 export interface HandlerContext {
   /** Sends extraction progress to the calling renderer. */
@@ -124,6 +133,7 @@ export function createIpcHandlers(
   aiPictures: IpcAiPictures = NO_AI_PICTURES,
   guide: GuideService = NO_GUIDE,
   drawing: DrawingService = NO_DRAWING,
+  publish: PublishService = NO_PUBLISH,
 ): MainHandlers {
   return {
     [InvokeChannels.projectPickDirectory]: (req) =>
@@ -384,6 +394,21 @@ export function createIpcHandlers(
     [InvokeChannels.onlinePacksVersions]: (req) => platform.onlinePacks.versions(req),
     [InvokeChannels.onlinePacksDownload]: (req) => platform.onlinePacks.download(req),
     [InvokeChannels.onlinePacksByHash]: (req) => platform.onlinePacks.byHash(req),
+    // ADR 0152 (B1263): the token stays in main; each call is a button the user pressed.
+    [InvokeChannels.publishTokenStatus]: () => publish.tokenStatus(),
+    [InvokeChannels.publishSetToken]: (req) => publish.setToken({ token: req.token }),
+    [InvokeChannels.publishClearToken]: () => publish.clearToken(),
+    [InvokeChannels.publishCheckToken]: () => publish.checkToken(),
+    [InvokeChannels.publishFindProject]: (req) => publish.findProject({ idOrSlug: req.idOrSlug }),
+    [InvokeChannels.publishSlugFree]: (req) => publish.slugFree({ slug: req.slug }),
+    [InvokeChannels.publishGameVersions]: () => publish.gameVersions(),
+    [InvokeChannels.publishLoaders]: () => publish.loaders(),
+    [InvokeChannels.publishCategories]: () => publish.categories(),
+    [InvokeChannels.publishDryRun]: (req) => publish.dryRun({ plan: req.plan }),
+    [InvokeChannels.publishSend]: (req) => publish.send({ hash: req.hash, files: req.files }),
+    [InvokeChannels.publishCancel]: () => publish.cancel(),
+    [InvokeChannels.publishScreenshots]: () => publish.screenshots(),
+    [InvokeChannels.publishScreenshot]: (req) => publish.screenshot({ fileName: req.fileName }),
     [InvokeChannels.worldBackupsList]: () => platform.worldBackups.list(),
     [InvokeChannels.worldBackupsRestore]: (req) => platform.worldBackups.restore(req),
     [InvokeChannels.worldBackupsOpenFolder]: () => platform.worldBackups.openFolder(),
@@ -644,6 +669,20 @@ export function registerBringInEvents(
   electronApp.on('will-quit', () => bringIn.dispose());
 }
 
+/**
+ * Pushes a publish's progress to every window (ADR 0152 D9, B1263): the request's place, kind
+ * and size, never the token. `registerIpc` calls it when it serves publishing.
+ */
+export function registerPublishEvents(publish: Pick<PublishService, 'onProgress'>): void {
+  publish.onProgress((progress) => {
+    for (const window of BrowserWindow.getAllWindows()) {
+      if (!window.webContents.isDestroyed()) {
+        window.webContents.send(EventChannels.publishProgress, progress);
+      }
+    }
+  });
+}
+
 function isTrustedSender(event: IpcMainInvokeEvent): boolean {
   const window = BrowserWindow.fromWebContents(event.sender);
   return window !== null && event.senderFrame === event.sender.mainFrame;
@@ -657,6 +696,7 @@ export function registerIpc(
   ai: IpcAi,
   aiPictures?: IpcAiPictures,
   drawing?: DrawingService,
+  publish?: PublishService,
 ): void {
   // ADR 0124 D14: packaged, `resources/guide/`; from source, the repository's `docs/guide/`
   // next to `app/` (the app path is `app/` under electron-vite).
@@ -667,8 +707,18 @@ export function registerIpc(
       devGuideDir: join(app.getAppPath(), '..', 'docs', 'guide'),
     }),
   });
-  const handlers = createIpcHandlers(platform, updates, plugins, ai, aiPictures, guide, drawing);
+  const handlers = createIpcHandlers(
+    platform,
+    updates,
+    plugins,
+    ai,
+    aiPictures,
+    guide,
+    drawing,
+    publish,
+  );
   registerBringInEvents(platform.bringIn, app);
+  if (publish !== undefined) registerPublishEvents(publish);
   for (const channel of Object.values(InvokeChannels) as InvokeChannel[]) {
     const { request } = ipcContract[channel];
     const handler = handlers[channel] as (

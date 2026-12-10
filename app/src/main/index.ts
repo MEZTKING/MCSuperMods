@@ -35,6 +35,7 @@ import { applySoftwareDrawing, createDrawingService, createRestart, smokeDrawing
 import {
   applyE2eHooks,
   e2eConverterDeps,
+  e2ePublishDeps,
   readE2eAiScript,
   readE2eCatalogue,
   readE2eConverter,
@@ -58,6 +59,7 @@ import { createPluginCatalogue } from './platform/plugin-catalogue';
 import { cataloguePublicKey } from './platform/plugin-catalogue-facts';
 import { withPluginDev } from './platform/plugin-dev';
 import { createPluginsService } from './platform/plugins';
+import { createLazyPublishService } from './platform/publish-lazy';
 import { startSafeMode, type UsableWatch, watchUsable } from './platform/safe-mode';
 import { readSoftwareDrawingSync, resolveMsmHome } from './platform/settings';
 import { createUpdateLog } from './update-log';
@@ -433,6 +435,15 @@ const aiPictures = createAiPicturesService({
   ...(process.env.MSM_E2E_AI_PICTURES_FAKE === '1' ? { fake: fakeProvider } : {}),
 });
 
+// ADR 0152 (B1263): Publish to Modrinth. The token is encrypted with `safeStorage` in
+// `<msmHome>/modrinth-token.bin`; the write client is a lazy chunk loaded on the first call. An
+// e2e run with `MSM_E2E_MODRINTH` sends to its local stub with a made-up token in memory.
+const publish = createLazyPublishService(
+  e2eModrinth === null
+    ? { token: { kind: 'file', msmHome, safeStorage } }
+    : e2ePublishDeps(e2eModrinth),
+);
+
 // `<userData>/logs/updater.log`, created on the first logged error.
 let updateLog: { path: string; write: ReturnType<typeof createUpdateLog> } | null = null;
 const updateLogFile = () => {
@@ -560,7 +571,7 @@ void app.whenReady().then(() => {
   // B870: the page and its workers get only the permissions the app uses (no notifications,
   // no devices); before this Electron granted every request.
   installPermissionHandlers(session.defaultSession, appOrigins(process.env.ELECTRON_RENDERER_URL));
-  registerIpc(platform, updater, plugins, aiService, aiPictures, drawing);
+  registerIpc(platform, updater, plugins, aiService, aiPictures, drawing, publish);
   registerPlayEvents(platform.play, app);
   registerLocalServerEvents(platform.localServer, app);
   registerConvertWorldEvents(platform.convertWorld, app);

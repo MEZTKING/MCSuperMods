@@ -48,6 +48,9 @@
  * - `MSM_E2E_MODRINTH` (optional): the base address of a local Modrinth stub
  *   (`http://127.0.0.1:<port>/v2` or `localhost`), used by Find online in place of Modrinth's API
  *   and file host; only an address on this machine is taken. Production paths never read it.
+ *   Publish to Modrinth (ADR 0152, B1263) sends its `GET`s and `POST`s to the same stub, with a
+ *   made-up token held in memory ({@link E2E_MODRINTH_TOKEN}) and no token file
+ *   ({@link e2ePublishDeps}).
  *
  * Combine with `MSM_HOME` (see `platform/settings.ts`) so settings and the asset cache live
  * in a temporary folder. The hooks are inert unless `MSM_E2E_PROJECT_DIR` is set.
@@ -64,6 +67,7 @@ import { builtInRouteTargets } from './platform/convert-world';
 import type { NativeDialogs } from './platform/node-platform';
 import type { PluginCatalogueDeps } from './platform/plugin-catalogue';
 import { cataloguePublicKey } from './platform/plugin-catalogue-facts';
+import type { PublishDeps } from './platform/publish';
 
 /** The parsed e2e settings. */
 export interface E2eHooks {
@@ -289,4 +293,19 @@ export function readE2eModrinth(env: Readonly<Record<string, string | undefined>
     throw new Error('MSM_E2E_MODRINTH must be an address on this machine.');
   }
   return base.replace(/\/+$/, '');
+}
+
+/**
+ * The made-up token an e2e run publishes with (B1263): held in memory only, never `mrp_`-like;
+ * the window sees its last four characters, `fake`, as it would a real token's.
+ */
+export const E2E_MODRINTH_TOKEN = 'msm-e2e-made-up-token-fake';
+
+/**
+ * Publish to Modrinth's deps in an e2e run (B1263): the local stub `MSM_E2E_MODRINTH` named
+ * ({@link readE2eModrinth}) as the only address written to, and a token store in memory that
+ * starts with {@link E2E_MODRINTH_TOKEN}, so no token file is read or written.
+ */
+export function e2ePublishDeps(stubBase: string): Pick<PublishDeps, 'base' | 'token'> {
+  return { base: stubBase, token: { kind: 'memory', token: E2E_MODRINTH_TOKEN } };
 }
