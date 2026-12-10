@@ -12,6 +12,14 @@
  * The templates come from the user's client jar and stay in the local cache and this reader's
  * memory: nothing here writes them anywhere (no export, no project file, no AI helper context).
  *
+ * A project's change of one of Minecraft's buildings (ADR 0150 D6, B1229: a
+ * `minecraft:structure_template` element at Minecraft's own id, made by **Change this in
+ * Minecraft** from the user's own jar through `components/minecraft-files/structure-change.ts`)
+ * is drawn over the cache's piece: the gatherers (`assembly/steps.ts` `gatherAssembly`, used by
+ * the assembly view and Try it's buildings on land, and the processor view's template choice) take
+ * the project's template for an id before they ask this reader, so the reader is only asked for
+ * the pieces the project does not change.
+ *
  * @packageDocumentation
  */
 

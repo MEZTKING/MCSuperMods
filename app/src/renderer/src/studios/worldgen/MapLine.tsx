@@ -4,6 +4,11 @@
  * Studio), drawn as the project changes; **Walk in it** opens Try it with its ground picker on
  * My world generation, on that world, at the map's seed and place (`terrain/view-store.ts`).
  * The map itself is a lazy chunk (`terrain/LiveMap.tsx`).
+ *
+ * A change of Minecraft's own world generation or dimension type (an element in the `minecraft`
+ * namespace, ADR 0150 D6, D8; B1229) opens with the map shown and **Compare with vanilla** on,
+ * and says what the game does with it (spike B1223, S9: a new world takes the change; a world
+ * already played takes a new height at once but makes only its new land with it).
  */
 
 import type { Element, Project, Target } from '@msm/plugin-api';
@@ -60,6 +65,15 @@ export function worldNaming(project: Project, id: string): string | null {
   return preset;
 }
 
+/** What the line says under a change of Minecraft's own land (S9). */
+export const CHANGE_LAND_WORDS =
+  "This changes Minecraft's own worlds: a new world is made with it; a world already played takes a new height at once but uses it only for land not made yet.";
+
+/** Whether `element` changes one of Minecraft's own files (it is in the `minecraft` namespace). */
+export function changesMinecraft(element: Pick<Element, 'id'>): boolean {
+  return element.id.startsWith('minecraft:');
+}
+
 /** Props of {@link MapLine}. */
 export interface MapLineProps {
   readonly project: Project;
@@ -74,7 +88,8 @@ export interface MapLineProps {
 /** The line; see the module comment. */
 export function MapLine(props: MapLineProps) {
   const { project, element } = props;
-  const [open, setOpen] = useState(false);
+  const change = changesMinecraft(element);
+  const [open, setOpen] = useState(change);
   const [shownHost, setShownHost] = useState<string | null>(null);
   const root = useUiStore((state) => state.snapshot?.root ?? null);
   const vanillaReady = useUiStore((state) => state.minecraft.status?.cache != null);
@@ -107,6 +122,11 @@ export function MapLine(props: MapLineProps) {
         </Button>
         <span className="text-xs text-muted">{props.words}</span>
       </div>
+      {change && (
+        <p className="text-xs text-muted" data-testid="studio-map-change">
+          {CHANGE_LAND_WORDS}
+        </p>
+      )}
       {open && (
         <Suspense
           fallback={
@@ -125,6 +145,7 @@ export function MapLine(props: MapLineProps) {
             vanillaReady={vanillaReady}
             onSetup={onSetup}
             onHost={onHost}
+            compareFirst={change}
             testId="studio-map"
           />
         </Suspense>

@@ -20910,3 +20910,22 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - B1242f (the app's screens) and B1242g (MSM's own kinds' spaces); B1246 writes both files of a pair, B1244's review reads `sameName`.
+## 2026-12-10 — executor — B1229 Buildings and worlds
+
+**What**
+- `components/minecraft-files/structure-change.ts` (new): Minecraft's buildings in the picker go through the structure importer with the target's data version (`importMinecraftTemplate`, `structureChangeImporter`); a file saved by another data version than the target's is refused in plain words rather than written at the target's data version unfixed. `use-minecraft-files.ts`'s `structureImporter` now delegates to it, so **Start from this** and **Change this in Minecraft** of a template (and the picker's preview) use it; the element opens in the Structure Studio as before.
+- `compare/structure.compare.tsx` (new): **Compare with Minecraft's** on a building: each side's size and blocks in words and how many blocks differ, and two 3D views (the preview's own `PreviewCanvas`, lazy) that turn together (a drag, arrow key, plus or minus or the wheel on one is handed to the other). Without WebGL, the words alone.
+- `compare/world.compare.tsx` (new): a change of world generation, a dimension or a dimension type compares on the live map through the worldgen Studios' own map line (so **Compare with vanilla** is on); the change is found by kind and id (ADR 0156).
+- `studios/worldgen/MapLine.tsx`: on a change in the `minecraft` namespace the map opens at once with Compare with vanilla on, and a line says what the game does with it (spike S9). `terrain/LiveMap.tsx` and `terrain/WorldMap.tsx` gain the optional prop `compareFirst` (the toggle's first state).
+- `liveviews/structures/vanilla-pieces.ts`: the module comment records that a project's change of Minecraft's piece is drawn over the cache's (the gatherers read the project's templates first; checked by a test, no code change needed).
+- Tests: `app/test/components/minecraft-files/buildings-and-worlds.test.tsx` (13: the importer's data versions, Change keeping `minecraft:village/house` and lowering with the target's `DataVersion` and `id` palette keys, Start from under the user's id, the assembly drawing the changed piece without asking the cache, the building compare's words and twin turning, the world compare's lookup and Compare on, the map line on a change and on the user's own land; a real-jar count skipped without `MSM_REAL_CLIENT_JAR`). `minecraft-changes-shown.test.tsx`'s glob case no longer fixes the list of compare views to two.
+
+**Decisions**
+- On the real jars (counts only): 1,511 templates in each of the 26.3 and 26.4 jars, every one at its own version's data version, so the refusal never meets Minecraft's own file on the matching target.
+- The world compare reuses `MapLine` rather than its own lazy `LiveMap`: a second lazy import of the map put about 3.7 KB of chunk lists into the compare chunk.
+- Sizes from an empty `app/out` (base 069f76ec): first paint 5,633,311 to 5,633,331 bytes (+20, chunk references only: `index` +13, `src` +7); renderer 22,440,266 to 22,449,259 (+8,993; `CompareView` 6,475 to 13,638).
+- The assembly engine labels a piece by its id's namespace, so a changed piece still says Minecraft's in the step list while its blocks are the project's; left as is.
+
+**Next**
+- `minecraft-files/catalogue.ts` still says "(verify at implementation)" for fonts and atlases combined across packs, which B1223 answered (S3, S4): its holder can drop it. `components/minecraft-files/texts/lines.ts` says it for splashes replaced whole, which the spike did not measure.
+- The live map's own preview reads a noise settings' `default_block`, which 26.4 no longer reads (S9): a line for `@msm/terrain`.

@@ -146,6 +146,8 @@ export interface LiveMapProps {
   readonly testId: string;
   /** Test hook: the terrain handle (default: the owner's, {@link memoryTerrain}). */
   readonly terrain?: TerrainSessionHandle;
+  /** Whether the map's **Compare with vanilla** starts on (a change of Minecraft's, B1229). */
+  readonly compareFirst?: boolean;
 }
 
 /** The live map of an element or of a world that uses it; see the module comment. */
@@ -186,6 +188,7 @@ export default function LiveMap(props: LiveMapProps) {
       vanillaReady={props.vanillaReady}
       onSetup={props.onSetup}
       walkIn={false}
+      {...(props.compareFirst === true ? { compareFirst: true } : {})}
     />
   );
 

@@ -18,7 +18,6 @@ import {
   type ResourceLocation,
 } from '@msm/core';
 import type { ElementKind, TargetFacts } from '@msm/plugin-api';
-import { importStructureFile } from '@msm/plugin-structures';
 import { useEffect, useState } from 'react';
 import type {
   MinecraftFilesListing,
@@ -46,6 +45,7 @@ import {
   startFrom,
 } from '../../minecraft-files/copy-model';
 import { pickSidecar, pngSize } from '../mc-textures/catalogue';
+import { structureChangeImporter } from './structure-change';
 
 /** The line shown when the Minecraft folder is not set up (D2). */
 export const NOT_SET_UP_WORDS =
@@ -228,14 +228,12 @@ export function parseJson(bytes: Uint8Array): Json | null {
   }
 }
 
-/** The importer of a structure template's `.nbt` on `target` (its data version). */
+/**
+ * The importer of a structure template's `.nbt` on `target` (its data version): Minecraft's
+ * buildings go through `structure-change.ts` (B1229), which refuses a file of another data version.
+ */
 export function structureImporter(target: TargetFacts | null): ImportStructure {
-  return (bytes) => {
-    const result = importStructureFile({ name: 'copy.nbt', bytes }, MINECRAFT_NAMESPACE, 'nbt', {
-      ...(target === null ? {} : { targetDataVersion: target.dataVersion }),
-    });
-    return result.elements[0]?.data ?? null;
-  };
+  return structureChangeImporter(target);
 }
 
 /** The element id of the sound events file an entry's event lives in (`minecraft:sounds`). */

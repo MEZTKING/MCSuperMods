@@ -285,9 +285,13 @@ describe('the lists say what changes Minecraft (ADR 0150 D8)', () => {
 
 describe('Compare with Minecraft’s views (ADR 0150 D7)', () => {
   it('finds the views beside the registry by glob', () => {
-    expect(COMPARE_VIEWS.map((view) => view.id)).toEqual(['picture', 'text']);
+    // Every `*.compare.tsx` beside the registry, by file name (C2 adds a kind's view as a file).
+    const ids = COMPARE_VIEWS.map((view) => view.id);
+    expect(ids).toEqual(expect.arrayContaining(['picture', 'text']));
+    expect(new Set(ids).size).toBe(ids.length);
+    const text = COMPARE_VIEWS.find((view) => view.id === 'text');
     const added = collectCompareViews({
-      './a.compare.tsx': { compare: COMPARE_VIEWS[1] },
+      './a.compare.tsx': { compare: text },
       './b.compare.tsx': {
         compare: [
           { id: 'recipe', place: 'side-by-side', accepts: () => true, component: () => null },

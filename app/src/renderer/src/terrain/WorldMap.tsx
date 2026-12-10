@@ -534,6 +534,11 @@ export interface WorldMapProps {
    * before a move); only the map from above offers it.
    */
   compareWith?: CompareWith;
+  /**
+   * Whether **Compare with vanilla** starts on (B1229: a change of Minecraft's own world
+   * generation or dimension type opens beside Minecraft's); the user can still turn it off.
+   */
+  compareFirst?: boolean;
 }
 
 /** Kinds drawn as a Value map (B585). */
@@ -976,7 +981,7 @@ function WorldMapView(props: WorldMapProps & { terrain: TerrainSessionHandle }) 
     against?.terrain.subscribe ?? noSubscribe,
     against?.terrain.getSnapshot ?? noSnapshot,
   );
-  const [compareOn, setCompareOn] = useState(against !== null);
+  const [compareOn, setCompareOn] = useState(against !== null || props.compareFirst === true);
   const compareClient = against?.terrain.client ?? props.compareClient ?? compareClientFor(terrain);
 
   const onPointerDown = (event: PointerEvent<HTMLCanvasElement>): void => {
