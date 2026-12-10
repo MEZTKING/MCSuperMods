@@ -6,7 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.30.
+Item frames by hand and sculk sensors that hear everything, shipped early in 1.5.30, are finished, with their guide pages.
+
+### Changed
+
+- **Item frames by hand in Try it are finished.** Hang an **Item Frame** or a **Glow Item Frame** from the picker's **Redstone** group on a block, put the item you hold in, turn it an eighth of a turn a click and take it out, with the game's sounds. A comparator reading the frame through its block gives the turn plus one, one game tick after the click. A frame whose block goes stays up until its next check, up to five seconds later, then falls ("Nothing holds it up any more, so it falls."). On a block with a use of its own, sneak to hang a frame, as in the game. Where a frame may hang and when it falls are measured on Minecraft for both versions.
+- **Sculk sensors in Try it are finished.** They hear your footsteps, landings and swimming (not while you sneak, and not when a command moves you), mobs walking, hurt and dying, items and arrows landing, chests, barrels and shulker boxes opened and closed, a bottle drunk, cake eaten, a bucket poured, a spawn egg used, item frames, TNT and lightning, with the game's distances and delays. Wool on the line stops a sound and walking on wool is not heard; an amethyst block beside a sensor rings on; a calibrated sensor hears only the frequency at its back. **What happened** says what each sensor heard ("The sculk sensor hears footsteps (strength 9)."), **Signal strength** shows the frequency it last heard in teal, and a comparator beside it reads that frequency while it is on.
+- The guide's Redstone page has **Item frames by hand** and **What a sculk sensor hears**, and Try it's Limits say what stays only in the game (a creative player's hand, sculk shriekers, catalysts and the warden). Search finds them by "item frame", "turn item frame", "glow item frame", "sculk sensor", "vibration", "calibrated sculk sensor", "amethyst resonance", "footsteps sculk" and "sneak sculk".
+- **The AI helper** knows that item frames are hung and turned by hand in Try it and that sculk sensors hear players and mobs, not a sneaking player.
 
 ## [1.5.30] - 2026-12-09
 

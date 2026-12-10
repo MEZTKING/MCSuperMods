@@ -1219,6 +1219,28 @@ describe('the redstone line (B911, ADR 0138)', () => {
     // Water and lava flow in Try it since B1082: the paragraph no longer says they do not.
     expect(text).not.toContain('flowing liquids');
   });
+
+  it('says frames are hung by hand and sensors hear players and mobs, not sneaking (B1187)', () => {
+    const renderer = 'app/src/renderer/src/tryit';
+    // The picker's Redstone group offers the item frames (B1091), and the keys list says what a
+    // click does to one.
+    const things = readRepoFile(`${renderer}/redstone/redstone-things.ts`);
+    expect(things).toMatch(/REDSTONE_PICKER_ITEMS[^\n]*'item_frame'/);
+    expect(readRepoFile(`${renderer}/input.ts`)).toContain('turn an item in a frame');
+    // A step is heard, and not from a sneaking source, on both targets (R46 to R48).
+    const targets = truthSources().targets;
+    expect(targets.length).toBeGreaterThan(1);
+    for (const target of targets) {
+      const step = target.redstone?.vibrations?.events?.find((event) => event.name === 'step');
+      expect(step?.heard, target.mcVersion).toBe(true);
+      expect(step?.silencedBySneaking, target.mcVersion).toBe(true);
+    }
+    const text = systemPrompt();
+    const at = text.indexOf('- Redstone runs');
+    const line = text.slice(at, text.indexOf('\n', at));
+    expect(line).toContain('item frames hung by hand');
+    expect(line).toContain('sculk sensors hearing players and mobs (not sneaking)');
+  });
 });
 
 describe('the Rules line on the hosts without the mod (ADR 0144 A1, A9; B1107)', () => {

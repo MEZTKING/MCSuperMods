@@ -19892,3 +19892,21 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Decisions:** doors only, and only a broken lower half taking its upper half: the parity trace records that and nothing else. What a push does to the other half of a tall plant (sunflower, tall grass, small dripleaf, pitcher plant, tall seagrass), to a bed's other part, or to a door whose upper half alone is broken is not recorded (the B1076 sweep places the other half but reads only the pushed block), so it is not guessed.
 
 **Next:** record a case with a piston breaking a tall plant's lower half, a bed's foot and a door's upper half, then widen `withUpperHalves` by what the game does; `fixtures/redstone-parity/README.md` "Measured (B1186)" and `packages/sim/CLAUDE.md` still give 329 of 344 with 15 named (now 331 with 13).
+
+## 2026-12-09 — executor — b1187 redstone follow-ups e2e, guide, search, changelog, AI words
+
+**What**
+- B1187 (ADR 0138 Part 3 as amended after B1184; wave F4): e2e `app/e2e/redstone-3-path.spec.ts` (86 spec files), two tests under SwiftShader WebGL. Frames: with the clock paused, an Item Frame from the picker's Redstone group hung on stone (no sneaking: stone has no use; the plain-use gap said once) in front of a comparator with dust after it; a lever put in gives the dust 1, three turns 2, 3 and 4, each two ticks after the click; a hit empties it (dust out); the stone set to air leaves the frame up tick by tick until its first check, 100 game ticks after the tick it was hung in, when "Nothing holds it up any more, so it falls." Sensors: a sculk sensor with a comparator and dust behind it, and a calibrated one facing north with a redstone block at its back; sneaking 2.5 blocks towards them is not heard, walking back is ("The sculk sensor hears footsteps"), the teal number and the comparator's dust both read 1 (paused while the sensor is on), the calibrated sensor hears nothing; on again, the reading goes and the number stays.
+- Guide: `docs/guide/redstone.md` has **Item frames by hand** and **What a sculk sensor hears** (from the lines B1091, B1089 and B1089b reported), the teal number in Signal strength, and the "What works differently" list without "not players, mobs and things" (RL18, RL20, RL21); `docs/guide/try-it.md` the two keys lines of `TRYIT_KEYS`, frames and sensors in its Redstone section and a Limits row for RL18 to RL22.
+- Search: ten words on Try it's command in `built-in-commands.ts`, ten golden queries (all first on both targets, with and without the sample mod): first-hit rate 97.88 % to 97.92 % (empty mod) and 97.79 % to 97.83 % (sample mod). The guide sections' first sentences carry "vibration", "frequency", "turn" and "glow item frame".
+- CHANGELOG `[Unreleased]`: the two early items of 1.5.30 finished, with the guide pages and search words. AI prompt: the redstone line says frames are hung by hand and sensors hear players and mobs (not sneaking), paid for by trims in the try-it topic; 110,300 characters (budget unchanged), pinned hash moved, a truth test against the picker, the keys list and both targets' step event.
+- Measured: first paint 5,624,976 to 5,625,148 bytes (+172; the command words); renderer 22,237,284 to 22,239,557 (+2,273: the words 167, the CHANGELOG chunk 2,106); `app.asar` 34,053,802 bytes. `redstone-3-path` green five runs in a row; `redstone-path`, `redstone-2-path`, `tryit-path`, `tryit-2-path` green.
+
+**Decisions**
+- A click while the clock is paused belongs to the next game tick (the engine's `stamp`), so the e2e counts the frame's first check from that tick; the fall lands exactly on it.
+- "frequency" alone stays ambiguous: a structure set's spread frequency is first and the golden query says so; "sculk sensor" and "vibration" are the sensor's doors.
+- `ONLY_IN_MINECRAFT_LINES.sculk_sensor` (fixed at merge, 6924f065) reads right and is unchanged.
+
+**Next**
+- A frame falling at its check still writes two lines ("An item frame is taken down." then "Nothing holds it up any more, so it falls."), as B1091 noted; a one-line change in `engine.ts` (not B1187's).
+- The renderer share: the CHANGELOG's lazy chunk took 2.1 KB of the plan's renderer budget (B1187 1 KB plus the 2 KB spare).

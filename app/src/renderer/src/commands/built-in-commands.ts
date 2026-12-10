@@ -440,6 +440,18 @@ export const BUILT_IN_COMMANDS: Readonly<
       'where i stood',
       'hd texture',
       'sprint',
+      // The Redstone follow-ups in Try it (ADR 0138 Part 3; B1187): item frames by hand and
+      // what a sculk sensor hears.
+      'item frame',
+      'turn item frame',
+      'glow item frame',
+      'sculk sensor',
+      'vibration',
+      'frequency',
+      'calibrated sculk sensor',
+      'amethyst resonance',
+      'footsteps sculk',
+      'sneak sculk',
     ],
   },
   home: {

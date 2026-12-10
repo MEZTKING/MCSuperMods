@@ -4051,6 +4051,87 @@
         "guide:try-it#walking-sprinting-and-swimming"
       ],
       "reason": "B1177 (ADR 0147, the Try it follow-ups): the words players use for what Try it now does (light, sounds, portals, screens, mobs, trees, pictures, held and worn items, software drawing, moving) find Try it, its guide sections or the setting, or the thing to make when the word asks for one."
+    },
+    {
+      "q": "item frame",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "vanilla:thing:item_frame",
+      "notes": "Minecraft's item frame by its name comes first; Try it and the guide's Item frames by hand follow further down.",
+      "reason": "B1187 (ADR 0138 Part 3, the Redstone follow-ups; the notes of B1091, B1089 and B1089b): item frames by hand and what a sculk sensor hears in Try it are found by the words people use, as Try it's command words and the guide's sections Item frames by hand and What a sculk sensor hears."
+    },
+    {
+      "q": "turn item frame",
+      "class": "behaviour",
+      "mode": "easy",
+      "expect": "command:tryIt",
+      "same": ["guide:redstone#item-frames-by-hand"],
+      "top3": ["vanilla:thing:item_frame"],
+      "reason": "B1187 (ADR 0138 Part 3, the Redstone follow-ups; the notes of B1091, B1089 and B1089b): item frames by hand and what a sculk sensor hears in Try it are found by the words people use, as Try it's command words and the guide's sections Item frames by hand and What a sculk sensor hears."
+    },
+    {
+      "q": "glow item frame",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "vanilla:thing:glow_item_frame",
+      "reason": "B1187 (ADR 0138 Part 3, the Redstone follow-ups; the notes of B1091, B1089 and B1089b): item frames by hand and what a sculk sensor hears in Try it are found by the words people use, as Try it's command words and the guide's sections Item frames by hand and What a sculk sensor hears."
+    },
+    {
+      "q": "sculk sensor",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "vanilla:thing:sculk_sensor",
+      "top3": ["vanilla:thing:calibrated_sculk_sensor"],
+      "reason": "B1187 (ADR 0138 Part 3, the Redstone follow-ups; the notes of B1091, B1089 and B1089b): item frames by hand and what a sculk sensor hears in Try it are found by the words people use, as Try it's command words and the guide's sections Item frames by hand and What a sculk sensor hears."
+    },
+    {
+      "q": "vibration",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "vanilla:particle:vibration",
+      "top3": ["template:tag_game_event"],
+      "notes": "The vibration particle by its name comes first, then the game event tag a sensor hears by; Try it and the guide's What a sculk sensor hears follow.",
+      "reason": "B1187 (ADR 0138 Part 3, the Redstone follow-ups; the notes of B1091, B1089 and B1089b): item frames by hand and what a sculk sensor hears in Try it are found by the words people use, as Try it's command words and the guide's sections Item frames by hand and What a sculk sensor hears."
+    },
+    {
+      "q": "frequency",
+      "class": "behaviour",
+      "mode": "easy",
+      "expect": "template:structure_set_random_spread",
+      "notes": "Ambiguous: a structure set's spread frequency comes first; Try it and the guide's What a sculk sensor hears (a vibration's frequency) follow further down. \"sculk sensor\" or \"vibration\" find the sensor's.",
+      "reason": "B1187 (ADR 0138 Part 3, the Redstone follow-ups; the notes of B1091, B1089 and B1089b): item frames by hand and what a sculk sensor hears in Try it are found by the words people use, as Try it's command words and the guide's sections Item frames by hand and What a sculk sensor hears."
+    },
+    {
+      "q": "calibrated sculk sensor",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "vanilla:thing:calibrated_sculk_sensor",
+      "top3": ["command:tryIt"],
+      "reason": "B1187 (ADR 0138 Part 3, the Redstone follow-ups; the notes of B1091, B1089 and B1089b): item frames by hand and what a sculk sensor hears in Try it are found by the words people use, as Try it's command words and the guide's sections Item frames by hand and What a sculk sensor hears."
+    },
+    {
+      "q": "amethyst resonance",
+      "class": "behaviour",
+      "mode": "easy",
+      "expect": "command:tryIt",
+      "same": ["guide:redstone#what-a-sculk-sensor-hears"],
+      "reason": "B1187 (ADR 0138 Part 3, the Redstone follow-ups; the notes of B1091, B1089 and B1089b): item frames by hand and what a sculk sensor hears in Try it are found by the words people use, as Try it's command words and the guide's sections Item frames by hand and What a sculk sensor hears."
+    },
+    {
+      "q": "footsteps sculk",
+      "class": "behaviour",
+      "mode": "easy",
+      "expect": "command:tryIt",
+      "same": ["guide:redstone#what-a-sculk-sensor-hears"],
+      "reason": "B1187 (ADR 0138 Part 3, the Redstone follow-ups; the notes of B1091, B1089 and B1089b): item frames by hand and what a sculk sensor hears in Try it are found by the words people use, as Try it's command words and the guide's sections Item frames by hand and What a sculk sensor hears."
+    },
+    {
+      "q": "sneak sculk",
+      "class": "behaviour",
+      "mode": "easy",
+      "expect": "command:tryIt",
+      "same": ["guide:redstone#what-a-sculk-sensor-hears"],
+      "reason": "B1187 (ADR 0138 Part 3, the Redstone follow-ups; the notes of B1091, B1089 and B1089b): item frames by hand and what a sculk sensor hears in Try it are found by the words people use, as Try it's command words and the guide's sections Item frames by hand and What a sculk sensor hears."
     }
   ]
 }

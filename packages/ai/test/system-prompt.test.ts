@@ -1028,7 +1028,11 @@ describe('the prompt in topic files (B681)', () => {
   // now about right (block shapes, sprinting and swimming, working screens and furnaces, mobs'
   // goals, health and death, light and night, Minecraft's sounds, saplings' trees, portals to a
   // window) and no longer "one Overworld" (110,295 characters); the budget unchanged.
-  const PINNED = 'db10deba89094bb3bef41eb0a00058884ea32bf3fea454d06ee24c07080e803c';
+  // B1187 moved it for the Redstone follow-ups (ADR 0138 Part 3): the redstone line says item
+  // frames are hung by hand and sculk sensors hear players and mobs (not sneaking), paid for by
+  // trims in the same topic (the chat box's sentence, portals to a window, the showroom's
+  // sentence) (110,300 characters); the budget unchanged.
+  const PINNED = 'a172475ccce8189eff7d7b842b119801371a01a338a350ddf3ed05f336017c34';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

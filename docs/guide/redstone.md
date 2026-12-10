@@ -76,13 +76,13 @@ In a contraption's large view, with a mod open:
 
 ## Redstone in Try it
 
-[Try it](try-it.md) has a **Redstone** group in its picker: levers, buttons, pressure plates, dust, torches, repeaters, comparators, observers, pistons, slime and honey blocks, obsidian, lamps, doors, hoppers, droppers, chests, detectors, tripwire hooks, rails, TNT, lightning rods, sculk sensors and the bell, by their names in the game.
+[Try it](try-it.md) has a **Redstone** group in its picker: levers, buttons, pressure plates, dust, torches, repeaters, comparators, observers, pistons, slime and honey blocks, obsidian, lamps, doors, hoppers, droppers, chests, detectors, tripwire hooks, rails, TNT, lightning rods, sculk sensors, the bell, and the item frame and glow item frame, by their names in the game.
 
 Parts go down as they do in the game: a repeater or comparator faces away from you, a piston or observer points the way you look, a lever or button sits on the face you click, a torch on a wall becomes a wall torch, and dust joins up by itself. Dust, plates, rails, torches, repeaters and comparators need a block under them.
 
 The side panel's **Redstone** box:
 
-- **Signal strength** (on at first) shows each piece of dust's number, 15 to 1, and a red mark on each block that gets a signal.
+- **Signal strength** (on at first) shows each piece of dust's number, 15 to 1, and a red mark on each block that gets a signal. A teal number on a sculk sensor is the frequency of the last vibration it heard, which a comparator beside it reads while it is on.
 - Point at a part to read it in words, for example "Redstone Repeater, set to 2, waits 4 game ticks, locked, on". A piston says what its push would move ("carries 3 blocks") or why it cannot move ("cannot move: more than 12 blocks to push"), and a piston, dropper or dispenser that only the space above it powers says "powered from the block above it".
 - **Step one tick**, beside **Pause** in the time controls, moves time on by one tick while it is paused.
 
@@ -106,8 +106,48 @@ In the app, a piston moves blocks as it does in the game:
 
 - **Water and lava flow**, poured in Try it from Minecraft's buckets or standing in a building under **Run its redstone**: water spreads up to 7 blocks and lava 3, at the game's speed, falls, and goes again when its source goes. Two water sources a block apart make a third. Dust, torches, rails and other parts in the way are washed away (or burnt, by lava), with a line in **What happened**. Seas and lakes of a ground stay still, as loaded land does in the game.
 - **Things**: items and arrows fall onto pressure plates and press them, an arrow in a wooden button holds it down and one on a target block gives a signal by how near the middle it lands, a minecart on a detector rail powers it, lit TNT explodes when its fuse runs out, a lightning bolt (the **Lightning** tool, or one summoned) powers a lightning rod, and a killed mob's body presses a plate for a moment. Try it draws them.
-- **Item frames** saved in your buildings hang where the building goes, in **Run its redstone**, on Try it's building ground and with `/place template`. A comparator reading one through a block gives the item's turn plus one (1 to 8), and nothing for an empty frame. As in the game, a frame placed with its building tells nobody: the comparator reads it once something next to it changes, such as a lever beside it switched.
-- **Sculk sensors** hear blocks placed and broken, levers, pistons starting, note blocks, doors and trapdoors, with the game's delay for the distance. Wool between them and the sound stops it. A calibrated sensor's input at its back picks what it listens for.
+- **Item frames** saved in your buildings hang where the building goes, in **Run its redstone**, on Try it's building ground and with `/place template`. A comparator reading one through a block gives the item's turn plus one (1 to 8), and nothing for an empty frame. As in the game, a frame placed with its building tells nobody: the comparator reads it once something next to it changes, such as a lever beside it switched. In Try it you can also hang and turn frames by hand ([Item frames by hand](#item-frames-by-hand)).
+- **Sculk sensors** hear you, mobs, things and blocks, with the game's delay for the distance ([What a sculk sensor hears](#what-a-sculk-sensor-hears)).
+
+## Item frames by hand
+
+In Try it you hang an item frame or a glow item frame by hand, put an item in it and turn the item, and a comparator reads it. Both are in the picker's **Redstone** group, as **Item Frame** and **Glow Item Frame**. Hold one and point at a block:
+
+- **Right click or C** hangs it on the face you point at, if the game would let it hang there. A block with a use of its own (a barrel, a cake, a note block) is used instead unless you sneak (hold Shift), as in the game.
+- With a frame hung, **Right click or C** puts the item you hold in it, and each click after that turns the item an eighth of a turn.
+- **Left click or X** takes the item out; on an empty frame it takes the frame down.
+
+A comparator reading the frame through the block it hangs on gives the item's turn plus one (1 to 8), and nothing for an empty frame. Hanging, filling, turning, emptying and taking down show at once, with their sounds, and the comparator follows at the end of the next game tick. A glow item frame is drawn lighter.
+
+When the block behind a frame goes, the frame stays up in the air for a moment: a frame falls at its next check, up to five seconds after its block goes, with the sound of it breaking. **What happened** then says "Nothing holds it up any more, so it falls."
+
+Your hand is a creative player's: nothing is used up or dropped. If a frame cannot go where you point, **What happened** says why: "An item frame hangs on a block; there is none to hang it on there.", "An item frame already hangs there." or "An item frame cannot hang there: the game would not let it."
+
+Where a frame may hang comes from Minecraft's measured block facts for both versions. A block of your own, which they do not measure, takes a frame on any face where the space in front is clear, and keeps it.
+
+## What a sculk sensor hears
+
+Every sound a sculk sensor hears is a vibration with a frequency from 1 to 15: footsteps, a block placed, an amethyst block's resonance. A sculk sensor in Try it hears:
+
+- **You**: walking, landing, splashing and swimming, but not while you sneak, and not when a command moves you.
+- **Mobs** walking, being hurt and dying.
+- **Blocks** placed and broken by hand, levers, buttons and plates, pistons, doors, trapdoors and fence gates, note blocks and empty dispensers firing. A block set by a command or a building sends nothing.
+- **Your hand**: a chest, barrel or shulker box opened and closed, a bottle drunk (about one and a half seconds after you use it), a slice of cake eaten, a bucket poured and a spawn egg used.
+- **Things**: items and arrows landing, lit TNT and its explosion, and lightning.
+- **Item frames** hung, filled, turned, emptied and falling.
+
+**What happened** says what each sensor heard, for example "The sculk sensor hears footsteps (strength 9)." The strength is by the distance, and the sensor turns on a little later the further away the sound is. Of the sounds in one game tick the nearest wins, and at the same distance the one with the higher frequency.
+
+As in the game:
+
+- A sensor that is on, or cooling down after, hears nothing else.
+- Wool on the straight line between the sound and the sensor stops it, and walking on wool or carpet is not heard.
+- An amethyst block beside a sensor that turns on rings, and another sensor can hear that.
+- A calibrated sculk sensor hears only the frequency fed into its back (1 to 15), and every frequency with nothing at its back. A side input is ignored.
+
+Each kind of sound has its frequency, 1 to 15, and a comparator beside an active sensor reads it. With **Signal strength** on, the sensor shows that number in teal.
+
+When a step falls is about right: the distance between steps is the game's, the exact tick is not. Whether a step is sent, and that sneaking sends none, is as in the game. Sculk shriekers, catalysts and the warden hear nothing in Try it.
 
 ## Where it stops: the edge of the area
 
@@ -172,7 +212,9 @@ Other limits you may meet (each is said in **What happened** as "Only in Minecra
 
 - The blocks lit TNT breaks and the things it throws, and the items a killed mob drops: these are random in the game.
 - Things thrown or flying sideways (arrows from a dispenser, items pushed onto a plate): only falling things move here.
-- Sculk sensors hear blocks, levers, pistons, note blocks and doors, not players, mobs and things.
+- Sculk shriekers, catalysts and the warden do not hear or answer here; sensors hear you, mobs, things and blocks.
+- Item frames are filled and taken down as by a creative player: nothing is used up and nothing drops. Frames on mobs, invisible and fixed frames and a map in a frame are only in the game.
+- On 26.4-snapshot-7 a resting item is heard landing again a few times; here only its first landing is sent.
 - Where water meets lava, the game makes stone, cobblestone or obsidian; here the two stop a block apart. Lava setting fire to things is only in the game.
 - A note block's instrument comes from the block under it in the game; here it plays its note only.
 - On 26.4-snapshot-7, a rail standing on a honey block drops off as soon as a piston moves it here; in the game it rides along first.
