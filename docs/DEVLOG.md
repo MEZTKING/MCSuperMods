@@ -20421,3 +20421,18 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 - `minecraft-textures-path` expects the old picker from the tile and, with the reader host, no longer meets the set-up line first: its holder updates it (a proposed spec that passes was handed to the orchestrator) and starts it without a Minecraft folder.
 - The AI prompt's map still names **Change a Minecraft texture** (`ai-prompt-truth`, +3 characters against the budget).
 - A recipe shows "This kind has no live view yet." in the picker.
+## 2026-12-10 — executor — B1211b the runtime's server checks on the release
+
+**What**
+- The engine-mod CI job's 26.4 steps run locally on the integration head after B1210 (adf174f5), from `./gradlew build` to the sample client's parity (the steps after it belong to B1214 and B1215). Every step green; nothing needed fixing:
+  - `./gradlew build -Pmc=26.4`: 971 of 971 GameTests.
+  - Headless Fabric server checks of the 18 sample exports: the same blocks, items, entity types and scripts as on snapshot-7 (the sample script twice on one world).
+  - Vanilla server: the sample data pack (40 zombie villagers, 16 with the new trade, 25 with the vanilla arrow trade, the wolf variant and the goat horn), the sample worldgen's 3 templates (150 of 150 blocks read back), the library's data packs (710 packs, 467 with mod content, in 21 worlds; snapshot-7: 616 and 373 in 2 worlds, before the `examples/` mirror followed the new default), the game modes pack (1) and the community games packs (19).
+  - Parity GameTests on the 26.4 content jars: 395 in 57 server runs, the same as snapshot-7's 395 in 57 (sample mod 83, mob 10, creatures 12, machines 19, portals 13, particles 12, rules 9, vehicles 15, vanilla blocks 29, villagers 15, plants 22, mobs and commands 31, game modes 7 and 7 as the data pack, rules for Paper 1, community games 40 and 40 as data packs, script 15, client 15). `SampleMobsAndCommandsParityTest.everythingRegisters` finds `/gamerule`'s project rules as children in 26.4's parse box tree.
+- check-deps check 6: each `packages/targets/mc-<line>/src/target.ts` `mcVersion` and `fabric.loader`, `api`, `loom`, `minecraftDependency` must equal `engine-mod/versions/<line>.properties` (`minecraft_version`, `loader_version`, `fabric_api_version`, `loom_version`, `minecraft_dependency`); a target without its properties file is a violation. Four tests.
+
+**Decisions**
+- The first library run lost one world to the server watchdog (one tick of 60 s in class loading while the machine was loaded); its bisection was stopped and the step run again alone, green.
+
+**Next**
+- B1214 and B1215: the parity measurements after the sample client's (worldgen, world designer, live views, structures, redstone, the push sweep, sample buildings, the vanilla settings).

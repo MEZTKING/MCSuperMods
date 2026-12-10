@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   checkLayers,
   compareGradleFacts,
+  compareTargetFabricFacts,
   findConversionFacts,
   findEngineImports,
   findVersionFacts,
@@ -13,7 +14,9 @@ import {
   matchesPattern,
   parseProperties,
   parseWorkspaceGlobs,
+  readTargetString,
   ruleFor,
+  run,
 } from './index.ts';
 
 const layers: LayerMap = {
@@ -388,5 +391,68 @@ describe('Gradle facts of engine-mod and engine-mod/parity', () => {
     expect(compareGradleFacts(read('gradle.properties'), read('parity/gradle.properties'))).toEqual(
       [],
     );
+  });
+});
+
+describe("the targets' Fabric facts against engine-mod/versions (B1211)", () => {
+  const target = [
+    "const MC_VERSION = '1.0';",
+    '',
+    'export const target = {',
+    "  id: 'mc-1.0',",
+    '  mcVersion: MC_VERSION,',
+    '  geckolib: {',
+    "    loader: 'not this one',",
+    '  },',
+    '  fabric: {',
+    "    loader: '0.1.0',",
+    "    api: '0.9.0+1.0',",
+    '    apiModrinth: {',
+    "      versionId: 'abc',",
+    '    },',
+    "    loom: '2.0.0',",
+    "    minecraftDependency: '~1.0',",
+    '  },',
+    '};',
+  ].join('\n');
+  const properties = [
+    '# Per-version facts',
+    'minecraft_version=1.0',
+    'loader_version=0.1.0',
+    'fabric_api_version=0.9.0+1.0',
+    'loom_version=2.0.0',
+    'minecraft_dependency=~1.0',
+  ].join('\n');
+
+  it('reads literals, a bound name and members of the fabric block only', () => {
+    expect(readTargetString(target, 'mcVersion')).toBe('1.0');
+    expect(readTargetString(target, 'fabric.loader')).toBe('0.1.0');
+    expect(readTargetString(target, 'fabric.api')).toBe('0.9.0+1.0');
+    expect(readTargetString(target, 'fabric.minecraftDependency')).toBe('~1.0');
+    expect(readTargetString(target.replace('  fabric: {', '  other: {'), 'fabric.loom')).toBe(
+      undefined,
+    );
+  });
+
+  it('passes when every fact agrees', () => {
+    expect(compareTargetFabricFacts('t.ts', target, 'p.properties', properties)).toEqual([]);
+  });
+
+  it('reports a differing and a missing fact', () => {
+    const violations = compareTargetFabricFacts(
+      't.ts',
+      target.replace("loom: '2.0.0'", "loom: '2.0.1'"),
+      'p.properties',
+      properties.replace('minecraft_dependency=~1.0', ''),
+    );
+    expect(violations.map((v) => v.message)).toEqual([
+      'fabric.loom: t.ts has 2.0.1, loom_version in p.properties has 2.0.0',
+      'fabric.minecraftDependency: t.ts has ~1.0, minecraft_dependency in p.properties has (missing)',
+    ]);
+  });
+
+  it('holds for the repository', () => {
+    const root = new URL('../..', import.meta.url).pathname;
+    expect(run(root).filter((v) => v.kind === 'target-fabric-facts')).toEqual([]);
   });
 });

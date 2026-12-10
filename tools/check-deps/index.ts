@@ -21,6 +21,10 @@
  *    value; the same marker lets a line through.
  * 5. The Fabric version facts of `engine-mod/parity/gradle.properties` (a separate Gradle build
  *    that reads only its own file) equal those of `engine-mod/gradle.properties`.
+ * 6. Each target's Fabric facts (`packages/targets/mc-<line>/src/target.ts`: `mcVersion` and
+ *    `fabric.loader`, `api`, `loom`, `minecraftDependency`) equal the runtime's Gradle facts for
+ *    that line (`engine-mod/versions/<line>.properties`), which the target's exports name in their
+ *    `fabric.mod.json` and the runtime is built against (B1211).
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, posix, relative, resolve, sep } from 'node:path';
@@ -51,6 +55,7 @@ export interface Violation {
     | 'conversion-fact'
     | 'unknown-package'
     | 'gradle-facts'
+    | 'target-fabric-facts'
     | 'engine-import';
   message: string;
 }
@@ -339,6 +344,89 @@ export function compareGradleFacts(engine: string, parity: string): Violation[] 
   return violations;
 }
 
+/** The `target.ts` members and the `engine-mod/versions/<line>.properties` keys that must agree. */
+export const TARGET_FABRIC_KEYS = [
+  ['mcVersion', 'minecraft_version'],
+  ['fabric.loader', 'loader_version'],
+  ['fabric.api', 'fabric_api_version'],
+  ['fabric.loom', 'loom_version'],
+  ['fabric.minecraftDependency', 'minecraft_dependency'],
+] as const;
+
+/**
+ * Reads a string member of a target's source: a quoted literal, or a name bound by a top-level
+ * `const NAME = '...'`. `fabric.<member>` is read inside the target's `fabric: {` block only.
+ */
+export function readTargetString(source: string, member: string): string | undefined {
+  let scope = source;
+  let name = member;
+  if (member.startsWith('fabric.')) {
+    const start = source.search(/\n {2}fabric: \{\n/);
+    if (start < 0) return undefined;
+    const end = source.indexOf('\n  },', start);
+    scope = source.slice(start, end < 0 ? undefined : end);
+    name = member.slice('fabric.'.length);
+  }
+  const value = new RegExp(`\\n\\s*${name}: (?:'([^']*)'|([A-Z_][A-Z0-9_]*))[,\\n]`).exec(scope);
+  if (value === null) return undefined;
+  if (value[1] !== undefined) return value[1];
+  const bound = new RegExp(`^const ${value[2]} = '([^']*)';`, 'm').exec(source);
+  return bound?.[1];
+}
+
+/** Reports every Fabric fact of a target that is missing or differs from the runtime's properties. */
+export function compareTargetFabricFacts(
+  targetLabel: string,
+  targetSource: string,
+  propertiesLabel: string,
+  properties: string,
+): Violation[] {
+  const props = parseProperties(properties);
+  const violations: Violation[] = [];
+  for (const [member, key] of TARGET_FABRIC_KEYS) {
+    const left = readTargetString(targetSource, member);
+    const right = props.get(key);
+    if (left === undefined || right === undefined || left !== right) {
+      violations.push({
+        kind: 'target-fabric-facts',
+        message: `${member}: ${targetLabel} has ${left ?? '(missing)'}, ${key} in ${propertiesLabel} has ${right ?? '(missing)'}`,
+      });
+    }
+  }
+  return violations;
+}
+
+/** Check 6 over every `packages/targets/mc-<line>/` with a `src/target.ts`. */
+function targetFabricFacts(root: string): Violation[] {
+  const targets = join(root, 'packages', 'targets');
+  if (!existsSync(targets)) return [];
+  const violations: Violation[] = [];
+  for (const entry of readdirSync(targets, { withFileTypes: true })) {
+    const line = /^mc-(.+)$/.exec(entry.name)?.[1];
+    const source = join(targets, entry.name, 'src', 'target.ts');
+    if (!entry.isDirectory() || line === undefined || !existsSync(source)) continue;
+    const targetLabel = `packages/targets/${entry.name}/src/target.ts`;
+    const propertiesLabel = `engine-mod/versions/${line}.properties`;
+    const properties = join(root, propertiesLabel);
+    if (!existsSync(properties)) {
+      violations.push({
+        kind: 'target-fabric-facts',
+        message: `${targetLabel} has no ${propertiesLabel}: the runtime is built for every target`,
+      });
+      continue;
+    }
+    violations.push(
+      ...compareTargetFabricFacts(
+        targetLabel,
+        readFileSync(source, 'utf8'),
+        propertiesLabel,
+        readFileSync(properties, 'utf8'),
+      ),
+    );
+  }
+  return violations;
+}
+
 /** Runs every check against a repository root. */
 export function run(root: string): Violation[] {
   const layers = JSON.parse(
@@ -359,6 +447,7 @@ export function run(root: string): Violation[] {
     ...findConversionFacts(sources),
     ...findEngineImports(sources),
     ...gradle,
+    ...targetFabricFacts(root),
   ];
 }
 
@@ -371,7 +460,7 @@ function main(): void {
     process.exit(1);
   }
   console.log(
-    'check-deps: dependency direction, version facts, conversion facts, the migration engine and Gradle facts OK',
+    "check-deps: dependency direction, version facts, conversion facts, the migration engine, Gradle facts and the targets' Fabric facts OK",
   );
 }
 
