@@ -13,8 +13,15 @@ import type { ProjectSession } from '../../src/renderer/src/session/project-sess
 import { aiSession } from './ai-fixtures';
 
 // The preview pane is a lazy chunk (B1057): load it once so the first test finds it in time.
+// Then one gear set is opened and closed here, so what the first opening pays once (the schema
+// context's first parse, the first pictures drawn, the preview's first render) is not paid
+// inside the first test's timeout.
 beforeAll(async () => {
   await import('../../src/renderer/src/components/creator/CreatorPreview');
+  const { session } = await aiSession();
+  await openGearSet(session);
+  await screen.findByTestId('creator-item-demo:ruby_sword');
+  cleanup();
 }, 30_000);
 
 afterEach(cleanup);
@@ -97,8 +104,10 @@ describe('CreatorDialog', () => {
     expect(screen.getByTestId('creator-conflict-demo:pack')).toBeTruthy();
 
     const name = screen.getByTestId('param-material_name');
+    // One edit: typed a key at a time, each key past the 5 ms debounce rebuilt the whole set
+    // (ten pictures drawn and encoded), which a loaded machine took far past the timeout.
     await user.clear(name);
-    await user.type(name, 'Sapphire');
+    await user.paste('Sapphire');
     await waitFor(() =>
       expect(screen.getByTestId('creator-element-demo:sapphire_sword')).toBeTruthy(),
     );
@@ -231,7 +240,7 @@ describe('CreatorDialog', () => {
     // And follows an edit as it follows typed answers.
     const name = screen.getByTestId('param-weapon_name');
     await user.clear(name);
-    await user.type(name, 'Sky Blade');
+    await user.paste('Sky Blade');
     await waitFor(() => expect(screen.getByTestId('creator-element-demo:sky_blade')).toBeTruthy());
     await user.click(screen.getByTestId('creator-create'));
     await waitFor(() => expect(onCreated).toHaveBeenCalled());

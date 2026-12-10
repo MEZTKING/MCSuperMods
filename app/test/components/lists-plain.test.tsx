@@ -83,6 +83,27 @@ function sidebar(project: Project) {
   return render(<Sidebar project={project} />);
 }
 
+/**
+ * How many elements carry each test id in the document: one pass, where a `getByTestId` for
+ * every row scanned the whole list once per row (hundreds of rows, thousands of nodes). A count
+ * of one is what `getByTestId` asks for.
+ */
+function testIdCounts(): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const node of document.body.querySelectorAll('[data-testid]')) {
+    const id = node.getAttribute('data-testid') as string;
+    counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+  return counts;
+}
+
+/** Each of `ids` is on exactly one element of the document. */
+function expectOneEach(ids: readonly string[]): void {
+  const counts = testIdCounts();
+  const wrong = ids.filter((id) => counts.get(id) !== 1);
+  expect(wrong).toEqual([]);
+}
+
 const elementsOf = (project: Project): Element[] =>
   project.namespaces.flatMap((namespace) => namespace.elements);
 
@@ -120,17 +141,16 @@ describe('the element list in plain words', () => {
     }
 
     // The old test ids: a toggle per group (keys unchanged), a row per thing outside More things.
+    const ids: string[] = ['sidebar-search'];
     for (const namespace of project.namespaces) {
       for (const [group, elements] of groupByKind(namespace)) {
         if (TECHNICAL_GROUPS.has(group)) continue;
-        expect(screen.getByTestId(`group-toggle-${namespace.name}-${group}`)).toBeTruthy();
-        for (const element of elements) {
-          expect(screen.getByTestId(`element-row-${element.id}`)).toBeTruthy();
-        }
+        ids.push(`group-toggle-${namespace.name}-${group}`);
+        for (const element of elements) ids.push(`element-row-${element.id}`);
       }
-      expect(screen.getByTestId(`assets-import-${namespace.name}`)).toBeTruthy();
+      ids.push(`assets-import-${namespace.name}`);
     }
-    expect(screen.getByTestId('sidebar-search')).toBeTruthy();
+    expectOneEach(ids);
   });
 
   it.each(FOLDERS)('%s: More things opened is plain too', (folder) => {
@@ -143,9 +163,7 @@ describe('the element list in plain words', () => {
       fireEvent.click(more);
     }
     expectPlain(container);
-    for (const element of elementsOf(project)) {
-      expect(screen.getByTestId(`element-row-${element.id}`)).toBeTruthy();
-    }
+    expectOneEach(elementsOf(project).map((element) => `element-row-${element.id}`));
   });
 
   it('heads world generation, mobs and pictures in plain words', () => {

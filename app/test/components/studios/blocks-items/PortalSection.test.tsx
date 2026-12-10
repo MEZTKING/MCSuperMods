@@ -26,8 +26,13 @@ beforeAll(async () => {
   });
   // The Portal section is a lazy chunk of the Block Studio: loaded once here, so findBy does not
   // race Vitest transforming it (over its one-second default when the whole suite ran at once).
+  // So are the Sounds, Rules and Ambient particles sections every test's Block Studio shows:
+  // left to the first render, their loading fell inside the first tests' timeouts.
   await preloadChunks(
     () => import('../../../../src/renderer/src/studios/blocks-items/PortalSection'),
+    () => import('../../../../src/renderer/src/studios/blocks-items/SoundsSection'),
+    () => import('../../../../src/renderer/src/studios/blocks-items/AmbientParticlesSection'),
+    () => import('../../../../src/renderer/src/studios/rules/RulesSection'),
   );
 }, PRELOAD_TIMEOUT_MS);
 

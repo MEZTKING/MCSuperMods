@@ -7,7 +7,7 @@
 import { SCRIPT_API } from '@msm/plugin-scripting';
 import { type CompiledScript, inProcessRunner, type ScriptModuleFn } from '@msm/sim';
 import ts from 'typescript';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type { PlayableClip } from '../../../src/renderer/src/showcase/clip';
 import {
   ClipPlayer,
@@ -16,14 +16,27 @@ import {
   TICK_MS,
 } from '../../../src/renderer/src/showcase/clip-player';
 import { SHOWCASE_CLIPS } from '../../../src/renderer/src/showcase/scripts';
-import type {
-  TranspileOutcome,
-  TryItScripts,
+import {
+  previewFactsOf,
+  type TranspileOutcome,
+  type TryItScripts,
 } from '../../../src/renderer/src/tryit/session-source';
 import { filesOf, TARGETS } from './showcase-fixture';
 
 const woodSet = SHOWCASE_CLIPS[0] as PlayableClip;
 const players: ClipPlayer[] = [];
+
+// Every area loads its target's measured state facts in the background (a lazy chunk of the
+// targets, inflated and unpacked once per target). Left to the first player, that load ran
+// inside whichever test was going when it landed (under load, past its timeout) and changed
+// the states a test read from then on; loaded here, every player has them from the start. The
+// wood set's files are lowered here too, once per target (`exampleFiles` keeps them), for the
+// tests that share them.
+beforeAll(async () => {
+  await Promise.all(
+    TARGETS.flatMap((target) => [previewFactsOf(target), filesOf(woodSet.exampleId, target)]),
+  );
+}, 60_000);
 
 afterEach(() => {
   for (const player of players.splice(0)) player.dispose();
@@ -41,6 +54,10 @@ async function playerFor(
   players.push(player);
   return player;
 }
+
+/** The block's name at a place, without its properties, or `null`. */
+const nameAt = (player: ClipPlayer, x: number, y: number, z: number): string | null =>
+  player.area.source.world.get({ x, y, z })?.name ?? null;
 
 const stateAt = (player: ClipPlayer, x: number, y: number, z: number): string | null => {
   const state = player.area.source.world.get({ x, y, z });
@@ -110,7 +127,7 @@ describe('clip 1, a set of wood', () => {
     expect(stateAt(player, 23, 9, 25)).toBeNull();
     expect(stateAt(player, 21, 9, 21)).toBe('showcase:elm_log[axis=y]');
     // The ground came back too.
-    expect(stateAt(player, 10, 8, 10)).toBe('minecraft:grass_block');
+    expect(nameAt(player, 10, 8, 10)).toBe('minecraft:grass_block');
     expect(player.records).toEqual([]);
     player.playToEnd();
     expect(player.problems).toEqual([]);

@@ -20929,3 +20929,20 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Next**
 - `minecraft-files/catalogue.ts` still says "(verify at implementation)" for fonts and atlases combined across packs, which B1223 answered (S3, S4): its holder can drop it. `components/minecraft-files/texts/lines.ts` says it for splashes replaced whole, which the spike did not measure.
 - The live map's own preview reads a noise settings' `default_block`, which 26.4 no longer reads (S9): a line for `@msm/terrain`.
+
+## 2026-12-10 — executor — slow renderer tests under load
+
+**What**
+- Four renderer test files that timed out when the whole app suite ran under load, made lighter at their cause; each test stays well under 2 s alone.
+- `app/test/components/showcase/clip-player.test.ts`: every Try it area loads its target's measured state facts (`previewFactsOf`, a lazy chunk of the targets, inflated and unpacked) in the background, so the load landed inside whichever test was running and changed the states read from then on (with the facts in, a restarted clip's grass reads `grass_block[snowy=false]`; the test passed only while they had not arrived). `beforeAll` now loads both targets' facts and lowers the wood set's files once; the ground check compares the block's name.
+- `app/test/components/creator-dialog.test.tsx`: names were typed a key at a time with a 5 ms debounce, so on a loaded machine each key rebuilt the whole gear set (ten pictures drawn and PNG-encoded) and revalidated it; they are now cleared and pasted as one edit. `beforeAll` opens and closes one gear set, so the first opening's one-off costs fall outside the first test.
+- `app/test/components/lists-plain.test.tsx`: a `getByTestId` per row scanned the whole sidebar (up to 294 rows, about 6,000 nodes) once per row; one pass counts every test id and checks each wanted one is on exactly one element.
+- `app/test/components/studios/blocks-items/PortalSection.test.tsx`: the Sounds, Rules and Ambient particles sections every test's Block Studio shows are preloaded with the Portal section.
+- Alone, per file (sum of test durations, ms): clip player 1,735 to about 1,600; creator dialog 6,336 to 4,421; element list 5,705 to 4,528; Portal section 3,474 to 3,404. With `App.test.tsx`, two workers, load average 14 to 17: 2,562 to 2,297; 8,932 to 6,908; 10,577 to 8,269; 5,832 to 3,908.
+
+**Decisions**
+- No timeout raised, nothing skipped, no app source changed. The Portal section and element list tests are mostly React's development build rendering real surfaces in happy-dom; narrowing those renders would change what they test.
+- `hud-studio.test.tsx` "warns about a picture the project lacks" (121.9 s under load) was left as it is: it renders 195 nodes and takes 43 ms (open 31 ms, the edit 12 ms) with nothing lazy, no timers and no background work; a 15 s timeout reported at 121.9 s means the worker's event loop was stalled about 107 s, which matches the machine's memory pressure (3 GB of 15 GB free during these runs), not the test.
+
+**Next**
+- The clip player's first ground is placed before the state facts arrive and the restarted ground after, so the same grass reads without and then with its default properties; worth a look in `tryit/session-source.ts` or `@msm/sim` (outside this brief).
