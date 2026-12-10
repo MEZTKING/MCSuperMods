@@ -40,7 +40,10 @@ export type KeptReasonId =
   | 'not-json'
   /** An id Minecraft does not accept (census cause 10). */
   | 'bad-name'
-  /** Another file of the pack has the same id, which a project holds once (DESIGN section 3). */
+  /**
+   * Another file of the pack took the same id first in an id space this file's kind shares
+   * (ADR 0156 D8): files of different kinds share a name freely, so a single pack never has one.
+   */
   | 'same-name'
   /** MSM could not read the file as its kind (a structure template the reader refused). */
   | 'cannot-read';
@@ -111,7 +114,10 @@ export function leftOutReason(id: LeftOutReasonId): LeftOutReason {
 }
 
 const FIXED_WORDS: Readonly<
-  Record<Exclude<KeptReasonId, 'read-by' | 'mod-folder' | 'mod-type' | 'problem'>, string>
+  Record<
+    Exclude<KeptReasonId, 'read-by' | 'mod-folder' | 'mod-type' | 'problem' | 'same-name'>,
+    string
+  >
 > = {
   optifine: 'Read by OptiFine, not by Minecraft.',
   'mod-icon': 'The mod’s icon.',
@@ -121,16 +127,26 @@ const FIXED_WORDS: Readonly<
   'older-form': 'Written for an older Minecraft.',
   'not-json': 'Not written in a form Minecraft can read.',
   'bad-name': 'Its name has letters Minecraft does not accept, so the game skips it too.',
-  'same-name':
-    'Another file of the pack has the same name, and a mod holds one thing a name: this one is kept as it is.',
   'cannot-read': 'MCSuperMods could not read it, so it is kept as it is.',
 };
 
 /** A kept reason whose words need nothing more than its id. */
 export function keptReason(
-  id: Exclude<KeptReasonId, 'read-by' | 'mod-folder' | 'mod-type' | 'problem'>,
+  id: Exclude<KeptReasonId, 'read-by' | 'mod-folder' | 'mod-type' | 'problem' | 'same-name'>,
 ): KeptReason {
   return { id, words: FIXED_WORDS[id] };
+}
+
+/**
+ * Why a file is kept when another file of the pack took its id first and the two kinds' id
+ * spaces meet (ADR 0156 D8): the words say which thing has the name. `holderKindId` is the kind
+ * of the file that took it.
+ */
+export function sameNameReason(holderKindId: string): KeptReason {
+  return {
+    id: 'same-name',
+    words: `The pack’s ${kindWordsOf(holderKindId)} has the same name, and the two cannot share one: this one is kept as it is.`,
+  };
 }
 
 /**

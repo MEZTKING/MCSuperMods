@@ -84,6 +84,22 @@ describe('what becomes what (ADR 0151 D4)', () => {
     expect(plan.mainNamespace).toBe('msm_test');
   });
 
+  it('gives the pack settings the id pack beside a recipe of that name: free in its own space', async () => {
+    const { opened, read } = openMadeUp({
+      'pack.mcmeta': packMcmeta(DEFAULT_TARGET.packFormats.data),
+      'data/msm_test/recipe/pack.json': { json: RECIPE },
+    });
+    const plan = await mapPack(opened, read, await mapOptions());
+    expect(element(plan, 'data/msm_test/recipe/pack.json').id).toBe('msm_test:pack');
+    expect(element(plan, 'pack.mcmeta')).toMatchObject({
+      kindId: 'minecraft:pack_mcmeta',
+      id: 'msm_test:pack',
+    });
+    // Where the two spaces meet, the pack settings take the next free name, as before.
+    const whole = await mapPack(opened, read, await mapOptions({ spacesOf: () => ['*'] }));
+    expect(element(whole, 'pack.mcmeta').id).toBe('msm_test:pack_2');
+  });
+
   it('makes pack.mcmeta the pack settings element and pack.png the pack picture', async () => {
     const { opened, read } = openMadeUp({
       'pack.mcmeta': packMcmeta(DEFAULT_TARGET.packFormats.resource, undefined, {
@@ -243,19 +259,112 @@ describe('what becomes what (ADR 0151 D4)', () => {
     });
   });
 
-  it('keeps the second of two files with one id, since a mod holds one thing a name', async () => {
+  it('makes every file of a made-up mod an element at its own id, whatever shares it (ADR 0156 D8)', async () => {
+    const { opened, read } = openMadeUp({
+      'fabric.mod.json': { json: { schemaVersion: 1, id: 'msm_test', version: '1.0.0' } },
+      'assets/msm_test/blockstates/ruby.json': {
+        json: { variants: { '': { model: 'msm_test:ruby' } } },
+      },
+      'assets/msm_test/items/ruby.json': {
+        json: { model: { type: 'minecraft:model', model: 'msm_test:ruby' } },
+      },
+      'assets/msm_test/models/ruby.json': { json: { parent: 'minecraft:block/cube_all' } },
+      'data/msm_test/loot_table/ruby.json': { json: { pools: [] } },
+      'data/msm_test/recipe/ruby.json': { json: RECIPE },
+    });
+    const plan = await mapPack(opened, read, await mapOptions());
+    expect(plan.kind).toBe('fabric-mod');
+    const byKind = new Map<string, string>();
+    for (const path of [
+      'assets/msm_test/blockstates/ruby.json',
+      'assets/msm_test/items/ruby.json',
+      'assets/msm_test/models/ruby.json',
+      'data/msm_test/loot_table/ruby.json',
+      'data/msm_test/recipe/ruby.json',
+    ]) {
+      const outcome = element(plan, path);
+      expect(outcome.outcome).toBe('element');
+      expect(outcome.id).toBe('msm_test:ruby');
+      byKind.set(outcome.kindId, path);
+    }
+    expect(byKind.size).toBe(5);
+    expect(plan.files.some((each) => each.outcome === 'kept')).toBe(false);
+  });
+
+  it('makes a block tag and an item tag of one id, and a configured and a placed feature, elements', async () => {
     const { opened, read } = openMadeUp({
       'pack.mcmeta': packMcmeta(DEFAULT_TARGET.packFormats.data),
       'data/msm_test/tags/block/soft.json': { json: { values: [] } },
       'data/msm_test/tags/item/soft.json': { json: { values: [] } },
+      'data/msm_test/worldgen/feature/spring.json': {
+        json: { type: 'minecraft:no_op', config: {} },
+      },
+      'data/msm_test/worldgen/placed_feature/spring.json': {
+        json: { feature: 'msm_test:spring', placement: [] },
+      },
     });
     const plan = await mapPack(opened, read, await mapOptions());
+    expect(element(plan, 'data/msm_test/tags/block/soft.json')).toMatchObject({
+      outcome: 'element',
+      kindId: 'minecraft:tag/block',
+      id: 'msm_test:soft',
+    });
+    expect(element(plan, 'data/msm_test/tags/item/soft.json')).toMatchObject({
+      outcome: 'element',
+      kindId: 'minecraft:tag/item',
+      id: 'msm_test:soft',
+    });
+    expect(element(plan, 'data/msm_test/worldgen/feature/spring.json')).toMatchObject({
+      outcome: 'element',
+      kindId: 'minecraft:worldgen/feature',
+      id: 'msm_test:spring',
+    });
+    expect(element(plan, 'data/msm_test/worldgen/placed_feature/spring.json')).toMatchObject({
+      outcome: 'element',
+      kindId: 'minecraft:worldgen/placed_feature',
+      id: 'msm_test:spring',
+    });
+    expect(plan.files.some((each) => each.outcome === 'kept')).toBe(false);
+  });
+
+  it('still keeps the second of a made-up pair whose spaces meet, saying which thing has the name', async () => {
+    const { opened, read } = openMadeUp({
+      'pack.mcmeta': packMcmeta(DEFAULT_TARGET.packFormats.data),
+      'data/msm_test/tags/block/soft.json': { json: { values: [] } },
+      'data/msm_test/tags/item/soft.json': { json: { values: [] } },
+      'data/msm_test/recipe/soft.json': { json: RECIPE },
+    });
+    // Made up: block and item tags in one space; recipes in their own.
+    const spacesOf = (kindId: string) =>
+      kindId.startsWith('minecraft:tag/') ? ['tag'] : [kindId.slice('minecraft:'.length)];
+    const plan = await mapPack(opened, read, await mapOptions({ spacesOf }));
     expect(element(plan, 'data/msm_test/tags/block/soft.json').id).toBe('msm_test:soft');
+    expect(element(plan, 'data/msm_test/recipe/soft.json').id).toBe('msm_test:soft');
     expect(kept(plan, 'data/msm_test/tags/item/soft.json')).toMatchObject({
-      reason: { id: 'same-name' },
+      reason: {
+        id: 'same-name',
+        words:
+          'The pack’s list of blocks has the same name, and the two cannot share one: this one is kept as it is.',
+      },
       layer: 'datapack',
       keptPath: 'data/msm_test/tags/item/soft.json',
       wouldBe: { kindId: 'minecraft:tag/item', id: 'msm_test:soft' },
+    });
+  });
+
+  it('keeps the second of two files of one id when a kind declares no spaces (the whole project)', async () => {
+    const { opened, read } = openMadeUp({
+      'pack.mcmeta': packMcmeta(DEFAULT_TARGET.packFormats.data),
+      'data/msm_test/loot_table/ruby.json': { json: { pools: [] } },
+      'data/msm_test/recipe/ruby.json': { json: RECIPE },
+    });
+    const spacesOf = (kindId: string) => (kindId === 'minecraft:recipe' ? ['*'] : ['loot_table']);
+    const plan = await mapPack(opened, read, await mapOptions({ spacesOf }));
+    expect(element(plan, 'data/msm_test/loot_table/ruby.json').id).toBe('msm_test:ruby');
+    expect(kept(plan, 'data/msm_test/recipe/ruby.json').reason).toMatchObject({
+      id: 'same-name',
+      words:
+        'The pack’s loot table has the same name, and the two cannot share one: this one is kept as it is.',
     });
   });
 

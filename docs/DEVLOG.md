@@ -20895,3 +20895,18 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - B1242c, B1242d and B1242e at once (the app's session passes kinds and spaces; plugins, `@msm/sim` and `@msm/terrain` look up by kind; bring in keeps `same-name` only for clashes); B1242g's half of the pairwise test (`msm:*` spaces) replaces its "no non-minecraft kind declares spaces" case.
+
+## 2026-12-10 — executor — B1242e bring in: every file at its own id
+
+**What**
+- `app/src/renderer/src/bring-in/map.ts` (ADR 0156 D8, ADR 0151 D4 as amended): `mapPack` keeps a file as `same-name` only when its kind's id spaces meet those of a kind that took the id first; the spaces come from `MapPackOptions.spacesOf` (new, optional) or from the given kinds through `@msm/core`'s `idSpacesOf` and `spacesMeet` (a kind that declares none, or is not listed, holds the whole project, today's rule). A block state, an item definition, a model, a loot table and a recipe of one id all become elements; so do a block tag and an item tag, and a feature and a placed feature, of one name. The pack settings' id is free in its own space (`pack` beside a recipe `pack`).
+- `reasons.ts`: `sameNameReason(holderKindId)` says which thing has the name ("The pack’s list of blocks has the same name, and the two cannot share one: this one is kept as it is."); `keptReason` no longer takes `same-name`.
+- `report.ts`: `MadeOfReport.sameName`, the count of files kept for their name (zero for any pack whose kinds are Minecraft's own); `isThinksWrong` unchanged, its comment says why `same-name` is not made editable.
+- Tests (`app/test/bring-in/map.test.ts`, `report.test.ts`): the made-up mod of one id, the tags and features of one name, the pack settings beside a recipe `pack`, a made-up pair in one space (an injected `spacesOf`) still kept as `same-name` with its words, a kind holding the whole project still keeping the second, the report's count. `test/bring-in` and `test/minecraft-files`: 9 files, 100 tests green. The 8,000-file timing: 167 to 273 ms over seven runs (median 185 ms) against 186 to 215 ms before the change on the same machine.
+
+**Decisions**
+- The made-up pair in one space is made through the injected `spacesOf`: with the built-in kinds a single pack cannot hold one (each folder is one kind, and every `minecraft:*` kind holds its own registry since B1242b).
+- B1237's census was not run again: `MSM_REAL_PACKS_DIR` is not set in this session.
+
+**Next**
+- B1242f (the app's screens) and B1242g (MSM's own kinds' spaces); B1246 writes both files of a pair, B1244's review reads `sameName`.

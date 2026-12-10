@@ -1,7 +1,8 @@
 /**
  * **What this pack is made of** (ADR 0151 D4 to D6, B1242): the groups in words, Kept as is and
  * Left out with reasons, the version line and the review's sentences, with no id or path in a
- * sentence; and the mapping's time for a made-up pack of 8,000 files.
+ * sentence; files kept for their name only where two kinds' id spaces meet (ADR 0156 D8); and
+ * the mapping's time for a made-up pack of 8,000 files.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -155,6 +156,30 @@ describe('What this pack is made of (ADR 0151 D4)', () => {
       `Listed online for Minecraft ${NEWEST_TARGET.mcVersion}, but the pack says it is for Minecraft ${OLDEST_TARGET.mcVersion}.`,
       `After it is in, you can move it to Minecraft ${NEWEST_TARGET.mcVersion}, the version of your mod.`,
     ]);
+  });
+
+  it('counts files kept for their name only where spaces meet, never as wrong (ADR 0156 D8)', async () => {
+    const files = {
+      'pack.mcmeta': packMcmeta(DEFAULT_TARGET.packFormats.data),
+      'data/msm_test/tags/block/soft.json': { json: { values: [] } },
+      'data/msm_test/tags/item/soft.json': { json: { values: [] } },
+      'data/msm_test/loot_table/soft.json': { json: { pools: [] } },
+      'data/msm_test/recipe/soft.json': { json: RECIPE },
+    } satisfies Record<string, MadeUpFile>;
+    const { opened, read } = openMadeUp(files);
+    const shared = madeOfReport(await mapPack(opened, read, await mapOptions()));
+    expect(shared.sameName).toBe(0);
+    expect(shared.keptCount).toBe(0);
+    // Made up: every tag in one space.
+    const spacesOf = (kindId: string) =>
+      kindId.startsWith('minecraft:tag/') ? ['tag'] : [kindId.slice('minecraft:'.length)];
+    const report = madeOfReport(await mapPack(opened, read, await mapOptions({ spacesOf })));
+    expect(report.sameName).toBe(1);
+    expect(report.thinksWrong).toBe(0);
+    expect(report.kept.map((each) => each.words)).toEqual([
+      'The pack’s list of blocks has the same name, and the two cannot share one: this one is kept as it is.',
+    ]);
+    expectPlain(report.kept.map((each) => each.words));
   });
 
   it('maps a made-up pack of 8,000 files', async () => {

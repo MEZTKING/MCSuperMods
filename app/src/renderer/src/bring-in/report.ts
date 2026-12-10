@@ -52,6 +52,11 @@ export interface MadeOfReport {
   readonly leftOutCount: number;
   /** Files kept because MSM thinks they are wrong (D6), each with **Make it editable**. */
   readonly thinksWrong: number;
+  /**
+   * Files kept because another file of the pack took their name first in an id space their kind
+   * shares (ADR 0156 D8): files of different kinds share names freely, so a pack has none.
+   */
+  readonly sameName: number;
   /** Files that come in editable with settings Minecraft does not read (D6 amended). */
   readonly unknownSettings: number;
   /** Files read with comments, which are not kept. */
@@ -74,7 +79,10 @@ function one(count: number, single: string, plural: string): string {
   return count === 1 ? single : plural;
 }
 
-/** Whether a kept file is kept because MSM thinks it is wrong (D6), so it can be made editable. */
+/**
+ * Whether a kept file is kept because MSM thinks it is wrong (D6), so it can be made editable. A
+ * file kept for its name (`same-name`, ADR 0156 D8) is not: making it editable would clash.
+ */
 export function isThinksWrong(outcome: KeptOutcome): boolean {
   return (
     outcome.wouldBe !== undefined &&
@@ -167,6 +175,7 @@ export function madeOfReport(plan: BringInPlan): MadeOfReport {
     }
   }
   const thinksWrong = kept.filter(isThinksWrong).length;
+  const sameName = kept.filter((outcome) => outcome.reason.id === 'same-name').length;
   const isMod = plan.kind.endsWith('-mod');
   const { target } = plan;
   const sentences: string[] = [];
@@ -251,6 +260,7 @@ export function madeOfReport(plan: BringInPlan): MadeOfReport {
     leftOut: byReason(leftOut),
     leftOutCount: leftOut.length,
     thinksWrong,
+    sameName,
     unknownSettings,
     commentsNotKept,
     keysTwice,

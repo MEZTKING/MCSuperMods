@@ -21,9 +21,12 @@ import {
   createElement,
   createEmptyProject,
   type Element,
+  type IdSpacesLookup,
+  idSpacesOf,
   type Json,
   type Project,
   type ResourceLocation,
+  spacesMeet,
 } from '@msm/core';
 import { formatInRange, type PackKind, type PackMeta } from '@msm/interop';
 import type { ElementKind, PackHistory, TargetFacts } from '@msm/plugin-api';
@@ -56,6 +59,7 @@ import {
   kindWordsOf,
   type LeftOutReason,
   leftOutReason,
+  sameNameReason,
   verdictOfProblems,
 } from './reasons';
 import { chooseTarget, formatLayerOf, formatOf, renamedPath, type TargetChoice } from './versions';
@@ -133,6 +137,11 @@ export interface MapPackOptions {
   readonly minecraftListing?: MinecraftListing | null;
   /** How many files are read at once (16). */
   readonly concurrency?: number;
+  /**
+   * The id spaces of a kind (ADR 0156 D2); without it, those of {@link kinds}
+   * (`ElementKind.idSpaces`, the whole project for a kind that declares none or is not listed).
+   */
+  readonly spacesOf?: IdSpacesLookup;
 }
 
 /** What a file in another namespace than the pack's own changes (D4). */
@@ -345,6 +354,7 @@ export async function mapPack(
   const target = options.targets.find((each) => each.id === choice.targetId) as TargetFacts;
   const places = await (options.placesFor ?? ((each) => heldPlaces(options.kinds, each)))(target);
   const kindsById = new Map(options.kinds.map((kind) => [kind.id, kind]));
+  const spacesOf: IdSpacesLookup = options.spacesOf ?? ((kindId) => idSpacesOf(kindsById, kindId));
   const rootLayer: KeptLayer = opened.hasData || !opened.hasAssets ? 'datapack' : 'resourcepack';
   const context: PlaceContext = { isMod, rootLayer };
   const targetFormat = formatOf(target, layer);
@@ -443,12 +453,26 @@ export async function mapPack(
   const winners = [...byPath.values()].sort((a, b) => a.packPath.localeCompare(b.packPath));
   renamedCount = winners.filter((candidate) => candidate.renamed).length;
 
-  // Elements read, ids held once (DESIGN section 3: an id is unique across kinds).
+  // Elements read, each id held once within an id space (ADR 0156 D1, D8): files of different
+  // kinds share a name freely; a later file is kept only when its kind's spaces meet those of a
+  // kind that took the id first.
   const pending: {
     candidate: Candidate;
     placement: Extract<Placement, { place: 'element' }>;
   }[] = [];
-  const takenIds = new Set<string>();
+  const takenIds = new Map<string, string[]>();
+  /** The kind that took `id` first in a space `kindId`'s spaces meet, or `undefined`. */
+  const holderOf = (id: string, kindId: string): string | undefined => {
+    const holders = takenIds.get(id);
+    if (holders === undefined) return undefined;
+    const spaces = spacesOf(kindId);
+    return holders.find((held) => held === kindId || spacesMeet(spaces, spacesOf(held)));
+  };
+  const take = (id: string, kindId: string): void => {
+    const holders = takenIds.get(id);
+    if (holders === undefined) takenIds.set(id, [kindId]);
+    else holders.push(kindId);
+  };
   for (const candidate of winners) {
     const { placement } = candidate;
     if (placement.place === 'kept') {
@@ -464,19 +488,20 @@ export async function mapPack(
     }
     if (placement.place !== 'element') continue;
     const id = `${placement.namespace}:${placement.idPath}`;
-    if (takenIds.has(id)) {
+    const holder = holderOf(id, placement.kind.kindId);
+    if (holder !== undefined) {
       outcomes.push({
         ...base(candidate.file),
         outcome: 'kept',
         layer: placement.kind.root === 'assets' ? 'resourcepack' : 'datapack',
         keptPath: candidate.packPath,
-        reason: keptReason('same-name'),
+        reason: sameNameReason(holder),
         wouldBe: { kindId: placement.kind.kindId, id: id as ResourceLocation },
         ...overlayOf(candidate),
       });
       continue;
     }
-    takenIds.add(id);
+    take(id, placement.kind.kindId);
     pending.push({ candidate, placement });
   }
 
@@ -598,9 +623,13 @@ export async function mapPack(
           data = null;
         }
       }
-      const idPath = freePath('pack', (path) => takenIds.has(`${pictureNamespace}:${path}`));
+      // The pack settings' id is free in its own space (ADR 0156 D8).
+      const idPath = freePath(
+        'pack',
+        (path) => holderOf(`${pictureNamespace}:${path}`, kindId) !== undefined,
+      );
       const id = `${pictureNamespace}:${idPath}` as ResourceLocation;
-      takenIds.add(id);
+      take(id, kindId);
       if (data === null || !isObject(data)) {
         outcomes.push({
           ...base(candidate.file),
