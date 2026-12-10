@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+Nothing yet since 1.5.31.
+
+## [1.5.31] - 2026-12-10
+
 Plain everywhere: the editors that still showed ids and raw keys now speak in words, with the ids waiting under **More options**. **Add** asks only for a name, things without an editor of their own read in words, wolves get their own sounds back, and a mod's cauldron shows its liquid's colour.
 
 ### Added

@@ -1,4 +1,4 @@
-// Copied by MCSuperMods from its runtime (msm_runtime 1.5.30; MIT licence, see LICENSE-NOTES.md).
+// Copied by MCSuperMods from its runtime (msm_runtime 1.5.31; MIT licence, see LICENSE-NOTES.md).
 package msm_test.msm.registry.display;
 
 import msm_test.msm.components.ClientComponents;
