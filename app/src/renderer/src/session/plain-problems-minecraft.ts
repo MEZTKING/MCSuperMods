@@ -16,7 +16,7 @@ const own = (words: (thing: string) => string): PlainProblemEntry => ({ words, o
 /** The entries of the changes to Minecraft, keyed by problem code. */
 export const MINECRAFT_PLAIN_PROBLEMS: Readonly<Record<string, PlainProblemEntry>> = {
   'minecraft.change-same': own(
-    (t) => `${t} is the same as Minecraft's own, so it changes nothing. Put Minecraft's back?`,
+    (t) => `${t} is the same as Minecraft's own, so it changes nothing: Put Minecraft's back takes it out.`,
   ),
   'minecraft.change-not-in-version': own(
     (t) =>

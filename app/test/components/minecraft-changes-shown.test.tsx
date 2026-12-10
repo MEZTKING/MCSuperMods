@@ -32,6 +32,7 @@ import type {
 } from '../../src/renderer/src/session/minecraft-changes';
 import {
   clientPlainProblemsLoaded,
+  minecraftPlainProblemsLoaded,
   PLAIN_PROBLEMS,
   plainProblem,
 } from '../../src/renderer/src/session/plain-problems';
@@ -331,6 +332,7 @@ describe('Compare with Minecraft’s views (ADR 0150 D7)', () => {
 describe('the checks’ plain words (ADR 0150 D8)', () => {
   it('words every code with the problem’s own sentence', async () => {
     await clientPlainProblemsLoaded;
+    await minecraftPlainProblemsLoaded;
     for (const code of [
       'minecraft.change-same',
       'minecraft.change-not-in-version',
@@ -338,7 +340,6 @@ describe('the checks’ plain words (ADR 0150 D8)', () => {
       'minecraft.tag-takes-out',
     ]) {
       expect(MINECRAFT_PLAIN_PROBLEMS[code]?.own).toBe(true);
-      Object.assign(PLAIN_PROBLEMS as Record<string, unknown>, MINECRAFT_PLAIN_PROBLEMS);
       const plain = plainProblem(
         { severity: 'info', code, message: 'Stone bricks is the same as Minecraft’s own.' },
         'Stone bricks',

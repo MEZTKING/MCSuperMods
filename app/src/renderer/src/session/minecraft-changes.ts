@@ -315,7 +315,7 @@ export async function checkMinecraftChanges(
       problems.push({
         severity: 'info',
         code: MinecraftChangeCodes.same,
-        message: `${nameOf(record)} is the same as Minecraft's own, so it changes nothing. Put Minecraft's back?`,
+        message: `${nameOf(record)} is the same as Minecraft's own, so it changes nothing: Put Minecraft's back takes it out.`,
         ...about(record),
       });
     }
