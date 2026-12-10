@@ -20513,3 +20513,19 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - B1240 wires `createModrinthFetch` (or its own `GET` with the app's user agent) and the download cache; B1245 and B1253 use the families.
+## 2026-12-10 — executor — B1241 The pack history fact
+
+**What**
+- Plugin API 1.50.0 (`@experimental`, CHANGELOG): `PackHistory` (`releases`, `renames`), `PackHistoryRelease` (`name`, `data` and `resource` as `PackFormat`, `released` as `YYYY-MM-DD`), `PackFolderRename` (`from`, `to`, `since`), and the hook `Target.loadPackHistory?()`, outside `TargetFacts` like `loadPreviewFacts`.
+- `tools/sync-mcmeta --only versions` (`versions.ts`): mcmeta's `versions/data.json` of the target's `<version>-summary` tag compacted to rows of releases (name, both formats with minors, the release day, under a `columns` header), newest first, cut at the target's own version, entries without a data pack format left out, checked (order, whole numbers, at least 20 releases) and written as `vendor/mcmeta/versions.json`; `SOURCE.json` gains `versions` (ref, path, `fetchedAt`), which a full run keeps. Vendored for both targets: 26.3 has 48 releases (4,239 bytes), 26.4 49 (4,325 bytes), from 1.14 up.
+- `src/pack-history.ts` in each target (the same file): the vendored releases and thirteen data pack folder renames of 1.21's development versions: `advancements`, `functions`, `item_modifiers`, `loot_tables`, `predicates`, `recipes`, `structures` from data pack format 45 (24w21a) and `tags/blocks`, `tags/entity_types`, `tags/fluids`, `tags/functions`, `tags/game_events`, `tags/items` from 43 (24w19a). Nine of them measured on mcmeta's `-data` tag trees (24w18a, 24w19a, 24w20a, 24w21a, 1.20.6, 1.21: paths only); the four with no vanilla files follow the changelogs (verify at implementation). Set as a non-enumerable hook in every bundle by each target's `src/index.ts`.
+- `packages/targets/all/test/pack-history.test.ts` (6): every target gives it outside its facts; the history ends at the target's own version and formats; newest first and never going back; 26.3's is 26.4's cut at 26.3; every rename's new name is a folder or tag folder the target has and its old name is not, from a format the history covers; the loader is the same file in both targets.
+
+**Decisions**
+- The list is read from each target's own summary tag (the ref `SOURCE.json` already records) and cut at the target's version as well, so a later re-sync of the branch cannot add newer versions to an older target.
+- The tag folder renames start at 43, not with the others at 45: the trees show `24w19a` already singular under `tags/` while `24w20a` still had `loot_tables`.
+- The vendored file is JSON imported into the hook's own chunk, in rows rather than objects: objects cost 29 KB of `app/out` (over the 25 KB share), rows 15 KB. At that size a deflated generated module was not worth a generator.
+- Sizes on this base (`pnpm --filter @msm/app build` from an empty `app/out`, before against the same tree with the two hook lines taken out): first paint 5,627,939 to 5,628,233 bytes (+294: the two hook lines in the targets' chunk, about 147 bytes each; the brief's share was 0), renderer 22,385,085 to 22,390,537 (+5,452, the two lazy chunks of about 2.6 KB), `app/out/main` 11,659,631 to 11,669,835 (+10,204, two chunks of about 4.9 KB); `app/out` 34,112,958, so `app.asar` grows by about 15.7 KB.
+
+**Next**
+- B1242 maps a brought-in pack's formats and folders through `loadPackHistory`.

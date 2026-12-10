@@ -2,6 +2,13 @@
 
 All changes to the `@msm/plugin-api` surface. The package follows semver; every breaking change is a major bump with a migration note.
 
+## 1.50.0 — 2026-12-10
+
+Bring in a pack or mod, the pack history (ADR 0151 D5 and D15; plan brief B1241 of `PLAN-import-packs-and-mods.md`). `API_VERSION` is `1.50.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Facts only: nothing reads them yet (B1242 does), so no output changes. Both built-in targets give them, from mcmeta's version list (`versions/data.json` of each target's `<version>-summary` tag, vendored by `tools/sync-mcmeta --only versions`).
+
+- `Target.loadPackHistory?(): Promise<PackHistory>`: a hook like `loadPreviewFacts` (1.47.0), so a host loads the history on first use and keeps it out of its start-up bundle. Not part of `TargetFacts`. The built-in targets set it as a property that is not enumerable, in every bundle, and load the history through a dynamic `import()`.
+- `PackHistory`: `releases` (`PackHistoryRelease`: `name`, `data` and `resource` as `PackFormat`, `released` as `YYYY-MM-DD`), every release from the oldest with a data pack format to the target's own, newest first; `renames` (`PackFolderRename`: `from`, `to`, `since`), the data pack folders Minecraft renamed, with the first data pack format that reads the new name.
+
 ## 1.49.0 — 2026-12-10
 
 Minecraft 26.4, the release: dispense behaviours (ADR 0149 D4; plan brief B1212 of `PLAN-minecraft-26-4.md`). `API_VERSION` is `1.49.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. The newer built-in target gives the facts, read from the release's data (mcmeta `26.4-summary` and `26.4-data`, 2026-12-10); the older one has no such registry and gives none.

@@ -5,7 +5,13 @@
     "outDir": "dist-types",
     "types": ["node"]
   },
-  "include": ["src", "test", "vitest.config.ts", "vendor/worldgen/feature-order.json"],
+  "include": [
+    "src",
+    "test",
+    "vitest.config.ts",
+    "vendor/worldgen/feature-order.json",
+    "vendor/mcmeta/versions.json"
+  ],
   "references": [
     { "path": "../../plugin-api" },
     { "path": "../../schemas" },

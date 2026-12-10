@@ -42,5 +42,10 @@
     "registries": "26.4-registries",
     "summary": "26.4-summary"
   },
-  "repository": "https://github.com/misode/mcmeta"
+  "repository": "https://github.com/misode/mcmeta",
+  "versions": {
+    "fetchedAt": "2026-12-10T20:16:21.444Z",
+    "path": "versions/data.json",
+    "ref": "26.4-summary"
+  }
 }

@@ -22,5 +22,10 @@
     "registries": "26.3-registries",
     "summary": "26.3-summary"
   },
-  "repository": "https://github.com/misode/mcmeta"
+  "repository": "https://github.com/misode/mcmeta",
+  "versions": {
+    "fetchedAt": "2026-12-10T20:16:20.960Z",
+    "path": "versions/data.json",
+    "ref": "26.3-summary"
+  }
 }

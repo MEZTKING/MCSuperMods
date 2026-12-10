@@ -29,10 +29,14 @@ Every file is written with sorted keys and 2-space indent, atomically, and only 
 
 It also writes `files.json`, the index of the version's own data and resource pack files (B823, `files.ts`): the trees of the tags `<version>-data` and `<version>-assets` are read with `git fetch --depth=1 --filter=blob:none` into a throwaway bare repository (about a second per tag, no file contents fetched), and every path under `data/` and `assets/` is kept with the first 12 hex digits of its git blob hash. Structure templates (`data/<namespace>/structure/<path>.nbt`) are left out, since all of them change every version. Each path must be a lowercase pack path and each side must hold at least 1,000 files, or nothing is written. The index (about 2 MB a target) is read only by `tools/diff-targets`; it is not bundled with the app. A run given a fixture `fetchFile` and no tree reader (as `tools/new-target`'s tests do) skips the index and says so.
 
+With `--only versions` it writes `versions.json` alone, the pack history the target's `src/pack-history.ts` reads (ADR 0151 D15, B1241; `versions.ts`): mcmeta's `versions/data.json` from the same summary tag, cut at the version and compacted to releases (the version itself kept even when it is a development version), newest first, as rows of `name`, `dataMajor`, `dataMinor`, `resourceMajor`, `resourceMinor` and `released` (`YYYY-MM-DD`, UTC) under a `columns` header. Entries without a data pack format are left out; the list must be newest first, every format a whole number and at least 20 releases long, or nothing is written. `SOURCE.json` records `versions` (`ref`, `path`, `fetchedAt`), and a full run keeps that record.
+
 ```sh
 node tools/sync-mcmeta/index.ts --version <version> --out packages/targets/mc-<version>/vendor/mcmeta
 # Only the file index, leaving the summary files as they are:
 node tools/sync-mcmeta/index.ts --version <version> --out packages/targets/mc-<version>/vendor/mcmeta --only files
+# Only the pack history:
+node tools/sync-mcmeta/index.ts --version <version> --out packages/targets/mc-<version>/vendor/mcmeta --only versions
 ```
 
 Never edit vendored files by hand: re-run this script.

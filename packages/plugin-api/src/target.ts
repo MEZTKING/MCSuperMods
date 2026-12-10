@@ -5124,6 +5124,62 @@ export interface LightFacts {
 }
 
 /**
+ * One release of Minecraft Java and the pack formats it reads (ADR 0151 D5 and D15). Since
+ * 1.50.0.
+ *
+ * @experimental
+ */
+export interface PackHistoryRelease {
+  /** The version's name as the launcher shows it, as mcmeta's version list gives its `id`. */
+  name: string;
+  /** The data pack format the version writes and reads as its own. */
+  data: PackFormat;
+  /** The resource pack format the version writes and reads as its own. */
+  resource: PackFormat;
+  /** The day the version was released, as `YYYY-MM-DD` (UTC). */
+  released: string;
+}
+
+/**
+ * A data pack folder Minecraft renamed (ADR 0151 D5): a pack whose data pack format is below
+ * {@link PackFolderRename.since} keeps its files under {@link PackFolderRename.from}, which the
+ * target's game reads under {@link PackFolderRename.to}. Paths are below `data/<namespace>/`,
+ * one or two segments separated by `/`. Since 1.50.0.
+ *
+ * @experimental
+ */
+export interface PackFolderRename {
+  /** The folder's old name, for example `loot_tables` or `tags/items`. */
+  from: string;
+  /** The folder's name on the target, for example `loot_table` or `tags/item`. */
+  to: string;
+  /**
+   * The first data pack format that reads the folder under {@link PackFolderRename.to}. It may
+   * be a development version's format, between two releases of {@link PackHistory.releases}.
+   */
+  since: PackFormat;
+}
+
+/**
+ * Which Minecraft versions read which pack formats, up to the target's own, and the data pack
+ * folders renamed on the way (ADR 0151 D5 and D15). A host names the versions a brought-in
+ * pack was made for from its formats and renames an older pack's folders from these facts, so
+ * no version literal lives outside a target. Loaded through {@link Target.loadPackHistory}.
+ * Since 1.50.0.
+ *
+ * @experimental
+ */
+export interface PackHistory {
+  /**
+   * Every release from the oldest with a data pack format to the target's own, newest first.
+   * The first entry's formats are the target's {@link TargetFacts.packFormats}.
+   */
+  releases: readonly PackHistoryRelease[];
+  /** The data pack folder renames, sorted by `from`. */
+  renames: readonly PackFolderRename[];
+}
+
+/**
  * One Minecraft version, contributed by a `@msm/target-mc-<version>` package: the
  * {@link TargetFacts} plus the hooks hosts and exporters call. A `Target` is assignable to
  * `TargetFacts`, so a host passes it to any plugin-facing function as it is.
@@ -5218,6 +5274,23 @@ export interface Target extends TargetFacts {
    * @experimental
    */
   loadPreviewFacts?(): Promise<PreviewFacts>;
+  /**
+   * Loads the pack history (ADR 0151 D5 and D15) on first use, so a host keeps it out of its
+   * start-up bundle: which releases read which pack formats, up to this target's own, and the
+   * data pack folders renamed on the way. Optional: a host without it names no version for a
+   * brought-in pack's formats and renames no folders, and says so. Every call resolves to the
+   * same facts; the promise rejects when they cannot be loaded. The hook is not part of
+   * {@link TargetFacts}, so a plugin's own code never sees it. Since 1.50.0.
+   *
+   * @example
+   * ```ts
+   * loadPackHistory: () => import('./pack-history').then((m) => m.loadPackHistory()),
+   * ```
+   *
+   * @returns The target's pack history.
+   * @experimental
+   */
+  loadPackHistory?(): Promise<PackHistory>;
   /**
    * Works out how to move a project written for `previous` to this target.
    *

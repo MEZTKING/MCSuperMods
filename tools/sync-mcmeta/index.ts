@@ -20,9 +20,14 @@
  * contents; `files.ts`), which `tools/diff-targets` compares between two targets. With
  * `--only files` it writes that index alone and leaves the summary files as they are.
  *
+ * With `--only versions` it writes `versions.json` alone, the pack history (ADR 0151 D15,
+ * `versions.ts`): mcmeta's `versions/data.json` of the summary tag compacted to releases and cut
+ * at the version, recorded in `SOURCE.json` `versions`. A full run keeps that record.
+ *
  * Everything downloaded is untrusted data: it is parsed, validated and
  * written, never executed.
  */
+import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -44,6 +49,7 @@ import {
   type VanillaFileIndex,
   writeFileIndex,
 } from './files.ts';
+import { type PackHistorySource, type VendoredPackHistory, writePackHistory } from './versions.ts';
 
 export {
   adaptCommandReport,
@@ -54,6 +60,15 @@ export {
   legacyArgument,
 } from './commands.ts';
 export { FILE_INDEX_NAME, type ReadTree, type VanillaFileIndex } from './files.ts';
+export {
+  compactVersions,
+  PACK_HISTORY_NAME,
+  PACK_HISTORY_PATH,
+  type PackHistorySource,
+  RELEASE_COLUMNS,
+  type VendoredPackHistory,
+  type VendoredRelease,
+} from './versions.ts';
 
 export const REPOSITORY: GitHubRepository = 'misode/mcmeta';
 export const REPOSITORY_URL = `https://github.com/${REPOSITORY}`;
@@ -94,6 +109,8 @@ export interface McmetaSource {
    * converted (`commands.ts`): what the adapter did. A report in the old format leaves it out.
    */
   commands?: CommandAdaptation & { adapter: string };
+  /** Present once `--only versions` has run: where `versions.json` came from (B1241). */
+  versions?: PackHistorySource;
 }
 
 /** The adapter's path, recorded in `SOURCE.json` `commands.adapter`. */
@@ -251,6 +268,40 @@ export async function syncFileIndex(options: {
   return index;
 }
 
+/**
+ * Writes only `versions.json` (the pack history, cut at `options.version`) into `options.out`
+ * and records its source in `SOURCE.json` `versions`, leaving the other files alone.
+ */
+export async function syncPackHistory(options: {
+  version: string;
+  out: string;
+  log?: (message: string) => void;
+  fetchFile?: FetchFile;
+}): Promise<VendoredPackHistory> {
+  checkVersion(options.version);
+  return writePackHistory({
+    repository: REPOSITORY,
+    ref: mcmetaRefs(options.version).summary,
+    version: options.version,
+    out: options.out,
+    fetchFile: options.fetchFile ?? fetchGitHubFile,
+    log: options.log ?? (() => {}),
+  });
+}
+
+/** The `versions` record of an existing `SOURCE.json` in `out`, kept by a full run. */
+async function existingVersionsRecord(out: string): Promise<PackHistorySource | undefined> {
+  try {
+    const source = JSON.parse(await readFile(resolve(out, 'SOURCE.json'), 'utf8')) as unknown;
+    if (isRecord(source) && isRecord(source.versions)) {
+      return source.versions as unknown as PackHistorySource;
+    }
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+  }
+  return undefined;
+}
+
 export async function syncMcmeta(options: SyncMcmetaOptions): Promise<McmetaSource> {
   const log = options.log ?? (() => {});
   checkVersion(options.version);
@@ -302,6 +353,8 @@ export async function syncMcmeta(options: SyncMcmetaOptions): Promise<McmetaSour
   if (commandAdaptation !== undefined) {
     source.commands = { adapter: COMMAND_ADAPTER, ...commandAdaptation };
   }
+  const versions = await existingVersionsRecord(options.out);
+  if (versions !== undefined) source.versions = versions;
   for (const file of MCMETA_FILES) {
     await writeFileAtomic(resolve(options.out, file.name), stringifySorted(parsed.get(file.name)));
   }
@@ -318,14 +371,21 @@ async function main(): Promise<void> {
   if (
     values.version === undefined ||
     values.out === undefined ||
-    (values.only !== undefined && values.only !== 'files')
+    (values.only !== undefined && values.only !== 'files' && values.only !== 'versions')
   ) {
     throw new Error(
-      'usage: node tools/sync-mcmeta/index.ts --version <mc-version> --out <dir> [--only files]',
+      'usage: node tools/sync-mcmeta/index.ts --version <mc-version> --out <dir> [--only files|versions]',
     );
   }
   const out = resolve(values.out);
   const log = (message: string) => console.log(`sync-mcmeta: ${message}`);
+  if (values.only === 'versions') {
+    const history = await syncPackHistory({ version: values.version, out, log });
+    console.log(
+      `sync-mcmeta: wrote ${resolve(out, 'versions.json')} (${history.releases.length} releases)`,
+    );
+    return;
+  }
   if (values.only === 'files') {
     const index = await syncFileIndex({ version: values.version, out, log });
     console.log(

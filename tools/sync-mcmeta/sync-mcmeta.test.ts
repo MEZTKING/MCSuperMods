@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -150,6 +150,21 @@ describe('syncMcmeta', () => {
       { name: 'version.json', path: 'version.json' },
     ]);
     expect(source.refs).toEqual(mcmetaRefs(VERSION));
+    expect(source.versions).toBeUndefined();
+  });
+
+  it("keeps SOURCE.json's record of the pack history on a full run", async () => {
+    out = await mkdtemp(join(tmpdir(), 'msm-sync-mcmeta-'));
+    const versions = { fetchedAt: 'then', path: 'versions/data.json', ref: '1.0-summary' };
+    await writeFile(join(out, 'SOURCE.json'), JSON.stringify({ versions }));
+    const source = await syncMcmeta({
+      version: VERSION,
+      out,
+      fetchFile: fakeFetch(upstream(), []),
+    });
+    expect(source.versions).toEqual(versions);
+    const written = JSON.parse(await readFile(join(out, 'SOURCE.json'), 'utf8')) as unknown;
+    expect(written).toEqual(source);
   });
 
   it('writes nothing when a downloaded file is invalid', async () => {

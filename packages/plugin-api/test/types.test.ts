@@ -81,6 +81,9 @@ import type {
   NetherDesignerFacts,
   OutputFile,
   OutputMergeMode,
+  PackFolderRename,
+  PackHistory,
+  PackHistoryRelease,
   PaperFacts,
   ParticleFacts,
   PlaceTemplateFacts,
@@ -2303,5 +2306,38 @@ describe('1.49.0 additions', () => {
       DispenseBehaviourFacts['vanilla'][number]
     >().toEqualTypeOf<VanillaDispenseBehaviourFacts>();
     expect(facts.vanilla.map((one) => one.id)).toEqual(['boat', 'default']);
+  });
+});
+
+describe('1.50.0 additions', () => {
+  const history: PackHistory = {
+    releases: [
+      {
+        name: 'newer',
+        data: { major: 9, minor: 1 },
+        resource: { major: 7, minor: 0 },
+        released: '2026-02-01',
+      },
+      {
+        name: 'older',
+        data: { major: 4, minor: 0 },
+        resource: { major: 4, minor: 0 },
+        released: '2025-01-01',
+      },
+    ],
+    renames: [{ from: 'loot_tables', to: 'loot_table', since: { major: 6, minor: 0 } }],
+  };
+
+  it('lets a target load its pack history on first use, outside the plugin-facing facts', async () => {
+    expectTypeOf<Target['loadPackHistory']>().toEqualTypeOf<
+      (() => Promise<PackHistory>) | undefined
+    >();
+    expectTypeOf<TargetFacts>().not.toHaveProperty('loadPackHistory');
+    expectTypeOf<PackHistory['releases'][number]>().toEqualTypeOf<PackHistoryRelease>();
+    expectTypeOf<PackHistory['renames'][number]>().toEqualTypeOf<PackFolderRename>();
+    const target: Target = { ...testTarget, loadPackHistory: async () => history };
+    expect(await target.loadPackHistory?.()).toBe(history);
+    const bare: Target = testTarget;
+    expect(bare.loadPackHistory).toBeUndefined();
   });
 });
