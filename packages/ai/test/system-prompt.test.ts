@@ -1040,7 +1040,10 @@ describe('the prompt in topic files (B681)', () => {
   // every key is in Every setting, paid for by the app map's More options clause (said once, in
   // how to speak), a shorter My things menu and picture service clause and the review's buttons
   // in fewer words (110,298 characters); the budget unchanged.
-  const PINNED = '76855ca0ec77de7bb5ae76b23b905a1db2b0fbb7385dbb557715d410859bb8f4';
+  // B1224 (Change anything in Minecraft, ADR 0150 D12) moved it: the app map's tile list names
+  // Change something in Minecraft in the place of Change a Minecraft texture, paid for by the
+  // effects topic's jukebox example in fewer words (110,296 characters); the budget unchanged.
+  const PINNED = '3957b68809b7b6f71210d0495fe8b3a80800fcebacbeec555df094b311187211';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');
