@@ -16,8 +16,11 @@ const passthrough = join(
   '../../../../../engine-mod/src/main/java/dev/mcsupermods/runtime/registry/ComponentPassthrough.java',
 );
 
-/** Components of the runtime's list the eject leaves out on purpose, with the reason. None today. */
-const LEFT_OUT: Readonly<Record<string, string>> = {};
+/** Components of the runtime's list the eject leaves out on purpose, with the reason. */
+const LEFT_OUT: Readonly<Record<string, string>> = {
+  dispense_behavior:
+    'New in Minecraft 26.4 (ADR 0149 D4, B1212): the 26.3 eject builds for a game without the component.',
+};
 
 /** The ids in a Java `DELAYED = Set.of(...)` declaration. */
 function delayedIds(java: string): string[] {
