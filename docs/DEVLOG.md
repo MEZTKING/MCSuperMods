@@ -20270,3 +20270,21 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - B1210: the re-pin. The removed-id view (`idTablesFromChangeSet`) still counts a `member-renamed` handled `none` as a removed id with a rename step; the curated file or the view decides what the eight argument types do.
+
+## 2026-12-10 — orchestrator — Change anything in Minecraft: planned
+
+**What**
+- The user asked: "Allow importing the textures if you bought the game so you can edit them yourself and whatever else mcsupermod can do". Checked what exists at `78c0c876`: only textures can be started from or changed (ADR 0129 D4: `components/mc-textures/`, six folders from the extracted cache's schema 8, `picture-change.ts` writing a change in the `minecraft` namespace, e2e `minecraft-textures-path`); Minecraft's sounds are played in place from the asset store (ADR 0121 D3, four allowed key patterns); the cache holds only what previews need and its files are "never written into a project"; the upgrade report's **Minecraft changed these too** (ADR 0136 D11) already covers elements that override Minecraft's files, not assets; each target vendors `files.json` (25,116 paths on 26.3) for the tools only; an element in the `minecraft` namespace can be typed by hand today with no copy, no sign and no way back; `ElementMeta` drops unknown members on load.
+- Counted the 26.3 client jar and asset index in Loom's cache (paths, sizes and counts only): 34,227 entries, 22,258 below `assets/minecraft/` and `data/minecraft/` (16.0 MB inflated), 218 texture sidecars (53 GUI), only `en_us.json` in `lang/`, no `function/`, `item_modifier/` or `dimension/` folder, three built-in feature packs; the store holds `sounds.json`, 4,961 sounds, 144 more languages and the title screen's pictures.
+- Wrote [ADR 0150](adr/0150-change-anything-in-minecraft.md) (Proposed: D1 one picker; D2 the reader over the jar's central directory and the store, never cached; D3 Start from and Change for every kind, with the merge rules and taking out; D4 every picture with Minecraft's sidecars, sounds without copying sound files; D5 words in every language with a words view; D6 data, buildings and worlds through the Studios that exist; D7 live views before a write, Compare, Try it; D8 changes shown as changes and their checks; D9 exports and what MSM ships, amending the cache rule and ADR 0121 D3 for picked files; D10 version moves; D11 the AI helper; D12 findable; D13 no plugin API change; D14 budgets; nine vetoable defaults), `docs/PLAN-change-minecraft.md` (P1 to P12, seven questions, rules, waves C0 to C4 with the files shared with the 26.4 plan and who holds them when, briefs B1221 to B1233, reserves B1234 to B1236), the ROADMAP section "Change anything in Minecraft", a paragraph in `docs/COVERAGE-AUDIT.md` section 3 (the gap and its plan), a HANDOFF State line and Next item, and `docs/CLAUDE.md`'s open plans.
+
+**Decisions**
+- Read on demand from the jar and the store rather than growing the extracted cache to every file: the picker needs one file at a time, and the user asked for the files to come from the game when asked. The texture picker moves onto the reader, so it lists every folder without a larger cache.
+- A change is known by its path in the `minecraft` namespace, against the listing of the user's jar; nothing is stored about where a copy came from, so the plugin API stays as the 26.4 plan leaves it (1.49.0 is that plan's).
+- Merge-by-key files keep only what the user changed (language lines, sound events); a tag change adds without `replace` unless the user takes one of Minecraft's entries out.
+- MSM never copies Minecraft's sound files; it plays them in place. Copies are made one file at a time by the user's pick, and the library, examples, fixtures and community repository never hold one (a test from B1230).
+- No DESIGN section now: section 25 is written at the close, as sections 23 and 24 were.
+- The spike B1223 is the plan's only Gradle brief: it waits for the 26.4 plan's M1 so 26.4 is measured on the release, and never runs as a third Gradle brief.
+
+**Next**
+- Wave C0 (B1221, B1222) can start at once beside the 26.4 plan's M1; C1 after C0 merges. The close B1233 asks the user the plan's seven questions.
