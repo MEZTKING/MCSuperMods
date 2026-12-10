@@ -57,9 +57,13 @@ const CODES: readonly OnlinePacksErrorCode[] = [
   'hash-mismatch',
 ];
 
-/** A failed call in the window's words. */
+function isOnlineCode(code: string): code is OnlinePacksErrorCode {
+  return (CODES as readonly string[]).includes(code);
+}
+
+/** A failed call in the window's words (a publish's own codes, ADR 0152, never come from reading). */
 export function onlineFailure(error: unknown): OnlinePacksFailure {
-  if (error instanceof ModrinthError && CODES.includes(error.code)) {
+  if (error instanceof ModrinthError && isOnlineCode(error.code)) {
     return {
       ok: false,
       code: error.code,
