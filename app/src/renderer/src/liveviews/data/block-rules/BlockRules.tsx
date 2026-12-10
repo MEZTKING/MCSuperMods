@@ -5,7 +5,8 @@
  * element's own data with `@msm/sim`'s readers, the code Try it runs). **In Try it** names the
  * blocks and tools Try it's picker offers for it, so the same rows can be tried on the blocks as
  * props there. The preview panel shows it for both kinds, and the Vanilla block rules Studio's
- * section **Try it here**.
+ * section **Try it here**. Blocks, tools, sounds and drops are said by name (the user's language
+ * file, else words made from the id), never by id (ADR 0130 D2; B1203).
  */
 
 import { ArrowRight } from 'lucide-react';
@@ -14,9 +15,11 @@ import { FIDELITY_LABELS, type Fidelity, weakest } from '../../frame/fidelity';
 import { ItemSlot } from '../../frame/ItemSlot';
 import {
   type ItemPictureSource,
+  itemName,
   type LangTable,
   resourceFoldersOf,
   useVanillaLang,
+  wordsOfPath,
 } from '../../frame/item-picture';
 import { LiveViewFrame } from '../../frame/LiveViewFrame';
 import { factsOf } from '../../frame/live-data';
@@ -27,6 +30,33 @@ import {
   transformerModel,
   vanillaRulesModel,
 } from './block-rules-model';
+
+/** An id in a model's line: `minecraft:moss_carpet`, `#minecraft:logs`. */
+const ID_IN_LINE = /#?[a-z_][a-z0-9_.-]*:[a-z0-9_./-]+/g;
+
+/** A block, item or tag by its name (`#minecraft:logs` is "Logs"). */
+function nameOf(id: string, lang: LangTable | null): string {
+  return id.startsWith('#') ? wordsOfPath(id.slice(1)) : itemName(id, lang);
+}
+
+/** A model's line with every id in it said by name. */
+function named(line: string, lang: LangTable | null): string {
+  return line.replace(ID_IN_LINE, (id) => nameOf(id, lang));
+}
+
+/**
+ * A sound by name: its subtitle in the language file (`subtitles.item.axe.strip` is "Axe
+ * strips"), else words made from its id ("Axe strip").
+ */
+function soundName(id: string, lang: LangTable | null): string {
+  const path = id.includes(':') ? id.slice(id.indexOf(':') + 1) : id;
+  const subtitle = lang?.[`subtitles.${path}`];
+  if (subtitle !== undefined) return subtitle;
+  const parts = path.split('.').filter((part) => part.length > 0);
+  const kept = parts.length > 1 ? parts.slice(1) : parts;
+  const words = kept.join(' ').replaceAll('_', ' ').trim();
+  return words.length === 0 ? path : words[0]?.toUpperCase() + words.slice(1);
+}
 
 /** A block (or a tag, or any block) in a slot. */
 function BlockCell(props: {
@@ -50,7 +80,7 @@ function BlockCell(props: {
         className="rounded border border-border px-1.5 py-0.5 text-xs [overflow-wrap:anywhere]"
         title="Every block in this tag (the Tag Studio shows them)"
       >
-        {id}
+        {nameOf(id, props.lang)}
       </span>
     );
   }
@@ -114,18 +144,18 @@ function Row(props: {
         )}
         {row.sound !== undefined && (
           <li data-testid={`${base}-sound`}>
-            Sound: {row.sound} (a caption in Try it; it plays in the game).
+            Sound: {soundName(row.sound, lang)} (a caption in Try it; it plays in the game).
           </li>
         )}
         {row.unknown !== undefined && (
           <li data-testid={`${base}-unknown`}>
             {row.unknown === 'Not in Try it'
               ? 'Only in the game.'
-              : `Only in the game: ${row.unknown}.`}
+              : `Only in the game: ${named(row.unknown, lang)}.`}
           </li>
         )}
         {row.lines.map((line) => (
-          <li key={line}>{line}</li>
+          <li key={line}>{named(line, lang)}</li>
         ))}
         <li>{FIDELITY_LABELS[row.fidelity]}</li>
       </ul>
@@ -146,7 +176,7 @@ function RulesBody(props: {
         <span className="font-medium">Used by</span>
         {model.usedBy.map((line) => (
           <span key={line} className="text-muted [overflow-wrap:anywhere]">
-            {line}
+            {named(line, lang)}
           </span>
         ))}
       </div>
@@ -181,8 +211,10 @@ function RulesBody(props: {
           </span>
         ) : (
           <span className="text-muted [overflow-wrap:anywhere]">
-            Press Try it on the toolbar: its picker has {model.tryItBlocks.join(', ')} and{' '}
-            {model.tryItTools.join(', ')}. Place a block, hold the tool and use it on the block.
+            Press Try it on the toolbar: its picker has{' '}
+            {model.tryItBlocks.map((id) => nameOf(id, lang)).join(', ')} and{' '}
+            {model.tryItTools.map((id) => nameOf(id, lang)).join(', ')}. Place a block, hold the
+            tool and use it on the block.
           </span>
         )}
       </div>

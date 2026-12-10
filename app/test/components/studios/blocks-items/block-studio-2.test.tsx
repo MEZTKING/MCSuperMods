@@ -560,9 +560,7 @@ describe('the Vanilla block rules Studio', () => {
     expect(within(section).getByTestId('live-view-tag').textContent).toBe('Preview');
     commit('vanilla-rules-strip-0-into', 'minecraft:stone');
     await waitFor(() => expect(after()).toBe('minecraft:stone'));
-    expect(within(section).getByTestId('block-rules-try-it').textContent).toContain(
-      'minecraft:iron_axe',
-    );
+    expect(within(section).getByTestId('block-rules-try-it').textContent).toContain('Iron Axe');
   });
 
   it('picks blocks by name', () => {

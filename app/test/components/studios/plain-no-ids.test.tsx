@@ -56,6 +56,8 @@ interface Case {
   studio: string;
   folder: string;
   id: string;
+  /** A test id inside the Studio's live view, there once its lazy parts are in. */
+  ready?: string;
 }
 
 const CASES: readonly Case[] = [
@@ -96,6 +98,25 @@ const CASES: readonly Case[] = [
   { studio: 'Game rule', folder: 'all-kinds', id: 'msm_examples:sparkle_trails' },
   { studio: 'Statistic', folder: 'all-kinds', id: 'msm_examples:bells_rung' },
   { studio: 'Rule book', folder: 'rules', id: 'msm_examples:lucky_block_rules' },
+  // B705's leftovers (B1203): the last three blocks and items Studios, live views in.
+  {
+    studio: 'World addition',
+    folder: 'starters/custom_ore',
+    id: 'msm_starter:ruby_ore_generation',
+    ready: 'studio-map-line',
+  },
+  {
+    studio: 'Extra drops',
+    folder: 'starters/extra-drop',
+    id: 'msm_starter:zombie_drops_emerald',
+    ready: 'live-view-roll',
+  },
+  {
+    studio: 'Vanilla block rules',
+    folder: 'all-kinds',
+    id: 'msm_examples:mossy_stone_rules',
+    ready: 'block-rules-try-it',
+  },
 ];
 
 const bundle = builtInTargets[0] as (typeof builtInTargets)[number];
@@ -129,6 +150,8 @@ beforeAll(async () => {
     () => import('../../../src/renderer/src/studios/scripting/GameRuleStudio'),
     () => import('../../../src/renderer/src/studios/scripting/StatStudio'),
     () => import('../../../src/renderer/src/studios/rules/RuleBookStudio'),
+    () => import('../../../src/renderer/src/liveviews/BundleLiveView'),
+    () => import('../../../src/renderer/src/liveviews/data/block-rules/BlockRules'),
   );
 }, PRELOAD_TIMEOUT_MS);
 afterAll(() => {
@@ -174,8 +197,11 @@ describe('Studios show no ids by default', () => {
         () => {
           expect(container.textContent).not.toMatch(/Loading the|Loading…/);
           expect(container.textContent?.length ?? 0).toBeGreaterThan(0);
+          if (entry.ready !== undefined) {
+            expect(container.querySelector(`[data-testid="${entry.ready}"]`)).not.toBeNull();
+          }
         },
-        { timeout: 4000 },
+        { timeout: entry.ready === undefined ? 4000 : 10_000 },
       );
       expect(container.querySelector('[data-testid="schema-form"] form')).toBeNull();
       expect(leaksIn(container)).toEqual([]);

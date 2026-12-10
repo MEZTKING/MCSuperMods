@@ -34,7 +34,7 @@ import { ElementForm } from '../../../../src/renderer/src/studios/ElementForm';
 import type { SchemaContextState } from '../../../../src/renderer/src/studios/use-schema-context';
 import { schemaIndex } from '../../forms/schemas';
 import { PRELOAD_TIMEOUT_MS, preloadChunks } from '../../lazy-chunks';
-import { exampleProject, expectPlain, leaksIn } from '../../plain-sweep';
+import { exampleProject, expectPlain } from '../../plain-sweep';
 import { kindOf, schemaState } from './harness';
 
 vi.mock('../../../../src/renderer/src/components/texture-editor/png-canvas', () => ({
@@ -271,23 +271,6 @@ const ADDED: Readonly<Record<string, readonly string[]>> = {
     'id:studio-see-map',
     'id:studio-walk-in-it',
     'id:world-addition-map',
-  ],
-};
-
-/**
- * What the default view still shows that the plain view forbids, outside this brief's files:
- * the Vanilla block rules live view (`liveviews/data/block-rules/BlockRules.tsx`, B614) names
- * sounds, a drop and Try it's blocks and tools by id. Empty this when that view says names.
- */
-const KNOWN_LEAKS: Readonly<Record<string, readonly string[]>> = {
-  'Vanilla block rules': [
-    '[block-rules-row-strip-0-sound] minecraft:, minecraft:item.axe.strip in "minecraft:item.axe.strip"',
-    '[block-rules-row-strip-1-sound] minecraft:, minecraft:item.axe.strip in "minecraft:item.axe.strip"',
-    '[block-rules-row-flatten-0-sound] minecraft:, minecraft:item.shovel.flatten in "minecraft:item.shovel.flatten"',
-    '[block-rules-row-till-0-sound] minecraft:, minecraft:item.hoe.till in "minecraft:item.hoe.till"',
-    '[block-rules-row-till-0] minecraft:, minecraft:moss_carpet in "Drops minecraft:moss_carpet once."',
-    '[block-rules-try-it] minecraft:, minecraft:moss_block in "minecraft:moss_block, minecraft:mossy_cobblestone, minecraft:mossy_stone_bricks, minecraft:mud"',
-    '[block-rules-try-it] minecraft:, minecraft:iron_axe in "minecraft:iron_axe, minecraft:iron_shovel, minecraft:iron_hoe"',
   ],
 };
 
@@ -736,16 +719,7 @@ describe('B705: the default view is plain', () => {
   it.each(CASES)('$studio', async (entry) => {
     window.msmMoreOptionsOpen = false;
     const container = await show(entry);
-    const known = KNOWN_LEAKS[entry.studio];
-    if (known === undefined) {
-      expectPlain(container);
-      return;
-    }
-    // Every leak is inside the live view, and they are the known ones.
-    const live = container.querySelector(`[data-testid="${entry.live}"]`) as HTMLElement;
-    const outside = leaksIn(container).filter((leak) => !leaksIn(live).includes(leak));
-    expect(outside).toEqual([]);
-    expect(leaksIn(container)).toEqual(known);
+    expectPlain(container);
   });
 });
 

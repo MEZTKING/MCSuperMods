@@ -36,7 +36,7 @@ export const WELCOME_STEPS: readonly { title: string; text: string }[] = [
   },
   {
     title: 'Share it',
-    text: 'Share my mod saves one file. Friends put it in their mods folder, next to Fabric API.',
+    text: 'Share my mod saves one file. Friends put it in their mods folder, next to Fabric’s mod library.',
   },
 ];
 

@@ -261,7 +261,7 @@ import type { AiAppliedStep } from './store/ai-store';
 import { useInstancesStore } from './store/instances-store';
 import { connectPlay, playGameSettings, usePlayStore } from './store/play-store';
 import { usePreferences } from './store/preferences';
-import { useUiStore } from './store/ui-store';
+import { type StatusMessage, useUiStore } from './store/ui-store';
 import {
   type BlocksItemsStudioHost,
   BlocksItemsStudioHostContext,
@@ -429,6 +429,8 @@ const UpgradeMoveBackLead = lazy(() =>
 const HUB_PACKS_DELAY_MS = 600;
 /** The kind of a game (ADR 0132 D2: one per mod). */
 const GAME_KIND = 'msm:game';
+/** The action of a message after a file or folder was written (B1203). */
+const SHOW_IN_FOLDER = 'Show in folder';
 /** The kind of a building (the Map tab's Buildings step, ADR 0116). */
 const BUILDING_KIND = 'minecraft:structure_template';
 
@@ -1446,6 +1448,22 @@ export function App({
   // Structure files come from the data pack layer, so its errors block them.
   const structureExportReason = exportDisabledReason(project !== null, dataProblems);
 
+  /**
+   * A message's **Show in folder** for a written file or folder: the line says what was done in
+   * words and the place is one press away, never a path in the line (B1203).
+   */
+  const showInFolder = (location: string | undefined): StatusMessage['action'] =>
+    location === undefined
+      ? undefined
+      : {
+          label: SHOW_IN_FOLDER,
+          run: () => {
+            bridge.shell.showItemInFolder(location).catch((error: unknown) => {
+              setMessage({ kind: 'error', text: `Show in folder: ${messageOf(error)}` });
+            });
+          },
+        };
+
   /** Runs one export or install and reports the outcome. */
   const runPackExport = async (
     pack: PackKind,
@@ -1471,13 +1489,14 @@ export function App({
       const suffix = warnings > 0 ? ` ${warnings} warning(s), see Problems.` : '';
       let text: string;
       if (mode === 'combined') {
-        text = `Exported the resource pack and the data pack to ${result.location ?? 'the chosen folder'}.`;
+        text = 'Exported the resource pack and the data pack.';
       } else if (mode === 'install' && pack === 'data') {
-        text = `Installed to ${result.location ?? 'the world'}.${backupNote(takeInstallBackup())} In Minecraft, open the world (or run /reload in it), then check /datapack list.`;
+        text = `Installed the data pack in your world.${backupNote(takeInstallBackup())} In Minecraft, open the world (or run /reload in it), then check /datapack list.`;
       } else if (mode === 'install') {
-        text = `Installed to ${result.location ?? 'the resourcepacks folder'}. In Minecraft, open Options, then Resource Packs, and move the pack to the selected side.`;
+        text =
+          'Installed the resource pack in Minecraft’s resource packs folder. In Minecraft, open Options, then Resource Packs, and move the pack to the selected side.';
       } else {
-        text = `Exported to ${result.location ?? 'the chosen file'}.`;
+        text = `Exported the ${pack === 'data' ? 'data' : 'resource'} pack.`;
       }
       if (hasMsmContent) text = `${text} ${MSM_CONTENT_NOTE}`;
       // Version mismatches never block an install (ADR 0019), so say it again afterwards.
@@ -1487,7 +1506,11 @@ export function App({
               .map((warning) => ` ${warning}`)
               .join('')
           : '';
-      setMessage({ kind: 'info', text: `${text}${notes}${suffix}` });
+      setMessage({
+        kind: 'info',
+        text: `${text}${notes}${suffix}`,
+        action: showInFolder(result.location),
+      });
     } catch (error) {
       setMessage({ kind: 'error', text: `${verb} failed: ${messageOf(error)}` });
     } finally {
@@ -1520,7 +1543,7 @@ export function App({
         setSharedJar(result.location);
         setMessage({
           kind: 'info',
-          text: 'Your mod is saved as one file. Friends put it in their mods folder, next to Fabric API.',
+          text: 'Your mod is saved as one file. Friends put it in their mods folder, next to Fabric’s mod library.',
         });
         return;
       }
@@ -1528,7 +1551,8 @@ export function App({
       const suffix = warnings > 0 ? ` ${warnings} warning(s), see Problems.` : '';
       setMessage({
         kind: 'info',
-        text: `Exported the Fabric mod jar to ${result.location ?? 'the chosen file'}. Put it in the mods folder with Fabric API.${suffix}`,
+        text: `Exported the Fabric mod jar to the place you chose. Put it in the mods folder with Fabric’s mod library.${suffix}`,
+        action: showInFolder(result.location),
       });
     } catch (error) {
       setMessage({ kind: 'error', text: `Export failed: ${messageOf(error)}` });
@@ -1562,7 +1586,8 @@ export function App({
       const suffix = warnings > 0 ? ` ${warnings} warning(s), see Problems.` : '';
       setMessage({
         kind: 'info',
-        text: `Exported the Paper plugin to ${result.location ?? 'the chosen file'}. Put it in your server's plugins folder.${suffix}`,
+        text: `Exported the Paper plugin. Put it in your server's plugins folder.${suffix}`,
+        action: showInFolder(result.location),
       });
     } catch (error) {
       setMessage({ kind: 'error', text: `Export failed: ${messageOf(error)}` });
@@ -1629,7 +1654,11 @@ export function App({
         });
         return;
       }
-      setMessage({ kind: 'info', text: testInMinecraftMessage(result.test) });
+      setMessage({
+        kind: 'info',
+        text: testInMinecraftMessage(result.test),
+        action: showInFolder(result.test.jarPath),
+      });
     } catch (error) {
       setMessage({ kind: 'error', text: `Test in Minecraft failed: ${messageOf(error)}` });
     } finally {
@@ -1666,7 +1695,8 @@ export function App({
       const suffix = warnings > 0 ? ` ${warnings} warning(s), see Problems.` : '';
       setMessage({
         kind: 'info',
-        text: `Exported ${result.files.length} ${what} to ${result.location}.${suffix}`,
+        text: `Exported ${result.files.length} ${what}.${suffix}`,
+        action: showInFolder(result.location),
       });
     } catch (error) {
       setMessage({ kind: 'error', text: `Export failed: ${messageOf(error)}` });
@@ -3315,10 +3345,11 @@ export function App({
   const openAiSettings = (): void => openSettings('ai');
   /**
    * Every **Set up Minecraft folder** (ADR 0131 D5): Settings over the open dialog (the painter,
-   * New texture, the Creator), which stays as it was. Stable, for the hosts' memos.
+   * New texture, the Creator), which stays as it was, at **Vanilla assets** (ADR 0143 F5).
+   * Stable, for the hosts' memos.
    */
   const openSetUpRef = useRef(() => {});
-  openSetUpRef.current = () => openSettings();
+  openSetUpRef.current = () => openSettings(undefined, 'vanilla-assets');
   const openSetUp = useCallback(() => openSetUpRef.current(), []);
   const handlers: Record<MenuCommand, Action> = {
     new: newMod,

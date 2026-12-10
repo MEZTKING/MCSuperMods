@@ -153,12 +153,13 @@ describe('the block rules view (B614)', () => {
     expect(screen.getByTestId('block-rules-row-0-0-after').getAttribute('data-item')).toBe(
       'minecraft:sand',
     );
-    expect(screen.getByTestId('block-rules-row-0-1-before-0').textContent).toBe('#demo:sandy');
+    // Tags, providers and sounds by name, never by id (B1203).
+    expect(screen.getByTestId('block-rules-row-0-1-before-0').textContent).toBe('Sandy');
     expect(screen.getByTestId('block-rules-row-1-0-unknown').textContent).toContain(
-      'minecraft:noise_provider',
+      'Noise Provider',
     );
     expect(screen.getByTestId('block-rules-row-0-0-sound').textContent).toContain(
-      'minecraft:item.brush.brushing.generic',
+      'Brush brushing generic',
     );
     expect(screen.getByTestId('live-view-notes').textContent).toContain('props');
     const edited = element('minecraft:block_transformer', 'demo:brush', [
@@ -183,8 +184,13 @@ describe('the block rules view (B614)', () => {
       'only_in_game',
     );
     const tryIt = screen.getByTestId('block-rules-try-it').textContent ?? '';
-    expect(tryIt).toContain('minecraft:basalt');
-    expect(tryIt).toContain('minecraft:iron_axe');
+    expect(tryIt).toContain('Basalt');
+    expect(tryIt).toContain('Iron Axe');
+    expect(tryIt).not.toContain('minecraft:');
+    // A drop and a sound by name (B1203).
+    const till = screen.getByTestId('block-rules-row-till-0');
+    expect(till.textContent).toContain('Drops Clay Ball once.');
+    expect(screen.getByTestId('block-rules-row-till-0-sound').textContent).toContain('Hoe till');
   });
 
   it('says when there is nothing yet', () => {

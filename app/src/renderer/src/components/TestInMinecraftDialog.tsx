@@ -165,13 +165,16 @@ export async function offerTestInstance(host: TestInstanceOfferHost): Promise<Te
   }
 }
 
-/** The status bar message after a run. */
+/**
+ * The status bar message after a run, in words: no path or file name (the message's **Show in
+ * folder** reaches the mod's file; B1203).
+ */
 export function testInMinecraftMessage(result: TestInMinecraftResult): string {
   const api =
     result.fabricApi === 'installed'
-      ? ` Fabric API was added (${result.fabricApiFile}).`
+      ? ' Fabric’s mod library was added.'
       : result.fabricApi === 'user-copy'
-        ? ` Using the Fabric API already in the mods folder (${result.fabricApiFile}).`
+        ? ' Fabric’s mod library was already in the mods folder.'
         : '';
   const next = result.launched
     ? ' The launcher is starting the game.'
@@ -181,8 +184,8 @@ export function testInMinecraftMessage(result: TestInMinecraftResult): string {
   const removed =
     result.removed.length === 0
       ? ''
-      : ` Removed ${result.removed.length} mod(s) from earlier test runs of other projects, so only this one loads (${result.removed.join(', ')}).`;
-  return `Installed the mod to ${result.jarPath}.${removed}${api}${next}`;
+      : ` Removed ${result.removed.length} mod(s) from earlier test runs of other mods, so only this one loads.`;
+  return `Put your mod in Minecraft’s mods folder.${removed}${api}${next}`;
 }
 
 export interface TestInMinecraftDialogProps {

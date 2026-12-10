@@ -98,6 +98,14 @@ export interface ModpackStudioProps {
   onListChanged?(): void;
 }
 
+/** The preload's shell, or `null` (a browser preview, a test double). */
+function shellOf(): { showItemInFolder(path: string): Promise<void> } | null {
+  return (
+    (globalThis as { msm?: { shell?: { showItemInFolder(path: string): Promise<void> } } }).msm
+      ?.shell ?? null
+  );
+}
+
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
@@ -112,7 +120,12 @@ export function ModpackStudio(props: ModpackStudioProps) {
   const [view, setView] = useState<ModpackView | null>(null);
   const [draft, setDraft] = useState<Pick<Modpack, 'name' | 'version' | 'summary'> | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const [message, setMessage] = useState<{ kind: 'info' | 'error'; text: string } | null>(null);
+  const [message, setMessage] = useState<{
+    kind: 'info' | 'error';
+    text: string;
+    /** The written file, reached by **Show in folder** rather than said in the line (B1203). */
+    file?: string;
+  } | null>(null);
   const [problems, setProblems] = useState<Problem[]>([]);
   const [modInput, setModInput] = useState('');
   const [summaries, setSummaries] = useState<ReadonlyMap<string, ModpackMemberSummary>>(new Map());
@@ -280,7 +293,11 @@ export function ModpackStudio(props: ModpackStudioProps) {
         data,
       });
       if (location !== null) {
-        setMessage({ kind: 'info', text: `Exported ${built.jars.length} mod(s) to ${location}.` });
+        setMessage({
+          kind: 'info',
+          text: `Exported ${built.jars.length} mod(s) as one modpack file.`,
+          file: location,
+        });
       }
     });
 
@@ -771,6 +788,26 @@ export function ModpackStudio(props: ModpackStudioProps) {
             data-testid="modpack-message"
           >
             {message.text}
+            {message.file !== undefined && shellOf() !== null && (
+              <>
+                {' '}
+                <Button
+                  type="button"
+                  data-testid="modpack-message-show"
+                  onClick={() => {
+                    const file = message.file;
+                    if (file === undefined) return;
+                    shellOf()
+                      ?.showItemInFolder(file)
+                      .catch((error: unknown) =>
+                        setMessage({ kind: 'error', text: `Show in folder: ${messageOf(error)}` }),
+                      );
+                  }}
+                >
+                  Show in folder
+                </Button>
+              </>
+            )}
           </p>
         )}
         {problems.length > 0 && (

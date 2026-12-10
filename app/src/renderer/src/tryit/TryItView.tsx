@@ -1334,8 +1334,10 @@ export default function TryItView(props: TryItViewProps) {
             onContextMenu={(event) => event.preventDefault()}
           >
             {area === null || folders === null ? (
-              <p className="grid size-full place-items-center text-sm text-muted">
-                Loading the test area…
+              <p className="grid size-full place-items-center">
+                <span className="rounded-control bg-scrim px-3 py-1.5 text-sm text-text">
+                  Loading the test area…
+                </span>
               </p>
             ) : (
               <TryItScene

@@ -1221,8 +1221,11 @@ export default function TryItCanvas(props: TryItCanvasProps) {
         className="pointer-events-none absolute inset-0 overflow-hidden"
       />
       {status.state === 'loading' ? (
-        <p className="absolute inset-0 grid place-items-center text-sm text-muted">
-          Loading the test area…
+        // On a scrim of its own, so it reads over a clip's still too (ADR 0143 F7).
+        <p className="absolute inset-0 grid place-items-center">
+          <span className="rounded-control bg-scrim px-3 py-1.5 text-sm text-text">
+            Loading the test area…
+          </span>
         </p>
       ) : null}
       {status.state === 'error' ? (

@@ -716,7 +716,7 @@ describe('App menu commands', () => {
   it('exports the resource pack and refuses an empty data pack with the reason', async () => {
     const harness = await renderApp();
     await harness.menu('exportResourcePack');
-    await toast(/^Exported to \/exports\//);
+    await toast(/^Exported the resource pack\.$/);
     expect(harness.saved.map((entry) => entry.defaultName)).toEqual([
       `demo-${defaultTarget.id}.zip`,
     ]);
@@ -730,12 +730,17 @@ describe('App menu commands', () => {
     addFunction(harness, ['say hi']);
     await act(() => harness.session.flushValidation());
     await harness.menu('exportDataPack');
-    await toast(/^Exported to /);
+    await toast(/^Exported the data pack\./);
     expect(harness.saved.map((entry) => entry.defaultName)).toEqual([
       `demo-${defaultTarget.id}-data.zip`,
     ]);
     await harness.menu('exportCombined');
-    await toast(/Exported the resource pack and the data pack to \/exports\/both/);
+    await toast(/^Exported the resource pack and the data pack\./);
+    // No path in the line: Show in folder reaches it (B1203).
+    const shown = screen.getByTestId('status-toast-action');
+    expect(shown.textContent).toBe('Show in folder');
+    await userEvent.setup().click(shown);
+    expect(harness.revealed).toEqual(['/exports/both']);
     expect(harness.picks).toBe(1);
     expect(harness.written).toEqual([
       `demo-${defaultTarget.id}-resources.zip`,
@@ -754,7 +759,7 @@ describe('App menu commands', () => {
     ).toBeTruthy();
     expect(within(picker).getByTestId('world-row-Survival')).toBeTruthy();
     await userEvent.setup().click(within(picker).getByTestId('world-picker-submit'));
-    await toast(/^Installed to \/saves\/Survival\/datapacks\//);
+    await toast(/^Installed the data pack in your world\./);
     // ADR 0102 D3: the message names the backup the install made.
     await toast(
       /The world was backed up first as 2026-11-21_10-00-00\.zip \(Settings, World backups\)\./,
@@ -870,9 +875,9 @@ describe('App structure import and exports', () => {
 
     await act(() => harness.session.flushValidation());
     await harness.menu('exportStructures');
-    await toast('Exported 1 structure file(s) to /exports/both.');
+    await toast('Exported 1 structure file(s).');
     await harness.menu('exportSchematics');
-    await toast('Exported 1 schematic(s) to /exports/both.');
+    await toast('Exported 1 schematic(s).');
     expect(harness.written).toEqual(['demo/hut.nbt', 'demo/hut.schem']);
     expect(harness.writtenFolders).toEqual(['/exports/both', '/exports/both']);
   });
@@ -1110,7 +1115,10 @@ describe('App Fabric mod jar export', () => {
     const user = userEvent.setup();
     await user.click(within(dialog).getByLabelText('Separate runtime and GeckoLib (for modpacks)'));
     await user.click(within(dialog).getByTestId('fabric-jar-dialog-submit'));
-    await toast(/^Exported the Fabric mod jar to \/exports\/.+\.jar\./);
+    await toast(
+      /^Exported the Fabric mod jar to the place you chose\. Put it in the mods folder with Fabric’s mod library\./,
+    );
+    expect(screen.getByTestId('status-toast-action').textContent).toBe('Show in folder');
     expect(harness.saved).toHaveLength(1);
     expect(harness.saved[0]?.defaultName).toMatch(/^[a-z][a-z0-9_-]+\.jar$/);
     expect(screen.queryByTestId('fabric-jar-dialog')).toBeNull();
@@ -1152,7 +1160,7 @@ describe('App Fabric mod jar export', () => {
   it('notes on a vanilla pack export that blocks and items need the Fabric jar', async () => {
     const harness = await renderApp();
     await harness.menu('exportResourcePack');
-    const plain = await toast(/^Exported to /);
+    const plain = await toast(/^Exported the resource pack\./);
     expect(plain.textContent).not.toContain(MSM_CONTENT_NOTE);
     addBlock(harness);
     await act(() => harness.session.flushValidation());
@@ -1317,9 +1325,7 @@ describe('App Test in Minecraft', () => {
     expect(harness.testInstances).toBe(1);
     expect(submit.textContent).toBe('Install and launch');
     await user.click(submit);
-    await toast(
-      /^Installed the mod to \/prism\/instances\/Test\/minecraft\/mods\/.+\.jar\. Fabric API was added/,
-    );
+    await toast(/^Put your mod in Minecraft’s mods folder\. Fabric’s mod library was added\./);
     expect(harness.testRuns).toHaveLength(1);
     expect(harness.testRuns[0]?.targetId).toBe('mc-26.3');
     expect(harness.testRuns[0]?.modId).toMatch(/^[a-z][a-z0-9_-]+$/);
@@ -1367,7 +1373,7 @@ describe('App per-pack export gating', () => {
     addFunction(harness, ['bogus here']);
     await act(() => harness.session.flushValidation());
     await harness.menu('exportResourcePack');
-    await toast(/^Exported to \/exports\/demo-/);
+    await toast(/^Exported the resource pack\./);
     expect(harness.saved.map((entry) => entry.defaultName)).toEqual([
       `demo-${defaultTarget.id}.zip`,
     ]);
@@ -1395,7 +1401,7 @@ describe('App per-pack export gating', () => {
       ),
     ).toBe(true);
     await harness.menu('exportDataPack');
-    await toast(/^Exported to \/exports\/demo-/);
+    await toast(/^Exported the data pack\./);
     expect(harness.saved.map((entry) => entry.defaultName)).toEqual([
       `demo-${defaultTarget.id}-data.zip`,
     ]);
@@ -1486,7 +1492,9 @@ describe('App install targets', () => {
       useUiStore.getState().setMinecraftStatus(await harness.session.minecraftStatus());
     });
     await harness.menu('installResourcePack');
-    const message = await toast(/^Installed to \/resourcepacks\//);
+    const message = await toast(
+      /^Installed the resource pack in Minecraft’s resource packs folder\./,
+    );
     expect(message.textContent).toContain(mismatchWarning.message);
     expect(harness.resourceInstalls).toHaveLength(1);
   });
@@ -1778,6 +1786,9 @@ describe('App AI helper (ADR 0041 D8)', () => {
 });
 
 describe('App Creator (ADR 0043 D3)', () => {
+  /** How long a flow may take to run and lower its set (see the case below). */
+  const CREATOR_FLOW_MS = 5000;
+
   it('opens the Creator from the menu, the toolbar and the palette', async () => {
     const harness = await renderApp();
     const user = userEvent.setup();
@@ -1806,9 +1817,13 @@ describe('App Creator (ADR 0043 D3)', () => {
     const user = userEvent.setup();
     await chooseInToolbarMenu('toolbar-creator');
     await user.click(await screen.findByTestId('creator-flow-food'));
-    await screen.findByTestId('creator-tab-elements');
-    await waitFor(() =>
-      expect((screen.getByTestId('creator-create') as HTMLButtonElement).disabled).toBe(false),
+    // Choosing a flow runs it and lowers its set before the tabs show: about 0.5 s on its own
+    // (measured, B1203), so the one-second default overran under the whole suite's load.
+    await screen.findByTestId('creator-tab-elements', {}, { timeout: CREATOR_FLOW_MS });
+    await waitFor(
+      () =>
+        expect((screen.getByTestId('creator-create') as HTMLButtonElement).disabled).toBe(false),
+      { timeout: CREATOR_FLOW_MS },
     );
     await user.click(screen.getByTestId('creator-create'));
     await toast(
@@ -1822,7 +1837,13 @@ describe('App Creator (ADR 0043 D3)', () => {
     const dialog = await screen.findByTestId('creator-dialog');
     expect(within(dialog).getByRole('heading', { name: 'Edit: Food' })).toBeTruthy();
     expect(
-      (await within(dialog).findByTestId('creator-element-demo:ruby_apple')).dataset.status,
+      (
+        await within(dialog).findByTestId(
+          'creator-element-demo:ruby_apple',
+          {},
+          { timeout: CREATOR_FLOW_MS },
+        )
+      ).dataset.status,
     ).toBe('unchanged');
   });
 

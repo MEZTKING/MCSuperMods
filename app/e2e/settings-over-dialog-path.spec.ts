@@ -5,11 +5,11 @@
  * uses: no Mojang file is read or written.
  *
  * New texture opens the painter; three pixels are painted. **Start from a Minecraft texture**
- * says the Minecraft folder is not set up, and its **Set up Minecraft folder** opens Settings
- * over the painter. Settings extracts the textures and closes: the painter is still open with its
- * three pixels (three undo steps take them back, three redo steps put them back), and its
- * **Start from a Minecraft texture** now lists the textures. Escape closes only the top dialog.
- * Save writes the painted picture with the three pixels.
+ * says the Minecraft folder is not set up, and its **Set up Minecraft folder** opens Settings at
+ * Vanilla assets, over the painter. Settings extracts the textures and closes: the painter is
+ * still open with its three pixels (three undo steps take them back, three redo steps put them
+ * back), and its **Start from a Minecraft texture** now lists the textures. Escape closes only
+ * the top dialog. Save writes the painted picture with the three pixels.
  *
  * `SETTINGS_SHOTS=<folder>` saves Settings over the painter at 1280 and 1920 wide, device scale 2.
  */
@@ -128,8 +128,11 @@ test('settings over the painter: set up Minecraft while painting keeps the paint
       await window.screenshot({ path: join(SHOTS, `settings-over-painter-${width}.png`) });
     }
   }
-  // Settings is a list of pages (ADR 0143 D18): Vanilla assets is a page of its own.
-  await settings.getByTestId('settings-page-vanilla-assets').click();
+  // Settings is a list of pages (ADR 0143 D18): Set up opens it at Vanilla assets (F5, B1203).
+  await expect(settings.getByTestId('settings-page-vanilla-assets')).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
   await settings.getByTestId('settings-extract').click();
   await expect(settings.getByTestId('settings-status')).toContainText(
     `Vanilla assets for Minecraft ${version} are extracted`,

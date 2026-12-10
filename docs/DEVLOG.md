@@ -20136,3 +20136,22 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Next**
 - `app/test/ai-prompt-truth.test.ts` "wolf sound variants" now finds the kind while `packages/ai/src/prompt/not-available.ts` still says it is not available: B1204 removes that absence (both files are its own).
 - The audit lines for the close: 132 kinds, 318 examples, the wolf sound variant's live view row in LIVE-VIEW-AUDIT.
+## 2026-12-10 — executor — B1203 leftovers: the block rules view, messages, Settings and the loading line
+
+**What**
+- Vanilla block rules' live view (`liveviews/data/block-rules/BlockRules.tsx`, shown for block transformers too) says blocks, tools, tags, drops and sounds by name: Minecraft's language file when the folder is set up, else words made from the id ("Drops Moss Carpet once.", "Sound: Axe strip", "its picker has Moss Block, … and Iron Axe, …"). A sound uses its subtitle when the language file has one. `KNOWN_LEAKS` is gone from `plain-split.test.tsx`; World addition, Extra drops and Vanilla block rules join `plain-no-ids.test.tsx`, each waiting for its live view.
+- Messages after an export, an install, Test in Minecraft and a modpack export or test name no path or file name. Where a file was written, the message has a **Show in folder** button. "Fabric API" in those lines, in Share my mod's line and in Welcome's Share it step now reads "Fabric's mod library". Test in Minecraft no longer lists the removed jars' names, only their count. The Fabric line keeps "Exported the Fabric mod jar to" ("… to the place you chose") so the four e2e specs that match it still pass.
+- Every **Set up Minecraft folder** opens Settings at **Vanilla assets** (ADR 0143 F5); e2e `settings-over-dialog-path` checks that page is the selected one.
+- "Loading the test area…" sits on a `bg-scrim` ground in its three places (ADR 0143 F7).
+- `App.test.tsx`: the moved words. Its flaky "creates a set… Edit in Creator" case: timing each step showed no cold import in the way (preloading the Creator's preview and the Item Studio's lazy sections changed nothing). Choosing the Food flow takes about 0.5 s before the tabs show, because the flow runs and lowers its set, and under the full suite's load that overran the one-second default. Those waits now allow 5 s (`CREATOR_FLOW_MS`).
+- Measured on this base from an empty `app/out`: first paint 5,600,905 to 5,601,080 bytes (+175, share 300); renderer 22,262,521 to 22,263,793. App tests: 7,892 passed, 1 skipped (706 files), with 90 of 90 in `App.test.tsx`; lint and typecheck pass; e2e `one-mode-path`, `settings-over-dialog-path` and `tryit-2-path` green. Pictures are in the scratchpad's `shots/B1203/`.
+
+**Decisions**
+- Ids in the view's lines are named in the view with a pattern over the model's lines, so `block-rules-model.ts` (not this brief's file) and its tests keep reading ids.
+- The Java project export's message (`javaProjectWrittenMessage`, "Reveal", in `ExportJavaProjectDialog.tsx`) is left as it is. That file is not this brief's, and e2e `eject-path` (lines 179, 182, 283 and 362) matches the path and "Reveal".
+- `block-rules.test.tsx` and `block-studio-2.test.tsx`, which no brief owns, were changed only where they read the view's ids.
+
+**Next**
+- The Java project export's message in words, with Show in folder (`ExportJavaProjectDialog.tsx` and `eject-path`).
+- "New project: <path>" after **Use a folder of my own** still shows a path.
+- The comment sweep of `PLAN-game-studio.md` (92 files) waits: one of them is `app/test/search/golden-queries.json` (B1202's). `MsmMobs2ClientGameTest.batchTwoLooks`'s comment about untinted cauldrons is out of date (engine-mod, not this brief's).

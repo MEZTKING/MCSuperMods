@@ -39,7 +39,7 @@ export function modpackTestMessage(result: ModpackTestResult): string {
   if (result.instanceName !== undefined) {
     return `Put ${result.installed.length} mod(s) and Fabric's mod library into ${result.instanceName}, the modpack's own instance.${removed} ${started}`.trim();
   }
-  return `Installed ${result.installed.length} mod(s) and Fabric API into ${result.modsDir}.${removed} ${started}`.trim();
+  return `Put ${result.installed.length} mod(s) and Fabric's mod library in Minecraft's mods folder.${removed} ${started}`.trim();
 }
 
 /** The instances service the preload gives, or `null` (a browser preview, an old test double). */
