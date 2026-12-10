@@ -1,0 +1,86 @@
+{
+  "reasons": [
+    {
+      "entry": "assets/resourcepacks",
+      "on": "the resource pack export",
+      "reason": "covered-by",
+      "why": "Vanilla's built-in resource packs (Programmer Art, High Contrast) are whole packs; a mod's own resource pack is exported as a pack of its own."
+    },
+    {
+      "entry": "assets/sounds",
+      "on": "project assets",
+      "reason": "covered-by",
+      "why": "Sound files (.ogg) are project assets copied under sounds/ (Music disc song files, ADR 0049); the events that name them are the kind minecraft:sounds."
+    },
+    {
+      "entry": "assets/texts",
+      "on": "project assets",
+      "reason": "covered-by",
+      "why": "Splashes, credits and the end poem are plain text files; a project asset under texts/ is copied into the resource pack."
+    },
+    {
+      "entry": "assets/textures",
+      "on": "project assets",
+      "reason": "covered-by",
+      "why": "Pictures are project assets under textures/ (texture editor, Picture to texture, Blockloom), with their .png.mcmeta animation files."
+    },
+    {
+      "adr": "0105",
+      "entry": "data/block_sound_set",
+      "on": "msm:block",
+      "reason": "covered-by",
+      "why": "On a target whose blocks name a sound set, a block's own sounds (block_sounds) are lowered to a block_sound_set entry under the block's id."
+    },
+    {
+      "entry": "data/datapacks",
+      "on": "the data pack export",
+      "reason": "covered-by",
+      "why": "Vanilla's built-in feature packs (experiments) are whole data packs; a mod's own data pack is exported as a pack of its own."
+    },
+    {
+      "adr": "0064",
+      "entry": "data/tags/block_sound_set",
+      "on": "the re-pin of the target that has sound sets (ADR 0064 D4)",
+      "reason": "waits",
+      "why": "ADR 0064 D4 left the sound set tag for the re-pin of the only target with the registry; vanilla has one such tag."
+    },
+    {
+      "adr": "0148",
+      "entry": "data/wolf_sound_variant",
+      "on": "ADR 0148 D5 (B1201): the named vanilla-mcdoc correction for step_sound",
+      "reason": "waits",
+      "why": "The vendored vanilla-mcdoc has no step_sound in the wolf's sounds, so vanilla's own files fail the schema (ADR 0064 D5)."
+    },
+    {
+      "adr": "0105",
+      "entry": "registry/block_sound_set",
+      "on": "msm:block",
+      "reason": "covered-by",
+      "why": "A block's own sounds are written as a block_sound_set entry under the block's id where the target has the registry."
+    },
+    {
+      "entry": "registry/game_event",
+      "reason": "code-only",
+      "why": "Game events are registered in code; a data pack can only tag them, which the kind minecraft:tag/game_event does."
+    },
+    {
+      "entry": "registry/point_of_interest_type",
+      "reason": "code-only",
+      "why": "Points of interest are registered in code; a data pack can only tag them (minecraft:tag/point_of_interest_type), and a job's own work site comes with msm:villager_profession."
+    },
+    {
+      "adr": "0064",
+      "entry": "registry/tag/block_sound_set",
+      "on": "the re-pin of the target that has sound sets (ADR 0064 D4)",
+      "reason": "waits",
+      "why": "The tag registry of sound sets gets its kind with the folder data/tags/block_sound_set."
+    },
+    {
+      "adr": "0148",
+      "entry": "registry/wolf_sound_variant",
+      "on": "ADR 0148 D5 (B1201): the named vanilla-mcdoc correction for step_sound",
+      "reason": "waits",
+      "why": "The registry returns as a kind with the folder data/wolf_sound_variant."
+    }
+  ]
+}

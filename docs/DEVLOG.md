@@ -19952,3 +19952,18 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Next**
 - After 1.5.30 is published: B827 and wave E1 (B1192 to B1196; B1196 the only Gradle brief).
 - Ask the user the plan's section 2 questions with the close's checks (none blocks a wave).
+
+## 2026-12-10 — executor — B1192 the coverage check and the audit made true
+
+**What**
+- New `tools/coverage-check/` (`index.ts`, `cli.ts`, `check.ts`, `reasons.json`, `README.md`, `coverage-check.test.ts`; ADR 0148 D4): for each built-in target, every folder under `data/minecraft/` (tags and worldgen one level deeper, worldgen tags two, the left-out `.nbt` pattern as `structure`) and `assets/minecraft/` of the vendored `files.json`, and the registries of `registries.json` a pack fills or tags, matched to the built-in kinds. A folder is matched by a `minecraft:` kind that, lowered once with its new-element data on that target, writes a file in it; a registry by any kind naming it. Everything else needs a line in `reasons.json` (`cut` with ADR, `waits` on what, `code-only`, `covered-by` a checked kind id or an asset route).
+- At B1192: 26.3 has 95 folders and 101 registries, 9 with a reason (covered-by 5, code-only 2, waits 2); 26.4 has 97 folders and 103 registries, 13 with a reason (covered-by 7, code-only 2, waits 4); no `cut`. The two `wolf_sound_variant` lines (data folder and registry) wait on ADR 0148 D5 for B1201 to remove.
+- `docs/COVERAGE-AUDIT.md` section 1 rewritten: a line saying it is checked by the tool and how to run it; 1.1 and 1.2 from the tool's output with the ADR behind each "MSM today" cell (tags, mob variants, instruments, trial spawners and the rest, atlases, fonts and particle descriptions were still "No kind"); stale 1.3 cells corrected (projectiles, effects, potions, sound events, particle types, pot patterns, statistics, scripts, the eject). Sections 2 to 4 untouched. `tools/README.md` one line.
+- Verified: `pnpm --filter @msm/tools test` (42 files, 547 tests), `pnpm lint`, `pnpm typecheck`.
+
+**Decisions**
+- The registries checked are those with a data folder, those a tag registry tags (so `game_event` and `point_of_interest_type` show up as code-only), the world data folders and those a kind names; the other code-only registries (activities, menus, types) are left to section 1.3 rather than listed one by one.
+- `datapacks/` and `resourcepacks/` (vanilla's built-in packs) are covered-by the data and resource pack exports; `sounds/`, `textures/` and `texts/` by project assets; 26.4 `block_sound_set` by `msm:block` (ADR 0105); its tag waits for the re-pin (ADR 0064 D4).
+
+**Next**
+- B1201 removes the two `wolf_sound_variant` lines when the kind returns; the 26.4 re-pin adds a sound set tag kind or keeps its two lines.
