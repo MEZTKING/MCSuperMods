@@ -4,14 +4,14 @@
       "pack": {
         "description": "Example resources",
         "max_format": [
-          102,
+          104,
           0
         ],
         "min_format": [
-          102,
+          104,
           0
         ],
-        "pack_format": 102
+        "pack_format": 104
       }
     },
     "layer": "resourcepack",
@@ -23,14 +23,14 @@
       "pack": {
         "description": "Example resources",
         "max_format": [
-          126,
+          129,
           0
         ],
         "min_format": [
-          126,
+          129,
           0
         ],
-        "pack_format": 126
+        "pack_format": 129
       }
     },
     "layer": "datapack",

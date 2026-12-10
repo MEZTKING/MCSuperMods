@@ -1,17 +1,25 @@
 {
   "additions": {
-    "ids:(registries)": 2,
+    "ids:(registries)": 5,
     "ids:advancement": 53,
     "ids:block": 25,
     "ids:block_definition": 25,
     "ids:block_predicate_type": 1,
-    "ids:block_sound_set": 137,
+    "ids:block_sound_set": 138,
+    "ids:block_transformer": 1,
     "ids:chunk_status": 1,
+    "ids:command_argument_type": 9,
+    "ids:command_suggestion_type": 5,
+    "ids:context_key_set": 2,
+    "ids:data_component_type": 1,
+    "ids:dispense_behavior": 27,
+    "ids:dispense_behavior_type": 24,
     "ids:entity_type": 2,
     "ids:environment_attribute": 1,
     "ids:item": 28,
     "ids:item_definition": 28,
     "ids:jukebox_song": 1,
+    "ids:lang": 2,
     "ids:loot_table": 26,
     "ids:menu": 1,
     "ids:mob_effect": 1,
@@ -20,16 +28,16 @@
     "ids:potion": 2,
     "ids:recipe": 65,
     "ids:sound": 270,
-    "ids:sound_event": 58,
+    "ids:sound_event": 59,
     "ids:sulfur_cube_archetype": 1,
-    "ids:tag/block": 15,
+    "ids:tag/block": 18,
     "ids:tag/block_sound_set": 1,
-    "ids:tag/damage_type": 1,
+    "ids:tag/damage_type": 2,
     "ids:tag/entity_type": 6,
     "ids:tag/fluid": 1,
     "ids:tag/item": 5,
     "ids:tag/worldgen/biome": 3,
-    "ids:texture": 51,
+    "ids:texture": 54,
     "ids:villager_trade": 2,
     "ids:worldgen/biome": 1,
     "ids:worldgen/density_function_type": 2,
@@ -52,6 +60,22 @@
         "false"
       ],
       "what": "property-added"
+    },
+    {
+      "area": "commands",
+      "from": [
+        "minecraft:resource_key",
+        "minecraft:resource_or_tag_key"
+      ],
+      "handling": "none",
+      "id": "commands:(argument types)",
+      "source": "commands",
+      "subject": "(argument types)",
+      "to": [
+        "minecraft:resource",
+        "minecraft:resource_or_tag"
+      ],
+      "what": "argument-changed"
     },
     {
       "area": "commands",
@@ -105,6 +129,16 @@
     },
     {
       "area": "formats",
+      "from": "enum(body|chest|feet|head|legs|mainhand|offhand)",
+      "handling": "manual",
+      "id": "formats:::java::data::advancement::predicate::EquipmentPredicateSlot",
+      "source": "mcdoc",
+      "subject": "::java::data::advancement::predicate::EquipmentPredicateSlot",
+      "to": "enum(body|chest|feet|head|legs|mainhand|offhand|saddle)",
+      "what": "type-changed"
+    },
+    {
+      "area": "formats",
       "field": "/hit_sound",
       "handling": "none",
       "id": "formats:::java::data::sulfur_cube_archetype::SoundSettings#/hit_sound",
@@ -138,6 +172,16 @@
       "source": "mcdoc",
       "subject": "::java::data::worldgen::noise_settings::NoiseGeneratorSettingsRef",
       "what": "field-removed"
+    },
+    {
+      "area": "formats",
+      "from": "enum(key.advancements|key.attack|key.back|key.chat|key.command|key.debug.clearChat|key.debug.copyLocation|key.debug.copyRecreateCommand|key.debug.crash|key.debug.debugOptions|key.debug.dumpDynamicTextures|key.debug.dumpVersion|key.debug.focusPause|key.debug.fpsCharts|key.debug.improvedTransparency|…",
+      "handling": "manual",
+      "id": "formats:::java::util::text::Keybind",
+      "source": "mcdoc",
+      "subject": "::java::util::text::Keybind",
+      "to": "enum(key.advancements|key.attack|key.back|key.chat|key.command|key.debug.clearChat|key.debug.copyLocation|key.debug.copyRecreateCommand|key.debug.crash|key.debug.debugOptions|key.debug.dumpDynamicTextures|key.debug.dumpVersion|key.debug.environmentAttributeOptions|key.debug.focusPause|key.debug.fps…",
+      "what": "type-changed"
     },
     {
       "area": "formats",
@@ -177,6 +221,25 @@
       "registry": "minecraft:block_predicate",
       "source": "mcdoc",
       "subject": "minecraft:block_predicate/matching_fluids",
+      "what": "field-addedOptional"
+    },
+    {
+      "area": "formats",
+      "handling": "none",
+      "id": "formats:minecraft:data_component/dispense_behavior",
+      "registry": "minecraft:data_component",
+      "source": "mcdoc",
+      "subject": "minecraft:data_component/dispense_behavior",
+      "what": "type-added"
+    },
+    {
+      "area": "formats",
+      "field": "/split_lines",
+      "handling": "none",
+      "id": "formats:minecraft:data_component/tooltip_display#/split_lines",
+      "registry": "minecraft:data_component",
+      "source": "mcdoc",
+      "subject": "minecraft:data_component/tooltip_display",
       "what": "field-addedOptional"
     },
     {
@@ -263,6 +326,26 @@
       "source": "mcdoc",
       "subject": "minecraft:entity/ice_ball",
       "what": "type-added"
+    },
+    {
+      "area": "formats",
+      "field": "/item_based_steering",
+      "handling": "none",
+      "id": "formats:minecraft:entity/pig#/item_based_steering",
+      "registry": "minecraft:entity",
+      "source": "mcdoc",
+      "subject": "minecraft:entity/pig",
+      "what": "field-addedOptional"
+    },
+    {
+      "area": "formats",
+      "field": "/item_based_steering",
+      "handling": "none",
+      "id": "formats:minecraft:entity/strider#/item_based_steering",
+      "registry": "minecraft:entity",
+      "source": "mcdoc",
+      "subject": "minecraft:entity/strider",
+      "what": "field-addedOptional"
     },
     {
       "area": "formats",
@@ -409,6 +492,26 @@
       "source": "mcdoc",
       "subject": "minecraft:location_based_effect/explode",
       "what": "field-madeOptional"
+    },
+    {
+      "area": "formats",
+      "field": "/pop_chance",
+      "handling": "none",
+      "id": "formats:minecraft:particle/bubble_column_up#/pop_chance",
+      "registry": "minecraft:particle",
+      "source": "mcdoc",
+      "subject": "minecraft:particle/bubble_column_up",
+      "what": "field-addedOptional"
+    },
+    {
+      "area": "formats",
+      "field": "/radius",
+      "handling": "manual",
+      "id": "formats:minecraft:particle/current_down#/radius",
+      "registry": "minecraft:particle",
+      "source": "mcdoc",
+      "subject": "minecraft:particle/current_down",
+      "what": "field-addedRequired"
     },
     {
       "area": "formats",
@@ -733,6 +836,15 @@
     },
     {
       "area": "formats",
+      "handling": "none",
+      "id": "formats:minecraft:resource/dispense_behavior",
+      "registry": "minecraft:resource",
+      "source": "mcdoc",
+      "subject": "minecraft:resource/dispense_behavior",
+      "what": "type-added"
+    },
+    {
+      "area": "formats",
       "field": "/adult_sounds/ambient_sound",
       "handling": "none",
       "id": "formats:minecraft:resource/pig_sound_variant#/adult_sounds/ambient_sound",
@@ -1043,6 +1155,167 @@
     },
     {
       "area": "ids",
+      "candidate": {
+        "kind": "rename",
+        "name": 0.25,
+        "shape": "none",
+        "to": "bool"
+      },
+      "from": "brigadier:bool",
+      "handling": "none",
+      "id": "ids:command_argument_type/brigadier:bool",
+      "registry": "command_argument_type",
+      "source": "registries",
+      "subject": "command_argument_type/brigadier:bool",
+      "to": "bool",
+      "what": "member-renamed"
+    },
+    {
+      "area": "ids",
+      "candidate": {
+        "kind": "rename",
+        "name": 0.25,
+        "shape": "none",
+        "to": "double"
+      },
+      "from": "brigadier:double",
+      "handling": "none",
+      "id": "ids:command_argument_type/brigadier:double",
+      "registry": "command_argument_type",
+      "source": "registries",
+      "subject": "command_argument_type/brigadier:double",
+      "to": "double",
+      "what": "member-renamed"
+    },
+    {
+      "area": "ids",
+      "candidate": {
+        "kind": "rename",
+        "name": 0.25,
+        "shape": "none",
+        "to": "float"
+      },
+      "from": "brigadier:float",
+      "handling": "none",
+      "id": "ids:command_argument_type/brigadier:float",
+      "registry": "command_argument_type",
+      "source": "registries",
+      "subject": "command_argument_type/brigadier:float",
+      "to": "float",
+      "what": "member-renamed"
+    },
+    {
+      "area": "ids",
+      "candidate": {
+        "kind": "rename",
+        "name": 0.25,
+        "shape": "none",
+        "to": "integer"
+      },
+      "from": "brigadier:integer",
+      "handling": "none",
+      "id": "ids:command_argument_type/brigadier:integer",
+      "registry": "command_argument_type",
+      "source": "registries",
+      "subject": "command_argument_type/brigadier:integer",
+      "to": "integer",
+      "what": "member-renamed"
+    },
+    {
+      "area": "ids",
+      "candidate": {
+        "kind": "rename",
+        "name": 0.25,
+        "shape": "none",
+        "to": "long"
+      },
+      "from": "brigadier:long",
+      "handling": "none",
+      "id": "ids:command_argument_type/brigadier:long",
+      "registry": "command_argument_type",
+      "source": "registries",
+      "subject": "command_argument_type/brigadier:long",
+      "to": "long",
+      "what": "member-renamed"
+    },
+    {
+      "area": "ids",
+      "candidate": {
+        "kind": "split",
+        "name": 0,
+        "shape": "none",
+        "to": "greedy_string"
+      },
+      "from": "brigadier:string",
+      "handling": "none",
+      "id": "ids:command_argument_type/brigadier:string",
+      "registry": "command_argument_type",
+      "source": "registries",
+      "subject": "command_argument_type/brigadier:string",
+      "to": [
+        "greedy_string",
+        "quoted_string",
+        "word"
+      ],
+      "what": "member-renamed"
+    },
+    {
+      "area": "ids",
+      "candidate": {
+        "kind": "merge",
+        "name": 0.75,
+        "shape": "none",
+        "to": "resource"
+      },
+      "from": "resource_key",
+      "handling": "none",
+      "id": "ids:command_argument_type/resource_key",
+      "registry": "command_argument_type",
+      "source": "registries",
+      "subject": "command_argument_type/resource_key",
+      "to": "resource",
+      "what": "member-renamed"
+    },
+    {
+      "area": "ids",
+      "candidate": {
+        "kind": "merge",
+        "name": 1,
+        "shape": "none",
+        "to": "resource_or_tag"
+      },
+      "from": "resource_or_tag_key",
+      "handling": "none",
+      "id": "ids:command_argument_type/resource_or_tag_key",
+      "registry": "command_argument_type",
+      "source": "registries",
+      "subject": "command_argument_type/resource_or_tag_key",
+      "to": "resource_or_tag",
+      "what": "member-renamed"
+    },
+    {
+      "area": "ids",
+      "candidate": {
+        "ambiguous": true,
+        "kind": "rename",
+        "name": 0.75,
+        "shape": "none",
+        "to": "command_modifier"
+      },
+      "from": "command",
+      "handling": "manual",
+      "id": "ids:context_key_set/command",
+      "registry": "context_key_set",
+      "source": "registries",
+      "subject": "context_key_set/command",
+      "to": [
+        "command_modifier",
+        "command_predicate"
+      ],
+      "what": "member-removed"
+    },
+    {
+      "area": "ids",
       "from": "flowing_lava",
       "handling": "manual",
       "id": "ids:fluid/flowing_lava",
@@ -1327,7 +1600,7 @@
       "source": "version",
       "subject": "data_pack_format",
       "to": {
-        "major": 126,
+        "major": 129,
         "minor": 0
       },
       "what": "value-changed"
@@ -1339,7 +1612,7 @@
       "id": "packs:data_version",
       "source": "version",
       "subject": "data_version",
-      "to": 5127,
+      "to": 5136,
       "what": "value-changed"
     },
     {
@@ -1349,7 +1622,7 @@
       "id": "packs:protocol_version",
       "source": "version",
       "subject": "protocol_version",
-      "to": 1073742169,
+      "to": 778,
       "what": "value-changed"
     },
     {
@@ -1363,29 +1636,9 @@
       "source": "version",
       "subject": "resource_pack_format",
       "to": {
-        "major": 102,
+        "major": 104,
         "minor": 0
       },
-      "what": "value-changed"
-    },
-    {
-      "area": "packs",
-      "from": true,
-      "handling": "none",
-      "id": "packs:stable",
-      "source": "version",
-      "subject": "stable",
-      "to": false,
-      "what": "value-changed"
-    },
-    {
-      "area": "packs",
-      "from": "release",
-      "handling": "none",
-      "id": "packs:type",
-      "source": "version",
-      "subject": "type",
-      "to": "snapshot",
       "what": "value-changed"
     },
     {
@@ -1395,7 +1648,7 @@
       "id": "packs:version",
       "source": "version",
       "subject": "version",
-      "to": "26.4-snapshot-7",
+      "to": "26.4",
       "what": "value-changed"
     }
   ],
@@ -1406,8 +1659,8 @@
       "mcmeta": "26.3"
     },
     "to": {
-      "mcdoc": "1a674539af7150444db0e2fa8fc46318f91ed86b",
-      "mcmeta": "26.4-snapshot-7"
+      "mcdoc": "c70c29ddc4639f1dce3541b9553eea840dfc9f57",
+      "mcmeta": "26.4"
     }
   },
   "to": "mc-26.4"

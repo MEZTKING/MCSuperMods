@@ -1,6 +1,5 @@
 {
   "data": {
-    "default_block": "minecraft:stone",
     "default_fluid": "minecraft:water",
     "disable_mob_generation": false,
     "legacy_random_source": false,
@@ -101,7 +100,7 @@
   "kind": "minecraft:worldgen/noise_settings",
   "meta": {
     "createdAt": "2026-11-04T00:00:00.000Z",
-    "notes": "Noise settings shape the terrain of a noise generator. final_density decides solid or empty at each block: positive is default_block, negative is air or, below sea_level, default_fluid. Here a gradient from y 32 to y 96 plus a gentle noise makes low hills, and material_rule paints grass, dirt and bedrock. Use it as the settings of a dimension's generator, for example settings: msm_examples:gentle_hills.",
+    "notes": "Noise settings shape the terrain of a noise generator. final_density decides solid or empty at each block: positive is solid ground, negative is air or, below sea_level, default_fluid. Here a gradient from y 32 to y 96 plus a gentle noise makes low hills, and material_rule paints grass, dirt and bedrock. Use it as the settings of a dimension's generator, for example settings: msm_examples:gentle_hills.",
     "tags": [
       "example",
       "worldgen-advanced-"

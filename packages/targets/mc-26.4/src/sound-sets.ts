@@ -2,7 +2,8 @@
  * `blocks.soundSetEvents` of 26.4 (ADR 0105 D1, D5; plugin API 1.19.0): each vanilla
  * `block_sound_set` entry's sound events, volume and pitch, read from the data files
  * `data/minecraft/block_sound_set/*.json` of the Loom-cached 26.4-snapshot-7 client jar
- * (2026-11-22; sound event ids and two numbers per set, no asset). Checked against the jar by
+ * (2026-11-22; sound event ids and two numbers per set, no asset), read again in the 26.4
+ * release's client jar (2026-12-10, B1210: 138 sets, `fire` added). Checked against the jar by
  * `all/test/block-facts.test.ts` when it is present. An event a set leaves out is silent in
  * vanilla too; volume and pitch default to 1 as the format says.
  */
@@ -193,6 +194,17 @@ const OTHER_SETS: Readonly<Record<string, SoundSetFacts>> = {
     break: 'minecraft:block.dried_ghast.break',
     step: 'minecraft:block.dried_ghast.step',
     fall: 'minecraft:block.dried_ghast.fall',
+    volume: 1,
+    pitch: 1,
+  },
+  // The release's new set (2026-12-10, the 26.4 client jar): its break sound is written inline
+  // (`{ sound_id }`), the rest borrow the wool's.
+  fire: {
+    break: 'minecraft:block.fire.extinguish',
+    step: 'minecraft:block.wool.step',
+    place: 'minecraft:block.wool.place',
+    hit: 'minecraft:block.wool.hit',
+    fall: 'minecraft:block.wool.fall',
     volume: 1,
     pitch: 1,
   },

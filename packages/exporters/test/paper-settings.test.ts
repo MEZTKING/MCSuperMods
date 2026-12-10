@@ -29,7 +29,7 @@ import rulesPlugin from '@msm/plugin-rules';
 import scriptingPlugin from '@msm/plugin-scripting';
 import structuresPlugin from '@msm/plugin-structures';
 import worldgenPlugin from '@msm/plugin-worldgen';
-import { defaultTargetId, type TargetBundle, targetById } from '@msm/targets';
+import { builtInTargets, defaultTargetId, type TargetBundle, targetById } from '@msm/targets';
 import { unzipSync } from 'fflate';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import {
@@ -64,6 +64,14 @@ for (const plugin of PLUGINS) registerPlugin(registry, plugin);
 
 const bundle = targetById(defaultTargetId) as TargetBundle;
 const { target } = bundle;
+/**
+ * A target that ejects Java projects, for the eject's case: the default target does not always
+ * have the generator (since the re-pin of B1210 the default has none until reserve B1220).
+ */
+const javaBundle = builtInTargets.find(
+  (candidate) =>
+    candidate.target.loadJavaProject !== undefined || candidate.target.javaProject !== undefined,
+) as TargetBundle;
 const NOW = '2026-12-06T00:00:00.000Z';
 const meta = { msmVersion: '1.5.20', plugins: PLUGINS.map((plugin) => plugin.id) };
 const runtimeJar = utf8.encode('PK stub msm_runtime jar for the Paper settings test');
@@ -192,12 +200,12 @@ describe('Paper settings leave the other exports as they were (ADR 0134 D10, B78
       plain = (await starterBundle('lifesteal', 'paper_lifesteal')).elements;
       elements = withPaper(plain);
     });
-    const input = async (list: ContentBundle['elements']) => {
-      const { schemaIndex, registries } = await indexesFor(bundle);
+    const input = async (list: ContentBundle['elements'], on: TargetBundle = bundle) => {
+      const { schemaIndex, registries } = await indexesFor(on);
       return {
         project: await expanded(projectOf('lifesteal', list)),
         registry,
-        target,
+        target: on.target,
         schemaIndex,
         registries,
         readAsset: async (): Promise<Uint8Array> => new Uint8Array(),
@@ -221,7 +229,7 @@ describe('Paper settings leave the other exports as they were (ADR 0134 D10, B78
     it('the Java eject', async () => {
       const sink = createMemorySink();
       const report = await runExport({
-        ...(await input(elements)),
+        ...(await input(elements, javaBundle)),
         exporter: createJavaProjectExporter(),
         sink,
       });

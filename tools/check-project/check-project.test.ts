@@ -280,6 +280,18 @@ describe('the command line', () => {
 describe('upgradeReports', () => {
   const oldest = ALL_TARGETS[ALL_TARGETS.length - 1] as string;
 
+  /**
+   * A copy of a mirror example saved for the oldest target: the mirror follows the default
+   * target, which is the newest since the 26.4 re-pin (B1210), so a move needs an older copy.
+   */
+  async function onOldest(name: string): Promise<string> {
+    const folder = await copyExample(name);
+    const path = join(folder, 'msm.project.json');
+    const header = JSON.parse(await readFile(path, 'utf8')) as Record<string, unknown>;
+    await writeFile(path, `${JSON.stringify({ ...header, targets: [oldest] }, null, 2)}\n`);
+    return folder;
+  }
+
   it("lists only the targets newer than the project's own, oldest first", () => {
     expect(newerTargets(ALL_TARGETS[0] as string)).toEqual([]);
     expect(newerTargets(oldest)).toEqual(ALL_TARGETS.slice(0, -1).reverse());
@@ -287,7 +299,7 @@ describe('upgradeReports', () => {
   });
 
   it("reports a mirror example for the newer target in the app's words, writing nothing", async () => {
-    const folder = join(examples, 'starters', 'simple-block');
+    const folder = await onOldest('starters/simple-block');
     const result = await upgradeReports(folder);
     expect(result.error).toBeUndefined();
     expect(result.moves.map((move) => move.targetId)).toEqual(newerTargets(oldest));
@@ -306,14 +318,10 @@ describe('upgradeReports', () => {
   }, 120_000);
 
   it('prints JSON and exits 0 over the command line', async () => {
+    const folder = await onOldest('starters/simple-block');
     const { stdout } = await run(
       process.execPath,
-      [
-        join(here, 'index.ts'),
-        join(examples, 'starters', 'simple-block'),
-        '--upgrade-report',
-        '--json',
-      ],
+      [join(here, 'index.ts'), folder, '--upgrade-report', '--json'],
       { cwd: repoRoot, maxBuffer: 16 * 1024 * 1024 },
     );
     const out = JSON.parse(stdout) as {

@@ -2,7 +2,7 @@
   "exporter": "vanilla-packs",
   "fileCount": 7,
   "formatVersion": 1,
-  "minecraft": "26.4-snapshot-7",
+  "minecraft": "26.4",
   "msmVersion": "0.1.0",
   "plugins": [
     "msm.resourcepack"

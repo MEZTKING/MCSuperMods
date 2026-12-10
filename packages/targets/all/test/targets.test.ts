@@ -154,6 +154,39 @@ interface CommandNode {
 
 const nodeReadFile = async (url: URL): Promise<Uint8Array> => readFile(url);
 
+/**
+ * The vendored command tree is always in the parser-and-properties format: `tools/sync-mcmeta`'s
+ * command report adapter (B831) writes the nested-argument report of 26.4 back with the old
+ * Brigadier names. These are the adapter's `LEGACY_PARSER_OF` and `LEGACY_STRING_TYPE_OF`
+ * (`tools/sync-mcmeta/commands.ts`), so a fact that names a type as the game registers it (the
+ * release's `integer`, `word`, `greedy_string`; B826 section 3) is looked for in the tree as the
+ * adapter wrote it. A fact that already names the old parser is left as it is.
+ */
+const TREE_PARSER_OF: Readonly<Record<string, string>> = {
+  'minecraft:bool': 'brigadier:bool',
+  'minecraft:double': 'brigadier:double',
+  'minecraft:float': 'brigadier:float',
+  'minecraft:integer': 'brigadier:integer',
+  'minecraft:long': 'brigadier:long',
+};
+const TREE_STRING_TYPE_OF: Readonly<Record<string, string>> = {
+  'minecraft:word': 'word',
+  'minecraft:quoted_string': 'phrase',
+  'minecraft:greedy_string': 'greedy',
+};
+
+/** An argument fact as the vendored tree writes its node: the parser and its fixed properties. */
+function asTreeWrites(argument: {
+  parser: string;
+  properties?: Readonly<Record<string, string>>;
+}): { parser: string; properties: Record<string, string> } {
+  const properties = { ...(argument.properties ?? {}) };
+  const stringType = TREE_STRING_TYPE_OF[argument.parser];
+  if (stringType !== undefined)
+    return { parser: 'brigadier:string', properties: { ...properties, type: stringType } };
+  return { parser: TREE_PARSER_OF[argument.parser] ?? argument.parser, properties };
+}
+
 describe('builtInTargets', () => {
   it('is non-empty and has unique ids', () => {
     expect(builtInTargets.length).toBeGreaterThan(0);
@@ -169,9 +202,12 @@ describe('builtInTargets', () => {
     expect(versions).toEqual(sorted);
   });
 
-  it('holds at least one release and one snapshot target', () => {
-    const channels = new Set(builtInTargets.map((bundle) => bundle.target.channel));
-    expect(channels).toEqual(new Set(['release', 'snapshot']));
+  it('holds at least one release target, and only release or snapshot targets', () => {
+    // Since the 26.4 re-pin (B1210, 2026-12-10) both targets are releases; a snapshot target
+    // comes back with the next version's test builds (ADR 0136 default 4).
+    const channels = builtInTargets.map((bundle) => bundle.target.channel);
+    expect(channels).toContain('release');
+    for (const channel of channels) expect(['release', 'snapshot']).toContain(channel);
   });
 
   it('lists the release targets in order', () => {
@@ -185,9 +221,11 @@ describe('builtInTargets', () => {
     const firstRelease = builtInTargets.find((bundle) => bundle.target.channel === 'release');
     expect(defaultTargetId).toBe(firstRelease?.target.id);
     expect(targetById(defaultTargetId)?.target.channel).toBe('release');
-    // The newest target is a snapshot while 26.4 is unreleased, so the default is not it.
+    // A newest target that is a snapshot is never the default; a newest release is.
     if (builtInTargets[0]?.target.channel === 'snapshot') {
       expect(defaultTargetId).not.toBe(builtInTargets[0].target.id);
+    } else {
+      expect(defaultTargetId).toBe(builtInTargets[0]?.target.id);
     }
   });
 
@@ -807,7 +845,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         'advancement',
         'recipe',
       ]);
-      // Every parser and its properties occur together on an argument node of the tree, and
+      // Every parser and its properties, as the tree writes them, occur together on an argument node, and
       // every parser is a registered command argument type. Two pairs have no node in the
       // vanilla tree, as no vanilla command takes them, yet B525 registered them and saw the
       // client parse them: `angle` on both targets, and on 26.4 `effect` (vanilla's `/effect`
@@ -827,10 +865,11 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       walk(commands as CommandNode);
       const argumentTypes = registries.command_argument_type ?? [];
       for (const [name, argument] of Object.entries(facts?.argumentTypes ?? {})) {
+        const written = asTreeWrites(argument);
         const properties = Object.fromEntries(
-          Object.entries(argument.properties ?? {}).sort(([a], [b]) => a.localeCompare(b)),
+          Object.entries(written.properties).sort(([a], [b]) => a.localeCompare(b)),
         );
-        const pair = `${argument.parser} ${JSON.stringify(properties)}`;
+        const pair = `${written.parser} ${JSON.stringify(properties)}`;
         if (notInTree.has(name)) expect(seen, name).not.toContain(pair);
         else expect(seen, name).toContain(pair);
         const registryId = argument.parser.startsWith('minecraft:')
@@ -848,10 +887,13 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           .filter(([, argument]) => argument.keyOnly === true)
           .map(([name]) => name),
       ).toEqual(['structure', 'structure_or_tag', 'advancement', 'recipe']);
+      // Where the game registers the key types they are the parsers; where Mojang merged them
+      // into `resource` and `resource_or_tag` (the 26.4 release, B826 section 3), the merged ones.
+      const keyTypes = argumentTypes.includes('resource_key')
+        ? /^minecraft:resource(_or_tag)?_key$/
+        : /^minecraft:resource(_or_tag)?$/;
       for (const name of ['structure', 'structure_or_tag', 'advancement', 'recipe']) {
-        expect(facts?.argumentTypes[name]?.parser, name).toMatch(
-          /^minecraft:resource(_or_tag)?_key$/,
-        );
+        expect(facts?.argumentTypes[name]?.parser, name).toMatch(keyTypes);
       }
       // Copied by `targetFacts` with the other data fields.
       expect(targetFacts(target.id)?.commands).toEqual(target.commands);

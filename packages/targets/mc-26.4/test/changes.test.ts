@@ -284,13 +284,21 @@ describe('the vanilla files list', () => {
     }
   });
 
-  it('finds what B810 V8 found on this step', () => {
-    // 1,182 entries in the spike's list, which also held the root pack.mcmeta and version.json
-    // of both tags and counted each exact rename twice.
-    expect(vanillaFiles.added.length).toBe(823);
-    expect(vanillaFiles.removed.length).toBe(26);
-    expect(Object.keys(vanillaFiles.moved).length).toBe(5);
-    expect(vanillaFiles.changed.length).toBe(319);
+  it('finds what B810 V8 found on this step, and what the release added', () => {
+    // B810 V8 on 26.4-snapshot-7: 823 added, 26 removed, 5 moved, 319 changed (1,182 entries in
+    // the spike's list, which also held the root pack.mcmeta and version.json of both tags and
+    // counted each exact rename twice). The release (B1210, as B826 section 4 foresaw on pre-3):
+    // the 27 dispense behaviours and the rest; one move fewer: the disabled friends button's
+    // `.mcmeta` is no longer the same file as `tab_selected.png.mcmeta`, so it counts as removed
+    // and added.
+    expect(vanillaFiles.added.length).toBe(866);
+    expect(vanillaFiles.removed.length).toBe(28);
+    expect(Object.keys(vanillaFiles.moved).length).toBe(4);
+    expect(vanillaFiles.changed.length).toBe(333);
+    expect(
+      vanillaFiles.added.filter((path) => path.startsWith('data/minecraft/dispense_behavior/')),
+    ).toHaveLength(27);
+    expect(vanillaFiles.added).toContain('data/minecraft/block_transformer/honeycomb.json');
     expect(vanillaFiles.changed).toContain('data/minecraft/loot_table/chests/igloo_chest.json');
     expect(
       vanillaFiles.moved['data/minecraft/tags/entity_type/ignores_poison_and_regen.json'],

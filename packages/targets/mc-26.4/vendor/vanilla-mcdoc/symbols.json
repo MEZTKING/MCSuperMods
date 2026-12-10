@@ -14317,6 +14317,22 @@
           ],
           "identifier": "Body",
           "value": "body"
+        },
+        {
+          "attributes": [
+            {
+              "name": "since",
+              "value": {
+                "kind": "literal",
+                "value": {
+                  "kind": "string",
+                  "value": "26.4"
+                }
+              }
+            }
+          ],
+          "identifier": "Saddle",
+          "value": "saddle"
         }
       ]
     },
@@ -23938,6 +23954,250 @@
       ],
       "kind": "struct"
     },
+    "::java::data::dispense_behavior::<anonymous 0>": {
+      "fields": [],
+      "kind": "struct"
+    },
+    "::java::data::dispense_behavior::DispenseBehavior": {
+      "fields": [
+        {
+          "key": "type",
+          "kind": "pair",
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "dispense_behavior_type"
+                  }
+                }
+              }
+            ],
+            "kind": "string"
+          }
+        },
+        {
+          "kind": "spread",
+          "type": {
+            "kind": "dispatcher",
+            "parallelIndices": [
+              {
+                "accessor": [
+                  "type"
+                ],
+                "kind": "dynamic"
+              }
+            ],
+            "registry": "minecraft:dispense_behavior"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::java::data::dispense_behavior::DispenseBehaviorsRef": {
+      "kind": "union",
+      "members": [
+        {
+          "attributes": [
+            {
+              "name": "id",
+              "value": {
+                "kind": "literal",
+                "value": {
+                  "kind": "string",
+                  "value": "dispense_behavior"
+                }
+              }
+            }
+          ],
+          "kind": "string"
+        },
+        {
+          "item": {
+            "kind": "reference",
+            "path": "::java::data::dispense_behavior::DispenseBehavior"
+          },
+          "kind": "list"
+        }
+      ]
+    },
+    "::java::data::dispense_behavior::DispenseSound": {
+      "fields": [
+        {
+          "key": "sound",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::java::data::util::SoundEventRef"
+          }
+        },
+        {
+          "key": "volume",
+          "kind": "pair",
+          "type": {
+            "child": {
+              "kind": "reference",
+              "path": "::java::data::worldgen::FloatProvider"
+            },
+            "kind": "concrete",
+            "typeArgs": [
+              {
+                "kind": "float"
+              }
+            ]
+          }
+        },
+        {
+          "key": "pitch",
+          "kind": "pair",
+          "type": {
+            "child": {
+              "kind": "reference",
+              "path": "::java::data::worldgen::FloatProvider"
+            },
+            "kind": "concrete",
+            "typeArgs": [
+              {
+                "kind": "float"
+              }
+            ]
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::java::data::dispense_behavior::ShootProjectile": {
+      "fields": [
+        {
+          "desc": "How far the spawn position of the projectile is from the center of the dispenser. \\\n1.0 means the block center in front of the dispenser (i.e. 1 block away from the center of the dispenser).",
+          "key": "scale",
+          "kind": "pair",
+          "type": {
+            "kind": "double"
+          }
+        },
+        {
+          "desc": "**Absolute** offset added to the spawn position of the projectile. \\\nUnaffected by the dispenser's rotation.",
+          "key": "offset",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "double"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 3,
+              "min": 3
+            }
+          }
+        },
+        {
+          "desc": "The inaccuracy of the shot. \\\nVanilla behavior is `6.0`.\n\nEach axis of the movement direction is added by a random number between `0.0` and `0.0172275 * uncertainty`.",
+          "key": "uncertainty",
+          "kind": "pair",
+          "type": {
+            "kind": "float",
+            "valueRange": {
+              "kind": 0,
+              "max": 128,
+              "min": 0
+            }
+          }
+        },
+        {
+          "desc": "The velocity of the shot. \\\nVanilla behavior is `1.1`.\n\nScales the movement direction after the inaccuracy is added.",
+          "key": "power",
+          "kind": "pair",
+          "type": {
+            "kind": "float",
+            "valueRange": {
+              "kind": 0,
+              "max": 128,
+              "min": 0
+            }
+          }
+        },
+        {
+          "key": "sound",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "fields": [
+              {
+                "key": "sound",
+                "kind": "pair",
+                "type": {
+                  "kind": "reference",
+                  "path": "::java::data::util::SoundEventRef"
+                }
+              },
+              {
+                "key": "volume",
+                "kind": "pair",
+                "type": {
+                  "child": {
+                    "kind": "reference",
+                    "path": "::java::data::worldgen::FloatProvider"
+                  },
+                  "kind": "concrete",
+                  "typeArgs": [
+                    {
+                      "kind": "float"
+                    }
+                  ]
+                }
+              },
+              {
+                "key": "pitch",
+                "kind": "pair",
+                "type": {
+                  "child": {
+                    "kind": "reference",
+                    "path": "::java::data::worldgen::FloatProvider"
+                  },
+                  "kind": "concrete",
+                  "typeArgs": [
+                    {
+                      "kind": "float"
+                    }
+                  ]
+                }
+              }
+            ],
+            "kind": "struct"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::java::data::dispense_behavior::TransformBlock": {
+      "fields": [
+        {
+          "key": "transformer",
+          "kind": "pair",
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "block_transformer"
+                  }
+                }
+              }
+            ],
+            "kind": "string"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
     "::java::data::enchantment::Enchantment": {
       "fields": [
         {
@@ -28698,86 +28958,6 @@
           ],
           "identifier": "VillagerTrade",
           "value": "villager_trade"
-        },
-        {
-          "attributes": [
-            {
-              "name": "since",
-              "value": {
-                "kind": "literal",
-                "value": {
-                  "kind": "string",
-                  "value": "26.3"
-                }
-              }
-            }
-          ],
-          "identifier": "CommandSlotSource",
-          "value": "command_slot_source"
-        },
-        {
-          "attributes": [
-            {
-              "name": "since",
-              "value": {
-                "kind": "literal",
-                "value": {
-                  "kind": "string",
-                  "value": "26.3"
-                }
-              }
-            }
-          ],
-          "identifier": "ContainerProcess",
-          "value": "container_process"
-        },
-        {
-          "attributes": [
-            {
-              "name": "since",
-              "value": {
-                "kind": "literal",
-                "value": {
-                  "kind": "string",
-                  "value": "26.3"
-                }
-              }
-            }
-          ],
-          "identifier": "CommandComputeDefault",
-          "value": "command_compute_default"
-        },
-        {
-          "attributes": [
-            {
-              "name": "since",
-              "value": {
-                "kind": "literal",
-                "value": {
-                  "kind": "string",
-                  "value": "26.3"
-                }
-              }
-            }
-          ],
-          "identifier": "CommandComputePosition",
-          "value": "command_compute_position"
-        },
-        {
-          "attributes": [
-            {
-              "name": "since",
-              "value": {
-                "kind": "literal",
-                "value": {
-                  "kind": "string",
-                  "value": "26.3"
-                }
-              }
-            }
-          ],
-          "identifier": "CommandComputeEntity",
-          "value": "command_compute_entity"
         }
       ]
     },
@@ -29241,13 +29421,53 @@
           "kind": "pair",
           "optional": true,
           "type": {
-            "attributes": [
+            "kind": "union",
+            "members": [
               {
-                "name": "id"
+                "attributes": [
+                  {
+                    "name": "until",
+                    "value": {
+                      "kind": "literal",
+                      "value": {
+                        "kind": "string",
+                        "value": "26.3"
+                      }
+                    }
+                  },
+                  {
+                    "name": "id"
+                  }
+                ],
+                "kind": "reference",
+                "path": "::java::data::loot::LootContextParamSets"
+              },
+              {
+                "attributes": [
+                  {
+                    "name": "since",
+                    "value": {
+                      "kind": "literal",
+                      "value": {
+                        "kind": "string",
+                        "value": "26.3"
+                      }
+                    }
+                  },
+                  {
+                    "name": "id",
+                    "value": {
+                      "kind": "literal",
+                      "value": {
+                        "kind": "string",
+                        "value": "context_key_set"
+                      }
+                    }
+                  }
+                ],
+                "kind": "string"
               }
-            ],
-            "kind": "reference",
-            "path": "::java::data::loot::LootContextParamSets"
+            ]
           }
         },
         {
@@ -55824,7 +56044,7 @@
           }
         },
         {
-          "key": "y",
+          "key": "z",
           "kind": "pair",
           "type": {
             "kind": "reference",
@@ -55832,7 +56052,7 @@
           }
         },
         {
-          "key": "z",
+          "key": "y",
           "kind": "pair",
           "type": {
             "kind": "reference",
@@ -69862,14 +70082,14 @@
           "key": "min_threshold",
           "kind": "pair",
           "type": {
-            "kind": "float"
+            "kind": "double"
           }
         },
         {
           "key": "max_threshold",
           "kind": "pair",
           "type": {
-            "kind": "float"
+            "kind": "double"
           }
         },
         {
@@ -81748,6 +81968,65 @@
       ],
       "kind": "struct"
     },
+    "::java::util::particle::BubbleColumnUp": {
+      "fields": [
+        {
+          "attributes": [
+            {
+              "name": "since",
+              "value": {
+                "kind": "literal",
+                "value": {
+                  "kind": "string",
+                  "value": "26.4"
+                }
+              }
+            }
+          ],
+          "desc": "The chance that the particle will spawn a pop particle and play a pop sound once at the end of its lifecycle. \\\nDefaults to 0.",
+          "key": "pop_chance",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "float",
+            "valueRange": {
+              "kind": 0,
+              "max": 1,
+              "min": 0
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::java::util::particle::CurrentDown": {
+      "fields": [
+        {
+          "attributes": [
+            {
+              "name": "since",
+              "value": {
+                "kind": "literal",
+                "value": {
+                  "kind": "string",
+                  "value": "26.4"
+                }
+              }
+            }
+          ],
+          "key": "radius",
+          "kind": "pair",
+          "type": {
+            "kind": "float",
+            "valueRange": {
+              "kind": 0,
+              "min": 0
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
     "::java::util::particle::DragonBreathParticle": {
       "fields": [
         {
@@ -84064,6 +84343,22 @@
                 "kind": "literal",
                 "value": {
                   "kind": "string",
+                  "value": "26.4"
+                }
+              }
+            }
+          ],
+          "identifier": "DebugEnvironmentAttributeOptions",
+          "value": "key.debug.environmentAttributeOptions"
+        },
+        {
+          "attributes": [
+            {
+              "name": "since",
+              "value": {
+                "kind": "literal",
+                "value": {
+                  "kind": "string",
                   "value": "1.21.11"
                 }
               }
@@ -84415,6 +84710,22 @@
           ],
           "identifier": "QuickActions",
           "value": "key.quickActions"
+        },
+        {
+          "attributes": [
+            {
+              "name": "since",
+              "value": {
+                "kind": "literal",
+                "value": {
+                  "kind": "string",
+                  "value": "26.4"
+                }
+              }
+            }
+          ],
+          "identifier": "RepeatRecipeOrTrade",
+          "value": "key.repeatRecipeOrTrade"
         },
         {
           "identifier": "Right",
@@ -94120,7 +94431,7 @@
     "::java::world::component::item::<anonymous 2>": {
       "fields": [
         {
-          "desc": "Sound played during and on completion of item consumption. \\\nIf not specified, the default eating sound will be played.",
+          "desc": "Sound played during and on completion of item consumption. \\\nDefaults to `entity.generic.eat`.",
           "key": "sound",
           "kind": "pair",
           "optional": true,
@@ -94154,7 +94465,7 @@
     "::java::world::component::item::<anonymous 5>": {
       "fields": [
         {
-          "desc": "Sound event to play when the item is equipped. \\\nIf not specified, the default armor equip sound will be played.",
+          "desc": "Sound event to play when the item is equipped. \\\nDefaults to `item.armor.equip_generic`.",
           "key": "equip_sound",
           "kind": "pair",
           "optional": true,
@@ -94176,7 +94487,7 @@
               }
             }
           ],
-          "desc": "Sound event to play when the item is sheared from a mob. \\\nIf not specified, the default shearing sound (`item.shears.snip`) will be played.",
+          "desc": "Sound event to play when the item is sheared from a mob. \\\nDefaults to `item.shears.snip`.",
           "key": "shearing_sound",
           "kind": "pair",
           "optional": true,
@@ -94333,7 +94644,7 @@
     "::java::world::component::item::AttackRange": {
       "fields": [
         {
-          "desc": "Minimum distance to the target to be considered valid.\nDefaults to 0.0",
+          "desc": "Minimum distance to the target to be considered valid. \\\nDefaults to 0.0",
           "key": "min_reach",
           "kind": "pair",
           "optional": true,
@@ -94347,7 +94658,7 @@
           }
         },
         {
-          "desc": "Maximum distance to the target to be considered valid.\nDefaults to 3.0",
+          "desc": "Maximum distance to the target to be considered valid. \\\nDefaults to 3.0",
           "key": "max_reach",
           "kind": "pair",
           "optional": true,
@@ -94361,7 +94672,7 @@
           }
         },
         {
-          "desc": "Minimum distance from the creative mode attacker to the target to be considered valid.\nDefaults to 0.0",
+          "desc": "Minimum distance from the creative mode attacker to the target to be considered valid. \\\nDefaults to 0.0",
           "key": "min_creative_reach",
           "kind": "pair",
           "optional": true,
@@ -94375,7 +94686,7 @@
           }
         },
         {
-          "desc": "Maximum distance from the creative mode attacker to the target to be considered valid.\nDefaults to 5.0",
+          "desc": "Maximum distance from the creative mode attacker to the target to be considered valid. \\\nDefaults to 5.0",
           "key": "max_creative_reach",
           "kind": "pair",
           "optional": true,
@@ -94389,7 +94700,7 @@
           }
         },
         {
-          "desc": "The margin applied to the target bounding box when checking for valid hitbox collision.\nDefaults to 0.3",
+          "desc": "The margin applied to the target bounding box when checking for valid hitbox collision. \\\nDefaults to 0.3",
           "key": "hitbox_margin",
           "kind": "pair",
           "optional": true,
@@ -94656,7 +94967,7 @@
     "::java::world::component::item::BlocksAttacks": {
       "fields": [
         {
-          "desc": "Number of seconds that right-click must be held before successfully blocking attacks.\nDefaults to `0`.",
+          "desc": "Number of seconds that right-click must be held before successfully blocking attacks. \\\nDefaults to `0`.",
           "key": "block_delay_seconds",
           "kind": "pair",
           "optional": true,
@@ -94669,7 +94980,7 @@
           }
         },
         {
-          "desc": "Multiplier applied to the number of seconds that the item will be on cooldown for when attacked by a disabling attack (`disable_blocking_for_seconds` on the `weapon` component).\nDefaults to `1`.\nIf `0`, this item can never be disabled by attacks.",
+          "desc": "Multiplier applied to the number of seconds that the item will be on cooldown for when attacked by a disabling attack (`disable_blocking_for_seconds` on the `weapon` component). \\\nDefaults to `1`. \\\nWhen set to `0`, this item can never be disabled by attacks.",
           "key": "disable_cooldown_scale",
           "kind": "pair",
           "optional": true,
@@ -94682,7 +94993,7 @@
           }
         },
         {
-          "desc": "Controls how much damage should be blocked in a given attack. If not specified, all damage is blocked.\nEach entry in the list contributes an amount of damage to be blocked, optionally filtered by a damage type.\nEach entry adds to blocked damage, determined by `clamp(base + factor * dealt_damage, 0, dealt_damage)`.\nThe final damage applied in the attack to the entity is determined by `dealt_damage - clamp(blocked_damage, 0, dealt_damage)`.",
+          "desc": "Controls how much damage should be blocked in a given attack. If not specified, all damage is blocked. \\\nEach entry in the list contributes an amount of damage to be blocked, optionally filtered by a damage type. \\\nEach entry adds to blocked damage, determined by `clamp(base + factor * dealt_damage, 0, dealt_damage)`. \\\nThe final damage applied in the attack to the entity is determined by `dealt_damage - clamp(blocked_damage, 0, dealt_damage)`.",
           "key": "damage_reductions",
           "kind": "pair",
           "optional": true,
@@ -94695,7 +95006,7 @@
           }
         },
         {
-          "desc": "Controls how much damage should be applied to the item from a given attack.\nIf not specified, a point of durability is removed for every point of damage dealt.\nThe final damage applied to the item is determined by `floor(base + factor * dealt_damage)`.\nThe final value may be negative, causing the item to be repaired.",
+          "desc": "Controls how much damage should be applied to the item from a given attack. \\\nIf not specified, a point of durability is removed for every point of damage dealt. \\\nThe final damage applied to the item is determined by `floor(base + factor * dealt_damage)`. \\\nThe final value may be negative, causing the item to be repaired.",
           "key": "item_damage",
           "kind": "pair",
           "optional": true,
@@ -95185,7 +95496,7 @@
     "::java::world::component::item::Consumable": {
       "fields": [
         {
-          "desc": "Time taken for a player to consume the item. Defaults to 1.6.",
+          "desc": "Time taken for a player to consume the item. \\\nDefaults to 1.6.",
           "key": "consume_seconds",
           "kind": "pair",
           "optional": true,
@@ -95198,7 +95509,7 @@
           }
         },
         {
-          "desc": "View model/arms animation used during consumption of the item. Defaults to `eat`.",
+          "desc": "View model/arms animation used during consumption of the item. \\\nDefaults to `eat`.",
           "key": "animation",
           "kind": "pair",
           "optional": true,
@@ -95224,7 +95535,7 @@
           "type": {
             "fields": [
               {
-                "desc": "Sound played during and on completion of item consumption. \\\nIf not specified, the default eating sound will be played.",
+                "desc": "Sound played during and on completion of item consumption. \\\nDefaults to `entity.generic.eat`.",
                 "key": "sound",
                 "kind": "pair",
                 "optional": true,
@@ -95268,7 +95579,7 @@
           }
         },
         {
-          "desc": "Whether the `item` particle is emitted while consuming the item. Defaults to `true`.",
+          "desc": "Whether the `item` particle is emitted while consuming the item. \\\nDefaults to `true`.",
           "key": "has_consume_particles",
           "kind": "pair",
           "optional": true,
@@ -95455,7 +95766,7 @@
     "::java::world::component::item::DamageReduction": {
       "fields": [
         {
-          "desc": "An optional damage type to filter this reduction by.\nIf not specified, any damage type is accepted for this reduction.",
+          "desc": "An optional damage type to filter this reduction by. \\\nIf not specified, any damage type is accepted for this reduction.",
           "key": "type",
           "kind": "pair",
           "optional": true,
@@ -95545,7 +95856,7 @@
     "::java::world::component::item::DamageResistant": {
       "fields": [
         {
-          "desc": "The damage types which the item is resistant to when in entity form.\nAdditionally, this also affects whether the equipped item will be damaged when the wearer is hurt by a specified damage type.",
+          "desc": "The damage types which the item is resistant to when in entity form. \\\nAdditionally, this also affects whether the equipped item will be damaged when the wearer is hurt by a specified damage type.",
           "key": "types",
           "kind": "pair",
           "type": {
@@ -95719,7 +96030,7 @@
     "::java::world::component::item::DyedColor": {
       "fields": [
         {
-          "desc": "Color of the armor.\nCalculated as `RED << 16 | GREEN << 8 | BLUE`. Each of these fields must be between 0 and 255, inclusive.",
+          "desc": "Color of the armor. \\\nCalculated as `RED << 16 | GREEN << 8 | BLUE`. Each of these fields must be between 0 and 255, inclusive.",
           "key": "rgb",
           "kind": "pair",
           "type": {
@@ -95840,7 +96151,7 @@
               }
             }
           ],
-          "desc": "The equipment model to use when equipped.\nFalls back to rendering as the item itself when in the head slot (or no rendering if not applicable).",
+          "desc": "The equipment model to use when equipped. \\\nFalls back to rendering as the item itself when in the head slot (or no rendering if not applicable).",
           "key": "model",
           "kind": "pair",
           "optional": true,
@@ -95909,7 +96220,7 @@
           "type": {
             "fields": [
               {
-                "desc": "Sound event to play when the item is equipped. \\\nIf not specified, the default armor equip sound will be played.",
+                "desc": "Sound event to play when the item is equipped. \\\nDefaults to `item.armor.equip_generic`.",
                 "key": "equip_sound",
                 "kind": "pair",
                 "optional": true,
@@ -95931,7 +96242,7 @@
                     }
                   }
                 ],
-                "desc": "Sound event to play when the item is sheared from a mob. \\\nIf not specified, the default shearing sound (`item.shears.snip`) will be played.",
+                "desc": "Sound event to play when the item is sheared from a mob. \\\nDefaults to `item.shears.snip`.",
                 "key": "shearing_sound",
                 "kind": "pair",
                 "optional": true,
@@ -96062,7 +96373,7 @@
           }
         },
         {
-          "desc": "Whether the item can be equipped by using a dispenser. Defaults to `true`.",
+          "desc": "Whether the item can be equipped by using a dispenser. \\\nDefaults to `true`.",
           "key": "dispensable",
           "kind": "pair",
           "optional": true,
@@ -96071,7 +96382,7 @@
           }
         },
         {
-          "desc": "Whether the item can be equipped by right-clicking. Defaults to `true`.",
+          "desc": "Whether the item can be equipped by right-clicking. \\\nDefaults to `true`.",
           "key": "swappable",
           "kind": "pair",
           "optional": true,
@@ -96080,7 +96391,7 @@
           }
         },
         {
-          "desc": "Whether the item will be damaged when the wearer is damaged. Defaults to `true`.",
+          "desc": "Whether the item will be damaged when the wearer is damaged. \\\nDefaults to `true`.",
           "key": "damage_on_hurt",
           "kind": "pair",
           "optional": true,
@@ -96089,7 +96400,7 @@
           }
         },
         {
-          "desc": "Whether players can equip this item onto a target mob by right-clicking it (as long as this item can be equipped on the target at all).\nThe item will not be equipped if the target already has an item in the relevant slot.\nDefaults to `false`.",
+          "desc": "Whether players can equip this item onto a target mob by right-clicking it (as long as this item can be equipped on the target at all). \\\nThe item will not be equipped if the target already has an item in the relevant slot. \\\nDefaults to `false`.",
           "key": "equip_on_interact",
           "kind": "pair",
           "optional": true,
@@ -96110,7 +96421,7 @@
               }
             }
           ],
-          "desc": "Whether players can use shears to remove this item from a mob by right-clicking it (as long as other shearing conditions are satisfied).\nDefaults to `false`.",
+          "desc": "Whether players can use shears to remove this item from a mob by right-clicking it (as long as other shearing conditions are satisfied). \\\nDefaults to `false`.",
           "key": "can_be_sheared",
           "kind": "pair",
           "optional": true,
@@ -96133,7 +96444,7 @@
           }
         },
         {
-          "desc": "Colors of the initial particles of the explosion, randomly selected from.\nCalculated as `RED << 16 | GREEN << 8 | BLUE`. Each of these fields must be between 0 and 255, inclusive.",
+          "desc": "Colors of the initial particles of the explosion, randomly selected from. \\\nCalculated as `RED << 16 | GREEN << 8 | BLUE`. Each of these fields must be between 0 and 255, inclusive.",
           "key": "colors",
           "kind": "pair",
           "optional": true,
@@ -96364,7 +96675,7 @@
           }
         },
         {
-          "desc": "Whether the item can be eaten when the player's food points/haunches are full. Defaults to `false`",
+          "desc": "Whether the item can be eaten when the player's food points/haunches are full. \\\nDefaults to `false`",
           "key": "can_always_eat",
           "kind": "pair",
           "optional": true,
@@ -96672,7 +96983,7 @@
     "::java::world::component::item::KineticWeapon": {
       "fields": [
         {
-          "desc": "The time in ticks required for charging.\nDefaults to 0",
+          "desc": "The time in ticks required for charging. \\\nDefaults to 0",
           "key": "delay_ticks",
           "kind": "pair",
           "optional": true,
@@ -96685,7 +96996,7 @@
           }
         },
         {
-          "desc": "The cooldown in ticks after hitting, and loosing contact with an entity before being able to hit it again\nDefaults to 10",
+          "desc": "The cooldown in ticks after hitting, and loosing contact with an entity before being able to hit it again. \\\nDefaults to 10",
           "key": "contact_cooldown_ticks",
           "kind": "pair",
           "optional": true,
@@ -96725,7 +97036,7 @@
           }
         },
         {
-          "desc": "The distance the item moves out of hand during animation.\nDefaults to 0.0",
+          "desc": "The distance the item moves out of hand during animation. \\\nDefaults to 0.0",
           "key": "forward_movement",
           "kind": "pair",
           "optional": true,
@@ -96734,7 +97045,7 @@
           }
         },
         {
-          "desc": "The multiplier for the final damage from the relative speed.\nDefaults to 1.0",
+          "desc": "The multiplier for the final damage from the relative speed. \\\nDefaults to 1.0",
           "key": "damage_multiplier",
           "kind": "pair",
           "optional": true,
@@ -96768,7 +97079,7 @@
     "::java::world::component::item::KineticWeaponEffectCondition": {
       "fields": [
         {
-          "desc": "The duration in ticks this condition can pass.\nStarts counting after charged.",
+          "desc": "The duration in ticks this condition can pass. \\\nStarts counting after charged.",
           "key": "max_duration_ticks",
           "kind": "pair",
           "type": {
@@ -96776,7 +97087,7 @@
           }
         },
         {
-          "desc": "The minimum attacker speed required.\nDefaults to 0.0",
+          "desc": "The minimum attacker speed required. \\\nDefaults to 0.0",
           "key": "min_speed",
           "kind": "pair",
           "optional": true,
@@ -96785,7 +97096,7 @@
           }
         },
         {
-          "desc": "The minimum relative speed required.\nDefaults to 0.0",
+          "desc": "The minimum relative speed required. \\\nDefaults to 0.0",
           "key": "min_relative_speed",
           "kind": "pair",
           "optional": true,
@@ -96799,7 +97110,7 @@
     "::java::world::component::item::LodestoneTracker": {
       "fields": [
         {
-          "desc": "Location of the lodestone. Optional. If not set, the compass will spin randomly.",
+          "desc": "Location of the lodestone. \\\nIf not set, the compass will spin randomly.",
           "key": "target",
           "kind": "pair",
           "optional": true,
@@ -96809,7 +97120,7 @@
           }
         },
         {
-          "desc": "When `true`, the component is removed when the lodestone is broken. When `false`, the component is kept. Defaults to true.",
+          "desc": "When `true`, the component is removed when the lodestone is broken. \\\nWhen `false`, the component is kept. \\\nDefaults to `true`.",
           "key": "tracked",
           "kind": "pair",
           "optional": true,
@@ -96960,7 +97271,7 @@
     "::java::world::component::item::PiercingWeapon": {
       "fields": [
         {
-          "desc": "Whether the attack deals knockback.\nDefaults to `true`.",
+          "desc": "Whether the attack deals knockback. \\\nDefaults to `true`.",
           "key": "deals_knockback",
           "kind": "pair",
           "optional": true,
@@ -96969,7 +97280,7 @@
           }
         },
         {
-          "desc": "Whether the attack dismounts the target.\nDefaults to `false`.",
+          "desc": "Whether the attack dismounts the target. \\\nDefaults to `false`.",
           "key": "dismounts",
           "kind": "pair",
           "optional": true,
@@ -97057,7 +97368,7 @@
           }
         },
         {
-          "desc": "If present, is used to generate the item name using the translation key `item.minecraft.<potion_type>.effect.<custom_name>`.",
+          "desc": "Overrides item name of potion, splash potion, lingering potion and tipped arrow.\n\nThe first present value is used as `<name>` to generate the translation key `item.minecraft.<item_id>.effect.<name>`:\n1. This field\n2. The default name provided by the `potion` type.\n3. Literal `empty`.",
           "key": "custom_name",
           "kind": "pair",
           "optional": true,
@@ -97246,7 +97557,7 @@
           }
         },
         {
-          "desc": "Duration of the effect in ticks. Defaults to `160`; 8 seconds.",
+          "desc": "Duration of the effect in ticks. \\\nDefaults to `160`; 8 seconds.",
           "key": "duration",
           "kind": "pair",
           "optional": true,
@@ -97264,7 +97575,7 @@
     "::java::world::component::item::SwingAnimation": {
       "fields": [
         {
-          "desc": "The animation type to play when attacking or interacting using this item.\nDefaults to `whack`.",
+          "desc": "The animation type to play when attacking or interacting using this item. \\\nDefaults to `whack`.",
           "key": "type",
           "kind": "pair",
           "optional": true,
@@ -97274,7 +97585,7 @@
           }
         },
         {
-          "desc": "The animation duration in ticks.\nDefaults to 6",
+          "desc": "The animation duration in ticks. \\\nDefaults to 6",
           "key": "duration",
           "kind": "pair",
           "optional": true,
@@ -97397,7 +97708,7 @@
           }
         },
         {
-          "desc": "Used if no rules override it. Defaults to 1.0.",
+          "desc": "Used if no rules override it. \\\nDefaults to 1.0.",
           "key": "default_mining_speed",
           "kind": "pair",
           "optional": true,
@@ -97406,12 +97717,16 @@
           }
         },
         {
-          "desc": "Amount of durability to remove each time a block is broken with this tool. Must be a non-negative integer.",
+          "desc": "Amount of durability to remove each time a block is broken with this tool. \\\nDefaults to 1.",
           "key": "damage_per_block",
           "kind": "pair",
           "optional": true,
           "type": {
-            "kind": "int"
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "min": 1
+            }
           }
         },
         {
@@ -97427,7 +97742,7 @@
               }
             }
           ],
-          "desc": "If `false`, players cannot break blocks while holding this tool in creative mode. Defaults to `true`.",
+          "desc": "If `false`, players cannot break blocks while holding this tool in creative mode. \\\nDefaults to `true`.",
           "key": "can_destroy_blocks_in_creative",
           "kind": "pair",
           "optional": true,
@@ -97518,7 +97833,7 @@
     "::java::world::component::item::TooltipDisplay": {
       "fields": [
         {
-          "desc": "If `true`, the item will have no tooltip when hovered. Defaults to `false`.",
+          "desc": "If `true`, the item will have no tooltip when hovered. \\\nDefaults to `false`.",
           "key": "hide_tooltip",
           "kind": "pair",
           "optional": true,
@@ -97549,6 +97864,27 @@
             },
             "kind": "list"
           }
+        },
+        {
+          "attributes": [
+            {
+              "name": "since",
+              "value": {
+                "kind": "literal",
+                "value": {
+                  "kind": "string",
+                  "value": "26.4"
+                }
+              }
+            }
+          ],
+          "desc": "Whether long lines in the tooltip are wrapped so that the tooltip width doesn't exceed 170 pixels. \\\nDefaults to `true`.",
+          "key": "split_lines",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "boolean"
+          }
         }
       ],
       "kind": "struct"
@@ -97556,7 +97892,7 @@
     "::java::world::component::item::Trim": {
       "fields": [
         {
-          "desc": "The trim material of this item..",
+          "desc": "The trim material of this item.",
           "key": "material",
           "kind": "pair",
           "type": {
@@ -97676,7 +98012,7 @@
           }
         },
         {
-          "desc": "If present, this item will be part of a cooldown group and no longer share cooldowns with its base item type.\nInstead, cooldowns applied to this item will only be shared with any other items that are part of the same cooldown group.",
+          "desc": "Cooldowns applied to this item will only be shared with any other items that are part of the same cooldown group. \\\nDefaults to the ID of this item.",
           "key": "cooldown_group",
           "kind": "pair",
           "optional": true,
@@ -97714,7 +98050,7 @@
     "::java::world::component::item::UseEffects": {
       "fields": [
         {
-          "desc": "Whether the player can sprint while using this item.\nDefaults to `false`.",
+          "desc": "Whether the player can sprint while using this item. \\\nDefaults to `false`.",
           "key": "can_sprint",
           "kind": "pair",
           "optional": true,
@@ -97723,7 +98059,7 @@
           }
         },
         {
-          "desc": "The speed multiplier applied to the player while using this item.\nDefaults to 0.2",
+          "desc": "The speed multiplier applied to the player while using this item. \\\nDefaults to 0.2",
           "key": "speed_multiplier",
           "kind": "pair",
           "optional": true,
@@ -97737,7 +98073,7 @@
           }
         },
         {
-          "desc": "Whether using this item emits game events (`item_interact_start` and `item_interact_finish`).\nDefaults to `true`.",
+          "desc": "Whether using this item emits game events (`item_interact_start` and `item_interact_finish`). \\\nDefaults to `true`.",
           "key": "interact_vibrations",
           "kind": "pair",
           "optional": true,
@@ -97768,7 +98104,7 @@
     "::java::world::component::item::Weapon": {
       "fields": [
         {
-          "desc": "The amount to damage to the weapon item for each attack performed. Defaults to `1`.",
+          "desc": "The amount to damage to the weapon item for each attack performed. \\\nDefaults to `1`.",
           "key": "item_damage_per_attack",
           "kind": "pair",
           "optional": true,
@@ -97911,7 +98247,7 @@
           }
         },
         {
-          "desc": "Number of times this written book has been copied. Defaults to 0. If the value is greater than 1, the book cannot be copied.",
+          "desc": "Number of times this written book has been copied. \\\nDefaults to 0. \\\nIf the value is greater than 1, the book cannot be copied.",
           "key": "generation",
           "kind": "pair",
           "optional": true,
@@ -106473,6 +106809,35 @@
         }
       ]
     },
+    "::java::world::entity::mob::breedable::saddled::ItemBasedSteering": {
+      "fields": [
+        {
+          "key": "boosting",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        {
+          "key": "boost_time",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "int"
+          }
+        },
+        {
+          "key": "boost_time_total",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "int"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
     "::java::world::entity::mob::breedable::saddled::Pig": {
       "fields": [
         {
@@ -106577,6 +106942,27 @@
           "optional": true,
           "type": {
             "kind": "boolean"
+          }
+        },
+        {
+          "attributes": [
+            {
+              "name": "since",
+              "value": {
+                "kind": "literal",
+                "value": {
+                  "kind": "string",
+                  "value": "26.4"
+                }
+              }
+            }
+          ],
+          "key": "item_based_steering",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::java::world::entity::mob::breedable::saddled::ItemBasedSteering"
           }
         }
       ],
@@ -121237,6 +121623,22 @@
         "kind": "reference",
         "path": "::java::world::component::item::DebugStickState"
       },
+      "dispense_behavior": {
+        "attributes": [
+          {
+            "name": "since",
+            "value": {
+              "kind": "literal",
+              "value": {
+                "kind": "string",
+                "value": "26.4"
+              }
+            }
+          }
+        ],
+        "kind": "reference",
+        "path": "::java::data::dispense_behavior::DispenseBehaviorsRef"
+      },
       "dye": {
         "attributes": [
           {
@@ -123942,6 +124344,20 @@
       "plain_message": {
         "kind": "reference",
         "path": "::java::data::dialog::body::PlainMessage"
+      }
+    },
+    "minecraft:dispense_behavior": {
+      "%unknown": {
+        "fields": [],
+        "kind": "struct"
+      },
+      "shoot_projectile": {
+        "kind": "reference",
+        "path": "::java::data::dispense_behavior::ShootProjectile"
+      },
+      "transform_block": {
+        "kind": "reference",
+        "path": "::java::data::dispense_behavior::TransformBlock"
       }
     },
     "minecraft:effect_component": {
@@ -131372,6 +131788,14 @@
         "kind": "reference",
         "path": "::java::util::particle::BlockParticle"
       },
+      "bubble_column_up": {
+        "kind": "reference",
+        "path": "::java::util::particle::BubbleColumnUp"
+      },
+      "current_down": {
+        "kind": "reference",
+        "path": "::java::util::particle::CurrentDown"
+      },
       "dragon_breath": {
         "kind": "reference",
         "path": "::java::util::particle::DragonBreathParticle"
@@ -132672,6 +133096,25 @@
       "dimension_type": {
         "kind": "reference",
         "path": "::java::data::worldgen::dimension::DimensionType"
+      },
+      "dispense_behavior": {
+        "attributes": [
+          {
+            "name": "since",
+            "value": {
+              "kind": "literal",
+              "value": {
+                "kind": "string",
+                "value": "26.4"
+              }
+            }
+          }
+        ],
+        "item": {
+          "kind": "reference",
+          "path": "::java::data::dispense_behavior::DispenseBehavior"
+        },
+        "kind": "list"
       },
       "enchantment": {
         "attributes": [
@@ -135183,5 +135626,5 @@
       }
     }
   },
-  "ref": "1a674539af7150444db0e2fa8fc46318f91ed86b"
+  "ref": "c70c29ddc4639f1dce3541b9553eea840dfc9f57"
 }

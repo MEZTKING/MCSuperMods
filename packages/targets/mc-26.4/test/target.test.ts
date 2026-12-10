@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { target } from '../src/index';
 import { redstoneFacts } from '../src/redstone';
 
-/** `26.4-snapshot-7` → `26.4`. */
+/** The version line (`26.4`; for a test version, `26.4-snapshot-7` → `26.4`). */
 const runtimeVersion = target.mcVersion.split('-')[0] as string;
 
 async function readJson(relative: string): Promise<Record<string, unknown>> {
@@ -16,9 +16,9 @@ describe('target mc-26.4', () => {
   it('sets the Fabric toolchain versions', () => {
     expect(target.fabric).toEqual({
       loader: '0.20.1',
-      api: '0.165.4+26.4',
-      loom: '1.19.3',
-      minecraftDependency: '>=26.4- <26.5-',
+      api: '0.169.3+26.4',
+      loom: '1.19.7',
+      minecraftDependency: '~26.4',
       gradle: '9.8.2',
       apiModrinth: expect.any(Object),
     });
@@ -30,19 +30,19 @@ describe('target mc-26.4', () => {
     );
     expect(file?.sha1).toMatch(/^[0-9a-f]{40}$/);
     expect(file?.sha512).toMatch(/^[0-9a-f]{128}$/);
-    // Fabric API builds name the version line, not the snapshot.
+    // Fabric API builds name the version line.
     expect(target.fabric?.api.endsWith(`+${runtimeVersion}`)).toBe(true);
   });
 
-  it('is a snapshot target pinned to 26.4-snapshot-7', () => {
-    expect(target.channel).toBe('snapshot');
-    expect(target.mcVersion).toBe('26.4-snapshot-7');
+  it('is a release target pinned to 26.4 (re-pinned from 26.4-snapshot-7, B1210)', () => {
+    expect(target.channel).toBe('release');
+    expect(target.mcVersion).toBe('26.4');
     expect(target.mcmetaRef).toBe(target.mcVersion);
     expect(target.packFormats).toEqual({
-      resource: { major: 102, minor: 0 },
-      data: { major: 126, minor: 0 },
+      resource: { major: 104, minor: 0 },
+      data: { major: 129, minor: 0 },
     });
-    expect(target.dataVersion).toBe(5127);
+    expect(target.dataVersion).toBe(5136);
     expect(target.java).toBe(25);
   });
 
@@ -56,7 +56,7 @@ describe('target mc-26.4', () => {
     expect(target.fabric?.gradle).toBe(match?.[1]);
   });
 
-  it('has no GeckoLib facts (no GeckoLib build for any 26.4 snapshot)', () => {
+  it('has no GeckoLib facts (no Fabric GeckoLib build for 26.4 yet; reserve B1219)', () => {
     expect(target.geckolib).toBeUndefined();
     expect('geckolib' in target).toBe(false);
   });
@@ -398,7 +398,9 @@ describe('target mc-26.4', () => {
     expect(target.blocks?.soundModel).toBe('block_sound_set');
     // The names are the ids of the vendored `block_sound_set` registry, a world data folder.
     expect(soundTypes).toEqual([...(registries.block_sound_set ?? [])].sort());
-    expect(soundTypes).toHaveLength(137);
+    // 137 on 26.4-snapshot-7; the release adds `fire` (B1210).
+    expect(soundTypes).toHaveLength(138);
+    expect(soundTypes).toContain('fire');
     expect(target.dev?.worldDataFolders).toContain('block_sound_set');
     expect(soundTypes).toContain('amethyst_block');
     expect(soundTypes).not.toContain('amethyst');
@@ -672,6 +674,9 @@ describe('target mc-26.4', () => {
       'minecraft:block',
       'minecraft:block_crumble',
       'minecraft:block_marker',
+      // The release gives both bubble particles options (B826 section 1; B1210).
+      'minecraft:bubble_column_up',
+      'minecraft:current_down',
       'minecraft:dragon_breath',
       'minecraft:dust',
       'minecraft:dust_color_transition',
@@ -904,7 +909,7 @@ describe('target mc-26.4', () => {
     const source = (await readJson('../vendor/worldgen/feature-order.json')).source as {
       ref: string;
     };
-    expect(source.ref).toBe('26.4-snapshot-7-summary');
+    expect(source.ref).toBe(`${target.mcmetaRef}-summary`);
   });
 
   it('sets the game kit facts B547 measured (ADR 0113 D8)', () => {

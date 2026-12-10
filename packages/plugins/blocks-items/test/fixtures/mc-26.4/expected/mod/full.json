@@ -8,7 +8,7 @@
       "depends": {
         "fabric-api": "*",
         "fabricloader": ">=0.20.1",
-        "minecraft": ">=26.4- <26.5-"
+        "minecraft": "~26.4"
       },
       "description": "Rubies and a wand.",
       "environment": "*",

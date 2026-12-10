@@ -1578,7 +1578,8 @@ export class LocalWorldSource implements WorldSource {
     }
     const ctx = this.evalContext();
     const situation: Situation = {
-      context: 'minecraft:command',
+      // The game's context set for an item modifier run by a command (once `command`, before Mojang split it in two).
+      context: 'minecraft:command_modifier',
       position: [this.player.position.x, this.player.position.y, this.player.position.z],
       dimension: 'minecraft:overworld',
       weather: { raining: false, thundering: false },

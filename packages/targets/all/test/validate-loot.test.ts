@@ -18,18 +18,20 @@ async function readJson(url: URL): Promise<unknown> {
 async function checkerOf({
   target,
   vendored,
-}: TargetBundle): Promise<(value: Json) => [string, string][]> {
+}: TargetBundle): Promise<(value: Json) => [string, string, string][]> {
   const symbols = parseVanillaMcdocSymbols(await readJson(vendored.vanillaMcdocSymbols));
   const index = createSchemaIndex(symbols, { mcVersion: target.mcVersion });
   const registries = createRegistryIndex({
     vanilla: (await readJson(vendored.mcmetaRegistries)) as Record<string, string[]>,
   });
   const lootTable = index.dispatch('minecraft:resource', 'loot_table');
-  return (value: Json): [string, string][] => {
+  return (value: Json): [string, string, string][] => {
     if (lootTable === undefined) throw new Error('no loot_table resource schema');
-    return validateJson(value, lootTable, { registries })
-      .filter((problem: SchemaProblem) => problem.severity === 'error')
-      .map((problem) => [problem.path, problem.code]);
+    return validateJson(value, lootTable, { registries }).map((problem: SchemaProblem) => [
+      problem.path,
+      problem.code,
+      problem.severity,
+    ]);
   };
 }
 
@@ -53,7 +55,12 @@ const table = (type: string, condition: Json): Json => ({
 });
 
 describe.each(builtInTargets)('$target.id loot table validation (real export)', ({ target }) => {
-  const errors = checkers.get(target.id) as (value: Json) => [string, string][];
+  const problems = checkers.get(target.id) as (value: Json) => [string, string, string][];
+  /** The errors of a value, as `[path, code]`. */
+  const errors = (value: Json): [string, string][] =>
+    problems(value)
+      .filter(([, , severity]) => severity === 'error')
+      .map(([path, code]) => [path, code]);
 
   it('accepts namespaced #[id] enum values and fieldless registered conditions', () => {
     expect(errors(table('minecraft:block', { type: 'minecraft:survives_explosion' }))).toEqual([]);
@@ -64,9 +71,15 @@ describe.each(builtInTargets)('$target.id loot table validation (real export)', 
   });
 
   it('still reports unknown param sets and unknown condition types', () => {
-    expect(errors(table('minecraft:nope', { type: 'minecraft:survives_explosion' }))).toEqual([
-      ['/type', 'schema.invalid-enum'],
-    ]);
+    // An unknown param set is reported at `type`: as an error of the enum where the vendored mcdoc
+    // lists the sets, and as an unknown id of the `context_key_set` registry where it names that
+    // registry instead (vanilla-mcdoc retyped it in place for the 26.4 release; B826 section 2).
+    const atType = problems(table('minecraft:nope', { type: 'minecraft:survives_explosion' }));
+    expect(atType).toHaveLength(1);
+    expect([
+      ['/type', 'schema.invalid-enum', 'error'],
+      ['/type', 'schema.unknown-id', 'warning'],
+    ]).toContainEqual(atType[0]);
     const unknown = errors(table('minecraft:block', { type: 'minecraft:made_up' }));
     expect(unknown).toContainEqual(['/pools/0/condition/type', 'schema.unknown-dispatch-key']);
   });

@@ -9,6 +9,7 @@ import { createSchemaIndex, parseVanillaMcdocSymbols, type SchemaNode } from '@m
 import { describe, expect, it } from 'vitest';
 import { target, vendored } from '../src/index';
 import {
+  IDS_NO_PROJECT_HOLDS,
   KNOWN_RENAMES,
   MOVED_REGISTRIES,
   REMOVED_IDS,
@@ -30,12 +31,17 @@ async function readJson(url: URL): Promise<Registries> {
 
 const sortedKeys = (record: object): string[] => Object.keys(record).sort();
 
-/** The registry diff: registry → members of `before` missing from `after`, sorted. */
+/**
+ * The registry diff a move looks for: registry → members of `before` missing from `after`,
+ * sorted, but for the ids no project holds (`IDS_NO_PROJECT_HOLDS`, pinned below).
+ */
 function removedMembers(before: Registries, after: Registries): Registries {
   const out: Registries = {};
   for (const [name, ids] of Object.entries(before)) {
     const kept = new Set(after[name] ?? []);
-    const removed = ids.filter((id) => !kept.has(id)).sort();
+    const removed = ids
+      .filter((id) => !kept.has(id) && !IDS_NO_PROJECT_HOLDS.includes(`ids:${name}/${id}`))
+      .sort();
     if (removed.length > 0) out[name] = removed;
   }
   return out;
@@ -48,6 +54,18 @@ function shape(node: SchemaNode | undefined): string[] {
 }
 
 describe('removed-id tables', () => {
+  it('leave out only the command argument types the release renamed, split or merged (B1210)', async () => {
+    const before = await readJson(PREVIOUS_REGISTRIES);
+    const after = await readJson(vendored.mcmetaRegistries);
+    const gone = (before.command_argument_type ?? [])
+      .filter((id) => !(after.command_argument_type ?? []).includes(id))
+      .map((id) => `ids:command_argument_type/${id}`)
+      .sort();
+    expect(gone).toHaveLength(8);
+    expect(IDS_NO_PROJECT_HOLDS).toEqual(gone);
+    expect(REMOVED_IDS).not.toHaveProperty('command_argument_type');
+  });
+
   it('equal the diff of the two vendored registries files', async () => {
     const before = await readJson(PREVIOUS_REGISTRIES);
     const after = await readJson(vendored.mcmetaRegistries);

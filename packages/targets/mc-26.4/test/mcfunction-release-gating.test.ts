@@ -6,6 +6,8 @@
  * treated every `since="26.4"` field as unknown: false "Unknown key" warnings in SNBT and item
  * components (the B810 gate probe, `docs/reference/spikes/b810/results/v4-gate-probe.txt`, and
  * `examples/flows/leaf_glider`'s `give_leaf_glider`). The service now passes Spyglass the release.
+ * Since the re-pin to the 26.4 release (B1210, 2026-12-10) the target's version is the release
+ * itself; the checks below hold either way, and guard the next test version's target.
  */
 import { readFile } from 'node:fs/promises';
 import { releaseOfGameVersion } from '@msm/schemas';
@@ -51,10 +53,14 @@ describe(`the function checker on ${target.id} gates by release`, {
     );
   }, INIT_HOOK_TIMEOUT_MS);
 
-  it('is a snapshot of the release its id names', () => {
-    expect(target.channel).toBe('snapshot');
-    expect(releaseOfGameVersion(target.mcVersion)).toBe(target.id.slice('mc-'.length));
-    expect(releaseOfGameVersion(target.mcVersion)).not.toBe(target.mcVersion);
+  it('is the release its id names, or a test version of it', () => {
+    const release = target.id.slice('mc-'.length);
+    expect(releaseOfGameVersion(target.mcVersion)).toBe(release);
+    if (target.channel === 'snapshot') {
+      expect(releaseOfGameVersion(target.mcVersion)).not.toBe(target.mcVersion);
+    } else {
+      expect(target.mcVersion).toBe(release);
+    }
     expect(service.mcVersion).toBe(target.mcVersion);
   });
 

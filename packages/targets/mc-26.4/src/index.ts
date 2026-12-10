@@ -1,5 +1,6 @@
 /**
- * `@msm/target-mc-26.4`: Minecraft Java 26.4 (26.4-snapshot-7) version facts and vendored data locations.
+ * `@msm/target-mc-26.4`: Minecraft Java 26.4 (the release of 2026-12-08, re-pinned from
+ * 26.4-snapshot-7 on 2026-12-10, B1210) version facts and vendored data locations.
  */
 
 import { target } from './target';

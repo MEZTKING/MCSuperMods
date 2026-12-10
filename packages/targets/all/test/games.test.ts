@@ -1068,8 +1068,18 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           criteria: { c: fillJson(forms.player_killed_entity, { entity_condition: [condition] }) },
         }),
       ).not.toEqual([]);
+      // A loot table run by a command: the context set `command` until Mojang split it into
+      // `command_modifier` and `command_predicate` (the 26.4 release, B826 section 6); the form
+      // is an item modifier's, so the modifier's set where the split has happened.
+      const contextSets =
+        (
+          (await readVendoredJson(bundle, 'mcmetaRegistries', nodeReadFile)) as Record<
+            string,
+            string[]
+          >
+        ).context_key_set ?? [];
       const lootTable: Json = {
-        type: 'minecraft:command',
+        type: contextSets.includes('command') ? 'minecraft:command' : 'minecraft:command_modifier',
         pools: [{ rolls: 1, entries: [forms.player_head_of_this] }],
       };
       expect(problemsOf('loot_table', lootTable)).toEqual([]);

@@ -67,6 +67,28 @@ const EXPLODE_EFFECTS: CuratedChange[] = [
   sentence: `Minecraft 26.4 makes the ${fieldOf(id).replace('_', ' ')} of an explode effect optional.`,
 }));
 
+/**
+ * The eight command argument types the release renamed across namespaces, split or merged
+ * (`brigadier:bool` to `bool`, `brigadier:string` to `word`, `quoted_string` and
+ * `greedy_string`, `resource_key` into `resource`; B826 section 3, known to `tools/diff-targets`
+ * from the command report adapter's tables since B1209). No project holds one: argument types
+ * are written only in the game's own command tree, and MSM's commands name MSM's own argument
+ * types, which `commands.argumentTypes` maps to the new names. `none`, with that reason, and
+ * left out of the removed ids a move looks for (`removed-ids.ts`).
+ */
+const ARGUMENT_TYPES: CuratedChange[] = idsStartingWith('ids:command_argument_type/').map((id) => {
+  const change = generated.changes.find((entry) => entry.id === id) as
+    | { from?: unknown; to?: unknown }
+    | undefined;
+  const to = change?.to;
+  const named = Array.isArray(to) ? to.join(', ') : String(to);
+  return {
+    id,
+    handling: 'none',
+    sentence: `Minecraft 26.4 registers the command argument type ${String(change?.from)} as ${named}; MCSuperMods maps the argument types of your commands to the new names by itself.`,
+  };
+});
+
 /** This target's curated change set, from `mc-26.3`. */
 export const curated: CuratedChangeSet = {
   from: 'mc-26.3',
@@ -192,6 +214,40 @@ export const curated: CuratedChangeSet = {
     {
       id: 'ids:sound_event/intentionally_empty',
       sentence: 'Minecraft 26.4 has no intentionally_empty sound event.',
+    },
+    // The release over snapshot-7 (B1210, 2026-12-10; B826 sections 2 and 10 step 3).
+    ...ARGUMENT_TYPES,
+    {
+      id: 'commands:(argument types)',
+      sentence:
+        'Minecraft 26.4 reads the ids of /advancement, /recipe, /place structure, /place jigsaw and /locate structure with its general resource arguments; the commands you type are the same.',
+    },
+    {
+      id: 'ids:context_key_set/command',
+      sentence:
+        'Minecraft 26.4 splits the loot context set command into two, command_modifier and command_predicate, so a loot table of type command no longer loads.',
+      hint: "set the loot table's type to minecraft:command_modifier or minecraft:command_predicate",
+      inGameCheck:
+        'Run the commands that use your loot tables, item modifiers and predicates, and check that each still works.',
+    },
+    {
+      id: 'formats:::java::util::text::Keybind',
+      sentence:
+        'Minecraft 26.4 renames the debug key key.debug.fpsCharts to key.debug.fps, drops key.debug.improvedTransparency and adds key.debug.environmentAttributeOptions, so a keybind text naming an old key shows nothing.',
+      hint: 'in keybind texts, use key.debug.fps in place of key.debug.fpsCharts, and remove key.debug.improvedTransparency',
+      inGameCheck: 'Look at the texts that show a key and check that each names a key.',
+    },
+    {
+      id: 'formats:::java::data::advancement::predicate::EquipmentPredicateSlot',
+      handling: 'none',
+      sentence:
+        'Minecraft 26.4 lets an equipment predicate check the saddle slot too; predicates on the other slots need no change.',
+    },
+    {
+      id: 'formats:minecraft:particle/current_down#/radius',
+      sentence: 'In Minecraft 26.4 the current_down particle needs a radius.',
+      hint: 'give each current_down particle a radius',
+      inGameCheck: 'Look at the current_down particles your mod makes and check their size.',
     },
     // Formats, commands and block states the examples use; news, nothing to do.
     ...SOUND_VARIANTS,

@@ -14,7 +14,7 @@
                   "children": {
                     "advancement": {
                       "executable": true,
-                      "parser": "minecraft:resource_key",
+                      "parser": "minecraft:resource",
                       "properties": {
                         "registry": "minecraft:advancement"
                       },
@@ -37,7 +37,7 @@
                         }
                       },
                       "executable": true,
-                      "parser": "minecraft:resource_key",
+                      "parser": "minecraft:resource",
                       "properties": {
                         "registry": "minecraft:advancement"
                       },
@@ -50,7 +50,7 @@
                   "children": {
                     "advancement": {
                       "executable": true,
-                      "parser": "minecraft:resource_key",
+                      "parser": "minecraft:resource",
                       "properties": {
                         "registry": "minecraft:advancement"
                       },
@@ -63,7 +63,7 @@
                   "children": {
                     "advancement": {
                       "executable": true,
-                      "parser": "minecraft:resource_key",
+                      "parser": "minecraft:resource",
                       "properties": {
                         "registry": "minecraft:advancement"
                       },
@@ -95,7 +95,7 @@
                   "children": {
                     "advancement": {
                       "executable": true,
-                      "parser": "minecraft:resource_key",
+                      "parser": "minecraft:resource",
                       "properties": {
                         "registry": "minecraft:advancement"
                       },
@@ -118,7 +118,7 @@
                         }
                       },
                       "executable": true,
-                      "parser": "minecraft:resource_key",
+                      "parser": "minecraft:resource",
                       "properties": {
                         "registry": "minecraft:advancement"
                       },
@@ -131,7 +131,7 @@
                   "children": {
                     "advancement": {
                       "executable": true,
-                      "parser": "minecraft:resource_key",
+                      "parser": "minecraft:resource",
                       "properties": {
                         "registry": "minecraft:advancement"
                       },
@@ -144,7 +144,7 @@
                   "children": {
                     "advancement": {
                       "executable": true,
-                      "parser": "minecraft:resource_key",
+                      "parser": "minecraft:resource",
                       "properties": {
                         "registry": "minecraft:advancement"
                       },
@@ -10734,7 +10734,7 @@
           "children": {
             "structure": {
               "executable": true,
-              "parser": "minecraft:resource_or_tag_key",
+              "parser": "minecraft:resource_or_tag",
               "properties": {
                 "registry": "minecraft:worldgen/structure"
               },
@@ -11654,7 +11654,7 @@
                   "type": "argument"
                 }
               },
-              "parser": "minecraft:resource_key",
+              "parser": "minecraft:resource",
               "properties": {
                 "registry": "minecraft:worldgen/template_pool"
               },
@@ -11674,7 +11674,7 @@
                 }
               },
               "executable": true,
-              "parser": "minecraft:resource_key",
+              "parser": "minecraft:resource",
               "properties": {
                 "registry": "minecraft:worldgen/structure"
               },
@@ -12598,7 +12598,7 @@
                 },
                 "recipe": {
                   "executable": true,
-                  "parser": "minecraft:resource_key",
+                  "parser": "minecraft:resource",
                   "properties": {
                     "registry": "minecraft:recipe"
                   },
@@ -12625,7 +12625,7 @@
                 },
                 "recipe": {
                   "executable": true,
-                  "parser": "minecraft:resource_key",
+                  "parser": "minecraft:resource",
                   "properties": {
                     "registry": "minecraft:recipe"
                   },

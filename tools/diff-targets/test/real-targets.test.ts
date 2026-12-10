@@ -43,9 +43,10 @@ describe('diff-targets on mc-26.3 and mc-26.4', () => {
   it('names both ends and their pins, and compares the formats gated', () => {
     expect(diff.changeSet.from).toBe('mc-26.3');
     expect(diff.changeSet.to).toBe('mc-26.4');
+    // The 26.4 release since the re-pin (B1210, 2026-12-10).
     expect(diff.changeSet.refs.to).toEqual({
-      mcdoc: '1a674539af7150444db0e2fa8fc46318f91ed86b',
-      mcmeta: '26.4-snapshot-7',
+      mcdoc: 'c70c29ddc4639f1dce3541b9553eea840dfc9f57',
+      mcmeta: '26.4',
     });
     expect(diff.mcdocMode).toBe('gated');
   });
@@ -158,15 +159,37 @@ describe('diff-targets on mc-26.3 and mc-26.4', () => {
     expect(find('block-states:jukebox#playlist_mode')?.what).toBe('property-added');
     expect(find('packs:data_pack_format')).toMatchObject({
       from: { major: 121, minor: 0 },
-      to: { major: 126, minor: 0 },
+      to: { major: 129, minor: 0 },
       handling: 'auto',
     });
     expect(diff.changeSet.additions['ids:block']).toBe(25);
   });
 
-  it('gives the same changes when the formats are compared by the two refs', () => {
+  it('gives the same changes when the formats are compared by the two refs, but for the named edits in place', () => {
     const refs = diffTargets(before, after, { mcdoc: 'refs' });
-    expect(refs.changeSet.changes).toEqual(changes);
+    const line = (c: TargetChange): string => `${c.id} ${c.what}`;
+    const gated = new Set(changes.map((c) => JSON.stringify(c)));
+    const byRefs = new Set(refs.changeSet.changes.map((c) => JSON.stringify(c)));
+    // On snapshot-7 the two were equal. The release's vanilla-mcdoc (c70c29dd) edits formats in
+    // place without a version gate (ADR 0136 F10), which only the refs diff sees, and describes
+    // the two bubble particles and the dispense behaviours as new dispatcher members there,
+    // where the gated diff sees new fields on the members 26.4 adds (B1210).
+    expect(refs.changeSet.changes.filter((c) => !gated.has(JSON.stringify(c))).map(line)).toEqual([
+      'formats:::java::data::loot::LootContextParamSets type-changed',
+      'formats:minecraft:data_component/tool#/damage_per_block field-retyped',
+      'formats:minecraft:dispense_behavior/%unknown type-added',
+      'formats:minecraft:dispense_behavior/shoot_projectile type-added',
+      'formats:minecraft:dispense_behavior/transform_block type-added',
+      'formats:minecraft:material_condition/noise_threshold#/max_threshold field-retyped',
+      'formats:minecraft:material_condition/noise_threshold#/min_threshold field-retyped',
+      'formats:minecraft:particle/bubble_column_up type-added',
+      'formats:minecraft:particle/current_down type-added',
+      'formats:minecraft:resource/loot_table#/type field-retyped',
+    ]);
+    expect(changes.filter((c) => !byRefs.has(JSON.stringify(c))).map(line)).toEqual([
+      'formats:minecraft:particle/bubble_column_up#/pop_chance field-addedOptional',
+      'formats:minecraft:particle/current_down#/radius field-addedRequired',
+    ]);
   });
 
   it('gives byte-equal files on two runs', () => {

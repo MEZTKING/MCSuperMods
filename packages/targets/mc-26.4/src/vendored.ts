@@ -2,7 +2,9 @@
  * Locations of the vendored data for this target. Consumers read these with their own file
  * access; `@msm/core` and `@msm/schemas` never read files themselves.
  *
- * The files under `vendor/` are regenerated only by `tools/sync-mcdoc` and `tools/sync-mcmeta`.
+ * The files under `vendor/` are regenerated only by `tools/sync-mcdoc` and `tools/sync-mcmeta`
+ * (through `tools/new-target`); since 2026-12-10 (B1210) they hold the 26.4 release: mcmeta
+ * `26.4-summary` and vanilla-mcdoc at `c70c29dd`.
  */
 export const vendored = {
   /** Spyglass symbol export of vanilla-mcdoc at `target.mcdocRef`. */

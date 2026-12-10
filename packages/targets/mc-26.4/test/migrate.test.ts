@@ -32,7 +32,6 @@ async function loadSample(): Promise<Project> {
   const header = JSON.parse(await readFile(join(SAMPLE, 'msm.project.json'), 'utf8')) as {
     name: string;
     namespaces: string[];
-    targets: string[];
     plugins: string[];
   };
   const namespaces: Namespace[] = [];
@@ -47,7 +46,9 @@ async function loadSample(): Promise<Project> {
     formatVersion: 1,
     name: header.name,
     namespaces,
-    targets: header.targets,
+    // Moved as a 26.3 project: the sample is saved for the default target, which is this one
+    // since the re-pin (B1210); its elements are the same on both versions.
+    targets: [PREVIOUS_ID],
     plugins: header.plugins,
     settings: {},
   };

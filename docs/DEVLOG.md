@@ -20305,3 +20305,21 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Next**
 - `tools/run-fabric-server`'s checks on 26.4 after B1210 merges.
 - A project's `repair_items` naming a tag no pack has now stops a 26.4 world from loading: a validator line.
+## 2026-12-10 — executor — B1210 the re-pin of mc-26.4 to the release
+
+**What**
+- `node tools/new-target/index.ts --repin mc-26.4 --version 26.4` (10 s, exit 0): mcmeta `26.4-summary`, vanilla-mcdoc `c70c29dd` (its newest commit; it carries the release's dispense behaviour formats as far as the 27 vanilla files show, and edits four older formats in place, ADR 0136 F10), the change set 143 changes (29 manual, 3 auto, 111 none), 1,028 additions, vanilla files 866 added, 28 removed, 4 moved, 333 changed; `VERIFY.md`, `CHANGES-draft.md` and `drafts/` kept for B1211, B1214 and B1215.
+- `target.ts` by hand: `mcVersion` 26.4, `channel: 'release'` (so 26.4 is now the default target), data version 5136, packs 129.0 and 104.0, both refs, `particles.withOptions` 24 (javap over the release jar), `blocks.soundTypes` 138 with `fire` (and `sound-sets.ts`), `vanillaPairs` unchanged (the new `honeycomb` block transformer gives exactly the 60 wax pairs), `commands.argumentTypes` on the names the release registers (`minecraft:integer`, `double`, `bool`, `word`, `greedy_string`; the key-only four on `resource` and `resource_or_tag`), `fabric` read again (API `0.169.3+26.4` from Modrinth with its file and hashes, Loom 1.19.7, `~26.4`), comments for Paper and GeckoLib as of 2026-12-10.
+- `curated.ts`: the eight argument type renames `none` with a sentence; `commands:(argument types)`, `context_key_set/command`, `Keybind`, `EquipmentPredicateSlot` and `current_down.radius` worded. `removed-ids.ts` leaves out the ids no project holds (a removal handled `none`: the eight argument types), pinned by its test.
+- Tests typed to the snapshot moved to the release (mcmeta, target, changes, migrate, removed-ids, the gating test; `@msm/targets`' channel, argument types through the adapter's tables, the `command` loot table, the loot type check); `@msm/sim`'s predicate contexts named `command_modifier` and `command_predicate`; goldens (`UPDATE_GOLDENS=1`) for the pack formats and the `~26.4` range; the `examples/` mirror and the sample fixtures written for the default moved to 26.4 (2,707 files before and after, 229 project files, none left out by `supports`); `paper-settings.test.ts` ejects on a target with the generator; `check-project`'s upgrade tests use a copy on the oldest target; `diff-targets`' real-target test names the in-place edits; `coverage-check` reasons for `dispense_behavior` (waits on B1212).
+- `CHANGES.md`: the identity, Fabric and GeckoLib rows and a section "Read again on the 26.4 release" with what the data and the release jar confirm, and what is left by owner.
+
+**Decisions**
+- The removed-id view, not the engine, leaves out the argument types: a removal whose merged handling is `none` is one no project holds.
+- The sample fixtures follow the default target as `selected-target.ts` says; the 26.3-only fixtures (sim-parity, worldgen-parity, sample-buildings, structures-parity, live-views) were not touched.
+- `--check` now offers `26.4.1-rc-1` (a test version of the patch release, 2026-12-10); a release target is not re-pinned to a test version.
+
+**Next**
+- B1214: `preview-facts` name 137 sound types (`all/test/preview-facts.test.ts` fails until the sweep is run on the release); `fixtures/sim-parity/mod/mc-26.4/fabric.mod.json` needs `UPDATE_SIM_PARITY_MOD=1` for the `~26.4` range.
+- B1215: `all/test/terrain-preview.test.ts` reads 1,643 files from the release jar (1,640 pinned); `conversion-facts` `save.dataVersion` 5127 against the target's 5136 (`mc-26.4/test/conversion-facts.test.ts`).
+- B1212: remove the two `waits` lines from `tools/coverage-check/reasons.json` when the kind lands.

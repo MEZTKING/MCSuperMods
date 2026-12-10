@@ -1177,6 +1177,14 @@
     },
     {
       "area": "ids",
+      "id": "ids:block_sound_set/fire",
+      "registry": "block_sound_set",
+      "source": "registries",
+      "subject": "block_sound_set/fire",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
       "id": "ids:block_sound_set/flowering_azalea",
       "registry": "block_sound_set",
       "source": "registries",
@@ -1937,10 +1945,583 @@
     },
     {
       "area": "ids",
+      "id": "ids:block_transformer/honeycomb",
+      "registry": "block_transformer",
+      "source": "registries",
+      "subject": "block_transformer/honeycomb",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
       "id": "ids:chunk_status/noise_biomes",
       "registry": "chunk_status",
       "source": "registries",
       "subject": "chunk_status/noise_biomes",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:command_argument_type/bool",
+      "registry": "command_argument_type",
+      "source": "registries",
+      "subject": "command_argument_type/bool",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:command_argument_type/double",
+      "registry": "command_argument_type",
+      "source": "registries",
+      "subject": "command_argument_type/double",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:command_argument_type/float",
+      "registry": "command_argument_type",
+      "source": "registries",
+      "subject": "command_argument_type/float",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:command_argument_type/greedy_string",
+      "registry": "command_argument_type",
+      "source": "registries",
+      "subject": "command_argument_type/greedy_string",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:command_argument_type/integer",
+      "registry": "command_argument_type",
+      "source": "registries",
+      "subject": "command_argument_type/integer",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:command_argument_type/long",
+      "registry": "command_argument_type",
+      "source": "registries",
+      "subject": "command_argument_type/long",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:command_argument_type/pattern",
+      "registry": "command_argument_type",
+      "source": "registries",
+      "subject": "command_argument_type/pattern",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:command_argument_type/quoted_string",
+      "registry": "command_argument_type",
+      "source": "registries",
+      "subject": "command_argument_type/quoted_string",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:command_argument_type/word",
+      "registry": "command_argument_type",
+      "source": "registries",
+      "subject": "command_argument_type/word",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:command_suggestion_type",
+      "source": "registries",
+      "subject": "command_suggestion_type",
+      "what": "registry-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:command_suggestion_type/ask_server",
+      "registry": "command_suggestion_type",
+      "source": "registries",
+      "subject": "command_suggestion_type/ask_server",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:command_suggestion_type/available_sounds",
+      "registry": "command_suggestion_type",
+      "source": "registries",
+      "subject": "command_suggestion_type/available_sounds",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:command_suggestion_type/literal",
+      "registry": "command_suggestion_type",
+      "source": "registries",
+      "subject": "command_suggestion_type/literal",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:command_suggestion_type/post_effects",
+      "registry": "command_suggestion_type",
+      "source": "registries",
+      "subject": "command_suggestion_type/post_effects",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:command_suggestion_type/summonable_entities",
+      "registry": "command_suggestion_type",
+      "source": "registries",
+      "subject": "command_suggestion_type/summonable_entities",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:context_key_set/command_modifier",
+      "registry": "context_key_set",
+      "source": "registries",
+      "subject": "context_key_set/command_modifier",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:context_key_set/command_predicate",
+      "registry": "context_key_set",
+      "source": "registries",
+      "subject": "context_key_set/command_predicate",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:data_component_type/dispense_behavior",
+      "registry": "data_component_type",
+      "source": "registries",
+      "subject": "data_component_type/dispense_behavior",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior",
+      "source": "registries",
+      "subject": "dispense_behavior",
+      "what": "registry-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior/armor_stand",
+      "registry": "dispense_behavior",
+      "source": "registries",
+      "subject": "dispense_behavior/armor_stand",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior/boat",
+      "registry": "dispense_behavior",
+      "source": "registries",
+      "subject": "dispense_behavior/boat",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior/bone_meal",
+      "registry": "dispense_behavior",
+      "source": "registries",
+      "subject": "dispense_behavior/bone_meal",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior/brush",
+      "registry": "dispense_behavior",
+      "source": "registries",
+      "subject": "dispense_behavior/brush",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior/carved_pumpkin",
+      "registry": "dispense_behavior",
+      "source": "registries",
+      "subject": "dispense_behavior/carved_pumpkin",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior/chest",
+      "registry": "dispense_behavior",
+      "source": "registries",
+      "subject": "dispense_behavior/chest",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior/default",
+      "registry": "dispense_behavior",
+      "source": "registries",
+      "subject": "dispense_behavior/default",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior/default_projectile",
+      "registry": "dispense_behavior",
+      "source": "registries",
+      "subject": "dispense_behavior/default_projectile",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior/dropper",
+      "registry": "dispense_behavior",
+      "source": "registries",
+      "subject": "dispense_behavior/dropper",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior/empty_bucket",
+      "registry": "dispense_behavior",
+      "source": "registries",
+      "subject": "dispense_behavior/empty_bucket",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior/equipment",
+      "registry": "dispense_behavior",
+      "source": "registries",
+      "subject": "dispense_behavior/equipment",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior/filled_bucket",
+      "registry": "dispense_behavior",
+      "source": "registries",
+      "subject": "dispense_behavior/filled_bucket",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior/fire_charge",
+      "registry": "dispense_behavior",
+      "source": "registries",
+      "subject": "dispense_behavior/fire_charge",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior/firework_rocket",
+      "registry": "dispense_behavior",
+      "source": "registries",
+      "subject": "dispense_behavior/firework_rocket",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior/flint_and_steel",
+      "registry": "dispense_behavior",
+      "source": "registries",
+      "subject": "dispense_behavior/flint_and_steel",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior/glass_bottle",
+      "registry": "dispense_behavior",
+      "source": "registries",
+      "subject": "dispense_behavior/glass_bottle",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior/glowstone",
+      "registry": "dispense_behavior",
+      "source": "registries",
+      "subject": "dispense_behavior/glowstone",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior/honeycomb",
+      "registry": "dispense_behavior",
+      "source": "registries",
+      "subject": "dispense_behavior/honeycomb",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior/minecart",
+      "registry": "dispense_behavior",
+      "source": "registries",
+      "subject": "dispense_behavior/minecart",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior/potion",
+      "registry": "dispense_behavior",
+      "source": "registries",
+      "subject": "dispense_behavior/potion",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior/shears",
+      "registry": "dispense_behavior",
+      "source": "registries",
+      "subject": "dispense_behavior/shears",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior/shulker_box",
+      "registry": "dispense_behavior",
+      "source": "registries",
+      "subject": "dispense_behavior/shulker_box",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior/spawn_egg",
+      "registry": "dispense_behavior",
+      "source": "registries",
+      "subject": "dispense_behavior/spawn_egg",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior/thrown_potion",
+      "registry": "dispense_behavior",
+      "source": "registries",
+      "subject": "dispense_behavior/thrown_potion",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior/tnt",
+      "registry": "dispense_behavior",
+      "source": "registries",
+      "subject": "dispense_behavior/tnt",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior/wind_charge",
+      "registry": "dispense_behavior",
+      "source": "registries",
+      "subject": "dispense_behavior/wind_charge",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior/wither_skeleton_skull",
+      "registry": "dispense_behavior",
+      "source": "registries",
+      "subject": "dispense_behavior/wither_skeleton_skull",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior_type",
+      "source": "registries",
+      "subject": "dispense_behavior_type",
+      "what": "registry-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior_type/brush_armadillo",
+      "registry": "dispense_behavior_type",
+      "source": "registries",
+      "subject": "dispense_behavior_type/brush_armadillo",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior_type/charge_respawn_anchor",
+      "registry": "dispense_behavior_type",
+      "source": "registries",
+      "subject": "dispense_behavior_type/charge_respawn_anchor",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior_type/convert_to_mud",
+      "registry": "dispense_behavior_type",
+      "source": "registries",
+      "subject": "dispense_behavior_type/convert_to_mud",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior_type/drop_item",
+      "registry": "dispense_behavior_type",
+      "source": "registries",
+      "subject": "dispense_behavior_type/drop_item",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior_type/empty_bucket",
+      "registry": "dispense_behavior_type",
+      "source": "registries",
+      "subject": "dispense_behavior_type/empty_bucket",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior_type/equip",
+      "registry": "dispense_behavior_type",
+      "source": "registries",
+      "subject": "dispense_behavior_type/equip",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior_type/equip_chest",
+      "registry": "dispense_behavior_type",
+      "source": "registries",
+      "subject": "dispense_behavior_type/equip_chest",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior_type/equip_sulfur_cube",
+      "registry": "dispense_behavior_type",
+      "source": "registries",
+      "subject": "dispense_behavior_type/equip_sulfur_cube",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior_type/fill_bottle",
+      "registry": "dispense_behavior_type",
+      "source": "registries",
+      "subject": "dispense_behavior_type/fill_bottle",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior_type/fill_bucket",
+      "registry": "dispense_behavior_type",
+      "source": "registries",
+      "subject": "dispense_behavior_type/fill_bucket",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior_type/grow_plant",
+      "registry": "dispense_behavior_type",
+      "source": "registries",
+      "subject": "dispense_behavior_type/grow_plant",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior_type/ignite",
+      "registry": "dispense_behavior_type",
+      "source": "registries",
+      "subject": "dispense_behavior_type/ignite",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior_type/insert_into_container",
+      "registry": "dispense_behavior_type",
+      "source": "registries",
+      "subject": "dispense_behavior_type/insert_into_container",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior_type/place_armor_stand",
+      "registry": "dispense_behavior_type",
+      "source": "registries",
+      "subject": "dispense_behavior_type/place_armor_stand",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior_type/place_block",
+      "registry": "dispense_behavior_type",
+      "source": "registries",
+      "subject": "dispense_behavior_type/place_block",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior_type/place_boat",
+      "registry": "dispense_behavior_type",
+      "source": "registries",
+      "subject": "dispense_behavior_type/place_boat",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior_type/place_minecart",
+      "registry": "dispense_behavior_type",
+      "source": "registries",
+      "subject": "dispense_behavior_type/place_minecart",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior_type/shear",
+      "registry": "dispense_behavior_type",
+      "source": "registries",
+      "subject": "dispense_behavior_type/shear",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior_type/shoot_projectile",
+      "registry": "dispense_behavior_type",
+      "source": "registries",
+      "subject": "dispense_behavior_type/shoot_projectile",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior_type/spawn_golem_from_carved_pumpkin",
+      "registry": "dispense_behavior_type",
+      "source": "registries",
+      "subject": "dispense_behavior_type/spawn_golem_from_carved_pumpkin",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior_type/spawn_mob",
+      "registry": "dispense_behavior_type",
+      "source": "registries",
+      "subject": "dispense_behavior_type/spawn_mob",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior_type/spawn_tnt",
+      "registry": "dispense_behavior_type",
+      "source": "registries",
+      "subject": "dispense_behavior_type/spawn_tnt",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior_type/spawn_wither_from_wither_skeleton_skull",
+      "registry": "dispense_behavior_type",
+      "source": "registries",
+      "subject": "dispense_behavior_type/spawn_wither_from_wither_skeleton_skull",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:dispense_behavior_type/transform_block",
+      "registry": "dispense_behavior_type",
+      "source": "registries",
+      "subject": "dispense_behavior_type/transform_block",
       "what": "member-added"
     },
     {
@@ -2421,6 +3002,22 @@
       "registry": "jukebox_song",
       "source": "registries",
       "subject": "jukebox_song/flurry",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:lang/cbk_zam",
+      "registry": "lang",
+      "source": "registries",
+      "subject": "lang/cbk_zam",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:lang/jv_id",
+      "registry": "lang",
+      "source": "registries",
+      "subject": "lang/jv_id",
       "what": "member-added"
     },
     {
@@ -6369,6 +6966,14 @@
     },
     {
       "area": "ids",
+      "id": "ids:sound_event/entity.frostbite.throw",
+      "registry": "sound_event",
+      "source": "registries",
+      "subject": "sound_event/entity.frostbite.throw",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
       "id": "ids:sound_event/entity.ice_ball.break",
       "registry": "sound_event",
       "source": "registries",
@@ -6553,6 +7158,30 @@
     },
     {
       "area": "ids",
+      "id": "ids:tag/block/triggers_ambient_ice_block_sounds",
+      "registry": "tag/block",
+      "source": "registries",
+      "subject": "tag/block/triggers_ambient_ice_block_sounds",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:tag/block/triggers_ambient_ice_crystal_sounds",
+      "registry": "tag/block",
+      "source": "registries",
+      "subject": "tag/block/triggers_ambient_ice_crystal_sounds",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:tag/block/wall_side_shape_override",
+      "registry": "tag/block",
+      "source": "registries",
+      "subject": "tag/block/wall_side_shape_override",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
       "id": "ids:tag/block_sound_set",
       "source": "registries",
       "subject": "tag/block_sound_set",
@@ -6564,6 +7193,14 @@
       "registry": "tag/block_sound_set",
       "source": "registries",
       "subject": "tag/block_sound_set/sounds_wooden",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:tag/damage_type/cannot_hurt_perching_ender_dragon",
+      "registry": "tag/damage_type",
+      "source": "registries",
+      "subject": "tag/damage_type/cannot_hurt_perching_ender_dragon",
       "what": "member-added"
     },
     {
@@ -6968,6 +7605,14 @@
     },
     {
       "area": "ids",
+      "id": "ids:texture/gui/sprites/friends/tab_focused",
+      "registry": "texture",
+      "source": "registries",
+      "subject": "texture/gui/sprites/friends/tab_focused",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
       "id": "ids:texture/gui/sprites/friends/tab_highlighted",
       "registry": "texture",
       "source": "registries",
@@ -6996,6 +7641,22 @@
       "registry": "texture",
       "source": "registries",
       "subject": "texture/gui/sprites/pause_menu/other_players",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:texture/gui/sprites/recipe_book/slot_highlight_back",
+      "registry": "texture",
+      "source": "registries",
+      "subject": "texture/gui/sprites/recipe_book/slot_highlight_back",
+      "what": "member-added"
+    },
+    {
+      "area": "ids",
+      "id": "ids:texture/gui/sprites/recipe_book/slot_highlight_front",
+      "registry": "texture",
+      "source": "registries",
+      "subject": "texture/gui/sprites/recipe_book/slot_highlight_front",
       "what": "member-added"
     },
     {

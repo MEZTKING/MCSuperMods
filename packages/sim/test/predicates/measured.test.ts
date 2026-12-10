@@ -29,9 +29,9 @@ it('reads a results file for each target', () => {
   expect(RESULTS).toHaveLength(2);
 });
 
-const CONSOLE: Situation = { context: 'minecraft:command' };
+const CONSOLE: Situation = { context: 'minecraft:command_predicate' };
 const PLAYER: Situation = {
-  context: 'minecraft:command',
+  context: 'minecraft:command_predicate',
   thisEntity: { type: 'minecraft:player', flags: { is_sneaking: false } },
   biome: 'minecraft:desert',
   position: [0, 7, 0],

@@ -2,13 +2,13 @@
   "pack": {
     "description": "Ruby Pack",
     "max_format": [
-      102,
+      104,
       0
     ],
     "min_format": [
-      102,
+      104,
       0
     ],
-    "pack_format": 102
+    "pack_format": 104
   }
 }

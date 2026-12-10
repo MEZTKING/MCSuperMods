@@ -15,7 +15,31 @@ import { changeSet } from './changes/index';
 
 export type { KnownRename };
 
-const tables = idTablesFromChangeSet(changeSet);
+/**
+ * The removals no move looks for: a removed or renamed member whose change, as merged, is
+ * handled `none`, which says no project holds the id. On the 26.4 release these are the eight
+ * `command_argument_type` members Mojang renamed, split or merged (`brigadier:bool` to `bool`,
+ * `brigadier:string` to `word`, `quoted_string` and `greedy_string`, `resource_key` into
+ * `resource`, and the rest; B826 section 3, B1209): argument types are written only in the
+ * game's own command tree, and MSM's command kind names MSM's own types and maps them through
+ * the target's `commands.argumentTypes`. The changes stay in the set with their sentences.
+ */
+export const IDS_NO_PROJECT_HOLDS: readonly string[] = Object.freeze(
+  changeSet.changes
+    .filter(
+      (change) =>
+        change.area === 'ids' &&
+        (change.what === 'member-removed' || change.what === 'member-renamed') &&
+        change.handling === 'none',
+    )
+    .map((change) => change.id)
+    .sort(),
+);
+
+const tables = idTablesFromChangeSet({
+  ...changeSet,
+  changes: changeSet.changes.filter((change) => !IDS_NO_PROJECT_HOLDS.includes(change.id)),
+});
 
 /**
  * The members of each registry that moved, unchanged, under another name (`rule_test` became
@@ -36,7 +60,10 @@ const MOVED_REGISTRY_MEMBERS: Readonly<Record<string, readonly string[]>> = Obje
   ],
 });
 
-/** Registry name to the ids removed from it since 26.3, both sorted; a moved registry lists all its members. */
+/**
+ * Registry name to the ids removed from it since 26.3 that a move looks for, both sorted (those
+ * of {@link IDS_NO_PROJECT_HOLDS} left out); a moved registry lists all its members.
+ */
 export const REMOVED_IDS: Readonly<Record<string, readonly string[]>> = Object.freeze(
   Object.fromEntries(
     Object.entries({ ...tables.removed, ...MOVED_REGISTRY_MEMBERS }).sort(([a], [b]) =>

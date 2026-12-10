@@ -4581,7 +4581,8 @@ function situationOf(rc: RunContext, src: Source): Situation {
     weather.until !== undefined && weather.until <= rc.host.now() ? 'clear' : weather.kind;
   const self = src.executor;
   const situation: Situation = {
-    context: 'minecraft:command',
+    // The game's context set for a predicate run by a command (once `command`, before Mojang split it in two).
+    context: 'minecraft:command_predicate',
     position: [
       src.pos.x + rc.state.corner.x,
       src.pos.y + rc.state.corner.y,

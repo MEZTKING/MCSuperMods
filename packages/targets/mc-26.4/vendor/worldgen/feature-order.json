@@ -6,12 +6,12 @@
       "#minecraft:is_end",
       "the other biomes by id"
     ],
-    "fetchedAt": "2026-11-15T00:17:29.140Z",
+    "fetchedAt": "2026-12-10T07:41:58.685Z",
     "files": [
       "data/worldgen/biome/data.min.json",
       "data/tag/worldgen/biome/data.min.json"
     ],
-    "ref": "26.4-snapshot-7-summary",
+    "ref": "26.4-summary",
     "repository": "https://github.com/misode/mcmeta"
   },
   "steps": [

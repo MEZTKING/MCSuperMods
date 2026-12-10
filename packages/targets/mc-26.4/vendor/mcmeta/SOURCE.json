@@ -1,5 +1,25 @@
 {
-  "fetchedAt": "2026-11-05T20:21:16.782Z",
+  "commands": {
+    "adapter": "tools/sync-mcmeta/commands.ts",
+    "converted": 1277,
+    "dropped": {
+      "auto_center": 24,
+      "context": 154,
+      "custom_suggestion": 133,
+      "permissions": 2385
+    },
+    "format": "nested-argument",
+    "renamed": {
+      "minecraft:bool -> brigadier:bool": 114,
+      "minecraft:double -> brigadier:double": 47,
+      "minecraft:float -> brigadier:float": 46,
+      "minecraft:greedy_string -> brigadier:string": 4,
+      "minecraft:integer -> brigadier:integer": 168,
+      "minecraft:quoted_string -> brigadier:string": 6,
+      "minecraft:word -> brigadier:string": 7
+    }
+  },
+  "fetchedAt": "2026-12-10T07:41:53.221Z",
   "files": [
     {
       "name": "blocks.json",
@@ -19,8 +39,8 @@
     }
   ],
   "refs": {
-    "registries": "26.4-snapshot-7-registries",
-    "summary": "26.4-snapshot-7-summary"
+    "registries": "26.4-registries",
+    "summary": "26.4-summary"
   },
   "repository": "https://github.com/misode/mcmeta"
 }
