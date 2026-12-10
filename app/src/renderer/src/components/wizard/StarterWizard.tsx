@@ -12,6 +12,7 @@
  */
 
 import type { Json, ProjectStarter, StarterParameter, TargetFacts } from '@msm/plugin-api';
+import { targetById } from '@msm/targets';
 import { type FormEvent, useId, useState } from 'react';
 import { fieldClass } from '../NewElementDialog';
 import { Button } from '../ui/Button';
@@ -20,6 +21,7 @@ import {
   audioSummary,
   CREATE_STEP_TITLE,
   imageSummary,
+  notYetLines,
   pickTargetId,
   type RawValue,
   type RawValues,
@@ -40,13 +42,16 @@ export interface TargetSelectProps {
 
 /**
  * The target select of the last step (`data-testid="new-project-target"`), with a "snapshot"
- * badge when the chosen target is a snapshot. Renders nothing without targets.
+ * badge when the chosen target is a snapshot, and under it one line for each thing the chosen
+ * version does not have yet (`new-project-target-not-yet`, ADR 0149 D5). Renders nothing without
+ * targets.
  */
 export function TargetSelect({ targets, targetId, onChange }: TargetSelectProps) {
   const id = useId();
   const hintId = useId();
   if (targets.length === 0) return null;
   const chosen = targets.find((target) => target.id === targetId);
+  const notYet = chosen === undefined ? [] : notYetLines(chosen, (id) => targetById(id)?.target);
   return (
     <div className="flex flex-col gap-0.5">
       <label htmlFor={id}>Minecraft version</label>
@@ -79,6 +84,13 @@ export function TargetSelect({ targets, targetId, onChange }: TargetSelectProps)
           ? 'A snapshot target follows a Minecraft version that is not released yet; its facts may change when it is re-pinned.'
           : 'Your mod is made for this version. You can move it to another one later with File, Move to another Minecraft version….'}
       </p>
+      {notYet.length > 0 && (
+        <ul className="text-xs text-muted" data-testid="new-project-target-not-yet">
+          {notYet.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

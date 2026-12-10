@@ -12,22 +12,17 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createMemoryFileSystem } from '@msm/core';
 import type { TargetFacts } from '@msm/plugin-api';
-import { builtInTargets, defaultTargetId } from '@msm/targets';
+import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import { createToolExecutor } from '../src/renderer/src/ai/tool-executor';
 import { newerTargets, targetForVersion } from '../src/renderer/src/ai/upgrade-report-tool';
 import { PendingChangeset } from '../src/renderer/src/changeset/changeset';
 import { forbiddenIn } from '../src/renderer/src/components/ai/ai-words';
+import { next, onTarget, release } from './helpers/upgrade-pair';
 import { newSession } from './session-fixture';
 
 const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
 const SPIKES = 'msm_sample_worldgen:spikes';
-
-const release = builtInTargets.find((entry) => entry.target.id === defaultTargetId)?.target;
-const next = builtInTargets.find((entry) => entry.target.previous === defaultTargetId)?.target;
-if (release === undefined || next === undefined) {
-  throw new Error('A release target and the target after it are needed.');
-}
 
 async function readFolder(folder: string, prefix = ''): Promise<Record<string, Uint8Array>> {
   const out: Record<string, Uint8Array> = {};
@@ -54,7 +49,7 @@ const LARGE_DRIPSTONE = {
 
 async function setup() {
   const fs = createMemoryFileSystem(
-    await readFolder(join(repoRoot, 'fixtures', 'sample-worldgen')),
+    onTarget(await readFolder(join(repoRoot, 'fixtures', 'sample-worldgen')), release.id),
   );
   const { session } = newSession(fs, {}, { validationDelay: 0 });
   expect(await session.loadSnapshot('/fixtures/sample-worldgen')).toEqual({ ok: true });

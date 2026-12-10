@@ -48,6 +48,7 @@ import { HUD_PICTURE_MISSING_CODE } from '../src/renderer/src/session/hud-pictur
 import {
   clientPlainProblemsLoaded,
   missingPictureOf,
+  NOT_YET_CODES,
   PLAIN_FIX_LABELS,
   PLAIN_PROBLEMS,
   plainProblem,
@@ -63,6 +64,7 @@ import {
 } from '../src/renderer/src/session/project-session';
 import { RulesSessionProblemCodes } from '../src/renderer/src/session/rules-view';
 import { SIGN_GUI_PICTURE_MISSING_CODE } from '../src/renderer/src/session/sign-gui-pictures';
+import { notYetWords, withVersionWords } from '../src/renderer/src/session/version-words';
 
 /** The codes a beginner can meet in Very easy, from the plugins' and the session's lists. */
 const BEGINNER_CODES: readonly string[] = [
@@ -232,6 +234,42 @@ describe('plain-language problems', () => {
       'MCSuperMods is missing the part it needs to make Paper server plugins. Reinstall MCSuperMods.',
     );
     expect(PLAIN_PROBLEMS['export.paper.rules-not-run']).toBeUndefined();
+  });
+
+  it('says what a version does not have yet for a release and for a test version (ADR 0149 D5)', () => {
+    const release = { mcVersion: '2.0', channel: 'release' } as const;
+    const test = { mcVersion: '2.1-snapshot-1', channel: 'snapshot' } as const;
+    expect(notYetWords('paper', release, '1.0')).toBe(
+      'Minecraft 2.0 does not have Paper server plugins yet: move your mod back to Minecraft 1.0 with File, Move to another Minecraft version… to make one.',
+    );
+    expect(notYetWords('java-project', release, '1.0')).toBe(
+      'Minecraft 2.0 does not have Java projects yet: move your mod back to Minecraft 1.0 with File, Move to another Minecraft version… to export one.',
+    );
+    expect(notYetWords('paper', release, null)).toBe(
+      'Minecraft 2.0 does not have Paper server plugins yet.',
+    );
+    // A test version keeps the test version's sentence, never "does not have ... yet".
+    expect(notYetWords('paper', test, '1.0')).toBe(
+      'This mod is made for a test version of Minecraft. PaperMC makes Paper only for released versions, so move your mod to a released version to make a Paper plugin.',
+    );
+    expect(notYetWords('java-project', test, '1.0')).toContain('test version of Minecraft');
+    // The session's problems carry the sentence; Things to fix shows it as it is.
+    const problems = withVersionWords(
+      [
+        problem(NOT_YET_CODES.paper),
+        problem(NOT_YET_CODES['java-project']),
+        problem('export.geckolib-missing'),
+      ],
+      release,
+      { paper: '1.0', 'java-project': null },
+    );
+    expect(problems.map((entry) => plainProblem(entry, 'Ruby').text)).toEqual([
+      notYetWords('paper', release, '1.0'),
+      notYetWords('java-project', release, null),
+      PLAIN_PROBLEMS['export.geckolib-missing']?.words('Ruby'),
+    ]);
+    for (const entry of problems)
+      expect(plainProblem(entry, 'Ruby').text).not.toMatch(/mc-|export\./);
   });
 
   it('gives the Rule cards words only for known codes', () => {

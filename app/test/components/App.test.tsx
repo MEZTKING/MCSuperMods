@@ -60,6 +60,7 @@ import type {
   TestInMinecraftStatus,
   WorldInfo,
 } from '../../src/shared/platform';
+import { snapshotFixture, targetWith } from '../helpers/target-with';
 import { fakeAi } from './ai-fixtures';
 import { fakeLibraryPlugin } from './library-fixtures';
 import { chooseInToolbarMenu, openToolbarMenu } from './toolbar-menu';
@@ -239,6 +240,10 @@ async function renderApp(
     noProject?: boolean;
     /** Where new mods go (`project.defaultParent`, Very easy's name-only New). */
     defaultParent?: string;
+    /** The target of the project opened at the start; the default target without it. */
+    targetId?: string;
+    /** The targets the session offers; the built-in ones without it. */
+    targets?: typeof builtInTargets;
   } = {},
 ): Promise<Harness> {
   let listener: ((command: MenuCommand) => void) | null = null;
@@ -313,7 +318,8 @@ async function renderApp(
     },
     targets: {
       readVendored: async (targetId, key) => {
-        const bundle = targetById(targetId);
+        const bundle =
+          targetById(targetId) ?? options.targets?.find((entry) => entry.target.id === targetId);
         if (bundle === undefined) throw new Error(`Unknown target ${targetId}`);
         const buffer = await readFile(toPath(bundle.vendored[key]));
         return new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
@@ -481,7 +487,7 @@ async function renderApp(
   };
   const session = new ProjectSession(recordInstallBackups(platform), {
     plugins: options.plugins ?? builtInPlugins,
-    targets: builtInTargets,
+    targets: options.targets ?? builtInTargets,
     now: () => '2026-01-01T00:00:00.000Z',
     mcfunction: stubChecker,
   });
@@ -512,7 +518,9 @@ async function renderApp(
     },
     smokeReady: () => {},
   };
-  if (options.noProject !== true) await session.newProject();
+  if (options.noProject !== true) {
+    await session.newProject(options.targetId === undefined ? {} : { targetId: options.targetId });
+  }
   await session.schemas();
   render(<App session={session} bridge={bridge} />);
   await waitFor(() =>
@@ -976,12 +984,22 @@ describe('App library (starters and examples)', () => {
 });
 
 describe('App project target (ADR 0037 D4)', () => {
-  const snapshotTarget = builtInTargets.find((entry) => entry.target.channel === 'snapshot')
-    ?.target as (typeof builtInTargets)[number]['target'];
+  // No built-in target is a test version since 26.4's release (B1213): a fixture one made from
+  // the default, after it, read from the default's vendored data, with no change set and a
+  // migration that changes nothing.
+  const defaultBundle = targetById(defaultTargetId) as (typeof builtInTargets)[number];
+  const { changes: _changes, ...fixture } = snapshotFixture(defaultBundle.target);
+  const snapshotTarget: (typeof builtInTargets)[number]['target'] = {
+    ...fixture,
+    previous: defaultTargetId,
+    migrateFrom: () => ({ changes: [], problems: [] }),
+  };
+  const withSnapshot = [{ ...defaultBundle, target: snapshotTarget }, ...builtInTargets];
 
   it('creates a project for the target chosen in the New project dialog', async () => {
     const harness = await renderApp({
       plugins: builtInPlugins.filter((plugin) => plugin.id !== 'msm.library'),
+      targets: withSnapshot,
     });
     expect(screen.getByTestId('project-target').textContent).toBe(
       `For Minecraft ${targetById(defaultTargetId)?.target.mcVersion}`,
@@ -1004,7 +1022,7 @@ describe('App project target (ADR 0037 D4)', () => {
   });
 
   it('upgrades the target from the menu, shows it in the status bar and undoes it', async () => {
-    const harness = await renderApp();
+    const harness = await renderApp({ targets: withSnapshot });
     expect(screen.queryByTestId('project-target-snapshot')).toBeNull();
     await harness.menu('upgradeTarget');
     const dialog = await screen.findByTestId('upgrade-target-dialog');
@@ -1327,7 +1345,7 @@ describe('App Test in Minecraft', () => {
     await user.click(submit);
     await toast(/^Put your mod in Minecraft’s mods folder\. Fabric’s mod library was added\./);
     expect(harness.testRuns).toHaveLength(1);
-    expect(harness.testRuns[0]?.targetId).toBe('mc-26.3');
+    expect(harness.testRuns[0]?.targetId).toBe(defaultTargetId);
     expect(harness.testRuns[0]?.modId).toMatch(/^[a-z][a-z0-9_-]+$/);
     expect(screen.queryByTestId('test-in-minecraft-dialog')).toBeNull();
   });
@@ -1655,7 +1673,8 @@ describe('App Fabric mod jar with entities', () => {
   }
 
   it('notes the GeckoLib download in the dialog and explains a failed download', async () => {
-    const harness = await renderApp();
+    // GeckoLib is on the versions that have its facts (ADR 0149 D6).
+    const harness = await renderApp({ targetId: targetWith('geckolib') });
     harness.runtimeJar = new Uint8Array([1, 2, 3]);
     addEntity(harness);
     await act(() => harness.session.flushValidation());

@@ -18,9 +18,9 @@ import type {
   Target,
   TargetChangeSet,
 } from '@msm/plugin-api';
-import { builtInTargets, defaultTargetId } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import { moveBack, moveBackParts } from '../src/renderer/src/session/upgrade/move-back';
+import { next, onTarget, release } from './helpers/upgrade-pair';
 import { newSession } from './session-fixture';
 
 const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
@@ -28,12 +28,6 @@ const NOISE_SETTINGS = 'minecraft:worldgen/noise_settings';
 const DEFAULT_BLOCK = 'formats:minecraft:resource/worldgen/noise_settings#/default_block';
 const HILLS = 'msm_sample_worldgen:hills';
 const SEA_LEVEL = 'formats:minecraft:resource/worldgen/noise_settings#/sea_level';
-
-const release = builtInTargets.find((entry) => entry.target.id === defaultTargetId)?.target;
-const next = builtInTargets.find((entry) => entry.target.previous === defaultTargetId)?.target;
-if (release === undefined || next === undefined) {
-  throw new Error('A release target and the target after it are needed.');
-}
 
 async function readFolder(folder: string, prefix = ''): Promise<Record<string, Uint8Array>> {
   const out: Record<string, Uint8Array> = {};
@@ -49,7 +43,10 @@ async function openWorldgen(
   sessionOptions: Parameters<typeof newSession>[2] = {},
   vendoredAs: Readonly<Record<string, string>> = {},
 ) {
-  const files = await readFolder(join(repoRoot, 'fixtures', 'sample-worldgen'));
+  const files = onTarget(
+    await readFolder(join(repoRoot, 'fixtures', 'sample-worldgen')),
+    release.id,
+  );
   const opened = newSession(
     createMemoryFileSystem(files),
     {},

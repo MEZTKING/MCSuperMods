@@ -360,9 +360,16 @@ describe.each(TARGETS.map((target) => [target.id, target] as const))(
         };
         // The mirror projects were written for the default target; the recogniser reads them on it.
         if (project.targets[0] !== target.id) continue;
-        const start = performance.now();
-        const found = await recogniseWorlds(projectElements(path), target, lower, { table: false });
-        const time = performance.now() - start;
+        // The fastest of three runs: one run's wall time also counts a pause of the machine
+        // (another test file's worker, a collection), which made one run 212 ms under the whole
+        // suite while each takes about a millisecond (B1213).
+        let time = Number.POSITIVE_INFINITY;
+        let found: Awaited<ReturnType<typeof recogniseWorlds>> = [];
+        for (let run = 0; run < 3; run += 1) {
+          const start = performance.now();
+          found = await recogniseWorlds(projectElements(path), target, lower, { table: false });
+          time = Math.min(time, performance.now() - start);
+        }
         expect(
           found.map((entry) => [entry.flowId, entry.values]),
           folder,

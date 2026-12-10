@@ -46,7 +46,7 @@ function fakeModpacks() {
       stored = null;
     },
     read: async () => view(),
-    checkMods: async () => [],
+    checkMods: vi.fn(async () => []),
     write: async (_root, modpack) => {
       stored = modpack;
       return view();
@@ -116,19 +116,30 @@ describe('ModpackStudio', () => {
     await user.type(await screen.findByTestId('modpack-mod-input'), 'sodium');
     await user.click(screen.getByTestId('modpack-add-mod'));
     await within(screen.getByTestId('modpack-mods')).findByText('Sodium');
-    vi.mocked(api.lookupMod).mockImplementation(async () => ({
-      file: { ...sodium, versionId: 'VERSION2' },
-      versionNumber: '0.7.0',
-      requiredProjects: [],
-    }));
+    const lookups = vi.mocked(api.lookupMod).mock.calls.length;
+    const { title: _title, ...file } = sodium;
+    vi.mocked(api.checkMods).mockImplementation(async (sha1s) =>
+      sha1s.map((from) => ({
+        from,
+        file: { ...file, versionId: 'VERSION2', sha1: 'c'.repeat(40) },
+        versionNumber: '0.7.0',
+      })),
+    );
     await user.click(screen.getByTestId('modpack-update-mods'));
     await waitFor(() =>
       expect(screen.getByTestId('modpack-message').textContent).toBe('1 mod(s) updated.'),
     );
-    expect(api.lookupMod).toHaveBeenLastCalledWith('AANobbMI', expect.any(String));
-    vi.mocked(api.lookupMod).mockRejectedValue(new Error('none'));
+    // One batched call for the pack by the pinned files' hashes, none a mod (ADR 0136 F14).
+    expect(api.checkMods).toHaveBeenCalledOnce();
+    expect(api.checkMods).toHaveBeenLastCalledWith([sodium.sha1], expect.any(String));
+    expect(vi.mocked(api.lookupMod).mock.calls).toHaveLength(lookups);
+    expect(within(screen.getByTestId('modpack-mods')).getByText('Sodium')).toBeTruthy();
+    // No build for the version: the mod is kept and named.
+    vi.mocked(api.checkMods).mockResolvedValue([]);
     await user.click(screen.getByTestId('modpack-update-mods'));
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Sodium'));
+    expect(api.checkMods).toHaveBeenCalledTimes(2);
+    expect(api.checkMods).toHaveBeenLastCalledWith(['c'.repeat(40)], expect.any(String));
     expect(within(screen.getByTestId('modpack-mods')).getByText('Sodium')).toBeTruthy();
   });
 

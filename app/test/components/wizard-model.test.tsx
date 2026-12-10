@@ -1,11 +1,12 @@
 import type { StarterParameter, TargetFacts } from '@msm/plugin-api';
 import { libraryStarters } from '@msm/plugin-library';
-import { builtInTargets, targetFacts } from '@msm/targets';
+import { builtInTargets, defaultTargetId, targetById, targetFacts } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import {
   defaultRawValues,
   derivedId,
   hasParameters,
+  notYetLines,
   pickTargetId,
   showsIdPreview,
   stepErrors,
@@ -16,6 +17,10 @@ import {
   validateParameter,
   wizardSteps,
 } from '../../src/renderer/src/components/wizard/wizard-model';
+import { snapshotFixture } from '../helpers/target-with';
+
+/** The built-in target with its hooks, as the version picker looks it up. */
+const full = (id: string) => targetById(id)?.target;
 
 const PARAMETERS: StarterParameter[] = [
   {
@@ -52,9 +57,11 @@ const PARAMETERS: StarterParameter[] = [
   },
 ];
 
-const facts = builtInTargets.map((bundle) => targetFacts(bundle.target.id) as TargetFacts);
-const release = facts.find((target) => target.channel === 'release') as TargetFacts;
-const snapshot = facts.find((target) => target.channel === 'snapshot') as TargetFacts;
+const builtIn = builtInTargets.map((bundle) => targetFacts(bundle.target.id) as TargetFacts);
+const release = builtIn.find((target) => target.channel === 'release') as TargetFacts;
+// No built-in target is a test version since 26.4's release: a fixture one, newest first.
+const snapshot = snapshotFixture(release);
+const facts = [snapshot, ...builtIn];
 
 describe('wizard model', () => {
   it('builds one step per group in first-appearance order; ungrouped parameters share "Options"', () => {
@@ -214,5 +221,35 @@ describe('wizard model', () => {
     expect(pickTargetId([], 'mc-unknown')).toBe('mc-unknown');
     expect(targetLabel(snapshot)).toBe(`Minecraft ${snapshot.mcVersion} (snapshot)`);
     expect(targetLabel(release)).toBe(`Minecraft ${release.mcVersion}`);
+  });
+
+  it('says what each version does not have yet, from its facts (ADR 0149 D5)', () => {
+    for (const target of builtIn) {
+      const hooks = full(target.id);
+      const java = hooks?.loadJavaProject !== undefined || hooks?.javaProject !== undefined;
+      expect(notYetLines(target, full), target.id).toEqual([
+        ...(target.paper === undefined ? ['Paper server plugins: not yet for this version'] : []),
+        ...(java ? [] : ['Export as a Java project: not yet for this version']),
+        ...(target.geckolib === undefined ? ['GeckoLib models: not yet for this version'] : []),
+      ]);
+    }
+    // The version new mods start on has none of the three yet; another version has them all.
+    const start = builtIn.find((target) => target.id === defaultTargetId) as TargetFacts;
+    expect(notYetLines(start, full)).toEqual([
+      'Paper server plugins: not yet for this version',
+      'Export as a Java project: not yet for this version',
+      'GeckoLib models: not yet for this version',
+    ]);
+    expect(builtIn.some((target) => notYetLines(target, full).length === 0)).toBe(true);
+    // Facts alone (no lookup) leave the Java project out, as for a plugin's target.
+    const withJava = builtIn.find(
+      (target) => !notYetLines(target, full).some((line) => line.startsWith('Export')),
+    );
+    if (withJava !== undefined) {
+      expect(notYetLines(withJava)).toContain('Export as a Java project: not yet for this version');
+    }
+    expect(notYetLines(snapshot, full)).toContain(
+      'Export as a Java project: not yet for this version',
+    );
   });
 });

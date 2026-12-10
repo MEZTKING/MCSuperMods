@@ -10,7 +10,6 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createMemoryFileSystem, type MemoryFileSystem } from '@msm/core';
 import type { Json, Project, Target } from '@msm/plugin-api';
-import { builtInTargets, defaultTargetId } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import { DryRunCancelled, textTouches } from '../src/renderer/src/session/upgrade/dry-run';
 import {
@@ -18,18 +17,13 @@ import {
   UPGRADE_COPY_DIR,
   UPGRADES_DIR,
 } from '../src/renderer/src/session/upgrade/saved-report';
+import { next, onTarget, release } from './helpers/upgrade-pair';
 import { newSession } from './session-fixture';
 
 const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
 const NOISE_SETTINGS = 'minecraft:worldgen/noise_settings';
 const DEFAULT_BLOCK = 'formats:minecraft:resource/worldgen/noise_settings#/default_block';
 const SPELEOTHEM = 'ids:worldgen/feature_type/large_dripstone';
-
-const release = builtInTargets.find((entry) => entry.target.id === defaultTargetId)?.target;
-const next = builtInTargets.find((entry) => entry.target.previous === defaultTargetId)?.target;
-if (release === undefined || next === undefined) {
-  throw new Error('A release target and the target after it are needed.');
-}
 
 /** Every file of a folder, by project-relative path. */
 async function readFolder(folder: string, prefix = ''): Promise<Record<string, Uint8Array>> {
@@ -43,7 +37,7 @@ async function readFolder(folder: string, prefix = ''): Promise<Record<string, U
 }
 
 async function openFixture(name: string) {
-  const files = await readFolder(join(repoRoot, 'fixtures', name));
+  const files = onTarget(await readFolder(join(repoRoot, 'fixtures', name)), release.id);
   const fs = createMemoryFileSystem(files);
   const opened = newSession(fs, {}, { validationDelay: 0 });
   expect(await opened.session.loadSnapshot(`/fixtures/${name}`)).toEqual({ ok: true });
@@ -335,7 +329,7 @@ describe('ProjectSession: the move and the kept copy (ADR 0136 D6, D7)', () => {
       {},
       { targets: [{ target: top }, { target: middle }, { target: release as Target }] },
     );
-    await session.newProject();
+    await session.newProject({ targetId: release.id });
     const report = await session.upgradeTargetPreview('mc-top');
     expect(seen).toEqual([
       `${release.id}>${next.id}:${release.id}`,

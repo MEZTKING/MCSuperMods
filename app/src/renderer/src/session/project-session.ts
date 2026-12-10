@@ -3440,7 +3440,7 @@ export class ProjectSession {
       this.#scripting === undefined ? rulesNotInEjectProblems(project, piped.expansion) : [];
     const report: ExportReport = {
       ...piped.report,
-      problems: [...piped.report.problems, ...notInEject],
+      problems: await this.#versionWords([...piped.report.problems, ...notInEject], target),
     };
     if (!report.ok) return report;
     const written = sink.files();
@@ -3506,7 +3506,30 @@ export class ProjectSession {
         : { scriptChecks: await paper.checkPaperScripts(files, this.#checkPaperScript) }),
     });
     const identity = paper.paperPluginIdentity({ projectName: project.name, files });
-    return { check, fileName: paper.paperPluginFileName(identity) };
+    return {
+      check: { ...check, problems: await this.#versionWords(check.problems, target) },
+      fileName: paper.paperPluginFileName(identity),
+    };
+  }
+
+  /**
+   * `problems` with the words of what the open version does not have yet (ADR 0149 D5; B1213):
+   * a Paper plugin or a Java project, said for `target` with the newest other release that has
+   * it to move back to.
+   */
+  async #versionWords<P extends Problem>(problems: readonly P[], target: Target): Promise<P[]> {
+    const { withVersionWords } = await import('./version-words');
+    const backTo = (has: (other: Target) => boolean): string | null =>
+      this.#targets
+        .map((entry) => entry.target)
+        .find((other) => other.id !== target.id && other.channel === 'release' && has(other))
+        ?.mcVersion ?? null;
+    return withVersionWords(problems, target, {
+      paper: backTo((other) => other.paper !== undefined),
+      'java-project': backTo(
+        (other) => other.loadJavaProject !== undefined || other.javaProject !== undefined,
+      ),
+    });
   }
 
   /**
@@ -3521,7 +3544,7 @@ export class ProjectSession {
     const platform = this.#platform;
     let fileName: string | undefined;
     const sink = createMemorySink();
-    const { report } = await this.#runPipeline(
+    const piped = await this.#runPipeline(
       paper.createPaperPluginExporter(),
       sink,
       undefined,
@@ -3553,6 +3576,10 @@ export class ProjectSession {
         };
       },
     );
+    const report: ExportReport = {
+      ...piped.report,
+      problems: await this.#versionWords(piped.report.problems, piped.target),
+    };
     const name = fileName ?? 'paper-plugin.jar';
     if (!report.ok) return { report, fileName: name };
     const written = sink.files();

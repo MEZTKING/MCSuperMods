@@ -1,7 +1,7 @@
 /// <reference types="node" />
 /**
  * B816's fixtures for the report's component tests (B818): `fixtures/sample-worldgen` opened in
- * a session on the release target, with the things the next target's change set touches added
+ * a session on the older target of the pair (`./upgrade-pair`), with the things the next target's change set touches added
  * on demand (noise settings holding `default_block`, a large dripstone feature, a function that
  * pours flowing lava), and the next target to move to.
  */
@@ -10,21 +10,16 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createMemoryFileSystem, type MemoryFileSystem } from '@msm/core';
-import { builtInTargets, defaultTargetId, targetById } from '@msm/targets';
+import { builtInTargets, targetById } from '@msm/targets';
 import { expect } from 'vitest';
 import { builtInPlugins } from '../../src/renderer/src/plugins/built-in';
 import { ProjectSession } from '../../src/renderer/src/session/project-session';
 import type { PlatformAdapter } from '../../src/shared/platform';
+import { onTarget, release } from '../helpers/upgrade-pair';
 
 const repoRoot = join(__dirname, '..', '..', '..');
 
-export const release = builtInTargets.find((entry) => entry.target.id === defaultTargetId)
-  ?.target as (typeof builtInTargets)[number]['target'];
-export const next = builtInTargets.find((entry) => entry.target.previous === defaultTargetId)
-  ?.target as (typeof builtInTargets)[number]['target'];
-if (release === undefined || next === undefined) {
-  throw new Error('A release target and the target after it are needed.');
-}
+export { next, release } from '../helpers/upgrade-pair';
 
 /** The change ids the fixture's things touch. */
 export const DEFAULT_BLOCK = 'formats:minecraft:resource/worldgen/noise_settings#/default_block';
@@ -120,7 +115,10 @@ export interface FixtureThings {
 
 /** Opens sample-worldgen with `things` added and its validation flushed. */
 export async function openSampleWorldgen(things: FixtureThings = {}) {
-  const files = await readFolder(join(repoRoot, 'fixtures', 'sample-worldgen'));
+  const files = onTarget(
+    await readFolder(join(repoRoot, 'fixtures', 'sample-worldgen')),
+    release.id,
+  );
   const fs = createMemoryFileSystem(files);
   const session = new ProjectSession(platformOver(fs), {
     plugins: builtInPlugins,

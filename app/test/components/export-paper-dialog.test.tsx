@@ -32,6 +32,7 @@ import {
 import { TestShareTab } from '../../src/renderer/src/gamehub/tabs/TestShareTab';
 import { PLAIN_PROBLEMS } from '../../src/renderer/src/session/plain-problems';
 import type { PaperPluginPreview } from '../../src/renderer/src/session/project-session';
+import { withVersionWords } from '../../src/renderer/src/session/version-words';
 import type { GameParts } from '../../src/renderer/src/studios/games/game-sections/fields';
 import {
   ChestMenuSetting,
@@ -104,10 +105,18 @@ const block: Element = {
   meta: {},
 } as unknown as Element;
 
-const previewOf = (files: OutputFile[], target: Target = paperTarget): PaperPluginPreview => ({
-  check: checkPaperPlugin({ files, target, elementOf: (path) => ELEMENTS[path] }),
-  fileName: 'arena-1.0.0-paper.jar',
-});
+/** The preview as the session makes it: the check, its not-yet words said for the version. */
+const previewOf = (files: OutputFile[], target: Target = paperTarget): PaperPluginPreview => {
+  const check = checkPaperPlugin({ files, target, elementOf: (path) => ELEMENTS[path] });
+  const backTo = target.id === paperTarget.id ? null : paperTarget.mcVersion;
+  return {
+    check: {
+      ...check,
+      problems: withVersionWords(check.problems, target, { paper: backTo, 'java-project': null }),
+    },
+    fileName: 'arena-1.0.0-paper.jar',
+  };
+};
 
 const GAME = previewOf(GAME_FILES);
 const REFUSED = previewOf([...GAME_FILES, file('msm/arena/block/ruby_block.json', {}, 'msm')]);
@@ -353,8 +362,9 @@ describe('the card without Paper', () => {
     if (noPaperTarget === undefined) return;
     openDialog(async () => previewOf(GAME_FILES, noPaperTarget));
     await card();
-    expect(screen.getByTestId('paper-card-no-paper').textContent).toContain(
-      'PaperMC makes Paper only for released versions',
+    // A release without Paper names the version to move back to (ADR 0149 D5).
+    expect(screen.getByTestId('paper-card-no-paper').textContent).toBe(
+      `Minecraft ${noPaperTarget.mcVersion} does not have Paper server plugins yet: move your mod back to Minecraft ${paperTarget.mcVersion} with File, Move to another Minecraft version… to make one.`,
     );
     expect(screen.queryByTestId('paper-dialog-export')).toBeNull();
     expect(screen.queryByTestId('paper-card-commands')).toBeNull();
@@ -426,7 +436,9 @@ describe('the pill', () => {
       'Ruby block needs MSM’s Fabric mod, so it cannot go into a Paper plugin.',
     );
     if (noPaperTarget !== undefined) {
-      expect(paperPill(previewOf(GAME_FILES, noPaperTarget), null)).toContain('released versions');
+      expect(paperPill(previewOf(GAME_FILES, noPaperTarget), null)).toContain(
+        `move your mod back to Minecraft ${paperTarget.mcVersion}`,
+      );
     }
   });
 

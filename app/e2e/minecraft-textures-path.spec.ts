@@ -3,14 +3,18 @@
  * `.minecraft` folder whose client jar holds MSM's own stand-in PNGs at Minecraft's texture paths
  * (`test/helpers/synthetic-jar.ts`'s `makePng`): no Mojang file is read or written.
  *
- * 1. Very easy: Home's **Change a Minecraft texture** first says the Minecraft folder is not set
- *    up and offers the set-up; Settings extracts the textures from the jar. The picker then lists
- *    them by name (no ids), the search finds Stone, the painter opens on it, a pixel is painted
- *    and Save writes `assets/minecraft/textures/block/stone.png` in the project in one undo step
- *    (Undo removes it, Redo puts it back), and the resource pack export carries it at that path.
+ * 1. Very easy: Home's **Change something in Minecraft** (ADR 0150 D12) first says the Minecraft
+ *    folder is not set up (the folder has no client jar for the version yet) and offers the
+ *    set-up; once Minecraft has run once (the jar is there) and Settings is closed, it lists the
+ *    pictures of the jar by name (no ids), read in place without the cache; the search finds
+ *    Stone, **Change
+ *    this in Minecraft** opens the painter on it, a pixel is painted and Save writes
+ *    `assets/minecraft/textures/block/stone.png` in the project in one undo step (Undo removes it,
+ *    Redo puts it back), and the resource pack export carries it at that path.
  * 2. Advanced: **New texture…** with **Start from: A Minecraft texture** opens the picker on the
- *    Blocks folder, with ids; the animated Water still opens in the painter at its own size (a
- *    16 by 64 strip) and Save adds the picture with MSM's own `.png.mcmeta`.
+ *    Blocks folder, with ids; the animated Water still opens in the
+ *    painter at its own size (a 16 by 64 strip) and Save adds the picture with MSM's own
+ *    `.png.mcmeta`.
  */
 
 import {
@@ -89,9 +93,8 @@ test('minecraft textures: set up, change Stone, start a texture from Water still
     outDir: join(base, 'out'),
     msmHome: join(base, 'msm-home'),
   };
-  const minecraftDir = await makeOfficialDir(join(base, 'minecraft'), {
-    jars: { [version]: standInJar() },
-  });
+  // A Minecraft folder where the version has not been played yet: no client jar.
+  const minecraftDir = await makeOfficialDir(join(base, 'minecraft'));
   mkdirSync(folders.msmHome, { recursive: true });
   writeFileSync(
     join(folders.msmHome, 'settings.json'),
@@ -105,40 +108,38 @@ test('minecraft textures: set up, change Stone, start a texture from Water still
   await newProjectInFolder(window);
   await expect(window.getByTestId(`element-row-${NAMESPACE}:pack`)).toBeVisible();
 
-  // 1. Very easy: Home's tile, not set up yet. -----------------------------------------------
+  // 1. Very easy: Home's tile, not set up yet, then the jar's pictures by name. --------------
   await window.getByTestId('toolbar-home').click();
   const home = window.getByTestId('home');
   await expect(home).toBeVisible();
   await home.getByTestId('home-tile-minecraft-texture').click();
-  let picker = window.getByTestId('mc-texture-picker');
-  await expect(picker).toBeVisible();
-  await expect(picker.getByTestId('mc-texture-not-set-up')).toContainText(
-    'set up the Minecraft folder first',
-  );
-  await picker.getByTestId('mc-texture-set-up').click();
+  let files = window.getByTestId('mc-files-dialog');
+  await expect(files).toBeVisible();
+  await expect(files.getByTestId('mc-files-not-set-up')).toBeVisible();
+  // Minecraft is played once (its client jar arrives); Set up opens Settings on the folder.
+  await makeOfficialDir(minecraftDir, { jars: { [version]: standInJar() } });
+  await files.getByTestId('mc-files-set-up').click();
   const settings = window.getByTestId('settings-dialog');
   await expect(settings).toBeVisible();
-  // Settings is a list of pages (ADR 0143 D18).
-  await settings.getByTestId('settings-page-vanilla-assets').click();
-  await settings.getByTestId('settings-extract').click();
-  await expect(settings.getByTestId('settings-status')).toContainText(
-    `Vanilla assets for Minecraft ${version} are extracted`,
-    { timeout: 30_000 },
-  );
   await window.getByTestId('settings-close').click();
   await expect(settings).toBeHidden();
-
-  // The picker by name, no ids in Very easy; search finds Stone.
-  await home.getByTestId('home-tile-minecraft-texture').click();
-  picker = window.getByTestId('mc-texture-picker');
-  await expect(picker.getByTestId('mc-texture-block-stone')).toBeVisible();
-  await expect(picker.getByTestId('mc-texture-entity-cow-cow')).toContainText('Cow');
-  await expect(picker).not.toContainText('minecraft:block/stone');
-  await picker.getByTestId('mc-texture-search').fill('stone');
-  await expect(picker.getByTestId('mc-texture-count')).toHaveText('2 pictures');
-  await picker.screenshot({ path: join(outputDir, 'minecraft-textures-picker.png') });
-  await picker.getByTestId('mc-texture-block-stone').click();
-  await expect(picker).toBeHidden();
+  if (!(await files.isVisible())) {
+    await home.getByTestId('home-tile-minecraft-texture').click();
+    files = window.getByTestId('mc-files-dialog');
+  }
+  await expect(files.getByTestId('mc-files-not-set-up')).toHaveCount(0, { timeout: 30_000 });
+  await files.getByTestId('mc-files-group-pictures').click();
+  const stoneEntry = files.getByTestId('mc-files-entry-assets-minecraft-textures-block-stone-png');
+  await expect(stoneEntry).toBeVisible();
+  await expect(
+    files.getByTestId('mc-files-entry-assets-minecraft-textures-entity-cow-cow-png'),
+  ).toContainText('Cow');
+  await files.getByTestId('mc-files-search').fill('stone');
+  await expect(files.getByTestId('mc-files-count')).toHaveText('2 files');
+  await files.screenshot({ path: join(outputDir, 'minecraft-textures-picker.png') });
+  await stoneEntry.click();
+  await files.getByTestId('mc-files-change').click();
+  await expect(files).toBeHidden();
 
   // The painter on Stone: paint the top-left pixel and save the override.
   const painter = window.getByTestId('texture-editor');
@@ -187,7 +188,7 @@ test('minecraft textures: set up, change Stone, start a texture from Water still
   await dialog.getByTestId('new-texture-kind').selectOption('block');
   await dialog.getByTestId('new-texture-start-minecraft').check();
   await dialog.getByTestId('new-texture-dialog-submit').click();
-  picker = window.getByTestId('mc-texture-picker');
+  const picker = window.getByTestId('mc-texture-picker');
   await expect(picker.getByTestId('mc-texture-folder-block')).toHaveAttribute(
     'aria-pressed',
     'true',

@@ -35,7 +35,6 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { defaultTargetId, targetById } from '@msm/targets';
 import { expect, type Locator, type Page, test } from 'playwright/test';
 import {
   appDir,
@@ -45,6 +44,8 @@ import {
   openDockTab,
   openToolbarMenu,
   outputDir,
+  putOnTarget,
+  targetWith,
   toolbarMenu,
 } from './fixtures';
 
@@ -62,10 +63,9 @@ test.afterEach(async () => {
 
 /** The current target's Fabric toolchain, read from the target rather than written here. */
 function fabricFacts(): { loader: string; loom: string; api: string; gradle: string } {
-  // New projects use the default (newest release) target.
-  const bundle = targetById(defaultTargetId);
-  if (bundle === undefined) throw new Error('No default target.');
-  const fabric = bundle.target.fabric;
+  // The eject's target: the Java project is made on the versions with its generator (ADR 0149
+  // D6), not yet on the default.
+  const fabric = targetWith('loadJavaProject').fabric;
   if (fabric === undefined) throw new Error('The built-in target has no Fabric facts.');
   return fabric;
 }
@@ -132,6 +132,7 @@ test('eject: sample mod to a Fabric Java project, tree checked, second export bl
     msmHome: join(base, 'msm-home'),
   };
   cpSync(join(appDir, '..', 'fixtures', 'sample-mod'), folders.projectDir, { recursive: true });
+  putOnTarget(folders.projectDir, targetWith('loadJavaProject').id);
   mkdirSync(outputDir, { recursive: true });
 
   const launched = await launchApp({ reuse: folders });
@@ -264,6 +265,7 @@ test('eject: a status effect and a throwable give ModEffects and ThrownItemEntit
     msmHome: join(base, 'msm-home'),
   };
   cpSync(join(appDir, '..', 'fixtures', 'sample-mod'), folders.projectDir, { recursive: true });
+  putOnTarget(folders.projectDir, targetWith('loadJavaProject').id);
   const launched = await launchApp({ reuse: folders });
   launches.push(launched);
   const { window } = launched;
@@ -341,6 +343,7 @@ test('eject: a trader and a fluid are ejected with no not-in-eject warning (ejec
     msmHome: join(base, 'msm-home'),
   };
   cpSync(join(appDir, '..', 'fixtures', 'sample-mod'), folders.projectDir, { recursive: true });
+  putOnTarget(folders.projectDir, targetWith('loadJavaProject').id);
   seedMobFiles(folders.projectDir, 'fair_trader');
   mkdirSync(outputDir, { recursive: true });
   const launched = await launchApp({ reuse: folders });

@@ -2,8 +2,9 @@
  * Moving to a newer Minecraft (ADR 0136; B825), a real move in the app: `fixtures/sample-worldgen`
  * on the release target with three things the next target's change set touches (noise settings
  * holding `default_block`, a large dripstone feature, a function that pours flowing lava). The
- * next built-in target is a test version, so **Tell me about test versions of Minecraft** is
- * turned on first. Then: the notice in Things to fix and the status bar's mark; the report's
+ * fixture names the default target, so its copy is put on the target before it first. The next
+ * built-in target is a release (ADR 0149 D5), so the notice shows with **Tell me about test
+ * versions of Minecraft** off. Then: the notice in Things to fix and the status bar's mark; the report's
  * parts; Show me on the feature; the noise settings' before and after pair; **Move my mod**;
  * Undo; the move again; the After moving group, which shrinks when the feature is removed; **What
  * changed when I moved** with the fixed items done; and moving back, with **Check on other
@@ -12,10 +13,10 @@
  * Target ids and versions come from `@msm/targets`, never from literals here.
  */
 
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { builtInTargets, defaultTargetId } from '@msm/targets';
+import { builtInTargets } from '@msm/targets';
 import { expect, type Page, test } from 'playwright/test';
 import { appDir, type LaunchedApp, launchApp, outputDir, toolbarMenu } from './fixtures';
 
@@ -24,8 +25,12 @@ const HILLS = `${NS}:hills`;
 const SPIKES = `${NS}:spikes`;
 const POUR = `${NS}:pour`;
 
-const release = builtInTargets.find((entry) => entry.target.id === defaultTargetId)?.target;
-const next = builtInTargets.find((entry) => entry.target.previous === defaultTargetId)?.target;
+// The pair: the newest built-in target that follows another built-in one, and that one (B1213:
+// the default is the newest, so it has no target after it).
+const next = builtInTargets.find((entry) =>
+  builtInTargets.some((other) => other.target.id === entry.target.previous),
+)?.target;
+const release = builtInTargets.find((entry) => entry.target.id === next?.previous)?.target;
 
 /** Noise settings as a new one is made on the release target (it holds `default_block`). */
 const NOISE_SETTINGS = {
@@ -139,6 +144,11 @@ test('upgrade: notice, report, Show me, before and after, move, undo, After movi
   cpSync(join(appDir, '..', 'fixtures', 'sample-worldgen'), folders.projectDir, {
     recursive: true,
   });
+  // The fixture follows the default target; the move starts on the target before the next one.
+  const manifestPath = join(folders.projectDir, 'msm.project.json');
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as { targets: string[] };
+  manifest.targets = [release.id];
+  writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
   writeElement(
     folders.projectDir,
     'worldgen/noise_settings',
@@ -163,16 +173,14 @@ test('upgrade: notice, report, Show me, before and after, move, undo, After movi
   const { window } = launched;
   await window.waitForLoadState('domcontentloaded');
 
-  // The next version is a test version: turn on its notices first. -------------------------
-  expect(next.channel).not.toBe('release');
+  // The next version is a release: its notice needs no setting (test versions stay off). -----
+  expect(next.channel).toBe('release');
   await toolbarMenu(window, 'toolbar-settings');
   const settings = window.getByTestId('settings-dialog');
   await expect(settings).toBeVisible();
   // Settings is a list of pages (ADR 0143 D18).
   await settings.getByTestId('settings-page-updates').click();
-  const testVersions = settings.getByTestId('settings-test-versions');
-  await expect(testVersions).not.toBeChecked();
-  await testVersions.check();
+  await expect(settings.getByTestId('settings-test-versions')).not.toBeChecked();
   await settings.getByTestId('settings-close').click();
   await expect(settings).toBeHidden();
 

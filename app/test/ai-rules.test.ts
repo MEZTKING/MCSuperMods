@@ -382,7 +382,7 @@ describe('the system prompt names the villager, fluid and dimension type content
     const has = builtInTargets.filter((bundle) =>
       bundle.target.worldgen.environmentAttributes?.includes('minecraft:visual/has_sky_occluder'),
     );
-    expect(has.map((bundle) => bundle.target.mcVersion)).toEqual(['26.4-snapshot-7']);
+    expect(has.map((bundle) => bundle.target.mcVersion)).toEqual(['26.4']);
     expect(text).toContain('newer targets also list "minecraft:visual/has_sky_occluder"');
   });
 });

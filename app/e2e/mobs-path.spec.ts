@@ -14,13 +14,14 @@
  *    lists it under "Kept your edits", and the Update with another colour keeps every edit in
  *    the saved project.
  * 2. Exports of a Mount project: the vanilla data pack holds the optional saddle tag entry
- *    (`required: false`, ADR 0066). The Fabric mod jar on the default target (26.3, GeckoLib)
- *    nests the runtime and GeckoLib: both come from stubs that replace the main process's
+ *    (`required: false`, ADR 0066). The project is moved to the version with GeckoLib (26.3;
+ *    new mods start on 26.4, which has none yet, ADR 0149 D5), where the Fabric mod jar nests
+ *    the runtime and GeckoLib: both come from stubs that replace the main process's
  *    `exports:runtimeJar` and `exports:geckolibJar` handlers (CI builds no runtime jar and the
  *    test never downloads GeckoLib), and the jar holds the stub bytes under `META-INF/jars/`.
- *    After "Upgrade project target" to the snapshot (26.4, no GeckoLib) the dialog shows the
- *    built-in renderer note, GeckoLib is neither asked for nor nested nor depended on, and
- *    "Last export" lists `export.entity-vanilla-renderer`.
+ *    After "Move to another Minecraft version" to a version without GeckoLib (26.4) the dialog
+ *    shows the built-in renderer note, GeckoLib is neither asked for nor nested nor depended
+ *    on, and "Last export" lists `export.entity-vanilla-renderer`.
  *
  * Target ids and GeckoLib facts come from `@msm/targets`, never from literals here.
  */
@@ -35,6 +36,7 @@ import {
   expectStatusAgrees,
   type LaunchedApp,
   launchApp,
+  moveModTo,
   newProjectInFolder,
   openCreator,
   openDockTab,
@@ -373,13 +375,15 @@ test('mobs: every flow creates with its defaults; one edit per Studio section is
 
 test('mobs: Mount exports: optional saddle entry, jar with nested GeckoLib on 26.3, none on 26.4', async () => {
   test.setTimeout(150_000);
-  const release = targetById(defaultTargetId)?.target;
-  if (release === undefined) throw new Error('No default target.');
+  // `release` has GeckoLib, `snapshot` (the version moved to) does not; new mods start on the
+  // default, which has none yet (ADR 0149 D5).
+  const release = builtInTargets.find((entry) => entry.target.geckolib !== undefined)?.target;
+  if (release === undefined) throw new Error('No built-in target has GeckoLib facts.');
   const geckolib = release.geckolib;
   if (geckolib === undefined) throw new Error(`${release.id} has no GeckoLib facts.`);
-  const snapshot = builtInTargets.find((entry) => entry.target.channel === 'snapshot')?.target;
-  if (snapshot === undefined) throw new Error('No built-in snapshot target.');
-  expect(snapshot.geckolib).toBeUndefined();
+  const snapshot = builtInTargets.find((entry) => entry.target.geckolib === undefined)?.target;
+  if (snapshot === undefined) throw new Error('No built-in target without GeckoLib.');
+  expect(targetById(defaultTargetId)?.target.geckolib).toBeUndefined();
 
   const { launched, window, folders } = await blankProject('msm-mobs-export-');
   const mount = flowOf('mount');
@@ -413,6 +417,8 @@ test('mobs: Mount exports: optional saddle entry, jar with nested GeckoLib on 26
           .msmE2eJarStubs ?? { runtime: [], geckolib: [] },
     );
 
+  // The blank mod starts on the default; move it to the version with GeckoLib first.
+  await moveModTo(window, release);
   await createWithDefaults(window, mount);
   await save(window);
 
@@ -426,7 +432,7 @@ test('mobs: Mount exports: optional saddle entry, jar with nested GeckoLib on 26
   expect(saddle.values).toEqual([{ id: id(mount.mob), required: false }]);
   expect(Object.keys(data.files).some((name) => name.startsWith('msm/'))).toBe(false);
 
-  // The Fabric mod jar on the default target nests the runtime and GeckoLib.
+  // The Fabric mod jar on the version with GeckoLib nests the runtime and GeckoLib.
   let palette = await openPalette(window, 'fabric mod jar');
   await palette.getByTestId('command-exportFabricJar').click();
   await expect(palette).toBeHidden();
@@ -458,19 +464,8 @@ test('mobs: Mount exports: optional saddle entry, jar with nested GeckoLib on 26
   expect(jar.files['data/minecraft/tags/entity_type/can_equip_saddle.json']).toBeDefined();
   expect(await asked()).toEqual({ runtime: [release.id], geckolib: [release.id] });
 
-  // Upgrade to the snapshot target, which has no GeckoLib.
-  palette = await openPalette(window, 'new minecraft version');
-  await palette.getByTestId('command-upgradeTarget').click();
-  await expect(palette).toBeHidden();
-  const upgrade = window.getByTestId('upgrade-target-dialog');
-  await expect(upgrade).toBeVisible();
-  await upgrade.getByTestId(`upgrade-target-${snapshot.id}`).click();
-  await upgrade.getByTestId('upgrade-target-dialog-submit').click();
-  await expect(upgrade).toBeHidden();
-  await expect(toast(window)).toContainText(`Your mod now uses Minecraft ${snapshot.mcVersion}.`);
-  await expect(window.getByTestId('project-target')).toContainText(
-    `For Minecraft ${snapshot.mcVersion}`,
-  );
+  // Move to the version without GeckoLib.
+  await moveModTo(window, snapshot);
   await expectNoErrors(window);
 
   // The Entity Studio says the built-in renderer draws the mob there.
@@ -480,7 +475,7 @@ test('mobs: Mount exports: optional saddle entry, jar with nested GeckoLib on 26
     `${snapshot.mcVersion} has no GeckoLib`,
   );
 
-  // The Fabric mod jar on the snapshot: the renderer note, no GeckoLib, the info under
+  // The Fabric mod jar without GeckoLib: the renderer note, no GeckoLib, the info under
   // "Last export".
   palette = await openPalette(window, 'fabric mod jar');
   await palette.getByTestId('command-exportFabricJar').click();

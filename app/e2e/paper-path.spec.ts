@@ -2,7 +2,9 @@
  * Export as a Paper plugin in the app (ADR 0134, accepted at B792; brief B791 after
  * B788 part 2). A brand-new install (`MSM_E2E_NEW_INSTALL`) opens Home with no mod.
  *
- * 1. Home's Game and map Studio makes Spleef in a new mod; **Keep blocks safe** is turned on
+ * 1. Home's Game and map Studio makes Spleef in a new mod, which starts on the default version;
+ *    while that version has no Paper, the row says so with the version to move back to, and the
+ *    mod is moved there (ADR 0149 D5); **Keep blocks safe** is turned on
  *    under More options of **Players and rounds** and saved as the game's `on_paper`.
  * 2. Test and share's row **Export as a Paper plugin** reads "Works on Paper servers."; its button
  *    opens the card **What your server gets**, which lists the setting among what the plugin does
@@ -42,9 +44,11 @@ import {
   type LaunchedApp,
   launchApp,
   makeGameTypeInNewMod,
+  moveModTo,
   openAddDialog,
   outputDir,
   saveMod,
+  targetWith,
   toolbarMenu,
 } from './fixtures';
 
@@ -70,14 +74,17 @@ test.afterEach(async () => {
   base = undefined;
 });
 
-/** The default target's Minecraft version and its runtime version key. */
-function defaultVersion(): { mcVersion: string; key: string } {
-  const mcVersion = targetById(defaultTargetId)?.target.mcVersion ?? '';
+/**
+ * The Minecraft version of the target with Paper and its runtime version key (the default does
+ * not have Paper yet, ADR 0149 D6, so the new mod is moved there).
+ */
+function paperVersion(): { mcVersion: string; key: string } {
+  const mcVersion = targetWith('paper').mcVersion;
   return { mcVersion, key: mcVersion.split('-')[0] ?? '' };
 }
 
 /**
- * A folder holding the Paper runtime for the default target: `engine-paper`'s own build when
+ * A folder holding the Paper runtime for the target with Paper: `engine-paper`'s own build when
  * there is one, otherwise a stand-in named as Gradle names it (its own `paper-plugin.yml`, which
  * the exporter must leave out, and the plugin class's path). Returns the folder and whether the
  * jar is the real one.
@@ -85,7 +92,7 @@ function defaultVersion(): { mcVersion: string; key: string } {
 function makePaperRuntimeDir(into: string): { dir: string; real: boolean } {
   const dir = join(into, 'runtime');
   mkdirSync(dir, { recursive: true });
-  const { key } = defaultVersion();
+  const { key } = paperVersion();
   const libs = join(appDir, '..', 'engine-paper', 'build', 'libs');
   const built = existsSync(libs)
     ? readdirSync(libs)
@@ -237,6 +244,20 @@ test('Paper: Spleef with Keep blocks safe exports as a plugin; a block of the mo
   const ns = namespaceOf(projectDir);
   expect(ns).not.toBe('');
 
+  // The new mod is on the default, which has no Paper yet: the pill says so with the version to
+  // move back to (ADR 0149 D5), then the mod moves there.
+  const start = targetById(defaultTargetId)?.target;
+  const paperTarget = targetWith('paper');
+  if (start?.paper === undefined && start !== undefined) {
+    const startRow = await paperRow(hub);
+    await expect(startRow.getByTestId('game-hub-share-export-paper-plugin-state')).toHaveText(
+      `Minecraft ${start.mcVersion} does not have Paper server plugins yet: move your mod back to Minecraft ${paperTarget.mcVersion} with File, Move to another Minecraft version… to make one.`,
+      { timeout: 60_000 },
+    );
+    await moveModTo(window, paperTarget);
+    await hub.getByTestId('game-hub-tab-game').click();
+  }
+
   // Keep blocks safe, under More options of Players and rounds.
   const studio = hub.getByTestId('game-hub-game-studio');
   const round = studio.getByTestId('game-round');
@@ -294,8 +315,8 @@ test('Paper: Spleef with Keep blocks safe exports as a plugin; a block of the mo
   const modId = yml.name ?? '';
   expect(modId).toMatch(/^[a-z0-9_]+$/);
   expect(jarName.startsWith(`${modId}-`)).toBe(true);
-  expect(yml['api-version']).toBe(targetById(defaultTargetId)?.target.paper?.apiVersion);
-  expect(yml['api-version']).toBe(defaultVersion().key);
+  expect(yml['api-version']).toBe(targetWith('paper').paper?.apiVersion);
+  expect(yml['api-version']).toBe(paperVersion().key);
   expect(yml.main).toBe('dev.mcsupermods.paper.MsmPaperPlugin');
 
   // The data pack in its folder, with its pack.mcmeta and the game's functions.

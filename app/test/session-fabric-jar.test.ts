@@ -2,6 +2,7 @@ import { createMemoryFileSystem } from '@msm/core';
 import { FabricContentJarProblemCodes, SEPARATE_RUNTIME_OPTION } from '@msm/exporters';
 import { unzipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
+import { targetWith } from './helpers/target-with';
 import { newSession } from './session-fixture';
 
 const runtimeBytes = new Uint8Array([0x50, 0x4b, 0x05, 0x06, 1, 2, 3]);
@@ -104,7 +105,8 @@ async function openEntitySession(geckolibJar: Uint8Array | null) {
       return geckolibJar;
     },
   };
-  await session.newProject();
+  // GeckoLib is on the versions that have its facts (ADR 0149 D6).
+  await session.newProject({ targetId: targetWith('geckolib') });
   session.addElement({
     id: 'demo:entity/gloom',
     kind: 'msm:geo_model',
@@ -161,7 +163,7 @@ describe('ProjectSession.exportFabricJar with entities (GeckoLib)', () => {
     if (saved === undefined) throw new Error('unreachable');
     const entries = unzipSync(saved.data);
     const facts = session.target.geckolib;
-    if (facts === undefined) throw new Error('The default target has no GeckoLib facts.');
+    if (facts === undefined) throw new Error('The target has no GeckoLib facts.');
     expect(entries[`META-INF/jars/${facts.fileName}`]).toEqual(geckolibBytes);
     expect((modJson(entries).depends as Record<string, unknown>)[facts.modId]).toBe(
       facts.dependency,

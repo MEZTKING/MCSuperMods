@@ -13,10 +13,10 @@
  *    writes its own break and place sounds and a pitch.
  * 3. The "Vanilla block rules" Studio: the template's rules, a strip rule added for an oak log
  *    (the Studio says which vanilla pair it replaces) and an ageing rule; saved as typed.
- * 4. Exports: the Fabric mod jar on the default target (26.3) holds the vine and its strand, the
+ * 4. Exports: the Fabric mod jar on the default target holds the vine and its strand, the
  *    pot with a potted block (models naming the pot's pictures and the plant's) for every plant
- *    it takes, the pot's own sounds in its definition and the rules (the snapshot's
- *    `block_sound_set` entry is the exporters' tests' to check since B756).
+ *    it takes, the pot's own sounds in its definition and the rules, and the
+ *    `block_sound_set` entry when the target reads one.
  *
  * Target ids come from `@msm/targets`.
  */
@@ -321,8 +321,8 @@ test('plants: Cave plants and Flower pot from Very easy, the pot and its sounds,
   // 4. The Fabric mod jar on the default target. ------------------------------------------------
   const release = targetById(defaultTargetId)?.target;
   if (release === undefined) throw new Error('No default target.');
-  // 26.3's runtime builds the sounds from the definition; 26.4 reads block_sound_set entries.
-  expect(release.blocks?.soundModel ?? 'sound_type').toBe('sound_type');
+  // A target whose runtime builds the sounds from the definition (`sound_type`) writes no
+  // block_sound_set entry; one with `block_sound_set` reads the entry (checked below).
   // The default target only (B756): the target matrix is in the exporters' tests, and
   // `mobs-path`, `targets-path` and `upgrade-path` drive Upgrade project target.
   const target = release;

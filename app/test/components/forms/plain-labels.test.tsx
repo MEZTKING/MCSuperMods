@@ -56,7 +56,9 @@ const CASES: readonly Case[] = [
     folder: 'all-kinds',
     id: 'msm_examples:example_sky_island_chest',
     kind: 'minecraft:loot_table',
-    ownMore: 0,
+    // The 26.4 release's schema (vanilla-mcdoc c70c29dd, B1210) makes `type` an id of the
+    // `context_key_set` registry, and an id field sits inside More options.
+    ownMore: 1,
   },
   {
     name: 'a damage type',

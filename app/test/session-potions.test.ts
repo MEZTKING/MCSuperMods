@@ -141,7 +141,8 @@ describe('ProjectSession: project potions in vanilla files', () => {
     const recipe = createCompletionSource(project, context.registries(project, 'minecraft:recipe'));
     const all = recipe.suggest('potion', 'demo:');
     for (const id of IDS) expect(all).toContain(id);
-    expect(recipe.suggest('potion', 'long_fr')).toEqual(['demo:long_frost']);
+    // 26.4 has its own minecraft:long_freezing, so the fragment is one only the project's id has.
+    expect(recipe.suggest('potion', 'long_fro')).toEqual(['demo:long_frost']);
     expect(recipe.suggest('potion', 'demo:nope')).toEqual([]);
     expect(recipe.suggest('potion', 'awkw')).toContain('minecraft:awkward');
   }, 60_000);

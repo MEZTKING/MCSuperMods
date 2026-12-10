@@ -440,7 +440,7 @@ const BEFORE: Readonly<Record<string, readonly string[]>> = {
     'label:Projection',
     'label:Weight',
   ],
-  'Pool (crypt)@26.4-snapshot-7': [
+  'Pool (crypt)@26.4': [
     'id:every-setting',
     'id:more-options-id-pool-fallback',
     'id:more-options-id-pool-fallback-content',
@@ -511,7 +511,7 @@ const BEFORE: Readonly<Record<string, readonly string[]>> = {
     'label:Projection',
     'label:Weight',
   ],
-  'Pool (garden)@26.4-snapshot-7': [
+  'Pool (garden)@26.4': [
     'id:every-setting',
     'id:more-options-id-pool-fallback',
     'id:more-options-id-pool-fallback-content',
@@ -585,7 +585,7 @@ const BEFORE: Readonly<Record<string, readonly string[]>> = {
     'label:Projection',
     'label:Weight',
   ],
-  'Pool (streets)@26.4-snapshot-7': [
+  'Pool (streets)@26.4': [
     'id:every-setting',
     'id:more-options-id-pool-fallback',
     'id:more-options-id-pool-fallback-content',
@@ -674,7 +674,7 @@ const BEFORE: Readonly<Record<string, readonly string[]>> = {
     'label:Power',
     'label:Write it myself',
   ],
-  'Structure (command blocks)@26.4-snapshot-7': [
+  'Structure (command blocks)@26.4': [
     'id:command-block-7',
     'id:command-block-7-auto',
     'id:command-block-7-builder',
@@ -770,7 +770,7 @@ const BEFORE: Readonly<Record<string, readonly string[]>> = {
     'label:Loot seed (empty: a new roll each world)',
     'label:Loot table',
   ],
-  'Structure (containers)@26.4-snapshot-7': [
+  'Structure (containers)@26.4': [
     'id:every-setting',
     'id:more-options-structure-container-0-loot',
     'id:more-options-structure-container-0-loot-content',
@@ -905,7 +905,7 @@ const BEFORE: Readonly<Record<string, readonly string[]>> = {
     'label:Selection priority',
     'label:Target',
   ],
-  'Structure (jigsaw)@26.4-snapshot-7': [
+  'Structure (jigsaw)@26.4': [
     'id:every-setting',
     'id:more-options-id-structure-jigsaw-0-final-state',
     'id:more-options-id-structure-jigsaw-0-final-state-content',
@@ -1106,7 +1106,7 @@ const BEFORE: Readonly<Record<string, readonly string[]>> = {
     'label:Slot',
     'label:What it does',
   ],
-  'Structure (redstone)@26.4-snapshot-7': [
+  'Structure (redstone)@26.4': [
     'id:every-setting',
     'id:more-options-structure-container-0-item-0',
     'id:more-options-structure-container-0-item-0-content',

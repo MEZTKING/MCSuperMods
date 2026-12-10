@@ -15,6 +15,7 @@ import { PendingChangeset } from '../src/renderer/src/changeset/changeset';
 import { createRulesView, RulesSessionProblemCodes } from '../src/renderer/src/session/rules-view';
 import type { ScriptingChecker } from '../src/renderer/src/session/scripting-problems';
 import type { ExportTreeFile, GradleWrapperFiles } from '../src/shared/platform';
+import { targetWith } from './helpers/target-with';
 import { newSession } from './session-fixture';
 
 const realScripting: ScriptingChecker = createScriptingService();
@@ -57,6 +58,7 @@ async function openSession(
     noScripting?: boolean;
     rules?: Json[];
     handMade?: boolean;
+    targetId?: string;
   } = {},
 ) {
   const fs = createMemoryFileSystem();
@@ -84,7 +86,7 @@ async function openSession(
       return { paths: files.map((file) => `${folder}/${file.name}`) };
     },
   };
-  await session.newProject();
+  await session.newProject(options.targetId === undefined ? {} : { targetId: options.targetId });
   session.addElement({
     id: 'demo:ruby_block',
     kind: 'msm:block',
@@ -307,7 +309,7 @@ describe('vanilla packs and the Java eject (ADR 0082 D10)', () => {
   });
 
   it('ejects plain rules as events and rules with logic as their scripts (B1016)', async () => {
-    const { session, trees } = await openSession();
+    const { session, trees } = await openSession({ targetId: targetWith('loadJavaProject') });
     const result = await session.exportJavaProject();
     expect(result.ok, JSON.stringify(result.problems)).toBe(true);
     expect(codes(result.problems)).not.toContain(RulesSessionProblemCodes.notInEject);
@@ -320,7 +322,10 @@ describe('vanilla packs and the Java eject (ADR 0082 D10)', () => {
   });
 
   it('lists the rules with logic as rules.not-in-eject without a scripting service', async () => {
-    const { session, trees } = await openSession({ noScripting: true });
+    const { session, trees } = await openSession({
+      noScripting: true,
+      targetId: targetWith('loadJavaProject'),
+    });
     const result = await session.exportJavaProject();
     expect(result.ok, JSON.stringify(result.problems)).toBe(true);
     const notInEject = result.problems.filter(

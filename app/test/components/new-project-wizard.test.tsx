@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { ProjectStarter, TargetFacts } from '@msm/plugin-api';
 import { libraryStarters } from '@msm/plugin-library';
-import { builtInTargets, defaultTargetId, targetFacts } from '@msm/targets';
+import { builtInTargets, defaultTargetId, targetById, targetFacts } from '@msm/targets';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -9,14 +9,21 @@ import {
   NewProjectDialog,
   type NewProjectRequest,
 } from '../../src/renderer/src/components/NewProjectDialog';
+import { notYetLines } from '../../src/renderer/src/components/wizard/wizard-model';
+import { snapshotFixture } from '../helpers/target-with';
 import { fakeStarter } from './library-fixtures';
 
 afterEach(cleanup);
 
-const facts: TargetFacts[] = builtInTargets.map(
+/** The built-in target with its hooks, as the version picker looks it up. */
+const full = (id: string) => targetById(id)?.target;
+
+const builtIn: TargetFacts[] = builtInTargets.map(
   (bundle) => targetFacts(bundle.target.id) as TargetFacts,
 );
-const snapshot = facts.find((target) => target.channel === 'snapshot') as TargetFacts;
+// No built-in target is a test version since 26.4's release: a fixture one, newest first.
+const snapshot = snapshotFixture(builtIn[0] as TargetFacts);
+const facts: TargetFacts[] = [snapshot, ...builtIn];
 const ore = libraryStarters.find((starter) => starter.id === 'custom_ore') as ProjectStarter;
 const mob = libraryStarters.find((starter) => starter.id === 'custom_mob') as ProjectStarter;
 
@@ -43,6 +50,14 @@ describe('NewProjectDialog with targets and wizards', () => {
     expect(screen.queryByTestId('wizard-next')).toBeNull();
     const select = screen.getByTestId('new-project-target') as HTMLSelectElement;
     expect(select.value).toBe(defaultTargetId);
+    // A new mod starts on the default and the picker says what it does not have yet (ADR 0149 D5).
+    const start = facts.find((target) => target.id === defaultTargetId) as TargetFacts;
+    expect(
+      [...screen.getByTestId('new-project-target-not-yet').querySelectorAll('li')].map(
+        (line) => line.textContent,
+      ),
+    ).toEqual(notYetLines(start, full));
+    expect(notYetLines(start, full)).toHaveLength(3);
     await user.selectOptions(select, snapshot.id);
     expect(screen.getByTestId('new-project-target-snapshot').textContent).toBe('snapshot');
     await user.click(screen.getByTestId('new-project-dialog-submit'));

@@ -494,7 +494,7 @@ const BEFORE: Readonly<Record<string, readonly string[]>> = {
     'label:Water colour',
     'label:Water fog colour',
   ],
-  'Biome@26.4-snapshot-7': [
+  'Biome@26.4': [
     'id:biome-carvers',
     'id:biome-carvers-why',
     'id:biome-climate',
@@ -747,7 +747,7 @@ const BEFORE: Readonly<Record<string, readonly string[]>> = {
     'label:Timelines',
     'label:Water evaporates',
   ],
-  'Dimension type (frost realm)@26.4-snapshot-7': [
+  'Dimension type (frost realm)@26.4': [
     'id:dimension-ambient-particles',
     'id:dimension-attr-ambient_light_color',
     'id:dimension-attr-block_light_tint',
@@ -954,7 +954,7 @@ const BEFORE: Readonly<Record<string, readonly string[]>> = {
     'label:Timelines',
     'label:Water evaporates',
   ],
-  'Dimension type@26.4-snapshot-7': [
+  'Dimension type@26.4': [
     'id:dimension-ambient-particles',
     'id:dimension-attr-ambient_light_color',
     'id:dimension-attr-block_light_tint',
@@ -1090,7 +1090,7 @@ const BEFORE: Readonly<Record<string, readonly string[]>> = {
     'label:min_inclusive variant',
     'label:type',
   ],
-  'Placed feature (ore)@26.4-snapshot-7': [
+  'Placed feature (ore)@26.4': [
     'id:every-setting',
     'id:placed-feature-feature',
     'id:placed-feature-feature-section',
@@ -1160,7 +1160,7 @@ const BEFORE: Readonly<Record<string, readonly string[]>> = {
     'label:state variant',
     'label:type',
   ],
-  'Placed feature@26.4-snapshot-7': [
+  'Placed feature@26.4': [
     'id:every-setting',
     'id:placed-feature-feature',
     'id:placed-feature-feature-section',
@@ -1241,7 +1241,7 @@ const BEFORE: Readonly<Record<string, readonly string[]>> = {
     'label:radius slider',
     'label:radius variant',
   ],
-  'Tree@26.4-snapshot-7': [
+  'Tree@26.4': [
     'id:every-setting',
     'id:studio-map-line',
     'id:studio-see-map',

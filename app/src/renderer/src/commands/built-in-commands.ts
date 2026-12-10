@@ -666,7 +666,11 @@ export function commandWords(id: BuiltInCommandId, mcVersions: readonly string[]
     const release = version.split('-')[0];
     if (release !== undefined && release !== '') versions.add(release);
   }
-  for (const version of [...versions].sort()) words.push(`minecraft ${version}`, version);
+  // The plain ways of asking for one version ("move to <version>", "update to <version>") name it too, so a
+  // version number alone finds the move before a guide section titled with it (B1213).
+  for (const version of [...versions].sort()) {
+    words.push(`minecraft ${version}`, version, `move to ${version}`, `update to ${version}`);
+  }
   return words;
 }
 

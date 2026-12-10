@@ -49,6 +49,15 @@ const paperPart = entry(
     'MCSuperMods is missing the part it needs to make Paper server plugins. Reinstall MCSuperMods.',
 );
 
+/** A problem whose own message is plain (it names the version from the facts, no path). */
+const asSaid = own((t) => `Something in ${t} needs changing for this version of Minecraft.`);
+
+/** The problem codes of what some versions do not have yet (ADR 0149 D5; `version-words.ts`). */
+export const NOT_YET_CODES = {
+  paper: 'export.no-paper-target',
+  'java-project': 'export.no-java-project-target',
+} as const;
+
 /** The table, keyed by problem code. */
 export const PLAIN_PROBLEMS: Readonly<Record<string, PlainProblemEntry>> = {
   // Rules (ADR 0082) ---------------------------------------------------------------------
@@ -961,10 +970,16 @@ export const PLAIN_PROBLEMS: Readonly<Record<string, PlainProblemEntry>> = {
   ),
   'export.paper.runtime-missing': paperPart,
   // Export as a Paper plugin (B786's codes, worded by B788).
-  'export.no-paper-target': entry(
-    () =>
-      'This mod is made for a test version of Minecraft. PaperMC makes Paper only for released versions, so move your mod to a released version to make a Paper plugin.',
-  ),
+  // Said for the open version by `version-words.ts` (ADR 0149 D5), which the session runs on
+  // every export's problems.
+  [NOT_YET_CODES.paper]: asSaid,
+  [NOT_YET_CODES['java-project']]: asSaid,
+  // Dispense behaviours and repair tags (B1212): the validators' messages are plain and name the
+  // version from the facts, so they are shown as they are.
+  'datapack.not-in-this-version': asSaid,
+  'blocks-items.dispense-not-in-version': asSaid,
+  'blocks-items.dispense-behavior-unknown': asSaid,
+  'blocks-items.repair-tag-unknown': asSaid,
   'export.paper.fabric-only': entry(
     (t) => `${t} needs MSM’s Fabric mod, so it cannot go into a Paper plugin.`,
   ),

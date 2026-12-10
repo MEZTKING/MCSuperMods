@@ -20,6 +20,7 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { builtInTargets } from '@msm/targets';
 import {
   _electron,
   type ElectronApplication,
@@ -321,14 +322,24 @@ export async function expectStatusAgrees(window: Page): Promise<void> {
     return;
   }
   await expect(panel.locator('[data-testid="problem-row"][data-severity="error"]')).toHaveCount(0);
-  const warnings = await panel
-    .locator('[data-testid="problem-row"][data-severity="warning"]')
-    .count();
-  if (warnings === 0) await expect(status).toHaveCount(0);
-  else
-    await expect(status).toHaveText(
-      warnings === 1 ? '1 thing to fix' : `${warnings} things to fix`,
-    );
+  // Both are read together until they agree: validation that finishes between two reads (a
+  // warning that appears a moment later) moves both, so one read of each could disagree (B1213).
+  const said = async (): Promise<{ panel: string; status: string }> => {
+    const warnings = await panel
+      .locator('[data-testid="problem-row"][data-severity="warning"]')
+      .count();
+    const shown = (await status.count()) === 0 ? '' : ((await status.textContent()) ?? '');
+    return {
+      panel: warnings === 0 ? '' : warnings === 1 ? '1 thing to fix' : `${warnings} things to fix`,
+      status: shown,
+    };
+  };
+  await expect
+    .poll(async () => {
+      const now = await said();
+      return now.panel === now.status ? 'agree' : `panel "${now.panel}", status "${now.status}"`;
+    })
+    .toBe('agree');
 }
 
 /** Saves the mod with the toolbar's Save and waits for the status bar's "Saved". */
@@ -484,4 +495,54 @@ export function playedSounds(
     ...(window as unknown as { __msmPlayed: { seconds: number; volume: number; pitch: number }[] })
       .__msmPlayed,
   ]);
+}
+
+/**
+ * The first built-in target (newest first) that has `member`: Paper (`paper`), the Java project
+ * (`loadJavaProject`) or GeckoLib (`geckolib`). The default target does not have all three yet
+ * (ADR 0149 D5), so a spec that needs one picks its target by the facts (B1213).
+ */
+export function targetWith(
+  member: 'geckolib' | 'loadJavaProject' | 'paper',
+): (typeof builtInTargets)[number]['target'] {
+  const found = builtInTargets.find((entry) => entry.target[member] !== undefined);
+  if (found === undefined) throw new Error(`No built-in target has ${member}.`);
+  return found.target;
+}
+
+/**
+ * Puts the project copied into `projectDir` on `targetId` (its `msm.project.json`'s targets):
+ * the fixtures follow the default target, and a spec that needs another one names it (B1213).
+ */
+export function putOnTarget(projectDir: string, targetId: string): void {
+  const path = join(projectDir, 'msm.project.json');
+  const manifest = JSON.parse(readFileSync(path, 'utf8')) as { targets: string[] };
+  manifest.targets = [targetId];
+  writeFileSync(path, `${JSON.stringify(manifest, null, 2)}\n`);
+}
+
+/**
+ * Moves the open mod to `target` through **Move to another Minecraft version…** (the command
+ * palette), and waits for the toast and the status bar (B1213: a spec that needs Paper, the Java
+ * project or GeckoLib moves a new mod off the default).
+ */
+export async function moveModTo(
+  window: Page,
+  target: { id: string; mcVersion: string },
+): Promise<void> {
+  await window.keyboard.press('ControlOrMeta+Shift+P');
+  const palette = window.getByTestId('command-palette');
+  await expect(palette).toBeVisible();
+  await palette.getByTestId('command-palette-input').fill('new minecraft version');
+  await palette.getByTestId('command-upgradeTarget').click();
+  await expect(palette).toBeHidden();
+  const upgrade = window.getByTestId('upgrade-target-dialog');
+  await expect(upgrade).toBeVisible();
+  await upgrade.getByTestId(`upgrade-target-${target.id}`).click();
+  await upgrade.getByTestId('upgrade-target-dialog-submit').click();
+  await expect(upgrade).toBeHidden({ timeout: 30_000 });
+  await expect(toast(window)).toContainText(`Your mod now uses Minecraft ${target.mcVersion}.`);
+  await expect(window.getByTestId('project-target')).toContainText(
+    `For Minecraft ${target.mcVersion}`,
+  );
 }

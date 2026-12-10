@@ -15,7 +15,9 @@
     "test/art-style/*.tsx",
     "test/world-designer",
     "test/helpers/worker-probe.ts",
-    "test/helpers/plugins-fixtures.ts"
+    "test/helpers/plugins-fixtures.ts",
+    "test/helpers/target-with.ts",
+    "test/helpers/upgrade-pair.ts"
   ],
   "references": [
     { "path": "../packages/plugin-api" },

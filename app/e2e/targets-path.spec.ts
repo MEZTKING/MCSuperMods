@@ -1,12 +1,14 @@
 /**
- * Targets (ADR 0037): a new project through the Custom ore wizard keeps the default target
- * (the newest release target); the status bar shows it; "Move to another Minecraft version…"
- * (File menu, here through the command palette) offers the snapshot target with its badge and
- * shows the report of the move (ADR 0136); **Move my mod to Minecraft X** moves the
- * project, the status bar follows, the resource pack zip is named for the new target and its
- * `pack.mcmeta` carries that target's formats; Undo moves the project back.
+ * Targets (ADR 0037; ADR 0149 D5): the Custom ore wizard's last step preselects the default
+ * target (the newest release, where new mods start) and says, one line each, what that version
+ * does not have yet; choosing the release before it clears the lines, and the project is made
+ * there; the status bar shows it; "Move to another Minecraft version…" (File menu, here through
+ * the command palette) offers the newer version and shows the report of the move (ADR 0136);
+ * **Move my mod to Minecraft X** moves the project, the status bar follows, the resource pack zip
+ * is named for the new target and its `pack.mcmeta` carries that target's formats; Undo moves
+ * the project back.
  *
- * Target ids and pack formats come from `@msm/targets`, never from literals here.
+ * Target ids, versions and pack formats come from `@msm/targets`, never from literals here.
  */
 
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
@@ -30,11 +32,34 @@ test.afterEach(async () => {
   base = undefined;
 });
 
-/** The first snapshot target among the built-in targets. */
-function snapshotTarget(): TargetFacts {
-  const bundle = builtInTargets.find((entry) => entry.target.channel === 'snapshot');
-  if (bundle === undefined) throw new Error('No built-in snapshot target.');
+type BuiltInTarget = (typeof builtInTargets)[number]['target'];
+
+/** The built-in target the default follows (the release before it). */
+function olderTarget(newer: BuiltInTarget): BuiltInTarget {
+  const bundle = builtInTargets.find((entry) => entry.target.id === newer.previous);
+  if (bundle === undefined) throw new Error('No built-in target before the default.');
   return bundle.target;
+}
+
+/** Whether a built-in target has a Java project (a hook the facts leave out). */
+function hasJavaProject(id: string): boolean {
+  const target = targetById(id)?.target;
+  return target?.loadJavaProject !== undefined || target?.javaProject !== undefined;
+}
+
+/** The lines the version picker shows for `target` (ADR 0149 D5). */
+function notYetLines(target: TargetFacts): string[] {
+  return [
+    ...(target.paper === undefined ? ['Paper server plugins: not yet for this version'] : []),
+    ...(hasJavaProject(target.id) ? [] : ['Export as a Java project: not yet for this version']),
+    ...(target.geckolib === undefined ? ['GeckoLib models: not yet for this version'] : []),
+  ];
+}
+
+/** The status bar's line for `version`, with the newer version's mark when it shows (ADR 0136 D6). */
+function forMinecraft(version: string, newer: string): RegExp {
+  const quote = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`^For Minecraft ${quote(version)}(?:${quote(newer)} is ready)?$`);
 }
 
 /** `.zip` names in `dir`, sorted. */
@@ -68,7 +93,7 @@ function packOf(files: Record<string, Uint8Array>): Record<string, unknown> {
   return (JSON.parse(strFromU8(bytes)) as { pack: Record<string, unknown> }).pack;
 }
 
-test('targets: Custom ore wizard on the default target, upgrade to the snapshot, export, undo', async () => {
+test('targets: Custom ore wizard on the release before the default, move up, export, undo', async () => {
   base = mkdtempSync(join(tmpdir(), 'msm-targets-'));
   const folders = {
     projectDir: join(base, NAMESPACE),
@@ -76,10 +101,12 @@ test('targets: Custom ore wizard on the default target, upgrade to the snapshot,
     msmHome: join(base, 'msm-home'),
   };
   mkdirSync(outputDir, { recursive: true });
-  const release = targetById(defaultTargetId)?.target;
-  if (release === undefined) throw new Error('No default target.');
-  const snapshot = snapshotTarget();
-  expect(snapshot.id).not.toBe(release.id);
+  // `newer` is the default (where new mods start); the mod is made on `release`, the version
+  // before it, and moved up.
+  const newer = targetById(defaultTargetId)?.target;
+  if (newer === undefined) throw new Error('No default target.');
+  const release = olderTarget(newer);
+  expect(newer.channel).toBe('release');
 
   const launched = await launchApp({ reuse: folders });
   launches.push(launched);
@@ -100,10 +127,23 @@ test('targets: Custom ore wizard on the default target, upgrade to the snapshot,
   await oreName.fill('Amber');
   for (let step = 2; step < 5; step += 1) await dialog.getByTestId('wizard-next').click();
   await expect(dialog.getByTestId('wizard-progress')).toHaveText('Step 5 of 5');
-  // The last step's Minecraft version select keeps the default (newest release) target.
+  // The last step's Minecraft version select preselects the default (newest release) target and
+  // says what it does not have yet, one line each.
   const select = dialog.getByTestId('new-project-target');
-  await expect(select).toHaveValue(release.id);
-  await expect(select.locator(`option[value="${snapshot.id}"]`)).toHaveCount(1);
+  await expect(select).toHaveValue(newer.id);
+  const notYet = dialog.getByTestId('new-project-target-not-yet').locator('li');
+  const newerLines = notYetLines(newer);
+  expect(newerLines.length).toBeGreaterThan(0);
+  await expect(notYet).toHaveText(newerLines);
+  // The release before it: the lines follow the choice.
+  await select.selectOption(release.id);
+  const releaseLines = notYetLines(release);
+  if (releaseLines.length === 0) {
+    await expect(dialog.getByTestId('new-project-target-not-yet')).toHaveCount(0);
+  } else {
+    await expect(notYet).toHaveText(releaseLines);
+  }
+  await expect(dialog.getByTestId('new-project-target-snapshot')).toHaveCount(0);
   await dialog.getByTestId('new-project-dialog-submit').click();
   await expect(dialog).toBeHidden();
   await expect(window.getByTestId(`element-row-${NAMESPACE}:amber_ore`)).toBeVisible();
@@ -111,7 +151,7 @@ test('targets: Custom ore wizard on the default target, upgrade to the snapshot,
 
   // The status bar shows the release target without a snapshot badge. ---------------------
   const status = window.getByTestId('project-target');
-  await expect(status).toHaveText(`For Minecraft ${release.mcVersion}`);
+  await expect(status).toHaveText(forMinecraft(release.mcVersion, newer.mcVersion));
   await expect(window.getByTestId('project-target-snapshot')).toHaveCount(0);
 
   const before = await exportResourcePack(window, folders.outDir);
@@ -129,14 +169,12 @@ test('targets: Custom ore wizard on the default target, upgrade to the snapshot,
   await expect(upgrade).toBeVisible();
   await expect(upgrade.getByTestId('upgrade-target-current')).toContainText(release.mcVersion);
   await expect(upgrade.getByTestId(`upgrade-target-${release.id}`)).toHaveCount(0);
-  const option = upgrade.getByTestId(`upgrade-target-${snapshot.id}`);
+  const option = upgrade.getByTestId(`upgrade-target-${newer.id}`);
   await expect(option).toBeVisible();
-  await expect(upgrade.getByTestId(`upgrade-target-${snapshot.id}-snapshot`)).toHaveText(
-    'snapshot',
-  );
+  await expect(upgrade.getByTestId(`upgrade-target-${newer.id}-snapshot`)).toHaveCount(0);
   await option.click();
   await expect(option).toHaveAttribute('aria-pressed', 'true');
-  // The Custom ore project uses no id the snapshot removed: nothing to change.
+  // The Custom ore project uses no id the newer version removed: nothing to change.
   await expect(upgrade.getByTestId('upgrade-target-summary')).toHaveText('0 changes, 0 problems.');
   await expect(upgrade.getByTestId('upgrade-report-summary')).toHaveText(
     'Nothing in your mod needs changing.',
@@ -148,18 +186,18 @@ test('targets: Custom ore wizard on the default target, upgrade to the snapshot,
   await upgrade.getByTestId('upgrade-target-dialog-submit').click();
   await expect(upgrade).toBeHidden();
   await expect(window.getByTestId('status-toast-text')).toContainText(
-    `Your mod now uses Minecraft ${snapshot.mcVersion}.`,
+    `Your mod now uses Minecraft ${newer.mcVersion}.`,
   );
 
-  // The status bar follows, with the snapshot badge. --------------------------------------
-  await expect(status).toContainText(`For Minecraft ${snapshot.mcVersion}`);
-  await expect(window.getByTestId('project-target-snapshot')).toHaveText('snapshot');
+  // The status bar follows, without a snapshot badge (the newer version is a release). -----
+  await expect(status).toHaveText(`For Minecraft ${newer.mcVersion}`);
+  await expect(window.getByTestId('project-target-snapshot')).toHaveCount(0);
 
-  // The resource pack is named and formatted for the snapshot target. ---------------------
+  // The resource pack is named and formatted for the newer target. -------------------------
   const after = await exportResourcePack(window, folders.outDir);
-  expect(after.name.endsWith(`-${snapshot.id}.zip`)).toBe(true);
+  expect(after.name.endsWith(`-${newer.id}.zip`)).toBe(true);
   const pack = packOf(after.files);
-  const { major, minor } = snapshot.packFormats.resource;
+  const { major, minor } = newer.packFormats.resource;
   expect(pack.pack_format).toBe(major);
   expect(pack.min_format).toEqual([major, minor]);
   expect(pack.max_format).toEqual([major, minor]);
@@ -169,10 +207,10 @@ test('targets: Custom ore wizard on the default target, upgrade to the snapshot,
 
   // Undo moves the project back to the release target; its label is in plain words. --------
   await expect(window.locator('footer')).toContainText(
-    `Undo: Move to Minecraft ${snapshot.mcVersion}`,
+    `Undo: Move to Minecraft ${newer.mcVersion}`,
   );
   await window.getByTestId('toolbar-undo').click();
-  await expect(status).toHaveText(`For Minecraft ${release.mcVersion}`);
+  await expect(status).toHaveText(forMinecraft(release.mcVersion, newer.mcVersion));
   await expect(window.getByTestId('project-target-snapshot')).toHaveCount(0);
   const undone = await exportResourcePack(window, folders.outDir);
   expect(undone.name.endsWith(`-${release.id}.zip`)).toBe(true);

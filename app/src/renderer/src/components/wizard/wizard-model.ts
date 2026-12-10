@@ -7,7 +7,7 @@
  * @packageDocumentation
  */
 
-import type { Json, ProjectStarter, StarterParameter, TargetFacts } from '@msm/plugin-api';
+import type { Json, ProjectStarter, StarterParameter, Target, TargetFacts } from '@msm/plugin-api';
 
 /** The title of the step that holds parameters without a `group`. */
 export const UNGROUPED_STEP_TITLE = 'Options';
@@ -494,4 +494,39 @@ export function targetLabel(target: TargetFacts): string {
   return target.channel === 'snapshot'
     ? `Minecraft ${target.mcVersion} (snapshot)`
     : `Minecraft ${target.mcVersion}`;
+}
+
+/** The line of a thing a version does not have yet: "<thing>: not yet for this version". */
+export const notYetLine = (thing: string): string => `${thing}: not yet for this version`;
+
+/** The things some versions do not have yet, in the order the picker says them (ADR 0149 D5). */
+export const NOT_YET_THINGS = [
+  'Paper server plugins',
+  'Export as a Java project',
+  'GeckoLib models',
+] as const;
+
+/**
+ * Whether `target` can be exported as a Java project by its own `javaProject` or
+ * `loadJavaProject`; facts leave the hooks out, so {@link notYetLines} also takes a lookup of the
+ * full target (this module stays free of `@msm/targets`: workers import it).
+ */
+function ownJavaProject(target: TargetFacts | Partial<Target> | undefined): boolean {
+  const own = target as Partial<Target> | undefined;
+  return own?.loadJavaProject !== undefined || own?.javaProject !== undefined;
+}
+
+/**
+ * One line for each of Paper server plugins, Export as a Java project and GeckoLib models that
+ * `target` does not have (its `paper`, `loadJavaProject` and `geckolib` facts; ADR 0149 D5), for
+ * the version picker to say before the user chooses. `fullTarget` finds the target with its hooks
+ * by id (the built-in ones in the app).
+ */
+export function notYetLines(
+  target: TargetFacts,
+  fullTarget: (id: string) => Partial<Target> | undefined = () => undefined,
+): string[] {
+  const java = ownJavaProject(target) || ownJavaProject(fullTarget(target.id));
+  const has = [target.paper !== undefined, java, target.geckolib !== undefined];
+  return NOT_YET_THINGS.filter((_, index) => !has[index]).map(notYetLine);
 }

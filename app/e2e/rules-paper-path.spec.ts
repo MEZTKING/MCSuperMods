@@ -42,9 +42,11 @@ import {
   type LaunchedApp,
   launchApp,
   makeGameTypeInNewMod,
+  moveModTo,
   openAddDialog,
   outputDir,
   saveMod,
+  targetWith,
   toolbarMenu,
 } from './fixtures';
 
@@ -87,13 +89,14 @@ function rhinoVersion(): string {
 }
 
 /**
- * A folder holding the Paper runtime and Rhino for the default target: `engine-paper`'s own
+ * A folder holding the Paper runtime and Rhino for the target with Paper: `engine-paper`'s own
  * build when it has both, otherwise stand-ins named as Gradle names them.
  */
 function makeRuntimeDir(into: string): string {
   const dir = join(into, 'runtime');
   mkdirSync(dir, { recursive: true });
-  const mcVersion = targetById(defaultTargetId)?.target.mcVersion ?? '';
+  // The default does not have Paper yet (ADR 0149 D6): the new mod is moved to the one that has.
+  const mcVersion = targetWith('paper').mcVersion;
   const key = mcVersion.split('-')[0] ?? '';
   const rhino = `rhino-${rhinoVersion()}.jar`;
   const libs = join(appDir, '..', 'engine-paper', 'build', 'libs');
@@ -253,6 +256,10 @@ test('Rules on Paper: the card names each rule, a rule left out does not stop th
   });
   const ns = namespaceOf(projectDir);
   expect(ns).not.toBe('');
+  // New mods start on the default; Paper is on another version (ADR 0149 D5, D6).
+  if (targetById(defaultTargetId)?.target.paper === undefined) {
+    await moveModTo(window, targetWith('paper'));
+  }
 
   await addFromTemplate(window, 'welcome message', 'msm_rules_welcome_message', 'welcome');
   await window.getByTestId(`element-row-${ns}:welcome`).click();

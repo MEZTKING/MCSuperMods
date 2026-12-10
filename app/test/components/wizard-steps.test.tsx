@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import type { ProjectStarter, TargetFacts } from '@msm/plugin-api';
-import { builtInTargets, targetFacts } from '@msm/targets';
+import { builtInTargets, targetById, targetFacts } from '@msm/targets';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
@@ -8,17 +8,24 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { StarterWizard } from '../../src/renderer/src/components/wizard/StarterWizard';
 import {
   defaultRawValues,
+  notYetLines,
   type RawValues,
 } from '../../src/renderer/src/components/wizard/wizard-model';
+import { snapshotFixture } from '../helpers/target-with';
 import { fakeStarter } from './library-fixtures';
 
 afterEach(cleanup);
 
-const facts: TargetFacts[] = builtInTargets.map(
+/** The built-in target with its hooks, as the version picker looks it up. */
+const full = (id: string) => targetById(id)?.target;
+
+const builtIn: TargetFacts[] = builtInTargets.map(
   (bundle) => targetFacts(bundle.target.id) as TargetFacts,
 );
-const release = facts.find((target) => target.channel === 'release') as TargetFacts;
-const snapshot = facts.find((target) => target.channel === 'snapshot') as TargetFacts;
+const release = builtIn.find((target) => target.channel === 'release') as TargetFacts;
+// No built-in target is a test version since 26.4's release: a fixture one, newest first.
+const snapshot = snapshotFixture(release);
+const facts: TargetFacts[] = [snapshot, ...builtIn];
 
 const wizardStarter: ProjectStarter = {
   ...fakeStarter,
@@ -89,6 +96,17 @@ describe('StarterWizard', () => {
       `Minecraft ${snapshot.mcVersion} (snapshot)`,
     );
     expect(screen.queryByTestId('new-project-target-snapshot')).toBeNull();
+    // What the chosen version does not have yet, one line each, from its facts (ADR 0149 D5).
+    const lines = () =>
+      [...(screen.queryByTestId('new-project-target-not-yet')?.querySelectorAll('li') ?? [])].map(
+        (line) => line.textContent,
+      );
+    expect(lines()).toEqual(notYetLines(release, full));
+    const complete = builtIn.find((target) => notYetLines(target, full).length === 0);
+    if (complete !== undefined) {
+      await user.selectOptions(select, complete.id);
+      expect(screen.queryByTestId('new-project-target-not-yet')).toBeNull();
+    }
     expect(screen.getByTestId('wizard-summary').textContent).toContain('Gem nameRuby');
     expect(screen.getByTestId('wizard-create').textContent).toBe('Choose folder and create');
     await user.selectOptions(select, snapshot.id);

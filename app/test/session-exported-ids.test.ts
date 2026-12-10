@@ -10,11 +10,15 @@ import {
   EXPORTED_IDS_FILE,
   type ExportedIdsRecord,
 } from '../src/renderer/src/session/exported-ids';
+import { targetWith } from './helpers/target-with';
 import { newSession } from './session-fixture';
 
 const runtimeBytes = new Uint8Array([0x50, 0x4b, 0x05, 0x06, 1, 2, 3]);
 
-async function openSession(elements: { id: ResourceLocation; kind: string; data?: Json }[]) {
+async function openSession(
+  elements: { id: ResourceLocation; kind: string; data?: Json }[],
+  targetId?: string,
+) {
   const fs = createMemoryFileSystem();
   const fixture = newSession(fs);
   const { platform } = fixture;
@@ -47,7 +51,7 @@ async function openSession(elements: { id: ResourceLocation; kind: string; data?
       note: null,
     }),
   };
-  await fixture.session.newProject();
+  await fixture.session.newProject(targetId === undefined ? {} : { targetId });
   for (const element of elements) fixture.session.addElement(element);
   await fixture.session.flushValidation();
   return { ...fixture, fs };
@@ -164,7 +168,11 @@ describe('ProjectSession: the exported-ids record (ADR 0102 D4)', () => {
       (s: Awaited<ReturnType<typeof openSession>>['session']) => s.recordPlayed('play'),
       (s: Awaited<ReturnType<typeof openSession>>['session']) => s.recordPlayed('reload'),
     ]) {
-      const { fs, session } = await openSession([{ id: 'demo:ruby_block', kind: 'msm:block' }]);
+      // The Java project needs a version with its generator (ADR 0149 D6).
+      const { fs, session } = await openSession(
+        [{ id: 'demo:ruby_block', kind: 'msm:block' }],
+        targetWith('loadJavaProject'),
+      );
       await run(session);
       expect((await record(fs))?.ids.block).toEqual(['demo:ruby_block']);
     }

@@ -27,11 +27,13 @@ import {
   expectStatusAgrees,
   type LaunchedApp,
   launchApp,
+  moveModTo,
   newProjectInFolder,
   openAddDialog,
   openDockTab,
   openToolbarMenu,
   outputDir,
+  targetWith,
   toolbarMenu,
 } from './fixtures';
 import { checkerPng } from './png';
@@ -161,6 +163,9 @@ test('entities: Blockbench import, Monster template, Entity Studio, unknown mode
 
   await newProjectInFolder(window);
   await expect(window.getByTestId(`element-row-${NAMESPACE}:pack`)).toBeVisible();
+  // New mods start on the default, which has no GeckoLib yet (ADR 0149 D5): the jar with GeckoLib
+  // below is made on the version that has it.
+  await moveModTo(window, targetWith('geckolib'));
 
   let palette = await openPalette(window, 'import blockbench');
   await palette.getByTestId('command-importBlockbench').click();

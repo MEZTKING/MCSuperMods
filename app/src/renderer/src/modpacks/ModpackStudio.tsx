@@ -59,6 +59,7 @@ import {
   modpackTestMessage,
   offerModpackInstance,
 } from './test-modpack';
+import { modRows } from './upgrade';
 
 /** The Studio's title. */
 export const MODPACK_STUDIO_TITLE = 'Modpack Studio';
@@ -351,26 +352,28 @@ export function ModpackStudio(props: ModpackStudioProps) {
       }
     });
 
-  /** Looks every pinned mod up again for the modpack's Minecraft version. */
+  /**
+   * Looks every pinned mod up again for the modpack's Minecraft version, in one batched Modrinth
+   * call for the whole pack by the pinned files' hashes (ADR 0136 F14, B1213), as the move's
+   * **Check my mods** does.
+   */
   const updateMods = (): Promise<void> =>
     run('Updating mods…', async () => {
       if (view === null) return;
       const gameVersion = targetOf(view)?.mcVersion ?? view.modpack.targetId;
-      const mods = [];
-      const missing: string[] = [];
-      let changed = 0;
-      for (const [index, mod] of view.modpack.mods.entries()) {
-        setBusy(`Updating ${mod.title} (${index + 1} of ${view.modpack.mods.length})…`);
-        try {
-          const lookup = await modpacks.lookupMod(mod.projectId, gameVersion);
-          if (lookup.file.versionId !== mod.versionId) changed += 1;
-          mods.push(lookup.file);
-        } catch {
-          // Kept as it is: the user decides whether to remove it.
-          missing.push(mod.title);
-          mods.push(mod);
-        }
-      }
+      const pinned = view.modpack.mods;
+      const updates =
+        pinned.length === 0
+          ? []
+          : await modpacks.checkMods(
+              pinned.map((mod) => mod.sha1),
+              gameVersion,
+            );
+      const rows = modRows(pinned, updates);
+      // A mod without a build is kept as it is: the user decides whether to remove it.
+      const mods = rows.map((row) => (row.status === 'build' ? row.next : row.mod));
+      const changed = rows.filter((row) => row.status === 'build' && !row.same).length;
+      const missing = rows.filter((row) => row.status !== 'build').map((row) => row.mod.title);
       show(await modpacks.write(view.root, { ...view.modpack, mods }));
       setMessage({
         kind: missing.length === 0 ? 'info' : 'error',

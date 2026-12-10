@@ -1,9 +1,14 @@
 import { createMemoryFileSystem } from '@msm/core';
 import { ExportProblemCodes } from '@msm/exporters';
+import type { Problem, Target } from '@msm/plugin-api';
 import { SCRIPT_KIND } from '@msm/plugin-scripting';
+import { targetById } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
+import { plainProblem } from '../src/renderer/src/session/plain-problems';
 import type { ScriptingChecker } from '../src/renderer/src/session/scripting-problems';
+import { notYetWords } from '../src/renderer/src/session/version-words';
 import type { ExportTreeFile, GradleWrapperFiles, WriteTreeResult } from '../src/shared/platform';
+import { targetWith, targetWithout } from './helpers/target-with';
 import { newSession } from './session-fixture';
 
 const wrapper: GradleWrapperFiles = {
@@ -14,6 +19,7 @@ const wrapper: GradleWrapperFiles = {
 
 async function openSession(
   options: {
+    targetId?: string;
     pick?: string | null;
     writeResult?: (folder: string, files: ExportTreeFile[]) => WriteTreeResult;
     gradle?: GradleWrapperFiles | null;
@@ -46,7 +52,8 @@ async function openSession(
       return options.gradle === undefined ? wrapper : options.gradle;
     },
   };
-  await session.newProject();
+  // The Java project is made on the versions with its generator (ADR 0149 D6).
+  await session.newProject({ targetId: options.targetId ?? targetWith('loadJavaProject') });
   session.addElement({ id: 'demo:ruby_block', kind: 'msm:block' });
   return { session, picks, trees, wrapperReads: () => wrapperReads };
 }
@@ -126,6 +133,26 @@ describe('ProjectSession.exportJavaProject (ADR 0033)', () => {
       /^The folder \/exports\/java\/\w+ already exists and is not empty\.$/,
     );
     expect(result.location).toBeUndefined();
+  });
+
+  it('says a release without the Java project in plain words, with the version to move back to (ADR 0149 D5)', async () => {
+    const without = targetById(targetWithout('loadJavaProject'))?.target as Target;
+    const back = targetById(targetWith('loadJavaProject'))?.target as Target;
+    const { session, picks, trees } = await openSession({ targetId: without.id });
+    const result = await session.exportJavaProject();
+    expect(result.ok).toBe(false);
+    const problem = result.problems.find(
+      (entry) => entry.code === ExportProblemCodes.noJavaProjectTarget,
+    );
+    const words =
+      without.channel === 'release'
+        ? `Minecraft ${without.mcVersion} does not have Java projects yet: move your mod back to Minecraft ${back.mcVersion} with File, Move to another Minecraft version… to export one.`
+        : notYetWords('java-project', without, back.mcVersion);
+    expect(problem?.message).toBe(words);
+    // Things to fix shows the same sentence.
+    expect(plainProblem(problem as Problem, 'Demo').text).toBe(words);
+    expect(picks).toEqual([]);
+    expect(trees).toEqual([]);
   });
 
   it('blocks on errors without asking for a folder', async () => {

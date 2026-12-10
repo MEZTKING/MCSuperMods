@@ -90,12 +90,15 @@ describe('which newer Minecraft is told about', () => {
     expect(newerTargetFor(ONE.id, [a, b, ONE], true)).toBeNull();
   });
 
-  it('tells nothing about the built-in test version with the setting off', () => {
-    // Today the target after the release is a test version (B817's default: releases only).
+  it('tells a mod on the built-in older release about the newer release with the setting off', () => {
+    // 26.4 is a release since B1210, so every mod on the release before it gets the notice
+    // (ADR 0149 D5; ADR 0136 D6), test versions on or off; the newest has nothing newer.
     const targets = builtInTargets.map((entry) => entry.target);
-    expect(next.channel).toBe('snapshot');
-    expect(newerTargetFor(release.id, targets, false)).toBeNull();
+    expect(release.channel).toBe('release');
+    expect(next.channel).toBe('release');
+    expect(newerTargetFor(release.id, targets, false)?.id).toBe(next.id);
     expect(newerTargetFor(release.id, targets, true)?.id).toBe(next.id);
+    expect(newerTargetFor(next.id, targets, false)).toBeNull();
   });
 });
 

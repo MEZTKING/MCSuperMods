@@ -10,13 +10,10 @@ import { builtInTargets, defaultTargetId } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import { builtInPlugins } from '../src/renderer/src/plugins/built-in';
 import { SessionProblemCodes } from '../src/renderer/src/session/project-session';
+import { next as other, release } from './helpers/upgrade-pair';
 import { fakeLibraryPlugin, fakeStarter, newSession } from './session-fixture';
 
 const NOISE_SETTINGS = 'minecraft:worldgen/noise_settings';
-
-const release = builtInTargets.find((entry) => entry.target.id === defaultTargetId)?.target;
-const other = builtInTargets.find((entry) => entry.target.id !== defaultTargetId)?.target;
-if (release === undefined || other === undefined) throw new Error('Two built-in targets needed.');
 
 /** The other built-in target with its `migrateFrom` replaced. */
 function withMigration(migrateFrom: Target['migrateFrom']): Target {
@@ -26,12 +23,12 @@ function withMigration(migrateFrom: Target['migrateFrom']): Target {
   return target;
 }
 
-/** A session over the release target and `next`, with a new project open on the release one. */
-async function openWith(next: Target, extra: { plugins?: typeof builtInPlugins } = {}) {
+/** A session over the release target and `newer`, with a new project open on the release one. */
+async function openWith(newer: Target, extra: { plugins?: typeof builtInPlugins } = {}) {
   const fs = createMemoryFileSystem();
-  const targets = [{ target: next }, { target: release as Target }];
+  const targets = [{ target: newer }, { target: release as Target }];
   const result = newSession(fs, {}, { targets, ...extra });
-  expect(await result.session.newProject()).toEqual({ ok: true });
+  expect(await result.session.newProject({ targetId: release.id })).toEqual({ ok: true });
   await result.session.flushValidation();
   return result;
 }
@@ -53,7 +50,7 @@ describe('ProjectSession: targets (ADR 0037 D4)', () => {
   it('previews and applies the real upgrade, and undo reverts it', async () => {
     const fs = createMemoryFileSystem();
     const { session, calls } = newSession(fs);
-    await session.newProject();
+    await session.newProject({ targetId: release.id });
     await session.flushValidation();
     const report = await session.upgradeTargetPreview(other.id);
     expect(report.changes).toEqual([]);
@@ -64,9 +61,9 @@ describe('ProjectSession: targets (ADR 0037 D4)', () => {
     // The schema context of the new target was loaded.
     expect(calls.vendoredReads.some((read) => read.startsWith(other.id))).toBe(true);
     expect(session.undo()).toBe(true);
-    expect(session.snapshot.project?.targets).toEqual([defaultTargetId]);
+    expect(session.snapshot.project?.targets).toEqual([release.id]);
     // The project's own target yields an empty report.
-    expect(await session.upgradeTargetPreview(defaultTargetId)).toEqual({
+    expect(await session.upgradeTargetPreview(release.id)).toEqual({
       changes: [],
       problems: [],
     });
@@ -109,7 +106,7 @@ describe('ProjectSession: targets (ADR 0037 D4)', () => {
     session.addElement({ id: 'demo:greet', kind: 'minecraft:function', data: { lines: [] } });
     const before = session.snapshot.project;
     const report: MigrationReport = await session.upgradeTargetPreview(next.id);
-    expect(seen).toEqual([{ previous: defaultTargetId, project: 'demo' }]);
+    expect(seen).toEqual([{ previous: release.id, project: 'demo' }]);
     expect(report.changes).toHaveLength(4);
     expect(report.problems).toHaveLength(1);
     // The preview applies nothing.
@@ -123,7 +120,7 @@ describe('ProjectSession: targets (ADR 0037 D4)', () => {
 
     expect(session.undo()).toBe(true);
     const undone = session.snapshot.project;
-    expect(undone?.targets).toEqual([defaultTargetId]);
+    expect(undone?.targets).toEqual([release.id]);
     expect(elementIds(undone).sort()).toEqual(['demo:greet', 'demo:pack']);
     expect(undone?.namespaces[0]?.elements.find((e) => e.id === 'demo:pack')?.data).toEqual(
       before?.namespaces[0]?.elements.find((e) => e.id === 'demo:pack')?.data,

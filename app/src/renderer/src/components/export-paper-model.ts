@@ -120,9 +120,12 @@ function listWords(items: readonly string[]): string {
   return `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
 }
 
-/** Why the open Minecraft has no Paper. */
-export function noPaperWords(): string {
-  return PLAIN_PROBLEMS[PAPER_CODES.noPaperTarget]?.words('your mod') ?? '';
+/**
+ * Why the open Minecraft has no Paper: the problem's message, which the session says for the open
+ * version (`withVersionWords`, ADR 0149 D5), else the table's words.
+ */
+export function noPaperWords(problem?: Problem): string {
+  return problem?.message ?? PLAIN_PROBLEMS[PAPER_CODES.noPaperTarget]?.words('your mod') ?? '';
 }
 
 /** The words of one refusal (`export.paper.fabric-only`). */
@@ -323,9 +326,10 @@ export function ruleLimitWords(rules: readonly PaperRule[], project: Project | n
 /** The card **What your server gets** for a preview. */
 export function paperCard(preview: PaperPluginPreview, project: Project | null): PaperCard {
   const { check } = preview;
-  const noPaper = check.problems.some((problem) => problem.code === PAPER_CODES.noPaperTarget)
-    ? noPaperWords()
-    : null;
+  const noPaperProblem = check.problems.find(
+    (problem) => problem.code === PAPER_CODES.noPaperTarget,
+  );
+  const noPaper = noPaperProblem === undefined ? null : noPaperWords(noPaperProblem);
   const refusals = [
     ...new Set(
       check.problems
