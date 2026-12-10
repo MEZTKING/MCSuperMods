@@ -6,13 +6,18 @@
  * `SchemaForm`, not a separate model: the search only narrows the value the form shows, and
  * edits are merged back into the full file. A problem to show opens the More options.
  *
+ * A change of Minecraft's words (the `minecraft` namespace, ADR 0150 D5, B1227) shows
+ * **Minecraft's lines** in place of the names: every line of Minecraft's in the language, each with
+ * the user's, the element holding only the changed lines (`lang/MinecraftLines.tsx`, a chunk of
+ * its own).
+ *
  * @packageDocumentation
  */
 
 import type { Element, Json } from '@msm/core';
 import type { SchemaNode } from '@msm/schemas';
 import { Plus } from 'lucide-react';
-import { type RefObject, useEffect, useId, useMemo, useState } from 'react';
+import { lazy, type RefObject, Suspense, useEffect, useId, useMemo, useState } from 'react';
 import { Button } from '../components/ui/Button';
 import { MoreOptions } from '../components/ui/MoreOptions';
 import {
@@ -27,6 +32,9 @@ import {
 } from '../forms';
 import { plainIdWords } from './plain-things';
 import { Section } from './worldgen/parts';
+
+/** **Minecraft's lines** (B1227), a chunk of its own, for a change of Minecraft's words. */
+const MinecraftLines = lazy(() => import('./lang/MinecraftLines'));
 
 type JsonObject = { [key: string]: Json };
 
@@ -279,16 +287,30 @@ export function LangStudio({
 
   const language = languageWords(element.id);
   const code = element.id.slice(element.id.indexOf(':') + 1);
+  const minecraft = element.id.startsWith('minecraft:');
   return (
     <section aria-label="Language file" data-testid="lang-studio" className="flex flex-col gap-2">
       <div className="px-2">
-        <Section
-          title={language === null ? 'Names' : `Names in ${language}`}
-          testId="lang-names"
-          why="What players read for each thing of your mod, and for any of Minecraft's you rename."
-        >
-          <NamesByThing data={full} problems={problems} onChange={onChange} />
-        </Section>
+        {minecraft ? (
+          <Suspense
+            fallback={<p className="text-muted text-sm">Loading Minecraft&apos;s lines…</p>}
+          >
+            <MinecraftLines
+              element={element}
+              language={language}
+              keyWords={langKeyWords}
+              onChange={onChange}
+            />
+          </Suspense>
+        ) : (
+          <Section
+            title={language === null ? 'Names' : `Names in ${language}`}
+            testId="lang-names"
+            why="What players read for each thing of your mod, and for any of Minecraft's you rename."
+          >
+            <NamesByThing data={full} problems={problems} onChange={onChange} />
+          </Section>
+        )}
       </div>
       <div className="px-2">
         <MoreOptions storageKey="lang-keys" {...(focusing ? { open: true } : {})}>

@@ -6,7 +6,7 @@
  * edit at once: the view reads the element as it is now.
  */
 
-import type { Json } from '@msm/plugin-api';
+import type { Json, Project } from '@msm/plugin-api';
 import { useCallback, useMemo, useState } from 'react';
 import type { ReadProjectSound } from '../../../audio/provider';
 import {
@@ -24,6 +24,21 @@ import type { LiveViewProps } from '../../registry';
 type JsonObject = { [key: string]: Json };
 const asObject = (value: Json | undefined): JsonObject | undefined =>
   typeof value === 'object' && value !== null && !Array.isArray(value) ? value : undefined;
+
+/**
+ * The project without its change of Minecraft's sound events, so Play plays Minecraft's own (the
+ * Sounds Studio's `withoutMinecraftSounds`, kept here so the view stays one small chunk).
+ */
+function withoutMinecraftSounds(project: Project): Project {
+  return {
+    ...project,
+    namespaces: project.namespaces.map((entry) =>
+      entry.name !== 'minecraft'
+        ? entry
+        : { ...entry, elements: entry.elements.filter((one) => one.kind !== 'minecraft:sounds') },
+    ),
+  };
+}
 
 /** The notes under the view. */
 export const SOUNDS_VIEW_NOTES: readonly string[] = [
@@ -124,6 +139,12 @@ export default function SoundsView(props: LiveViewProps) {
   const events = Object.keys(data).sort();
   // The project's own definitions with this element as it is now (vanilla's are added on Play).
   const projectSounds = useMemo(() => ({ [namespace]: data as Json }), [namespace, data]);
+  // A change of Minecraft's: the project without it plays Minecraft's own events.
+  const changesMinecraft = namespace === 'minecraft';
+  const minecraftProject = useMemo(
+    () => (changesMinecraft ? withoutMinecraftSounds(project) : null),
+    [changesMinecraft, project],
+  );
   const common = {
     project,
     ...(sounds === undefined ? {} : { sounds }),
@@ -151,12 +172,22 @@ export default function SoundsView(props: LiveViewProps) {
                 data-testid={`sounds-view-event-${key}`}
               >
                 <span className="flex flex-wrap items-center gap-2">
+                  {minecraftProject !== null && (
+                    <SoundPlayButton
+                      event={id}
+                      project={minecraftProject}
+                      {...(sounds === undefined ? {} : { sounds })}
+                      label="Minecraft's"
+                      testId={`sounds-view-minecraft-${key}`}
+                    />
+                  )}
                   <SoundPlayButton
                     event={id}
                     project={project}
                     {...(sounds === undefined ? {} : { sounds })}
                     {...(readProjectAsset === undefined ? {} : { readProjectAsset })}
                     onPicked={onPicked(id)}
+                    {...(minecraftProject === null ? {} : { label: 'Yours' })}
                     testId={`sounds-view-play-${key}`}
                   />
                   <span

@@ -18,6 +18,8 @@ export interface MinecraftFilesRequest {
   readonly way?: MinecraftFilesWay;
   /** A search to start with. */
   readonly query?: string;
+  /** A file to pick once listed, by its pack path (a text file opens on its line list). */
+  readonly select?: string;
 }
 
 let listener: ((request: MinecraftFilesRequest) => void) | null = null;

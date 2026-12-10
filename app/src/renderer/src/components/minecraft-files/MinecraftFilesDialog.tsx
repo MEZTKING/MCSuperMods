@@ -8,6 +8,10 @@
  * is one undo step, then the thing opens in its Studio (a picture in the painter). Without the
  * Minecraft folder set up it says so and offers the set-up; it lists again once it is.
  *
+ * A text file of `texts/` (the title screen's splashes) changes through its line list (B1227,
+ * `texts/TextLinesStep.tsx`), whose Save is the one undo step; a sound event the change opens is
+ * handed to the Sounds Studio as a pointer to it (B1227).
+ *
  * Loaded lazily (`App.tsx`); opened through `open.ts` from elsewhere.
  *
  * Test ids: `mc-files-dialog`, `mc-files-not-set-up`, `mc-files-set-up`, `mc-files-search`,
@@ -22,8 +26,9 @@
 import type { Project, ResourceLocation } from '@msm/core';
 import type { TargetFacts } from '@msm/plugin-api';
 import { Dialog } from 'radix-ui';
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { MsmBridge } from '../../../../shared/platform';
+import { useSoundSources } from '../../audio/provider';
 import type { MinecraftEntry } from '../../minecraft-files/catalogue';
 import {
   groupLabel,
@@ -45,6 +50,7 @@ import { EntryList, entryKey } from './EntryList';
 import { EntryPreview, type PreviewReaders } from './EntryPreview';
 import { NameStep } from './NameStep';
 import type { MinecraftFilesRequest } from './open';
+import { isLinesFile } from './texts/lines';
 import {
   batchedReader,
   CHANGES_MINECRAFT_WORDS,
@@ -57,6 +63,11 @@ import {
   startEntry,
   useMinecraftCatalogue,
 } from './use-minecraft-files';
+
+/** The line list of a text file (B1227), a chunk of its own. */
+const TextLinesStep = lazy(() =>
+  import('./texts/TextLinesStep').then((module) => ({ default: module.TextLinesStep })),
+);
 
 /** The key More options is remembered by. */
 const MORE_KEY = 'mc-files-more-options';
@@ -115,7 +126,9 @@ export function MinecraftFilesDialog(props: MinecraftFilesDialogProps) {
   const [showIds, setShowIds] = useState(moreStartsOpen);
   const [selected, setSelected] = useState<MinecraftEntry | null>(null);
   const [naming, setNaming] = useState(false);
+  const [lining, setLining] = useState(false);
   const [busy, setBusy] = useState(false);
+  const soundSources = useSoundSources();
   const [error, setError] = useState<string | null>(null);
   const searchId = useId();
   const search = useRef<HTMLInputElement | null>(null);
@@ -186,8 +199,22 @@ export function MinecraftFilesDialog(props: MinecraftFilesDialogProps) {
   const choose = (entry: MinecraftEntry): void => {
     setSelected(entry);
     setNaming(false);
+    setLining(false);
     setError(null);
   };
+
+  // The request names a file (a change's banner asks for its line list): pick it once listed.
+  const asked = useRef(request.select);
+  useEffect(() => {
+    const wanted = asked.current;
+    if (wanted === undefined || entries === null) return;
+    asked.current = undefined;
+    const entry = entries.find((each) => each.packPath === wanted || each.path === wanted);
+    if (entry === undefined) return;
+    setGroup(entry.group);
+    setSelected(entry);
+    setLining(isLinesFile(entry));
+  }, [entries]);
 
   const run = async (action: () => Promise<void>): Promise<void> => {
     setBusy(true);
@@ -201,7 +228,16 @@ export function MinecraftFilesDialog(props: MinecraftFilesDialogProps) {
       setBusy(false);
     }
   };
-  const change = (entry: MinecraftEntry): Promise<void> => run(() => changeEntry(host, entry));
+  const change = (entry: MinecraftEntry): Promise<void> => {
+    // A text file is changed through its line list, whose Save is the step.
+    if (isLinesFile(entry)) {
+      setSelected(entry);
+      setNaming(false);
+      setLining(true);
+      return Promise.resolve();
+    }
+    return run(() => changeEntry(host, entry));
+  };
   const start = (entry: MinecraftEntry, name: string): Promise<void> =>
     run(() => startEntry(host, entry, name));
   const startable = selected !== null && canStartFrom(selected) && host.namespace !== null;
@@ -388,8 +424,27 @@ export function MinecraftFilesDialog(props: MinecraftFilesDialogProps) {
                     <>
                       <h3 className="font-medium text-sm">{selected.name}</h3>
                       {showIds && <p className="font-mono text-muted text-xs">{selected.id}</p>}
-                      <EntryPreview host={host} entry={selected} readers={props.readers} />
-                      {naming && host.namespace !== null ? (
+                      {lining ? (
+                        <Suspense fallback={<p className="text-muted text-sm">Loading…</p>}>
+                          <TextLinesStep
+                            host={host}
+                            entry={selected}
+                            readProject={props.readers.readProject}
+                            sources={{
+                              project: host.project,
+                              readProject: props.readers.readProject,
+                              vanillaAssets: props.readers.vanillaAssets,
+                              sounds: soundSources.sounds,
+                            }}
+                            busy={busy}
+                            onSave={(save) => void run(save)}
+                            onBack={() => setLining(false)}
+                          />
+                        </Suspense>
+                      ) : (
+                        <EntryPreview host={host} entry={selected} readers={props.readers} />
+                      )}
+                      {lining ? null : naming && host.namespace !== null ? (
                         <NameStep
                           entry={selected}
                           project={host.project}
@@ -473,9 +528,11 @@ export interface AppMinecraftFilesProps {
 }
 
 /** Selects an element and opens its Studio (Try it steps aside). */
-function openElement(id: ResourceLocation): void {
+function openElement(id: ResourceLocation, key?: string): void {
   useTryItStore.getState().close();
-  useUiStore.getState().navigateTo(id, null);
+  // A sound event's key goes as a pointer to it: the Sounds Studio shows that event (B1227).
+  const pointer = key === undefined ? null : `/${key.replaceAll('~', '~0').replaceAll('/', '~1')}`;
+  useUiStore.getState().navigateTo(id, pointer);
 }
 
 /** Says a sentence in the status line. */
@@ -512,11 +569,13 @@ export default function AppMinecraftFiles(props: AppMinecraftFilesProps) {
         target === null ? null : ((await minecraft.readNames?.(target.id)) ?? null),
       referencesForRename: (state, id) => session.referencesForRename(state, id),
       apply: async (change, done) => {
-        if (change.items.length > 0) {
+        if (change.items.length > 0 || change.writes.length > 0) {
           await session.applyChangeset(change.items, change.label, { writes: change.writes });
-          if (change.writes.length > 0) assetsChanged();
+          if (change.writes.length > 0 || change.items.some((item) => item.op === 'asset')) {
+            assetsChanged();
+          }
         }
-        if ('element' in change.opens) openElement(change.opens.element);
+        if ('element' in change.opens) openElement(change.opens.element, change.opens.key);
         if (done !== '') say(done);
       },
       paint: (request) => {
