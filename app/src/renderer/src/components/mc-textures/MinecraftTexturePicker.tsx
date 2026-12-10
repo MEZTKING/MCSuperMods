@@ -1,10 +1,12 @@
 /**
  * The picker of **Start from a Minecraft texture** and **Change a Minecraft texture** (ADR 0129
- * D4): the textures of the user's own Minecraft by name, in folders (blocks, items, mobs,
- * particles, GUI, paintings), with a search and pixelated thumbnails that load as they come near
- * the view. Ids show only in Advanced mode. Without the Minecraft folder set up it says so in one
- * line and offers the set-up. The pictures come from the user's jar through the local asset cache
- * (ADR 0011); MSM ships none. The default export is loaded lazily on first use.
+ * D4, ADR 0150 D4): every picture of the user's own Minecraft by name, in folders with their
+ * words (blocks, items, mobs, armour, particles, screens and icons, paintings, sky and weather
+ * and every other folder the user's game has, and the title screen's pictures), with a search and
+ * pixelated thumbnails that load as they come near the view. Ids show only under More options.
+ * Without the Minecraft folder set up it says so in one line and offers the set-up. The pictures
+ * are read from the user's own game when asked (the host); MSM ships none. The default export is
+ * loaded lazily on first use.
  *
  * @packageDocumentation
  */
@@ -16,14 +18,9 @@ import { fieldClass } from '../NewElementDialog';
 import { Button } from '../ui/Button';
 import { DialogContent, DialogRoot } from '../ui/DialogContent';
 import { usePlain } from '../ui/MoreOptions';
-import {
-  filterTextures,
-  MC_TEXTURE_FOLDERS,
-  type McTexture,
-  type McTextureFolder,
-  minecraftTextures,
-} from './catalogue';
-import { type McTexturePick, type MinecraftTexturesHost, readPick } from './host';
+import type { McTexture, McTextureFolder } from './catalogue';
+import type { McTexturePick, MinecraftTexturesHost } from './host';
+import { filterTextures, folderLabel, foldersOf, minecraftTextures, readPick } from './listing';
 
 /** The line shown when the Minecraft folder is not set up. */
 export const NOT_SET_UP_WORDS =
@@ -49,12 +46,15 @@ export function textureTestId(texture: Pick<McTexture, 'id'>): string {
   return texture.id.slice('minecraft:'.length).replace(/[^a-z0-9]+/g, '-');
 }
 
-/** The listing, once per host (the cache does not change while the app runs). */
-const listings = new WeakMap<MinecraftTexturesHost, Promise<McTexture[]>>();
-function listingOf(host: MinecraftTexturesHost): Promise<McTexture[]> {
+/**
+ * The listing, once per host (a host stands for one version of the user's game; the paths are
+ * kept in memory only), or `null` when the user's game does not hold the version.
+ */
+const listings = new WeakMap<MinecraftTexturesHost, Promise<McTexture[] | null>>();
+function listingOf(host: MinecraftTexturesHost): Promise<McTexture[] | null> {
   let listing = listings.get(host);
   if (listing === undefined) {
-    listing = host.list().then((paths) => minecraftTextures(paths));
+    listing = host.list().then((paths) => (paths === null ? null : minecraftTextures(paths)));
     listing.catch(() => listings.delete(host));
     listings.set(host, listing);
   }
@@ -122,6 +122,8 @@ export function MinecraftTexturePicker(props: MinecraftTexturePickerProps) {
   // Plain (ADR 0130 D2): the texture's name; its id inside a More options only.
   const advanced = !usePlain();
   const [textures, setTextures] = useState<McTexture[] | null>(null);
+  // The user's game turned out not to hold the version: the set-up line, as when not ready.
+  const [missing, setMissing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [folder, setFolder] = useState<McTextureFolder | 'all'>(props.folder ?? 'all');
   const [query, setQuery] = useState('');
@@ -134,7 +136,9 @@ export function MinecraftTexturePicker(props: MinecraftTexturePickerProps) {
     let live = true;
     listingOf(host).then(
       (list) => {
-        if (live) setTextures(list);
+        if (!live) return;
+        if (list === null) setMissing(true);
+        else setTextures(list);
       },
       (caught: unknown) => {
         if (live) setError(caught instanceof Error ? caught.message : String(caught));
@@ -149,6 +153,14 @@ export function MinecraftTexturePicker(props: MinecraftTexturePickerProps) {
     () => (textures === null ? [] : filterTextures(textures, folder, query)),
     [textures, folder, query],
   );
+  // The folders the user's game has, and the one asked for first even when it is empty.
+  const folders = useMemo(() => {
+    const present = textures === null ? [] : foldersOf(textures);
+    const first = props.folder;
+    return first === undefined || first === 'all' || present.includes(first)
+      ? present
+      : [first, ...present];
+  }, [textures, props.folder]);
 
   const pick = async (texture: McTexture): Promise<void> => {
     setBusy(true);
@@ -178,7 +190,7 @@ export function MinecraftTexturePicker(props: MinecraftTexturePickerProps) {
           className="fixed top-1/2 left-1/2 z-50 flex max-h-[90vh] w-[min(94vw,720px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-2 rounded-md border border-border bg-panel p-4 text-text shadow-lg"
         >
           <Dialog.Title className="text-base font-semibold">{props.title}</Dialog.Title>
-          {!host.ready ? (
+          {!host.ready || missing ? (
             <div
               role="status"
               data-testid="mc-texture-not-set-up"
@@ -218,7 +230,10 @@ export function MinecraftTexturePicker(props: MinecraftTexturePickerProps) {
                 }}
               />
               <div className="flex flex-wrap gap-1" role="toolbar" aria-label="Folders">
-                {[{ id: 'all' as const, label: 'All' }, ...MC_TEXTURE_FOLDERS].map((entry) => (
+                {[
+                  { id: 'all', label: 'All' },
+                  ...folders.map((id) => ({ id, label: folderLabel(id) })),
+                ].map((entry) => (
                   <Button
                     key={entry.id}
                     data-testid={`mc-texture-folder-${entry.id}`}

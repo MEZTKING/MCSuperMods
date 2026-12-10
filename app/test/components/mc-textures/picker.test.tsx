@@ -20,7 +20,7 @@ import {
 import { NewTextureDialog } from '../../../src/renderer/src/components/texture-editor/NewTextureDialog';
 import { TextureEditorDialog } from '../../../src/renderer/src/components/texture-editor/TextureEditorDialog';
 import { PlainContext } from '../../../src/renderer/src/components/ui/MoreOptions';
-import { PATHS } from './paths';
+import { MORE_PATHS, PATHS } from './paths';
 
 // The painter's PNG codec needs a canvas: here a PNG is its RGBA bytes after 8 bytes of size.
 vi.mock('../../../src/renderer/src/components/texture-editor/png-canvas', () => ({
@@ -107,7 +107,7 @@ describe('the Minecraft texture picker (ADR 0129 D4)', () => {
     const host = fakeHost();
     render(<MinecraftTexturePicker host={host} title="Pick" onPick={vi.fn()} onClose={vi.fn()} />);
     await screen.findByTestId('mc-texture-block-stone');
-    expect(screen.getByTestId('mc-texture-count').textContent).toBe('10 pictures');
+    expect(screen.getByTestId('mc-texture-count').textContent).toBe('11 pictures');
     expect(screen.queryByText('minecraft:block/stone')).toBeNull();
     expect(screen.getByTestId('mc-texture-picker').textContent).not.toContain('minecraft:');
     fireEvent.click(screen.getByTestId('mc-texture-folder-entity'));
@@ -146,6 +146,48 @@ describe('the Minecraft texture picker (ADR 0129 D4)', () => {
     fireEvent.click(screen.getByTestId('mc-texture-set-up'));
     expect(host.openSetUp).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it('offers the folders of the user’s game in words, the title screen’s pictures among them', async () => {
+    const host = { ...fakeHost(), list: vi.fn(async () => MORE_PATHS) };
+    render(<MinecraftTexturePicker host={host} title="Pick" onPick={vi.fn()} onClose={vi.fn()} />);
+    await screen.findByTestId('mc-texture-block-stone');
+    const folders = screen.getByRole('toolbar', { name: 'Folders' }).querySelectorAll('button');
+    expect([...folders].map((button) => button.textContent)).toEqual([
+      'All',
+      'Blocks',
+      'Items',
+      'Mobs',
+      'Armour',
+      'Particles',
+      'Screens and icons',
+      'Paintings',
+      'Sky and weather',
+      'Screen effects',
+      'Maps',
+      'Grass and leaf colours',
+      'Letters',
+      'Effect icons',
+      'Armour trims',
+      'Palettes',
+      'Title screen',
+      'Effect',
+    ]);
+    fireEvent.click(screen.getByTestId('mc-texture-folder-title'));
+    expect(names()).toEqual(['Panorama 0 (background)', 'Panorama overlay (background)']);
+    fireEvent.click(screen.getByTestId('mc-texture-folder-gui'));
+    // A screen sprite with Minecraft's sidecar is not called a moving picture.
+    expect(screen.getByTestId('mc-texture-gui-sprites-widget-button').textContent).not.toContain(
+      'Moving',
+    );
+  });
+
+  it('offers the set-up when the user’s game turns out not to hold the version', async () => {
+    const host = { ...fakeHost(), list: vi.fn(async () => null) };
+    render(<MinecraftTexturePicker host={host} title="Pick" onPick={vi.fn()} onClose={vi.fn()} />);
+    expect((await screen.findByTestId('mc-texture-not-set-up')).textContent).toContain(
+      NOT_SET_UP_WORDS,
+    );
   });
 
   it('hands over the picked picture and MSM’s sidecar of an animated one', async () => {

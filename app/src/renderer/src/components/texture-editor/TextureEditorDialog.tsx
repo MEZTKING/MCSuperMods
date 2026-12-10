@@ -5,8 +5,9 @@
  * "Draw…" (ADR 0092 D10 (b); a block face only, Blockloom's, ADR 0141 D5, else "Blockloom can't
  * draw this yet.") and "Make with AI" (ADR 0093) replace the canvas with the picked
  * picture as one painter undo step, and so does "Start from a Minecraft texture" (ADR 0129 D4),
- * which keeps the picked picture's size; an animation strip keeps MSM's own `.png.mcmeta`, handed
- * to the host on Save while the picture is still a strip.
+ * which keeps the picked picture's size; the picked picture's sidecar is handed to the host on
+ * Save, whose `metaChange` writes Minecraft's own while the picture keeps its size, or MSM's own
+ * for a strip of another size (ADR 0150 D4).
  *
  * @packageDocumentation
  */
@@ -20,7 +21,7 @@ import { defaultPrompt, styleForTexturePath } from '../ai-pictures/prompt';
 import { shapeForTexture } from '../ai-pictures/shapes';
 import { DrawButton, drawFieldForTexture, usePictureRoutes } from '../art/DrawButton';
 import type { DrawnPicture } from '../art/draw-model';
-import { folderOfPath, isStrip } from '../mc-textures/catalogue';
+import { folderOfPath } from '../mc-textures/catalogue';
 import type { McTexturePick } from '../mc-textures/host';
 import { StartFromMinecraftButton } from '../mc-textures/StartFromMinecraftButton';
 import { Button } from '../ui/Button';
@@ -70,8 +71,9 @@ export interface TextureEditorDialogProps {
    */
   isNew?: boolean;
   /**
-   * Saves the edited PNG (the host writes it as one undoable step), with the animation sidecar
-   * while the picture is an animation strip started from a Minecraft texture (else `null`).
+   * Saves the edited PNG (the host writes it as one undoable step), with the sidecar of a picture
+   * started from a Minecraft texture (else `null`); the host's `metaChange` decides what is
+   * written beside it.
    */
   onSave(bytes: Uint8Array, mcmeta: Uint8Array | null): Promise<void> | void;
   onClose(): void;
@@ -203,8 +205,7 @@ export function TextureEditorDialog(props: TextureEditorDialogProps) {
     setSaving(true);
     setError(null);
     try {
-      const strip = meta !== null && isStrip(image.width, image.height);
-      await props.onSave(encodePng(image), strip ? meta : null);
+      await props.onSave(encodePng(image), meta);
       props.onClose();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : String(caught));

@@ -60,6 +60,7 @@
     "src/renderer/src/components/home/tiles.ts",
     "src/renderer/src/components/home/minecraft-texture-tile.ts",
     "src/renderer/src/components/mc-textures/catalogue.ts",
+    "src/renderer/src/components/mc-textures/listing.ts",
     "src/renderer/src/components/mc-textures/picture-change.ts",
     "src/renderer/src/components/ai-pictures/texture-write.ts",
     "src/renderer/src/minecraft-files",

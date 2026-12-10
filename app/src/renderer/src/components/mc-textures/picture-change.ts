@@ -1,9 +1,11 @@
 /**
- * Writing a picture started from a Minecraft texture (ADR 0129 D4) as one undoable step: the PNG
- * over or beside the project's assets (`textureChange`, ADR 0045), and with it MSM's own
- * `.png.mcmeta` when the picture is still an animation strip, so it animates in the game. A
- * **Change a Minecraft texture** picture goes to the same path in the `minecraft` namespace,
- * where the resource pack's copy overrides the game's. Pure.
+ * Writing a picture started from a Minecraft texture (ADR 0129 D4, ADR 0150 D4) as one undoable
+ * step: the PNG over or beside the project's assets (`textureChange`, ADR 0045), and with it the
+ * `.png.mcmeta`: Minecraft's own (an animation's frame order, timing and blending; a screen
+ * sprite's scaling and border) when the picture keeps the size of Minecraft's, MSM's own
+ * animation sidecar when a strip's size or number of frames changed. A **Change a Minecraft
+ * texture** picture goes to the same path in the `minecraft` namespace, where the resource
+ * pack's copy overrides the game's. Pure.
  *
  * @packageDocumentation
  */
@@ -11,20 +13,18 @@
 import type { Project } from '@msm/core';
 import type { ChangeAsset, ChangeItem } from '../../changeset/changeset';
 import { textureChange } from '../ai-pictures/texture-write';
-import { isStrip, type McTexture } from './catalogue';
+import { isStrip, type McTexture, minecraftSidecarOf, pngSize } from './catalogue';
+
+export { pngSize };
 
 /** The namespace overrides of Minecraft's own textures live in. */
 export const MINECRAFT_NAMESPACE = 'minecraft';
 
-/** The width and height of a PNG from its header, or `null` when it is not a PNG. */
-export function pngSize(bytes: Uint8Array): { width: number; height: number } | null {
-  if (bytes.length < 24 || bytes[0] !== 0x89 || bytes[1] !== 0x50) return null;
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  return { width: view.getUint32(16), height: view.getUint32(20) };
-}
-
 /**
- * The items and writes of the sidecar alone: MSM's `mcmeta` at `<path>.mcmeta` when `bytes` is
+ * The items and writes of the sidecar alone, at `<path>.mcmeta`. For `mcmeta` handed over with a
+ * pick of Minecraft's picture ({@link minecraftSidecarOf}): Minecraft's own sidecar when `bytes`
+ * keeps that picture's size, MSM's own animation sidecar when an animated picture is still a strip
+ * of another size or number of frames, else nothing. For MSM's own sidecar: it when `bytes` is
  * an animation strip, else nothing.
  */
 export function metaChange(
@@ -34,16 +34,26 @@ export function metaChange(
   bytes: Uint8Array,
   mcmeta: Uint8Array | null,
 ): { items: ChangeItem[]; writes: ChangeAsset[] } {
+  const none = { items: [], writes: [] };
   const size = pngSize(bytes);
-  if (mcmeta === null || size === null || !isStrip(size.width, size.height)) {
-    return { items: [], writes: [] };
+  if (mcmeta === null || size === null) return none;
+  const strip = isStrip(size.width, size.height);
+  const minecraft = minecraftSidecarOf(mcmeta);
+  if (minecraft === undefined) {
+    return strip ? textureChange(project, namespace, `${path}.mcmeta`, mcmeta) : none;
   }
-  return textureChange(project, namespace, `${path}.mcmeta`, mcmeta);
+  if (size.width === minecraft.width && size.height === minecraft.height) {
+    return textureChange(project, namespace, `${path}.mcmeta`, minecraft.bytes);
+  }
+  if (strip && minecraft.animation !== null) {
+    return textureChange(project, namespace, `${path}.mcmeta`, minecraft.animation);
+  }
+  return none;
 }
 
 /**
- * The items and writes that put `bytes` at `assets/<namespace>/<path>` and, given `mcmeta` and a
- * strip, the sidecar at `<path>.mcmeta`.
+ * The items and writes that put `bytes` at `assets/<namespace>/<path>` and, given `mcmeta`, the
+ * sidecar at `<path>.mcmeta` as {@link metaChange} decides.
  */
 export function pictureChange(
   project: Project | null,

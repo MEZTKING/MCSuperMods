@@ -1,22 +1,34 @@
 /**
  * What **Start from a Minecraft texture** asks of the host (ADR 0129 D4): the textures of the
- * user's own Minecraft from the local asset cache (ADR 0011; `minecraft:listAssets` and
- * `minecraft:readAsset`), whether that cache is set up, and the way to set it up (Settings).
- * `App` provides it; without a provider (tests, previews) the buttons are not shown.
+ * user's own Minecraft, whether they can be read, and the way to set up the Minecraft folder
+ * (Settings). {@link minecraftTexturesHostOf} reads them from the user's own game when asked
+ * (the reader, `minecraft:listFiles` and `minecraft:readFile`, ADR 0150 D2: every picture of the
+ * jar and the store's, nothing cached), or from the local asset cache (ADR 0011) on a bridge
+ * without the reader. `App` provides it; without a provider (tests, previews) the buttons are
+ * not shown.
  *
  * @packageDocumentation
  */
 
 import { createContext, useContext } from 'react';
-import { animationMeta, type McTexture } from './catalogue';
+import type {
+  MinecraftFileAnswer,
+  MinecraftFilesListing,
+  MinecraftStatus,
+} from '../../../../shared/platform';
+import { MC_STORE_TEXTURES_PREFIX, MC_TEXTURES_PREFIX } from './catalogue';
 
 /** The host side of the Minecraft texture picker. */
 export interface MinecraftTexturesHost {
   /** Whether the user's Minecraft textures can be read (the Minecraft folder is set up). */
   ready: boolean;
-  /** The cached jar paths below `assets/minecraft/textures/`, sidecars included. */
-  list(): Promise<readonly string[]>;
-  /** One cached jar file, or `null` when it is not there. */
+  /**
+   * The jar paths below `assets/minecraft/textures/`, sidecars included, and the asset store's
+   * keys below `minecraft/textures/`; `null` when the user's game does not hold the version (the
+   * picker then offers the set-up).
+   */
+  list(): Promise<readonly string[] | null>;
+  /** One jar file or store key, or `null` when it is not there. */
   read(jarPath: string): Promise<Uint8Array | null>;
   /** Opens the Minecraft folder set-up (Settings). */
   openSetUp(): void;
@@ -30,26 +42,58 @@ export function useMinecraftTextures(): MinecraftTexturesHost | null {
   return useContext(MinecraftTexturesContext);
 }
 
-/** A picked Minecraft texture: its picture and MSM's own animation sidecar for a strip. */
-export interface McTexturePick {
-  readonly texture: McTexture;
-  /** The PNG as the user's jar has it, read now (never stored by MSM until the user saves). */
-  readonly bytes: Uint8Array;
-  /** {@link animationMeta} of the texture's sidecar, or `null` when it is not animated. */
-  readonly mcmeta: Uint8Array | null;
+export type { McTexturePick } from './catalogue';
+
+/** The bridge calls {@link minecraftTexturesHostOf} uses (`window.msm.minecraft`). */
+export interface MinecraftTexturesPlatform {
+  listAssets(mcVersion: string, prefix: string): Promise<string[]>;
+  readAsset(mcVersion: string, path: string): Promise<Uint8Array | null>;
+  listFiles?(mcVersion: string): Promise<MinecraftFilesListing | null>;
+  readFile?(mcVersion: string, path: string): Promise<MinecraftFileAnswer>;
 }
 
-/** Reads a picked texture (and its sidecar when animated). */
-export async function readPick(
-  host: Pick<MinecraftTexturesHost, 'read'>,
-  texture: McTexture,
-): Promise<McTexturePick> {
-  const bytes = await host.read(texture.jarPath);
-  if (bytes === null) {
-    throw new Error(`${texture.name} is not in your Minecraft's textures any more.`);
+/** The picture paths of a reader's listing: the jar's below `textures/`, the store's pictures. */
+export function texturePathsOf(listing: MinecraftFilesListing): string[] {
+  return [
+    ...listing.jar.map((entry) => entry.path).filter((path) => path.startsWith(MC_TEXTURES_PREFIX)),
+    ...listing.store
+      .map((entry) => entry.key)
+      .filter((key) => key.startsWith(MC_STORE_TEXTURES_PREFIX)),
+  ];
+}
+
+/**
+ * The host of the texture picker for `mcVersion` (`null` without a target): the reader of the
+ * user's own game when the bridge has it (ready once a launcher holds the version's jar), else the
+ * local asset cache (ready once it is extracted).
+ */
+export function minecraftTexturesHostOf(options: {
+  minecraft: MinecraftTexturesPlatform;
+  mcVersion: string | null;
+  status: MinecraftStatus | null;
+  openSetUp(): void;
+}): MinecraftTexturesHost | null {
+  const { minecraft, mcVersion, status, openSetUp } = options;
+  if (mcVersion === null) return null;
+  const { listFiles, readFile } = minecraft;
+  if (listFiles === undefined || readFile === undefined) {
+    return {
+      ready: status?.cache != null,
+      list: () => minecraft.listAssets(mcVersion, MC_TEXTURES_PREFIX),
+      read: (path) => minecraft.readAsset(mcVersion, path),
+      openSetUp,
+    };
   }
-  const mcmeta = texture.animated
-    ? animationMeta(await host.read(`${texture.jarPath}.mcmeta`).catch(() => null))
-    : null;
-  return { texture, bytes, mcmeta };
+  return {
+    ready: status?.chosen != null || status?.jar != null,
+    list: async () => {
+      const listing = await listFiles.call(minecraft, mcVersion);
+      return listing === null ? null : texturePathsOf(listing);
+    },
+    read: async (path) => {
+      const answer = await readFile.call(minecraft, mcVersion, path);
+      return answer.ok ? answer.bytes : null;
+    },
+    openSetUp,
+  };
 }
