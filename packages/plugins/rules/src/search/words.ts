@@ -12,8 +12,10 @@ import type { SearchWordGroup } from '@msm/plugin-api';
 const TRIGGER_WORDS: SearchWordGroup[] = [
   {
     idea: 'rule',
-    same: ['rules', 'rule book', 'rulebook', 'when then', 'if then', 'trigger', 'triggers'],
-    near: ['event', 'events', 'logic', 'behaviour', 'automation'],
+    same: ['rules', 'rule book', 'rulebook', 'when then', 'if then'],
+    // "Trigger" is a near word (B1202): as a same-word its rarity put Blocks and items' Triggers
+    // section above the Rules page for "how do rules work".
+    near: ['trigger', 'triggers', 'event', 'events', 'logic', 'behaviour', 'automation'],
     misspellings: ['rull', 'rulez'],
   },
   {
