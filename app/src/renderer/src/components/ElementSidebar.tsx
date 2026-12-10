@@ -4,7 +4,9 @@ import { ScrollArea } from 'radix-ui';
 import { useEffect, useRef, useState } from 'react';
 import type { RecentProjectView } from '../../../shared/platform';
 import { exactFirst, matchesLocally, useLocalWords } from '../search/local-match';
+import type { MinecraftChangeRecord } from '../session/minecraft-changes';
 import { displayNameOf } from '../session/plain-problems';
+import { useUiStore } from '../store/ui-store';
 import { useTextureDrop } from '../textures/texture-drop';
 import { type AssetActions, AssetList } from './AssetList';
 import { buttonClass, iconButtonClass } from './ui/Button';
@@ -496,6 +498,28 @@ export function foldedPieces(
   return out;
 }
 
+/**
+ * The rows of Minecraft's own namespace that change Minecraft (ADR 0150 D8, B1225): those that
+ * replace or merge into Minecraft's file (**Changes to Minecraft**), those that only add to its
+ * list (**Adds to Minecraft's**), and the rest.
+ */
+export function minecraftChangeRows(
+  namespace: string,
+  elements: readonly Element[],
+  records: readonly MinecraftChangeRecord[] | undefined,
+): { changes: Element[]; adds: Element[]; rest: Element[] } {
+  const how = new Map(
+    namespace === 'minecraft' ? (records ?? []).map((record) => [record.element, record.how]) : [],
+  );
+  const pick = (test: (value: string | undefined) => boolean) =>
+    elements.filter((element) => test(how.get(element.id)));
+  return {
+    changes: pick((value) => value !== undefined && value !== 'adds-to'),
+    adds: pick((value) => value === 'adds-to'),
+    rest: pick((value) => value === undefined),
+  };
+}
+
 /** A collapsible group heading with its rows. */
 function GroupSection(props: {
   namespace: string;
@@ -605,6 +629,7 @@ function NamespaceSection(props: {
   const { namespace } = props;
   // Re-reads the search once the plugins' word groups are loaded.
   useLocalWords();
+  const records = useUiStore((state) => state.snapshot?.minecraftChanges?.records);
   const searching = props.query.trim() !== '';
   const pieces = foldedPieces(namespace.elements, searching);
   const folded = new Set([...pieces.values()].flat());
@@ -645,9 +670,10 @@ function NamespaceSection(props: {
   if (visible.length === 0) {
     body = <p className={emptyClass}>{searching ? 'Nothing matches.' : 'Nothing here yet.'}</p>;
   } else {
-    const sets = creatorSets(visible, props.flowTitles);
+    const changed = minecraftChangeRows(namespace.name, visible, records);
+    const sets = creatorSets(changed.rest, props.flowTitles);
     const inSets = new Set(sets.flatMap((set) => set.elements.map((element) => element.id)));
-    const rest = visible.filter((element) => !inSets.has(element.id));
+    const rest = changed.rest.filter((element) => !inSets.has(element.id));
     const groups = groupByKind({ ...namespace, elements: rest });
     const main = groups.filter(([kind]) => !TECHNICAL_GROUPS.has(kind));
     const technical = groups.filter(([kind]) => TECHNICAL_GROUPS.has(kind));
@@ -658,6 +684,9 @@ function NamespaceSection(props: {
     const moreOpen = searching || props.collapsed.has(keyOf('more')) !== moreStartsOpen;
     body = (
       <>
+        {changed.changes.length > 0 &&
+          section('minecraft-changes', 'Changes to Minecraft', changed.changes)}
+        {changed.adds.length > 0 && section('minecraft-adds', "Adds to Minecraft's", changed.adds)}
         {sets.map((set) => section(`set:${set.setId}`, set.label, set.elements))}
         {main.map(([kind, elements]) => section(kind, groupLabel(kind), elements))}
         {moreCount > 0 && (

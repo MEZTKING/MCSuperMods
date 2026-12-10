@@ -28,6 +28,8 @@
     "src/renderer/src/session/rules-view.ts",
     "src/renderer/src/session/plain-problems.ts",
     "src/renderer/src/session/plain-problems-client.ts",
+    "src/renderer/src/session/plain-problems-minecraft.ts",
+    "src/renderer/src/session/minecraft-changes.ts",
     "src/renderer/src/session/client-needs-jar.ts",
     "src/renderer/src/session/texture-layers.ts",
     "src/renderer/src/session/sign-gui-pictures.ts",

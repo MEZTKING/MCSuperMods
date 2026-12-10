@@ -1,8 +1,9 @@
 import type { Element, Json, ResourceLocation } from '@msm/core';
 import { Eye, EyeOff, Pencil, Sparkles, WandSparkles, X } from 'lucide-react';
 import { ScrollArea } from 'radix-ui';
-import { type ReactNode, useEffect, useState } from 'react';
+import { lazy, type ReactNode, Suspense, useEffect, useState } from 'react';
 import { displayNameOf } from '../session/plain-problems';
+import { useUiStore } from '../store/ui-store';
 import { plainNotes } from '../studios/plain-things';
 import { Section } from '../studios/worldgen/parts';
 import { useTextureDrop } from '../textures/texture-drop';
@@ -90,6 +91,9 @@ export function drawsOwnPreview(kind: string | undefined): boolean {
 const FORM_AND_PREVIEW =
   'grid min-h-0 flex-1 grid-cols-[minmax(0,880px)_minmax(240px,1fr)] justify-center has-[[data-preview-empty]]:grid-cols-[minmax(0,880px)_minmax(0,320px)]';
 
+/** The banner of a change to Minecraft (ADR 0150 D8, B1225): a chunk of its own. */
+const ChangeBanner = lazy(() => import('./minecraft-files/banner/ChangeBanner'));
+
 /** The Studio header's name (ADR 0130 D2: a name, never an id). */
 function nameOf(element: Element): string {
   return displayNameOf(element);
@@ -122,6 +126,9 @@ export function EditorArea({
   onOpenElement,
 }: EditorAreaProps) {
   const previewDrop = useTextureDrop(element?.id ?? null);
+  const changes = useUiStore((state) => state.snapshot?.minecraftChanges);
+  const projectOf = useUiStore((state) => state.snapshot?.project ?? null);
+  const change = changes?.records.find((record) => record.element === element?.id);
 
   if (tryIt !== undefined) return tryIt;
   if (element === null) {
@@ -211,6 +218,11 @@ export function EditorArea({
               the form clips a row still too wide rather than letting the view scroll. */}
           <ScrollArea.Viewport className="size-full [&>div]:block!">
             <div className="flex flex-col gap-3 overflow-x-clip p-3" data-testid="editor-form">
+              {change !== undefined && changes !== undefined && projectOf !== null && (
+                <Suspense fallback={null}>
+                  <ChangeBanner view={changes} record={change} name={name} project={projectOf} />
+                </Suspense>
+              )}
               <NewHereTip kind={element.kind} />
               {/* A note with nothing left in plain words is not drawn (ADR 0143 D22): the note
                   as written is then under the Name section's More options. */}

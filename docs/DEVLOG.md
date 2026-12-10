@@ -20454,3 +20454,24 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - Wave I0 (B1237, B1238, B1239) can start at once beside the other two plans; I1 after I0 (B1240 after the 26.4 plan's M2). The close B1256 asks the user the plan's nine questions.
+
+## 2026-12-10 — executor — B1225 Changes shown as changes
+
+**What**
+- `session/minecraft-changes.ts` (new, a lazy chunk): the host checks of ADR 0150 D8 over B1222's `classify.ts`, with codes `minecraft.change-same` (info: a whole file equal to Minecraft's, every line or event of a change by key equal, a tag that adds nothing; a picture byte for byte), `minecraft.change-not-in-version` (warning: a file at a path the user's Minecraft does not have on this version), `minecraft.change-new-land-only` (info: world generation, dimensions, structures) and `minecraft.tag-takes-out` (info: a tag change with `replace`). Minecraft's files are read through `readFiles` (64 a call, 256 a pass), compared in memory and dropped. `sessionMinecraftChanges` keeps the kinds' places once a target and the reader's listing once found (a missing game is asked again after a minute).
+- `ProjectSession` (`project-session.ts`) runs it after each validation pass, off the pass's path, and publishes `SessionSnapshot.minecraftChanges` (the records, whether the game was read, Minecraft's file and the project's bytes when asked, and **Put Minecraft's back** as one undo step) with the notes in `problems`. `ApplyChangesetOptions.removes`: assets whose records go in the same command (their bytes to the trash by the existing sync), so Put back of a picture removes it and its sidecar in one step; `ApplyChangesetResult.removed`.
+- `session/plain-problems-minecraft.ts` (new, lazy): the four codes' words (`own`: each problem's message names the thing and the version). Not yet merged: the one line for `plain-problems.ts` is in the report (held by the 26.4 plan's M2).
+- `components/minecraft-files/banner/` (new): `ChangeBanner.tsx` (**This changes Minecraft itself** or **This adds to Minecraft's list**, **Compare with Minecraft's**, **Put Minecraft's back**), `CompareView.tsx` (its own chunk: the side-by-side view, the two files' text under More options, the set-up line when the game was not read), `AssetChange.tsx` (the asset list's **Changes Minecraft** mark, opening the banner under the row). `components/minecraft-files/compare/` (new): `index.ts` discovers `*.compare.tsx` by `import.meta.glob`; `picture.compare.tsx` (two pictures at one scale, pixel-sharp, a moving picture's frames in step at Minecraft's timing, still under reduced motion); `text.compare.tsx`.
+- `EditorArea.tsx` mounts the banner lazily above the Studio of a change; `ElementSidebar.tsx` groups **Changes to Minecraft** and **Adds to Minecraft's** first in the `minecraft` namespace; `AssetList.tsx` marks changed pictures; `home/MyThings.tsx` marks a thing card **Changes Minecraft**; `ExportFabricJarDialog.tsx` says "Changes N of Minecraft's own files.". Each reads the snapshot from the UI store, so `App.tsx` is untouched.
+- Tests: `app/test/minecraft-changes/session-changes.test.ts` (Put back of a picture and its sidecar in one step, undone and redone with the bytes; a removal the project does not record left out; Put back through the published view; each code; the classification without the game) and `app/test/components/minecraft-changes-shown.test.tsx` (the banner on an element and on an asset, Compare as pictures and as text, the set-up line, the sidebar groups, My things, the Fabric dialog's count, the compare registry by glob, the frames and the scale, the words). MSM's stand-ins only.
+- Sizes from an empty `app/out` (base 53822c51): first paint 5,610,866 to 5,614,016 bytes (+3,150: `index` +2,192, `retexture` +812, `src` +95, CSS +51); renderer 22,285,307 to 22,311,800 (+26,493); chunks `minecraft-changes` 14,018, `CompareView` 6,475, `ChangeBanner` 2,129, `AssetChange` 726.
+
+**Decisions**
+- The banner, the marks and the counts read `minecraftChanges` from the snapshot in the UI store rather than props from `App.tsx` (B1224 holds it); the view carries its own read and Put back functions.
+- Text compare shows element data as JSON beside Minecraft's file, both laid out alike; a structure template (`.nbt`) has no text view.
+- A change by key with no line changed yet counts as the same as Minecraft's (it changes nothing).
+- `minecraft-changes.ts` and `plain-problems-minecraft.ts` joined `tsconfig.node.json`'s list (the session imports the first by type and lazily).
+
+**Next**
+- First paint is over this brief's 500-byte share (+3,150) and the renderer over its 25 KB (+26,493): reported to the orchestrator.
+- The merge line in `plain-problems.ts` once the 26.4 plan's M2 frees it; the pack export dialogs' count (not in this brief's files).

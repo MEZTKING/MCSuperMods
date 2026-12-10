@@ -10,6 +10,7 @@
 import type { Json } from '@msm/core';
 import type { ExporterOption, Project } from '@msm/plugin-api';
 import { useId, useState } from 'react';
+import { useUiStore } from '../store/ui-store';
 import { Modal } from './NewElementDialog';
 import { MoreOptions } from './ui/MoreOptions';
 import { CheckOtherVersionsLine } from './upgrade/CheckOtherVersionsLine';
@@ -161,6 +162,7 @@ export function ExportFabricJarDialog({
   onCheckOtherVersions,
 }: ExportFabricJarDialogProps) {
   const [values, setValues] = useState<Record<string, Json>>(() => defaultOptionValues(options));
+  const changes = useUiStore((state) => state.snapshot?.minecraftChanges?.records.length ?? 0);
   return (
     <Modal
       title={FABRIC_JAR_DIALOG_TITLE}
@@ -175,6 +177,11 @@ export function ExportFabricJarDialog({
         {FABRIC_JAR_DIALOG_INTRO}
       </p>
       <p className="text-muted text-sm">{FABRIC_JAR_DIALOG_NOTE}</p>
+      {changes > 0 && (
+        <p className="text-sm" data-testid="fabric-jar-minecraft-changes">
+          Changes {changes} of Minecraft&apos;s own files.
+        </p>
+      )}
       {hasEntities === true && needsGeckolib !== false && (
         <p className="text-muted text-sm" data-testid="fabric-jar-geckolib-note">
           {FABRIC_JAR_GECKOLIB_NOTE}

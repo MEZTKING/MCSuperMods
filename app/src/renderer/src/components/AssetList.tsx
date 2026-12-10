@@ -1,4 +1,4 @@
-import type { Asset } from '@msm/core';
+import type { Asset, Project } from '@msm/core';
 import {
   FileAudio,
   FileImage,
@@ -8,7 +8,9 @@ import {
   Paintbrush,
   Trash2,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import type { MinecraftChangesView } from '../session/minecraft-changes';
+import { useUiStore } from '../store/ui-store';
 import { TEXTURE_DRAG_TYPE } from '../textures/retexture';
 import { iconButtonClass } from './ui/Button';
 import { MoreOptions, rememberedMoreOptions } from './ui/MoreOptions';
@@ -127,14 +129,21 @@ function pathsStartShown(key: string): boolean {
   );
 }
 
+/** A changed picture's mark and banner (ADR 0150 D8, B1225): a chunk of its own. */
+const AssetChange = lazy(() => import('./minecraft-files/banner/AssetChange'));
+
 function AssetRow(props: {
   namespace: string;
   asset: Asset;
   name: string;
   showPaths: boolean;
   actions: AssetActions;
+  /** The project's changes to Minecraft, in its own namespace. */
+  changes?: MinecraftChangesView | undefined;
+  project?: Project | null | undefined;
 }) {
   const { namespace, asset, actions, name, showPaths } = props;
+  const change = props.changes?.records.find((record) => record.asset === asset.path);
   const sort = sortOf(asset);
   const isImage = asset.mediaType === 'image/png';
   const draggable = isImage && asset.path.startsWith('textures/');
@@ -148,7 +157,7 @@ function AssetRow(props: {
   const what = sort === 'picture' ? 'a picture' : sort === 'sound' ? 'a sound' : 'a file';
   return (
     <li
-      className={`group flex min-w-0 items-center gap-1.5 px-1 py-0.5 ${draggable ? 'cursor-grab' : ''}`}
+      className={`group flex min-w-0 flex-wrap items-center gap-1.5 px-1 py-0.5 ${draggable ? 'cursor-grab' : ''}`}
       title={
         draggable
           ? `${shown}: drag it onto an item, block or model to use it`
@@ -190,6 +199,17 @@ function AssetRow(props: {
         </span>
         {showPaths && <span className="truncate text-muted text-xs">{asset.path}</span>}
       </span>
+      {change !== undefined && props.changes !== undefined && props.project && (
+        <Suspense fallback={null}>
+          <AssetChange
+            view={props.changes}
+            record={change}
+            name={name}
+            id={id}
+            project={props.project}
+          />
+        </Suspense>
+      )}
       {isImage && actions.onPaint !== undefined && (
         <button
           type="button"
@@ -245,6 +265,8 @@ export function AssetList(props: {
   actions: AssetActions;
 }) {
   const { namespace, actions } = props;
+  const changes = useUiStore((state) => state.snapshot?.minecraftChanges);
+  const project = useUiStore((state) => state.snapshot?.project);
   const assets = [...props.assets].sort((a, b) => a.path.localeCompare(b.path));
   const names = assetNames(assets);
   const moreKey = `assets-${namespace}`;
@@ -308,6 +330,8 @@ export function AssetList(props: {
                 name={names.get(asset.path) ?? asset.path}
                 showPaths={showPaths}
                 actions={actions}
+                changes={namespace === 'minecraft' ? changes : undefined}
+                project={project}
               />
             ))}
           </ul>

@@ -20,6 +20,7 @@ import { lazy, Suspense, useId, useMemo, useState } from 'react';
 import { useSoundSources } from '../../audio/provider';
 import { SoundPlayButton } from '../../audio/SoundPlayButton';
 import { displayNameOf } from '../../session/plain-problems';
+import { useUiStore } from '../../store/ui-store';
 import { fieldClass, Modal } from '../NewElementDialog';
 import {
   ThingIcon,
@@ -298,6 +299,9 @@ export function LookCards(props: {
 /** The "My things" grid. */
 export function MyThings(props: MyThingsProps) {
   const pictures = usePictures(props.project, props.texturesFolder);
+  // A thing that changes one of Minecraft's own files says so (ADR 0150 D8, B1225).
+  const records = useUiStore((state) => state.snapshot?.minecraftChanges?.records);
+  const changes = new Set(records?.map((record) => record.element));
   return (
     <>
       <section aria-labelledby="home-things-heading" className="flex flex-col gap-2">
@@ -336,6 +340,11 @@ export function MyThings(props: MyThingsProps) {
                     {card.name}
                   </span>
                   <span className="text-muted text-xs">{card.what}</span>
+                  {changes.has(card.main.id) && (
+                    <span className="text-accent text-xs" data-testid="my-thing-changes-minecraft">
+                      Changes Minecraft
+                    </span>
+                  )}
                 </button>
                 <DropdownMenu.Root modal={false}>
                   <DropdownMenu.Trigger asChild>

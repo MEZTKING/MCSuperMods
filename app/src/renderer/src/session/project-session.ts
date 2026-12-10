@@ -170,6 +170,7 @@ import {
   mcfunctionProjectIds,
   mcfunctionTextValidator,
 } from './mcfunction-problems';
+import type { MinecraftChangesFound, MinecraftChangesView } from './minecraft-changes';
 import { flushPendingEdits } from './pending-edits';
 import { pluginsInUse } from './project-plugins';
 import {
@@ -255,6 +256,12 @@ export interface SessionSnapshot {
    * validator problems in validator order.
    */
   problems: readonly Problem[];
+  /**
+   * The project's changes to Minecraft's own files (ADR 0150 D8, B1225), once a pass has found
+   * any: the element list's **Changes to Minecraft**, the banner, the marks and the exports'
+   * counts read it. Absent when the project changes none of Minecraft's files.
+   */
+  minecraftChanges?: MinecraftChangesView;
 }
 
 const EMPTY: SessionSnapshot = {
@@ -528,6 +535,12 @@ export interface ApplyChangesetOptions {
    * left out.
    */
   writes?: readonly ChangeAsset[];
+  /**
+   * Assets whose records go in the same undo step (ADR 0150 D3: **Put Minecraft's back** on a
+   * picture and its sidecar). Their bytes move to the trash as {@link ProjectSession.removeAsset}
+   * moves them, and Undo brings them back. An asset the project does not record is left out.
+   */
+  removes?: readonly { readonly namespace: string; readonly path: string }[];
 }
 
 /** The result of {@link ProjectSession.applyChangeset}. */
@@ -538,6 +551,8 @@ export interface ApplyChangesetResult {
   skipped: string[];
   /** Files `options.writes` changed, as `<namespace>:<path>`. */
   written: string[];
+  /** Assets `options.removes` removed, as `<namespace>:<path>`. */
+  removed?: string[];
 }
 
 /**
@@ -1021,6 +1036,10 @@ export class ProjectSession {
   readonly #textureLayers = new TextureLayerCache();
   /** `blocks-items.transparent-texture-on-solid-block` warnings of the last texture pass. */
   #textureProblems: Problem[] = [];
+  /** The changes to Minecraft of the last pass (ADR 0150 D8, B1225): their notes and view. */
+  #minecraft: MinecraftChangesFound | null = null;
+  /** What the changes pass keeps between passes (the kinds' places, the listing). */
+  readonly #minecraftMemo: object = {};
   /** The last expansion asked for, by project state and target (ADR 0082 D9). */
   #expansionCache: {
     project: Project;
@@ -2687,8 +2706,16 @@ export class ProjectSession {
     });
     // The state may have moved on while the bytes were written: plan again.
     const current = plan(stack.state);
-    if (current.commands.length > 0 || effects.length > 0) {
-      const parts = current.commands;
+    const removes = (options.removes ?? []).filter((entry) =>
+      stack.state.namespaces
+        .find((namespace) => namespace.name === entry.namespace)
+        ?.assets.some((asset) => asset.path === entry.path),
+    );
+    if (current.commands.length > 0 || effects.length > 0 || removes.length > 0) {
+      const parts = [
+        ...current.commands,
+        ...removes.map((entry) => commands.removeAsset(entry.namespace, entry.path)),
+      ];
       stack.execute({
         id: 'ai.apply-changeset',
         label,
@@ -2700,6 +2727,9 @@ export class ProjectSession {
       await this.flushAssetFiles();
     }
     return {
+      ...(removes.length === 0
+        ? {}
+        : { removed: removes.map((entry) => `${entry.namespace}:${entry.path}`) }),
       applied: current.applied,
       skipped: current.skipped.map((entry) => entry.itemId),
       written: effects.map((effect) => {
@@ -4027,6 +4057,27 @@ export class ProjectSession {
     await this.#checkTextures(project, generation);
     if (generation !== this.#generation || this.#stack === null) return;
     this.#publish();
+    // The changes to Minecraft (B1225, a lazy chunk): off the pass's path, then a publish.
+    void import('./minecraft-changes')
+      .then((changes) =>
+        changes.sessionMinecraftChanges({
+          project,
+          target: this.target,
+          kinds: this.registry.all(),
+          minecraft: this.#platform.minecraft,
+          fs: this.#fs,
+          memo: this.#minecraftMemo,
+          current: () => this.#requireStack().state,
+          apply: (items, label, options) => this.applyChangeset(items, label, options),
+        }),
+      )
+      .then((found) => {
+        if (generation !== this.#generation || this.#stack?.state !== project) return;
+        if (found === null && this.#minecraft === null) return;
+        this.#minecraft = found;
+        this.#publish();
+      })
+      .catch(() => undefined);
     if (functions.length > 0) await this.#checkFunctions(functions, context, project, generation);
     if (scripts.length > 0) await this.#checkScripts(scripts, generation);
     if (ruleScripts.length > 0) await this.#checkRuleScripts(ruleScripts, generation);
@@ -4809,6 +4860,7 @@ export class ProjectSession {
     this.#lastState = null;
     this.#assetProblems = [];
     this.#textureProblems = [];
+    this.#minecraft = null;
     this.#textureLayers.clear();
     this.#texturesPending = false;
     this.#renameProblems = [];
@@ -4864,7 +4916,9 @@ export class ProjectSession {
           ...particleTextureProblems(project, this.#currentTarget()),
           ...signGuiPictureProblems(project, this.#currentTarget()),
           ...hudPictureProblems(project, this.#currentTarget()),
+          ...(this.#minecraft?.problems ?? []),
         ],
+        ...(this.#minecraft?.view && { minecraftChanges: this.#minecraft.view }),
       };
     }
     for (const listener of [...this.#listeners]) listener(this.#snapshot);
