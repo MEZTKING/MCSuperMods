@@ -19910,3 +19910,26 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Next**
 - A frame falling at its check still writes two lines ("An item frame is taken down." then "Nothing holds it up any more, so it falls."), as B1091 noted; a one-line change in `engine.ts` (not B1187's).
 - The renderer share: the CHANGELOG's lazy chunk took 2.1 KB of the plan's renderer budget (B1187 1 KB plus the 2 KB spare).
+
+## 2026-12-10 — orchestrator — Close of the Redstone follow-ups (B1188)
+
+**What**
+- `docs/adr/0138-redstone-signal-engine.md`: Part 3 **accepted with findings at close B1188**; new section "Close (B1188)": what shipped by brief with commits (B1184, the fold, B1185, B1091, B1089, B1089b, B1186, B1186b, B1187 and the close's one-line What happened change `e51634c6`; B1191b's `spawn_mobs` rule noted), each decision's outcome D19 to D25, the probe's answers as they held (R44 corrected: a frame falling at its check sends `block_change` only; R50's arrow on wool recorded by B1186), limits RL18 to RL22 as found, parity counts, measured budgets, findings F14 to F27, named follow-ups, "From the plan" (waves, rules worth keeping, planning notes, reserves as named), the vetoable defaults as built and the user's three questions. Inline corrections at R44's answer and change and at D23 as amended (the frame facts are the lazy `PreviewFacts.frames`, not `RedstoneFacts.frames`). The header, Part 3's heading and the Status say accepted.
+- `docs/PLAN-redstone-follow-ups.md` deleted; links to it made plain text in HANDOFF, ROADMAP, DESIGN, `docs/CLAUDE.md` and the ADR. Left as history: earlier DEVLOG entries, `packages/plugin-api/CHANGELOG.md` 1.48.0 and the comment at the top of `app/e2e/redstone-3-path.spec.ts`.
+- DESIGN section 20: the header names Part 3; a Part 3 bullet (frames by hand, vibrations in full); "What it says instead of running" without frames by hand and with the vault, shriekers, catalysts, the warden and the creative hand; facts with 1.48.0 and the lazy frame facts; Try it with frames by hand and the sensor's frequency; the Follow-ups line points at the ADR's close. 24 H2 headings, none renamed.
+- ROADMAP "Redstone follow-ups": B1185 to B1188 ticked with commits, the reserves line, a follow-ups line, the "Closed 2026-12-10 (B1188)" paragraph; "Next batches" says closed and that nothing is queued; Part 2's reserves line notes B1091 and B1089 ran; a Milestone Log row.
+- HANDOFF: a State line for B1188, "Waiting on the user" item 53 (the three questions, the vetoable defaults, the checks in Try it and in the game on both versions), an Open follow-ups line, item 0 "Next: see ROADMAP" (the 1.5.30 release first) and a "Redstone follow-ups: closed" item; the Try it follow-ups item says 1.5.30.
+- Root `CLAUDE.md` (70 lines, edited in place): 1.5.30 dated 2026-12-10 with both batches, ADR 0138 Part 3 among the accepted, a **Redstone follow-ups** paragraph, 86 e2e spec files, redstone parity 172 cases a version and the preview 331 of 344 (13 named). `packages/sim/CLAUDE.md` (55 lines): the `src/redstone/` line (frames by hand, vibrations in full, the new tests, 172 cases, 331 of 344 with 13 named, spike traces 164 of 172, the vibrations' cost bar) and the limits line (RL18 to RL21). `app/CLAUDE.md` (55 lines): 86 spec files with `redstone-3-path`. `docs/CLAUDE.md`: the close in the status line, three open plans.
+- `CHANGELOG.md`: `[Unreleased]` folded into `[1.5.30] - 2026-12-10` (1.5.30 was never published: its run from `ded62c5f` failed on one e2e, since fixed): the "Early, still being finished" section dropped, item frames by hand and sculk sensors under Added as finished, the guide, search and AI helper lines at the end; `[Unreleased]` says "Nothing yet since 1.5.30."
+- No figure measured at this close: the budgets are the briefs' own (first paint 5,625,148 bytes after B1187 against the ceiling 5,626,072; renderer 22,239,557, +33,509 of 40 KB; `app.asar` 34,053,802; the vibrations' cost 0.0042 ms against 0.1). Checked: the What's New and guide tests that read `CHANGELOG.md` and the guide pass.
+
+**Decisions**
+- Part 3's findings are numbered F14 to F27, after Part 2's F1 to F13 in the same ADR, so "Part 2's F1 and F3" (reserve B1189) keep their names.
+- Two shares over: B1187's renderer share (2,273 bytes of 1 KB, 2,106 of them the CHANGELOG's lazy What's New chunk) accepted inside the batch's 2 KB spare; future plans budget about 2 KB of renderer for changelog text (F17). The AI prompt sits exactly at its 110,300 ceiling with no raise; the next words trim or raise in ADR 0125 D7 (F16).
+- `worldgen-live-path`'s slow coarse redraw under local load is recorded as a finding (F27) though not this batch's code, since it was found at the close.
+- The user's in-game checks pair Try it with the same build in Minecraft on both versions; the questions are the plan's three (creative-like frames, steps heard about right, reserve B1190).
+
+**Next**
+- The main session: review this close, then the 1.5.30 release commit (CI green on the tip, then publish).
+- After the release: ask the user HANDOFF items 52 and 53.
+- Redstone follow-ups: ADR 0138's findings F14 to F27 and the named follow-ups (ROADMAP "Redstone follow-ups"); reserves B1189, B1190 and B1090 on the user's word.

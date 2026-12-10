@@ -1,6 +1,6 @@
 # ADR 0138: Redstone in the preview: a signal engine in `@msm/sim`, measured against the game
 
-Filed as Proposed with batch 4 of `docs/PLAN-game-studio.md` (section 6d, briefs B900 to B912) on 2026-12-06; amended from the spike B900's report before wave D1; accepted with findings at the close B912 (2026-12-06). The spike's answers R1 to R24, the limits RL1 to RL13 as found, what each brief delivered and the open follow-ups are below; the evidence is in `docs/reference/spikes/b900/` and `fixtures/redstone-parity/`. Part 2 (D7 to D18, proposed 2026-12-08 and accepted for implementation the same day after the spike B1076, reserve B913: quasi-connectivity, sticking, the measured push sweep and the named mismatches) is below, before the Status; it was accepted with findings at the close B1088 (2026-12-08), and its plan `PLAN-redstone-2.md` is folded into "Close (B1088)" and deleted. Part 3 (D19 to D25, proposed 2026-12-09: item frames hung and turned by hand in Try it, B1091, and vibrations in full, B1089) follows it, with the plan `PLAN-redstone-follow-ups.md`.
+Filed as Proposed with batch 4 of `docs/PLAN-game-studio.md` (section 6d, briefs B900 to B912) on 2026-12-06; amended from the spike B900's report before wave D1; accepted with findings at the close B912 (2026-12-06). The spike's answers R1 to R24, the limits RL1 to RL13 as found, what each brief delivered and the open follow-ups are below; the evidence is in `docs/reference/spikes/b900/` and `fixtures/redstone-parity/`. Part 2 (D7 to D18, proposed 2026-12-08 and accepted for implementation the same day after the spike B1076, reserve B913: quasi-connectivity, sticking, the measured push sweep and the named mismatches) is below, before the Status; it was accepted with findings at the close B1088 (2026-12-08), and its plan `PLAN-redstone-2.md` is folded into "Close (B1088)" and deleted. Part 3 (D19 to D25, proposed 2026-12-09: item frames hung and turned by hand in Try it, B1091, and vibrations in full, B1089) follows it; it was accepted with findings at the close B1188 (2026-12-10), and its plan `PLAN-redstone-follow-ups.md` is folded into "Close (B1188)" and deleted.
 
 ## Context
 
@@ -354,9 +354,9 @@ The five defaults above ("Vetoable defaults (part 2)") stand as built; no veto h
 - Follow-ups: F1 (the engine fix for 26.4's honey rail), F2 (deprecate `buttons.releaseAfterArrowGone`, plugin API), F3 (the note block's instrument), F4 (cases c and e), F5 and F6 (water facts: the blocks that hold it, the hole search, water meeting lava), F8 (stop-word phrase ranking), F9 (the showroom detail on `RunScene`), F10, F11 (a sweep generator in `tools/`), F12.
 - Part 1's follow-ups closed by the batch: B913; item frames as things; the shelf's unit test (`pistons.test.ts`); `partProperties` exported and the copy in `redstone-model.ts` gone; `RunScene` exported; the lobby's start button and **Redstone in your map** under e2e (`redstone-2-path`). Still open from part 1: thin vanilla blocks' shapes in Try it, a 3D textured showroom detail, the hub's import cycle, the `/tp` yaw, "and gate" (F8), the fixture's in-game checks.
 
-## Part 3: the Redstone follow-ups (proposed 2026-12-09)
+## Part 3 (accepted with findings at close B1188, 2026-12-10): the Redstone follow-ups
 
-Proposed by the orchestrator on 2026-12-09 at commit `28d1bb79` (release 1.5.30, after the Try it follow-ups closed at B1178) for the two reserves of Part 2 the user queued on 2026-12-08 ("do all the recommended"): **B1091** (item frames hung and turned by hand in Try it) and **B1089** (vibrations in full: every game event a sculk sensor hears, entities included). Reserve B1090 (a bigger or moving area for flying machines) still waits on the user's word. The plan is `docs/PLAN-redstone-follow-ups.md` (briefs B1184 to B1188 with B1089 and B1091, reserves B1189 and B1190). It adds D19 to D25 below; D1 to D18 are unchanged. The probe B1184 answers R41 to R57 on both targets before the work that needs them, and the orchestrator folds its answers in here; an answer may turn a decision marked "go after the probe" into a no-go (the behaviour then stays said, with its cause, and a reserve keeps it).
+Proposed by the orchestrator on 2026-12-09 at commit `28d1bb79` (release 1.5.30, after the Try it follow-ups closed at B1178) for the two reserves of Part 2 the user queued on 2026-12-08 ("do all the recommended"): **B1091** (item frames hung and turned by hand in Try it) and **B1089** (vibrations in full: every game event a sculk sensor hears, entities included). Reserve B1090 (a bigger or moving area for flying machines) still waits on the user's word. The plan was `docs/PLAN-redstone-follow-ups.md` (deleted at B1188; briefs B1184 to B1188 with B1089 and B1091, reserves B1189 and B1190). It adds D19 to D25 below; D1 to D18 are unchanged. The probe B1184 answers R41 to R57 on both targets before the work that needs them, and the orchestrator folds its answers in here; an answer may turn a decision marked "go after the probe" into a no-go (the behaviour then stays said, with its cause, and a reserve keeps it).
 
 ### Context (part 3)
 
@@ -423,7 +423,7 @@ Frames by hand work as a creative player's (nothing used up or dropped); the ite
 
 ### Amendment after the probe (B1184)
 
-Folded by the orchestrator on 2026-12-09 from `docs/reference/spikes/b1184/README.md` (R41 to R57 on the Fabric GameTest servers of 26.3 and 26.4-snapshot-7: a probe of seven GameTest classes in a scratch copy of `engine-mod/parity`, every case at two places and four turns, the results per target in `results/mc-26.3/` and `results/mc-26.4/`) and its DEVLOG entry. Each item gives the answer, then what changes. Where this section and D19 to D25 above differ, this section stands. The plan's briefs are rewritten to match (`docs/PLAN-redstone-follow-ups.md`, "Folded on 2026-12-09").
+Folded by the orchestrator on 2026-12-09 from `docs/reference/spikes/b1184/README.md` (R41 to R57 on the Fabric GameTest servers of 26.3 and 26.4-snapshot-7: a probe of seven GameTest classes in a scratch copy of `engine-mod/parity`, every case at two places and four turns, the results per target in `results/mc-26.3/` and `results/mc-26.4/`) and its DEVLOG entry. Each item gives the answer, then what changes. Where this section and D19 to D25 above differ, this section stands. The plan's briefs were rewritten to match (`PLAN-redstone-follow-ups.md`, deleted at B1188).
 
 #### R41 Hanging a frame (go with a change; D20, D23)
 
@@ -442,8 +442,8 @@ Folded by the orchestrator on 2026-12-09 from `docs/reference/spikes/b1184/READM
 
 #### R44 Events and sounds of a frame (go; D20, D21)
 
-- **Answer.** All at the frame's position, in the step phase: hanging `entity_place` (Pat); putting in, turning and taking out `block_change` (Pat); taking down `entity_die` and `block_change`; falling at the check `entity_die` and `block_change` with no player. The sounds `entity.item_frame.place`, `add_item`, `rotate_item`, `remove_item` and `break`, and the glow frame's `entity.glow_item_frame.*` twins. The source of `entity_die` on taking down differs: Pat on 26.3, the frame itself on 26.4.
-- **Change.** `RedstoneFacts.frames` names each action's events and sounds as measured, and the `entity_die` source by target (a fact, though nothing a sensor hears differs: `entity_die` is not silenced by sneaking).
+- **Answer.** All at the frame's position, in the step phase: hanging `entity_place` (Pat); putting in, turning and taking out `block_change` (Pat); taking down `entity_die` and `block_change`; falling at the check `entity_die` and `block_change` with no player. *(Corrected at the close B1188: the results JSON records a frame falling at its check sending `block_change` only, with no source and no `entity_die`; B1185's facts and the engine follow the JSON, F14.)* The sounds `entity.item_frame.place`, `add_item`, `rotate_item`, `remove_item` and `break`, and the glow frame's `entity.glow_item_frame.*` twins. The source of `entity_die` on taking down differs: Pat on 26.3, the frame itself on 26.4.
+- **Change.** `RedstoneFacts.frames` (built as `PreviewFacts.frames`, F15) names each action's events and sounds as measured, and the `entity_die` source by target (a fact, though nothing a sensor hears differs: `entity_die` is not silenced by sneaking).
 
 #### R45 Items with their own turns (go; D20)
 
@@ -516,7 +516,7 @@ Folded by the orchestrator on 2026-12-09 from `docs/reference/spikes/b1184/READM
 - *D20* as R41 to R45 amend it: the hanging rule with the flip list; a frame item on a block with its own use uses the block unless sneaking; the rotation kept after emptying and sneaking turning; a frame comes down at the first check (`firstCheck` 100, `period` 101) after its block stops holding it, the comparator following the block at the change.
 - *D21* as R46 to R55 amend it: the 61-event table; the change-to-event table including buttons, plates, gates, chests and an empty dispenser; the player's sources without the teleport and with "sneaking sends nothing"; mobs' hurt and death; things' first landing; R51's strength, delay and choice; the comparator reading while active plus 2; the calibrated table; resonance; no sensor hearing another.
 - *D22* replaced by "the builds' own events" (R56 above).
-- *D23* as amended: `RedstoneVibrationFacts.events?` (decoded entries, `RedstoneVibrationEventFacts`: name, frequency, radius, heard, silenced by sneaking; stored compact in each target and decoded when its facts are built), `causeEvents?`, `occluders?`, `dampeners?` (block and item patterns), `comparatorReads?`, `resonance?`, `stepCadence?` (with the swim cadence); `RedstoneFacts.frames?` without the exception list (its rule's numbers, the box, `rotationSteps`, the check's `firstCheck` and `period`, each action's events and sounds, the `entity_die` source); **`PreviewFacts.solidFlips?`** (new, lazy). Plugin API 1.48.0, every new member optional and `@experimental`.
+- *D23* as amended: `RedstoneVibrationFacts.events?` (decoded entries, `RedstoneVibrationEventFacts`: name, frequency, radius, heard, silenced by sneaking; stored compact in each target and decoded when its facts are built), `causeEvents?`, `occluders?`, `dampeners?` (block and item patterns), `comparatorReads?`, `resonance?`, `stepCadence?` (with the swim cadence); `RedstoneFacts.frames?` without the exception list (its rule's numbers, the box, `rotationSteps`, the check's `firstCheck` and `period`, each action's events and sounds, the `entity_die` source); **`PreviewFacts.solidFlips?`** (new, lazy). *(As built by B1185: the frame facts are the lazy `PreviewFacts.frames?`, not `RedstoneFacts.frames?`, F15.)* Plugin API 1.48.0, every new member optional and `@experimental`.
 - *D24* as amended: the parity cases are a frame hung, used and hit by Pat's hand, a frame coming down at its check (broken, set to air and pulled by a sticky piston; pushed away and back staying up), a comparator reading a plain and a calibrated sensor, a calibrated sensor at chosen back inputs, items and arrows landing on stone and on wool (the first landing), a mob's hurt and death heard, resonance; `comparator_reads` and `piston_movers` by the builds' own events.
 - *D25* as amended below.
 
@@ -538,10 +538,119 @@ Frames by hand work as a creative player's (nothing used up or dropped); a frame
 - **Renderer:** unchanged (+40 KB in all, lazy); B1185's 10 KB covers its readers and both targets' flip lists (about 0.8 KB each, raw).
 - **`app.asar`**, the cost bar and the AI prompt: unchanged.
 
+### Close (B1188)
+
+2026-12-10, the orchestrator. Every brief merged on the session branch `ccr-d077e76e-4gnbx2`; the plan `PLAN-redstone-follow-ups.md` is folded in here and deleted (its rules, waves and owner table are history in the DEVLOG entries of 2026-12-09 and 2026-12-10). Sources: the briefs' DEVLOG entries, `docs/reference/spikes/b1184/`, `fixtures/redstone-parity/README.md` ("Measured (2026-12-10, B1186)") and the tests' printed counts. No figure was measured for this close; every number below is a brief's own. The guide's [Redstone](../guide/redstone.md) page (**Item frames by hand**, **What a sculk sensor hears**) and [Try it](../guide/try-it.md)'s Limits say all of this in plain words.
+
+#### What shipped, by brief
+
+| Brief | What | Commit |
+|---|---|---|
+| B1184 | The probe on 26.3 and 26.4-snapshot-7: R41 to R57 (`docs/reference/spikes/b1184/`, seven GameTest classes in a scratch copy, two places and four turns a case) | `f8e0939c` |
+| Fold | "Amendment after the probe (B1184)" above; D22 replaced by the builds' own events | `05013831` |
+| B1185 | Plugin API **1.48.0**: the vibration event table, `causeEvents`, occluders, dampeners, `comparatorReads`, `resonance`, `stepCadence` (with `swim` and `mob`), `PreviewFacts.solidFlips?` and `PreviewFacts.frames?`, `buttons.releaseAfterArrowGone` deprecated (Part 2's F2); each target's `redstone-vibrations.ts`, `preview-facts/frames.ts` and `preview-facts/solid-flips.ts`; `frameHangs` with 0 exceptions over both sweeps; the seams `gameEvent`, `frameAt`, `ItemFrames.tick`, `Vibrations.preTick` | `ba2c76d6` |
+| B1091 | Item frames hung, filled, turned, emptied and taken down by hand in Try it; R43's periodic check; the frame and glow frame in the Redstone group; the pointed frame outlined; the item drawn as its picture, turned | `837592c4`, `d1c64bfc` |
+| B1089 | Vibrations in full: the event table heard by R51 to R55, `causeEvents` for the engine's changes, the calibrated sensor by its input, a comparator reading a sensor, resonance, `preTick`, things' first landings; `b1184-engine.test.ts`; the cost bar | `f03574f9` |
+| B1089b | The sources wired into Try it: the player's and mobs' steps, landings, swimming, mobs hurt and dying, containers, drinking, cake, buckets, spawn eggs; the sensor's frequency in **Signal strength**; the sensor's "Only in Minecraft" line naming shriekers, catalysts and the warden | `a7bcda9d`, `6924f065` |
+| B1186 | Parity on the game: five new steps (`hang_frame`, `use_frame`, `hit_frame`, `drop`, `attack`) and nine cases (group `B1186`), recorded twice and checked twice on each version; the harness tells the engine each command one at a time (Part 2's F12) and plays the builds' own events before tick 0 | `65551439` |
+| B1186b | Two engine fixes from the parity run: a sticky piston's pull-back heard from its base only (`vib_piston` matches); a push breaking a door's lower half breaks both halves (`withUpperHalves`) | `09e7390a`, `7c0d466d` |
+| B1187 | e2e `redstone-3-path` (two tests, green five runs in a row; 86 spec files), the guide's two sections and Try it's Limits RL18 to RL22, ten search words with golden queries, CHANGELOG, the AI prompt's redstone line | `4c701f4b` |
+| Close | A frame falling at its check writes one line in What happened ("Nothing holds it up any more, so it falls."), not "taken down" as well | `e51634c6` |
+
+No release of 1.5.30 is published yet: its run from `28d1bb79` met two parity flakes, fixed at their cause by B1191 and B1191b (`c6f83f3e`, `8052a0ed`), and its run from `ded62c5f`, which carried B1185 to B1089b as "early", failed on one e2e, since fixed (`57b64a07`). B1191b's `gamerule spawn_mobs false` in `RedstoneParityTest` stops animals spawning on a case's floor and setting a sensor off; B1186 kept it.
+
+#### Each decision's outcome
+
+| Decision | Outcome | Brief |
+|---|---|---|
+| D19 What this part is | Done as scoped: B1091 and B1089 with their facts and parity; F2 (deprecated) and F12 (one command at a time) rode along; B1090, F1 and F3 to F11 not taken. | all |
+| D20 Frames by hand | Done as amended (R41 to R45): the hanging rule over collision shapes with the flip list, a block's own use first unless sneaking, rotation kept on emptying, sneaking turns, the fall at the first check after the block stops holding (`firstCheck` 100, `period` 101), the comparator at the block's change; creative-like (RL18). | B1185, B1091 |
+| D21 Vibrations in full | Done as amended (R46 to R55): the 61-event table; buttons, plates, gates, chests and an empty dispenser heard; sneaking sends nothing, `/tp` is silent; mobs' steps, hurt and death; things' first landings; R51's strength, delay and choice; the comparator reading while active plus 2; the calibrated table (the 12 and 13 approximation gone); resonance; no sensor hears another. | B1185, B1089, B1089b |
+| D22 The builds' own events (as replaced) | Done: the harness gives `preTick` a sourceless `block_change` for a setup line on a jukebox or chiseled bookshelf and a sourceless `block_destroy` for a cactus the build breaks; an unmeasured form in a case with a sensor makes the case unplayable rather than guessed. `comparator_reads` matches on both targets; `piston_movers`' sensor matches, the case stays named for the vault (F18). | B1186 |
+| D23 Facts | Plugin API 1.48.0 as amended, with the frame facts in the lazy `PreviewFacts.frames?` (F15); every new member optional and `@experimental`. | B1185 |
+| D24 Visible live and parity | Done: no kind added (131), the live view audit unchanged; frames and sensors live in Try it; nine parity cases cover every first-level behaviour D24 names. | B1091, B1089b, B1186 |
+| D25 Budgets | Met but for two shares (below, F16 and F17). | all |
+
+#### The probe's answers as they held
+
+R41 to R57 held as folded in above, with two corrections: **R44** a frame falling at its check sends `block_change` only (F14); **R50** an arrow landing on wool, open at the fold, was recorded by B1186's `vib_things`: sent but not heard, like an item. R47's `player` cause is not settled by the table and is left out of `causeEvents`; a dispenser firing an item was not measured (its item's landing is a thing, R50).
+
+#### Limits as found
+
+- **RL18** stands. Of the probe's 215 blocks a plain use goes to, Try it runs the use of 85 (doors, trapdoors, gates, containers with screens, diodes, note blocks, hoppers, daylight detectors) and hangs the frame on the other 130 unsneaking (beds, signs, shelves, cakes, anvils, lecterns and the like), said once.
+- **RL19** stands, with: eating and drinking send their events at the use plus 31 ticks as measured, while the preview uses the bottle up at once; the minecart's steps, swimming, the bow, the bucket and spawn egg cases and mobs' walks are checked for count and cadence or named in `b1184-engine.test.ts`, not tick for tick.
+- **RL20** stands (shriekers, catalysts and the warden; reserve B1190).
+- **RL21** stands: the first landing only, on both targets.
+- **RL22** stands, with: frames from templates, grounds and From my world are never glow frames in the preview (F24).
+- **RL15** stands as Part 2 left it.
+
+#### Parity counts
+
+| Measure | Before (B1088) | At the close |
+|---|---|---|
+| `fixtures/redstone-parity` on the game | 163 cases a version | **172 cases a version** (143 cases and 29 contraptions), recorded twice with no difference and checked twice, green on both versions; `pistonSweepParity` unchanged |
+| The preview against it | 311 of 326 runs, 15 named | **331 of 344 runs** (166 of 172 on 26.3, 165 of 172 on 26.4), **13 named** |
+| The B900 spike traces | 162 of 172 | **164 of 172** |
+| The B1076 engine cases | 53 of 58 | 53 of 58 |
+| The probe's sensor cases (`b1184-engine.test.ts`, 236 tests) | (new) | every "same in every run" case the sources can play matches on both targets; the calibrated sensor 20 of 21 (the composter at level 5, F21); the walking cases checked for count and cadence |
+| The probe's frame cases (`frames-hand.test.ts`) | (new) | the four hand cases, the items case and the coming-down case tick for tick on both targets |
+| `frameHangs` over both sweeps (`facts-frames.test.ts`) | (new) | 0 exceptions |
+
+The 13 named runs: on both versions `redstone_powered_from_above` (the note block's instrument, Part 2's F3), `plates_pig` (the pig's drop), `tnt` and `things_tnt` (the crater), `others` (the crafter's look) and `piston_movers` (the vault noticing the stand-in, F18); on 26.4 `attached_honey` (Part 2's F1). `comparator_reads` and `vib_piston` left the list; every other B1186 case matches on both targets.
+
+#### Measured budgets
+
+- **First paint:** 5,622,072 bytes at the start (B1178's close), **5,625,148 bytes after B1187**: B1185 +2,912 (share 3,500), B1091 +0, B1089 +0, B1089b −8 (a chunk name), B1187 +172 (share 300), each on its own base from an empty `app/out`; 924 bytes under the ceiling 5,626,072 and 142,020 under the stop line 5,767,168. The close's one-line change (`e51634c6`) is in the lazy engine chunk.
+- **Renderer (all lazy):** 22,206,048 bytes at the start, **22,239,557 after B1187** (+33,509 of the 40 KB allowance; 619,399 under the stop line 22,858,956). B1185 +8,861 (share 10 KB, with both targets' preview facts chunks +1,971 and +1,977), B1091 +10,097 (15 KB), B1089 +7,786 (12 KB), B1089b +2,939, the merges and the release commit +1,552 (53 before B1185, 1,499 before B1187), B1187 +2,273 against a 1 KB share (F17).
+- **`app.asar`:** 34,053,802 bytes from `dist:dir` (B1187), +45,222 of the 60 KB allowance, 549,206 under the stop line 34,603,008.
+- **Cost:** the vibrations of a tick with 16 sensors, 24 walking mobs and the walking player 0.0042 ms (median of each tick's quickest of three; bar 0.1 ms); D5's and D18's bars unchanged and green.
+- **The AI prompt:** 110,300 of 110,300 characters, no raise (F16).
+- **e2e and search:** `redstone-3-path` green five runs in a row, `redstone-path`, `redstone-2-path`, `tryit-path` and `tryit-2-path` green; 86 spec files with the gated `ui-shots`. Ten golden queries, all first on both targets: first-hit rate 97.92 % (empty mod) and 97.83 % (the sample mod).
+
+#### Findings
+
+- **F14** **R44 corrected:** a frame falling at its check sends `block_change` only (no `entity_die`), as the probe's results JSON records it; `frames.actions.fall.events` is `['block_change']`. Taking a frame down by hand sends `entity_die` and `block_change` as R44 says.
+- **F15** **The frame facts are lazy:** `PreviewFacts.frames?`, not `RedstoneFacts.frames?` as D23 and R44's change wrote. The first measurement put them in first paint at 4,025 bytes over B1185's share, and they are of no use without `PreviewFacts`' shapes; **Run its redstone** and the showroom hang no frame by hand; without `PreviewFacts` a frame whose block goes stays up, said once.
+- **F16** **The AI prompt is at its ceiling:** 110,300 of 110,300 characters after B1187's trims. The next brief that adds words must trim or raise the budget with a line in ADR 0125 D7.
+- **F17** **Changelog text costs renderer bytes:** B1187 took 2,273 bytes against its 1 KB share, 2,106 of them the CHANGELOG's lazy What's New chunk; the batch's 2 KB spare covered it. Future plans budget about 2 KB of renderer for their changelog text.
+- **F18** **A vault noticing a player** is not run: in `piston_movers` the vault beside the lever turns active at tick 0 as the stand-in stands by it, so the case stays named although its sensor and door now match.
+- **F19** **The other half of a broken pair:** `withUpperHalves` breaks a door's upper half when a push breaks its lower half, which is all the parity trace records. A push breaking a tall plant's lower half (sunflower, tall grass, small dripleaf, pitcher plant, tall seagrass), a bed's foot or a door's upper half alone is not recorded (the B1076 sweep reads only the pushed block), so it is not guessed.
+- **F20** `determinism.test.ts` plays only the B900 spike's cases, not the fixture's newer ones.
+- **F21** **The composter** is read by a comparator only at the measured levels 4 and 8 (`comparator.otherBlocks`); the game reads its level, so the calibrated case fed by a composter at level 5 is named in `b1184-engine.test.ts`.
+- **F22** **Fluid and container events not measured:** cauldrons filled or emptied by bucket or bottle, fish buckets and `fluid_pickup` (the preview never takes a source back) send nothing; only the chest was measured for `container_open` and `container_close`, and barrels and shulker boxes follow the game's openers counter unmeasured; furnaces, crafting tables and other screens send none.
+- **F23** **Water does not wash a cobweb away** in `flow.ts` (the game does, at tick 49 of the probe's coming-down case); `frames-hand.test.ts` plays the game's change for that lane.
+- **F24** Frames from templates, grounds and From my world are not told apart as glow frames (`framesFromTemplate` reads no glow flag).
+- **F25** An `item replace block` step on a jukebox or chiseled bookshelf during a case would send `block_change` in the game; the harness sends it only for setup lines before tick 0, and no case has such a step yet.
+- **F26** Unmeasured choices in the engine: `prime_fuse` is also sent for TNT lit by redstone (measured only for the player's flint and steel); a broken or placed block carries no `affected` item, so wool broken is not dampened.
+- **F27** `worldgen-live-path`'s "the map: an edit redraws within the budget" went over its 250 ms bar locally in 2 of 4 runs under load (457 and 821 ms; green in CI); found at the close, not this batch's code. Look at the cause (perhaps the worker's warm-up on a first edit).
+
+#### Named follow-ups
+
+Parity cases for a push breaking a tall plant's lower half, a bed's foot and a door's upper half alone, then `withUpperHalves` widened by what the game does (F19); a vault noticing a player, which `piston_movers` still names (F18); `determinism.test.ts` over the fixture's cases (F20); the composter's level read (F21); the cauldron, bottle and fish bucket fluid events and `fluid_pickup` measured, and containers beyond the chest (F22); water washing a cobweb away (F23); glow frames from templates, grounds and From my world (F24); an `item replace block` step's `block_change` (F25); `worldgen-live-path`'s coarse redraw under load (F27). Part 2's findings F1 and F3 (reserve B1189) and F4 to F11 stay open.
+
+#### From the plan
+
+- **Waves:** F0 the probe (B1184); the fold; F1 B1185 (the facts and the engine's seams first, so B1091 and B1089 never shared `engine.ts`); F2 B1091 and B1089 side by side, `local-source.ts` passing from B1091 to B1089 at B1091's merge, with the main session's wiring brief B1089b applying B1089's lines for `local-source.ts` and `redstone/types.ts`; F3 B1186 with the engine fixes B1186b; F4 B1187; F5 this close. At most two Gradle briefs at once across all plans.
+- **Rules worth keeping:** every number from the probe's evidence through the facts, `@msm/sim` taking them as arguments; a first-level behaviour names the parity case that checks it, a movement-driven one says "about right" where the user sees it (after the probe: whether a step is sent is first level, when it falls is about right); one case an `it` (ADR 0147 F18); first paint measured before and after on each brief's own base from an empty `app/out`; a lazy chunk's helper imported from a first-paint module can split that module and cost first paint (B1185 repeated the flip list's small decoder rather than import `expandIds`, about 1,800 bytes saved).
+- **Planning notes:** budgets taken from B1178's close at `9cd498e7`; the fold chose the flip list in the lazy `PreviewFacts` over a measured solid bit per state (0 exceptions, no first paint, no third Gradle brief; the solid bit would have left 8 exceptions and needed `BlockStateSweepParityTest` rerun on both targets), moved the frame's going to a periodic check (`ItemFrames.tick`, not `supportChanged`), replaced D22 by `Vibrations.preTick`, raised B1185's share by 1,000 bytes for the two copies of the event table, and corrected R38's `dispenser`.
+- **Reserves as named:** **B1189** Part 2's F1 and F3 (26.4's rail on honey riding the move before it drops; a note block's instrument from the block under it; the named runs `attached_honey` and `redstone_powered_from_above`); **B1190** sculk shriekers, catalysts and the warden hearing and answering vibrations (RL20), on the user's word. Neither ran. B1090 (a bigger or moving area for flying machines) still waits on the user's word.
+
+#### Vetoable defaults as built
+
+All built as written, none vetoed: frames by hand work as a creative player's (nothing used up or dropped); a frame item on a block with its own use uses the block unless the player sneaks; the item drawn as its picture turned by its rotation (a colour mark until a picture loads); the flip list in the lazy `PreviewFacts` rather than a measured solid bit; entity vibrations about right for when, first level for whether; the event table in the first-paint facts, one copy a target; 26.4's repeated landings not run; F2 and F12 riding along; shriekers and the warden left to reserve B1190.
+
+#### The user's questions
+
+1. Frames in Try it work as a creative player's: putting an item in does not use it up and taking one down drops nothing. Is that right?
+2. Steps and other movement are heard "about right" in Try it (the game's distance between steps, not the exact tick). Is that enough?
+3. Is reserve B1190 (sculk shriekers, catalysts and the warden hearing and answering) wanted?
+
+The in-game checks are in `docs/HANDOFF.md` "Waiting on the user", item 53.
+
 ## Status
 
 Accepted with findings (2026-12-06, close B912; briefs B900 to B911; reserves B913 to B919 not run, B913 kept as a named follow-up). D1 to D6 stay vetoable defaults, and so do the plan's F1 to F15 (`docs/PLAN-game-studio.md` section 6d), above all: the showroom's list of 25, F2's labelling of place-dependent builds rather than imitating them, and F8's **Run its redstone** off by default. The in-game and in-app checks are in `docs/HANDOFF.md` "Waiting on the user", item 41.
 
 **Part 2 accepted with findings** at the close B1088 (2026-12-08, the orchestrator). Proposed on 2026-12-08 with the plan `PLAN-redstone-2.md` (briefs B1076 to B1088 and B1092, reserves B1089 to B1091); it took reserve B913. Accepted for implementation the same day after the spike B1076 ("The spike's answers", "Decisions after the spike" and "B1079 against the spike" above). Briefs B1076 to B1087 and B1092 ran, with B1093, B1094 and B1095 added by the main session; reserves B1089 to B1091 did not run and wait for the user's word. Each decision's outcome, the limits as found, the parity counts, the budgets, findings F1 to F13 and the plan's notes are in "Close (B1088)" above; the plan is deleted. D7 to D18's five vetoable defaults and the plan's three questions go to the user with the in-game checks (HANDOFF "Waiting on the user" item 47). Shipped in 1.5.28.
 
-**Part 3 proposed** on 2026-12-09 (above, "Part 3: the Redstone follow-ups"): reserves B1091 and B1089 queued on the user's word of 2026-12-08, D19 to D25, the probe's questions R41 to R57, limits RL18 to RL20; plan `PLAN-redstone-follow-ups.md`, briefs B1184 to B1188 with B1089 and B1091, reserves B1189 and B1190. Work goes ahead on the user's word "do all the recommended"; the probe's answers are folded in before wave F1. **Amended after the probe** on 2026-12-09 (above, "Amendment after the probe (B1184)"): R41 to R57 answered on both targets; D20, D21, D23 to D25 amended, D22 replaced by the builds' own events (R56 a no-go as written), limits RL21 and RL22 added, the first-paint ceiling raised to 5,626,072 bytes; still Proposed, accepted for implementation from wave F1.
+**Part 3 accepted with findings** at the close B1188 (2026-12-10, the orchestrator). Proposed on 2026-12-09 with the plan `PLAN-redstone-follow-ups.md` (briefs B1184 to B1188 with the reserves B1089 and B1091, reserves B1189 and B1190) for the reserves B1091 and B1089 the user queued on 2026-12-08 ("do all the recommended"); amended after the probe on 2026-12-09 ("Amendment after the probe (B1184)": R41 to R57 answered on both targets, D20, D21 and D23 to D25 amended, D22 replaced by the builds' own events, limits RL21 and RL22 added, the first-paint ceiling raised to 5,626,072 bytes) and accepted for implementation from wave F1. Briefs B1184, B1185, B1091, B1089, B1186 and B1187 ran, with the main session's B1089b and B1186b; reserves B1189 and B1190 did not run. What shipped, each decision's outcome, the probe's answers as they held (R44 corrected), limits, parity counts, budgets, findings F14 to F27 and the plan's notes are in "Close (B1188)" above; the plan is deleted. The vetoable defaults and the user's three questions go with the in-game checks to HANDOFF "Waiting on the user" item 53. In 1.5.30, not yet published: its run from `ded62c5f` carried B1185 to B1089b as "early" and failed on one e2e, since fixed; the release cut after this close carries all of it.
