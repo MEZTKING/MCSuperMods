@@ -10,6 +10,8 @@
  * browser never scales them (ADR 0128 D3). A world card (a clip on a generated ground) has no
  * pictures, so its drawn still is its land drawn from the clip's camera (`land-still.ts`, loaded
  * lazily); a land that cannot be made leaves the plain still with the line `LAND_NOT_MADE`.
+ * Land stills are asked with a signal aborted when the cards go (unmounted, or measured at another
+ * size), so a gallery that is gone makes none in the background (map-rc).
  *
  * On Home its choice is shared with the gallery's cards and More ideas (`home-live.ts`): a card
  * the user points at there plays instead of this gallery's.
@@ -276,6 +278,9 @@ export function ShowcaseGallery(props: ShowcaseGalleryProps) {
   const makeLand = props.landStill === undefined ? lazyLandStill : props.landStill;
   useEffect(() => {
     let live = true;
+    // The world cards' land stills are made only while these cards are here (map-rc): once the
+    // gallery goes, or is measured at another size, the ones not made yet are dropped.
+    const wanted = new AbortController();
     const keep =
       (set: typeof setDrawn, id: string) =>
       (url: string): void => {
@@ -295,6 +300,7 @@ export function ShowcaseGallery(props: ShowcaseGalleryProps) {
       makeLand(clip, example, target, {
         deps: { registry, plugins },
         size,
+        signal: wanted.signal,
         ...(codec === undefined ? {} : { codec }),
       }).then(keep(setLand, clip.id), () => {
         if (!live) return;
@@ -303,6 +309,7 @@ export function ShowcaseGallery(props: ShowcaseGalleryProps) {
     }
     return () => {
       live = false;
+      wanted.abort();
     };
   }, [cards, target, codec, size, registry, plugins, makeLand]);
 

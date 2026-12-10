@@ -25,7 +25,11 @@ import {
   stillPictures,
 } from '../../../src/renderer/src/showcase/drawn-still';
 import { rayDirection } from '../../../src/renderer/src/showcase/land-picture';
-import { clearLandStills, landStill } from '../../../src/renderer/src/showcase/land-still';
+import {
+  clearLandStills,
+  LAND_STILL_STOPPED,
+  landStill,
+} from '../../../src/renderer/src/showcase/land-still';
 import type { LiveClipEnvironment } from '../../../src/renderer/src/showcase/live-clip';
 import { LAND_NOT_MADE } from '../../../src/renderer/src/showcase/ShowcaseCard';
 import {
@@ -200,6 +204,88 @@ describe('a world card’s land still', () => {
     expect(again).not.toBe(made);
     await expect(settle(again)).rejects.toThrow(/could not be made/);
   }, 60_000);
+
+  // map-rc: Home's gallery went on making every world card's still for seconds after a project
+  // was opened, and the live world map's redraw after an edit waited behind it (e2e
+  // worldgen-live-path read 457 to 821 ms against its 250 ms budget).
+  it('is not made once nobody waits for it, and is not kept', async () => {
+    const [first, second] = WORLD_CARDS as [PlayableClip, PlayableClip];
+    const codec = keepingCodec();
+    const options = { deps, size: { width: 32, height: 18 }, codec };
+    const gone = new AbortController();
+    const made = landStill(first, exampleById(first.exampleId), target, options);
+    const dropped = landStill(second, exampleById(second.exampleId), target, {
+      ...options,
+      signal: gone.signal,
+    });
+    gone.abort();
+    await expect(dropped).rejects.toThrow(LAND_STILL_STOPPED);
+    await settle(made);
+    // Let the dropped one reach its turn in the queue: it stops there, undrawn.
+    await settle(new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(codec.images).toHaveLength(1);
+    // Asked again, it is made afresh.
+    const again = landStill(second, exampleById(second.exampleId), target, options);
+    await settle(again);
+    expect(codec.images).toHaveLength(2);
+  }, 60_000);
+
+  it('stops where it is when its last caller stops waiting, and goes on while one waits', async () => {
+    const clip = WORLD_CARDS[0] as PlayableClip;
+    const codec = keepingCodec();
+    const options = { deps, size: { width: 32, height: 18 }, codec };
+    const left = new AbortController();
+    const stays = new AbortController();
+    const one = landStill(clip, exampleById(clip.exampleId), target, {
+      ...options,
+      signal: left.signal,
+    });
+    const other = landStill(clip, exampleById(clip.exampleId), target, {
+      ...options,
+      signal: stays.signal,
+    });
+    left.abort();
+    await expect(one).rejects.toThrow(LAND_STILL_STOPPED);
+    expect(await settle(other)).toMatch(/^data:image\/png;base64,/);
+    expect(codec.images).toHaveLength(1);
+
+    // Its cards gone and asked again in the same turn (an effect run again): kept under way.
+    const before = new AbortController();
+    const small = { ...options, size: { width: 16, height: 9 } };
+    const dropped = landStill(clip, exampleById(clip.exampleId), target, {
+      ...small,
+      signal: before.signal,
+    });
+    before.abort();
+    const again = landStill(clip, exampleById(clip.exampleId), target, small);
+    await expect(dropped).rejects.toThrow(LAND_STILL_STOPPED);
+    await settle(again);
+    expect(codec.images).toHaveLength(2);
+
+    // Under way (its world sent to the worker) when the last caller goes: it stops there and
+    // draws nothing.
+    const fresh = WORLD_CARDS[1] as PlayableClip;
+    const later = new AbortController();
+    // The stills' worker is let go when none is being made; the next still starts a new one.
+    const oldWorker = worker.local;
+    const stopped = landStill(fresh, exampleById(fresh.exampleId), target, {
+      ...options,
+      signal: later.signal,
+    });
+    const asked = () =>
+      worker.local !== oldWorker &&
+      worker.local?.sent.some((message) => message.type === 'world') === true;
+    for (let round = 0; round < 2000 && !asked(); round += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+    expect(asked()).toBe(true);
+    later.abort();
+    await expect(stopped).rejects.toThrow(LAND_STILL_STOPPED);
+    // The still sees nobody waits after the current turn (the local worker answers at once).
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await settle(new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(codec.images).toHaveLength(2);
+  }, 60_000);
 });
 
 const environment: LiveClipEnvironment = {
@@ -255,6 +341,31 @@ describe('the gallery’s world cards', () => {
       { width: 320, height: 180 },
       { width: 320, height: 180 },
     ]);
+  });
+
+  it('stop waiting for their land stills once the gallery is gone (map-rc)', () => {
+    const land = vi.fn<LandStillMaker>(() => new Promise<string>(() => {}));
+    const { unmount } = render(
+      <ShowcaseGallery
+        heading="See what you can make"
+        clips={worlds}
+        examples={examples}
+        target={target}
+        deps={deps}
+        onMake={() => {}}
+        onSeeExample={() => {}}
+        environment={environment}
+        webgl={false}
+        codec={plainCodec}
+        landStill={land}
+      />,
+    );
+    const signals = land.mock.calls.map((call) => call[3].signal);
+    expect(signals).toHaveLength(2);
+    expect(signals.every((signal) => signal?.aborted === false)).toBe(true);
+    unmount();
+    expect(signals.every((signal) => signal?.aborted === true)).toBe(true);
+    expect(screen.queryByTestId('showcase-note-world-islands')).toBeNull();
   });
 });
 

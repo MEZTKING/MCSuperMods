@@ -20155,3 +20155,20 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 - The Java project export's message in words, with Show in folder (`ExportJavaProjectDialog.tsx` and `eject-path`).
 - "New project: <path>" after **Use a folder of my own** still shows a path.
 - The comment sweep of `PLAN-game-studio.md` (92 files) waits: one of them is `app/test/search/golden-queries.json` (B1202's). `MsmMobs2ClientGameTest.batchTwoLooks`'s comment about untinted cauldrons is out of date (engine-mod, not this brief's).
+## 2026-12-10 — executor — map-rc the live map's edit budget
+
+**What**
+- Root cause of e2e `worldgen-live-path`'s failing "an edit redraws within the budget" (CI 565 and 501 ms at f8e69030, locally 457 and 821 ms at 57b64a07; budget 250 ms after the 150 ms debounce). The edit time is measured from the project change (`createTerrainSession`'s `changedAt`) to the first coarse Height picture of the new world: the debounce, `TerrainFiles.refresh` (lowering the changed element, the vanilla answer over IPC), `setWorld` in the worker and the coarse sample. On a quiet run that whole path takes 172 to 183 ms, 22 to 33 ms of it after the debounce (world 0.5 ms, coarse pass 4 to 6 ms).
+- What took the time: Home's Showcase gallery asks for a land still for every world card at every size it measures (`showcase/land-still.ts`), and the still queue went on for about 4 s after the gallery was unmounted by opening the project: the example lowered, the clip's ground made on a worker of its own, the software drawing and the PNG on the main thread. Timed in the app (temporary marks, removed): in a failing run the stills ran from 4.2 s before the edit to 0.36 s after it; the debounce timer fired at 240 ms instead of 150, the vanilla answer came 130 ms after the lowering instead of 0.4 ms, and the coarse pass took 15 ms instead of 4 to 6. In passing runs the stills had just ended (140 to 200 ms before the edit). The gallery was unmounted 2.8 s before the edit in every run. Nothing in the terrain engine or the map regressed since ded62c5f (no change to `showcase/` since 1.5.26); the race is older, and a slower runner widens the stills' window.
+- Fix: a land still is made only while someone waits for it. `landStill` takes a `signal`; once every caller of a still has stopped waiting (and none asked again in the same turn), it is not started, or stops at its next step (files lowered, ground made), is not kept, and the stills' worker is let go. `ShowcaseGallery` passes a signal aborted in its effect's cleanup (unmounted, or measured at another size). With the fix no still is started after the gallery goes.
+- Tests: `world-stills.test.tsx` adds a still nobody waits for (not drawn, made afresh when asked again), one caller of two leaving (still made), leaving and asking again in one turn (kept), a still stopped while its world is in the worker (draws nothing), and the gallery's signals aborted on unmount.
+- `worldgen-live-path`'s `setSeaLevel` reads the field by its plain label `Sea level` (B1195 put the schema form in words; the test could not find `sea_level` at HEAD).
+- Timings (edit ms, budget check is minus 150): before, idle machine, 178, 396, 354, 175, 407, 172, 174, 178, 183, 398; after, 5 runs in a row of the whole spec at load 7.9: 184, 178, 195, 176, 182; after, two busy loops added (load 6.7): 211, 209, 204.
+- First paint 5,600,905 to 5,600,953 bytes (+48, the gallery's signal).
+
+**Decisions**
+- The stop is looked at one turn later, so an effect that runs again with the same cards keeps the still under way instead of starting it again.
+- Drawn stills (pictures, not land) are left as they are: none showed in the timings.
+
+**Next**
+- `showcase-path` failed once (a hovered world card's live clip drew no colours within 20 s) while two other e2e specs and other executors loaded the machine; it passed twice alone afterwards. Worth watching on CI.

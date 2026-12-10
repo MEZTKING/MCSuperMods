@@ -313,7 +313,7 @@ async function centreOnLand(window: Page, map: Locator, above: number): Promise<
 
 /** Sets the noise settings' sea level in the form (the element must be open). */
 async function setSeaLevel(window: Page, from: string, to: string): Promise<void> {
-  const field = window.getByLabel('sea_level', { exact: true });
+  const field = window.getByLabel('Sea level', { exact: true });
   await expect(field).toHaveValue(from);
   await field.fill(to);
   await field.press('Tab');

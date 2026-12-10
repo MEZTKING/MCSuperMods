@@ -10,6 +10,14 @@
  * - One still is made at a time; each is cached as a promise by clip, target and size. A land
  *   that cannot be made rejects with the clip player's words, and is not kept, so a later look
  *   may try again.
+ * - A still is made only while someone waits for it (map-rc): a caller passes a `signal`, aborted
+ *   when its cards are gone (the gallery unmounted, or measured at another size). Once every
+ *   caller of a still has stopped waiting (and none asked again in the same turn), it is not
+ *   started, or stops at its next step (the example's files lowered, the land made), is not
+ *   kept, and its worker is let go. Before this, Home's gallery went on making every world
+ *   card's still for seconds after a project was opened, on the main thread (the clip's ground,
+ *   the drawing, the PNG) and on a worker of its own, and the live world map's redraw after an
+ *   edit waited behind it.
  * - Loaded lazily by the gallery, only for cards on a generated ground.
  *
  * @packageDocumentation
@@ -40,9 +48,27 @@ export interface LandStillOptions {
   readonly terrain?: TerrainClient;
   /** Draws the land (tests); default {@link drawLand}. */
   readonly draw?: (player: ClipPlayer, pose: CameraPose, size: StillSize) => RgbaImage;
+  /**
+   * Aborted when the caller no longer wants the still (its cards are gone). Without it the
+   * caller waits for good, and the still is always made.
+   */
+  readonly signal?: AbortSignal;
 }
 
-const cache = new Map<string, Promise<string>>();
+/** The words a still no longer waited for rejects with (never shown: its cards are gone). */
+export const LAND_STILL_STOPPED = 'The still is no longer wanted.';
+
+/** One still being made or made: its promise, and the callers waiting for it. */
+interface LandStillEntry {
+  readonly made: Promise<string>;
+  /** Aborted when the last caller stops waiting before the still is made. */
+  readonly stop: AbortController;
+  /** Callers waiting for it; one without a signal waits for good. */
+  waiting: number;
+  settled: boolean;
+}
+
+const cache = new Map<string, LandStillEntry>();
 let queue: Promise<unknown> = Promise.resolve();
 let shared: TerrainClient | null = null;
 let busy = 0;
@@ -76,28 +102,79 @@ export function landStill(
   target: Target,
   options: LandStillOptions,
 ): Promise<string> {
-  const { size } = options;
+  const { size, signal } = options;
+  if (signal?.aborted === true) return Promise.reject(new Error(LAND_STILL_STOPPED));
   const key = `${clip.id}\u0000${target.id}\u0000${size.width}x${size.height}`;
-  const hit = cache.get(key);
-  if (hit !== undefined) return hit;
-  const ownClient = options.terrain === undefined;
-  if (ownClient) busy += 1;
-  const made = queue
-    .then(() => makeLandStill(clip, example, target, options))
-    .finally(() => {
-      if (!ownClient) return;
-      busy -= 1;
-      if (busy === 0) {
-        shared?.dispose();
-        shared = null;
-      }
-    });
-  queue = made.catch(() => undefined);
-  cache.set(key, made);
-  made.catch(() => {
-    if (cache.get(key) === made) cache.delete(key);
+  let entry = cache.get(key);
+  if (entry === undefined) {
+    const ownClient = options.terrain === undefined;
+    if (ownClient) busy += 1;
+    const stop = new AbortController();
+    const made = queue
+      .then(() => makeLandStill(clip, example, target, options, stop.signal))
+      .finally(() => {
+        if (!ownClient) return;
+        busy -= 1;
+        if (busy === 0) {
+          shared?.dispose();
+          shared = null;
+        }
+      });
+    const fresh: LandStillEntry = { made, stop, waiting: 0, settled: false };
+    queue = made.catch(() => undefined);
+    cache.set(key, fresh);
+    made.then(
+      () => {
+        fresh.settled = true;
+      },
+      () => {
+        fresh.settled = true;
+        if (cache.get(key) === fresh) cache.delete(key);
+      },
+    );
+    entry = fresh;
+  }
+  return waitFor(key, entry, signal);
+}
+
+/** `entry`'s still for one caller, until its `signal` is aborted. */
+function waitFor(
+  key: string,
+  entry: LandStillEntry,
+  signal: AbortSignal | undefined,
+): Promise<string> {
+  entry.waiting += 1;
+  if (signal === undefined) return entry.made;
+  return new Promise<string>((resolve, reject) => {
+    const stopWaiting = (): void => {
+      entry.waiting -= 1;
+      reject(new Error(LAND_STILL_STOPPED));
+      // Looked at once the current work is done, so cards asking again at once (an effect run
+      // again with the same cards) keep the still under way.
+      setTimeout(() => {
+        if (entry.waiting > 0 || entry.settled) return;
+        // Nobody waits: not made, or stopped at its next step, and not kept.
+        entry.stop.abort();
+        if (cache.get(key) === entry) cache.delete(key);
+      }, 0);
+    };
+    signal.addEventListener('abort', stopWaiting, { once: true });
+    entry.made.then(
+      (url) => {
+        signal.removeEventListener('abort', stopWaiting);
+        resolve(url);
+      },
+      (error: unknown) => {
+        signal.removeEventListener('abort', stopWaiting);
+        reject(error);
+      },
+    );
   });
-  return made;
+}
+
+/** Throws when nobody waits for the still any more. */
+function checkWanted(stop: AbortSignal): void {
+  if (stop.aborted) throw new Error(LAND_STILL_STOPPED);
 }
 
 async function makeLandStill(
@@ -105,16 +182,20 @@ async function makeLandStill(
   example: ExampleProject,
   target: Target,
   options: LandStillOptions,
+  stop: AbortSignal,
 ): Promise<string> {
+  checkWanted(stop);
   const clip = playable(line);
   if (clip.ground.kind !== 'generated') throw new Error('This card is not a world.');
   const files = await exampleFiles(example, target, options.deps);
+  checkWanted(stop);
   const player = new ClipPlayer({
     clip,
     example: files,
     terrain: options.terrain ?? stillsClient(),
   });
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let stopped: (() => void) | undefined;
   try {
     await Promise.race([
       player.whenGround(),
@@ -123,8 +204,11 @@ async function makeLandStill(
           () => reject(new Error('The land took too long to make.')),
           LAND_STILL_WAIT_MS,
         );
+        stopped = () => reject(new Error(LAND_STILL_STOPPED));
+        stop.addEventListener('abort', stopped, { once: true });
       }),
     ]);
+    checkWanted(stop);
     // The first tick puts the setup in place, as the clip's first frame has it.
     player.stepTick();
     const pose = stillPose(clip, player);
@@ -134,6 +218,7 @@ async function makeLandStill(
     return imageDataUrl((options.codec ?? CANVAS_CODEC).encode(image));
   } finally {
     if (timer !== undefined) clearTimeout(timer);
+    if (stopped !== undefined) stop.removeEventListener('abort', stopped);
     player.dispose();
   }
 }
