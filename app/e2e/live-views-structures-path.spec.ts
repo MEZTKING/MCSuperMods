@@ -234,17 +234,16 @@ test('a pool assembles, steps one piece at a time, and changes with a seed and a
   }
   expect(changed, 'no seed of ten changed the steps').toBe(true);
 
-  // An edit to the pool in its Studio: the start piece's building from Grid to Cube (its id
-  // field is under the field's own More options).
-  await expect(window.getByTestId('pool-piece-0-location-plain')).toHaveText('Grid');
-  await openMoreOptions(window, 'id-pool-piece-0-location');
+  // An edit to the pool in its Studio: the start piece's building from Grid to Cube (the Pieces
+  // section is in its More options since the split, B1197, where the field is the id itself).
+  await openMoreOptions(window, 'pool-pieces');
   const location = window.getByTestId('pool-piece-0-location');
   await expect(location).toHaveValue(`${NAMESPACE}:grid`);
   const cubes = await reassembled(view, async () => {
     await location.fill(`${NAMESPACE}:cube`);
     await location.press('Enter');
   });
-  await expect(window.getByTestId('pool-piece-0-location-plain')).toHaveText('Cube');
+  await expect(location).toHaveValue(`${NAMESPACE}:cube`);
   // The 3D lattice of cubes, not the grid's. The list draws only its newest 300 steps (here all
   // refusals at the depth limit), so Start over shows the start piece's line.
   expect(cubes).not.toBe(total);

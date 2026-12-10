@@ -270,7 +270,7 @@ function ContainerCard(props: {
   if (entry.error !== null) {
     return (
       <li className="rounded border border-border p-2 text-xs" data-testid={testId}>
-        {name} at {where}: its data cannot be read ({entry.error}). Use Advanced to fix it.
+        {name} at {where}: its data cannot be read ({entry.error}). Change it under Every setting.
       </li>
     );
   }
@@ -421,7 +421,10 @@ export function ContainersSection({ studio }: ContainersSectionProps) {
       data-testid="structure-containers"
       className="flex flex-col gap-2"
     >
-      <h3 className="font-semibold text-sm">Chests and containers</h3>
+      <h3 className="font-medium text-sm">Chests and containers</h3>
+      <p className="text-muted text-xs" data-testid="structure-containers-why">
+        What is inside each chest, barrel or other container when the building is placed.
+      </p>
       {entries.length === 0 ? (
         <p className="text-muted text-sm">
           No chests or other containers. Place them in-game, save with a structure block and use

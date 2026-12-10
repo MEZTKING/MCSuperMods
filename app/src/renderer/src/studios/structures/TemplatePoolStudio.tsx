@@ -3,9 +3,17 @@
  * location, processors, projection), a Connections panel listing the jigsaw blocks of the
  * project structure templates the pool places, and "Used by". Choices come from the schema
  * (the element type dispatcher, the projection enum) and the vanilla registries; edits go
- * through `onChange`, so Raw JSON stays in sync. "Advanced" shows the full schema form.
+ * through `onChange`, so Raw JSON stays in sync.
  *
- * data-testids: `pool-studio`, `pool-advanced-toggle`, `pool-fallback`, `pool-piece-<n>`,
+ * Split into common sections and More options (ADR 0148 D1, B1197): **See it assembled**
+ * (Assemble from here) is in the main area (`studios.tsx` `POOL_COMMON_SECTIONS`); When nothing
+ * fits (the fallback pool), Pieces, Connections and Used by show their title and why, with the
+ * rest in their More options. The whole form is the shared **Every setting** below the Studio
+ * (`ElementForm`); the Studio's own switch is gone.
+ *
+ * data-testids: `pool-studio`, `pool-fallback-section`, `pool-pieces`,
+ * `pool-connections-section`, `pool-used-by-section` (the sections), `pool-fallback`,
+ * `pool-piece-<n>`,
  * `pool-piece-<n>-weight`, `pool-piece-<n>-type`, `pool-piece-<n>-location`,
  * `pool-piece-<n>-processors`, `pool-piece-<n>-projection`, `pool-add-piece`,
  * `pool-connections`, `pool-connection-<n>`, `pool-used-by`, `pool-see-assembled` (B640: **See it
@@ -23,6 +31,7 @@ import { type FormProblem, isWithin, ProblemList } from '../../forms';
 import { createVanillaDataReader, NOT_SET_UP_VANILLA_DATA } from '../../liveviews/vanilla-data';
 import { useUiStore } from '../../store/ui-store';
 import type { StudioProps } from '../types';
+import { Section } from '../worldgen/parts';
 import {
   normaliseId,
   type PoolConnections,
@@ -74,7 +83,6 @@ function poolNodes(node: SchemaNode, data: Json) {
 export function TemplatePoolStudio(props: StudioProps) {
   const { element, onChange, problems, context, project } = props;
   const host = useStructureStudioHost();
-  const [advanced, setAdvanced] = useState(false);
   const pool = asObject(element.data);
   const pieces: Json[] = Array.isArray(pool.elements) ? pool.elements : [];
   const nodes = useMemo(() => poolNodes(props.node, element.data), [props.node, element.data]);
@@ -125,71 +133,79 @@ export function TemplatePoolStudio(props: StudioProps) {
       data-testid="pool-studio"
       className="flex flex-col gap-3 px-2"
     >
-      <label className="flex items-center gap-1.5 self-end text-sm">
-        <input
-          type="checkbox"
-          data-testid="pool-advanced-toggle"
-          checked={advanced}
-          onChange={(event) => setAdvanced(event.target.checked)}
-        />
-        Every setting
-      </label>
-      {advanced ? (
-        <div data-testid="schema-form">{props.form}</div>
-      ) : (
-        <>
-          <div className="flex items-end gap-2">
-            <IdField
-              label="Fallback pool"
-              value={fallback}
-              registry={POOL_REGISTRY}
-              suggest={props.suggest}
-              onCommit={(text) => onChange('/fallback', text)}
-              testId="pool-fallback"
-              invalid={hasError(within(problems, '/fallback'))}
-              className="max-w-96 flex-1"
-            />
-            {fallbackStatus !== null && (
-              <span className={statusClass(fallbackStatus)} data-testid="pool-fallback-status">
-                {POOL_STATUS_LABELS[fallbackStatus]}
-              </span>
-            )}
-          </div>
-          <ProblemList problems={within(problems, '/fallback')} />
-          <h3 className="font-semibold text-sm">Pieces</h3>
-          <ol aria-label="Pieces" className="flex flex-col gap-2">
-            {pieces.map((piece, index) => (
-              <PieceRow
-                key={index}
-                index={index}
-                count={pieces.length}
-                piece={piece}
-                elementNode={nodes.element}
-                vanillaTypes={vanillaTypes}
-                problems={problems}
-                suggest={props.suggest}
-                onChange={onChange}
-                onMove={movePiece}
-              />
-            ))}
-          </ol>
-          {pieces.length === 0 && <p className="text-muted text-sm">No pieces yet.</p>}
-          <div>
-            <Button className="text-xs" data-testid="pool-add-piece" onClick={addPiece}>
-              <Plus size={12} aria-hidden />
-              Add piece
-            </Button>
-          </div>
-          <ProblemList
-            problems={problems.filter(
-              (problem) => problem.path === '' || problem.path === '/elements',
-            )}
-          />
-        </>
-      )}
       <SeeItAssembled {...props} />
-      <ConnectionsPanel connections={connections} onOpen={host?.openElement} />
-      <UsedByPanel connections={connections} onOpen={host?.openElement} />
+      <Section
+        title="When nothing fits"
+        testId="pool-fallback-section"
+        why="The pool tried at the edge of the structure, or when no piece here fits."
+      >
+        <div className="flex items-end gap-2">
+          <IdField
+            label="Fallback pool"
+            value={fallback}
+            registry={POOL_REGISTRY}
+            suggest={props.suggest}
+            onCommit={(text) => onChange('/fallback', text)}
+            testId="pool-fallback"
+            invalid={hasError(within(problems, '/fallback'))}
+            className="max-w-96 flex-1"
+          />
+          {fallbackStatus !== null && (
+            <span className={statusClass(fallbackStatus)} data-testid="pool-fallback-status">
+              {POOL_STATUS_LABELS[fallbackStatus]}
+            </span>
+          )}
+        </div>
+        <ProblemList problems={within(problems, '/fallback')} />
+      </Section>
+      <Section
+        title="Pieces"
+        testId="pool-pieces"
+        why="The buildings this pool picks from, each with how often it is picked."
+      >
+        <ol aria-label="Pieces" className="flex flex-col gap-2">
+          {pieces.map((piece, index) => (
+            <PieceRow
+              key={index}
+              index={index}
+              count={pieces.length}
+              piece={piece}
+              elementNode={nodes.element}
+              vanillaTypes={vanillaTypes}
+              problems={problems}
+              suggest={props.suggest}
+              onChange={onChange}
+              onMove={movePiece}
+            />
+          ))}
+        </ol>
+        {pieces.length === 0 && <p className="text-muted text-sm">No pieces yet.</p>}
+        <div>
+          <Button className="text-xs" data-testid="pool-add-piece" onClick={addPiece}>
+            <Plus size={12} aria-hidden />
+            Add piece
+          </Button>
+        </div>
+        <ProblemList
+          problems={problems.filter(
+            (problem) => problem.path === '' || problem.path === '/elements',
+          )}
+        />
+      </Section>
+      <Section
+        title="Connections"
+        testId="pool-connections-section"
+        why="How the jigsaw blocks of this pool’s buildings join on to other pools."
+      >
+        <ConnectionsPanel connections={connections} onOpen={host?.openElement} />
+      </Section>
+      <Section
+        title="Used by"
+        testId="pool-used-by-section"
+        why="The structures and pools in the mod that start from or join on to this pool."
+      >
+        <UsedByPanel connections={connections} onOpen={host?.openElement} />
+      </Section>
     </section>
   );
 }
@@ -364,7 +380,7 @@ function PieceRow(props: PieceRowProps) {
           />
         ) : (
           <p className="text-muted text-xs" data-testid={`${testId}-processors`}>
-            Processors: an inline processor list; edit it under Advanced.
+            Processors: a list written here; change it under Every setting.
           </p>
         ))}
       <ProblemList problems={within(problems, base)} />
@@ -379,12 +395,7 @@ function ConnectionsPanel(props: {
   const { pieces } = props.connections;
   let row = 0;
   return (
-    <section
-      aria-label="Connections"
-      data-testid="pool-connections"
-      className="flex flex-col gap-1"
-    >
-      <h3 className="font-semibold text-sm">Connections</h3>
+    <div data-testid="pool-connections" className="flex flex-col gap-1">
       {pieces.length === 0 ? (
         <p className="text-muted text-sm">
           No piece of this pool is a structure template in the project.
@@ -448,7 +459,7 @@ function ConnectionsPanel(props: {
           </tbody>
         </table>
       )}
-    </section>
+    </div>
   );
 }
 
@@ -458,8 +469,7 @@ function UsedByPanel(props: {
 }) {
   const { structures, pools } = props.connections.usedBy;
   return (
-    <section aria-label="Used by" data-testid="pool-used-by" className="flex flex-col gap-1">
-      <h3 className="font-semibold text-sm">Used by</h3>
+    <div data-testid="pool-used-by" className="flex flex-col gap-1">
       {structures.length + pools.length === 0 ? (
         <p className="text-muted text-sm">Nothing in the project uses this pool.</p>
       ) : (
@@ -476,7 +486,7 @@ function UsedByPanel(props: {
           ))}
         </ul>
       )}
-    </section>
+    </div>
   );
 }
 

@@ -147,14 +147,14 @@ describe('Structure Studio', () => {
     expect(host.exportStructures.mock.calls).toEqual([['nbt'], ['schem']]);
   });
 
-  it('disables the host actions without a host and shows the schema form behind Advanced', async () => {
+  it('disables the host actions without a host and has the shared Every setting below it', () => {
     renderStudio({ project: projectOf(hut), subject: hut, schema });
     expect(screen.getByRole('button', { name: 'Replace from file…' })).toHaveProperty(
       'disabled',
       true,
     );
-    await userEvent.setup().click(screen.getByTestId('structure-advanced-toggle'));
-    expect(screen.getByTestId('schema-form')).toBeTruthy();
-    expect(screen.queryByTestId('structure-jigsaw-0')).toBeNull();
+    expect(screen.queryByTestId('structure-advanced-toggle')).toBeNull();
+    expect(screen.getByTestId('structure-jigsaw-0')).toBeTruthy();
+    expect(screen.getByTestId('every-setting')).toBeTruthy();
   });
 });

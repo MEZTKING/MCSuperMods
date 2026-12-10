@@ -162,7 +162,9 @@ describe('Template Pool Studio', () => {
       'Not checked',
     ]);
     const usedBy = screen.getByTestId('pool-used-by');
-    expect(within(usedBy).getByRole('heading', { name: 'Used by' })).toBeTruthy();
+    expect(
+      within(screen.getByTestId('pool-used-by-section')).getByRole('heading', { name: 'Used by' }),
+    ).toBeTruthy();
     await userEvent
       .setup()
       .click(within(usedBy).getByRole('button', { name: 'Go to demo:castle' }));
@@ -171,14 +173,13 @@ describe('Template Pool Studio', () => {
     expect(within(usedBy).getByRole('button', { name: 'Go to demo:start' })).toBeTruthy();
   });
 
-  it('shows the schema form behind the Advanced toggle', async () => {
+  it('has the shared Every setting below it, not a switch of its own (ADR 0148 D1)', () => {
     renderStudio({ project: projectOf(startPool), subject: startPool, schema });
-    expect(screen.queryByTestId('schema-form')).toBeNull();
+    expect(screen.queryByTestId('pool-advanced-toggle')).toBeNull();
     expect(screen.getByText(/No piece of this pool is a structure template/)).toBeTruthy();
     expect(screen.getByText('Nothing in the project uses this pool.')).toBeTruthy();
-    await userEvent.setup().click(screen.getByTestId('pool-advanced-toggle'));
-    expect(screen.getByTestId('schema-form')).toBeTruthy();
-    expect(screen.queryByTestId('pool-piece-0')).toBeNull();
+    expect(screen.getByTestId('pool-piece-0')).toBeTruthy();
+    expect(screen.getByTestId('every-setting')).toBeTruthy();
   });
 
   it('shows the pool assembled under See it assembled (B640)', async () => {

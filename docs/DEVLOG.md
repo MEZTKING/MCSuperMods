@@ -20050,3 +20050,18 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - The schema sub-forms inside the main area (a placer's or modifier's settings) still label fields by key until B1195's words land.
+## 2026-12-10 — executor — B1197 Structure and Template pool split
+
+**What**
+- ADR 0148 D1 (was B715): the Structure and Template pool Studios have `common` lists in `studios/structures/studios.tsx` (`STRUCTURE_COMMON_SECTIONS`, `POOL_COMMON_SECTIONS`). Main area of a structure: Chests and containers (now with its why), Command blocks, Redstone in this building and Try a processor list on it; **What it is made of** (size, counts, the palette by name, its ids in More options) and **Jigsaw blocks** show their title, their why and a More options. Main area of a pool: See it assembled (Assemble from here), now first; **When nothing fits** (the fallback pool), **Pieces**, **Connections** and **Used by** show their title, why and More options. The 3D view stays the preview dock.
+- Both Studios' own Every setting switches (`structure-advanced-toggle`, `pool-advanced-toggle`) are gone for the shared **Every setting** below them; "edit it under Advanced" and "Use Advanced to fix it" now say Every setting.
+- New test `app/test/components/studios/structures/plain-split.test.tsx`: every structure template and template pool of the library's examples (81) has a plain default view on 26.3; seven of them on both targets; with every More options open no field is lost against the fields recorded on the base commit. `StructureStudio.test.tsx` and `TemplatePoolStudio.test.tsx` follow the shared Every setting and the sections; e2e `live-views-structures-path` edits the piece's location in the Pieces' More options.
+- Measured: first paint 5,595,583 to 5,595,770 bytes (+187); renderer 22,254,501 to 22,254,688 (+187). e2e `live-views-structures-path`, `maps-path`, `redstone-path` (and `worldgen-path`) green. Pictures in the scratchpad's `shots/B1197/`.
+
+**Decisions**
+- The common list is the brief's list exactly; the parts that already are sections of their own (containers, command blocks, redstone, processors, assembled) keep their headings and are named in the list by their test ids, so no file outside the brief was touched.
+- Two strings the sweep flags are named in the test rather than changed here: Redstone in this building's "Only in Minecraft: …" and "Works differently by place in Minecraft: …" sentences (a heading and a colon, not an id) and a command block's command line in the Command builder when it names a function.
+
+**Next**
+- The Command builder's line (`components/command-builder/CommandBuilder.tsx`) shows the command with ids beside its sentence; `redstone-model.ts`'s sentences could drop the colon after "Minecraft". Both for a brief that owns them (B1203).
+- Connections and Used by name pools and buildings by id inside their More options; names there would be kinder.

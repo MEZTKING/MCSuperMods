@@ -4,9 +4,16 @@
  * through `onChange`; "Chests and containers" (B555, ADR 0116 D4: `ContainersSection.tsx`) edits
  * each container's loot table, loot seed and items as its SNBT; "Replace from file…" re-imports a `.nbt` or `.schem` file into the same
  * id, and the two structure export commands run from here. The 3D preview is the dock.
- * "Advanced" shows the full schema form.
  *
- * data-testids: `structure-studio`, `structure-advanced-toggle`, `structure-summary`,
+ * Split into common sections and More options (ADR 0148 D1, B1197): Chests and containers,
+ * Command blocks, Redstone in this building and the processor view's link are in the main area
+ * (`studios.tsx` `STRUCTURE_COMMON_SECTIONS`); **What it is made of** (the size and the palette,
+ * its ids in its More options) and **Jigsaw blocks** show their title and why, with the rest in
+ * their More options. The whole form is the shared **Every setting** below the Studio
+ * (`ElementForm`); the Studio's own switch is gone.
+ *
+ * data-testids: `structure-studio`, `structure-made-of`, `structure-jigsaws` (the sections),
+ * `structure-summary`,
  * `structure-replace`, `structure-export-nbt`, `structure-export-schem`, `structure-palette`,
  * `structure-jigsaw-<n>`, `structure-jigsaw-<n>-pool`, `structure-jigsaw-<n>-pool-status`,
  * `structure-containers`, `structure-container-<n>` (`<n>` its index in `block_entities`),
@@ -23,13 +30,13 @@ import type { Json, Project } from '@msm/core';
 import { Download, FileUp } from 'lucide-react';
 import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 import { Button } from '../../components/ui/Button';
-import { MoreOptions } from '../../components/ui/MoreOptions';
 import { type FormProblem, isWithin, ProblemList } from '../../forms';
 import { createVanillaDataReader, NOT_SET_UP_VANILLA_DATA } from '../../liveviews/vanilla-data';
 import { holdsRedstoneBlock } from '../../preview/PreviewPanel';
 import { useUiStore } from '../../store/ui-store';
 import { plainIdWords } from '../plain-things';
 import type { StudioProps } from '../types';
+import { Section } from '../worldgen/parts';
 import { ContainersSection } from './ContainersSection';
 import { poolStatus, TEMPLATE_POOL_KIND, vanillaIdSet } from './connections';
 import { useStructureStudioHost } from './host';
@@ -175,7 +182,6 @@ function TryProcessors(props: StudioProps) {
 export function StructureStudio(props: StudioProps) {
   const { element, onChange, problems, project, context, target } = props;
   const host = useStructureStudioHost();
-  const [advanced, setAdvanced] = useState(false);
   const template = asObject(element.data);
   const summary = useMemo(() => templateSummary(element.data), [element.data]);
   const jigsaws: Json[] = Array.isArray(template.jigsaws) ? template.jigsaws : [];
@@ -232,114 +238,109 @@ export function StructureStudio(props: StudioProps) {
           <Download size={12} aria-hidden />
           Export structures (.schem)…
         </Button>
-        <label className="ml-auto flex items-center gap-1.5 text-sm">
-          <input
-            type="checkbox"
-            className="size-[24px] shrink-0"
-            data-testid="structure-advanced-toggle"
-            checked={advanced}
-            onChange={(event) => setAdvanced(event.target.checked)}
-          />
-          Every setting
-        </label>
       </div>
       <Suspense fallback={null}>
         <PieceLines studio={props} />
       </Suspense>
-      {advanced ? (
-        <div data-testid="schema-form">{props.form}</div>
-      ) : (
-        <>
-          <dl
-            data-testid="structure-summary"
-            className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm"
-          >
-            <dt className="text-muted">Size</dt>
-            <dd>{summary.size.length === 3 ? summary.size.join(' × ') : 'Unknown'}</dd>
-            <dt className="text-muted">Blocks</dt>
-            <dd>{summary.blocks}</dd>
-            <dt className="text-muted">Palette entries</dt>
-            <dd>{summary.palette.length}</dd>
-            <dt className="text-muted">Jigsaw blocks</dt>
-            <dd>{summary.jigsaws}</dd>
-          </dl>
-          <ProblemList problems={within(problems, '/size')} />
-          <h3 className="font-semibold text-sm">Palette</h3>
-          <ol
-            aria-label="Palette"
-            data-testid="structure-palette"
-            className="flex flex-col gap-0.5 text-sm"
-          >
-            {summary.palette.map((entry, index) => {
-              const words = paletteWords(project, entry.state);
-              return (
+      <Section
+        title="What it is made of"
+        testId="structure-made-of"
+        why="Its size and the blocks it is built from, with how many of each."
+        more={
+          summary.palette.length > 0 ? (
+            <ol
+              aria-label="Palette ids"
+              data-testid="structure-palette-ids"
+              className="flex flex-col gap-0.5 text-sm"
+            >
+              {summary.palette.map((entry, index) => (
                 <li key={index} className="flex gap-2">
-                  <span className="min-w-0 flex-1 truncate" title={words}>
-                    {words}
-                  </span>
+                  <code className="min-w-0 flex-1 break-all font-mono">{entry.state}</code>
                   <span className="text-muted">{entry.count}</span>
                 </li>
-              );
-            })}
-          </ol>
-          {summary.palette.length === 0 && <p className="text-muted text-sm">No blocks.</p>}
-          <ProblemList problems={within(problems, '/palette')} />
-          {summary.palette.length > 0 && (
-            <MoreOptions storageKey="structure-palette">
-              <ol
-                aria-label="Palette ids"
-                data-testid="structure-palette-ids"
-                className="flex flex-col gap-0.5 text-sm"
-              >
-                {summary.palette.map((entry, index) => (
-                  <li key={index} className="flex gap-2">
-                    <code className="min-w-0 flex-1 break-all font-mono">{entry.state}</code>
-                    <span className="text-muted">{entry.count}</span>
-                  </li>
-                ))}
-              </ol>
-            </MoreOptions>
-          )}
-          <h3 className="font-semibold text-sm">Jigsaw blocks</h3>
-          {jigsaws.length === 0 ? (
-            <p className="text-muted text-sm">
-              No jigsaw blocks. Place them in-game, save with a structure block and use Replace from
-              file….
-            </p>
-          ) : (
-            <ol aria-label="Jigsaw blocks" className="flex flex-col gap-2">
-              {jigsaws.map((jigsaw, index) => (
-                <JigsawRow
-                  key={index}
-                  index={index}
-                  jigsaw={jigsaw}
-                  joints={joints}
-                  problems={problems}
-                  suggest={props.suggest}
-                  onChange={onChange}
-                  status={(pool) => poolStatus(pool, projectPools, vanillaPools)}
-                />
               ))}
             </ol>
+          ) : undefined
+        }
+      >
+        <dl
+          data-testid="structure-summary"
+          className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm"
+        >
+          <dt className="text-muted">Size</dt>
+          <dd>{summary.size.length === 3 ? summary.size.join(' × ') : 'Unknown'}</dd>
+          <dt className="text-muted">Blocks</dt>
+          <dd>{summary.blocks}</dd>
+          <dt className="text-muted">Palette entries</dt>
+          <dd>{summary.palette.length}</dd>
+          <dt className="text-muted">Jigsaw blocks</dt>
+          <dd>{summary.jigsaws}</dd>
+        </dl>
+        <ProblemList problems={within(problems, '/size')} />
+        <h4 className="font-semibold text-sm">Palette</h4>
+        <ol
+          aria-label="Palette"
+          data-testid="structure-palette"
+          className="flex flex-col gap-0.5 text-sm"
+        >
+          {summary.palette.map((entry, index) => {
+            const words = paletteWords(project, entry.state);
+            return (
+              <li key={index} className="flex gap-2">
+                <span className="min-w-0 flex-1 truncate" title={words}>
+                  {words}
+                </span>
+                <span className="text-muted">{entry.count}</span>
+              </li>
+            );
+          })}
+        </ol>
+        {summary.palette.length === 0 && <p className="text-muted text-sm">No blocks.</p>}
+        <ProblemList problems={within(problems, '/palette')} />
+      </Section>
+      <Section
+        title="Jigsaw blocks"
+        testId="structure-jigsaws"
+        why="Where other pieces join on when the game builds a bigger structure from pools."
+      >
+        {jigsaws.length === 0 ? (
+          <p className="text-muted text-sm">
+            No jigsaw blocks. Place them in-game, save with a structure block and use Replace from
+            file….
+          </p>
+        ) : (
+          <ol aria-label="Jigsaw blocks" className="flex flex-col gap-2">
+            {jigsaws.map((jigsaw, index) => (
+              <JigsawRow
+                key={index}
+                index={index}
+                jigsaw={jigsaw}
+                joints={joints}
+                problems={problems}
+                suggest={props.suggest}
+                onChange={onChange}
+                status={(pool) => poolStatus(pool, projectPools, vanillaPools)}
+              />
+            ))}
+          </ol>
+        )}
+        <ProblemList
+          problems={problems.filter(
+            (problem) => problem.path === '' || problem.path === '/jigsaws',
           )}
-          <ProblemList
-            problems={problems.filter(
-              (problem) => problem.path === '' || problem.path === '/jigsaws',
-            )}
-          />
-          <ContainersSection studio={props} />
-          <Suspense fallback={<p className="text-muted text-xs">Loading the command blocks…</p>}>
-            <CommandBlocksSection studio={props} />
-          </Suspense>
-          <ProblemList problems={within(problems, '/block_entities')} />
-          {holdsRedstoneBlock(element.data, target.redstone) && (
-            <Suspense fallback={null}>
-              <RedstoneSection studio={props} />
-            </Suspense>
-          )}
-          <TryProcessors {...props} />
-        </>
+        />
+      </Section>
+      <ContainersSection studio={props} />
+      <Suspense fallback={<p className="text-muted text-xs">Loading the command blocks…</p>}>
+        <CommandBlocksSection studio={props} />
+      </Suspense>
+      <ProblemList problems={within(problems, '/block_entities')} />
+      {holdsRedstoneBlock(element.data, target.redstone) && (
+        <Suspense fallback={null}>
+          <RedstoneSection studio={props} />
+        </Suspense>
       )}
+      <TryProcessors {...props} />
     </section>
   );
 }
