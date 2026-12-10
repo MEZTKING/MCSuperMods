@@ -18,7 +18,7 @@ import {
   within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App, focusedLocation, templatesFirst } from '../../src/renderer/src/App';
 import { useAiPanelStore } from '../../src/renderer/src/components/ai/ai-controller';
 import { fuzzyScore } from '../../src/renderer/src/components/CommandPalette';
@@ -2317,6 +2317,11 @@ describe('templatesFirst (the search: Make a new one)', () => {
 });
 
 describe('the Game and map Studio (ADR 0132 D1; B735)', () => {
+  // The hub is a lazy view: its first import is transformed and evaluated here, outside the
+  // one-second waits below, which a loaded machine's cold import overran (whole-suite run).
+  beforeAll(async () => {
+    await import('../../src/renderer/src/gamehub/GameHub');
+  }, 60_000);
   beforeEach(() => {
     useHubStore.setState({
       open: false,
