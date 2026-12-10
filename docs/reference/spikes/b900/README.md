@@ -1,6 +1,6 @@
 # B900: the redstone spike (a signal engine measured on the real game)
 
-Game and map Studio batch 4, wave D0 (`docs/PLAN-game-studio.md` section 6d, draft ADR 0138). Measured on 2026-12-06 on
+Game and map Studio batch 4, wave D0 (the Game and map Studio plan section 6d, draft ADR 0138). Measured on 2026-12-06 on
 **26.3** and **26.4-snapshot-7**. Behaviour by observation only: no Mojang code was read; Mojang names appear in the
 throwaway Java only.
 

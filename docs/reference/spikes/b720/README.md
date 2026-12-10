@@ -1,6 +1,6 @@
 # B720 spike: community games on a data pack
 
-Answers K1 to K21 of brief B720 in [`docs/PLAN-game-studio.md`](../../../PLAN-game-studio.md) (draft [ADR 0132](../../../adr/0132-game-and-map-studio.md)), measured on 2026-11-23 on this cloud machine (4 cores, 15 GB, shared with other builds: load average 7 to 11 during the runs, so every time below is an upper bound) for the targets 26.3 and 26.4-snapshot-7 (Fabric reports it as 26.4-alpha.7). Nothing here is built, linted or shipped; no code was left in `engine-mod/`.
+Answers K1 to K21 of brief B720 in the Game and map Studio plan (draft [ADR 0132](../../../adr/0132-game-and-map-studio.md)), measured on 2026-11-23 on this cloud machine (4 cores, 15 GB, shared with other builds: load average 7 to 11 during the runs, so every time below is an upper bound) for the targets 26.3 and 26.4-snapshot-7 (Fabric reports it as 26.4-alpha.7). Nothing here is built, linted or shipped; no code was left in `engine-mod/`.
 
 Clean room: Mojang classes were read with `javap` signatures only (no `-c`, no method body). Behaviour was learned by observation: the spike's own data pack on a real dedicated server, with stand-in players acting through the game's own network handlers. No vanilla file was copied; the kept console lines are the game's command feedback and death messages for the spike's own players, as in B547.
 

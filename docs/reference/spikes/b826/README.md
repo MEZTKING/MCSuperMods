@@ -1,6 +1,6 @@
 # B826: the 26.4 run of the tools, dry run on 26.4-pre-3
 
-The before-release half of brief B826 (`docs/PLAN-version-upgrades.md`): `tools/new-target --repin mc-26.4 --version 26.4-pre-3 --dry-run`, run on 2026-12-03, and what a re-pin to that version would change. Minecraft 26.4 is not released (Mojang's manifest on 2026-12-03: newest release 26.3, newest test version `26.4-pre-3` of 2026-12-01, after `26.4-pre-2`, `26.4-pre-1` and `26.4-snapshot-8` to `-10`), so nothing in `packages/targets/mc-26.4` was re-pinned: that waits for the release and the plan's question 6. Only paths, counts, ids and hashes are kept here; no Mojang file, no vendored file and no part of the dry run's folder (deleted after the run).
+The before-release half of brief B826 (the Version upgrades plan): `tools/new-target --repin mc-26.4 --version 26.4-pre-3 --dry-run`, run on 2026-12-03, and what a re-pin to that version would change. Minecraft 26.4 is not released (Mojang's manifest on 2026-12-03: newest release 26.3, newest test version `26.4-pre-3` of 2026-12-01, after `26.4-pre-2`, `26.4-pre-1` and `26.4-snapshot-8` to `-10`), so nothing in `packages/targets/mc-26.4` was re-pinned: that waits for the release and the plan's question 6. Only paths, counts, ids and hashes are kept here; no Mojang file, no vendored file and no part of the dry run's folder (deleted after the run).
 
 ## How it was run
 

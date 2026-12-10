@@ -1,6 +1,6 @@
 # B810 spike: what a version change really is, measured
 
-Answers V1 to V20 of `docs/PLAN-version-upgrades.md` (brief B810) for draft [ADR 0136](../../../adr/0136-version-upgrades-noticed-moved-and-explained.md), found on 2026-11-25 in a cloud container (Linux, 4 cores, Node 24.22.2) from `fb02d22`, over the targets `mc-26.3` and `mc-26.4` (pinned to `26.4-snapshot-7`). Nothing here is built, linted or shipped; no code outside this folder was changed.
+Answers V1 to V20 of the Version upgrades plan (brief B810) for draft [ADR 0136](../../../adr/0136-version-upgrades-noticed-moved-and-explained.md), found on 2026-11-25 in a cloud container (Linux, 4 cores, Node 24.22.2) from `fb02d22`, over the targets `mc-26.3` and `mc-26.4` (pinned to `26.4-snapshot-7`). Nothing here is built, linted or shipped; no code outside this folder was changed.
 
 ## What was run and read
 

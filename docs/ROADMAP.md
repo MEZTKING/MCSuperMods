@@ -446,7 +446,7 @@ Briefs B150–B162 (the working plan was closed at 1.0; history in DEVLOG). B150
 
 ### Follow-ups after 1.0
 
-- 26.4 release re-pin (was reserve B163): when `piston-meta` lists 26.4 as a release, re-run `sync-mcmeta --version 26.4` and `sync-mcdoc` at the then-current `generated` ref; set `mcVersion: '26.4'`, `channel: 'release'`, `mcmetaRef: '26.4'`, `minecraftDependency` `~26.4`, Fabric API's `+26.4` release build, GeckoLib facts once a 26.4 build is on Modrinth (the mob starter then reappears through `supports`), `engine-mod/versions/26.4.properties`, the removed-id test and the goldens; `defaultTargetId` then becomes 26.4 by itself.
+- 26.4 release re-pin (was reserve B163; since ADR 0136 done with `tools/new-target --repin mc-26.4 --version 26.4`, the seven steps in ADR 0136 "Close (B827)" from B826's dry run): when `piston-meta` lists 26.4 as a release, re-run `sync-mcmeta --version 26.4` and `sync-mcdoc` at the then-current `generated` ref; set `mcVersion: '26.4'`, `channel: 'release'`, `mcmetaRef: '26.4'`, `minecraftDependency` `~26.4`, Fabric API's `+26.4` release build, GeckoLib facts once a 26.4 build is on Modrinth (the mob starter then reappears through `supports`), `engine-mod/versions/26.4.properties`, the removed-id test and the goldens; `defaultTargetId` then becomes 26.4 by itself.
 - npm publishing of `@msm/plugin-api` (was B164): with an `NPM_TOKEN` secret from the user, `publish-release.yml` adds `npm publish --provenance --access public` of the tarball.
 - External schema-form editors (was B165): a `formModels` contribution (field order, labels, hidden paths, previews) so a plugin can shape the generic form without React.
 - Vendored target data gzipped in the asar (ADR 0079 D4): only if `app.asar` comes within 1 MB of its 32 MB budget.
@@ -1046,6 +1046,7 @@ Not committed; each needs an ADR before work starts.
 | 2026-12-09 | Convert a world (ADR 0146) | ADR 0146 accepted with findings at B1150 (B1138–B1149; reserves B1151–B1155 not run; plan deleted, each decision's outcome, the questions as answered, limits WL1–WL21, parity rates, sizes, times, findings F1–F28 and the named follow-ups in the ADR; DESIGN section 24). **Convert a world**: Java to Bedrock, Bedrock to Java and between Java versions through Hive Games' Chunker 1.21.0 (MIT, pinned by tag and SHA-256 in each target's facts, downloaded on first use, run with the user's Java) and the game's own `--forceUpgrade` forwards; a 26.4 world through 26.3 with its limits said first; `.mcworld` in and out; a backup first and a copy with its fixes; **What will not come along** before **Convert**; a report in plain words from MSM's own counts; `.mcstructure` in Copy a building through block tables measured on each target (`tools/measure-bedrock-blocks`). Plugin API 1.46.0 (`ConversionFacts`); `@msm/interop` `bedrock/` (our own little-endian NBT and read-only LevelDB) and `convert/`; the jobs in an Electron `utilityProcess`. `fixtures/world-converter-parity` (`world-converter-parity.yml`, green twice on GitHub): Bedrock and back 166 of 170 names, block entities 100 of 101, biomes 100 %, the player's 10 stacks, every state back 73.24 %, the reader 24,860 of 24,860 records; e2e `convert-world-path`; 13 golden queries. First paint 5,621,938 bytes. In 1.5.29. |
 | 2026-12-09 | Try it follow-ups (ADR 0147) | ADR 0147 accepted with findings at B1178 (B1156–B1175 and B1177, with the wiring briefs B1165b and B1169b and the reserves B1179–B1181 used for the known parity gaps, drawing and frame rate, and the e2e's loose ends; B1176 not run, D18 a no-go at 30.7 ms median against 150 ms; reserves B1182 and B1183 not run; plan deleted, what shipped, the spikes' answers as they held, limits TL1–TL17, budgets, parity counts, frame rates, findings F1–F19 and the named follow-ups in the ADR's "Close (B1178)"; ADR 0085 D6 and limits and ADR 0087 D1 and D3–D5 amended). Plugin API 1.47.0 `PreviewFacts` from `BlockStateSweepParityTest` on both targets; real shapes, surfaces and movement; light and night; Minecraft's sounds; working screens and recipes; mobs with health, death and goals; held and worn items, the off hand, key and vehicle script events; portal travel; From my world in any dimension; animated pictures; trees; practice players and held items drawn; software drawing. `fixtures/sim-parity` 163 scenarios, 971 required GameTests a version, one known. First paint 5,622,072 bytes, renderer 22,206,048. Unreleased; awaiting the user's checks. |
 | 2026-12-10 | Redstone follow-ups (ADR 0138 Part 3) | ADR 0138 Part 3 accepted with findings at B1188 (B1184, B1185, B1091, B1089, B1186 and B1187 with the main session's B1089b and B1186b; reserves B1189 and B1190 not run; plan deleted, what shipped, each decision's outcome, the probe's answers R41 to R57 as they held (R44 corrected), limits RL18–RL22, parity counts, budgets and findings F14–F27 in the ADR's "Close (B1188)"). Item frames hung, filled, turned and taken down by hand in Try it, falling at the game's check; vibrations in full from the engine's changes, the player, mobs and things, the calibrated table, a comparator reading a sensor, resonance; the builds' own events before tick 0 in the parity harness. Plugin API 1.48.0. `fixtures/redstone-parity` 172 cases a version, the preview 331 of 344 runs (13 named). First paint 5,625,148 bytes, renderer 22,239,557, `app.asar` 34,053,802. In 1.5.30; awaiting the user's checks. |
+| 2026-12-10 | Version upgrades (ADR 0136) | ADR 0136 accepted with findings at B827 (wave E0 of "Plain everywhere"; B810–B826 and the reserve B831, B826 only its dry run on 26.4-pre-3; reserves B828–B830 not run; plan deleted, what shipped by brief with commits, each decision as built (D4, D5 and D10 amended: the dry run in the renderer with no exporter), B810's answers V1–V20 as they held, B826's numbers and the release re-pin's steps, limits, notes and findings F1–F17 in the ADR). In 1.5.12. The Game and map Studio plan folded into ADR 0132 and deleted in the same step. Open plans now: `PLAN-one-mode-rest.md` and `PLAN-plain-everywhere.md`. |
 
 ### One mode: the rest (ADR 0131, `docs/PLAN-one-mode-rest.md`, 2026-11-23)
 
@@ -1083,7 +1084,7 @@ To be planned by the orchestrator with an ADR before any code; one target at a t
 - [ ] **Forge (legacy)**: only for older Minecraft versions if a target for them is ever added; not for 26.x.
 - [ ] Per loader: what Fabric cannot do that it can (to be listed in the ADR from evidence), the Studios that change (export dialog, Play/Test in Minecraft, modpacks), and the coverage audit's new column.
 
-### Game and map Studio (ADR 0132, `docs/PLAN-game-studio.md`, 2026-11-23; batch 1 accepted with findings at close B739, 2026-12-03; batch 2 accepted with findings at close B749, 2026-12-04; batch 3 accepted with findings at close B894, 2026-12-06; batch 4 (redstone, ADR 0138) accepted with findings at close B912, 2026-12-06)
+### Game and map Studio (ADR 0132, 2026-11-23; its plan folded into the ADR and deleted at B827, 2026-12-10; batch 1 accepted with findings at close B739, 2026-12-03; batch 2 accepted with findings at close B749, 2026-12-04; batch 3 accepted with findings at close B894, 2026-12-06; batch 4 (redstone, ADR 0138) accepted with findings at close B912, 2026-12-06)
 
 - [x] B720 Spike: community games on a data pack (wave A0; Opus, high)
 - [x] B721 Scaffold and stubs (wave A1; Opus, medium)
@@ -1152,6 +1153,7 @@ To be planned by the orchestrator with an ADR before any code; one target at a t
   - [x] B911 Search, AI helper, guide and wiring (wave D5; Opus, medium; Sonnet for the guide)
   - [x] B912 Close of batch 4 (wave D6; main session; a release)
   - Batch 4's findings, the spike's answers R1 to R24, limits RL1 to RL13 as found and open follow-ups are in [ADR 0138](adr/0138-redstone-signal-engine.md) "Findings at the close"; D13 and D14 as built in [ADR 0132](adr/0132-game-and-map-studio.md). No new kind (128); plugin API 1.36.0; library 98 starters, 308 examples (25 contraptions), 313 templates; `fixtures/redstone-parity` 114 cases a version green on the game, the preview 98 of 114; 108 sim-parity scenarios; 73 e2e spec files; 418 golden queries (97.7 % first). Measured at the close: 5 clicks, no key presses, 2.7 to 2.9 s (three runs from an open mod with one building: Help, Redstone showroom…, Put it in a building on a card, Put it here, See it in Try it; the showroom at 0.94 to 1.25 s, the dialog at 1.48 to 2.26 s, put in at 2.13 to 2.37 s, Try it drawing the building at 2.70 to 2.85 s; the bar is 5 clicks) (from an open mod to a showroom contraption working in one of its buildings in Try it; the bar is 5 clicks); `app.asar` 28.6 MB of 32; first paint 5.4 MB of 6. Open follow-ups (the ADR's list): **B913** quasi-connectivity and sticking, item frames as sim things, shapes for plain rails and thin vanilla blocks (they need `TargetFacts`), "one on one" and "skyblock game" (the right game second), e2e for the lobby button and Redstone in your map, a 3D textured detail view for the showroom, the `RunScene` export, `partProperties` copied in `redstone-model.ts`, the `command-blocks-model.ts` import cycle, the `/tp` yaw in Try it, first paint near the stop line, a sim unit test for the shelf's measured 1, 3 and 7. Release 1.5.20 (F14). Awaits the user's in-game and in-app checks (`fixtures/redstone-parity/README.md`; `docs/HANDOFF.md` "Waiting on the user", item 41).
+- **Plan closed 2026-12-10 (B827, the batch Plain everywhere):** the Game and map Studio plan is folded into [ADR 0132](adr/0132-game-and-map-studio.md) "From the plan" (the approved mock-up in words, what each type is made of, batch 3's E1 to E13 and batch 4's F1 to F15 as vetoable defaults, the notes worth keeping) and deleted. Its open follow-ups stay in ADR 0132 and ADR 0138 and in the lists above.
 
 ### Instances for anything (ADR 0133, accepted with findings at close B772, 2026-12-03; plan deleted)
 
@@ -1195,30 +1197,33 @@ To be planned by the orchestrator with an ADR before any code; one target at a t
 
 - [x] B800 Blockloom draws block pictures (its recipes ported into the library's `art/blockloom/`), **Describe it** in the Draw dialog, Settings' **Block picture style** with Classic kept (user, 2026-11-24: "go ahead with the recommended, keep classic in settings")
 
-### Version upgrades (ADR 0136 proposed, `docs/PLAN-version-upgrades.md`, user 2026-11-25: "also make a system to automatically upgrade a mods version for the next minecraft, it should tell you what has changed and what needs to change. etc")
+### Version upgrades (ADR 0136, accepted with findings at close B827, 2026-12-10; plan folded into the ADR and deleted; user 2026-11-25: "also make a system to automatically upgrade a mods version for the next minecraft, it should tell you what has changed and what needs to change. etc")
 
-The app notices a newer Minecraft for the open mod, tries the move on a copy, moves it on one click as one undo step, and reports what changed, what it changed, what the user must change (kept in Things to fix), what players need and what to check in the game; targets are made and re-pinned by tools that diff two versions. Six questions for the user in the plan's section 2.
+The app notices a newer Minecraft for the open mod, tries the move on a copy, moves it on one click as one undo step, and reports what changed, what it changed, what the user must change (kept in Things to fix), what players need and what to check in the game; targets are made and re-pinned by tools that diff two versions. The plan's six questions went ahead on their defaults (vetoable defaults in ADR 0136 "Close (B827)"). Shipped in 1.5.12 (published 2026-12-03).
 
-- [ ] B810 Spike: what a version change really is, measured (wave V0; Opus, high)
-- [ ] B811 `tools/diff-targets` (wave V1; Opus, high)
-- [ ] B812 Plugin API: change sets and migration detail (wave V1; Opus, medium)
-- [ ] B813 The shared migration engine, and 26.4 on it (wave V2; Opus, high)
-- [ ] B814 `tools/new-target` and the checklist (wave V2; Opus, medium)
-- [ ] B815 Core: chains, inverse and the report model (wave V2; Opus, medium)
-- [ ] B816 The dry run and the kept copy in the app (wave V3; Opus, high)
-- [ ] B817 The notice: status bar, Things to fix, Home (wave V3; Opus, medium)
-- [ ] B818 The dialog as the report (wave V3; Opus, high)
-- [ ] B819 Before and after live views (wave V4; Opus, high)
-- [ ] B820 Other versions and moving back (wave V4; Opus, medium)
-- [ ] B821 Modpacks in the report (wave V4; Opus, medium)
-- [ ] B822 Notes for ejected Java projects (wave V4; Opus, medium)
-- [ ] B823 Changed vanilla files (wave V4; Opus, medium)
-- [ ] B824 `check-project --upgrade-report` and the community repository (wave V5; Sonnet)
-- [ ] B825 e2e, guide, search, AI helper lines and changelog (wave V5)
-- [ ] B826 The 26.4 run of the tools: dry run now, the re-pin at the release (wave V5; Opus, high; takes over "26.4 release re-pin", was reserve B163)
-- [ ] B827 Close (wave V6; main session)
-- B810 to B826 and B831 ran (DEVLOG 2026-11-25 to 2026-12-03); B827 runs as wave E0 of "Plain everywhere" (ADR 0148 D7, planned 2026-12-10).
-- Reserve: B828 migration-only records for a dropped target, B829 Check all my mods on Home, B830 a quick fix for projects moved before a migration was corrected; B831 to B839 free.
+- [x] B810 Spike: what a version change really is, measured (wave V0; Opus, high; `0ef50409`, folded `93950b7a`)
+- [x] B811 `tools/diff-targets` (wave V1; Opus, high; `df6808ef`)
+- [x] B812 Plugin API: change sets and migration detail (wave V1; Opus, medium; plugin API 1.29.0; `892b06d5`)
+- [x] B813 The shared migration engine, and 26.4 on it (wave V2; Opus, high; `08addde6`, `805ead0f`)
+- [x] B814 `tools/new-target` and the checklist (wave V2; Opus, medium; `b3226320`)
+- [x] B815 Core: chains, inverse and the report model (wave V2; Opus, medium; `0710e588`)
+- [x] B816 The dry run and the kept copy in the app (wave V3; Opus, high; `d6446482`)
+- [x] B817 The notice: status bar, Things to fix, Home (wave V3; Opus, medium; `4af00835`)
+- [x] B818 The dialog as the report (wave V3; Opus, high; `91d73bb2`, `56b4d7bf`)
+- [x] B819 Before and after live views (wave V4; Opus, high; `42ba64bf`, `0067423c`)
+- [x] B820 Other versions and moving back (wave V4; Opus, medium; `382fdc49`, `183587c9`)
+- [x] B821 Modpacks in the report (wave V4; Opus, medium; `43b4b8db`)
+- [x] B822 Notes for ejected Java projects (wave V4; Opus, medium; `91d98f2d`)
+- [x] B823 Changed vanilla files (wave V4; Opus, medium; plugin API 1.30.0; `d485086f`)
+- [x] B824 `check-project --upgrade-report` and the community repository (wave V5; Sonnet; `344f90e1`)
+- [x] B825 e2e, guide, search, AI helper lines and changelog (wave V5; `eb7414b5`)
+- [x] B826 The 26.4 run of the tools: dry run now, the re-pin at the release (wave V5; Opus, high; takes over "26.4 release re-pin", was reserve B163): the dry run on 26.4-pre-3 done (`79674d41`, `49308004`, `50bbcfac`; `docs/reference/spikes/b826/`); the re-pin itself waits for the 26.4 release and stays open as the "26.4 release re-pin" line of Phase 7's follow-ups, with the steps in ADR 0136 "Close (B827)"
+- [x] B827 Close (wave V6; run 2026-12-10 as wave E0 of "Plain everywhere"): ADR 0136 accepted with findings (F1 to F17), the plan deleted, its facts, limits, notes and the spike's answers as they held in the ADR's "Close (B827)"; DESIGN section 9
+- [x] B831 The command report adapter and the checker's snapshot gating (reserve; `3d30cc44`, `55124e99`)
+- Reserves not run: B828 migration-only records for a dropped target (waits for a target to be dropped), B829 Check all my mods on Home, B830 a quick fix for projects moved before a migration was corrected (both on the user's or the main session's word); B832 to B839 never used.
+- [ ] Follow-ups (ADR 0136 "Close (B827)", findings F3 and F7 to F16): a lazy vanilla files list if first paint nears its stop line; `new-target` drafting Fabric API by the build's own Minecraft version, reporting a nested enum change once, reading B831's argument type renames, `VERIFY.md`'s word flags and classes, and `--check` suggesting `--repin` for a patch release; **Update mods** through the one batched Modrinth call; search phrases ("update my mod" before the app's updater); the release re-pin's steps 1 to 7.
+
+**Closed 2026-12-10 (B827):** ADR 0136 accepted with findings; the plan deleted (what shipped by brief with commits, each decision as built, B810's answers V1 to V20 as they held, B826's dry run and what the release re-pin still needs, the plan's facts U1 to U14, limits and notes, findings F1 to F17 and the six questions as vetoable defaults in the ADR's "Close (B827)"; DESIGN section 9).
 
 ### App plugins (ADR 0137, accepted with findings at close B863, 2026-12-03; plan deleted; user 2026-11-25: "Make a plugin support system so anybody can add plugins to modify this application")
 
@@ -1548,7 +1553,7 @@ Design: [ADR 0138](adr/0138-redstone-signal-engine.md) "Part 3: the Redstone fol
 
 Design: [ADR 0148](adr/0148-plain-everywhere.md) (Proposed: D1 to D9, seven vetoable defaults). It finishes one mode (the briefs of `PLAN-one-mode-rest.md` that never ran: B704, B706 to B710 and B715), takes ADR 0143's named follow-up B1073, makes the coverage audit checked by a tool, brings back `wolf_sound_variant`, draws a project cauldron in its fluid's colour (limit N17), and closes the two plans whose work is done, so no plan is open after its close. First paint ceiling 5,629,148 bytes (base 5,625,148; stop line 5,767,168); renderer at most +40 KB, all lazy; `app.asar` at most +80 KB; the AI prompt stays at 110,300 characters.
 
-- [ ] E0 B827 Version upgrades closed (ADR 0136 accepted with findings) and the Game and map Studio plan folded into ADR 0132 (main session; docs only)
+- [x] E0 B827 Version upgrades closed (ADR 0136 accepted with findings) and the Game and map Studio plan folded into ADR 0132 (main session; docs only; 2026-12-10)
 - [ ] E1 B1192 coverage check and the audit made true, B1193 worldgen Studios split, B1194 Recipe, Tag, Names and Pack settings split, B1195 the schema form in words, B1196 a cauldron in its fluid's colour (Gradle)
 - [ ] E2 B1197 Structure and Template pool split, B1198 Add asks for a name, B1199 Rule book, Script and Function frames, B1200 small targets and ids (B1073), B1201 `wolf_sound_variant` back (Gradle for one server check)
 - [ ] E3 B1202 search's four misses, B1203 leftovers (the block rules view by name, messages, Set up Minecraft folder, the loading line)

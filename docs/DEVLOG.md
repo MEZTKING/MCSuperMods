@@ -19967,3 +19967,24 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - B1201 removes the two `wolf_sound_variant` lines when the kind returns; the 26.4 re-pin adds a sound set tag kind or keeps its two lines.
+
+## 2026-12-10 — orchestrator — B827 Version upgrades closed; the Game and map Studio plan folded
+
+**What**
+- [ADR 0136](adr/0136-version-upgrades-noticed-moved-and-explained.md) accepted with findings at close B827 (wave E0 of Plain everywhere, ADR 0148 D7). New section "Close (B827)": what shipped by brief with commits (B810 to B826 and the reserve B831; the commits read from GitHub, since this clone is shallow from 2026-12-03), each decision as built (D4, D5 and D10 amended inline: the dry run runs in the renderer, cancellable and cached, and runs no exporter), B810's answers V1 to V20 as they held, B826's dry run on 26.4-pre-3 and the release re-pin's seven steps, the plan's facts U1 to U14 as they ended, its seven limits as found, the implementation notes worth keeping, findings F1 to F17 and the plan's six questions as vetoable defaults. Reserves B828 to B830 not run; B832 to B839 never used.
+- [ADR 0132](adr/0132-game-and-map-studio.md) gains "From the plan": the approved mock-up in words (section 12), what each game type is made of (section 2 and batch 3's table), the plan's defaults not written elsewhere, batch 3's E1 to E13 and batch 4's F1 to F15 (both named as vetoable defaults by the ADR and ADR 0138 but held only in the plan), and the notes of section 11 worth keeping (flags, first paint, the sim's and the hub's seams, reserved objectives, the fixture). Its references to the plan's sections now point into the ADR.
+- `docs/PLAN-version-upgrades.md` and `docs/PLAN-game-studio.md` deleted. Mentions made plain text, without the file names, in ADRs 0132, 0136, 0138 and 0148, DESIGN, HANDOFF, ROADMAP, `docs/CLAUDE.md`, `LIVE-VIEW-AUDIT.md`, `AGENTS.md` (its stale open-plans line rewritten) and the spike READMEs (b720, b740, b810, b826, b880, b900 and the index).
+- DESIGN section 9: the Proposed pointer replaced by the design as built; the move's menu entry is **Move to another Minecraft version…**. Still 24 H2 headings.
+- ROADMAP: "Version upgrades" B810 to B827 and B831 ticked with commits (B826 its dry run; the re-pin stays the Phase 7 "26.4 release re-pin" line, now pointing at the seven steps), reserves and a follow-ups line, a closing paragraph; "Game and map Studio" heading and a closing line; "Plain everywhere" E0 ticked; a Milestone Log row.
+- HANDOFF: a State line (B827), a Next line, "Waiting on the user" item 54 (the six defaults, the in-app checks, the in-game checks after the re-pin); the old State and Next lines name the plans without their files. `docs/CLAUDE.md`: the close and the open plans (`PLAN-plain-everywhere.md`, `PLAN-one-mode-rest.md`).
+
+**Decisions**
+- The six questions of the version upgrades plan were never put to the user; they are recorded as vetoable defaults (ADR 0136 and item 54), not as answers. Question 4 (three versions at once) changes ADR 0037 D1's support policy only when 26.4 ships, so DESIGN's support policy line is unchanged.
+- B826 is ticked for its before-the-release half; the re-pin is not a box of this section but the existing "26.4 release re-pin" line and, per ADR 0148 question 3, its own batch at the release.
+- Code comments, tests and `fixtures/sample-community-games/README.md` that name `docs/PLAN-game-studio.md` (about 90 files under `app/`, `packages/`, `engine-mod/parity/`) were left alone: this brief is docs only and executors hold those trees. `PLAN-plain-everywhere.md` still names both files in its own B827 brief and table; left as the plan's text.
+- Root `CLAUDE.md` not touched (one long line other briefs of the wave edit); it already names ADR 0136 under 1.5.12.
+
+**Next**
+- A code brief (or B1204, which owns the guide and words) may sweep the old plan file name out of code comments, pointing them at ADR 0132.
+- The 26.4 re-pin at the release, by ADR 0136 "Close (B827)"'s seven steps; `node tools/new-target/index.ts --check` at each release cut.
+- Ask the user item 54 with the batch's close.

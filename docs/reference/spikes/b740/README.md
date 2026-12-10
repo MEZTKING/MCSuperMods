@@ -1,6 +1,6 @@
 # B740 spike: batch 2's community games on a data pack
 
-Answers the nine questions of brief B740 in [`docs/PLAN-game-studio.md`](../../../PLAN-game-studio.md) section 7 ([ADR 0132](../../../adr/0132-game-and-map-studio.md)), numbered **K22 to K30** after B720's K1 to K21, with four more findings (K31 to K34), limits **GL15 to GL26** and what this changes in batch 2's briefs B741 to B748. Measured on 2026-12-03 on this cloud machine (4 cores, 15 GB, load average 1 to 2 during the runs; every time below is still an upper bound) for the targets 26.3 and 26.4-snapshot-7. Nothing here is built, linted or shipped; no code was left in `engine-mod/` or `app/`.
+Answers the nine questions of brief B740 in the Game and map Studio plan section 7 ([ADR 0132](../../../adr/0132-game-and-map-studio.md)), numbered **K22 to K30** after B720's K1 to K21, with four more findings (K31 to K34), limits **GL15 to GL26** and what this changes in batch 2's briefs B741 to B748. Measured on 2026-12-03 on this cloud machine (4 cores, 15 GB, load average 1 to 2 during the runs; every time below is still an upper bound) for the targets 26.3 and 26.4-snapshot-7. Nothing here is built, linted or shipped; no code was left in `engine-mod/` or `app/`.
 
 Clean room: Mojang classes were read with `javap` signatures only (no `-c`, no method body). Behaviour was learned by observation: the spike's own data pack on a real dedicated server, with stand-in players acting through the game's own network handlers. No vanilla file was copied.
 
