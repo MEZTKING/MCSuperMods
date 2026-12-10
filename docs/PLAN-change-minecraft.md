@@ -247,5 +247,7 @@ ADR 0150 accepted with findings (each decision as built, the spike's answers as 
 
 ## 7. Notes from implementation
 
+- **Recipe live view (B1224's finding; the user's word 2026-12-10).** A recipe picked in the picker shows "This kind has no live view yet": `minecraft:recipe` gets a live view in `BundleLiveView` (the recipe grid of `components/recipe-grid/` with its result, for every recipe type the target has), as brief **B1228b** in wave C2, owned beside B1228.
+
 - **Planning (orchestrator, 2026-12-10).** The jar and asset index counts in section 1 were taken from the Loom cache's 26.3 files, listing paths and sizes only. The 26.4 release's jar was in the same cache but was not counted: B1221's real-jar test does both. The extracted cache is left alone on purpose: growing it to every file would copy about 16 MB a version into `<msmHome>/cache/` for a picker that needs one file at a time. Fonts' and atlases' merging across packs and the Fabric mod jar's handling of a `pack.mcmeta` filter are the facts least sure; B1223 settles them before B1227 and B1228 rely on them.
 - Briefs add their notes here through the orchestrator.

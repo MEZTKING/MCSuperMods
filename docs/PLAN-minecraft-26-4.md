@@ -213,5 +213,7 @@ ADR 0149 accepted with findings (each decision's outcome by brief, the facts tha
 
 ## 7. Notes from implementation
 
+- **The user's word on the reserves (2026-12-10: "do all of them").** B1218 (Paper on 26.4), B1219 (GeckoLib on 26.4) and B1220 (the Java project on 26.4) are approved. B1218 and B1219 still start only when upstream has a stable Paper build and a Fabric GeckoLib build for 26.4 (checked at each wave); B1220 starts with its spike and ADR now.
+
 - **Planning (orchestrator, 2026-12-10).** Upstream read once by hand for the Context (Mojang's manifest, mcmeta `26.4-summary`, Fabric meta, Modrinth, Fabric's Maven, PaperMC's Fill); Chunker's GitHub releases could not be reached from the planning session. The release adds no block, item, entity type or biome over snapshot-7, so D2's measurements should mostly confirm; the noise settings (B826) and the debug keys are the known movers. The tool goes first (B1209) so the release run is clean; the runtime (B1211) starts beside the re-pin because its compile and GameTests need only the properties, and joins B1210's data for the server checks. The default's move lands with B1210's `channel: 'release'`; its app fallout is one owner's (B1213), merged before B1212 finishes.
 - Briefs add their notes here through the orchestrator.
