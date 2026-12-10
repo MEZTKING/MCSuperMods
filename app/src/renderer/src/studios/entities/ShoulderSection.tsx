@@ -47,6 +47,7 @@ export function ShoulderSection(props: MobSectionProps) {
       <label className="flex items-center gap-2 text-sm">
         <input
           type="checkbox"
+          className="size-[24px] shrink-0"
           data-testid="entity-shoulder-on"
           checked={tools.on}
           onChange={(event) => tools.toggle(event.target.checked, () => ({}))}

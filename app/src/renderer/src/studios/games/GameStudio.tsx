@@ -142,7 +142,7 @@ function NewHere(props: { type: string }) {
       <span className="flex-1">{gameTypeWords(props.type).newHere}</span>
       <button
         type="button"
-        className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-xs text-muted hover:bg-bg hover:text-text"
+        className="inline-flex min-h-[24px] shrink-0 cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-xs text-muted hover:bg-bg hover:text-text"
         data-testid="game-new-here-dismiss"
         onClick={() => {
           setDismissed(true);

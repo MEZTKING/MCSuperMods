@@ -38,11 +38,17 @@
  */
 
 import type { Json } from '@msm/core';
-import { isSeeThroughBlock, VANILLA_PARITY_TYPES } from '@msm/plugin-blocks-items';
+import {
+  isSeeThroughBlock,
+  TRANSPARENT_TEXTURE_CODE,
+  VANILLA_PARITY_TYPES,
+} from '@msm/plugin-blocks-items';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { ModelPicturesAi } from '../../components/ai-pictures/StudioAiPictures';
 import { buttonClass } from '../../components/ui/Button';
+import { InMore } from '../../components/ui/MoreOptions';
 import { typingKey } from '../../forms/context';
+import { plainProblemWords } from '../../session/plain-problems';
 import { projectHudIds } from '../controls/controls-model';
 import { RulesSlot } from '../RulesSlot';
 import { projectHandlers } from '../scripting/script-model';
@@ -201,6 +207,36 @@ export function BlockStudio(props: StudioProps) {
   const at = (path: readonly string[]) => (
     <ProblemsAt problems={problems} pointer={pointerOf(path)} />
   );
+  /*
+   * The model's problems (B1200, ADR 0143's follow-up B1073): the see-through texture warning
+   * names the texture by its id, so the appearance list says it in words (the plain-problems
+   * table's sentence, naming the block) and keeps the warning's own message, with the id, in the
+   * section's More options.
+   */
+  const plainWords = plainProblemWords(project);
+  const texture = new Map(
+    props.sessionProblems
+      .filter((problem) => problem.code === TRANSPARENT_TEXTURE_CODE)
+      .map((problem) => [problem.message, plainWords(problem) ?? problem.message]),
+  );
+  const modelProblems = (
+    <>
+      <ProblemsAt
+        problems={problems.map((problem) => ({
+          ...problem,
+          message: texture.get(problem.message) ?? problem.message,
+        }))}
+        pointer="/model"
+      />
+      {[...texture.keys()].map((message) => (
+        <InMore key={message}>
+          <p className="text-muted text-xs" data-testid="block-texture-warning-detail">
+            {message}
+          </p>
+        </InMore>
+      ))}
+    </>
+  );
 
   const typeSection = (
     <BlockTypeSection
@@ -234,7 +270,7 @@ export function BlockStudio(props: StudioProps) {
           )}
         </>
       )}
-      {at(['model'])}
+      {modelProblems}
       {takesModel && typeof data.model === 'string' && (
         <ModelPicturesAi
           project={project}

@@ -299,7 +299,7 @@ export function SoundPlayButton(props: SoundPlayButtonProps) {
         title={TITLES[shown]}
         className={
           props.compact === true
-            ? 'inline-flex size-6 shrink-0 items-center justify-center rounded border border-border text-muted cursor-pointer hover:enabled:bg-bg hover:enabled:text-text disabled:cursor-default disabled:opacity-50'
+            ? 'inline-flex size-[24px] shrink-0 items-center justify-center rounded border border-border text-muted cursor-pointer hover:enabled:bg-bg hover:enabled:text-text disabled:cursor-default disabled:opacity-50'
             : 'inline-flex items-center gap-1 rounded border border-border px-2 py-0.5 text-xs cursor-pointer hover:enabled:bg-bg disabled:cursor-default disabled:opacity-50'
         }
         onClick={(event) => {

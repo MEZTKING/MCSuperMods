@@ -156,7 +156,9 @@ function TypePictures(props: {
 }) {
   return (
     <details className="text-xs" data-testid="block-type-pictures">
-      <summary className="cursor-pointer text-muted">Pick from pictures</summary>
+      <summary className="min-h-[24px] cursor-pointer text-muted leading-[24px]">
+        Pick from pictures
+      </summary>
       <div className="mt-1 flex flex-col gap-2">
         {BLOCK_TYPE_GROUPS.map((group) => (
           <fieldset key={group.id} className="m-0 flex flex-col gap-1 border-0 p-0">

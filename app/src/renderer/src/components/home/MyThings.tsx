@@ -267,7 +267,9 @@ export function LookCards(props: {
                 pictures={props.pictures}
                 size={48}
               />
-              <span className="w-full truncate font-medium text-sm">{card.name}</span>
+              <span className="w-full truncate font-medium text-sm" title={card.name}>
+                {card.name}
+              </span>
               <span className="text-muted text-xs">{card.what}</span>
             </button>
             {card.event !== undefined && (
@@ -330,7 +332,9 @@ export function MyThings(props: MyThingsProps) {
                     pictures={props.pictures}
                     size={48}
                   />
-                  <span className="w-full truncate font-medium text-sm">{card.name}</span>
+                  <span className="w-full truncate font-medium text-sm" title={card.name}>
+                    {card.name}
+                  </span>
                   <span className="text-muted text-xs">{card.what}</span>
                 </button>
                 <DropdownMenu.Root modal={false}>

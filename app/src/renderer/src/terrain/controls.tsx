@@ -141,7 +141,7 @@ export function SeedControls({ seed, seedNumber, onSeed, worlds }: SeedControlsP
           Seed of one of my worlds
           <select
             data-testid="terrain-world-seed"
-            className="max-w-48 rounded border border-border bg-bg px-1"
+            className="min-h-[24px] max-w-48 rounded border border-border bg-bg px-1"
             value=""
             onFocus={loadSaves}
             onPointerDown={loadSaves}

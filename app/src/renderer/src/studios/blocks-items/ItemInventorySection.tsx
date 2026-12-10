@@ -203,7 +203,7 @@ export function ItemInventorySection(props: ItemInventorySectionProps) {
         </label>
         <select
           id="item-inventory-holds"
-          className="rounded border border-border bg-surface px-1 py-0.5 text-sm"
+          className="min-h-[24px] rounded border border-border bg-surface px-1 py-0.5 text-sm"
           data-testid="item-inventory-holds"
           value={holds}
           onChange={(event) => replace(withItemHolds(data, event.target.value as ItemHolds))}

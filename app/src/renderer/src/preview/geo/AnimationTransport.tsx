@@ -41,7 +41,7 @@ export function AnimationTransport(props: AnimationTransportProps) {
         <select
           id={pickerId}
           data-testid="preview-geo-animation"
-          className="min-w-0 flex-1 rounded border border-border bg-bg px-1 py-0.5"
+          className="min-h-[24px] min-w-0 flex-1 rounded border border-border bg-bg px-1 py-0.5"
           value={props.selected ?? ''}
           onChange={(event) =>
             props.onSelect(event.target.value === '' ? null : event.target.value)

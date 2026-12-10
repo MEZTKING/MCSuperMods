@@ -20084,3 +20084,19 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 **Next**
 - The plugins' owners put the fifteen template lines and the generic line into words (and B1202's search golden check, since the templates source reads them).
 - B1204: the new sentences ("Add to your mod", "Ruby block", "This adds a new part to your mod.", "Enter a name, for example \"Ruby block\".") for the guide and changelog.
+## 2026-12-10 — executor — B1200 small targets, ids and cut names
+
+**What**
+- ADR 0143's named follow-up B1073 (AUDIT.md "After U3"), one class or one `title` each: **Pick from pictures**' summary (`BlockTypeSection.tsx`), the Mob Studio's Shoulder, Bucket, Trader (and its Remembers how you treat it) and Boss bar checkboxes (24 px, as `DefaultCheck`), the preview's animation select (`preview/geo/AnimationTransport.tsx`), the item's **Holds** select, the compact sound **Play** (`size-6`, 21 px at the 14-pixel root, now 24 px), Home's **Show** and **Hide what you can make**, the Game Studio's **Got it** and **Seed of one of my worlds** all at least 24 px high.
+- The Block Studio's appearance list says the see-through texture warning in words (the plain-problems table's sentence, naming the block by its name); the warning's own message, with the texture's id, sits in the section's More options (`block-texture-warning-detail`).
+- My things' names (in both of its card lists) carry their full name as a `title`.
+- Test `app/test/components/small-targets-b1200.test.tsx` (5 cases).
+- Measured (`ui-shots` on the touched screens, dark, 1,366, 1,920 and 2,560 wide; pictures in the scratchpad's `shots/B1200/`): small targets, ids and untitled cut names 0 on every listed control; the one id left is the function note below. First paint 5,595,583 to 5,596,252 bytes (+669, over the 200-byte share: about 270 bytes of size classes and 400 of the texture warning's words; a lazy chunk for the warning measured the same, its import list costing what it saved); renderer 22,254,501 to 22,255,275.
+
+**Decisions**
+- The function live view's note (`/function <id>`) is kept: it is the command a player types, and `liveviews/` is not this brief's file.
+- The texture warning's id went to More options rather than a `title`: the unit sweep reads titles as readable text.
+- Targets are raised with a pixel floor (`min-h-[24px]`, `size-[24px]`), as earlier U3 fixes did, so they hold at any Size of everything.
+
+**Next**
+- Try it's log line naming a storage id stays (reserve B1206).

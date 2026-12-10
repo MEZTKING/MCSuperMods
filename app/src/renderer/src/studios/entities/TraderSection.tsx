@@ -98,6 +98,7 @@ function ReputationFields(props: {
       <label className="flex items-center gap-2 text-sm">
         <input
           type="checkbox"
+          className="size-[24px] shrink-0"
           data-testid="entity-trader-reputation-on"
           checked={on}
           onChange={(event) => tools.setField('reputation', event.target.checked ? {} : undefined)}
@@ -209,6 +210,7 @@ export default function TraderSection(props: TraderSectionProps) {
       <label className="flex items-center gap-2 text-sm">
         <input
           type="checkbox"
+          className="size-[24px] shrink-0"
           data-testid="entity-trader-on"
           checked={tools.on}
           onChange={(event) => toggle(event.target.checked)}

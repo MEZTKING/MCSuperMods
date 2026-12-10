@@ -161,7 +161,7 @@ export const SHOW_SHOWCASE = 'Show what you can make';
 export const HIDE_SHOWCASE = 'Hide what you can make';
 
 const linkClass =
-  'self-start cursor-pointer text-accent text-sm underline-offset-2 hover:underline';
+  'inline-flex min-h-[24px] items-center self-start cursor-pointer text-accent text-sm underline-offset-2 hover:underline';
 
 /** The showcase of a Home with a mod: open while it has no things, else folded (ADR 0118 D1). */
 function ModShowcase(props: HomeProps) {
