@@ -20436,3 +20436,21 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - B1214 and B1215: the parity measurements after the sample client's (worldgen, world designer, live views, structures, redstone, the push sweep, sample buildings, the vanilla settings).
+
+## 2026-12-10 — orchestrator — Bring in a pack or mod: planned
+
+**What**
+- The user asked: "You should be able to import any mod datapack resource pack from online and edit it however you like. You should be able to see all parts of what it does and how tweak it to what you like". Checked what exists at `53822c51` and again at `81fd89c4`: nothing opens a pack or mod; B1221's zip reader reads any zip; B1222's placement and copy model place Minecraft's files by the kinds' folders but only in the `minecraft` namespace; Modrinth is used for modpacks' extra mods only; the exporters copy assets only under five folders, so a pack's other files would be lost; `Project.settings` keeps any JSON; the runtime's dev mode already writes a file main reads after a Play.
+- Sampled Modrinth's most downloaded projects with a 26.3 version by hand (downloads SHA-512 checked, counted in the scratch folder and discarded; counts, slugs and licence ids only, nothing committed): 24 of 35 data packs and 18 of 40 resource packs hold no file outside MSM's folders; most of the rest is OptiFine's and other mods' folders; 8 of each use overlays; 16 resource packs declare 1.20.1's format with a range; all rights reserved for 11 data packs and 24 resource packs; 41 of 44 Fabric mods have Mixins, and four mods checked name Minecraft's classes by Mojang's names. Read Modrinth's search, project, version and hash lookup answers (no key; 300 requests a minute), CurseForge's 403 without a key, and mcmeta's version list with every release's pack formats.
+- Wrote [ADR 0151](adr/0151-bring-in-a-pack-or-mod.md) (Proposed: D1 one door with four sources; D2 read in a `utilityProcess`, never run; D3 Modrinth in the app, other sites in the browser; D4 what becomes what, kept as is; D5 packs from other versions; D6 files MSM thinks are wrong kept as they are; D7 a new mod, Add to my open mod, `original/`, the round trip; D8 What this mod does; D9 what runs when; D10 mods' files shown, their code named, never read or decompiled, what they registered after a Play; D11 add-ons over an untouched mod; D12 brought-in mods are not MSM's runtime; D13 licences and credit; D14 safety; D15 plugin API 1.50.0 `loadPackHistory`; D16 findable; D17 budgets; nine vetoable defaults), `docs/PLAN-import-packs-and-mods.md` (P1 to P16, nine questions, rules, waves I0 to I6 with the files shared with the 26.4 plan and ADR 0150's plan and who holds them when, briefs B1237 to B1256, reserves B1257 to B1260), the ROADMAP section "Bring in a pack or mod", a paragraph in `docs/COVERAGE-AUDIT.md` section 3, a HANDOFF State line and Next item, and `docs/CLAUDE.md`'s open plans.
+
+**Decisions**
+- A pack becomes a mod of the user's own (every file copied in, with a copy of the original for Compare and Put back); a mod is changed only through an add-on of packs over its untouched jar, which reuses ADR 0150's Change, Compare and Put back with the mod as the base once that plan has closed.
+- Files MSM has no kind for are kept and exported byte for byte through a reserved `kept/` asset folder, so nothing a pack holds is lost; files MSM's schemas refuse are kept as they are by default rather than blocking every export.
+- A mod's code is named (entry points, Mixin targets read from class file metadata), never read or decompiled; the game itself says what a mod registered, through the runtime's dev mode after a Play.
+- Modrinth only in the app; CurseForge needs an application key and authors may forbid API downloads, so it opens in the browser (reserve B1257 for the user's own key).
+- One plugin API minor (1.50.0, a lazy hook for the pack history), after the 26.4 plan's 1.49.0; everything else is host code.
+- Two Gradle briefs (B1247, B1251), both after the 26.4 plan's M3 and ADR 0150's B1223, within the limit of two at once.
+
+**Next**
+- Wave I0 (B1237, B1238, B1239) can start at once beside the other two plans; I1 after I0 (B1240 after the 26.4 plan's M2). The close B1256 asks the user the plan's nine questions.
