@@ -2,6 +2,16 @@
 
 All changes to the `@msm/plugin-api` surface. The package follows semver; every breaking change is a major bump with a migration note.
 
+## 1.51.0 — 2026-12-10
+
+Ids unique within an id space (ADR 0156 D1 to D6; plan brief B1242b of `PLAN-import-packs-and-mods.md`, wave I1b). `API_VERSION` is `1.51.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. A kind that says nothing keeps the rule before 1.51.0 (its ids are unique across the whole project), so every project whose ids are unique loads, saves, lowers and exports byte for byte as before.
+
+- `ElementKind.idSpaces?: readonly string[]`: the id spaces a kind's elements hold, named by registry as `ElementKind.registry` writes them (`item`, `tag/block`, `worldgen/placed_feature`, `block_definition`). Two elements clash when they have the same id and their kinds' spaces meet; `*` is the whole project and meets every space; omitted means `['*']`; two elements of one kind always clash. Minecraft's own file kinds of the built-in resource pack, data pack, structures and worldgen plugins now hold their registry, so a block state and an item definition, a block tag and an item tag, a configured and a placed feature, or a loot table and a recipe may share an id, as in Minecraft. MSM's own `msm:*` kinds still hold `*`.
+- `Problem.elementKind?`: the kind of the element a problem concerns. The host fills it on its own problems (load, lowering, expansion); a validator may set it.
+- `ElementPatch.elementKind?` and `ElementPatchOrigin.elementKind?`: a project expander's patch on an id two elements share must name the kind (else the host reports `core.expansion-invalid-patch`, "names a name two things share; say which kind", and does not apply it); an origin's kind says which element a problem on the patched place is reported on.
+- The app points: `elementKind?` on `SetValueChange`, `UnsetValueChange`, `RenameElementChange` and `RemoveElementChange` (a change without a kind on a shared id refuses the changeset), and `PluginSelection.openElementKind?` and `elementKinds?` (parallel to `elementIds`).
+- **What a third-party plugin sees:** `ValidationInput.elements` and `ExpansionInput.elements` may now hold two elements of Minecraft's kinds with one id (still sorted by id, then by kind). A validator or expander that finds an element by id alone should also match the kind it means, or the registry of a typed reference.
+
 ## 1.50.0 — 2026-12-10
 
 Bring in a pack or mod, the pack history (ADR 0151 D5 and D15; plan brief B1241 of `PLAN-import-packs-and-mods.md`). `API_VERSION` is `1.50.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Facts only: nothing reads them yet (B1242 does), so no output changes. Both built-in targets give them, from mcmeta's version list (`versions/data.json` of each target's `<version>-summary` tag, vendored by `tools/sync-mcmeta --only versions`).

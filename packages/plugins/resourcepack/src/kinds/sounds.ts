@@ -13,6 +13,8 @@ export const SOUNDS_ELEMENT_PATH = 'sounds';
 
 export const soundsKind: ElementKind = {
   id: 'minecraft:sounds',
+  // ADR 0156 D2: ids unique within the kind's registry, not across the project.
+  idSpaces: ['sounds'],
   schema: SCHEMA,
   folder: 'sounds',
   // Live views 3 (ADR 0121): the registry in the app picks the view by element kind.

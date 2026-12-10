@@ -11,6 +11,8 @@ const SCHEMA = '::java::pack::Pack';
 
 export const packMcmetaKind: ElementKind = {
   id: 'minecraft:pack_mcmeta',
+  // ADR 0156 D2: ids unique within the kind's registry, not across the project.
+  idSpaces: ['pack_mcmeta'],
   schema: SCHEMA,
   folder: 'pack',
   defaultData: { pack: { description: '' } },

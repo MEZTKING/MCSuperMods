@@ -1,0 +1,15 @@
+{
+  "data": {
+    "lines": [
+      "# Names demo:ruby, which a block state and an item definition share.",
+      "loot give @s loot demo:ruby_block",
+      "execute if block ~ ~-1 ~ #demo:ores run say demo:ruby"
+    ]
+  },
+  "formatVersion": 1,
+  "id": "demo:ruby_tools",
+  "kind": "minecraft:function",
+  "meta": {
+    "createdAt": "2026-12-10T12:00:00.000Z"
+  }
+}

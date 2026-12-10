@@ -1,0 +1,28 @@
+{
+  "data": {
+    "pools": [
+      {
+        "bonus_rolls": 0,
+        "conditions": [
+          {
+            "condition": "minecraft:survives_explosion"
+          }
+        ],
+        "entries": [
+          {
+            "name": "minecraft:emerald_block",
+            "type": "minecraft:item"
+          }
+        ],
+        "rolls": 1
+      }
+    ],
+    "type": "minecraft:block"
+  },
+  "formatVersion": 1,
+  "id": "demo:ruby_block",
+  "kind": "minecraft:loot_table",
+  "meta": {
+    "createdAt": "2026-12-10T12:00:00.000Z"
+  }
+}

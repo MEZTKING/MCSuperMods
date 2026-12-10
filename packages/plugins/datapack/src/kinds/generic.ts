@@ -355,6 +355,8 @@ export function genericKind(registry: GenericDataRegistry | VersionedDataRegistr
     : DEFAULTS[registry as GenericDataRegistry];
   return {
     id: `minecraft:${registry}`,
+    // ADR 0156 D2: ids unique within the kind's registry, not across the project.
+    idSpaces: [registry],
     schema,
     folder: registry,
     defaultData: structuredClone(data),

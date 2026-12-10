@@ -265,8 +265,18 @@ export interface SaveFileOptions {
 export interface PluginSelection {
   /** The element open in its Studio, if any. */
   openElementId?: ResourceLocation;
+  /**
+   * The kind of the element open in its Studio, set with {@link PluginSelection.openElementId}:
+   * two elements of different kinds may share an id (ADR 0156). Since 1.51.0.
+   */
+  openElementKind?: string;
   /** The elements selected in the element list, in order. */
   elementIds: readonly ResourceLocation[];
+  /**
+   * The kinds of the selected elements, parallel to {@link PluginSelection.elementIds} (the same
+   * length and order). Since 1.51.0 (ADR 0156).
+   */
+  elementKinds?: readonly string[];
 }
 
 /**

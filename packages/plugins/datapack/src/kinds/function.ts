@@ -7,6 +7,8 @@ import { lowerFunction } from '../lowering/function';
 
 export const functionKind: ElementKind = {
   id: 'minecraft:function',
+  // ADR 0156 D2: ids unique within the kind's registry, not across the project.
+  idSpaces: ['function'],
   schema: 'msm:function',
   folder: 'function',
   defaultData: { lines: ['# Written with MCSuperMods'] },

@@ -41,6 +41,7 @@ import type {
   Element,
   ElementKind,
   ElementPatch,
+  ElementPatchOrigin,
   EndDesignerFacts,
   EntityFacts,
   ExpansionInput,
@@ -91,6 +92,7 @@ import type {
   PlantSoilFacts,
   PluginContributions,
   PluginSearchData,
+  PluginSelection,
   PreviewFacts,
   Problem,
   Project,
@@ -134,6 +136,8 @@ import type {
   RedstoneVibrationDampenerFacts,
   RedstoneVibrationEventFacts,
   RedstoneVibrationFacts,
+  RemoveElementChange,
+  RenameElementChange,
   ResourceFolderKey,
   RuntimeKeyFacts,
   SaveFolderLayout,
@@ -142,6 +146,7 @@ import type {
   SearchEntryContribution,
   SearchQuestionHint,
   SearchWordGroup,
+  SetValueChange,
   ShapeBox,
   SoundSetFacts,
   SoundTypeFacts,
@@ -163,6 +168,7 @@ import type {
   TerrainPreviewApproximatePart,
   TerrainPreviewFacts,
   TradeSoundFacts,
+  UnsetValueChange,
   ValidationInput,
   ValidationRegistry,
   VanillaDispenseBehaviourFacts,
@@ -2339,5 +2345,47 @@ describe('1.50.0 additions', () => {
     expect(await target.loadPackHistory?.()).toBe(history);
     const bare: Target = testTarget;
     expect(bare.loadPackHistory).toBeUndefined();
+  });
+});
+
+describe('1.51.0 additions', () => {
+  it('lets a kind hold id spaces and names an element by its kind where ids are shared', () => {
+    expectTypeOf<ElementKind['idSpaces']>().toEqualTypeOf<readonly string[] | undefined>();
+    expectTypeOf<Problem['elementKind']>().toEqualTypeOf<string | undefined>();
+    expectTypeOf<ElementPatch['elementKind']>().toEqualTypeOf<string | undefined>();
+    expectTypeOf<ElementPatchOrigin['elementKind']>().toEqualTypeOf<string | undefined>();
+    expectTypeOf<SetValueChange['elementKind']>().toEqualTypeOf<string | undefined>();
+    expectTypeOf<UnsetValueChange['elementKind']>().toEqualTypeOf<string | undefined>();
+    expectTypeOf<RenameElementChange['elementKind']>().toEqualTypeOf<string | undefined>();
+    expectTypeOf<RemoveElementChange['elementKind']>().toEqualTypeOf<string | undefined>();
+    expectTypeOf<PluginSelection['openElementKind']>().toEqualTypeOf<string | undefined>();
+    expectTypeOf<PluginSelection['elementKinds']>().toEqualTypeOf<readonly string[] | undefined>();
+
+    const kind: ElementKind = {
+      id: 'example:thing',
+      schema: '::example::Thing',
+      folder: 'thing',
+      idSpaces: ['tag/item'],
+      lower: () => [],
+    };
+    expect(kind.idSpaces).toEqual(['tag/item']);
+    const patch: ElementPatch = {
+      elementId: 'example:ruby',
+      elementKind: 'minecraft:item_definition',
+      path: ['model'],
+      value: {},
+      origin: { elementId: 'example:rules', elementKind: 'example:rules', pointer: '' },
+    };
+    expect(patch.origin.elementKind).toBe('example:rules');
+    const selection: PluginSelection = {
+      openElementId: 'example:ruby',
+      openElementKind: 'minecraft:block_definition',
+      elementIds: ['example:ruby', 'example:ruby'],
+      elementKinds: ['minecraft:block_definition', 'minecraft:item_definition'],
+    };
+    expect(selection.elementKinds).toHaveLength(2);
+    // Without the new members, everything compiles as before.
+    const old: SetValueChange = { op: 'set', elementId: 'example:ruby', path: [], value: {} };
+    expect(old.elementKind).toBeUndefined();
   });
 });

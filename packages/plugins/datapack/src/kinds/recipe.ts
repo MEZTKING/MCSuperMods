@@ -8,6 +8,8 @@ const SCHEMA = 'resource:recipe';
 
 export const recipeKind: ElementKind = {
   id: 'minecraft:recipe',
+  // ADR 0156 D2: ids unique within the kind's registry, not across the project.
+  idSpaces: ['recipe'],
   schema: SCHEMA,
   folder: 'recipe',
   defaultData: {

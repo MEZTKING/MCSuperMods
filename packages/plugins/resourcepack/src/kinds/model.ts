@@ -8,6 +8,8 @@ const SCHEMA = '::java::assets::model::Model';
 
 export const modelKind: ElementKind = {
   id: 'minecraft:model',
+  // ADR 0156 D2: ids unique within the kind's registry, not across the project.
+  idSpaces: ['model'],
   schema: SCHEMA,
   folder: 'model',
   // The app substitutes the texture reference with one in the user's namespace.

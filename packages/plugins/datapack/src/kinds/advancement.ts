@@ -8,6 +8,8 @@ const SCHEMA = 'resource:advancement';
 
 export const advancementKind: ElementKind = {
   id: 'minecraft:advancement',
+  // ADR 0156 D2: ids unique within the kind's registry, not across the project.
+  idSpaces: ['advancement'],
   schema: SCHEMA,
   folder: 'advancement',
   defaultData: { criteria: { requirement: { trigger: 'minecraft:tick' } } },

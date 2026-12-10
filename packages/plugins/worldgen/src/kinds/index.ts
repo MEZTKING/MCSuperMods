@@ -88,6 +88,8 @@ export function worldgenKind(registry: WorldgenRegistry): ElementKind {
     : (element, target) => lowerJsonData(element, target, 'dimension', schema);
   return {
     id: kindId(registry),
+    // ADR 0156 D2: ids unique within the kind's registry, not across the project.
+    idSpaces: [registry],
     schema,
     folder: registry,
     defaultData: structuredClone(WORLDGEN_DEFAULTS[registry]),

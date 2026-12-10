@@ -8,6 +8,8 @@ const SCHEMA = 'resource:loot_table';
 
 export const lootTableKind: ElementKind = {
   id: 'minecraft:loot_table',
+  // ADR 0156 D2: ids unique within the kind's registry, not across the project.
+  idSpaces: ['loot_table'],
   schema: SCHEMA,
   folder: 'loot_table',
   defaultData: { pools: [] },

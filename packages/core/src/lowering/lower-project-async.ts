@@ -56,7 +56,7 @@ export async function lowerProjectAsync(
     const files = await lowerElement(element, registry, target, problems);
     if (files.length > 0) options.onLowered?.(element, files);
     for (const file of files) {
-      entries.push({ file, source: element.id, elementId: element.id });
+      entries.push({ file, source: element.id, elementId: element.id, elementKind: element.kind });
     }
   }
   return finishLowering(entries, problems);

@@ -45,6 +45,8 @@ export function tagKind(registry: string): ElementKind {
   const schema = `tag:${registry}`;
   return {
     id: `minecraft:tag/${registry}`,
+    // ADR 0156 D2: ids unique within the kind's registry, not across the project.
+    idSpaces: [`tag/${registry}`],
     schema,
     folder: `tags/${registry}`,
     defaultData: { replace: false, values: [] },

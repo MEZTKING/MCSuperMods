@@ -9,6 +9,8 @@ const SCHEMA = '::java::assets::font::Font';
 
 export const fontKind: ElementKind = {
   id: 'minecraft:font',
+  // ADR 0156 D2: ids unique within the kind's registry, not across the project.
+  idSpaces: ['font'],
   schema: SCHEMA,
   folder: 'font',
   // Live views 3 (ADR 0121): the registry in the app picks the view by element kind.

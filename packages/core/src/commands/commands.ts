@@ -15,6 +15,14 @@ import type {
 } from '@msm/plugin-api';
 import type { Draft } from 'immer';
 import { assertProjectRelativePath } from '../fs/paths';
+import {
+  AmbiguousElementError,
+  compareElements,
+  type ElementRef,
+  elementKey,
+  type IdSpacesLookup,
+  refsClash,
+} from '../model/element-ref';
 import { isValidNamespace, parseResourceLocation } from '../model/resource-location';
 import { normaliseReferenceId, type Reference } from '../refs/reference-index';
 import type { ProjectCommand } from './command-stack';
@@ -35,9 +43,14 @@ export class DuplicateElementError extends Error {
 export class ElementNotFoundError extends Error {
   /**
    * @param id - The missing id.
+   * @param kind - The kind asked for, when one was.
    */
-  constructor(id: string) {
-    super(`No element with id "${id}" exists.`);
+  constructor(id: string, kind?: string) {
+    super(
+      kind === undefined
+        ? `No element with id "${id}" exists.`
+        : `No element with id "${id}" and kind "${kind}" exists.`,
+    );
     this.name = 'ElementNotFoundError';
   }
 }
@@ -48,15 +61,71 @@ function findNamespace(draft: Draft<Project>, name: string): DraftNamespace | un
   return draft.namespaces.find((namespace) => namespace.name === name);
 }
 
+/**
+ * Finds an element by id and, optionally, kind (ADR 0156 D4). Without a kind, an id two
+ * elements share is refused with {@link AmbiguousElementError}: a write never lands on the wrong
+ * element silently.
+ */
 function locate(
   draft: Draft<Project>,
   id: ResourceLocation,
+  kind?: string,
 ): { namespace: DraftNamespace; index: number } {
   const { namespace: name } = parseResourceLocation(id);
   const namespace = findNamespace(draft, name);
-  const index = namespace?.elements.findIndex((element) => element.id === id) ?? -1;
-  if (namespace === undefined || index < 0) throw new ElementNotFoundError(id);
+  if (namespace === undefined) throw new ElementNotFoundError(id, kind);
+  if (kind !== undefined) {
+    const index = namespace.elements.findIndex(
+      (element) => element.id === id && element.kind === kind,
+    );
+    if (index < 0) throw new ElementNotFoundError(id, kind);
+    return { namespace, index };
+  }
+  let index = -1;
+  const kinds: string[] = [];
+  namespace.elements.forEach((element, at) => {
+    if (element.id !== id) return;
+    if (index < 0) index = at;
+    kinds.push(element.kind);
+  });
+  if (index < 0) throw new ElementNotFoundError(id);
+  if (kinds.length > 1) throw new AmbiguousElementError(id, kinds);
   return { namespace, index };
+}
+
+/** Every element of the draft with this id, in project order. */
+function withId(draft: Draft<Project>, id: string): Draft<Element>[] {
+  const found: Draft<Element>[] = [];
+  for (const namespace of draft.namespaces) {
+    for (const element of namespace.elements) if (element.id === id) found.push(element);
+  }
+  return found;
+}
+
+/**
+ * Whether `ref` may not be added beside the draft's elements: without a spaces lookup, any
+ * element with the id refuses it (the rule before ADR 0156); with one, only an element that
+ * clashes. `except` is not counted.
+ */
+function taken(
+  draft: Draft<Project>,
+  ref: ElementRef,
+  spaces: IdSpacesLookup | undefined,
+  except?: ElementRef,
+): boolean {
+  return withId(draft, ref.id).some((other) => {
+    if (except !== undefined && other.id === except.id && other.kind === except.kind) {
+      return false;
+    }
+    return spaces === undefined || refsClash(ref, other, spaces);
+  });
+}
+
+/** The index at which an element of this id and kind goes in a list sorted by id, then kind. */
+function elementIndex(elements: readonly Element[], ref: ElementRef): number {
+  let index = 0;
+  while (index < elements.length && compareElements(elements[index] as Element, ref) < 0) index++;
+  return index;
 }
 
 /** Options shared by the element data commands. */
@@ -64,8 +133,32 @@ export interface EditOptions {
   /**
    * Coalescing key. Consecutive commands with the same key merge into one undo step while
    * they arrive within the command stack's coalescing window, for example `typing:/name`.
+   * With {@link EditOptions.kind} the command's key also names the element (its kind and id),
+   * so edits of two elements that share an id never merge.
    */
   coalesce?: string;
+  /**
+   * The element's kind (ADR 0156 D4). Required when another element shares the id: a command
+   * given only an id for a shared id throws `AmbiguousElementError` on execute.
+   */
+  kind?: string;
+}
+
+/** The command's coalescing key: the caller's, with the element named when a kind is given. */
+function coalesceKey(id: ResourceLocation, options: EditOptions): { coalesce?: string } {
+  if (options.coalesce === undefined) return {};
+  if (options.kind === undefined) return { coalesce: options.coalesce };
+  return { coalesce: `${options.coalesce}\u0000${elementKey({ id, kind: options.kind })}` };
+}
+
+/** Options of the commands that add or rename an element (ADR 0156 D4). */
+export interface SpacesOptions {
+  /**
+   * The id spaces of a kind, for example `(kind) => idSpacesOf(registry, kind)`. With it, an id
+   * is refused only when an element of a kind whose spaces meet holds it; without it, any
+   * element with the id refuses it (the rule before ADR 0156).
+   */
+  spaces?: IdSpacesLookup;
 }
 
 const ARRAY_INDEX = /^(0|[1-9][0-9]*)$/;
@@ -307,27 +400,28 @@ export const commands = {
   },
 
   /**
-   * Adds an element to the namespace of its id, keeping elements sorted by id.
+   * Adds an element to the namespace of its id, keeping elements sorted by id, then by kind.
    *
+   * @param element - The element to add.
+   * @param options - `spaces`: the id spaces of a kind (ADR 0156 D4); without it, an id any
+   *   element holds is refused.
    * @throws `InvalidResourceLocationError` If the id is malformed (immediately).
-   * @throws {@link DuplicateElementError} On execute, if the id is already used.
+   * @throws {@link DuplicateElementError} On execute, if the id is already used (by an element
+   *   that clashes, when `spaces` is given).
    * @throws Error On execute, if the namespace does not exist.
    */
-  addElement(element: Element): ProjectCommand {
+  addElement(element: Element, options: SpacesOptions = {}): ProjectCommand {
     const { namespace: name } = parseResourceLocation(element.id);
     const copy = structuredClone(element);
+    const { spaces } = options;
     return {
       id: 'core.add-element',
       label: `Add ${element.id}`,
       apply(draft) {
         const namespace = findNamespace(draft, name);
         if (namespace === undefined) throw new Error(`Namespace "${name}" does not exist.`);
-        for (const other of draft.namespaces) {
-          if (other.elements.some((existing) => existing.id === element.id)) {
-            throw new DuplicateElementError(element.id);
-          }
-        }
-        const index = sortedIndex(namespace.elements, (existing) => existing.id, element.id);
+        if (taken(draft, copy, spaces)) throw new DuplicateElementError(element.id);
+        const index = elementIndex(namespace.elements, copy);
         // A fresh copy per run: Immer freezes what a run inserts, and a command may run again.
         namespace.elements.splice(index, 0, structuredClone(copy) as Draft<Element>);
       },
@@ -337,14 +431,18 @@ export const commands = {
   /**
    * Removes an element.
    *
+   * @param id - The element's id.
+   * @param options - `kind`: the element's kind, required when another element shares the id.
    * @throws {@link ElementNotFoundError} On execute, if the element does not exist.
+   * @throws `AmbiguousElementError` On execute, if the id is shared and no kind is given.
    */
-  removeElement(id: ResourceLocation): ProjectCommand {
+  removeElement(id: ResourceLocation, options: { kind?: string } = {}): ProjectCommand {
+    const { kind } = options;
     return {
       id: 'core.remove-element',
       label: `Remove ${id}`,
       apply(draft) {
-        const { namespace, index } = locate(draft, id);
+        const { namespace, index } = locate(draft, id, kind);
         namespace.elements.splice(index, 1);
       },
     };
@@ -354,15 +452,17 @@ export const commands = {
    * Replaces an element's data.
    *
    * @throws {@link ElementNotFoundError} On execute, if the element does not exist.
+   * @throws `AmbiguousElementError` On execute, if the id is shared and no kind is given.
    */
   setElementData(id: ResourceLocation, data: Json, options: EditOptions = {}): ProjectCommand {
     const copy = structuredClone(data);
+    const { kind } = options;
     return {
       id: 'core.set-element-data',
       label: `Edit ${id}`,
-      ...(options.coalesce === undefined ? {} : { coalesce: options.coalesce }),
+      ...coalesceKey(id, options),
       apply(draft) {
-        const { namespace, index } = locate(draft, id);
+        const { namespace, index } = locate(draft, id, kind);
         (namespace.elements[index] as Draft<Element>).data = structuredClone(copy);
       },
     };
@@ -380,9 +480,10 @@ export const commands = {
    * @param id - The element.
    * @param pointer - RFC 6901 pointer into the element's data, for example `/textures/all`.
    * @param value - The new value, or `undefined` to delete.
-   * @param options - Coalescing key.
+   * @param options - Coalescing key, and the element's kind (required for a shared id).
    * @throws Error If the pointer is malformed (immediately).
    * @throws {@link ElementNotFoundError} On execute, if the element does not exist.
+   * @throws `AmbiguousElementError` On execute, if the id is shared and no kind is given.
    * @throws Error On execute, if the pointer passes through a non-container value, names a
    *   non-index member of an array or an index beyond its end, or deletes the whole data.
    */
@@ -394,12 +495,13 @@ export const commands = {
   ): ProjectCommand {
     const segments = parseJsonPointer(pointer);
     const copy = value === undefined ? undefined : structuredClone(value);
+    const { kind } = options;
     return {
       id: 'core.set-element-value',
       label: `Edit ${id}`,
-      ...(options.coalesce === undefined ? {} : { coalesce: options.coalesce }),
+      ...coalesceKey(id, options),
       apply(draft) {
-        const { namespace, index } = locate(draft, id);
+        const { namespace, index } = locate(draft, id, kind);
         const element = namespace.elements[index] as Draft<Element>;
         const next = setAt(
           element.data as Json,
@@ -421,6 +523,7 @@ export const commands = {
    * @throws Error If the plugin id is empty, or the empty pointer is given a value that is not an
    *   object (immediately).
    * @throws {@link ElementNotFoundError} On execute, if the element does not exist.
+   * @throws `AmbiguousElementError` On execute, if the id is shared and no kind is given.
    */
   setElementPluginValue(
     id: ResourceLocation,
@@ -439,12 +542,13 @@ export const commands = {
       throw new Error(`The bag of ${pluginId} must be an object.`);
     }
     const copy = value === undefined ? undefined : structuredClone(value);
+    const { kind } = options;
     return {
       id: 'core.set-element-plugin-value',
       label: `Edit ${id}`,
-      ...(options.coalesce === undefined ? {} : { coalesce: options.coalesce }),
+      ...coalesceKey(id, options),
       apply(draft) {
-        const { namespace, index } = locate(draft, id);
+        const { namespace, index } = locate(draft, id, kind);
         const meta = (namespace.elements[index] as Draft<Element>).meta;
         const bags = (meta.plugins ?? {}) as Record<string, JsonObject>;
         if (segments.length === 0) {
@@ -519,13 +623,19 @@ export const commands = {
    * their `range` with `newId`. References whose current text no longer names `oldId`, or
    * whose element or path no longer exists, are skipped. Build `references` from a
    * `ReferenceIndex` of the state the command runs on, for example
-   * `index.referencesTo(oldId)`.
+   * `index.referencesTo(oldId)`. Each reference is rewritten in the element of its `from` and
+   * `fromKind`; a reference without `fromKind` whose `from` two elements share throws
+   * `AmbiguousElementError` (ADR 0156 D5).
    *
    * @param oldId - The element to rename.
    * @param newId - Its new id.
    * @param references - The references to rewrite.
+   * @param options - `kind`: the renamed element's kind, required when another element shares
+   *   `oldId`; `spaces`: the id spaces of a kind, so `newId` is refused only by an element that
+   *   clashes (without it, by any element with that id).
    * @throws `InvalidResourceLocationError` If `newId` is malformed (immediately).
    * @throws {@link ElementNotFoundError} On execute, if `oldId` does not exist.
+   * @throws `AmbiguousElementError` On execute, if `oldId` is shared and no kind is given.
    * @throws {@link DuplicateElementError} On execute, if `newId` is already used; the
    *   session reports this as `refs.rename-conflict`.
    * @throws Error On execute, if the namespace of `newId` does not exist, or a renamed map
@@ -535,42 +645,56 @@ export const commands = {
     oldId: ResourceLocation,
     newId: ResourceLocation,
     references: readonly Reference[],
+    options: { kind?: string; spaces?: IdSpacesLookup } = {},
   ): ProjectCommand {
     const { namespace: newName } = parseResourceLocation(newId);
     const relevant = references
       .filter((reference) => reference.to === oldId)
       .map((reference) => structuredClone(reference));
+    const { kind, spaces } = options;
     return {
       id: 'core.rename-element',
       label: `Rename ${oldId} to ${newId}`,
       apply(draft) {
-        const { namespace, index } = locate(draft, oldId);
-        for (const other of draft.namespaces) {
-          if (other.elements.some((existing) => existing.id === newId)) {
-            throw new DuplicateElementError(newId);
-          }
+        const { namespace, index } = locate(draft, oldId, kind);
+        const renamed = namespace.elements[index] as Draft<Element>;
+        const self: ElementRef = { id: renamed.id, kind: renamed.kind };
+        if (taken(draft, { id: newId, kind: renamed.kind }, spaces, self)) {
+          throw new DuplicateElementError(newId);
         }
+        // A rename onto the element's own id is refused, as before ADR 0156.
+        if (newId === oldId) throw new DuplicateElementError(newId);
         const target = findNamespace(draft, newName);
         if (target === undefined) throw new Error(`Namespace "${newName}" does not exist.`);
 
         const bySource = new Map<string, Reference[]>();
         for (const reference of relevant) {
-          const list = bySource.get(reference.from);
-          if (list === undefined) bySource.set(reference.from, [reference]);
+          const key =
+            reference.fromKind === undefined
+              ? reference.from
+              : elementKey({ id: reference.from, kind: reference.fromKind });
+          const list = bySource.get(key);
+          if (list === undefined) bySource.set(key, [reference]);
           else list.push(reference);
         }
-        for (const [from, list] of bySource) {
-          let source: Draft<Element> | undefined;
-          for (const candidate of draft.namespaces) {
-            source = candidate.elements.find((existing) => existing.id === from);
-            if (source !== undefined) break;
+        for (const list of bySource.values()) {
+          const { from, fromKind } = list[0] as Reference;
+          const candidates = withId(draft, from).filter(
+            (existing) => fromKind === undefined || existing.kind === fromKind,
+          );
+          if (candidates.length > 1) {
+            throw new AmbiguousElementError(
+              from,
+              candidates.map((candidate) => candidate.kind),
+            );
           }
+          const source = candidates[0];
           if (source !== undefined) rewriteReferences(source, list, oldId, newId);
         }
 
         const [element] = namespace.elements.splice(index, 1) as [Draft<Element>];
         element.id = newId;
-        const position = sortedIndex(target.elements, (existing) => existing.id, newId);
+        const position = elementIndex(target.elements, element);
         target.elements.splice(position, 0, element);
       },
     };
@@ -590,25 +714,35 @@ export const commands = {
    * World Type does), since the design is removed first.
    *
    * @param designId - The design to replace.
-   * @param elements - The elements that take its place, each id once.
+   * @param elements - The elements that take its place, each id once (with `spaces`, each id and
+   *   kind once, and two of one id only when their kinds' spaces do not meet).
+   * @param options - `spaces`: the id spaces of a kind (ADR 0156 D4); without it, an id held by
+   *   an element of another kind is a conflict.
    * @throws Error If `elements` is empty or names an id twice; `InvalidResourceLocationError`
    *   if an id is malformed (immediately).
    * @throws {@link ElementNotFoundError} On execute, if the design does not exist.
-   * @throws {@link DuplicateElementError} On execute, if an id is already used by another kind.
+   * @throws {@link DuplicateElementError} On execute, if an id is already used by another kind
+   *   (one that clashes, with `spaces`).
    */
-  expandWorldDesign(designId: ResourceLocation, elements: readonly Element[]): ProjectCommand {
+  expandWorldDesign(
+    designId: ResourceLocation,
+    elements: readonly Element[],
+    options: SpacesOptions = {},
+  ): ProjectCommand {
     parseResourceLocation(designId);
     if (elements.length === 0) {
       throw new Error(`World design ${designId} would be replaced by nothing.`);
     }
-    const seen = new Set<string>();
-    for (const element of elements) {
+    const { spaces } = options;
+    elements.forEach((element, index) => {
       parseResourceLocation(element.id);
-      if (seen.has(element.id)) {
-        throw new Error(`The elements replacing ${designId} name ${element.id} twice.`);
-      }
-      seen.add(element.id);
-    }
+      const twice = elements
+        .slice(0, index)
+        .some((earlier) =>
+          spaces === undefined ? earlier.id === element.id : refsClash(earlier, element, spaces),
+        );
+      if (twice) throw new Error(`The elements replacing ${designId} name ${element.id} twice.`);
+    });
     const copies = elements.map((element) => structuredClone(element));
     return {
       id: 'core.expand-world-design',
@@ -617,16 +751,12 @@ export const commands = {
         const { namespace: home, index: at } = locate(draft, designId);
         home.elements.splice(at, 1);
         for (const copy of copies) {
-          let existing: Draft<Element> | undefined;
-          for (const other of draft.namespaces) {
-            existing = other.elements.find((element) => element.id === copy.id);
-            if (existing !== undefined) break;
-          }
-          if (existing !== undefined) {
-            if (existing.kind !== copy.kind) throw new DuplicateElementError(copy.id);
-            existing.data = structuredClone(copy.data) as Draft<Json>;
+          const same = withId(draft, copy.id).find((element) => element.kind === copy.kind);
+          if (same !== undefined) {
+            same.data = structuredClone(copy.data) as Draft<Json>;
             continue;
           }
+          if (taken(draft, copy, spaces)) throw new DuplicateElementError(copy.id);
           const { namespace: name } = parseResourceLocation(copy.id);
           let namespace = findNamespace(draft, name);
           if (namespace === undefined) {
@@ -634,7 +764,7 @@ export const commands = {
             draft.namespaces.splice(index, 0, { name, elements: [], assets: [] });
             namespace = draft.namespaces[index] as DraftNamespace;
           }
-          const index = sortedIndex(namespace.elements, (entry) => entry.id, copy.id);
+          const index = elementIndex(namespace.elements, copy);
           namespace.elements.splice(index, 0, structuredClone(copy) as Draft<Element>);
         }
       },
@@ -662,8 +792,10 @@ export const commands = {
    * @param design - The design element to add.
    * @param removes - The elements to remove, by id and kind, each once.
    * @param updates - Shared elements that take new data, by id and kind (none also removed).
-   * @param options - `nearest`: the design is the nearest preset, not the same files (the label).
-   * @throws Error If an id is named twice or `removes` is empty; `InvalidResourceLocationError`
+   * @param options - `nearest`: the design is the nearest preset, not the same files (the label);
+   *   `spaces`: the id spaces of a kind (ADR 0156 D4), so the design's id is refused only by an
+   *   element that clashes (without it, by any element with that id).
+   * @throws Error If an id and kind are named twice or `removes` is empty; `InvalidResourceLocationError`
    *   if an id is malformed (immediately).
    * @throws {@link ElementNotFoundError} On execute, if an element to remove or update does not
    *   exist.
@@ -678,19 +810,21 @@ export const commands = {
       readonly kind: string;
       readonly data: Json;
     }[],
-    options: { readonly nearest?: boolean } = {},
+    options: { readonly nearest?: boolean; readonly spaces?: IdSpacesLookup } = {},
   ): ProjectCommand {
     parseResourceLocation(design.id);
     if (removes.length === 0) {
       throw new Error(`World design ${design.id} would replace nothing.`);
     }
+    const { spaces } = options;
     const seen = new Set<string>();
     for (const entry of [...removes, ...updates]) {
       parseResourceLocation(entry.id);
-      if (seen.has(entry.id)) {
+      const key = elementKey(entry);
+      if (seen.has(key)) {
         throw new Error(`World design ${design.id} names ${entry.id} twice.`);
       }
-      seen.add(entry.id);
+      seen.add(key);
     }
     const copy = structuredClone(design);
     const removed = removes.map((entry) => ({ id: entry.id, kind: entry.kind }));
@@ -706,27 +840,25 @@ export const commands = {
           ? `Open ${design.id} in the World designer at the nearest preset`
           : `Open ${design.id} in the World designer`,
       apply(draft) {
-        const kindCheck = (element: Draft<Element>, kind: string) => {
-          if (element.kind !== kind) {
-            throw new Error(`${element.id} is a ${element.kind}, not a ${kind}.`);
+        // By id and kind; an element of the id but another kind is named in the error.
+        const find = (entry: { id: ResourceLocation; kind: string }) => {
+          const others = withId(draft, entry.id);
+          if (others.length > 0 && !others.some((element) => element.kind === entry.kind)) {
+            const other = others[0] as Draft<Element>;
+            throw new Error(`${other.id} is a ${other.kind}, not a ${entry.kind}.`);
           }
+          return locate(draft, entry.id, entry.kind);
         };
         for (const entry of changed) {
-          const { namespace, index } = locate(draft, entry.id);
+          const { namespace, index } = find(entry);
           const element = namespace.elements[index] as Draft<Element>;
-          kindCheck(element, entry.kind);
           element.data = structuredClone(entry.data) as Draft<Json>;
         }
         for (const entry of removed) {
-          const { namespace, index } = locate(draft, entry.id);
-          kindCheck(namespace.elements[index] as Draft<Element>, entry.kind);
+          const { namespace, index } = find(entry);
           namespace.elements.splice(index, 1);
         }
-        for (const other of draft.namespaces) {
-          if (other.elements.some((element) => element.id === copy.id)) {
-            throw new DuplicateElementError(copy.id);
-          }
-        }
+        if (taken(draft, copy, spaces)) throw new DuplicateElementError(copy.id);
         const { namespace: name } = parseResourceLocation(copy.id);
         let namespace = findNamespace(draft, name);
         if (namespace === undefined) {
@@ -734,7 +866,7 @@ export const commands = {
           draft.namespaces.splice(index, 0, { name, elements: [], assets: [] });
           namespace = draft.namespaces[index] as DraftNamespace;
         }
-        const index = sortedIndex(namespace.elements, (entry) => entry.id, copy.id);
+        const index = elementIndex(namespace.elements, copy);
         namespace.elements.splice(index, 0, structuredClone(copy) as Draft<Element>);
       },
     };
@@ -743,14 +875,23 @@ export const commands = {
   /**
    * Sets or clears an element's notes.
    *
+   * @param id - The element's id.
+   * @param notes - The notes, or `undefined` to clear them.
+   * @param options - `kind`: the element's kind, required when another element shares the id.
    * @throws {@link ElementNotFoundError} On execute, if the element does not exist.
+   * @throws `AmbiguousElementError` On execute, if the id is shared and no kind is given.
    */
-  setElementNotes(id: ResourceLocation, notes: string | undefined): ProjectCommand {
+  setElementNotes(
+    id: ResourceLocation,
+    notes: string | undefined,
+    options: { kind?: string } = {},
+  ): ProjectCommand {
+    const { kind } = options;
     return {
       id: 'core.set-element-notes',
       label: `Edit notes of ${id}`,
       apply(draft) {
-        const { namespace, index } = locate(draft, id);
+        const { namespace, index } = locate(draft, id, kind);
         const meta = (namespace.elements[index] as Draft<Element>).meta;
         if (notes === undefined) delete meta.notes;
         else meta.notes = notes;

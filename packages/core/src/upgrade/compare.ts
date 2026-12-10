@@ -20,16 +20,20 @@ import { parseJsonPointer, toJsonPointer } from '../commands/json-pointer';
 import { isJsonObject, projectElements, valueAt } from './chain';
 
 /**
- * A problem's identity across a move: its code, element, path and file. The message is not
- * part of it (it can carry the version), nor is the severity.
+ * A problem's identity across a move: its code, element (its id, and its kind when the problem
+ * names one: two elements may share an id, ADR 0156 D4), path and file. The message is not part
+ * of it (it can carry the version), nor is the severity. A problem without `elementKind` keeps
+ * the key it had before ADR 0156.
  *
  * @param problem - The problem.
+ * @param options - `kind: false` leaves the element's kind out, to match a problem saved
+ *   without one.
  * @returns A key two problems share when they are the same problem.
  */
-export function problemKey(problem: Problem): string {
-  return [problem.code, problem.elementId ?? '', problem.path ?? '', problem.file ?? ''].join(
-    '\u0000',
-  );
+export function problemKey(problem: Problem, options: { readonly kind?: boolean } = {}): string {
+  const key = [problem.code, problem.elementId ?? '', problem.path ?? '', problem.file ?? ''];
+  if (options.kind !== false && problem.elementKind !== undefined) key.push(problem.elementKind);
+  return key.join('\u0000');
 }
 
 /**

@@ -26,6 +26,8 @@ export interface MergeEntry {
   source: string;
   /** The element that produced the file, recorded as the problem's `elementId`. */
   elementId?: ResourceLocation;
+  /** The kind of that element, recorded as the problem's `elementKind` (ADR 0156 D6). */
+  elementKind?: string;
 }
 
 /** Options of {@link mergeOutputFiles}. */
@@ -158,6 +160,9 @@ function finish(acc: Accumulator): OutputFile {
 function problemFor(entry: MergeEntry, code: string, message: string, path?: string): Problem {
   const problem: Problem = { severity: 'error', code, file: entry.file.path, message };
   if (entry.elementId !== undefined) problem.elementId = entry.elementId;
+  if (entry.elementId !== undefined && entry.elementKind !== undefined) {
+    problem.elementKind = entry.elementKind;
+  }
   if (path !== undefined) problem.path = path;
   return problem;
 }

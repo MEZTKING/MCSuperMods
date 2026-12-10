@@ -1,0 +1,14 @@
+{
+  "data": {
+    "values": [
+      "minecraft:emerald_ore",
+      "minecraft:deepslate_emerald_ore"
+    ]
+  },
+  "formatVersion": 1,
+  "id": "demo:ores",
+  "kind": "minecraft:tag/block",
+  "meta": {
+    "createdAt": "2026-12-10T12:00:00.000Z"
+  }
+}

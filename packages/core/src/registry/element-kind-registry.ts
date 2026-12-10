@@ -5,6 +5,7 @@
  */
 
 import type { ElementKind } from '@msm/plugin-api';
+import { idSpacesOf } from '../model/element-ref';
 
 /**
  * Thrown when a kind id or kind-folder is registered twice.
@@ -79,6 +80,15 @@ export class ElementKindRegistry {
     const kind = this.#byId.get(kindId);
     if (kind === undefined) return undefined;
     return kind.registry ?? defaultKindRegistry(kind.id);
+  }
+
+  /**
+   * The id spaces of a kind (ADR 0156 D2): its {@link ElementKind.idSpaces}, or `['*']` (the
+   * whole project) when it declares none or is not registered. Pass it as the `spaces` lookup
+   * of the add and rename commands.
+   */
+  idSpacesFor(kindId: string): readonly string[] {
+    return idSpacesOf(this, kindId);
   }
 
   /** The kind-folder of a registered kind. */

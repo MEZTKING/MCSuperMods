@@ -1,0 +1,32 @@
+{
+  "data": {
+    "config": {
+      "hole_count": 1,
+      "requires_block_below": true,
+      "rock_count": 4,
+      "state": {
+        "Name": "minecraft:water",
+        "Properties": {
+          "falling": "true"
+        }
+      },
+      "valid_blocks": [
+        "minecraft:stone",
+        "minecraft:granite",
+        "minecraft:diorite",
+        "minecraft:andesite",
+        "minecraft:deepslate",
+        "minecraft:tuff",
+        "minecraft:calcite",
+        "minecraft:dirt"
+      ]
+    },
+    "type": "minecraft:spring_feature"
+  },
+  "formatVersion": 1,
+  "id": "demo:spring",
+  "kind": "minecraft:worldgen/configured_feature",
+  "meta": {
+    "createdAt": "2026-12-10T12:00:00.000Z"
+  }
+}

@@ -10,6 +10,18 @@ export type {
   Project,
   ResourceLocation,
 } from '@msm/plugin-api';
+export type { ElementRef, IdSpacesLookup } from './element-ref';
+export {
+  AmbiguousElementError,
+  clashes,
+  compareElements,
+  elementKey,
+  idSpacesOf,
+  refsClash,
+  sharedIds,
+  spacesMeet,
+  WHOLE_PROJECT_SPACE,
+} from './element-ref';
 export {
   createElement,
   createEmptyProject,

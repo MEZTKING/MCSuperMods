@@ -18,6 +18,8 @@ export const POST_EFFECT_FOLDER = 'post_effect';
 
 export const postEffectKind: ElementKind = {
   id: 'minecraft:post_effect',
+  // ADR 0156 D2: ids unique within the kind's registry, not across the project.
+  idSpaces: ['post_effect'],
   schema: SCHEMA,
   folder: 'post_effect',
   // Live views 3 (ADR 0121): the registry in the app picks the view by element kind.

@@ -5,6 +5,7 @@
  */
 
 import type { Element, OutputFile, Plugin, Problem, Project, TargetFacts } from '@msm/plugin-api';
+import { compareElements } from '../model/element-ref';
 import { ProblemCodes } from '../problems/codes';
 import type { ElementKindRegistry } from '../registry/element-kind-registry';
 import {
@@ -65,12 +66,13 @@ export function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
   );
 }
 
-/** The elements of a project in lowering order: namespace order, then id order. */
+/**
+ * The elements of a project in lowering order: namespace order, then id order, then kind order
+ * (two elements may share an id when their kinds' id spaces do not meet, ADR 0156).
+ */
 export function elementsInLoweringOrder(project: Project): Element[] {
   const namespaces = [...project.namespaces].sort((a, b) => compare(a.name, b.name));
-  return namespaces.flatMap((namespace) =>
-    [...namespace.elements].sort((a, b) => compare(a.id, b.id)),
-  );
+  return namespaces.flatMap((namespace) => [...namespace.elements].sort(compareElements));
 }
 
 /** The problem reported for an element whose kind is not registered. */
@@ -79,6 +81,7 @@ export function unknownKindProblem(element: Element): Problem {
     severity: 'error',
     code: ProblemCodes.loweringUnknownKind,
     elementId: element.id,
+    elementKind: element.kind,
     message: `${element.id}: kind "${element.kind}" is not registered, so the element cannot be exported.`,
   };
 }
@@ -89,6 +92,7 @@ export function loweringFailedProblem(element: Element, error: unknown): Problem
     severity: 'error',
     code: ProblemCodes.loweringFailed,
     elementId: element.id,
+    elementKind: element.kind,
     message: `${element.id}: lowering failed: ${error instanceof Error ? error.message : String(error)}`,
   };
 }
@@ -103,7 +107,7 @@ export function finishLowering(entries: MergeEntry[], problems: Problem[]): Lowe
 /**
  * Lowers every element of a project with its kind's `lower` function, synchronously.
  *
- * Elements are lowered in namespace order and then id order. An element whose kind is not
+ * Elements are lowered in namespace order, then id order, then kind order. An element whose kind is not
  * registered yields a `lowering.unknown-kind` error; a `lower` call that throws yields a
  * `lowering.failed` error with the thrown message and contributes no files; a `lower` call
  * that returns a Promise (a sandboxed plugin, ADR 0036) yields a
@@ -140,7 +144,7 @@ export function lowerProject(
     const files = lowerElement(element, registry, target, problems);
     if (files.length > 0) options.onLowered?.(element, files);
     for (const file of files) {
-      entries.push({ file, source: element.id, elementId: element.id });
+      entries.push({ file, source: element.id, elementId: element.id, elementKind: element.kind });
     }
   }
   return finishLowering(entries, problems);
@@ -166,6 +170,7 @@ function lowerElement(
         severity: 'error',
         code: ProblemCodes.loweringAsyncNotSupported,
         elementId: element.id,
+        elementKind: element.kind,
         message: `${element.id}: kind "${element.kind}" lowers asynchronously, which synchronous lowering does not support; the element was not exported.`,
       });
       return [];

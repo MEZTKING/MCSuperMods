@@ -8,6 +8,8 @@ const SCHEMA = 'resource:predicate';
 
 export const predicateKind: ElementKind = {
   id: 'minecraft:predicate',
+  // ADR 0156 D2: ids unique within the kind's registry, not across the project.
+  idSpaces: ['predicate'],
   schema: SCHEMA,
   folder: 'predicate',
   defaultData: { type: 'minecraft:random_chance', chance: 0.5 },

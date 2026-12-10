@@ -1,0 +1,24 @@
+{
+  "data": {
+    "category": "building",
+    "key": {
+      "#": "minecraft:emerald"
+    },
+    "pattern": [
+      "###",
+      "###",
+      "###"
+    ],
+    "result": {
+      "count": 1,
+      "id": "minecraft:emerald_block"
+    },
+    "type": "minecraft:crafting_shaped"
+  },
+  "formatVersion": 1,
+  "id": "demo:ruby_block",
+  "kind": "minecraft:recipe",
+  "meta": {
+    "createdAt": "2026-12-10T12:00:00.000Z"
+  }
+}

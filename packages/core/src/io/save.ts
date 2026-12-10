@@ -165,7 +165,8 @@ async function removeEmptyParents(fs: ProjectFileSystem, file: string): Promise<
  * @param registry - The kind registry, used for kind-folders.
  * @param options - The manifest from the last load or save.
  * @returns The new manifest and the files written and removed.
- * @throws Error If two elements map to the same file.
+ * @throws Error If two elements map to the same file (two elements of one id and kind, or kinds
+ *   whose folders make one path); nothing is written then.
  */
 export async function saveProject(
   fs: ProjectFileSystem,
@@ -174,12 +175,18 @@ export async function saveProject(
   options: SaveOptions = {},
 ): Promise<SaveResult> {
   const planned = new Map<string, Uint8Array>();
+  const owners = new Map<string, Element>();
   for (const namespace of project.namespaces) {
     for (const element of namespace.elements) {
       const path = elementFilePath(element, folderForKind(registry, element.kind));
-      if (planned.has(path)) {
-        throw new Error(`Two elements would be saved to ${JSON.stringify(path)}.`);
+      const owner = owners.get(path);
+      if (owner !== undefined) {
+        // Checked before anything is written, so neither file is overwritten (ADR 0156 D3).
+        throw new Error(
+          `Two elements would be saved to ${JSON.stringify(path)}: ${owner.id} (${owner.kind}) and ${element.id} (${element.kind}); nothing was saved.`,
+        );
       }
+      owners.set(path, element);
       planned.set(path, utf8.encode(stableStringify(elementDocument(element))));
     }
   }

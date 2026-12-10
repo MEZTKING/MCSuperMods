@@ -9,6 +9,8 @@ const SCHEMA = '::java::assets::block_state_definition::BlockStateDefinition';
 
 export const blockDefinitionKind: ElementKind = {
   id: 'minecraft:block_definition',
+  // ADR 0156 D2: ids unique within the kind's registry, not across the project.
+  idSpaces: ['block_definition'],
   schema: SCHEMA,
   folder: 'blockstate',
   defaultData: { variants: { '': { model: '' } } },

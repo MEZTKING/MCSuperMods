@@ -14,7 +14,7 @@ export type {
   ProjectCommand,
 } from './commands/command-stack';
 export { CommandStack } from './commands/command-stack';
-export type { EditOptions } from './commands/commands';
+export type { EditOptions, SpacesOptions } from './commands/commands';
 export { commands, DuplicateElementError, ElementNotFoundError } from './commands/commands';
 export type { JsonPatchOperation } from './commands/json-pointer';
 export { immerPatchesToJsonPatch, parseJsonPointer, toJsonPointer } from './commands/json-pointer';

@@ -20,6 +20,7 @@ import type {
   TargetFacts,
 } from '@msm/plugin-api';
 import { toJsonPointer } from '../commands/json-pointer';
+import { elementKey } from '../model/element-ref';
 import { ProblemCodes } from '../problems/codes';
 import { elementsInLoweringOrder, isPromiseLike } from './lower-project';
 
@@ -33,8 +34,9 @@ export interface ExpandProjectResult {
   project: Project;
   /**
    * Where each applied patch came from, keyed by {@link expansionOriginKey} of the patched
-   * element id and the RFC 6901 pointer of the patch path. Read it with
-   * {@link originForProblem} or {@link mapProblemsToOrigins}.
+   * element id and the RFC 6901 pointer of the patch path, and of the element's kind when
+   * another element shares its id (ADR 0156 D4; for a project whose ids are unique the keys are
+   * as before). Read it with {@link originForProblem} or {@link mapProblemsToOrigins}.
    */
   origins: Map<string, ElementPatchOrigin>;
   /**
@@ -48,13 +50,17 @@ export interface ExpandProjectResult {
 /**
  * The key of {@link ExpandProjectResult.origins}: the patched element's id and the pointer of
  * the patch path, joined by `#` (which neither a resource location nor the start of a pointer
- * holds).
+ * holds). With a kind, the element is named by its kind and id (`elementKey`, the kind and the
+ * id joined by a space) before the `#`: the expansion keys a patched element so only when
+ * another element shares its id (ADR 0156 D4). Never persisted.
  *
  * @param elementId - The patched element's id.
  * @param pointer - The RFC 6901 pointer into its `data`; `''` for the whole of `data`.
+ * @param kind - The patched element's kind, for an id two elements share.
  */
-export function expansionOriginKey(elementId: string, pointer: string): string {
-  return `${elementId}#${pointer}`;
+export function expansionOriginKey(elementId: string, pointer: string, kind?: string): string {
+  const element = kind === undefined ? elementId : elementKey({ id: elementId, kind });
+  return `${element}#${pointer}`;
 }
 
 /**
@@ -71,7 +77,7 @@ export function projectExpanders(plugins: readonly Plugin[]): ProjectExpander[] 
  * Expands a project: runs every plugin's `projectExpanders` and applies their patches.
  *
  * Each expander receives every element of the saved project in lowering order (namespace order,
- * then id order) with no other expander's patches applied, and the target. Patches are applied
+ * then id order, then kind order) with no other expander's patches applied, and the target. Patches are applied
  * in plugin order, then expander order, then the order each expander returns them, to deep
  * copies of the patched elements' `data` (the saved project and the expanders' patch values are
  * never changed). Path rules ({@link ElementPatch.path}): string segments are object keys and
@@ -80,7 +86,8 @@ export function projectExpanders(plugins: readonly Plugin[]): ProjectExpander[] 
  * on an element and path an earlier patch already set is a `core.expansion-conflict` error on
  * the later patch's origin and is not applied (the first value is kept). A patch for an unknown
  * element, with a malformed path or one that runs through a value that is not an object or
- * array, is a `core.expansion-invalid-patch` error on its origin. An expander that throws,
+ * array, or naming an id two elements share without {@link ElementPatch.elementKind}, is a
+ * `core.expansion-invalid-patch` error on its origin. An expander that throws,
  * rejects or returns a malformed result is a `core.expansion-failed` error on each element of
  * its {@link ProjectExpander.kinds} (or one problem without an element when there are none);
  * its patches are ignored.
@@ -152,6 +159,8 @@ export function expandProjectSync(
  * The origin of the deepest applied patch that holds a problem's place: a patch on the
  * problem's element whose pointer equals the problem's `path` or is a parent of it (a patch
  * with the empty path holds every place of its element, including problems without a `path`).
+ * A problem with an `elementKind` is matched by its kind and id first (an element whose id
+ * another shares), then by its id.
  *
  * @param origins - {@link ExpandProjectResult.origins}.
  * @param problem - A problem found in the expanded project.
@@ -164,7 +173,11 @@ export function originForProblem(
   if (problem.elementId === undefined || origins.size === 0) return undefined;
   let pointer = problem.path ?? '';
   for (;;) {
-    const origin = origins.get(expansionOriginKey(problem.elementId, pointer));
+    const origin =
+      (problem.elementKind === undefined
+        ? undefined
+        : origins.get(expansionOriginKey(problem.elementId, pointer, problem.elementKind))) ??
+      origins.get(expansionOriginKey(problem.elementId, pointer));
     if (origin !== undefined) return origin;
     if (pointer === '') return undefined;
     pointer = pointer.slice(0, pointer.lastIndexOf('/'));
@@ -174,7 +187,8 @@ export function originForProblem(
 /**
  * Reports problems found in patched data on the element the user edits: each problem whose
  * element and path fall inside an applied patch ({@link originForProblem}) gets the origin's
- * element id and pointer (no `path` for the empty pointer) and loses its `range`; its code,
+ * element id, kind (when the origin names one; else none) and pointer (no `path` for the empty
+ * pointer) and loses its `range`; its code,
  * severity, message and `file` are kept. Other problems are returned unchanged.
  *
  * @param problems - Problems found in the expanded project.
@@ -188,8 +202,9 @@ export function mapProblemsToOrigins(
   return problems.map((problem) => {
     const origin = originForProblem(origins, problem);
     if (origin === undefined) return problem;
-    const { range: _range, path: _path, ...rest } = problem;
+    const { range: _range, path: _path, elementKind: _kind, ...rest } = problem;
     const mapped: Problem = { ...rest, elementId: origin.elementId as ResourceLocation };
+    if (origin.elementKind !== undefined) mapped.elementKind = origin.elementKind;
     if (origin.pointer !== '') mapped.path = origin.pointer;
     return mapped;
   });
@@ -209,7 +224,9 @@ function errorMessage(error: unknown): string {
 class ExpansionState {
   readonly elements: readonly Element[];
   readonly #project: Project;
-  readonly #byId = new Map<string, Element>();
+  /** Every element with each id (more than one only for an id elements share, ADR 0156). */
+  readonly #byId = new Map<string, Element[]>();
+  /** The patched copies' data, by `elementKey`. */
   readonly #copies = new Map<string, Json>();
   readonly #origins = new Map<string, ElementPatchOrigin>();
   readonly #problems: Problem[] = [];
@@ -217,7 +234,17 @@ class ExpansionState {
   constructor(project: Project) {
     this.#project = project;
     this.elements = elementsInLoweringOrder(project);
-    for (const element of this.elements) this.#byId.set(element.id, element);
+    for (const element of this.elements) {
+      const list = this.#byId.get(element.id);
+      if (list === undefined) this.#byId.set(element.id, [element]);
+      else list.push(element);
+    }
+  }
+
+  /** The origins key of a patched element: by its kind too only when its id is shared. */
+  #originKey(element: Element, pointer: string): string {
+    const shared = (this.#byId.get(element.id)?.length ?? 0) > 1;
+    return expansionOriginKey(element.id, pointer, shared ? element.kind : undefined);
   }
 
   /** Reports a thrown, rejected or malformed expander on the elements of its kinds. */
@@ -238,6 +265,7 @@ class ExpansionState {
         severity: 'error',
         code: ProblemCodes.expansionFailed,
         elementId: element.id,
+        elementKind: element.kind,
         message: `${element.id}: project expander "${expander.id}" failed: ${reason}`,
       });
     }
@@ -265,7 +293,7 @@ class ExpansionState {
       namespaces: this.#project.namespaces.map((namespace) => ({
         ...namespace,
         elements: namespace.elements.map((element) => {
-          const data = this.#copies.get(element.id);
+          const data = this.#copies.get(elementKey(element));
           return data === undefined ? element : { ...element, data };
         }),
         assets: [...namespace.assets],
@@ -294,9 +322,24 @@ class ExpansionState {
       invalid('it names no element');
       return;
     }
-    const element = this.#byId.get(patch.elementId);
+    const kind = (patch as { elementKind?: unknown }).elementKind;
+    if (kind !== undefined && typeof kind !== 'string') {
+      invalid(`its kind for ${patch.elementId} is not a kind id`);
+      return;
+    }
+    const holders = this.#byId.get(patch.elementId) ?? [];
+    if (kind === undefined && holders.length > 1) {
+      invalid(`${patch.elementId} names a name two things share; say which kind`);
+      return;
+    }
+    const element =
+      kind === undefined ? holders[0] : holders.find((holder) => holder.kind === kind);
     if (element === undefined) {
-      invalid(`element ${patch.elementId} does not exist`);
+      invalid(
+        kind === undefined
+          ? `element ${patch.elementId} does not exist`
+          : `element ${patch.elementId} of kind ${kind} does not exist`,
+      );
       return;
     }
     const path = patch.path;
@@ -315,7 +358,7 @@ class ExpansionState {
       return;
     }
     const pointer = toJsonPointer(path);
-    const key = expansionOriginKey(patch.elementId, pointer);
+    const key = this.#originKey(element, pointer);
     const earlier = this.#origins.get(key);
     if (earlier !== undefined) {
       this.#problems.push({
@@ -326,14 +369,14 @@ class ExpansionState {
       });
       return;
     }
-    const data = this.#copies.get(element.id) ?? structuredClone(element.data);
+    const data = this.#copies.get(elementKey(element)) ?? structuredClone(element.data);
     const written = setAt(data, path, structuredClone(patch.value));
     if (typeof written === 'string') {
       invalid(`${patch.elementId} at "${pointer}": ${written}`);
       return;
     }
-    this.#copies.set(element.id, written.root);
-    this.#origins.set(key, { elementId: origin.elementId, pointer: origin.pointer });
+    this.#copies.set(elementKey(element), written.root);
+    this.#origins.set(key, origin);
   }
 
   #originOf(patch: ElementPatch): ElementPatchOrigin | undefined {
@@ -345,13 +388,19 @@ class ExpansionState {
     ) {
       return undefined;
     }
-    return { elementId: origin.elementId, pointer: origin.pointer };
+    const copy: ElementPatchOrigin = { elementId: origin.elementId, pointer: origin.pointer };
+    if (typeof origin.elementKind === 'string') copy.elementKind = origin.elementKind;
+    return copy;
   }
 
-  /** The problem place of an origin: its element and, unless empty, its pointer. */
-  #at(origin: ElementPatchOrigin): Pick<Problem, 'elementId' | 'path'> {
-    const elementId = origin.elementId as ResourceLocation;
-    return origin.pointer === '' ? { elementId } : { elementId, path: origin.pointer };
+  /** The problem place of an origin: its element (and kind, when named) and, unless empty, its pointer. */
+  #at(origin: ElementPatchOrigin): Pick<Problem, 'elementId' | 'elementKind' | 'path'> {
+    const place: Pick<Problem, 'elementId' | 'elementKind' | 'path'> = {
+      elementId: origin.elementId as ResourceLocation,
+    };
+    if (origin.elementKind !== undefined) place.elementKind = origin.elementKind;
+    if (origin.pointer !== '') place.path = origin.pointer;
+    return place;
   }
 }
 

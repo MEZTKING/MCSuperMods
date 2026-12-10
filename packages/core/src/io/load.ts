@@ -17,6 +17,7 @@ import type {
   ResourceLocation,
 } from '@msm/plugin-api';
 import type { ProjectFileSystem } from '../fs/project-file-system';
+import { compareElements, idSpacesOf, refsClash } from '../model/element-ref';
 import { ELEMENT_FORMAT_VERSION, PROJECT_FORMAT_VERSION } from '../model/project';
 import { isResourceLocation, isValidNamespace } from '../model/resource-location';
 import { ProblemCodes } from '../problems/codes';
@@ -201,8 +202,10 @@ function toElement(document: JsonObject): Element | string {
  *
  * Reads and migrates `msm.project.json`, then every `content/<ns>/**.json` element file and
  * every `assets/<ns>/**` file. Recoverable faults become problems; elements of unknown kinds
- * are still loaded so that saving keeps them. Namespaces, elements (by id) and assets (by
- * path) are sorted.
+ * are still loaded so that saving keeps them, whatever their id. Two elements of registered
+ * kinds may share an id when their kinds' id spaces do not meet (ADR 0156 D1); a file whose
+ * element clashes with one loaded before it is skipped with `element.duplicate-id`, naming both
+ * kinds. Namespaces, elements (by id, then by kind) and assets (by path) are sorted.
  *
  * @param fs - The project file system.
  * @param registry - The kind registry.
@@ -233,7 +236,9 @@ export async function loadProject(
     });
   }
 
-  const seen = new Set<string>();
+  // The registered elements loaded so far, by id with their kinds (ADR 0156 D1).
+  const seen = new Map<string, string[]>();
+  const spacesOf = (kind: string) => idSpacesOf(registry, kind);
   const loaded: string[] = [];
   const namespaces: Namespace[] = [];
   for (const name of [...names].sort()) {
@@ -242,21 +247,31 @@ export async function loadProject(
       if (!path.endsWith('.json')) continue;
       const element = await loadElement(fs, registry, name, path, problems);
       if (element === undefined) continue;
-      if (seen.has(element.id)) {
-        problems.push({
-          severity: 'error',
-          code: ProblemCodes.elementDuplicateId,
-          elementId: element.id,
-          file: path,
-          message: `${path}: another file already declares id "${element.id}"; this file was skipped.`,
-        });
-        continue;
+      // An element of an unregistered kind always loads and takes no id (ADR 0156 D2).
+      if (registry.get(element.kind) !== undefined) {
+        const kinds = seen.get(element.id) ?? [];
+        const clash = kinds.find((kind) => refsClash({ id: element.id, kind }, element, spacesOf));
+        if (clash !== undefined) {
+          problems.push({
+            severity: 'error',
+            code: ProblemCodes.elementDuplicateId,
+            elementId: element.id,
+            elementKind: element.kind,
+            file: path,
+            message:
+              clash === element.kind
+                ? `${path}: another file already declares id "${element.id}" (${clash}); this file was skipped.`
+                : `${path}: another file already declares id "${element.id}" as ${clash}, which ${element.kind} may not share; this file was skipped.`,
+          });
+          continue;
+        }
+        kinds.push(element.kind);
+        seen.set(element.id, kinds);
       }
-      seen.add(element.id);
       elements.push(element);
       loaded.push(path);
     }
-    elements.sort((a, b) => compare(a.id, b.id));
+    elements.sort(compareElements);
 
     const assetRoot = `${ASSETS_DIR}/${name}/`;
     const assets: Asset[] = (await walkFiles(fs, `${ASSETS_DIR}/${name}`)).map((path) => {
@@ -313,6 +328,7 @@ async function loadElement(
       severity: 'warning',
       code: ProblemCodes.elementIdMismatch,
       elementId: element.id,
+      elementKind: element.kind,
       file: path,
       message: `${path}: id "${element.id}" is not in namespace "${namespace}", the directory it was found in.`,
     });
@@ -322,6 +338,7 @@ async function loadElement(
       severity: 'warning',
       code: ProblemCodes.elementUnknownKind,
       elementId: element.id,
+      elementKind: element.kind,
       file: path,
       message: `${path}: kind "${element.kind}" is not registered; the element is kept unchanged.`,
     });
@@ -332,6 +349,7 @@ async function loadElement(
         severity: 'warning',
         code: ProblemCodes.elementFolderMismatch,
         elementId: element.id,
+        elementKind: element.kind,
         file: path,
         message: `${path}: an element of kind "${element.kind}" with this id belongs at ${expected}; it moves there on save.`,
       });

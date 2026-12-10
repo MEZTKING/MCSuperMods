@@ -27,6 +27,16 @@ export interface Problem {
   message: string;
   /** The element the problem concerns, if any. */
   elementId?: ResourceLocation;
+  /**
+   * The kind of the element the problem concerns, when {@link Problem.elementId} is set. Two
+   * elements of different kinds may share an id (ADR 0156); the kind says which one. The host
+   * fills it on its own problems; a plugin sets it where it knows it. When it is absent and the
+   * id is shared, the host picks the element whose kind the reporting validator reads, else the
+   * first by kind order. Since 1.51.0.
+   *
+   * @experimental
+   */
+  elementKind?: string;
   /** RFC 6901 pointer into element data, for example `/ingredients/0`. */
   path?: string;
   /**

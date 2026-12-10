@@ -17,6 +17,8 @@ export const SHADERS_FOLDER = 'shaders';
 
 export const shaderKind: ElementKind = {
   id: 'minecraft:shader',
+  // ADR 0156 D2: ids unique within the kind's registry, not across the project.
+  idSpaces: ['shader'],
   schema: SCHEMA,
   folder: 'shader',
   // Live views 3 (ADR 0121): the registry in the app picks the view by element kind.

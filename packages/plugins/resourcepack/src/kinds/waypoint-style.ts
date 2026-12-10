@@ -16,6 +16,8 @@ export const WAYPOINT_STYLE_FOLDER = 'waypoint_style';
 
 export const waypointStyleKind: ElementKind = {
   id: 'minecraft:waypoint_style',
+  // ADR 0156 D2: ids unique within the kind's registry, not across the project.
+  idSpaces: ['waypoint_style'],
   schema: SCHEMA,
   folder: 'waypoint_style',
   // Live views 3 (ADR 0121): the registry in the app picks the view by element kind.

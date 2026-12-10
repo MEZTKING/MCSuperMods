@@ -1,0 +1,14 @@
+{
+  "data": {
+    "model": {
+      "model": "minecraft:item/emerald",
+      "type": "minecraft:model"
+    }
+  },
+  "formatVersion": 1,
+  "id": "demo:ruby",
+  "kind": "minecraft:item_definition",
+  "meta": {
+    "createdAt": "2026-12-10T12:00:00.000Z"
+  }
+}

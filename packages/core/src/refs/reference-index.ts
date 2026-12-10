@@ -6,11 +6,18 @@
 
 import type { Element, Project, ResourceLocation } from '@msm/plugin-api';
 import { collectReferences, type SchemaNode } from '@msm/schemas';
+import { elementKey } from '../model/element-ref';
 
 /** One reference from an element to an id. */
 export interface Reference {
   /** The referencing element. */
   from: ResourceLocation;
+  /**
+   * The referencing element's kind: two elements of different kinds may share an id (ADR 0156
+   * D5), so a rename rewrites the reference in the element of this id and kind. The index fills
+   * it on every reference it builds; a reference without it names the element by id alone.
+   */
+  fromKind?: string;
   /**
    * RFC 6901 pointer into the referencing element's data: to the string, to a map entry
    * whose key is the reference (`key`), or to a function line (`/lines/<n>`, with `range`).
@@ -37,8 +44,11 @@ export interface ReferenceIndex {
    * one registry, sorted by referencing element, path and range.
    */
   referencesTo(id: string, registry?: string): Reference[];
-  /** Every reference made by one element, sorted by path and range. */
-  referencesFrom(elementId: ResourceLocation): Reference[];
+  /**
+   * Every reference made by one element, sorted by path and range: with a kind, the element of
+   * that id and kind; without one, every element with the id (one, unless the id is shared).
+   */
+  referencesFrom(elementId: ResourceLocation, kind?: string): Reference[];
   /** Every reference in the project, sorted by referencing element, path and range. */
   all(): Reference[];
 }
@@ -60,10 +70,11 @@ function compareText(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-/** Orders references by element, path, range start and then whether they are keys. */
+/** Orders references by element (id, then kind), path, range start and then whether they are keys. */
 export function compareReferences(a: Reference, b: Reference): number {
   return (
     compareText(a.from, b.from) ||
+    compareText(a.fromKind ?? '', b.fromKind ?? '') ||
     compareText(a.path, b.path) ||
     (a.range?.start ?? -1) - (b.range?.start ?? -1) ||
     Number(a.key === true) - Number(b.key === true) ||
@@ -92,6 +103,7 @@ function schemaReferences(
         : collected.registry;
     const reference: Reference = {
       from: element.id,
+      fromKind: element.kind,
       path: collected.path,
       registry,
       to: normaliseReferenceId(collected.id),
@@ -125,14 +137,25 @@ export function buildReferenceIndex(
   }
   all.sort(compareReferences);
   const byTarget = new Map<string, Reference[]>();
+  // By the referencing element's kind and id (`elementKey`, ADR 0156 D4); a reference without
+  // `fromKind` is keyed by its id alone.
   const bySource = new Map<string, Reference[]>();
+  const bySourceId = new Map<string, Reference[]>();
+  const push = (map: Map<string, Reference[]>, key: string, reference: Reference) => {
+    const list = map.get(key);
+    if (list === undefined) map.set(key, [reference]);
+    else list.push(reference);
+  };
   for (const reference of all) {
-    const to = byTarget.get(reference.to);
-    if (to === undefined) byTarget.set(reference.to, [reference]);
-    else to.push(reference);
-    const from = bySource.get(reference.from);
-    if (from === undefined) bySource.set(reference.from, [reference]);
-    else from.push(reference);
+    push(byTarget, reference.to, reference);
+    push(bySourceId, reference.from, reference);
+    push(
+      bySource,
+      reference.fromKind === undefined
+        ? reference.from
+        : elementKey({ id: reference.from, kind: reference.fromKind }),
+      reference,
+    );
   }
   const copy = (references: readonly Reference[]): Reference[] =>
     references.map((reference) => structuredClone(reference));
@@ -145,8 +168,12 @@ export function buildReferenceIndex(
           : found.filter((reference) => reference.registry === registry),
       );
     },
-    referencesFrom(elementId) {
-      return copy(bySource.get(elementId) ?? []);
+    referencesFrom(elementId, kind) {
+      if (kind === undefined) return copy(bySourceId.get(elementId) ?? []);
+      // The element's own references, and those a text finder gave without a kind.
+      const own = bySource.get(elementKey({ id: elementId, kind })) ?? [];
+      const untyped = bySource.get(elementId) ?? [];
+      return copy(untyped.length === 0 ? own : [...own, ...untyped].sort(compareReferences));
     },
     all() {
       return copy(all);

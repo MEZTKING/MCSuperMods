@@ -67,17 +67,33 @@ export function createElement<D extends Json>(input: {
 }
 
 /**
- * Finds an element by id.
+ * Finds an element by id and, optionally, kind (ADR 0156 D4).
+ *
+ * With a kind, the element of that id and kind. Without one, the element when one element holds
+ * the id, and when two or more share it (their kinds' id spaces do not meet), the first by kind
+ * order. Reads stay simple this way; commands that change an element are strict and refuse a
+ * shared id without a kind.
  *
  * @param project - The project to search.
  * @param id - The element id.
- * @returns The element, or `undefined` if no element has that id.
+ * @param kind - The element's kind id, when known.
+ * @returns The element, or `undefined` if no element has that id (and kind).
  */
-export function findElement(project: Project, id: ResourceLocation): Element | undefined {
+export function findElement(
+  project: Project,
+  id: ResourceLocation,
+  kind?: string,
+): Element | undefined {
+  let found: Element | undefined;
   for (const namespace of project.namespaces) {
     for (const element of namespace.elements) {
-      if (element.id === id) return element;
+      if (element.id !== id) continue;
+      if (kind !== undefined) {
+        if (element.kind === kind) return element;
+        continue;
+      }
+      if (found === undefined || element.kind < found.kind) found = element;
     }
   }
-  return undefined;
+  return found;
 }

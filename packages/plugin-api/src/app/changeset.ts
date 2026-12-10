@@ -54,6 +54,11 @@ export interface SetValueChange {
   op: 'set';
   /** The element changed. */
   elementId: ResourceLocation;
+  /**
+   * The kind of the element changed. Required when another element shares its id (ADR 0156): a
+   * change without a kind on a shared id refuses the whole changeset. Since 1.51.0.
+   */
+  elementKind?: string;
   /** Where the path starts; `data` when absent. */
   where?: ChangeWhere;
   /** The place set; an empty path replaces the whole of `data` (or the plugin's bag). */
@@ -73,6 +78,11 @@ export interface UnsetValueChange {
   op: 'unset';
   /** The element changed. */
   elementId: ResourceLocation;
+  /**
+   * The kind of the element changed. Required when another element shares its id (ADR 0156): a
+   * change without a kind on a shared id refuses the whole changeset. Since 1.51.0.
+   */
+  elementKind?: string;
   /** Where the path starts; `data` when absent. */
   where?: ChangeWhere;
   /** The place removed; never empty. */
@@ -90,6 +100,11 @@ export interface RenameElementChange {
   op: 'rename';
   /** The element renamed. */
   elementId: ResourceLocation;
+  /**
+   * The kind of the element renamed. Required when another element shares its id (ADR 0156): a
+   * change without a kind on a shared id refuses the whole changeset. Since 1.51.0.
+   */
+  elementKind?: string;
   /** Its new id. */
   to: ResourceLocation;
 }
@@ -104,6 +119,11 @@ export interface RemoveElementChange {
   op: 'remove';
   /** The element removed. */
   elementId: ResourceLocation;
+  /**
+   * The kind of the element removed. Required when another element shares its id (ADR 0156): a
+   * change without a kind on a shared id refuses the whole changeset. Since 1.51.0.
+   */
+  elementKind?: string;
 }
 
 /**

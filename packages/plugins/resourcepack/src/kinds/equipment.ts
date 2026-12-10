@@ -17,6 +17,8 @@ export const EQUIPMENT_FOLDER = 'equipment';
 
 export const equipmentKind: ElementKind = {
   id: 'minecraft:equipment',
+  // ADR 0156 D2: ids unique within the kind's registry, not across the project.
+  idSpaces: ['equipment'],
   schema: SCHEMA,
   folder: 'equipment',
   defaultData: { layers: {} },

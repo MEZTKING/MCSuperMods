@@ -42,6 +42,26 @@ export interface ElementKind<D extends Json = Json> {
    */
   registry?: string;
   /**
+   * The id spaces this kind's elements hold (ADR 0156 D1 and D2): two elements clash when they
+   * have the same id and their kinds' spaces meet, and a project holds any number of elements
+   * with one id as long as no two of them clash. A space is a registry name as
+   * {@link ElementKind.registry} writes it (`item`, `tag/block`, `worldgen/placed_feature`,
+   * `block_definition`); the space `*` is the whole project and meets every space. Omitted means
+   * `['*']`: the kind's ids are unique across the whole project, as before 1.51.0. Two elements
+   * of the same kind always clash. A kind that writes one file at a folder named by the id holds
+   * its registry (`['recipe']`), so a recipe may share its id with an item model or a loot table,
+   * as in Minecraft. Declare only spaces whose files never meet another kind's at the same path:
+   * two elements whose spaces do not meet must never lower to one output file. Since 1.51.0.
+   *
+   * @example
+   * ```ts
+   * idSpaces: ['tag/item'],
+   * ```
+   *
+   * @experimental
+   */
+  idSpaces?: readonly string[];
+  /**
    * Data for a newly created element of this kind. The host deep-copies it for every new
    * element. When omitted, new elements start with an empty object.
    */
@@ -341,7 +361,12 @@ export interface ValidationRegistry {
  * @stable
  */
 export interface ValidationInput {
-  /** Every element of the project (all kinds), in a stable order. */
+  /**
+   * Every element of the project (all kinds), in a stable order: by id, then by kind. Since
+   * 1.51.0 two elements may share an id when their kinds' {@link ElementKind.idSpaces} do not
+   * meet (a block state and an item definition, a block tag and an item tag), so find an element
+   * by its id and its kind, or by the registry of a typed reference.
+   */
   elements: readonly Element[];
   /** The facts of the target being validated for ({@link TargetFacts} since 1.0.0). */
   target: TargetFacts;
@@ -398,6 +423,14 @@ export interface ElementPatchOrigin {
   /** The id of the element that caused the patch, for example a rule book's id. */
   elementId: string;
   /**
+   * The kind of the element that caused the patch. Needed only when another element shares its
+   * id ({@link ElementKind.idSpaces}); the host then reports a problem on the patched place on
+   * this element of that kind. Since 1.51.0 (ADR 0156 D6).
+   *
+   * @experimental
+   */
+  elementKind?: string;
+  /**
    * An RFC 6901 pointer into that element's `data`, for example `/rules/0`; `''` for the
    * element as a whole.
    */
@@ -425,6 +458,15 @@ export interface ElementPatch {
   /** The id of the element whose copy is changed. */
   elementId: string;
   /**
+   * The kind of the element whose copy is changed. Required when another element shares its id
+   * ({@link ElementKind.idSpaces}): a patch on a shared id without a kind is the host's error
+   * `core.expansion-invalid-patch` and is not applied. When set, the patch applies only to the
+   * element of this id and kind. Since 1.51.0 (ADR 0156 D6).
+   *
+   * @experimental
+   */
+  elementKind?: string;
+  /**
    * The place in the element's `data` to set, as path segments: strings for object keys,
    * numbers for array indexes. Missing parent objects are created. An empty path replaces the
    * whole of `data`. Two patches on the same path are an error the host reports.
@@ -444,8 +486,10 @@ export interface ElementPatch {
  */
 export interface ExpansionInput {
   /**
-   * Every element of the project (all kinds, not only the expander's own), in a stable order,
-   * as saved: no other expander's patches are applied. Read only.
+   * Every element of the project (all kinds, not only the expander's own), in a stable order
+   * (by id, then by kind), as saved: no other expander's patches are applied. Read only. Since
+   * 1.51.0 two elements may share an id when their kinds' {@link ElementKind.idSpaces} do not
+   * meet; a patch on such an id names its {@link ElementPatch.elementKind}.
    */
   elements: readonly Element[];
   /** The facts of the target being lowered for. */

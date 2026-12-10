@@ -17,13 +17,19 @@ afterEach(() => {
   useTryItStore.getState().reset();
 });
 
-function view(options: { playAvailable?: boolean } = {}) {
+function view(options: { playAvailable?: boolean; withoutFacts?: boolean } = {}) {
   const fake = fakeSession();
+  // Without Minecraft's measured mob facts (`loadPreviewFacts`, a hook that is not enumerable, so
+  // the copy has none): a hit removes the mob at once (B1167), whenever the lazy facts would load.
+  const session =
+    options.withoutFacts === true
+      ? { ...fake.session, target: { ...fake.session.target } }
+      : fake.session;
   const onPlay = vi.fn();
   const onTest = vi.fn();
   const result = render(
     <TryItView
-      session={fake.session}
+      session={session}
       root="/projects/demo"
       vanilla={null}
       readProjectAsset={async () => null}
@@ -87,7 +93,9 @@ describe('Try it view', () => {
   });
 
   it('places, breaks, spawns and hits by keys, with the readout following', async () => {
-    view();
+    // The hit below removes the mob only without the facts; with them a plain hit hurts it, so a
+    // view that waited on their lazy load raced them (a failure under load).
+    view({ withoutFacts: true });
     await ready();
     // Look down at 45 degrees: the floor 1.6 blocks ahead.
     press('ArrowDown');

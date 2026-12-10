@@ -10,6 +10,8 @@ const SCHEMA = '::java::assets::lang::Lang';
 
 export const langKind: ElementKind = {
   id: 'minecraft:lang',
+  // ADR 0156 D2: ids unique within the kind's registry, not across the project.
+  idSpaces: ['lang'],
   schema: SCHEMA,
   folder: 'lang',
   defaultData: {},

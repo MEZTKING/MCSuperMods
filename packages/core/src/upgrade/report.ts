@@ -469,14 +469,22 @@ export function openItems(
   project: Project,
   ticked: ReadonlySet<string> = new Set(),
 ): UpgradeTodoItem[] {
-  const current = new Set(currentProblems.map(problemKey));
+  // A saved problem without a kind (before ADR 0156) matches a current one of its id by any kind.
+  const current = new Set(currentProblems.map((problem) => problemKey(problem)));
+  const currentAnyKind = new Set(
+    currentProblems.map((problem) => problemKey(problem, { kind: false })),
+  );
+  const isCurrent = (problem: Problem): boolean =>
+    problem.elementKind === undefined
+      ? currentAnyKind.has(problemKey(problem))
+      : current.has(problemKey(problem));
   const data = elementData(project);
   return report.todo.filter((item) => {
     switch (item.check) {
       case 'problem':
-        return current.has(problemKey(item.problem));
+        return isCurrent(item.problem);
       case 'value': {
-        if (current.has(problemKey(item.problem))) return true;
+        if (isCurrent(item.problem)) return true;
         const elementId = item.problem.elementId;
         const path = item.problem.path;
         if (elementId === undefined || path === undefined) return false;

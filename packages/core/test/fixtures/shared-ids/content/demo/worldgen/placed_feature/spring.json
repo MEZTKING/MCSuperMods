@@ -1,0 +1,35 @@
+{
+  "data": {
+    "feature": "demo:spring",
+    "placement": [
+      {
+        "count": 25,
+        "type": "minecraft:count"
+      },
+      {
+        "type": "minecraft:in_square"
+      },
+      {
+        "height": {
+          "max_inclusive": {
+            "absolute": 192
+          },
+          "min_inclusive": {
+            "above_bottom": 0
+          },
+          "type": "minecraft:uniform"
+        },
+        "type": "minecraft:height_range"
+      },
+      {
+        "type": "minecraft:biome"
+      }
+    ]
+  },
+  "formatVersion": 1,
+  "id": "demo:spring",
+  "kind": "minecraft:worldgen/placed_feature",
+  "meta": {
+    "createdAt": "2026-12-10T12:00:00.000Z"
+  }
+}

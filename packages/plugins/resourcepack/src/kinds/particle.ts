@@ -20,6 +20,8 @@ export const PARTICLE_DESCRIPTION_FOLDER = 'particles';
 
 export const particleKind: ElementKind = {
   id: 'minecraft:particle',
+  // ADR 0156 D2: ids unique within the kind's registry, not across the project.
+  idSpaces: ['particle'],
   schema: SCHEMA,
   folder: 'particles',
   // Live views 3 (ADR 0121): the registry in the app picks the view by element kind.

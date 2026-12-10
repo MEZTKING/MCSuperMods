@@ -35,6 +35,8 @@ export const structureTemplateKind: ElementKind = {
   schema: 'msm:structure_template',
   folder: 'structure',
   registry: 'structure',
+  // ADR 0156 D2: ids unique within the kind's registry, not across the project.
+  idSpaces: ['structure'],
   previewKind: 'structure',
   defaultData: DEFAULT_DATA,
   lower: lowerStructureTemplate,

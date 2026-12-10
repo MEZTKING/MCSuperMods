@@ -9,6 +9,8 @@ const SCHEMA = '::java::assets::atlas::Atlas';
 
 export const atlasKind: ElementKind = {
   id: 'minecraft:atlas',
+  // ADR 0156 D2: ids unique within the kind's registry, not across the project.
+  idSpaces: ['atlas'],
   schema: SCHEMA,
   folder: 'atlas',
   defaultData: { sources: [] },

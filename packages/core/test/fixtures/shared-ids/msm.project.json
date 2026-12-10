@@ -1,0 +1,12 @@
+{
+  "formatVersion": 1,
+  "name": "Shared ids",
+  "namespaces": [
+    "demo"
+  ],
+  "plugins": [],
+  "settings": {},
+  "targets": [
+    "mc-1.0"
+  ]
+}

@@ -76,6 +76,8 @@ export function structureWorldgenKind(registry: StructureWorldgenRegistry): Elem
   const schema = `resource:${name}`;
   return {
     id: `minecraft:${name}`,
+    // ADR 0156 D2: ids unique within the kind's registry, not across the project.
+    idSpaces: [name],
     schema,
     folder: name,
     defaultData: structuredClone(DEFAULTS[registry]),

@@ -1,0 +1,15 @@
+{
+  "data": {
+    "variants": {
+      "": {
+        "model": "minecraft:block/emerald_block"
+      }
+    }
+  },
+  "formatVersion": 1,
+  "id": "demo:ruby",
+  "kind": "minecraft:block_definition",
+  "meta": {
+    "createdAt": "2026-12-10T12:00:00.000Z"
+  }
+}
