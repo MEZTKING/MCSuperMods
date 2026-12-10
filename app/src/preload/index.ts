@@ -7,12 +7,14 @@
  */
 
 import { contextBridge, type IpcRendererEvent, ipcRenderer, webUtils } from 'electron';
+import type { BringInProgress } from '../shared/bring-in';
 import type { ConvertWorldProgress } from '../shared/convert-world';
 import type { DrawingBridge } from '../shared/drawing';
 import {
   EventChannels,
   InvokeChannels,
   isAiEventPayload,
+  isBringInProgressPayload,
   isConvertWorldProgressPayload,
   isLocalServerStatusPayload,
   isMenuCommand,
@@ -561,6 +563,48 @@ const bridge: MsmBridge & { drawing: DrawingBridge } = {
         ipcRenderer.removeListener(EventChannels.convertWorldProgress, handler);
       };
     },
+  },
+  // ADR 0151 (B1240): main resolves every path; the window names handles and ids main gave.
+  bringIn: {
+    open: (request) => ipcRenderer.invoke(InvokeChannels.bringInOpen, request),
+    read: (request) =>
+      ipcRenderer.invoke(InvokeChannels.bringInRead, {
+        handle: request.handle,
+        files: request.files.map((file) =>
+          file.from === undefined ? { path: file.path } : { path: file.path, from: file.from },
+        ),
+      }),
+    close: (request) => ipcRenderer.invoke(InvokeChannels.bringInClose, { handle: request.handle }),
+    writeProject: (request) => ipcRenderer.invoke(InvokeChannels.bringInWriteProject, request),
+    gameSources: () => ipcRenderer.invoke(InvokeChannels.bringInGameSources),
+    registered: (request) =>
+      ipcRenderer.invoke(InvokeChannels.bringInRegistered, { mcVersion: request.mcVersion }),
+    onProgress(listener) {
+      const handler = (_event: IpcRendererEvent, progress: unknown): void => {
+        if (isBringInProgressPayload(progress)) listener(progress as BringInProgress);
+      };
+      ipcRenderer.on(EventChannels.bringInProgress, handler);
+      return () => {
+        ipcRenderer.removeListener(EventChannels.bringInProgress, handler);
+      };
+    },
+  },
+  // ADR 0151 D3 (B1240): Modrinth, only on the user's press.
+  onlinePacks: {
+    search: (request) => ipcRenderer.invoke(InvokeChannels.onlinePacksSearch, request),
+    project: (request) => ipcRenderer.invoke(InvokeChannels.onlinePacksProject, { id: request.id }),
+    versions: (request) => ipcRenderer.invoke(InvokeChannels.onlinePacksVersions, request),
+    download: (request) =>
+      ipcRenderer.invoke(InvokeChannels.onlinePacksDownload, {
+        file: {
+          fileName: request.file.fileName,
+          url: request.file.url,
+          size: request.file.size,
+          sha512: request.file.sha512,
+        },
+      }),
+    byHash: (request) =>
+      ipcRenderer.invoke(InvokeChannels.onlinePacksByHash, { sha1: request.sha1 }),
   },
   updates: {
     check: () => ipcRenderer.invoke(InvokeChannels.updatesCheck),

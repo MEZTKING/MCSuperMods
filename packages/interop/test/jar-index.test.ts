@@ -9,6 +9,7 @@ import {
   readJarEntry,
   readJarIndex,
 } from '../src/index';
+import { zip64Of } from './helpers/zip64';
 
 /** MSM's own stand-in bytes at made-up paths; no Mojang file is used. */
 const WORDS = strToU8(JSON.stringify({ 'msm.test.line': 'A made-up line' }));
@@ -185,10 +186,13 @@ describe('the jar index (ADR 0150 D2)', () => {
     expect(await codeOf(readJarIndex(rangeOf(bytes).read, 4))).toBe('not-a-zip');
   });
 
-  it('refuses a Zip64 archive by its counts and by its locator', async () => {
+  it('takes the 16- and 32-bit counts as written when there is no Zip64 locator', async () => {
     const counted = plainJar().slice();
-    new DataView(counted.buffer).setUint16(eocdAt(counted) + 10, 0xffff, true);
-    expect(await codeOf(readJarIndex(rangeOf(counted).read, counted.byteLength))).toBe('zip64');
+    const view = new DataView(counted.buffer);
+    view.setUint16(eocdAt(counted) + 8, 0xffff, true);
+    view.setUint16(eocdAt(counted) + 10, 0xffff, true);
+    // 65,535 records cannot fit in this directory: the count is a lie, not a Zip64 archive.
+    expect(await codeOf(readJarIndex(rangeOf(counted).read, counted.byteLength))).toBe('corrupt');
 
     const jar = plainJar();
     const locator = new Uint8Array(20);
@@ -197,14 +201,15 @@ describe('the jar index (ADR 0150 D2)', () => {
     located.set(jar.subarray(0, eocdAt(jar)));
     located.set(locator, eocdAt(jar));
     located.set(jar.subarray(eocdAt(jar)), eocdAt(jar) + 20);
-    expect(await codeOf(readJarIndex(rangeOf(located).read, located.byteLength))).toBe('zip64');
+    // A locator that points at no Zip64 end record.
+    expect(await codeOf(readJarIndex(rangeOf(located).read, located.byteLength))).toBe('corrupt');
   });
 
-  it('refuses a Zip64 entry and an encrypted entry', async () => {
+  it('refuses an entry that marks a Zip64 size without the field, and an encrypted entry', async () => {
     const zip64 = plainJar().slice();
     const record = centralRecordOf(zip64, 'assets/minecraft/lang/xx_msm.json');
     new DataView(zip64.buffer).setUint32(record + 24, 0xffffffff, true);
-    expect(await codeOf(readJarIndex(rangeOf(zip64).read, zip64.byteLength))).toBe('zip64');
+    expect(await codeOf(readJarIndex(rangeOf(zip64).read, zip64.byteLength))).toBe('corrupt');
 
     const encrypted = plainJar().slice();
     const view = new DataView(encrypted.buffer);
@@ -213,6 +218,99 @@ describe('the jar index (ADR 0150 D2)', () => {
     expect(await codeOf(readJarIndex(rangeOf(encrypted).read, encrypted.byteLength))).toBe(
       'encrypted',
     );
+  });
+
+  it('refuses an archive spread over several disks', async () => {
+    const split = plainJar().slice();
+    new DataView(split.buffer).setUint16(eocdAt(split) + 4, 1, true);
+    expect(await codeOf(readJarIndex(rangeOf(split).read, split.byteLength))).toBe('multi-disk');
+    const startsElsewhere = plainJar().slice();
+    const record = centralRecordOf(startsElsewhere, 'data/minecraft/recipe/made_up.json');
+    new DataView(startsElsewhere.buffer).setUint16(record + 34, 2, true);
+    expect(
+      await codeOf(readJarIndex(rangeOf(startsElsewhere).read, startsElsewhere.byteLength)),
+    ).toBe('multi-disk');
+  });
+
+  describe('Zip64 (B1240)', () => {
+    const entries = [
+      { name: 'assets/msm_test/lang/xx_msm.json', data: WORDS },
+      { name: 'data/msm_test/recipe/made_up.json', data: REPEATED, method: 8 as const },
+    ];
+
+    it('lists and reads an archive whose sizes and offsets are all in the 64-bit form', async () => {
+      const zip = zip64Of(entries);
+      const { read, asked } = rangeOf(zip);
+      const index = await readJarIndex(read, zip.byteLength);
+      expect([...index.entries.keys()]).toEqual(entries.map((entry) => entry.name));
+      const recipe = index.entries.get('data/msm_test/recipe/made_up.json');
+      expect(recipe).toMatchObject({ method: 8, size: REPEATED.byteLength });
+      expect(recipe?.compressedSize).toBeLessThan(REPEATED.byteLength);
+      expect(asked.length).toBeLessThanOrEqual(4);
+      const options = { maxBytes: 1024 * 1024 };
+      expect(await readJarEntry(read, index, 'data/msm_test/recipe/made_up.json', options)).toEqual(
+        REPEATED,
+      );
+      expect(await readJarEntry(read, index, 'assets/msm_test/lang/xx_msm.json', options)).toEqual(
+        WORDS,
+      );
+    });
+
+    it('reads one whose records move only the offset, and one with a comment', async () => {
+      for (const zip of [
+        zip64Of(entries, { fields: 'offset' }),
+        zip64Of(entries, { fields: 'none' }),
+        zip64Of(entries, { comment: 'MSM made-up archive comment' }),
+      ]) {
+        const { read } = rangeOf(zip);
+        const index = await readJarIndex(read, zip.byteLength);
+        expect(index.entries.size).toBe(2);
+        expect(
+          await readJarEntry(read, index, 'data/msm_test/recipe/made_up.json', {
+            maxBytes: 1024 * 1024,
+          }),
+        ).toEqual(REPEATED);
+      }
+    });
+
+    it('still refuses a Zip64 archive over several disks', async () => {
+      for (const options of [{ diskCount: 2 }, { endDisk: 1 }]) {
+        const zip = zip64Of(entries, options);
+        expect(await codeOf(readJarIndex(rangeOf(zip).read, zip.byteLength))).toBe('multi-disk');
+      }
+    });
+
+    it('still refuses an encrypted entry and a directory that may be encrypted', async () => {
+      const entry = zip64Of([{ name: 'data/msm_test/x.json', data: WORDS, flags: 0x1 }]);
+      expect(await codeOf(readJarIndex(rangeOf(entry).read, entry.byteLength))).toBe('encrypted');
+      const directory = zip64Of(entries, { versionNeeded: 62 });
+      expect(await codeOf(readJarIndex(rangeOf(directory).read, directory.byteLength))).toBe(
+        'encrypted',
+      );
+    });
+
+    it('refuses Zip64 records that do not hold together', async () => {
+      const missingField = zip64Of(entries, { dropExtra: true });
+      expect(await codeOf(readJarIndex(rangeOf(missingField).read, missingField.byteLength))).toBe(
+        'corrupt',
+      );
+      const misplaced = zip64Of(entries, { endOffset: 3 });
+      expect(await codeOf(readJarIndex(rangeOf(misplaced).read, misplaced.byteLength))).toBe(
+        'corrupt',
+      );
+      const past = zip64Of(entries, { endOffset: 2 ** 40 });
+      expect(await codeOf(readJarIndex(rangeOf(past).read, past.byteLength))).toBe('corrupt');
+    });
+
+    it('still skips hostile paths', async () => {
+      const zip = zip64Of([
+        { name: '../escape.json', data: WORDS },
+        { name: 'data/msm_test/fine.json', data: WORDS },
+      ]);
+      const index = await readJarIndex(rangeOf(zip).read, zip.byteLength);
+      expect([...index.entries.keys()]).toEqual(['data/msm_test/fine.json']);
+      expect(index.skipped).toBe(1);
+    });
   });
 
   it('skips hostile paths and counts them', async () => {

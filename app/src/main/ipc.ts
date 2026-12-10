@@ -372,6 +372,18 @@ export function createIpcHandlers(
     [InvokeChannels.convertWorldCancel]: (req) => platform.convertWorld.cancel(req),
     [InvokeChannels.convertWorldReport]: (req) => platform.convertWorld.report(req),
     [InvokeChannels.convertWorldOpenResult]: (req) => platform.convertWorld.openResult(req),
+    // ADR 0151 (B1240): Bring in a pack or mod; the files are read in the pack reader process.
+    [InvokeChannels.bringInOpen]: (req) => platform.bringIn.open(req),
+    [InvokeChannels.bringInRead]: (req) => platform.bringIn.read(req),
+    [InvokeChannels.bringInClose]: (req) => platform.bringIn.close(req),
+    [InvokeChannels.bringInWriteProject]: (req) => platform.bringIn.writeProject(req),
+    [InvokeChannels.bringInGameSources]: () => platform.bringIn.gameSources(),
+    [InvokeChannels.bringInRegistered]: (req) => platform.bringIn.registered(req),
+    [InvokeChannels.onlinePacksSearch]: (req) => platform.onlinePacks.search(req),
+    [InvokeChannels.onlinePacksProject]: (req) => platform.onlinePacks.project(req),
+    [InvokeChannels.onlinePacksVersions]: (req) => platform.onlinePacks.versions(req),
+    [InvokeChannels.onlinePacksDownload]: (req) => platform.onlinePacks.download(req),
+    [InvokeChannels.onlinePacksByHash]: (req) => platform.onlinePacks.byHash(req),
     [InvokeChannels.worldBackupsList]: () => platform.worldBackups.list(),
     [InvokeChannels.worldBackupsRestore]: (req) => platform.worldBackups.restore(req),
     [InvokeChannels.worldBackupsOpenFolder]: () => platform.worldBackups.openFolder(),
@@ -614,6 +626,24 @@ export function registerConvertWorldEvents(
   electronApp.on('will-quit', () => convertWorld.dispose());
 }
 
+/**
+ * Pushes Bring in a pack or mod's progress to every window (ADR 0151, B1240; the process sends
+ * at most ten a second) and stops the pack reader when the app quits. `registerIpc` calls it.
+ */
+export function registerBringInEvents(
+  bringIn: Pick<MainPlatform['bringIn'], 'onProgress' | 'dispose'>,
+  electronApp: Pick<Electron.App, 'on'>,
+): void {
+  bringIn.onProgress((progress) => {
+    for (const window of BrowserWindow.getAllWindows()) {
+      if (!window.webContents.isDestroyed()) {
+        window.webContents.send(EventChannels.bringInProgress, progress);
+      }
+    }
+  });
+  electronApp.on('will-quit', () => bringIn.dispose());
+}
+
 function isTrustedSender(event: IpcMainInvokeEvent): boolean {
   const window = BrowserWindow.fromWebContents(event.sender);
   return window !== null && event.senderFrame === event.sender.mainFrame;
@@ -638,6 +668,7 @@ export function registerIpc(
     }),
   });
   const handlers = createIpcHandlers(platform, updates, plugins, ai, aiPictures, guide, drawing);
+  registerBringInEvents(platform.bringIn, app);
   for (const channel of Object.values(InvokeChannels) as InvokeChannel[]) {
     const { request } = ipcContract[channel];
     const handler = handlers[channel] as (

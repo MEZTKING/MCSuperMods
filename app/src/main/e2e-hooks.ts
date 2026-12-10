@@ -43,6 +43,12 @@
  *   replace the pinned ones in the targets' facts, so nothing is downloaded) and Java is a stand-in
  *   too, so the run needs neither Java nor the network. Production paths never read it.
  *
+ * One more, read only while `MSM_E2E_PROJECT_DIR` is set (ADR 0151 D3, B1240):
+ *
+ * - `MSM_E2E_MODRINTH` (optional): the base address of a local Modrinth stub
+ *   (`http://127.0.0.1:<port>/v2` or `localhost`), used by Find online in place of Modrinth's API
+ *   and file host; only an address on this machine is taken. Production paths never read it.
+ *
  * Combine with `MSM_HOME` (see `platform/settings.ts`) so settings and the asset cache live
  * in a temporary folder. The hooks are inert unless `MSM_E2E_PROJECT_DIR` is set.
  *
@@ -263,4 +269,24 @@ export function e2eConverterDeps(
         env: { ...command.env, ELECTRON_RUN_AS_NODE: '1' },
       }),
   };
+}
+
+/**
+ * The local Modrinth stub named by `MSM_E2E_MODRINTH` (ADR 0151 D3, B1240), or `null` when it is
+ * unset or e2e mode is off. Throws unless it is an HTTP or HTTPS address on this machine.
+ */
+export function readE2eModrinth(env: Readonly<Record<string, string | undefined>>): string | null {
+  const base = env.MSM_E2E_MODRINTH;
+  if (base === undefined || base === '' || readE2eHooks(env) === null) return null;
+  let parsed: URL;
+  try {
+    parsed = new URL(base);
+  } catch {
+    throw new Error('MSM_E2E_MODRINTH must be an address.');
+  }
+  const local = ['127.0.0.1', 'localhost', '[::1]'].includes(parsed.hostname);
+  if ((parsed.protocol !== 'http:' && parsed.protocol !== 'https:') || !local) {
+    throw new Error('MSM_E2E_MODRINTH must be an address on this machine.');
+  }
+  return base.replace(/\/+$/, '');
 }

@@ -20746,3 +20746,21 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - B1263 imports `publishRequests`, `planHash` and `modrinthSend` in main; B1264 builds the plan; a staging run on the user's word settles the README's open checks.
+
+## 2026-12-10 — executor — B1240 main: the bring-in job in a utility process and its channels
+
+**What**
+- `app/src/main/bring-in/` (new, pure: no `electron`, no `platform/`): `protocol.ts`, `serve.ts` and `jobs.ts` (open a zip, jar or folder through B1238's reader, name it, read `pack.mcmeta`, a mod's description and each Mixin class's `@Mixin` targets from the class file's names only, hash an archive with SHA-512 and SHA-1, refuse a modpack, a Bedrock pack, a world and nothing known in one sentence; read up to 64 files and 32 MB an answer, a larger file in parts; close), `write-project.ts` (a new mod's folder from the review's plan: the project file and elements as given, assets and kept files copied from the pack in the process, `original/<file name>` up to 256 MB, written in a temporary folder beside the new one and renamed into place; every path checked first, a folder that is not empty refused), `game-sources.ts` (every found game folder's `resourcepacks/*`, worlds' `datapacks/*` with the world's name, and `mods/*.jar`, real paths kept inside the game folder) and `registered.ts` (`<gameDir>/msm-dev/registered.json` read like the biome lists: real paths, 8 MB, every value checked, the target's version; Minecraft's namespace left out).
+- `app/src/main/platform/bring-in-process.ts` (main's fourth entry, a `utilityProcess` capped at 1024 MB) and `platform/bring-in.ts` (the client and service: main resolves a pick, a dropped path, a listed game source by id or a cached download by SHA-512 and never reads a brought-in file itself; a process that ends refuses its waiting jobs in one sentence and its packs are forgotten); `platform/online-packs.ts` over B1239 (search, project, versions, a SHA-512 checked download into `<downloads>/bring-in/<sha512>`, the lookup by SHA-1), `MSM_E2E_MODRINTH` in `e2e-hooks.ts`.
+- Channels `msm:v1:bringIn:open|read|close|writeProject|gameSources|registered`, `msm:v1:onlinePacks:search|project|versions|download|byHash` and the event `msm:v1:bringIn:progressChanged` (reading a file to hash it, copying files into the new mod; at most ten a second: B1237 measured unpacking at 7 to 28 MB a second); types in `shared/bring-in.ts`, zod in `shared/bring-in-contract.ts`; `PlatformAdapter.bringIn?` and `onlinePacks?`.
+- Zip64 read in `@msm/interop`'s `jar-index.ts` (the end record through its locator, each entry's 64-bit sizes and offset from its extra field); multi-disk and encrypted archives are still refused, and a directory marked as possibly encrypted too; `packs/archive.ts` no longer refuses Zip64. Tests with Zip64 archives written by hand (`packages/interop/test/helpers/zip64.ts`).
+- Tests: `app/test/main-bring-in.test.ts`, `main-bring-in-sources.test.ts`, the contract samples (`test/helpers/bring-in-samples.ts`), the jar index's and pack archive's Zip64 cases.
+
+**Decisions**
+- Main never sends a path to the window and takes none back but a drop's: game sources are ids valid until the next listing, downloads are named by their SHA-512.
+- The reader refuses `read` and copy instructions for class files and nested archives: a mod's code is named, never handed on.
+- A plan's files may go only to `msm.project.json` and below `content/`, copies only below `assets/`; `original/` is main's alone. Names Windows cannot hold are refused so a mod brought in on Linux opens on Windows.
+- Without a Zip64 locator, the 16- and 32-bit fields are read as written (a zip of exactly 65,535 entries needs no Zip64), so a saturated count without one is a damaged zip, not a Zip64 one.
+
+**Next**
+- B1244 and B1245 build the dialog on these channels; B1246 turns B1242's places into `writeProject`'s plan; B1251 writes `registered.json` in the format above.

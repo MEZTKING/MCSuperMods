@@ -39,6 +39,7 @@ import {
   readE2eCatalogue,
   readE2eConverter,
   readE2eHooks,
+  readE2eModrinth,
   readE2eNewInstall,
   readE2eRuntimeDir,
 } from './e2e-hooks';
@@ -318,6 +319,7 @@ function watchWindow(window: BrowserWindow): void {
 }
 
 const e2eConverter = readE2eConverter(process.env);
+const e2eModrinth = readE2eModrinth(process.env);
 const platform = createNodePlatform({
   async info() {
     return {
@@ -388,6 +390,8 @@ const platform = createNodePlatform({
   ...(e2eConverter === null
     ? {}
     : { convertWorld: e2eConverterDeps(e2eConverter, process.execPath, nodeStartProcess) }),
+  // B1240: an e2e run's local Modrinth stub (`MSM_E2E_MODRINTH`) for Find online.
+  ...(e2eModrinth === null ? {} : { onlinePacks: { stubBase: e2eModrinth } }),
 });
 
 // ADR 0041: the AI helper. The key is encrypted with `safeStorage` in `<msmHome>/ai-key.bin`;

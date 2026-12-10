@@ -33,6 +33,7 @@ import {
   VANILLA_NAMES_MAX,
   WORLDGEN_FILES_MAX,
 } from '../src/shared/ipc-contract';
+import { bringInSamples, onlinePacksSamples } from './helpers/bring-in-samples';
 import { convertWorldSamples } from './helpers/convert-world-samples';
 import { copyBuildingSamples } from './helpers/copy-building-samples';
 
@@ -1357,6 +1358,17 @@ const samples: Record<
   [InvokeChannels.convertWorldCancel]: convertWorldSamples.cancel,
   [InvokeChannels.convertWorldReport]: convertWorldSamples.report,
   [InvokeChannels.convertWorldOpenResult]: convertWorldSamples.openResult,
+  [InvokeChannels.bringInOpen]: bringInSamples.open,
+  [InvokeChannels.bringInRead]: bringInSamples.read,
+  [InvokeChannels.bringInClose]: bringInSamples.close,
+  [InvokeChannels.bringInWriteProject]: bringInSamples.writeProject,
+  [InvokeChannels.bringInGameSources]: bringInSamples.gameSources,
+  [InvokeChannels.bringInRegistered]: bringInSamples.registered,
+  [InvokeChannels.onlinePacksSearch]: onlinePacksSamples.search,
+  [InvokeChannels.onlinePacksProject]: onlinePacksSamples.project,
+  [InvokeChannels.onlinePacksVersions]: onlinePacksSamples.versions,
+  [InvokeChannels.onlinePacksDownload]: onlinePacksSamples.download,
+  [InvokeChannels.onlinePacksByHash]: onlinePacksSamples.byHash,
   [InvokeChannels.worldBackupsList]: {
     request: [undefined, { all: true }],
     response: [

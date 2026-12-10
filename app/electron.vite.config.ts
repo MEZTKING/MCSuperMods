@@ -105,8 +105,9 @@ function dropVendoredDataFromRenderer(): Plugin {
  * Lazy main chunks that are minified: `scripting-engine-*.js` (ADR 0031 D2) bundles `typescript`
  * (about 8 MB as written, about 3.5 MB minified), and `ai-client-*.js` (ADR 0041 D2) bundles the
  * Claude SDK. Unminified they would push `app.asar` over its budget. `copy-building-worker-*.js`
- * (B1123) and `convert-world-process-*.js` (B1145, Convert a world's jobs process, which bundles
- * the world readers with their own copies of pako and fflate) are separate bundles. The rest of
+ * (B1123), `convert-world-process-*.js` (B1145, Convert a world's jobs process, which bundles
+ * the world readers with their own copies of pako and fflate) and `bring-in-process-*.js` (B1240,
+ * Bring in a pack or mod's reader) are separate bundles. The rest of
  * main stays unminified for readable stack traces.
  */
 const MINIFIED_CHUNK_PREFIXES = [
@@ -114,6 +115,7 @@ const MINIFIED_CHUNK_PREFIXES = [
   'ai-client',
   'copy-building-worker',
   'convert-world-process',
+  'bring-in-process',
 ] as const;
 
 function minifyLazyChunks(prefixes: readonly string[] = MINIFIED_CHUNK_PREFIXES): Plugin {
@@ -267,6 +269,8 @@ export default defineConfig({
           'copy-building-worker': 'src/main/platform/copy-building-worker.ts',
           // B1145: Convert a world's jobs process, started the same way.
           'convert-world-process': 'src/main/platform/convert-world-process.ts',
+          // B1240: Bring in a pack or mod's reader process, main's fourth entry.
+          'bring-in-process': 'src/main/platform/bring-in-process.ts',
         },
       },
       // TypeScript only requires `source-map-support` from `tryEnableSourceMapsForHost`, which

@@ -34,6 +34,7 @@ import {
   type RootResult,
 } from '../../shared/platform';
 import { createArtStyleService } from './art-style';
+import { type BringInDeps, type BringInService, createBringInService } from './bring-in';
 import {
   type ConvertWorldDeps,
   type ConvertWorldService,
@@ -59,6 +60,11 @@ import { createMapExportService } from './map-export';
 import { createMcfunctionBroker } from './mcfunction';
 import { createMinecraftService, type MinecraftService } from './minecraft';
 import { createModpackService, type ModpackService } from './modpacks';
+import {
+  createOnlinePacksService,
+  type OnlinePacksDeps,
+  type OnlinePacksService,
+} from './online-packs';
 import { createPlainWorlds } from './plain-play';
 import { createPlayService, type PlayService } from './play';
 import { readRecentSummary } from './recent-summary';
@@ -284,6 +290,12 @@ export interface NodePlatformDeps {
    * targets' facts, Java and the process start.
    */
   convertWorld?: Partial<Pick<ConvertWorldDeps, 'download' | 'findJava' | 'start' | 'targets'>>;
+  /** Bring in a pack or mod's doubles (tests): the pack reader's process start. */
+  bringIn?: Partial<Pick<BringInDeps, 'start' | 'idleMs'>>;
+  /**
+   * Find online (ADR 0151 D3): the e2e stub's base (`MSM_E2E_MODRINTH`, B1240) or a test's `GET`.
+   */
+  onlinePacks?: Partial<Pick<OnlinePacksDeps, 'stubBase' | 'get'>>;
 }
 
 /**
@@ -311,6 +323,10 @@ export interface MainPlatform
   copyBuilding: CopyBuildingService;
   /** Convert a world (ADR 0146 D8); served as `convertWorld:*`, stopped when the app quits. */
   convertWorld: ConvertWorldService;
+  /** Bring in a pack or mod (ADR 0151); served as `bringIn:*`, stopped when the app quits. */
+  bringIn: BringInService;
+  /** Find online (ADR 0151 D3); served as `onlinePacks:*`. */
+  onlinePacks: OnlinePacksService;
   /** World backups (ADR 0102 D3); the IPC layer serves `worldBackups:*` from it. */
   worldBackups: NonNullable<PlatformAdapter['worldBackups']>;
   /** My style (ADR 0140 D4), `<msmHome>/art/my-style.json`; served as `artStyle:*`. */
@@ -547,6 +563,16 @@ export function createNodePlatform(deps: NodePlatformDeps): MainPlatform {
       : { download: testOptions.download, serverDownload: testOptions.download }),
     ...deps.convertWorld,
   });
+  // ADR 0151 (B1240): Bring in a pack or mod; every brought-in file is read in a utility
+  // process; Modrinth's files go into the download cache's `bring-in/`.
+  const bringIn = createBringInService({
+    dialogs: deps.dialogs,
+    locations,
+    managedGameDir: () => playGameDir,
+    cacheDir: downloadsDir,
+    ...deps.bringIn,
+  });
+  const onlinePacks = createOnlinePacksService({ cacheDir: downloadsDir, ...deps.onlinePacks });
   // ADR 0133 D1 to D5: the managed instances of every purpose, in Prism Launcher for now.
   const instances = createInstancesService({
     queue: launcherFolders,
@@ -796,6 +822,8 @@ export function createNodePlatform(deps: NodePlatformDeps): MainPlatform {
     tryItWorlds,
     copyBuilding,
     convertWorld,
+    bringIn,
+    onlinePacks,
     instances,
     localServer,
     modpacks,

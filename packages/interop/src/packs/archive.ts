@@ -153,11 +153,6 @@ function fromJarIndexError(error: unknown): unknown {
   switch (error.code) {
     case 'not-a-zip':
       return new PackReadError('not-a-zip', 'This file is not a zip or jar MSM can open.');
-    case 'zip64':
-      return new PackReadError(
-        'not-a-zip',
-        'This file is a very large kind of zip (Zip64) that MSM does not read.',
-      );
     case 'multi-disk':
       return new PackReadError('not-a-zip', 'This zip is split over several files.');
     case 'encrypted':
@@ -175,8 +170,8 @@ function fromJarIndexError(error: unknown): unknown {
 }
 
 /**
- * Opens a zip or jar of `size` bytes behind `read`: its directory read in two ranges, every
- * file listed with its inflated size.
+ * Opens a zip or jar of `size` bytes behind `read`: its directory read in two ranges (four for
+ * a Zip64 archive, B1240), every file listed with its inflated size.
  *
  * @throws PackReadError When the file is over a limit, is not a zip MSM reads, is damaged or
  * names a path outside itself.

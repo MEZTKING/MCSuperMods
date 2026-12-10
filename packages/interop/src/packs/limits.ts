@@ -47,7 +47,7 @@ export type PackReadErrorCode =
   | 'path-outside'
   /** An archive inside the pack, which the reader lists but never opens. */
   | 'nested-archive'
-  /** Not a zip or jar, or a kind of zip MSM does not read (Zip64, encrypted, split). */
+  /** Not a zip or jar, or a kind of zip MSM does not read (encrypted, split over several files). */
   | 'not-a-zip'
   /** The file or folder is damaged or changed while it was read. */
   | 'damaged'

@@ -42,6 +42,7 @@ import {
   AI_PICTURES_PROMPT_MAX,
   AI_PICTURES_REFERENCE_MAX_EDGE,
 } from './ai-pictures';
+import { bringInContract } from './bring-in-contract';
 import { convertWorldContract } from './convert-world-contract';
 import { copyBuildingContract } from './copy-building-contract';
 import { DRAWING_KINDS } from './drawing';
@@ -2818,6 +2819,17 @@ export const ipcContract = {
   [InvokeChannels.convertWorldCancel]: convertWorldContract.cancel,
   [InvokeChannels.convertWorldReport]: convertWorldContract.report,
   [InvokeChannels.convertWorldOpenResult]: convertWorldContract.openResult,
+  [InvokeChannels.bringInOpen]: bringInContract.open,
+  [InvokeChannels.bringInRead]: bringInContract.read,
+  [InvokeChannels.bringInClose]: bringInContract.close,
+  [InvokeChannels.bringInWriteProject]: bringInContract.writeProject,
+  [InvokeChannels.bringInGameSources]: bringInContract.gameSources,
+  [InvokeChannels.bringInRegistered]: bringInContract.registered,
+  [InvokeChannels.onlinePacksSearch]: bringInContract.search,
+  [InvokeChannels.onlinePacksProject]: bringInContract.project,
+  [InvokeChannels.onlinePacksVersions]: bringInContract.versions,
+  [InvokeChannels.onlinePacksDownload]: bringInContract.download,
+  [InvokeChannels.onlinePacksByHash]: bringInContract.byHash,
   [InvokeChannels.worldBackupsList]: { request: noRequest, response: worldBackupList },
   [InvokeChannels.worldBackupsRestore]: {
     request: z

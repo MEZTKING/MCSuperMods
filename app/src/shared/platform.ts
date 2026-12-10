@@ -23,6 +23,7 @@ import type {
 import type { McfunctionCompletion, McfunctionProblem } from '@msm/schemas/mcfunction';
 // Type-only: the AI helper's protocol (ADR 0041); the SDK itself runs only in main.
 import type { AiPicturesPlatform } from './ai-pictures';
+import type { BringInPlatform, OnlinePacksPlatform } from './bring-in';
 import type { ConvertWorldPlatform } from './convert-world';
 import type { CopyBuildingPlatform } from './copy-building';
 
@@ -2631,6 +2632,18 @@ export interface PlatformAdapter {
    * it may omit it.
    */
   convertWorld?: ConvertWorldPlatform;
+  /**
+   * Bring in a pack or mod (ADR 0151 D1, D2, D7, D10; B1240): packs and mods opened, read and
+   * written into a new mod by main's pack reader process, and the game's own packs listed. The
+   * preload always provides it; optional so that test doubles written before it may omit it.
+   */
+  bringIn?: BringInPlatform;
+  /**
+   * Find online (ADR 0151 D3; B1240): Modrinth's search, details, versions, checked downloads
+   * and the lookup by hash, only on the user's press. The preload always provides it; optional
+   * so that test doubles written before it may omit it.
+   */
+  onlinePacks?: OnlinePacksPlatform;
   /**
    * World backups (ADR 0102). The preload always provides it; optional so that test doubles
    * written before it may omit it.

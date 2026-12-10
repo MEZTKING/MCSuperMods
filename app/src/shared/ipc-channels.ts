@@ -197,6 +197,18 @@ export const InvokeChannels = {
   convertWorldCancel: 'msm:v1:convertWorld:cancel',
   convertWorldReport: 'msm:v1:convertWorld:report',
   convertWorldOpenResult: 'msm:v1:convertWorld:openResult',
+  // ADR 0151 D1 to D3, D7, D10 (B1240): Bring in a pack or mod, read in a utility process.
+  bringInOpen: 'msm:v1:bringIn:open',
+  bringInRead: 'msm:v1:bringIn:read',
+  bringInClose: 'msm:v1:bringIn:close',
+  bringInWriteProject: 'msm:v1:bringIn:writeProject',
+  bringInGameSources: 'msm:v1:bringIn:gameSources',
+  bringInRegistered: 'msm:v1:bringIn:registered',
+  onlinePacksSearch: 'msm:v1:onlinePacks:search',
+  onlinePacksProject: 'msm:v1:onlinePacks:project',
+  onlinePacksVersions: 'msm:v1:onlinePacks:versions',
+  onlinePacksDownload: 'msm:v1:onlinePacks:download',
+  onlinePacksByHash: 'msm:v1:onlinePacks:byHash',
   /** World backups (ADR 0102 D3). */
   worldBackupsList: 'msm:v1:worldBackups:list',
   worldBackupsRestore: 'msm:v1:worldBackups:restore',
@@ -290,6 +302,11 @@ export const EventChannels = {
    * second), payload `ConvertWorldProgress`.
    */
   convertWorldProgress: 'msm:v1:convertWorld:progressChanged',
+  /**
+   * Main to renderer: how far an open or a write of Bring in a pack or mod is (ADR 0151, B1240;
+   * at most ten a second), payload `BringInProgress`.
+   */
+  bringInProgress: 'msm:v1:bringIn:progressChanged',
 } as const;
 
 /** The name of an invoke channel. */
@@ -543,6 +560,26 @@ export function isConvertWorldProgressPayload(value: unknown): value is {
     typeof record.elapsedMs === 'number' &&
     typeof record.quietMs === 'number' &&
     typeof record.beat === 'number'
+  );
+}
+
+/**
+ * Whether a bring-in progress payload has the fields the window reads (main builds it; the
+ * preload checks it before handing it on).
+ */
+export function isBringInProgressPayload(value: unknown): value is {
+  id: string;
+  step: 'reading' | 'copying';
+  done: number;
+  total: number;
+} {
+  if (typeof value !== 'object' || value === null) return false;
+  const record = value as Record<string, unknown>;
+  return (
+    typeof record.id === 'string' &&
+    (record.step === 'reading' || record.step === 'copying') &&
+    typeof record.done === 'number' &&
+    typeof record.total === 'number'
   );
 }
 

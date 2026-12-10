@@ -17,6 +17,7 @@ import {
   rangeOf,
   zipOf,
 } from '../helpers/made-up-packs';
+import { zip64Of } from '../helpers/zip64';
 
 async function refusal(promise: Promise<unknown>): Promise<PackReadError> {
   try {
@@ -219,5 +220,57 @@ describe('openPackArchive', () => {
     expect(identity.kind).toBe('datapack');
     console.info(`B1238: opened and listed 10,000 entries in ${took.toFixed(1)} ms`);
     expect(took).toBeLessThan(5_000);
+  });
+
+  describe('Zip64 packs (B1240)', () => {
+    const files = Object.entries({
+      ...madeUpDataPack(),
+      'assets/msm_test/sounds/long.ogg': 'z'.repeat(5000),
+    }).map(([name, text]) => ({ name, data: strToU8(text) }));
+
+    it('opens a Zip64 pack and reads its files', async () => {
+      const bytes = zip64Of(files);
+      const archive = await openPackArchive(rangeOf(bytes), bytes.byteLength);
+      expect(archive.listing.entries.map((entry) => entry.path)).toEqual(
+        files.map((file) => file.name),
+      );
+      expect(await archive.read('pack.mcmeta')).toEqual(
+        files.find((file) => file.name === 'pack.mcmeta')?.data,
+      );
+    });
+
+    it("keeps ADR 0151 D2's limits for a Zip64 pack", async () => {
+      const bytes = zip64Of(files);
+      const many = await refusal(
+        openPackArchive(rangeOf(bytes), bytes.byteLength, { limits: { maxEntries: 1 } }),
+      );
+      expect(many.code).toBe('too-many-entries');
+      const inAll = await refusal(
+        openPackArchive(rangeOf(bytes), bytes.byteLength, { limits: { maxTotalBytes: 1000 } }),
+      );
+      expect(inAll.code).toBe('too-large-in-all');
+      const file = await refusal(
+        openPackArchive(rangeOf(bytes), bytes.byteLength, { limits: { maxFileBytes: 100 } }),
+      );
+      expect(file.code).toBe('file-too-large');
+      const archive = await openPackArchive(rangeOf(bytes), bytes.byteLength, {
+        limits: { maxEntryBytes: 4096 },
+      });
+      expect((await refusal(archive.read('assets/msm_test/sounds/long.ogg'))).code).toBe(
+        'entry-too-large',
+      );
+    });
+
+    it('still refuses a split or encrypted Zip64 pack in one sentence', async () => {
+      const split = zip64Of(files, { diskCount: 2 });
+      const splitError = await refusal(openPackArchive(rangeOf(split), split.byteLength));
+      expect(splitError.code).toBe('not-a-zip');
+      expect(splitError.message).toBe('This zip is split over several files.');
+      const locked = zip64Of([{ name: 'pack.mcmeta', data: strToU8('{}'), flags: 0x1 }]);
+      const lockedError = await refusal(openPackArchive(rangeOf(locked), locked.byteLength));
+      expect(lockedError.message).toBe(
+        'This zip is protected by a password, so MSM cannot read it.',
+      );
+    });
   });
 });
