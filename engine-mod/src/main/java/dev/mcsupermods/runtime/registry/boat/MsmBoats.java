@@ -7,6 +7,7 @@ import dev.mcsupermods.runtime.loader.DefinitionException;
 import dev.mcsupermods.runtime.loader.ItemDefinition;
 import dev.mcsupermods.runtime.loader.LoadReport;
 import dev.mcsupermods.runtime.loader.RawDefinition;
+import dev.mcsupermods.runtime.registry.Dispensing;
 import dev.mcsupermods.runtime.registry.MsmCreativeTabs;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,7 +15,6 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
-import net.minecraft.core.dispenser.BoatDispenseItemBehavior;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -30,7 +30,6 @@ import net.minecraft.world.entity.vehicle.boat.ChestRaft;
 import net.minecraft.world.entity.vehicle.boat.Raft;
 import net.minecraft.world.item.BoatItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.DispenserBlock;
 
 /**
  * Boats and chest boats of project woods (ADR 0110 D1 and its amendment after B524). An item with {@code msm:boat} is
@@ -123,7 +122,7 @@ public final class MsmBoats {
                         ? MsmBoats.<ChestRaft>type(chestId, (t, level) -> new ChestRaft(t, level, chestRef::get), EntityTypes.BAMBOO_CHEST_RAFT)
                         : MsmBoats.<ChestBoat>type(chestId, (t, level) -> new ChestBoat(t, level, chestRef::get), EntityTypes.OAK_CHEST_BOAT);
                 ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, chestId);
-                Item chest = Registry.register(BuiltInRegistries.ITEM, key, new BoatItem(type, new Item.Properties().setId(key).stacksTo(1)));
+                Item chest = Registry.register(BuiltInRegistries.ITEM, key, new VersionedBoatItem(type, new Item.Properties().setId(key).stacksTo(1)));
                 chestRef.set(chest);
                 chestType = Optional.of(type);
                 chestItem = Optional.of(chest);
@@ -143,11 +142,11 @@ public final class MsmBoats {
             if (!BuiltInRegistries.ITEM.containsKey(boat.itemId()) || BuiltInRegistries.ITEM.getValue(boat.itemId()) != boat.boatItem()) {
                 continue; // the item itself failed to register (an error was logged for it)
             }
-            DispenserBlock.registerBehavior(boat.boatItem(), new BoatDispenseItemBehavior(boat.boat()));
+            Dispensing.registerBoat(boat.boatItem(), boat.boat());
             ids.add(boat.itemId());
             if (boat.chest().isPresent() && boat.chestItem().isPresent()) {
                 Item chest = boat.chestItem().get();
-                DispenserBlock.registerBehavior(chest, new BoatDispenseItemBehavior(boat.chest().get()));
+                Dispensing.registerBoat(chest, boat.chest().get());
                 ids.add(boat.chestId().orElseThrow());
                 // After MsmRegistrar's listener for the boat item, so the chest boat comes right after it.
                 boat.tab().ifPresent(tab -> CreativeModeTabEvents.modifyOutputEvent(

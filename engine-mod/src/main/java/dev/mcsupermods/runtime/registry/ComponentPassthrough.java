@@ -11,7 +11,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
-import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -19,7 +18,6 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 
 /**
@@ -134,18 +132,7 @@ public final class ComponentPassthrough {
         if (staticRegistries == null) {
             staticRegistries = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
         }
-        RegistryAccess registries = staticRegistries;
-        return RegistryOps.create(JsonOps.INSTANCE, new RegistryOps.RegistryInfoLookup() {
-            @Override
-            @SuppressWarnings("unchecked")
-            public <E> Optional<HolderGetter<E>> lookup(ResourceKey<? extends Registry<? extends E>> key) {
-                Optional<? extends HolderLookup.RegistryLookup<E>> found = registries.lookup(key);
-                if (found.isEmpty()) {
-                    missing.add(key.identifier());
-                }
-                return found.map(l -> (HolderGetter<E>) l);
-            }
-        });
+        return RecordingOps.create(staticRegistries, missing);
     }
 
     private static void error(List<String> errors, String message) {

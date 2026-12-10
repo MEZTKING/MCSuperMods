@@ -99,7 +99,7 @@ public class MsmFluidGameTest {
             helper.assertValueEqual(new ItemStack(bucket).getMaxStackSize(), 1, id + " bucket stack size");
             helper.assertTrue(bucket.getCraftingRemainder() != null && String.valueOf(bucket.getCraftingRemainder()).contains("bucket"),
                     id + " bucket remainder " + bucket.getCraftingRemainder());
-            helper.assertTrue(DispenserBlock.DISPENSER_REGISTRY.get(bucket) == DispenserBlock.DISPENSER_REGISTRY.get(Items.WATER_BUCKET),
+            helper.assertTrue(DispenseCheck.sameAs(bucket, Items.WATER_BUCKET),
                     id + " bucket does not dispense as vanilla's water bucket");
             BlockState state = e.block().defaultBlockState();
             helper.assertTrue(ours(state.getFluidState(), path) && state.getFluidState().isSource(), id + " block holds " + state.getFluidState());

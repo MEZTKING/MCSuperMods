@@ -7,7 +7,6 @@ import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.dispenser.BoatDispenseItemBehavior;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
@@ -143,7 +142,7 @@ public class MsmBoatGameTest {
         sameSize(helper, type("bt_reed_chest_raft"), EntityTypes.BAMBOO_CHEST_RAFT);
         for (String path : List.of("bt_maple_boat", "bt_maple_chest_boat", "bt_reed_raft", "bt_reed_chest_raft", "bt_plain_boat")) {
             helper.assertValueEqual(new ItemStack(item(path)).getMaxStackSize(), 1, path + " stacks to");
-            helper.assertTrue(DispenserBlock.DISPENSER_REGISTRY.get(item(path)) instanceof BoatDispenseItemBehavior, path + " has no boat dispenser behaviour");
+            helper.assertTrue(DispenseCheck.placesBoat(item(path)), path + " has no boat dispenser behaviour");
             helper.assertTrue(MsmRuntime.report().boats().contains(id(path)), path + " is not in the report's boats");
         }
         helper.assertTrue(MsmBoats.of(type("bt_maple_chest_boat")).map(b -> b.wood().equals(id("bt_maple"))).orElse(false), "maple wood");

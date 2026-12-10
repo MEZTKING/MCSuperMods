@@ -299,8 +299,8 @@ public class MsmThrowableGameTest {
 
     @GameTest(maxTicks = 40)
     public void dispenserShootsOne(GameTestHelper helper) {
-        helper.assertTrue(DispenserBlock.DISPENSER_REGISTRY.containsKey(item("ruby_ball")), "ruby_ball has no dispenser behaviour");
-        helper.assertFalse(DispenserBlock.DISPENSER_REGISTRY.containsKey(item("ruby_boomerang")), "dispensable false is dispensed");
+        helper.assertTrue(DispenseCheck.hasBehaviour(item("ruby_ball")), "ruby_ball has no dispenser behaviour");
+        helper.assertFalse(DispenseCheck.hasBehaviour(item("ruby_boomerang")), "dispensable false is dispensed");
         BlockPos at = new BlockPos(2, 2, 2);
         helper.setBlock(at, Blocks.DISPENSER.defaultBlockState().setValue(DispenserBlock.FACING, Direction.UP));
         DispenserBlockEntity dispenser = (DispenserBlockEntity) helper.getBlockEntity(at, DispenserBlockEntity.class);

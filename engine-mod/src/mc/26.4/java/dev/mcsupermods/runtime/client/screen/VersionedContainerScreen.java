@@ -69,8 +69,18 @@ public abstract class VersionedContainerScreen<M extends AbstractContainerMenu> 
         return out;
     }
 
+    /**
+     * The item area of a slot widget: its 16-pixel square centred in the widget. On the release the widget is the
+     * 18-pixel box with the slot's border, one pixel outside the item area (the snapshot's was the item area itself;
+     * B1211).
+     */
     private static DrawnSlot drawn(SlotWidget widget, int group) {
         Slot slot = widget.slot();
-        return new DrawnSlot(slot.index, widget.getX(), widget.getY(), slot.getSection().name(), group);
+        int x = widget.getX() + (widget.getWidth() - ITEM_SIZE) / 2;
+        int y = widget.getY() + (widget.getHeight() - ITEM_SIZE) / 2;
+        return new DrawnSlot(slot.index, x, y, slot.getSection().name(), group);
     }
+
+    /** The side of a slot's item area in GUI pixels. */
+    private static final int ITEM_SIZE = 16;
 }

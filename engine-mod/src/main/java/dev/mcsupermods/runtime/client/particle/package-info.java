@@ -6,7 +6,7 @@
  * {@link dev.mcsupermods.runtime.client.particle.MsmParticle} (one camera-facing quad that vanilla's {@code tick()}
  * moves and {@code ParticleLook} dresses) and {@link dev.mcsupermods.runtime.client.particle.MsmParticleProvider}
  * (the provider registered for every project type; it never throws). Written from ADR 0080 D1 and D4, never from a
- * vanilla particle class. Every member used is the same on 26.3 and 26.4-snapshot-7: nothing here constructs or reads
+ * vanilla particle class. Every member used is the same on 26.3 and 26.4 (snapshot-7 and the release, B1211): nothing here constructs or reads
  * {@code SingleQuadParticle.Layer}'s constructors or accessors, {@code uvFlip}, {@code SpriteSet.size()},
  * {@code ParticleLimit} or {@code ParticleResources}. {@code registry.MsmParticles} registers the types from the
  * definitions on both sides and builds each {@code ParticleLook.Spec} ({@code MsmParticles.spec}); only the client

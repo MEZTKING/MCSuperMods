@@ -24,7 +24,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 
 /**
- * Version seam (ADR 0038 D2, ADR 0099 D2 and its amendment), 26.4-snapshot-7: a liquid is one registered
+ * Version seam (ADR 0038 D2, ADR 0099 D2 and its amendment), 26.4 (snapshot-7 and the release, B1211): a liquid is one registered
  * {@code FlowingFluid} over {@code Fluid.Properties}, its source and flowing states together. It reads the
  * {@link FluidDefinition}: flow numbers, infinite sources and the entity effects by {@code behaves_like}; the properties
  * carry the bucket, the explosion resistance, the pickup sound and, copied from vanilla water or lava by

@@ -6,7 +6,7 @@ import net.minecraft.world.level.block.grower.TreeGrower;
 
 /**
  * Version seam for the runtime GameTests (ADR 0038 D2, ADR 0068 D8): the seams {@code TreeGrowers} and {@code Leaves}.
- * 26.4-snapshot-7: a {@code TreeGrower} has no name (no name map, no Codec), so the check is only that the sapling has
+ * 26.4 (snapshot-7 and the release, B1211): a {@code TreeGrower} has no name (no name map, no Codec), so the check is only that the sapling has
  * its own grower; the leaves' "no ambient sound" is {@code Optional.empty()}.
  */
 final class PlantSeamCheck {

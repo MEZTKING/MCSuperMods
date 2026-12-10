@@ -1,0 +1,23 @@
+{
+  "arguments": [
+    {
+      "name": "structure",
+      "type": "structure"
+    },
+    {
+      "name": "structure_or_tag",
+      "type": "structure_or_tag"
+    },
+    {
+      "name": "advancement",
+      "type": "advancement"
+    },
+    {
+      "name": "recipe",
+      "type": "recipe"
+    }
+  ],
+  "format": 1,
+  "function": "msm_test:cmd/keys",
+  "name": "msm_keys"
+}

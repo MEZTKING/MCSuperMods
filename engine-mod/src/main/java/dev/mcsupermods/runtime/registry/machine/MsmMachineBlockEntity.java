@@ -13,6 +13,7 @@ import java.util.Optional;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
@@ -220,9 +221,18 @@ public class MsmMachineBlockEntity extends BaseContainerBlockEntity implements W
         }
     }
 
-    @Override
+    /**
+     * The update tag: the shown slots when the block shows any. The game's own method takes a
+     * {@code HolderLookup.Provider} on 26.3 (this one overrides it there) and a {@code HolderGetter.Provider} on 26.4 (the
+     * overload below overrides it there and hands its registries, always a lookup in the game, to this one; B1211).
+     */
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         return display == null ? super.getUpdateTag(registries) : display.updateTag(this, registries);
+    }
+
+    /** 26.4's update tag (see {@link #getUpdateTag(HolderLookup.Provider)}); never called by 26.3. */
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
+        return registries instanceof HolderLookup.Provider lookup ? getUpdateTag(lookup) : new CompoundTag();
     }
 
     @Override

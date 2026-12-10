@@ -117,7 +117,7 @@ public class SampleMobParityTest {
         helper.assertTrue(BuiltInRegistries.ITEM.containsKey(eggId), "spawn egg " + eggId + " is not registered");
         Item egg = BuiltInRegistries.ITEM.getValue(eggId);
         helper.assertTrue(egg instanceof SpawnEggItem, "egg is not a SpawnEggItem: " + egg);
-        helper.assertTrue(SpawnEggItem.getType(new ItemStack(egg)) == type, "SpawnEggItem.getType is not glow_golem");
+        helper.assertTrue(SpawnEggItem.spawnsEntity(new ItemStack(egg), type), "the spawn egg does not spawn glow_golem");
         helper.succeed();
     }
 

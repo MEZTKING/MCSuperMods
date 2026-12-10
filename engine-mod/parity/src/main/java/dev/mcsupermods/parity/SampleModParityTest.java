@@ -782,7 +782,7 @@ public class SampleModParityTest {
 
     @GameTest(maxTicks = 40)
     public void dispenserThrowsDartsButNotBoomerangs(GameTestHelper helper) {
-        helper.assertFalse(DispenserBlock.DISPENSER_REGISTRY.containsKey(item(helper, "ruby_boomerang")),
+        helper.assertFalse(ParityDispensing.hasBehaviour(item(helper, "ruby_boomerang")),
                 "ruby_boomerang (dispensable false) has a dispenser behaviour");
         Item dart = item(helper, "ruby_dart");
         BlockPos at = new BlockPos(2, 2, 2);

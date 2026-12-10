@@ -7,7 +7,7 @@ import net.minecraft.world.level.block.SignBlock;
 /**
  * Version seam for the runtime GameTests (ADR 0038 D2, ADR 0094 D6): a project sign's own wood type copies the sounds of
  * its {@code wood_type} (B446 needs no runtime seam for it: {@code WoodTypeBuilder.copyOf(...).build(...)} is the same
- * source on both versions). 26.4-snapshot-7: the wood type holds {@code block_sound_set} keys
+ * source on both versions). 26.4 (snapshot-7 and the release, B1211): the wood type holds {@code block_sound_set} keys
  * ({@code blockSoundSet()}, {@code hangingSignSoundSet()}), and the blocks sound as vanilla's sign of that wood.
  */
 final class FurnitureSeamCheck {

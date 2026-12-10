@@ -19,7 +19,8 @@ import net.minecraft.world.level.block.state.properties.BedPart;
 
 /**
  * Version seam (ADR 0038 D2, ADR 0098 D2 and its amendment): registers the point of interest type of a project job
- * site, one entry for every state of the block. 26.4-snapshot-7: Fabric API 0.165.4+26.4 has no {@code PoiHelper}
+ * site, one entry for every state of the block. 26.4 (written on snapshot-7, still the route on the release, B1211):
+ * Fabric API 0.165.4+26.4 had no {@code PoiHelper}
  * (object builder API 25.0.8), and vanilla's {@code PoiTypes.register(ResourceKey, Set, int, int)} is private; the
  * runtime calls it by its Mojang name (the game is not obfuscated), as {@code Flammability} calls
  * {@code FireBlock.setFlammable}. It registers the type for its holder and fills the private state map (B469). The

@@ -3,6 +3,7 @@ package dev.mcsupermods.runtime.registry.fluid;
 import dev.mcsupermods.runtime.MsmRuntime;
 import dev.mcsupermods.runtime.loader.FluidParser;
 import dev.mcsupermods.runtime.loader.RawDefinition;
+import dev.mcsupermods.runtime.registry.Dispensing;
 import dev.mcsupermods.runtime.registry.MsmRegistrar;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -12,7 +13,6 @@ import java.util.Optional;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
-import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -28,7 +28,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -117,8 +116,7 @@ public final class MsmFluids {
                 raws.putIfAbsent(raw.id(), raw);
             }
         }
-        DispenseItemBehavior dispense = DispenserBlock.DISPENSER_REGISTRY.get(Items.WATER_BUCKET);
-        if (!parsed.isEmpty() && dispense == null) {
+        if (!parsed.isEmpty() && !Dispensing.bucketsDispense()) {
             newWarnings.add("fluids: vanilla's water bucket has no dispenser behaviour yet; project buckets are dropped by dispensers");
         }
         List<Identifier> ids = new ArrayList<>();
@@ -134,7 +132,7 @@ public final class MsmFluids {
                 return;
             }
             try {
-                Entry entry = registerOne(id, raw == null ? MsmRuntime.MOD_ID : raw.modId(), def, dispense);
+                Entry entry = registerOne(id, raw == null ? MsmRuntime.MOD_ID : raw.modId(), def);
                 REGISTERED.put(id, entry);
                 ids.add(id);
                 if (raw != null) {
@@ -169,7 +167,7 @@ public final class MsmFluids {
         return null;
     }
 
-    private static Entry registerOne(Identifier id, String modId, FluidDefinition def, DispenseItemBehavior dispense) {
+    private static Entry registerOne(Identifier id, String modId, FluidDefinition def) {
         ResourceKey<Block> blockKey = ResourceKey.create(Registries.BLOCK, id);
         ResourceKey<Item> bucketKey = ResourceKey.create(Registries.ITEM, bucketId(id));
         // The fluids are made first and reach their block and bucket through these holders, set right below.
@@ -194,11 +192,9 @@ public final class MsmFluids {
         MsmLiquidBlock liquid = Registry.register(BuiltInRegistries.BLOCK, blockKey, new MsmLiquidBlock(fluids.source(), props, id, def));
         block[0] = liquid;
         BucketItem item = Registry.register(BuiltInRegistries.ITEM, bucketKey,
-                new BucketItem(fluids.source(), new Item.Properties().setId(bucketKey).craftRemainder(Items.BUCKET).stacksTo(1)));
+                new BucketItem(fluids.source(), Dispensing.bucket(new Item.Properties().setId(bucketKey).craftRemainder(Items.BUCKET).stacksTo(1))));
         bucket[0] = item;
-        if (dispense != null) {
-            DispenserBlock.registerBehavior(item, dispense);
-        }
+        Dispensing.registerBucket(item);
         CreativeModeTabEvents.modifyOutputEvent(BUCKET_TAB).register(output -> output.accept(item));
         return new Entry(id, modId, def, fluids, liquid, item);
     }

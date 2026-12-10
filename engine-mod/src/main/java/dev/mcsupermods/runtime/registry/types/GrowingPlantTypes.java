@@ -31,7 +31,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * The blocks of the {@code growing_plant}, {@code column_plant}, {@code multiface} and {@code dripleaf} types (ADR 0103 D1,
  * D3 and its amendment after B503), and the small rules they share. The family properties common to a type are in
  * {@link BlockTypes#properties}; the ones that depend on a style or size are added here (vanilla's, as observed on 26.3 and
- * 26.4-snapshot-7; not copied code):
+ * 26.4-snapshot-7 (not read again on the release); not copied code):
  * <ul>
  *   <li>{@code column_plant} {@code cane}: {@code noCollision} (sugar cane)</li>
  *   <li>{@code column_plant} {@code bamboo}: {@code forceSolidOn}, {@code noOcclusion}, {@code dynamicShape},

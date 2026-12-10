@@ -23,7 +23,7 @@ import net.minecraft.world.phys.AABB;
 
 /**
  * The block class and vanilla {@code Properties} of each block type (ADR 0067 D4). The {@code Properties} below are the
- * ones vanilla's {@code Blocks.<clinit>} adds for the family on 26.3 and 26.4-snapshot-7 (read with {@code javap}), on
+ * ones vanilla's {@code Blocks.<clinit>} adds for the family on 26.3 and 26.4-snapshot-7 (not read again on the release) (read with {@code javap}), on
  * top of what the definition sets (strength, sound, light, tool):
  * <ul>
  *   <li>{@code stairs}, {@code slab}: {@code isViewBlocking} true only where the occlusion shape meets the camera's near

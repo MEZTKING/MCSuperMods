@@ -213,7 +213,7 @@ class ParticleLookTest {
 
     /**
      * A sprite set before (or without) any pictures. A proxy rather than a class, because {@code SpriteSet} gains an
-     * abstract {@code size()} on 26.4-snapshot-7 that the runtime never implements or calls.
+     * abstract {@code size()} on 26.4 (snapshot-7 and the release, B1211) that the runtime never implements or calls.
      */
     private static FabricSpriteSet emptySprites() {
         return (FabricSpriteSet) Proxy.newProxyInstance(FabricSpriteSet.class.getClassLoader(),

@@ -12,6 +12,7 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
 
 /**
  * Builds one literal's Brigadier tree for a command definition (ADR 0096 D1), as the eject's {@code ModCommands} does:
@@ -26,9 +27,14 @@ public final class CommandBuilder {
         int run(CommandContext<CommandSourceStack> context, int present) throws CommandSyntaxException;
     }
 
-    /** {@code Commands.LEVEL_*} by permission level 0..4. */
-    private static final List<PermissionCheck> LEVELS = List.of(Commands.LEVEL_ALL, Commands.LEVEL_MODERATORS, Commands.LEVEL_GAMEMASTERS,
-            Commands.LEVEL_ADMINS, Commands.LEVEL_OWNERS);
+    /**
+     * The check of each permission level 1..4 (index 0, everyone, is never asked for: {@code requires} is left out). The
+     * game's own permissions, the same classes on 26.3 and 26.4; 26.4 no longer has 26.3's {@code Commands.LEVEL_*}
+     * (B1211).
+     */
+    private static final List<PermissionCheck> LEVELS = List.of(PermissionCheck.AlwaysPass.INSTANCE,
+            new PermissionCheck.Require(Permissions.COMMANDS_MODERATOR), new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER),
+            new PermissionCheck.Require(Permissions.COMMANDS_ADMIN), new PermissionCheck.Require(Permissions.COMMANDS_OWNER));
 
     private CommandBuilder() {}
 

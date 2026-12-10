@@ -32,7 +32,7 @@ import org.junit.jupiter.api.Test;
  * every vertex with {@code expected-vertices.json}, which the app's preview baker writes
  * ({@code app/test/preview/geo-parity.test.ts}).
  *
- * <p>The living entity transform is read from {@code LivingEntityRenderer.submit} (26.3 and 26.4-snapshot-7,
+ * <p>The living entity transform is read from {@code LivingEntityRenderer.submit} (26.3 and 26.4-snapshot-7 (not read again on the release),
  * {@code javap -c}): {@code scale(-1, -1, 1)}, the renderer's own {@code scale} (1 here), then
  * {@code translate(0, -1.501, 0)}. The body rotation ({@code 180 - yBodyRot} about y) comes before it and
  * is the same for GeckoLib, so it is left out. The golden is in Blockbench scene space (model pixels, x

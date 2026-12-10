@@ -259,7 +259,7 @@ public final class MsmEntityRegistrar {
 
     private static void registerEgg(RawDefinition raw, Identifier eggId, EntityDefinition.SpawnEgg settings, EntityType<? extends Mob> type) {
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, eggId);
-        SpawnEggItem egg = Registry.register(BuiltInRegistries.ITEM, key, new SpawnEggItem(new Item.Properties().setId(key).spawnEgg(type)));
+        SpawnEggItem egg = Registry.register(BuiltInRegistries.ITEM, key, new SpawnEggItem(Dispensing.spawnEgg(new Item.Properties().setId(key), type)));
         // CreativeModeTabs.SPAWN_EGGS is private in vanilla 26.3 and widened by Fabric API's creative tab module.
         MsmRegistrar.addToTab(raw, settings.creativeTab().orElse(CreativeModeTabs.SPAWN_EGGS.identifier()), egg);
     }

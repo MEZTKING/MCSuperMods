@@ -37,7 +37,7 @@ import net.minecraft.world.phys.Vec3;
  * position. The server's vehicle check ({@code ServerGamePacketListenerImpl.handleMoveVehicle}) resets a vehicle whose
  * squared move in one packet, less its squared delta movement, is above 100 (10 blocks a tick, not for the singleplayer
  * owner), and one that ends more than 0.25 blocks (squared 0.0625) from where the server's own move put it; the same on
- * 26.3 and 26.4-snapshot-7.
+ * 26.3 and 26.4-snapshot-7 (not read again on the release).
  *
  * <p>The dash (ADR 0109 D4 as amended after B524, {@code dash} of {@code msm:rideable}, camel-like): the jump bar charges a
  * forward leap instead of a jump. The rider's client takes the bar's scale in {@link #onPlayerJump} and leaps in

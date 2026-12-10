@@ -1,15 +1,14 @@
 package dev.mcsupermods.runtime.gametest;
 
-import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.tree.CommandNode;
 import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.commands.CommandRuns;
 import dev.mcsupermods.runtime.commands.MsmCommands;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -243,8 +242,8 @@ public class MsmCommandGameTest {
         clear(helper, "op");
         Recorder recorder = new Recorder();
         CommandSourceStack plain = player.createCommandSourceStack().withPermission(LevelBasedPermissionSet.ALL).withSource(recorder);
-        ParseResults<CommandSourceStack> parsed = server(helper).getCommands().getDispatcher().parse("msm_op", plain);
-        helper.assertTrue(parsed.getContext().getNodes().isEmpty(), "a player without permission 2 sees no msm_op");
+        helper.assertFalse(CommandRuns.isRunnable(server(helper), plain, "msm_op"), "a player without permission 2 sees no msm_op");
+        helper.assertTrue(CommandRuns.isRunnable(server(helper), gamemaster(player, recorder), "msm_op"), "a game master sees msm_op");
         run(plain, "msm_op");
         helper.assertValueEqual(outString(helper, "op"), "<missing>", "refused: the function did not run");
         helper.assertFalse(recorder.saidKey("command.msm_test.cmd_op.feedback"), "no feedback when refused");
@@ -310,7 +309,7 @@ public class MsmCommandGameTest {
     /** A literal vanilla already has is a load error; the vanilla command stays and the other literals register. */
     @GameTest
     public void vanillaNameClashIsALoadError(GameTestHelper helper) {
-        CommandNode<CommandSourceStack> root = server(helper).getCommands().getDispatcher().getRoot();
+        CommandNode<CommandSourceStack> root = CommandTrees.root(server(helper));
         helper.assertTrue(root.getChild("msm_clash_ok") != null, "the clashing command's alias registered");
         helper.assertTrue(MsmCommands.lastRegistrationErrors().stream().anyMatch(e -> e.contains("msm_test:cmd_clash") && e.contains("/give ")),
                 "no error for /give: " + MsmCommands.lastRegistrationErrors());
@@ -332,13 +331,12 @@ public class MsmCommandGameTest {
     @GameTest
     public void newCommandTreesGetTheCommandsAgain(GameTestHelper helper) {
         MinecraftServer server = server(helper);
-        Commands fresh = new Commands(Commands.CommandSelection.DEDICATED, Commands.createValidationContext(server.registryAccess()));
-        CommandNode<CommandSourceStack> root = fresh.getDispatcher().getRoot();
+        CommandNode<CommandSourceStack> root = CommandTrees.freshRoot(server);
         for (String literal : List.of("msm_args_a", "msm_args_b", "msm_event", "msm_op", "msm_op_alias", "msm_op_other", "msm_optional",
-                "msm_script", "msm_clash_ok", "msm_race")) {
+                "msm_script", "msm_clash_ok", "msm_race", "msm_keys")) {
             helper.assertTrue(root.getChild(literal) != null, "/" + literal + " in the new tree");
         }
-        helper.assertTrue(root.getChild("give") != null && root.getChild("give") != server.getCommands().getDispatcher().getRoot().getChild("give"),
+        helper.assertTrue(root.getChild("give") != null && root.getChild("give") != CommandTrees.root(server).getChild("give"),
                 "the new tree has its own /give");
         helper.assertTrue(MsmCommands.lastRegistrationErrors().stream().anyMatch(e -> e.contains("/give ")), "the clash is found again");
         helper.succeed();
@@ -348,10 +346,10 @@ public class MsmCommandGameTest {
     @GameTest(manualOnly = true, maxTicks = 400)
     public void reloadKeepsTheCommands(GameTestHelper helper) {
         MinecraftServer server = server(helper);
-        CommandNode<CommandSourceStack> before = server.getCommands().getDispatcher().getRoot();
+        CommandNode<CommandSourceStack> before = CommandTrees.root(server);
         run(server.createCommandSourceStack().withSuppressedOutput(), "reload");
         helper.succeedWhen(() -> {
-            CommandNode<CommandSourceStack> root = server.getCommands().getDispatcher().getRoot();
+            CommandNode<CommandSourceStack> root = CommandTrees.root(server);
             helper.assertTrue(root != before, "not reloaded yet");
             helper.assertTrue(root.getChild("msm_op") != null && root.getChild("msm_clash_ok") != null, "commands after the reload");
         });
@@ -361,9 +359,9 @@ public class MsmCommandGameTest {
     @GameTest
     public void reportListsTheCommands(GameTestHelper helper) {
         List<Identifier> commands = MsmRuntime.report().commands();
-        List<Identifier> expected = List.of(id("cmd_args_a"), id("cmd_args_b"), id("cmd_clash"), id("cmd_event"), id("cmd_op"), id("cmd_optional"),
+        List<Identifier> expected = List.of(id("cmd_args_a"), id("cmd_args_b"), id("cmd_clash"), id("cmd_event"), id("cmd_keys"), id("cmd_op"), id("cmd_optional"),
                 id("cmd_race"), id("cmd_script"), id("cmd_types"));
-        helper.assertValueEqual(commands, expected, "registered commands (logged as 'registered 9 command(s)')");
+        helper.assertValueEqual(commands, expected, "registered commands (logged as 'registered 10 command(s)')");
         List<String> errors = MsmRuntime.report().errors();
         helper.assertTrue(errors.stream().anyMatch(e -> e.contains("command/cmd_broken.json") && e.contains("lower case")
                 && e.contains("msm_runtime_gametest")), "no error for the bad name: " + errors);

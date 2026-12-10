@@ -220,9 +220,14 @@ public class MsmVanillaBlocksClientGameTest implements FabricClientGameTest {
     private static final class Sounds implements SoundEventListener {
         final List<Identifier> played = new CopyOnWriteArrayList<>();
 
-        @Override
+        // 26.3's listener method; 26.4's (the release) has a fourth argument and is the one below (B1211).
         public void onPlaySound(net.minecraft.client.resources.sounds.SoundInstance sound, net.minecraft.client.sounds.WeighedSoundEvents events,
                 float range) {
+            played.add(sound.getIdentifier());
+        }
+
+        public void onPlaySound(net.minecraft.client.resources.sounds.SoundInstance sound, net.minecraft.client.sounds.WeighedSoundEvents events,
+                float range, boolean fourth) {
             played.add(sound.getIdentifier());
         }
     }

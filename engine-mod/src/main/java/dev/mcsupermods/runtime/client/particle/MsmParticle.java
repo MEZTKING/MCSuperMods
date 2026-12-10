@@ -18,7 +18,7 @@ import net.minecraft.util.RandomSource;
  * after every tick it takes its frame, colour, alpha and roll from {@link ParticleLook}, and its size comes from
  * {@link #getQuadSize(float)} with the partial tick. Cut-out or translucent layer, full brightness when emissive.
  * Written from ADR 0080, never from a vanilla particle class; it touches no member that differs between 26.3 and
- * 26.4-snapshot-7 (the {@code Layer} constants are read, never constructed).
+ * 26.4 (snapshot-7 and the release, B1211: it compiles unchanged on both) (the {@code Layer} constants are read, never constructed).
  *
  * <p>A static counter of particles made per type, {@link #created(Identifier)}, is kept for the client GameTest
  * (ADR 0081 D6 (c), B356).

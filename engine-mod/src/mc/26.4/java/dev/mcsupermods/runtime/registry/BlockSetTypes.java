@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.properties.BlockSetType;
  * Version seam (ADR 0038 D2, ADR 0067 D9, ADR 0105 D2): the {@link BlockSetType} of a door, trapdoor, button or pressure
  * plate ({@code set_type}). It picks the sounds, whether hands and wind charges open it, whether arrows press buttons and
  * which entities press plates. A vanilla name is vanilla's constant: {@code wood} is {@code DEFAULT_WOOD} on
- * 26.4-snapshot-7 (the per-wood oak-like constants are gone); the other nine names are constants of the same name on both
+ * 26.4 (snapshot-7 and the release, B1211) (the per-wood oak-like constants are gone); the other nine names are constants of the same name on both
  * targets (checked with {@code javap}, 2026-11-14).
  *
  * <p>An own set type ({@code set_type} as an object) is built for its block alone and never registered (B503, X11: it

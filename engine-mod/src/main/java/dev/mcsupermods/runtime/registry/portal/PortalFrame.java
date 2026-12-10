@@ -27,7 +27,7 @@ public final class PortalFrame {
 
     /**
      * The flags {@link #fill} sets portal blocks with: {@code UPDATE_CLIENTS | UPDATE_KNOWN_SHAPE} (18), the flags vanilla
-     * fills its own portal with (read with {@code javap -c} on 26.3 and 26.4-snapshot-7): clients are told, but no
+     * fills its own portal with (read with {@code javap -c} on 26.3 and 26.4-snapshot-7 (not read again on the release)): clients are told, but no
      * neighbour or shape update runs while the inside fills, so a half-filled portal never breaks itself.
      */
     public static final int FILL_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;

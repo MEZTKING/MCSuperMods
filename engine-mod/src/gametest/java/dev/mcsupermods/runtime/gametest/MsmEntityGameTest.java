@@ -301,7 +301,7 @@ public class MsmEntityGameTest {
             helper.assertTrue(BuiltInRegistries.ITEM.containsKey(eggId), "spawn egg " + eggId + " not registered");
             Item egg = BuiltInRegistries.ITEM.getValue(eggId);
             helper.assertTrue(egg instanceof SpawnEggItem, "egg is not a SpawnEggItem: " + egg);
-            helper.assertTrue(SpawnEggItem.getType(new ItemStack(egg)) == type(path), "SpawnEggItem.getType is not " + path);
+            helper.assertTrue(SpawnEggItem.spawnsEntity(new ItemStack(egg), type(path)), "the spawn egg does not spawn " + path);
             helper.assertTrue(SpawnEggItem.byId(type(path)).map(Holder::value).orElse(null) == egg, "SpawnEggItem.byId does not find the egg");
             helper.assertTrue(MsmRuntime.report().items().contains(eggId), "the egg is not counted as an item");
         }

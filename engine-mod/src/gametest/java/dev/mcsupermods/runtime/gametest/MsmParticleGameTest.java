@@ -122,7 +122,7 @@ public class MsmParticleGameTest {
     /** Runs {@code command} through the server's command dispatcher; a parse or command error is thrown. */
     private static int run(GameTestHelper helper, Vec3 at, String command) throws CommandSyntaxException {
         CommandSourceStack source = source(helper, at);
-        return helper.getLevel().getServer().getCommands().getDispatcher().execute(command, source);
+        return CommandTrees.execute(helper.getLevel().getServer(), command, source);
     }
 
     private static List<String> problems(String file) {

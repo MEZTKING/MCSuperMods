@@ -20288,3 +20288,20 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - Wave C0 (B1221, B1222) can start at once beside the 26.4 plan's M1; C1 after C0 merges. The close B1233 asks the user the plan's seven questions.
+## 2026-12-10 — executor — B1211 the runtime on the release
+
+**What**
+- `engine-mod/versions/26.4.properties` on the release: Minecraft 26.4, Loader 0.20.1, Fabric API `0.169.3+26.4` (Modrinth `fabric-api` version `QTMtwM7B`, 2026-12-09, game versions `26.4`), Loom 1.19.7 (1.20.0 is still alpha), `minecraft_dependency=~26.4`, GeckoLib blank.
+- The seams the release broke, each a 26.3 and 26.4 pair in `src/mc/<mc>/`: command argument types (`commands/ArgumentTypes`: the game's own wrapped number, text and boolean types, the merged `resource` and `resource_or_tag` types for the key-only arguments, `dialog`, `loot_table`, score holders, the key arguments' text); a command's parse check (`commands/CommandRuns`, the parse box); registry ops that record missing ids (`registry/RecordingOps`); dispensers as data (`registry/Dispensing`, `DispensedProjectile`, `boat/VersionedBoatItem`: boats, buckets, throwables and spawn eggs set their `dispense_behavior` on the item); the client's screen and block entity renderer registries (`WritableRegistry`); a slot's drawn place (the item area inside the 18-pixel box). Shared sources: `CommandBuilder` permission checks, both `getUpdateTag` overloads on the storage and machine block entities, the fluid's still and flowing pictures registered apart, a game rule's range read without Brigadier on 26.4 (`ScriptWorld`), and one shipped empty tag `msm_runtime:no_repair` (26.4 resolves a repair tag when data packs load, so a missing one stopped the world).
+- Test seams `CommandTrees`, `DispenseCheck`, `BlockedDamage`, `ClientCommandTree`; a new key-only command `cmd_keys` (`/msm_keys`) and the client GameTest `MsmCommandClientGameTest`: a joined client stays connected, `/msm_k` completes to `msm_keys`, and the client's tree reads its four argument nodes. Parity seams `ParityCommands`, `ParityDispensing`.
+- Comments that named the snapshot now say the release, or "snapshot-7 (not read again on the release)" where nothing was re-read; `BlockSounds` counts 138 sound sets on the release (137 on snapshot-7).
+- The eject's copies follow: `runtime-sources.generated.ts` regenerated, six 26.3 eject tree hashes, and the containers test's list of the runtime's deliberate differences.
+- Checks: `./gradlew build` on 26.4 and 26.3 (JUnit 1564; GameTests 971 of 971 on each), the client GameTests (17) on both, `./gradlew -p parity build` on both, `pnpm lint`, check-deps, `@msm/target-mc-26.3` and `@msm/exporters` tests green.
+
+**Decisions**
+- A project's repair tag stays per item on 26.3's eject; the runtime names one empty tag for items without repairs.
+- The parity tests read 26.4's command tree from its parse box by reflection (its field is protected).
+
+**Next**
+- `tools/run-fabric-server`'s checks on 26.4 after B1210 merges.
+- A project's `repair_items` naming a tag no pack has now stops a 26.4 world from loading: a validator line.

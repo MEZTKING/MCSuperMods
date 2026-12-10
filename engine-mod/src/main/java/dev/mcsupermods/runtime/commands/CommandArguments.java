@@ -10,7 +10,6 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.context.ParsedCommandNode;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.tree.ArgumentCommandNode;
 import dev.mcsupermods.runtime.loader.CommandParser.Argument;
 import java.util.Collection;
@@ -32,15 +31,10 @@ import net.minecraft.commands.arguments.ObjectiveArgument;
 import net.minecraft.commands.arguments.ParticleArgument;
 import net.minecraft.commands.arguments.RangeArgument;
 import net.minecraft.commands.arguments.ResourceArgument;
-import net.minecraft.commands.arguments.ResourceKeyArgument;
-import net.minecraft.commands.arguments.ResourceOrIdArgument;
 import net.minecraft.commands.arguments.ResourceOrTagArgument;
-import net.minecraft.commands.arguments.ResourceOrTagKeyArgument;
-import net.minecraft.commands.arguments.ScoreHolderArgument;
 import net.minecraft.commands.arguments.SlotArgument;
 import net.minecraft.commands.arguments.TeamArgument;
 import net.minecraft.commands.arguments.TeamColorArgument;
-import net.minecraft.commands.arguments.TimeArgument;
 import net.minecraft.commands.arguments.UuidArgument;
 import net.minecraft.commands.arguments.blocks.BlockPredicateArgument;
 import net.minecraft.commands.arguments.blocks.BlockStateArgument;
@@ -53,19 +47,20 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.ScoreHolder;
 
 /**
- * The Brigadier argument type of each of MSM's 44 argument kinds and the values a running command hands on (ADR 0096
- * D1, D6; ADR 0111 D2 as amended after B525 for the last 32). The types follow {@code TargetFacts.commands.argumentTypes} (B444; the same on 26.3 and 26.4): integer
- * {@code brigadier:integer}, number {@code brigadier:double}, word and text {@code brigadier:string} (word, greedy),
- * boolean {@code brigadier:bool}, player, players and entity {@code minecraft:entity} (single player, players, single
- * entity), position {@code minecraft:vec3}, block_position {@code minecraft:block_pos}, item {@code minecraft:item_stack}
- * and block {@code minecraft:block_state}.
+ * The argument type of each of MSM's 44 argument kinds and the values a running command hands on (ADR 0096 D1, D6; ADR
+ * 0111 D2 as amended after B525 for the last 32). The types follow {@code TargetFacts.commands.argumentTypes} (B444) and
+ * are built by the version seam {@link ArgumentTypes}: integer, number, word and text, boolean, player, players and
+ * entity {@code minecraft:entity} (single player, players, single entity), position {@code minecraft:vec3},
+ * block_position {@code minecraft:block_pos}, item {@code minecraft:item_stack} and block {@code minecraft:block_state}.
+ * On 26.3 the first five are Brigadier's {@code brigadier:integer}, {@code brigadier:double}, {@code brigadier:string}
+ * (word, greedy) and {@code brigadier:bool}; on 26.4 the game's own {@code integer}, {@code double}, {@code word},
+ * {@code greedy_string} and {@code bool} (B1211). The values below are the same on both versions.
  *
  * <p>Macro values (the function's {@code $(name)}), exactly as the 26.3 eject's {@code ModCommands} (B457): integer an
  * int tag, number a double tag, word and text the text (raw: no quote or backslash is escaped, as vanilla macros), boolean
@@ -90,59 +85,9 @@ import net.minecraft.world.scores.ScoreHolder;
 public final class CommandArguments {
     private CommandArguments() {}
 
-    /** The Brigadier type of {@code arg}; {@code min} and {@code max} bound integers (truncated) and numbers. */
+    /** The argument type of {@code arg} on this version ({@link ArgumentTypes}, the version seam). */
     public static ArgumentType<?> type(Argument arg, CommandBuildContext buildContext) {
-        return switch (arg.type()) {
-            case INTEGER -> arg.min().isEmpty() && arg.max().isEmpty() ? IntegerArgumentType.integer()
-                    : IntegerArgumentType.integer(arg.min().map(d -> (int) (double) d).orElse(Integer.MIN_VALUE),
-                            arg.max().map(d -> (int) (double) d).orElse(Integer.MAX_VALUE));
-            case NUMBER -> arg.min().isEmpty() && arg.max().isEmpty() ? DoubleArgumentType.doubleArg()
-                    : DoubleArgumentType.doubleArg(arg.min().orElse(-Double.MAX_VALUE), arg.max().orElse(Double.MAX_VALUE));
-            case WORD -> StringArgumentType.word();
-            case TEXT -> StringArgumentType.greedyString();
-            case BOOLEAN -> BoolArgumentType.bool();
-            case PLAYER -> EntityArgument.player();
-            case PLAYERS -> EntityArgument.players();
-            case ENTITY -> EntityArgument.entity();
-            case POSITION -> Vec3Argument.vec3();
-            case BLOCK_POSITION -> BlockPosArgument.blockPos();
-            case ITEM -> ItemArgument.item(buildContext);
-            case BLOCK -> BlockStateArgument.block(buildContext);
-            // ADR 0111 D2 as amended after B525: the 32 types that work on both versions and reach the client's tree.
-            case DIMENSION -> DimensionArgument.dimension();
-            case TIME -> TimeArgument.time();
-            case TEAM_COLOUR -> TeamColorArgument.teamColor();
-            case HEX_COLOUR -> HexColorArgument.hexColor();
-            case ROTATION -> RotationArgument.rotation();
-            case ANGLE -> AngleArgument.angle();
-            case UUID -> UuidArgument.uuid();
-            case OBJECTIVE -> ObjectiveArgument.objective();
-            case SCORE_HOLDER -> ScoreHolderArgument.scoreHolder();
-            case SCORE_HOLDERS -> ScoreHolderArgument.scoreHolders();
-            case ITEM_PREDICATE -> ItemPredicateArgument.itemPredicate(buildContext);
-            case BLOCK_PREDICATE -> BlockPredicateArgument.blockPredicate(buildContext);
-            case EFFECT -> ResourceArgument.resource(buildContext, Registries.MOB_EFFECT);
-            case ENCHANTMENT -> ResourceArgument.resource(buildContext, Registries.ENCHANTMENT);
-            case BIOME -> ResourceArgument.resource(buildContext, Registries.BIOME);
-            case BIOME_OR_TAG -> ResourceOrTagArgument.resourceOrTag(buildContext, Registries.BIOME);
-            // Key types: a registry-checked argument over structures disconnects every client (B525).
-            case STRUCTURE -> ResourceKeyArgument.key(Registries.STRUCTURE);
-            case STRUCTURE_OR_TAG -> ResourceOrTagKeyArgument.resourceOrTagKey(Registries.STRUCTURE);
-            case ENTITY_TYPE -> ResourceArgument.resource(buildContext, Registries.ENTITY_TYPE);
-            case PARTICLE -> ParticleArgument.particle(buildContext);
-            case GAME_MODE -> GameModeArgument.gameMode();
-            case TEXT_COMPONENT -> ComponentArgument.textComponent(buildContext);
-            case INT_RANGE -> RangeArgument.intRange();
-            case IDENTIFIER -> IdentifierArgument.id();
-            case TEAM -> TeamArgument.team();
-            case SLOT -> SlotArgument.slot();
-            case NBT -> CompoundTagArgument.compoundTag();
-            case MESSAGE -> MessageArgument.message();
-            case DIALOG -> ResourceOrIdArgument.dialog(buildContext);
-            case LOOT_TABLE -> ResourceOrIdArgument.lootTable(buildContext);
-            case ADVANCEMENT -> ResourceKeyArgument.key(Registries.ADVANCEMENT);
-            case RECIPE -> ResourceKeyArgument.key(Registries.RECIPE);
-        };
+        return ArgumentTypes.type(arg, buildContext);
     }
 
     /** Puts {@code arg}'s macro value into {@code macros} and its script value into {@code json}. */
@@ -233,9 +178,9 @@ public final class CommandArguments {
             }
             case UUID -> text(macros, json, name, UuidArgument.getUuid(context, name).toString());
             case OBJECTIVE -> text(macros, json, name, ObjectiveArgument.getObjective(context, name).getName());
-            case SCORE_HOLDER -> text(macros, json, name, ScoreHolderArgument.getName(context, name).getScoreboardName());
+            case SCORE_HOLDER -> text(macros, json, name, ArgumentTypes.scoreHolder(context, name).getScoreboardName());
             case SCORE_HOLDERS -> {
-                Collection<ScoreHolder> holders = ScoreHolderArgument.getNames(context, name);
+                Collection<? extends ScoreHolder> holders = ArgumentTypes.scoreHolders(context, name);
                 macros.putString(name, holders.stream().map(ScoreHolder::getScoreboardName).collect(Collectors.joining(" ")));
                 JsonArray names = new JsonArray();
                 holders.forEach(h -> names.add(h.getScoreboardName()));
@@ -254,9 +199,7 @@ public final class CommandArguments {
                     ResourceArgument.getResource(context, name, Registries.ENCHANTMENT).key().identifier().toString());
             case BIOME -> text(macros, json, name, ResourceArgument.getResource(context, name, Registries.BIOME).key().identifier().toString());
             case BIOME_OR_TAG -> text(macros, json, name, ResourceOrTagArgument.getResourceOrTag(context, name, Registries.BIOME).asPrintable());
-            case STRUCTURE -> text(macros, json, name, ResourceKeyArgument.getStructure(context, name).key().identifier().toString());
-            case STRUCTURE_OR_TAG -> text(macros, json, name,
-                    ResourceOrTagKeyArgument.getResourceOrTagKey(context, name, Registries.STRUCTURE, NO_STRUCTURE).asPrintable());
+            case STRUCTURE, STRUCTURE_OR_TAG, ADVANCEMENT, RECIPE, DIALOG, LOOT_TABLE -> text(macros, json, name, ArgumentTypes.keyText(context, arg));
             case ENTITY_TYPE -> text(macros, json, name,
                     ResourceArgument.getResource(context, name, Registries.ENTITY_TYPE).key().identifier().toString());
             case PARTICLE -> text(macros, json, name,
@@ -283,18 +226,8 @@ public final class CommandArguments {
             }
             case NBT -> text(macros, json, name, CompoundTagArgument.getCompoundTag(context, name).toString());
             case MESSAGE -> text(macros, json, name, MessageArgument.getMessage(context, name).getString());
-            case DIALOG -> text(macros, json, name, ResourceOrIdArgument.getDialog(context, name).unwrapKey()
-                    .map(k -> k.identifier().toString()).orElseGet(() -> typed(context, name)));
-            case LOOT_TABLE -> text(macros, json, name, ResourceOrIdArgument.getLootTable(context, name).unwrapKey()
-                    .map(k -> k.identifier().toString()).orElseGet(() -> typed(context, name)));
-            case ADVANCEMENT -> text(macros, json, name, ResourceKeyArgument.getAdvancement(context, name).id().toString());
-            case RECIPE -> text(macros, json, name, ResourceKeyArgument.getRecipe(context, name).id().identifier().toString());
         }
     }
-
-    /** Refused {@code structure_or_tag} ids, as vanilla's {@code /locate} words it. */
-    private static final DynamicCommandExceptionType NO_STRUCTURE = new DynamicCommandExceptionType(
-            id -> Component.literal("There is no structure or structure tag \"" + id + "\""));
 
     private static void text(CompoundTag macros, JsonObject json, String name, String value) {
         macros.putString(name, value);

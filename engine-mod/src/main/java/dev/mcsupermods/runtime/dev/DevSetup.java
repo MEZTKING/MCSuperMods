@@ -1,8 +1,8 @@
 package dev.mcsupermods.runtime.dev;
 
-import com.mojang.brigadier.ParseResults;
 import com.mojang.serialization.Codec;
 import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.commands.CommandRuns;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -120,8 +120,7 @@ public final class DevSetup {
         int didNothing = 0;
         for (String line : lines) {
             String command = line.startsWith("/") ? line.substring(1) : line;
-            ParseResults<CommandSourceStack> parse = server.getCommands().getDispatcher().parse(command, source);
-            if (parse.getReader().canRead() || parse.getContext().getLastChild().getCommand() == null) {
+            if (!CommandRuns.isRunnable(server, source, command)) {
                 invalid++;
                 MsmRuntime.LOGGER.error("[{}] dev setup: not a valid command: {}", MsmRuntime.MOD_ID, line);
                 continue;

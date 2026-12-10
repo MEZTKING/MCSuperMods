@@ -146,7 +146,30 @@ const RENAMES: readonly (readonly [string, string])[] = [
  * ejected, `MachineRecipes` logs through its own logger, and screens of a block's own
  * (`MsmScreens`, ADR 0142 D2) are not ejected.
  */
+/**
+ * The runtime's update tag on 26.4 (B1211): the game's method takes a `HolderGetter.Provider`
+ * there, so the runtime drops `@Override` from the 26.3 method and adds an overload; the 26.3
+ * eject keeps its one overriding method.
+ */
+const UPDATE_TAG_ON_26_4: readonly (readonly [string, string])[] = [
+  [
+    '     */\n    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {',
+    '     */\n    @Override\n    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {',
+  ],
+  [
+    `    /** 26.4's update tag (see {@link #getUpdateTag(HolderLookup.Provider)}); never called by 26.3. */
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
+        return registries instanceof HolderLookup.Provider lookup ? getUpdateTag(lookup) : new CompoundTag();
+    }
+
+`,
+    '',
+  ],
+];
+
 const DIFFERENCES: Readonly<Record<string, readonly (readonly [string, string])[]>> = {
+  StorageBlockEntity: UPDATE_TAG_ON_26_4,
+  MachineBlockEntity: UPDATE_TAG_ON_26_4,
   // The attachment and logger are the mod's own (B517).
   PlayerStores: [
     [

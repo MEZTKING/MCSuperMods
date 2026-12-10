@@ -263,7 +263,7 @@ public class SampleMobsAndCommandsParityTest {
         for (String stat : List.of("carp_caught", "distance_hopped")) {
             helper.assertTrue(BuiltInRegistries.CUSTOM_STAT.containsKey(id(stat)), "statistic " + stat);
         }
-        var root = server.getCommands().getDispatcher().getRoot();
+        var root = ParityCommands.root(server);
         for (String literal : List.of("signal", "tally")) {
             helper.assertTrue(root.getChild(literal) != null, "no /" + literal);
         }

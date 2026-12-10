@@ -46,7 +46,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
  * is 1 so the drop is fixed) and tags ({@code minecraft:logs}, {@code maintains_farmland}, {@code villager_plantable_seeds}).
  * Random ticks and bone meal are driven by calling the block directly with a seeded random. Villagers farming a project
  * crop is an in-game check: the GameTest checks the conditions vanilla's {@code HarvestFarmland} reads (identical on
- * 26.3 and 26.4-snapshot-7). The client tint registration is compiled on both versions but not run (no client in CI).
+ * 26.3 and 26.4-snapshot-7 (not read again on the release)). The client tint registration is compiled on both versions but not run (no client in CI).
  */
 public class MsmPlantGameTest {
     private static Identifier id(String path) {
@@ -247,7 +247,7 @@ public class MsmPlantGameTest {
 
     @GameTest
     public void villagerFarmingConditionsHold(GameTestHelper helper) {
-        // HarvestFarmland (26.3 and 26.4-snapshot-7): a CropBlock at isMaxAge on a FarmlandBlock is harvested, and a
+        // HarvestFarmland (26.3 and 26.4-snapshot-7 (not read again on the release)): a CropBlock at isMaxAge on a FarmlandBlock is harvested, and a
         // BlockItem in #minecraft:villager_plantable_seeds is planted. Whether a farmer does so is an in-game check.
         MsmCropBlock crop = (MsmCropBlock) block("type_crop");
         helper.assertTrue(crop.isMaxAge(crop.getStateForAge(crop.getMaxAge())), "not mature at max_age");

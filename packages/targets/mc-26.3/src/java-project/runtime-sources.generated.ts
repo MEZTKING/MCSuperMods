@@ -5543,18 +5543,42 @@ final class ScriptWorld {
             if (!(value instanceof Number n) || !Double.isFinite(n.doubleValue())) {
                 throw ScriptRuntime.typeError("game rule " + rule.id() + " takes a whole number");
             }
-            int min = Integer.MIN_VALUE;
-            int max = Integer.MAX_VALUE;
-            if (rule.argument() instanceof IntegerArgumentType range) {
-                min = range.getMinimum();
-                max = range.getMaximum();
-            }
-            double floored = Math.floor(n.doubleValue());
-            int v = (int) Math.max(min, Math.min(max, floored));
-            server.getGameRules().set((GameRule<Integer>) rule, v, server);
+            GameRule<Integer> integer = (GameRule<Integer>) rule;
+            server.getGameRules().set(integer, withinRange(integer, Math.floor(n.doubleValue())), server);
             return;
         }
         throw ScriptRuntime.typeError("game rule " + rule.id() + " holds neither true or false nor a whole number");
+    }
+
+    /**
+     * {@code value} kept within {@code rule}'s range. 26.3: the rule's argument is Brigadier's
+     * {@link IntegerArgumentType}, which holds the range. 26.4 (the release): it is the game's own whole-number argument,
+     * so the bound is found by asking the rule which values it takes ({@code GameRule.deserialize}, as {@code /gamerule}
+     * reads one), between its default (always taken) and {@code value} (B1211).
+     */
+    static int withinRange(GameRule<Integer> rule, double value) {
+        long wanted = (long) Math.max(Integer.MIN_VALUE, Math.min(Integer.MAX_VALUE, value));
+        if (rule.argument() instanceof IntegerArgumentType range) {
+            return (int) Math.max(range.getMinimum(), Math.min(range.getMaximum(), wanted));
+        }
+        if (takes(rule, wanted)) {
+            return (int) wanted;
+        }
+        long taken = rule.defaultValue();
+        long refused = wanted;
+        while (Math.abs(refused - taken) > 1) {
+            long mid = taken + (refused - taken) / 2;
+            if (takes(rule, mid)) {
+                taken = mid;
+            } else {
+                refused = mid;
+            }
+        }
+        return (int) taken;
+    }
+
+    private static boolean takes(GameRule<Integer> rule, long value) {
+        return rule.deserialize(Long.toString(value)).isSuccess();
     }
 
     /**

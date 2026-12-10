@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 /**
  * Version seam (ADR 0038 D2): gives block properties the sound of a {@code sound_type}.
  * 26.4: block sounds are the data-driven {@code block_sound_set} registry ({@code SoundType} is gone); the name is the
- * path of a vanilla {@link BlockSoundSets} key (every public static key there: 137 on 26.4-snapshot-7, as
+ * path of a vanilla {@link BlockSoundSets} key (every public static key there: 138 on 26.4, the release, with {@code fire} (137 on snapshot-7), as
  * {@code BlockFacts.soundTypes} lists them), except the format's {@code amethyst}, whose set is {@code amethyst_block}
  * (B151). Reading those fields' values is calling vanilla, not reading its code. A name with no such key is a load error
  * that skips the block.

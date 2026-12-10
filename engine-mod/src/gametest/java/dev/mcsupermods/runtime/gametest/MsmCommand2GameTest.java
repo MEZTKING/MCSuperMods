@@ -21,7 +21,6 @@ import java.util.Objects;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.synchronization.ArgumentTypeInfos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -57,7 +56,7 @@ public class MsmCommand2GameTest {
 
     /** As the server's own command trees get it: the registries with the loot tables (for {@code loot_table}). */
     private static CommandBuildContext buildContext(MinecraftServer server) {
-        return CommandBuildContext.simple(server.reloadableRegistries().lookup(), server.getWorldData().enabledFeatures());
+        return CommandTrees.buildContext(server);
     }
 
     /** A test command {@code name} with one argument per {@code types} entry, named {@code a0}, {@code a1}, ... */
@@ -87,7 +86,7 @@ public class MsmCommand2GameTest {
             return 1;
         }));
         try {
-            int result = dispatcher.execute(input, source);
+            int result = CommandTrees.execute(dispatcher, input, source);
             eq(helper, result, 1, "result of " + input);
         } catch (Exception e) {
             throw new AssertionError("'" + input + "' failed: " + e.getMessage(), e);
@@ -116,11 +115,9 @@ public class MsmCommand2GameTest {
             }
             Argument arg = new Argument("x", type, java.util.Optional.empty(), java.util.Optional.empty(), false);
             try {
-                ArgumentType<?> brigadier = CommandArguments.type(arg, context);
-                if (!ArgumentTypeInfos.isClassRecognized(brigadier.getClass())) {
-                    problems.add(type.serialName() + ": " + brigadier.getClass().getName() + " is not sent to clients");
-                } else {
-                    ArgumentTypeInfos.unpack(brigadier);
+                String notSent = CommandTrees.notSentToClients(CommandArguments.type(arg, context));
+                if (notSent != null) {
+                    problems.add(type.serialName() + ": " + notSent);
                 }
                 built++;
             } catch (RuntimeException e) {
@@ -130,13 +127,14 @@ public class MsmCommand2GameTest {
         eq(helper, problems, List.of(), "argument types");
         eq(helper, built, 32, "types built");
         // The real tree: /msm_types's argument nodes.
-        CommandNode<CommandSourceStack> node = helper.getLevel().getServer().getCommands().getDispatcher().getRoot().getChild("msm_types");
+        CommandNode<CommandSourceStack> node = CommandTrees.root(helper.getLevel().getServer()).getChild("msm_types");
         helper.assertTrue(node != null, "/msm_types is not registered");
         int nodes = 0;
         while (!node.getChildren().isEmpty()) {
             node = node.getChildren().iterator().next();
             if (node instanceof ArgumentCommandNode<CommandSourceStack, ?> arg) {
-                helper.assertTrue(ArgumentTypeInfos.isClassRecognized(arg.getType().getClass()), arg.getName() + " is not sent to clients");
+                String notSent = CommandTrees.notSentToClients(arg.getType());
+                helper.assertTrue(notSent == null, arg.getName() + ": " + notSent);
                 nodes++;
             }
         }

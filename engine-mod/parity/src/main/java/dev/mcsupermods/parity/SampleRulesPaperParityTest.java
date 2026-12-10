@@ -81,7 +81,7 @@ public class SampleRulesPaperParityTest {
             return null;
         }
         // The content jar registers the project's commands; a data pack has none.
-        return server.getCommands().getDispatcher().getRoot().getChild("rp_gift") == null ? "datapack" : "fabric";
+        return ParityCommands.root(server).getChild("rp_gift") == null ? "datapack" : "fabric";
     }
 
     @GameTest(maxTicks = 40000)

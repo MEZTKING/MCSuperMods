@@ -27,7 +27,7 @@ import net.minecraft.world.level.storage.ValueOutput;
  * it had when it stopped thinking. Death, removal and a dimension change (the old entity is removed) take every player
  * off the bar; a dying mob adds nobody. A boss never despawns. Nothing is saved: the bar is rebuilt from the
  * definition and the custom name. Music: vanilla plays its boss track ({@code Musics.END_BOSS}) only in the End, so
- * {@code music} changes nothing elsewhere (javap, 26.3 and 26.4-snapshot-7 {@code Minecraft.getSituationalMusic}).
+ * {@code music} changes nothing elsewhere (javap, 26.3 and 26.4-snapshot-7 (not read again on the release) {@code Minecraft.getSituationalMusic}).
  */
 public final class MobBossBar {
     /** Ticks between two range checks (ADR 0071 D5). */

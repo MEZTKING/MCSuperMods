@@ -59,10 +59,10 @@ public final class FluidClient {
                 BlockTintSource tint = entry.definition().tint().map(FluidClient::tint).orElse(null);
                 FluidModel.Unbaked model = new FluidModel.Unbaked(new Material(pictures.still()), new Material(pictures.flowing()),
                         pictures.overlay() == null ? null : new Material(pictures.overlay()), tint);
-                if (entry.fluids().still() == entry.fluids().flowing()) {
-                    FluidRenderingRegistry.register(entry.fluids().still(), model);
-                } else {
-                    FluidRenderingRegistry.register(entry.fluids().still(), entry.fluids().flowing(), model);
+                // One fluid at a time: Fabric API's two-fluid register is gone for 26.4 (fabric-rendering-fluids-v1 7, B1211).
+                FluidRenderingRegistry.register(entry.fluids().still(), model);
+                if (entry.fluids().flowing() != entry.fluids().still()) {
+                    FluidRenderingRegistry.register(entry.fluids().flowing(), model);
                 }
                 PICTURES.put(entry.id(), pictures);
             } catch (RuntimeException e) {

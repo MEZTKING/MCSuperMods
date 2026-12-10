@@ -9,7 +9,7 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 /**
  * Version seam (ADR 0038 D2, ADR 0068 D4, D8): the {@link TreeGrower} of a project sapling, holding configured feature
  * keys only (the server looks them up when the sapling grows).
- * 26.4-snapshot-7: the constructor has no name, and the name map and {@code TreeGrower.CODEC} are gone (checked with
+ * 26.4 (snapshot-7 and the release, B1211): the constructor has no name, and the name map and {@code TreeGrower.CODEC} are gone (checked with
  * {@code javap}, 2026-11-14).
  */
 public final class TreeGrowers {

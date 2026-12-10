@@ -8,7 +8,8 @@
   "environment": "*",
   "entrypoints": {
     "main": [
-      "dev.mcsupermods.runtime.gametest.ScriptLogs"
+      "dev.mcsupermods.runtime.gametest.ScriptLogs",
+      "dev.mcsupermods.runtime.gametest.CommandTrees"
     ],
     "fabric-gametest": [
       "dev.mcsupermods.runtime.gametest.MsmSpikeGameTest",
@@ -102,7 +103,8 @@
       "dev.mcsupermods.runtime.gametest.MsmPortalOverlayClientGameTest",
       "dev.mcsupermods.runtime.gametest.MsmScreenClientGameTest",
       "dev.mcsupermods.runtime.gametest.MsmDisplayClientGameTest",
-      "dev.mcsupermods.runtime.gametest.MsmClientBatchClientGameTest"
+      "dev.mcsupermods.runtime.gametest.MsmClientBatchClientGameTest",
+      "dev.mcsupermods.runtime.gametest.MsmCommandClientGameTest"
     ]
   },
   "depends": {

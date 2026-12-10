@@ -93,7 +93,7 @@ public class MsmGameRuleStatGameTest {
         GameRule<Boolean> flag = rule(helper, "b533_flag");
         try (RecordingPlayers.Recorded r = RecordingPlayers.join(helper, "b533gamerule", new Vec3(2.5, 1, 2.5), GameType.CREATIVE)) {
             CommandSourceStack source = r.player().createCommandSourceStack().withPermission(LevelBasedPermissionSet.GAMEMASTER).withSuppressedOutput();
-            var node = server.getCommands().getDispatcher().getRoot().getChild("gamerule");
+            var node = CommandTrees.root(server).getChild("gamerule");
             helper.assertTrue(node != null && node.getChild("msm_test:b533_count") != null && node.getChild("msm_test:b533_flag") != null,
                     "the /gamerule tree has no project rules");
             server.getCommands().performPrefixedCommand(source, "gamerule msm_test:b533_count 7");

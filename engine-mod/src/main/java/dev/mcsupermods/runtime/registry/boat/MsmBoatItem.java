@@ -23,7 +23,7 @@ import net.minecraft.world.level.Level;
  * {@link MsmItem} ({@code msm:on_use} before the boat is placed, {@code msm:on_hit}, {@code msm:on_use_on_block},
  * {@code msm:while_held}). The chest boat companion is a plain {@link BoatItem}: it has no definition of its own.
  */
-public class MsmBoatItem extends BoatItem {
+public class MsmBoatItem extends VersionedBoatItem {
     private final Identifier id;
     private final ItemDefinition definition;
     private final EntityType<? extends AbstractBoat> boat;

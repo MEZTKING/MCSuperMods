@@ -8,7 +8,8 @@ import net.minecraft.world.level.block.FireBlock;
 
 /**
  * Version seam (ADR 0038 D2): fire odds for {@code msm:flammable} (ADR 0067 D3).
- * 26.4-snapshot-7: Fabric API 0.165.4+26.4 has no {@code fabric-content-registries-v0} (no
+ * 26.4 (written on snapshot-7, still the route on the release, B1211): Fabric API 0.165.4+26.4 had no
+ * {@code fabric-content-registries-v0} (no
  * {@code FlammableBlockRegistry}; checked 2026-11-14 against the fabric-api pom), and vanilla's
  * {@code FireBlock.setFlammable(Block, int, int)} is private. The runtime calls it on {@code Blocks.FIRE} by its Mojang
  * name (the game is not obfuscated), in the same argument order as 26.3's Fabric registry ({@code burn_odds},

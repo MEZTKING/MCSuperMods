@@ -89,7 +89,6 @@ import net.minecraft.world.item.equipment.ArmorMaterials;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -713,7 +712,9 @@ public final class MsmRegistrar {
             // Boats (ADR 0110 D1, B536): vanilla's BoatItem for the project's boat type, registered with it by MsmBoats.
             item = MsmBoats.itemFor(raw, def, props, errors, warnings);
         } else if (c.throwable().isPresent()) {
-            item = new MsmThrowableItem(id, def, throwSound(raw, c.throwable().get(), warnings), props);
+            ItemComponents.Throwable throwable = c.throwable().get();
+            item = new MsmThrowableItem(id, def, throwSound(raw, throwable, warnings),
+                    throwable.dispensable() ? Dispensing.projectile(props, MsmThrowableItem.dispensePower(throwable)) : props);
         } else if (c.rangedWeapon().isPresent()) {
             item = switch (c.rangedWeapon().get().type()) {
                 case BOW -> new MsmBowItem(id, def, props);
@@ -729,7 +730,7 @@ public final class MsmRegistrar {
         Item registered = Registry.register(BuiltInRegistries.ITEM, key, item);
         def.creativeTab().ifPresent(tab -> addToTab(raw, tab, registered));
         if (c.boat().isEmpty() && c.throwable().isPresent() && c.throwable().get().dispensable()) {
-            DispenserBlock.registerProjectileBehavior(registered); // ADR 0056 D3, through ProjectileItem
+            Dispensing.registerProjectile(registered); // ADR 0056 D3, through ProjectileItem
         }
     }
 
@@ -910,7 +911,7 @@ public final class MsmRegistrar {
                     m.speed(),
                     m.attackDamageBonus(),
                     Math.max(1, m.enchantmentValue()), // vanilla rejects 0; removed again in tool()
-                    TagKey.create(Registries.ITEM, m.repairItems().orElseGet(() -> noRepairTag(itemId))));
+                    TagKey.create(Registries.ITEM, m.repairItems().orElse(NO_REPAIR_TAG)));
         };
     }
 
@@ -1043,19 +1044,19 @@ public final class MsmRegistrar {
                         sound,
                         m.toughness(),
                         m.knockbackResistance(),
-                        TagKey.create(Registries.ITEM, m.repairItems().orElseGet(() -> noRepairTag(raw.id()))),
+                        TagKey.create(Registries.ITEM, m.repairItems().orElse(NO_REPAIR_TAG)),
                         ResourceKey.create(EquipmentAssets.ROOT_ID, m.equipmentAsset()));
             }
         };
     }
 
     /**
-     * The repair tag of a custom material without {@code repair_items}: a project-specific item
-     * tag that no data pack fills unless the project adds it, so nothing repairs the item.
+     * The repair tag of a custom material without {@code repair_items}: the runtime's own empty item tag
+     * ({@code data/msm_runtime/tags/item/no_repair.json} in its jar), so nothing repairs the item. It must exist: from
+     * 26.4 (the release) an item's repair tag is looked up when the data packs load, and a missing one stops the world
+     * from loading (B1211; it was a per-item tag no data pack filled before).
      */
-    static Identifier noRepairTag(Identifier itemId) {
-        return Identifier.fromNamespaceAndPath(itemId.getNamespace(), "msm_repairs/" + itemId.getPath());
-    }
+    static final Identifier NO_REPAIR_TAG = Identifier.fromNamespaceAndPath(MsmRuntime.MOD_ID, "no_repair");
 
     private static Rarity rarity(MsmRarity rarity) {
         return switch (rarity) {

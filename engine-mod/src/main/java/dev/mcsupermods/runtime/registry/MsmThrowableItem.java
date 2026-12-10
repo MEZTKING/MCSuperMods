@@ -28,7 +28,7 @@ import net.minecraft.world.level.Level;
  * {@code return} damage the thrown copy by one. A dispenser throws it through {@link ProjectileItem} when
  * {@code dispensable}.
  */
-public class MsmThrowableItem extends MsmItem implements ProjectileItem {
+public class MsmThrowableItem extends MsmItem implements DispensedProjectile {
     /** The use duration while charging, as vanilla's trident and bow. */
     static final int USE_DURATION = 72000;
     /** Vanilla's dispenser power for snowballs ({@code DispenseConfig.DEFAULT}) relative to the thrown speed 1.5. */
@@ -132,9 +132,14 @@ public class MsmThrowableItem extends MsmItem implements ProjectileItem {
         return entity;
     }
 
-    /** Vanilla's snowball dispense settings, with the power scaled by {@code speed}. */
+    /** Vanilla's snowball dispense power, scaled by {@code speed} ({@link DispensedProjectile}, the version seam). */
     @Override
-    public DispenseConfig createDispenseConfig() {
-        return DispenseConfig.builder().power(throwable.speed() * DISPENSE_POWER_FACTOR).build();
+    public float dispensePower() {
+        return dispensePower(throwable);
+    }
+
+    /** The dispense power of {@code throwable}: vanilla's snowball's, scaled by its {@code speed}. */
+    static float dispensePower(ItemComponents.Throwable throwable) {
+        return throwable.speed() * DISPENSE_POWER_FACTOR;
     }
 }

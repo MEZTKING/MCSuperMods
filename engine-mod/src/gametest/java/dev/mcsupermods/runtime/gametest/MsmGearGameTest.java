@@ -173,7 +173,7 @@ public class MsmGearGameTest {
         helper.assertTrue(player.isUsingItem(), "using msm:shield does not raise it");
         helper.assertValueEqual(shield.getUseAnimation(), ItemUseAnimation.BLOCK, "use animation");
         helper.assertTrue(player.isBlocking(), "the raised shield does not block (block delay 0)");
-        assertClose(helper, blocks.resolveBlockedDamage(helper.getLevel().damageSources().generic(), 10, 0), 5, "damage_reduction 0.5 of 10");
+        assertClose(helper, BlockedDamage.of(blocks, helper.getLevel().damageSources().generic(), 10, 0), 5, "damage_reduction 0.5 of 10");
         player.stopUsingItem();
         helper.succeed();
     }
