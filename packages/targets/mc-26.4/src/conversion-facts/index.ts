@@ -8,6 +8,11 @@
  * are read as the format before it, after the host has pruned the unfinished chunks in its
  * copy and mapped the blocks that format lacks, and a result is written as that format and
  * then opened once by this target's game (B1138 WQ2).
+ *
+ * Minecraft 26.4, the release: the handover facts (`save`) read again by B1215 on 2026-12-10,
+ * the block tables (`tables/`) written again by `tools/measure-bedrock-blocks` from the 26.3
+ * measurement (the same bytes), and `fixtures/world-converter-parity`'s 26.4 routes run on the
+ * release's server.
  */
 import type { ConversionBlockStandIn, ConversionFacts } from '@msm/plugin-api';
 import {
@@ -81,13 +86,17 @@ const FACTS: ConversionFacts = {
   // This target writes a chunk's status under a key Chunker does not read and a section's
   // biomes one entry a block, which Chunker reads as cells (biome borders come out
   // approximate). Its game rewrites every older chunk and makes the biomes again from the
-  // seed when it next loads the chunk, with or without a forced upgrade (B1138 WQ2).
+  // seed when it next loads the chunk, with or without a forced upgrade (B1138 WQ2). Read
+  // again on the 26.4 release by B1215 (2026-12-10): the release's server saves the status
+  // under `status` (tools/measure-building-facts) and its saves and client say data version
+  // 5136 (5127 on snapshot-7); the pinned Chunker 1.21.0 is still the newest release and has
+  // no 26.4 format (its main branch has one at data version 5128, not released).
   save: {
     statusKey: 'status',
     biomeStorage: 'blocks',
     remakesOlderBiomes: true,
     chunkerDataVersion: CHUNKER_DATA_VERSION,
-    dataVersion: 5127,
+    dataVersion: 5136,
   },
   standIns: { blocks, unknownBlock: UNKNOWN_BLOCK, unknownItem: UNKNOWN_ITEM },
   // `ice_caves` is this target's own biome: the format's release does not know it, so it has

@@ -78,6 +78,12 @@ UPDATE_DESIGN_PARITY=1 pnpm --filter @msm/terrain exec vitest run test/design-pa
 
 `DESIGN_PARITY=1` prints every measure, direction and rate (add `--silent=false`: Vitest prints a passing test's output only then). The last line rewrites `mc-26.4/expectations.json`'s `reported` key (the biome cells the engine draws as 26.4 stores them; reported, not gated); the GameTest keeps that key when it rewrites its groups. `-PworldDesignerParityMemory=` sets the server's heap (2G by default; the heap stays at about 245 MB in use, below).
 
+## On the 26.4 release (2026-12-10, B1215)
+
+`mc-26.4/` measured again on Minecraft 26.4, the release (`-Pmc=26.4`, Fabric API `0.169.3+26.4`; the lowered designs written again by `make_fixture.ts` came out byte for byte the same). The check failed on the Nether designs only, and `-PupdateWorldDesignerParity` (1,533 s for both groups beside other builds) rewrote 234 values of 12 Nether designs and nothing else (`b nether_roof` and `b nether_tall`, whose roofs are high, did not move): every overworld and End design, every grid, transect and biome cell is snapshot-7's exactly. The release's game carves the Nether as 26.3 does (snapshot-7 carved 2.7 to 3.1 % more near the roof): the carved cells of the three seeds come out within 10 cells of 26.3's for every Nether design (`a nether_lava` 66,631 on 26.3, 71,900 on snapshot-7, 66,631 on the release), as `fixtures/worldgen-parity`'s `nether_wastes` and `caves_plains` do. The facts of `designer.ts` read again from the release's client jar are the snapshot's (`docs/reference/spikes/b1215/`).
+
+Through the engine (`DESIGN_PARITY=1`, the release's client jar): 148 passed and 2 skipped of 150 on both targets; the Nether's directions as above (how open 0.581 to 0.737, the lava sea y 15 to 47, the roof y 95 to 255, netherrack 0.975 to 0.00, biome changes 7.49 to 0.60 a km); every Nether design's cells, heights and top four 100 %, biome cells 87.9 to 99.3 % reported; carved against the game on the three seeds `a nether_roof` +18.5 % / +32.2 % (snapshot-7 +8.7 %), `b nether_roof` +17.6 % / -12.4 %, `b nether_open` +24.7 % / +16.6 % (snapshot-7 +11.9 %, the gate is 25 %), `a nether_open` +0.1 % / -22.2 %, the MCSuperMods Nether at its base +9.7 % / -10.7 %; the long run of `b caves` 1.047 as before.
+
 ## Measured (2026-12-07, B1041)
 
 On the cloud machine (4 shared cores, load about 3 to 5; other workers and the Vitest runs beside some runs).
@@ -212,7 +218,7 @@ Beds: can sleep at night and midnight, not by day, noon or after the wake-up mar
 
 For the user, from ADR 0139 Part 2 ("Close (B1044)"; the plan's section 7).
 
-On both 26.3 and 26.4-snapshot-7, in a Prism instance made by **Play** (or **Play with friends** for a server), each in a new world. Note anything that differs from a step and tell the orchestrator; the GameTests above cannot see a player, a portal trip, the dragon or the exit portal.
+On both 26.3 and 26.4, in a Prism instance made by **Play** (or **Play with friends** for a server), each in a new world. Note anything that differs from a step and tell the orchestrator; the GameTests above cannot see a player, a portal trip, the dragon or the exit portal.
 
 ### 1. A designed Nether (Crimson Isles)
 

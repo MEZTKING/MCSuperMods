@@ -234,16 +234,16 @@
   },
   "from-bedrock": {
     "blockEntities": {
-      "value": 0.989583,
-      "of": "95 of 96"
+      "value": 0.988506,
+      "of": "86 of 87"
     },
     "blockEntityKinds": {
       "value": 0.978723,
       "of": "46 of 47 names"
     },
     "blockNames.overworld": {
-      "value": 0.975758,
-      "of": "161 of 165 names"
+      "value": 0.969925,
+      "of": "129 of 133 names"
     },
     "blockNames.the_end": {
       "value": 1,
@@ -264,7 +264,7 @@
     },
     "chunks": {
       "value": 1,
-      "of": "821 of 821 finished chunks"
+      "of": "503 of 503 finished chunks"
     },
     "comparatorSignal": {
       "value": 15,
@@ -276,7 +276,7 @@
     },
     "entityKindsInSource": {
       "value": 154,
-      "of": "269 entities of 154 kinds in the source"
+      "of": "247 entities of 154 kinds in the source"
     },
     "mapPictures": {
       "value": 1,
@@ -297,8 +297,8 @@
   },
   "newer": {
     "biomes.overworld": {
-      "value": 0.994242,
-      "of": "82979529 of 83460096"
+      "value": 0.997711,
+      "of": "64339824 of 64487424"
     },
     "biomes.the_end": {
       "value": 1,
@@ -309,16 +309,16 @@
       "of": "5511077 of 5832704"
     },
     "blockEntities": {
-      "value": 0.990291,
-      "of": "102 of 103"
+      "value": 0.989247,
+      "of": "92 of 93"
     },
     "blockEntityKinds": {
       "value": 0.978723,
       "of": "46 of 47 names"
     },
     "blockNames.overworld": {
-      "value": 0.862245,
-      "of": "169 of 196 names"
+      "value": 0.833333,
+      "of": "135 of 162 names"
     },
     "blockNames.the_end": {
       "value": 1,
@@ -330,7 +330,7 @@
     },
     "blockNamesBesideStandIns": {
       "value": 1,
-      "of": "182 of 182 names"
+      "of": "149 of 149 names"
     },
     "blockNamesDiffering.overworld": {
       "value": 27
@@ -343,7 +343,7 @@
     },
     "chunks": {
       "value": 1,
-      "of": "1027 of 1027 finished chunks"
+      "of": "834 of 834 finished chunks"
     },
     "comparatorSignal": {
       "value": 15,
@@ -354,8 +354,8 @@
       "of": "12 entities in the result"
     },
     "entityKindsInSource": {
-      "value": 156,
-      "of": "375 entities of 156 kinds in the source"
+      "value": 155,
+      "of": "184 entities of 155 kinds in the source"
     },
     "mapPictures": {
       "value": 1,

@@ -2,13 +2,13 @@
   "pack": {
     "description": "Sample Buildings",
     "max_format": [
-      126,
+      129,
       0
     ],
     "min_format": [
-      126,
+      129,
       0
     ],
-    "pack_format": 126
+    "pack_format": 129
   }
 }

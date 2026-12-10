@@ -37,10 +37,15 @@ const FOLDERS = [
   'worldgen/world_preset',
 ];
 
-/** Per target: the pinned facts and the JSON file count B574 (WS11) read from its jar, with B585's block tags. */
+/**
+ * Per target: the pinned facts and the JSON file count B574 (WS11) read from its jar, with B585's block
+ * tags. 26.4: 1,643 on the release jar (B1215, 2026-12-10), snapshot-7's 1,640 and the release's three
+ * new block tags (`triggers_ambient_ice_block_sounds`, `triggers_ambient_ice_crystal_sounds`,
+ * `wall_side_shape_override`).
+ */
 const EXPECTED = {
   'mc-26.3': { approximate: ['end'], files: 1571 },
-  'mc-26.4': { approximate: ['biome_layout', 'end'], files: 1640 },
+  'mc-26.4': { approximate: ['biome_layout', 'end'], files: 1643 },
 } as const;
 
 const DATA = 'data/minecraft/';

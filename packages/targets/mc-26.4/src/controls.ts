@@ -1,7 +1,10 @@
 /**
- * Control facts of Minecraft Java 26.4 (ADR 0088 D9; plugin API 1.16.0), from the B406 dump
- * `docs/reference/vanilla-keys/vanilla-keys-26.4.json` taken in the running client on 2026-11-14
- * (never typed from memory; `test/target.test.ts` compares every list with the dump).
+ * Control facts of Minecraft Java 26.4, the release (ADR 0088 D9; plugin API 1.16.0), from the
+ * dump `docs/reference/vanilla-keys/vanilla-keys-26.4.json` taken in the running 26.4 release
+ * client by B1215 on 2026-12-10 with B406's method (the snapshot-7 dump of 2026-11-14 before it;
+ * never typed from memory; `test/target.test.ts` compares every list with the dump). Against
+ * snapshot-7 the release adds one control, `key.repeatRecipeOrTrade` (R, inventory); every
+ * name and code table is the same, and the debug controls keep their names.
  */
 
 import type { ControlFacts } from '@msm/plugin-api';
@@ -318,6 +321,7 @@ export const controls: ControlFacts = {
     'key.pickItem': 'key.mouse.middle',
     'key.playerlist': 'key.keyboard.tab',
     'key.quickActions': 'key.keyboard.g',
+    'key.repeatRecipeOrTrade': 'key.keyboard.r',
     'key.right': 'key.keyboard.d',
     'key.saveToolbarActivator': 'key.keyboard.c',
     'key.screenshot': 'key.keyboard.f2',
@@ -781,9 +785,11 @@ export const controls: ControlFacts = {
     'key.keyboard.unknown',
     'key.keyboard.unknown',
   ],
-  // The runtime's vehicle keys (ADR 0088 D5). None is a vanilla control's plain key on either
-  // target (`test/target.test.ts`): R and Left Alt are free; H and V are taken only by debug
-  // combinations (F3+H, F3+V). The second weapon is not G, which is `key.quickActions` (B406).
+  // The runtime's vehicle keys (ADR 0088 D5), the runtime's own defaults (`KeyBinds`). Left Alt
+  // is free; H and V are taken only by debug combinations (F3+H, F3+V). The second weapon is not
+  // G, which is `key.quickActions` (B406). R is free on 26.3 but on the 26.4 release is also
+  // vanilla's new `key.repeatRecipeOrTrade` (inventory screens): a clash `test/target.test.ts`
+  // names (B1215; the runtime's default is the orchestrator's to move or keep).
   runtimeKeys: {
     fire: 'key.keyboard.r',
     second: 'key.keyboard.v',

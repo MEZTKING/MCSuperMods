@@ -1,0 +1,108 @@
+package dev.mcsupermods.runtime.gametest;
+
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.mojang.blaze3d.platform.InputConstants;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.minecraft.SharedConstants;
+import net.minecraft.client.KeyMapping;
+
+/**
+ * B1215 throwaway (B406's method): dumps the valid key names and vanilla's default key mappings from the running
+ * client to the file named by the system property or environment variable {@code MSM_KEY_DUMP}. Public methods only.
+ */
+public class KeyDumpClientGameTest implements FabricClientGameTest {
+    @Override
+    public void runTest(ClientGameTestContext context) {
+        String out = System.getenv("MSM_KEY_DUMP");
+        if (out == null || out.isEmpty()) out = Path.of("msm-key-dump.json").toAbsolutePath().toString();
+        System.out.println("[msm key dump] writing " + out);
+        JsonObject dump = context.computeOnClient(mc -> {
+            JsonObject root = new JsonObject();
+            root.addProperty("minecraft", SharedConstants.getCurrentVersion().name());
+            root.addProperty("dataVersion", SharedConstants.getCurrentVersion().dataVersion().version());
+            TreeSet<String> fromConstants = new TreeSet<>();
+            for (Field field : InputConstants.class.getFields()) {
+                if (!Modifier.isStatic(field.getModifiers()) || field.getType() != int.class) continue;
+                try {
+                    int value = field.getInt(null);
+                    if (field.getName().startsWith("KEY_")) {
+                        fromConstants.add(InputConstants.Type.KEYBOARD.getOrCreate(value).getName());
+                    } else if (field.getName().startsWith("MOUSE_BUTTON_")) {
+                        fromConstants.add(InputConstants.Type.MOUSE.getOrCreate(value).getName());
+                    }
+                } catch (IllegalAccessException e) {
+                    throw new IllegalStateException(e);
+                }
+            }
+            JsonArray constants = new JsonArray();
+            fromConstants.forEach(constants::add);
+            root.add("keyNamesFromInputConstants", constants);
+            JsonObject keyboard = new JsonObject();
+            for (int code = 0; code <= 400; code++) {
+                keyboard.addProperty(Integer.toString(code), InputConstants.Type.KEYBOARD.getOrCreate(code).getName());
+            }
+            root.add("keyboardNamesByCode0to400", keyboard);
+            JsonObject mouse = new JsonObject();
+            for (int code = 0; code <= 10; code++) {
+                mouse.addProperty(Integer.toString(code), InputConstants.Type.MOUSE.getOrCreate(code).getName());
+            }
+            root.add("mouseNamesByCode0to10", mouse);
+            root.addProperty("unboundName", InputConstants.UNKNOWN.getName());
+            TreeMap<String, String> keys = new TreeMap<>();
+            TreeMap<String, String> categories = new TreeMap<>();
+            TreeSet<String> others = new TreeSet<>();
+            for (KeyMapping mapping : mc.options.keyMappings) {
+                String category = mapping.getCategory().id().toString();
+                String key = mapping.getDefaultKey().getName();
+                if (category.startsWith("minecraft:")) {
+                    keys.put(mapping.getName(), key);
+                    categories.put(mapping.getName(), category);
+                } else {
+                    others.add(mapping.getName() + " = " + key + " (" + category + ")");
+                }
+            }
+            JsonObject vanillaKeys = new JsonObject();
+            keys.forEach(vanillaKeys::addProperty);
+            root.add("vanillaKeys", vanillaKeys);
+            JsonObject vanillaCategories = new JsonObject();
+            categories.forEach(vanillaCategories::addProperty);
+            root.add("vanillaCategories", vanillaCategories);
+            JsonArray debugKeys = new JsonArray();
+            for (KeyMapping mapping : mc.options.debugKeys) {
+                debugKeys.add(mapping.getName() + " = " + mapping.getDefaultKey().getName() + " ("
+                        + mapping.getCategory().id() + ")");
+            }
+            root.add("debugKeysArray", debugKeys);
+            JsonObject lookedUp = new JsonObject();
+            for (String name : new String[] {"key.debug.fps", "key.debug.fpsCharts", "key.debug.environmentAttributeOptions",
+                    "key.debug.improvedTransparency", "key.repeatRecipeOrTrade"}) {
+                KeyMapping found = KeyMapping.get(name);
+                lookedUp.addProperty(name, found == null ? "(none)" : found.getDefaultKey().getName() + " ("
+                        + found.getCategory().id() + ")");
+            }
+            root.add("lookedUp", lookedUp);
+            JsonArray nonVanilla = new JsonArray();
+            others.forEach(nonVanilla::add);
+            root.add("nonVanillaMappings", nonVanilla);
+            return root;
+        });
+        try {
+            Files.writeString(Path.of(out), new GsonBuilder().setPrettyPrinting().create().toJson(dump),
+                    StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+}

@@ -29,7 +29,7 @@ live here: the tools project's references do not reach `fixtures/`).
 
 ## How a run goes
 
-1. **The exhibit worlds.** Each target's own vanilla server (26.3 and 26.4-snapshot-7) makes a
+1. **The exhibit worlds.** Each target's own vanilla server (26.3 and 26.4; snapshot-7 until 2026-12-10) makes a
    world of seed 1138 in the scratch folder: never committed. Console commands place everything
    of `exhibits.json` (every command's answer is checked: none may be refused), a data pack
    (`msm_wcp`, with a function) and a scoreboard. A real player joins (a minimal offline client
@@ -48,7 +48,7 @@ live here: the tools project's references do not reach `fixtures/`).
    | --- | --- |
    | `bedrock` | 26.3 to Bedrock (`BEDROCK_R26_60`) and back to 26.3 |
    | `older` | 26.3 to the newest older Java the facts offer (`JAVA_26_2`), then forward by the 26.3 game's upgrade |
-   | `newer` | 26.4-snapshot-7 to 26.3: pruned, 25 stand-in rows |
+   | `newer` | 26.4 to 26.3: pruned, 25 stand-in rows |
    | `from-bedrock` | the `bedrock` route's Bedrock world to 26.4: the converter to 26.3's format, then the 26.4 game's upgrade |
    | `foreign` | the 26.3 world with `msm_parity_mod` blocks and items written into its region file, to Bedrock in two runs (a project block to its look, an unknown one to the stand-in) |
 3. **The game opens** the `bedrock` and `older` results once more (`datapack list enabled`, the
@@ -90,6 +90,10 @@ cave vines grow), so the block names are held as shares and as counts of names t
 Map scales: the converter writes 4 for a scale-0 map that went through Bedrock (`bedrock` back,
 `from-bedrock`); the Java to Java routes keep 0. A11 says the scale is not carried; the check
 reports it and does not hold it.
+
+## The 26.4 rows on the release (2026-12-10, B1215)
+
+The check run once with `--write --keep` on Minecraft 26.4, the release (the 26.4 exhibit world by the release's server, the `from-bedrock` route's upgrade on its Fabric server): the `newer` and `from-bedrock` routes green, with the same counts of differing names as on snapshot-7 (27 Overworld names in `newer`, every one a stand-in row's block or its stand-in; 4 in `from-bedrock`), 25 stand-in rows and no newer block left, 100 % finished chunks, 10 of 10 stacks, the map and the comparator's 15; `newer` biomes 99.77 % Overworld, 94.49 % Nether, 100 % End. Only those two routes and `exhibit-mc-26.4` were taken into `measured.json`: the same run's `bedrock` route (26.3 to Bedrock and back) made a smaller world under the machine's load (503 finished chunks against 709 to 827) and read 99.88 % positions with the same name, under its 99.9 % floor, so the 26.3 rows keep the run of 2026-12-09. The release's saves, read with the tools' own readers: `level.dat` and every chunk at data version 5136, the status under `status`, a section's biomes one entry a block (4,096; 26.3: 64 cells); the `from-bedrock` result's chunks at `minecraft:noise_biomes` after the upgrade, as before. Chunker 1.21.0 is still the newest release (git tags read 2026-12-10); its main branch (2026-11-19) has a Java 26.4 format at data version 5128, not released, so the route through 26.3 and the game's upgrade stays.
 
 ## Times and peak memory (the same machine)
 

@@ -1,6 +1,6 @@
 {
-  "minecraft": "26.4-alpha.7",
-  "note": "Dumped by the B406 spike from Options.keyMappings in the running client (Linux, headless). vanillaKeys: control name to default key name, categories in the minecraft namespace only.",
+  "minecraft": "26.4",
+  "note": "Dumped by B1215 (2026-12-10) by B406's method from Options.keyMappings and InputConstants in the running 26.4 release client (Linux, headless, a throwaway client GameTest). vanillaKeys: control name to default key name, categories in the minecraft namespace only. keyNames: the input constant names, every keyboard name from 0 to 400 that is not the bare code, and the unbound name. registeredOutside: vanilla controls KeyMapping.get finds that are in neither Options.keyMappings nor Options.debugKeys. nonVanillaMappings: the runtime's and its GameTest mod's own keys; ignore them.",
   "keyNamesFromInputConstants": [
     "key.keyboard.0",
     "key.keyboard.1",
@@ -848,6 +848,7 @@
     "key.pickItem": "key.mouse.middle",
     "key.playerlist": "key.keyboard.tab",
     "key.quickActions": "key.keyboard.g",
+    "key.repeatRecipeOrTrade": "key.keyboard.r",
     "key.right": "key.keyboard.d",
     "key.saveToolbarActivator": "key.keyboard.c",
     "key.screenshot": "key.keyboard.f2",
@@ -912,6 +913,7 @@
     "key.pickItem": "minecraft:gameplay",
     "key.playerlist": "minecraft:multiplayer",
     "key.quickActions": "minecraft:misc",
+    "key.repeatRecipeOrTrade": "minecraft:inventory",
     "key.right": "minecraft:movement",
     "key.saveToolbarActivator": "minecraft:creative",
     "key.screenshot": "minecraft:misc",
@@ -926,9 +928,20 @@
     "key.toggleSpectatorShaderEffects": "minecraft:misc",
     "key.use": "minecraft:gameplay"
   },
+  "registeredOutside": {
+    "key.debug.environmentAttributeOptions": "key.keyboard.5 (minecraft:debug)"
+  },
   "nonVanillaMappings": [
-    "key.msm_spike.fire \u003d key.keyboard.r (msm_spike:keys)",
-    "key.msm_spike.mouse_four \u003d key.mouse.4 (msm_spike:keys)"
+    "key.msm_runtime.vehicle_descend = key.keyboard.left.alt (msm_runtime:vehicles)",
+    "key.msm_runtime.vehicle_fire = key.keyboard.r (msm_runtime:vehicles)",
+    "key.msm_runtime.vehicle_fire_second = key.keyboard.v (msm_runtime:vehicles)",
+    "key.msm_runtime.vehicle_horn = key.keyboard.h (msm_runtime:vehicles)",
+    "key.msm_test.function_key = key.keyboard.z (msm_test:keys)",
+    "key.msm_test.kb_basic = key.keyboard.k (msm_test:keys)",
+    "key.msm_test.kb_cooldown = key.keyboard.j (msm_test:keys)",
+    "key.msm_test.kb_driving_kart = key.keyboard.m (msm_test:vehicle_tests)",
+    "key.msm_test.kb_in_vehicle = key.keyboard.y (msm_test:keys)",
+    "key.msm_test.kb_on_foot = key.keyboard.u (msm_test:keys)"
   ],
   "unboundName": "key.keyboard.unknown"
 }

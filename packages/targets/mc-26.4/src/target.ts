@@ -236,11 +236,15 @@ export const target: Target = {
     environmentAttributes: ENVIRONMENT_ATTRIBUTES,
     // terrainPreview (ADR 0119 D16; plugin API 1.21.0): the jar's `data/minecraft/` folders the
     // live world generation preview caches, from B574's WS11 list and checked against the Loom-
-    // cached client jar by `all/test/terrain-preview.test.ts` (1,640 files, 315 of them the block
-    // tags B585 added for the features' block predicates; no `dimension` folder: vanilla's
-    // dimensions are inline in the world presets). Approximate here:
-    // the End (as on 26.3) and the biome layout (B574 WS8: 67 % of biome cells, a code change of
-    // the snapshot that its data files do not show; re-measure at the next pin).
+    // cached client jar by `all/test/terrain-preview.test.ts` (1,643 files on the 26.4 release,
+    // 318 of them the block tags B585 added for the features' block predicates; no `dimension`
+    // folder: vanilla's dimensions are inline in the world presets). Approximate here: the End
+    // (as on 26.3) and the biome layout (B574 WS8: 67 % of biome cells, a code change of the
+    // snapshot that its data files do not show). Measured again on the release by B1215
+    // (2026-12-10): `fixtures/worldgen-parity`'s 29 dimensions come out exactly as on
+    // snapshot-7, so the engine's biome cells are still 97.65 % (the checkerboard 90.33 %, the
+    // multi-noise source 60.83 %), and the vanilla step's overworld checkerboard 89.83 %; both
+    // kept.
     terrainPreview: {
       dataFolders: TERRAIN_PREVIEW_DATA_FOLDERS,
       approximate: ['biome_layout', 'end'],

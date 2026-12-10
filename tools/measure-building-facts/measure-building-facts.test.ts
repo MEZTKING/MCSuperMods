@@ -229,9 +229,11 @@ describe('packFacts', () => {
 
   it('writes the same module for the same measurement, as deflated JSON in base64', () => {
     const packed = packFacts(measured(), BLOCKS);
-    const text = factsModule('mc-x', packed);
-    expect(text).toBe(factsModule('mc-x', packFacts(measured(), BLOCKS)));
-    expect(text).toMatch(/^\/\*\*\n \* What the dedicated server of mc-x answered/);
+    const text = factsModule('mc-x', '1.0', packed);
+    expect(text).toBe(factsModule('mc-x', '1.0', packFacts(measured(), BLOCKS)));
+    expect(text).toMatch(
+      /^\/\*\*\n \* What the dedicated server of mc-x \(Minecraft 1\.0\) answered/,
+    );
     expect(text.endsWith("';\n")).toBe(true);
     const json = inflateRawSync(Buffer.from(deflatedBase64(packed), 'base64')).toString('utf8');
     expect(JSON.parse(json)).toEqual(packed);

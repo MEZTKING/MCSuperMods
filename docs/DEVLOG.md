@@ -20595,3 +20595,22 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - B1242 writes kept files with `keptAssetPath` and the record's shape; B1246 writes the record and the copy at `originalCopyPath`; B1253 words the licence.
+## 2026-12-10 — executor — B1215 world, building, conversion and key facts on the release
+
+**What**
+- Every 26.4 fact of world generation, the World designer, Copy a building, Convert a world and the controls measured again on Minecraft 26.4, the release (ADR 0149 D2); what was run and what moved in `docs/reference/spikes/b1215/README.md`.
+- The release's data files against snapshot-7: 33 added (dispense behaviours, the fire sound set, the honeycomb transformer, four tags), none removed, 11 changed; the seven noise settings only in their debug labels. `terrain-preview.test.ts` reads 1,643 files (three new block tags).
+- `worldgen-parity` on 26.4: the 29 dimensions exactly as on snapshot-7; the carved cells of `caves_plains` and `nether_wastes` rewritten: the release carves near a roof as 26.3 does (snapshot-7 carved about 3 % more). The vanilla step: biomes 98.40 %, cells 99.15 %, height exact 98.63 % (all but the End); `terrainPreview.approximate` keeps `biome_layout` (checkerboard 90.33 % through the engine, 89.83 % in the vanilla step).
+- `world-designer-parity` on 26.4: 234 values of 12 Nether designs rewritten (the same carving change), every other design as before; the engine's design parity 148 of 150 (2 skipped). The designer facts read again from the release jar by B920's script: the same.
+- `tools/measure-building-facts` and `tools/measure-bedrock-blocks` on the release: the packed facts and tables byte for byte as before; both tools now name the Minecraft version in the generated header. `make_fixture.ts` moved `sample-buildings`' 26.4 pieces to data version 5136 and data pack 129; `SampleBuildingsParityTest` 13 of 13 and `vanilla-buildings.ts` green on 26.4.
+- Conversion: `save.dataVersion` 5136 (the release's saves and client; the status key and a section's biomes one entry a block read from the saves); `world-converter-parity`'s 26.4 routes green and written into `measured.json`. Chunker 1.21.0 is still the newest release; its main branch has an unreleased Java 26.4 format at data version 5128.
+- The key dump in the release client by B406's method (a throwaway client GameTest, deleted): one new control, `key.repeatRecipeOrTrade` (R, inventory); `controls.ts` and its test follow, and the runtime's fire key R is a named clash.
+- Checks: the `@msm/target-*` and `@msm/targets` tests (all but one 26.3 eject test that fails on the base too: B1212's `dispense_behavior` in the runtime's delayed components), `@msm/tools` 567, `@msm/terrain` 713 (16 skipped), the exporters' worldgen-parity and building goldens, `pnpm typecheck`, `pnpm lint`. First paint 5,623,674 bytes from an empty `app/out` against 5,623,631 on the base (+43: the new control in `controls.ts`).
+
+**Decisions**
+- A fact that came out the same keeps its value with the release's date and source (designer facts, building facts, block tables, sea thresholds and the Nether climate, whose land and biome cells the fixtures show unchanged).
+- `world-converter-parity/measured.json` takes only the 26.4 routes of this run: the same run's 26.3 `bedrock` route made a smaller world under load and read under one floor.
+- The runtime's fire key stays R; the clash with `key.repeatRecipeOrTrade` is named in the test for the orchestrator to decide.
+
+**Next**
+- The orchestrator: move the runtime's fire key off R on 26.4 or keep it; drop `parity.test.ts`'s 26.4 `nether_wastes` hold (now 0.874); the `Keybind` row of `curated.ts` (the debug keys were not renamed in the game).

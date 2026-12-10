@@ -793,7 +793,7 @@ describe('target mc-26.4', () => {
     }
   });
 
-  it('lists the control facts of the B406 client dump (ADR 0088 D9)', async () => {
+  it('lists the control facts of the release client dump (ADR 0088 D9; B1215)', async () => {
     const dump = (await readJson(
       '../../../../docs/reference/vanilla-keys/vanilla-keys-26.4.json',
     )) as {
@@ -804,15 +804,17 @@ describe('target mc-26.4', () => {
       keyboardNamesByCode0to400: Record<string, string>;
       mouseNamesByCode0to10: Record<string, string>;
     };
-    // Fabric Loader reports 26.4-snapshot-7 as 26.4-alpha.7.
-    expect(dump.minecraft).toBe('26.4-alpha.7');
+    // Dumped in the 26.4 release client (B1215, 2026-12-10; snapshot-7's dump said 26.4-alpha.7).
+    expect(dump.minecraft).toBe(target.mcVersion);
     const facts = target.controls;
     expect(facts).toBeDefined();
     if (facts === undefined) return;
     expect(facts.keyNames).toEqual(dump.keyNames);
     expect(facts.unboundKey).toBe(dump.unboundName);
     expect(facts.vanillaKeys).toEqual(dump.vanillaKeys);
-    expect(Object.keys(facts.vanillaKeys)).toHaveLength(62);
+    expect(Object.keys(facts.vanillaKeys)).toHaveLength(63);
+    // The release's one new control (snapshot-7 had 62).
+    expect(facts.vanillaKeys['key.repeatRecipeOrTrade']).toBe('key.keyboard.r');
     // 26.3 `key.socialInteractions` is 26.4 `key.otherPlayers` (B406).
     expect(facts.vanillaKeys['key.otherPlayers']).toBe('key.keyboard.p');
     expect(facts.vanillaKeys['key.socialInteractions']).toBeUndefined();
@@ -848,7 +850,7 @@ describe('target mc-26.4', () => {
     );
   });
 
-  it('sets runtime keys no vanilla control uses as a plain key (ADR 0088 D5)', () => {
+  it('sets runtime keys no vanilla control uses as a plain key but the named clash (ADR 0088 D5)', () => {
     const facts = target.controls;
     expect(facts?.runtimeKeys).toEqual({
       fire: 'key.keyboard.r',
@@ -864,12 +866,17 @@ describe('target mc-26.4', () => {
     );
     const defaults = Object.values(facts.runtimeKeys);
     expect(new Set(defaults).size).toBe(defaults.length);
+    // The one known clash, by name (B1215): the release's `key.repeatRecipeOrTrade` (inventory
+    // screens) takes R, the runtime's fire key; the runtime keeps R until the orchestrator moves it.
+    const knownClashes: Record<string, string[]> = {
+      'key.keyboard.r': ['key.repeatRecipeOrTrade'],
+    };
     for (const key of defaults) {
       expect(facts.keyNames, key).toContain(key);
       expect(
         plain.filter(([, bound]) => bound === key).map(([control]) => control),
         key,
-      ).toEqual([]);
+      ).toEqual(knownClashes[key] ?? []);
     }
     // The second weapon is not G: G is `key.quickActions` (B406).
     expect(facts.vanillaKeys['key.quickActions']).toBe('key.keyboard.g');

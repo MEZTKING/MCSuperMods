@@ -6,6 +6,11 @@
  * dedicated server, packed and deflated; this module unpacks it and adds the facts the B1112
  * spike measured by hand (`docs/reference/spikes/b1112/`: the folders, the fields a write
  * changes and `place template`). Never edit the generated file: run the tool.
+ *
+ * Minecraft 26.4, the release: measured again by B1215 on 2026-12-10 on the release's dedicated
+ * server, and the packed facts came out byte for byte as on snapshot-7; the hand facts are held
+ * on the release by `SampleBuildingsParityTest` (`place template`) and
+ * `tools/run-fabric-server/vanilla-buildings.ts` (the folders and the region writer).
  */
 import type {
   BlockRename,

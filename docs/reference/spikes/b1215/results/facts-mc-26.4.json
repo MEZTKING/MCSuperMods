@@ -1,0 +1,860 @@
+{
+  "aquiferNoises": [
+    "minecraft:aquifer_barrier",
+    "minecraft:aquifer_fluid_level_floodedness",
+    "minecraft:aquifer_fluid_level_spread",
+    "minecraft:aquifer_lava"
+  ],
+  "bedrockFloorRule": "minecraft:bedrock_floor",
+  "biomes": {
+    "minecraft:badlands": {
+      "climate": "warm",
+      "downfall": 0.0,
+      "dry": true,
+      "kind": "land",
+      "temperature": 2.0
+    },
+    "minecraft:bamboo_jungle": {
+      "climate": "warm",
+      "downfall": 0.9,
+      "dry": false,
+      "kind": "land",
+      "temperature": 0.95
+    },
+    "minecraft:beach": {
+      "climate": "temperate",
+      "downfall": 0.4,
+      "dry": false,
+      "kind": "beach",
+      "temperature": 0.8
+    },
+    "minecraft:birch_forest": {
+      "climate": "temperate",
+      "downfall": 0.6,
+      "dry": false,
+      "kind": "land",
+      "temperature": 0.6
+    },
+    "minecraft:cherry_grove": {
+      "climate": "temperate",
+      "downfall": 0.8,
+      "dry": false,
+      "kind": "mountain",
+      "temperature": 0.5
+    },
+    "minecraft:cold_ocean": {
+      "climate": "temperate",
+      "downfall": 0.5,
+      "dry": false,
+      "kind": "ocean",
+      "temperature": 0.5
+    },
+    "minecraft:dappled_forest": {
+      "climate": "temperate",
+      "downfall": 0.6,
+      "dry": false,
+      "kind": "land",
+      "temperature": 0.6
+    },
+    "minecraft:dark_forest": {
+      "climate": "temperate",
+      "downfall": 0.8,
+      "dry": false,
+      "kind": "land",
+      "temperature": 0.7
+    },
+    "minecraft:deep_cold_ocean": {
+      "climate": "temperate",
+      "downfall": 0.5,
+      "dry": false,
+      "kind": "ocean",
+      "temperature": 0.5
+    },
+    "minecraft:deep_dark": {
+      "climate": "temperate",
+      "downfall": 0.4,
+      "dry": false,
+      "kind": "cave",
+      "temperature": 0.8
+    },
+    "minecraft:deep_frozen_ocean": {
+      "climate": "temperate",
+      "downfall": 0.5,
+      "dry": false,
+      "kind": "ocean",
+      "temperature": 0.5
+    },
+    "minecraft:deep_lukewarm_ocean": {
+      "climate": "temperate",
+      "downfall": 0.5,
+      "dry": false,
+      "kind": "ocean",
+      "temperature": 0.5
+    },
+    "minecraft:deep_ocean": {
+      "climate": "temperate",
+      "downfall": 0.5,
+      "dry": false,
+      "kind": "ocean",
+      "temperature": 0.5
+    },
+    "minecraft:desert": {
+      "climate": "warm",
+      "downfall": 0.0,
+      "dry": true,
+      "kind": "land",
+      "temperature": 2.0
+    },
+    "minecraft:dripstone_caves": {
+      "climate": "temperate",
+      "downfall": 0.4,
+      "dry": false,
+      "kind": "cave",
+      "temperature": 0.8
+    },
+    "minecraft:eroded_badlands": {
+      "climate": "warm",
+      "downfall": 0.0,
+      "dry": true,
+      "kind": "land",
+      "temperature": 2.0
+    },
+    "minecraft:flower_forest": {
+      "climate": "temperate",
+      "downfall": 0.8,
+      "dry": false,
+      "kind": "land",
+      "temperature": 0.7
+    },
+    "minecraft:forest": {
+      "climate": "temperate",
+      "downfall": 0.8,
+      "dry": false,
+      "kind": "land",
+      "temperature": 0.7
+    },
+    "minecraft:frozen_ocean": {
+      "climate": "frozen",
+      "downfall": 0.5,
+      "dry": false,
+      "kind": "ocean",
+      "temperature": 0.0
+    },
+    "minecraft:frozen_peaks": {
+      "climate": "frozen",
+      "downfall": 0.9,
+      "dry": false,
+      "kind": "mountain",
+      "temperature": -0.7
+    },
+    "minecraft:frozen_river": {
+      "climate": "frozen",
+      "downfall": 0.5,
+      "dry": false,
+      "kind": "river",
+      "temperature": 0.0
+    },
+    "minecraft:grove": {
+      "climate": "frozen",
+      "downfall": 0.8,
+      "dry": false,
+      "kind": "land",
+      "temperature": -0.2
+    },
+    "minecraft:ice_caves": {
+      "climate": "frozen",
+      "downfall": 0.0,
+      "dry": false,
+      "kind": "cave",
+      "temperature": 0.0
+    },
+    "minecraft:ice_spikes": {
+      "climate": "frozen",
+      "downfall": 0.5,
+      "dry": false,
+      "kind": "land",
+      "temperature": 0.0
+    },
+    "minecraft:jagged_peaks": {
+      "climate": "frozen",
+      "downfall": 0.9,
+      "dry": false,
+      "kind": "mountain",
+      "temperature": -0.7
+    },
+    "minecraft:jungle": {
+      "climate": "warm",
+      "downfall": 0.9,
+      "dry": false,
+      "kind": "land",
+      "temperature": 0.95
+    },
+    "minecraft:lukewarm_ocean": {
+      "climate": "temperate",
+      "downfall": 0.5,
+      "dry": false,
+      "kind": "ocean",
+      "temperature": 0.5
+    },
+    "minecraft:lush_caves": {
+      "climate": "temperate",
+      "downfall": 0.5,
+      "dry": false,
+      "kind": "cave",
+      "temperature": 0.5
+    },
+    "minecraft:mangrove_swamp": {
+      "climate": "temperate",
+      "downfall": 0.9,
+      "dry": false,
+      "kind": "land",
+      "temperature": 0.8
+    },
+    "minecraft:meadow": {
+      "climate": "temperate",
+      "downfall": 0.8,
+      "dry": false,
+      "kind": "mountain",
+      "temperature": 0.5
+    },
+    "minecraft:mushroom_fields": {
+      "climate": "temperate",
+      "downfall": 1.0,
+      "dry": false,
+      "kind": "land",
+      "temperature": 0.9
+    },
+    "minecraft:ocean": {
+      "climate": "temperate",
+      "downfall": 0.5,
+      "dry": false,
+      "kind": "ocean",
+      "temperature": 0.5
+    },
+    "minecraft:old_growth_birch_forest": {
+      "climate": "temperate",
+      "downfall": 0.6,
+      "dry": false,
+      "kind": "land",
+      "temperature": 0.6
+    },
+    "minecraft:old_growth_pine_taiga": {
+      "climate": "temperate",
+      "downfall": 0.8,
+      "dry": false,
+      "kind": "land",
+      "temperature": 0.3
+    },
+    "minecraft:old_growth_spruce_taiga": {
+      "climate": "cold",
+      "downfall": 0.8,
+      "dry": false,
+      "kind": "land",
+      "temperature": 0.25
+    },
+    "minecraft:pale_garden": {
+      "climate": "temperate",
+      "downfall": 0.8,
+      "dry": false,
+      "kind": "land",
+      "temperature": 0.7
+    },
+    "minecraft:plains": {
+      "climate": "temperate",
+      "downfall": 0.4,
+      "dry": false,
+      "kind": "land",
+      "temperature": 0.8
+    },
+    "minecraft:river": {
+      "climate": "temperate",
+      "downfall": 0.5,
+      "dry": false,
+      "kind": "river",
+      "temperature": 0.5
+    },
+    "minecraft:savanna": {
+      "climate": "warm",
+      "downfall": 0.0,
+      "dry": true,
+      "kind": "land",
+      "temperature": 2.0
+    },
+    "minecraft:savanna_plateau": {
+      "climate": "warm",
+      "downfall": 0.0,
+      "dry": true,
+      "kind": "land",
+      "temperature": 2.0
+    },
+    "minecraft:snowy_beach": {
+      "climate": "cold",
+      "downfall": 0.3,
+      "dry": false,
+      "kind": "beach",
+      "temperature": 0.05
+    },
+    "minecraft:snowy_plains": {
+      "climate": "frozen",
+      "downfall": 0.5,
+      "dry": false,
+      "kind": "land",
+      "temperature": 0.0
+    },
+    "minecraft:snowy_slopes": {
+      "climate": "frozen",
+      "downfall": 0.9,
+      "dry": false,
+      "kind": "mountain",
+      "temperature": -0.3
+    },
+    "minecraft:snowy_taiga": {
+      "climate": "frozen",
+      "downfall": 0.4,
+      "dry": false,
+      "kind": "land",
+      "temperature": -0.5
+    },
+    "minecraft:sparse_jungle": {
+      "climate": "warm",
+      "downfall": 0.8,
+      "dry": false,
+      "kind": "land",
+      "temperature": 0.95
+    },
+    "minecraft:stony_peaks": {
+      "climate": "warm",
+      "downfall": 0.3,
+      "dry": false,
+      "kind": "mountain",
+      "temperature": 1.0
+    },
+    "minecraft:stony_shore": {
+      "climate": "cold",
+      "downfall": 0.3,
+      "dry": false,
+      "kind": "land",
+      "temperature": 0.2
+    },
+    "minecraft:sulfur_caves": {
+      "climate": "temperate",
+      "downfall": 0.4,
+      "dry": false,
+      "kind": "cave",
+      "temperature": 0.8
+    },
+    "minecraft:sunflower_plains": {
+      "climate": "temperate",
+      "downfall": 0.4,
+      "dry": false,
+      "kind": "land",
+      "temperature": 0.8
+    },
+    "minecraft:swamp": {
+      "climate": "temperate",
+      "downfall": 0.9,
+      "dry": false,
+      "kind": "land",
+      "temperature": 0.8
+    },
+    "minecraft:taiga": {
+      "climate": "cold",
+      "downfall": 0.8,
+      "dry": false,
+      "kind": "land",
+      "temperature": 0.25
+    },
+    "minecraft:warm_ocean": {
+      "climate": "temperate",
+      "downfall": 0.5,
+      "dry": false,
+      "kind": "ocean",
+      "temperature": 0.5
+    },
+    "minecraft:windswept_forest": {
+      "climate": "cold",
+      "downfall": 0.3,
+      "dry": false,
+      "kind": "land",
+      "temperature": 0.2
+    },
+    "minecraft:windswept_gravelly_hills": {
+      "climate": "cold",
+      "downfall": 0.3,
+      "dry": false,
+      "kind": "land",
+      "temperature": 0.2
+    },
+    "minecraft:windswept_hills": {
+      "climate": "cold",
+      "downfall": 0.3,
+      "dry": false,
+      "kind": "land",
+      "temperature": 0.2
+    },
+    "minecraft:windswept_savanna": {
+      "climate": "warm",
+      "downfall": 0.0,
+      "dry": true,
+      "kind": "land",
+      "temperature": 2.0
+    },
+    "minecraft:wooded_badlands": {
+      "climate": "warm",
+      "downfall": 0.0,
+      "dry": true,
+      "kind": "land",
+      "temperature": 2.0
+    }
+  },
+  "carvers": [
+    "minecraft:canyon",
+    "minecraft:cave",
+    "minecraft:cave_extra_underground",
+    "minecraft:nether_cave"
+  ],
+  "hasStructureTags": [
+    "minecraft:has_structure/abandoned_camp_bamboo_jungle",
+    "minecraft:has_structure/abandoned_camp_birch_forest",
+    "minecraft:has_structure/abandoned_camp_cherry_grove",
+    "minecraft:has_structure/abandoned_camp_dappled_forest",
+    "minecraft:has_structure/abandoned_camp_flower_forest",
+    "minecraft:has_structure/abandoned_camp_forest",
+    "minecraft:has_structure/abandoned_camp_meadow",
+    "minecraft:has_structure/abandoned_camp_old_growth_birch_forest",
+    "minecraft:has_structure/abandoned_camp_old_growth_pine_taiga",
+    "minecraft:has_structure/abandoned_camp_old_growth_spruce_taiga",
+    "minecraft:has_structure/abandoned_camp_pale_garden",
+    "minecraft:has_structure/abandoned_camp_savanna",
+    "minecraft:has_structure/abandoned_camp_snowy_taiga",
+    "minecraft:has_structure/abandoned_camp_sparse_jungle",
+    "minecraft:has_structure/abandoned_camp_swamp",
+    "minecraft:has_structure/abandoned_camp_taiga",
+    "minecraft:has_structure/abandoned_camp_windswept_forest",
+    "minecraft:has_structure/abandoned_camp_wooded_badlands",
+    "minecraft:has_structure/ancient_city",
+    "minecraft:has_structure/bastion_remnant",
+    "minecraft:has_structure/buried_treasure",
+    "minecraft:has_structure/desert_pyramid",
+    "minecraft:has_structure/end_city",
+    "minecraft:has_structure/igloo",
+    "minecraft:has_structure/jungle_temple",
+    "minecraft:has_structure/mineshaft",
+    "minecraft:has_structure/mineshaft_mesa",
+    "minecraft:has_structure/nether_fortress",
+    "minecraft:has_structure/nether_fossil",
+    "minecraft:has_structure/ocean_monument",
+    "minecraft:has_structure/ocean_ruin_cold",
+    "minecraft:has_structure/ocean_ruin_warm",
+    "minecraft:has_structure/pillager_outpost",
+    "minecraft:has_structure/ruined_portal_desert",
+    "minecraft:has_structure/ruined_portal_jungle",
+    "minecraft:has_structure/ruined_portal_mountain",
+    "minecraft:has_structure/ruined_portal_nether",
+    "minecraft:has_structure/ruined_portal_ocean",
+    "minecraft:has_structure/ruined_portal_standard",
+    "minecraft:has_structure/ruined_portal_swamp",
+    "minecraft:has_structure/shipwreck",
+    "minecraft:has_structure/shipwreck_beached",
+    "minecraft:has_structure/stronghold",
+    "minecraft:has_structure/swamp_hut",
+    "minecraft:has_structure/trail_ruins",
+    "minecraft:has_structure/trial_chambers",
+    "minecraft:has_structure/village_desert",
+    "minecraft:has_structure/village_plains",
+    "minecraft:has_structure/village_savanna",
+    "minecraft:has_structure/village_snowy",
+    "minecraft:has_structure/village_taiga",
+    "minecraft:has_structure/woodland_mansion"
+  ],
+  "minecraftLand": {
+    "climateNoises": [
+      "minecraft:temperature",
+      "minecraft:vegetation",
+      "minecraft:temperature_large",
+      "minecraft:vegetation_large"
+    ],
+    "families": {
+      "overworld": [
+        "minecraft:overworld/base_3d_noise",
+        "minecraft:overworld/chunk_surface_level",
+        "minecraft:overworld/continents",
+        "minecraft:overworld/depth",
+        "minecraft:overworld/erosion",
+        "minecraft:overworld/factor",
+        "minecraft:overworld/final_density",
+        "minecraft:overworld/jaggedness",
+        "minecraft:overworld/offset",
+        "minecraft:overworld/preliminary_surface_level",
+        "minecraft:overworld/ridges",
+        "minecraft:overworld/ridges_folded",
+        "minecraft:overworld/sloped_cheese",
+        "minecraft:overworld/temperature",
+        "minecraft:overworld/vegetation"
+      ],
+      "overworld_amplified": [
+        "minecraft:overworld_amplified/chunk_surface_level",
+        "minecraft:overworld_amplified/depth",
+        "minecraft:overworld_amplified/factor",
+        "minecraft:overworld_amplified/final_density",
+        "minecraft:overworld_amplified/jaggedness",
+        "minecraft:overworld_amplified/offset",
+        "minecraft:overworld_amplified/preliminary_surface_level",
+        "minecraft:overworld_amplified/sloped_cheese"
+      ],
+      "overworld_large_biomes": [
+        "minecraft:overworld_large_biomes/chunk_surface_level",
+        "minecraft:overworld_large_biomes/continents",
+        "minecraft:overworld_large_biomes/depth",
+        "minecraft:overworld_large_biomes/erosion",
+        "minecraft:overworld_large_biomes/factor",
+        "minecraft:overworld_large_biomes/final_density",
+        "minecraft:overworld_large_biomes/jaggedness",
+        "minecraft:overworld_large_biomes/offset",
+        "minecraft:overworld_large_biomes/preliminary_surface_level",
+        "minecraft:overworld_large_biomes/sloped_cheese",
+        "minecraft:overworld_large_biomes/temperature",
+        "minecraft:overworld_large_biomes/vegetation"
+      ]
+    },
+    "materialRule": "minecraft:overworld",
+    "noiseSettings": [
+      "minecraft:amplified",
+      "minecraft:caves",
+      "minecraft:end",
+      "minecraft:floating_islands",
+      "minecraft:large_biomes",
+      "minecraft:nether",
+      "minecraft:overworld"
+    ],
+    "shift": [
+      "minecraft:shift_x",
+      "minecraft:shift_z"
+    ],
+    "y": "minecraft:y"
+  },
+  "missingFromVendoredRegistries": [],
+  "oreVeinRules": [
+    "minecraft:overworld/copper_ore_vein",
+    "minecraft:overworld/iron_ore_vein"
+  ],
+  "ores": {
+    "coal": {
+      "minecraft:ore_coal_lower": "minecraft:ore_coal_buried",
+      "minecraft:ore_coal_upper": "minecraft:ore_coal"
+    },
+    "copper": {
+      "minecraft:ore_copper": "minecraft:ore_copper_small",
+      "minecraft:ore_copper_large": "minecraft:ore_copper_large"
+    },
+    "diamond": {
+      "minecraft:ore_diamond": "minecraft:ore_diamond_small",
+      "minecraft:ore_diamond_buried": "minecraft:ore_diamond_buried",
+      "minecraft:ore_diamond_large": "minecraft:ore_diamond_large",
+      "minecraft:ore_diamond_medium": "minecraft:ore_diamond_medium"
+    },
+    "emerald": {
+      "minecraft:ore_emerald": "minecraft:ore_emerald"
+    },
+    "gold": {
+      "minecraft:ore_gold": "minecraft:ore_gold_buried",
+      "minecraft:ore_gold_extra": "minecraft:ore_gold",
+      "minecraft:ore_gold_lower": "minecraft:ore_gold_buried"
+    },
+    "iron": {
+      "minecraft:ore_iron_middle": "minecraft:ore_iron",
+      "minecraft:ore_iron_small": "minecraft:ore_iron_small",
+      "minecraft:ore_iron_upper": "minecraft:ore_iron"
+    },
+    "lapis": {
+      "minecraft:ore_lapis": "minecraft:ore_lapis",
+      "minecraft:ore_lapis_buried": "minecraft:ore_lapis_buried"
+    },
+    "redstone": {
+      "minecraft:ore_redstone": "minecraft:ore_redstone",
+      "minecraft:ore_redstone_lower": "minecraft:ore_redstone"
+    }
+  },
+  "overworldCarvers": [
+    "minecraft:canyon",
+    "minecraft:cave",
+    "minecraft:cave_extra_underground"
+  ],
+  "presets": {
+    "normal": "minecraft:normal",
+    "overworldParameterList": "minecraft:overworld"
+  },
+  "routerFields": [
+    "chunk_surface_level",
+    "continents",
+    "depth",
+    "erosion",
+    "final_density",
+    "ridges",
+    "temperature",
+    "vegetation"
+  ],
+  "source": "vendored registries of mc-26.4 and the 26.4 client jar (Loom cache), read 2026-12-10",
+  "structures": {
+    "minecraft:abandoned_camp_bamboo_jungle": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/abandoned_camp_bamboo_jungle"
+    },
+    "minecraft:abandoned_camp_birch_forest": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/abandoned_camp_birch_forest"
+    },
+    "minecraft:abandoned_camp_cherry_grove": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/abandoned_camp_cherry_grove"
+    },
+    "minecraft:abandoned_camp_dappled_forest": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/abandoned_camp_dappled_forest"
+    },
+    "minecraft:abandoned_camp_flower_forest": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/abandoned_camp_flower_forest"
+    },
+    "minecraft:abandoned_camp_forest": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/abandoned_camp_forest"
+    },
+    "minecraft:abandoned_camp_meadow": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/abandoned_camp_meadow"
+    },
+    "minecraft:abandoned_camp_old_growth_birch_forest": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/abandoned_camp_old_growth_birch_forest"
+    },
+    "minecraft:abandoned_camp_old_growth_pine_taiga": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/abandoned_camp_old_growth_pine_taiga"
+    },
+    "minecraft:abandoned_camp_old_growth_spruce_taiga": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/abandoned_camp_old_growth_spruce_taiga"
+    },
+    "minecraft:abandoned_camp_pale_garden": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/abandoned_camp_pale_garden"
+    },
+    "minecraft:abandoned_camp_savanna": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/abandoned_camp_savanna"
+    },
+    "minecraft:abandoned_camp_snowy_taiga": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/abandoned_camp_snowy_taiga"
+    },
+    "minecraft:abandoned_camp_sparse_jungle": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/abandoned_camp_sparse_jungle"
+    },
+    "minecraft:abandoned_camp_swamp": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/abandoned_camp_swamp"
+    },
+    "minecraft:abandoned_camp_taiga": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/abandoned_camp_taiga"
+    },
+    "minecraft:abandoned_camp_windswept_forest": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/abandoned_camp_windswept_forest"
+    },
+    "minecraft:abandoned_camp_wooded_badlands": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/abandoned_camp_wooded_badlands"
+    },
+    "minecraft:ancient_city": {
+      "overworld": true,
+      "step": "underground_decoration",
+      "tag": "#minecraft:has_structure/ancient_city"
+    },
+    "minecraft:bastion_remnant": {
+      "overworld": false,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/bastion_remnant"
+    },
+    "minecraft:buried_treasure": {
+      "overworld": true,
+      "step": "underground_structures",
+      "tag": "#minecraft:has_structure/buried_treasure"
+    },
+    "minecraft:desert_pyramid": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/desert_pyramid"
+    },
+    "minecraft:end_city": {
+      "overworld": false,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/end_city"
+    },
+    "minecraft:fortress": {
+      "overworld": false,
+      "step": "underground_decoration",
+      "tag": "#minecraft:has_structure/nether_fortress"
+    },
+    "minecraft:igloo": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/igloo"
+    },
+    "minecraft:jungle_pyramid": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/jungle_temple"
+    },
+    "minecraft:mansion": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/woodland_mansion"
+    },
+    "minecraft:mineshaft": {
+      "overworld": true,
+      "step": "underground_structures",
+      "tag": "#minecraft:has_structure/mineshaft"
+    },
+    "minecraft:mineshaft_mesa": {
+      "overworld": true,
+      "step": "underground_structures",
+      "tag": "#minecraft:has_structure/mineshaft_mesa"
+    },
+    "minecraft:monument": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/ocean_monument"
+    },
+    "minecraft:nether_fossil": {
+      "overworld": false,
+      "step": "underground_decoration",
+      "tag": "#minecraft:has_structure/nether_fossil"
+    },
+    "minecraft:ocean_ruin_cold": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/ocean_ruin_cold"
+    },
+    "minecraft:ocean_ruin_warm": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/ocean_ruin_warm"
+    },
+    "minecraft:pillager_outpost": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/pillager_outpost"
+    },
+    "minecraft:ruined_portal": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/ruined_portal_standard"
+    },
+    "minecraft:ruined_portal_desert": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/ruined_portal_desert"
+    },
+    "minecraft:ruined_portal_jungle": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/ruined_portal_jungle"
+    },
+    "minecraft:ruined_portal_mountain": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/ruined_portal_mountain"
+    },
+    "minecraft:ruined_portal_nether": {
+      "overworld": false,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/ruined_portal_nether"
+    },
+    "minecraft:ruined_portal_ocean": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/ruined_portal_ocean"
+    },
+    "minecraft:ruined_portal_swamp": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/ruined_portal_swamp"
+    },
+    "minecraft:shipwreck": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/shipwreck"
+    },
+    "minecraft:shipwreck_beached": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/shipwreck_beached"
+    },
+    "minecraft:stronghold": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/stronghold"
+    },
+    "minecraft:swamp_hut": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/swamp_hut"
+    },
+    "minecraft:trail_ruins": {
+      "overworld": true,
+      "step": "underground_structures",
+      "tag": "#minecraft:has_structure/trail_ruins"
+    },
+    "minecraft:trial_chambers": {
+      "overworld": true,
+      "step": "underground_structures",
+      "tag": "#minecraft:has_structure/trial_chambers"
+    },
+    "minecraft:village_desert": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/village_desert"
+    },
+    "minecraft:village_plains": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/village_plains"
+    },
+    "minecraft:village_savanna": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/village_savanna"
+    },
+    "minecraft:village_snowy": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/village_snowy"
+    },
+    "minecraft:village_taiga": {
+      "overworld": true,
+      "step": "surface_structures",
+      "tag": "#minecraft:has_structure/village_taiga"
+    }
+  }
+}

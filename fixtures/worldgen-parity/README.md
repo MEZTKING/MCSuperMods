@@ -83,6 +83,14 @@ At B1041 every source met D19's gate on the three seeds, but five of the overwor
 
 **Since B1046** (ADR 0139 D19 as built; `packages/terrain/src/carvers/walk.ts` refitted on the seven seeds that are not the gate's, the stream chosen on the three gate seeds): the engine carves **0.88 to 1.00 times** the game's long-run share for every overworld source on both targets (on the fit seeds: amplified 0.98, plains 1.01, large biomes 0.98, caves plains 0.85 to 0.88), and every source still meets the gate on the three seeds. **Held** in `parity.test.ts` at their readings, with their reasons: `floating_islands_plains` 0.815 on both targets (it carves short whatever the walk; cause unknown) and `nether_wastes` 0.847 on 26.4 (0.874 on 26.3, within the band). The design fixture reads 1.047 to 1.078 (`fixtures/world-designer-parity`).
 
+## On the 26.4 release (B1215)
+
+Measured again on Minecraft 26.4, the release, on 2026-12-10 (`-Pmc=26.4`, Fabric API `0.169.3+26.4`). Of the release's data files only the seven vanilla noise settings changed against snapshot-7, and only in their `debug_functions` labels (`docs/reference/spikes/b1215/`).
+
+- **The fixture's 29 dimensions:** the same as on snapshot-7, cell for cell and run for run (the check passed with the snapshot's section unchanged). Through the engine: biomes 97.65 % (reported: the checkerboard 90.33 %, the multi-noise source 60.83 %, as on snapshot-7), cells 99.95 %, height exact 99.95 %, top four 96.14 %; so `terrainPreview.approximate` keeps `biome_layout` on 26.4.
+- **Carved cells:** the release carves less than snapshot-7 in the two dimensions with a roof and as 26.3 does: `caves_plains` 203,541 cells over the ten seeds (snapshot-7 209,146, 26.3 203,563) and `nether_wastes` 480,025 (495,211, 480,038); every other source within 20 cells of snapshot-7. The `carved` section of 26.4 was rewritten (`-PupdateWorldgenParity`); nothing else moved. A change in the game's code: the carvers' files are the snapshot's. Through the engine (`TERRAIN_PARITY=1`): long-run ratios 0.986 amplified, 0.905 caves plains, 0.815 floating islands, 0.969 large biomes, 0.874 the Nether, 0.993 to 0.995 the three overworld sources, every source within D19's gate on the three seeds; the Nether's 0.874 on 26.4 is now the default's and inside the band, so its hold in `parity.test.ts` (0.847) is no longer needed.
+- **The vanilla step:** biomes 100 % on every source but the checkerboard (89.83 %) and the climate source (97.33 %), both reported for the approximate layout; cells 99.15 % over all but the End (99.17 to 99.78 % a source, the Nether 96.84 % reported); height exact 97.33 to 100 %; the End 52.17 % biomes, 52.00 % heights, reported; all but the End: biomes 98.40 %, cells 99.15 %, height exact 98.63 %.
+
 ## The vanilla step (B581)
 
 ```sh

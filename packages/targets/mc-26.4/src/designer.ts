@@ -1,11 +1,17 @@
 /**
  * `worldgen.designer` (ADR 0139 D11; plugin API 1.38.0): what the World designer names from Minecraft
- * Java 26.4-snapshot-7, the B920 spike's S12 facts (`docs/reference/spikes/b920/results/facts-mc-26.4.json`, read
- * 2026-12-06). Ids come from the vendored `vendor/mcmeta/registries.json`; the links between them (a
- * structure's biome tag, a placed feature's configured feature, a biome's temperature, precipitation
- * and tags) were read from this version's client jar in memory. Ids, classes and booleans only, no
- * vanilla file. `test/target.test.ts` finds every id in the vendored registries. Since plugin API
- * 1.40.0 (B1032) also the sea thresholds, the Nether and the End of the B1030 spike's drafted facts.
+ * Java 26.4, the release. B920's S12 script read again on the release's client jar on 2026-12-10 by
+ * B1215 (`docs/reference/spikes/b1215/results/facts-mc-26.4.json`): every value the same as the
+ * snapshot-7 read of 2026-12-06 (`docs/reference/spikes/b920/results/facts-mc-26.4.json`), so the
+ * values below are kept (ADR 0149 D2). Ids come from the vendored `vendor/mcmeta/registries.json`;
+ * the links between them (a structure's biome tag, a placed feature's configured feature, a biome's
+ * temperature, precipitation and tags) were read from the client jar in memory. Ids, classes and
+ * booleans only, no vanilla file. `test/target.test.ts` finds every id in the vendored registries.
+ * Since plugin API 1.40.0 (B1032) also the sea thresholds, the Nether and the End of the B1030
+ * spike's drafted facts, measured on snapshot-7's server; on the release the noise settings,
+ * parameter lists, biomes and density functions are the snapshot's files but for the debug labels
+ * (B1215), and the release's fixture land and biome cells are the snapshot's exactly
+ * (`fixtures/worldgen-parity`, `fixtures/world-designer-parity`), so they are kept too.
  */
 
 import type { EndDesignerFacts, NetherDesignerFacts, WorldDesignerFacts } from '@msm/plugin-api';

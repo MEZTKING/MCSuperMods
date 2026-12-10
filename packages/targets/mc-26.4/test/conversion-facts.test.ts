@@ -197,7 +197,7 @@ describe('the handover facts', () => {
       biomeStorage: 'blocks',
       remakesOlderBiomes: true,
       chunkerDataVersion: 5017,
-      dataVersion: 5127,
+      dataVersion: 5136,
     });
     expect(facts.save.statusKey).toBe(building?.save.statusKey);
     expect(facts.save.dataVersion).toBe(target.dataVersion);

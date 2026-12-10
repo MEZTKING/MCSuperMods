@@ -219,9 +219,13 @@ describe('the packed tables', () => {
 
   it('writes the same module for the same rows', () => {
     const packed = packTables(BLOCKS, ROWS);
-    const text = tablesModule('mc-1.0', 'a note.', packed);
-    expect(text).toBe(tablesModule('mc-1.0', 'a note.', packTables(BLOCKS, [...ROWS])));
-    expect(text).toContain(' * a note.\n');
+    const text = tablesModule('mc-1.0', '1.0', 'a note.', packed);
+    expect(text).toBe(tablesModule('mc-1.0', '1.0', 'a note.', packTables(BLOCKS, [...ROWS])));
+    expect(text).toContain(' * The block tables of mc-1.0 (Minecraft 1.0) between');
+    expect(text).toContain("version's, a note. Packed");
+    for (const line of text.split('\n').filter((line) => line.startsWith(' *'))) {
+      expect(line.length).toBeLessThanOrEqual(96);
+    }
     const base64 = /'([^']+)';\n$/.exec(text)?.[1] as string;
     expect(base64).toBe(deflatedBase64(packed));
     expect(JSON.parse(inflateRawSync(Buffer.from(base64, 'base64')).toString('utf8'))).toEqual(

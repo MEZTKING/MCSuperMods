@@ -139,7 +139,7 @@ export async function main(argv: readonly string[]): Promise<number> {
     if (options.dump !== undefined) {
       await writeFile(perTarget(options.dump, id), `${JSON.stringify(measured, null, 1)}\n`);
     }
-    const text = factsModule(id, packFacts(measured, blocks));
+    const text = factsModule(id, target.mcVersion, packFacts(measured, blocks));
     const path = factsPath(root, id);
     if (options.check) {
       const committed = await readFile(path, 'utf8').catch(() => '');

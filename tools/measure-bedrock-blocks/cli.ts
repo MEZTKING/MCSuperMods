@@ -275,7 +275,7 @@ export async function main(argv: readonly string[]): Promise<number> {
         input.facts.standIns.blocks,
       );
       rows = derived.rows;
-      note = `from the rows measured on ${base.bundle.target.id}: the converter has no format of this target, so a\nblock that format lacks takes its stand-in's rows and a property it lacks is dropped.`;
+      note = `from the rows measured on ${base.bundle.target.id} (Minecraft ${base.bundle.target.mcVersion}): the converter has no format of this target, so a block that format lacks takes its stand-in's rows and a property it lacks is dropped.`;
       report[id] = {
         from: base.bundle.target.id,
         javaStates: rows.length,
@@ -290,7 +290,7 @@ export async function main(argv: readonly string[]): Promise<number> {
         `the packed tables of ${id} do not say what was measured: ${wrong.slice(0, 5).join('; ')}`,
       );
     }
-    const text = tablesModule(id, note, packed);
+    const text = tablesModule(id, input.bundle.target.mcVersion, note, packed);
     written.set(tablesPath(root, id), text);
     log(id)(`${rows.length} states packed into ${text.length} bytes`);
   }
