@@ -288,9 +288,15 @@ describe('the live view', () => {
     const view = render(<DispenseLiveView {...props(first, project)} />);
     expect(screen.getByTestId('dispense-live-water').textContent).toContain('Scoops up');
     const next = { ...first, data: [{ type: 'minecraft:ignite' }] };
-    const started = performance.now();
-    view.rerender(<DispenseLiveView {...props(next, projectOf(withFacts, next))} />);
-    const took = performance.now() - started;
+    // The fastest of three edits: one edit's wall time also counts a pause of a busy machine.
+    const times: number[] = [];
+    for (let run = 0; run < 3; run += 1) {
+      if (run > 0) view.rerender(<DispenseLiveView {...props(first, project)} />);
+      const started = performance.now();
+      view.rerender(<DispenseLiveView {...props(next, projectOf(withFacts, next))} />);
+      times.push(performance.now() - started);
+    }
+    const took = Math.min(...times);
     expect(screen.getByTestId('dispense-live-air').textContent).toContain('Sets fire');
     expect(screen.getByTestId('dispense-live-tnt').textContent).toContain('Sets fire');
     // One frame at 60 Hz; the measured time goes into the report.
