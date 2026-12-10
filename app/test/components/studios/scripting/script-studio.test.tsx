@@ -248,12 +248,12 @@ describe('Script Studio', () => {
       within(summary)
         .getAllByTestId('script-summary-event')
         .map((item) => item.textContent),
-    ).toEqual(['Event block.interact']);
+    ).toEqual(['When: Block interact']);
     expect(
       within(summary)
         .getAllByTestId('script-summary-handler')
         .map((item) => item.textContent),
-    ).toEqual(['Handler demo:glow']);
+    ).toEqual(['Action: Glow']);
     cleanup();
     renderScript(script('demo:empty', ['// nothing yet']));
     expect(screen.getByTestId('script-summary').textContent).toContain(SCRIPT_SUMMARY_EMPTY);

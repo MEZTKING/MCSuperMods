@@ -20100,3 +20100,21 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - Try it's log line naming a storage id stays (reserve B1206).
+## 2026-12-10 — executor — B1199 Rule book, Script and Function: the frames
+
+**What**
+- ADR 0148 D1 (was B708). Rule book: the default view passes the plain-words sweep over all 16 rules books of the library's examples. The only leaks were Run a command steps, which showed the command line itself. Now the chip says what the command does, with the words of the Command blocks tab (`components/command-builder/sentence.ts`): "Moves the chosen mobs and things to whoever runs it". The rule's sentence reads "run a command that moves …". The command line stays in the chip's own editor and is listed under the card's More options ("Command: …") beside the rule's key. New `studios/rules/command-words.ts`; `slot-words.ts` and `RuleCard.tsx` use it. The Rule book has no sections, so its entry gets no `common` list.
+- Script: the frame is plain. The heading is the script's name (not its id), with a help line ("Your own code, run in the game."). The summary reads "When: Block interact" and "Action: Glow" instead of the raw event and handler names. The id, the typings note and the Paper line are in the Studio's one More options (`more-options-script-studio`). The code is unchanged.
+- Function: its frame already passed the sweep over all the library's functions, so nothing changed there.
+- Tests: new `app/test/components/studios/rules/plain-book.test.tsx` (37 cases: every library book plain, every rule key and command line there with More options open, an empty book and a new rule, the command words) and `app/test/components/studios/editors-plain.test.tsx` (82 cases: every library script and function frame plain, empty ones, the script's id and typings under More options). `script-studio.test.tsx`, `paper-script-line.test.tsx` and e2e `scripting-path` follow the new summary words and the always-present More options.
+- Checks: lint and typecheck pass. App tests: 7,754 passed, 1 failed (see Next). e2e `rules-path` and `scripting-path` are green (3 passed). Under the machine's load the first `scripting-path` test runs 25 to 31 s against Playwright's 30 s default, so two runs timed out; the base build took 25.5 s on the same machine. Pictures are in the scratchpad's `shots/B1199/`.
+- First paint went from 5,595,583 bytes on this base to 5,595,765 (+182, share 200). The renderer went from 22,254,501 to 22,256,101 (+1,600, lazy).
+
+**Decisions**
+- The script summary's raw event and handler names are not repeated under More options, because the code above already shows them. Repeating them would have cost about 400 bytes of first paint (the Script Studio is not lazy).
+- The macro values box under a function (`{n:7,item:"emerald"}`, in `FunctionGutter.tsx`) takes command text, so the sweep leaves it out along with the editor.
+
+**Next**
+- `app/test/components/App.test.tsx` lines 1279 to 1281 (B1203's file) still expect `'Handler demo:glow'` in `script-summary-handler`. They now need `'Action: Glow'`.
+- ONE-MODE-AUDIT: move Script and Function to the "by decision" table (their editors are the Studio, ADR 0130 D4; frames swept by B1199). Rule book row: a command's line is now under the card's More options too.
+- The Script Studio could load lazily like the Rule book (`studios/scripting/studios.tsx`), which would take its whole frame out of first paint.

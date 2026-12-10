@@ -26,6 +26,7 @@ import { InMore } from '../../components/ui/MoreOptions';
 import { inputClass } from '../../forms';
 import { typingKey } from '../../forms/context';
 import { ConditionList } from './ConditionList';
+import { commandLinesIn, plainRuleSentence } from './command-words';
 import { type BookEdit, BookEditContext, useBookEdit, useRulesEnv } from './env';
 import { IdMenu, ProjectIdMenu } from './id-pickers';
 import { ChipPopover, chipClass, MenuList, ProblemLines } from './parts';
@@ -149,7 +150,8 @@ function RuleCardBody(props: { index: number; fixedSubject: RuleCardProps['fixed
   const nameId = useId();
   const onId = useId();
   const count = rulesOf(book).length;
-  const sentence = ruleSentence(rule, (id) => env.name(id));
+  const sentence = plainRuleSentence(rule, (said) => ruleSentence(said, (id) => env.name(id)));
+  const commandLines = commandLinesIn(rule);
   const cardProblems = env.problems.get(pointer) ?? [];
 
   const move = (delta: number): void => {
@@ -248,11 +250,22 @@ function RuleCardBody(props: { index: number; fixedSubject: RuleCardProps['fixed
           </button>
         </span>
       </header>
-      {typeof rule.key === 'string' && (
+      {(typeof rule.key === 'string' || commandLines.length > 0) && (
         <InMore fallbackKey="rule-key">
-          <p className="text-xs text-muted" data-testid="rule-key">
-            Key: <code className="font-mono">{rule.key}</code>
-          </p>
+          {typeof rule.key === 'string' && (
+            <p className="text-xs text-muted" data-testid="rule-key">
+              Key: <code className="font-mono">{rule.key}</code>
+            </p>
+          )}
+          {commandLines.length > 0 && (
+            <ul className="flex flex-col gap-0.5 text-xs text-muted" data-testid="rule-commands">
+              {commandLines.map((line, at) => (
+                <li key={at}>
+                  Command: <code className="font-mono">{line}</code>
+                </li>
+              ))}
+            </ul>
+          )}
         </InMore>
       )}
       <ProblemLines problems={cardProblems} testId="rule-problems" />

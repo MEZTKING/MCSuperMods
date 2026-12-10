@@ -224,7 +224,8 @@ describe('Script Studio: On a Paper server', () => {
     await renderStudio(otherTarget, script(GREET));
     expect(screen.getByTestId('script-studio')).toBeTruthy();
     await new Promise((resolve) => setTimeout(resolve, 50));
+    // More options holds the script's id (B1199), but no Paper line.
     expect(screen.queryByTestId('script-paper-line')).toBeNull();
-    expect(screen.queryByRole('button', { name: /More options/ })).toBeNull();
+    expect(screen.getByTestId('script-id').textContent).toBe('demo:greet');
   });
 });

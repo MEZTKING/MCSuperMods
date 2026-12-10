@@ -18,6 +18,7 @@ import {
   whoSentence,
 } from '@msm/plugin-rules';
 import type { ThingSort } from '../../components/thing-picker/thing-sources';
+import { commandChipWords, commandLine } from './command-words';
 import { asObject, type JsonObject } from './rules-model';
 
 /** The sorts of thing a slot type picks; other slot types have their own editors. */
@@ -250,6 +251,8 @@ function bareSlotWords(
     case 'percent':
       return typeof raw === 'number' ? `${formatNumber(raw)}%` : `${valueSentence(raw, context)}%`;
     case 'text':
+      // A command line says what it does (B1199); the line itself is in the chip's editor.
+      if (slot.name === 'command' && commandLine(raw) !== '') return commandChipWords(raw);
       return Array.isArray(raw) ? textSentence(raw, context) : `"${String(raw)}"`;
     case 'place':
       return placeSentence(raw, context);

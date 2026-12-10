@@ -1276,9 +1276,7 @@ describe('App Java project export', () => {
       useUiStore.getState().select('demo:glow');
     });
     const studio = await screen.findByTestId('script-studio');
-    expect(within(studio).getByTestId('script-summary-handler').textContent).toBe(
-      'Handler demo:glow',
-    );
+    expect(within(studio).getByTestId('script-summary-handler').textContent).toBe('Action: Glow');
     expect(screen.getByText('Scripts')).toBeTruthy();
   });
 });

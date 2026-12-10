@@ -211,7 +211,7 @@ test('scripting: template, Monaco TypeScript, problems, Fabric jar with ES5 scri
   await expect(studio.getByTestId('script-id')).toHaveText(SCRIPT_ID);
   await expect(studio.getByTestId('script-typings-note')).toContainText('msm-runtime.d.ts');
   await expect(studio.getByTestId('script-editor').locator('.monaco-editor')).toBeVisible();
-  await expect(studio.getByTestId('script-summary-event')).toHaveText('Event block.interact');
+  await expect(studio.getByTestId('script-summary-event')).toHaveText('When: Block interact');
   await expect.poll(async () => (await monacoText(window)).split('\n').length).toBe(TEMPLATE_LINES);
   const templateText = await monacoText(window);
   expect(templateText).toContain('msm.events.on("block.interact"');
@@ -381,7 +381,7 @@ test('scripting: Script API 1.1, player.inventory completes and the script expor
   await window.getByTestId(`element-row-${scriptId}`).click();
   const studio = window.getByTestId('script-studio');
   await expect(studio.getByTestId('script-editor').locator('.monaco-editor')).toBeVisible();
-  await expect(studio.getByTestId('script-summary-event')).toHaveText('Event player.tick');
+  await expect(studio.getByTestId('script-summary-event')).toHaveText('When: Player tick');
   await expect.poll(() => monacoText(window)).toContain('"player.tick"');
   await expectNoProblems(window);
 

@@ -4,9 +4,11 @@
  * or a `<textarea>` when Monaco is disabled. Edits are debounced and reported as one `/lines`
  * change per pause, coalesced into one undo step while typing (`script-source`). Under the
  * editor: the session's problems for the script (line problems as buttons that move the caret
- * there) and an "Events and handlers" summary found textually. Under More options, for a
- * Minecraft with a Paper version: whether the script runs on a Paper server (B1109, ADR 0144
- * A8; `PaperScriptLine`, loaded on demand).
+ * there) and an "Events and handlers" summary found textually, in words. Its frame is plain
+ * (B1199, ADR 0148 D1): the script's name and a help line above the editor; under More options
+ * the id, where the typings come from and, for a Minecraft with a Paper
+ * version, whether the script runs on a Paper server (B1109, ADR 0144 A8; `PaperScriptLine`,
+ * loaded on demand). The code itself is the user's text and is shown as it is.
  *
  * @packageDocumentation
  */
@@ -24,6 +26,7 @@ import type {
   ScriptSourceEditorProps,
 } from '../../components/script-editor/types';
 import { InMore } from '../../components/ui/MoreOptions';
+import { displayNameOf, wordsOfId } from '../../session/plain-problems';
 import type { StudioProps } from '../types';
 import { useScriptStudioHost } from './host';
 import { scriptLinesOf, summariseScript } from './script-model';
@@ -45,6 +48,12 @@ export const SCRIPT_SOURCE_LABEL = 'Script source';
 
 /** Where completions come from (shown in the Studio header). */
 export const SCRIPT_TYPINGS_NOTE = 'Completions come from msm-runtime.d.ts, also written to .msm/.';
+
+/** The help line under the script's name (B1199). */
+export const SCRIPT_HELP = 'Your own code, run in the game.';
+
+/** An event's name in words ("block.interact" reads "Block interact"; B1199). */
+export const eventWords = (name: string): string => wordsOfId(name.replace(/\./g, '_'));
 
 /** Shown in the summary when a script registers nothing. */
 export const SCRIPT_SUMMARY_EMPTY = 'This script registers no events or handlers yet.';
@@ -139,12 +148,10 @@ function ScriptEditorView(props: ScriptEditorViewProps) {
       className="flex min-h-0 flex-1 flex-col gap-2 px-2"
     >
       <header className="flex flex-col gap-0.5">
-        <h2 className="font-medium font-mono text-sm" data-testid="script-id">
-          {element.id}
+        <h2 className="font-medium text-sm" data-testid="script-name">
+          {displayNameOf(element)}
         </h2>
-        <p className="text-muted text-xs" data-testid="script-typings-note">
-          Typings: {SCRIPT_TYPINGS_NOTE}
-        </p>
+        <p className="text-muted text-xs">{SCRIPT_HELP}</p>
       </header>
       <div data-testid="script-editor" className="flex min-h-0 flex-1 flex-col">
         <SourceEditor
@@ -208,19 +215,25 @@ function ScriptEditorView(props: ScriptEditorViewProps) {
           <ul className="flex flex-col gap-0.5">
             {summary.events.map((name) => (
               <li key={`event:${name}`} data-testid="script-summary-event">
-                Event <code className="font-mono">{name}</code>
+                When: {eventWords(name)}
               </li>
             ))}
             {summary.handlers.map((handler) => (
               <li key={`handler:${handler}`} data-testid="script-summary-handler">
-                Handler <code className="font-mono">{handler}</code>
+                Action: {wordsOfId(handler)}
               </li>
             ))}
           </ul>
         )}
       </section>
-      {props.target.paper !== undefined && (
-        <InMore fallbackKey="script-studio">
+      <InMore fallbackKey="script-studio">
+        <p className="font-mono text-xs" data-testid="script-id">
+          {element.id}
+        </p>
+        <p className="text-muted text-xs" data-testid="script-typings-note">
+          Typings: {SCRIPT_TYPINGS_NOTE}
+        </p>
+        {props.target.paper !== undefined && (
           <Suspense fallback={null}>
             <PaperScriptLine
               project={props.project}
@@ -229,8 +242,8 @@ function ScriptEditorView(props: ScriptEditorViewProps) {
               typings={typings}
             />
           </Suspense>
-        </InMore>
-      )}
+        )}
+      </InMore>
     </section>
   );
 }
