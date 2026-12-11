@@ -12,11 +12,46 @@ import { lazy, Suspense, useState } from 'react';
 import type {
   MinecraftChangeRecord,
   MinecraftChangesView,
+  PutBackTarget,
 } from '../../../session/minecraft-changes';
 import { Button } from '../../ui/Button';
 
 /** Compare, read when asked: a chunk of its own, so the banner stays small. */
 const CompareView = lazy(() => import('./CompareView'));
+
+/**
+ * The kinds the game lets a data pack take out (`take-out.ts`'s `TAKE_OUT_KINDS`, kept here as a
+ * list so the banner's chunk stays small; a test holds the two equal).
+ */
+export const BANNER_TAKE_OUT_KINDS: readonly string[] = [
+  'minecraft:recipe',
+  'minecraft:advancement',
+  'minecraft:loot_table',
+];
+
+/** The kind of the element holding `record`'s change (by its kind too when the record names one). */
+function kindOf(project: Project, record: MinecraftChangeRecord): string | undefined {
+  const kind = (record as { readonly kind?: string }).kind;
+  if (kind !== undefined) return kind;
+  for (const namespace of project.namespaces) {
+    const found = namespace.elements.find((entry) => entry.id === record.element);
+    if (found !== undefined) return found.kind;
+  }
+  return undefined;
+}
+
+/**
+ * What **Put Minecraft's back** puts back: an element with its kind when the record names one
+ * (ADR 0156 D7, ADR 0150 plan section 7: a shared name puts nothing back without it), else the
+ * asset.
+ */
+export function putBackTargetOf(record: MinecraftChangeRecord): PutBackTarget {
+  if (record.element === undefined) return { asset: record.asset ?? '' };
+  const kind = (record as { readonly kind?: string }).kind;
+  return (
+    kind === undefined ? { element: record.element } : { element: record.element, kind }
+  ) as PutBackTarget;
+}
 
 /** Props of {@link ChangeBanner}. */
 export interface ChangeBannerProps {
@@ -48,8 +83,9 @@ export default function ChangeBanner({ view, record, name, project }: ChangeBann
   const [comparing, setComparing] = useState(false);
   const [busy, setBusy] = useState(false);
   const words = bannerWords(record);
-  const target =
-    record.element !== undefined ? { element: record.element } : { asset: record.asset ?? '' };
+  const target = putBackTargetOf(record);
+  const takesOut =
+    record.element !== undefined && BANNER_TAKE_OUT_KINDS.includes(kindOf(project, record) ?? '');
   return (
     <aside
       aria-label={words.title}
@@ -80,6 +116,21 @@ export default function ChangeBanner({ view, record, name, project }: ChangeBann
         >
           Put Minecraft&apos;s back
         </Button>
+        {takesOut && (
+          <Button
+            data-testid="minecraft-change-take-out"
+            title="Take it out of the game altogether, in the picker of Minecraft's files."
+            onClick={() => {
+              // Loaded when asked: a static import of the window's opener put the window's whole
+              // chunk list beside the asset list's mark, in the first paint (B1227's finding).
+              void import('../open').then((open) =>
+                open.openMinecraftFiles({ select: record.packPath }),
+              );
+            }}
+          >
+            Take it out of the game…
+          </Button>
+        )}
       </div>
       {comparing && (
         <Suspense fallback={null}>

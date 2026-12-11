@@ -7,6 +7,11 @@
  * beside the editor (B612): the live view of the tag resolved as the game loads it, again
  * 150 ms after each edit (`liveviews/data/tag/TagMembers.tsx`, loaded when first shown).
  *
+ * A change of one of Minecraft's own tags (ADR 0150 D3, B1228; `tag/minecraft-tag.ts`) shows
+ * Minecraft's entries from the user's game, each to keep or take out, and the user's additions:
+ * the change writes only the additions while every entry of Minecraft's stays, and the whole list
+ * with `replace` once one is taken out, with the sentence that other mods' entries go too.
+ *
  * @packageDocumentation
  */
 
@@ -38,6 +43,14 @@ import { DEFAULT_PREFS } from '../liveviews/view-prefs';
 import { useUiStore } from '../store/ui-store';
 import { useBlocksItemsStudioHost } from './blocks-items/host';
 import { type PlainThings, PlainThingsContext, plainIdWords, registrySort } from './plain-things';
+import {
+  changeData,
+  type MinecraftTag,
+  TAG_ADDS_WORDS,
+  TAG_REPLACES_WORDS,
+  tagChangeParts,
+  useMinecraftTag,
+} from './tag/minecraft-tag';
 import { Section } from './worldgen/parts';
 
 const TagMembersView = lazy(() =>
@@ -151,7 +164,8 @@ export interface TagStudioProps {
 }
 
 export function TagStudio(props: TagStudioProps) {
-  const editor = <TagEditor {...props} />;
+  const minecraftTag = useMinecraftTag(props.live?.element);
+  const editor = <TagEditor {...props} minecraftTag={minecraftTag} />;
   if (props.live === undefined) return editor;
   return (
     <div className="flex flex-wrap items-start gap-3">
@@ -343,7 +357,107 @@ function MemberList({
   );
 }
 
-function TagEditor({ data, registry, onChange, suggest, problems }: TagStudioProps) {
+/** `list` with one edit of the member list's (`/values`, `/values/-`, `/values/<n>`) applied. */
+export function editList(list: readonly Json[], pointer: string, value: Json | undefined): Json[] {
+  if (pointer === '/values') return Array.isArray(value) ? [...value] : [];
+  const next = [...list];
+  const at = pointer.slice('/values/'.length);
+  if (at === '-') {
+    if (value !== undefined) next.push(value);
+  } else if (value === undefined) {
+    next.splice(Number(at), 1);
+  } else {
+    next[Number(at)] = value;
+  }
+  return next;
+}
+
+/** A change of Minecraft's tag: Minecraft's entries to keep or take out, and the user's own. */
+function ChangeMembers({
+  minecraftValues,
+  data,
+  registry,
+  onChange,
+  problems,
+}: {
+  minecraftValues: readonly Json[];
+  data: Json;
+  registry: string;
+  onChange: TagStudioProps['onChange'];
+  problems: readonly FormProblem[];
+}) {
+  const things = useContext(PlainThingsContext);
+  const parts = tagChangeParts(minecraftValues, data);
+  const kept = new Set(parts.minecraft.filter((member) => member.kept).map((member) => member.id));
+  const sort = registrySort(registry);
+  const write = (nextKept: ReadonlySet<string>, added: readonly Json[]) =>
+    onChange('', changeData(minecraftValues, nextKept, added));
+  const toggle = (id: string) => {
+    const next = new Set(kept);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    write(next, parts.added);
+  };
+  return (
+    <div className="flex flex-col gap-2" data-testid="tag-change">
+      <h4 className="font-medium text-sm">Minecraft&apos;s entries</h4>
+      <ul aria-label="Minecraft's entries" className="m-0 flex list-none flex-col gap-1 p-0">
+        {parts.minecraft.map((member) => {
+          const words = plainIdWords(
+            things?.project,
+            member.id,
+            member.id.startsWith('#') ? undefined : sort,
+          );
+          return (
+            <li
+              key={member.id}
+              data-testid="tag-minecraft-entry"
+              data-kept={member.kept}
+              className="flex items-center gap-1.5 text-sm"
+            >
+              <span
+                className={`min-w-0 flex-1 truncate ${member.kept ? '' : 'text-muted line-through'}`}
+              >
+                {words}
+              </span>
+              <button
+                type="button"
+                className={buttonClass}
+                aria-label={member.kept ? `Take ${words} out` : `Put ${words} back`}
+                onClick={() => toggle(member.id)}
+              >
+                {member.kept ? 'Take out' : 'Put back'}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <h4 className="font-medium text-sm">Added by you</h4>
+      <MemberList
+        values={parts.added}
+        registry={registry}
+        onChange={(pointer, value) => write(kept, editList(parts.added, pointer, value))}
+        problems={problems}
+      />
+      <p
+        className="text-muted text-xs"
+        data-testid="tag-change-line"
+        data-replaces={parts.replaces}
+      >
+        {parts.replaces ? TAG_REPLACES_WORDS : TAG_ADDS_WORDS}
+      </p>
+    </div>
+  );
+}
+
+function TagEditor({
+  data,
+  registry,
+  onChange,
+  suggest,
+  problems,
+  minecraftTag,
+}: TagStudioProps & { minecraftTag?: MinecraftTag }) {
   const tag: JsonObject =
     typeof data === 'object' && data !== null && !Array.isArray(data) ? data : {};
   const values: Json[] = Array.isArray(tag.values) ? tag.values : [];
@@ -489,12 +603,22 @@ function TagEditor({ data, registry, onChange, suggest, problems }: TagStudioPro
           </div>
         }
       >
-        <MemberList
-          values={values}
-          registry={registry}
-          onChange={onChange}
-          problems={problems ?? []}
-        />
+        {minecraftTag?.state === 'ready' ? (
+          <ChangeMembers
+            minecraftValues={minecraftTag.values}
+            data={data}
+            registry={registry}
+            onChange={onChange}
+            problems={[]}
+          />
+        ) : (
+          <MemberList
+            values={values}
+            registry={registry}
+            onChange={onChange}
+            problems={problems ?? []}
+          />
+        )}
       </Section>
       <ProblemList
         problems={(problems ?? []).filter(

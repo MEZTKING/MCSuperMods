@@ -171,11 +171,12 @@ describe('the banner of a change (ADR 0150 D8)', () => {
     expect(screen.queryByTestId('minecraft-change-banner')).toBeNull();
   });
 
-  it('compares a change as text under More options', async () => {
+  it('compares a change in its kind’s own view, and as text under More options', async () => {
     setUp();
     editor(recipe);
     await userEvent.click(await screen.findByTestId('minecraft-change-compare'));
-    expect(await screen.findByTestId('compare-as-text-only')).toBeTruthy();
+    // A recipe has its own view since B1228: two crafting pictures.
+    expect(await screen.findByTestId('compare-recipe')).toBeTruthy();
     expect((await screen.findByTestId('compare-text-minecraft')).textContent).toContain(
       '"count": 1',
     );

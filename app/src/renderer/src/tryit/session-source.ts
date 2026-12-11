@@ -118,6 +118,7 @@ import { AmbientParticles } from './ambient';
 import { TryItEmitters } from './client-emitters';
 import { PortalHums, type ReadProjectAsset, type SoundOut, TryItEffects } from './effects';
 import { assembledNotes, generatedNotes } from './grounds';
+import { packFilterKey, withoutTakenOut } from './minecraft-changes';
 import { TryItRedstone } from './redstone/redstone-area';
 import { MobField } from './render/mobs';
 import { ParticleField } from './render/particles';
@@ -472,6 +473,12 @@ export class TryItArea {
   /** How vanilla's data files are read (B613), and for which version they were last asked. */
   private readonly vanillaReader: ((mcVersion: string) => VanillaDataReader | null) | null;
   private vanillaVersion: string | null = null;
+  /**
+   * Vanilla's recipes as read, before the project's filter takes any out (B1228), and the
+   * `pack.mcmeta` text they were last handed over with.
+   */
+  private recipesRead: RecipesAnswer | 'waiting' = 'waiting';
+  private recipesFilter = '';
   /** Whether this area takes Run in Try it's requests (Try it's own area). */
   private readonly takesRuns: boolean;
   /** The terrain link and hooks My world generation last used, for portal travel (B1160). */
@@ -590,11 +597,28 @@ export class TryItArea {
       return Promise.resolve();
     }
     this.source.screenItems.setVanillaRecipes('waiting');
+    this.recipesRead = 'waiting';
     return vanillaRecipesOf(factory, target.mcVersion).then((recipes) => {
       if (this.disposed || this.targetNow !== target) return;
-      this.source.screenItems.setVanillaRecipes(recipes);
+      this.recipesRead = recipes;
+      this.giveVanillaRecipes();
       this.changed();
     });
+  }
+
+  /**
+   * Hands the working screens vanilla's recipes without those the project's pack settings take
+   * out of the game (B1228, spike S6), again whenever the filter changes.
+   */
+  private giveVanillaRecipes(): void {
+    const read = this.recipesRead;
+    this.recipesFilter = packFilterKey(this.filesNow);
+    if (read === 'waiting') return;
+    this.source.screenItems.setVanillaRecipes(
+      read === 'none'
+        ? read
+        : withoutTakenOut(read, this.filesNow, this.targetNow.folders.data.recipe),
+    );
   }
 
   /**
@@ -761,6 +785,7 @@ export class TryItArea {
     this.redstone.setFacts(target.redstone);
     void this.loadVanillaData(target);
     if (newTarget) void this.loadVanillaRecipes(target);
+    else if (packFilterKey(files) !== this.recipesFilter) this.giveVanillaRecipes();
     this.particles.setFiles(files);
     this.emitters.setFiles(files, target.client?.emitters.maxPerTick);
     this.mobField.aimPose = target.client?.heldItems.aimPose;

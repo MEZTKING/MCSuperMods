@@ -132,6 +132,7 @@ import {
   turnLook,
 } from './input';
 import { MockScreen, screenItemsOf } from './MockScreen';
+import { withChangedName } from './minecraft-changes';
 import { LightPanel } from './panels/LightPanel';
 import { SoundsPanel } from './panels/SoundsPanel';
 import { TravelBar } from './panels/TravelBar';
@@ -699,12 +700,22 @@ export default function TryItView(props: TryItViewProps) {
   // B904: the vanilla redstone parts the engine runs, with or without the jar (F7).
   const redstoneFacts = area?.target.redstone;
   const redstoneList = useMemo(() => redstoneThings(redstoneFacts), [redstoneFacts]);
+  // B1228: a vanilla thing's name follows the project's change of Minecraft's words.
+  const areaFiles = area?.files;
+  const langFolder = folders?.lang;
+  const named = useCallback(
+    <T extends { readonly id: string; readonly name: string }>(thing: T): T =>
+      areaFiles === undefined || langFolder === undefined
+        ? thing
+        : withChangedName(thing, areaFiles, langFolder),
+    [areaFiles, langFolder],
+  );
   const chosenProps = useMemo(
     () =>
       Object.values(slotsChosen)
         .filter((id) => id.startsWith('minecraft:'))
-        .map((id) => (isRedstoneThing(redstoneFacts, id) ? redstoneThing(id) : propThing(id))),
-    [slotsChosen, redstoneFacts],
+        .map((id) => named(isRedstoneThing(redstoneFacts, id) ? redstoneThing(id) : propThing(id))),
+    [slotsChosen, redstoneFacts, named],
   );
   const slots = useMemo(
     () => hotbarSlots(things, slotsChosen, chosenProps),
@@ -1217,7 +1228,7 @@ export default function TryItView(props: TryItViewProps) {
   const slotIcon = (id: string): ReactNode =>
     area === null || folders === null ? null : (
       <ThingIcon
-        thing={slotThing(area.files, folders, id, area.source.itemName(id), vanillaBlockSet)}
+        thing={named(slotThing(area.files, folders, id, area.source.itemName(id), vanillaBlockSet))}
         {...pictureProps}
       />
     );
@@ -1259,7 +1270,7 @@ export default function TryItView(props: TryItViewProps) {
   // Every vanilla block is searched; with nothing typed the list shows the first ones (B1174).
   const propAll = propList
     .filter((id) => !isRedstoneThing(redstoneFacts, id))
-    .map((id) => propThing(id))
+    .map((id) => named(propThing(id)))
     .filter(matches);
   const propMatches = filterText === '' ? propAll.slice(0, PROP_LIST_LIMIT) : propAll;
   const propsHidden = propAll.length - propMatches.length;

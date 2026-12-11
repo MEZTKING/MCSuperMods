@@ -23,21 +23,25 @@ export interface CompareViewProps {
   readonly project: Project;
 }
 
-/** The user's side of an element's change: its data as JSON text. */
-function elementBytes(project: Project, record: MinecraftChangeRecord): Uint8Array | null {
+/**
+ * The element holding `record`'s change: by its kind as well when the record names one (ADR 0156
+ * D7: a block state and an item definition of one name are two things), else the first of its id.
+ */
+export function changeElementOf(project: Project, record: MinecraftChangeRecord) {
+  const kind = (record as { readonly kind?: string }).kind;
   for (const namespace of project.namespaces) {
-    const element = namespace.elements.find((entry) => entry.id === record.element);
-    if (element !== undefined) return utf8.encode(JSON.stringify(element.data));
-  }
-  return null;
-}
-
-function kindOf(project: Project, record: MinecraftChangeRecord): string | undefined {
-  for (const namespace of project.namespaces) {
-    const element = namespace.elements.find((entry) => entry.id === record.element);
-    if (element !== undefined) return element.kind;
+    const element = namespace.elements.find(
+      (entry) => entry.id === record.element && (kind === undefined || entry.kind === kind),
+    );
+    if (element !== undefined) return element;
   }
   return undefined;
+}
+
+/** The user's side of an element's change: its data as JSON text. */
+function elementBytes(project: Project, record: MinecraftChangeRecord): Uint8Array | null {
+  const element = changeElementOf(project, record);
+  return element === undefined ? null : utf8.encode(JSON.stringify(element.data));
 }
 
 /** Reads both sides of `record`. */
@@ -56,7 +60,7 @@ async function subjectOf(
     ]);
     return { packPath: record.packPath, minecraft, yours, minecraftMeta, yoursMeta };
   }
-  const kindId = kindOf(project, record);
+  const kindId = changeElementOf(project, record)?.kind;
   return {
     packPath: record.packPath,
     ...(kindId === undefined ? {} : { kindId }),
@@ -69,12 +73,7 @@ async function subjectOf(
 export default function CompareView({ view, record, project }: CompareViewProps) {
   const [subject, setSubject] = useState<CompareSubject | null>(null);
   // The user's side follows each edit; Minecraft's is read again with it (small, when asked).
-  const data =
-    record.element === undefined
-      ? undefined
-      : project.namespaces
-          .flatMap((namespace) => namespace.elements)
-          .find((entry) => entry.id === record.element)?.data;
+  const data = record.element === undefined ? undefined : changeElementOf(project, record)?.data;
   useEffect(() => {
     let live = true;
     void subjectOf(view, record, project).then((next) => {

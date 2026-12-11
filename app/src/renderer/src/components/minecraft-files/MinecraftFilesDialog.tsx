@@ -17,8 +17,12 @@
  * Test ids: `mc-files-dialog`, `mc-files-not-set-up`, `mc-files-set-up`, `mc-files-search`,
  * `mc-files-group-<id>` (`aria-current`), `mc-files-folder-<id>`, `mc-files-count`,
  * `mc-files-none`, `mc-files-pick`, `mc-files-change`, `mc-files-change-line`, `mc-files-start`,
- * `mc-files-start-why`, `mc-files-error`, `mc-files-close`; the list's and the preview's in
- * `EntryList.tsx`, `EntryPreview.tsx` and `NameStep.tsx`.
+ * `mc-files-start-why`, `mc-files-take-out`, `mc-files-taken-out`, `mc-files-put-back-in`,
+ * `mc-files-error`, `mc-files-close`; the list's and the preview's in `EntryList.tsx`,
+ * `EntryPreview.tsx`, `NameStep.tsx` and `TakeOutStep.tsx`.
+ *
+ * A recipe, advancement or loot table of Minecraft's can also be taken out of the game through
+ * the pack settings' filter (B1228, `take-out.ts`), and put back in.
  *
  * @packageDocumentation
  */
@@ -50,6 +54,8 @@ import { EntryList, entryKey } from './EntryList';
 import { EntryPreview, type PreviewReaders } from './EntryPreview';
 import { NameStep } from './NameStep';
 import type { MinecraftFilesRequest } from './open';
+import { TakeOutStep, takeOut } from './TakeOutStep';
+import { isTakenOut, TAKEN_OUT_WORDS, takeOutWhat } from './take-out';
 import { isLinesFile } from './texts/lines';
 import {
   batchedReader,
@@ -127,6 +133,7 @@ export function MinecraftFilesDialog(props: MinecraftFilesDialogProps) {
   const [selected, setSelected] = useState<MinecraftEntry | null>(null);
   const [naming, setNaming] = useState(false);
   const [lining, setLining] = useState(false);
+  const [takingOut, setTakingOut] = useState(false);
   const [busy, setBusy] = useState(false);
   const soundSources = useSoundSources();
   const [error, setError] = useState<string | null>(null);
@@ -200,6 +207,7 @@ export function MinecraftFilesDialog(props: MinecraftFilesDialogProps) {
     setSelected(entry);
     setNaming(false);
     setLining(false);
+    setTakingOut(false);
     setError(null);
   };
 
@@ -242,6 +250,11 @@ export function MinecraftFilesDialog(props: MinecraftFilesDialogProps) {
     run(() => startEntry(host, entry, name));
   const startable = selected !== null && canStartFrom(selected) && host.namespace !== null;
   const changed = selected !== null && projectChanges(selected, host.project);
+  const outable = selected !== null && host.project !== null && takeOutWhat(selected) !== null;
+  const takenOut = outable && isTakenOut(host.project, selected.packPath);
+  const nameOf = (id: string): string =>
+    entries?.find((entry) => entry.id === id && entry.group === selected?.group)?.name ??
+    id.slice(id.lastIndexOf('/') + 1).replace(/_/g, ' ');
 
   const changeButton = selected !== null && (
     <button
@@ -453,6 +466,15 @@ export function MinecraftFilesDialog(props: MinecraftFilesDialogProps) {
                           onStart={(name) => void start(selected, name)}
                           onBack={() => setNaming(false)}
                         />
+                      ) : takingOut ? (
+                        <TakeOutStep
+                          host={host}
+                          entry={selected}
+                          nameOf={nameOf}
+                          busy={busy}
+                          onTakeOut={(action) => void run(action)}
+                          onBack={() => setTakingOut(false)}
+                        />
                       ) : (
                         <div className="flex flex-col gap-2">
                           <div className="flex flex-wrap gap-2">
@@ -470,6 +492,34 @@ export function MinecraftFilesDialog(props: MinecraftFilesDialogProps) {
                                 : ONLY_CHANGE_WORDS}
                             </p>
                           )}
+                          {outable &&
+                            (takenOut ? (
+                              <div className="flex flex-wrap items-center gap-2">
+                                <p className="text-sm" data-testid="mc-files-taken-out">
+                                  {TAKEN_OUT_WORDS}
+                                </p>
+                                <Button
+                                  data-testid="mc-files-put-back-in"
+                                  disabled={busy}
+                                  onClick={() => void run(() => takeOut(host, selected, false))}
+                                >
+                                  Put it back in the game
+                                </Button>
+                              </div>
+                            ) : (
+                              <div>
+                                <Button
+                                  data-testid="mc-files-take-out"
+                                  disabled={busy}
+                                  onClick={() => {
+                                    setTakingOut(true);
+                                    setError(null);
+                                  }}
+                                >
+                                  Take it out of the game…
+                                </Button>
+                              </div>
+                            ))}
                         </div>
                       )}
                     </>
