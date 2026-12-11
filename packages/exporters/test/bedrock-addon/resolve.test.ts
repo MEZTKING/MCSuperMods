@@ -4,7 +4,7 @@
  */
 
 import { type BedrockRef, bedrockRef } from '@msm/plugin-api';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { bedrockSoundEvent } from '../../src/bedrock-addon/identifiers';
 import {
   bedrockItemKey,
@@ -12,7 +12,9 @@ import {
   type ProvidedNames,
   resolveJson,
 } from '../../src/bedrock-addon/resolve';
-import { type TargetAddon, targetAddon, versionWords } from './helpers';
+import { loadAddons, type TargetAddon, targetAddon, versionWords } from './helpers';
+
+beforeAll(...loadAddons);
 
 const NONE: ProvidedNames = {
   blocks: new Set(),

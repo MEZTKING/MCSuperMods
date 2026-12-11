@@ -7,7 +7,7 @@
 
 import type { BedrockAddonFacts, BedrockLowering, BedrockSharedEntry, Json } from '@msm/plugin-api';
 import { unzipSync } from 'fflate';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { decodePng } from '../../src/bedrock-addon/icon';
 import { bedrockSoundEvent } from '../../src/bedrock-addon/identifiers';
 import { build, plan } from '../../src/bedrock-addon/index';
@@ -17,10 +17,13 @@ import {
   fileOf,
   inputOf,
   itemLowering,
+  loadAddons,
   picture,
   type TargetAddon,
   targetAddon,
 } from './helpers';
+
+beforeAll(...loadAddons);
 
 const decoder = new TextDecoder();
 const encoder = new TextEncoder();

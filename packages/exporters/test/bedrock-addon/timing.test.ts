@@ -5,7 +5,7 @@
  */
 
 import { bedrockRef } from '@msm/plugin-api';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { build, plan } from '../../src/bedrock-addon/assemble';
 import type { BedrockAddonElement, BedrockPart } from '../../src/bedrock-addon/index';
 import {
@@ -13,10 +13,13 @@ import {
   element,
   inputOf,
   itemLowering,
+  loadAddons,
   recipeLowering,
   type TargetAddon,
   targetAddon,
 } from './helpers';
+
+beforeAll(...loadAddons);
 
 /** A part that writes one small file an entry, as a real one might. */
 const part: BedrockPart = (_input, context) => ({

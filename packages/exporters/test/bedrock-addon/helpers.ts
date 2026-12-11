@@ -27,8 +27,12 @@ export interface TargetAddon {
 
 let loaded: Promise<TargetAddon[]> | undefined;
 
-/** Every built-in target's add-on facts and tables, loaded once. */
-function allAddons(): Promise<TargetAddon[]> {
+/**
+ * Every built-in target's add-on facts and tables, loaded once. A test file loads them in its
+ * `beforeAll` (`loadAddons`), so the first test is never timed with the one-time load, which
+ * takes several seconds on a busy machine.
+ */
+export function allAddons(): Promise<TargetAddon[]> {
   loaded ??= Promise.all(
     builtInTargets.map(async ({ target }) => {
       if (target.loadBedrockAddonFacts === undefined || target.loadConversionFacts === undefined) {
@@ -218,3 +222,6 @@ export function fileOf(
   if (file === undefined) throw new Error(`no ${path} in ${files.map((f) => f.path).join(', ')}`);
   return file.bytes;
 }
+
+/** For a file's `beforeAll`: the one-time load of every target's add-on facts, with its own time. */
+export const loadAddons = [() => allAddons().then(() => undefined), 120_000] as const;

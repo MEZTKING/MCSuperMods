@@ -6,7 +6,7 @@
 
 import { bedrockRef } from '@msm/plugin-api';
 import { unzipSync } from 'fflate';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { build, plan } from '../../src/bedrock-addon/assemble';
 import type { BedrockAddonParts, BedrockPart } from '../../src/bedrock-addon/index';
 import {
@@ -15,10 +15,13 @@ import {
   fileOf,
   inputOf,
   itemLowering,
+  loadAddons,
   recipeLowering,
   targetAddon,
   versionWords,
 } from './helpers';
+
+beforeAll(...loadAddons);
 
 const decoder = new TextDecoder();
 

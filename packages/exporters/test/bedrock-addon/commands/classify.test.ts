@@ -9,7 +9,7 @@ import { requireSyncResult } from '@msm/core';
 import type { Element, ExampleProject, ProjectStarter } from '@msm/plugin-api';
 import { libraryExamples, libraryStarters } from '@msm/plugin-library';
 import { builtInTargets } from '@msm/targets';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { translateFunction } from '../../../src/bedrock-addon/parts/commands/index';
 import { inputOf, settingOf, translate } from './support';
 
@@ -142,35 +142,49 @@ describe("MSM's own command text on Bedrock (ADR 0155 D13, A10)", () => {
     expect(carried.length).toBe(CARRIED_FORMS);
   });
 
-  it.each(TARGETS)("classifies the library's functions on %s", async (id) => {
-    const setting = await settingOf(id);
-    let total = 0;
-    let leftOut = 0;
-    for (const entry of [...libraryStarters, ...libraryExamples]) {
-      if (entry.supports !== undefined && !entry.supports(setting.target)) continue;
-      const bundle = build(entry, setting.target);
-      const elements: Element[] = bundle.elements.map((one) => ({
-        formatVersion: 1,
-        id: one.id,
-        kind: one.kind,
-        data: one.data,
-        meta: { createdAt: '2026-12-11T00:00:00.000Z' },
-      }));
-      const functions = elements.filter((one) => one.kind === 'minecraft:function');
-      if (functions.length === 0) continue;
-      const input = await inputOf(setting, functions);
-      for (const one of functions) {
-        total += 1;
-        const out = translateFunction((one.data as { lines: string[] }).lines, input, {
-          path: one.id,
-          resolve: setting.resolve,
-        });
-        if ('leftOut' in out) leftOut += 1;
-      }
-    }
-    expect({ total, leftOut }).toEqual(LIBRARY_FUNCTIONS);
+  /**
+   * The counts are made once in `beforeAll`: building the whole library takes several seconds
+   * on a busy machine, and a test should not be timed with it.
+   */
+  const counts = new Map<string, { total: number; leftOut: number }>();
+  beforeAll(async () => {
+    for (const id of TARGETS) counts.set(id, await libraryCounts(id));
+  }, 180_000);
+
+  it.each(TARGETS)("classifies the library's functions on %s", (id) => {
+    expect(counts.get(id)).toEqual(LIBRARY_FUNCTIONS);
   });
 });
+
+/** The library's functions on one target, and how many of them are left out. */
+async function libraryCounts(id: string): Promise<{ total: number; leftOut: number }> {
+  const setting = await settingOf(id);
+  let total = 0;
+  let leftOut = 0;
+  for (const entry of [...libraryStarters, ...libraryExamples]) {
+    if (entry.supports !== undefined && !entry.supports(setting.target)) continue;
+    const bundle = build(entry, setting.target);
+    const elements: Element[] = bundle.elements.map((one) => ({
+      formatVersion: 1,
+      id: one.id,
+      kind: one.kind,
+      data: one.data,
+      meta: { createdAt: '2026-12-11T00:00:00.000Z' },
+    }));
+    const functions = elements.filter((one) => one.kind === 'minecraft:function');
+    if (functions.length === 0) continue;
+    const input = await inputOf(setting, functions);
+    for (const one of functions) {
+      total += 1;
+      const out = translateFunction((one.data as { lines: string[] }).lines, input, {
+        path: one.id,
+        resolve: setting.resolve,
+      });
+      if ('leftOut' in out) leftOut += 1;
+    }
+  }
+  return { total, leftOut };
+}
 
 /**
  * MSM's forms the translator carries (of 154): the rest name a root Bedrock lacks (`team`,

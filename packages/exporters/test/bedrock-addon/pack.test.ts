@@ -5,7 +5,7 @@
  */
 
 import { unzipSync } from 'fflate';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { build, plan } from '../../src/bedrock-addon/assemble';
 import { decodePng, encodePng } from '../../src/bedrock-addon/icon';
 import type {
@@ -21,11 +21,14 @@ import {
   fileOf,
   inputOf,
   itemLowering,
+  loadAddons,
   picture,
   targetAddon,
   UUIDS,
   versionWords,
 } from './helpers';
+
+beforeAll(...loadAddons);
 
 const decoder = new TextDecoder();
 const json = (bytes: Uint8Array | undefined): unknown => JSON.parse(decoder.decode(bytes));

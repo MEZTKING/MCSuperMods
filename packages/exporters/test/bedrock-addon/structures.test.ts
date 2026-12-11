@@ -4,11 +4,20 @@
  */
 
 import type { BedrockLowering, BedrockStructureJob } from '@msm/plugin-api';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { build, plan } from '../../src/bedrock-addon/assemble';
 import type { BedrockAddonInput } from '../../src/bedrock-addon/index';
 import { buildStructures } from '../../src/bedrock-addon/parts/structures';
-import { element, inputOf, type TargetAddon, targetAddon, versionWords } from './helpers';
+import {
+  element,
+  inputOf,
+  loadAddons,
+  type TargetAddon,
+  targetAddon,
+  versionWords,
+} from './helpers';
+
+beforeAll(...loadAddons);
 
 /** A building's lowering holding one structure job (what the structures plugin gives). */
 function structureLowering(
