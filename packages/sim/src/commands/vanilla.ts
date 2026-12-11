@@ -293,10 +293,43 @@ export interface VanillaHost {
   ): void;
 }
 
+/**
+ * What a run tells a meter (B1290, ADR 0154 D4): off unless the function engine is given one
+ * (`FunctionEngine.measureWith`). Every counting point is behind a check of the meter, so a run
+ * without one does no extra work and nothing it does changes.
+ */
+export interface CommandMeter {
+  /**
+   * A command line about to run in function `fn` (`undefined`: a typed line or a command
+   * block's); `ran` is false for a line only the game runs (counted from its line, not run).
+   */
+  command(fn: string | undefined, line: number, text: string, ran: boolean): void;
+  /** A function starts, `depth` calls deep (1 for one a tag, a schedule or a typed line started). */
+  enter(fn: string, depth: number): void;
+  /** A macro function is called with these arguments. */
+  macroCall(fn: string, args: JsonObject): void;
+  /** The run `fn` started reached the command limit and stopped. */
+  limitReached(fn: string): void;
+  /** A selector looked at this many entities. */
+  looked(count: number): void;
+  /** `execute as|at` (or `positioned as`, `rotated as`) ran the rest for this many. */
+  selected(count: number): void;
+  /** An entity's NBT was read (a player's when `player`). */
+  nbtRead(player: boolean): void;
+  /** Blocks changed in the area, and blocks a command changes outside it (counted, not run). */
+  blocks(changed: number, outside: number): void;
+  /** A function was scheduled. */
+  scheduled(): void;
+  /** True once the meter's time limit has passed: the run stops. */
+  readonly stopped: boolean;
+}
+
 /** What a running command reports to and asks of the runner. */
 export interface RunContext {
   readonly host: VanillaHost;
   readonly state: CommandState;
+  /** The meter of a measuring run (B1290); `undefined` everywhere else. */
+  readonly meter?: CommandMeter | undefined;
   /** The command's own answer (the chat box shows it; the log unless the run is quiet). */
   feedback(text: string, origin?: SimOrigin): void;
   /** A line the game shows in the chat or on the screen (`say`, `tellraw`, `title`): logged. */
@@ -1187,6 +1220,7 @@ function select(rc: RunContext, selector: Selector, src: Source): CommandActor[]
     selector.kind === 'e' || selector.kind === 'n'
       ? everyone(rc)
       : players(rc, selector.kind !== 'a');
+  if (rc.meter !== undefined) rc.meter.looked(lookedAt(rc, f, found, base));
   found = found.filter((actor) => matches(rc, f, { ...src, pos: base }, actor));
   const sort =
     f.sort ??
@@ -1213,6 +1247,31 @@ function select(rc: RunContext, selector: Selector, src: Source): CommandActor[]
     f.limit ??
     (selector.kind === 'p' || selector.kind === 'r' || selector.kind === 'n' ? 1 : undefined);
   return limit === undefined ? found : found.slice(0, limit);
+}
+
+/**
+ * How many of `found` a selector looks at, for a measuring run's meter (B1290): the game looks
+ * only at the kinds `type=` names and only near the source under a `distance=` bound (B1288's
+ * S5 and S6: another kind costs about nothing, a near search grows with the count), so those are
+ * counted; otherwise every one.
+ */
+function lookedAt(rc: RunContext, f: Filters, found: readonly CommandActor[], base: Vec3): number {
+  const kinds = f.types.filter((one) => !one.not).map((one) => one.id);
+  const reach = f.distance?.max;
+  if (kinds.length === 0 && reach === undefined) return found.length;
+  let count = 0;
+  for (const actor of found) {
+    if (kinds.length > 0) {
+      const type = typeOf(rc, actor);
+      if (type === undefined || !kinds.includes(type)) continue;
+    }
+    if (reach !== undefined) {
+      const pos = positionOf(rc, actor);
+      if (pos === undefined || distanceBetween(pos, base) > reach) continue;
+    }
+    count += 1;
+  }
+  return count;
 }
 
 function matches(rc: RunContext, f: Filters, src: Source, actor: CommandActor): boolean {
@@ -1287,6 +1346,16 @@ function matches(rc: RunContext, f: Filters, src: Source, actor: CommandActor): 
     }
   }
   return true;
+}
+
+/**
+ * The actors an `execute` step runs the rest for (`as`, `at`, `positioned as`, `rotated as`): a
+ * measuring run's meter counts them (B1290).
+ */
+function selectEach(rc: RunContext, selector: Selector, src: Source): CommandActor[] {
+  const found = select(rc, selector, src);
+  if (rc.meter !== undefined) rc.meter.selected(found.length);
+  return found;
 }
 
 /** A selector that must find at least one: the game's errors otherwise. */
@@ -1485,7 +1554,11 @@ function setCell(
   if (block === null || AIR_IDS.has(block.name)) {
     // B882: cave air and air are two blocks to commands (`fill ... cave_air replace air`).
     const air = block?.name === 'minecraft:cave_air' ? 'minecraft:cave_air' : 'minecraft:air';
-    if (before === null) return world.setAirName(pos, air);
+    if (before === null) {
+      const renamed = world.setAirName(pos, air);
+      if (renamed && rc.meter !== undefined) rc.meter.blocks(1, 0);
+      return renamed;
+    }
     world.set(pos, null);
     world.setAirName(pos, air);
   } else {
@@ -1505,6 +1578,7 @@ function setCell(
     world.set(pos, state);
   }
   if (update) updateNeighbours(world, catalogue, pos);
+  if (rc.meter !== undefined) rc.meter.blocks(1, 0);
   return true;
 }
 
@@ -2417,6 +2491,7 @@ function placeTemplateCommand(cur: Cursor): Run {
       seed: drawn,
     });
     if (placed === undefined) throw new Failed(`Template ${id} not found`);
+    if (rc.meter !== undefined) rc.meter.blocks(placed, 0);
     rc.feedback(`Template ${id} placed at ${posWords(corner)}.`, src.origin);
     return ok();
   };
@@ -2977,7 +3052,10 @@ const COMMANDS: Readonly<Record<string, Compile>> = {
         if (setCell(rc, pos, target, mode !== 'strict', src.origin)) changed += 1;
         if (target !== null) putBlockEntity(rc, pos, target.name, block.nbt);
       }
-      if (outside > 0) rc.only('blocks outside the test area', src.origin);
+      if (outside > 0) {
+        rc.only('blocks outside the test area', src.origin);
+        if (rc.meter !== undefined) rc.meter.blocks(0, outside);
+      }
       if (changed === 0) throw new Failed('No blocks were filled');
       rc.feedback(`Successfully filled ${plural(changed, 'block')}.`, src.origin);
       return ok(changed);
@@ -3073,7 +3151,10 @@ const COMMANDS: Readonly<Record<string, Compile>> = {
         if (setCell(rc, pos, state, !strict, src.origin)) changed += 1;
         if (state !== null) world.setBlockEntity(pos, entity);
       }
-      if (outside > 0) rc.only('blocks outside the test area', src.origin);
+      if (outside > 0) {
+        rc.only('blocks outside the test area', src.origin);
+        if (rc.meter !== undefined) rc.meter.blocks(0, outside);
+      }
       if (changed === 0) throw new Failed('No blocks were cloned');
       rc.feedback(`Successfully cloned ${plural(changed, 'block')}.`, src.origin);
       return ok(changed);
@@ -3386,6 +3467,7 @@ const COMMANDS: Readonly<Record<string, Compile>> = {
         rc.state.scheduled.splice(0, rc.state.scheduled.length, ...kept);
       }
       rc.state.scheduled.push({ id, due });
+      if (rc.meter !== undefined) rc.meter.scheduled();
       rc.feedback(`Scheduled function ${id} in ${plural(ticks, 'tick')}.`, src.origin);
       return ok(due);
     };
@@ -3874,9 +3956,10 @@ function entityCompound(
   _origin: SimOrigin | undefined,
 ): JsonObject {
   const { host } = rc;
+  const player = isPlayerActor(actor);
+  if (rc.meter !== undefined) rc.meter.nbtRead(player);
   const pos = positionOf(rc, actor) ?? { x: 0, y: 0, z: 0 };
   const thing = thingOf(rc, actor);
-  const player = isPlayerActor(actor);
   const own = actor.kind === 'player';
   const practice = practiceOf(rc, actor);
   const mob =
@@ -4627,7 +4710,7 @@ function compileExecute(cur: Cursor): Run {
         const selector = readSelector(cur.next('a target'));
         steps.push({
           fork: (rc, src) =>
-            select(rc, selector, src).map((actor) => ({ ...src, executor: actor })),
+            selectEach(rc, selector, src).map((actor) => ({ ...src, executor: actor })),
         });
         break;
       }
@@ -4635,7 +4718,7 @@ function compileExecute(cur: Cursor): Run {
         const selector = readSelector(cur.next('a target'));
         steps.push({
           fork: (rc, src) =>
-            select(rc, selector, src).map((actor) => {
+            selectEach(rc, selector, src).map((actor) => {
               const pos = positionOf(rc, actor) ?? src.pos;
               return {
                 ...src,
@@ -4655,7 +4738,7 @@ function compileExecute(cur: Cursor): Run {
           const selector = readSelector(cur.next('a target'));
           steps.push({
             fork: (rc, src) =>
-              select(rc, selector, src).map((actor) => ({
+              selectEach(rc, selector, src).map((actor) => ({
                 ...src,
                 pos: positionOf(rc, actor) ?? src.pos,
               })),
@@ -4691,7 +4774,7 @@ function compileExecute(cur: Cursor): Run {
           const selector = readSelector(cur.next('a target'));
           steps.push({
             fork: (rc, src) =>
-              select(rc, selector, src).map((actor) => ({
+              selectEach(rc, selector, src).map((actor) => ({
                 ...src,
                 yaw: yawOf(rc, actor),
                 pitch: pitchOf(rc, actor),

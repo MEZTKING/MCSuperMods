@@ -22,6 +22,11 @@
  *   {@link LOG_LINES_PER_RUN} lines a run, then one line saying how many more there were.
  * - **Approximations:** the tick tag runs before the schedules due that tick, both at the start
  *   of the area's tick; a function that ends without `return` gives `execute store` nothing.
+ * - **The meter** (B1290, ADR 0154 D4): off unless {@link FunctionEngine.measureWith} gives one;
+ *   then each command, call, macro call and stop is told to it, and with a `sequenceLimit` each
+ *   run the tick tag, a schedule, the load tag or a typed line starts gets that many commands (the
+ *   game's `max_command_sequence_length`) in place of the preview's cap of a tick. Without a meter
+ *   no check below calls anything or makes anything new.
  */
 
 import type { Json, JsonObject } from '@msm/plugin-api';
@@ -42,6 +47,7 @@ import {
   AREA_DIMENSION,
   BATCH2_COMMAND_NAMES,
   BATCH3_COMMAND_NAMES,
+  type CommandMeter,
   CommandState,
   type CompiledLine,
   compileLine,
@@ -344,6 +350,12 @@ interface Frame {
   readonly fn: SimFunction;
   readonly call: FunctionCall;
   readonly caller: Frame | null;
+  /** Calls deep: 1 for a frame nothing called (a tag's member, a schedule, a typed line's call). */
+  readonly depth: number;
+  /** The frame the run started from (`null`: this one); a measuring run's limit is per root. */
+  readonly root: Frame | null;
+  /** Commands its run has spent (a root's, in a measuring run). */
+  used: number;
   index: number;
   done: boolean;
   result: number | undefined;
@@ -377,6 +389,10 @@ export class FunctionEngine {
   private loadPending = true;
   /** How deep public runs are nested (B728: the host hears when the outermost ends). */
   private depth = 0;
+  /** The meter of a measuring run (B1290); `undefined` otherwise. */
+  private meter: CommandMeter | undefined;
+  /** A measuring run's commands for each run, the game's `max_command_sequence_length`. */
+  private sequenceLimit: number | undefined;
 
   constructor(host: FunctionHost, files: SimFiles, target: FunctionsTarget) {
     this.host = host;
@@ -419,6 +435,26 @@ export class FunctionEngine {
     this.state.clear();
     this.state.games.rules = ruleWords(this.target);
     this.loadPending = true;
+  }
+
+  /**
+   * Gives the engine a meter (B1290, Will it slow the game?), or takes it away with `undefined`.
+   * With `sequenceLimit` (the game's `max_command_sequence_length`), each run started by the tick
+   * tag, a schedule, the load tag or a typed line may run that many commands, as the game allows,
+   * and one that reaches it stops alone (the next runs, as in the game); without it the preview's
+   * own cap of {@link TICK_COMMAND_CAP} a tick stays. Only a measuring run gives one.
+   */
+  measureWith(
+    meter: CommandMeter | undefined,
+    options: { readonly sequenceLimit?: number } = {},
+  ): void {
+    this.meter = meter;
+    this.sequenceLimit = meter === undefined ? undefined : options.sequenceLimit;
+  }
+
+  /** Runs the load tag now if it is due (B1290: a measuring run counts the load apart). */
+  loadNow(): void {
+    this.outermost(() => this.loadIfPending());
   }
 
   /** Whether a function (or `#` and a function tag) exists. */
@@ -546,7 +582,8 @@ export class FunctionEngine {
     this.loadIfPending();
     const mode = this.newMode(options.quiet === true);
     let outcome: Outcome | undefined;
-    if (this.spend(mode)) {
+    if (this.meter === undefined ? this.spend(mode) : this.spendMeasured(mode, null) === 'ok') {
+      this.meter?.command(undefined, 0, text, true);
       const source =
         options.as === undefined && options.at === undefined
           ? this.playerSource()
@@ -779,6 +816,7 @@ export class FunctionEngine {
     return {
       host: this.host,
       state: this.state,
+      meter: this.meter,
       feedback: (text, origin) => {
         if (mode.answer.length < LOG_LINES_PER_RUN) mode.answer.push(text);
         if (!mode.quiet) write(text, origin);
@@ -832,10 +870,14 @@ export class FunctionEngine {
           return;
         }
         const last = index === ids.length - 1;
+        if (fn.macro && call.args !== undefined) this.meter?.macroCall(id, call.args);
         frames.push({
           fn,
           call: last ? call : { ...call, returnFromCaller: false, onDone: () => {} },
           caller,
+          depth: caller === null ? 1 : caller.depth + 1,
+          root: caller === null ? null : (caller.root ?? caller),
+          used: 0,
           index: 0,
           done: false,
           result: undefined,
@@ -850,6 +892,7 @@ export class FunctionEngine {
   private drain(frames: Frame[], mode: RunMode): void {
     const stack: Frame[] = [...frames].reverse();
     const rc = this.context(mode);
+    const meter = this.meter;
     while (stack.length > 0) {
       const frame = stack[stack.length - 1] as Frame;
       if (frame.done || frame.index >= frame.fn.lines.length) {
@@ -857,9 +900,24 @@ export class FunctionEngine {
         this.finish(frame);
         continue;
       }
-      if (!this.spend(mode)) {
-        stack.length = 0;
-        break;
+      if (meter === undefined) {
+        if (!this.spend(mode)) {
+          stack.length = 0;
+          break;
+        }
+      } else {
+        const spent = meter.stopped ? 'stop' : this.spendMeasured(mode, frame);
+        if (spent === 'stop') {
+          if (!meter.stopped) meter.limitReached((frame.root ?? frame).fn.id);
+          mode.stopped = true;
+          stack.length = 0;
+          break;
+        }
+        if (spent === 'limit') {
+          this.stopRoot(stack, frame, meter, mode);
+          continue;
+        }
+        if (frame.index === 0) meter.enter(frame.fn.id, frame.depth);
       }
       const line = frame.fn.lines[frame.index] as FunctionLine;
       frame.index += 1;
@@ -883,12 +941,14 @@ export class FunctionEngine {
       const compiled = this.compile(text);
       if (!compiled.ok) {
         if (compiled.kind === 'game') {
+          meter?.command(frame.fn.id, line.line, text, false);
           rc.only(`the game's ${compiled.why} (in functions)`, origin);
         } else {
           rc.feedback(`${frame.fn.id}, line ${line.line}: ${compiled.why}`, origin);
         }
         continue;
       }
+      meter?.command(frame.fn.id, line.line, text, true);
       const source: Source = { ...frame.call.source, origin };
       const outcome = runCompiled(compiled.run, rc, source);
       this.host.commandRan?.();
@@ -905,6 +965,42 @@ export class FunctionEngine {
         }
       }
       for (let i = children.length - 1; i >= 0; i -= 1) stack.push(children[i] as Frame);
+    }
+  }
+
+  /**
+   * Takes one command in a measuring run (B1290): from the run's own budget of the game's
+   * `max_command_sequence_length` (`limit` when it is spent), or, when the target gives no such
+   * rule, from the preview's cap of a tick (`stop` when it is spent).
+   */
+  private spendMeasured(mode: RunMode, frame: Frame | null): 'ok' | 'limit' | 'stop' {
+    const limit = this.sequenceLimit;
+    if (limit === undefined) return this.spend(mode) ? 'ok' : 'stop';
+    if (frame !== null) {
+      const root = frame.root ?? frame;
+      if (root.used >= limit) return 'limit';
+      root.used += 1;
+    }
+    const tick = this.host.now();
+    if (this.usedTick !== tick) {
+      this.usedTick = tick;
+      this.used = 0;
+    }
+    this.used += 1;
+    mode.commands += 1;
+    return 'ok';
+  }
+
+  /**
+   * A run reached the game's limit (B1290's measuring run): as in the game (B1288's S9), the rest
+   * of that run does not happen, silently, and the next run of the tick goes on.
+   */
+  private stopRoot(stack: Frame[], frame: Frame, meter: CommandMeter, mode: RunMode): void {
+    const root = frame.root ?? frame;
+    meter.limitReached(root.fn.id);
+    mode.stopped = true;
+    while (stack.length > 0) {
+      if (stack.pop() === root) break;
     }
   }
 
