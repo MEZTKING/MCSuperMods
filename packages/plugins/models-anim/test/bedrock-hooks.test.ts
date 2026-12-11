@@ -10,6 +10,11 @@ const LOWERED = ['msm:animation', 'msm:geo_model'];
 const NEITHER: string[] = [];
 /** Kinds whose elements go with the elements that use them: nothing of their own. */
 const CARRIED: string[] = [];
+/** Why an element with empty data is left out, by kind (B1308). */
+const EMPTY_REASON: Record<string, string> = {
+  'msm:animation': 'missing-name',
+  'msm:geo_model': 'missing-name',
+};
 
 const context: BedrockLowerContext = {
   facts: {} as BedrockAddonFacts,
@@ -19,7 +24,7 @@ const context: BedrockLowerContext = {
   projectElement: () => undefined,
 };
 
-describe('the Bedrock hooks of the skeleton (ADR 0155 D4 and D6, B1302)', () => {
+describe('the Bedrock hooks (ADR 0155 D4 and D6, B1302 and B1308)', () => {
   it('gives the covered kinds a lowering and every other kind a sentence', () => {
     const lowered = kinds.filter((kind) => kind.lowerBedrock !== undefined).map((kind) => kind.id);
     expect(lowered.sort()).toEqual(LOWERED);
@@ -46,16 +51,10 @@ describe('the Bedrock hooks of the skeleton (ADR 0155 D4 and D6, B1302)', () => 
     const lowering = await kind?.lowerBedrock?.(element, context);
     expect(lowering?.files).toEqual([]);
     expect(lowering?.entries).toEqual([]);
-    expect(lowering?.leftOut).toEqual(
-      CARRIED.includes(id)
-        ? []
-        : [
-            {
-              element: { id: 'demo:thing', kind: id },
-              reason: 'not-yet',
-              words: 'Export to Bedrock does not write this yet.',
-            },
-          ],
+    // Since B1308 the lowering is written: an empty element is left out whole for its own
+    // reason, never "not yet".
+    expect(lowering?.leftOut.map((line) => line.reason)).toEqual(
+      CARRIED.includes(id) ? [] : [EMPTY_REASON[id]],
     );
   });
 });
