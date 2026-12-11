@@ -12,10 +12,10 @@
  *    from 32 MB by ADR 0126's amendment of 2026-12-09 for Copy a building, Convert a world
  *    and Rules on Paper, and from 34 MB by its amendment of 2026-12-11 for the seven open
  *    plans; stop line 35 MB).
- * 2. The renderer output (`app/out/renderer`) is at most 22 MB in total (ADR 0031 D6: the
+ * 2. The renderer output (`app/out/renderer`) is at most 23 MB in total (ADR 0031 D6: the
  *    lazy Monaco TypeScript worker is about 7 MB on its own; ADR 0091 D5, ADR 0123 D4 and
  *    ADR 0126 D4's amendments: lazy chunks cost disk only, which the asar budget covers; raised
- *    from 21 MB on 2026-12-09, stop line 21.8 MB), and
+ *    from 21 MB on 2026-12-09 and from 22 MB on 2026-12-11, stop line 22.8 MB), and
  *    its first-paint set (`index.html` plus every file it names: the entry script, its
  *    `modulepreload` chunks and CSS) is at most 6 MB, which is what start-up feels.
  * 3. No `*.json` file in the renderer output is larger than 100 kB (vendored data belongs in
@@ -46,7 +46,7 @@ const KB = 1024;
 /** Size thresholds in bytes. */
 export const BUDGETS = {
   asarBytes: 36 * MB,
-  rendererBytes: 22 * MB,
+  rendererBytes: 23 * MB,
   /** The first-paint set of the renderer (ADR 0126 D4, amended). */
   firstPaintBytes: 6 * MB,
   rendererJsonBytes: 100 * KB,
