@@ -1,0 +1,9 @@
+{
+  "feature": "msm_bring_probe_a:probe_pack_feature",
+  "placement": [
+    {
+      "count": 3,
+      "type": "minecraft:count"
+    }
+  ]
+}

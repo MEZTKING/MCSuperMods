@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "msm_bring_probe_a:item/probe_item_pack"
+  }
+}

@@ -42,10 +42,15 @@
       "dev.mcsupermods.parity.SampleBuildingsParityTest",
       "dev.mcsupermods.parity.BlockStateSweepParityTest",
       "dev.mcsupermods.parity.OverrideProbeTest",
-      "dev.mcsupermods.parity.PerfProbeTest"
+      "dev.mcsupermods.parity.PerfProbeTest",
+      "dev.mcsupermods.parity.ModOverrideProbeTest"
     ],
     "fabric-client-gametest": [
-      "dev.mcsupermods.parity.OverrideProbeClientGameTest"
+      "dev.mcsupermods.parity.OverrideProbeClientGameTest",
+      "dev.mcsupermods.parity.ModOverrideProbeClientGameTest"
+    ],
+    "server": [
+      "dev.mcsupermods.parity.ModOverrideProbeTest"
     ]
   },
   "depends": {

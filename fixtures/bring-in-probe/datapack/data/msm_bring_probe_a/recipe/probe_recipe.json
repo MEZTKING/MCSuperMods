@@ -1,0 +1,11 @@
+{
+  "ingredients": [
+    "minecraft:tuff",
+    "minecraft:calcite"
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:blaze_rod"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

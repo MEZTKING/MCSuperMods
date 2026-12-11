@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "msm_bring_probe_b",
+  "version": "1.0.0",
+  "name": "MSM bring-in probe B",
+  "description": "A second mod holding files at the same paths as probe A's, for the B1247 spike (fixtures/bring-in-probe). No code.",
+  "license": "MIT",
+  "environment": "*",
+  "depends": {
+    "minecraft": "*"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  // MSM's own comment: does the game read JSON with comments?
+  "pools": [
+    {
+      "entries": [
+        {
+          "name": "minecraft:emerald",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    }
+  ]
+}

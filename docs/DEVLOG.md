@@ -21526,3 +21526,18 @@ Next: the open plans go on (HANDOFF).
 **Next**
 - The preview panel's recipe picture (`preview-recipe`) could use the live view, for pictures and every type (the panel file was not this brief's).
 - A project item is named by words from its id in the view (no `display_name` lookup: kept out for the size budget).
+## 2026-12-11 — executor — B1247 the spike: how the game takes a pack over a mod
+
+**What**
+- Answered G1 to G10 of the import plan on 26.3 and the 26.4 release: `docs/reference/spikes/b1247/README.md` (one line per answer, what B1252 must do differently, the evidence, the pack order seen, limits, how to run it again) and `measured.json` (every reading and the log lines naming the probe's files, by version, step and run). Every answer is the same on both versions.
+- The probe: the GameTest `ModOverrideProbeTest` (the mods alone, then fourteen data packs enabled in turn; also the parity mod's `server` entry point, which measures a dedicated server's new world with the packs in `world/datapacks/` before its first start) and the client GameTest `ModOverrideProbeClientGameTest`, both doing nothing without `MSM_BRING_PROBE_PACKS`; their entry lines in the parity mod's `fabric.mod.json`. `fixtures/bring-in-probe/`: two code-free mods of MSM's own (`msm_bring_probe_a` and `_b`), the packs, `probe.ts` (generates the pictures, templates, jars and `pack.mcmeta` files from the targets' facts; runs the reload, start and client steps; compares with `measured.json`, `--update` writes it) and `client-probe.init.gradle`.
+- Checks: the probe on both versions (the GameTest passed in `tools/run-fabric-server` on both, seven dedicated server starts and seven client starts a version); `./gradlew build` and `./gradlew -p parity build` on both; `pnpm lint`; a second run on each version (without `--update`) matched `measured.json` step for step.
+
+**Decisions**
+- Worldgen and the order after a restart need a world made with the pack, which a GameTest server cannot give (it makes its own world after `tools/run-fabric-server` empties the folder, and enables every available pack in name order): the start step is a plain Fabric dedicated server in the GameTest step's run folder, measured from the parity mod's `server` entry point (the GameTest class itself implements `DedicatedServerModInitializer`, so no new file and no `$` in `fabric.mod.json`, which Gradle's template expansion would read).
+- The probe mods are built by `probe.ts` with the JDK's `jar` tool, as B1223's were, not by the parity build: a Gradle task would have meant editing `engine-mod/parity/build.gradle.kts`, which is not this brief's file.
+- Item definitions are read from the model manager's baked item model with an empty stack: at the title screen no item stack can be made (its components are bound with a world).
+- Block states use Minecraft's pillar blocks at a path the mod holds (a mod without code registers no blocks); the model, picture, item definition and language file are at the mod's own namespace.
+
+**Next**
+- B1252: anchor every filter pattern and take a mod's recipe out with its recipe advancements; write changed block states whole and delete the file to put the mod's back; export strict JSON for every file; add `min_format`/`max_format` to an older pack's `pack.mcmeta`; the add-on's data pack in place before the world starts for worldgen. Findings for B1228 (unanchored filters) and B1242/B1244 (`worldgen/configured_feature/` is a dead folder on the targets) go to the orchestrator.

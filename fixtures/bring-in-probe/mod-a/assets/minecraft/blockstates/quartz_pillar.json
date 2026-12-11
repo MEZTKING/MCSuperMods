@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "msm_bring_probe_a:block/probe_g7_comment"
+    },
+    "axis=y": {
+      "model": "msm_bring_probe_a:block/probe_g7_comma"
+    },
+    "axis=z": {
+      "model": "msm_bring_probe_a:block/probe_state_mod"
+    }
+  }
+}

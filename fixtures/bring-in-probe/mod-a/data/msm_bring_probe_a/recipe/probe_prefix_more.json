@@ -1,0 +1,11 @@
+{
+  "ingredients": [
+    "minecraft:granite",
+    "minecraft:calcite"
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:stick"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:calcite",
+    "minecraft:dripstone_block",
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:emerald"
+  },
+}

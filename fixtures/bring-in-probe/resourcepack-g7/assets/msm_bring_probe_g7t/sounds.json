@@ -1,0 +1,7 @@
+{
+  "probe.g7": {
+    "sounds": [
+      "msm_bring_probe_a:probe/tone",
+    ]
+  },
+}

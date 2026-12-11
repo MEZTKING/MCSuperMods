@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "msm_bring_probe_a",
+  "version": "1.0.0",
+  "name": "MSM bring-in probe A",
+  "description": "MSM's own files at its own paths, for the B1247 spike (fixtures/bring-in-probe). No code.",
+  "license": "MIT",
+  "environment": "*",
+  "depends": {
+    "minecraft": "*"
+  }
+}

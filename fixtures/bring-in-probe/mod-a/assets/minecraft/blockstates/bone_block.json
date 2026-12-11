@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "msm_bring_probe_a:block/probe_state_mod"
+    },
+    "axis=y": {
+      "model": "msm_bring_probe_a:block/probe_state_mod"
+    },
+    "axis=z": {
+      "model": "msm_bring_probe_a:block/probe_state_mod"
+    }
+  }
+}

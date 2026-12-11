@@ -1,0 +1,5 @@
+{
+  // MSM's own model file in OptiFine's format (G10)
+  "textureSize": [64, 32],
+  "models": [],
+}

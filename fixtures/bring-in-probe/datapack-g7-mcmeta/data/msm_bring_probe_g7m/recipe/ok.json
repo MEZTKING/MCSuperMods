@@ -1,0 +1,12 @@
+{
+  "ingredients": [
+    "minecraft:tuff",
+    "minecraft:tuff",
+    "minecraft:tuff"
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:stick"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

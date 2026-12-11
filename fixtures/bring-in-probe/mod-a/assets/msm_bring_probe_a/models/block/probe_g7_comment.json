@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "msm_bring_probe_a:block/probe_model_mod"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "ingredients": [
+    "minecraft:tuff",
+    "minecraft:dirt"
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:emerald"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

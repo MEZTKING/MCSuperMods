@@ -1,0 +1,2810 @@
+{
+  "mc-26.3": {
+    "reload": {
+      "readings": {
+        "datapack.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked": "absent",
+        "datapack.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked_alone": "present",
+        "datapack.compatibility": "COMPATIBLE",
+        "datapack.function.msm_bring_probe_a:probe": "result 2",
+        "datapack.function.msm_bring_probe_shared:shared": "result 2",
+        "datapack.listed": "yes",
+        "datapack.loot.msm_bring_probe_a:probe_g7_comma": "gives 1 minecraft:apple",
+        "datapack.loot.msm_bring_probe_a:probe_g7_comment": "gives 1 minecraft:apple",
+        "datapack.loot.msm_bring_probe_a:probe_table": "gives 1 minecraft:golden_apple",
+        "datapack.loot.msm_bring_probe_a:probe_table_hidden": "empty",
+        "datapack.loot.msm_bring_probe_shared:shared": "gives 1 minecraft:diamond",
+        "datapack.placed_feature.msm_bring_probe_a:probe_placed": "msm_bring_probe_a:probe_mod_feature, 0 placement step(s)",
+        "datapack.recipe.msm_bring_probe_a:probe_g7_comma": "makes 1 minecraft:stick",
+        "datapack.recipe.msm_bring_probe_a:probe_g7_comment": "makes 1 minecraft:stick",
+        "datapack.recipe.msm_bring_probe_a:probe_hidden": "absent",
+        "datapack.recipe.msm_bring_probe_a:probe_prefix_more": "absent",
+        "datapack.recipe.msm_bring_probe_a:probe_recipe": "makes 1 minecraft:blaze_rod",
+        "datapack.recipe.msm_bring_probe_a:probe_unlocked": "absent",
+        "datapack.recipe.msm_bring_probe_a:probe_unlocked_alone": "makes 1 minecraft:flint",
+        "datapack.recipe.msm_bring_probe_shared:shared": "makes 1 minecraft:diamond",
+        "datapack.reload": "done",
+        "datapack.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_bring_probe_a",
+          "msm_bring_probe_b",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_bring_probe_datapack"
+        ],
+        "datapack.tag.block.msm_bring_probe_a:probe": [
+          "minecraft:cobblestone",
+          "minecraft:stone"
+        ],
+        "datapack.tag.block.msm_bring_probe_a:probe_g7_comma": [
+          "minecraft:stone"
+        ],
+        "datapack.tag.block.msm_bring_probe_a:probe_g7_comment": [
+          "minecraft:stone"
+        ],
+        "datapack.tag.block.msm_bring_probe_a:probe_replaced": [
+          "minecraft:andesite"
+        ],
+        "datapack.tag.block.msm_bring_probe_shared:shared": [
+          "minecraft:gold_block",
+          "minecraft:iron_block"
+        ],
+        "datapack.tag.item.msm_bring_probe_a:probe": [
+          "minecraft:apple",
+          "minecraft:stick"
+        ],
+        "filter_alone.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked": "absent",
+        "filter_alone.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked_alone": "present",
+        "filter_alone.compatibility": "COMPATIBLE",
+        "filter_alone.listed": "yes",
+        "filter_alone.loot.msm_bring_probe_a:probe_table_hidden": "empty",
+        "filter_alone.recipe.msm_bring_probe_a:probe_hidden": "absent",
+        "filter_alone.recipe.msm_bring_probe_a:probe_prefix_more": "absent",
+        "filter_alone.recipe.msm_bring_probe_a:probe_unlocked": "absent",
+        "filter_alone.recipe.msm_bring_probe_a:probe_unlocked_alone": "makes 1 minecraft:flint",
+        "filter_alone.reload": "failed",
+        "filter_alone.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_bring_probe_a",
+          "msm_bring_probe_b",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_bring_probe_datapack"
+        ],
+        "g7_loot_comma.compatibility": "COMPATIBLE",
+        "g7_loot_comma.listed": "yes",
+        "g7_loot_comma.loot.msm_bring_probe_a:probe_g7_comma": "gives 1 minecraft:apple",
+        "g7_loot_comma.loot.msm_bring_probe_a:probe_g7_comment": "gives 1 minecraft:apple",
+        "g7_loot_comma.recipe.msm_bring_probe_a:probe_g7_comma": "makes 1 minecraft:stick",
+        "g7_loot_comma.recipe.msm_bring_probe_a:probe_g7_comment": "makes 1 minecraft:stick",
+        "g7_loot_comma.recipe.msm_bring_probe_a:probe_recipe": "makes 1 minecraft:blaze_rod",
+        "g7_loot_comma.reload": "failed",
+        "g7_loot_comma.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_bring_probe_a",
+          "msm_bring_probe_b",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_bring_probe_datapack"
+        ],
+        "g7_loot_comma.tag.block.msm_bring_probe_a:probe_g7_comma": [
+          "minecraft:stone"
+        ],
+        "g7_loot_comma.tag.block.msm_bring_probe_a:probe_g7_comment": [
+          "minecraft:stone"
+        ],
+        "g7_loot_comment.compatibility": "COMPATIBLE",
+        "g7_loot_comment.listed": "yes",
+        "g7_loot_comment.loot.msm_bring_probe_a:probe_g7_comma": "gives 1 minecraft:apple",
+        "g7_loot_comment.loot.msm_bring_probe_a:probe_g7_comment": "gives 1 minecraft:apple",
+        "g7_loot_comment.recipe.msm_bring_probe_a:probe_g7_comma": "makes 1 minecraft:stick",
+        "g7_loot_comment.recipe.msm_bring_probe_a:probe_g7_comment": "makes 1 minecraft:stick",
+        "g7_loot_comment.recipe.msm_bring_probe_a:probe_recipe": "makes 1 minecraft:blaze_rod",
+        "g7_loot_comment.reload": "failed",
+        "g7_loot_comment.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_bring_probe_a",
+          "msm_bring_probe_b",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_bring_probe_datapack"
+        ],
+        "g7_loot_comment.tag.block.msm_bring_probe_a:probe_g7_comma": [
+          "minecraft:stone"
+        ],
+        "g7_loot_comment.tag.block.msm_bring_probe_a:probe_g7_comment": [
+          "minecraft:stone"
+        ],
+        "g7_mcmeta.listed": "no",
+        "g7_mcmeta.recipe.msm_bring_probe_g7m:ok": "absent",
+        "g7_mcmeta.reload": "not tried",
+        "g7_mcmeta.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_bring_probe_a",
+          "msm_bring_probe_b",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_bring_probe_datapack",
+          "file/msm_bring_probe_g7_tag_comment",
+          "file/msm_bring_probe_g7_tag_comma"
+        ],
+        "g7_recipe_comma.compatibility": "COMPATIBLE",
+        "g7_recipe_comma.listed": "yes",
+        "g7_recipe_comma.loot.msm_bring_probe_a:probe_g7_comma": "gives 1 minecraft:apple",
+        "g7_recipe_comma.loot.msm_bring_probe_a:probe_g7_comment": "gives 1 minecraft:apple",
+        "g7_recipe_comma.recipe.msm_bring_probe_a:probe_g7_comma": "makes 1 minecraft:stick",
+        "g7_recipe_comma.recipe.msm_bring_probe_a:probe_g7_comment": "makes 1 minecraft:stick",
+        "g7_recipe_comma.recipe.msm_bring_probe_a:probe_recipe": "makes 1 minecraft:blaze_rod",
+        "g7_recipe_comma.reload": "failed",
+        "g7_recipe_comma.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_bring_probe_a",
+          "msm_bring_probe_b",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_bring_probe_datapack"
+        ],
+        "g7_recipe_comma.tag.block.msm_bring_probe_a:probe_g7_comma": [
+          "minecraft:stone"
+        ],
+        "g7_recipe_comma.tag.block.msm_bring_probe_a:probe_g7_comment": [
+          "minecraft:stone"
+        ],
+        "g7_recipe_comment.compatibility": "COMPATIBLE",
+        "g7_recipe_comment.listed": "yes",
+        "g7_recipe_comment.loot.msm_bring_probe_a:probe_g7_comma": "gives 1 minecraft:apple",
+        "g7_recipe_comment.loot.msm_bring_probe_a:probe_g7_comment": "gives 1 minecraft:apple",
+        "g7_recipe_comment.recipe.msm_bring_probe_a:probe_g7_comma": "makes 1 minecraft:stick",
+        "g7_recipe_comment.recipe.msm_bring_probe_a:probe_g7_comment": "makes 1 minecraft:stick",
+        "g7_recipe_comment.recipe.msm_bring_probe_a:probe_recipe": "makes 1 minecraft:blaze_rod",
+        "g7_recipe_comment.reload": "failed",
+        "g7_recipe_comment.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_bring_probe_a",
+          "msm_bring_probe_b",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_bring_probe_datapack"
+        ],
+        "g7_recipe_comment.tag.block.msm_bring_probe_a:probe_g7_comma": [
+          "minecraft:stone"
+        ],
+        "g7_recipe_comment.tag.block.msm_bring_probe_a:probe_g7_comment": [
+          "minecraft:stone"
+        ],
+        "g7_tag_comma.compatibility": "COMPATIBLE",
+        "g7_tag_comma.listed": "yes",
+        "g7_tag_comma.loot.msm_bring_probe_a:probe_g7_comma": "gives 1 minecraft:apple",
+        "g7_tag_comma.loot.msm_bring_probe_a:probe_g7_comment": "gives 1 minecraft:apple",
+        "g7_tag_comma.recipe.msm_bring_probe_a:probe_g7_comma": "makes 1 minecraft:stick",
+        "g7_tag_comma.recipe.msm_bring_probe_a:probe_g7_comment": "makes 1 minecraft:stick",
+        "g7_tag_comma.recipe.msm_bring_probe_a:probe_recipe": "makes 1 minecraft:blaze_rod",
+        "g7_tag_comma.reload": "done",
+        "g7_tag_comma.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_bring_probe_a",
+          "msm_bring_probe_b",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_bring_probe_datapack",
+          "file/msm_bring_probe_g7_tag_comment",
+          "file/msm_bring_probe_g7_tag_comma"
+        ],
+        "g7_tag_comma.tag.block.msm_bring_probe_a:probe_g7_comma": [
+          "minecraft:stone"
+        ],
+        "g7_tag_comma.tag.block.msm_bring_probe_a:probe_g7_comment": [
+          "minecraft:stone"
+        ],
+        "g7_tag_comment.compatibility": "COMPATIBLE",
+        "g7_tag_comment.listed": "yes",
+        "g7_tag_comment.loot.msm_bring_probe_a:probe_g7_comma": "gives 1 minecraft:apple",
+        "g7_tag_comment.loot.msm_bring_probe_a:probe_g7_comment": "gives 1 minecraft:apple",
+        "g7_tag_comment.recipe.msm_bring_probe_a:probe_g7_comma": "makes 1 minecraft:stick",
+        "g7_tag_comment.recipe.msm_bring_probe_a:probe_g7_comment": "makes 1 minecraft:stick",
+        "g7_tag_comment.recipe.msm_bring_probe_a:probe_recipe": "makes 1 minecraft:blaze_rod",
+        "g7_tag_comment.reload": "done",
+        "g7_tag_comment.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_bring_probe_a",
+          "msm_bring_probe_b",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_bring_probe_datapack",
+          "file/msm_bring_probe_g7_tag_comment"
+        ],
+        "g7_tag_comment.tag.block.msm_bring_probe_a:probe_g7_comma": [
+          "minecraft:stone"
+        ],
+        "g7_tag_comment.tag.block.msm_bring_probe_a:probe_g7_comment": [
+          "minecraft:stone"
+        ],
+        "g8a.function.msm_bring_probe_g8a:base": "failed",
+        "g8a.listed": "no",
+        "g8a.reload": "not tried",
+        "g8a.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_bring_probe_a",
+          "msm_bring_probe_b",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_bring_probe_datapack",
+          "file/msm_bring_probe_g7_tag_comment",
+          "file/msm_bring_probe_g7_tag_comma"
+        ],
+        "g8b.compatibility": "COMPATIBLE",
+        "g8b.function.msm_bring_probe_g8b:base": "result 2",
+        "g8b.listed": "yes",
+        "g8b.reload": "done",
+        "g8b.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_bring_probe_a",
+          "msm_bring_probe_b",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_bring_probe_datapack",
+          "file/msm_bring_probe_g7_tag_comment",
+          "file/msm_bring_probe_g7_tag_comma",
+          "file/msm_bring_probe_g8b"
+        ],
+        "g8c.compatibility": "TOO_OLD",
+        "g8c.function.msm_bring_probe_g8c:base": "result 1",
+        "g8c.listed": "yes",
+        "g8c.reload": "done",
+        "g8c.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_bring_probe_a",
+          "msm_bring_probe_b",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_bring_probe_datapack",
+          "file/msm_bring_probe_g7_tag_comment",
+          "file/msm_bring_probe_g7_tag_comma",
+          "file/msm_bring_probe_g8b",
+          "file/msm_bring_probe_g8c"
+        ],
+        "g8d.compatibility": "COMPATIBLE",
+        "g8d.function.msm_bring_probe_g8d:base": "result 2",
+        "g8d.listed": "yes",
+        "g8d.reload": "done",
+        "g8d.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_bring_probe_a",
+          "msm_bring_probe_b",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_bring_probe_datapack",
+          "file/msm_bring_probe_g7_tag_comment",
+          "file/msm_bring_probe_g7_tag_comma",
+          "file/msm_bring_probe_g8b",
+          "file/msm_bring_probe_g8c",
+          "file/msm_bring_probe_g8d"
+        ],
+        "g9.compatibility": "COMPATIBLE",
+        "g9.g9.advancement.new": "present",
+        "g9.g9.advancement.old": "absent",
+        "g9.g9.function.new": "result 1",
+        "g9.g9.function.old": "failed",
+        "g9.g9.function_tag.new": "result 1",
+        "g9.g9.function_tag.old": "failed",
+        "g9.g9.loot.new": "gives 1 minecraft:apple",
+        "g9.g9.loot.old": "empty",
+        "g9.g9.predicate.new": "result 1",
+        "g9.g9.predicate.old": "failed",
+        "g9.g9.recipe.new": "makes 1 minecraft:stick",
+        "g9.g9.recipe.old": "absent",
+        "g9.g9.structure.new": "2, 2, 2",
+        "g9.g9.structure.old": "absent",
+        "g9.g9.tag.block.new": [
+          "minecraft:stone"
+        ],
+        "g9.g9.tag.block.old": [],
+        "g9.g9.tag.entity_type.new": [
+          "minecraft:pig"
+        ],
+        "g9.g9.tag.entity_type.old": [],
+        "g9.g9.tag.item.new": [
+          "minecraft:stick"
+        ],
+        "g9.g9.tag.item.old": [],
+        "g9.listed": "yes",
+        "g9.reload": "done",
+        "g9.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_bring_probe_a",
+          "msm_bring_probe_b",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_bring_probe_datapack",
+          "file/msm_bring_probe_g7_tag_comment",
+          "file/msm_bring_probe_g7_tag_comma",
+          "file/msm_bring_probe_g8b",
+          "file/msm_bring_probe_g8c",
+          "file/msm_bring_probe_g8d",
+          "file/msm_bring_probe_g9"
+        ],
+        "mods.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked": "present",
+        "mods.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked_alone": "present",
+        "mods.function.msm_bring_probe_a:probe": "result 1",
+        "mods.function.msm_bring_probe_shared:shared": "result 2",
+        "mods.loot.msm_bring_probe_a:probe_g7_comma": "gives 1 minecraft:apple",
+        "mods.loot.msm_bring_probe_a:probe_g7_comment": "gives 1 minecraft:apple",
+        "mods.loot.msm_bring_probe_a:probe_table": "gives 1 minecraft:apple",
+        "mods.loot.msm_bring_probe_a:probe_table_hidden": "gives 1 minecraft:apple",
+        "mods.loot.msm_bring_probe_shared:shared": "gives 1 minecraft:diamond",
+        "mods.placed_feature.msm_bring_probe_a:probe_placed": "msm_bring_probe_a:probe_mod_feature, 0 placement step(s)",
+        "mods.recipe.msm_bring_probe_a:probe_g7_comma": "makes 1 minecraft:stick",
+        "mods.recipe.msm_bring_probe_a:probe_g7_comment": "makes 1 minecraft:stick",
+        "mods.recipe.msm_bring_probe_a:probe_hidden": "makes 1 minecraft:string",
+        "mods.recipe.msm_bring_probe_a:probe_prefix_more": "makes 1 minecraft:stick",
+        "mods.recipe.msm_bring_probe_a:probe_recipe": "makes 1 minecraft:stick",
+        "mods.recipe.msm_bring_probe_a:probe_unlocked": "makes 1 minecraft:flint",
+        "mods.recipe.msm_bring_probe_a:probe_unlocked_alone": "makes 1 minecraft:flint",
+        "mods.recipe.msm_bring_probe_shared:shared": "makes 1 minecraft:diamond",
+        "mods.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_bring_probe_a",
+          "msm_bring_probe_b",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance"
+        ],
+        "mods.tag.block.msm_bring_probe_a:probe": [
+          "minecraft:stone"
+        ],
+        "mods.tag.block.msm_bring_probe_a:probe_g7_comma": [
+          "minecraft:stone"
+        ],
+        "mods.tag.block.msm_bring_probe_a:probe_g7_comment": [
+          "minecraft:stone"
+        ],
+        "mods.tag.block.msm_bring_probe_a:probe_replaced": [
+          "minecraft:stone"
+        ],
+        "mods.tag.block.msm_bring_probe_shared:shared": [
+          "minecraft:gold_block",
+          "minecraft:iron_block"
+        ],
+        "mods.tag.item.msm_bring_probe_a:probe": [
+          "minecraft:stick"
+        ]
+      },
+      "test": "passed",
+      "log": [
+        ">> Errors in element msm_bring_probe_a:probe_g7_comma:",
+        ">> Errors in element msm_bring_probe_a:probe_g7_comment:",
+        "Couldn't read tag list msm_bring_probe_a:probe_g7_comma from msm_bring_probe_a:tags/block/probe_g7_comma.json in data pack file/msm_bring_probe_g7_tag_comma",
+        "Couldn't read tag list msm_bring_probe_a:probe_g7_comment from msm_bring_probe_a:tags/block/probe_g7_comment.json in data pack file/msm_bring_probe_g7_tag_comment",
+        "Failed to read pack file/msm_bring_probe_g7_mcmeta metadata",
+        "Failed to read pack file/msm_bring_probe_g8a metadata",
+        "java.lang.IllegalStateException: Failed to parse msm_bring_probe_a:probe_g7_comma from pack file/msm_bring_probe_g7_loot_comma",
+        "java.lang.IllegalStateException: Failed to parse msm_bring_probe_a:probe_g7_comma from pack file/msm_bring_probe_g7_recipe_comma",
+        "java.lang.IllegalStateException: Failed to parse msm_bring_probe_a:probe_g7_comment from pack file/msm_bring_probe_g7_loot_comment",
+        "java.lang.IllegalStateException: Failed to parse msm_bring_probe_a:probe_g7_comment from pack file/msm_bring_probe_g7_recipe_comment",
+        "java.lang.IllegalStateException: Unbound values in registry ResourceKey[minecraft:root / minecraft:recipe]: [msm_bring_probe_a:probe_unlocked_alone]"
+      ]
+    },
+    "start": {
+      "run1": {
+        "readings": {
+          "start.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked": "absent",
+          "start.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked_alone": "present",
+          "start.function.msm_bring_probe_a:probe": "result 2",
+          "start.function.msm_bring_probe_shared:shared": "result 2",
+          "start.g9.advancement.new": "present",
+          "start.g9.advancement.old": "absent",
+          "start.g9.feature.new": "present",
+          "start.g9.feature.old": "absent",
+          "start.g9.function.new": "result 1",
+          "start.g9.function.old": "failed",
+          "start.g9.function_tag.new": "result 1",
+          "start.g9.function_tag.old": "failed",
+          "start.g9.loot.new": "gives 1 minecraft:apple",
+          "start.g9.loot.old": "empty",
+          "start.g9.predicate.new": "result 1",
+          "start.g9.predicate.old": "failed",
+          "start.g9.recipe.new": "makes 1 minecraft:stick",
+          "start.g9.recipe.old": "absent",
+          "start.g9.structure.new": "2, 2, 2",
+          "start.g9.structure.old": "absent",
+          "start.g9.tag.block.new": [
+            "minecraft:stone"
+          ],
+          "start.g9.tag.block.old": [],
+          "start.g9.tag.entity_type.new": [
+            "minecraft:pig"
+          ],
+          "start.g9.tag.entity_type.old": [],
+          "start.g9.tag.item.new": [
+            "minecraft:stick"
+          ],
+          "start.g9.tag.item.old": [],
+          "start.loot.msm_bring_probe_a:probe_table": "gives 1 minecraft:golden_apple",
+          "start.loot.msm_bring_probe_a:probe_table_hidden": "empty",
+          "start.loot.msm_bring_probe_shared:shared": "gives 1 minecraft:diamond",
+          "start.placed_feature.msm_bring_probe_a:probe_placed": "msm_bring_probe_a:probe_pack_feature, 1 placement step(s)",
+          "start.recipe.msm_bring_probe_a:probe_hidden": "absent",
+          "start.recipe.msm_bring_probe_a:probe_prefix_more": "absent",
+          "start.recipe.msm_bring_probe_a:probe_recipe": "makes 1 minecraft:blaze_rod",
+          "start.recipe.msm_bring_probe_a:probe_unlocked": "absent",
+          "start.recipe.msm_bring_probe_a:probe_unlocked_alone": "makes 1 minecraft:flint",
+          "start.recipe.msm_bring_probe_shared:shared": "makes 1 minecraft:diamond",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b",
+            "msm_parity_tests",
+            "file/msm_bring_probe_datapack",
+            "file/msm_bring_probe_datapack_g9"
+          ],
+          "start.tag.block.msm_bring_probe_a:probe": [
+            "minecraft:cobblestone",
+            "minecraft:stone"
+          ],
+          "start.tag.block.msm_bring_probe_a:probe_replaced": [
+            "minecraft:andesite"
+          ],
+          "start.tag.block.msm_bring_probe_shared:shared": [
+            "minecraft:gold_block",
+            "minecraft:iron_block"
+          ],
+          "start.tag.item.msm_bring_probe_a:probe": [
+            "minecraft:apple",
+            "minecraft:stick"
+          ]
+        },
+        "log": []
+      },
+      "run2": {
+        "readings": {
+          "start.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked": "absent",
+          "start.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked_alone": "present",
+          "start.function.msm_bring_probe_a:probe": "result 2",
+          "start.function.msm_bring_probe_shared:shared": "result 2",
+          "start.g9.advancement.new": "present",
+          "start.g9.advancement.old": "absent",
+          "start.g9.feature.new": "present",
+          "start.g9.feature.old": "absent",
+          "start.g9.function.new": "result 1",
+          "start.g9.function.old": "failed",
+          "start.g9.function_tag.new": "result 1",
+          "start.g9.function_tag.old": "failed",
+          "start.g9.loot.new": "gives 1 minecraft:apple",
+          "start.g9.loot.old": "empty",
+          "start.g9.predicate.new": "result 1",
+          "start.g9.predicate.old": "failed",
+          "start.g9.recipe.new": "makes 1 minecraft:stick",
+          "start.g9.recipe.old": "absent",
+          "start.g9.structure.new": "2, 2, 2",
+          "start.g9.structure.old": "absent",
+          "start.g9.tag.block.new": [
+            "minecraft:stone"
+          ],
+          "start.g9.tag.block.old": [],
+          "start.g9.tag.entity_type.new": [
+            "minecraft:pig"
+          ],
+          "start.g9.tag.entity_type.old": [],
+          "start.g9.tag.item.new": [
+            "minecraft:stick"
+          ],
+          "start.g9.tag.item.old": [],
+          "start.loot.msm_bring_probe_a:probe_table": "gives 1 minecraft:golden_apple",
+          "start.loot.msm_bring_probe_a:probe_table_hidden": "empty",
+          "start.loot.msm_bring_probe_shared:shared": "gives 1 minecraft:diamond",
+          "start.placed_feature.msm_bring_probe_a:probe_placed": "msm_bring_probe_a:probe_pack_feature, 1 placement step(s)",
+          "start.recipe.msm_bring_probe_a:probe_hidden": "absent",
+          "start.recipe.msm_bring_probe_a:probe_prefix_more": "absent",
+          "start.recipe.msm_bring_probe_a:probe_recipe": "makes 1 minecraft:blaze_rod",
+          "start.recipe.msm_bring_probe_a:probe_unlocked": "absent",
+          "start.recipe.msm_bring_probe_a:probe_unlocked_alone": "makes 1 minecraft:flint",
+          "start.recipe.msm_bring_probe_shared:shared": "makes 1 minecraft:diamond",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b",
+            "msm_parity_tests",
+            "file/msm_bring_probe_datapack",
+            "file/msm_bring_probe_datapack_g9"
+          ],
+          "start.tag.block.msm_bring_probe_a:probe": [
+            "minecraft:cobblestone",
+            "minecraft:stone"
+          ],
+          "start.tag.block.msm_bring_probe_a:probe_replaced": [
+            "minecraft:andesite"
+          ],
+          "start.tag.block.msm_bring_probe_shared:shared": [
+            "minecraft:gold_block",
+            "minecraft:iron_block"
+          ],
+          "start.tag.item.msm_bring_probe_a:probe": [
+            "minecraft:apple",
+            "minecraft:stick"
+          ]
+        },
+        "log": []
+      },
+      "run3": {
+        "readings": {
+          "start.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked": "absent",
+          "start.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked_alone": "present",
+          "start.function.msm_bring_probe_a:probe": "result 2",
+          "start.function.msm_bring_probe_shared:shared": "result 2",
+          "start.g9.advancement.new": "present",
+          "start.g9.advancement.old": "absent",
+          "start.g9.feature.new": "present",
+          "start.g9.feature.old": "absent",
+          "start.g9.function.new": "result 1",
+          "start.g9.function.old": "failed",
+          "start.g9.function_tag.new": "result 1",
+          "start.g9.function_tag.old": "failed",
+          "start.g9.loot.new": "gives 1 minecraft:apple",
+          "start.g9.loot.old": "empty",
+          "start.g9.predicate.new": "result 1",
+          "start.g9.predicate.old": "failed",
+          "start.g9.recipe.new": "makes 1 minecraft:stick",
+          "start.g9.recipe.old": "absent",
+          "start.g9.structure.new": "2, 2, 2",
+          "start.g9.structure.old": "absent",
+          "start.g9.tag.block.new": [
+            "minecraft:stone"
+          ],
+          "start.g9.tag.block.old": [],
+          "start.g9.tag.entity_type.new": [
+            "minecraft:pig"
+          ],
+          "start.g9.tag.entity_type.old": [],
+          "start.g9.tag.item.new": [
+            "minecraft:stick"
+          ],
+          "start.g9.tag.item.old": [],
+          "start.loot.msm_bring_probe_a:probe_table": "gives 1 minecraft:golden_apple",
+          "start.loot.msm_bring_probe_a:probe_table_hidden": "empty",
+          "start.loot.msm_bring_probe_shared:shared": "gives 1 minecraft:diamond",
+          "start.placed_feature.msm_bring_probe_a:probe_placed": "msm_bring_probe_a:probe_pack_feature, 1 placement step(s)",
+          "start.recipe.msm_bring_probe_a:probe_hidden": "absent",
+          "start.recipe.msm_bring_probe_a:probe_prefix_more": "absent",
+          "start.recipe.msm_bring_probe_a:probe_recipe": "makes 1 minecraft:blaze_rod",
+          "start.recipe.msm_bring_probe_a:probe_unlocked": "absent",
+          "start.recipe.msm_bring_probe_a:probe_unlocked_alone": "makes 1 minecraft:flint",
+          "start.recipe.msm_bring_probe_shared:shared": "makes 1 minecraft:diamond",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b",
+            "msm_parity_tests",
+            "file/msm_bring_probe_datapack",
+            "file/msm_bring_probe_datapack_g9"
+          ],
+          "start.tag.block.msm_bring_probe_a:probe": [
+            "minecraft:cobblestone",
+            "minecraft:stone"
+          ],
+          "start.tag.block.msm_bring_probe_a:probe_replaced": [
+            "minecraft:andesite"
+          ],
+          "start.tag.block.msm_bring_probe_shared:shared": [
+            "minecraft:gold_block",
+            "minecraft:iron_block"
+          ],
+          "start.tag.item.msm_bring_probe_a:probe": [
+            "minecraft:apple",
+            "minecraft:stick"
+          ]
+        },
+        "log": []
+      },
+      "run4": {
+        "readings": {
+          "start.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked": "absent",
+          "start.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked_alone": "present",
+          "start.function.msm_bring_probe_a:probe": "result 2",
+          "start.function.msm_bring_probe_shared:shared": "result 2",
+          "start.g9.advancement.new": "present",
+          "start.g9.advancement.old": "absent",
+          "start.g9.feature.new": "present",
+          "start.g9.feature.old": "absent",
+          "start.g9.function.new": "result 1",
+          "start.g9.function.old": "failed",
+          "start.g9.function_tag.new": "result 1",
+          "start.g9.function_tag.old": "failed",
+          "start.g9.loot.new": "gives 1 minecraft:apple",
+          "start.g9.loot.old": "empty",
+          "start.g9.predicate.new": "result 1",
+          "start.g9.predicate.old": "failed",
+          "start.g9.recipe.new": "makes 1 minecraft:stick",
+          "start.g9.recipe.old": "absent",
+          "start.g9.structure.new": "2, 2, 2",
+          "start.g9.structure.old": "absent",
+          "start.g9.tag.block.new": [
+            "minecraft:stone"
+          ],
+          "start.g9.tag.block.old": [],
+          "start.g9.tag.entity_type.new": [
+            "minecraft:pig"
+          ],
+          "start.g9.tag.entity_type.old": [],
+          "start.g9.tag.item.new": [
+            "minecraft:stick"
+          ],
+          "start.g9.tag.item.old": [],
+          "start.loot.msm_bring_probe_a:probe_table": "gives 1 minecraft:golden_apple",
+          "start.loot.msm_bring_probe_a:probe_table_hidden": "empty",
+          "start.loot.msm_bring_probe_shared:shared": "gives 1 minecraft:diamond",
+          "start.placed_feature.msm_bring_probe_a:probe_placed": "msm_bring_probe_a:probe_pack_feature, 1 placement step(s)",
+          "start.recipe.msm_bring_probe_a:probe_hidden": "absent",
+          "start.recipe.msm_bring_probe_a:probe_prefix_more": "absent",
+          "start.recipe.msm_bring_probe_a:probe_recipe": "makes 1 minecraft:blaze_rod",
+          "start.recipe.msm_bring_probe_a:probe_unlocked": "absent",
+          "start.recipe.msm_bring_probe_a:probe_unlocked_alone": "makes 1 minecraft:flint",
+          "start.recipe.msm_bring_probe_shared:shared": "makes 1 minecraft:diamond",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b",
+            "msm_parity_tests",
+            "file/msm_bring_probe_datapack",
+            "file/msm_bring_probe_datapack_g9"
+          ],
+          "start.tag.block.msm_bring_probe_a:probe": [
+            "minecraft:cobblestone",
+            "minecraft:stone"
+          ],
+          "start.tag.block.msm_bring_probe_a:probe_replaced": [
+            "minecraft:andesite"
+          ],
+          "start.tag.block.msm_bring_probe_shared:shared": [
+            "minecraft:gold_block",
+            "minecraft:iron_block"
+          ],
+          "start.tag.item.msm_bring_probe_a:probe": [
+            "minecraft:apple",
+            "minecraft:stick"
+          ]
+        },
+        "log": []
+      },
+      "run5": {
+        "readings": {
+          "start.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked": "absent",
+          "start.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked_alone": "present",
+          "start.function.msm_bring_probe_a:probe": "result 2",
+          "start.function.msm_bring_probe_shared:shared": "result 2",
+          "start.g9.advancement.new": "present",
+          "start.g9.advancement.old": "absent",
+          "start.g9.feature.new": "present",
+          "start.g9.feature.old": "absent",
+          "start.g9.function.new": "result 1",
+          "start.g9.function.old": "failed",
+          "start.g9.function_tag.new": "result 1",
+          "start.g9.function_tag.old": "failed",
+          "start.g9.loot.new": "gives 1 minecraft:apple",
+          "start.g9.loot.old": "empty",
+          "start.g9.predicate.new": "result 1",
+          "start.g9.predicate.old": "failed",
+          "start.g9.recipe.new": "makes 1 minecraft:stick",
+          "start.g9.recipe.old": "absent",
+          "start.g9.structure.new": "2, 2, 2",
+          "start.g9.structure.old": "absent",
+          "start.g9.tag.block.new": [
+            "minecraft:stone"
+          ],
+          "start.g9.tag.block.old": [],
+          "start.g9.tag.entity_type.new": [
+            "minecraft:pig"
+          ],
+          "start.g9.tag.entity_type.old": [],
+          "start.g9.tag.item.new": [
+            "minecraft:stick"
+          ],
+          "start.g9.tag.item.old": [],
+          "start.loot.msm_bring_probe_a:probe_table": "gives 1 minecraft:golden_apple",
+          "start.loot.msm_bring_probe_a:probe_table_hidden": "empty",
+          "start.loot.msm_bring_probe_shared:shared": "gives 1 minecraft:diamond",
+          "start.placed_feature.msm_bring_probe_a:probe_placed": "msm_bring_probe_a:probe_pack_feature, 1 placement step(s)",
+          "start.recipe.msm_bring_probe_a:probe_hidden": "absent",
+          "start.recipe.msm_bring_probe_a:probe_prefix_more": "absent",
+          "start.recipe.msm_bring_probe_a:probe_recipe": "makes 1 minecraft:blaze_rod",
+          "start.recipe.msm_bring_probe_a:probe_unlocked": "absent",
+          "start.recipe.msm_bring_probe_a:probe_unlocked_alone": "makes 1 minecraft:flint",
+          "start.recipe.msm_bring_probe_shared:shared": "makes 1 minecraft:diamond",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b",
+            "msm_parity_tests",
+            "file/msm_bring_probe_datapack",
+            "file/msm_bring_probe_datapack_g9"
+          ],
+          "start.tag.block.msm_bring_probe_a:probe": [
+            "minecraft:cobblestone",
+            "minecraft:stone"
+          ],
+          "start.tag.block.msm_bring_probe_a:probe_replaced": [
+            "minecraft:andesite"
+          ],
+          "start.tag.block.msm_bring_probe_shared:shared": [
+            "minecraft:gold_block",
+            "minecraft:iron_block"
+          ],
+          "start.tag.item.msm_bring_probe_a:probe": [
+            "minecraft:apple",
+            "minecraft:stick"
+          ]
+        },
+        "log": []
+      },
+      "swapped": {
+        "readings": {
+          "start.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked": "absent",
+          "start.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked_alone": "present",
+          "start.function.msm_bring_probe_a:probe": "result 2",
+          "start.function.msm_bring_probe_shared:shared": "result 2",
+          "start.g9.advancement.new": "present",
+          "start.g9.advancement.old": "absent",
+          "start.g9.feature.new": "present",
+          "start.g9.feature.old": "absent",
+          "start.g9.function.new": "result 1",
+          "start.g9.function.old": "failed",
+          "start.g9.function_tag.new": "result 1",
+          "start.g9.function_tag.old": "failed",
+          "start.g9.loot.new": "gives 1 minecraft:apple",
+          "start.g9.loot.old": "empty",
+          "start.g9.predicate.new": "result 1",
+          "start.g9.predicate.old": "failed",
+          "start.g9.recipe.new": "makes 1 minecraft:stick",
+          "start.g9.recipe.old": "absent",
+          "start.g9.structure.new": "2, 2, 2",
+          "start.g9.structure.old": "absent",
+          "start.g9.tag.block.new": [
+            "minecraft:stone"
+          ],
+          "start.g9.tag.block.old": [],
+          "start.g9.tag.entity_type.new": [
+            "minecraft:pig"
+          ],
+          "start.g9.tag.entity_type.old": [],
+          "start.g9.tag.item.new": [
+            "minecraft:stick"
+          ],
+          "start.g9.tag.item.old": [],
+          "start.loot.msm_bring_probe_a:probe_table": "gives 1 minecraft:golden_apple",
+          "start.loot.msm_bring_probe_a:probe_table_hidden": "empty",
+          "start.loot.msm_bring_probe_shared:shared": "gives 1 minecraft:diamond",
+          "start.placed_feature.msm_bring_probe_a:probe_placed": "msm_bring_probe_a:probe_pack_feature, 1 placement step(s)",
+          "start.recipe.msm_bring_probe_a:probe_hidden": "absent",
+          "start.recipe.msm_bring_probe_a:probe_prefix_more": "absent",
+          "start.recipe.msm_bring_probe_a:probe_recipe": "makes 1 minecraft:blaze_rod",
+          "start.recipe.msm_bring_probe_a:probe_unlocked": "absent",
+          "start.recipe.msm_bring_probe_a:probe_unlocked_alone": "makes 1 minecraft:flint",
+          "start.recipe.msm_bring_probe_shared:shared": "makes 1 minecraft:diamond",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b",
+            "msm_parity_tests",
+            "file/msm_bring_probe_datapack",
+            "file/msm_bring_probe_datapack_g9"
+          ],
+          "start.tag.block.msm_bring_probe_a:probe": [
+            "minecraft:cobblestone",
+            "minecraft:stone"
+          ],
+          "start.tag.block.msm_bring_probe_a:probe_replaced": [
+            "minecraft:andesite"
+          ],
+          "start.tag.block.msm_bring_probe_shared:shared": [
+            "minecraft:gold_block",
+            "minecraft:iron_block"
+          ],
+          "start.tag.item.msm_bring_probe_a:probe": [
+            "minecraft:apple",
+            "minecraft:stick"
+          ]
+        },
+        "log": []
+      },
+      "ordered": {
+        "readings": {
+          "start.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked": "absent",
+          "start.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked_alone": "present",
+          "start.function.msm_bring_probe_a:probe": "result 2",
+          "start.function.msm_bring_probe_shared:shared": "result 2",
+          "start.g9.advancement.new": "present",
+          "start.g9.advancement.old": "absent",
+          "start.g9.feature.new": "present",
+          "start.g9.feature.old": "absent",
+          "start.g9.function.new": "result 1",
+          "start.g9.function.old": "failed",
+          "start.g9.function_tag.new": "result 1",
+          "start.g9.function_tag.old": "failed",
+          "start.g9.loot.new": "gives 1 minecraft:apple",
+          "start.g9.loot.old": "empty",
+          "start.g9.predicate.new": "result 1",
+          "start.g9.predicate.old": "failed",
+          "start.g9.recipe.new": "makes 1 minecraft:stick",
+          "start.g9.recipe.old": "absent",
+          "start.g9.structure.new": "2, 2, 2",
+          "start.g9.structure.old": "absent",
+          "start.g9.tag.block.new": [
+            "minecraft:stone"
+          ],
+          "start.g9.tag.block.old": [],
+          "start.g9.tag.entity_type.new": [
+            "minecraft:pig"
+          ],
+          "start.g9.tag.entity_type.old": [],
+          "start.g9.tag.item.new": [
+            "minecraft:stick"
+          ],
+          "start.g9.tag.item.old": [],
+          "start.loot.msm_bring_probe_a:probe_table": "gives 1 minecraft:golden_apple",
+          "start.loot.msm_bring_probe_a:probe_table_hidden": "empty",
+          "start.loot.msm_bring_probe_shared:shared": "gives 1 minecraft:diamond",
+          "start.placed_feature.msm_bring_probe_a:probe_placed": "msm_bring_probe_a:probe_pack_feature, 1 placement step(s)",
+          "start.recipe.msm_bring_probe_a:probe_hidden": "absent",
+          "start.recipe.msm_bring_probe_a:probe_prefix_more": "absent",
+          "start.recipe.msm_bring_probe_a:probe_recipe": "makes 1 minecraft:blaze_rod",
+          "start.recipe.msm_bring_probe_a:probe_unlocked": "absent",
+          "start.recipe.msm_bring_probe_a:probe_unlocked_alone": "makes 1 minecraft:flint",
+          "start.recipe.msm_bring_probe_shared:shared": "makes 1 minecraft:diamond",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b",
+            "msm_parity_tests",
+            "file/msm_bring_probe_datapack",
+            "file/msm_bring_probe_datapack_g9"
+          ],
+          "start.tag.block.msm_bring_probe_a:probe": [
+            "minecraft:cobblestone",
+            "minecraft:stone"
+          ],
+          "start.tag.block.msm_bring_probe_a:probe_replaced": [
+            "minecraft:andesite"
+          ],
+          "start.tag.block.msm_bring_probe_shared:shared": [
+            "minecraft:gold_block",
+            "minecraft:iron_block"
+          ],
+          "start.tag.item.msm_bring_probe_a:probe": [
+            "minecraft:apple",
+            "minecraft:stick"
+          ]
+        },
+        "log": []
+      }
+    },
+    "client": {
+      "run1": {
+        "readings": {
+          "g7.atlas.msm_bring_probe_a:block/probe_picture": "msm_bring_probe_a:block/probe_picture 32x32",
+          "g7.atlas.msm_bring_probe_shared:block/shared": "msm_bring_probe_shared:block/shared 32x32",
+          "g7.block.bone_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "g7.block.bone_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "g7.block.bone_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "g7.block.deepslate.axis=x": "msm_bring_probe_a:block/probe_model_pack 16x16",
+          "g7.block.deepslate.axis=y": "msm_bring_probe_a:block/probe_model_pack 16x16",
+          "g7.block.deepslate.axis=z": "msm_bring_probe_a:block/probe_model_pack 16x16",
+          "g7.block.hay_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "g7.block.hay_block.axis=y": "msm_bring_probe_a:block/probe_state_pack 16x16",
+          "g7.block.hay_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "g7.block.purpur_pillar.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "g7.block.purpur_pillar.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "g7.block.purpur_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "g7.block.quartz_pillar.axis=x": "minecraft:missingno 16x16",
+          "g7.block.quartz_pillar.axis=y": "minecraft:missingno 16x16",
+          "g7.block.quartz_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "g7.item.msm_bring_probe_a:probe": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_pack 16x16",
+          "g7.item.msm_bring_probe_a:probe_g7_comma": "MissingItemModel, minecraft:missingno 16x16",
+          "g7.item.msm_bring_probe_a:probe_g7_comment": "MissingItemModel, minecraft:missingno 16x16",
+          "g7.lang.msm_bring_probe_a.both": "pack",
+          "g7.lang.msm_bring_probe_a.only_mod": "mod",
+          "g7.lang.msm_bring_probe_a.only_pack": "pack",
+          "g7.lang.msm_bring_probe_g10.loaded": "yes",
+          "g7.lang.msm_bring_probe_g7c.key": "mod",
+          "g7.lang.msm_bring_probe_g7c.pack_only": "absent",
+          "g7.lang.msm_bring_probe_g7t.key": "mod",
+          "g7.lang.msm_bring_probe_g7t.pack_only": "absent",
+          "g7.lang.msm_bring_probe_g8a.layer": "absent",
+          "g7.lang.msm_bring_probe_g8b.layer": "overlay",
+          "g7.lang.msm_bring_probe_g8c.layer": "base",
+          "g7.lang.msm_bring_probe_g8d.layer": "overlay",
+          "g7.lang.msm_bring_probe_shared.only_a": "a",
+          "g7.lang.msm_bring_probe_shared.only_b": "b",
+          "g7.lang.msm_bring_probe_shared.who": "b",
+          "g7.reload": "done",
+          "g7.selected": [
+            "vanilla",
+            "48 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b",
+            "file/msm_bring_probe_g8b",
+            "file/msm_bring_probe_g8c",
+            "file/msm_bring_probe_g8d",
+            "file/msm_bring_probe_g10",
+            "file/msm_bring_probe_rp",
+            "file/msm_bring_probe_g7"
+          ],
+          "g7.sound.msm_bring_probe_a:probe.g7": "absent",
+          "g7.sound.msm_bring_probe_a:probe.mod": "present",
+          "g7.sound.msm_bring_probe_g7t:probe.g7": "absent",
+          "mods.atlas.msm_bring_probe_a:block/probe_picture": "msm_bring_probe_a:block/probe_picture 16x16",
+          "mods.atlas.msm_bring_probe_shared:block/shared": "msm_bring_probe_shared:block/shared 32x32",
+          "mods.block.bone_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.bone_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.bone_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.deepslate.axis=x": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.deepslate.axis=y": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.deepslate.axis=z": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.hay_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.hay_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.hay_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.quartz_pillar.axis=x": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.quartz_pillar.axis=y": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.quartz_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe_g7_comma": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe_g7_comment": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.lang.msm_bring_probe_a.both": "mod",
+          "mods.lang.msm_bring_probe_a.only_mod": "mod",
+          "mods.lang.msm_bring_probe_a.only_pack": "absent",
+          "mods.lang.msm_bring_probe_g10.loaded": "absent",
+          "mods.lang.msm_bring_probe_g7c.key": "mod",
+          "mods.lang.msm_bring_probe_g7c.pack_only": "absent",
+          "mods.lang.msm_bring_probe_g7t.key": "mod",
+          "mods.lang.msm_bring_probe_g7t.pack_only": "absent",
+          "mods.lang.msm_bring_probe_g8a.layer": "absent",
+          "mods.lang.msm_bring_probe_g8b.layer": "absent",
+          "mods.lang.msm_bring_probe_g8c.layer": "absent",
+          "mods.lang.msm_bring_probe_g8d.layer": "absent",
+          "mods.lang.msm_bring_probe_shared.only_a": "a",
+          "mods.lang.msm_bring_probe_shared.only_b": "b",
+          "mods.lang.msm_bring_probe_shared.who": "b",
+          "mods.selected": [
+            "vanilla",
+            "48 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b"
+          ],
+          "mods.sound.msm_bring_probe_a:probe.g7": "absent",
+          "mods.sound.msm_bring_probe_a:probe.mod": "present",
+          "mods.sound.msm_bring_probe_g7t:probe.g7": "absent",
+          "pack.atlas.msm_bring_probe_a:block/probe_picture": "msm_bring_probe_a:block/probe_picture 32x32",
+          "pack.atlas.msm_bring_probe_shared:block/shared": "msm_bring_probe_shared:block/shared 32x32",
+          "pack.block.bone_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "pack.block.bone_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "pack.block.bone_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "pack.block.deepslate.axis=x": "msm_bring_probe_a:block/probe_model_pack 16x16",
+          "pack.block.deepslate.axis=y": "msm_bring_probe_a:block/probe_model_pack 16x16",
+          "pack.block.deepslate.axis=z": "msm_bring_probe_a:block/probe_model_pack 16x16",
+          "pack.block.hay_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "pack.block.hay_block.axis=y": "msm_bring_probe_a:block/probe_state_pack 16x16",
+          "pack.block.hay_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "pack.block.purpur_pillar.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "pack.block.purpur_pillar.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "pack.block.purpur_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "pack.block.quartz_pillar.axis=x": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "pack.block.quartz_pillar.axis=y": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "pack.block.quartz_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "pack.compatibility.msm_bring_probe_g10": "COMPATIBLE",
+          "pack.compatibility.msm_bring_probe_g8a": "not listed",
+          "pack.compatibility.msm_bring_probe_g8b": "COMPATIBLE",
+          "pack.compatibility.msm_bring_probe_g8c": "TOO_OLD",
+          "pack.compatibility.msm_bring_probe_g8d": "COMPATIBLE",
+          "pack.compatibility.msm_bring_probe_rp": "COMPATIBLE",
+          "pack.item.msm_bring_probe_a:probe": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_pack 16x16",
+          "pack.item.msm_bring_probe_a:probe_g7_comma": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "pack.item.msm_bring_probe_a:probe_g7_comment": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "pack.lang.msm_bring_probe_a.both": "pack",
+          "pack.lang.msm_bring_probe_a.only_mod": "mod",
+          "pack.lang.msm_bring_probe_a.only_pack": "pack",
+          "pack.lang.msm_bring_probe_g10.loaded": "yes",
+          "pack.lang.msm_bring_probe_g7c.key": "mod",
+          "pack.lang.msm_bring_probe_g7c.pack_only": "absent",
+          "pack.lang.msm_bring_probe_g7t.key": "mod",
+          "pack.lang.msm_bring_probe_g7t.pack_only": "absent",
+          "pack.lang.msm_bring_probe_g8a.layer": "absent",
+          "pack.lang.msm_bring_probe_g8b.layer": "overlay",
+          "pack.lang.msm_bring_probe_g8c.layer": "base",
+          "pack.lang.msm_bring_probe_g8d.layer": "overlay",
+          "pack.lang.msm_bring_probe_shared.only_a": "a",
+          "pack.lang.msm_bring_probe_shared.only_b": "b",
+          "pack.lang.msm_bring_probe_shared.who": "b",
+          "pack.reload": "done",
+          "pack.selected": [
+            "vanilla",
+            "48 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b",
+            "file/msm_bring_probe_g8b",
+            "file/msm_bring_probe_g8c",
+            "file/msm_bring_probe_g8d",
+            "file/msm_bring_probe_g10",
+            "file/msm_bring_probe_rp"
+          ],
+          "pack.sound.msm_bring_probe_a:probe.g7": "absent",
+          "pack.sound.msm_bring_probe_a:probe.mod": "present",
+          "pack.sound.msm_bring_probe_g7t:probe.g7": "absent"
+        },
+        "log": [
+          "Failed to load blockstate definition minecraft:bone_block from pack file/msm_bring_probe_g7",
+          "Failed to load blockstate definition minecraft:purpur_pillar from pack file/msm_bring_probe_g7",
+          "Failed to load model msm_bring_probe_a:models/block/probe_g7_comma.json",
+          "Failed to load model msm_bring_probe_a:models/block/probe_g7_comment.json",
+          "Failed to open item model msm_bring_probe_a:items/probe_g7_comma.json from pack 'file/msm_bring_probe_g7'",
+          "Failed to open item model msm_bring_probe_a:items/probe_g7_comment.json from pack 'file/msm_bring_probe_g7'",
+          "Failed to read pack file/msm_bring_probe_g8a metadata",
+          "Invalid sounds.json in resourcepack: 'file/msm_bring_probe_g7'",
+          "Missing block model: msm_bring_probe_a:block/probe_g7_comma",
+          "Missing block model: msm_bring_probe_a:block/probe_g7_comment",
+          "Unable to load languages: [en_us] (com.google.gson.JsonSyntaxException: com.google.gson.stream.MalformedJsonException: Expected name at line 4 column 2 path $.msm_bring_probe_g7t.pack_only"
+        ]
+      },
+      "run2": {
+        "readings": {
+          "mods.atlas.msm_bring_probe_a:block/probe_picture": "msm_bring_probe_a:block/probe_picture 16x16",
+          "mods.atlas.msm_bring_probe_shared:block/shared": "msm_bring_probe_shared:block/shared 32x32",
+          "mods.block.bone_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.bone_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.bone_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.deepslate.axis=x": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.deepslate.axis=y": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.deepslate.axis=z": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.hay_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.hay_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.hay_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.quartz_pillar.axis=x": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.quartz_pillar.axis=y": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.quartz_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe_g7_comma": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe_g7_comment": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.lang.msm_bring_probe_a.both": "mod",
+          "mods.lang.msm_bring_probe_a.only_mod": "mod",
+          "mods.lang.msm_bring_probe_a.only_pack": "absent",
+          "mods.lang.msm_bring_probe_g10.loaded": "absent",
+          "mods.lang.msm_bring_probe_g7c.key": "mod",
+          "mods.lang.msm_bring_probe_g7c.pack_only": "absent",
+          "mods.lang.msm_bring_probe_g7t.key": "mod",
+          "mods.lang.msm_bring_probe_g7t.pack_only": "absent",
+          "mods.lang.msm_bring_probe_g8a.layer": "absent",
+          "mods.lang.msm_bring_probe_g8b.layer": "absent",
+          "mods.lang.msm_bring_probe_g8c.layer": "absent",
+          "mods.lang.msm_bring_probe_g8d.layer": "absent",
+          "mods.lang.msm_bring_probe_shared.only_a": "a",
+          "mods.lang.msm_bring_probe_shared.only_b": "b",
+          "mods.lang.msm_bring_probe_shared.who": "b",
+          "mods.selected": [
+            "vanilla",
+            "48 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b"
+          ],
+          "mods.sound.msm_bring_probe_a:probe.g7": "absent",
+          "mods.sound.msm_bring_probe_a:probe.mod": "present",
+          "mods.sound.msm_bring_probe_g7t:probe.g7": "absent"
+        },
+        "log": [
+          "Failed to read pack file/msm_bring_probe_g8a metadata"
+        ]
+      },
+      "run3": {
+        "readings": {
+          "mods.atlas.msm_bring_probe_a:block/probe_picture": "msm_bring_probe_a:block/probe_picture 16x16",
+          "mods.atlas.msm_bring_probe_shared:block/shared": "msm_bring_probe_shared:block/shared 32x32",
+          "mods.block.bone_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.bone_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.bone_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.deepslate.axis=x": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.deepslate.axis=y": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.deepslate.axis=z": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.hay_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.hay_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.hay_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.quartz_pillar.axis=x": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.quartz_pillar.axis=y": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.quartz_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe_g7_comma": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe_g7_comment": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.lang.msm_bring_probe_a.both": "mod",
+          "mods.lang.msm_bring_probe_a.only_mod": "mod",
+          "mods.lang.msm_bring_probe_a.only_pack": "absent",
+          "mods.lang.msm_bring_probe_g10.loaded": "absent",
+          "mods.lang.msm_bring_probe_g7c.key": "mod",
+          "mods.lang.msm_bring_probe_g7c.pack_only": "absent",
+          "mods.lang.msm_bring_probe_g7t.key": "mod",
+          "mods.lang.msm_bring_probe_g7t.pack_only": "absent",
+          "mods.lang.msm_bring_probe_g8a.layer": "absent",
+          "mods.lang.msm_bring_probe_g8b.layer": "absent",
+          "mods.lang.msm_bring_probe_g8c.layer": "absent",
+          "mods.lang.msm_bring_probe_g8d.layer": "absent",
+          "mods.lang.msm_bring_probe_shared.only_a": "a",
+          "mods.lang.msm_bring_probe_shared.only_b": "b",
+          "mods.lang.msm_bring_probe_shared.who": "b",
+          "mods.selected": [
+            "vanilla",
+            "48 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b"
+          ],
+          "mods.sound.msm_bring_probe_a:probe.g7": "absent",
+          "mods.sound.msm_bring_probe_a:probe.mod": "present",
+          "mods.sound.msm_bring_probe_g7t:probe.g7": "absent"
+        },
+        "log": [
+          "Failed to read pack file/msm_bring_probe_g8a metadata"
+        ]
+      },
+      "run4": {
+        "readings": {
+          "mods.atlas.msm_bring_probe_a:block/probe_picture": "msm_bring_probe_a:block/probe_picture 16x16",
+          "mods.atlas.msm_bring_probe_shared:block/shared": "msm_bring_probe_shared:block/shared 32x32",
+          "mods.block.bone_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.bone_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.bone_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.deepslate.axis=x": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.deepslate.axis=y": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.deepslate.axis=z": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.hay_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.hay_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.hay_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.quartz_pillar.axis=x": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.quartz_pillar.axis=y": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.quartz_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe_g7_comma": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe_g7_comment": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.lang.msm_bring_probe_a.both": "mod",
+          "mods.lang.msm_bring_probe_a.only_mod": "mod",
+          "mods.lang.msm_bring_probe_a.only_pack": "absent",
+          "mods.lang.msm_bring_probe_g10.loaded": "absent",
+          "mods.lang.msm_bring_probe_g7c.key": "mod",
+          "mods.lang.msm_bring_probe_g7c.pack_only": "absent",
+          "mods.lang.msm_bring_probe_g7t.key": "mod",
+          "mods.lang.msm_bring_probe_g7t.pack_only": "absent",
+          "mods.lang.msm_bring_probe_g8a.layer": "absent",
+          "mods.lang.msm_bring_probe_g8b.layer": "absent",
+          "mods.lang.msm_bring_probe_g8c.layer": "absent",
+          "mods.lang.msm_bring_probe_g8d.layer": "absent",
+          "mods.lang.msm_bring_probe_shared.only_a": "a",
+          "mods.lang.msm_bring_probe_shared.only_b": "b",
+          "mods.lang.msm_bring_probe_shared.who": "b",
+          "mods.selected": [
+            "vanilla",
+            "48 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b"
+          ],
+          "mods.sound.msm_bring_probe_a:probe.g7": "absent",
+          "mods.sound.msm_bring_probe_a:probe.mod": "present",
+          "mods.sound.msm_bring_probe_g7t:probe.g7": "absent"
+        },
+        "log": [
+          "Failed to read pack file/msm_bring_probe_g8a metadata"
+        ]
+      },
+      "run5": {
+        "readings": {
+          "mods.atlas.msm_bring_probe_a:block/probe_picture": "msm_bring_probe_a:block/probe_picture 16x16",
+          "mods.atlas.msm_bring_probe_shared:block/shared": "msm_bring_probe_shared:block/shared 32x32",
+          "mods.block.bone_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.bone_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.bone_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.deepslate.axis=x": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.deepslate.axis=y": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.deepslate.axis=z": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.hay_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.hay_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.hay_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.quartz_pillar.axis=x": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.quartz_pillar.axis=y": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.quartz_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe_g7_comma": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe_g7_comment": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.lang.msm_bring_probe_a.both": "mod",
+          "mods.lang.msm_bring_probe_a.only_mod": "mod",
+          "mods.lang.msm_bring_probe_a.only_pack": "absent",
+          "mods.lang.msm_bring_probe_g10.loaded": "absent",
+          "mods.lang.msm_bring_probe_g7c.key": "mod",
+          "mods.lang.msm_bring_probe_g7c.pack_only": "absent",
+          "mods.lang.msm_bring_probe_g7t.key": "mod",
+          "mods.lang.msm_bring_probe_g7t.pack_only": "absent",
+          "mods.lang.msm_bring_probe_g8a.layer": "absent",
+          "mods.lang.msm_bring_probe_g8b.layer": "absent",
+          "mods.lang.msm_bring_probe_g8c.layer": "absent",
+          "mods.lang.msm_bring_probe_g8d.layer": "absent",
+          "mods.lang.msm_bring_probe_shared.only_a": "a",
+          "mods.lang.msm_bring_probe_shared.only_b": "b",
+          "mods.lang.msm_bring_probe_shared.who": "b",
+          "mods.selected": [
+            "vanilla",
+            "48 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b"
+          ],
+          "mods.sound.msm_bring_probe_a:probe.g7": "absent",
+          "mods.sound.msm_bring_probe_a:probe.mod": "present",
+          "mods.sound.msm_bring_probe_g7t:probe.g7": "absent"
+        },
+        "log": [
+          "Failed to read pack file/msm_bring_probe_g8a metadata"
+        ]
+      },
+      "swapped": {
+        "readings": {
+          "mods.atlas.msm_bring_probe_a:block/probe_picture": "msm_bring_probe_a:block/probe_picture 16x16",
+          "mods.atlas.msm_bring_probe_shared:block/shared": "msm_bring_probe_shared:block/shared 32x32",
+          "mods.block.bone_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.bone_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.bone_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.deepslate.axis=x": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.deepslate.axis=y": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.deepslate.axis=z": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.hay_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.hay_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.hay_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.quartz_pillar.axis=x": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.quartz_pillar.axis=y": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.quartz_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe_g7_comma": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe_g7_comment": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.lang.msm_bring_probe_a.both": "mod",
+          "mods.lang.msm_bring_probe_a.only_mod": "mod",
+          "mods.lang.msm_bring_probe_a.only_pack": "absent",
+          "mods.lang.msm_bring_probe_g10.loaded": "absent",
+          "mods.lang.msm_bring_probe_g7c.key": "mod",
+          "mods.lang.msm_bring_probe_g7c.pack_only": "absent",
+          "mods.lang.msm_bring_probe_g7t.key": "mod",
+          "mods.lang.msm_bring_probe_g7t.pack_only": "absent",
+          "mods.lang.msm_bring_probe_g8a.layer": "absent",
+          "mods.lang.msm_bring_probe_g8b.layer": "absent",
+          "mods.lang.msm_bring_probe_g8c.layer": "absent",
+          "mods.lang.msm_bring_probe_g8d.layer": "absent",
+          "mods.lang.msm_bring_probe_shared.only_a": "a",
+          "mods.lang.msm_bring_probe_shared.only_b": "b",
+          "mods.lang.msm_bring_probe_shared.who": "b",
+          "mods.selected": [
+            "vanilla",
+            "48 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b"
+          ],
+          "mods.sound.msm_bring_probe_a:probe.g7": "absent",
+          "mods.sound.msm_bring_probe_a:probe.mod": "present",
+          "mods.sound.msm_bring_probe_g7t:probe.g7": "absent"
+        },
+        "log": [
+          "Failed to read pack file/msm_bring_probe_g8a metadata"
+        ]
+      },
+      "ordered": {
+        "readings": {
+          "mods.atlas.msm_bring_probe_a:block/probe_picture": "msm_bring_probe_a:block/probe_picture 16x16",
+          "mods.atlas.msm_bring_probe_shared:block/shared": "msm_bring_probe_shared:block/shared 32x32",
+          "mods.block.bone_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.bone_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.bone_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.deepslate.axis=x": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.deepslate.axis=y": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.deepslate.axis=z": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.hay_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.hay_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.hay_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.quartz_pillar.axis=x": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.quartz_pillar.axis=y": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.quartz_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe_g7_comma": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe_g7_comment": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.lang.msm_bring_probe_a.both": "mod",
+          "mods.lang.msm_bring_probe_a.only_mod": "mod",
+          "mods.lang.msm_bring_probe_a.only_pack": "absent",
+          "mods.lang.msm_bring_probe_g10.loaded": "absent",
+          "mods.lang.msm_bring_probe_g7c.key": "mod",
+          "mods.lang.msm_bring_probe_g7c.pack_only": "absent",
+          "mods.lang.msm_bring_probe_g7t.key": "mod",
+          "mods.lang.msm_bring_probe_g7t.pack_only": "absent",
+          "mods.lang.msm_bring_probe_g8a.layer": "absent",
+          "mods.lang.msm_bring_probe_g8b.layer": "absent",
+          "mods.lang.msm_bring_probe_g8c.layer": "absent",
+          "mods.lang.msm_bring_probe_g8d.layer": "absent",
+          "mods.lang.msm_bring_probe_shared.only_a": "a",
+          "mods.lang.msm_bring_probe_shared.only_b": "b",
+          "mods.lang.msm_bring_probe_shared.who": "b",
+          "mods.selected": [
+            "vanilla",
+            "48 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b"
+          ],
+          "mods.sound.msm_bring_probe_a:probe.g7": "absent",
+          "mods.sound.msm_bring_probe_a:probe.mod": "present",
+          "mods.sound.msm_bring_probe_g7t:probe.g7": "absent"
+        },
+        "log": [
+          "Failed to read pack file/msm_bring_probe_g8a metadata"
+        ]
+      }
+    }
+  },
+  "mc-26.4": {
+    "reload": {
+      "readings": {
+        "datapack.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked": "absent",
+        "datapack.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked_alone": "present",
+        "datapack.compatibility": "COMPATIBLE",
+        "datapack.function.msm_bring_probe_a:probe": "result 2",
+        "datapack.function.msm_bring_probe_shared:shared": "result 2",
+        "datapack.listed": "yes",
+        "datapack.loot.msm_bring_probe_a:probe_g7_comma": "gives 1 minecraft:apple",
+        "datapack.loot.msm_bring_probe_a:probe_g7_comment": "gives 1 minecraft:apple",
+        "datapack.loot.msm_bring_probe_a:probe_table": "gives 1 minecraft:golden_apple",
+        "datapack.loot.msm_bring_probe_a:probe_table_hidden": "empty",
+        "datapack.loot.msm_bring_probe_shared:shared": "gives 1 minecraft:diamond",
+        "datapack.placed_feature.msm_bring_probe_a:probe_placed": "msm_bring_probe_a:probe_mod_feature, 0 placement step(s)",
+        "datapack.recipe.msm_bring_probe_a:probe_g7_comma": "makes 1 minecraft:stick",
+        "datapack.recipe.msm_bring_probe_a:probe_g7_comment": "makes 1 minecraft:stick",
+        "datapack.recipe.msm_bring_probe_a:probe_hidden": "absent",
+        "datapack.recipe.msm_bring_probe_a:probe_prefix_more": "absent",
+        "datapack.recipe.msm_bring_probe_a:probe_recipe": "makes 1 minecraft:blaze_rod",
+        "datapack.recipe.msm_bring_probe_a:probe_unlocked": "absent",
+        "datapack.recipe.msm_bring_probe_a:probe_unlocked_alone": "makes 1 minecraft:flint",
+        "datapack.recipe.msm_bring_probe_shared:shared": "makes 1 minecraft:diamond",
+        "datapack.reload": "done",
+        "datapack.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_bring_probe_a",
+          "msm_bring_probe_b",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_bring_probe_datapack"
+        ],
+        "datapack.tag.block.msm_bring_probe_a:probe": [
+          "minecraft:cobblestone",
+          "minecraft:stone"
+        ],
+        "datapack.tag.block.msm_bring_probe_a:probe_g7_comma": [
+          "minecraft:stone"
+        ],
+        "datapack.tag.block.msm_bring_probe_a:probe_g7_comment": [
+          "minecraft:stone"
+        ],
+        "datapack.tag.block.msm_bring_probe_a:probe_replaced": [
+          "minecraft:andesite"
+        ],
+        "datapack.tag.block.msm_bring_probe_shared:shared": [
+          "minecraft:gold_block",
+          "minecraft:iron_block"
+        ],
+        "datapack.tag.item.msm_bring_probe_a:probe": [
+          "minecraft:apple",
+          "minecraft:stick"
+        ],
+        "filter_alone.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked": "absent",
+        "filter_alone.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked_alone": "present",
+        "filter_alone.compatibility": "COMPATIBLE",
+        "filter_alone.listed": "yes",
+        "filter_alone.loot.msm_bring_probe_a:probe_table_hidden": "empty",
+        "filter_alone.recipe.msm_bring_probe_a:probe_hidden": "absent",
+        "filter_alone.recipe.msm_bring_probe_a:probe_prefix_more": "absent",
+        "filter_alone.recipe.msm_bring_probe_a:probe_unlocked": "absent",
+        "filter_alone.recipe.msm_bring_probe_a:probe_unlocked_alone": "makes 1 minecraft:flint",
+        "filter_alone.reload": "failed",
+        "filter_alone.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_bring_probe_a",
+          "msm_bring_probe_b",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_bring_probe_datapack"
+        ],
+        "g7_loot_comma.compatibility": "COMPATIBLE",
+        "g7_loot_comma.listed": "yes",
+        "g7_loot_comma.loot.msm_bring_probe_a:probe_g7_comma": "gives 1 minecraft:apple",
+        "g7_loot_comma.loot.msm_bring_probe_a:probe_g7_comment": "gives 1 minecraft:apple",
+        "g7_loot_comma.recipe.msm_bring_probe_a:probe_g7_comma": "makes 1 minecraft:stick",
+        "g7_loot_comma.recipe.msm_bring_probe_a:probe_g7_comment": "makes 1 minecraft:stick",
+        "g7_loot_comma.recipe.msm_bring_probe_a:probe_recipe": "makes 1 minecraft:blaze_rod",
+        "g7_loot_comma.reload": "failed",
+        "g7_loot_comma.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_bring_probe_a",
+          "msm_bring_probe_b",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_bring_probe_datapack"
+        ],
+        "g7_loot_comma.tag.block.msm_bring_probe_a:probe_g7_comma": [
+          "minecraft:stone"
+        ],
+        "g7_loot_comma.tag.block.msm_bring_probe_a:probe_g7_comment": [
+          "minecraft:stone"
+        ],
+        "g7_loot_comment.compatibility": "COMPATIBLE",
+        "g7_loot_comment.listed": "yes",
+        "g7_loot_comment.loot.msm_bring_probe_a:probe_g7_comma": "gives 1 minecraft:apple",
+        "g7_loot_comment.loot.msm_bring_probe_a:probe_g7_comment": "gives 1 minecraft:apple",
+        "g7_loot_comment.recipe.msm_bring_probe_a:probe_g7_comma": "makes 1 minecraft:stick",
+        "g7_loot_comment.recipe.msm_bring_probe_a:probe_g7_comment": "makes 1 minecraft:stick",
+        "g7_loot_comment.recipe.msm_bring_probe_a:probe_recipe": "makes 1 minecraft:blaze_rod",
+        "g7_loot_comment.reload": "failed",
+        "g7_loot_comment.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_bring_probe_a",
+          "msm_bring_probe_b",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_bring_probe_datapack"
+        ],
+        "g7_loot_comment.tag.block.msm_bring_probe_a:probe_g7_comma": [
+          "minecraft:stone"
+        ],
+        "g7_loot_comment.tag.block.msm_bring_probe_a:probe_g7_comment": [
+          "minecraft:stone"
+        ],
+        "g7_mcmeta.listed": "no",
+        "g7_mcmeta.recipe.msm_bring_probe_g7m:ok": "absent",
+        "g7_mcmeta.reload": "not tried",
+        "g7_mcmeta.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_bring_probe_a",
+          "msm_bring_probe_b",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_bring_probe_datapack",
+          "file/msm_bring_probe_g7_tag_comment",
+          "file/msm_bring_probe_g7_tag_comma"
+        ],
+        "g7_recipe_comma.compatibility": "COMPATIBLE",
+        "g7_recipe_comma.listed": "yes",
+        "g7_recipe_comma.loot.msm_bring_probe_a:probe_g7_comma": "gives 1 minecraft:apple",
+        "g7_recipe_comma.loot.msm_bring_probe_a:probe_g7_comment": "gives 1 minecraft:apple",
+        "g7_recipe_comma.recipe.msm_bring_probe_a:probe_g7_comma": "makes 1 minecraft:stick",
+        "g7_recipe_comma.recipe.msm_bring_probe_a:probe_g7_comment": "makes 1 minecraft:stick",
+        "g7_recipe_comma.recipe.msm_bring_probe_a:probe_recipe": "makes 1 minecraft:blaze_rod",
+        "g7_recipe_comma.reload": "failed",
+        "g7_recipe_comma.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_bring_probe_a",
+          "msm_bring_probe_b",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_bring_probe_datapack"
+        ],
+        "g7_recipe_comma.tag.block.msm_bring_probe_a:probe_g7_comma": [
+          "minecraft:stone"
+        ],
+        "g7_recipe_comma.tag.block.msm_bring_probe_a:probe_g7_comment": [
+          "minecraft:stone"
+        ],
+        "g7_recipe_comment.compatibility": "COMPATIBLE",
+        "g7_recipe_comment.listed": "yes",
+        "g7_recipe_comment.loot.msm_bring_probe_a:probe_g7_comma": "gives 1 minecraft:apple",
+        "g7_recipe_comment.loot.msm_bring_probe_a:probe_g7_comment": "gives 1 minecraft:apple",
+        "g7_recipe_comment.recipe.msm_bring_probe_a:probe_g7_comma": "makes 1 minecraft:stick",
+        "g7_recipe_comment.recipe.msm_bring_probe_a:probe_g7_comment": "makes 1 minecraft:stick",
+        "g7_recipe_comment.recipe.msm_bring_probe_a:probe_recipe": "makes 1 minecraft:blaze_rod",
+        "g7_recipe_comment.reload": "failed",
+        "g7_recipe_comment.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_bring_probe_a",
+          "msm_bring_probe_b",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_bring_probe_datapack"
+        ],
+        "g7_recipe_comment.tag.block.msm_bring_probe_a:probe_g7_comma": [
+          "minecraft:stone"
+        ],
+        "g7_recipe_comment.tag.block.msm_bring_probe_a:probe_g7_comment": [
+          "minecraft:stone"
+        ],
+        "g7_tag_comma.compatibility": "COMPATIBLE",
+        "g7_tag_comma.listed": "yes",
+        "g7_tag_comma.loot.msm_bring_probe_a:probe_g7_comma": "gives 1 minecraft:apple",
+        "g7_tag_comma.loot.msm_bring_probe_a:probe_g7_comment": "gives 1 minecraft:apple",
+        "g7_tag_comma.recipe.msm_bring_probe_a:probe_g7_comma": "makes 1 minecraft:stick",
+        "g7_tag_comma.recipe.msm_bring_probe_a:probe_g7_comment": "makes 1 minecraft:stick",
+        "g7_tag_comma.recipe.msm_bring_probe_a:probe_recipe": "makes 1 minecraft:blaze_rod",
+        "g7_tag_comma.reload": "done",
+        "g7_tag_comma.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_bring_probe_a",
+          "msm_bring_probe_b",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_bring_probe_datapack",
+          "file/msm_bring_probe_g7_tag_comment",
+          "file/msm_bring_probe_g7_tag_comma"
+        ],
+        "g7_tag_comma.tag.block.msm_bring_probe_a:probe_g7_comma": [
+          "minecraft:stone"
+        ],
+        "g7_tag_comma.tag.block.msm_bring_probe_a:probe_g7_comment": [
+          "minecraft:stone"
+        ],
+        "g7_tag_comment.compatibility": "COMPATIBLE",
+        "g7_tag_comment.listed": "yes",
+        "g7_tag_comment.loot.msm_bring_probe_a:probe_g7_comma": "gives 1 minecraft:apple",
+        "g7_tag_comment.loot.msm_bring_probe_a:probe_g7_comment": "gives 1 minecraft:apple",
+        "g7_tag_comment.recipe.msm_bring_probe_a:probe_g7_comma": "makes 1 minecraft:stick",
+        "g7_tag_comment.recipe.msm_bring_probe_a:probe_g7_comment": "makes 1 minecraft:stick",
+        "g7_tag_comment.recipe.msm_bring_probe_a:probe_recipe": "makes 1 minecraft:blaze_rod",
+        "g7_tag_comment.reload": "done",
+        "g7_tag_comment.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_bring_probe_a",
+          "msm_bring_probe_b",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_bring_probe_datapack",
+          "file/msm_bring_probe_g7_tag_comment"
+        ],
+        "g7_tag_comment.tag.block.msm_bring_probe_a:probe_g7_comma": [
+          "minecraft:stone"
+        ],
+        "g7_tag_comment.tag.block.msm_bring_probe_a:probe_g7_comment": [
+          "minecraft:stone"
+        ],
+        "g8a.function.msm_bring_probe_g8a:base": "failed",
+        "g8a.listed": "no",
+        "g8a.reload": "not tried",
+        "g8a.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_bring_probe_a",
+          "msm_bring_probe_b",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_bring_probe_datapack",
+          "file/msm_bring_probe_g7_tag_comment",
+          "file/msm_bring_probe_g7_tag_comma"
+        ],
+        "g8b.compatibility": "COMPATIBLE",
+        "g8b.function.msm_bring_probe_g8b:base": "result 2",
+        "g8b.listed": "yes",
+        "g8b.reload": "done",
+        "g8b.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_bring_probe_a",
+          "msm_bring_probe_b",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_bring_probe_datapack",
+          "file/msm_bring_probe_g7_tag_comment",
+          "file/msm_bring_probe_g7_tag_comma",
+          "file/msm_bring_probe_g8b"
+        ],
+        "g8c.compatibility": "TOO_OLD",
+        "g8c.function.msm_bring_probe_g8c:base": "result 1",
+        "g8c.listed": "yes",
+        "g8c.reload": "done",
+        "g8c.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_bring_probe_a",
+          "msm_bring_probe_b",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_bring_probe_datapack",
+          "file/msm_bring_probe_g7_tag_comment",
+          "file/msm_bring_probe_g7_tag_comma",
+          "file/msm_bring_probe_g8b",
+          "file/msm_bring_probe_g8c"
+        ],
+        "g8d.compatibility": "COMPATIBLE",
+        "g8d.function.msm_bring_probe_g8d:base": "result 2",
+        "g8d.listed": "yes",
+        "g8d.reload": "done",
+        "g8d.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_bring_probe_a",
+          "msm_bring_probe_b",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_bring_probe_datapack",
+          "file/msm_bring_probe_g7_tag_comment",
+          "file/msm_bring_probe_g7_tag_comma",
+          "file/msm_bring_probe_g8b",
+          "file/msm_bring_probe_g8c",
+          "file/msm_bring_probe_g8d"
+        ],
+        "g9.compatibility": "COMPATIBLE",
+        "g9.g9.advancement.new": "present",
+        "g9.g9.advancement.old": "absent",
+        "g9.g9.function.new": "result 1",
+        "g9.g9.function.old": "failed",
+        "g9.g9.function_tag.new": "result 1",
+        "g9.g9.function_tag.old": "failed",
+        "g9.g9.loot.new": "gives 1 minecraft:apple",
+        "g9.g9.loot.old": "empty",
+        "g9.g9.predicate.new": "result 1",
+        "g9.g9.predicate.old": "failed",
+        "g9.g9.recipe.new": "makes 1 minecraft:stick",
+        "g9.g9.recipe.old": "absent",
+        "g9.g9.structure.new": "2, 2, 2",
+        "g9.g9.structure.old": "absent",
+        "g9.g9.tag.block.new": [
+          "minecraft:stone"
+        ],
+        "g9.g9.tag.block.old": [],
+        "g9.g9.tag.entity_type.new": [
+          "minecraft:pig"
+        ],
+        "g9.g9.tag.entity_type.old": [],
+        "g9.g9.tag.item.new": [
+          "minecraft:stick"
+        ],
+        "g9.g9.tag.item.old": [],
+        "g9.listed": "yes",
+        "g9.reload": "done",
+        "g9.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_bring_probe_a",
+          "msm_bring_probe_b",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_bring_probe_datapack",
+          "file/msm_bring_probe_g7_tag_comment",
+          "file/msm_bring_probe_g7_tag_comma",
+          "file/msm_bring_probe_g8b",
+          "file/msm_bring_probe_g8c",
+          "file/msm_bring_probe_g8d",
+          "file/msm_bring_probe_g9"
+        ],
+        "mods.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked": "present",
+        "mods.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked_alone": "present",
+        "mods.function.msm_bring_probe_a:probe": "result 1",
+        "mods.function.msm_bring_probe_shared:shared": "result 2",
+        "mods.loot.msm_bring_probe_a:probe_g7_comma": "gives 1 minecraft:apple",
+        "mods.loot.msm_bring_probe_a:probe_g7_comment": "gives 1 minecraft:apple",
+        "mods.loot.msm_bring_probe_a:probe_table": "gives 1 minecraft:apple",
+        "mods.loot.msm_bring_probe_a:probe_table_hidden": "gives 1 minecraft:apple",
+        "mods.loot.msm_bring_probe_shared:shared": "gives 1 minecraft:diamond",
+        "mods.placed_feature.msm_bring_probe_a:probe_placed": "msm_bring_probe_a:probe_mod_feature, 0 placement step(s)",
+        "mods.recipe.msm_bring_probe_a:probe_g7_comma": "makes 1 minecraft:stick",
+        "mods.recipe.msm_bring_probe_a:probe_g7_comment": "makes 1 minecraft:stick",
+        "mods.recipe.msm_bring_probe_a:probe_hidden": "makes 1 minecraft:string",
+        "mods.recipe.msm_bring_probe_a:probe_prefix_more": "makes 1 minecraft:stick",
+        "mods.recipe.msm_bring_probe_a:probe_recipe": "makes 1 minecraft:stick",
+        "mods.recipe.msm_bring_probe_a:probe_unlocked": "makes 1 minecraft:flint",
+        "mods.recipe.msm_bring_probe_a:probe_unlocked_alone": "makes 1 minecraft:flint",
+        "mods.recipe.msm_bring_probe_shared:shared": "makes 1 minecraft:diamond",
+        "mods.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_bring_probe_a",
+          "msm_bring_probe_b",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance"
+        ],
+        "mods.tag.block.msm_bring_probe_a:probe": [
+          "minecraft:stone"
+        ],
+        "mods.tag.block.msm_bring_probe_a:probe_g7_comma": [
+          "minecraft:stone"
+        ],
+        "mods.tag.block.msm_bring_probe_a:probe_g7_comment": [
+          "minecraft:stone"
+        ],
+        "mods.tag.block.msm_bring_probe_a:probe_replaced": [
+          "minecraft:stone"
+        ],
+        "mods.tag.block.msm_bring_probe_shared:shared": [
+          "minecraft:gold_block",
+          "minecraft:iron_block"
+        ],
+        "mods.tag.item.msm_bring_probe_a:probe": [
+          "minecraft:stick"
+        ]
+      },
+      "test": "passed",
+      "log": [
+        ">> Errors in element msm_bring_probe_a:probe_g7_comma:",
+        ">> Errors in element msm_bring_probe_a:probe_g7_comment:",
+        "Couldn't read tag list msm_bring_probe_a:probe_g7_comma from msm_bring_probe_a:tags/block/probe_g7_comma.json in data pack file/msm_bring_probe_g7_tag_comma",
+        "Couldn't read tag list msm_bring_probe_a:probe_g7_comment from msm_bring_probe_a:tags/block/probe_g7_comment.json in data pack file/msm_bring_probe_g7_tag_comment",
+        "Failed to read pack file/msm_bring_probe_g7_mcmeta metadata",
+        "Failed to read pack file/msm_bring_probe_g8a metadata",
+        "java.lang.IllegalStateException: Failed to parse msm_bring_probe_a:probe_g7_comma from pack file/msm_bring_probe_g7_loot_comma",
+        "java.lang.IllegalStateException: Failed to parse msm_bring_probe_a:probe_g7_comma from pack file/msm_bring_probe_g7_recipe_comma",
+        "java.lang.IllegalStateException: Failed to parse msm_bring_probe_a:probe_g7_comment from pack file/msm_bring_probe_g7_loot_comment",
+        "java.lang.IllegalStateException: Failed to parse msm_bring_probe_a:probe_g7_comment from pack file/msm_bring_probe_g7_recipe_comment",
+        "java.lang.IllegalStateException: Unbound values in registry ResourceKey[minecraft:root / minecraft:recipe]: [msm_bring_probe_a:probe_unlocked_alone]"
+      ]
+    },
+    "start": {
+      "run1": {
+        "readings": {
+          "start.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked": "absent",
+          "start.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked_alone": "present",
+          "start.function.msm_bring_probe_a:probe": "result 2",
+          "start.function.msm_bring_probe_shared:shared": "result 2",
+          "start.g9.advancement.new": "present",
+          "start.g9.advancement.old": "absent",
+          "start.g9.feature.new": "present",
+          "start.g9.feature.old": "absent",
+          "start.g9.function.new": "result 1",
+          "start.g9.function.old": "failed",
+          "start.g9.function_tag.new": "result 1",
+          "start.g9.function_tag.old": "failed",
+          "start.g9.loot.new": "gives 1 minecraft:apple",
+          "start.g9.loot.old": "empty",
+          "start.g9.predicate.new": "result 1",
+          "start.g9.predicate.old": "failed",
+          "start.g9.recipe.new": "makes 1 minecraft:stick",
+          "start.g9.recipe.old": "absent",
+          "start.g9.structure.new": "2, 2, 2",
+          "start.g9.structure.old": "absent",
+          "start.g9.tag.block.new": [
+            "minecraft:stone"
+          ],
+          "start.g9.tag.block.old": [],
+          "start.g9.tag.entity_type.new": [
+            "minecraft:pig"
+          ],
+          "start.g9.tag.entity_type.old": [],
+          "start.g9.tag.item.new": [
+            "minecraft:stick"
+          ],
+          "start.g9.tag.item.old": [],
+          "start.loot.msm_bring_probe_a:probe_table": "gives 1 minecraft:golden_apple",
+          "start.loot.msm_bring_probe_a:probe_table_hidden": "empty",
+          "start.loot.msm_bring_probe_shared:shared": "gives 1 minecraft:diamond",
+          "start.placed_feature.msm_bring_probe_a:probe_placed": "msm_bring_probe_a:probe_pack_feature, 1 placement step(s)",
+          "start.recipe.msm_bring_probe_a:probe_hidden": "absent",
+          "start.recipe.msm_bring_probe_a:probe_prefix_more": "absent",
+          "start.recipe.msm_bring_probe_a:probe_recipe": "makes 1 minecraft:blaze_rod",
+          "start.recipe.msm_bring_probe_a:probe_unlocked": "absent",
+          "start.recipe.msm_bring_probe_a:probe_unlocked_alone": "makes 1 minecraft:flint",
+          "start.recipe.msm_bring_probe_shared:shared": "makes 1 minecraft:diamond",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b",
+            "msm_parity_tests",
+            "file/msm_bring_probe_datapack",
+            "file/msm_bring_probe_datapack_g9"
+          ],
+          "start.tag.block.msm_bring_probe_a:probe": [
+            "minecraft:cobblestone",
+            "minecraft:stone"
+          ],
+          "start.tag.block.msm_bring_probe_a:probe_replaced": [
+            "minecraft:andesite"
+          ],
+          "start.tag.block.msm_bring_probe_shared:shared": [
+            "minecraft:gold_block",
+            "minecraft:iron_block"
+          ],
+          "start.tag.item.msm_bring_probe_a:probe": [
+            "minecraft:apple",
+            "minecraft:stick"
+          ]
+        },
+        "log": []
+      },
+      "run2": {
+        "readings": {
+          "start.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked": "absent",
+          "start.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked_alone": "present",
+          "start.function.msm_bring_probe_a:probe": "result 2",
+          "start.function.msm_bring_probe_shared:shared": "result 2",
+          "start.g9.advancement.new": "present",
+          "start.g9.advancement.old": "absent",
+          "start.g9.feature.new": "present",
+          "start.g9.feature.old": "absent",
+          "start.g9.function.new": "result 1",
+          "start.g9.function.old": "failed",
+          "start.g9.function_tag.new": "result 1",
+          "start.g9.function_tag.old": "failed",
+          "start.g9.loot.new": "gives 1 minecraft:apple",
+          "start.g9.loot.old": "empty",
+          "start.g9.predicate.new": "result 1",
+          "start.g9.predicate.old": "failed",
+          "start.g9.recipe.new": "makes 1 minecraft:stick",
+          "start.g9.recipe.old": "absent",
+          "start.g9.structure.new": "2, 2, 2",
+          "start.g9.structure.old": "absent",
+          "start.g9.tag.block.new": [
+            "minecraft:stone"
+          ],
+          "start.g9.tag.block.old": [],
+          "start.g9.tag.entity_type.new": [
+            "minecraft:pig"
+          ],
+          "start.g9.tag.entity_type.old": [],
+          "start.g9.tag.item.new": [
+            "minecraft:stick"
+          ],
+          "start.g9.tag.item.old": [],
+          "start.loot.msm_bring_probe_a:probe_table": "gives 1 minecraft:golden_apple",
+          "start.loot.msm_bring_probe_a:probe_table_hidden": "empty",
+          "start.loot.msm_bring_probe_shared:shared": "gives 1 minecraft:diamond",
+          "start.placed_feature.msm_bring_probe_a:probe_placed": "msm_bring_probe_a:probe_pack_feature, 1 placement step(s)",
+          "start.recipe.msm_bring_probe_a:probe_hidden": "absent",
+          "start.recipe.msm_bring_probe_a:probe_prefix_more": "absent",
+          "start.recipe.msm_bring_probe_a:probe_recipe": "makes 1 minecraft:blaze_rod",
+          "start.recipe.msm_bring_probe_a:probe_unlocked": "absent",
+          "start.recipe.msm_bring_probe_a:probe_unlocked_alone": "makes 1 minecraft:flint",
+          "start.recipe.msm_bring_probe_shared:shared": "makes 1 minecraft:diamond",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b",
+            "msm_parity_tests",
+            "file/msm_bring_probe_datapack",
+            "file/msm_bring_probe_datapack_g9"
+          ],
+          "start.tag.block.msm_bring_probe_a:probe": [
+            "minecraft:cobblestone",
+            "minecraft:stone"
+          ],
+          "start.tag.block.msm_bring_probe_a:probe_replaced": [
+            "minecraft:andesite"
+          ],
+          "start.tag.block.msm_bring_probe_shared:shared": [
+            "minecraft:gold_block",
+            "minecraft:iron_block"
+          ],
+          "start.tag.item.msm_bring_probe_a:probe": [
+            "minecraft:apple",
+            "minecraft:stick"
+          ]
+        },
+        "log": []
+      },
+      "run3": {
+        "readings": {
+          "start.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked": "absent",
+          "start.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked_alone": "present",
+          "start.function.msm_bring_probe_a:probe": "result 2",
+          "start.function.msm_bring_probe_shared:shared": "result 2",
+          "start.g9.advancement.new": "present",
+          "start.g9.advancement.old": "absent",
+          "start.g9.feature.new": "present",
+          "start.g9.feature.old": "absent",
+          "start.g9.function.new": "result 1",
+          "start.g9.function.old": "failed",
+          "start.g9.function_tag.new": "result 1",
+          "start.g9.function_tag.old": "failed",
+          "start.g9.loot.new": "gives 1 minecraft:apple",
+          "start.g9.loot.old": "empty",
+          "start.g9.predicate.new": "result 1",
+          "start.g9.predicate.old": "failed",
+          "start.g9.recipe.new": "makes 1 minecraft:stick",
+          "start.g9.recipe.old": "absent",
+          "start.g9.structure.new": "2, 2, 2",
+          "start.g9.structure.old": "absent",
+          "start.g9.tag.block.new": [
+            "minecraft:stone"
+          ],
+          "start.g9.tag.block.old": [],
+          "start.g9.tag.entity_type.new": [
+            "minecraft:pig"
+          ],
+          "start.g9.tag.entity_type.old": [],
+          "start.g9.tag.item.new": [
+            "minecraft:stick"
+          ],
+          "start.g9.tag.item.old": [],
+          "start.loot.msm_bring_probe_a:probe_table": "gives 1 minecraft:golden_apple",
+          "start.loot.msm_bring_probe_a:probe_table_hidden": "empty",
+          "start.loot.msm_bring_probe_shared:shared": "gives 1 minecraft:diamond",
+          "start.placed_feature.msm_bring_probe_a:probe_placed": "msm_bring_probe_a:probe_pack_feature, 1 placement step(s)",
+          "start.recipe.msm_bring_probe_a:probe_hidden": "absent",
+          "start.recipe.msm_bring_probe_a:probe_prefix_more": "absent",
+          "start.recipe.msm_bring_probe_a:probe_recipe": "makes 1 minecraft:blaze_rod",
+          "start.recipe.msm_bring_probe_a:probe_unlocked": "absent",
+          "start.recipe.msm_bring_probe_a:probe_unlocked_alone": "makes 1 minecraft:flint",
+          "start.recipe.msm_bring_probe_shared:shared": "makes 1 minecraft:diamond",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b",
+            "msm_parity_tests",
+            "file/msm_bring_probe_datapack",
+            "file/msm_bring_probe_datapack_g9"
+          ],
+          "start.tag.block.msm_bring_probe_a:probe": [
+            "minecraft:cobblestone",
+            "minecraft:stone"
+          ],
+          "start.tag.block.msm_bring_probe_a:probe_replaced": [
+            "minecraft:andesite"
+          ],
+          "start.tag.block.msm_bring_probe_shared:shared": [
+            "minecraft:gold_block",
+            "minecraft:iron_block"
+          ],
+          "start.tag.item.msm_bring_probe_a:probe": [
+            "minecraft:apple",
+            "minecraft:stick"
+          ]
+        },
+        "log": []
+      },
+      "run4": {
+        "readings": {
+          "start.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked": "absent",
+          "start.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked_alone": "present",
+          "start.function.msm_bring_probe_a:probe": "result 2",
+          "start.function.msm_bring_probe_shared:shared": "result 2",
+          "start.g9.advancement.new": "present",
+          "start.g9.advancement.old": "absent",
+          "start.g9.feature.new": "present",
+          "start.g9.feature.old": "absent",
+          "start.g9.function.new": "result 1",
+          "start.g9.function.old": "failed",
+          "start.g9.function_tag.new": "result 1",
+          "start.g9.function_tag.old": "failed",
+          "start.g9.loot.new": "gives 1 minecraft:apple",
+          "start.g9.loot.old": "empty",
+          "start.g9.predicate.new": "result 1",
+          "start.g9.predicate.old": "failed",
+          "start.g9.recipe.new": "makes 1 minecraft:stick",
+          "start.g9.recipe.old": "absent",
+          "start.g9.structure.new": "2, 2, 2",
+          "start.g9.structure.old": "absent",
+          "start.g9.tag.block.new": [
+            "minecraft:stone"
+          ],
+          "start.g9.tag.block.old": [],
+          "start.g9.tag.entity_type.new": [
+            "minecraft:pig"
+          ],
+          "start.g9.tag.entity_type.old": [],
+          "start.g9.tag.item.new": [
+            "minecraft:stick"
+          ],
+          "start.g9.tag.item.old": [],
+          "start.loot.msm_bring_probe_a:probe_table": "gives 1 minecraft:golden_apple",
+          "start.loot.msm_bring_probe_a:probe_table_hidden": "empty",
+          "start.loot.msm_bring_probe_shared:shared": "gives 1 minecraft:diamond",
+          "start.placed_feature.msm_bring_probe_a:probe_placed": "msm_bring_probe_a:probe_pack_feature, 1 placement step(s)",
+          "start.recipe.msm_bring_probe_a:probe_hidden": "absent",
+          "start.recipe.msm_bring_probe_a:probe_prefix_more": "absent",
+          "start.recipe.msm_bring_probe_a:probe_recipe": "makes 1 minecraft:blaze_rod",
+          "start.recipe.msm_bring_probe_a:probe_unlocked": "absent",
+          "start.recipe.msm_bring_probe_a:probe_unlocked_alone": "makes 1 minecraft:flint",
+          "start.recipe.msm_bring_probe_shared:shared": "makes 1 minecraft:diamond",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b",
+            "msm_parity_tests",
+            "file/msm_bring_probe_datapack",
+            "file/msm_bring_probe_datapack_g9"
+          ],
+          "start.tag.block.msm_bring_probe_a:probe": [
+            "minecraft:cobblestone",
+            "minecraft:stone"
+          ],
+          "start.tag.block.msm_bring_probe_a:probe_replaced": [
+            "minecraft:andesite"
+          ],
+          "start.tag.block.msm_bring_probe_shared:shared": [
+            "minecraft:gold_block",
+            "minecraft:iron_block"
+          ],
+          "start.tag.item.msm_bring_probe_a:probe": [
+            "minecraft:apple",
+            "minecraft:stick"
+          ]
+        },
+        "log": []
+      },
+      "run5": {
+        "readings": {
+          "start.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked": "absent",
+          "start.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked_alone": "present",
+          "start.function.msm_bring_probe_a:probe": "result 2",
+          "start.function.msm_bring_probe_shared:shared": "result 2",
+          "start.g9.advancement.new": "present",
+          "start.g9.advancement.old": "absent",
+          "start.g9.feature.new": "present",
+          "start.g9.feature.old": "absent",
+          "start.g9.function.new": "result 1",
+          "start.g9.function.old": "failed",
+          "start.g9.function_tag.new": "result 1",
+          "start.g9.function_tag.old": "failed",
+          "start.g9.loot.new": "gives 1 minecraft:apple",
+          "start.g9.loot.old": "empty",
+          "start.g9.predicate.new": "result 1",
+          "start.g9.predicate.old": "failed",
+          "start.g9.recipe.new": "makes 1 minecraft:stick",
+          "start.g9.recipe.old": "absent",
+          "start.g9.structure.new": "2, 2, 2",
+          "start.g9.structure.old": "absent",
+          "start.g9.tag.block.new": [
+            "minecraft:stone"
+          ],
+          "start.g9.tag.block.old": [],
+          "start.g9.tag.entity_type.new": [
+            "minecraft:pig"
+          ],
+          "start.g9.tag.entity_type.old": [],
+          "start.g9.tag.item.new": [
+            "minecraft:stick"
+          ],
+          "start.g9.tag.item.old": [],
+          "start.loot.msm_bring_probe_a:probe_table": "gives 1 minecraft:golden_apple",
+          "start.loot.msm_bring_probe_a:probe_table_hidden": "empty",
+          "start.loot.msm_bring_probe_shared:shared": "gives 1 minecraft:diamond",
+          "start.placed_feature.msm_bring_probe_a:probe_placed": "msm_bring_probe_a:probe_pack_feature, 1 placement step(s)",
+          "start.recipe.msm_bring_probe_a:probe_hidden": "absent",
+          "start.recipe.msm_bring_probe_a:probe_prefix_more": "absent",
+          "start.recipe.msm_bring_probe_a:probe_recipe": "makes 1 minecraft:blaze_rod",
+          "start.recipe.msm_bring_probe_a:probe_unlocked": "absent",
+          "start.recipe.msm_bring_probe_a:probe_unlocked_alone": "makes 1 minecraft:flint",
+          "start.recipe.msm_bring_probe_shared:shared": "makes 1 minecraft:diamond",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b",
+            "msm_parity_tests",
+            "file/msm_bring_probe_datapack",
+            "file/msm_bring_probe_datapack_g9"
+          ],
+          "start.tag.block.msm_bring_probe_a:probe": [
+            "minecraft:cobblestone",
+            "minecraft:stone"
+          ],
+          "start.tag.block.msm_bring_probe_a:probe_replaced": [
+            "minecraft:andesite"
+          ],
+          "start.tag.block.msm_bring_probe_shared:shared": [
+            "minecraft:gold_block",
+            "minecraft:iron_block"
+          ],
+          "start.tag.item.msm_bring_probe_a:probe": [
+            "minecraft:apple",
+            "minecraft:stick"
+          ]
+        },
+        "log": []
+      },
+      "swapped": {
+        "readings": {
+          "start.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked": "absent",
+          "start.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked_alone": "present",
+          "start.function.msm_bring_probe_a:probe": "result 2",
+          "start.function.msm_bring_probe_shared:shared": "result 2",
+          "start.g9.advancement.new": "present",
+          "start.g9.advancement.old": "absent",
+          "start.g9.feature.new": "present",
+          "start.g9.feature.old": "absent",
+          "start.g9.function.new": "result 1",
+          "start.g9.function.old": "failed",
+          "start.g9.function_tag.new": "result 1",
+          "start.g9.function_tag.old": "failed",
+          "start.g9.loot.new": "gives 1 minecraft:apple",
+          "start.g9.loot.old": "empty",
+          "start.g9.predicate.new": "result 1",
+          "start.g9.predicate.old": "failed",
+          "start.g9.recipe.new": "makes 1 minecraft:stick",
+          "start.g9.recipe.old": "absent",
+          "start.g9.structure.new": "2, 2, 2",
+          "start.g9.structure.old": "absent",
+          "start.g9.tag.block.new": [
+            "minecraft:stone"
+          ],
+          "start.g9.tag.block.old": [],
+          "start.g9.tag.entity_type.new": [
+            "minecraft:pig"
+          ],
+          "start.g9.tag.entity_type.old": [],
+          "start.g9.tag.item.new": [
+            "minecraft:stick"
+          ],
+          "start.g9.tag.item.old": [],
+          "start.loot.msm_bring_probe_a:probe_table": "gives 1 minecraft:golden_apple",
+          "start.loot.msm_bring_probe_a:probe_table_hidden": "empty",
+          "start.loot.msm_bring_probe_shared:shared": "gives 1 minecraft:diamond",
+          "start.placed_feature.msm_bring_probe_a:probe_placed": "msm_bring_probe_a:probe_pack_feature, 1 placement step(s)",
+          "start.recipe.msm_bring_probe_a:probe_hidden": "absent",
+          "start.recipe.msm_bring_probe_a:probe_prefix_more": "absent",
+          "start.recipe.msm_bring_probe_a:probe_recipe": "makes 1 minecraft:blaze_rod",
+          "start.recipe.msm_bring_probe_a:probe_unlocked": "absent",
+          "start.recipe.msm_bring_probe_a:probe_unlocked_alone": "makes 1 minecraft:flint",
+          "start.recipe.msm_bring_probe_shared:shared": "makes 1 minecraft:diamond",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b",
+            "msm_parity_tests",
+            "file/msm_bring_probe_datapack",
+            "file/msm_bring_probe_datapack_g9"
+          ],
+          "start.tag.block.msm_bring_probe_a:probe": [
+            "minecraft:cobblestone",
+            "minecraft:stone"
+          ],
+          "start.tag.block.msm_bring_probe_a:probe_replaced": [
+            "minecraft:andesite"
+          ],
+          "start.tag.block.msm_bring_probe_shared:shared": [
+            "minecraft:gold_block",
+            "minecraft:iron_block"
+          ],
+          "start.tag.item.msm_bring_probe_a:probe": [
+            "minecraft:apple",
+            "minecraft:stick"
+          ]
+        },
+        "log": []
+      },
+      "ordered": {
+        "readings": {
+          "start.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked": "absent",
+          "start.advancement.msm_bring_probe_a:recipes/misc/probe_unlocked_alone": "present",
+          "start.function.msm_bring_probe_a:probe": "result 2",
+          "start.function.msm_bring_probe_shared:shared": "result 2",
+          "start.g9.advancement.new": "present",
+          "start.g9.advancement.old": "absent",
+          "start.g9.feature.new": "present",
+          "start.g9.feature.old": "absent",
+          "start.g9.function.new": "result 1",
+          "start.g9.function.old": "failed",
+          "start.g9.function_tag.new": "result 1",
+          "start.g9.function_tag.old": "failed",
+          "start.g9.loot.new": "gives 1 minecraft:apple",
+          "start.g9.loot.old": "empty",
+          "start.g9.predicate.new": "result 1",
+          "start.g9.predicate.old": "failed",
+          "start.g9.recipe.new": "makes 1 minecraft:stick",
+          "start.g9.recipe.old": "absent",
+          "start.g9.structure.new": "2, 2, 2",
+          "start.g9.structure.old": "absent",
+          "start.g9.tag.block.new": [
+            "minecraft:stone"
+          ],
+          "start.g9.tag.block.old": [],
+          "start.g9.tag.entity_type.new": [
+            "minecraft:pig"
+          ],
+          "start.g9.tag.entity_type.old": [],
+          "start.g9.tag.item.new": [
+            "minecraft:stick"
+          ],
+          "start.g9.tag.item.old": [],
+          "start.loot.msm_bring_probe_a:probe_table": "gives 1 minecraft:golden_apple",
+          "start.loot.msm_bring_probe_a:probe_table_hidden": "empty",
+          "start.loot.msm_bring_probe_shared:shared": "gives 1 minecraft:diamond",
+          "start.placed_feature.msm_bring_probe_a:probe_placed": "msm_bring_probe_a:probe_pack_feature, 1 placement step(s)",
+          "start.recipe.msm_bring_probe_a:probe_hidden": "absent",
+          "start.recipe.msm_bring_probe_a:probe_prefix_more": "absent",
+          "start.recipe.msm_bring_probe_a:probe_recipe": "makes 1 minecraft:blaze_rod",
+          "start.recipe.msm_bring_probe_a:probe_unlocked": "absent",
+          "start.recipe.msm_bring_probe_a:probe_unlocked_alone": "makes 1 minecraft:flint",
+          "start.recipe.msm_bring_probe_shared:shared": "makes 1 minecraft:diamond",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b",
+            "msm_parity_tests",
+            "file/msm_bring_probe_datapack",
+            "file/msm_bring_probe_datapack_g9"
+          ],
+          "start.tag.block.msm_bring_probe_a:probe": [
+            "minecraft:cobblestone",
+            "minecraft:stone"
+          ],
+          "start.tag.block.msm_bring_probe_a:probe_replaced": [
+            "minecraft:andesite"
+          ],
+          "start.tag.block.msm_bring_probe_shared:shared": [
+            "minecraft:gold_block",
+            "minecraft:iron_block"
+          ],
+          "start.tag.item.msm_bring_probe_a:probe": [
+            "minecraft:apple",
+            "minecraft:stick"
+          ]
+        },
+        "log": []
+      }
+    },
+    "client": {
+      "run1": {
+        "readings": {
+          "g7.atlas.msm_bring_probe_a:block/probe_picture": "msm_bring_probe_a:block/probe_picture 32x32",
+          "g7.atlas.msm_bring_probe_shared:block/shared": "msm_bring_probe_shared:block/shared 32x32",
+          "g7.block.bone_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "g7.block.bone_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "g7.block.bone_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "g7.block.deepslate.axis=x": "msm_bring_probe_a:block/probe_model_pack 16x16",
+          "g7.block.deepslate.axis=y": "msm_bring_probe_a:block/probe_model_pack 16x16",
+          "g7.block.deepslate.axis=z": "msm_bring_probe_a:block/probe_model_pack 16x16",
+          "g7.block.hay_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "g7.block.hay_block.axis=y": "msm_bring_probe_a:block/probe_state_pack 16x16",
+          "g7.block.hay_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "g7.block.purpur_pillar.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "g7.block.purpur_pillar.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "g7.block.purpur_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "g7.block.quartz_pillar.axis=x": "minecraft:missingno 16x16",
+          "g7.block.quartz_pillar.axis=y": "minecraft:missingno 16x16",
+          "g7.block.quartz_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "g7.item.msm_bring_probe_a:probe": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_pack 16x16",
+          "g7.item.msm_bring_probe_a:probe_g7_comma": "MissingItemModel, minecraft:missingno 16x16",
+          "g7.item.msm_bring_probe_a:probe_g7_comment": "MissingItemModel, minecraft:missingno 16x16",
+          "g7.lang.msm_bring_probe_a.both": "pack",
+          "g7.lang.msm_bring_probe_a.only_mod": "mod",
+          "g7.lang.msm_bring_probe_a.only_pack": "pack",
+          "g7.lang.msm_bring_probe_g10.loaded": "yes",
+          "g7.lang.msm_bring_probe_g7c.key": "mod",
+          "g7.lang.msm_bring_probe_g7c.pack_only": "absent",
+          "g7.lang.msm_bring_probe_g7t.key": "mod",
+          "g7.lang.msm_bring_probe_g7t.pack_only": "absent",
+          "g7.lang.msm_bring_probe_g8a.layer": "absent",
+          "g7.lang.msm_bring_probe_g8b.layer": "overlay",
+          "g7.lang.msm_bring_probe_g8c.layer": "base",
+          "g7.lang.msm_bring_probe_g8d.layer": "overlay",
+          "g7.lang.msm_bring_probe_shared.only_a": "a",
+          "g7.lang.msm_bring_probe_shared.only_b": "b",
+          "g7.lang.msm_bring_probe_shared.who": "b",
+          "g7.reload": "done",
+          "g7.selected": [
+            "vanilla",
+            "49 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b",
+            "file/msm_bring_probe_g8b",
+            "file/msm_bring_probe_g8c",
+            "file/msm_bring_probe_g8d",
+            "file/msm_bring_probe_g10",
+            "file/msm_bring_probe_rp",
+            "file/msm_bring_probe_g7"
+          ],
+          "g7.sound.msm_bring_probe_a:probe.g7": "absent",
+          "g7.sound.msm_bring_probe_a:probe.mod": "present",
+          "g7.sound.msm_bring_probe_g7t:probe.g7": "absent",
+          "mods.atlas.msm_bring_probe_a:block/probe_picture": "msm_bring_probe_a:block/probe_picture 16x16",
+          "mods.atlas.msm_bring_probe_shared:block/shared": "msm_bring_probe_shared:block/shared 32x32",
+          "mods.block.bone_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.bone_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.bone_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.deepslate.axis=x": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.deepslate.axis=y": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.deepslate.axis=z": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.hay_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.hay_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.hay_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.quartz_pillar.axis=x": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.quartz_pillar.axis=y": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.quartz_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe_g7_comma": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe_g7_comment": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.lang.msm_bring_probe_a.both": "mod",
+          "mods.lang.msm_bring_probe_a.only_mod": "mod",
+          "mods.lang.msm_bring_probe_a.only_pack": "absent",
+          "mods.lang.msm_bring_probe_g10.loaded": "absent",
+          "mods.lang.msm_bring_probe_g7c.key": "mod",
+          "mods.lang.msm_bring_probe_g7c.pack_only": "absent",
+          "mods.lang.msm_bring_probe_g7t.key": "mod",
+          "mods.lang.msm_bring_probe_g7t.pack_only": "absent",
+          "mods.lang.msm_bring_probe_g8a.layer": "absent",
+          "mods.lang.msm_bring_probe_g8b.layer": "absent",
+          "mods.lang.msm_bring_probe_g8c.layer": "absent",
+          "mods.lang.msm_bring_probe_g8d.layer": "absent",
+          "mods.lang.msm_bring_probe_shared.only_a": "a",
+          "mods.lang.msm_bring_probe_shared.only_b": "b",
+          "mods.lang.msm_bring_probe_shared.who": "b",
+          "mods.selected": [
+            "vanilla",
+            "49 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b"
+          ],
+          "mods.sound.msm_bring_probe_a:probe.g7": "absent",
+          "mods.sound.msm_bring_probe_a:probe.mod": "present",
+          "mods.sound.msm_bring_probe_g7t:probe.g7": "absent",
+          "pack.atlas.msm_bring_probe_a:block/probe_picture": "msm_bring_probe_a:block/probe_picture 32x32",
+          "pack.atlas.msm_bring_probe_shared:block/shared": "msm_bring_probe_shared:block/shared 32x32",
+          "pack.block.bone_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "pack.block.bone_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "pack.block.bone_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "pack.block.deepslate.axis=x": "msm_bring_probe_a:block/probe_model_pack 16x16",
+          "pack.block.deepslate.axis=y": "msm_bring_probe_a:block/probe_model_pack 16x16",
+          "pack.block.deepslate.axis=z": "msm_bring_probe_a:block/probe_model_pack 16x16",
+          "pack.block.hay_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "pack.block.hay_block.axis=y": "msm_bring_probe_a:block/probe_state_pack 16x16",
+          "pack.block.hay_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "pack.block.purpur_pillar.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "pack.block.purpur_pillar.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "pack.block.purpur_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "pack.block.quartz_pillar.axis=x": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "pack.block.quartz_pillar.axis=y": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "pack.block.quartz_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "pack.compatibility.msm_bring_probe_g10": "COMPATIBLE",
+          "pack.compatibility.msm_bring_probe_g8a": "not listed",
+          "pack.compatibility.msm_bring_probe_g8b": "COMPATIBLE",
+          "pack.compatibility.msm_bring_probe_g8c": "TOO_OLD",
+          "pack.compatibility.msm_bring_probe_g8d": "COMPATIBLE",
+          "pack.compatibility.msm_bring_probe_rp": "COMPATIBLE",
+          "pack.item.msm_bring_probe_a:probe": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_pack 16x16",
+          "pack.item.msm_bring_probe_a:probe_g7_comma": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "pack.item.msm_bring_probe_a:probe_g7_comment": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "pack.lang.msm_bring_probe_a.both": "pack",
+          "pack.lang.msm_bring_probe_a.only_mod": "mod",
+          "pack.lang.msm_bring_probe_a.only_pack": "pack",
+          "pack.lang.msm_bring_probe_g10.loaded": "yes",
+          "pack.lang.msm_bring_probe_g7c.key": "mod",
+          "pack.lang.msm_bring_probe_g7c.pack_only": "absent",
+          "pack.lang.msm_bring_probe_g7t.key": "mod",
+          "pack.lang.msm_bring_probe_g7t.pack_only": "absent",
+          "pack.lang.msm_bring_probe_g8a.layer": "absent",
+          "pack.lang.msm_bring_probe_g8b.layer": "overlay",
+          "pack.lang.msm_bring_probe_g8c.layer": "base",
+          "pack.lang.msm_bring_probe_g8d.layer": "overlay",
+          "pack.lang.msm_bring_probe_shared.only_a": "a",
+          "pack.lang.msm_bring_probe_shared.only_b": "b",
+          "pack.lang.msm_bring_probe_shared.who": "b",
+          "pack.reload": "done",
+          "pack.selected": [
+            "vanilla",
+            "49 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b",
+            "file/msm_bring_probe_g8b",
+            "file/msm_bring_probe_g8c",
+            "file/msm_bring_probe_g8d",
+            "file/msm_bring_probe_g10",
+            "file/msm_bring_probe_rp"
+          ],
+          "pack.sound.msm_bring_probe_a:probe.g7": "absent",
+          "pack.sound.msm_bring_probe_a:probe.mod": "present",
+          "pack.sound.msm_bring_probe_g7t:probe.g7": "absent"
+        },
+        "log": [
+          "Failed to load blockstate definition minecraft:bone_block from pack file/msm_bring_probe_g7",
+          "Failed to load blockstate definition minecraft:purpur_pillar from pack file/msm_bring_probe_g7",
+          "Failed to load model msm_bring_probe_a:models/block/probe_g7_comma.json",
+          "Failed to load model msm_bring_probe_a:models/block/probe_g7_comment.json",
+          "Failed to open item model msm_bring_probe_a:items/probe_g7_comma.json from pack 'file/msm_bring_probe_g7'",
+          "Failed to open item model msm_bring_probe_a:items/probe_g7_comment.json from pack 'file/msm_bring_probe_g7'",
+          "Failed to read pack file/msm_bring_probe_g8a metadata",
+          "Invalid sounds.json in resourcepack: 'file/msm_bring_probe_g7'",
+          "Missing block model: msm_bring_probe_a:block/probe_g7_comma",
+          "Missing block model: msm_bring_probe_a:block/probe_g7_comment",
+          "Unable to load languages: [en_us] (com.google.gson.JsonSyntaxException: com.google.gson.stream.MalformedJsonException: Expected name at line 4 column 2 path $.msm_bring_probe_g7t.pack_only"
+        ]
+      },
+      "run2": {
+        "readings": {
+          "mods.atlas.msm_bring_probe_a:block/probe_picture": "msm_bring_probe_a:block/probe_picture 16x16",
+          "mods.atlas.msm_bring_probe_shared:block/shared": "msm_bring_probe_shared:block/shared 32x32",
+          "mods.block.bone_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.bone_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.bone_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.deepslate.axis=x": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.deepslate.axis=y": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.deepslate.axis=z": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.hay_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.hay_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.hay_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.quartz_pillar.axis=x": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.quartz_pillar.axis=y": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.quartz_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe_g7_comma": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe_g7_comment": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.lang.msm_bring_probe_a.both": "mod",
+          "mods.lang.msm_bring_probe_a.only_mod": "mod",
+          "mods.lang.msm_bring_probe_a.only_pack": "absent",
+          "mods.lang.msm_bring_probe_g10.loaded": "absent",
+          "mods.lang.msm_bring_probe_g7c.key": "mod",
+          "mods.lang.msm_bring_probe_g7c.pack_only": "absent",
+          "mods.lang.msm_bring_probe_g7t.key": "mod",
+          "mods.lang.msm_bring_probe_g7t.pack_only": "absent",
+          "mods.lang.msm_bring_probe_g8a.layer": "absent",
+          "mods.lang.msm_bring_probe_g8b.layer": "absent",
+          "mods.lang.msm_bring_probe_g8c.layer": "absent",
+          "mods.lang.msm_bring_probe_g8d.layer": "absent",
+          "mods.lang.msm_bring_probe_shared.only_a": "a",
+          "mods.lang.msm_bring_probe_shared.only_b": "b",
+          "mods.lang.msm_bring_probe_shared.who": "b",
+          "mods.selected": [
+            "vanilla",
+            "49 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b"
+          ],
+          "mods.sound.msm_bring_probe_a:probe.g7": "absent",
+          "mods.sound.msm_bring_probe_a:probe.mod": "present",
+          "mods.sound.msm_bring_probe_g7t:probe.g7": "absent"
+        },
+        "log": [
+          "Failed to read pack file/msm_bring_probe_g8a metadata"
+        ]
+      },
+      "run3": {
+        "readings": {
+          "mods.atlas.msm_bring_probe_a:block/probe_picture": "msm_bring_probe_a:block/probe_picture 16x16",
+          "mods.atlas.msm_bring_probe_shared:block/shared": "msm_bring_probe_shared:block/shared 32x32",
+          "mods.block.bone_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.bone_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.bone_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.deepslate.axis=x": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.deepslate.axis=y": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.deepslate.axis=z": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.hay_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.hay_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.hay_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.quartz_pillar.axis=x": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.quartz_pillar.axis=y": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.quartz_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe_g7_comma": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe_g7_comment": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.lang.msm_bring_probe_a.both": "mod",
+          "mods.lang.msm_bring_probe_a.only_mod": "mod",
+          "mods.lang.msm_bring_probe_a.only_pack": "absent",
+          "mods.lang.msm_bring_probe_g10.loaded": "absent",
+          "mods.lang.msm_bring_probe_g7c.key": "mod",
+          "mods.lang.msm_bring_probe_g7c.pack_only": "absent",
+          "mods.lang.msm_bring_probe_g7t.key": "mod",
+          "mods.lang.msm_bring_probe_g7t.pack_only": "absent",
+          "mods.lang.msm_bring_probe_g8a.layer": "absent",
+          "mods.lang.msm_bring_probe_g8b.layer": "absent",
+          "mods.lang.msm_bring_probe_g8c.layer": "absent",
+          "mods.lang.msm_bring_probe_g8d.layer": "absent",
+          "mods.lang.msm_bring_probe_shared.only_a": "a",
+          "mods.lang.msm_bring_probe_shared.only_b": "b",
+          "mods.lang.msm_bring_probe_shared.who": "b",
+          "mods.selected": [
+            "vanilla",
+            "49 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b"
+          ],
+          "mods.sound.msm_bring_probe_a:probe.g7": "absent",
+          "mods.sound.msm_bring_probe_a:probe.mod": "present",
+          "mods.sound.msm_bring_probe_g7t:probe.g7": "absent"
+        },
+        "log": [
+          "Failed to read pack file/msm_bring_probe_g8a metadata"
+        ]
+      },
+      "run4": {
+        "readings": {
+          "mods.atlas.msm_bring_probe_a:block/probe_picture": "msm_bring_probe_a:block/probe_picture 16x16",
+          "mods.atlas.msm_bring_probe_shared:block/shared": "msm_bring_probe_shared:block/shared 32x32",
+          "mods.block.bone_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.bone_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.bone_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.deepslate.axis=x": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.deepslate.axis=y": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.deepslate.axis=z": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.hay_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.hay_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.hay_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.quartz_pillar.axis=x": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.quartz_pillar.axis=y": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.quartz_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe_g7_comma": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe_g7_comment": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.lang.msm_bring_probe_a.both": "mod",
+          "mods.lang.msm_bring_probe_a.only_mod": "mod",
+          "mods.lang.msm_bring_probe_a.only_pack": "absent",
+          "mods.lang.msm_bring_probe_g10.loaded": "absent",
+          "mods.lang.msm_bring_probe_g7c.key": "mod",
+          "mods.lang.msm_bring_probe_g7c.pack_only": "absent",
+          "mods.lang.msm_bring_probe_g7t.key": "mod",
+          "mods.lang.msm_bring_probe_g7t.pack_only": "absent",
+          "mods.lang.msm_bring_probe_g8a.layer": "absent",
+          "mods.lang.msm_bring_probe_g8b.layer": "absent",
+          "mods.lang.msm_bring_probe_g8c.layer": "absent",
+          "mods.lang.msm_bring_probe_g8d.layer": "absent",
+          "mods.lang.msm_bring_probe_shared.only_a": "a",
+          "mods.lang.msm_bring_probe_shared.only_b": "b",
+          "mods.lang.msm_bring_probe_shared.who": "b",
+          "mods.selected": [
+            "vanilla",
+            "49 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b"
+          ],
+          "mods.sound.msm_bring_probe_a:probe.g7": "absent",
+          "mods.sound.msm_bring_probe_a:probe.mod": "present",
+          "mods.sound.msm_bring_probe_g7t:probe.g7": "absent"
+        },
+        "log": [
+          "Failed to read pack file/msm_bring_probe_g8a metadata"
+        ]
+      },
+      "run5": {
+        "readings": {
+          "mods.atlas.msm_bring_probe_a:block/probe_picture": "msm_bring_probe_a:block/probe_picture 16x16",
+          "mods.atlas.msm_bring_probe_shared:block/shared": "msm_bring_probe_shared:block/shared 32x32",
+          "mods.block.bone_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.bone_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.bone_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.deepslate.axis=x": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.deepslate.axis=y": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.deepslate.axis=z": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.hay_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.hay_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.hay_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.quartz_pillar.axis=x": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.quartz_pillar.axis=y": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.quartz_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe_g7_comma": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe_g7_comment": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.lang.msm_bring_probe_a.both": "mod",
+          "mods.lang.msm_bring_probe_a.only_mod": "mod",
+          "mods.lang.msm_bring_probe_a.only_pack": "absent",
+          "mods.lang.msm_bring_probe_g10.loaded": "absent",
+          "mods.lang.msm_bring_probe_g7c.key": "mod",
+          "mods.lang.msm_bring_probe_g7c.pack_only": "absent",
+          "mods.lang.msm_bring_probe_g7t.key": "mod",
+          "mods.lang.msm_bring_probe_g7t.pack_only": "absent",
+          "mods.lang.msm_bring_probe_g8a.layer": "absent",
+          "mods.lang.msm_bring_probe_g8b.layer": "absent",
+          "mods.lang.msm_bring_probe_g8c.layer": "absent",
+          "mods.lang.msm_bring_probe_g8d.layer": "absent",
+          "mods.lang.msm_bring_probe_shared.only_a": "a",
+          "mods.lang.msm_bring_probe_shared.only_b": "b",
+          "mods.lang.msm_bring_probe_shared.who": "b",
+          "mods.selected": [
+            "vanilla",
+            "49 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b"
+          ],
+          "mods.sound.msm_bring_probe_a:probe.g7": "absent",
+          "mods.sound.msm_bring_probe_a:probe.mod": "present",
+          "mods.sound.msm_bring_probe_g7t:probe.g7": "absent"
+        },
+        "log": [
+          "Failed to read pack file/msm_bring_probe_g8a metadata"
+        ]
+      },
+      "swapped": {
+        "readings": {
+          "mods.atlas.msm_bring_probe_a:block/probe_picture": "msm_bring_probe_a:block/probe_picture 16x16",
+          "mods.atlas.msm_bring_probe_shared:block/shared": "msm_bring_probe_shared:block/shared 32x32",
+          "mods.block.bone_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.bone_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.bone_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.deepslate.axis=x": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.deepslate.axis=y": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.deepslate.axis=z": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.hay_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.hay_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.hay_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.quartz_pillar.axis=x": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.quartz_pillar.axis=y": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.quartz_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe_g7_comma": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe_g7_comment": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.lang.msm_bring_probe_a.both": "mod",
+          "mods.lang.msm_bring_probe_a.only_mod": "mod",
+          "mods.lang.msm_bring_probe_a.only_pack": "absent",
+          "mods.lang.msm_bring_probe_g10.loaded": "absent",
+          "mods.lang.msm_bring_probe_g7c.key": "mod",
+          "mods.lang.msm_bring_probe_g7c.pack_only": "absent",
+          "mods.lang.msm_bring_probe_g7t.key": "mod",
+          "mods.lang.msm_bring_probe_g7t.pack_only": "absent",
+          "mods.lang.msm_bring_probe_g8a.layer": "absent",
+          "mods.lang.msm_bring_probe_g8b.layer": "absent",
+          "mods.lang.msm_bring_probe_g8c.layer": "absent",
+          "mods.lang.msm_bring_probe_g8d.layer": "absent",
+          "mods.lang.msm_bring_probe_shared.only_a": "a",
+          "mods.lang.msm_bring_probe_shared.only_b": "b",
+          "mods.lang.msm_bring_probe_shared.who": "b",
+          "mods.selected": [
+            "vanilla",
+            "49 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b"
+          ],
+          "mods.sound.msm_bring_probe_a:probe.g7": "absent",
+          "mods.sound.msm_bring_probe_a:probe.mod": "present",
+          "mods.sound.msm_bring_probe_g7t:probe.g7": "absent"
+        },
+        "log": [
+          "Failed to read pack file/msm_bring_probe_g8a metadata"
+        ]
+      },
+      "ordered": {
+        "readings": {
+          "mods.atlas.msm_bring_probe_a:block/probe_picture": "msm_bring_probe_a:block/probe_picture 16x16",
+          "mods.atlas.msm_bring_probe_shared:block/shared": "msm_bring_probe_shared:block/shared 32x32",
+          "mods.block.bone_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.bone_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.bone_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.deepslate.axis=x": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.deepslate.axis=y": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.deepslate.axis=z": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.hay_block.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.hay_block.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.hay_block.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=x": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=y": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.purpur_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.block.quartz_pillar.axis=x": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.quartz_pillar.axis=y": "msm_bring_probe_a:block/probe_model_mod 16x16",
+          "mods.block.quartz_pillar.axis=z": "msm_bring_probe_a:block/probe_state_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe_g7_comma": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.item.msm_bring_probe_a:probe_g7_comment": "CuboidItemModelWrapper, msm_bring_probe_a:item/probe_item_mod 16x16",
+          "mods.lang.msm_bring_probe_a.both": "mod",
+          "mods.lang.msm_bring_probe_a.only_mod": "mod",
+          "mods.lang.msm_bring_probe_a.only_pack": "absent",
+          "mods.lang.msm_bring_probe_g10.loaded": "absent",
+          "mods.lang.msm_bring_probe_g7c.key": "mod",
+          "mods.lang.msm_bring_probe_g7c.pack_only": "absent",
+          "mods.lang.msm_bring_probe_g7t.key": "mod",
+          "mods.lang.msm_bring_probe_g7t.pack_only": "absent",
+          "mods.lang.msm_bring_probe_g8a.layer": "absent",
+          "mods.lang.msm_bring_probe_g8b.layer": "absent",
+          "mods.lang.msm_bring_probe_g8c.layer": "absent",
+          "mods.lang.msm_bring_probe_g8d.layer": "absent",
+          "mods.lang.msm_bring_probe_shared.only_a": "a",
+          "mods.lang.msm_bring_probe_shared.only_b": "b",
+          "mods.lang.msm_bring_probe_shared.who": "b",
+          "mods.selected": [
+            "vanilla",
+            "49 of Fabric API's",
+            "msm_bring_probe_a",
+            "msm_bring_probe_b"
+          ],
+          "mods.sound.msm_bring_probe_a:probe.g7": "absent",
+          "mods.sound.msm_bring_probe_a:probe.mod": "present",
+          "mods.sound.msm_bring_probe_g7t:probe.g7": "absent"
+        },
+        "log": [
+          "Failed to read pack file/msm_bring_probe_g8a metadata"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  // MSM's own comment: does the game read JSON with comments?
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:tuff",
+    "minecraft:dripstone_block"
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:emerald"
+  }
+}

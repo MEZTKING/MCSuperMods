@@ -1,0 +1,11 @@
+{
+  "ingredients": [
+    "minecraft:calcite",
+    "minecraft:calcite"
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:flint"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

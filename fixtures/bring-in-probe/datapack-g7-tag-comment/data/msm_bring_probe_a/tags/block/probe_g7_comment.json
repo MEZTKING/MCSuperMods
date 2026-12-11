@@ -1,0 +1,6 @@
+{
+  // MSM's own comment: does the game read JSON with comments?
+  "values": [
+    "minecraft:granite"
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  // MSM's own comment: does the game read JSON with comments?
+  "msm_bring_probe_g7c.key": "pack",
+  "msm_bring_probe_g7c.pack_only": "pack"
+}

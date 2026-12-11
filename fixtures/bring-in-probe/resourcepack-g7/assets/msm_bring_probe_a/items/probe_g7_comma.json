@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "msm_bring_probe_a:item/probe_item_pack",
+  }
+}

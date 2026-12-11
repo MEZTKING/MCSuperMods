@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "msm_bring_probe_a:block/probe_state_pack"
+    }
+  }
+}
