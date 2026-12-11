@@ -51,7 +51,7 @@ The report follows your edits: if you change your mod while it is open, it says 
 - **What your players need**: the Minecraft, Java, pack format, Fabric Loader, Fabric's shared library mod, MCSuperMods runtime mod and GeckoLib versions before and after, and whether the mod can still be exported as a Java project.
 - **New in this version**: how many new things Minecraft adds that your mod could use.
 - **What to check in the game**: what to try once in the new Minecraft, always listed.
-- **Minecraft changed these too**: Minecraft's own files that your mod replaces or adds to and that the new version changed, with **Show me**.
+- **Minecraft changed these too**: Minecraft's own files that your mod replaces or adds to and that the new version changed, with **Show me**: your things, and your changed pictures and their `.png.mcmeta` files (named for example "Stone (picture)"). For a change of a whole file, **Start again from the new one** makes Minecraft's newer file your change, with your old change beside it, as one undo step ([Change anything in Minecraft](change-minecraft.md#moving-to-another-minecraft-version)). Buildings are not compared: "Minecraft remakes its buildings’ files in every version, so your changes to its buildings are not compared here: check them in the game."
 - **If you exported a Java project** and **Mods in this pack**: see [Eject to a Java project](eject.md#after-moving-to-a-newer-minecraft) and [below](#mods-in-a-modpack).
 - **Check on other versions**: see [below](#check-on-other-versions).
 

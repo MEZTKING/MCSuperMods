@@ -31,6 +31,12 @@ import { exampleEntries, registeredExamples } from './examples';
 import { flowEntries, flowFacts } from './flows';
 import { guideEntries } from './guide';
 import { kindEntries } from './kinds';
+import {
+  bridgeMinecraftFiles,
+  MINECRAFT_FILES_LAYER,
+  type MinecraftFilesReader,
+  minecraftFilesLayer,
+} from './minecraft-files';
 import { inModIds, projectEntries, projectThings } from './project';
 import { ruleCatalogueEntries } from './rules';
 import { settingEntries } from './settings';
@@ -174,6 +180,11 @@ export interface SearchFeedOptions {
   readonly readNames?: ReadVanillaNames;
   /** The target's vendored registries; default through the preload bridge. */
   readonly readRegistries?: (targetId: string) => Promise<VanillaRegistries>;
+  /**
+   * The user's own game for the layer of Minecraft's files (ADR 0150 D12); default the preload
+   * bridge's `minecraft` reader, `null` for none.
+   */
+  readonly minecraftFiles?: () => MinecraftFilesReader | null;
   /** The guide's index; default the preload bridge's `guide.index`, else none. */
   readonly readGuide?: () => Promise<GuideIndex | null>;
   /** The local history (the preferences store's), read for the context. */
@@ -239,6 +250,8 @@ export class SearchFeed {
   #staticBuild: Promise<void> | null = null;
   #vanillaTarget: string | null = null;
   #vanillaBuild: Promise<void> | null = null;
+  #filesTarget: string | null = null;
+  #filesBuild: Promise<void> | null = null;
   #guideBuild: Promise<void> | null = null;
   #flowTitles: Record<string, string> = {};
   #lean: SearchContext['lean'] | undefined;
@@ -270,13 +283,46 @@ export class SearchFeed {
     this.#sendProject();
   }
 
-  /** Builds the vanilla layer of the current target, once (the first time search is opened). */
+  /**
+   * Builds the vanilla layer of the current target, once (the first time search is opened), and
+   * the layer of Minecraft's own files beside it (tried again at the next prepare while the game
+   * cannot be read).
+   */
   prepare(): Promise<void> {
     const target = this.targetId;
+    if (this.#filesTarget !== target || this.#filesBuild === null) {
+      this.#filesTarget = target;
+      this.#filesBuild = this.#buildMinecraftFiles(target);
+    }
     if (this.#vanillaTarget === target && this.#vanillaBuild !== null) return this.#vanillaBuild;
     this.#vanillaTarget = target;
     this.#vanillaBuild = this.#buildVanilla(target);
     return this.#vanillaBuild;
+  }
+
+  /** Minecraft's own files of the user's game, as the picker lists them (ADR 0150 D12). */
+  async #buildMinecraftFiles(targetId: string): Promise<void> {
+    const again = (): void => {
+      if (this.#filesTarget === targetId) {
+        this.#filesTarget = null;
+        this.#filesBuild = null;
+      }
+    };
+    const reader = (this.#options.minecraftFiles ?? bridgeMinecraftFiles)();
+    const target = this.#options.targetFacts(targetId);
+    if (reader === null || target === undefined) return;
+    try {
+      const kinds = [...registeredKinds({ plugins: this.#options.plugins() }).values()];
+      const entries = await minecraftFilesLayer(kinds, target, reader);
+      if (this.#disposed || this.#filesTarget !== targetId) return;
+      if (entries === null) {
+        again();
+        return;
+      }
+      this.#options.client.setLayer(MINECRAFT_FILES_LAYER, entries);
+    } catch {
+      again();
+    }
   }
 
   /** Follows another session (a mod opened or closed). */

@@ -107,7 +107,7 @@ MCSuperMods used to have its own, simpler drawing style beside Blockloom. It was
 
 You can also start from one of Minecraft's own textures and draw on it. **Start from a Minecraft texture…** sits in the texture painter, in the Block and Item Studios' picture rows and texture slots, in the Mob Studio beside the skin and on each frame of the Particle Studio; **New texture…** offers it under **Start from** as **A Minecraft texture** (the button then reads **Pick…**).
 
-It opens a picker of the textures in your own Minecraft. They are listed by name, made from the file names (Stone, Stone bricks, Full (heart)), in the folders **Blocks**, **Items**, **Mobs**, **Particles**, **GUI** and **Paintings**, with a search box and small pictures drawn pixel-sharp as they come into view. Ids such as `minecraft:block/stone` show only inside a **More options**. A moving texture (water, lava, fire) says **Moving**. Pick one and it becomes the start of your own picture: in the painter it replaces the canvas at its own size as one painter step (**Undo** in the painter takes it back), and elsewhere it is written as one undo step.
+It opens a picker of the textures in your own Minecraft. They are listed by name, made from the file names (Stone, Stone bricks, Full (heart)), in the folders your game has (**Blocks**, **Items**, **Mobs**, **Armour**, **Particles**, **Screens and icons**, **Paintings**, **Sky and weather**, **Screen effects**, **Maps**, **Grass and leaf colours**, **Letters**, **Effect icons**, **Armour trims**, **Palettes** and **Title screen**), with a search box and small pictures drawn pixel-sharp as they come into view. Ids such as `minecraft:block/stone` show only inside a **More options**. A moving texture (water, lava, fire) says **Moving**. Pick one and it becomes the start of your own picture: in the painter it replaces the canvas at its own size as one painter step (**Undo** in the painter takes it back), and elsewhere it is written as one undo step.
 
 A moving texture is a strip of frames, one under another. It opens as the whole strip, as the painter shows any strip. When you save it while it is still a strip, MCSuperMods writes its own `.png.mcmeta` beside it with the same frame timing, so it moves in the game too.
 
@@ -115,11 +115,13 @@ The pictures come from your own Minecraft: MCSuperMods reads them from the game 
 
 ## Change a Minecraft texture
 
-**Change a Minecraft texture** changes how Minecraft itself looks: a resource pack that repaints stone, dirt, a sword or a mob. It is a Home tile under **Looks and sounds**, an action in the command palette (Ctrl+Shift+P) and a result of the search ("minecraft texture", "change how dirt looks", "edit stone texture").
+To paint over one of Minecraft's own pictures for the whole game, a resource pack override, use the picker of Minecraft's files: Home's tile **Change something in Minecraft** under **Looks and sounds**, or **Change a Minecraft texture…** in the command palette (Ctrl+Shift+P), which opens it on **Pictures**; the search finds it too. The picker also changes sounds, words, recipes, drops and the rest of Minecraft's files ([Change anything in Minecraft](change-minecraft.md)).
 
-It opens the same picker. The texture you pick opens in the painter, titled for example "Change how Stone looks in Minecraft". Paint it and **Save**: MCSuperMods saves it in your project at the same place as the game's own (`assets/minecraft/textures/block/stone.png`), in one undo step, so the resource pack replaces the game's picture with yours. **Undo** removes it again. If your project already changes that texture, the painter opens on your version instead.
+Pick a picture (stone, dirt, a sword, a mob, the sky, a button) and choose **Change this in Minecraft**: it opens in the painter, titled for example "Change how Stone looks in Minecraft". Paint it and **Save**: MCSuperMods saves it in your project at the same place as the game's own (`assets/minecraft/textures/block/stone.png`), in one undo step, so the resource pack replaces the game's picture with yours. **Undo** removes it again. If your project already changes that texture, the button reads **Open my change** and the painter opens on your version.
 
-The resource pack export and **Install** carry your picture; turn the pack on in Minecraft's **Resource Packs** screen to see it. Previews of your own blocks and items that use the texture show your version.
+Minecraft's own `.png.mcmeta` beside a picture is copied with it: a moving picture keeps its frames and timing, and a screen picture keeps how it stretches and its border (without it the game would stretch your button). If you change a strip to another size or number of frames, MCSuperMods writes its own sidecar instead.
+
+The resource pack export and **Install** carry your picture; turn the pack on in Minecraft's **Resource Packs** screen to see it. Previews of your own blocks and items that use the texture show your version. Above a changed picture in the list of pictures and sounds, **Changes Minecraft** opens **Compare with Minecraft's** (the two pictures side by side) and **Put Minecraft's back**.
 
 ## Draw it for me
 

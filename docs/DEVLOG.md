@@ -21313,3 +21313,17 @@ Next: the open plans go on (HANDOFF).
 **Next**
 - The orchestrator decides the chunk's share (items 8,208 bytes against 5 KB).
 - Facts for the plan: Bedrock's enchanting and wearable slots, the stack range, block tags for `minecraft:digger` and the menu groups, so the constants move out of `items.ts`; vanilla armour numbers in `TargetFacts.items`. B1322 writes worn looks.
+## 2026-12-11 — executor — B1231 e2e, guide, search, palette words and changelog
+
+**What**
+- e2e `app/e2e/change-minecraft-path.spec.ts` over a made-up `.minecraft` (MSM's stand-ins in a jar, a synthetic asset store from `app/test/helpers/synthetic-asset-store.ts`): Home's tile before and after the folder is set, Words (rename Diamond, the words view, Put back per line), a recipe (Change, the Recipe Studio, its count, Compare, the data pack's `data/minecraft/recipe/<path>.json`, Put Minecraft's back, Undo), a sound event (Replace with my sound, Play), a loot table started from in the user's namespace with Roll it, a tag with one entry taken out and its sentence, a structure template in the Structure Studio, a GUI picture with its sidecar in the resource pack, the sidebar's Changes to Minecraft, the Fabric jar dialog's count; no network.
+- Search: `app/src/renderer/src/search/sources/minecraft-files.ts`, a layer of Minecraft's own files in the plain groups (pictures, sounds, words, crafting, drops, advancements, tags, mobs, enchantments, decorations, trades, dimensions, buildings), opening the picker on the file; 14 golden queries; palette sentences and words for Change something in Minecraft, Change a Minecraft texture and Start from something in Minecraft.
+- Guide page `docs/guide/change-minecraft.md` with the sidebar, README and pointers in pictures, sounds, adding to vanilla, targets, live views and more options; CHANGELOG `[Unreleased]`.
+- Fix found by the e2e: the Tag Studio's Minecraft list re-read forever and never showed (`studios/tag/minecraft-tag.ts` made a new reader each render); one reader a target now, with a test that failed first.
+
+**Decisions**
+- The technical groups (worldgen, shaders, fonts and the rest) are left out of search: about 20,000 files made a long query 205 ms against 136 ms with the plain groups' 11,700.
+- The layer is built on the main thread from the picker's catalogue and sent to the worker like the other layers.
+
+**Next**
+- Golden runner without the files layer; the ADR 0150 phrases ("change the cow sound") rank the file second after a Studio command; see the B1231 report's notes.

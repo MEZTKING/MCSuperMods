@@ -6,7 +6,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.32.
+Change anything in Minecraft: any of Minecraft's own files that a pack can change (pictures, sounds and music, words in every language, recipes, drops, tags, buildings and the rest) can be your own thing's start, or changed so the game uses yours. MCSuperMods reads them from your own game when you ask, one file at a time, and ships none.
+
+### Added
+
+- **Change something in Minecraft.** One picker of Minecraft's own files from your game, in groups of plain words (Pictures, Sounds and music, Words, Crafting and smelting, Drops and chests, Lists of things, Buildings, World generation and more), with names in words, small pictures, a search, and the file's live view before anything is written. Home's tile **Change something in Minecraft** takes the place of **Change a Minecraft texture**; the command palette has **Change something in Minecraft…** and **Start from something in Minecraft…**.
+- **Two ways in.** **Start from this…** copies a file into your mod as your own thing under a name you give; **Change this in Minecraft** changes Minecraft's own, so every world that uses your pack or mod gets yours. Each is one undo step and opens the thing in its Studio.
+- **Every picture.** The texture picker offers every folder of Minecraft's pictures (sky and weather, screen effects, maps, grass and leaf colours, letters, effect icons, armour, trims, palettes, the title screen and the rest), and a changed picture keeps Minecraft's own `.png.mcmeta`, so a moving picture keeps its timing and a screen picture how it stretches.
+- **Minecraft's sounds and music.** The Sounds Studio plays each of Minecraft's sounds of an event, with **Replace with my sound…**, **Add my sound…**, **Leave it out**, **Keep Minecraft's** and the subtitle in words. Minecraft's sound files are never copied into your mod.
+- **Minecraft's words in every language.** **Minecraft's lines** in the Language Studio lists every line of the chosen language, searchable, with **Put Minecraft's back** per line; your change holds only the lines you changed, and **How it looks** draws a changed line in the game's own font beside Minecraft's. The title screen's splash lines open as a list, drawn as the title screen draws them.
+- **Changes shown as changes.** Your changes sit under **Changes to Minecraft** (and **Adds to Minecraft's**) in the element list, are marked in the pictures list and My things, and show **This changes Minecraft itself** above their Studio with **Compare with Minecraft's** and **Put Minecraft's back**. Compare draws both side by side in the kind's own view: two pictures, two crafting pictures, Roll it on both loot tables, two advancement trees, both lists of a tag, two buildings that turn together and the live world map. The Fabric jar dialog says how many of Minecraft's files the mod changes, and Things to fix says when a change changes nothing, adds a file this Minecraft does not have, shapes only new land or takes entries out of a list.
+- **Tags and taking things out.** The Tag Studio shows Minecraft's entries of a tag you change, each with **Take out** and **Put back**, and says what taking one out does to other mods' entries. A recipe, an advancement or a loot table can be taken out of the game (**Take it out of the game…**): a recipe goes with the advancement that unlocks it, an advancement with what follows it on its tree.
+- **Buildings and worlds.** Minecraft's buildings open in the Structure Studio, and a changed world generation or dimension opens on the live world map with **Compare with vanilla** on.
+- **The AI helper** can start from or change one of Minecraft's own files when you ask (a picture, a recipe, a tag, words, a sound); it waits in the tray like any proposal, and Undo takes it back.
+- **Search** finds what you want to change in the game ("change a minecraft sound", "change minecraft's words", "remove a vanilla recipe"), and, with your Minecraft folder set up, Minecraft's own pictures, sounds, words, recipes, drops, tags and buildings by name; choosing one opens the picker on it.
+- **The guide** has **Change anything in Minecraft**: the picker, both ways in, what each group opens, how each change reaches the game, Compare and Put back, taking things out, moving versions, exports, sharing copies of Minecraft's files, and the limits.
+
+### Changed
+
+- **Moving to another Minecraft version** lists your changed pictures and their sidecars under **Minecraft changed these too**, and offers **Start again from the new one** for a changed file: Minecraft's newer file becomes your change, with your old one beside it. Buildings are not compared on a move.
+- **Exports.** A change left out of a vanilla data pack says that Minecraft's own file stays there; the Paper plugin card says that changes to Minecraft's looks and sounds need the resource pack.
+- **Try it** uses your changed recipes, leaves out the recipes you took out, and names vanilla things by your changed English words.
 
 ## [1.5.32] - 2026-12-11
 

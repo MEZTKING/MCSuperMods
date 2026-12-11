@@ -29,23 +29,40 @@ export interface MinecraftTagSource {
 /** A host's (or a test's) source; `null` for the open project's. */
 export const MinecraftTagContext = createContext<MinecraftTagSource | null>(null);
 
+/**
+ * The window's source for a target: one object per target id for the run, so the Studio's read
+ * keeps its identity between renders (a new function each render started the read again on
+ * every render, and Minecraft's entries never arrived).
+ */
+const windowSources = new Map<string, MinecraftTagSource | null>();
+
+function windowSourceOf(targetId: string): MinecraftTagSource | null {
+  const known = windowSources.get(targetId);
+  if (known !== undefined) return known;
+  const facts = targetFacts(targetId);
+  const read = (typeof window === 'undefined' ? undefined : (window as Partial<Window>).msm)
+    ?.minecraft?.readFiles;
+  const source: MinecraftTagSource | null =
+    facts === undefined || read === undefined
+      ? null
+      : {
+          tagsFolder: facts.folders.data.tags,
+          read: async (packPath) => {
+            const [answer] = await read(facts.mcVersion, [packPath]).catch(() => []);
+            return answer?.ok === true ? answer.bytes : null;
+          },
+        };
+  if (source !== null) windowSources.set(targetId, source);
+  return source;
+}
+
 /** The open project's source, or `null` without a target or the bridge. */
 function useTagSource(): MinecraftTagSource | null {
   const given = useContext(MinecraftTagContext);
   const targetId = useUiStore((state) => state.snapshot?.project?.targets[0] ?? null);
   if (given !== null) return given;
   if (targetId === null) return null;
-  const facts = targetFacts(targetId);
-  const read = (typeof window === 'undefined' ? undefined : (window as Partial<Window>).msm)
-    ?.minecraft?.readFiles;
-  if (facts === undefined || read === undefined) return null;
-  return {
-    tagsFolder: facts.folders.data.tags,
-    read: async (packPath) => {
-      const [answer] = await read(facts.mcVersion, [packPath]).catch(() => []);
-      return answer?.ok === true ? answer.bytes : null;
-    },
-  };
+  return windowSourceOf(targetId);
 }
 
 /** The pack path of a tag element (`data/minecraft/tags/block/logs.json`). */

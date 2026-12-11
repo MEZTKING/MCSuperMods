@@ -47,6 +47,7 @@ import {
   RULES_KIND,
   THING_PLACEHOLDER,
 } from '../changeset/make-flow';
+import { openMinecraftFiles } from '../components/minecraft-files/open';
 import { toValues } from '../components/wizard/wizard-model';
 import {
   displayNameOf,
@@ -853,6 +854,13 @@ async function run(
       return opened;
     case 'command':
       host.runCommand(descriptor.command);
+      return opened;
+    case 'minecraft-file':
+      openMinecraftFiles({
+        group: descriptor.group,
+        ...(descriptor.path === undefined ? {} : { select: descriptor.path }),
+        ...(descriptor.query === undefined ? {} : { query: descriptor.query }),
+      });
       return opened;
     case 'guide':
       host.openGuide(descriptor.page, descriptor.anchor);

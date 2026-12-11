@@ -115,6 +115,10 @@ A **Play** button plays a sound as the game picks it: the event's files by their
 
 Your own sounds always play. Minecraft's own sounds are not inside the game's jar: they are read one at a time from your Minecraft folder when you press Play. Without your Minecraft folder set up, the button for one of them is off and offers **Find my Minecraft**. See [Block sounds](sounds.md).
 
+### Changes to Minecraft's own files
+
+A change of one of Minecraft's own files has the same views as your own things, and **Compare with Minecraft's** above its Studio draws Minecraft's file and yours side by side in the kind's view: two pictures, two crafting pictures, Roll it and The odds on both loot tables, two advancement trees, both lists of a tag, two buildings that turn together and the live world map with **Compare with vanilla** on. A sound change plays each event twice, **Minecraft's** and **Yours**, and a change of Minecraft's words draws the line you last touched in the game's own font beside Minecraft's (**How it looks**). The picker of Minecraft's files shows the same view before anything is written. See [Change anything in Minecraft](change-minecraft.md#compare-and-put-back).
+
 ### Fonts
 
 A font's **Font** view draws a line you type under **Type to try it** at GUI scales 1 to 4, with its width. A letter no part of the font has is drawn as a marked box and named. Each part of the font (a provider) is listed with how close it is: bitmap, space and reference parts are **As in the game, checked**; TrueType and unihex parts are **About right**; anything else is **Only in the game**.

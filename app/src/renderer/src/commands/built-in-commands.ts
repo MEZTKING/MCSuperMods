@@ -365,13 +365,14 @@ export const BUILT_IN_COMMANDS: Readonly<
   changeMinecraftTexture: {
     title: 'Change a Minecraft texture…',
     sentence:
-      "Pick one of Minecraft's own textures, paint your version, and the game shows yours (a resource pack override).",
+      "Pick one of Minecraft's own textures from your game, paint your version, and the game shows yours through a resource pack.",
     words: [
       'minecraft texture',
       'retexture',
       'resource pack retexture',
       'edit stone texture',
       'change how dirt looks',
+      'change how stone looks',
       'change how minecraft looks',
       'vanilla texture',
       'override texture',
@@ -383,13 +384,25 @@ export const BUILT_IN_COMMANDS: Readonly<
   changeSomethingInMinecraft: {
     title: 'Change something in Minecraft…',
     sentence:
-      "Pick one of Minecraft's own files from your game and change it; the game uses yours.",
-    words: ['override vanilla', 'change vanilla'],
+      "Pick one of Minecraft's own files from your game (a picture, sound, words, recipe, drops…) and change it; the game uses yours.",
+    words: [
+      'override vanilla',
+      'change vanilla',
+      'change minecraft',
+      'change a minecraft sound',
+      'minecraft music',
+      'change minecraft words',
+      'translate minecraft',
+      'splash text',
+      'change a minecraft recipe',
+      'vanilla loot table',
+      'remove a recipe',
+    ],
   },
   startFromMinecraft: {
     title: 'Start from something in Minecraft…',
     sentence: "Copy one of Minecraft's own files from your game into your mod and make it yours.",
-    words: ['copy vanilla'],
+    words: ['copy vanilla', "copy minecraft's", 'start from vanilla'],
   },
   wishlist: {
     title: 'Wishlist: what MCSuperMods could not make yet…',

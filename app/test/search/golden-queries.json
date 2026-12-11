@@ -4212,6 +4212,109 @@
       "expect": "command:upgradeTarget",
       "top3": ["command:checkForUpdates"],
       "reason": "B1216 (ADR 0149 D5; ADR 0136 F15): the release's version number and \"update my mod\" find Move to another Minecraft version… ahead of the app's own updater (the Add namespace command's example id no longer joins \"my mod\" into one word)."
+    },
+    {
+      "q": "change how stone looks",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:changeMinecraftTexture",
+      "top3": ["tile:minecraft-texture", "guide:pictures#change-a-minecraft-texture"],
+      "notes": "B1231 (ADR 0150 D12): Change anything in Minecraft is found by what people want to change in the game; with the user's game set up, the files themselves are a layer of their own (not in this set, which has no game)."
+    },
+    {
+      "q": "change minecraft's words",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:changeSomethingInMinecraft",
+      "top3": ["guide:change-minecraft#words"],
+      "notes": "B1231 (ADR 0150 D12): Change anything in Minecraft is found by what people want to change in the game; with the user's game set up, the files themselves are a layer of their own (not in this set, which has no game)."
+    },
+    {
+      "q": "change a minecraft recipe",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:changeSomethingInMinecraft",
+      "notes": "B1231 (ADR 0150 D12): Change anything in Minecraft is found by what people want to change in the game; with the user's game set up, the files themselves are a layer of their own (not in this set, which has no game)."
+    },
+    {
+      "q": "change a minecraft sound",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:changeSomethingInMinecraft",
+      "top3": ["guide:change-minecraft#sounds-and-music-of-minecraft"],
+      "notes": "B1231 (ADR 0150 D12): Change anything in Minecraft is found by what people want to change in the game; with the user's game set up, the files themselves are a layer of their own (not in this set, which has no game)."
+    },
+    {
+      "q": "change a vanilla loot table",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:changeSomethingInMinecraft",
+      "notes": "B1231 (ADR 0150 D12): Change anything in Minecraft is found by what people want to change in the game; with the user's game set up, the files themselves are a layer of their own (not in this set, which has no game)."
+    },
+    {
+      "q": "change the splash text",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:changeSomethingInMinecraft",
+      "top3": ["guide:change-minecraft#the-splash-lines"],
+      "notes": "B1231 (ADR 0150 D12): Change anything in Minecraft is found by what people want to change in the game; with the user's game set up, the files themselves are a layer of their own (not in this set, which has no game)."
+    },
+    {
+      "q": "remove a vanilla recipe",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "command:changeSomethingInMinecraft",
+      "top3": ["guide:change-minecraft#taking-things-out-of-the-game"],
+      "notes": "B1231 (ADR 0150 D12): Change anything in Minecraft is found by what people want to change in the game; with the user's game set up, the files themselves are a layer of their own (not in this set, which has no game)."
+    },
+    {
+      "q": "put minecraft's back",
+      "class": "how-to",
+      "mode": "very-easy",
+      "expect": "guide:change-minecraft#compare-and-put-back",
+      "notes": "B1231 (ADR 0150 D12): Change anything in Minecraft is found by what people want to change in the game; with the user's game set up, the files themselves are a layer of their own (not in this set, which has no game)."
+    },
+    {
+      "q": "take a recipe out of the game",
+      "class": "how-to",
+      "mode": "very-easy",
+      "expect": "guide:change-minecraft#taking-things-out-of-the-game",
+      "notes": "B1231 (ADR 0150 D12): Change anything in Minecraft is found by what people want to change in the game; with the user's game set up, the files themselves are a layer of their own (not in this set, which has no game)."
+    },
+    {
+      "q": "translate minecraft into pirate",
+      "class": "slang",
+      "mode": "very-easy",
+      "expect": "command:changeSomethingInMinecraft",
+      "notes": "B1231 (ADR 0150 D12): Change anything in Minecraft is found by what people want to change in the game; with the user's game set up, the files themselves are a layer of their own (not in this set, which has no game)."
+    },
+    {
+      "q": "override vanilla",
+      "class": "slang",
+      "mode": "easy",
+      "expect": "command:changeSomethingInMinecraft",
+      "notes": "B1231 (ADR 0150 D12): Change anything in Minecraft is found by what people want to change in the game; with the user's game set up, the files themselves are a layer of their own (not in this set, which has no game)."
+    },
+    {
+      "q": "chnage a minecraft sound",
+      "class": "misspelt",
+      "mode": "very-easy",
+      "expect": "command:changeSomethingInMinecraft",
+      "notes": "B1231 (ADR 0150 D12): Change anything in Minecraft is found by what people want to change in the game; with the user's game set up, the files themselves are a layer of their own (not in this set, which has no game)."
+    },
+    {
+      "q": "change something in minecraft",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:changeSomethingInMinecraft",
+      "notes": "B1231 (ADR 0150 D12): Change anything in Minecraft is found by what people want to change in the game; with the user's game set up, the files themselves are a layer of their own (not in this set, which has no game)."
+    },
+    {
+      "q": "start from something in minecraft",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:startFromMinecraft",
+      "notes": "B1231 (ADR 0150 D12): Change anything in Minecraft is found by what people want to change in the game; with the user's game set up, the files themselves are a layer of their own (not in this set, which has no game)."
     }
   ]
 }

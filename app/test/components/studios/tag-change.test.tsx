@@ -8,8 +8,10 @@
  */
 
 import { createElement, type Json, utf8 } from '@msm/core';
+import { defaultTargetId } from '@msm/targets';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useUiStore } from '../../../src/renderer/src/store/ui-store';
 import { editList, TagStudio } from '../../../src/renderer/src/studios/TagStudio';
 import {
   changeData,
@@ -141,5 +143,55 @@ describe('a change of Minecraft’s tag (ADR 0150 D3)', () => {
     expect(await screen.findByTestId('tag-studio-member-0')).toBeTruthy();
     expect(screen.queryByTestId('tag-change')).toBeNull();
     expect(read).not.toHaveBeenCalled();
+  });
+
+  it('reads Minecraft’s list through the window’s reader once, not again on every render', async () => {
+    const readFiles = vi.fn(async (_version: string, paths: readonly string[]) =>
+      paths.map((path) =>
+        path === PATH
+          ? { path, ok: true as const, bytes: utf8.encode(JSON.stringify({ values: MINECRAFT })) }
+          : { path, ok: false as const, reason: 'not-found' as const },
+      ),
+    );
+    const holder = window as unknown as { msm?: unknown };
+    const before = holder.msm;
+    holder.msm = { minecraft: { readFiles } };
+    const snapshot = useUiStore.getState().snapshot;
+    useUiStore.setState({
+      snapshot: { project: { targets: [defaultTargetId] } } as never,
+    });
+    try {
+      const element = createElement({
+        id: 'minecraft:logs',
+        kind: 'minecraft:tag/item',
+        data: { values: [] },
+        now: () => '2026-12-10T00:00:00.000Z',
+      });
+      render(
+        <TagStudio
+          data={element.data}
+          registry="item"
+          onChange={vi.fn()}
+          live={{
+            project: {
+              formatVersion: 1,
+              name: 'D',
+              targets: [defaultTargetId],
+              plugins: [],
+              settings: {},
+              namespaces: [],
+            },
+            element,
+            mcVersion: null,
+            registryIds: null,
+          }}
+        />,
+      );
+      expect(await screen.findAllByTestId('tag-minecraft-entry')).toHaveLength(3);
+      expect(readFiles).toHaveBeenCalledTimes(1);
+    } finally {
+      holder.msm = before;
+      useUiStore.setState({ snapshot });
+    }
   });
 });

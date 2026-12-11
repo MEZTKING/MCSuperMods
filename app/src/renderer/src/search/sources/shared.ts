@@ -68,6 +68,16 @@ export type SearchActionDescriptor =
   | { readonly type: 'setting'; readonly setting: string }
   /** A palette command: Run. */
   | { readonly type: 'command'; readonly command: string }
+  /**
+   * One of Minecraft's own files: **Change something in Minecraft** opened on it (ADR 0150 D12), by
+   * its pack path, or with a search (a sound event, which shares its file with the others).
+   */
+  | {
+      readonly type: 'minecraft-file';
+      readonly group: string;
+      readonly path?: string;
+      readonly query?: string;
+    }
   /** A guide section: Show me how. */
   | { readonly type: 'guide'; readonly page: string; readonly anchor: string }
   /** A Thing to fix: Show me, Fix it. */

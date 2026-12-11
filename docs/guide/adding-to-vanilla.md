@@ -2,6 +2,8 @@
 
 Most of MCSuperMods makes new things: a block, an item, a mob. This page is about changing what the game already has without replacing its files: your ore in the normal overworld, an extra drop for a zombie, an item that burns in a furnace or goes in a composter, a new trade for a villager, a new skin for a wolf or a cow, a new goat horn call, tools and fire on vanilla's own blocks, and icons in chat text. Each addition keeps the vanilla content as it is and adds to it, so it works next to other mods that add to the same things.
 
+To change one of Minecraft's own files instead (a recipe, a loot table, a tag, a picture, a sound, words), or to start a thing of your own from one, use **Change something in Minecraft** ([Change anything in Minecraft](change-minecraft.md)).
+
 | Addition | How you make it | Where it works |
 |---|---|---|
 | Ore and other features in vanilla biomes, and natural spawns | The Custom ore flow's **World** questions, the **Ore in the overworld** template, or a **World addition** element | Fabric mod jar only |
@@ -190,7 +192,7 @@ These are planned for later, so nobody waits for them in this release:
 
 - ageing vanilla's own blocks on Minecraft 26.4 (the rules above age them on 26.3 only), and copper golems waxing or scraping a project block;
 - fuel or compost values on vanilla items, and compost chances other than the five vanilla ones;
-- removing vanilla features or spawns from biomes, cave carvers (new villager jobs are possible: see [Villagers and traders](villagers-and-traders.md));
+- removing vanilla features or spawns from biomes without changing the biome's file ([Change anything in Minecraft](change-minecraft.md) changes the file itself), cave carvers (new villager jobs are possible: see [Villagers and traders](villagers-and-traders.md));
 - a trigger when an item is crafted (`on_crafted`);
 - slot sources, which have no data folder in either Minecraft version.
 
