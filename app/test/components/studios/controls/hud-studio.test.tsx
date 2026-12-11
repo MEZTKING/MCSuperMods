@@ -32,8 +32,12 @@ import { bundle, openStudio, templateData } from './harness';
 let schema: SchemaContextState;
 beforeAll(async () => {
   schema = schemaState(bundle, await schemaIndex());
-  // The Studio is a lazy chunk (ADR 0091 D5).
+  // The Studio is a lazy chunk (ADR 0091 D5). Loaded and opened once here, its `lazy` has
+  // resolved, so each test's Studio renders on its first commit: no cold import and no first
+  // reveal held for React's fallback throttle (about 300 ms) inside a test (ADR 0150 F11).
   await preloadChunks(() => import('../../../../src/renderer/src/studios/controls/HudStudio'));
+  await openStudio(mana(), schema, 'hud-studio');
+  cleanup();
 }, PRELOAD_TIMEOUT_MS);
 afterEach(() => {
   cleanup();

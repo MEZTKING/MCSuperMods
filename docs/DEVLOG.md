@@ -21725,3 +21725,30 @@ Next: the open plans go on (HANDOFF).
 **Next**
 - B1294: the reader of `measure.json` (the format document), the request with `assets: false, changes: 0`, the wait in the format document, and the words: the game must be running and not paused (Pause on lost focus pauses it when the app takes the focus); the `trace` runs the function once more, so ask first.
 - Export as a Map (or a later brief) could leave out a `msm_dev_measure_pause` folder in case a crash left one in a world later opened without Play.
+
+## 2026-12-11 — executor — ADR 0150 F11: the load-sensitive app tests fixed at their cause
+
+**What**
+- Six app test files that failed or timed out in a whole `@msm/app` run on a loaded machine and passed alone, made independent of the load at their cause. No timeout or time limit raised, nothing skipped or retried, no app source changed.
+- Reproduced first: each file beside `lists-plain` and `creator-dialog` with `--maxWorkers=3` and busy loops alongside (four cores, load average 22 to 27, 18 to 24 runnable): the Trader section ("Unable to find entity-trader-on"), the settings catalogue (three cases), the dev session (median 176.2 ms against 91) and App's Settings case ("Unable to find role dialog and name Settings", 12.9 s) failed; the dispense live view's rerender measured 13.65 ms of wall time against its 16.7 ms at load 20.
+- Lazy chunks, the cause in four files: a Studio, section or dialog behind `React.lazy` was imported cold inside a test's one-second `findBy` or `waitFor`, and React held its first reveal for its fallback throttle (about 300 ms).
+  - `trader-section.test.tsx`: `beforeAll` loads the Mob Studio's four lazy sections (Trader, Held items, Particles, Rules) and renders the Studio once until all four show, so every `lazy` has resolved and each test's Studio renders whole on its first commit.
+  - `settings-catalogue.test.tsx`: `beforeAll` loads Settings' Plugins, Looks and My style chunks and shows the dialog once until `loaded()` (which takes an optional timeout for that one wait).
+  - `App.test.tsx`: a file-level `beforeAll` loads the Settings dialog and its three chunks, which "offers Settings when no Minecraft folder is set for world install" imported cold as the first test to open Settings.
+  - `hud-studio.test.tsx`: `beforeAll` opens the HUD Studio once after preloading it.
+  - `dispense-studio.test.tsx`: `beforeAll` builds both targets' schema indexes (kept by `schemaIndexFor`) and opens the dispense behaviour Studio and the Item Studio once.
+- Wall-clock limits, the cause in two: the time measured counted waiting for a free processor, which is the machine's.
+  - `plugins-dev-session.test.ts`: S10's 91 ms is now checked as the debounce (`PLUGIN_DEV_DEBOUNCE_MS`, 50 ms) plus the median processor time (`process.cpuUsage`) this process spent from each save to its new command; the wall times are still reported. At load 20: wall medians 127.3, 98.2 and 98.8 ms (the old check would have failed all three), processor medians 13.0, 12.9 and 9.0 ms.
+  - `dispense-studio.test.tsx`: the live view's edit is checked as processor time (the fastest of three, under one 60 Hz frame), its wall time reported beside it.
+- After, the same load (burners alone, load average about 20, 19 runnable), three rounds: all six files green each time. Sum of test durations, before (load 20) and after (three rounds): Trader section 8,635 to 5,709, 5,978, 5,624 ms; settings catalogue 7,574 to 5,628, 6,576, 6,475; dispense Studio 3,207 to 1,292, 1,183, 1,389; dev session 891 to 1,231, 1,121, 1,284; HUD Studio 3,084 to 3,404, 4,386, 3,475 (its first test 461 to 221 to 226 ms); App's Settings case 7,374 to 6,247, 6,856, 6,232 ms. Three earlier rounds at load 9 to 22 were green too.
+- Checked: the whole app suite with `--maxWorkers=2` (load 9 to 13): 776 of 776 files, 8,599 passed, 3 skipped; `pnpm lint` with check-deps; `pnpm typecheck`.
+- Alone (sum of test durations, ms): Trader section 1,434 to 950; settings catalogue 2,265 to 1,721; dispense Studio 1,112 to 271; dev session 472 to 454; HUD Studio 948 to 570; App's Settings case 2,054 to 1,688.
+
+**Decisions**
+- A warm-up render in `beforeAll` (bounded by `PRELOAD_TIMEOUT_MS`) is the one wait that may be long; it resolves the module-level `lazy` objects for the whole file, so no test waits on a chunk or React's reveal throttle.
+- Processor time keeps what the two timing tests prove (a save costs the debounce and one read and start; an edit costs under a frame of work) on any load; it would not catch a new idle wait in the save path, which `main-plugin-dev.test.ts`'s debounce test and the restart count still cover in part.
+- The HUD Studio's recorded 121.9 s case (the 2026-12-10 entry "slow renderer tests under load") could not be reproduced: under load the file passed before the change too. Its one cost that grew with load, the first Studio's cold reveal, is moved out of the tests.
+
+**Next**
+- `creator-dialog.test.tsx` failed in every loaded round as a companion file ("Unable to find creator-tab-elements" in its `beforeAll`, then "window is not defined" at teardown); it passes alone. A follow-up for the same treatment.
+- `App.test.tsx`'s "opens from Ctrl/Cmd+K, Edit > Search… and the toolbar field" timed out once at 15 s under load 25 (before this change); a follow-up.

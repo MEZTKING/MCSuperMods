@@ -62,6 +62,7 @@ import type {
 } from '../../src/shared/platform';
 import { snapshotFixture, targetWith } from '../helpers/target-with';
 import { fakeAi } from './ai-fixtures';
+import { PRELOAD_TIMEOUT_MS, preloadChunks } from './lazy-chunks';
 import { fakeLibraryPlugin } from './library-fixtures';
 import { chooseInToolbarMenu, openToolbarMenu } from './toolbar-menu';
 
@@ -557,6 +558,20 @@ beforeEach(() => {
 });
 
 afterEach(cleanup);
+
+// Settings is a lazy chunk of the app, and its Plugins, Looks and My style parts are chunks of
+// their own. Left to the first test that opens it ("offers Settings when no Minecraft folder is
+// set for world install"), their cold imports were transformed inside that test's one-second wait
+// for the dialog and overran it on a loaded machine (ADR 0150 F11). Loaded once here, each
+// `import()` resolves from the module cache.
+beforeAll(async () => {
+  await preloadChunks(
+    () => import('../../src/renderer/src/components/SettingsDialog'),
+    () => import('../../src/renderer/src/components/plugins/PluginsPage'),
+    () => import('../../src/renderer/src/themes/LooksSection'),
+    () => import('../../src/renderer/src/components/art/MyStyleSection'),
+  );
+}, PRELOAD_TIMEOUT_MS);
 
 function addFunction(harness: Harness, lines: string[]) {
   act(() => {

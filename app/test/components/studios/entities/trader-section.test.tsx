@@ -39,13 +39,30 @@ import { MOB_COMMON_SECTIONS } from '../../../../src/renderer/src/studios/plain'
 import type { SchemaContextState } from '../../../../src/renderer/src/studios/use-schema-context';
 import { element } from '../../fixtures';
 import { schemaIndex } from '../../forms/schemas';
+import { PRELOAD_TIMEOUT_MS, preloadChunks } from '../../lazy-chunks';
 import { projectOf, renderOnStack, schemaState } from '../blocks-items/harness';
 
 const bundle = builtInTargets[0] as (typeof builtInTargets)[number];
 let schema: SchemaContextState;
 beforeAll(async () => {
   schema = schemaState(bundle, await schemaIndex());
-});
+  // The Mob Studio's Trader, Held items, Particles and Rules sections are lazy chunks. Left to
+  // the first test, Vitest transformed them inside its one-second `findBy` (B1217's run: "a lazy
+  // section not loaded in time"), and React held the first reveal of each for its fallback
+  // throttle (about 300 ms). Loaded and rendered once here, every `lazy` has resolved, so each
+  // test's Studio renders whole on its first commit and the tests wait only on their own edits.
+  await preloadChunks(
+    () => import('../../../../src/renderer/src/studios/entities/TraderSection'),
+    () => import('../../../../src/renderer/src/studios/entities/HeldItemsSection'),
+    () => import('../../../../src/renderer/src/studios/entities/ParticlesSection'),
+    () => import('../../../../src/renderer/src/studios/rules/RulesSection'),
+  );
+  withHost(mob());
+  for (const id of ['entity-trader-on', 'mob-held-items', 'mob-particles', 'rules-section']) {
+    await screen.findByTestId(id, {}, { timeout: PRELOAD_TIMEOUT_MS });
+  }
+  cleanup();
+}, PRELOAD_TIMEOUT_MS);
 afterEach(cleanup);
 
 const MOB_ID = 'demo:merchant' as ResourceLocation;

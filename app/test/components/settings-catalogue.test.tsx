@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   BUILT_IN_COMMAND_IDS,
   BUILT_IN_COMMANDS,
@@ -25,6 +25,7 @@ import type {
 } from '../../src/shared/platform';
 import { fakeAi } from './ai-fixtures';
 import { fakePictures } from './ai-pictures-fake';
+import { PRELOAD_TIMEOUT_MS, preloadChunks } from './lazy-chunks';
 
 const VIEW: AppSettingsView = {
   minecraftDir: null,
@@ -128,10 +129,13 @@ function renderFull(extra: Partial<SettingsDialogProps> = {}) {
   );
 }
 
-/** Waits until every section has loaded (the backups list, the AI and AI pictures settings). */
-async function loaded(): Promise<HTMLElement> {
+/**
+ * Waits until every section has loaded (the backups list, the AI and AI pictures settings), for
+ * `timeout` ms (`waitFor`'s one second unless given).
+ */
+async function loaded(timeout?: number): Promise<HTMLElement> {
   const dialog = screen.getByTestId('settings-dialog');
-  await waitFor(() => {
+  const ready = () => {
     expect(dialog.querySelector('[data-setting="backups-restore"]')).not.toBeNull();
     // Settings > Plugins is a chunk of its own (B845).
     expect(dialog.querySelector('[data-setting="plugins-add-file"]')).not.toBeNull();
@@ -146,7 +150,8 @@ async function loaded(): Promise<HTMLElement> {
     expect((screen.getByTestId('settings-ai-model') as HTMLSelectElement).disabled).toBe(false);
     expect(screen.getByTestId('settings-ai-pictures-status').textContent).not.toBe('Checking…');
     expect((screen.getByTestId('settings-auto-update') as HTMLInputElement).disabled).toBe(false);
-  });
+  };
+  await waitFor(ready, timeout === undefined ? {} : { timeout });
   return dialog;
 }
 
@@ -167,6 +172,22 @@ function lineSection(dialog: Element, line: Element): string {
   }
   return section;
 }
+
+// Settings > Plugins, Looks and My style are lazy chunks of the dialog. Left to the first test,
+// Vitest transformed them inside `loaded()`'s one-second wait and React held each first reveal
+// for its fallback throttle (about 300 ms), which overran the wait on a loaded machine (ADR 0150
+// F11). Loaded and shown once here, every `lazy` has resolved, so each test's dialog renders
+// those sections on its first commit and the tests wait only for the dialog's own platform reads.
+beforeAll(async () => {
+  await preloadChunks(
+    () => import('../../src/renderer/src/components/plugins/PluginsPage'),
+    () => import('../../src/renderer/src/themes/LooksSection'),
+    () => import('../../src/renderer/src/components/art/MyStyleSection'),
+  );
+  renderFull();
+  await loaded(PRELOAD_TIMEOUT_MS);
+  cleanup();
+}, PRELOAD_TIMEOUT_MS);
 
 beforeEach(() => {
   usePreferences.setState({ rememberSearches: true, searchHistory: EMPTY_HISTORY });

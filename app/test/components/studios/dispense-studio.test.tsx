@@ -111,6 +111,19 @@ beforeAll(async () => {
     () => import('../../../src/renderer/src/studios/dispense/ItemDispenseSection'),
     () => import('../../../src/renderer/src/studios/dispense/DispenseLiveView'),
   );
+  // Each target's schema index is built once (`schemaIndexFor` keeps it), and both Studios are
+  // opened once, so their `lazy` parts have resolved: left to the first test of each, the index's
+  // build and each first reveal (held about 300 ms by React's fallback throttle) fell inside
+  // those tests on a loaded machine (ADR 0150 F11).
+  await Promise.all(builtInTargets.map((target) => schemaIndexFor(target)));
+  await open(
+    withFacts,
+    behaviour('demo:warm', [{ type: 'minecraft:drop_item' }]),
+    'dispense-studio',
+  );
+  cleanup();
+  await open(withFacts, item('demo:warm'), 'item-dispense');
+  cleanup();
 }, PRELOAD_TIMEOUT_MS);
 afterEach(() => {
   cleanup();
@@ -288,19 +301,27 @@ describe('the live view', () => {
     const view = render(<DispenseLiveView {...props(first, project)} />);
     expect(screen.getByTestId('dispense-live-water').textContent).toContain('Scoops up');
     const next = { ...first, data: [{ type: 'minecraft:ignite' }] };
-    // The fastest of three edits: one edit's wall time also counts a pause of a busy machine.
-    const times: number[] = [];
+    // The fastest of three edits, as processor time (`process.cpuUsage`): the edit's work. Its
+    // wall time also counts waiting for a free processor on a loaded machine (ADR 0150 F11), which
+    // is the machine's and not the view's; it is reported beside it.
+    const work: number[] = [];
+    const wall: number[] = [];
     for (let run = 0; run < 3; run += 1) {
       if (run > 0) view.rerender(<DispenseLiveView {...props(first, project)} />);
       const started = performance.now();
+      const used = process.cpuUsage();
       view.rerender(<DispenseLiveView {...props(next, projectOf(withFacts, next))} />);
-      times.push(performance.now() - started);
+      const spent = process.cpuUsage(used);
+      wall.push(performance.now() - started);
+      work.push((spent.user + spent.system) / 1000);
     }
-    const took = Math.min(...times);
+    const took = Math.min(...work);
     expect(screen.getByTestId('dispense-live-air').textContent).toContain('Sets fire');
     expect(screen.getByTestId('dispense-live-tnt').textContent).toContain('Sets fire');
-    // One frame at 60 Hz; the measured time goes into the report.
-    console.info(`dispense live view rerender: ${took.toFixed(2)} ms`);
+    // One frame at 60 Hz; the measured times go into the report.
+    console.info(
+      `dispense live view rerender: ${took.toFixed(2)} ms of processor time (wall ${Math.min(...wall).toFixed(2)} ms)`,
+    );
     expect(took).toBeLessThan(16.7);
   });
 });
