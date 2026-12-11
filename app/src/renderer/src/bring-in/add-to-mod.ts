@@ -170,8 +170,8 @@ export function sourceListWith(
 
 /**
  * `applyChangeset`'s options as Add to my open mod passes them: `settings` are the project
- * settings set in the same undo step (the source list). The session writes them once its
- * `applyChangeset` takes the option; {@link AddToModResult.recordWritten} says whether it did.
+ * settings set in the same undo step (the source list), which the session's `applyChangeset`
+ * writes; {@link AddToModResult.recordWritten} says whether it did.
  */
 export interface AddToModApplyOptions extends ApplyChangesetOptions {
   readonly settings?: Readonly<Record<string, Json>>;

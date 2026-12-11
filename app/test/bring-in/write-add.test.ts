@@ -279,30 +279,24 @@ describe('the source records (D7, D13)', () => {
     expect(sourceRecordsOf({})).toEqual([]);
   });
 
-  it('says whether the session wrote the record in the step', async () => {
+  it('writes the source list in the same step, and one Undo takes it back', async () => {
     const { session } = await openMod();
     const opened = await rig.openPack(addedPack(), 'Second pack.zip');
     const plan = await rig.map(opened);
-    let settings: Record<string, Json> = { ...session.snapshot.project?.settings };
-    const host = hostOf(session);
-    const honouring: BringInSessionHost = {
-      ...host,
-      get snapshot() {
-        const project = session.snapshot.project;
-        return { ...session.snapshot, project: project === null ? null : { ...project, settings } };
-      },
-      applyChangeset: async (items, label, options = {}) => {
-        if (options.settings !== undefined) settings = { ...settings, ...options.settings };
-        return session.applyChangeset(items, label, options);
-      },
-    };
-    const result = await addToMod(honouring, {
+    const settingsOf = () => session.snapshot.project?.settings ?? {};
+    const earlier = settingsOf()[SOURCE_SETTING];
+    const earlierCount = sourceRecordsOf(settingsOf()).length;
+    const result = await addToMod(hostOf(session), {
       plan,
       packName: 'Second pack',
       read: reader(opened),
       source: madeUpSource('Second pack.zip'),
     });
     expect(result.recordWritten).toBe(true);
+    expect(sourceRecordsOf(settingsOf()).length).toBe(earlierCount + 1);
+    expect(session.undo()).toBe(true);
+    expect(settingsOf()[SOURCE_SETTING]).toEqual(earlier);
+    await session.flushAssetFiles();
   });
 });
 

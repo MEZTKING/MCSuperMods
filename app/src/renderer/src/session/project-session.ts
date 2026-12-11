@@ -572,6 +572,11 @@ export interface ApplyChangesetOptions {
    * pictures and sounds on disk before anything is written; a point that fails never stops it.
    */
   history?: { readonly before: string };
+  /**
+   * Project settings set in the same undo step (ADR 0151: Add to my open mod keeps the packs it
+   * came from under `msm.source`); Undo puts the earlier values back.
+   */
+  settings?: Readonly<Record<string, Json>>;
 }
 
 /** The result of {@link ProjectSession.applyChangeset}. */
@@ -2993,10 +2998,19 @@ export class ProjectSession {
         .find((namespace) => namespace.name === entry.namespace)
         ?.assets.some((asset) => asset.path === entry.path),
     );
-    if (current.commands.length > 0 || effects.length > 0 || removes.length > 0) {
+    const settingParts = Object.entries(options.settings ?? {}).map(([key, value]) =>
+      commands.setSetting(key, value),
+    );
+    if (
+      current.commands.length > 0 ||
+      effects.length > 0 ||
+      removes.length > 0 ||
+      settingParts.length > 0
+    ) {
       const parts = [
         ...current.commands,
         ...removes.map((entry) => commands.removeAsset(entry.namespace, entry.path)),
+        ...settingParts,
       ];
       stack.execute({
         id: 'ai.apply-changeset',
