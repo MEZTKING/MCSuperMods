@@ -1,12 +1,268 @@
 /**
  * `minecraft:recipe` to a Bedrock recipe, and an item tag as recipe ingredients (ADR 0155 D6, A3, A4).
  *
- * A stub of the skeleton (B1302): B1307 writes it.
+ * - Each Java type the facts pair (`recipes.types`) goes as its Bedrock definition with the
+ *   facts' station tags; stonecutting goes as a shapeless recipe with the `stonecutter` tag.
+ * - Vanilla items are `item` references the host resolves (A4). Shaped and shapeless recipes
+ *   name an item by its name only: the schemas package at the paired version says recipes do not
+ *   read `data` from format 1.20.0, so an ingredient or result with a data value other than 0
+ *   leaves the recipe out (`data-value`). A furnace's input carries it (`name:data`, the
+ *   schemas package's furnace input); its output, a smithing recipe's items and a recipe's
+ *   result take a name only.
+ * - A vanilla item tag is an `item_tag` reference (the facts' tag list); a project item tag is
+ *   expanded into its members, since Bedrock knows a project tag only from item files that
+ *   declare it. Java's choices (a list, a project tag) become one recipe per choice, up to
+ *   {@link MOST_RECIPES}, because Bedrock takes one item or one tag in each place.
+ * - `unlock` by the facts' `AlwaysUnlocked` context: a data pack recipe is craftable in Java
+ *   without being unlocked.
+ *
+ * An item tag element writes nothing of its own: it goes with the recipes that use it.
  */
-import type { BedrockLowerContext, BedrockLowering, Element } from '@msm/plugin-api';
-import { notYet } from './not-yet';
+import {
+  type BedrockFile,
+  type BedrockLeftOut,
+  type BedrockLeftOutReason,
+  type BedrockLowerContext,
+  type BedrockLowering,
+  bedrockRef,
+  type Element,
+  type Json,
+  type JsonObject,
+} from '@msm/plugin-api';
+
+/** The most Bedrock recipes one Java recipe's choices may become. */
+export const MOST_RECIPES = 16;
+
+/** The `unlock` context that keeps a recipe craftable from the start. */
+const ALWAYS = 'AlwaysUnlocked';
+
+const NONE: BedrockLowering = { files: [], entries: [], leftOut: [] };
+
+/** Whether a value is a JSON object. */
+export function isRecord(value: unknown): value is JsonObject {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** An id with its namespace (`minecraft` when it has none). */
+export function withNamespace(id: string): string {
+  return id.includes(':') ? id : `minecraft:${id}`;
+}
+
+/** An id's namespace and path. */
+export function splitId(id: string): { namespace: string; path: string } {
+  const full = withNamespace(id);
+  const colon = full.indexOf(':');
+  return { namespace: full.slice(0, colon), path: full.slice(colon + 1) };
+}
+
+/** A whole element left out. */
+export function wholly(
+  element: Element,
+  reason: BedrockLeftOutReason,
+  words: string,
+): BedrockLowering {
+  return {
+    files: [],
+    entries: [],
+    leftOut: [{ element: { id: element.id, kind: element.kind }, reason, words }],
+  };
+}
+
+/** One choice as written: an item id, `#tag`, or Java's older `{ item }` and `{ tag }`. */
+function choiceOf(value: Json): string | undefined {
+  if (typeof value === 'string') return value;
+  if (!isRecord(value)) return undefined;
+  if (typeof value.item === 'string') return value.item;
+  return typeof value.tag === 'string' ? `#${value.tag}` : undefined;
+}
+
+/**
+ * An ingredient's choices: items and vanilla tags, a project tag replaced by its members (its
+ * nested project tags too), each once in the order written.
+ */
+function choicesOf(ingredient: Json, context: BedrockLowerContext): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  const add = (written: string): void => {
+    const tag = written.startsWith('#');
+    const id = withNamespace(tag ? written.slice(1) : written);
+    const key = tag ? `#${id}` : id;
+    if (seen.has(key)) return;
+    seen.add(key);
+    const project = tag ? context.projectElement('minecraft:tag/item', id) : undefined;
+    if (project === undefined || splitId(id).namespace === 'minecraft') {
+      out.push(key);
+      return;
+    }
+    const values = isRecord(project.data) ? project.data.values : undefined;
+    for (const value of Array.isArray(values) ? values : []) {
+      const member = isRecord(value) ? value.id : value;
+      if (typeof member === 'string') add(member);
+    }
+  };
+  for (const one of Array.isArray(ingredient) ? ingredient : [ingredient]) {
+    const choice = choiceOf(one);
+    if (choice !== undefined) add(choice);
+  }
+  return out;
+}
+
+/** A shaped or shapeless recipe's item or tag. */
+function craftingItem(choice: string): JsonObject {
+  return choice.startsWith('#')
+    ? { tag: bedrockRef('item_tag', choice) }
+    : { item: bedrockRef('item', choice) };
+}
+
+/** What a recipe makes: Java's `result` as an id, a count and whether it carries components. */
+function resultOf(value: Json | undefined): { id: string; count: number; extras: boolean } {
+  if (typeof value === 'string') return { id: withNamespace(value), count: 1, extras: false };
+  const result = isRecord(value) ? value : {};
+  const id = typeof result.id === 'string' ? result.id : result.item;
+  const components = result.components;
+  return {
+    id: withNamespace(typeof id === 'string' ? id : ''),
+    count: typeof result.count === 'number' ? result.count : 1,
+    extras: isRecord(components) && Object.keys(components).length > 0,
+  };
+}
+
+/** Every combination of the slots' choices, in order (the first slot changing slowest). */
+function combinations(slots: readonly (readonly string[])[]): string[][] {
+  let out: string[][] = [[]];
+  for (const choices of slots) out = out.flatMap((done) => choices.map((one) => [...done, one]));
+  return out;
+}
 
 /** The recipe's part of the add-on. */
-export function lowerRecipe(element: Element, _context: BedrockLowerContext): BedrockLowering {
-  return notYet(element);
+export function lowerRecipe(element: Element, context: BedrockLowerContext): BedrockLowering {
+  if (element.kind !== 'minecraft:recipe') return NONE;
+  const { facts } = context;
+  const data = isRecord(element.data) ? element.data : {};
+  const type = withNamespace(typeof data.type === 'string' ? data.type : '');
+  const twin = facts.recipes.types[type];
+  const name = splitId(type).path.replaceAll('_', ' ');
+  if (twin === undefined) {
+    return wholly(element, 'no-twin', `Bedrock has no ${name} recipe that MSM writes.`);
+  }
+  const result = resultOf(data.result);
+  if (result.extras) {
+    return wholly(
+      element,
+      'no-component',
+      'What it makes carries extras Bedrock recipes cannot give.',
+    );
+  }
+  const shaped = type === 'minecraft:crafting_shaped';
+  const shapeless = type === 'minecraft:crafting_shapeless' || type === 'minecraft:stonecutting';
+  const smithing = type === 'minecraft:smithing_transform';
+  const key = isRecord(data.key) ? data.key : {};
+  const keys = Object.keys(key).sort();
+  const written: Json[] = shaped
+    ? keys.map((one) => key[one] ?? null)
+    : type === 'minecraft:crafting_shapeless'
+      ? Array.isArray(data.ingredients)
+        ? data.ingredients
+        : []
+      : smithing
+        ? [data.template ?? null, data.base ?? null, data.addition ?? null]
+        : [data.ingredient ?? null];
+  const slots = written.map((one) => choicesOf(one, context));
+  if (slots.some((one) => one.length === 0) || result.id === 'minecraft:') {
+    return wholly(element, 'missing-name', 'One of its items names nothing.');
+  }
+  if (!shaped && !shapeless && slots.some((one) => one.some((c) => c.startsWith('#')))) {
+    return wholly(
+      element,
+      'no-component',
+      "Bedrock's furnace and smithing recipes take one item in each place, not an item tag.",
+    );
+  }
+  const count = slots.reduce((total, one) => total * one.length, 1);
+  if (count > MOST_RECIPES) {
+    return wholly(
+      element,
+      'too-large',
+      `Bedrock takes one item or tag in each place, and its choices would make ${count} recipes.`,
+    );
+  }
+  let variants = combinations(slots);
+  if (shapeless) {
+    const seen = new Set<string>();
+    variants = variants.filter((one) => {
+      const sorted = JSON.stringify([...one].sort());
+      if (seen.has(sorted)) return false;
+      seen.add(sorted);
+      return true;
+    });
+  }
+  const colon = context.bedrockId.indexOf(':');
+  const namespace = context.bedrockId.slice(0, colon);
+  const base = context.bedrockId.slice(colon + 1);
+  const unlock = facts.recipes.unlockContexts.includes(ALWAYS) ? [{ context: ALWAYS }] : undefined;
+  const files: BedrockFile[] = variants.map((choices, index) => {
+    const suffix = index === 0 ? '' : `_${index + 1}`;
+    const body: JsonObject = {
+      description: { identifier: `${namespace}:${base}${suffix}` },
+      tags: [...twin.tags],
+    };
+    if (shaped || shapeless) {
+      if (typeof data.group === 'string' && data.group !== '') body.group = data.group;
+      if (shaped) {
+        body.pattern = Array.isArray(data.pattern) ? data.pattern : [];
+        body.key = Object.fromEntries(keys.map((one, i) => [one, craftingItem(choices[i] ?? '')]));
+      } else body.ingredients = choices.map(craftingItem);
+      if (unlock !== undefined) body.unlock = unlock;
+      body.result = {
+        item: bedrockRef('item', result.id),
+        ...(result.count > 1 ? { count: result.count } : {}),
+      };
+    } else if (smithing) {
+      body.template = bedrockRef('item', choices[0] ?? '');
+      body.base = bedrockRef('item', choices[1] ?? '');
+      body.addition = bedrockRef('item', choices[2] ?? '');
+      body.result = bedrockRef('item', result.id);
+    } else {
+      body.input = bedrockRef('item', choices[0] ?? '', 'key');
+      body.output = bedrockRef('item', result.id);
+    }
+    return {
+      pack: 'behaviour',
+      path: `${facts.paths.behaviour.recipes}/${namespace}/${base}${suffix}.json`,
+      contents: { json: { format_version: facts.formatVersions.recipe, [twin.definition]: body } },
+    };
+  });
+  const leftOut: BedrockLeftOut[] = [];
+  const note = (part: string, words: string): void => {
+    leftOut.push({
+      element: { id: element.id, kind: element.kind },
+      part,
+      reason: 'no-component',
+      words,
+    });
+  };
+  if (files.length > 1) {
+    note(
+      'its choices of item',
+      `Bedrock takes one item or tag in each place, so it goes as ${files.length} recipes, one for each choice.`,
+    );
+  }
+  if (!shaped && !shapeless && result.count > 1) {
+    note(
+      'how many it makes',
+      `Bedrock's furnace and smithing recipes make one at a time, not ${result.count}.`,
+    );
+  }
+  if (
+    !shaped &&
+    !shapeless &&
+    !smithing &&
+    (data.cookingtime !== undefined || data.experience !== undefined)
+  ) {
+    note(
+      'its cooking time and experience',
+      "Bedrock's furnaces use their own time and experience.",
+    );
+  }
+  return { files, entries: [], leftOut };
 }

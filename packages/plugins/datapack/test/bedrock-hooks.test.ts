@@ -1,6 +1,7 @@
-import type { BedrockAddonFacts, BedrockLowerContext, Element, TargetFacts } from '@msm/plugin-api';
-import { describe, expect, it } from 'vitest';
+import type { BedrockLowerContext, Element } from '@msm/plugin-api';
+import { beforeAll, describe, expect, it } from 'vitest';
 import plugin from '../src/index';
+import { contextFor, loadFacts } from './bedrock-support';
 
 const kinds = plugin.contributes.elementKinds ?? [];
 
@@ -14,20 +15,23 @@ const LOWERED = [
 ];
 /** Pack metadata, which the add-on's manifests read: neither lowered nor left out. */
 const NEITHER: string[] = [];
-/** Kinds whose elements go with the elements that use them: nothing of their own. */
-const CARRIED: string[] = [];
-/** Kinds whose Bedrock lowering is written (B1309: `bedrock-functions.test.ts`). */
-const WRITTEN = ['minecraft:function', 'minecraft:tag/function'];
 
-const context: BedrockLowerContext = {
-  facts: {} as BedrockAddonFacts,
-  target: {} as TargetFacts,
-  bedrockId: 'demo:thing',
-  pictureOf: () => undefined,
-  projectElement: () => undefined,
+let context: BedrockLowerContext;
+beforeAll(async () => {
+  const { facts } = await loadFacts();
+  context = contextFor(facts, [], 'demo:thing');
+});
+
+/** What each covered kind gives for an empty element (B1307): no kind answers "not yet". */
+const EMPTY: Readonly<Record<string, { files: number; reasons: string[] }>> = {
+  'minecraft:function': { files: 1, reasons: [] },
+  'minecraft:loot_table': { files: 1, reasons: [] },
+  'minecraft:recipe': { files: 0, reasons: ['no-twin'] },
+  'minecraft:tag/function': { files: 0, reasons: ['no-twin'] },
+  'minecraft:tag/item': { files: 0, reasons: [] },
 };
 
-describe('the Bedrock hooks of the skeleton (ADR 0155 D4 and D6, B1302)', () => {
+describe('the Bedrock hooks (ADR 0155 D4 and D6, B1302, B1307)', () => {
   it('gives the covered kinds a lowering and every other kind a sentence', () => {
     const lowered = kinds.filter((kind) => kind.lowerBedrock !== undefined).map((kind) => kind.id);
     expect(lowered.sort()).toEqual(LOWERED);
@@ -42,31 +46,18 @@ describe('the Bedrock hooks of the skeleton (ADR 0155 D4 and D6, B1302)', () => 
       expect(kinds.find((kind) => kind.id === id)?.lowerBedrock).toBeUndefined();
   });
 
-  it.each(LOWERED.filter((id) => !WRITTEN.includes(id)))(
-    'loads the Bedrock code of %s on first use',
-    async (id) => {
-      const kind = kinds.find((one) => one.id === id);
-      const element: Element = {
-        formatVersion: 1,
-        id: 'demo:thing',
-        kind: id,
-        data: {},
-        meta: { createdAt: '2026-12-11T00:00:00.000Z' },
-      };
-      const lowering = await kind?.lowerBedrock?.(element, context);
-      expect(lowering?.files).toEqual([]);
-      expect(lowering?.entries).toEqual([]);
-      expect(lowering?.leftOut).toEqual(
-        CARRIED.includes(id)
-          ? []
-          : [
-              {
-                element: { id: 'demo:thing', kind: id },
-                reason: 'not-yet',
-                words: 'Export to Bedrock does not write this yet.',
-              },
-            ],
-      );
-    },
-  );
+  it.each(LOWERED)('loads the Bedrock code of %s on first use', async (id) => {
+    const kind = kinds.find((one) => one.id === id);
+    const element: Element = {
+      formatVersion: 1,
+      id: 'demo:thing',
+      kind: id,
+      data: {},
+      meta: { createdAt: '2026-12-11T00:00:00.000Z' },
+    };
+    const lowering = await kind?.lowerBedrock?.(element, context);
+    expect(lowering?.files.length).toBe(EMPTY[id]?.files);
+    expect(lowering?.entries).toEqual([]);
+    expect(lowering?.leftOut.map((line) => line.reason)).toEqual(EMPTY[id]?.reasons);
+  });
 });
