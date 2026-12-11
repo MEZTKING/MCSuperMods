@@ -21688,3 +21688,20 @@ Next: the open plans go on (HANDOFF).
 - B1313: `gatherRequest(source, platform)` in `gather.ts` gives the request `previewElement` needs (add `element`); `ExportBedrockDialogProps.onShowElement` is where **Show** lands (the host opens the thing's Studio, where the On Bedrock tab could be chosen).
 - B1317: `ExportBedrockDialogProps.problemWords(problem)` words the build's problems (its message today); the left-out lines are the lowerings' own sentences.
 - The mob lines "Left out: its attack animation, as …" under "Goes with changes" come from `packages/plugins/entities/src/bedrock/notes.ts` (B1308's), which puts "Left out: <part>, as <why>." into `words` while the report and the dialog also print the part: a note for that plugin.
+## 2026-12-11 — executor — B1248 What this mod does
+
+**What**
+- `app/src/renderer/src/whats-in-mod/` (new): `model.ts` (pure) builds the page from the expanded project, the saved project, the session's Minecraft changes and each element's maker: **Adds** by kind with names from the mod's own language files and pictures (a block's block state and item look of one name are one thing, both opened, ADR 0156); **Changes Minecraft's** (how each change is taken, from the session's records; block states say they merge variant by variant, worldgen that it reaches new land only, B1247); **Changes for other mods**; recipes and drops in sentences; world generation with its biomes; pictures, sounds and words; **Kept as is** with the reason from B1242's paths and places; credit and licence from the source records. `parts/index.ts` collects every `parts/*.part.tsx` by an eager glob (orders: 10 adds, 20 and 25 changes, 40 recipes, 50 worldgen, 60 looks, 70 kept, 90 credit; 30 and 80 to 89 free for B1249 to B1251). `WhatThisModDoes.tsx` (lazy, through `view.ts`) builds at once and again 300 ms after an edit; every line opens its element in its Studio by id and kind and the page then closes itself; Compare (the banner's view, lazy) when Minecraft is set up; See it on the recipe live view (lazy); the small map and Walk in it (`MapLine`); Play beside sounds; **Show it** and **Make it editable** (one undo step) on kept files. `open.ts` (first paint): the store and the link.
+- The link at the top of the sidebar and under My things' heading, the palette's **What this mod does**, and a mod brought in by Bring it in opens on the page (`write-step.ts` passes `show`).
+- Tests: `app/test/whats-in-mod/` (a made-up mod "Amber Woods" only, with its own pictures; 27 cases: the model of the made-up mod and of the Wood set starter, every part, a line opening its Studio, Compare shown, the page following an edit, Make it editable as one step, the links); `write-step.test.ts` and the Settings catalogue count. `app/tsconfig.web.json` and `tsconfig.node.json` list `test/whats-in-mod` like `test/world-designer`.
+- Time for 8,000 elements: the model 101 ms, the page drawn in 528 ms (happy-dom).
+- Sizes from an empty `app/out`: first paint 5,670,255 bytes, +899 over the base's 5,669,356 (B1248's share 500); the page's chunk 33,584 bytes; the renderer +38,762.
+
+**Decisions**
+- First paint holds only the store, the link, one command and App's lazy view; the page loads through a thin `view.ts` so `index.js` carries one file name instead of the page's list of 50. No first-paint module is imported by the page (a shared one would be split into a chunk of its own).
+- The page closes itself when it opens a thing, so App needs no selection watch.
+- Kept files' reasons come from their paths and the target's places: B1242's report is not saved with the mod.
+
+**Next**
+- First paint is 399 bytes over the brief's 500: the command (121), the store and link (270), App's view (178) and lazy import (101) are each needed; a finding for the plan.
+- B1254: the command's words and golden queries; the guide's labels.

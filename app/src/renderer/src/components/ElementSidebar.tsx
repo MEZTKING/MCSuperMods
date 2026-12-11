@@ -8,6 +8,7 @@ import type { MinecraftChangeRecord } from '../session/minecraft-changes';
 import { displayNameOf } from '../session/plain-problems';
 import { useUiStore } from '../store/ui-store';
 import { useTextureDrop } from '../textures/texture-drop';
+import { WhatsInModLink } from '../whats-in-mod/open';
 import { type AssetActions, AssetList } from './AssetList';
 import { repeatedIds, sharedRowLabel } from './kind-words';
 import { buttonClass, iconButtonClass } from './ui/Button';
@@ -899,6 +900,7 @@ export function ElementSidebar({
     <ScrollArea.Root className="min-h-0 overflow-hidden border-r border-border">
       <ScrollArea.Viewport className="size-full">
         <nav ref={nav} aria-label="Things in this mod" className="p-2">
+          {project !== null && <WhatsInModLink id="sidebar-whats-in-mod" />}
           {project !== null && project.namespaces.length > 0 && (
             <label className="mb-1 flex items-center gap-1 rounded border border-border bg-bg px-2 py-1">
               <Search size={14} aria-hidden className="text-muted" />

@@ -312,6 +312,7 @@ import { rollSurprise, type SurpriseMod, themeById, themeOfSeed } from './surpri
 import { retexture, textureIdOf } from './textures/retexture';
 import { TextureDropContext, type TextureDropHandler } from './textures/texture-drop';
 import { useTryItStore } from './tryit/tryit-store';
+import { hideWhatsInMod, showWhatsInMod, useWhatsInMod } from './whats-in-mod/open';
 
 /**
  * A plugin's selection of the open element: its id and kind (ADR 0156 D7: two things may share an
@@ -390,6 +391,8 @@ const GameHub = lazy(() => import('./gamehub/GameHub'));
 const ModpackStudio = lazy(() => import('./modpacks/ModpackStudio'));
 /** The Redstone showroom (ADR 0138, ADR 0132 D13; B907 built it, B911 wires it), a lazy view. */
 const RedstoneShowroom = lazy(() => import('./redstone/RedstoneShowroom'));
+// What this mod does (ADR 0151 D8; B1248): `view.ts` keeps the page's chunk list out of here.
+const WhatThisModDoes = lazy(() => import('./whats-in-mod/view'));
 /** A game type's name when the open mod has no game yet (B735). */
 const GameNameDialog = lazy(() => import('./gamehub/GameNameDialog'));
 /** "Export as a map…" (ADR 0116 D2), a lazy chunk loaded when it opens. */
@@ -2583,6 +2586,7 @@ export function App({
     useHubStore.getState().hide();
     useModpackStudioStore.getState().hide();
     useShowroomStore.getState().hide();
+    hideWhatsInMod();
     select(null);
   };
   /**
@@ -3667,6 +3671,7 @@ export function App({
     firstMod: handlers.firstMod,
     modpacks: handlers.modpacks,
     redstoneShowroom: () => openShowroom(),
+    whatsInMod: project === null ? null : showWhatsInMod,
     openWorldDesigner: designerAvailable && canAddElement ? () => startDesign() : null,
     newWithAi: aiController === null ? null : buildWithAi,
     pictureToTexture: canAddElement ? handlers.pictureToTexture : null,
@@ -5116,7 +5121,24 @@ export function App({
     </Suspense>
   ) : undefined;
   // Try it covers the Game and map Studio while it is open; closing it shows the Studio again.
-  const centreView = tryItView ?? hubView ?? modpackView ?? showroomView;
+  // What this mod does (B1248): under the other views; it closes itself when a thing is opened.
+  const whatsOpen = useWhatsInMod((state) => state.open) && project !== null;
+  const centreView =
+    tryItView ??
+    hubView ??
+    modpackView ??
+    showroomView ??
+    (whatsOpen ? (
+      <Suspense fallback={null}>
+        <WhatThisModDoes
+          session={session}
+          vanillaAssets={vanilla}
+          onOpen={navigateTo}
+          onSetUp={openSetUp}
+          onClose={hideWhatsInMod}
+        />
+      </Suspense>
+    ) : undefined);
 
   // Whether nothing covers Home, so its one clip may play.
   const homeClipsVisible =
@@ -5126,6 +5148,7 @@ export function App({
     !hubOpen &&
     !modpackStudioOpen &&
     !showroomOpen &&
+    !whatsOpen &&
     !paletteOpen &&
     searchDoor === null;
   const editorArea = (

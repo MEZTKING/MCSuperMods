@@ -21,6 +21,7 @@ import { useSoundSources } from '../../audio/provider';
 import { SoundPlayButton } from '../../audio/SoundPlayButton';
 import { displayNameOf } from '../../session/plain-problems';
 import { useUiStore } from '../../store/ui-store';
+import { WhatsInModLink } from '../../whats-in-mod/open';
 import { fieldClass, Modal } from '../NewElementDialog';
 import {
   ThingIcon,
@@ -314,6 +315,7 @@ export function MyThings(props: MyThingsProps) {
         <h2 id="home-things-heading" className="font-semibold text-xl">
           My things
         </h2>
+        <WhatsInModLink id="my-things-whats-in-mod" />
         {props.cards.length === 0 ? (
           <p className="text-muted text-sm" data-testid="my-things-empty">
             Nothing here yet. Pick a tile above to make your first thing.

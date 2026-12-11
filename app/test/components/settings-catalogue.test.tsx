@@ -383,8 +383,8 @@ describe('built-in command words (B662)', () => {
     // Export as a Paper plugin (B788); 67 with Open the World designer (B927); 71 with Copy a
     // building (B1125); 72 with Convert a world (B1146); 74 with Change something in Minecraft
     // and Start from Minecraft's file (B1224); 76 with Bring in a pack or mod and its From a file
-    // (B1244); 77 with Export for Bedrock (B1312).
-    expect(BUILT_IN_COMMAND_IDS).toHaveLength(77);
+    // (B1244); 77 with Export for Bedrock (B1312); 78 with What this mod does (B1248).
+    expect(BUILT_IN_COMMAND_IDS).toHaveLength(78);
     for (const id of BUILT_IN_COMMAND_IDS) {
       const command = BUILT_IN_COMMANDS[id];
       expect(command.sentence, id).toMatch(/^[A-Z].*\.$/);

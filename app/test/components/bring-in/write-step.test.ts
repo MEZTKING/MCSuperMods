@@ -185,6 +185,32 @@ describe('Bring it in (ADR 0151 D7)', () => {
     expect(deps.open).toHaveBeenCalledWith('/made-up/mods/Twigs of my own');
   });
 
+  it('shows the new mod’s What this mod does once it is open (B1248)', async () => {
+    const made = madeUpDataPack();
+    const platform = stubBringIn(made);
+    platform.writeProject = vi.fn(async (request: BringInWriteRequest) => ({
+      ok: true as const,
+      root: `${request.parent}/${request.folderName}`,
+      files: request.files.length,
+      copied: request.copies.length,
+      bytes: 0,
+      original: 'kept' as const,
+    })) as unknown as typeof platform.writeProject;
+    const show = vi.fn();
+    const deps = { ...depsOf(platform), show };
+    const said = await bringItInWith(deps, await reviewWith(made), {
+      name: 'Twigs',
+      parent: '/made-up/mods',
+      folderName: 'Twigs',
+      keepOriginal: false,
+    });
+    expect(said).toBeNull();
+    expect(show).toHaveBeenCalledWith('/made-up/mods/Twigs');
+    expect(vi.mocked(deps.open).mock.invocationCallOrder[0]).toBeLessThan(
+      show.mock.invocationCallOrder[0] ?? 0,
+    );
+  });
+
   it('says main’s sentence when the folder cannot be written', async () => {
     const made = madeUpDataPack();
     const deps = depsOf(stubBringIn(made));

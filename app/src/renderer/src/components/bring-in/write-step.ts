@@ -143,6 +143,8 @@ export interface WriteStepDeps {
   readonly plugins: readonly string[];
   /** Opens the written mod (`session.openPath`). */
   open(root: string): Promise<OpenOutcome>;
+  /** Shows the opened mod's **What this mod does** (B1248); without it, Home's My things. */
+  show?(root: string): void;
   /** The open mod, for Add to my open mod (the session). */
   readonly host: BringInSessionHost;
 }
@@ -154,7 +156,11 @@ export async function bringItInWith(
   choice: BringItInChoice,
 ): Promise<string | null> {
   const outcome = await writeNewMod(
-    { bringIn: deps.bringIn, open: (root) => deps.open(root) },
+    {
+      bringIn: deps.bringIn,
+      open: (root) => deps.open(root),
+      ...(deps.show === undefined ? {} : { show: deps.show }),
+    },
     {
       plan: review.plan,
       name: choice.name,

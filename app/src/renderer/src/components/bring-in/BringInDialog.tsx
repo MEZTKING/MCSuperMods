@@ -28,6 +28,7 @@ import type { PlatformAdapter } from '../../../../shared/platform';
 import { schemaValidator, type ValidateElement } from '../../bring-in/map';
 import type { ProjectSession } from '../../session/project-session';
 import type { SchemaContext } from '../../session/schema-context';
+import { showWhatsInMod } from '../../whats-in-mod/open';
 import { Button } from '../ui/Button';
 import { CardGrid } from '../ui/CardGrid';
 import { DialogContent, DialogRoot } from '../ui/DialogContent';
@@ -391,6 +392,8 @@ export default function BringInHost(props: {
       registry: session.registry,
       plugins: [...new Set(session.kindPlugins.values())],
       open: (root) => session.openPath(root),
+      // The new mod opens on What this mod does (B1248).
+      show: showWhatsInMod,
       host: session,
     };
     const closing = async (work: Promise<string | null>): Promise<string | null> => {

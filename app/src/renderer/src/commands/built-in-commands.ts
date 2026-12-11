@@ -15,6 +15,7 @@ import type { PaletteCommand } from '../components/CommandPalette';
 import { BRING_IN_SENTENCE } from '../components/home/bring-in-tile';
 import { PLAY_WITH_FRIENDS_SEARCH } from '../components/instances/server-words';
 import { GAME_TYPES } from '../gamehub/catalogue-model';
+import { WHATS_IN_MOD } from '../whats-in-mod/open';
 
 /** The ids of the built-in commands (`data-testid="command-<id>"` in the palette). */
 export const BUILT_IN_COMMAND_IDS = [
@@ -100,6 +101,8 @@ export const BUILT_IN_COMMAND_IDS = [
   'playWithFriends',
   // The Redstone showroom (ADR 0138, ADR 0132 D13; B907 built it, B911 put it in the palette).
   'redstoneShowroom',
+  // What this mod does (ADR 0151 D8; B1248).
+  'whatsInMod',
   // The World designer (ADR 0139 D10; B927): a new world design, opened in the designer.
   'openWorldDesigner',
   // Size of everything a step at a time, as View > Bigger, Smaller and Normal size (ADR 0143 D11;
@@ -651,6 +654,12 @@ export const BUILT_IN_COMMANDS: Readonly<
     sentence:
       'See how redstone works: levers, doors, clocks, logic and traps that run, to put in your buildings.',
     words: REDSTONE_SHOWROOM_KEYWORDS['redstone-showroom'] ?? [],
+  },
+  whatsInMod: {
+    title: WHATS_IN_MOD,
+    sentence: 'See what your mod adds and changes.',
+    // B1254 adds the rest of the words and the golden queries.
+    words: ['what does this mod do', 'what is in my mod'],
   },
   openWorldDesigner: {
     title: 'Open the World designer',
