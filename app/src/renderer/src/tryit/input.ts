@@ -172,5 +172,6 @@ export const TRYIT_KEYS: readonly { readonly keys: string; readonly does: string
   { keys: 'T or /', does: 'Open the chat box to type a command' },
   { keys: 'Z', does: 'Pause the clock, or start it again' },
   { keys: 'N', does: 'Move the paused clock on by one twentieth of a second' },
+  { keys: 'K', does: 'Take a picture of the view (for your Modrinth page)' },
   { keys: 'F6', does: 'Open Try it' },
 ];

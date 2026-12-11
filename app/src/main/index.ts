@@ -56,6 +56,7 @@ import { createLazyBedrockExportService } from './platform/bedrock-export-lazy';
 import { CONVERT_JOBS_HEAP_MB } from './platform/convert-world';
 import { processJavaEnv } from './platform/local-server';
 import { createNodePlatform, type NativeDialogs } from './platform/node-platform';
+import { createPlayScreenshotsReader } from './platform/play-screenshots';
 import { createPluginCatalogue } from './platform/plugin-catalogue';
 import { cataloguePublicKey } from './platform/plugin-catalogue-facts';
 import { withPluginDev } from './platform/plugin-dev';
@@ -440,11 +441,17 @@ const aiPictures = createAiPicturesService({
 // ADR 0152 (B1263): Publish to Modrinth. The token is encrypted with `safeStorage` in
 // `<msmHome>/modrinth-token.bin`; the write client is a lazy chunk loaded on the first call. An
 // e2e run with `MSM_E2E_MODRINTH` sends to its local stub with a made-up token in memory.
-const publish = createLazyPublishService(
-  e2eModrinth === null
+// Screenshots from Play (B1262) are read from the game folder Play last reported.
+let playGameDir: string | null = null;
+platform.play.onStatus((status) => {
+  if (status.gameDir !== null) playGameDir = status.gameDir;
+});
+const publish = createLazyPublishService({
+  ...(e2eModrinth === null
     ? { token: { kind: 'file', msmHome, safeStorage } }
-    : e2ePublishDeps(e2eModrinth),
-);
+    : e2ePublishDeps(e2eModrinth)),
+  screenshots: createPlayScreenshotsReader(() => playGameDir),
+});
 
 // ADR 0153 (B1276): project history in the open mod's `.msm/history/`, a lazy chunk loaded on
 // the first call; it follows the open mod and lets its lock go when the app quits.

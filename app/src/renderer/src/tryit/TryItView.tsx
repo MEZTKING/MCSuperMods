@@ -54,6 +54,7 @@ import {
 } from '@msm/sim';
 import {
   Box,
+  Camera,
   Car,
   Egg,
   FlaskConical,
@@ -168,6 +169,13 @@ import {
   vanillaReadersFor,
 } from './session-source';
 import { StateReadout, type TryItReadout } from './state-readout';
+import {
+  bridgePictureFiles,
+  type PictureFiles,
+  TAKE_PICTURE_CODE,
+  TAKE_PICTURE_LABEL,
+  useTakePicture,
+} from './take-picture';
 import { MerchantScreen } from './traders/MerchantScreen';
 import { followTravel } from './travel';
 import { treeGrowerFor } from './trees';
@@ -272,6 +280,11 @@ export interface TryItViewProps {
   webgl?: boolean;
   /** The plugin registry, for the plugins' Try it tools (B856); absent: none. */
   pluginTools?: TryItToolHost | null;
+  /**
+   * Where **Take a picture** saves (ADR 0152 D7, B1262). Default: the preload's project files
+   * and shell; `null` turns saving off (the button says why).
+   */
+  pictures?: PictureFiles | null;
 }
 
 /** The part of the scripting service Try it uses (ADR 0031 D2). */
@@ -479,6 +492,12 @@ export default function TryItView(props: TryItViewProps) {
   const [autoSmaller] = useState(() => (props.webgl === false ? false : softwareRenderer()));
   const smaller = smallerChoice ?? autoSmaller;
   const wrapperRef = useRef<HTMLDivElement>(null);
+  // Take a picture (ADR 0152 D7, B1262): the next drawn frame, saved in `.msm/pictures/`.
+  const pictureFiles = useMemo(
+    () => (props.pictures === undefined ? bridgePictureFiles() : props.pictures),
+    [props.pictures],
+  );
+  const picture = useTakePicture({ root, host: wrapperRef, pictures: pictureFiles });
   const held = useRef(new Set<string>());
   // The look stays as it was after a visit to a Studio (B1174): kept with the area, which
   // outlives the view.
@@ -930,6 +949,12 @@ export default function TryItView(props: TryItViewProps) {
         }
       }
       held.current.add(event.code);
+      return;
+    }
+    if (event.code === TAKE_PICTURE_CODE && own === null) {
+      // K takes a picture of the view (B1262; the game's own key, F2, renames here).
+      event.preventDefault();
+      if (!event.repeat) picture.take();
       return;
     }
     if (event.code === SWAP_HANDS_CODE && own === null && area !== null) {
@@ -1444,6 +1469,7 @@ export default function TryItView(props: TryItViewProps) {
                     : null
                 }
                 partialTick={() => area.clock.alpha}
+                onFrameDrawn={picture.onFrameDrawn}
                 smaller={smaller}
                 light={light}
                 onFrame={(elapsed) => {
@@ -1848,6 +1874,16 @@ export default function TryItView(props: TryItViewProps) {
                 {tool.name}
               </Button>
             ))}
+            <Button
+              type="button"
+              data-testid="tryit-take-picture"
+              title="Save the view as a picture for your Modrinth page (K)"
+              disabled={area === null || picture.busy}
+              onClick={() => picture.take()}
+            >
+              <Camera size={14} aria-hidden />
+              {TAKE_PICTURE_LABEL}
+            </Button>
             <Button
               type="button"
               data-testid="tryit-clear"
