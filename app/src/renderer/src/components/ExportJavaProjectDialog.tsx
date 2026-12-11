@@ -10,6 +10,7 @@
  */
 
 import { bookRuleEntries, type RulesView } from '../session/rules-view';
+import { LicenceShareLines } from './bring-in/LicenceShareLines';
 import { Modal } from './NewElementDialog';
 import { MoreOptions } from './ui/MoreOptions';
 import { CheckOtherVersionsLine } from './upgrade/CheckOtherVersionsLine';
@@ -126,6 +127,7 @@ export function ExportJavaProjectDialog({
           </ul>
         </div>
       )}
+      <LicenceShareLines testId="java-project-licence" />
       <MoreOptions storageKey="dialog-java-project">
         <p className="text-muted text-sm" data-testid="java-project-note">
           {JAVA_PROJECT_DIALOG_NOTE}

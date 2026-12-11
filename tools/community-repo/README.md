@@ -18,6 +18,8 @@ Each mirror project (a folder holding `msm.project.json`) becomes `examples/<the
 - `picture.png`: the first of the project's own textures that is not empty (item pictures first, then block pictures, then any other), enlarged by a whole number to at most 128 pixels without smoothing; the first frame of an animation strip. A project without a texture gets a picture drawn by the library's art generator (a green leafy block for a world or worldgen project, a blue gem otherwise);
 - `README.md`: the title, the picture, the description, the category, the target and its Minecraft version, the licence (MIT, like MCSuperMods), the member examples of a grouped project, and how to open it.
 
+A project holding files brought in from a pack or mod (ADR 0151 D13: a source record in `settings['msm.source']`) whose licence is not open or public domain (all rights reserved, no licence, the author's own terms, Creative Commons with conditions, the GPL family) fails the sync, naming the source, its author and its licence (`sharing.ts`).
+
 `examples/README.md` indexes every example by category. Files the sync no longer makes are removed, so it is idempotent: a second run changes nothing.
 
 The README text comes from the library (`@msm/plugin-library`): `popular/<folder>` from `popularExamples` (`popularFolder`), `worlds/<name>` from `worldExamples`, `starters/<id>` from `libraryStarters`, and the grouped projects (`all-kinds`, `blocks-items`, `entities`, `scripts`, `rules`) from the same lists `library.test.ts` builds them from, with a category and description of their own in `examples.ts`. A mirror folder that matches none fails the sync, so a new kind of mirror folder is noticed.
@@ -38,5 +40,6 @@ Like `check-project`, `sync.ts` registers `tools/shared/workspace-hooks.ts` firs
 | `run.ts` | Reading the trees, writing or checking, the command line. |
 | `examples.ts` | The library entry of each folder, the READMEs and the index. |
 | `picture.ts` | Choosing, reading and enlarging the picture. |
+| `sharing.ts` | Refusing a project with brought-in files whose licence does not let them be shared freely. |
 | `community-repo.test.ts` | Tests (`pnpm --filter @msm/tools test`). |
 | `plugins/` | The plugin catalogue (its own README). |

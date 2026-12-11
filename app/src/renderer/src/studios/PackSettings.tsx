@@ -4,7 +4,9 @@
  * plain text, the pack picture) and **Made for** ("Made for Minecraft" and the version); their More options
  * hold the target's id, the pack formats export writes, and the generated `pack.mcmeta` form
  * (its pack formats hidden, since export writes them) with the filters and overlays. A problem
- * to show opens the form's More options and focuses the field there.
+ * to show opens the form's More options and focuses the field there. A mod brought in from a pack
+ * or mod shows **Credit** (ADR 0151 D13, B1253): each source record with its licence in words,
+ * **Read the licence**, where it came from and **Remove this credit** behind a confirm.
  *
  * @packageDocumentation
  */
@@ -12,6 +14,11 @@
 import type { Element, Json, Project } from '@msm/core';
 import type { PackFormat, Target } from '@msm/plugin-api';
 import { type ReactNode, type RefObject, useEffect, useId, useState } from 'react';
+import { creditSession, removeCredit } from '../bring-in/credit';
+import { sourceRecordsIn } from '../bring-in/licences';
+import type { SourceRecord } from '../bring-in/source-record';
+import { LicenceLine } from '../components/bring-in/LicenceLine';
+import { Button } from '../components/ui/Button';
 import { MoreOptions } from '../components/ui/MoreOptions';
 import {
   type ChangeOptions,
@@ -99,6 +106,138 @@ function PackPicture({ project }: { project: Project | undefined }) {
           : 'The picture shown beside the pack in the game’s pack list.'}
       </span>
     </div>
+  );
+}
+
+/** The words of the Credit section (ADR 0151 D13). */
+export const CREDIT_WORDS = Object.freeze({
+  title: 'Credit',
+  why: 'Where the files brought into this mod came from, who made them and their licence.',
+  removeConfirm:
+    'Remove this credit? The files stay in your mod; only the note of where they came from goes. Undo puts it back.',
+  remove: 'Remove this credit',
+  removeYes: 'Remove the credit',
+  keep: 'Keep it',
+  cameFrom: 'Where it came from',
+});
+
+/** "Ann", "Ann and Bo", "Ann, Bo and Cy". */
+function authorsInWords(authors: readonly string[]): string {
+  if (authors.length <= 1) return authors[0] ?? '';
+  return `${authors.slice(0, -1).join(', ')} and ${authors[authors.length - 1]}`;
+}
+
+/** A record's day in words ("11 December 2026"). */
+function broughtInWords(iso: string): string {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime())
+    ? iso
+    : date.toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC',
+      });
+}
+
+/** One source's credit, with Remove this credit behind a confirm. */
+function CreditEntry({ project, record }: { project: Project; record: SourceRecord }) {
+  const [asking, setAsking] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const canRemove = creditSession() !== null;
+  const authors = authorsInWords(record.authors);
+  return (
+    <li
+      className="flex flex-col gap-1 rounded border border-border bg-panel px-2 py-1.5"
+      data-testid="pack-credit-source"
+    >
+      <span className="text-sm">
+        <span className="font-medium">{record.name}</span>
+        {record.version !== undefined && <span className="text-muted"> {record.version}</span>}
+        {authors !== '' && <> by {authors}</>}
+      </span>
+      <span className="text-muted text-xs">Brought in on {broughtInWords(record.broughtIn)}.</span>
+      <LicenceLine
+        licenceId={record.licence.id ?? null}
+        licenceName={record.licence.name ?? null}
+        licenceUrl={record.licence.url ?? null}
+        author={record.authors[0] ?? null}
+        testId="pack-credit-licence"
+      />
+      {record.link !== undefined && (
+        <a
+          href={record.link}
+          target="_blank"
+          rel="noreferrer"
+          className="self-start text-accent text-sm underline-offset-2 hover:underline"
+        >
+          {CREDIT_WORDS.cameFrom}
+        </a>
+      )}
+      {canRemove && !asking && (
+        <Button
+          className="self-start"
+          data-testid="pack-credit-remove"
+          onClick={() => setAsking(true)}
+        >
+          {CREDIT_WORDS.remove}
+        </Button>
+      )}
+      {canRemove && asking && (
+        <div className="flex flex-col gap-1" data-testid="pack-credit-confirm">
+          <p className="text-sm">{CREDIT_WORDS.removeConfirm}</p>
+          <div className="flex gap-2">
+            <Button
+              data-testid="pack-credit-remove-yes"
+              onClick={() => {
+                setAsking(false);
+                removeCredit(project.settings, record.sha512).catch((cause: unknown) =>
+                  setError(cause instanceof Error ? cause.message : String(cause)),
+                );
+              }}
+            >
+              {CREDIT_WORDS.removeYes}
+            </Button>
+            <Button data-testid="pack-credit-keep" onClick={() => setAsking(false)}>
+              {CREDIT_WORDS.keep}
+            </Button>
+          </div>
+        </div>
+      )}
+      {error !== null && (
+        <p className="text-error text-sm" role="alert">
+          {error}
+        </p>
+      )}
+    </li>
+  );
+}
+
+/**
+ * **Credit** (ADR 0151 D13): the mod's source records, shown only when it holds brought-in files.
+ * Always in view (not under More options): the credit is what the licence asks to keep.
+ */
+export function PackCredit({ project }: { project: Project | undefined }) {
+  const records = project === undefined ? [] : sourceRecordsIn(project.settings);
+  if (project === undefined || records.length === 0) return null;
+  return (
+    <section
+      aria-label={CREDIT_WORDS.title}
+      data-testid="pack-credit"
+      className="flex flex-col gap-2"
+    >
+      <h3 className="font-medium text-sm">{CREDIT_WORDS.title}</h3>
+      <p className="text-muted text-xs">{CREDIT_WORDS.why}</p>
+      <ul className="m-0 flex list-none flex-col gap-2 p-0 pl-2">
+        {records.map((record) => (
+          <CreditEntry
+            key={`${record.sha512} ${record.broughtIn}`}
+            project={project}
+            record={record}
+          />
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -192,6 +331,7 @@ export function PackSettings({
           Made for Minecraft {target.mcVersion}.
         </p>
       </Section>
+      <PackCredit project={project} />
       <MoreOptions storageKey="pack-filters" {...(focusing ? { open: true } : {})}>
         <p className="text-muted text-xs">
           Every setting of the pack, its filters and overlays too.

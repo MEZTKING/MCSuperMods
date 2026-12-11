@@ -11,6 +11,7 @@ import type { Json } from '@msm/core';
 import type { ExporterOption, Project } from '@msm/plugin-api';
 import { useId, useState } from 'react';
 import { useUiStore } from '../store/ui-store';
+import { LicenceShareLines } from './bring-in/LicenceShareLines';
 import { Modal } from './NewElementDialog';
 import { Button } from './ui/Button';
 import { MoreOptions } from './ui/MoreOptions';
@@ -189,6 +190,7 @@ export function ExportFabricJarDialog({
           Changes {changes} of Minecraft&apos;s own files.
         </p>
       )}
+      <LicenceShareLines testId="fabric-jar-licence" />
       {hasEntities === true && needsGeckolib !== false && (
         <p className="text-muted text-sm" data-testid="fabric-jar-geckolib-note">
           {FABRIC_JAR_GECKOLIB_NOTE}

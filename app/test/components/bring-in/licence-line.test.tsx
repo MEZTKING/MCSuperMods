@@ -1,14 +1,14 @@
 // @vitest-environment happy-dom
 /**
- * The licence line (B1245; ADR 0151 D13): every family has a placeholder sentence until B1253's
- * words, closed licences name the author, names in words, and Read the licence only for an
+ * The licence line (B1245; ADR 0151 D13): every family has its sentence (B1253's words),
+ * closed licences name the author, names in words, and Read the licence only for an
  * `https:` link.
  */
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   LICENCE_FAMILIES,
-  LICENCE_PLACEHOLDER_WORDS,
+  LICENCE_FAMILY_WORDS,
   LicenceLine,
   licenceWords,
 } from '../../../src/renderer/src/components/bring-in/LicenceLine';
@@ -16,16 +16,16 @@ import {
 afterEach(cleanup);
 
 describe('the licence line', () => {
-  it('has a placeholder sentence for every family', () => {
+  it('has a sentence for every family', () => {
     for (const family of LICENCE_FAMILIES) {
-      expect(LICENCE_PLACEHOLDER_WORDS[family]('Ann').trim(), family).not.toBe('');
+      expect(LICENCE_FAMILY_WORDS[family]('Ann').trim(), family).not.toBe('');
     }
-    expect(Object.keys(LICENCE_PLACEHOLDER_WORDS).sort()).toEqual([...LICENCE_FAMILIES].sort());
+    expect(Object.keys(LICENCE_FAMILY_WORDS).sort()).toEqual([...LICENCE_FAMILIES].sort());
   });
 
   it('names the author where the licence asks to be asked', () => {
     for (const family of ['all-rights-reserved', 'none', 'no-derivatives', 'credit'] as const) {
-      expect(LICENCE_PLACEHOLDER_WORDS[family]('Ann Example'), family).toContain('Ann Example');
+      expect(LICENCE_FAMILY_WORDS[family]('Ann Example'), family).toContain('Ann Example');
     }
   });
 

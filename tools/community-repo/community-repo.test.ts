@@ -7,6 +7,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { buildExamples, exampleInfo, exampleReadme, examplesIndex } from './examples.ts';
 import { decodePng, enlarge, examplePicture, PICTURE_SIZE, pictureRank } from './picture.ts';
 import { DEFAULT_MIRROR, diffTrees, readTree, syncExamples } from './run.ts';
+import { sharingRefusals } from './sharing.ts';
 
 const temps: string[] = [];
 async function temp(): Promise<string> {
@@ -140,6 +141,54 @@ describe('buildExamples', { timeout: 60_000 }, () => {
       'examples/starters/simple-block/msm.project.json',
       'examples/starters/simple-block/picture.png',
     ]);
+  });
+
+  it('refuses a project holding brought-in files whose licence does not let them be shared freely (ADR 0151 D13)', () => {
+    // A made-up record: MSM's own names, nobody's real pack.
+    const record = (id: string | undefined) => ({
+      authors: ['Test Author'],
+      licence: id === undefined ? {} : { id },
+      name: 'Made-up Pack',
+    });
+    const mirror = (source: unknown) => [
+      {
+        path: 'starters/simple-block/msm.project.json',
+        bytes: encoder.encode(JSON.stringify({ ...header, settings: { 'msm.source': source } })),
+      },
+    ];
+    for (const id of ['LicenseRef-All-Rights-Reserved', undefined, 'CC-BY-4.0', 'GPL-3.0-only']) {
+      expect(() => buildExamples(mirror(record(id))), String(id)).toThrow(
+        /starters\/simple-block holds files from Made-up Pack by Test Author/,
+      );
+    }
+    // One record of a list is enough to refuse.
+    expect(() => buildExamples(mirror([record('MIT'), record('LicenseRef-Custom')]))).toThrow(
+      /does not let them be shared freely/,
+    );
+    expect(sharingRefusals('x', { 'msm.source': 7 })).toEqual([
+      'x holds a source record that cannot be read, so its licence is unknown.',
+    ]);
+  });
+
+  it('takes a project whose brought-in files are open or public domain, and one with none', () => {
+    expect(sharingRefusals('x', {})).toEqual([]);
+    expect(sharingRefusals('x', undefined)).toEqual([]);
+    expect(
+      sharingRefusals('x', {
+        'msm.source': [
+          { licence: { id: 'MIT' }, name: 'A' },
+          { licence: { id: 'CC0-1.0' }, name: 'B' },
+        ],
+      }),
+    ).toEqual([]);
+    const settings = { 'msm.source': { authors: [], licence: { id: 'Apache-2.0' }, name: 'C' } };
+    const { infos } = buildExamples([
+      {
+        path: 'starters/simple-block/msm.project.json',
+        bytes: encoder.encode(JSON.stringify({ ...header, settings })),
+      },
+    ]);
+    expect(infos.map((info) => info.folder)).toEqual(['starters/simple-block']);
   });
 
   it('knows every folder of the real mirror', async () => {

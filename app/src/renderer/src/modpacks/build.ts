@@ -10,6 +10,7 @@ import { createMemoryFileSystem, type Modpack } from '@msm/core';
 import { createMrpack, mrpackFileName } from '@msm/exporters';
 import type { Problem, TargetFacts } from '@msm/plugin-api';
 import type { ModpackView, PlatformAdapter } from '../../../shared/platform';
+import { licenceShareProblems } from '../bring-in/licences';
 import type { ProjectSession } from '../session/project-session';
 
 /** Problem codes of modpack builds. */
@@ -34,9 +35,12 @@ export interface ModpackJar {
 
 /** The outcome of {@link buildModpackJars}. */
 export interface ModpackBuild {
-  /** `true` when every member built and nothing blocks. */
+  /** `true` when every member built and nothing blocks (warnings never block). */
   ok: boolean;
-  /** Problems, each naming its member in the message. */
+  /**
+   * Problems, each naming its member in the message: errors, and the licence warning of a member
+   * holding brought-in files (`import.licence-share`, ADR 0151 D13), which never blocks.
+   */
   problems: Problem[];
   jars: ModpackJar[];
 }
@@ -105,6 +109,10 @@ export async function buildModpackJars(
         );
         continue;
       }
+      // A member holding brought-in files says so, naming the source (ADR 0151 D13; B1253).
+      for (const warning of licenceShareProblems(scratch.snapshot.project)) {
+        problems.push({ ...warning, message: `${label}: ${warning.message}` });
+      }
       const built = await scratch.buildContentJar();
       if (built.data === undefined) {
         const errors = built.report.problems.filter((problem) => problem.severity === 'error');
@@ -135,7 +143,7 @@ export async function buildModpackJars(
     }
     byModId.set(jar.modId, jar.name);
   }
-  return { ok: problems.length === 0, problems, jars };
+  return { ok: !problems.some((problem) => problem.severity === 'error'), problems, jars };
 }
 
 /**

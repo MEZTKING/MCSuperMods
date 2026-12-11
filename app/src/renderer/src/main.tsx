@@ -80,6 +80,8 @@ function start(root: HTMLElement): void {
     );
   };
   render([]);
+  // Pack settings' Remove this credit goes through the session (ADR 0151 D13, B1253; lazy).
+  void import('./bring-in/credit').then(({ setCreditSession }) => setCreditSession(session));
 
   // Safe mode shows the built-in look (B848), even before the plugins answer.
   const noThemes = (): void => {

@@ -34,6 +34,7 @@ import {
   useInstancesStore,
 } from '../store/instances-store';
 import { type StatusMessage, useUiStore } from '../store/ui-store';
+import { LicenceShareLines } from './bring-in/LicenceShareLines';
 import { PLAIN_PLAY_WORDS, withCopySentence } from './instances/PlainPlay';
 import { fieldClass, Modal } from './NewElementDialog';
 import { WorldPickerDialog } from './WorldPickerDialog';
@@ -426,6 +427,7 @@ export default function ExportMapDialog(props: ExportMapDialogProps) {
         are left out, so every player starts fresh. The world's settings (cheats, seed) stay as they
         are.
       </p>
+      <LicenceShareLines testId="export-map-licence" />
     </Modal>
   );
 }

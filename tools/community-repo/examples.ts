@@ -11,6 +11,7 @@
 import { type LibraryMirrorProject, libraryMirror } from '@msm/plugin-library';
 import { builtInTargets, targetById } from '@msm/targets';
 import { examplePicture } from './picture.ts';
+import { sharingRefusals } from './sharing.ts';
 
 /** One file of a folder, by its POSIX path relative to the folder. */
 export interface TreeFile {
@@ -178,6 +179,8 @@ export function examplesIndex(infos: readonly ExampleInfo[]): string {
  * relative to the community repository (`examples/...`), sorted, and the infos written.
  *
  * @param mirror - Every file of MSM's `examples/` folder, by path relative to it.
+ * @throws Error For a project holding brought-in files whose licence does not let them be shared
+ *   freely ({@link sharingRefusals}, ADR 0151 D13).
  */
 export function buildExamples(mirror: readonly TreeFile[]): {
   files: TreeFile[];
@@ -196,7 +199,10 @@ export function buildExamples(mirror: readonly TreeFile[]): {
     );
     const header = JSON.parse(
       decoder.decode(own.find((file) => file.path === `${prefix}msm.project.json`)?.bytes),
-    ) as { name?: unknown; targets?: unknown };
+    ) as { name?: unknown; targets?: unknown; settings?: unknown };
+    // Never brought-in files whose licence does not let them be shared freely (ADR 0151 D13).
+    const refused = sharingRefusals(folder, header.settings);
+    if (refused.length > 0) throw new Error(refused.join('\n'));
     const info = exampleInfo(folder, header);
     infos.push(info);
     const pngs = new Map(

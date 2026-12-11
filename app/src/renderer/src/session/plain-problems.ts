@@ -1044,6 +1044,13 @@ export const perfPlainProblemsLoaded: Promise<void> = import('./plain-problems-p
   },
 );
 
+/** The words of Bring in a pack or mod's licence warning (ADR 0151 D13, B1253), merged the same way. */
+export const importPlainProblemsLoaded: Promise<void> = import('./plain-problems-import').then(
+  (words) => {
+    Object.assign(PLAIN_PROBLEMS as Record<string, PlainProblemEntry>, words.IMPORT_PLAIN_PROBLEMS);
+  },
+);
+
 /** What "Things to fix" and the Rule cards show for one problem. */
 export interface PlainProblem {
   /** The sentence to show. */

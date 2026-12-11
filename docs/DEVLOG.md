@@ -21893,3 +21893,22 @@ Next: the open plans go on (HANDOFF).
 
 **Next**
 - Renderer: +11,664 bytes against the 3 KB share (22,960,997 to 22,972,661, under the 23,907,532 stop line); about 3.7 KB of it is Vite's preload list of the fill chunk's dependencies in the dialog's chunk, 4.4 KB the fill chunk. First paint +58 bytes (5,677,797 to 5,677,855; share 0).
+## 2026-12-11 — executor — B1253: licences, credit and exports
+
+**What**
+- `app/src/renderer/src/bring-in/licences.ts` (new, pure): each of B1239's licence families in words, a line of its own for each open licence ADR 0151 D13 names (MIT, Apache, GPL, LGPL, AGPL, MPL, CC0, CC BY, BY-SA, BY-NC, BY-ND, the Unlicense), the names in words (moved from B1245's licence line, which now takes its words from here), and the host check `import.licence-share`: one warning for each source of the mod (`settings['msm.source']`, one record or a list) whose licence is not open or public domain, "This mod holds files from <name> by <author> (<licence>)." and what the licence asks. Never an error.
+- Its plain words in the lazy `session/plain-problems-import.ts`, merged by one line in `plain-problems.ts` beside `perfPlainProblemsLoaded` (the entry shows the problem's own sentence).
+- The warning on the routes this brief could reach: the Fabric mod jar dialog, the Java project dialog and Export as a map (`components/bring-in/LicenceShareLines.tsx`, one line each), the Paper card's warnings (one line in `export-paper-model.ts`), the modpack's build (a warning naming the member; `ok` now counts errors only, so a warning never blocks).
+- Pack settings' **Credit** (`PackCredit` in `studios/PackSettings.tsx`): each source with its version, authors, the day brought in, the licence line with **Read the licence**, **Where it came from** and **Remove this credit** behind a confirm, applied as one undo step through `applyChangeset`'s `settings` (`bring-in/credit.ts`; the session registers itself there by one lazy line in `main.tsx`).
+- `tools/community-repo` refuses a project whose source records are not all open or public domain (`sharing.ts`), naming the source, author and licence.
+- `packages/plugins/library/test/no-brought-in-content.test.ts`: no starter, example or template, and no project of `examples/` or `fixtures/`, holds a source record or a kept file (the list of made-up fixtures allowed is empty).
+- Sizes, from an empty `app/out` against the same tree without this brief: first paint 5,677,797 to 5,678,862 bytes (+1,065: the dialogs in the first paint load the words only when the mod holds a source record); renderer 22,960,997 to 22,968,850 bytes (+7,853, over the 5 KB share; the licence words chunk is 11 KB of which B1245's names and placeholder words were already about 3 KB).
+
+**Decisions**
+- The check runs where each route shows its words rather than in the session's pass: `project-session.ts` is not this brief's, so Things to fix does not list it yet (its words are ready).
+- `non-commercial` warns too: every Creative Commons NC licence also asks for credit.
+- Remove this credit sets the list without that record (an empty list when none is left) rather than deleting the setting, since `applyChangeset` sets settings and cannot delete one; every reader takes an empty list as no source.
+
+**Next**
+- The vanilla packs export and **Share my mod** report through `App.tsx` (held by B1291): each wants `licenceShareLines(project)` appended to its message. Publish to Modrinth (B1266) and Export to Bedrock want the same line in their dialogs.
+- Things to fix could list `import.licence-share` by one call of `licenceShareProblems` in the session's pass.

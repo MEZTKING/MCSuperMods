@@ -19,6 +19,7 @@
 import type { Json, Problem, Project } from '@msm/core';
 import { utf8 } from '@msm/core';
 import type { PaperCheck, PaperCommand, PaperRule } from '@msm/exporters/paper-plugin';
+import { licenceShareLines } from '../bring-in/licences';
 import { durationWords } from '../gamehub/hub-model';
 import { PLAIN_PROBLEMS, problemThingName } from '../session/plain-problems';
 import type { PaperPluginPreview } from '../session/project-session';
@@ -392,6 +393,7 @@ export function paperCard(preview: PaperPluginPreview, project: Project | null):
     warnings: [
       ...warningWords(check),
       ...(changesMinecraftLooks(project) ? [PAPER_WORDS.minecraftLooks] : []),
+      ...licenceShareLines(project),
     ],
     fileName: preview.fileName,
   };
