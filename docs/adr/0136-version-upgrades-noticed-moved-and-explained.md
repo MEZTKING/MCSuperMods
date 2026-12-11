@@ -269,9 +269,9 @@ Found beside them: export-only problems show after the move, not in the report (
 1. Only releases are announced; **Tell me about test versions of Minecraft** (off) turns on test versions.
 2. A copy of the mod is kept in `.msm/upgrades/` at each move, the three newest.
 3. Never by itself: no "always move my mods" setting.
-4. When 26.4 is released: the newest release, the release before it and the next version's test builds (not yet applied; it changes ADR 0037 D1's support policy only when 26.4 ships).
+4. When 26.4 is released: the newest release, the release before it and the next version's test builds. **Applied 2026-12-11** ([ADR 0149](0149-minecraft-26-4-release.md), close B1217): 26.4 and 26.3 are both release targets, with no 26.5 test build yet; ADR 0037 D1 is marked applied.
 5. Modrinth is asked only on **Check my mods**.
-6. 26.4 is re-pinned with the new tool at its release, then becomes the version new mods start on; before it, only reports (B826).
+6. 26.4 is re-pinned with the new tool at its release, then becomes the version new mods start on; before it, only reports (B826). **Applied 2026-12-11** ([ADR 0149](0149-minecraft-26-4-release.md), close B1217): `--repin mc-26.4 --version 26.4` by B1210 after B1209 fixed F7 to F11, F13 and F16; F12 by B1210 and B1211, F14 by B1213, F15 by B1216; new mods start on 26.4, and every 26.3 mod gets the upgrade notice.
 
 ## Status
 

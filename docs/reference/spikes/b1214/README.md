@@ -1,6 +1,6 @@
 # B1214: Try it and redstone facts on the 26.4 release
 
-Plan brief B1214 (`docs/PLAN-minecraft-26-4.md`, ADR 0149 D2 and D4), 2026-12-10. Every Try it and
+Plan brief B1214 (the 26.4 plan, folded into ADR 0149 "Close (B1217)"; ADR 0149 D2 and D4), 2026-12-10. Every Try it and
 redstone fact measured on 26.4-snapshot-7 was measured again on the release (26.4, 2026-12-08,
 Mojang's version manifest) by the GameTest or tool that made it, on a production Fabric server
 (Loader 0.20.1, Fabric API 0.169.3+26.4, JDK 25), and B1212's dispense types were played on the

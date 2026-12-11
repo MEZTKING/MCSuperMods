@@ -1,6 +1,6 @@
 # ADR 0150: Change anything in Minecraft: start from, or change, any of Minecraft's own files, read from the user's own game when asked
 
-Drafted by the orchestrator on 2026-12-10, while the Minecraft 26.4 plan ([ADR 0149](0149-minecraft-26-4-release.md), [`docs/PLAN-minecraft-26-4.md`](../PLAN-minecraft-26-4.md)) is open and runs in parallel. The user asked the same day: "Allow importing the textures if you bought the game so you can edit them yourself and whatever else mcsupermod can do". The plan is [`docs/PLAN-change-minecraft.md`](../PLAN-change-minecraft.md) (briefs B1221 to B1233; reserves B1234 to B1236).
+Drafted by the orchestrator on 2026-12-10, while the Minecraft 26.4 plan ([ADR 0149](0149-minecraft-26-4-release.md), `PLAN-minecraft-26-4.md` (deleted at its close B1217, folded into ADR 0149)) is open and runs in parallel. The user asked the same day: "Allow importing the textures if you bought the game so you can edit them yourself and whatever else mcsupermod can do". The plan is [`docs/PLAN-change-minecraft.md`](../PLAN-change-minecraft.md) (briefs B1221 to B1233; reserves B1234 to B1236).
 
 **Status: Proposed (2026-12-10).**
 

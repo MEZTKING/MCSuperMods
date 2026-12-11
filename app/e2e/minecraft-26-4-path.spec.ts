@@ -1,6 +1,6 @@
 /**
- * Minecraft 26.4, the release (ADR 0149; plan `docs/PLAN-minecraft-26-4.md`, brief B1216), under
- * SwiftShader WebGL for Try it.
+ * Minecraft 26.4, the release (ADR 0149, brief B1216; the plan is folded into the ADR's
+ * "Close (B1217)"), under SwiftShader WebGL for Try it.
  *
  * 1. A new mod starts on the default version, the newest release, and the version picker says in
  *    one line each what that version does not have yet (D5): Paper server plugins, the Java

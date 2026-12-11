@@ -72,7 +72,7 @@ Releases are for Windows 10 and 11. You need Minecraft Java Edition to play what
 | 26.3 | Release | The default for new mods. |
 | 26.4-snapshot-7 | Test version (a snapshot) | Mobs are drawn by the runtime's own renderer (GeckoLib has no 26.4 build yet); no Java project export and no Paper server yet. |
 
-MCSuperMods supports the current Minecraft release and a snapshot of the next one. A snapshot target stays on the build it was made for until a later MCSuperMods release moves it to a newer snapshot or to the release. When a newer Minecraft is ready for your mod, MCSuperMods says what would change and moves it in one step that Undo takes back. See [Moving to a newer Minecraft](docs/guide/targets.md).
+MCSuperMods supports the newest Minecraft release (26.4, where new mods start), the release before it (26.3) and test versions of the next one when there are any. A test version target stays on the build it was made for until a later MCSuperMods release moves it to a newer snapshot or to the release. When a newer Minecraft is ready for your mod, MCSuperMods says what would change and moves it in one step that Undo takes back. See [Moving to a newer Minecraft](docs/guide/targets.md).
 
 ## Using Prism Launcher or the CurseForge app
 
