@@ -1628,6 +1628,73 @@ const playRunFunctionInput = z
   })
   .strict();
 
+/** `play:measure` (ADR 0154 D7): main checks the trace against the project's namespaces. */
+const playMeasureInput = z
+  .object({
+    targetId,
+    seconds: z.number().int().min(5).max(30),
+    compareWithout: z.boolean(),
+    trace: playResourceId.nullable(),
+  })
+  .strict();
+/** A non-negative finite number of `measure.json`. */
+const measureNumber = z.number().finite().nonnegative();
+const playMeasureReading = z
+  .object({
+    ticks: z.number().int().nonnegative(),
+    meanMs: measureNumber,
+    p95Ms: measureNumber,
+    slowestMs: measureNumber,
+  })
+  .strict();
+/** `play:measureResult`: `measure.json` as main read and checked it (the reader's limits). */
+const playMeasureReportSchema = z
+  .object({
+    seq: z.number().int().positive(),
+    mcVersion: shortVersion,
+    seconds: z.number().int().min(5).max(30),
+    tickRate: z.number().finite().positive(),
+    targetMs: z.number().finite().positive(),
+    withFunctions: playMeasureReading,
+    withoutFunctions: playMeasureReading.optional(),
+    tickFunctions: z.array(playResourceId).max(2_000),
+    trace: z
+      .object({
+        function: playResourceId,
+        file: z.string().min(1).max(512),
+        commands: z.number().int().nonnegative(),
+        functions: z
+          .array(
+            z
+              .object({
+                id: playResourceId,
+                calls: z.number().int().nonnegative(),
+                commands: z.array(
+                  z
+                    .object({
+                      command: z.string().max(1_000),
+                      count: z.number().int().positive(),
+                    })
+                    .strict(),
+                ),
+              })
+              .strict(),
+          )
+          .max(10_000),
+        cut: z.literal(true).optional(),
+      })
+      .strict()
+      .optional(),
+    notes: z
+      .array(
+        z
+          .object({ id: z.string().regex(/^[a-z0-9-]{1,64}$/), text: z.string().max(1_000) })
+          .strict(),
+      )
+      .max(64),
+  })
+  .strict();
+
 export const playStatusSchema = z
   .object({
     targetId,
@@ -2803,6 +2870,14 @@ export const ipcContract = {
   [InvokeChannels.playRunFunction]: {
     request: playRunFunctionInput,
     response: z.object({ seq: z.number().int().positive() }).strict(),
+  },
+  [InvokeChannels.playMeasure]: {
+    request: playMeasureInput,
+    response: z.object({ seq: z.number().int().positive() }).strict(),
+  },
+  [InvokeChannels.playMeasureResult]: {
+    request: z.object({ targetId, seq: z.number().int().positive() }).strict(),
+    response: playMeasureReportSchema.nullable(),
   },
   [InvokeChannels.playNewWorld]: {
     request: z

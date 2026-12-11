@@ -1321,6 +1321,48 @@ const samples: Record<
     ],
     response: [{ seq: 4 }, { seq: 0 }],
   },
+  [InvokeChannels.playMeasure]: {
+    request: [
+      { targetId: 'mc-26.3', seconds: 10, compareWithout: true, trace: 'ruby:heavy' },
+      { targetId: 'mc-26.3', seconds: 60, compareWithout: true, trace: null },
+    ],
+    response: [{ seq: 12 }, { seq: -1 }],
+  },
+  [InvokeChannels.playMeasureResult]: {
+    request: [
+      { targetId: 'mc-26.3', seq: 12 },
+      { targetId: 'mc-26.3', seq: 0 },
+    ],
+    response: [
+      {
+        seq: 12,
+        mcVersion: '9.9-msm-test',
+        seconds: 10,
+        tickRate: 20,
+        targetMs: 50,
+        withFunctions: { ticks: 200, meanMs: 2.4, p95Ms: 3.9, slowestMs: 7.1 },
+        withoutFunctions: { ticks: 200, meanMs: 0.6, p95Ms: 1, slowestMs: 2.5 },
+        tickFunctions: ['ruby:tick'],
+        trace: {
+          function: 'ruby:heavy',
+          file: 'debug/debug-trace-2026-12-11_10.15.42.txt',
+          commands: 2,
+          functions: [{ id: 'ruby:heavy', calls: 1, commands: [{ command: 'say hi', count: 2 }] }],
+        },
+        notes: [{ id: 'per-function', text: 'The whole tick only.' }],
+      },
+      {
+        seq: 12,
+        mcVersion: '9.9-msm-test',
+        seconds: 10,
+        tickRate: 20,
+        targetMs: 50,
+        withFunctions: { ticks: 200, meanMs: -1, p95Ms: 3.9, slowestMs: 7.1 },
+        tickFunctions: [],
+        notes: [],
+      },
+    ],
+  },
   [InvokeChannels.playNewWorld]: {
     request: [
       { targetId: 'mc-26.3', namespace: 'ruby' },

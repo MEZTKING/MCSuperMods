@@ -1288,6 +1288,74 @@ export interface PlayRunFunctionInput {
   position: [number, number, number];
 }
 
+/**
+ * **Measure in Minecraft** (ADR 0154 D7, B1294): the runtime's `measure` request for Play's open
+ * world (`docs/reference/dev-measure-format.md`).
+ */
+export interface PlayMeasureInput {
+  targetId: string;
+  /** How long each reading lasts: a whole number of 5 to 30 seconds. */
+  seconds: number;
+  /** Read the ticks a second time with the project's tick functions paused. */
+  compareWithout: boolean;
+  /** One of the project's functions to trace with `/debug function` (it runs once more), or `null`. */
+  trace: string | null;
+}
+
+/** One reading of the server's tick times, in milliseconds. */
+export interface PlayMeasureReading {
+  ticks: number;
+  meanMs: number;
+  p95Ms: number;
+  slowestMs: number;
+}
+
+/** A command a trace ran, as Minecraft ran it, and how often. */
+export interface PlayMeasureTraceCommand {
+  command: string;
+  count: number;
+}
+
+/** A function a trace ran: how often it was called and its commands in the order first run. */
+export interface PlayMeasureTraceFunction {
+  id: string;
+  calls: number;
+  commands: PlayMeasureTraceCommand[];
+}
+
+/** `/debug function`'s trace, counted. */
+export interface PlayMeasureTrace {
+  function: string;
+  /** The trace file, relative to the game folder. */
+  file: string;
+  commands: number;
+  functions: PlayMeasureTraceFunction[];
+  /** Some functions or commands were left out for size. */
+  cut?: true;
+}
+
+/** A note of what the measure could not do or wants said (unknown ids are kept). */
+export interface PlayMeasureNote {
+  id: string;
+  /** The runtime's plain line. */
+  text: string;
+}
+
+/** `measure.json` as main read and checked it (format 1). */
+export interface PlayMeasureReport {
+  seq: number;
+  mcVersion: string;
+  seconds: number;
+  tickRate: number;
+  /** A tick's budget at that rate (50 ms at 20 ticks a second). */
+  targetMs: number;
+  withFunctions: PlayMeasureReading;
+  withoutFunctions?: PlayMeasureReading;
+  tickFunctions: string[];
+  trace?: PlayMeasureTrace;
+  notes: PlayMeasureNote[];
+}
+
 /** One-click Play and Reload (ADR 0084), served by main. */
 export interface PlayPlatform {
   /** The managed instance and the game for `targetId`; also makes it the polled target. */
@@ -1315,6 +1383,19 @@ export interface PlayPlatform {
    * one of the project's `build/` functions.
    */
   runFunction(input: PlayRunFunctionInput): Promise<{ seq: number }>;
+  /**
+   * **Measure in Minecraft** (ADR 0154 D7): writes a `measure` request for Play's open world and
+   * answers its `seq`; the game answers in {@link PlayStatus.handled} when the measure is over
+   * (`ok` with no `result`, or `ok: false` with its plain line). Rejects with a plain sentence
+   * when Play's game is not in a world, Play or Reload is running, the game has a request still
+   * to handle, or `trace` is not one of the project's functions. Absent in an older host.
+   */
+  measure?(input: PlayMeasureInput): Promise<{ seq: number }>;
+  /**
+   * The measure answered with `seq`, read from the test instance's `msm-dev/measure.json` and
+   * checked; `null` when there is none, it is another measure's, another version's or malformed.
+   */
+  measureResult?(targetId: string, seq: number): Promise<PlayMeasureReport | null>;
   /** Subscribes to status changes (every second while a window is focused, and after each operation). */
   onStatus(listener: (status: PlayStatus) => void): () => void;
 }

@@ -22017,3 +22017,21 @@ Next: the open plans go on (HANDOFF).
 **Next**
 - Renderer share exceeded: about 5 KB in the Publish dialog's chunk against a 1 KB share, plus the 2 KB `ai-note` chunk; renderer 23,159,407 bytes, first paint about 5,681,374 (no B1267 file in it), both under their stop lines.
 - B1268: guide words for the licence tick and the AI question; B1269: the AI helper's words.
+
+## 2026-12-11 — executor — B1294 Measure in Minecraft in the app (Will it slow the game?)
+
+**What**
+- `app/src/main/platform/measure-results.ts` (new): the runtime's `measure` request (`measureRequest`, sorted keys, no `trace` key without one), the client's wait (`measureWaitMs`) and the reader of `<gameDir>/msm-dev/measure.json` as `worldgen-biome-lists.ts` reads its file: real paths inside the game folder, at most 1 MB, format 1, the version equal to the target's and the `seq` equal to the measure asked for, every value checked; unknown note ids kept, keys the format does not name left out.
+- `platform/play.ts`: `measure(input)` writes the request for Play's open world and answers its `seq` (refused without a world, while Play or Reload runs, while a request or an earlier measure waits, for seconds outside 5 to 30, a trace outside the project's namespaces); `measureResult(targetId, seq)`. `@msm/interop`'s parser does not know the request, so its `seq` is read in `play.ts` and every later request (Reload, Play, quit, run_function) continues after it; a measure counts as under way until the game answers or the client's own wait has passed.
+- Channels `msm:v1:play:measure` and `msm:v1:play:measureResult` (contract, channels, preload, `ipc.ts`); `PlayPlatform.measure?` and `measureResult?` optional for older hosts and test doubles.
+- `liveviews/perf/MeasureInGame.tsx` (new, its own lazy chunk, mounted by `session/perf-doors.tsx` in the page's slot): **Measure in Minecraft** (10 seconds, with and without the tick functions), an optional function to count that asks first ("Counting runs … once more"), the wait in Play's status, the numbers in words beside the preview's level, the trace counted by line of the project's own function, the runtime's notes; without Play, `/tick query`, `/debug function` and `/perf start` with where their files appear, each only where the target's command tree has it.
+- Tests: `app/test/main-measure-results.test.ts`, `main-measure-play.test.ts`, `app/test/liveviews/perf/main-measure-page.test.tsx`; `ipc-contract.test.ts` samples.
+- Sizes (from an empty `app/out`): the new chunk `MeasureInGame` 6,057 bytes (over the plan's 2 KB share: the words, the trace by line and the commands to type), the door's mount about 200 bytes in `perf-doors`; renderer 23,159,016 bytes (stop line 23,907,532), first paint 5.4 MB unchanged (both lazy).
+- Checked: the new tests, `ipc-contract.test.ts`, `pnpm lint`, `pnpm typecheck`; the app suite 8872 passed of 8877 (3 skipped) once the page part took Things to fix's `perfOwnerOf` from the door (the live views stay out of `session/`, `live-views-stubs.test.tsx`); two tests that ran out of time under the shared machine's load (`search/wording`, `command-blocks-section`) pass when run again.
+
+**Decisions**
+- Seconds fixed at 10 on the page (the request takes 5 to 30); the page waits 145 s, longer than the client's 140 s.
+- No change to `@msm/interop` (not this brief's): the request is built in main's new file.
+
+**Next**
+- B1295: the e2e through the stub launcher with a made-up `measure.json`, the guide's words.

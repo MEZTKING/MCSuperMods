@@ -25,6 +25,12 @@
  * `status.json`, whose `handled.result` and `player` (Where I am standing now) the status
  * passes on.
  *
+ * Measure in Minecraft (ADR 0154 D7, B1294): `measure` writes the runtime's `measure` request
+ * (`measure-results.ts`, `docs/reference/dev-measure-format.md`); the game answers in
+ * `status.json` when the measure is over, and `measureResult` reads `msm-dev/measure.json`.
+ * `@msm/interop`'s parser does not know the request, so its `seq` is read here and every later
+ * request continues after it.
+ *
  * File formats, change sorting and the setup function live in `@msm/interop` `fabric/`; this
  * module adds the managed instance, path containment, scripts, the clock and the spawn.
  *
@@ -112,6 +118,8 @@ import type {
   PlayFailure as PlayFailureResult,
   PlayGameState,
   PlayInput,
+  PlayMeasureInput,
+  PlayMeasureReport,
   PlayOutputFile,
   PlayRestartReason,
   PlayResult,
@@ -123,6 +131,12 @@ import type {
   ScriptTranspileOutcome,
   TestWorldResult,
 } from '../../shared/platform';
+import {
+  isMeasureSeconds,
+  measureRequest,
+  measureWaitMs,
+  readMeasureResults,
+} from './measure-results';
 import type { SettingsStore } from './settings';
 import {
   builtInFabricFacts,
@@ -218,6 +232,14 @@ export interface PlayService {
    * request waits for the game, or the function is not one of the project's `build/` functions.
    */
   runFunction(input: PlayRunFunctionInput): Promise<{ seq: number }>;
+  /**
+   * Writes a `measure` request for the game's open world and answers its `seq` (ADR 0154 D7).
+   * Throws a plain sentence as {@link runFunction} does, while a measure is under way, for
+   * seconds outside 5 to 30, or a trace that is not one of the project's functions.
+   */
+  measure(input: PlayMeasureInput): Promise<{ seq: number }>;
+  /** The checked `measure.json` of the measure `seq`, or `null`. Never writes. */
+  measureResult(targetId: string, seq: number): Promise<PlayMeasureReport | null>;
   /** Subscribes to status changes (polls and operations); returns an unsubscribe function. */
   onStatus(listener: (status: PlayStatus) => void): () => void;
   /**
@@ -493,13 +515,29 @@ export function createPlayService(deps: PlayDeps): PlayService {
 
   const readSession = async (gameDir: string) => {
     const paths = devPaths(gameDir);
-    const [info, play, request, status] = await Promise.all([
+    const [info, play, requestText, status] = await Promise.all([
       readText(paths.info).then(parseDevInfo),
       readText(paths.play).then(parsePlayRequest),
-      readText(paths.request).then(parseDevRequest),
+      readText(paths.request),
       readText(paths.status).then(parseDevStatus),
     ]);
-    return { paths, info, play, request, status };
+    const request = parseDevRequest(requestText);
+    // A `measure` request (B1294) is not one `@msm/interop` parses: its seq is kept apart.
+    const measureSeq = request === null ? rawMeasureSeq(requestText) : null;
+    return { paths, info, play, request, measureSeq, status };
+  };
+
+  /** Per game folder: the last measure asked for in this run, and when. */
+  const measures = new Map<string, { seq: number; at: number; seconds: number }>();
+
+  /** Whether the game is still measuring (asked in this run, unanswered, within its wait). */
+  const measuring = (
+    gameDir: string,
+    session: { measureSeq: number | null; status: DevStatus | null },
+  ): boolean => {
+    const last = measures.get(gameDir);
+    if (last === undefined || session.measureSeq !== last.seq) return false;
+    return !isHandled(session.status, last.seq) && now() - last.at < measureWaitMs(last.seconds);
   };
 
   const computeStatus = async (targetId: string): Promise<PlayStatus> => {
@@ -1096,6 +1134,7 @@ export function createPlayService(deps: PlayDeps): PlayService {
     if (request !== null && request.action !== 'run_function' && !isHandled(status, request.seq)) {
       throw new Error('The game is still handling the last request: try again in a moment.');
     }
+    if (measuring(gameDir, session)) throw new Error(MEASURING);
     const next = nextRunFunctionRequest(
       sequence(session),
       {
@@ -1108,6 +1147,56 @@ export function createPlayService(deps: PlayDeps): PlayService {
     await writeInGame(location, new Set(), session.paths.request, text(next));
     void push(targetId);
     return { seq: next.seq };
+  };
+
+  const measure = async (input: PlayMeasureInput): Promise<{ seq: number }> => {
+    const { targetId } = input;
+    watchedTarget = targetId;
+    if (busy !== null)
+      throw new Error('Play or Reload is running: try again when it has finished.');
+    if (!isMeasureSeconds(input.seconds)) throw new Error('A measure lasts 5 to 30 seconds.');
+    const managed = await findManaged(targetId);
+    if (managed.kind !== 'ready') throw new Error(NO_PLAY_WORLD);
+    const { location } = managed;
+    const gameDir = normalize(location.gameDir);
+    const session = await readSession(gameDir);
+    const { info, status, request } = session;
+    if (info === null || !isGameRunning(status, now()) || status?.state !== 'world') {
+      throw new Error(NO_PLAY_WORLD);
+    }
+    if (request !== null && request.action !== 'run_function' && !isHandled(status, request.seq)) {
+      throw new Error('The game is still handling the last request: try again in a moment.');
+    }
+    if (measuring(gameDir, session)) throw new Error(MEASURING);
+    const trace = input.trace;
+    if (trace !== null && !info.namespaces.some((ns) => trace.startsWith(`${ns}:`))) {
+      throw new Error(
+        `MCSuperMods only traces your project's own functions, and ${trace} is not one.`,
+      );
+    }
+    const seq = nextSeq(sequence(session));
+    await writeInGame(
+      location,
+      new Set(),
+      session.paths.request,
+      textEncoder.encode(stableJson(measureRequest(seq, input))),
+    );
+    measures.set(gameDir, { seq, at: now(), seconds: input.seconds });
+    void push(targetId);
+    return { seq };
+  };
+
+  const measureResult = async (
+    targetId: string,
+    seq: number,
+  ): Promise<PlayMeasureReport | null> => {
+    const managed = await findManaged(targetId);
+    if (managed.kind !== 'ready') return null;
+    return readMeasureResults({
+      mcVersion: factsFor(targetId).mcVersion,
+      seq,
+      managedGameDir: managed.location.gameDir,
+    });
   };
 
   const poll = (): void => {
@@ -1123,6 +1212,8 @@ export function createPlayService(deps: PlayDeps): PlayService {
     restart: (input) => guarded(input.targetId, () => runPlay(input, 'restart')),
     reload: (input) => guarded(input.targetId, () => runReload(input)),
     runFunction,
+    measure,
+    measureResult,
     async newTestWorld(targetId, namespace, kind = 'test') {
       watchedTarget = targetId;
       try {
@@ -1180,6 +1271,28 @@ export function createPlayService(deps: PlayDeps): PlayService {
 
 /** Why `runFunction` cannot ask the game. */
 const NO_PLAY_WORLD = 'Play’s game is not in a world: press Play, then try again.';
+/** Why nothing else is asked while the game measures (the runtime's own line). */
+const MEASURING = 'A measure is already under way; wait for it to finish.';
+
+/** The `seq` of a `measure` request in `request.json`'s text, or `null`. */
+function rawMeasureSeq(text: string | null): number | null {
+  if (text === null) return null;
+  try {
+    const json: unknown = JSON.parse(text);
+    if (typeof json !== 'object' || json === null) return null;
+    const { action, seq } = json as Record<string, unknown>;
+    return action === 'measure' && typeof seq === 'number' && Number.isSafeInteger(seq) && seq > 0
+      ? seq
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/** One more than any `seq` written or handled, as `@msm/interop`'s requests count. */
+function nextSeq(current: DevSequence): number {
+  return nextRequest(current, 'reload').seq;
+}
 
 /** The status's `handled`, with only what the window reads. */
 function playHandled(handled: DevStatus['handled']): PlayStatus['handled'] {
@@ -1199,9 +1312,17 @@ function text(value: Parameters<typeof devFileText>[0]): Uint8Array {
 function sequence(session: {
   play: PlayRequest | null;
   request: DevRequest | null;
+  measureSeq?: number | null;
   status: DevStatus | null;
 }): DevSequence {
-  return { play: session.play, request: session.request, status: session.status };
+  const measureSeq = session.measureSeq ?? null;
+  // A measure's request stands in as the request its seq came from, so a later one follows it.
+  const request: DevRequest | null =
+    session.request ??
+    (measureSeq === null
+      ? null
+      : { format: 1, seq: measureSeq, action: 'reload', assets: false, changes: 0 });
+  return { play: session.play, request, status: session.status };
 }
 
 /**

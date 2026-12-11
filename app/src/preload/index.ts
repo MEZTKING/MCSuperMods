@@ -418,6 +418,15 @@ const bridge: MsmBridge & { drawing: DrawingBridge } = {
         dimension: input.dimension,
         position: [input.position[0], input.position[1], input.position[2]],
       }),
+    measure: (input) =>
+      ipcRenderer.invoke(InvokeChannels.playMeasure, {
+        targetId: input.targetId,
+        seconds: input.seconds,
+        compareWithout: input.compareWithout,
+        trace: input.trace,
+      }),
+    measureResult: (targetId, seq) =>
+      ipcRenderer.invoke(InvokeChannels.playMeasureResult, { targetId, seq }),
     newWorld: (targetId, namespace, kind) =>
       ipcRenderer.invoke(InvokeChannels.playNewWorld, {
         targetId,

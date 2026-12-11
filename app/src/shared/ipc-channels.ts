@@ -171,6 +171,9 @@ export const InvokeChannels = {
   playRestart: 'msm:v1:play:restart',
   playNewWorld: 'msm:v1:play:newWorld',
   playRunFunction: 'msm:v1:play:runFunction',
+  // ADR 0154 D7: Measure in Minecraft.
+  playMeasure: 'msm:v1:play:measure',
+  playMeasureResult: 'msm:v1:play:measureResult',
   // ADR 0087: Try it's worlds, read-only.
   tryItListWorlds: 'msm:v1:tryit:listWorlds',
   tryItReadArea: 'msm:v1:tryit:readArea',
