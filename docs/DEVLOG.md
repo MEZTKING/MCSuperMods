@@ -21127,3 +21127,19 @@ Next: the open plans go on (HANDOFF).
 **Next**
 - B1242f or a follow-up: `App.tsx`'s `onShow` reads the kind it is now given.
 - B1231: the user-facing sentences of this entry for the guide; the guide line that buildings are not compared on a move.
+## 2026-12-11 — executor — B1288 the performance spike in the game
+
+**What**
+- `engine-mod/parity/src/main/java/dev/mcsupermods/parity/PerfProbeTest.java` (new, its entry line in the parity mod's `fabric.mod.json`): a GameTest that measures only with `MSM_PERF_PROBE=1` and its own filter `msm_parity_tests:perf_probe_test_*` (no CI step names it; without the variable it passes at once). It writes a data pack of MSM's own made-up functions into the world at run time, times each with `System.nanoTime` around `function` (20 untimed calls, 30 timed, lower quartile and median), reads the server's tick times (`getTickTimesNanos`, `getAverageTickTimeNanos`) over 300 ticks with the functions in `#minecraft:tick`, runs `/perf`, `/debug function`, `/debug start|stop`, `/tick query` and `/tick freeze` and reads what they answer and write, and tries the pause by an overlay pack. Seam `PerfProbeCommands` (new, `src/mc/26.3` and `src/mc/26.4`): the command tree of a command selection and a function tag's members, whose Java API differs on 26.4.
+- `docs/reference/spikes/b1288/`: `README.md` (S1 to S12, the costs in units of one plain command, the levels for B1290, what B1293 can rely on, the run commands), `measurements.json` (three runs a version, times and counts only), `collect.ts` (the log lines to the JSON).
+- Checks: `./gradlew -p parity build` and `-Pmc=26.4`; the probe three times on each version (each about two minutes, all passing); without the variable it passes at once (26.4); `pnpm lint`.
+
+**Decisions**
+- The probe is switched on by an environment variable and run by `tools/run-fabric-server` with the empty block state sweep fixture jar as the mod under test, as B1223's probe is, instead of a `-PperfProbe` Gradle property: a Gradle task would have meant editing `engine-mod/parity/build.gradle.kts`, which is not among this brief's files. CI's required GameTests are unchanged.
+- Measured in this session's container, not on CI's runner; the README gives every cost also as a ratio to a plain command, which is what carries over.
+- Findings that change later briefs: `/perf` is not registered on an integrated server (Play's dev mode cannot use it); `/debug function` runs the function again; a tick function stopped at 65,536 commands loses the rest of its lines but the next tick function runs; `/tick freeze` stops everything, so the pause is an overlay pack and a reload (about a second each way); a macro call is cheap unless its arguments change each call.
+
+**Next**
+- B1290 calibrates `perf/levels.ts` from the README's table (Light up to 1,500 units a tick, Busy to 15,000, Heavy above or at the limit).
+- B1293 reads tick times twice 100 ticks apart, pauses through an overlay listing the other packs' tick functions (a seam for `getTag`), and words `/debug function`'s second run; D7's per-function `/perf` shares are not available in dev mode (an orchestrator decision for ADR 0154 D7).
+- `engine-mod/CLAUDE.md` and the parity mod's description could name the probe's filter (not this brief's files).

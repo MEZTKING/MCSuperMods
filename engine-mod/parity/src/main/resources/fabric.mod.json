@@ -41,7 +41,8 @@
       "dev.mcsupermods.parity.PistonSweepParityTest",
       "dev.mcsupermods.parity.SampleBuildingsParityTest",
       "dev.mcsupermods.parity.BlockStateSweepParityTest",
-      "dev.mcsupermods.parity.OverrideProbeTest"
+      "dev.mcsupermods.parity.OverrideProbeTest",
+      "dev.mcsupermods.parity.PerfProbeTest"
     ],
     "fabric-client-gametest": [
       "dev.mcsupermods.parity.OverrideProbeClientGameTest"
