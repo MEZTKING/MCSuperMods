@@ -127,6 +127,7 @@
     "test/art-style/*.tsx",
     "test/world-designer",
     "test/whats-in-mod",
+    "test/liveviews/perf",
     "src/renderer/src/plugins/views"
   ],
   "references": [

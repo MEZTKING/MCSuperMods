@@ -9,6 +9,10 @@
  * `<textarea>`) and under the editor, 150 ms after the last keystroke; **Run in Try it** opens Try
  * it and runs the function at the player.
  *
+ * Under them, **How heavy it is** (ADR 0154 D1, B1291; `liveviews/perf/PerfLine.tsx`, lazy
+ * through `session/perf-doors.tsx`): the function's level from Will it slow the game?'s reading,
+ * following edits.
+ *
  * The editor fills the height left to it in the Studio (ADR 0143 D19).
  *
  * @packageDocumentation
@@ -41,6 +45,11 @@ export type {
 /** Monaco and the mcfunction language load on demand. */
 const MonacoFunctionEditor = lazy(
   () => import('../components/function-editor/MonacoFunctionEditor'),
+);
+
+/** How heavy it is (B1291): its own chunk, with the reading's store. */
+const PerfLine = lazy(() =>
+  import('../session/perf-doors').then((module) => module.loadPerfLine()),
 );
 
 /** Pause after the last keystroke before the edit is reported. */
@@ -119,6 +128,11 @@ export function FunctionEditor({
         marks={marks}
       />
       <FunctionRunBar marks={marks} functionId={functionId} onRun={onRunInTryIt} />
+      {functionId !== undefined && (
+        <Suspense fallback={null}>
+          <PerfLine functionId={functionId} />
+        </Suspense>
+      )}
       {other.length > 0 && (
         <ul className="flex flex-col gap-0.5 text-xs" aria-label="Other function problems">
           {other.map((problem, index) => (

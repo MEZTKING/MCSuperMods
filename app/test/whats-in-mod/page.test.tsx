@@ -70,6 +70,7 @@ describe('What this mod does: the page', () => {
       'changes-minecraft',
       'changes-other-mods',
       'runs',
+      'perf',
       'recipes',
       'worldgen',
       'looks',
@@ -98,7 +99,8 @@ describe('What this mod does: the page', () => {
     // The mod card, its things and its code are for a mod brought in whole (B1250's own test);
     // the made-up mod was a pack. What runs when (B1249) is left out of a mod that can hold no
     // function, as this one; its own test is `components/whats-in-mod/runs-part.test.tsx`.
-    // The add-on's parts (B1252) are for a mod brought in whole and for an add-on.
+    // The add-on's parts (B1252) are for a mod brought in whole and for an add-on; Will it slow
+    // the game? (B1291) is left out the same way, its own test in liveviews/perf.
     const absent = new Set([
       'mod-card',
       'mod-things',
@@ -106,6 +108,7 @@ describe('What this mod does: the page', () => {
       'runs',
       'add-on',
       'change-this-mod',
+      'perf',
     ]);
     for (const id of WHATS_IN_MOD_PARTS.map((part) => part.id)) {
       if (absent.has(id)) {

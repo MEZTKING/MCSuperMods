@@ -15,6 +15,7 @@
     "test/art-style/*.tsx",
     "test/world-designer",
     "test/whats-in-mod",
+    "test/liveviews/perf",
     "test/session-fixture.ts",
     "test/helpers/stub-platform.ts",
     "test/helpers/worker-probe.ts",

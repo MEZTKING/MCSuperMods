@@ -37,6 +37,7 @@ import type {
 } from '@msm/sim';
 import { hashText, stableKey } from '../terrain/client';
 import type { FunctionGraph, FunctionGraphInput } from './functions/starters';
+import type { PerfReadInput, PerfRun, PerfRunInput, PerfSummary } from './perf/summary';
 import { type VanillaFolderFiles, vanillaFileId } from './vanilla-data';
 
 /** Registry folder key (`loot_table`, `tags/item`) to id (`ns:path`) to JSON. */
@@ -110,7 +111,14 @@ export type LiveViewJob =
    * What runs when (B1249, ADR 0151 D9): the functions of the lowered files and what starts each,
    * read by `@msm/sim`'s command reader with the folders of the files set's facts.
    */
-  | ({ readonly kind: 'function_graph' } & FunctionGraphInput);
+  | ({ readonly kind: 'function_graph' } & FunctionGraphInput)
+  /**
+   * Will it slow the game? (B1291, ADR 0154 D3, D8; lane `perf`): the lowered functions read by
+   * `@msm/sim`'s `readPerformance`, cut down to a summary.
+   */
+  | ({ readonly kind: 'perf_read' } & PerfReadInput)
+  /** **Run it for ten seconds** (B1291, ADR 0154 D4; lane `perf:run`): `measureRun`. */
+  | ({ readonly kind: 'perf_run' } & PerfRunInput);
 
 /** The jobs that answer in steps. */
 export type SteppedJobKind = 'odds' | 'enchant_odds';
@@ -133,6 +141,8 @@ export interface LiveViewResults {
   readonly enchant: EnchantResult;
   readonly enchant_odds: OddsStep;
   readonly function_graph: FunctionGraph;
+  readonly perf_read: PerfSummary;
+  readonly perf_run: PerfRun;
 }
 
 interface RequestBase {

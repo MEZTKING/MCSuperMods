@@ -23,6 +23,10 @@
  * - **What runs when** (B1249): `function_graph` reads the functions of the files it carries and
  *   what starts each (`functions/graph.ts`, `@msm/sim`'s command reader) with the folders of the
  *   file set's facts.
+ * - **Will it slow the game?** (B1291, ADR 0154): `perf_read` reads the mod's functions for what
+ *   can make them heavy (`perf/lane.ts`, lane `perf`); `perf_run` runs them for ten seconds with
+ *   a meter (`perf/run-job.ts`, lane `perf:run`), a chunk loaded on the first run
+ *   ({@link loadPerfRun}): jobs behind it wait for the load.
  *
  * {@link answerRequest} answers one request as a function of the request and the files held;
  * {@link createLiveViewHost} queues and steps them for the worker scope and for tests.
@@ -55,7 +59,20 @@ import {
   seedNumber,
 } from './client';
 import { functionGraph } from './functions/graph';
+import { perfReading } from './perf/lane';
 import { type VanillaFolderFiles, vanillaFileId } from './vanilla-data';
+
+/** The run's module, once loaded ({@link loadPerfRun}). */
+let perfRunModule: typeof import('./perf/run-job') | null = null;
+let perfRunLoading: Promise<void> | null = null;
+
+/** Loads **Run it for ten seconds**' chunk once (the worker does it before the first run). */
+export function loadPerfRun(): Promise<void> {
+  perfRunLoading ??= import('./perf/run-job').then((module) => {
+    perfRunModule = module;
+  });
+  return perfRunLoading;
+}
 
 /** The evaluators the worker calls (tests pass fakes). */
 export interface LiveViewEngine {
@@ -219,6 +236,11 @@ function runJob(
       );
     case 'function_graph':
       return functionGraph(request, set.facts);
+    case 'perf_read':
+      return perfReading(request, set.facts);
+    case 'perf_run':
+      if (perfRunModule === null) throw new Error('The ten-second run is not loaded yet.');
+      return perfRunModule.perfRun(request, set.facts);
     case 'odds':
     case 'enchant_odds': {
       let last: OddsStep = { done: 0, rows: [] };
@@ -398,8 +420,27 @@ export function createLiveViewHost(
     }
   };
 
+  const kick = (): void => {
+    if (!scheduled) {
+      scheduled = true;
+      schedule(run);
+    }
+  };
+
   const run = (): void => {
     scheduled = false;
+    const head = queue[0];
+    if (head?.kind === 'perf_run' && perfRunModule === null) {
+      // The run's chunk first; the job stays queued, so a cancel meanwhile still drops it.
+      loadPerfRun().then(kick, (error: unknown) => {
+        if (queue[0] === head) {
+          queue.shift();
+          post({ token: head.token, kind: 'error', message: messageOf(error) });
+        }
+        kick();
+      });
+      return;
+    }
     const job = queue.shift();
     if (job !== undefined) {
       const answer = answerRequest(job, store, engine);

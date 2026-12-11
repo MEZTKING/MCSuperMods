@@ -106,6 +106,9 @@ export const BUILT_IN_COMMAND_IDS = [
   'redstoneShowroom',
   // What this mod does (ADR 0151 D8; B1248).
   'whatsInMod',
+  // Will it slow the game? (ADR 0154 D1; B1291): the page, and the page running for ten seconds.
+  'performanceCheck',
+  'runPerformanceCheck',
   // The World designer (ADR 0139 D10; B927): a new world design, opened in the designer.
   'openWorldDesigner',
   // Size of everything a step at a time, as View > Bigger, Smaller and Normal size (ADR 0143 D11;
@@ -675,6 +678,18 @@ export const BUILT_IN_COMMANDS: Readonly<
     sentence: 'See what your mod adds and changes.',
     // B1254 adds the rest of the words and the golden queries.
     words: ['what does this mod do', 'what is in my mod'],
+  },
+  performanceCheck: {
+    // As `liveviews/perf/open.ts` PERF_PAGE, written out so that file stays in the window's chunk.
+    title: 'Will it slow the game?',
+    sentence: 'See which functions are heavy.',
+    // B1295 adds the rest of the words and the golden queries.
+    words: ['lag'],
+  },
+  runPerformanceCheck: {
+    title: 'Run it for ten seconds',
+    sentence: 'Run your functions in the preview and count their work.',
+    words: ['lag'],
   },
   openWorldDesigner: {
     title: 'Open the World designer',

@@ -208,6 +208,7 @@ import type { HubTabId } from './gamehub/hub-model';
 import { hubProjectKey, useHubStore } from './gamehub/hub-store';
 import type { HubActions, HubLibrary } from './gamehub/tabs/shared/hub-context';
 import type { Idea, IdeaInput, IdeaSpec } from './ideas/ideas';
+import { hidePerfPage, showPerfPage, usePerfPage } from './liveviews/perf/open';
 import { usePluginLiveViews } from './liveviews/plugin-views';
 import { useModpackStudioStore } from './modpacks/modpack-store';
 import type { PackMove } from './modpacks/upgrade';
@@ -394,6 +395,9 @@ const ModpackStudio = lazy(() => import('./modpacks/ModpackStudio'));
 const RedstoneShowroom = lazy(() => import('./redstone/RedstoneShowroom'));
 // What this mod does (ADR 0151 D8; B1248): `view.ts` keeps the page's chunk list out of here.
 const WhatThisModDoes = lazy(() => import('./whats-in-mod/view'));
+// Will it slow the game? (ADR 0154 D1; B1291), the same way.
+const loadPerf = () => import('./session/perf-doors');
+const PerfPage = lazy(() => loadPerf().then((module) => ({ default: module.PerfPageDoor })));
 /** A game type's name when the open mod has no game yet (B735). */
 const GameNameDialog = lazy(() => import('./gamehub/GameNameDialog'));
 /** "Export as a map…" (ADR 0116 D2), a lazy chunk loaded when it opens. */
@@ -1007,6 +1011,10 @@ export function App({
     setSnapshot(session.snapshot);
     return session.subscribe(setSnapshot);
   }, [session]);
+  // Will it slow the game?'s reading after each check pass (B1291's lane, a lazy chunk).
+  useEffect(() => {
+    void loadPerf().then((module) => module.registerPerfReading());
+  }, []);
 
   useEffect(() => {
     bridge.setDirty(snapshot.dirty);
@@ -2599,6 +2607,7 @@ export function App({
     useModpackStudioStore.getState().hide();
     useShowroomStore.getState().hide();
     hideWhatsInMod();
+    hidePerfPage();
     select(null);
   };
   /**
@@ -3694,6 +3703,8 @@ export function App({
     modpacks: handlers.modpacks,
     redstoneShowroom: () => openShowroom(),
     whatsInMod: project === null ? null : showWhatsInMod,
+    performanceCheck: project === null ? null : () => showPerfPage(),
+    runPerformanceCheck: project === null ? null : () => showPerfPage(true),
     openWorldDesigner: designerAvailable && canAddElement ? () => startDesign() : null,
     newWithAi: aiController === null ? null : buildWithAi,
     pictureToTexture: canAddElement ? handlers.pictureToTexture : null,
@@ -5145,11 +5156,17 @@ export function App({
   // Try it covers the Game and map Studio while it is open; closing it shows the Studio again.
   // What this mod does (B1248): under the other views; it closes itself when a thing is opened.
   const whatsOpen = useWhatsInMod((state) => state.open) && project !== null;
+  const perfOpen = usePerfPage((state) => state.open) && project !== null;
   const centreView =
     tryItView ??
     hubView ??
     modpackView ??
     showroomView ??
+    (perfOpen ? (
+      <Suspense fallback={null}>
+        <PerfPage session={session} onOpen={navigateTo} onClose={hidePerfPage} />
+      </Suspense>
+    ) : undefined) ??
     (whatsOpen ? (
       <Suspense fallback={null}>
         <WhatThisModDoes
@@ -5171,6 +5188,7 @@ export function App({
     !modpackStudioOpen &&
     !showroomOpen &&
     !whatsOpen &&
+    !perfOpen &&
     !paletteOpen &&
     searchDoor === null;
   const editorArea = (
