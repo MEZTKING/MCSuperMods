@@ -4476,6 +4476,119 @@
       "expect": "guide:export-for-bedrock#the-version-number",
       "top3": ["command:exportForBedrock"],
       "reason": "B1315 (ADR 0155 D15, Export for Bedrock): the palette's Export for Bedrock… and its guide page are found by the words players use for Bedrock, its add-on files and the devices it runs on."
+    },
+    {
+      "q": "import a data pack",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:bringIn",
+      "same": ["guide:bring-in-a-pack-or-mod#bring-in-a-pack-or-mod"],
+      "reason": "B1254 (ADR 0151 D16, Bring in a pack or mod): the palette's Bring in a pack or mod… and What this mod does, and their guide page, are found by the words players use for other people's packs, mods and Modrinth."
+    },
+    {
+      "q": "open a resource pack",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:bringIn",
+      "same": ["guide:bring-in-a-pack-or-mod#bring-in-a-pack-or-mod"],
+      "reason": "B1254 (ADR 0151 D16, Bring in a pack or mod): the palette's Bring in a pack or mod… and What this mod does, and their guide page, are found by the words players use for other people's packs, mods and Modrinth."
+    },
+    {
+      "q": "edit a mod",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:bringIn",
+      "same": ["guide:bring-in-a-pack-or-mod#bring-in-a-pack-or-mod"],
+      "reason": "B1254 (ADR 0151 D16, Bring in a pack or mod): the palette's Bring in a pack or mod… and What this mod does, and their guide page, are found by the words players use for other people's packs, mods and Modrinth."
+    },
+    {
+      "q": "change a mod's texture",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:bringIn",
+      "same": ["guide:bring-in-a-pack-or-mod#bring-in-a-pack-or-mod"],
+      "reason": "B1254 (ADR 0151 D16, Bring in a pack or mod): the palette's Bring in a pack or mod… and What this mod does, and their guide page, are found by the words players use for other people's packs, mods and Modrinth."
+    },
+    {
+      "q": "download a data pack",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:bringIn",
+      "same": ["guide:bring-in-a-pack-or-mod#bring-in-a-pack-or-mod"],
+      "reason": "B1254 (ADR 0151 D16, Bring in a pack or mod): the palette's Bring in a pack or mod… and What this mod does, and their guide page, are found by the words players use for other people's packs, mods and Modrinth."
+    },
+    {
+      "q": "find a data pack on modrinth",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:bringIn",
+      "same": ["guide:bring-in-a-pack-or-mod#bring-in-a-pack-or-mod"],
+      "reason": "B1254 (ADR 0151 D16, Bring in a pack or mod): the palette's Bring in a pack or mod… and What this mod does, and their guide page, are found by the words players use for other people's packs, mods and Modrinth."
+    },
+    {
+      "q": "improt a data pack",
+      "class": "misspelt",
+      "mode": "very-easy",
+      "expect": "command:bringIn",
+      "same": ["guide:bring-in-a-pack-or-mod#bring-in-a-pack-or-mod"],
+      "reason": "B1254 (ADR 0151 D16, Bring in a pack or mod): the palette's Bring in a pack or mod… and What this mod does, and their guide page, are found by the words players use for other people's packs, mods and Modrinth."
+    },
+    {
+      "q": "import zip",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:bringInFile",
+      "reason": "B1254 (ADR 0151 D16, Bring in a pack or mod): the palette's Bring in a pack or mod… and What this mod does, and their guide page, are found by the words players use for other people's packs, mods and Modrinth."
+    },
+    {
+      "q": "mod overview",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:whatsInMod",
+      "reason": "B1254 (ADR 0151 D16, Bring in a pack or mod): the palette's Bring in a pack or mod… and What this mod does, and their guide page, are found by the words players use for other people's packs, mods and Modrinth."
+    },
+    {
+      "q": "what runs every tick in my mod",
+      "class": "behaviour",
+      "mode": "easy",
+      "expect": "command:whatsInMod",
+      "reason": "B1254 (ADR 0151 D16, Bring in a pack or mod): the palette's Bring in a pack or mod… and What this mod does, and their guide page, are found by the words players use for other people's packs, mods and Modrinth."
+    },
+    {
+      "q": "mixins",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:whatsInMod",
+      "reason": "B1254 (ADR 0151 D16, Bring in a pack or mod): the palette's Bring in a pack or mod… and What this mod does, and their guide page, are found by the words players use for other people's packs, mods and Modrinth."
+    },
+    {
+      "q": "download from modrinth",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:bringIn",
+      "same": ["guide:bring-in-a-pack-or-mod#bring-in-a-pack-or-mod"],
+      "reason": "B1254 (ADR 0151 D16, Bring in a pack or mod): the palette's Bring in a pack or mod… and What this mod does, and their guide page, are found by the words players use for other people's packs, mods and Modrinth."
+    },
+    {
+      "q": "what my mod adds and changes",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:whatsInMod",
+      "reason": "B1254 (ADR 0151 D16, Bring in a pack or mod): the palette's Bring in a pack or mod… and What this mod does, and their guide page, are found by the words players use for other people's packs, mods and Modrinth."
+    },
+    {
+      "q": "what code does this mod change",
+      "class": "behaviour",
+      "mode": "easy",
+      "expect": "command:whatsInMod",
+      "reason": "B1254 (ADR 0151 D16, Bring in a pack or mod): the palette's Bring in a pack or mod… and What this mod does, and their guide page, are found by the words players use for other people's packs, mods and Modrinth."
+    },
+    {
+      "q": "how do I change a mod without changing it",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:bring-in-a-pack-or-mod#change-a-mod-without-changing-its-file",
+      "reason": "B1254 (ADR 0151 D16, Bring in a pack or mod): the palette's Bring in a pack or mod… and What this mod does, and their guide page, are found by the words players use for other people's packs, mods and Modrinth."
     }
   ]
 }

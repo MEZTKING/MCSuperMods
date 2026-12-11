@@ -10,6 +10,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 - **Export for Bedrock in the guide.** A page of its own: what goes to Bedrock and what stays on Java, and why, the On Bedrock tab, the version number, UUIDs, names on Bedrock, the Bedrock version, how to put the add-on in Bedrock on Windows, phones and tablets, consoles and a server, and the limits; with **Checking Export for Bedrock**, the steps to try the sample add-on in Bedrock yourself.
 - **Search** finds Export for Bedrock by the words people use for Bedrock and its devices ("bedrock edition", "pocket edition", "mcaddon", "mcpack", "xbox", "playstation", "tablet", "will my mod work on bedrock").
+- **Bring in a pack or mod in the guide.** A page of its own: the four ways in (a file or folder, your game, Modrinth, another site), the review, what becomes what, files kept as they are, packs for other versions, Add to my open mod, **What this mod does** with what runs when, a mod's card and its code named in words, what a mod registers after a Play, changing a mod through an add-on, licences and credit, exports and the limits; with **Checking Bring in a pack or mod**, seven steps to try with real packs and mods.
+- **Search** finds Bring in a pack or mod and What this mod does by the words people use ("import a data pack", "open a resource pack", "edit a mod", "change a mod's texture", "download from modrinth", "mod overview", "what runs every tick in my mod", "mixins").
+
+### Fixed
+
+- **What this mod does** opens again: bringing in a pack, or opening the page from the palette or the element list, left the window blank.
 
 ## [1.5.35] - 2026-12-11
 

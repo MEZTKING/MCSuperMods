@@ -43,6 +43,8 @@ Every project becomes one mod. Two projects in one modpack must not use the same
 
 A modpack can include mods other people made, from [Modrinth](https://modrinth.com). Type the project's name as it appears in its Modrinth address (for example `sodium` from `modrinth.com/mod/sodium`), or paste the whole link, and choose **Add mod**. MCSuperMods picks the newest version made for Fabric and the modpack's Minecraft version and remembers that exact file.
 
+To open a Modrinth mod or pack in MCSuperMods, see what it does and change it, bring it in instead ([Bring in a pack or mod](bring-in-a-pack-or-mod.md)): a mod in a modpack stays the author's file as it is.
+
 If the mod needs other mods, the message names their Modrinth projects: add those too. Fabric API is always included, so you never need to add it. **Remove** takes a mod out again.
 
 A mod is pinned to the file made for one Minecraft version. After you change the modpack's **Minecraft version**, choose **Update mods**: MCSuperMods looks each mod up again and pins the newest file for the new version. Mods that have no such file yet are named in the message and kept as they are; remove them or try again later. **Update mods** also picks up newer releases of your mods at any time.

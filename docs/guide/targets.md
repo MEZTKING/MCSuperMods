@@ -71,6 +71,8 @@ What you still need to change goes to Things to fix, under **After moving to Min
 
 **Ask the helper** on an item opens the [AI helper](ai-helper.md) with it. The helper reads the report of the move, the same one you see, to explain or fix what it lists; it never tells you about a change in Minecraft the report does not list, and it cannot move your mod itself.
 
+A pack you bring in for an older Minecraft is moved to a version MCSuperMods knows as it comes in; one made for 26.3 comes in on 26.3, and **Move my mod** moves it on ([Bring in a pack or mod](bring-in-a-pack-or-mod.md#packs-for-other-versions)).
+
 ## Check on other versions
 
 **Check on other versions**, at the end of the report and under More options when you save the mod as a file or export a Java project, says for each Minecraft version whether your mod works as it is, works after a move, or how many things would break. **See the report** opens that version's report.

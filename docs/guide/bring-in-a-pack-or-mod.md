@@ -1,0 +1,175 @@
+# Bring in a pack or mod
+
+MCSuperMods can open any data pack, resource pack or Fabric mod, from a file on your computer, from your own game or from Modrinth, show you in plain words everything it adds and changes, and make it a mod of your own that you change in the Studios like anything you made yourself. The original file is never changed, and nothing in it is ever run.
+
+Three things come out of it:
+
+- **A mod of your own** made from the pack, with every file it holds in a Studio that shows it live (see [What becomes what](#what-becomes-what)).
+- **What this mod does**, a page that says what any mod adds, changes and runs, yours too (see [What this mod does](#what-this-mod-does)).
+- **An add-on** for a mod you want to tweak without copying it: your changes sit above the mod in the game, and the mod's own file stays as its author made it (see [Change a mod without changing its file](#change-a-mod-without-changing-its-file)).
+
+## Open it
+
+- **File**, **Bring in a pack or mod…**
+- Home, under **Start here**: the tile **Bring in a pack or mod**.
+- The palette or search (Ctrl+K): type "bring in", "import a data pack", "open a resource pack", "edit a mod", "change a mod's texture" or "modrinth". **Bring in a pack or mod from a file…** goes straight to the file picker.
+- Drop a `.zip` or `.jar` on the window.
+
+No mod needs to be open. The dialog shows four ways to bring one in, and nothing is listed, read or sent anywhere before you choose one.
+
+## From a file or folder
+
+"A .zip or .jar on your computer, or a pack’s folder. You can drop a file on this window too." **Choose a file…** takes a `.zip` (a data pack or a resource pack, or both in one) or a `.jar` (a mod); **Choose a folder…** takes a pack's folder, or a folder that holds one. A zip that holds one folder with the pack inside is fine: MCSuperMods finds the pack in it.
+
+A Modrinth modpack (`.mrpack`), a Bedrock pack (`.mcpack`) and a world are not packs: MCSuperMods says so in one sentence and points to the [Modpack Studio](modpacks.md), or to [Convert a world](convert-a-world.md) and [Copy a building](copy-a-building.md).
+
+## From my game
+
+**Look in my game…** lists every resource pack, every world's data pack and every mod of the game folders MCSuperMods finds: the official launcher's, each Prism Launcher, MultiMC, PolyMC and CurseForge instance, and MCSuperMods' own instances. They are grouped by instance, then by resource packs, data packs (each with the world it is in) and mods, with a filter for names, worlds and instances. Nothing is opened until you pick one, and the pack in your game stays where it is.
+
+When it finds nothing it says "MCSuperMods found no resource packs, data packs or mods in your game folders." Set up your game folders in Settings, under **Game locations**.
+
+## Find online
+
+**Search online…** searches Modrinth, the site where most Minecraft packs and mods are shared, from inside the app. Type what you are looking for and press **Search** or Enter: nothing is sent to Modrinth until you do. Then:
+
+- The chips **Data packs**, **Resource packs** and **Mods** (mods for Fabric, the loader MCSuperMods makes mods for).
+- "For Minecraft <version>": the open mod's version, or the newest MCSuperMods knows when none is open. **Any version** is under **More options**.
+- The order: **Best match**, **Most downloaded** or **Newest**, and pages of 20.
+
+Each card shows the name, who made it, its downloads, when it was last updated and its licence in words, with **Open on Modrinth** (in your browser) and **Bring it in**. **Bring it in** downloads the newest file for your Minecraft version into MCSuperMods' download folder and checks it against the fingerprint Modrinth lists ("Checked: this is the file Modrinth lists."). A file that does not match is refused and deleted.
+
+Only the words you typed, the filters and the file you asked for are sent, with MCSuperMods' own name and no word about your mod.
+
+## From another site
+
+"Download it in your browser, then bring it in From a file." **Open CurseForge** and **Open Planet Minecraft** open those sites in your browser. CurseForge lets apps download only with a key of their own, and its authors can forbid it, so MCSuperMods does not search it.
+
+## The review
+
+Before anything is written, the review says what you picked:
+
+- **What it is**: a data pack, a resource pack, both, or a mod, with its version, its size and how many files it holds; for a mod, who made it and its own description.
+- **The version line**: which Minecraft it was made for and which version your new mod comes in on, for example "Made for Minecraft 26.3. It comes in on Minecraft 26.3." (see [Packs for other versions](#packs-for-other-versions)).
+- **What this pack is made of**: its files in groups (pictures, sounds, words, block and item looks, recipes, drops, advancements, lists of things, world generation, buildings, functions and the rest) with counts; **Changes for other mods** (a recipe for another mod's machine, a tag another mod reads); **Kept as is** with each reason (see [Kept as is](#kept-as-is)); **Left out**, the junk a computer's file browser leaves behind ("Left behind by a computer’s file browser: not part of the pack.").
+- **The licence** in words (see [Licences and credit](#licences-and-credit)), with **Where did this come from?** for a file from your computer or your game: on your press, MCSuperMods asks Modrinth whether it knows the file (by its fingerprint only) and, when it does, names the project, its authors and its licence.
+- **Keep a copy of the original**, ticked: "It goes in your mod’s own folder, so you can compare each file with it and put it back. It is never exported." A folder has no single file to keep, and a file over 256 MB is not copied.
+- **Name of your new mod** and where it goes, with **Change folder**.
+
+**Bring it in** makes the new mod and opens it on **What this mod does**. "Bring it in makes a new mod of your own from it. The original file is not changed." **Choose something else** goes back to the sources, and Escape closes the dialog at any step.
+
+## What becomes what
+
+Every file goes where MCSuperMods puts the same kind of file of your own:
+
+- **A JSON file in a kind's folder** (a recipe, a loot table, an advancement, a tag, a biome, a dimension, a model, a block state, an item definition, a font, a language file and every other kind) becomes a thing of that kind with its own name, opened in its Studio with its live view. Two files of different kinds with one name (a block state and an item definition of the same block, a block tag and an item tag) are both kept, each opening its own Studio.
+- **A function** becomes a function, **a structure template** becomes a building (read the first time you open it).
+- **Pictures with their sidecars, sounds, font files and shader sources** become your mod's files at the same paths; `pack.mcmeta` becomes the pack settings, `pack.png` the pack picture.
+- **Files in the `minecraft` folder** are changes to Minecraft, shown as changes with **Compare with Minecraft's** and **Put Minecraft's back** ([Change anything in Minecraft](change-minecraft.md)). Files in another mod's folder are listed as **Changes for other mods**.
+
+Namespaces (the first part of every name, such as `my_pack:` in `my_pack:ruby`) stay as they are. JSON with comments, trailing commas or a byte order mark is read too; the comments are not kept.
+
+## Kept as is
+
+A file MCSuperMods has no kind for is **kept as is**: it comes along unchanged and goes back into the pack when you export it, at its own path. The review and the page give each one a reason, such as "Read by OptiFine, not by Minecraft.", "Read by the mod that owns “lostcities”.", "A file Minecraft does not read.", "For another version of Minecraft: kept so the pack still works there." or "Kept at the top of the pack, so its notice goes wherever the pack goes." (a `LICENSE`, `README` or `CREDITS` file).
+
+A file MCSuperMods thinks is wrong, though the game may well read it (an older form, a field the game skips), is kept as is too, so it never stops an export. On the page, **Show it** shows its text or picture and **Make it editable** makes it a thing of its kind as one undo step; any problems it has then show in Things to fix. A file whose only problem is a field MCSuperMods does not know comes in editable, with that field kept and written back on export.
+
+## Packs for other versions
+
+A pack says which Minecraft it is for. MCSuperMods names that version in words and chooses yours:
+
+- **Made for a version MCSuperMods knows** (26.3 or 26.4): it comes in on that version. Move it to a newer one afterwards with [Move my mod](targets.md#move-my-mod) and its report.
+- **Made for an older Minecraft**: it comes in on the newest version, with the folders Minecraft renamed in 1.21 renamed for it (`functions` to `function`, `loot_tables` to `loot_table` and the rest). Files that do not fit are kept as they are: "Made for Minecraft 1.20.1: 12 files may not work on 26.4 and are kept as they are."
+- **A pack with copies for several versions** (overlays): the copy for your version is used, and the others are kept so the exported pack still works where it did.
+- **A mod, or a pack that does not say**, comes in on the newest version MCSuperMods knows.
+
+## Add to my open mod
+
+With a mod open, **More options** in the review has **Add to my open mod**: the pack's files go into the mod you have open instead of a new one, as one undo step, so **Undo** takes them all back out. When something in the pack has the same name as something in your mod, the review asks for each: **Keep mine**, **Use the pack’s** or **Keep both** (the pack's one is renamed, with its own references following it).
+
+## What this mod does
+
+Every mod has this page, the one you made too. Open it from the top of the element list, Home's mod card, the palette or search ("what does this mod do"). It starts with one sentence that sums the mod up, then:
+
+- **Adds**: blocks, items, mobs, biomes, buildings, dimensions, enchantments, paintings, songs and the rest, each by its name and with its picture.
+- **Changes Minecraft’s** and **Changes for other mods**, with **Compare with Minecraft's** when your game is set up.
+- **What runs when** (below).
+- **Will it slow the game?**: how heavy its functions are, with the page of its own.
+- **Recipes and drops** in words, such as "4 Amber Planks from 1 Amber Log, at a crafting table." or "A zombie drops 0 to 2 Rotten flesh.", with **See it** for the recipe's picture or the loot table's **Roll it**.
+- **World generation**: "The game uses this for a new world, or for a world the next time it starts, and only for land not made yet.", the live world map of its first biome with **Walk in it** ([Live world generation](live-world.md)).
+- **Pictures, sounds and words**, with Play.
+- **Kept as is**, with **Show it** and **Make it editable**.
+- For a mod: **About this mod**, **Its blocks, items and mobs**, **Its code** and **What it registers in the game** (below).
+- **Credit and licence**.
+
+Every line opens its thing in its Studio, where its live view follows your edits, and the page follows them too. **Try it** opens the mod in the preview as it is.
+
+## What runs when
+
+A pack's functions are shown by what starts them, not as a list of files: **When the world loads** and **Every tick** (20 times a second), **When a player earns** an advancement, what an enchantment, a dialog or another function runs, **Later** (a scheduled function), and **Nothing starts this** for the rest. A function that calls itself round in a loop says so. Each one opens in the Function editor, and **Run in Try it** runs it in the preview. Search finds it as "what runs every tick".
+
+## Mods and their code
+
+A Fabric mod brought in shows **About this mod**: its name, version, authors, licence and links, the Minecraft and loader versions it needs, the mods it needs and suggests with **Find on Modrinth** (in your browser), and whether it runs on players' computers, servers or both. Its files come in as a pack's do: its blocks, items and mobs as its files name them, its recipes, tags, advancements and world generation.
+
+Its code is named, never read. **Its code** lists its entry points, each Mixin file and what its Mixins change in Minecraft, in words where MCSuperMods knows the class ("Changes how zombies work"), its access widener and the mods packed inside it, by name only. "What its code does is not shown: MSM does not read or decompile Java code." **See its source code** opens the mod's own source link in your browser when it names one. A block's hardness or an item's behaviour set in code is not in any file; **What it registers in the game** fills that in from the game itself: after one **Play** with the mod in the game, MCSuperMods reads what the game registered (how hard its blocks are to break, how its items stack, how big its mobs are and which sounds it adds), with the day it was read. "Play once with this mod to see what it registers in the game."
+
+Forge, NeoForge and Quilt mods show their files and their code's names the same way; Play runs Fabric mods only.
+
+## Change a mod without changing its file
+
+On a brought-in mod's page, **Change this mod** makes an **add-on**: a mod of your own beside it, whose changes sit above the mod in the game. "MCSuperMods makes an add-on, a mod of your own beside this one, whose changes sit above <mod> in the game." The mod's own file is never changed.
+
+The add-on opens on its page with **Your add-on**:
+
+- **This changes <mod> itself**, with the mod and its version.
+- The mods the mod needs, with **Find on Modrinth**: add them to your game yourself.
+- **<mod>'s files**, with a search: **Change this in <mod>** copies a picture, recipe, tag, loot table, block state or language line into your add-on, as one undo step, and opens it in its Studio.
+- **Changes to <mod>**, each with **Compare with <mod>'s** and **Put <mod>'s back** (one undo step).
+- "A change to how land is made reaches only a world made with your add-on, or the next start of a world already made."
+
+**Play** puts the mod in MCSuperMods' own game with your add-on's changes above it. **Export** writes the add-on as a data pack and a resource pack for that mod and version; the mod itself is never part of anything you export.
+
+## Licences and credit
+
+Every pack and mod is someone's work, and its licence says what you may do with it. MCSuperMods shows it in words on every card, in the review and on the page:
+
+- **Open licences** by name, each with what it lets you do: MIT, Apache, GPL, LGPL, AGPL, MPL, CC0, CC BY, BY-SA, BY-NC, BY-ND and the Unlicense, for example "You may change and share it, keeping its licence notice."
+- **All rights reserved**: "You may change it for your own game. Ask <author> before you share what you made from it."
+- **The author's own terms**, with **Read the licence**.
+- **No licence found**, treated as all rights reserved.
+
+The licence comes from Modrinth, the mod's own description, or a `LICENSE` file in the pack. Your mod keeps a **credit** for each source: its name, authors, link, version, licence and the day you brought it in. It is in **Pack settings**, under **Credit**, with **Read the licence** and **Where it came from**; it stays when you rename or move the mod, and only **Remove this credit** takes it away.
+
+## Exports and sharing
+
+A brought-in mod exports like any other: resource pack, data pack, the Fabric mod jar, a Map, a Paper plugin, a modpack. Files kept as is go back at their own paths, unchanged. A pack you bring in and export without changing gives back every file with the same content; only comments, the order of keys and the junk left out differ.
+
+When your mod holds files whose licence does not let you share them freely, the export dialogs say so, naming the source, its author and its licence and what the licence asks: "This mod holds files from <name> by <author> (<licence>)." followed by, for example, "Ask <author> before you share what you made from it." It is a warning only: your own game is yours, and nothing is stopped. MCSuperMods never uploads anything you bring in, and its own examples and templates never hold brought-in files.
+
+## Asking the AI helper
+
+The AI helper reads **What this mod does** for the open mod when you ask it about the mod ("what does this mod do?", "what runs every tick?"), and changes brought-in things like the rest of your mod, only when you ask. It never brings anything in, searches or downloads by itself, and never reads the copy of the original.
+
+## Limits
+
+- **Read, never run.** Nothing in a pack or mod is run while it is brought in; a mod's classes are only named. A mod packed inside another mod is listed, never opened.
+- **Sizes.** A file of up to 1 GB, 100,000 files, 64 MB a file unpacked and 4 GB in all. A copy of the original is kept up to 256 MB.
+- **No copy of a folder.** A pack brought in from a folder has no single original to keep.
+- **The copy of the original** is kept in your mod's `original/` folder, but nothing on the page compares a file with it or puts it back yet.
+- **Code.** What a mod's code does (hardness, behaviour, drops set in code) is not shown until a Play reads what the game registered; MCSuperMods never decompiles a mod.
+- **A mod's language file** may open empty in the add-on, and the add-on's changes have no group of their own in the element list yet (use its page).
+- **Play and add-ons.** **What it registers in the game** needs the brought-in mod in MCSuperMods' own game; **Test in Minecraft** does not install an add-on's mod.
+- **Not in an add-on yet:** a mod's buildings, taking a mod's recipe out with its advancements, and an add-on that takes its mod from Modrinth rather than from its own copy.
+- **Find on Modrinth** for a needed mod opens Modrinth's search in your browser, not in the app.
+- **The licence warning** shows in the Fabric mod jar, Java project, Map, Paper and modpack exports; the packs' exports and **Share my mod** do not show it yet, nor does Things to fix.
+- **World generation** changes reach only land not made yet.
+- **Not offered:** CurseForge in the app, a modpack (`.mrpack`) as a source, Bedrock packs, and playing Forge, NeoForge or Quilt mods.
+
+## Where next
+
+- [Checking Bring in a pack or mod](bring-in-check.md): what to check in the game yourself.
+- [Change anything in Minecraft](change-minecraft.md): the same Compare and Put back for Minecraft's own files.
+- [Modpacks](modpacks.md): grouping mods, and mods from Modrinth in a modpack.
+- [Live views of your data](live-views.md): what each Studio shows live.

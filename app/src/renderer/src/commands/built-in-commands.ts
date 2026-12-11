@@ -246,13 +246,34 @@ export const BUILT_IN_COMMANDS: Readonly<
   bringIn: {
     title: 'Bring in a pack or mod…',
     sentence: BRING_IN_SENTENCE,
-    // B1254 adds the rest of the words and the golden queries.
-    words: ['import a data pack', 'open a resource pack', 'edit a mod', 'modrinth'],
+    // ADR 0151 D16's words; the golden queries are in `app/test/search/golden-queries.json`.
+    words: [
+      'import a data pack',
+      'import a resource pack',
+      'import a mod',
+      'open a data pack',
+      'open a resource pack',
+      'open a mod',
+      'edit a mod',
+      'change a mod',
+      'tweak a mod',
+      "change a mod's texture",
+      'edit a data pack',
+      'modrinth',
+      'download a data pack',
+      'download a resource pack',
+      'download a mod',
+      'mod from modrinth',
+      'curseforge',
+      'planet minecraft',
+      'pack from my game',
+      'add-on for a mod',
+    ],
   },
   bringInFile: {
     title: 'Bring in a pack or mod from a file…',
     sentence: 'Choose a .zip or .jar on your computer.',
-    words: ['import zip', 'import jar'],
+    words: ['import zip', 'import jar', 'open a zip', 'open a jar', 'pack from a file'],
   },
   exportResourcePack: {
     title: 'Export resource pack (.zip)…',
@@ -701,9 +722,25 @@ export const BUILT_IN_COMMANDS: Readonly<
   },
   whatsInMod: {
     title: WHATS_IN_MOD,
-    sentence: 'See what your mod adds and changes.',
-    // B1254 adds the rest of the words and the golden queries.
-    words: ['what does this mod do', 'what is in my mod'],
+    sentence: 'See what your mod adds and changes, what runs when, and what a mod’s code changes.',
+    // ADR 0151 D16's words with B1249's, B1250's and B1251's parts; the golden queries are in
+    // `app/test/search/golden-queries.json`.
+    words: [
+      'what does this mod do',
+      'what is in my mod',
+      'what is inside a mod',
+      'mod overview',
+      'mod summary',
+      'what does this pack do',
+      'what runs every tick',
+      'what runs when',
+      'mixins',
+      'what a mod changes in minecraft',
+      'mod code',
+      'what a mod registers',
+      'block hardness of a mod',
+      'mod licence',
+    ],
   },
   performanceCheck: {
     // As `liveviews/perf/open.ts` PERF_PAGE, written out so that file stays in the window's chunk.

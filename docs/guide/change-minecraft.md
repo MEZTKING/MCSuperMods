@@ -87,6 +87,8 @@ A change of one of Minecraft's tags shows **Minecraft's entries**, each with **T
 
 **Put Minecraft's back** takes your change out, so the game uses its own file again: one undo step, and **Undo** brings your change back. For a picture its sidecar goes with it. In Minecraft's lines **Put Minecraft's back** works on one line; in the Sounds Studio **Keep Minecraft's** gives one event Minecraft's sounds back.
 
+A mod or pack you brought in has the same Compare and Put back through an add-on, with the mod in Minecraft's place: **Compare with <mod>'s** and **Put <mod>'s back** ([Bring in a pack or mod](bring-in-a-pack-or-mod.md#change-a-mod-without-changing-its-file)).
+
 ## Taking things out of the game
 
 A recipe, an advancement or a loot table of Minecraft's can be taken out of the game: pick it in the picker (or choose **Take it out of the game…** above its change) and **Take it out of the game…**. The step says what happens and what goes with it:

@@ -81,6 +81,11 @@ export interface LaunchOptions {
    */
   converter?: string;
   /**
+   * The base address of a local Modrinth stub (`MSM_E2E_MODRINTH`, B1240), such as
+   * `http://127.0.0.1:<port>/v2`: Find online then asks it in place of Modrinth.
+   */
+  modrinth?: string;
+  /**
    * Whether every More options never opened starts open (ADR 0130): `'open'` by default, so the
    * specs written before one mode find each field; `'closed'` is what people see.
    */
@@ -216,6 +221,7 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
   if (options.pickFiles !== undefined) env.MSM_E2E_PICK_FILES = options.pickFiles.join(delimiter);
   if (options.aiScript !== undefined) env.MSM_E2E_AI_SCRIPT = options.aiScript;
   if (options.converter !== undefined) env.MSM_E2E_CONVERTER = options.converter;
+  if (options.modrinth !== undefined) env.MSM_E2E_MODRINTH = options.modrinth;
   if ((options.moreOptions ?? 'open') === 'open') env.MSM_E2E_MORE_OPTIONS = 'open';
 
   const app = await _electron.launch({

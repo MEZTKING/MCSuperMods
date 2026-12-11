@@ -2,7 +2,7 @@
 
 Most of MCSuperMods makes new things: a block, an item, a mob. This page is about changing what the game already has without replacing its files: your ore in the normal overworld, an extra drop for a zombie, an item that burns in a furnace or goes in a composter, a new trade for a villager, a new skin for a wolf or a cow, a new goat horn call, tools and fire on vanilla's own blocks, and icons in chat text. Each addition keeps the vanilla content as it is and adds to it, so it works next to other mods that add to the same things.
 
-To change one of Minecraft's own files instead (a recipe, a loot table, a tag, a picture, a sound, words), or to start a thing of your own from one, use **Change something in Minecraft** ([Change anything in Minecraft](change-minecraft.md)).
+To change one of Minecraft's own files instead (a recipe, a loot table, a tag, a picture, a sound, words), or to start a thing of your own from one, use **Change something in Minecraft** ([Change anything in Minecraft](change-minecraft.md)). To start from someone else's data pack, resource pack or mod, bring it in ([Bring in a pack or mod](bring-in-a-pack-or-mod.md)).
 
 | Addition | How you make it | Where it works |
 |---|---|---|
