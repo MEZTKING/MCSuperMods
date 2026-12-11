@@ -69,8 +69,46 @@ export const PAPER_WORDS = Object.freeze({
   whereItGoes: 'Put this file in your server’s plugins folder, then start the server again.',
   worldTypes:
     'If your game makes its own kind of world, never start that world without this plugin: its land turns to plains for good, even after the plugin is put back.',
+  minecraftLooks: 'Changes to Minecraft’s looks and sounds need the resource pack.',
   export: 'Export…',
 });
+
+/**
+ * The resource pack's kinds (`@msm/plugin-resourcepack`, kept as strings: no value import; a test
+ * holds the list to the plugin's): an element of one of them in the `minecraft` namespace changes
+ * Minecraft's looks, sounds or words, which a plugin cannot carry (ADR 0150 D9).
+ */
+export const RESOURCE_PACK_KINDS: readonly string[] = [
+  'minecraft:atlas',
+  'minecraft:block_definition',
+  'minecraft:equipment',
+  'minecraft:font',
+  'minecraft:item_definition',
+  'minecraft:lang',
+  'minecraft:model',
+  'minecraft:pack_mcmeta',
+  'minecraft:particle',
+  'minecraft:post_effect',
+  'minecraft:shader',
+  'minecraft:sounds',
+  'minecraft:waypoint_style',
+];
+
+/**
+ * Whether the mod changes Minecraft's own looks, sounds or words: a picture or other file of its
+ * own in the `minecraft` namespace, or a resource pack thing there (pack settings aside).
+ */
+export function changesMinecraftLooks(project: Project | null): boolean {
+  const own = project?.namespaces.find((namespace) => namespace.name === 'minecraft');
+  if (own === undefined) return false;
+  return (
+    own.assets.length > 0 ||
+    own.elements.some(
+      (element) =>
+        element.kind !== 'minecraft:pack_mcmeta' && RESOURCE_PACK_KINDS.includes(element.kind),
+    )
+  );
+}
 
 /** One rule on the card: its sentence and what the server does with it. */
 export interface PaperCardRule {
@@ -351,7 +389,10 @@ export function paperCard(preview: PaperPluginPreview, project: Project | null):
     rulesCount: rulesCountWords(check.rules),
     ruleLimits: ruleLimitWords(check.rules, project),
     dataPack,
-    warnings: warningWords(check),
+    warnings: [
+      ...warningWords(check),
+      ...(changesMinecraftLooks(project) ? [PAPER_WORDS.minecraftLooks] : []),
+    ],
     fileName: preview.fileName,
   };
 }

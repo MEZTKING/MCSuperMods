@@ -567,15 +567,20 @@ function others(count: number): string {
   return count === 1 ? ' (and 1 other file)' : ` (and ${count} other files)`;
 }
 
+/** The data pack folder of Minecraft's own files: a file there changes one of Minecraft's. */
+const MINECRAFT_DATA = 'data/minecraft/';
+
 /**
- * The warning for an element whose data pack files were left out.
+ * The warning for an element whose data pack files were left out. A file at Minecraft's own path
+ * is a change to Minecraft's file (ADR 0150 D9): left out, Minecraft's own file stays, and the
+ * warning says so.
  *
  * @param file - The first left-out file.
  * @param id - The first mod-only id or `#tag` it names.
  * @param more - How many more files of the element were left out.
  */
 export function modOnlyReferenceMessage(file: string, id: string, more = 0): string {
-  return `Left out of the vanilla data pack: ${file}${others(more)} names ${id}, which only the Fabric mod jar provides. A vanilla server would refuse the whole data pack; export the Fabric mod jar to use it.`;
+  return `Left out of the vanilla data pack: ${file}${others(more)} names ${id}, which only the Fabric mod jar provides. ${file.startsWith(MINECRAFT_DATA) ? "Minecraft's own file stays in a vanilla data pack" : 'A vanilla server would refuse the whole data pack'}; export the Fabric mod jar to use it.`;
 }
 
 /**

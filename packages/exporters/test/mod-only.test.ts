@@ -316,6 +316,19 @@ describe('vanillaSafeDataFiles: fatal folders', () => {
     );
   });
 
+  it('says that Minecraft’s own file stays when a change to one is left out (ADR 0150 D9)', () => {
+    const path = 'data/minecraft/loot_table/blocks/stone.json';
+    const change = json(path, {
+      type: 'minecraft:block',
+      pools: [{ rolls: 1, entries: [{ type: 'minecraft:item', name: 'demo:ruby' }] }],
+    });
+    const result = run([change], { [path]: 'minecraft:blocks/stone' });
+    expect(paths(result.files)).toEqual([]);
+    expect(result.problems.map((problem) => problem.message)).toEqual([
+      "Left out of the vanilla data pack: data/minecraft/loot_table/blocks/stone.json names demo:ruby, which only the Fabric mod jar provides. Minecraft's own file stays in a vanilla data pack; export the Fabric mod jar to use it.",
+    ]);
+  });
+
   it('cascades: references to a left-out loot table, trade or enchantment are left out too', () => {
     const files = [
       json('data/demo/loot_table/inner.json', {

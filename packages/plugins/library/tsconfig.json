@@ -9,6 +9,17 @@
   "references": [
     { "path": "../../plugin-api" },
     { "path": "../../schemas" },
-    { "path": "../../targets/all" }
+    { "path": "../../targets/all" },
+    { "path": "../blocks-items" },
+    { "path": "../controls" },
+    { "path": "../datapack" },
+    { "path": "../entities" },
+    { "path": "../games" },
+    { "path": "../models-anim" },
+    { "path": "../resourcepack" },
+    { "path": "../rules" },
+    { "path": "../scripting" },
+    { "path": "../structures" },
+    { "path": "../worldgen" }
   ]
 }

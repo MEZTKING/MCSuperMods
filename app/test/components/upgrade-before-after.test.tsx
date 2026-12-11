@@ -418,7 +418,7 @@ describe('before and after views (B819)', () => {
     const part = await screen.findByTestId('upgrade-vanilla-files');
     expect(within(part).getByTestId('upgrade-vanilla-file-0').dataset.change).toBe('changed');
     fireEvent.click(within(part).getByTestId('upgrade-vanilla-file-0-show'));
-    expect(host.onShow).toHaveBeenCalledWith(igloo);
+    expect(host.onShow).toHaveBeenCalledWith(igloo, 'minecraft:loot_table');
   });
 
   it('wires If you exported a Java project for a move up, and not for moving back', async () => {

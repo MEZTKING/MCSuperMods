@@ -72,6 +72,11 @@ export interface MinecraftChangesView {
   readAsset(path: string): Promise<Uint8Array | null>;
   /** **Put Minecraft's back** as one undo step. */
   putBack(target: PutBackTarget, name?: string): Promise<void>;
+  /**
+   * Applies one change to the project's changes as one undo step (the upgrade report's **Start
+   * again from the new one**, ADR 0150 D10, B1230). Optional so views written before it type.
+   */
+  apply?(items: ChangeItem[], label: string, options: ApplyChangesetOptions): Promise<void>;
 }
 
 /** Input of {@link checkMinecraftChanges}. */
@@ -427,6 +432,9 @@ export async function sessionMinecraftChanges(
             return path === null ? null : ((await readMinecraft([path])).get(path) ?? null);
           },
           readAsset,
+          apply: async (items, label, options) => {
+            await input.apply(items, label, options);
+          },
           putBack: async (what, name) => {
             const back = putBackOf(input.current(), what, name);
             if (back !== null) {

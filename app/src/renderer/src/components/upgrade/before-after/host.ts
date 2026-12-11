@@ -32,8 +32,11 @@ export interface UpgradeViewsHost {
   readProjectAsset(namespace: string, path: string): Promise<Uint8Array | null>;
   /** The project's folder (the views' choices are kept per project), or `null`. */
   readonly projectRoot: string | null;
-  /** Opens the thing (as Things to fix's Show me does; the host closes the dialog). */
-  onShow(elementId: string): void;
+  /**
+   * Opens the thing (as Things to fix's Show me does; the host closes the dialog). `kind` names
+   * it when two things share the name (ADR 0156); a host may leave it unread.
+   */
+  onShow(elementId: string, kind?: string): void;
   /** Opens the Minecraft folder settings. */
   onSetup(): void;
   /** Test hook: whether WebGL is there (the preview panel finds out by itself otherwise). */

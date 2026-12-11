@@ -5,21 +5,60 @@
  * expanded copy and lowering), their hits (`vanillaFileHits`), and Minecraft's own two copies
  * read from the user's game files. Recomputed when the move's report is.
  *
+ * Since ADR 0150 D10 (B1230) it also lists the project's own pictures, sidecars and other files at
+ * Minecraft's paths, says when the mod changes files the comparison leaves out (structure
+ * templates), and offers **Start again from the new one**: Minecraft's newer file is read from the
+ * user's own game by the reader of ADR 0150 D2 (never kept) and applied as one undo step through
+ * the session's changes view (`SessionSnapshot.minecraftChanges.apply`). Minecraft's two copies
+ * are read by the same reader first, then from the previews' cache.
+ *
  * @packageDocumentation
  */
 
+import { elementKey } from '@msm/core';
 import type { Project } from '@msm/plugin-api';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useUiStore } from '../../../store/ui-store';
 import type { MoveReport } from '../../UpgradeTargetDialog';
 import { thingName } from '../parts/shared';
 import {
+  oldChangeBytes,
+  StartAgainError,
+  startAgainChange,
+  startAgainSubject,
+} from '../parts/start-again';
+import {
+  assetFilesOf,
   elementFilesOf,
+  hitName,
+  leftOutCount,
+  type ReadVanillaFile,
+  START_AGAIN_FAILED_WORDS,
+  type StartedAgain,
   type VanillaFileHit,
   VanillaFiles,
   vanillaFileHits,
   vanillaFileListsOf,
 } from '../parts/VanillaFiles';
 import type { UpgradeViewsHost } from './host';
+
+/** The words when the change cannot be applied (no changes view: nothing of Minecraft's changed). */
+const CANNOT_APPLY = 'This change can no longer be started again: reopen the move.';
+
+/** Reads one of Minecraft's files of a version from the user's own game (ADR 0150 D2), or `null`. */
+function minecraftReader(): ReadVanillaFile | null {
+  const readFile = (typeof window === 'undefined' ? undefined : (window as Partial<Window>).msm)
+    ?.minecraft?.readFile;
+  if (readFile === undefined) return null;
+  return async (version, path) => {
+    try {
+      const answer = await readFile(version, path);
+      return answer.ok ? answer.bytes : null;
+    } catch {
+      return null;
+    }
+  };
+}
 
 /** Props of {@link MovedVanillaFiles}. */
 export interface MovedVanillaFilesProps {
@@ -42,9 +81,39 @@ export function MovedVanillaFiles({ host, project, move }: MovedVanillaFilesProp
     [move.hops, host.targets],
   );
   const [hits, setHits] = useState<readonly VanillaFileHit[]>([]);
+  const [leftOut, setLeftOut] = useState(0);
+  const changes = useUiStore((state) => state.snapshot?.minecraftChanges);
+  const reader = useMemo(minecraftReader, []);
+  const readVanillaFile = useCallback<ReadVanillaFile>(
+    async (version, path) =>
+      (await reader?.(version, path)) ?? host.readVanillaAsset(version, path),
+    [reader, host],
+  );
+  const apply = changes?.apply;
+  const startAgain = useCallback(
+    async (hit: VanillaFileHit): Promise<StartedAgain> => {
+      const subject = startAgainSubject(hit);
+      if (subject === null || apply === undefined) throw new StartAgainError(CANNOT_APPLY);
+      const newer = (await reader?.(to.mcVersion, hit.path)) ?? null;
+      if (newer === null) throw new StartAgainError(START_AGAIN_FAILED_WORDS);
+      const sidecar =
+        'asset' in subject && hit.path.endsWith('.png')
+          ? ((await reader?.(to.mcVersion, `${hit.path}.mcmeta`)) ?? null)
+          : undefined;
+      const old =
+        'asset' in subject
+          ? await host.readProjectAsset(subject.asset.namespace, subject.asset.path)
+          : oldChangeBytes(project, subject);
+      const change = startAgainChange(project, subject, newer, hitName(hit), sidecar);
+      await apply(change.items, change.label, { writes: change.writes, removes: change.removes });
+      return { old, now: newer };
+    },
+    [apply, reader, host, project, to.mcVersion],
+  );
   useEffect(() => {
     if (lists.length === 0) {
       setHits([]);
+      setLeftOut(0);
       return;
     }
     let live = true;
@@ -55,16 +124,23 @@ export function MovedVanillaFiles({ host, project, move }: MovedVanillaFilesProp
       .then((lowered) =>
         elementFilesOf(
           lowered.expanded,
-          (element) => lowered.files.get(element.id),
+          (element) =>
+            lowered.filesByKey?.get(elementKey(element)) ?? lowered.files.get(element.id),
           (element) => thingName(project, element.id),
         ),
       )
       .then(
         (elements) => {
-          if (live) setHits(vanillaFileHits(lists, elements));
+          if (!live) return;
+          const assets = assetFilesOf(side);
+          setHits(vanillaFileHits(lists, elements, assets));
+          setLeftOut(leftOutCount(lists, elements, assets));
         },
         () => {
-          if (live) setHits([]);
+          if (live) {
+            setHits([]);
+            setLeftOut(0);
+          }
         },
       );
     return () => {
@@ -77,7 +153,9 @@ export function MovedVanillaFiles({ host, project, move }: MovedVanillaFilesProp
       onShow={host.onShow}
       fromVersion={from.mcVersion}
       toVersion={to.mcVersion}
-      readVanillaFile={host.readVanillaAsset}
+      readVanillaFile={readVanillaFile}
+      leftOut={leftOut}
+      {...(apply === undefined ? {} : { startAgain })}
     />
   );
 }

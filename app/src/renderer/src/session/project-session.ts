@@ -245,6 +245,11 @@ export interface LoweredElements {
   readonly target: Target;
   /** Each thing's own lowered files by element id (before files at one path are merged). */
   readonly files: ReadonlyMap<string, readonly OutputFile[]>;
+  /**
+   * The same by id and kind (`elementKey`, ADR 0156): two things of different kinds may share a
+   * name, and {@link files} then holds only the last of them.
+   */
+  readonly filesByKey?: ReadonlyMap<string, readonly OutputFile[]>;
 }
 
 export interface SessionSnapshot {
@@ -1659,16 +1664,19 @@ export class ProjectSession {
     const made = (async (): Promise<LoweredElements> => {
       const expansion = await expandProject(project, this.#plugins, target);
       const files = new Map<string, readonly OutputFile[]>();
+      const filesByKey = new Map<string, readonly OutputFile[]>();
       for (const element of projectElements(expansion.project)) {
         const kind = this.registry.get(element.kind);
         if (kind === undefined) continue;
         try {
-          files.set(element.id, await kind.lower(element, target));
+          const lowered = await kind.lower(element, target);
+          files.set(element.id, lowered);
+          filesByKey.set(elementKey(element), lowered);
         } catch {
           // Left out: the live pass reports why.
         }
       }
-      return { expanded: expansion.project, target, files };
+      return { expanded: expansion.project, target, files, filesByKey };
     })();
     byTarget.set(targetId, made);
     made.catch(() => byTarget.delete(targetId));
