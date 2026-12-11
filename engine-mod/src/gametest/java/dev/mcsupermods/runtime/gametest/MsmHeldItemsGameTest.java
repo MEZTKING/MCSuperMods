@@ -49,6 +49,11 @@ public class MsmHeldItemsGameTest {
     private static Mob spawnFinalized(GameTestHelper helper, String path, BlockPos at) {
         Mob mob = type(path).spawn(helper.getLevel(), helper.absolutePos(at), EntitySpawnReason.SPAWN_ITEM_USE);
         helper.assertTrue(mob != null, "no " + path + " spawned");
+        // As GameTestHelper.spawn does: a spawn-egg mob is not kept, so vanilla's Mob.checkDespawn discards it at once
+        // when the nearest player is over 128 blocks away, and the mock players of other tests stay in the level wherever
+        // their tests left them (the Windows release run of 2026-12-11: three tests' mobs were discarded after one tick,
+        // so they never drew a bow or refreshed their hitbox).
+        mob.setPersistenceRequired();
         return mob;
     }
 

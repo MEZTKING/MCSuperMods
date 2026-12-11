@@ -21861,3 +21861,18 @@ Next: the open plans go on (HANDOFF).
 **Next**
 - Both size shares are over (first paint by 243 bytes, renderer by about 7 KB); both stay well under their stop lines (5,767,168 and 22,858,956).
 - Bedrock's per-face material instances on a geometry of the block's own are drawn with one picture; drawing each face's picture would need the geo model view to take several.
+
+## 2026-12-11 — executor — three GameTests discarded by a far mock player
+
+**What**
+- The Windows release run's second attempt (run 48783074572, 26.3) failed three runtime GameTests that pass elsewhere: `MsmVariantModelGameTest.scaledVariantGrowsTheHitboxOnTheNextTick` (the height stayed 3.9 at tick 4) and `MsmHeldItemsGameTest`'s bow and crossbow tests (the launcher was never used).
+- Cause: both classes spawn their mobs with `EntityType.spawn(..., SPAWN_ITEM_USE)` to run `finalizeSpawn`, and unlike `GameTestHelper.spawn` that does not set persistence. Vanilla's `Mob.checkDespawn`, run before each entity tick, discards a mob that is not kept at once when the nearest player is more than 128 blocks away. The GameTest level holds every mock player other tests made (about 370 by the end; few tests remove theirs), left wherever their tests put them or at the world spawn. Whether one is within 128 blocks of a test's mobs depends on the grid's random start, the batch and which tests have already started or removed their players, so on that run the mobs were discarded after one tick: the scaled mob kept the 3.9 it had refreshed to and the archers never drew. `MsmTriggerGameTest` already sets persistence for the same reason.
+- Fix: the two classes' `spawnFinalized` helpers set persistence, as `GameTestHelper.spawn` does. No runtime code changed; spawn-egg mobs despawn in vanilla too.
+- Reproduced: with a temporary mock player 150 blocks away and only these classes run (`-Dfabric-api.gametest.filter`), the three failed with the release run's messages (the mob `DISCARDED` after one tick); with the fix and the same far player, 4 of 4 and 5 of 5 passed. The far player was taken out again.
+- Checked: `./gradlew build -Pmc=26.3` and `-Pmc=26.4`, 974 of 974 GameTests each; `runGameTest` on both versions again under six busy loops on four cores, 974 of 974 each.
+
+**Decisions**
+- Fixed in the tests, not by widening a wait: the mobs were gone, so no number of ticks would have helped.
+
+**Next**
+- The same unkept spawn is in `MsmMobVariantGameTest` (its `spawnFinalized`) and `MsmScriptApi19GameTest` (line 93), and `MsmVillagerTypeGameTest` spawns a `NATURAL` zombie villager without persistence (villagers themselves never despawn); each can flake the same way and wants the same line.
