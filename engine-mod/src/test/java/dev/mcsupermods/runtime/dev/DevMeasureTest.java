@@ -176,7 +176,9 @@ class DevMeasureTest {
 
     @Test
     void theFormatDocumentsExampleIsTheRendering() throws IOException {
-        String doc = Files.readString(Path.of("..", "docs", "reference", "dev-measure-format.md"), StandardCharsets.UTF_8);
+        // A Windows checkout may turn the doc's line ends into CRLF; the example is compared in LF.
+        String doc = Files.readString(Path.of("..", "docs", "reference", "dev-measure-format.md"), StandardCharsets.UTF_8)
+                .replace("\r\n", "\n");
         Matcher m = Pattern.compile("<!-- example: DevMeasureTest -->\\s*```json\\n(.*?)```", Pattern.DOTALL).matcher(doc);
         assertTrue(m.find(), "the example block in dev-measure-format.md");
         String rendered = DevMeasure.render(example());
