@@ -6,7 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Change anything in Minecraft: any of Minecraft's own files that a pack can change (pictures, sounds and music, words in every language, recipes, drops, tags, buildings and the rest) can be your own thing's start, or changed so the game uses yours. MCSuperMods reads them from your own game when you ask, one file at a time, and ships none.
+Nothing yet since 1.5.33.
+
+## [1.5.33] - 2026-12-11
+
+Change anything in Minecraft, and the first of bringing in other people's packs and mods and of Bedrock. Any of Minecraft's own files that a pack can change (pictures, sounds and music, words in every language, recipes, drops, tags, buildings and the rest) can be your own thing's start, or changed so the game uses yours. MCSuperMods reads them from your own game when you ask, one file at a time, and ships none.
 
 ### Added
 
@@ -21,6 +25,11 @@ Change anything in Minecraft: any of Minecraft's own files that a pack can chang
 - **The AI helper** can start from or change one of Minecraft's own files when you ask (a picture, a recipe, a tag, words, a sound); it waits in the tray like any proposal, and Undo takes it back.
 - **Search** finds what you want to change in the game ("change a minecraft sound", "change minecraft's words", "remove a vanilla recipe"), and, with your Minecraft folder set up, Minecraft's own pictures, sounds, words, recipes, drops, tags and buildings by name; choosing one opens the picker on it.
 - **The guide** has **Change anything in Minecraft**: the picker, both ways in, what each group opens, how each change reaches the game, Compare and Put back, taking things out, moving versions, exports, sharing copies of Minecraft's files, and the limits.
+- **Bring in a pack or mod.** Home's tile **Bring in a pack or mod** (and File > Bring in a pack or mod…) reads a resource pack, data pack or Fabric mod from a file or folder, **From my game**, **Find online** or **From another site**, shows what it holds and its licence, and makes it a mod of your own you can change, or adds it to your open mod; **Make it editable**, **Put the original back** and **Where did this come from?** follow it.
+- **What this mod does.** A page of what a mod adds and changes (blocks and items, changes to Minecraft and to other mods, recipes, world generation, looks, what was kept as it is and its credits), from the element list, My things and the palette; a brought-in mod opens on it, and after a Play it lists what each mod registered in the game.
+- **Export for Bedrock.** File > Export > **Export for Bedrock…** (also the toolbar, the palette and Home's mod card) writes a Bedrock add-on of what Bedrock can take: pictures, words, sounds, recipes, loot tables, functions and buildings, with the card **What Bedrock gets**, **Left out** with Show, and More options for the layout and version. Mobs, scripts and Fabric-only things stay out, by name.
+- **A recipe's live view.** Every recipe type the version has is drawn with its result and item pictures, and follows your edits.
+- **Take a picture** in Try it (key K) keeps a picture of your mod for later.
 
 ### Changed
 
