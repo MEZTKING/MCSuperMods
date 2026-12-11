@@ -9,6 +9,7 @@ import dev.mcsupermods.runtime.client.dev.DevClientFiles.Handled;
 import dev.mcsupermods.runtime.client.dev.DevClientFiles.PlayRequest;
 import dev.mcsupermods.runtime.dev.DevFiles;
 import dev.mcsupermods.runtime.dev.DevFunctions;
+import dev.mcsupermods.runtime.dev.DevMeasure;
 import dev.mcsupermods.runtime.dev.DevSetup;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -20,6 +21,7 @@ import java.nio.file.attribute.FileTime;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
@@ -61,7 +63,10 @@ import net.minecraft.world.level.storage.LevelResource;
  *       saves, leaves and opens the same world again (the server side then refills the chests, as on every first join of
  *       a server run); {@code quit} saves, leaves and stops the game; {@code run_function} (ADR 0145 D11, B1122) hands one
  *       of the project's {@code build/} functions and a spot to the server thread ({@link DevFunctions}) and answers
- *       {@code started}, or the reason it was refused, when the function has returned. Reload and reopen say
+ *       {@code started}, or the reason it was refused, when the function has returned; {@code measure} (ADR 0154 D7, B1293)
+ *       hands a measure of the server's tick times to the server thread ({@link DevMeasure}) and answers when
+ *       {@code measure.json} is written (no {@code handled.result}; the file carries the request's {@code seq}), or with the
+ *       reason it was refused, saying in chat when it starts and when it is done. Reload and reopen say
  *       {@code MCSuperMods: reloaded (N changes)} or {@code MCSuperMods: reopened the test world (N changes)} in chat.</li>
  *   <li>{@code status.json} is written every {@value DevWorldSettings#STATUS_WRITE_TICKS} ticks, at once when the state
  *       changes or a request is handled, and before the game stops on a quit request; in a world it carries the world's
@@ -83,7 +88,9 @@ public final class DevClient {
         /** {@code reloadResourcePacks()} is running. */
         RELOADING_ASSETS,
         /** A {@code run_function} request was handed to the server thread; waiting for its answer. */
-        RUNNING_FUNCTION
+        RUNNING_FUNCTION,
+        /** A {@code measure} request was handed to the server thread; waiting for {@code measure.json}. */
+        MEASURING
     }
 
     /** One request under way. */
@@ -102,6 +109,11 @@ public final class DevClient {
         CompletableFuture<Void> assetsReload;
         /** The server thread's answer to a {@code run_function} request. */
         CompletableFuture<DevFunctions.Result> functionRun;
+        /** The server thread's answer to a {@code measure} request, and whether it started (not refused at once). */
+        CompletableFuture<DevMeasure.Result> measureRun;
+        final AtomicBoolean measureStarted = new AtomicBoolean();
+        boolean measureAnnounced;
+        int measureSeconds;
         /** {@code handled.result} when the request succeeds, else null. */
         String result;
         boolean cancelled;
@@ -408,6 +420,35 @@ public final class DevClient {
                     }
                 });
             }
+            case MEASURE -> {
+                pending = new Pending(request.seq(), Action.MEASURE, false, 0, null, Phase.MEASURING, tick);
+                if (!inWorld) {
+                    finish(mc, false, "No world is open, so nothing was measured.");
+                    return;
+                }
+                DevClientFiles.Measure measure = request.measure();
+                Pending p = pending;
+                p.measureSeconds = measure.seconds();
+                CompletableFuture<DevMeasure.Result> answer = new CompletableFuture<>();
+                p.measureRun = answer;
+                server.execute(() -> {
+                    try {
+                        CompletableFuture<DevMeasure.Result> run = DevMeasure.start(server,
+                                new DevMeasure.Request(request.seq(), measure.seconds(), measure.compareWithout(), measure.trace()));
+                        p.measureStarted.set(!run.isDone());
+                        run.whenComplete((result, e) -> {
+                            if (e != null) {
+                                answer.completeExceptionally(e);
+                            } else {
+                                answer.complete(result);
+                            }
+                        });
+                    } catch (RuntimeException e) {
+                        MsmRuntime.LOGGER.error("[{}] dev: measuring failed", MsmRuntime.MOD_ID, e);
+                        answer.completeExceptionally(e);
+                    }
+                });
+            }
         }
     }
 
@@ -494,6 +535,31 @@ public final class DevClient {
                     finish(mc, false, "The building was not placed in time.");
                 }
             }
+            case MEASURING -> {
+                if (p.measureRun.isDone()) {
+                    DevMeasure.Result result = p.measureRun.isCompletedExceptionally() ? null : p.measureRun.join();
+                    if (result == null) {
+                        finish(mc, false, "The measure stopped; see the game log.");
+                    } else if (result.measured()) {
+                        finish(mc, true, null);
+                    } else {
+                        finish(mc, false, result.message());
+                    }
+                    return;
+                }
+                if (p.measureStarted.get() && !p.measureAnnounced && mc.player != null) {
+                    p.measureAnnounced = true;
+                    mc.player.sendSystemMessage(Component.literal("MCSuperMods: measuring your mod for " + p.measureSeconds
+                            + " seconds. Keep the game running and not paused until it says it is done."));
+                }
+                IntegratedServer server = mc.getSingleplayerServer();
+                if (mc.level == null || server == null) {
+                    finish(mc, false, DevMeasure.CLOSED);
+                } else if (elapsed > DevMeasure.clientTimeoutTicks(p.measureSeconds)) {
+                    server.execute(() -> DevMeasure.cancel(server, "The measure did not finish in time."));
+                    finish(mc, false, "The measure did not finish in time. Keep the game running and not paused while it measures.");
+                }
+            }
         }
     }
 
@@ -555,6 +621,8 @@ public final class DevClient {
         if (mc.player != null) {
             if (!ok) {
                 mc.player.sendSystemMessage(Component.literal("MCSuperMods: " + message));
+            } else if (p.action == Action.MEASURE) {
+                mc.player.sendSystemMessage(Component.literal("MCSuperMods: measured; the numbers are in MCSuperMods."));
             } else if (p.action == Action.RELOAD || p.action == Action.REOPEN) {
                 mc.player.sendSystemMessage(Component.literal(DevClientFiles.chatLine(p.action, p.changes,
                         p.world != null && DevWorldSettings.isGameFolder(p.world))));

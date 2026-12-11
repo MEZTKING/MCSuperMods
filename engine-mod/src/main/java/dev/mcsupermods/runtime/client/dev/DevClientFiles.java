@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
 
 /**
  * The client's dev files (B366, {@code @msm/interop} {@code fabric/dev-session.ts}): {@code play.json} and
- * {@code request.json} read (with {@code run_function}, ADR 0145 D11), {@code status.json} written (with the player's place). Pure: no file access, so JUnit covers it. Parsers follow the
+ * {@code request.json} read (with {@code run_function}, ADR 0145 D11, and {@code measure}, ADR 0154 D7), {@code status.json} written (with the player's place). Pure: no file access, so JUnit covers it. Parsers follow the
  * app's: anything missing, unreadable, of another format or invalid is empty.
  */
 public final class DevClientFiles {
@@ -49,7 +49,9 @@ public final class DevClientFiles {
         REOPEN("reopen"),
         QUIT("quit"),
         /** Run one of the project's {@code build/} functions at a spot (ADR 0145 D11, B1122). */
-        RUN_FUNCTION("run_function");
+        RUN_FUNCTION("run_function"),
+        /** Measure the server's tick times, with and without the project's tick functions (ADR 0154 D7, B1293). */
+        MEASURE("measure");
 
         private final String json;
 
@@ -81,14 +83,30 @@ public final class DevClientFiles {
     public record RunFunction(String function, String dimension, double x, double y, double z) {}
 
     /**
+     * What a {@code measure} request asks for. Any whole number of seconds and any function id parse; the server side
+     * refuses a length outside 5 to 30 seconds or a function that is not the project's ({@code DevMeasure}).
+     *
+     * @param seconds        how long each reading lasts
+     * @param compareWithout also read the ticks with the project's tick functions paused
+     * @param trace          a function to trace with {@code /debug function}, or null
+     */
+    public record Measure(int seconds, boolean compareWithout, String trace) {}
+
+    /**
      * {@code request.json}.
      *
-     * @param run for {@link Action#RUN_FUNCTION}, what to run and where; else null
+     * @param run     for {@link Action#RUN_FUNCTION}, what to run and where; else null
+     * @param measure for {@link Action#MEASURE}, what to measure; else null
      */
-    public record DevRequest(long seq, Action action, boolean assets, int changes, RunFunction run) {
+    public record DevRequest(long seq, Action action, boolean assets, int changes, RunFunction run, Measure measure) {
         /** A reload, reopen or quit request. */
         public DevRequest(long seq, Action action, boolean assets, int changes) {
-            this(seq, action, assets, changes, null);
+            this(seq, action, assets, changes, null, null);
+        }
+
+        /** A reload, reopen, quit or {@code run_function} request. */
+        public DevRequest(long seq, Action action, boolean assets, int changes, RunFunction run) {
+            this(seq, action, assets, changes, run, null);
         }
     }
 
@@ -224,7 +242,30 @@ public final class DevClientFiles {
             }
             run = new RunFunction(function.get(), dimension.get(), at[0], at[1], at[2]);
         }
-        return Optional.of(new DevRequest(seq.get(), action.get(), assets.getAsBoolean(), (int) n, run));
+        Measure measure = null;
+        if (action.get() == Action.MEASURE) {
+            if (!(o.get("seconds") instanceof JsonPrimitive seconds) || !seconds.isNumber()) {
+                return Optional.empty();
+            }
+            double s = seconds.getAsDouble();
+            if (s < 0 || s != Math.floor(s) || s > Integer.MAX_VALUE) {
+                return Optional.empty();
+            }
+            if (!(o.get("compareWithout") instanceof JsonPrimitive without) || !without.isBoolean()) {
+                return Optional.empty();
+            }
+            JsonElement traceJson = o.get("trace");
+            String trace = null;
+            if (traceJson != null && !traceJson.isJsonNull()) {
+                Optional<String> id = string(traceJson).filter(DevClientFiles::isId);
+                if (id.isEmpty()) {
+                    return Optional.empty();
+                }
+                trace = id.get();
+            }
+            measure = new Measure((int) s, without.getAsBoolean(), trace);
+        }
+        return Optional.of(new DevRequest(seq.get(), action.get(), assets.getAsBoolean(), (int) n, run, measure));
     }
 
     /** A namespaced id as the app writes one ({@code isResourceId} in {@code dev-session.ts}). */

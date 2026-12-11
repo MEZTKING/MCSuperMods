@@ -6,6 +6,7 @@ import dev.mcsupermods.runtime.client.dev.DevClientFiles.Action;
 import dev.mcsupermods.runtime.client.dev.DevClientFiles.DevRequest;
 import dev.mcsupermods.runtime.client.dev.DevClientFiles.GameState;
 import dev.mcsupermods.runtime.client.dev.DevClientFiles.Handled;
+import dev.mcsupermods.runtime.client.dev.DevClientFiles.Measure;
 import dev.mcsupermods.runtime.client.dev.DevClientFiles.PlayRequest;
 import dev.mcsupermods.runtime.client.dev.DevClientFiles.Player;
 import dev.mcsupermods.runtime.client.dev.DevClientFiles.RunFunction;
@@ -143,6 +144,34 @@ class DevClientFilesTest {
         assertEquals(Optional.empty(), DevClientFiles.parseRequest(RUN.replace("-300", "-30000001")));
         assertEquals(Optional.empty(), DevClientFiles.parseRequest(RUN.replace("-300", "1e999")));
         assertEquals(Optional.empty(), DevClientFiles.parseRequest(RUN.replace("\"position\": [\n    12,\n    64.5,\n    -300\n  ]", "\"position\": 12")));
+    }
+
+    private static final String MEASURE = "{\n  \"action\": \"measure\",\n  \"assets\": false,\n  \"changes\": 0,\n"
+            + "  \"compareWithout\": true,\n  \"format\": 1,\n  \"seconds\": 10,\n  \"seq\": 12,\n  \"trace\": \"ruby:heavy\"\n}\n";
+
+    @Test
+    void measureRequestAsTheAppWritesIt() {
+        assertEquals(Optional.of(new DevRequest(12, Action.MEASURE, false, 0, null, new Measure(10, true, "ruby:heavy"))),
+                DevClientFiles.parseRequest(MEASURE));
+        // No trace, or a null one; any whole number of seconds parses (the server answers a wrong length with the reason).
+        assertEquals(new Measure(10, true, null),
+                DevClientFiles.parseRequest(MEASURE.replace(",\n  \"trace\": \"ruby:heavy\"", "")).get().measure());
+        assertEquals(new Measure(10, true, null), DevClientFiles.parseRequest(MEASURE.replace("\"ruby:heavy\"", "null")).get().measure());
+        assertEquals(new Measure(99, false, "ruby:heavy"),
+                DevClientFiles.parseRequest(MEASURE.replace(": 10,", ": 99,").replace("true", "false")).get().measure());
+        assertEquals(null, DevClientFiles.parseRequest(REQUEST).get().measure());
+    }
+
+    @Test
+    void invalidMeasureRequestsAreEmpty() {
+        assertEquals(Optional.empty(), DevClientFiles.parseRequest(MEASURE.replace("  \"seconds\": 10,\n", "")));
+        assertEquals(Optional.empty(), DevClientFiles.parseRequest(MEASURE.replace(": 10,", ": 10.5,")));
+        assertEquals(Optional.empty(), DevClientFiles.parseRequest(MEASURE.replace(": 10,", ": -1,")));
+        assertEquals(Optional.empty(), DevClientFiles.parseRequest(MEASURE.replace(": 10,", ": \"10\",")));
+        assertEquals(Optional.empty(), DevClientFiles.parseRequest(MEASURE.replace("  \"compareWithout\": true,\n", "")));
+        assertEquals(Optional.empty(), DevClientFiles.parseRequest(MEASURE.replace("true", "1")));
+        assertEquals(Optional.empty(), DevClientFiles.parseRequest(MEASURE.replace("ruby:heavy", "ruby heavy")));
+        assertEquals(Optional.empty(), DevClientFiles.parseRequest(MEASURE.replace("\"ruby:heavy\"", "3")));
     }
 
     @Test

@@ -32,7 +32,8 @@ import net.minecraft.server.MinecraftServer;
  * overlays ({@link EventOverlay}) and reloads them on {@code END_DATA_PACK_RELOAD}; the script scanner reads the script
  * overlays; {@link DevSetup} runs the setup function when a player joins the test world. The server side writes two files
  * into the dev folder at {@code SERVER_STARTED}: {@link DevBiomeLists} (vanilla's resolved biome lists, ADR 0119 D4) and
- * {@link DevRegistered} (what each namespace but {@code minecraft} registered, ADR 0151 D10).
+ * {@link DevRegistered} (what each namespace but {@code minecraft} registered, ADR 0151 D10). {@link DevMeasure} answers the
+ * dev request {@code measure} (ADR 0154 D7) and, at {@code SERVER_STARTED}, takes out a pause pack a stopped measure left.
  */
 public final class DevMode {
     /** The GameTest system property naming a folder that plays the part of {@code msm-dev/}. */
@@ -75,6 +76,7 @@ public final class DevMode {
         DevSetup.register();
         DevBiomeLists.register();
         DevRegistered.register();
+        DevMeasure.register();
         ServerLifecycleEvents.SERVER_STARTING.register(DevMode::decideFor);
         ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> dataPackReloaded(server));
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
