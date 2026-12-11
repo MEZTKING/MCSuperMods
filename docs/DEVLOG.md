@@ -21951,3 +21951,18 @@ Next: the open plans go on (HANDOFF).
 - Shares exceeded, under the stop lines: first paint +1,225 of a 600 share (the two commands, the store, the centre view, three lazy imports); renderer +153,793 of a 12 KB share (+122,722 the run's host in the worker). A finding for the plan.
 - B1294 fills `measure`; B1295 adds the commands' words and golden queries (the new sentences are listed in the brief's report).
 - The lane lowers the whole mod after every check pass while registered; on a large mod that is one more lowering an edit.
+## 2026-12-11 — executor — B1317 Export for Bedrock's problems in plain words
+
+**What**
+- `app/src/renderer/src/session/plain-problems-bedrock.ts` (new, a lazy chunk like the client, Minecraft-changes and performance words): one sentence for each of the six `bedrock.*` problem codes of `@msm/exporters` (no facts, a part that failed, a path the add-on cannot hold, two parts writing one file, an unreadable pack picture, nothing goes), naming the thing by its display name and never a path or id; one sentence for each of the 23 reasons of `BedrockLeftOutReason` (`BEDROCK_REASON_WORDS`), and `bedrockLeftOutWords` (the lowering's own words, else its reason's).
+- `plain-problems.ts`: one merge line, `bedrockPlainProblemsLoaded`, beside `perfPlainProblemsLoaded`; `tsconfig.node.json` lists the new file (typecheck needs it).
+- `app/test/session/plain-problems-bedrock.test.ts`: every `bedrock.*` code of `ExportProblemCodes` and every reason of the plugin API's union (read from its source) has a plain sentence, with no id, path or code in it.
+- Sizes (from an empty `app/out`): the new chunk 934 bytes (its reason table is not yet imported, so it is shaken out until a caller uses it); the merge line about 110 bytes in `plain-problems`, which is in the first paint as the earlier merge lines are; first paint 5,677,923 bytes, renderer 22,962,057 bytes.
+- Checked: the new test, `pnpm lint`, `pnpm typecheck`; the app suite 8786 passed, with two tests that timed out under the shared machine's load (`type-floor`, `creator-gear-preview`) passing when run again alone.
+
+**Decisions**
+- The dialog's `problemWords` prop (B1312) is not passed by `App.tsx` yet: `App.tsx` is held by B1291 in parallel, so the one prop line is left for the plan (`problemWords={(p) => plainProblem(p, problemThingName(project, p)).text}`).
+- The report and the Left out list keep the lowering's own words (B1303's report is the dialog's source); the reason sentences are there for a line without words and for the AI helper's `bedrock_check` (B1316).
+
+**Next**
+- Pass `problemWords` to `ExportBedrockDialog` in `App.tsx` once B1291 has merged.

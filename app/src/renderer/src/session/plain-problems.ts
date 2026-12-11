@@ -1051,6 +1051,16 @@ export const importPlainProblemsLoaded: Promise<void> = import('./plain-problems
   },
 );
 
+/** The words of Export for Bedrock…'s problems (ADR 0155 D10, B1317), merged the same way. */
+export const bedrockPlainProblemsLoaded: Promise<void> = import('./plain-problems-bedrock').then(
+  (words) => {
+    Object.assign(
+      PLAIN_PROBLEMS as Record<string, PlainProblemEntry>,
+      words.BEDROCK_PLAIN_PROBLEMS,
+    );
+  },
+);
+
 /** What "Things to fix" and the Rule cards show for one problem. */
 export interface PlainProblem {
   /** The sentence to show. */

@@ -246,6 +246,7 @@ import {
   type PlainFix,
   plainProblem,
   plainProblemWords,
+  problemThingName,
   removeAtPointer,
   stepPointerOf,
 } from './session/plain-problems';
@@ -6450,6 +6451,9 @@ export function App({
                     project={project}
                     session={session}
                     platform={bridge.bedrockExport}
+                    problemWords={(problem) =>
+                      plainProblem(problem, problemThingName(project, problem)).text
+                    }
                     onShowElement={(element) => {
                       setDialog(null);
                       navigateTo({ id: element.id as ResourceLocation, kind: element.kind }, null);

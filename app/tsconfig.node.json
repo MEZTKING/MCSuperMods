@@ -33,6 +33,7 @@
     "src/renderer/src/session/plain-problems-minecraft.ts",
     "src/renderer/src/session/plain-problems-perf.ts",
     "src/renderer/src/session/plain-problems-import.ts",
+    "src/renderer/src/session/plain-problems-bedrock.ts",
     "src/renderer/src/session/perf-checks.ts",
     "src/renderer/src/liveviews/perf/fix-it.ts",
     "src/renderer/src/session/minecraft-changes.ts",
