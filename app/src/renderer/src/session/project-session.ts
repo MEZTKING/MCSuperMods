@@ -27,9 +27,13 @@ import {
   DuplicateElementError,
   type Element,
   ElementKindRegistry,
+  type ElementRef,
   type ExpandProjectResult,
   elementFilePath,
+  elementKey,
   expandProject,
+  findElement,
+  type IdSpacesLookup,
   isValidNamespace,
   type Json,
   loadProject,
@@ -47,6 +51,8 @@ import {
   registerPlugin,
   type SaveManifest,
   saveProject,
+  sharedIds,
+  spacesMeet,
   stableStringify,
   type UpgradeReport,
   type UpgradeTodoItem,
@@ -175,7 +181,8 @@ import { flushPendingEdits } from './pending-edits';
 import { pluginsInUse } from './project-plugins';
 import {
   buildSessionReferenceIndex,
-  referencesForRename,
+  type RenameReferences,
+  renameReferences,
   type SessionReferences,
 } from './references';
 import {
@@ -306,6 +313,17 @@ export interface RenameResult {
   renamed: boolean;
   /** How many references were rewritten. */
   references: number;
+}
+
+/** Options of {@link ProjectSession.renameElement} (ADR 0156 D5). */
+export interface RenameOptions {
+  /** The element's kind: required when another element shares `oldId`. */
+  readonly kind?: string;
+  /**
+   * Function-line references the user ticked among {@link RenameReferences.textApart}: for an
+   * id two things share, only these text references are rewritten.
+   */
+  readonly textReferences?: readonly Reference[];
 }
 
 /**
@@ -595,7 +613,8 @@ export interface SessionLibrary {
 /** A bundle checked against a project state, ready to write and apply. */
 interface PreparedBundle {
   elements: Element[];
-  duplicates: ResourceLocation[];
+  /** Elements the project (or the bundle, earlier) already has, by id and kind (ADR 0156). */
+  duplicates: ElementRef[];
   assets: { namespace: string; path: string; bytes: Uint8Array }[];
   skippedAssets: string[];
 }
@@ -620,36 +639,42 @@ function withoutPresentSingletons(
 
 /**
  * The bundle's language files and tags whose id `state` already has with the same kind: the
- * merged data of each ({@link mergeShared}; only those that change are in `updates`), and the
- * remaining duplicates.
+ * merged data of each ({@link mergeShared}; only those that change are in `updates`, keyed by
+ * {@link elementKey}), and the remaining duplicates.
  */
 function sharedMerges(
   bundle: ContentBundle,
-  duplicates: readonly ResourceLocation[],
+  duplicates: readonly ElementRef[],
   state: Project,
-): { merged: ResourceLocation[]; updates: Map<ResourceLocation, Json>; rest: ResourceLocation[] } {
-  const existing = elementsById(state);
+): {
+  merged: ResourceLocation[];
+  updates: Map<string, { id: ResourceLocation; kind: string; data: Json }>;
+  rest: ResourceLocation[];
+} {
   const merged: ResourceLocation[] = [];
-  const updates = new Map<ResourceLocation, Json>();
+  const updates = new Map<string, { id: ResourceLocation; kind: string; data: Json }>();
   const rest: ResourceLocation[] = [];
   const done = new Set<string>();
-  for (const id of duplicates) {
-    const element = existing.get(id);
-    const entries = bundle.elements.filter((entry) => entry.id === id);
-    const mergeable =
-      element !== undefined &&
-      isMergeableKind(element.kind) &&
-      entries.every((entry) => entry.kind === element.kind);
+  for (const duplicate of duplicates) {
+    const id = duplicate.id as ResourceLocation;
+    const element = findElement(state, id, duplicate.kind);
+    const entries = bundle.elements.filter(
+      (entry) => entry.id === id && entry.kind === duplicate.kind,
+    );
+    const mergeable = element !== undefined && isMergeableKind(element.kind);
     if (!mergeable) {
       rest.push(id);
       continue;
     }
-    if (done.has(id)) continue;
-    done.add(id);
+    const key = elementKey(duplicate);
+    if (done.has(key)) continue;
+    done.add(key);
     merged.push(id);
     let data = element.data;
     for (const entry of entries) data = mergeShared(element.kind, data, entry.data);
-    if (stableStringify(data) !== stableStringify(element.data)) updates.set(id, data);
+    if (stableStringify(data) !== stableStringify(element.data)) {
+      updates.set(key, { id, kind: element.kind, data });
+    }
   }
   return { merged, updates, rest };
 }
@@ -676,7 +701,19 @@ function prepareBundle(
   registry: ElementKindRegistry,
   now: (() => string) | undefined,
 ): PreparedBundle {
-  const existing = new Set(elementsById(state).keys());
+  const spaces: IdSpacesLookup = (kind) => registry.idSpacesFor(kind);
+  // Every element the project has, then every one the bundle adds, by id (ADR 0156 D1: an id
+  // is taken only by an element whose kind's spaces meet).
+  const held = new Map<string, string[]>();
+  for (const element of projectElements(state)) {
+    const kinds = held.get(element.id);
+    if (kinds === undefined) held.set(element.id, [element.kind]);
+    else kinds.push(element.kind);
+  }
+  const clashes = (ref: ElementRef): boolean =>
+    (held.get(ref.id) ?? []).some(
+      (kind) => kind === ref.kind || spacesMeet(spaces(kind), spaces(ref.kind)),
+    );
   const prepared: PreparedBundle = { elements: [], duplicates: [], assets: [], skippedAssets: [] };
   for (const entry of bundle.elements) {
     if (registry.get(entry.kind) === undefined) {
@@ -691,11 +728,13 @@ function prepareBundle(
       ...(entry.notes === undefined ? {} : { notes: entry.notes }),
       ...(entry.tags === undefined ? {} : { tags: entry.tags }),
     });
-    if (existing.has(element.id)) {
-      prepared.duplicates.push(element.id);
+    if (clashes(element)) {
+      prepared.duplicates.push({ id: element.id, kind: element.kind });
       continue;
     }
-    existing.add(element.id);
+    const kinds = held.get(element.id);
+    if (kinds === undefined) held.set(element.id, [element.kind]);
+    else kinds.push(element.kind);
     prepared.elements.push(element);
   }
   const recorded = assetKeys(state);
@@ -727,13 +766,17 @@ function prepareBundle(
  * One undoable command adding a prepared bundle: missing namespaces, then elements, then
  * asset records.
  */
-function bundleCommand(prepared: PreparedBundle, label: string): ProjectCommand {
+function bundleCommand(
+  prepared: PreparedBundle,
+  label: string,
+  spaces: IdSpacesLookup,
+): ProjectCommand {
   const namespaces = new Set<string>();
   for (const element of prepared.elements) {
     namespaces.add(element.id.slice(0, element.id.indexOf(':')));
   }
   for (const asset of prepared.assets) namespaces.add(asset.namespace);
-  const adds = prepared.elements.map((element) => commands.addElement(element));
+  const adds = prepared.elements.map((element) => commands.addElement(element, { spaces }));
   const assets = prepared.assets.map((asset) =>
     commands.addAsset(asset.namespace, {
       path: asset.path,
@@ -920,6 +963,106 @@ function elementsById(project: Project | null): Map<ResourceLocation, Element> {
 }
 
 /**
+ * Every element of a project keyed by {@link elementKey} (its kind and id, ADR 0156 D4), in
+ * project order: two elements that share an id are two entries.
+ */
+function elementsByKey(project: Project | null): Map<string, Element> {
+  const map = new Map<string, Element>();
+  for (const namespace of project?.namespaces ?? []) {
+    for (const element of namespace.elements) map.set(elementKey(element), element);
+  }
+  return map;
+}
+
+/** The element of an expansion origin key's element part: `<id>`, or `<kind> <id>` for a shared id. */
+function originElementKey(part: string, project: Project): string | undefined {
+  if (part.includes(' ')) return part;
+  const element = findElement(project, part as ResourceLocation);
+  return element === undefined ? undefined : elementKey(element);
+}
+
+/** `{ kind }` when a kind is given, else nothing: the commands' options (ADR 0156 D4). */
+function kindOption(kind: string | undefined): { kind?: string } {
+  return kind === undefined ? {} : { kind };
+}
+
+/** The element data commands' options from the session's: a coalescing key and a kind. */
+function editOptions(options: { coalesce?: string; kind?: string }): {
+  coalesce?: string;
+  kind?: string;
+} {
+  return {
+    ...(options.coalesce === undefined ? {} : { coalesce: options.coalesce }),
+    ...kindOption(options.kind),
+  };
+}
+
+/** Whether two references are one: the same element, place, span and target. */
+function sameReference(a: Reference, b: Reference): boolean {
+  return (
+    a.from === b.from &&
+    (a.fromKind ?? '') === (b.fromKind ?? '') &&
+    a.path === b.path &&
+    a.to === b.to &&
+    a.registry === b.registry &&
+    a.range?.start === b.range?.start &&
+    a.range?.end === b.range?.end
+  );
+}
+
+/**
+ * `problems` found on `element` given its kind when its id is shared (`shared`, ADR 0156 D6), so
+ * two elements' problems stay apart; for an id held once they are returned as they are.
+ */
+function withElementKind(
+  problems: readonly Problem[],
+  element: Element,
+  shared: ReadonlyMap<string, readonly string[]>,
+): Problem[] {
+  if (!shared.has(element.id)) return [...problems];
+  return problems.map((problem) =>
+    problem.elementId === element.id && problem.elementKind === undefined
+      ? { ...problem, elementKind: element.kind }
+      : problem,
+  );
+}
+
+/**
+ * `problems` with each problem on a shared id of `project` that names no kind given one
+ * (ADR 0156 D6): `kindOf(problem)`, else none. Problems on ids held once are returned as they
+ * are, so a project whose ids are unique sees no change.
+ */
+function withSharedKinds(
+  problems: readonly Problem[],
+  shared: ReadonlyMap<string, readonly string[]>,
+  kindOf: (problem: Problem, kinds: readonly string[]) => string | undefined,
+): Problem[] {
+  if (shared.size === 0) return [...problems];
+  return problems.map((problem) => {
+    if (problem.elementId === undefined || problem.elementKind !== undefined) return problem;
+    const kinds = shared.get(problem.elementId);
+    if (kinds === undefined) return problem;
+    const kind = kindOf(problem, kinds);
+    return kind === undefined ? problem : { ...problem, elementKind: kind };
+  });
+}
+
+/**
+ * A validator's problems on shared ids given a kind (ADR 0156 D6): the one kind holding the id
+ * that the validator reads, else the first by kind order.
+ */
+function withValidatorKinds(
+  problems: readonly Problem[],
+  validatorKinds: readonly string[],
+  project: Project,
+): Problem[] {
+  return withSharedKinds(problems, sharedIds(project), (_problem, kinds) => {
+    const read = kinds.filter((kind) => validatorKinds.includes(kind));
+    return read.length === 1 ? read[0] : kinds[0];
+  });
+}
+
+/**
  * A signature of each element an expansion patched: its expanded data and the origins of its
  * patches, so a validation pass can tell which expanded elements changed.
  */
@@ -927,18 +1070,16 @@ function patchedSignatures(expansion: ExpandProjectResult): Map<string, string> 
   const origins = new Map<string, [string, string, string][]>();
   for (const [key, origin] of expansion.origins) {
     const hash = key.indexOf('#');
-    const id = key.slice(0, hash);
-    const list = origins.get(id) ?? [];
+    const element = originElementKey(key.slice(0, hash), expansion.project);
+    if (element === undefined) continue;
+    const list = origins.get(element) ?? [];
     list.push([key.slice(hash + 1), origin.elementId, origin.pointer]);
-    origins.set(id, list);
+    origins.set(element, list);
   }
-  const elements = elementsById(expansion.project);
+  const elements = elementsByKey(expansion.project);
   const signatures = new Map<string, string>();
-  for (const [id, list] of origins) {
-    signatures.set(
-      id,
-      stableStringify({ data: elements.get(id as ResourceLocation)?.data ?? null, origins: list }),
-    );
+  for (const [key, list] of origins) {
+    signatures.set(key, stableStringify({ data: elements.get(key)?.data ?? null, origins: list }));
   }
   return signatures;
 }
@@ -976,6 +1117,8 @@ function modIdOf(bytes: Uint8Array | undefined): string | undefined {
 
 export class ProjectSession {
   readonly registry = new ElementKindRegistry();
+  /** The id spaces of a kind (ADR 0156 D2), for the add and rename commands. */
+  readonly #spaces: IdSpacesLookup = (kind) => this.registry.idSpacesFor(kind);
   readonly #platform: PlatformAdapter;
   readonly #fs: ProjectFileSystem;
   readonly #now: (() => string) | undefined;
@@ -1023,8 +1166,10 @@ export class ProjectSession {
   #loadProblems: readonly Problem[] = [];
   #targetProblems: readonly Problem[] = [];
   #schemaLoadProblems: readonly Problem[] = [];
-  #schemaProblems = new Map<ResourceLocation, Problem[]>();
-  #pending = new Set<ResourceLocation>();
+  /** Each element's own problems, by {@link elementKey} (ADR 0156 D4). */
+  #schemaProblems = new Map<string, Problem[]>();
+  /** The elements waiting for the schema pass, by {@link elementKey}. */
+  #pending = new Set<string>();
   #lastState: Project | null = null;
   #timer: ReturnType<typeof setTimeout> | null = null;
   #validation: Promise<void> = Promise.resolve();
@@ -1236,15 +1381,14 @@ export class ProjectSession {
     this.#expansionCache = null;
     const stack = this.#stack;
     if (stack !== null) {
-      const byId = elementsById(stack.state);
       this.#loadProblems = this.#loadProblems.filter((problem) => {
         if (problem.code !== ProblemCodes.elementUnknownKind || problem.elementId === undefined) {
           return true;
         }
-        const element = byId.get(problem.elementId);
+        const element = findElement(stack.state, problem.elementId, problem.elementKind);
         return element === undefined || this.registry.get(element.kind) === undefined;
       });
-      for (const id of byId.keys()) this.#pending.add(id);
+      for (const key of elementsByKey(stack.state).keys()) this.#pending.add(key);
       for (const entry of this.#validators) this.#pendingValidators.add(entry.validator.id);
       this.#scheduleValidation(0);
     }
@@ -1407,9 +1551,17 @@ export class ProjectSession {
     return this.#plugins.flatMap((plugin) => plugin.contributes.commands ?? []);
   }
 
-  /** The live problems of one element. */
-  problemsFor(elementId: ResourceLocation): Problem[] {
-    return this.#snapshot.problems.filter((problem) => problem.elementId === elementId);
+  /**
+   * The live problems of one element. With `kind`, only that element's when another shares the
+   * id (ADR 0156 D4): a problem that names another kind is left out; one that names no kind is
+   * on an id held once, or was not placed by its maker.
+   */
+  problemsFor(elementId: ResourceLocation, kind?: string): Problem[] {
+    return this.#snapshot.problems.filter(
+      (problem) =>
+        problem.elementId === elementId &&
+        (kind === undefined || problem.elementKind === undefined || problem.elementKind === kind),
+    );
   }
 
   // Expansion (ADR 0082 D9) ---------------------------------------------------------------
@@ -1466,18 +1618,19 @@ export class ProjectSession {
   /**
    * The files `id` becomes when the project is exported (Where it goes, ADR 0130 D4): the paths
    * of the files its kind lowers it to (after the project's expanders), sorted, each after its
-   * pack or jar. Writes nothing.
+   * pack or jar. `kind` names the element when another shares its id (ADR 0156 D4). Writes
+   * nothing.
    *
    * @throws Error If no project is open or the schemas cannot be loaded.
    */
-  async filesOf(id: ResourceLocation): Promise<string[]> {
+  async filesOf(id: ResourceLocation, kind?: string): Promise<string[]> {
     const project = this.#requireStack().state;
     const context = await this.schemas();
     const expansion = await this.#expand(project, context.target);
-    const element = projectElements(expansion.project).find((entry) => entry.id === id);
-    const kind = element === undefined ? undefined : this.registry.get(element.kind);
-    if (element === undefined || kind === undefined) return [];
-    const files = await kind.lower(element, context.target);
+    const element = findElement(expansion.project, id, kind);
+    const registered = element === undefined ? undefined : this.registry.get(element.kind);
+    if (element === undefined || registered === undefined) return [];
+    const files = await registered.lower(element, context.target);
     return files.map((file) => `${file.layer}: ${file.path}`).sort();
   }
 
@@ -2049,7 +2202,7 @@ export class ProjectSession {
     if (!created.ok) return created;
     await this.#writeBundleAssets(prepared);
     const initial = new CommandStack(project);
-    initial.execute(bundleCommand(prepared, 'New project'));
+    initial.execute(bundleCommand(prepared, 'New project', this.#spaces));
     const state = initial.state;
     const saved = await saveProject(this.#fs, this.#withPluginsInUse(state), this.registry);
     await loadRulesCompiler();
@@ -2102,8 +2255,14 @@ export class ProjectSession {
     const current = prepareBundle(kept.bundle, stack.state, this.registry, this.#now);
     const shared = sharedMerges(kept.bundle, current.duplicates, stack.state);
     if (current.elements.length > 0 || current.assets.length > 0 || shared.updates.size > 0) {
-      const add = bundleCommand(current, options.label ?? `Copy example ${source.title}`);
-      const merges = [...shared.updates].map(([id, data]) => commands.setElementData(id, data));
+      const add = bundleCommand(
+        current,
+        options.label ?? `Copy example ${source.title}`,
+        this.#spaces,
+      );
+      const merges = [...shared.updates.values()].map(({ id, kind, data }) =>
+        commands.setElementData(id, data, { kind }),
+      );
       stack.execute({
         ...add,
         apply(draft) {
@@ -2295,7 +2454,7 @@ export class ProjectSession {
       ...(this.#now === undefined ? {} : { now: this.#now }),
     });
     const stack = this.#requireStack();
-    const add = commands.addElement(element);
+    const add = commands.addElement(element, { spaces: this.#spaces });
     const namespace = input.id.slice(0, input.id.indexOf(':'));
     if (stack.state.namespaces.some((entry) => entry.name === namespace)) {
       stack.execute(add);
@@ -2338,7 +2497,9 @@ export class ProjectSession {
         ...(this.#now === undefined ? {} : { now: this.#now }),
       }),
     );
-    this.#requireStack().execute(commands.expandWorldDesign(designId, made));
+    this.#requireStack().execute(
+      commands.expandWorldDesign(designId, made, { spaces: this.#spaces }),
+    );
   }
 
   /**
@@ -2372,38 +2533,39 @@ export class ProjectSession {
         design,
         change.removes,
         change.updates,
-        change.nearest === true ? { nearest: true } : {},
+        change.nearest === true
+          ? { nearest: true, spaces: this.#spaces }
+          : { spaces: this.#spaces },
       ),
     );
   }
 
-  /** Removes an element. */
-  removeElement(id: ResourceLocation): void {
-    this.#requireStack().execute(commands.removeElement(id));
+  /**
+   * Removes an element. `options.kind` names it when another element shares the id (ADR 0156
+   * D4); without it, a shared id throws `AmbiguousElementError` and nothing changes.
+   */
+  removeElement(id: ResourceLocation, options: { kind?: string } = {}): void {
+    this.#requireStack().execute(commands.removeElement(id, kindOption(options.kind)));
   }
 
-  /** Replaces an element's data. */
-  setElementData(id: ResourceLocation, data: Json): void {
-    this.#requireStack().execute(commands.setElementData(id, data));
+  /** Replaces an element's data (`options.kind` as {@link removeElement}'s). */
+  setElementData(id: ResourceLocation, data: Json, options: { kind?: string } = {}): void {
+    this.#requireStack().execute(commands.setElementData(id, data, kindOption(options.kind)));
   }
 
   /**
    * Sets one value inside an element's data (RFC 6901 pointer; `undefined` deletes). Pass a
-   * `coalesce` key such as `typing:<pointer>` so typing merges into one undo step.
+   * `coalesce` key such as `typing:<pointer>` so typing merges into one undo step, and `kind`
+   * when another element shares the id (ADR 0156 D4).
    */
   setElementValue(
     id: ResourceLocation,
     pointer: string,
     value: Json | undefined,
-    options: { coalesce?: string } = {},
+    options: { coalesce?: string; kind?: string } = {},
   ): void {
     this.#requireStack().execute(
-      commands.setElementValue(
-        id,
-        pointer,
-        value,
-        options.coalesce === undefined ? {} : { coalesce: options.coalesce },
-      ),
+      commands.setElementValue(id, pointer, value, editOptions(options)),
     );
   }
 
@@ -2419,16 +2581,10 @@ export class ProjectSession {
     pluginId: string,
     pointer: string,
     value: Json | undefined,
-    options: { coalesce?: string } = {},
+    options: { coalesce?: string; kind?: string } = {},
   ): void {
     this.#requireStack().execute(
-      commands.setElementPluginValue(
-        id,
-        pluginId,
-        pointer,
-        value,
-        options.coalesce === undefined ? {} : { coalesce: options.coalesce },
-      ),
+      commands.setElementPluginValue(id, pluginId, pointer, value, editOptions(options)),
     );
   }
 
@@ -2441,7 +2597,7 @@ export class ProjectSession {
    */
   readonly references: SessionReferences = {
     to: (id, registry) => this.#referenceIndex()?.referencesTo(id, registry) ?? [],
-    from: (elementId) => this.#referenceIndex()?.referencesFrom(elementId) ?? [],
+    from: (elementId, kind) => this.#referenceIndex()?.referencesFrom(elementId, kind) ?? [],
   };
 
   /**
@@ -2454,31 +2610,71 @@ export class ProjectSession {
    * @throws Error If no project is open, `oldId` does not exist, the new namespace does not
    *   exist or the new id breaks a kind rule.
    */
-  renameElement(oldId: ResourceLocation, newId: ResourceLocation): RenameResult {
+  renameElement(
+    oldId: ResourceLocation,
+    newId: ResourceLocation,
+    options: RenameOptions = {},
+  ): RenameResult {
     const stack = this.#requireStack();
-    const element = elementsById(stack.state).get(oldId);
+    const element = findElement(stack.state, oldId, options.kind);
     if (element !== undefined) assertElementIdAllowed(element.kind, newId);
     const index = this.#referenceIndex();
-    const references: Reference[] =
+    const found: RenameReferences =
       element === undefined || index === null
-        ? []
-        : referencesForRename(index, element, this.registry);
+        ? { references: [], textApart: [] }
+        : this.#renameReferences(index, stack.state, element);
+    const ticked = options.textReferences ?? [];
+    const references: Reference[] = [
+      ...found.references,
+      ...found.textApart.filter((reference) =>
+        ticked.some((entry) => sameReference(entry, reference)),
+      ),
+    ];
     try {
-      stack.execute(commands.renameElement(oldId, newId, references));
+      stack.execute(
+        commands.renameElement(oldId, newId, references, {
+          ...kindOption(options.kind),
+          spaces: this.#spaces,
+        }),
+      );
       return { renamed: true, references: references.length };
     } catch (error) {
       if (!(error instanceof DuplicateElementError)) throw error;
+      const shared = element !== undefined && sharedIds(stack.state).has(oldId);
       this.#renameProblems = [
         {
           severity: 'error',
           code: SessionProblemCodes.renameConflict,
           elementId: oldId,
+          ...(shared ? { elementKind: element.kind } : {}),
           message: `Cannot rename ${oldId} to ${newId}: an element with that id already exists.`,
         },
       ];
       this.#publish();
       return { renamed: false, references: 0 };
     }
+  }
+
+  /**
+   * The references a rename of `oldId` (of `kind`, when another element shares the id) may
+   * rewrite in `project`, split as ADR 0156 D5 asks: `references` are rewritten by themselves;
+   * `textApart` are the function lines that name an id two things share, which the rename
+   * dialog lists unticked. Both empty when the element is not in `project`.
+   */
+  renameReferencesFor(project: Project, oldId: ResourceLocation, kind?: string): RenameReferences {
+    const element = findElement(project, oldId, kind);
+    if (element === undefined) return { references: [], textApart: [] };
+    const live = this.#stack !== null && this.#stack.state === project;
+    const index = live ? this.#referenceIndex() : this.#indexFor(project);
+    return index === null
+      ? { references: [], textApart: [] }
+      : this.#renameReferences(index, project, element);
+  }
+
+  #renameReferences(index: ReferenceIndex, project: Project, element: Element): RenameReferences {
+    return renameReferences(index, element, this.registry, {
+      shared: sharedIds(project).has(element.id),
+    });
   }
 
   #referenceIndex(): ReferenceIndex | null {
@@ -2499,16 +2695,14 @@ export class ProjectSession {
 
   /**
    * The references a rename of `oldId` would rewrite in `project` (the F2 rename's choice:
-   * text references and schema references in the registry of the element's kind). Uses the
-   * live index for the live project and builds one for any other state; before schemas have
-   * loaded only function-line references are found. Empty when `oldId` is not in `project`.
+   * text references and schema references in the registry of the element's kind; for an id two
+   * things share, `kind` names the element and the text references are left out, ADR 0156 D5).
+   * Uses the live index for the live project and builds one for any other state; before
+   * schemas have loaded only function-line references are found. Empty when `oldId` is not in
+   * `project`.
    */
-  referencesForRename(project: Project, oldId: ResourceLocation): Reference[] {
-    const element = elementsById(project).get(oldId);
-    if (element === undefined) return [];
-    const live = this.#stack !== null && this.#stack.state === project;
-    const index = live ? this.#referenceIndex() : this.#indexFor(project);
-    return index === null ? [] : referencesForRename(index, element, this.registry);
+  referencesForRename(project: Project, oldId: ResourceLocation, kind?: string): Reference[] {
+    return this.renameReferencesFor(project, oldId, kind).references;
   }
 
   /** A fresh reference index of `project` with the loaded schemas of the current target. */
@@ -2572,7 +2766,8 @@ export class ProjectSession {
     const expanded = expansion.project;
     const elementProblems: Problem[] = [];
     let scriptFailure: unknown;
-    for (const element of elementsById(expanded).values()) {
+    const shared = sharedIds(expanded);
+    for (const element of elementsByKey(expanded).values()) {
       const problems = this.#validateElement(element, context, project);
       const clean = !problems.some((problem) => problem.severity === 'error');
       const rules = clean ? ruleScriptSource(element) : undefined;
@@ -2602,10 +2797,16 @@ export class ProjectSession {
       } else if (clean && hasCommandBlocks(element)) {
         problems.push(...(await this.#commandBlockProblems(element, project, projectIds)));
       }
-      elementProblems.push(...mapProblemsToOrigins(problems, expansion.origins));
+      elementProblems.push(
+        ...mapProblemsToOrigins(withElementKind(problems, element, shared), expansion.origins),
+      );
     }
     const input = this.#validatorInput(context, project, expanded);
-    const results = await Promise.all(this.#validators.map((entry) => runValidator(entry, input)));
+    const results = await Promise.all(
+      this.#validators.map(async (entry) =>
+        withValidatorKinds(await runValidator(entry, input), entry.validator.kinds, expanded),
+      ),
+    );
     const ruleScripts = [...ruleScriptSources(expanded).values()].map((source) => source.lines);
     const lowering = mapProblemsToOrigins(
       await this.#loweringConflicts(expanded, context.target),
@@ -2689,7 +2890,8 @@ export class ProjectSession {
     const plan = (state: Project) =>
       planChangeItems(state, accepted, {
         ...(this.#now === undefined ? {} : { now: this.#now }),
-        renameReferences: (scratch, from) => this.referencesForRename(scratch, from),
+        renameReferences: (scratch, from, kind) => this.referencesForRename(scratch, from, kind),
+        spaces: this.#spaces,
         assetExists: (namespace, path) => existing.has(`${namespace}\u0000${path}`),
       });
     const first = plan(stack.state);
@@ -2913,11 +3115,11 @@ export class ProjectSession {
     await this.#writeBundleAssets(prepared);
     // The state may have moved on while the bytes were written: check again.
     const current = prepareBundle(bundle, stack.state, this.registry, this.#now);
-    for (const id of current.duplicates) {
+    for (const { id } of current.duplicates) {
       problems.push({
         severity: 'warning',
         code: SessionProblemCodes.importDuplicateId,
-        elementId: id,
+        elementId: id as ResourceLocation,
         message: `${id} already exists, so the imported copy was skipped. Rename or remove the existing element, then import again.`,
       });
     }
@@ -2930,7 +3132,7 @@ export class ProjectSession {
     }
     if (current.elements.length > 0 || current.assets.length > 0) {
       const label = `Import ${accepted} file${accepted === 1 ? '' : 's'}`;
-      stack.execute({ ...bundleCommand(current, label), id: 'app.import-files' });
+      stack.execute({ ...bundleCommand(current, label, this.#spaces), id: 'app.import-files' });
     }
     return { imported: current.elements.map((element) => element.id), problems };
   }
@@ -2946,14 +3148,16 @@ export class ProjectSession {
    *
    * @param id - The element to replace.
    * @param file - The file's name and bytes.
+   * @param kind - The element's kind, when another element shares the id (ADR 0156 D4).
    * @throws Error If no project is open or the project has no element `id`.
    */
   async replaceElementFromFile(
     id: ResourceLocation,
     file: { name: string; data: Uint8Array },
+    kind?: string,
   ): Promise<ReplaceFromFileResult> {
     const stack = this.#requireStack();
-    const element = elementsById(stack.state).get(id);
+    const element = findElement(stack.state, id, kind);
     if (element === undefined) throw new Error(`There is no element ${id} to replace.`);
     const entry = importerFor(this.#importers, file.name);
     if (entry === undefined) {
@@ -3001,11 +3205,14 @@ export class ProjectSession {
       return { replaced: false, problems };
     }
     // The project may have changed, or the element gone, while the file was imported.
-    if (this.#requireStack() !== stack || !elementsById(stack.state).has(id)) {
+    if (
+      this.#requireStack() !== stack ||
+      findElement(stack.state, id, element.kind) === undefined
+    ) {
       throw new Error(`There is no element ${id} to replace.`);
     }
     stack.execute({
-      ...commands.setElementData(id, imported.data),
+      ...commands.setElementData(id, imported.data, { kind: element.kind }),
       id: 'app.replace-from-file',
       label: `Replace ${id} from ${file.name}`,
     });
@@ -4020,13 +4227,14 @@ export class ProjectSession {
     this.#lastExpansion = expansion;
     this.#expansionProblems = expansion.problems;
     const signatures = patchedSignatures(expansion);
-    const elements = elementsById(expansion.project);
+    const elements = elementsByKey(expansion.project);
+    const shared = sharedIds(expansion.project);
     const expandedKinds = new Set<string>();
-    for (const id of new Set([...signatures.keys(), ...this.#patchedSignatures.keys()])) {
-      if (signatures.get(id) === this.#patchedSignatures.get(id)) continue;
-      const element = elements.get(id as ResourceLocation);
+    for (const key of new Set([...signatures.keys(), ...this.#patchedSignatures.keys()])) {
+      if (signatures.get(key) === this.#patchedSignatures.get(key)) continue;
+      const element = elements.get(key);
       if (element === undefined) continue;
-      this.#pending.add(element.id);
+      this.#pending.add(key);
       expandedKinds.add(element.kind);
     }
     this.#patchedSignatures = signatures;
@@ -4039,14 +4247,14 @@ export class ProjectSession {
     const scripts: { element: Element; problems: Problem[] }[] = [];
     const ruleScripts: { element: Element; source: RuleScriptSource; problems: Problem[] }[] = [];
     const commandBlocks: { element: Element; problems: Problem[] }[] = [];
-    for (const id of pending) {
-      const element = elements.get(id);
+    for (const key of pending) {
+      const element = elements.get(key);
       if (element === undefined) {
-        this.#schemaProblems.delete(id);
+        this.#schemaProblems.delete(key);
         continue;
       }
       const problems = mapProblemsToOrigins(
-        this.#validateElement(element, context, project),
+        withElementKind(this.#validateElement(element, context, project), element, shared),
         expansion.origins,
       );
       const source = ruleScriptSource(element);
@@ -4070,7 +4278,7 @@ export class ProjectSession {
       ) {
         ruleScripts.push({ element, source, problems });
       } else {
-        this.#schemaProblems.set(id, problems);
+        this.#schemaProblems.set(key, problems);
         if (
           hasCommandBlocks(element) &&
           !problems.some((problem) => problem.severity === 'error')
@@ -4127,8 +4335,7 @@ export class ProjectSession {
     for (const { element, problems: schemaProblems } of buildings) {
       const found = await this.#commandBlockProblems(element, project, projectIds);
       if (generation !== this.#generation || this.#stack === null) return;
-      if (!elementsById(this.#stack.state).has(element.id)) continue;
-      this.#schemaProblems.set(element.id, [...schemaProblems, ...found]);
+      if (!this.#keepElementProblems(element, [...schemaProblems, ...found])) continue;
       this.#publish();
     }
   }
@@ -4223,8 +4430,7 @@ export class ProjectSession {
         }
       }
       if (generation !== this.#generation || this.#stack === null) return;
-      if (!elementsById(this.#stack.state).has(element.id)) continue;
-      this.#schemaProblems.set(element.id, [...schemaProblems, ...problems]);
+      if (!this.#keepElementProblems(element, [...schemaProblems, ...problems])) continue;
       this.#publish();
     }
   }
@@ -4259,8 +4465,7 @@ export class ProjectSession {
           message: `Scripts could not be checked: ${messageOf(failure)}`,
         };
       }
-      if (!elementsById(this.#stack.state).has(element.id)) continue;
-      this.#schemaProblems.set(element.id, [...schemaProblems, ...problems]);
+      if (!this.#keepElementProblems(element, [...schemaProblems, ...problems])) continue;
       this.#publish();
     }
   }
@@ -4282,8 +4487,7 @@ export class ProjectSession {
     for (const { element, problems: schemaProblems } of functions) {
       const problems = await this.#functionProblems(checker, element, context, projectIds);
       if (generation !== this.#generation || this.#stack === null) return;
-      if (!elementsById(this.#stack.state).has(element.id)) continue;
-      this.#schemaProblems.set(element.id, [...schemaProblems, ...problems]);
+      if (!this.#keepElementProblems(element, [...schemaProblems, ...problems])) continue;
       this.#publish();
     }
   }
@@ -4358,7 +4562,15 @@ export class ProjectSession {
     );
     if (generation !== this.#generation) return;
     for (const [id, problems] of results) {
-      this.#validatorProblems.set(id, expandedValidatorProblems(problems, expansion, ruleScripts));
+      const kinds = this.#validators.find((entry) => entry.validator.id === id)?.validator.kinds;
+      this.#validatorProblems.set(
+        id,
+        expandedValidatorProblems(
+          withValidatorKinds(problems, kinds ?? [], expansion.project),
+          expansion,
+          ruleScripts,
+        ),
+      );
     }
   }
 
@@ -4403,10 +4615,24 @@ export class ProjectSession {
       });
   }
 
+  /**
+   * Keeps `problems` as `element`'s own (given its kind when its id is shared, ADR 0156 D6), or
+   * returns `false` when the open project no longer has the element.
+   */
+  #keepElementProblems(element: Element, problems: readonly Problem[]): boolean {
+    const state = this.#stack?.state ?? null;
+    if (state === null || findElement(state, element.id, element.kind) === undefined) return false;
+    this.#schemaProblems.set(
+      elementKey(element),
+      withElementKind(problems, element, sharedIds(state)),
+    );
+    return true;
+  }
+
   /** Marks elements whose data changed (by structural identity) for validation. */
   #onCommand(event: CommandEvent): void {
-    const before = elementsById(this.#lastState);
-    const after = elementsById(event.state);
+    const before = elementsByKey(this.#lastState);
+    const after = elementsByKey(event.state);
     // Function objectives are project-wide too: a new `scoreboard objectives add` in one
     // function changes the warnings in every other function.
     const idsKey = (project: Project | null) =>
@@ -4460,11 +4686,11 @@ export class ProjectSession {
     if (this.#pluginHooks !== null) {
       // B855: the plugins' `elementChanged` hooks (debounced in `plugins/hooks.ts`).
       const changes: { id: ResourceLocation; kind: string }[] = [];
-      for (const [id, element] of after) {
-        if (before.get(id) !== element) changes.push({ id, kind: element.kind });
+      for (const [key, element] of after) {
+        if (before.get(key) !== element) changes.push({ id: element.id, kind: element.kind });
       }
-      for (const [id, element] of before) {
-        if (!after.has(id)) changes.push({ id, kind: element.kind });
+      for (const [key, element] of before) {
+        if (!after.has(key)) changes.push({ id: element.id, kind: element.kind });
       }
       if (changes.length > 0) {
         try {
@@ -4635,10 +4861,11 @@ export class ProjectSession {
   renameExportedIdsWarning(
     oldId: ResourceLocation,
     newId?: ResourceLocation,
+    kind?: string,
   ): ExportedIdsWarning | null {
     const stack = this.#stack;
     if (stack === null) return null;
-    const element = elementsById(stack.state).get(oldId);
+    const element = findElement(stack.state, oldId, kind);
     if (element === undefined) return null;
     return renameWarning(
       this.#exportedIds,
@@ -4654,12 +4881,16 @@ export class ProjectSession {
    * The warning for deleting the elements `ids` (ADR 0102 D5): the exported ids that go, or
    * `null` when none of them were exported.
    */
-  deleteExportedIdsWarning(ids: readonly ResourceLocation[]): ExportedIdsWarning | null {
+  deleteExportedIdsWarning(
+    ids: readonly (ResourceLocation | ElementRef)[],
+  ): ExportedIdsWarning | null {
     const stack = this.#stack;
     if (stack === null) return null;
-    const byId = elementsById(stack.state);
-    const elements = ids.flatMap((id) => {
-      const element = byId.get(id);
+    const elements = ids.flatMap((entry) => {
+      const element =
+        typeof entry === 'string'
+          ? findElement(stack.state, entry)
+          : findElement(stack.state, entry.id as ResourceLocation, entry.kind);
       return element === undefined ? [] : [element];
     });
     if (elements.length === 0) return null;
@@ -4860,7 +5091,7 @@ export class ProjectSession {
     this.#loadProblems = problems;
     this.#targetProblems = this.#targetProblemsFor(project);
     this.#lastState = project;
-    for (const id of elementsById(project).keys()) this.#pending.add(id);
+    for (const key of elementsByKey(project).keys()) this.#pending.add(key);
     for (const entry of this.#validators) this.#pendingValidators.add(entry.validator.id);
     this.#texturesChanged();
     this.#publish();
@@ -4913,8 +5144,8 @@ export class ProjectSession {
     } else {
       const project = stack.state;
       const schemaProblems: Problem[] = [];
-      for (const id of elementsById(project).keys()) {
-        schemaProblems.push(...(this.#schemaProblems.get(id) ?? []));
+      for (const key of elementsByKey(project).keys()) {
+        schemaProblems.push(...(this.#schemaProblems.get(key) ?? []));
       }
       const validatorProblems = this.#validators.flatMap(
         (entry) => this.#validatorProblems.get(entry.validator.id) ?? [],

@@ -60,7 +60,9 @@ export function minecraftChangeOf(
   const how = howOfKind(place.kind);
   if (place.kind.merge === 'tag') {
     const id = `${MINECRAFT_NAMESPACE}:${idPathOf(place.kind, split.rest)}` as ResourceLocation;
-    const data = findElement(project, id)?.data;
+    // The tag change of this place's own kind (ADR 0156: a block tag and an item tag may share
+    // a name).
+    const data = findElement(project, id, place.kind.kindId)?.data;
     const replace =
       typeof data === 'object' && data !== null && !Array.isArray(data) && data.replace === true;
     return replace ? 'replaces' : how;
@@ -96,6 +98,11 @@ export interface MinecraftChangeRecord {
   readonly how: MinecraftHow;
   /** The element holding the change, for an element. */
   readonly element?: ResourceLocation;
+  /**
+   * That element's kind, when another thing in the `minecraft` namespace shares its name (ADR
+   * 0156 D7): Put back and the banner then name it.
+   */
+  readonly kind?: string;
   /** The asset path in the `minecraft` namespace, for a picture or other file. */
   readonly asset?: string;
 }
@@ -112,11 +119,17 @@ export function minecraftChangesOf(
   const namespace = project.namespaces.find((entry) => entry.name === MINECRAFT_NAMESPACE);
   if (namespace === undefined) return [];
   const out: MinecraftChangeRecord[] = [];
+  const counts = new Map<string, number>();
+  for (const element of namespace.elements) {
+    counts.set(element.id, (counts.get(element.id) ?? 0) + 1);
+  }
   for (const element of namespace.elements) {
     const packPath = elementPackPath(element, places);
     if (packPath === null) continue;
     const how = minecraftChangeOf(project, packPath, listing, places);
-    if (how !== null) out.push({ packPath, how, element: element.id });
+    if (how === null) continue;
+    const shared = (counts.get(element.id) ?? 0) > 1;
+    out.push({ packPath, how, element: element.id, ...(shared ? { kind: element.kind } : {}) });
   }
   const assets = new Set(namespace.assets.map((asset) => asset.path));
   for (const asset of namespace.assets) {

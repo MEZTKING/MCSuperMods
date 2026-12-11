@@ -9,7 +9,14 @@
  * @packageDocumentation
  */
 
-import type { Element, Json, Problem, Project } from '@msm/core';
+import {
+  type Element,
+  findElement,
+  type Json,
+  type Problem,
+  type Project,
+  type ResourceLocation,
+} from '@msm/core';
 
 /** A fix "Things to fix" offers as one click. */
 export type PlainFix =
@@ -1072,20 +1079,22 @@ export function displayNameOf(element: Element): string {
   return wordsOfId(element.id);
 }
 
-/** The element of `project` with `id`, if any. */
-export function findProjectElement(project: Project | null, id: string): Element | undefined {
-  if (project === null) return undefined;
-  for (const namespace of project.namespaces) {
-    const found = namespace.elements.find((element) => element.id === id);
-    if (found !== undefined) return found;
-  }
-  return undefined;
+/**
+ * The element of `project` with `id`, if any: with `kind`, that kind's (two things may share a
+ * name, ADR 0156); without one, the one with the id, or the first by kind order.
+ */
+export function findProjectElement(
+  project: Project | null,
+  id: string,
+  kind?: string,
+): Element | undefined {
+  return project === null ? undefined : findElement(project, id as ResourceLocation, kind);
 }
 
 /** The display name of the thing a problem is on; "your mod" when it is on none. */
 export function problemThingName(project: Project | null, problem: Problem): string {
   if (problem.elementId === undefined) return 'your mod';
-  const element = findProjectElement(project, problem.elementId);
+  const element = findProjectElement(project, problem.elementId, problem.elementKind);
   return element === undefined ? wordsOfId(problem.elementId) : displayNameOf(element);
 }
 
@@ -1162,7 +1171,7 @@ export function missingPictureOf(
   texturesFolder = 'textures',
 ): { namespace: string; path: string } | null {
   if (problem.elementId === undefined) return null;
-  const element = findProjectElement(project, problem.elementId);
+  const element = findProjectElement(project, problem.elementId, problem.elementKind);
   if (element === undefined) return null;
   const at = valueAt(element.data, problem.path ?? '');
   const id = typeof at === 'string' ? at : asObject(at)?.texture;

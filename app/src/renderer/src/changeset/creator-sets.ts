@@ -18,6 +18,7 @@
 import {
   type Element,
   type ElementCreatorMeta,
+  elementKey,
   type Json,
   type Project,
   type ResourceLocation,
@@ -153,8 +154,26 @@ function elementsOf(project: Project): Element[] {
   return project.namespaces.flatMap((namespace) => namespace.elements);
 }
 
-function findElement(project: Project, id: string): Element | undefined {
-  return elementsOf(project).find((element) => element.id === id);
+/**
+ * The element `id` of the project: the one of `kind` when there is one (two things may share a
+ * name, ADR 0156), else the first with the id.
+ */
+function findElement(project: Project, id: string, kind?: string): Element | undefined {
+  const named = elementsOf(project).filter((element) => element.id === id);
+  return named.find((element) => element.kind === kind) ?? named[0];
+}
+
+/**
+ * The entry of `entries` an element of `kind` named `id` matches: the one of its kind, else the
+ * one with the id when no other has it (a flow whose thing changed kind).
+ */
+function matchByKind<T extends { readonly id: string; readonly kind: string }>(
+  entries: readonly T[],
+  id: string,
+  kind: string,
+): T | undefined {
+  const named = entries.filter((entry) => entry.id === id);
+  return named.find((entry) => entry.kind === kind) ?? (named.length === 1 ? named[0] : undefined);
 }
 
 function hasAssetRecord(project: Project, namespace: string, path: string): boolean {
@@ -266,8 +285,8 @@ export function planCreate(
     if (!isKnownKind(entry.kind)) {
       throw new Error(`Unknown element kind ${JSON.stringify(entry.kind)} for ${entry.id}.`);
     }
-    if (seen.has(entry.id)) continue;
-    seen.add(entry.id);
+    if (seen.has(elementKey(entry))) continue;
+    seen.add(elementKey(entry));
     entries.push(newEntry(project, entry, stamp));
   }
   const seenAssets = new Set<string>();
@@ -317,7 +336,7 @@ function newEntry(
   entry: { id: string; kind: string; data: Json; notes?: string; tags?: string[] },
   stamp: CreatorStamp,
 ): CreatorEntry {
-  const existing = findElement(project, entry.id);
+  const existing = findElement(project, entry.id, entry.kind);
   if (existing !== undefined) return existingEntry(existing, entry);
   const single = singletonOf(project, entry.kind);
   if (single !== undefined) {
@@ -417,15 +436,17 @@ export async function reopenPlan(input: ReopenInput): Promise<CreatorPlan> {
   const next = await bundleFor(input.newValues);
   const previous = await bundleFor(input.storedValues);
   const setElements = creatorSetElements(project, flow.id, setId);
-  const byGenerated = new Map<string, Element>();
-  for (const element of setElements) {
-    byGenerated.set(element.meta.creator?.generatedId ?? element.id, element);
-  }
+  // The set's elements by the id the flow gave them, each with its kind (ADR 0156).
+  const generated = setElements.map((element) => ({
+    id: element.meta.creator?.generatedId ?? element.id,
+    kind: element.kind,
+    element,
+  }));
   const previousData = async (element: Element): Promise<Json | undefined> => {
     const meta = element.meta.creator;
     const values = meta?.values ?? input.storedValues;
     const bundle = await bundleFor(values as Record<string, Json>);
-    return bundle.elements.find((entry) => entry.id === (meta?.generatedId ?? element.id))?.data;
+    return matchByKind(bundle.elements, meta?.generatedId ?? element.id, element.kind)?.data;
   };
 
   const entries: CreatorEntry[] = [];
@@ -435,14 +456,18 @@ export async function reopenPlan(input: ReopenInput): Promise<CreatorPlan> {
     if (!input.isKnownKind(entry.kind)) {
       throw new Error(`Unknown element kind ${JSON.stringify(entry.kind)} for ${entry.id}.`);
     }
-    if (seen.has(entry.id)) continue;
-    seen.add(entry.id);
-    const own = byGenerated.get(entry.id);
+    if (seen.has(elementKey(entry))) continue;
+    seen.add(elementKey(entry));
+    const own = matchByKind(
+      generated.filter((candidate) => !consumed.has(elementKey(candidate.element))),
+      entry.id,
+      entry.kind,
+    )?.element;
     if (own === undefined) {
       entries.push(newEntry(project, entry, stamp));
       continue;
     }
-    consumed.add(own.id);
+    consumed.add(elementKey(own));
     const renamed = own.id === entry.id ? {} : { generatedId: entry.id };
     const replace: CreatorChange = {
       item: {
@@ -513,7 +538,7 @@ export async function reopenPlan(input: ReopenInput): Promise<CreatorPlan> {
     });
   }
   for (const element of setElements) {
-    if (consumed.has(element.id)) continue;
+    if (consumed.has(elementKey(element))) continue;
     const remove: CreatorChange = {
       item: {
         op: 'delete',

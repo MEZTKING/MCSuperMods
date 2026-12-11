@@ -27,10 +27,12 @@ import {
   createElement,
   createEmptyProject,
   findElement,
+  type IdSpacesLookup,
   type Json,
   type Project,
   type Reference,
   type ResourceLocation,
+  spacesMeet,
   stableStringify,
 } from '@msm/core';
 import type { ChangeAsset, ChangeItem } from '../changeset/changeset';
@@ -129,9 +131,12 @@ function parseFile(entry: MinecraftEntry, bytes: Uint8Array): Json {
   }
 }
 
-/** The element `id` of the project, when it has one. */
-function elementOf(project: Project | null, id: ResourceLocation) {
-  return project === null ? undefined : findElement(project, id);
+/**
+ * The element `id` of `kind` of the project, when it has one (ADR 0156 D7: a block state and an
+ * item definition of one name are two things, so a change of one never opens the other).
+ */
+function elementOf(project: Project | null, id: ResourceLocation, kind: string) {
+  return project === null ? undefined : findElement(project, id, kind);
 }
 
 /** Whether the project records the asset `namespace:path`. */
@@ -145,7 +150,7 @@ function hasAsset(project: Project | null, namespace: string, path: string): boo
 
 function createItem(id: ResourceLocation, kind: string, data: Json): ChangeItem {
   return {
-    itemId: `minecraft-file:create:${id}`,
+    itemId: `minecraft-file:create:${kind} ${id}`,
     op: 'create',
     elementId: id,
     kind,
@@ -157,7 +162,7 @@ function createItem(id: ResourceLocation, kind: string, data: Json): ChangeItem 
 
 function updateItem(id: ResourceLocation, kind: string, before: Json, after: Json): ChangeItem {
   return {
-    itemId: `minecraft-file:update:${id}`,
+    itemId: `minecraft-file:update:${kind} ${id}`,
     op: 'update',
     elementId: id,
     kind,
@@ -170,7 +175,7 @@ function updateItem(id: ResourceLocation, kind: string, before: Json, after: Jso
 
 function deleteItem(id: ResourceLocation, kind: string, before: Json): ChangeItem {
   return {
-    itemId: `minecraft-file:delete:${id}`,
+    itemId: `minecraft-file:delete:${kind} ${id}`,
     op: 'delete',
     elementId: id,
     kind,
@@ -268,10 +273,18 @@ export function tagChange(minecraftValues: readonly Json[], wanted: readonly Jso
   };
 }
 
-/** The element ids a project holds. */
-function takenIds(project: Project | null): Set<string> {
+/**
+ * The element ids a project holds that an element of `kind` may not take (ADR 0156 D1): with
+ * `spaces`, those of the same kind or a kind whose spaces meet; without, every id (the rule
+ * before ADR 0156).
+ */
+function takenIds(project: Project | null, kind: string, spaces?: IdSpacesLookup): Set<string> {
+  const meets = (other: string): boolean =>
+    spaces === undefined || other === kind || spacesMeet(spaces(kind), spaces(other));
   return new Set(
-    (project?.namespaces ?? []).flatMap((entry) => entry.elements.map((element) => element.id)),
+    (project?.namespaces ?? []).flatMap((entry) =>
+      entry.elements.filter((element) => meets(element.kind)).map((element) => element.id),
+    ),
   );
 }
 
@@ -298,6 +311,12 @@ export interface StartFromOptions {
   readonly importStructure?: ImportStructure;
   /** Rewrites the copy's references to itself ({@link selfRewriter}); without it none are. */
   readonly rewriteSelf?: RewriteSelf;
+  /**
+   * The id spaces of a kind (ADR 0156 D2; the session's `registry.idSpacesFor`): with it, the
+   * new name is free when only things whose spaces do not meet have it; without it, any thing
+   * with the name takes it.
+   */
+  readonly spaces?: IdSpacesLookup;
 }
 
 /**
@@ -339,7 +358,7 @@ export function startFrom(
     if (Array.isArray(event.sounds)) copy.sounds = event.sounds.map(minecraftSound);
     delete copy.replace;
     const id = `${namespace}:${stem(entry.packPath)}` as ResourceLocation;
-    const existing = elementOf(project, id);
+    const existing = elementOf(project, id, kind);
     const before = isObject(existing?.data) ? existing.data : {};
     const key = freePath(made.replaceAll('/', '.'), (candidate) => candidate in before);
     const after = { ...structuredClone(before), [key]: copy };
@@ -354,7 +373,7 @@ export function startFrom(
   }
   const oldPath = idPathOfEntry(entry);
   const prefix = folderOf(oldPath);
-  const taken = takenIds(project);
+  const taken = takenIds(project, kind, options.spaces);
   const path = `${prefix}${freePath(made, (candidate) => taken.has(`${namespace}:${prefix}${candidate}`))}`;
   const id = `${namespace}:${path}` as ResourceLocation;
   let data: Json;
@@ -421,12 +440,12 @@ export function changeOf(
   if (entry.role === 'sound-event') {
     const id = `${MINECRAFT_NAMESPACE}:${stem(entry.packPath)}` as ResourceLocation;
     const opens = { element: id, kind, ...(entry.key === undefined ? {} : { key: entry.key }) };
-    const items = elementOf(project, id) === undefined ? [createItem(id, kind, {})] : [];
+    const items = elementOf(project, id, kind) === undefined ? [createItem(id, kind, {})] : [];
     return { items, writes: [], opens, label };
   }
   const id = entry.id as ResourceLocation;
   const opens = { element: id, kind };
-  if (elementOf(project, id) !== undefined) return { items: [], writes: [], opens, label };
+  if (elementOf(project, id, kind) !== undefined) return { items: [], writes: [], opens, label };
   let data: Json;
   if (entry.role === 'language' || entry.how === 'by-key') {
     data = {};
@@ -442,16 +461,22 @@ export function changeOf(
   return { items: [createItem(id, kind, data)], writes: [], opens, label };
 }
 
-/** What {@link putBack} puts back. */
+/**
+ * What {@link putBack} puts back. An element's `kind` names it when another thing shares its
+ * name (ADR 0156 D7); without it, a shared name puts nothing back.
+ */
 export type PutBackTarget =
   /** A whole change: an element in the `minecraft` namespace (a tag change included). */
-  | { readonly element: ResourceLocation }
+  | { readonly element: ResourceLocation; readonly kind?: string }
   /** A changed picture or file at this path in the `minecraft` namespace, with its sidecar. */
   | { readonly asset: string }
   /** One line of a language change. */
-  | { readonly element: ResourceLocation; readonly line: string }
+  | { readonly element: ResourceLocation; readonly kind?: string; readonly line: string }
   /** One sound event of the sound change. */
-  | { readonly element: ResourceLocation; readonly event: string };
+  | { readonly element: ResourceLocation; readonly kind?: string; readonly event: string };
+
+/** The words of a Put back that cannot tell which thing to put back (ADR 0156 D7). */
+export const CHOOSE_WHICH_TO_PUT_BACK = 'Choose which one to put back';
 
 /** The way back: items, and the assets whose records go in the same step. */
 export interface PutBack {
@@ -482,7 +507,8 @@ export function putBack(project: Project, target: PutBackTarget, name?: string):
       removeAssets: paths.map((path) => ({ namespace: MINECRAFT_NAMESPACE, path })),
     };
   }
-  const element = findElement(project, target.element);
+  const element = putBackElement(project, target.element, target.kind);
+  if (element === 'shared') return { ...none, label: CHOOSE_WHICH_TO_PUT_BACK };
   if (element === undefined) return none;
   const key = 'line' in target ? target.line : 'event' in target ? target.event : undefined;
   if (key === undefined) {
@@ -496,6 +522,18 @@ export function putBack(project: Project, target: PutBackTarget, name?: string):
       ? deleteItem(element.id, element.kind, element.data)
       : updateItem(element.id, element.kind, element.data, after);
   return { ...none, items: [item] };
+}
+
+/**
+ * The element a Put back names: of `kind` when given; without one, the one element of the name,
+ * or `'shared'` when two things have it (nothing is put back then).
+ */
+function putBackElement(project: Project, id: ResourceLocation, kind: string | undefined) {
+  if (kind !== undefined) return findElement(project, id, kind);
+  const named = project.namespaces.flatMap((entry) =>
+    entry.elements.filter((element) => element.id === id),
+  );
+  return named.length > 1 ? 'shared' : named[0];
 }
 
 /** The namespace of an id. */
@@ -524,8 +562,8 @@ export function selfRewriter(
     const stack = new CommandStack(scratch, { limit: 1 });
     if (namespaceOf(to) !== namespaceOf(from))
       stack.execute(commands.addNamespace(namespaceOf(to)));
-    stack.execute(commands.renameElement(from, to, references));
-    return structuredClone(findElement(stack.state, to)?.data ?? data);
+    stack.execute(commands.renameElement(from, to, references, { kind: kindId }));
+    return structuredClone(findElement(stack.state, to, kindId)?.data ?? data);
   };
 }
 

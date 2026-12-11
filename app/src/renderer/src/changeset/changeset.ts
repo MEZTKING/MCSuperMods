@@ -21,6 +21,7 @@ import {
   createElement,
   type Element,
   type ElementCreatorMeta,
+  type IdSpacesLookup,
   isValidNamespace,
   type Json,
   mediaTypeForPath,
@@ -29,6 +30,7 @@ import {
   type ProjectCommand,
   type Reference,
   type ResourceLocation,
+  spacesMeet,
   stableStringify,
 } from '@msm/core';
 import type { ContentBundle } from '@msm/plugin-api';
@@ -105,10 +107,17 @@ export interface ChangesetPlanOptions {
   /** Clock for element timestamps. */
   now?: () => string;
   /**
-   * The references a rename of `from` must rewrite in `state` (the session's F2 rename
-   * logic). Without it a rename rewrites no references.
+   * The references a rename of `from` (of `kind`, when another element shares the id) must
+   * rewrite in `state` (the session's F2 rename logic). Without it a rename rewrites no
+   * references.
    */
-  renameReferences?: (state: Project, from: ResourceLocation) => Reference[];
+  renameReferences?: (state: Project, from: ResourceLocation, kind?: string) => Reference[];
+  /**
+   * The id spaces of a kind (ADR 0156 D2): with it, a `create` or a rename is refused only by an
+   * element whose kind's spaces meet; without it, by any element with the id (the rule before
+   * ADR 0156).
+   */
+  spaces?: IdSpacesLookup;
   /** Whether a file already exists at `assets/<namespace>/<path>` (beyond the records). */
   assetExists?: (namespace: string, path: string) => boolean;
 }
@@ -148,12 +157,64 @@ function namespaceOf(id: string): string {
   return id.slice(0, id.indexOf(':'));
 }
 
-function findElement(project: Project, id: string): Element | undefined {
+/**
+ * The element `id` of `kind` (ADR 0156 D4); when no element has that kind (an item written
+ * before kinds mattered), the one element with the id. An id two elements share without one of
+ * the item's kind is `'shared'`, so no item lands on the wrong one.
+ */
+function findElement(project: Project, id: string, kind?: string): Element | 'shared' | undefined {
+  const found: Element[] = [];
   for (const namespace of project.namespaces) {
-    const found = namespace.elements.find((element) => element.id === id);
-    if (found !== undefined) return found;
+    for (const element of namespace.elements) {
+      if (element.id !== id) continue;
+      if (kind !== undefined && element.kind === kind) return element;
+      found.push(element);
+    }
   }
-  return undefined;
+  if (found.length > 1) return 'shared';
+  return found[0];
+}
+
+/** The element an item that fits `state` names (its conflict check found it). */
+function elementOfItem(state: Project, id: string, kind: string | undefined): Element {
+  const element = findElement(state, id, kind);
+  if (element === undefined || element === 'shared') {
+    throw new Error(element === 'shared' ? sharedSentence(id) : `${id} no longer exists.`);
+  }
+  return element;
+}
+
+/** Every element of a project, namespace by namespace. */
+function elementsOf(project: Project): Iterable<{ readonly id: string; readonly kind: string }> {
+  return project.namespaces.flatMap((namespace) => namespace.elements);
+}
+
+/**
+ * Whether an element `id` of `kind` may not be added beside `elements`: without `spaces`, any
+ * element with the id takes it; with them, an element of the same kind or of a kind whose spaces
+ * meet (ADR 0156 D1). `except` is not counted.
+ */
+function idTaken(
+  elements: Iterable<{ readonly id: string; readonly kind: string }>,
+  id: string,
+  kind: string,
+  spaces: IdSpacesLookup | undefined,
+  except?: { readonly id: string; readonly kind: string },
+): boolean {
+  for (const element of elements) {
+    if (element.id !== id) continue;
+    if (except !== undefined && element.id === except.id && element.kind === except.kind) {
+      continue;
+    }
+    if (spaces === undefined || element.kind === kind) return true;
+    if (spacesMeet(spaces(kind), spaces(element.kind))) return true;
+  }
+  return false;
+}
+
+/** The sentence for an item without a kind on an id two things share (ADR 0156 D6). */
+function sharedSentence(id: string): string {
+  return `Two things are named ${id}; this change does not say which one.`;
 }
 
 function hasAssetRecord(project: Project, namespace: string, path: string): boolean {
@@ -188,16 +249,17 @@ export function itemConflict(
       if (item.elementId === undefined || item.kind === undefined || item.after === undefined) {
         return 'The item is incomplete.';
       }
-      return findElement(state, item.elementId) === undefined
-        ? undefined
-        : `An element ${item.elementId} already exists.`;
+      return idTaken(elementsOf(state), item.elementId, item.kind, options.spaces)
+        ? `An element ${item.elementId} already exists.`
+        : undefined;
     }
     case 'update':
     case 'delete': {
       if (item.elementId === undefined) return 'The item is incomplete.';
       if (item.op === 'update' && item.after === undefined) return 'The item is incomplete.';
-      const element = findElement(state, item.elementId);
+      const element = findElement(state, item.elementId, item.kind);
       if (element === undefined) return `${item.elementId} no longer exists.`;
+      if (element === 'shared') return sharedSentence(item.elementId);
       if (item.before !== undefined && !sameJson(element.data, item.before)) {
         return `${item.elementId} was changed after this was proposed.`;
       }
@@ -205,12 +267,18 @@ export function itemConflict(
     }
     case 'rename': {
       if (item.from === undefined || item.to === undefined) return 'The item is incomplete.';
-      const element = findElement(state, item.from);
+      const element = findElement(state, item.from, item.kind);
       if (element === undefined) return `${item.from} no longer exists.`;
+      if (element === 'shared') return sharedSentence(item.from);
       if (item.before !== undefined && !sameJson(element.data, item.before)) {
         return `${item.from} was changed after this was proposed.`;
       }
-      if (findElement(state, item.to) !== undefined) return `An element ${item.to} already exists.`;
+      if (
+        item.to === item.from ||
+        idTaken(elementsOf(state), item.to, element.kind, options.spaces, element)
+      ) {
+        return `An element ${item.to} already exists.`;
+      }
       return undefined;
     }
     case 'asset': {
@@ -240,13 +308,19 @@ function ensureNamespace(name: string): ProjectCommand {
 }
 
 /** A command that writes `meta.creator` on an existing element. */
-function stampCreator(id: ResourceLocation, creator: ElementCreatorMeta): ProjectCommand {
+function stampCreator(
+  id: ResourceLocation,
+  kind: string | undefined,
+  creator: ElementCreatorMeta,
+): ProjectCommand {
   return {
     id: 'app.stamp-creator',
     label: 'Stamp Creator set',
     apply(draft) {
       for (const namespace of draft.namespaces) {
-        const element = namespace.elements.find((entry) => entry.id === id);
+        const element = namespace.elements.find(
+          (entry) => entry.id === id && (kind === undefined || entry.kind === kind),
+        );
         if (element !== undefined) {
           element.meta.creator = structuredClone(creator);
           return;
@@ -274,23 +348,40 @@ function itemCommands(
         ...(item.meta?.tags === undefined ? {} : { tags: item.meta.tags }),
         ...(item.meta?.creator === undefined ? {} : { creator: item.meta.creator }),
       });
-      return [ensureNamespace(namespaceOf(id)), commands.addElement(element)];
+      return [
+        ensureNamespace(namespaceOf(id)),
+        commands.addElement(
+          element,
+          options.spaces === undefined ? {} : { spaces: options.spaces },
+        ),
+      ];
     }
     case 'update': {
       const id = item.elementId as ResourceLocation;
-      const parts = [commands.setElementData(id, structuredClone(item.after as Json))];
+      const { kind } = elementOfItem(state, id, item.kind);
+      const parts = [commands.setElementData(id, structuredClone(item.after as Json), { kind })];
       // The Creator re-stamps the elements of a reopened set (ADR 0043 D4).
       const creator = item.meta?.creator;
-      if (creator !== undefined) parts.push(stampCreator(id, creator));
+      if (creator !== undefined) parts.push(stampCreator(id, kind, creator));
       return parts;
     }
-    case 'delete':
-      return [commands.removeElement(item.elementId as ResourceLocation)];
+    case 'delete': {
+      const id = item.elementId as ResourceLocation;
+      const { kind } = elementOfItem(state, id, item.kind);
+      return [commands.removeElement(id, { kind })];
+    }
     case 'rename': {
       const from = item.from as ResourceLocation;
       const to = item.to as ResourceLocation;
-      const references = options.renameReferences?.(state, from) ?? [];
-      return [ensureNamespace(namespaceOf(to)), commands.renameElement(from, to, references)];
+      const { kind } = elementOfItem(state, from, item.kind);
+      const references = options.renameReferences?.(state, from, kind) ?? [];
+      return [
+        ensureNamespace(namespaceOf(to)),
+        commands.renameElement(from, to, references, {
+          kind,
+          ...(options.spaces === undefined ? {} : { spaces: options.spaces }),
+        }),
+      ];
     }
     case 'asset': {
       const asset = item.asset as ChangeAsset;
@@ -373,7 +464,8 @@ export interface BundleItems {
 /**
  * Turns a content bundle (a starter's, an example's, a Creator flow's) into change items
  * against `state`: elements and assets the project already has are reported, not added.
- * Shared by the AI helper's `add_starter` and the Creator (ADR 0043).
+ * Shared by the AI helper's `add_starter` and the Creator (ADR 0043). With `spaces` (ADR 0156
+ * D2), an id is taken only by an element whose kind's spaces meet; without them, by any element.
  *
  * @throws Error If an element's kind is unknown or an asset's namespace is invalid.
  */
@@ -382,18 +474,23 @@ export function bundleToNewItems(
   state: Project,
   isKnownKind: (kind: string) => boolean,
   meta: Omit<ChangeItemMeta, 'notes' | 'tags'> = {},
+  spaces?: IdSpacesLookup,
 ): BundleItems {
   const out: BundleItems = { items: [], conflicts: [], assetConflicts: [] };
-  const seen = new Set<string>();
+  // The bundle's earlier elements take ids as the project's do.
+  const seen: { id: string; kind: string }[] = [];
   for (const entry of bundle.elements) {
     if (!isKnownKind(entry.kind)) {
       throw new Error(`Unknown element kind ${JSON.stringify(entry.kind)} for ${entry.id}.`);
     }
-    if (findElement(state, entry.id) !== undefined || seen.has(entry.id)) {
+    if (
+      idTaken(elementsOf(state), entry.id, entry.kind, spaces) ||
+      idTaken(seen, entry.id, entry.kind, spaces)
+    ) {
       out.conflicts.push(entry.id);
       continue;
     }
-    seen.add(entry.id);
+    seen.push({ id: entry.id, kind: entry.kind });
     const itemMeta: ChangeItemMeta = { ...structuredClone(meta) };
     if (entry.notes !== undefined) itemMeta.notes = entry.notes;
     if (entry.tags !== undefined) itemMeta.tags = [...entry.tags];
@@ -483,7 +580,7 @@ export class PendingChangeset {
    * `before` is added.
    */
   proposeUpdate(elementId: ResourceLocation, kind: string, before: Json, after: Json): ChangeItem {
-    const existing = this.#latestFor(elementId);
+    const existing = this.#latestFor(elementId, kind);
     if (existing !== undefined && (existing.op === 'create' || existing.op === 'update')) {
       return this.#replace(existing.itemId, { after: structuredClone(after) });
     }
@@ -503,7 +600,7 @@ export class PendingChangeset {
    * otherwise a new `delete` item is added.
    */
   proposeDelete(elementId: ResourceLocation, kind: string, before: Json): ChangeItem | undefined {
-    const existing = this.#latestFor(elementId);
+    const existing = this.#latestFor(elementId, kind);
     if (existing?.op === 'create') {
       this.remove(existing.itemId);
       return undefined;
@@ -518,11 +615,21 @@ export class PendingChangeset {
     return item;
   }
 
-  /** The newest accepted element item whose `elementId` is `id`. */
-  #latestFor(id: ResourceLocation): ChangeItem | undefined {
+  /**
+   * The newest accepted element item whose `elementId` is `id` and, when both name one, whose
+   * kind is `kind` (two things may share a name, ADR 0156).
+   */
+  #latestFor(id: ResourceLocation, kind: string): ChangeItem | undefined {
     for (let index = this.#items.length - 1; index >= 0; index -= 1) {
       const item = this.#items[index] as ChangeItem;
-      if (item.accepted && item.elementId === id && item.op !== 'asset') return item;
+      if (
+        item.accepted &&
+        item.elementId === id &&
+        item.op !== 'asset' &&
+        (item.kind === undefined || item.kind === kind)
+      ) {
+        return item;
+      }
     }
     return undefined;
   }

@@ -24,13 +24,15 @@
  */
 
 import {
-  type Element,
+  elementKey,
+  type IdSpacesLookup,
   isValidNamespace,
   type Json,
   type Problem,
   type Project,
   parseResourceLocation,
   type ResourceLocation,
+  spacesMeet,
 } from '@msm/core';
 import type { CallContextData, ChangeSetChange, Changeset } from '@msm/plugin-api';
 import { assetImportError } from '../session/asset-files';
@@ -44,6 +46,8 @@ export interface PluginChangeRequest {
   readonly changeset: Changeset;
   /** The thing that is open (or the element of the menu the command came from). */
   readonly openElementId?: ResourceLocation | undefined;
+  /** Its kind, when another thing shares its name (ADR 0156 D7). */
+  readonly openElementKind?: string | undefined;
 }
 
 /** The words after a change, for the app's message line; `undo` adds the toast's Undo button. */
@@ -68,14 +72,6 @@ export type PluginChangeItems =
   | { readonly ok: false; readonly reason: string };
 
 // Planning -----------------------------------------------------------------------------------
-
-function findElement(project: Project, id: string): Element | undefined {
-  for (const namespace of project.namespaces) {
-    const found = namespace.elements.find((element) => element.id === id);
-    if (found !== undefined) return found;
-  }
-  return undefined;
-}
 
 const isObject = (value: unknown): value is Record<string, Json> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -165,6 +161,7 @@ export function pluginChangeItems(
   changeset: Changeset,
   knownKind: (kind: string) => boolean,
   kindOwner: (kind: string) => KindOwner | undefined = () => undefined,
+  spaces?: IdSpacesLookup,
 ): PluginChangeItems {
   const refuse = (reason: string): PluginChangeItems => ({ ok: false, reason });
   /** Why a thing of `kind` is not this plugin's to change, or `undefined`. */
@@ -174,13 +171,47 @@ export function pluginChangeItems(
       ? undefined
       : `Things like ${id} belong to ${owner.pluginName}; only ${owner.pluginName} may add or change them.`;
   };
-  // The data of each element as the earlier changes leave it (`null`: removed).
-  const working = new Map<string, { kind: string; data: Json } | null>();
-  const current = (id: string): { kind: string; data: Json } | null => {
-    if (working.has(id)) return working.get(id) ?? null;
-    const element = findElement(project, id);
-    return element === undefined ? null : { kind: element.kind, data: element.data };
+  // The data of each element as the earlier changes leave it (`null`: removed), by its kind and
+  // id (ADR 0156 D4: two things of different kinds may share a name).
+  const working = new Map<string, { id: string; kind: string; data: Json } | null>();
+  /** The things named `id` as the earlier changes leave them. */
+  const named = (id: string): { id: string; kind: string; data: Json }[] => {
+    const out = new Map<string, { id: string; kind: string; data: Json }>();
+    for (const namespace of project.namespaces) {
+      for (const element of namespace.elements) {
+        if (element.id === id) out.set(elementKey(element), element);
+      }
+    }
+    for (const [key, entry] of working) {
+      if (entry === null) out.delete(key);
+      else if (entry.id === id) out.set(key, entry);
+    }
+    return [...out.values()];
   };
+  /**
+   * The thing a change names: by its kind when it says one, else the one thing of that name;
+   * `'shared'` when two things have the name and the change does not say which.
+   */
+  const current = (
+    id: string,
+    kind: string | undefined,
+  ): { id: string; kind: string; data: Json } | null | 'shared' => {
+    const found = named(id).filter((entry) => kind === undefined || entry.kind === kind);
+    if (found.length > 1) return 'shared';
+    return found[0] ?? null;
+  };
+  /** Whether a thing `id` of `kind` may not be added (taken by a thing whose spaces meet). */
+  const taken = (id: string, kind: string, except?: { id: string; kind: string }): boolean =>
+    named(id).some((entry) => {
+      if (except !== undefined && entry.id === except.id && entry.kind === except.kind) {
+        return false;
+      }
+      return (
+        spaces === undefined || entry.kind === kind || spacesMeet(spaces(kind), spaces(entry.kind))
+      );
+    });
+  const sharedName = (id: string): string =>
+    `Two things in the mod are named ${id}, and a change does not say which.`;
   const items: ChangeItem[] = [];
   const writes: ChangeAsset[] = [];
   const item = (fields: Omit<ChangeItem, 'itemId' | 'accepted' | 'problems'>): void => {
@@ -196,10 +227,11 @@ export function pluginChangeItems(
       case 'add': {
         const bad = idRefusal(change.id);
         if (bad !== undefined) return refuse(bad);
-        if (current(change.id) !== null) return refuse(`${change.id} already exists.`);
         if (typeof change.kind !== 'string' || !knownKind(change.kind)) {
+          if (named(change.id).length > 0) return refuse(`${change.id} already exists.`);
           return refuse(`MCSuperMods does not know ${String(change.kind)}.`);
         }
+        if (taken(change.id, change.kind)) return refuse(`${change.id} already exists.`);
         const other = notItsOwn(change.kind, change.id);
         if (other !== undefined) return refuse(other);
         if (change.pluginMeta !== undefined) {
@@ -207,7 +239,11 @@ export function pluginChangeItems(
         }
         if (change.data === undefined) return refuse(`${change.id} has nothing in it.`);
         item({ op: 'create', elementId: change.id, kind: change.kind, after: change.data as Json });
-        working.set(change.id, { kind: change.kind, data: change.data as Json });
+        working.set(elementKey({ id: change.id, kind: change.kind }), {
+          id: change.id,
+          kind: change.kind,
+          data: change.data as Json,
+        });
         break;
       }
       case 'set':
@@ -215,8 +251,9 @@ export function pluginChangeItems(
         if (change.where === 'meta') {
           return refuse('It keeps notes of its own on a thing, which this version cannot do yet.');
         }
-        const element = current(change.elementId);
+        const element = current(change.elementId, change.elementKind);
         if (element === null) return refuse(`${change.elementId} is not in the mod.`);
+        if (element === 'shared') return refuse(sharedName(change.elementId));
         const other = notItsOwn(element.kind, change.elementId);
         if (other !== undefined) return refuse(other);
         if (!Array.isArray(change.path)) return refuse('A change does not say where.');
@@ -242,17 +279,20 @@ export function pluginChangeItems(
           before: element.data,
           after,
         });
-        working.set(change.elementId, { kind: element.kind, data: after });
+        working.set(elementKey(element), { id: element.id, kind: element.kind, data: after });
         break;
       }
       case 'rename': {
-        const element = current(change.elementId);
+        const element = current(change.elementId, change.elementKind);
         if (element === null) return refuse(`${change.elementId} is not in the mod.`);
+        if (element === 'shared') return refuse(sharedName(change.elementId));
         const other = notItsOwn(element.kind, change.elementId);
         if (other !== undefined) return refuse(other);
         const bad = idRefusal(change.to);
         if (bad !== undefined) return refuse(bad);
-        if (current(change.to) !== null) return refuse(`${change.to} already exists.`);
+        if (change.to === change.elementId || taken(change.to, element.kind, element)) {
+          return refuse(`${change.to} already exists.`);
+        }
         item({
           op: 'rename',
           elementId: change.to,
@@ -261,13 +301,18 @@ export function pluginChangeItems(
           kind: element.kind,
           before: element.data,
         });
-        working.set(change.elementId, null);
-        working.set(change.to, element);
+        working.set(elementKey(element), null);
+        working.set(elementKey({ id: change.to, kind: element.kind }), {
+          id: change.to,
+          kind: element.kind,
+          data: element.data,
+        });
         break;
       }
       case 'remove': {
-        const element = current(change.elementId);
+        const element = current(change.elementId, change.elementKind);
         if (element === null) return refuse(`${change.elementId} is not in the mod.`);
+        if (element === 'shared') return refuse(sharedName(change.elementId));
         const other = notItsOwn(element.kind, change.elementId);
         if (other !== undefined) return refuse(other);
         item({
@@ -276,7 +321,7 @@ export function pluginChangeItems(
           kind: element.kind,
           before: element.data,
         });
-        working.set(change.elementId, null);
+        working.set(elementKey(element), null);
         break;
       }
       case 'write-asset': {
@@ -314,17 +359,40 @@ export interface PluginChangeThing {
   readonly what: 'add' | 'change' | 'rename' | 'remove' | 'picture';
   /** The element (for a rename its new id). */
   readonly elementId?: ResourceLocation;
+  /** The element's kind, when the change names it (ADR 0156 D6). */
+  readonly elementKind?: string;
   /** A rename's old id. */
   readonly from?: ResourceLocation;
   /** A file's `<namespace>/<path>`. */
   readonly file?: string;
 }
 
+/** The kind a change names: an add's kind, or the `elementKind` of the others. */
+function kindNamed(change: ChangeSetChange): string | undefined {
+  if (change.op === 'add') return typeof change.kind === 'string' ? change.kind : undefined;
+  return 'elementKind' in change ? change.elementKind : undefined;
+}
+
 /**
  * The things a changeset touches, one per element or file, in the order of their first change:
- * several changes of one element are one thing.
+ * several changes of one element are one thing. Changes that name two kinds for one id (two
+ * things that share a name, ADR 0156) are two things.
  */
 export function changeThings(changeset: Changeset): PluginChangeThing[] {
+  const changes = changeset.changes as readonly ChangeSetChange[];
+  const kindsById = new Map<string, Set<string>>();
+  for (const change of changes) {
+    const kind = kindNamed(change);
+    const id = change.op === 'add' ? change.id : 'elementId' in change ? change.elementId : '';
+    if (kind === undefined || id === '') continue;
+    const kinds = kindsById.get(id) ?? new Set<string>();
+    kinds.add(kind);
+    kindsById.set(id, kinds);
+  }
+  const keyOf = (id: string, kind: string | undefined): string =>
+    kind !== undefined && (kindsById.get(id)?.size ?? 0) > 1 ? `e:${id} ${kind}` : `e:${id}`;
+  const withKind = (kind: string | undefined): { elementKind?: string } =>
+    kind === undefined ? {} : { elementKind: kind };
   const out = new Map<string, PluginChangeThing>();
   const put = (key: string, thing: PluginChangeThing): void => {
     const before = out.get(key);
@@ -333,34 +401,36 @@ export function changeThings(changeset: Changeset): PluginChangeThing[] {
       out.set(key, before?.what === 'add' && thing.what !== 'remove' ? before : thing);
     }
   };
-  for (const change of changeset.changes as readonly ChangeSetChange[]) {
+  for (const change of changes) {
+    const kind = kindNamed(change);
     switch (change.op) {
-      case 'add':
-        put(`e:${change.id}`, { key: `e:${change.id}`, what: 'add', elementId: change.id });
+      case 'add': {
+        const key = keyOf(change.id, kind);
+        put(key, { key, what: 'add', elementId: change.id, ...withKind(kind) });
         break;
+      }
       case 'set':
-      case 'unset':
-        put(`e:${change.elementId}`, {
-          key: `e:${change.elementId}`,
-          what: 'change',
-          elementId: change.elementId,
-        });
+      case 'unset': {
+        const key = keyOf(change.elementId, kind);
+        put(key, { key, what: 'change', elementId: change.elementId, ...withKind(kind) });
         break;
-      case 'rename':
-        put(`e:${change.elementId}`, {
-          key: `e:${change.elementId}`,
+      }
+      case 'rename': {
+        const key = keyOf(change.elementId, kind);
+        put(key, {
+          key,
           what: 'rename',
           elementId: change.to,
           from: change.elementId,
+          ...withKind(kind),
         });
         break;
-      case 'remove':
-        put(`e:${change.elementId}`, {
-          key: `e:${change.elementId}`,
-          what: 'remove',
-          elementId: change.elementId,
-        });
+      }
+      case 'remove': {
+        const key = keyOf(change.elementId, kind);
+        put(key, { key, what: 'remove', elementId: change.elementId, ...withKind(kind) });
         break;
+      }
       case 'write-asset':
       case 'remove-asset': {
         const file = `${change.namespace}/${change.path}`;
@@ -380,7 +450,11 @@ export const DIRECT_CHANGE_MAX_THINGS = 10;
  * that is open (any other element, any file, or anything at all when nothing is open), removes
  * or renames anything, or touches more than {@link DIRECT_CHANGE_MAX_THINGS} things.
  */
-export function needsReview(changeset: Changeset, openElementId?: ResourceLocation): boolean {
+export function needsReview(
+  changeset: Changeset,
+  openElementId?: ResourceLocation,
+  openElementKind?: string,
+): boolean {
   const things = changeThings(changeset);
   if (things.length > DIRECT_CHANGE_MAX_THINGS) return true;
   for (const change of changeset.changes as readonly ChangeSetChange[]) {
@@ -388,7 +462,14 @@ export function needsReview(changeset: Changeset, openElementId?: ResourceLocati
       return true;
     }
   }
-  return things.some((thing) => thing.elementId === undefined || thing.elementId !== openElementId);
+  return things.some(
+    (thing) =>
+      thing.elementId === undefined ||
+      thing.elementId !== openElementId ||
+      (openElementKind !== undefined &&
+        thing.elementKind !== undefined &&
+        thing.elementKind !== openElementKind),
+  );
 }
 
 /** What the review sheet shows: the changes as they would be applied. */
@@ -419,6 +500,11 @@ export interface PluginChangeHost {
   knownKind(kind: string): boolean;
   /** The plugin a kind belongs to (default: every kind is the app's own). */
   kindOwner?(kind: string): KindOwner | undefined;
+  /**
+   * The id spaces of a kind (ADR 0156 D2; the session's `registry.idSpacesFor`). Without it, a
+   * name any thing has is taken (the rule before ADR 0156).
+   */
+  readonly spaces?: IdSpacesLookup;
   applyChangeset(
     items: readonly ChangeItem[],
     label: string,
@@ -455,9 +541,14 @@ export async function applyPluginChange(
       changeset,
       (kind) => host.knownKind(kind),
       (kind) => host.kindOwner?.(kind),
+      host.spaces,
     );
     if (!planned.ok) return planned;
-    const skipped = planChangeItems(project, planned.items).skipped[0];
+    const skipped = planChangeItems(
+      project,
+      planned.items,
+      host.spaces === undefined ? {} : { spaces: host.spaces },
+    ).skipped[0];
     return skipped === undefined ? planned : { ok: false, reason: skipped.reason };
   };
   const project = host.snapshot.project;
@@ -469,7 +560,7 @@ export async function applyPluginChange(
   }
   let planned = plan(project);
   if (!planned.ok) return refused(planned.reason);
-  if (needsReview(changeset, request.openElementId)) {
+  if (needsReview(changeset, request.openElementId, request.openElementKind)) {
     if (host.review === undefined) {
       return {
         kind: 'error',

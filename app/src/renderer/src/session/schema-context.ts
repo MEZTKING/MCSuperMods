@@ -145,17 +145,45 @@ const NON_DATA_KINDS: ReadonlySet<string> = new Set([
 export interface KindRegistryLookup {
   /** The registry of `kindId`'s element ids, or `undefined` when the kind is not registered. */
   registryFor(kindId: string): string | undefined;
+  /**
+   * The id spaces of `kindId` (ADR 0156 D2): its `ElementKind.idSpaces`, or `['*']` (the whole
+   * project) when it declares none or is not registered. Optional for lookups written before
+   * ADR 0156; {@link idSpacesOfKind} reads a missing one as `['*']`.
+   */
+  idSpacesFor?(kindId: string): readonly string[];
 }
+
+/** The space that is the whole project (ADR 0156 D1). */
+const WHOLE_PROJECT: readonly string[] = Object.freeze(['*']);
 
 /** A {@link KindRegistryLookup} over the kinds of `plugins` (`ElementKind.registry` first). */
 export function kindLookupFor(plugins: readonly Plugin[]): KindRegistryLookup {
   const registries = new Map<string, string>();
+  const spaces = new Map<string, readonly string[]>();
   for (const plugin of plugins) {
     for (const kind of plugin.contributes.elementKinds ?? []) {
       registries.set(kind.id, kind.registry ?? defaultKindRegistry(kind.id));
+      if (kind.idSpaces !== undefined) spaces.set(kind.id, kind.idSpaces);
     }
   }
-  return { registryFor: (kindId) => registries.get(kindId) };
+  return {
+    registryFor: (kindId) => registries.get(kindId),
+    idSpacesFor: (kindId) => spaces.get(kindId) ?? WHOLE_PROJECT,
+  };
+}
+
+/**
+ * The id spaces of a kind through `kinds` (ADR 0156 D2): `['*']` when the lookup has no
+ * {@link KindRegistryLookup.idSpacesFor} or the kind declares none.
+ *
+ * @param kind - An element kind id.
+ * @param kinds - The registered kinds; defaults to the built-in plugins' kinds.
+ */
+export function idSpacesOfKind(
+  kind: string,
+  kinds: KindRegistryLookup = BUILT_IN_KIND_LOOKUP,
+): readonly string[] {
+  return kinds.idSpacesFor?.(kind) ?? WHOLE_PROJECT;
 }
 
 /** The kinds of the built-in plugins: the default lookup of the functions below. */

@@ -5,7 +5,13 @@
  * @packageDocumentation
  */
 
-import type { Problem, ResourceLocation } from '@msm/core';
+import {
+  type ElementRef,
+  findElement,
+  type Problem,
+  type Project,
+  type ResourceLocation,
+} from '@msm/core';
 import { create } from 'zustand';
 import type { MinecraftProgress } from '../../../shared/ipc-channels';
 import type { GameLocationList, LauncherSettings, MinecraftStatus } from '../../../shared/platform';
@@ -44,6 +50,11 @@ export interface MinecraftUiState {
 export interface UiState {
   snapshot: SessionSnapshot | null;
   selectedId: ResourceLocation | null;
+  /**
+   * The kind of the selected element (ADR 0156 D7: two things of different kinds may share a
+   * name), or `null` with no selection, or while the selected id is not in the project yet.
+   */
+  selectedKind: string | null;
   /** RFC 6901 pointer of the focused field in the selected element, or `null`. */
   selectedPointer: string | null;
   /**
@@ -67,15 +78,19 @@ export interface UiState {
   lastNamespace: string | null;
 
   setSnapshot(snapshot: SessionSnapshot): void;
-  /** Selects an element (and optionally a field in it); clears the field otherwise. */
-  select(id: ResourceLocation | null, pointer?: string | null): void;
+  /**
+   * Selects an element (and optionally a field in it); clears the field otherwise. Give the
+   * element as `{ id, kind }` when another shares its id; an id alone selects the one element
+   * with it, or the first by kind order when two share it.
+   */
+  select(element: ResourceLocation | SelectedElement | null, pointer?: string | null): void;
   selectPointer(pointer: string | null): void;
   /**
    * Selects an element, switches to the Form tab and focuses `pointer` there; `range` puts
    * the caret at its start within that value (a function line's column).
    */
   navigateTo(
-    id: ResourceLocation,
+    element: ResourceLocation | SelectedElement,
     pointer: string | null,
     range?: { start: number; end: number } | null,
   ): void;
@@ -93,10 +108,37 @@ export interface UiState {
   setLastNamespace(namespace: string | null): void;
 }
 
+/** An element named by its id and kind, as {@link UiState.select} takes it. */
+export type SelectedElement = ElementRef & { readonly id: ResourceLocation };
+
+/**
+ * The kind of the element `id` of `project`: `kind` when the project has that element, else the
+ * first kind by kind order that holds the id (ADR 0156 D4's reads), else `null`.
+ */
+export function selectedKindOf(
+  project: Project | null | undefined,
+  id: ResourceLocation | null,
+  kind: string | null,
+): string | null {
+  if (project === null || project === undefined || id === null) return null;
+  return findElement(project, id, kind ?? undefined)?.kind ?? null;
+}
+
+/** The id and kind a select or navigate call names, the kind resolved against `snapshot`. */
+function selection(
+  element: ResourceLocation | SelectedElement | null,
+  snapshot: SessionSnapshot | null,
+): { selectedId: ResourceLocation | null; selectedKind: string | null } {
+  if (element === null) return { selectedId: null, selectedKind: null };
+  if (typeof element !== 'string') return { selectedId: element.id, selectedKind: element.kind };
+  return { selectedId: element, selectedKind: selectedKindOf(snapshot?.project, element, null) };
+}
+
 /** The UI store. */
 export const useUiStore = create<UiState>()((set) => ({
   snapshot: null,
   selectedId: null,
+  selectedKind: null,
   selectedPointer: null,
   selectedRange: null,
   activeTab: 'form',
@@ -108,25 +150,43 @@ export const useUiStore = create<UiState>()((set) => ({
   lastNamespace: null,
   setSnapshot: (snapshot) =>
     set((state) => {
-      const stillExists =
-        state.selectedId !== null &&
-        snapshot.project?.namespaces.some((namespace) =>
-          namespace.elements.some((element) => element.id === state.selectedId),
-        ) === true;
+      // The selected element by its id and kind (ADR 0156 D7); an id selected before its element
+      // was in the project takes the kind it has now.
+      const kind =
+        state.selectedKind === null
+          ? selectedKindOf(snapshot.project, state.selectedId, null)
+          : selectedKindOf(snapshot.project, state.selectedId, state.selectedKind);
+      const stillExists = state.selectedId !== null && kind !== null;
       // Opening or closing a mod hides the dock beside Home again (B970).
       const projectChanged =
         ((state.snapshot?.project ?? null) !== null) !== (snapshot.project !== null) ||
         (state.snapshot?.root ?? null) !== snapshot.root;
       const dock = projectChanged ? { homeDockOpen: false } : {};
       return stillExists
-        ? { snapshot, ...dock }
-        : { snapshot, ...dock, selectedId: null, selectedPointer: null, selectedRange: null };
+        ? { snapshot, ...dock, ...(kind === state.selectedKind ? {} : { selectedKind: kind }) }
+        : {
+            snapshot,
+            ...dock,
+            selectedId: null,
+            selectedKind: null,
+            selectedPointer: null,
+            selectedRange: null,
+          };
     }),
-  select: (selectedId, pointer = null) =>
-    set({ selectedId, selectedPointer: pointer, selectedRange: null }),
+  select: (element, pointer = null) =>
+    set((state) => ({
+      ...selection(element, state.snapshot),
+      selectedPointer: pointer,
+      selectedRange: null,
+    })),
   selectPointer: (selectedPointer) => set({ selectedPointer, selectedRange: null }),
-  navigateTo: (selectedId, selectedPointer, range = null) =>
-    set({ selectedId, selectedPointer, selectedRange: range, activeTab: 'form' }),
+  navigateTo: (element, selectedPointer, range = null) =>
+    set((state) => ({
+      ...selection(element, state.snapshot),
+      selectedPointer,
+      selectedRange: range,
+      activeTab: 'form',
+    })),
   setExportProblems: (exportProblems) => set({ exportProblems }),
   setActiveTab: (activeTab) => set({ activeTab }),
   setRightDock: (rightDock) => set({ rightDock, homeDockOpen: true }),

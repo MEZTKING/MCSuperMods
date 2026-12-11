@@ -60,31 +60,71 @@ export function buildSessionReferenceIndex(
   return buildReferenceIndex(project, resolveSchema, textReferences);
 }
 
+/** The references a rename may rewrite, split as ADR 0156 D5 asks. */
+export interface RenameReferences {
+  /** Rewritten by the rename: the typed references of the element's registry, and text ones when its id is held once. */
+  readonly references: Reference[];
+  /**
+   * Function-line references to an id two things share (ADR 0156 D5): text references are
+   * untyped and may mean the other thing, so they are not rewritten unless the user ticks them
+   * (they start unticked). Empty when the id is held once.
+   */
+  readonly textApart: Reference[];
+}
+
 /**
  * The references a rename of `element` must rewrite: every text reference (function lines are
  * untyped) and every schema reference in the registry of the element's kind, so a recipe
- * `demo:ruby` and an item `demo:ruby` written elsewhere are not confused.
+ * `demo:ruby` and an item `demo:ruby` written elsewhere are not confused. When `shared` (another
+ * element has the id, ADR 0156 D5), the text references are set apart, not rewritten.
  *
  * @param index - The project's reference index.
  * @param element - The element being renamed.
  * @param kinds - The registered kinds (the session's kind registry); defaults to the built-in
  *   plugins' kinds.
+ * @param options - `shared`: another element holds the id.
+ */
+export function renameReferences(
+  index: ReferenceIndex,
+  element: Element,
+  kinds: KindRegistryLookup = BUILT_IN_KIND_LOOKUP,
+  options: { readonly shared?: boolean } = {},
+): RenameReferences {
+  const registry = kindRegistry(element.kind, kinds);
+  const references: Reference[] = [];
+  const textApart: Reference[] = [];
+  for (const reference of index.referencesTo(element.id)) {
+    if (reference.registry === registry) references.push(reference);
+    else if (reference.registry === '') {
+      if (options.shared === true) textApart.push(reference);
+      else references.push(reference);
+    }
+  }
+  return { references, textApart };
+}
+
+/**
+ * The references a rename of `element` rewrites by itself ({@link renameReferences}'s
+ * `references`): the typed references of its registry, and the text references unless `shared`.
+ *
+ * @param index - The project's reference index.
+ * @param element - The element being renamed.
+ * @param kinds - The registered kinds; defaults to the built-in plugins' kinds.
+ * @param options - `shared`: another element holds the id (text references are left out).
  */
 export function referencesForRename(
   index: ReferenceIndex,
   element: Element,
   kinds: KindRegistryLookup = BUILT_IN_KIND_LOOKUP,
+  options: { readonly shared?: boolean } = {},
 ): Reference[] {
-  const registry = kindRegistry(element.kind, kinds);
-  return index
-    .referencesTo(element.id)
-    .filter((reference) => reference.registry === '' || reference.registry === registry);
+  return renameReferences(index, element, kinds, options).references;
 }
 
 /** Lookups the session exposes over the current project's references. */
 export interface SessionReferences {
   /** Every reference to `id`, optionally only those of one registry (`''` for text). */
   to(id: string, registry?: string): Reference[];
-  /** Every reference made by one element. */
-  from(elementId: ResourceLocation): Reference[];
+  /** Every reference made by one element; with `kind`, only that element's when two share the id. */
+  from(elementId: ResourceLocation, kind?: string): Reference[];
 }
