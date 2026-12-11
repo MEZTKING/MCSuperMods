@@ -21003,3 +21003,12 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - B1277 calls `history.record` from the save hook and before big changes, and `setEnabled` on open; B1278 lists, names and listens to `onChanged`; B1279 and B1280 read points with `read` and `gitRead`; B1281 uses `gitLog`; B1282 calls `size` and `prune` (with `dryRun` for **Make it smaller**).
+
+## 2026-12-11 — main session — the app.asar budget raised again
+
+What: measured from an empty `app/out` and `dist:dir` at `0eaef8c1`: `app.asar` 34,541,019 bytes (61,989 under the 33 MB stop line), first paint 5.4 MB, renderer within 22 MB. The main-process services of Bring in (B1240), Publish to Modrinth (B1261, B1263) and Project history (B1275, B1276) added about 180 kB, each loaded on first use in a minified chunk. On the user's standing word ("raise it to what you need", 2026-12-09) the `app.asar` budget goes from 34 to 36 MB and its stop line from 33 to 35 MB (ADR 0126's amendment of 2026-12-11; `tools/check-size` and its tests, root and `app/CLAUDE.md`).
+
+Decisions: the renderer and first-paint budgets and stop lines stay as they are; each brief still measures before it adds. Plans that name the old stop line (34,603,008 bytes) read the new one (36,700,160 bytes, 35 MiB).
+
+Next: the open plans go on (HANDOFF).
+
