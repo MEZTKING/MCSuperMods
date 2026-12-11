@@ -36,6 +36,7 @@ import type {
   Unsupported,
 } from '@msm/sim';
 import { hashText, stableKey } from '../terrain/client';
+import type { FunctionGraph, FunctionGraphInput } from './functions/starters';
 import { type VanillaFolderFiles, vanillaFileId } from './vanilla-data';
 
 /** Registry folder key (`loot_table`, `tags/item`) to id (`ns:path`) to JSON. */
@@ -104,7 +105,12 @@ export type LiveViewJob =
       readonly seed: string;
       readonly rolls: number;
       readonly step: number;
-    };
+    }
+  /**
+   * What runs when (B1249, ADR 0151 D9): the functions of the lowered files and what starts each,
+   * read by `@msm/sim`'s command reader with the folders of the files set's facts.
+   */
+  | ({ readonly kind: 'function_graph' } & FunctionGraphInput);
 
 /** The jobs that answer in steps. */
 export type SteppedJobKind = 'odds' | 'enchant_odds';
@@ -126,6 +132,7 @@ export interface LiveViewResults {
   readonly modify: ModifyResult;
   readonly enchant: EnchantResult;
   readonly enchant_odds: OddsStep;
+  readonly function_graph: FunctionGraph;
 }
 
 interface RequestBase {

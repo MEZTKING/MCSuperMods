@@ -68,6 +68,7 @@ describe('What this mod does: the page', () => {
       'adds',
       'changes-minecraft',
       'changes-other-mods',
+      'runs',
       'recipes',
       'worldgen',
       'looks',
@@ -93,15 +94,17 @@ describe('What this mod does: the page', () => {
       'It adds 3 things, has 1 recipe, changes 3 files of Minecraft’s, changes things of 1 other mod and keeps 2 files as they are.',
     );
     // The mod card, its things and its code are for a mod brought in whole (B1250's own test);
-    // the made-up mod was a pack.
-    const modOnly = new Set(['mod-card', 'mod-things', 'mod-code']);
+    // the made-up mod was a pack. What runs when (B1249) is left out of a mod that can hold no
+    // function, as this one; its own test is `components/whats-in-mod/runs-part.test.tsx`.
+    const absent = new Set(['mod-card', 'mod-things', 'mod-code', 'runs']);
     for (const id of WHATS_IN_MOD_PARTS.map((part) => part.id)) {
-      if (modOnly.has(id)) {
+      if (absent.has(id)) {
         expect(screen.queryByTestId(`whats-in-mod-part-${id}`)).toBeNull();
       } else {
         expect(screen.getByTestId(`whats-in-mod-part-${id}`)).toBeTruthy();
       }
     }
+    expect(screen.queryByTestId('whats-in-mod-part-runs')).toBeNull();
     expect(screen.getByText('4 Amber Planks from 1 Amber Log, at a crafting table.')).toBeTruthy();
     expect(screen.getByText('Read by OptiFine, not by Minecraft.')).toBeTruthy();
     expect(screen.getByTestId('whats-in-mod-licence').dataset.family).toBe('open');

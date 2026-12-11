@@ -20,6 +20,9 @@
  *   holds answers nothing, so the part is reported, not guessed.
  * - **Enchantment providers** (B609): `enchant` rolls one on an item once, `enchant_odds` steps
  *   through its odds as `odds` does.
+ * - **What runs when** (B1249): `function_graph` reads the functions of the files it carries and
+ *   what starts each (`functions/graph.ts`, `@msm/sim`'s command reader) with the folders of the
+ *   file set's facts.
  *
  * {@link answerRequest} answers one request as a function of the request and the files held;
  * {@link createLiveViewHost} queues and steps them for the worker scope and for tests.
@@ -51,6 +54,7 @@ import {
   type LiveViewResults,
   seedNumber,
 } from './client';
+import { functionGraph } from './functions/graph';
 import { type VanillaFolderFiles, vanillaFileId } from './vanilla-data';
 
 /** The evaluators the worker calls (tests pass fakes). */
@@ -213,6 +217,8 @@ function runJob(
         request.situation,
         contextOf(set, request.seed),
       );
+    case 'function_graph':
+      return functionGraph(request, set.facts);
     case 'odds':
     case 'enchant_odds': {
       let last: OddsStep = { done: 0, rows: [] };
