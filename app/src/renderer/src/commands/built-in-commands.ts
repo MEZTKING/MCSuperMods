@@ -234,6 +234,7 @@ export const BUILT_IN_COMMANDS: Readonly<
     // "convert a world", "java to bedrock" and "bedrock to java" are in the title and sentence.
     words: [
       'world converter',
+      'world on bedrock',
       'mcworld',
       'mcstructure',
       'chunker',
@@ -305,9 +306,30 @@ export const BUILT_IN_COMMANDS: Readonly<
   },
   exportForBedrock: {
     title: 'Export for Bedrock…',
-    sentence: 'Make an add-on of your mod for Bedrock, with what goes and what is left out.',
-    // The rest of ADR 0155 D15's words are B1315's, with the golden queries.
-    words: ['bedrock', 'add-on', 'addon', 'mcaddon', 'mcpack', 'pocket edition'],
+    sentence:
+      'Make an add-on of your mod for Bedrock on phones, consoles and Windows, with what goes and what is left out.',
+    // ADR 0155 D15's words; the golden queries are in `app/test/search/golden-queries.json`.
+    words: [
+      'bedrock',
+      'bedrock edition',
+      'add-on',
+      'addon',
+      'mcaddon',
+      'mcpack',
+      'behaviour pack',
+      'behavior pack',
+      'resource pack for bedrock',
+      'pocket edition',
+      'phone',
+      'tablet',
+      'xbox',
+      'playstation',
+      'switch',
+      'windows 10 edition',
+      'export to bedrock',
+      'make it work on bedrock',
+      'will my mod work on bedrock',
+    ],
   },
   publishToModrinth: {
     title: 'Publish to Modrinth…',

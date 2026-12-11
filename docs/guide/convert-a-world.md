@@ -81,6 +81,8 @@ Every conversion backs the world up first, whatever Settings says, as a zip in M
 
 To take one building rather than a whole world to Bedrock, use [Copy a building](copy-a-building.md): add the building to your mod, then **Export this building…**, **Bedrock structure (.mcstructure)**. In Bedrock, put the file in the world's `structures` folder (or a behaviour pack's), and load it with a structure block or `/structure load`. A `.mcstructure` from Bedrock comes into your mod the same way, through **Copy a building…**, **From a file**. It covers the blocks Java has; a state only Bedrock has becomes the block's default state or the nearest block, and is named.
 
+A converted world carries blocks, not your mod. To take your mod's own blocks, items, recipes, mobs and functions to Bedrock, use [Export for Bedrock](export-for-bedrock.md): it makes an add-on of your mod with the same block and item names this page's converter uses, and says what stays on Java.
+
 ## Limits
 
 - **Mobs and other things** but paintings and item frames are not carried, in any run through the converter, a Java world going back a version included. Only a Java world going forward keeps them (WL2).
@@ -105,4 +107,5 @@ To take one building rather than a whole world to Bedrock, use [Copy a building]
 
 - [Checking Convert a world](convert-a-world-check.md): the steps to try on your own computer and devices.
 - [Copy a building](copy-a-building.md): one building, to Bedrock or from it.
+- [Export for Bedrock](export-for-bedrock.md): your mod as a Bedrock add-on.
 - [Playing and testing](playing-and-testing.md#world-backups): World backups and Restore.

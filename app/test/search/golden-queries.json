@@ -4315,6 +4315,167 @@
       "mode": "easy",
       "expect": "command:startFromMinecraft",
       "notes": "B1231 (ADR 0150 D12): Change anything in Minecraft is found by what people want to change in the game; with the user's game set up, the files themselves are a layer of their own (not in this set, which has no game)."
+    },
+    {
+      "q": "export for bedrock",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:exportForBedrock",
+      "same": ["guide:export-for-bedrock#export-for-bedrock"],
+      "reason": "B1315 (ADR 0155 D15, Export for Bedrock): the palette's Export for Bedrock… and its guide page are found by the words players use for Bedrock, its add-on files and the devices it runs on."
+    },
+    {
+      "q": "export to bedrock",
+      "class": "command",
+      "mode": "very-easy",
+      "expect": "command:exportForBedrock",
+      "same": ["guide:export-for-bedrock#export-for-bedrock"],
+      "reason": "B1315 (ADR 0155 D15, Export for Bedrock): the palette's Export for Bedrock… and its guide page are found by the words players use for Bedrock, its add-on files and the devices it runs on."
+    },
+    {
+      "q": "bedrock edition",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:exportForBedrock",
+      "same": ["guide:export-for-bedrock#export-for-bedrock"],
+      "reason": "B1315 (ADR 0155 D15, Export for Bedrock): the palette's Export for Bedrock… and its guide page are found by the words players use for Bedrock, its add-on files and the devices it runs on."
+    },
+    {
+      "q": "bedrock add-on",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:exportForBedrock",
+      "same": ["guide:export-for-bedrock#export-for-bedrock"],
+      "reason": "B1315 (ADR 0155 D15, Export for Bedrock): the palette's Export for Bedrock… and its guide page are found by the words players use for Bedrock, its add-on files and the devices it runs on."
+    },
+    {
+      "q": "mcaddon",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:exportForBedrock",
+      "same": ["guide:export-for-bedrock#export-for-bedrock"],
+      "reason": "B1315 (ADR 0155 D15, Export for Bedrock): the palette's Export for Bedrock… and its guide page are found by the words players use for Bedrock, its add-on files and the devices it runs on."
+    },
+    {
+      "q": "mcpack",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:exportForBedrock",
+      "same": ["guide:export-for-bedrock#export-for-bedrock"],
+      "reason": "B1315 (ADR 0155 D15, Export for Bedrock): the palette's Export for Bedrock… and its guide page are found by the words players use for Bedrock, its add-on files and the devices it runs on."
+    },
+    {
+      "q": "resource pack for bedrock",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:exportForBedrock",
+      "same": ["guide:export-for-bedrock#export-for-bedrock"],
+      "reason": "B1315 (ADR 0155 D15, Export for Bedrock): the palette's Export for Bedrock… and its guide page are found by the words players use for Bedrock, its add-on files and the devices it runs on."
+    },
+    {
+      "q": "windows 10 edition",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:exportForBedrock",
+      "same": ["guide:export-for-bedrock#export-for-bedrock"],
+      "reason": "B1315 (ADR 0155 D15, Export for Bedrock): the palette's Export for Bedrock… and its guide page are found by the words players use for Bedrock, its add-on files and the devices it runs on."
+    },
+    {
+      "q": "xbox",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:exportForBedrock",
+      "same": ["guide:export-for-bedrock#export-for-bedrock"],
+      "reason": "B1315 (ADR 0155 D15, Export for Bedrock): the palette's Export for Bedrock… and its guide page are found by the words players use for Bedrock, its add-on files and the devices it runs on."
+    },
+    {
+      "q": "playstation",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:exportForBedrock",
+      "same": ["guide:export-for-bedrock#export-for-bedrock"],
+      "reason": "B1315 (ADR 0155 D15, Export for Bedrock): the palette's Export for Bedrock… and its guide page are found by the words players use for Bedrock, its add-on files and the devices it runs on."
+    },
+    {
+      "q": "tablet",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:exportForBedrock",
+      "same": ["guide:export-for-bedrock#export-for-bedrock"],
+      "reason": "B1315 (ADR 0155 D15, Export for Bedrock): the palette's Export for Bedrock… and its guide page are found by the words players use for Bedrock, its add-on files and the devices it runs on."
+    },
+    {
+      "q": "pocket edition",
+      "class": "slang",
+      "mode": "very-easy",
+      "expect": "command:exportForBedrock",
+      "same": ["guide:export-for-bedrock#export-for-bedrock"],
+      "reason": "B1315 (ADR 0155 D15, Export for Bedrock): the palette's Export for Bedrock… and its guide page are found by the words players use for Bedrock, its add-on files and the devices it runs on."
+    },
+    {
+      "q": "mod for xbox",
+      "class": "slang",
+      "mode": "very-easy",
+      "expect": "command:exportForBedrock",
+      "same": ["guide:export-for-bedrock#export-for-bedrock"],
+      "reason": "B1315 (ADR 0155 D15, Export for Bedrock): the palette's Export for Bedrock… and its guide page are found by the words players use for Bedrock, its add-on files and the devices it runs on."
+    },
+    {
+      "q": "bedrok addon",
+      "class": "misspelt",
+      "mode": "easy",
+      "expect": "command:exportForBedrock",
+      "same": ["guide:export-for-bedrock#export-for-bedrock"],
+      "reason": "B1315 (ADR 0155 D15, Export for Bedrock): the palette's Export for Bedrock… and its guide page are found by the words players use for Bedrock, its add-on files and the devices it runs on."
+    },
+    {
+      "q": "make it work on bedrock",
+      "class": "how-to",
+      "mode": "very-easy",
+      "expect": "command:exportForBedrock",
+      "same": ["guide:export-for-bedrock#export-for-bedrock"],
+      "reason": "B1315 (ADR 0155 D15, Export for Bedrock): the palette's Export for Bedrock… and its guide page are found by the words players use for Bedrock, its add-on files and the devices it runs on."
+    },
+    {
+      "q": "will my mod work on bedrock",
+      "class": "how-to",
+      "mode": "very-easy",
+      "expect": "command:exportForBedrock",
+      "same": ["guide:export-for-bedrock#export-for-bedrock"],
+      "reason": "B1315 (ADR 0155 D15, Export for Bedrock): the palette's Export for Bedrock… and its guide page are found by the words players use for Bedrock, its add-on files and the devices it runs on."
+    },
+    {
+      "q": "play my mod on my phone",
+      "class": "how-to",
+      "mode": "very-easy",
+      "expect": "command:exportForBedrock",
+      "same": ["guide:export-for-bedrock#export-for-bedrock"],
+      "top3": ["guide:export-for-bedrock#putting-it-in-bedrock"],
+      "reason": "B1315 (ADR 0155 D15, Export for Bedrock): the palette's Export for Bedrock… and its guide page are found by the words players use for Bedrock, its add-on files and the devices it runs on."
+    },
+    {
+      "q": "on bedrock tab",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:export-for-bedrock#the-on-bedrock-tab",
+      "same": ["command:exportForBedrock"],
+      "reason": "B1315 (ADR 0155 D15, Export for Bedrock): the palette's Export for Bedrock… and its guide page are found by the words players use for Bedrock, its add-on files and the devices it runs on."
+    },
+    {
+      "q": "bedrock uuid",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:export-for-bedrock#uuids",
+      "top3": ["command:exportForBedrock"],
+      "reason": "B1315 (ADR 0155 D15, Export for Bedrock): the palette's Export for Bedrock… and its guide page are found by the words players use for Bedrock, its add-on files and the devices it runs on."
+    },
+    {
+      "q": "bedrock version number",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:export-for-bedrock#the-version-number",
+      "top3": ["command:exportForBedrock"],
+      "reason": "B1315 (ADR 0155 D15, Export for Bedrock): the palette's Export for Bedrock… and its guide page are found by the words players use for Bedrock, its add-on files and the devices it runs on."
     }
   ]
 }

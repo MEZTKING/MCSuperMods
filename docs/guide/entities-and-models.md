@@ -149,6 +149,10 @@ Install the jar with Fabric API as described in [Install the mod in a Fabric gam
 
 The sample mob project has a full checklist: [`fixtures/sample-mob/README.md`](https://github.com/MEZTKING/MCSuperMods/blob/main/fixtures/sample-mob/README.md#in-game-check-windows-minecraft-java-263).
 
+## On Bedrock
+
+A mob with a geo model of its own goes to Bedrock with [Export for Bedrock](export-for-bedrock.md): its health, movement, size, attack, drops, the goals Bedrock has a twin for, its idle and walk animations, its spawn egg and its spawn rules. The **On Bedrock** tab over the Entity Studio's preview shows it as Bedrock gets it and lists what stays on Java (its events and scripts, goals with no twin, and a mob drawn with one of Minecraft's own bodies).
+
 ## Troubleshooting
 
 When the game starts, the runtime writes two summary lines to the game log (Prism: the instance's **Minecraft Log**; official launcher: `logs\latest.log`), for example:

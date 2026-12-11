@@ -82,7 +82,7 @@ The **Building Studio** shows the whole building, its size and pieces, and:
 
 - **Where it came from**, with **Make it again** (a model or a plan is made again at once; a file or a world opens Copy a building at that source).
 - **Blocks that change**, with **Use instead…** for every piece at once.
-- **Export this building…**: one WorldEdit schematic (`.schem`), one Litematica schematic (`.litematic`), its pieces as structure files (`.nbt`), or a Bedrock structure (`.mcstructure`). Each asks for a folder or file; the schematic exports write every building of your mod.
+- **Export this building…**: one WorldEdit schematic (`.schem`), one Litematica schematic (`.litematic`), its pieces as structure files (`.nbt`), or a Bedrock structure (`.mcstructure`). Each asks for a folder or file; the schematic exports write every building of your mod. [Export for Bedrock](export-for-bedrock.md) also puts every building of your mod into its add-on as a Bedrock structure file, loaded with `/structure load`.
 - **Walk in it**: opens [Try it](try-it.md) on the building. Try it's ground **One of my buildings** lists buildings too; a building larger than Try it's area plays the part around its spot, with "Keeps going in Minecraft" at the edge.
 - **Put it in my world…** (below).
 
@@ -129,3 +129,4 @@ A build you made yourself, or copied from your own world, is yours. A schematic 
 - [Try it](try-it.md): One of my buildings and Walk in it.
 - [Checking Copy a building](copy-a-building-check.md): the steps to try on your own computer.
 - [Maps](maps.md): sharing a world with your building in it.
+- [Export for Bedrock](export-for-bedrock.md): your buildings, with the rest of your mod, as a Bedrock add-on.

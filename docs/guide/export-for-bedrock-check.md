@@ -52,7 +52,7 @@ You should see each with its own picture, in the inventory and in your hand.
 
 You should see the hunger bar fill.
 
-## 5. A recipe crafted
+## 5. Crafting on Bedrock
 
 1. In Survival, put nine Rubies in a crafting table, three by three.
 

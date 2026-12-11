@@ -57,6 +57,8 @@ export default defineConfig({
           { text: 'Checking Copy a building', link: '/copy-a-building-check' },
           { text: 'Convert a world', link: '/convert-a-world' },
           { text: 'Checking Convert a world', link: '/convert-a-world-check' },
+          { text: 'Export for Bedrock', link: '/export-for-bedrock' },
+          { text: 'Checking Export for Bedrock', link: '/export-for-bedrock-check' },
           { text: 'Worldgen', link: '/worldgen' },
           { text: 'The World designer', link: '/world-designer' },
           { text: 'The live world map', link: '/live-world' },

@@ -22103,3 +22103,21 @@ Next: the open plans go on (HANDOFF).
 
 **Next**
 - B1279 and B1280: let Go back and Compare show on `git` points if they do not yet; B1283: guide and search words for **Show Git's history** and **About this commit**.
+## 2026-12-11 — executor — B1315 Export for Bedrock: e2e, guide, search, palette words and changelog
+
+**What**
+- `app/e2e/export-bedrock-path.spec.ts` (new) over `fixtures/sample-bedrock-addon` copied without its goldens, with software WebGL: the On Bedrock tab on the Ruby Table (Goes to Bedrock, its own geometry drawn in the geo model view, its pictures named), on `java_only` (Left out, the `data` line marked) and on `greet` (Java's and Bedrock's lines side by side); File > Export > **Export for Bedrock…** with the card's counts, summary, version line and the one whole element left out; Export to the e2e folder, the `.mcaddon`'s two manifests (the behaviour pack depending on the resource pack), its blocks, items, recipes, mob, functions and words, no `java_only`, and `MSM Bedrock report.txt` beside it; the Ruby Table renamed and the palette's **Export for Bedrock…**: version 1.0.1 in the dialog, both manifests and the report, the same UUIDs, the new name in `en_US.lang`; after a new start, Home's mod card **Export for Bedrock…** opens the mod and the card at 1.0.2.
+- `docs/guide/export-for-bedrock.md` (new): opening it, What Bedrock gets and Left out, what goes by part, why things are left out (the reasons' sentences), the On Bedrock tab, the AI helper's check, Save as, the version number, UUIDs, names on Bedrock, Bedrock versions, putting it in Bedrock on Windows, phones and tablets, consoles (through a Realm) and a server, limits EL1 to EL18. README rows and sidebar entries for it and for B1314's check page; pointers from `convert-a-world.md`, `copy-a-building.md`, `entities-and-models.md` and `blocks-and-items.md`.
+- The palette: `exportForBedrock` carries every word of ADR 0155 D15 and the sentence "Make an add-on of your mod for Bedrock on phones, consoles and Windows, with what goes and what is left out."; `convertWorld` gains "world on bedrock".
+- Twenty golden queries (`app/test/search/golden-queries.json`); `CHANGELOG.md` `[Unreleased]`.
+- Checked: the new spec green three runs in a row under `xvfb-run -a` (1.2 to 1.4 min each) and the whole e2e suite once (90 spec files, 171 of 171 in 1.5 h); `pnpm --filter @msm/app test -- --maxWorkers=2` 813 of 813 files; `pnpm lint`; the typecheck (`tsc -b` at 6 GB); `pnpm --filter @msm/app build`, `dist:dir` and check-size clean; the docs site builds with no dead link. Root `pnpm build` failed only on turbo's "Exec format error" spawning `@msm/plugin-api` and `@msm/site`, both of which build alone.
+- Golden first rates against the base (each configuration): mc-26.4 and mc-26.3 with no names and an empty mod 98.9 % to 99.0 % (574 queries), with the names file and the sample mod 98.8 % to 98.8 % (597); no class lower.
+- Sizes from an empty `app/out`: first paint 5,684,956 to 5,685,230 bytes (+274, the command's words); renderer 23,191,912 to 23,192,186 (+274); `app.asar` 35,483,689 bytes (stop line 36,700,160).
+
+**Decisions**
+- The check page's step 5 heading reads "5. Crafting on Bedrock" (was "5. A recipe crafted"): with the new page's words it took "how do I add a recipe" from the guide's Recipes section on 26.3 with the sample mod.
+- "put my world on bedrock" lost Convert a world by 0.02 to the flat world preset once "bedrock" grew common in the guide; `convertWorld`'s words take "world on bedrock".
+- "behaviour pack", "behavior pack" and "switch" are command words but not golden queries: they find the data pack starter and redstone switches first, which is right for a Java tool.
+
+**Next**
+- The geometry is drawn only with software WebGL under xvfb; the default e2e launch has none (the tab then says WebGL is disabled).

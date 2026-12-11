@@ -255,6 +255,10 @@ The Problems panel reports a stack size above one (`max-stack-size`: "holds thin
 
 For anything the components above do not cover, `msm:components` passes vanilla item data components through by id, in their vanilla JSON form, for example `"minecraft:glider": {}` or `"minecraft:use_cooldown": { "seconds": 2 }`. **Problems** checks each one against the project's Minecraft version. MCSuperMods' own components win: setting the same thing twice (for example `msm:food` and `minecraft:food`) is an error. Components that point into a data pack registry work only for `minecraft:jukebox_playable`, `minecraft:provides_trim_material`, `minecraft:trim`, `minecraft:damage_resistant`, `minecraft:blocks_attacks`, `minecraft:damage_type` and `minecraft:block_transformer` (the Music disc flow and the Gear set's trim material use some of them; an item with `"minecraft:block_transformer": "demo:glaze"` changes blocks as the data pack's `data/demo/block_transformer/glaze.json` says when you use it, as an axe strips logs); others, such as `minecraft:enchantments` or a painting or mob variant, are refused when the game loads, and **Problems** warns about them as you write them.
 
+## On Bedrock
+
+Plain blocks, logs, blocks that face you, slabs and blocks whose model is made of boxes, and plain items, tools, weapons, food and armour, go to Bedrock with [Export for Bedrock](export-for-bedrock.md). The **On Bedrock** tab over the Block and Item Studios' preview shows a block in its Bedrock shape with its pictures and an item with what it does on Bedrock, or the reason it stays on Java (block types such as doors and crops need code on Bedrock, and events need MCSuperMods' mod).
+
 ## Export a Fabric mod jar
 
 1. Choose **More → Export → Fabric mod (.jar)…** on the toolbar, or **File → Export → Fabric mod (.jar)…**, or "Export Fabric mod jar…" in the command palette (Ctrl+Shift+P). (**Share my mod** on the toolbar makes the same jar with the usual settings, without this dialog.)
