@@ -9,7 +9,7 @@
  *
  * Test ids: `history-view`, `history-close`, `history-save-point`, `history-only-named`,
  * `history-off`, `history-notice`, `history-ask-compare`, `history-loading`, `history-failed`,
- * `history-empty`, `history-damaged`.
+ * `history-empty`, `history-damaged`; `history-size` (B1282: what the history takes).
  *
  * @packageDocumentation
  */
@@ -29,6 +29,7 @@ import {
   useGitLog,
   withGitReads,
 } from './git/git-rows';
+import { HistorySizeLine } from './HistorySize';
 import { isNamedPoint, useTimeline } from './history-store';
 import { HISTORY_TITLE } from './history-words';
 import { NamePointDialog } from './NamePointDialog';
@@ -94,6 +95,7 @@ export default function HistoryView(props: HistoryViewProps) {
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <h2 className="font-semibold text-xl">{HISTORY_TITLE}</h2>
             <p className="text-muted text-sm">{props.modName}</p>
+            <HistorySizeLine history={history} revision={timeline} className="text-muted text-sm" />
           </div>
           <button
             type="button"

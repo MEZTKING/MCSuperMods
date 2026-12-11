@@ -22121,3 +22121,20 @@ Next: the open plans go on (HANDOFF).
 
 **Next**
 - The geometry is drawn only with software WebGL under xvfb; the default e2e launch has none (the tab then says WebGL is disabled).
+
+## 2026-12-11 — executor — B1282 Keeping it small, Settings > History (Project history)
+
+**What**
+- `session/history-keep.ts` (new, lazy): the cap's choices (250 MB, 1 GB, 4 GB, No limit; 1 GB by default), kept on this computer under `msm.history.cap.v1` and applied to every mod; the size in words ("History takes 84 MB for 312 points."); `pruneAfterSave`, at most once an hour and never while the timeline is open.
+- The pruning trigger: one line at the end of `afterSave` in `session/history-run.ts` (the clock `lastPruned` on the run state, reset when a mod opens), so a mod's first save in a window prunes.
+- `components/history/HistorySize.tsx` (new): the size line, following main's changes on the Settings page and the timeline's own reads in its header (`HistoryView.tsx`, one line).
+- `components/history/HistorySettings.tsx` (new, lazy): Settings > **History**: the size, **Most history a mod may keep**, **Make it smaller** (a dry run first: how many points, the oldest three by time and label, "and N more", what history would then take; **Remove them** or **Keep them**), **Turn history off for this mod** (the session's `setHistoryEnabled`, one undo step); with no mod open, only the cap.
+- `SettingsDialog.tsx`: the page `history` after World backups, shown when main's history services are there (`window.msm.history` by default), the open mod read from the UI store; `App.tsx` passes the session (`historySession`, one prop); `settings-catalogue.ts`: three lines; `tsconfig.node.json`: the two files the run now imports.
+- Tests: `app/test/session/history-keep.test.ts` (the cap kept, blocked storage, the words, hourly pruning, waiting while the timeline is open, a session's saves through main's real service), `app/test/components/history/history-settings.test.tsx` (the page; Make it smaller removing exactly what core's `choosePrune` chose; Keep them; turning off and on; no mod), one case in `history-view.test.tsx` (the header line after a save), the catalogue test with the page.
+
+**Decisions**
+- The cap is this computer's choice, not a project setting: changing it never leaves a mod unsaved; turning history off stays the project setting of ADR 0153 D9.
+- **Make it smaller** holds no point: Compare loads both sides in memory, and the user sees what goes before it goes; the automatic run waits while the timeline is open.
+
+**Next**
+- B1283: guide and search words for Settings > History (the catalogue lines' words are in), the e2e path through Make it smaller.

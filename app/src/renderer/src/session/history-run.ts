@@ -36,6 +36,7 @@ import type {
   HistoryRecordRequest,
 } from '../../../shared/history';
 import { useUiStore } from '../store/ui-store';
+import { type PruneClock, pruneAfterSave } from './history-keep';
 import { HISTORY_SETTING } from './history-points';
 
 /** The label of a mod's first point. */
@@ -59,7 +60,7 @@ export function publishedLabel(version: string, site: string): string {
 }
 
 /** What a session's history keeps between points; made by `HistoryPoints`. */
-export interface HistoryRunState {
+export interface HistoryRunState extends PruneClock {
   readonly history: HistoryPlatform;
   readonly registry: ElementKindRegistry;
   /** Files the session wrote or removed since the last point (its pictures and sounds count). */
@@ -309,6 +310,7 @@ export async function opened(state: HistoryRunState, project: Project): Promise<
   delete state.enabled;
   delete state.newestId;
   delete state.newest;
+  delete state.lastPruned;
   if (!(await enabledFor(state, project))) return;
   const list = await state.history.list();
   if (!list.ok) {
@@ -355,6 +357,8 @@ export async function afterSave(state: HistoryRunState, project: Project): Promi
   const content = contentOf(state, project);
   const label = await changedWords(state, project, content, FILES_ONLY_LABEL);
   await record(state, { kind: 'save', label, contentFiles: contentFiles(content) });
+  // ADR 0153 D9 (B1282): pruning after a save, at most once an hour.
+  await pruneAfterSave(state, state.history);
 }
 
 /** Before a big change: a point of the mod in memory and the pictures and sounds on disk. */

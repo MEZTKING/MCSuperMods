@@ -6763,6 +6763,7 @@ export function App({
                     aiPictures={bridge.aiPictures}
                     onAiPicturesChanged={() => aiPicturesHost?.refresh()}
                     worldBackups={bridge.worldBackups}
+                    historySession={session}
                   />
                 </Suspense>
               )}

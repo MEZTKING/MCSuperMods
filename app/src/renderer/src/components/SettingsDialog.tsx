@@ -11,6 +11,7 @@ import {
   useState,
 } from 'react';
 import type { AiPicturesPlatform } from '../../../shared/ai-pictures';
+import type { HistoryPlatform } from '../../../shared/history';
 import type { MinecraftProgress } from '../../../shared/ipc-channels';
 import type {
   AiPlatform,
@@ -24,6 +25,7 @@ import type {
 import type { PublishPlatform } from '../../../shared/publish';
 import type { ExternalPluginState } from '../plugins/external-plugins';
 import { usePreferences } from '../store/preferences';
+import { useUiStore } from '../store/ui-store';
 import { AiSettingsSection } from './ai/AiSettingsSection';
 import { AiPicturesSettingsSection } from './ai-pictures/AiPicturesSettingsSection';
 import type { MyStyleStore } from './art/use-my-style';
@@ -118,6 +120,13 @@ export interface SettingsDialogProps {
    * to the preload's `window.msm.publish` when the host passes none.
    */
   publish?: PublishPlatform | undefined;
+  /**
+   * Main's project history (ADR 0153 D9); the page "History" is shown only with it. Defaults to
+   * the preload's `window.msm.history` when the host passes none.
+   */
+  history?: HistoryPlatform | undefined;
+  /** The open mod's session, for **Turn history off for this mod** (one undo step). */
+  historySession?: { setHistoryEnabled(enabled: boolean): void } | undefined;
   /** Main's world backups (ADR 0102 D3); the "World backups" section is shown only with them. */
   worldBackups?: WorldBackupsPlatform | undefined;
   /**
@@ -147,6 +156,9 @@ const LooksSection = lazy(() => import('../themes/LooksSection'));
 
 /** Settings > Pictures > My style (ADR 0140 D4), in a chunk of its own with the taste code. */
 const MyStyleSection = lazy(() => import('./art/MyStyleSection'));
+
+/** Settings > History (ADR 0153 D9, B1282), in a chunk of its own with history's words. */
+const HistorySettings = lazy(() => import('./history/HistorySettings'));
 
 /** How long a line opened by `focusSetting` stays marked, in milliseconds. */
 export const SETTING_MARK_MS = 2000;
@@ -195,6 +207,7 @@ export const SETTINGS_PAGES = [
   { slug: 'pictures', label: 'Pictures' },
   { slug: 'search', label: 'Search' },
   { slug: 'world-backups', label: 'World backups' },
+  { slug: 'history', label: 'History' },
   { slug: 'ai-helper', label: 'AI helper' },
   { slug: 'ai-pictures', label: 'AI pictures' },
   { slug: 'modrinth', label: 'Modrinth' },
@@ -673,10 +686,14 @@ export function SettingsDialog(props: SettingsDialogProps) {
 
   const publish =
     props.publish ?? (globalThis as { msm?: { publish?: PublishPlatform } }).msm?.publish;
+  const history =
+    props.history ?? (globalThis as { msm?: { history?: HistoryPlatform } }).msm?.history;
+  const openMod = useUiStore((state) => state.snapshot?.project ?? null);
   const shownPages = SETTINGS_PAGES.filter(
     (entry) =>
       (entry.slug !== 'pictures' || hasMyStyle) &&
       (entry.slug !== 'world-backups' || props.worldBackups !== undefined) &&
+      (entry.slug !== 'history' || history !== undefined) &&
       (entry.slug !== 'ai-helper' || props.ai !== undefined) &&
       (entry.slug !== 'ai-pictures' || props.aiPictures !== undefined) &&
       (entry.slug !== 'modrinth' || publish !== undefined),
@@ -1149,6 +1166,28 @@ export function SettingsDialog(props: SettingsDialogProps) {
                       load={load}
                       save={saveSettings}
                     />
+                  </div>
+                )}
+
+                {history !== undefined && (
+                  <div {...pageProps('history')}>
+                    <Suspense
+                      fallback={
+                        <p className="text-sm text-muted" data-testid="settings-history-loading">
+                          Loading…
+                        </p>
+                      }
+                    >
+                      <HistorySettings
+                        history={history}
+                        project={openMod}
+                        setEnabled={
+                          props.historySession === undefined
+                            ? undefined
+                            : (enabled) => props.historySession?.setHistoryEnabled(enabled)
+                        }
+                      />
+                    </Suspense>
                   </div>
                 )}
 

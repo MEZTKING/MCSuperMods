@@ -17,6 +17,8 @@ import {
 import { SETTINGS_CATALOGUE } from '../../src/renderer/src/components/settings-catalogue';
 import { EMPTY_HISTORY } from '../../src/renderer/src/search/history';
 import { usePreferences } from '../../src/renderer/src/store/preferences';
+import { useUiStore } from '../../src/renderer/src/store/ui-store';
+import type { HistoryPlatform } from '../../src/shared/history';
 import type {
   AppSettingsView,
   InstancesPlatform,
@@ -104,6 +106,15 @@ const publish = {
   })),
 } as unknown as PublishPlatform;
 
+/** Settings > History's services (ADR 0153 D9): a small history, nothing pruned. */
+const history = {
+  size: vi.fn(async () => ({ ok: true as const, bytes: 2048, points: 2, blobs: 2 })),
+  onChanged: vi.fn(() => () => {}),
+} as unknown as HistoryPlatform;
+
+/** A mod open, so Settings > History shows every line. */
+const OPEN_MOD = { project: { settings: {} } } as never;
+
 /** The dialog with every section and every line a control can sit in. */
 function renderFull(extra: Partial<SettingsDialogProps> = {}) {
   return render(
@@ -129,6 +140,8 @@ function renderFull(extra: Partial<SettingsDialogProps> = {}) {
       worldBackups={backups()}
       instances={instances}
       publish={publish}
+      history={history}
+      historySession={{ setHistoryEnabled: vi.fn() }}
       myStyle={createMyStyleStore({
         platform: {
           read: async () => ({ text: null, notice: null }),
@@ -163,6 +176,8 @@ async function loaded(timeout?: number): Promise<HTMLElement> {
     expect(screen.getByTestId('settings-ai-pictures-status').textContent).not.toBe('Checking…');
     expect((screen.getByTestId('settings-auto-update') as HTMLInputElement).disabled).toBe(false);
     expect(screen.getByTestId('settings-modrinth-status').textContent).not.toBe('Checking…');
+    // Settings > History is a chunk of its own (B1282).
+    expect(dialog.querySelector('[data-setting="history-off"]')).not.toBeNull();
   };
   await waitFor(ready, timeout === undefined ? {} : { timeout });
   return dialog;
@@ -196,7 +211,9 @@ beforeAll(async () => {
     () => import('../../src/renderer/src/components/plugins/PluginsPage'),
     () => import('../../src/renderer/src/themes/LooksSection'),
     () => import('../../src/renderer/src/components/art/MyStyleSection'),
+    () => import('../../src/renderer/src/components/history/HistorySettings'),
   );
+  useUiStore.setState({ snapshot: OPEN_MOD });
   renderFull();
   await loaded(PRELOAD_TIMEOUT_MS);
   cleanup();
@@ -204,6 +221,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   usePreferences.setState({ rememberSearches: true, searchHistory: EMPTY_HISTORY });
+  useUiStore.setState({ snapshot: OPEN_MOD });
 });
 
 afterEach(() => {

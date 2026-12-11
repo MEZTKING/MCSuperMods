@@ -300,6 +300,32 @@ describe('the timeline', () => {
     expect(rowsText()[0]).toContain('Ruby sword removed');
   });
 
+  it('says what the history takes in its header, read again after a save (B1282)', async () => {
+    const points = samplePoints();
+    const { history, push, listeners } = stubHistory(points);
+    let bytes = 84 * 1024 * 1024;
+    const size = vi.fn(async () => ({
+      ok: true as const,
+      bytes,
+      points: points.length,
+      blobs: points.length,
+    }));
+    renderView(Object.assign(history, { size }));
+    expect((await screen.findByTestId('history-size')).textContent).toBe(
+      'History takes 84 MB for 4 points.',
+    );
+    // One listener: the size follows the timeline's reads.
+    expect(listeners.size).toBe(1);
+    points.push(point(5, at(0, 13), 'save', 'Ruby sword removed', { 'msm.project.json': 1 }));
+    bytes = 85 * 1024 * 1024;
+    await act(async () => push({ reason: 'recorded', id: 'p5' }));
+    await waitFor(() =>
+      expect(screen.getByTestId('history-size').textContent).toBe(
+        'History takes 85 MB for 5 points.',
+      ),
+    );
+  });
+
   it('moves between rows with the arrow keys, Home and End, and opens one with Enter', async () => {
     const { history } = stubHistory(samplePoints());
     renderView(history);
