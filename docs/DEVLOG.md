@@ -22070,3 +22070,20 @@ Next: the open plans go on (HANDOFF).
 - Time (ADR 0153 D13): going back to a point of 2,000 files took 2,055 ms on the shared machine (3 s budget).
 - App suite: 8928 passed, 12 skipped, 6 failed under the five workers' load, each a timeout that passes when run again (`main-updater-feed`, `search/wording`, `creator-gear-preview`, `command-blocks-section`, `InventorySection`, `type-floor`); typecheck and lint clean.
 - B1281 can reuse `goBack`'s parts for Git rows (a commit read through `gitRead` instead of `read`).
+## 2026-12-11 — executor — B1280 Compare (project history)
+
+**What**
+- `app/src/renderer/src/components/history/actions/compare.action.tsx` (new, slots 10 and 11): a point's **Compare with now** and **Compare with…** (the other side picked from "Your mod now" and the other points), both opening the lazy compare under the row, with **Close the compare**.
+- `components/history/compare/` (new): `CompareView.tsx` (lazy: both sides loaded, what changed in words with counts, nothing written), `point-project.ts` (a point's project loaded in memory by core's `projectOfPointFiles` over its project and element files, its pictures and sounds read only when a pair opens; the mod now from the session's state, its element files by core's own writer and its pictures and sounds as on disk, hashed in the window; each side kept while the compare is open), `ChangedList.tsx` (things added, changed, renamed and removed grouped as the element list groups them, then **Pictures and sounds**, then the mod's own changes), `pairs.tsx` (one pair open at a time through the before and after views' store: the preview panel twice in `PairLayout`, world generation through `WorldgenPair` with the older side in the compare's place, a picture on each side at one pixel-sharp scale by the picture compare view's `pictureFrames` and `commonScale`, Play on each side for a sound, `TextDifference` of the element file for a kind without a view and under More options for the others; a thing on one side only drawn once).
+- `components/upgrade/before-after/WorldgenPair.tsx`: one optional prop, `compareLabel` (default "Before the move"), so the map names the point.
+- Tests: `app/test/components/history/history-compare.test.tsx` (10 cases).
+- Sizes (from an empty `app/out`): the new lazy chunk `CompareView` 18,777 bytes (about 3.9 KB of it the list of `WorldgenPair`'s files for its lazy import), over the plan's 12 KB share; the actions add about 1.5 KB to `HistoryView`; `TextDifference` and `picture.compare` became shared chunks (moved, not added); renderer 22.1 MB (stop line 22.8 MB), first paint 5.4 MB unchanged.
+- Checked: the new tests, `pnpm lint`, `pnpm typecheck`; the app suite 8933 passed of 8940 (3 skipped), the four that ran out of time under the shared machine's load (`type-floor`, `polish-explains`, `command-blocks-section`, `bedrock-export/gather`) pass when run again.
+
+**Decisions**
+- The picture pair draws its own two pictures with the picture compare view's maths: that view's component labels its sides "Minecraft's" and "Yours".
+- A thing on one side only shows its file's text, not `TextDifference` (whose words say "new after the move").
+- The compare's host reads Minecraft's files through the preload; its Set up link does nothing yet (the timeline's host has no way to open Settings).
+
+**Next**
+- B1281 (git rows reuse `CompareView` with a git side), B1283 (e2e: Compare with now with a block's pair drawn).

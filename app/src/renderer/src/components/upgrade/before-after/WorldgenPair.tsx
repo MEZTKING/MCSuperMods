@@ -82,6 +82,11 @@ export interface WorldgenPairProps {
   readonly afterLabel: string;
   /** The line said under the before world. */
   readonly beforeNote: string;
+  /**
+   * The before world's name in the compare view's place (default "Before the move"; project
+   * history's Compare names the point, B1280).
+   */
+  readonly compareLabel?: string;
   /** Whether the user's Minecraft files of the version moved to are set up. */
   readonly vanillaReady: boolean;
   readonly root: string | null;
@@ -155,7 +160,7 @@ export default function WorldgenPair(props: WorldgenPairProps) {
         onSetup={props.onSetup}
         walkIn={false}
         compareWith={{
-          label: 'Before the move',
+          label: props.compareLabel ?? 'Before the move',
           terrain: sides.before.terrain,
           note: props.beforeNote,
         }}
