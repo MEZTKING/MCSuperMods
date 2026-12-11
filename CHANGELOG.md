@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+Nothing yet since 1.5.32.
+
+## [1.5.32] - 2026-12-11
+
 Minecraft 26.4 is released, and MCSuperMods follows it: new mods start on 26.4, mods on 26.3 are told it is ready, and dispensers learn what to do with your items.
 
 ### Added
@@ -24,6 +28,7 @@ Minecraft 26.4 is released, and MCSuperMods follows it: new mods start on 26.4, 
 - **Search** finds dispense behaviours by name and by what a dispenser does, and "update my mod" or "minecraft 26.4" finds **Move to another Minecraft version…** ahead of the app's own updates.
 - **The guide** has **Dispense behaviours** (Adding to vanilla) and a **Minecraft 26.4** section in Moving to a newer Minecraft, with what waits and why, and no longer speaks of the 26.4 snapshot; **Playing and testing your mod** is the page's new title.
 - **The AI helper** knows dispense behaviours, where new mods start and what 26.4 does not have yet.
+- **Early parts of the next batches.** Some of changing Minecraft's own files (its sounds, taking a recipe or loot table out of the game, before and after views) is already in the app; the rest of it, and bringing in a pack or mod, arrive in later versions.
 
 ## [1.5.31] - 2026-12-10
 

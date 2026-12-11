@@ -1,4 +1,4 @@
-// Copied by MCSuperMods from its runtime (msm_runtime 1.5.31; MIT licence, see LICENSE-NOTES.md).
+// Copied by MCSuperMods from its runtime (msm_runtime 1.5.32; MIT licence, see LICENSE-NOTES.md).
 package msm_test.msm.loader;
 
 import com.mojang.datafixers.util.Pair;
