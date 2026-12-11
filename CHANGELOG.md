@@ -6,7 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.34.
+Nothing yet since 1.5.35.
+
+## [1.5.35] - 2026-12-11
+
+Will it slow the game?, changing someone else's mod, your mod's history and safer publishing.
+
+### Added
+
+- **Will it slow the game?** A page (palette, What this mod does) that reads your functions and says which run every tick, the heaviest, and what could be lighter, with **Fix it** for three safe rewrites (one undo step each); a **How heavy it is** line under the Function editor; **Run it for ten seconds** in the preview, in an empty world, a busy one or your Try it area; and **Measure in Minecraft**, the game's own numbers with your mod running in Play. Heavy functions also show in Things to fix.
+- **Change this mod.** On a brought-in mod's page: an add-on beside the mod, never changing its file, with **Change this in <mod>**, **Compare with <mod>'s** and **Put <mod>'s back**; Play puts the mod in with your changes above it.
+- **History.** File > **History…** (also the status bar and the palette) lists every point your mod was saved at, by day, with what changed since the point before, **Save a point…** and **Name it**.
+- **Publishing checks.** Publish to Modrinth asks whether AI made a large part of the mod, asks for the author's permission for brought-in files whose licence does not let them be shared, and refuses pictures made with Make with AI as the icon or in the gallery, as Modrinth's rules ask.
+- **Bedrock in plain words.** Export for Bedrock's problems and the reasons things are left out read in plain sentences, and the AI helper can say what Bedrock gets of your mod.
 
 ## [1.5.34] - 2026-12-11
 
