@@ -293,6 +293,13 @@ msm.events.on("server.started", () => msm.log.info("started"));`),
   });
 
   it('stops an endless loop and says so in "What happened"', async () => {
+    // The budget is short so the endless loop is caught at once, and every call has it, the load
+    // too. On the wall clock a loaded machine took more than 50 ms to start the scripts (the
+    // runtime is made and the scripts run before the worker's answer is queued), so the load was
+    // stopped as an endless loop and never counted as loaded (2026-12-11). On the test's clock the
+    // budget counts only the time that passes while the scripts are waited on, as in the worker
+    // it stands for, whatever the machine is doing.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const area = new TryItArea({
       files: toSimFiles(
         withScript(`import { msm } from "msm:runtime";
@@ -322,14 +329,17 @@ msm.events.on("player.chat", () => { for (;;) {} });`),
       },
     });
     await area.loadScripts();
-    await vi.waitFor(() => expect(area.source.scripts?.loaded).toBe(true));
+    // The worker answers on its next task: well inside the budget, with nothing timed out.
+    for (let ms = 0; ms < 10 && area.source.scripts?.loaded !== true; ms += 1) {
+      await vi.advanceTimersByTimeAsync(1);
+    }
+    expect(area.source.scripts?.loaded).toBe(true);
+    expect(area.whatHappened.filter((entry) => entry.kind === 'skipped')).toEqual([]);
     area.source.chat('go');
-    await vi.waitFor(
-      () =>
-        expect(area.whatHappened.map((entry) => entry.text)).toContain(
-          'The player.chat handlers ran for more than 0.05 seconds (an endless loop?), so the preview stopped the scripts and started them again; their waiting msm.schedule calls were dropped.',
-        ),
-      { timeout: 2000 },
+    // The chat is never answered: the budget runs out.
+    await vi.advanceTimersByTimeAsync(50);
+    expect(area.whatHappened.map((entry) => entry.text)).toContain(
+      'The player.chat handlers ran for more than 0.05 seconds (an endless loop?), so the preview stopped the scripts and started them again; their waiting msm.schedule calls were dropped.',
     );
     const line = area.whatHappened.find((entry) =>
       entry.text.startsWith('The player.chat handlers'),

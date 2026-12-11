@@ -121,6 +121,21 @@ export function classStrings(source: string, fileName = 'file.tsx'): string[] {
   });
 }
 
+/**
+ * Whether a source file can hold a class string that breaks a rule: every broken token is one of
+ * `text-[…]`, `outline-none`, `outline-hidden`, `uppercase` or `bg-accent/10` inside one string
+ * literal (the joins of {@link classStrings} put a space between parts, so a token never spans
+ * two), and so stands in the source as written, unless a printable character of it is escaped
+ * (`\u0075`, `\x75`), which sends the file to the parser too. Parsing all of the renderer's
+ * 1,300 files took 3.1 s alone and past the 15 s test timeout on a loaded machine (2026-12-11);
+ * the files this lets through are the few dozen that can break a rule, each parsed in full.
+ */
+export function mayBreakRules(source: string): boolean {
+  return /text-\[|outline-none|outline-hidden|uppercase|bg-accent\/10|\\(?:u\{?0*|x)[2-7][0-9a-fA-F]/.test(
+    source,
+  );
+}
+
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
@@ -153,6 +168,28 @@ describe('the type floor and the class rules (ADR 0143 D3, D4, D12; B1052)', () 
     expect(strings.map(classRules)).toEqual([[], ['bare outline'], ['small text']]);
   });
 
+  it('sends every file that can break a rule to the parser, escaped characters included', () => {
+    for (const source of [
+      "const a = 'rounded text-[10px]';",
+      "const a = 'flex outline-none';",
+      "const a = 'focus:outline-hidden';",
+      'const a = <b className="font-semibold uppercase" />;',
+      "const a = 'rounded border bg-accent/10';",
+      "const a = 'font-semibold \\u0075ppercase';",
+      "const a = 'font-semibold \\u{75}ppercase';",
+      "const a = 'font-semibold \\x75ppercase';",
+    ]) {
+      expect(mayBreakRules(source), source).toBe(true);
+    }
+    expect(mayBreakRules("const a = 'rounded border bg-note text-sm';\nconst b = '\\u0000';")).toBe(
+      false,
+    );
+    // The escaped case breaks its rule once parsed.
+    expect(classStrings("const a = 'font-semibold \\u0075ppercase';").map(classRules)).toEqual([
+      ['uppercase'],
+    ]);
+  });
+
   it('holds every class string of the renderer to the rules', () => {
     const problems: string[] = [];
     const files = walk(RENDERER);
@@ -160,6 +197,7 @@ describe('the type floor and the class rules (ADR 0143 D3, D4, D12; B1052)', () 
     for (const path of files) {
       const where = relative(RENDERER, path).split(sep).join('/');
       const source = readFileSync(path, 'utf8');
+      if (!mayBreakRules(source)) continue;
       for (const text of classStrings(source, path)) {
         for (const rule of classRules(text)) {
           const allowed = ALLOWED.some(

@@ -11,18 +11,15 @@ import {
 } from '../../src/renderer/src/components/creator/CreatorDialog';
 import type { ProjectSession } from '../../src/renderer/src/session/project-session';
 import { aiSession } from './ai-fixtures';
+import { warmCreator } from './creator-warm';
+import { PRELOAD_TIMEOUT_MS } from './lazy-chunks';
 
-// The preview pane is a lazy chunk (B1057): load it once so the first test finds it in time.
-// Then one gear set is opened and closed here, so what the first opening pays once (the schema
-// context's first parse, the first pictures drawn, the preview's first render) is not paid
-// inside the first test's timeout.
-beforeAll(async () => {
-  await import('../../src/renderer/src/components/creator/CreatorPreview');
-  const { session } = await aiSession();
-  await openGearSet(session);
-  await screen.findByTestId('creator-item-demo:ruby_sword');
-  cleanup();
-}, 30_000);
+// The preview pane is a lazy chunk (B1057), and the first opening pays once for the schema
+// context's first parse, the first pictures drawn and the preview's first render: one gear set is
+// opened and closed here (`warmCreator`), with the warm-up's own wait, so none of that falls
+// inside the first test's one-second `findBy` (on a loaded machine it overran even this
+// `beforeAll`'s, "Unable to find creator-tab-elements", 2026-12-11).
+beforeAll(() => warmCreator(), PRELOAD_TIMEOUT_MS);
 
 afterEach(cleanup);
 

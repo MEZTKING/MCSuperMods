@@ -9,7 +9,7 @@ import { DEFAULT_AI_SETTINGS } from '@msm/ai';
 import type { Element, Problem, Project } from '@msm/core';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { attachElementToAi } from '../../src/renderer/src/App';
 import { elementChipLabel, problemChipLabel } from '../../src/renderer/src/ai/context-blocks';
 import { AiPanel } from '../../src/renderer/src/components/ai/AiPanel';
@@ -41,7 +41,12 @@ import {
   BlocksItemsStudioHostContext,
 } from '../../src/renderer/src/studios/blocks-items/host';
 import { aiSession, fakeAi } from './ai-fixtures';
+import { warmCreator } from './creator-warm';
+import { PRELOAD_TIMEOUT_MS } from './lazy-chunks';
 
+// The Creator's first opening (its lazy preview, the first pictures drawn) is paid once here, so
+// the Creator test's one-second waits measure its own two sets, not the bundling (2026-12-11).
+beforeAll(() => warmCreator(), PRELOAD_TIMEOUT_MS);
 afterEach(cleanup);
 
 function projectOf(session: ProjectSession): Project {
@@ -95,9 +100,11 @@ describe('Creator: things it would skip', () => {
     expect(warning.textContent).toContain('You already have Ruby');
     expect(warning.textContent).toContain('Type a different name.');
     // Another name clears the warning.
+    // One edit: typed a key at a time, each key past the 5 ms debounce rebuilt the whole set (ten
+    // pictures drawn and encoded), eight rebuilds that a loaded machine took past the timeout.
     const name = screen.getByTestId('param-material_name');
     await user.clear(name);
-    await user.type(name, 'Sapphire');
+    await user.paste('Sapphire');
     await waitFor(() => expect(screen.queryByTestId('creator-skipped-warning')).toBeNull());
   });
 });

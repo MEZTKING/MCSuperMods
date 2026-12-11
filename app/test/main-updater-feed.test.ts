@@ -122,6 +122,11 @@ async function realUpdater(version = VERSION_INSTALLED) {
     `provider: generic\nurl: ${baseUrl}\nupdaterCacheDirName: mcsupermods-updater\n`,
   );
   const quits: number[] = [];
+  // Resolves at the first quit (electron-updater's own comes on a later tick of the loop).
+  let quitNow = () => {};
+  const quitted = new Promise<void>((resolve) => {
+    quitNow = resolve;
+  });
   const quitHandlers: ((exitCode: number) => void)[] = [];
   const app = {
     version,
@@ -132,7 +137,10 @@ async function realUpdater(version = VERSION_INSTALLED) {
     baseCachePath: join(temp, 'cache'),
     whenReady: async () => {},
     relaunch: () => {},
-    quit: () => quits.push(Date.now()),
+    quit: () => {
+      quits.push(Date.now());
+      quitNow();
+    },
     onQuit: (handler: (exitCode: number) => void) => quitHandlers.push(handler),
   };
   const updater = new NsisUpdater(null, app);
@@ -150,22 +158,41 @@ async function realUpdater(version = VERSION_INSTALLED) {
     spawned.push({ cmd, args });
     return true;
   };
-  return { updater, quits, quitHandlers, spawned };
+  return { updater, quits, quitted, quitHandlers, spawned };
 }
 
+/**
+ * MSM's updater over `load`, with `reached(state)`: resolves when the updater broadcasts `state`
+ * (at once when it is there already). The download runs on electron-updater's own events, so the
+ * tests wait for its broadcast rather than polling for one second (`vi.waitFor`'s default), which
+ * a loaded machine overran while the download and its sha512 check were still working
+ * (2026-12-11); the test's own timeout still bounds the wait.
+ */
 function msmUpdater(load: () => Promise<AutoUpdaterLike>) {
   const sent: UpdateStatus[] = [];
+  const waiting: { state: UpdateStatus['state']; resolve(): void }[] = [];
   const updater = createUpdater({
     gate: { isPackaged: true, platform: 'win32', env: {} },
     load,
     autoCheckEnabled: async () => true,
-    broadcast: (status) => sent.push(status),
+    broadcast: (status) => {
+      sent.push(status);
+      for (const waiter of waiting.splice(0)) {
+        if (waiter.state === status.state) waiter.resolve();
+        else waiting.push(waiter);
+      }
+    },
     closeWindows: vi.fn(),
     notify: vi.fn(),
     log: vi.fn(),
     schedule: () => {},
   });
-  return { updater, sent };
+  const reached = (state: UpdateStatus['state']): Promise<void> =>
+    new Promise((resolve) => {
+      if (updater.status.state === state) resolve();
+      else waiting.push({ state, resolve });
+    });
+  return { updater, sent, reached };
 }
 
 describe('electron-updater against a local feed (NsisUpdater, generic provider)', () => {
@@ -174,12 +201,13 @@ describe('electron-updater against a local feed (NsisUpdater, generic provider)'
     files.set('latest.yml', latestYml('1.5.2', bytes));
     files.set(installerName('1.5.2'), bytes);
     const real = await realUpdater();
-    const { updater, sent } = msmUpdater(async () => real.updater as unknown as AutoUpdaterLike);
+    const { updater, sent, reached } = msmUpdater(
+      async () => real.updater as unknown as AutoUpdaterLike,
+    );
 
     expect(await updater.check()).toMatchObject({ state: 'available', version: '1.5.2' });
-    await vi.waitFor(() =>
-      expect(updater.status).toMatchObject({ state: 'downloaded', version: '1.5.2' }),
-    );
+    await reached('downloaded');
+    expect(updater.status).toMatchObject({ state: 'downloaded', version: '1.5.2' });
     expect(sent.map((status) => status.state)).toContain('available');
     // The options MSM sets reached the real updater.
     expect(real.updater.autoDownload).toBe(true);
@@ -196,7 +224,8 @@ describe('electron-updater against a local feed (NsisUpdater, generic provider)'
     expect(real.spawned[0]?.args).toEqual(['--updated', '/S', '--force-run']);
     expect(await readFile(real.spawned[0]?.cmd ?? '')).toEqual(bytes);
     // electron-updater then quits the app on the next tick.
-    await vi.waitFor(() => expect(real.quits).toHaveLength(1));
+    await real.quitted;
+    expect(real.quits).toHaveLength(1);
     // That quit does not run the installer a second time.
     for (const handler of real.quitHandlers) handler(0);
     expect(real.spawned).toHaveLength(1);
@@ -221,9 +250,9 @@ describe('electron-updater against a local feed (NsisUpdater, generic provider)'
     files.set('latest.yml', latestYml('1.5.2', bytes, sha512(randomBytes(16))));
     files.set(installerName('1.5.2'), bytes);
     const real = await realUpdater();
-    const { updater } = msmUpdater(async () => real.updater as unknown as AutoUpdaterLike);
+    const { updater, reached } = msmUpdater(async () => real.updater as unknown as AutoUpdaterLike);
     await updater.check();
-    await vi.waitFor(() => expect(updater.status.state).toBe('error'));
+    await reached('error');
     const status = updater.status;
     expect(status.state === 'error' && status.message).toMatch(/^Could not download the update\./);
     // Nothing to install.
@@ -236,9 +265,9 @@ describe('electron-updater against a local feed (NsisUpdater, generic provider)'
     const bytes = randomBytes(1024);
     files.set('latest.yml', latestYml('1.5.2', bytes));
     const real = await realUpdater();
-    const { updater } = msmUpdater(async () => real.updater as unknown as AutoUpdaterLike);
+    const { updater, reached } = msmUpdater(async () => real.updater as unknown as AutoUpdaterLike);
     await updater.check();
-    await vi.waitFor(() => expect(updater.status.state).toBe('error'));
+    await reached('error');
     files.clear();
     const empty = await realUpdater();
     const second = msmUpdater(async () => empty.updater as unknown as AutoUpdaterLike);
@@ -296,11 +325,10 @@ async function downloaded() {
   files.set('latest.yml', latestYml('1.5.2', bytes));
   files.set(installerName('1.5.2'), bytes);
   const real = await realUpdater();
-  const { updater } = msmUpdater(async () => real.updater as unknown as AutoUpdaterLike);
+  const { updater, reached } = msmUpdater(async () => real.updater as unknown as AutoUpdaterLike);
   await updater.check();
-  await vi.waitFor(() =>
-    expect(updater.status).toMatchObject({ state: 'downloaded', version: '1.5.2' }),
-  );
+  await reached('downloaded');
+  expect(updater.status).toMatchObject({ state: 'downloaded', version: '1.5.2' });
   return { real, updater, bytes };
 }
 
@@ -369,7 +397,8 @@ describe('a downloaded update installs when the app closes (ADR 0018, 2026-11-21
     expect(real.spawned).toHaveLength(1);
     expect(real.spawned[0]?.args).toEqual(['--updated', '/S', '--force-run']);
     // electron-updater's own quit then skips the install-on-quit handler.
-    await vi.waitFor(() => expect(real.quits).toHaveLength(1));
+    await real.quitted;
+    expect(real.quits).toHaveLength(1);
     for (const handler of real.quitHandlers) handler(0);
     expect(real.spawned).toHaveLength(1);
   });

@@ -10,13 +10,15 @@
 import type { Json } from '@msm/core';
 import { REDSTONE_CONTRAPTIONS, REDSTONE_SHOWROOM_GROUPS } from '@msm/plugin-library';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import RedstoneShowroom, {
   type RedstoneShowroomProps,
 } from '../../../src/renderer/src/redstone/RedstoneShowroom';
 import { useShowroomStore } from '../../../src/renderer/src/redstone/showroom-store';
+import { buildContraption } from '../../../src/renderer/src/redstone/use-contraption';
 import type { LiveClipEnvironment } from '../../../src/renderer/src/showcase/live-clip';
 import { aiSession } from '../ai-fixtures';
+import { PRELOAD_TIMEOUT_MS } from '../lazy-chunks';
 import { expectPlain } from '../plain-sweep';
 
 /** A controllable environment (as the showcase gallery's test makes one). */
@@ -79,6 +81,17 @@ function showroom(
     />,
   );
 }
+
+// Each card's still waits for its contraption's example to be built (kept for the session's
+// target once built). Left to the first test, the 29 builds, cold, fell inside its one-second
+// `findBy` for the first still, which a loaded machine overran (2026-12-11). Built once here, the
+// tests' showrooms draw their stills from the kept builds and wait only for the drawing.
+beforeAll(async () => {
+  const { session } = await aiSession();
+  await Promise.all(
+    REDSTONE_CONTRAPTIONS.map((one) => buildContraption(one.example, session.target)),
+  );
+}, PRELOAD_TIMEOUT_MS);
 
 beforeEach(() => {
   useShowroomStore.setState({ open: true, detail: null, slower: false });

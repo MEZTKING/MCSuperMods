@@ -1,5 +1,5 @@
 import type { Element, OutputFile } from '@msm/plugin-api';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   createRenderLowering,
   SLOW_LOWERING_MS,
@@ -25,6 +25,14 @@ function fakeClock(): { advance: (ms: number) => void } {
     },
   };
 }
+
+// A lowering that has to wait loads the idle runner by `import()` (with the UI store it reads).
+// Left to the first slow-kind test, Vitest transformed that chunk inside its one-second
+// `vi.waitFor`, which a loaded machine overran (2026-12-11). Loaded once here, the runner's
+// `import()` resolves from the module cache and the tests wait only on the idle slices.
+beforeAll(async () => {
+  await import('../src/renderer/src/session/render-lowering-idle');
+}, 60_000);
 
 afterEach(() => {
   vi.restoreAllMocks();

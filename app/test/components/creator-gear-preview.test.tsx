@@ -24,12 +24,19 @@ import {
 import { paintingTexturePath } from '../../src/renderer/src/preview/bundle-source';
 import type { ProjectSession } from '../../src/renderer/src/session/project-session';
 import { aiSession } from './ai-fixtures';
+import { GEAR_SET_WARM, warmCreator } from './creator-warm';
+import { PRELOAD_TIMEOUT_MS } from './lazy-chunks';
 import { makePngHeader } from './preview/png';
 
-// The preview pane is a lazy chunk (B1057): load it once so the first test finds it in time.
-beforeAll(async () => {
-  await import('../../src/renderer/src/components/creator/CreatorPreview');
-}, 30_000);
+// The preview pane is a lazy chunk (B1057). Loading the module alone left the first test that
+// opens a flow to pay the `lazy`'s first reveal and the first pictures drawn inside its one-second
+// `findBy`, which a loaded machine overran (2026-12-11). The Gear set and a Painting are opened
+// once here (`warmCreator`), so the tests' waits measure their own flows.
+beforeAll(
+  () =>
+    warmCreator([GEAR_SET_WARM, { flow: 'painting', shows: 'creator-painting-demo:ruby_sunset' }]),
+  PRELOAD_TIMEOUT_MS,
+);
 
 afterEach(cleanup);
 

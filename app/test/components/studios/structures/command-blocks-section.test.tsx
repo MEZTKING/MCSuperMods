@@ -27,6 +27,7 @@ import type { SchemaContextState } from '../../../../src/renderer/src/studios/us
 import { vendoredBytes } from '../../command-builder/fixtures';
 import { element } from '../../fixtures';
 import { schemaIndex } from '../../forms/schemas';
+import { PRELOAD_TIMEOUT_MS, preloadChunks } from '../../lazy-chunks';
 import { expectPlain } from '../../plain-sweep';
 import { schemaState } from '../blocks-items/harness';
 import { kindOf } from './harness';
@@ -54,7 +55,22 @@ beforeAll(async () => {
     },
     mcfunction: { check },
   };
-});
+  // The Structure Studio's sections are lazy chunks, and the command builder reads and parses
+  // the target's command tree and registries once (kept per target). Left to the first test, the
+  // cold imports, the parse and each `lazy`'s first reveal (held about 300 ms by React's fallback
+  // throttle) fell inside its one-second `findBy`, which a loaded machine overran ("Unable to find
+  // structure-command-blocks"). Loaded and rendered once here, each test's Studio renders the
+  // section and its builder on its first commits and the tests wait only on their own edits.
+  await preloadChunks(
+    () => import('../../../../src/renderer/src/studios/structures/CommandBlocksSection'),
+    () => import('../../../../src/renderer/src/studios/structures/RedstoneSection'),
+    () => import('../../../../src/renderer/src/liveviews/structures/processors/OnTemplate'),
+    () => import('../../../../src/renderer/src/studios/structures/building/PieceLines'),
+  );
+  await setup(PRELOAD_TIMEOUT_MS);
+  cleanup();
+  check.mockClear();
+}, PRELOAD_TIMEOUT_MS);
 afterAll(() => {
   delete (globalThis as { msm?: unknown }).msm;
 });
@@ -110,7 +126,8 @@ function Harness(props: { stack: CommandStack; host: BlocksItemsStudioHost }) {
   );
 }
 
-async function setup() {
+/** Renders the Studio and waits `timeout` ms (`findBy`'s one second unless given) for the section. */
+async function setup(timeout?: number) {
   const stack = new CommandStack(projectOf(chainData()));
   const addElement = vi.fn<NonNullable<BlocksItemsStudioHost['addElement']>>();
   const host = {
@@ -120,8 +137,9 @@ async function setup() {
     addElement,
   } as unknown as BlocksItemsStudioHost;
   render(<Harness stack={stack} host={host} />);
-  await screen.findByTestId('structure-command-blocks');
-  await screen.findByTestId('command-block-0-builder-command');
+  const wait = timeout === undefined ? {} : { timeout };
+  await screen.findByTestId('structure-command-blocks', {}, wait);
+  await screen.findByTestId('command-block-0-builder-command', {}, wait);
   const data = () =>
     stack.state.namespaces[0]?.elements[0]?.data as unknown as ReturnType<typeof chainTemplateData>;
   const blocks = () => commandBlocksOf(data());

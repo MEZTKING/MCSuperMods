@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cleanup, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   MARKDOWN_BLOCK_TYPES,
   Markdown,
@@ -226,14 +226,15 @@ function wordsOf(source: string): Set<string> {
 }
 
 describe('the user guide renders without a dropped block', () => {
+  // Read while the tests are collected, so each page is a case of its own below: rendering the
+  // whole guide (1.2 MB of Markdown) in one case took 1.7 s alone and past the 15 s timeout on a
+  // loaded machine (2026-12-11).
   const pages = new Map<string, string>();
-  beforeAll(() => {
-    for (const name of readdirSync(REPO_GUIDE)
-      .filter((file) => file.endsWith('.md'))
-      .sort()) {
-      pages.set(name, readFileSync(join(REPO_GUIDE, name), 'utf8'));
-    }
-  });
+  for (const name of readdirSync(REPO_GUIDE)
+    .filter((file) => file.endsWith('.md'))
+    .sort()) {
+    pages.set(name, readFileSync(join(REPO_GUIDE, name), 'utf8'));
+  }
 
   it('reads every page', () => {
     expect(pages.size).toBeGreaterThanOrEqual(38);
@@ -267,21 +268,20 @@ describe('the user guide renders without a dropped block', () => {
     }
   });
 
-  it('shows every word of every page', () => {
-    for (const [name, source] of pages) {
-      const { container, unmount } = render(
-        <Markdown source={source} linkHandler={() => () => {}} headingBase={3} />,
-      );
-      const shown = container.textContent ?? '';
-      const missing = [...wordsOf(source)].filter((word) => !shown.includes(word));
-      expect(missing, name).toEqual([]);
-      // Lists: one item per item line of the source, outside code.
-      const outside = source.replace(/^\s*(```|~~~)[\s\S]*?^\s*\1.*$/gm, '');
-      const itemLines = outside
-        .split('\n')
-        .filter((line) => /^\s*(?:[-*+]|\d{1,9}[.)])\s+\S/.test(line));
-      expect(container.querySelectorAll('li').length, name).toBe(itemLines.length);
-      unmount();
-    }
+  it.each([...pages.keys()])('shows every word of %s', (name) => {
+    const source = pages.get(name) as string;
+    const { container, unmount } = render(
+      <Markdown source={source} linkHandler={() => () => {}} headingBase={3} />,
+    );
+    const shown = container.textContent ?? '';
+    const missing = [...wordsOf(source)].filter((word) => !shown.includes(word));
+    expect(missing, name).toEqual([]);
+    // Lists: one item per item line of the source, outside code.
+    const outside = source.replace(/^\s*(```|~~~)[\s\S]*?^\s*\1.*$/gm, '');
+    const itemLines = outside
+      .split('\n')
+      .filter((line) => /^\s*(?:[-*+]|\d{1,9}[.)])\s+\S/.test(line));
+    expect(container.querySelectorAll('li').length, name).toBe(itemLines.length);
+    unmount();
   });
 });

@@ -375,6 +375,19 @@ describe('the whole query set in Very easy', () => {
 
   it('gives every row, sentence, answer, behaviour and button plain words', () => {
     const problems: string[] = [];
+    // The rows of the whole set repeat their strings (a title in many answers, the same buttons on
+    // every row): about 450,000 checks of a few thousand strings, each check building its
+    // whole-word expressions anew, took 2.3 s of this test's 3.3 s alone and past the 15 s timeout
+    // on a loaded machine (2026-12-11). Each distinct string is checked once; the check is pure.
+    const checked = new Map<string, string[]>();
+    const problemsOf = (value: string): string[] => {
+      let found = checked.get(value);
+      if (found === undefined) {
+        found = veryEasyProblems(value);
+        checked.set(value, found);
+      }
+      return found;
+    };
     let rows = 0;
     for (const { q } of GOLDEN) {
       const answer = opened.get(q) as SearchAnswer;
@@ -394,13 +407,13 @@ describe('the whole query set in Very easy', () => {
           ),
         ];
         for (const value of strings) {
-          const bad = veryEasyProblems(value);
+          const bad = problemsOf(value);
           if (bad.length > 0)
             problems.push(`${q} / ${found.entry.id}: ${value} (${bad.join(', ')})`);
         }
       }
       for (const chip of answer.understood.chips) {
-        const bad = veryEasyProblems(chipText(chip, 'very-easy').text);
+        const bad = problemsOf(chipText(chip, 'very-easy').text);
         if (bad.length > 0) problems.push(`${q} / chip ${chip.text} (${bad.join(', ')})`);
       }
     }

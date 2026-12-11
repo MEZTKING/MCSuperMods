@@ -14,6 +14,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type { SchemaContextState } from '../../../../src/renderer/src/studios/use-schema-context';
 import { element } from '../../fixtures';
 import { schemaIndex } from '../../forms/schemas';
+import { PRELOAD_TIMEOUT_MS, preloadChunks } from '../../lazy-chunks';
 import { renderOnStack, schemaState } from './harness';
 
 const bundle = builtInTargets[0] as (typeof builtInTargets)[number];
@@ -22,9 +23,22 @@ let schema: SchemaContextState;
 beforeAll(async () => {
   schema = schemaState(bundle, await schemaIndex());
   // The section is lazy: its first transform can take longer than findBy's one second when the
-  // machine is busy, so load it once here and every test only waits for the render.
-  await import('../../../../src/renderer/src/studios/blocks-items/InventorySection');
-});
+  // machine is busy, so load it once here. Loading the module alone left the first test to pay
+  // the `lazy`'s first reveal (React holds it about 300 ms for its fallback throttle) and the
+  // Block Studio's first render inside its one-second `findBy`, which a loaded machine overran
+  // ("Unable to find block-inventory"). The Studio is rendered once here until the section
+  // shows, so every `lazy` has resolved and each test's Studio renders it on its first commit.
+  await preloadChunks(
+    () => import('../../../../src/renderer/src/studios/blocks-items/InventorySection'),
+    () => import('../../../../src/renderer/src/studios/rules/RulesSection'),
+    () => import('../../../../src/renderer/src/studios/blocks-items/DisplaySection'),
+    () => import('../../../../src/renderer/src/studios/blocks-items/AmbientParticlesSection'),
+    () => import('../../../../src/renderer/src/studios/blocks-items/SoundsSection'),
+  );
+  renderOnStack(block(), schema);
+  await screen.findByTestId('block-inventory', {}, { timeout: PRELOAD_TIMEOUT_MS });
+  cleanup();
+}, PRELOAD_TIMEOUT_MS);
 afterEach(cleanup);
 
 const ID = 'demo:grinder' as ResourceLocation;
