@@ -52,7 +52,10 @@ function stringLists(value: unknown, at: string, out: [string, string[]][]): voi
       for (const [index, one] of value.entries()) stringLists(one, `${at}[${index}]`, out);
     }
   } else if (typeof value === 'object' && value !== null) {
-    for (const [key, one] of Object.entries(value)) stringLists(one, `${at}.${key}`, out);
+    for (const [key, one] of Object.entries(value)) {
+      // A command row's rewrites name its arguments in order (B1309), not a sorted list.
+      if (key !== 'rewrites') stringLists(one, `${at}.${key}`, out);
+    }
   }
 }
 

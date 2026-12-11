@@ -21349,3 +21349,20 @@ Next: the open plans go on (HANDOFF).
 
 **Next**
 - The orchestrator: `resolve.ts`'s `sound` answer through `bedrockSoundEvent` (and B1309's `playsound` through the same rule); whether the event name rule belongs in the facts; the sizes over the shares; B1311 passes each picture's `.png.mcmeta` among the assets. B1330 checks Minecraft's sound files' twins and the sound categories.
+## 2026-12-11 — executor — B1309 functions: the command translator
+
+**What**
+- The command table's form rows in both targets' `bedrock-addon-facts/commands.ts` (same bytes): 78 rows, each a Java command path with its argument kinds, its Bedrock form and the rewrite of each argument in order; B1302's root rows unchanged. `all/test/bedrock-commands.test.ts` walks every form row down each target's vendored command tree and holds each rewrite to its Brigadier parser. A row in both targets' `CHANGES.md`.
+- The translator in `packages/exporters/src/bedrock-addon/parts/commands/` (`translateFunction` for the assembler): a line is cut into words, matched against the rows (`execute` chained subcommand by subcommand), and each argument rewritten: items and blocks through the measured tables and the assembler's resolver (no components, NBT, tags or block states Bedrock lacks), selectors by the facts' argument list (`distance`, `level` and the rotations to Bedrock's pairs, `limit`/`sort` to `c`, `sort=random` to `@r`), `tellraw` and `title` text to `rawtext` (named colours and bold, italic and obfuscated as section codes; click, hover, translation keys, underline and other colours left out), effect seconds, ticks for `schedule` and `title times`. Macro lines, NBT arguments and lines without a row are not carried; a function with one such line is left out whole with its first three lines named, and so is a function that runs one left out or missing.
+- The datapack plugin's `bedrock/functions.ts`: a function's file at `functions/<namespace>/<path>.mcfunction` with its lines as a `function_lines` reference; `#minecraft:tick` as `functions/tick.json` (`values`, nested tags flattened); the load tag and other function tags left out by name.
+- Counts: MSM's 154 command forms, 58 carried (B1300's upper bound 94); the library's 91 functions, 51 left out (B1300's upper bound of 23 counted roots only); the translator 17,876 bytes minified (7 KB gzipped), over its 10 KB share.
+
+**Decisions**
+- Rows are the grammar: the exporters cannot reach Spyglass' parse tree or the vendored tree at export time, so each row is proved a path of both trees by a test instead.
+- The function folder stays `functions` (B1302's `paths` entry): `@minecraft/bedrock-schemas` 1.26.60 has `bp/functions/tick.schema.json` ("functions/tick.json in behavior packs", values "relative to the functions folder") and its catalogue's behaviour pack folder `functions`; Microsoft's pages say the same. A function is named `<namespace>/<path>`; the user's `/function` check decides whether Bedrock also takes `namespace:path`.
+- `place template` has no row (no structure names from B1310 yet), so it is left out.
+
+**Next**
+- The assembler (B1303) drops `tick.json` values whose function was left out or is in the `minecraft` namespace.
+- `minecraft:item` missing from `names.entities` leaves out 12 library functions (B1330).
+- The in-game check: `/function`, `ride` modes, `weather`'s duration and `rawtext` colours on Bedrock 1.26.60.

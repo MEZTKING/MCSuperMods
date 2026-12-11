@@ -9,7 +9,6 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { BedrockAddonInput } from '../src/bedrock-addon/index';
-import { translateFunction } from '../src/bedrock-addon/parts/commands/index';
 import { buildStructures } from '../src/bedrock-addon/parts/structures';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -28,6 +27,5 @@ describe('the bedrock-addon entry (B1302)', () => {
   it('has stub parts that return nothing yet', () => {
     const input = {} as BedrockAddonInput;
     expect(buildStructures(input)).toBeUndefined();
-    expect(translateFunction([], input)).toBeUndefined();
   });
 });
