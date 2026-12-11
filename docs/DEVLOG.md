@@ -21404,3 +21404,16 @@ Next: the open plans go on (HANDOFF).
 
 **Next**
 - B1311's adapter: `javaToMcstructure` then `writeMcstructure` with the paired palette version; it need not name block-entity contents again (the plugin does), and one app test with the real writer is B1311's. B1313's tab shows a structure in the building view with the part's named lines.
+## 2026-12-11 — executor — B1245 From my game and Find online
+
+**What**
+- `app/src/renderer/src/components/bring-in/`: `GameSource.tsx` (From my game: `bringIn:gameSources` grouped by instance or launcher, then resource packs, data packs by world and mods, with a filter; a choice hands the dialog `{ type: 'game', id }`), `OnlineSource.tsx` (Find online: the search box, chips **Data packs**, **Resource packs** and **Mods** for Fabric, "For Minecraft <version>" with **Any version** under More options, the order, paging, nothing sent before Search or Enter, one search at a time with only the newest waiting press sent; **Bring it in** asks for the newest version for the version and loader, downloads its primary file checked by main and hands the dialog the download; and `AnotherSiteSource` with **Open CurseForge** and **Open Planet Minecraft**), `ResultCard.tsx` (picture, name, author, downloads in words, last update, licence line, **Open on Modrinth**, **Bring it in**, the download's state and "Checked: this is the file Modrinth lists."), `LicenceLine.tsx` (B1239's family in words, a placeholder sentence a family held by a test until B1253's words) and `where-from.ts` (Where did this come from?: SHA-1, then the project, into the source record's credit fields).
+- Tests in `app/test/components/bring-in/` over a stand-in `onlinePacks` and `gameSources` (`online-stub.ts`): 35 cases.
+
+**Decisions**
+- The card's picture is a drawn stand-in (letters on a colour from the name): the page's content rules show pictures from the app only, and fetching Modrinth's icon would be a request the user did not press for. Showing Modrinth's picture through main is a follow-up.
+- The download shows an indeterminate bar: `onlinePacks:download` sends no progress events.
+- A chip, the order, Any version or a page asks again only after the first Search.
+
+**Next**
+- B1244's dialog hosts `GameSource`, `OnlineSource` and `AnotherSiteSource` in place of its "Coming soon" cards and wires `whereFrom` to a **Where did this come from?** button in the review; B1253 replaces the licence placeholders.
