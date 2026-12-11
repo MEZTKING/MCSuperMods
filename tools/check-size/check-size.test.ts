@@ -107,7 +107,7 @@ describe('checkBudgets', () => {
     const violations = checkBudgets({
       ...passing,
       rendererFiles: [
-        { path: 'assets/big.js', bytes: 22 * MB },
+        { path: 'assets/big.js', bytes: 23 * MB },
         { path: 'assets/ts.worker-x.js', bytes: 1024 },
         { path: 'assets/registries.json', bytes: 200 * 1024 },
         { path: 'assets/small.json', bytes: 1024 },
@@ -115,13 +115,13 @@ describe('checkBudgets', () => {
       ],
     });
     expect(violations).toEqual([
-      expect.stringMatching(/^Renderer output is 22.4 MB/),
+      expect.stringMatching(/^Renderer output is 23.4 MB/),
       expect.stringMatching(/^Renderer JSON assets\/registries\.json is 200\.0 kB/),
     ]);
   });
 
-  it('has a 22 MB renderer budget and a 6 MB first-paint budget (ADR 0126 D4)', () => {
-    expect(BUDGETS.rendererBytes).toBe(22 * MB);
+  it('has a 23 MB renderer budget and a 6 MB first-paint budget (ADR 0126 D4 and its amendments)', () => {
+    expect(BUDGETS.rendererBytes).toBe(23 * MB);
     expect(BUDGETS.firstPaintBytes).toBe(6 * MB);
   });
 
@@ -311,7 +311,7 @@ describe('measure and report', () => {
 
     const lines = report(measured);
     expect(lines[0]).toBe(
-      `Renderer output: ${formatBytes(5457 + html.length)} (budget 22.0 MB), largest files:`,
+      `Renderer output: ${formatBytes(5457 + html.length)} (budget 23.0 MB), largest files:`,
     );
     expect(lines).toContain(
       `Renderer first paint: ${357 + html.length} B in 4 files (budget 6.0 MB; index.html and the files it names)`,

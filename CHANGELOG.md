@@ -17,7 +17,7 @@ Everything 1.5.33 was to carry (its tag has no release: its Windows build stoppe
 - **What runs when.** What this mod does lists a mod's functions by what starts them (when the world loads, every tick, when a player earns an advancement, an enchantment, a dialog button, a command block, later, another function), with loops marked, the functions nothing starts, **Open** and **Run in Try it**.
 - **A mod's card and code.** For a mod brought in whole: **About this mod** (its description, authors, licence, links and what it needs, with **Find on Modrinth**), **Its blocks, items and mobs** with what each of its files says, and **Its code** named in words (where it starts, what of Minecraft its Mixins change), never decompiled.
 - **On Bedrock.** A Studio's preview has **In Java** and **On Bedrock** for everything that goes to Bedrock: whether it goes, goes with changes or is left out and why, and what Bedrock gets drawn in the kind's own view.
-- **Publish to Modrinth.** File > Export > **Publish to Modrinth…** (also the palette and the Fabric jar dialog) puts your mod on Modrinth as a new project or a new version, step by step, and shows exactly what will be sent before anything is; Settings > **Your Modrinth token** saves, checks or forgets the token.
+- **Publish to Modrinth.** File > Export > **Publish to Modrinth…** (also the palette and the Fabric jar dialog) puts your mod on Modrinth as a new project or a new version, step by step, and shows exactly what will be sent before anything is; Settings > **Your Modrinth token** saves, checks or forgets the token. **Fill it in for me** drafts the page's description from What this mod does and the version's changes from the project's history.
 
 ### Fixed
 
