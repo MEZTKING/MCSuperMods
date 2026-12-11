@@ -21767,3 +21767,20 @@ Next: the open plans go on (HANDOFF).
 
 **Next**
 - The new pictures show the sidebar's **What this mod does** link, which is not in a published release yet; take the pictures again after 1.5.33 if that matters.
+## 2026-12-11 — executor — Mods: their files, their code named (B1250)
+
+**What**
+- Three parts of **What this mod does** for a mod brought in whole (a Fabric, Quilt, Forge or NeoForge jar), found by B1248's registry: **About this mod** (order 80: name, version, authors, description, the loader, where it runs, licence, links, what it needs, works best with, works with and does not work with, each mod with **Find on Modrinth**, a Modrinth search in the browser; the Quilt, Forge and NeoForge line of D10), **Its blocks, items and mobs** (order 82) and **Its code** (order 84: "What its code does is not shown: MSM does not read or decompile Java code.", **See its source code**, where its code starts by kind, what its Mixins change in words by side, the access widener's name, the jars inside it by name and size, the class count; class names under More options).
+- `app/src/renderer/src/bring-in/mixin-words.ts`: Mojang class names to words ("Changes how zombies work") from one table of about 170 classes, else by suffix ("Changes how amethyst cluster blocks work", "Changes the share to lan screen") or the class's own name in words; another mod's class "Changes how another mod or a library works"; a numbered class "Changes a part of Minecraft". `loaders.ts`: loader names and lines, entry point kinds, dependency lines. `mod-things.ts`: the blocks, items and mobs a mod's files name (block states, item definitions, language keys, loot tables, mob pictures; a mob's extra pictures joined to it) with what each file says (its looks, drops, recipes, lists) and what is set in its code; `modFileInfo` sums up B1240's opened jar.
+- The jar is read through main's bring-in process from the copy in `original/`, once for both parts (`readModFile`, keyed by hash and path), and closed at once; no copy kept says so.
+- Tests: `app/test/bring-in/mod-code.test.ts` (made-up jars opened by the bring-in jobs: Fabric with two Mixin files, NeoForge, Quilt, a jar with no assets; the words; the things) and `app/test/whats-in-mod/mod-parts.test.tsx` (the registry order, the card, the code, one opening for both parts, a fact opening its element); `page.test.tsx`'s parts list takes the three ids. All green; app typecheck and `pnpm lint` clean.
+- Sizes: first paint 5,673,586 bytes before and after (+0); renderer 22,791,197 to 22,819,930 (+28,733 bytes, the page's lazy chunk 39,492 to 68,169).
+
+**Decisions**
+- The card's facts come from the jar, not the source record: the record keeps only credit, so the jar's description, Mixins and file list are read again on the page, read-only, through B1240's process.
+- The things list shows only for a brought-in mod: a mod made here has its things in **Adds** with every fact in its Studio.
+- **Find on Modrinth** opens Modrinth's search in the browser rather than the dialog's online search, so no shared bring-in file changes.
+
+**Next**
+- The renderer share (20 KB) is exceeded by about 8 KB, mostly the class table and the card; the stop line is not reached. Trimming the table further would leave more classes said by their own names.
+- `parts/index.ts`'s order table could name the three parts (80, 82, 84).
