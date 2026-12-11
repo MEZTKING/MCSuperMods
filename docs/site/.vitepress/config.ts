@@ -90,6 +90,8 @@ export default defineConfig({
           { text: 'Change anything in Minecraft', link: '/change-minecraft' },
           { text: 'Bring in a pack or mod', link: '/bring-in-a-pack-or-mod' },
           { text: 'Checking Bring in a pack or mod', link: '/bring-in-check' },
+          { text: 'Publish to Modrinth', link: '/publish-to-modrinth' },
+          { text: 'Checking Publish to Modrinth', link: '/publish-to-modrinth-check' },
           { text: 'Entities and models', link: '/entities-and-models' },
           { text: 'Mob behaviours', link: '/mob-behaviours' },
           { text: 'Scripting', link: '/scripting' },

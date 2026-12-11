@@ -146,7 +146,7 @@ The licence comes from Modrinth, the mod's own description, or a `LICENSE` file 
 
 A brought-in mod exports like any other: resource pack, data pack, the Fabric mod jar, a Map, a Paper plugin, a modpack. Files kept as is go back at their own paths, unchanged. A pack you bring in and export without changing gives back every file with the same content; only comments, the order of keys and the junk left out differ.
 
-When your mod holds files whose licence does not let you share them freely, the export dialogs say so, naming the source, its author and its licence and what the licence asks: "This mod holds files from <name> by <author> (<licence>)." followed by, for example, "Ask <author> before you share what you made from it." It is a warning only: your own game is yours, and nothing is stopped. MCSuperMods never uploads anything you bring in, and its own examples and templates never hold brought-in files.
+When your mod holds files whose licence does not let you share them freely, the export dialogs say so, naming the source, its author and its licence and what the licence asks: "This mod holds files from <name> by <author> (<licence>)." followed by, for example, "Ask <author> before you share what you made from it." It is a warning only: your own game is yours, and nothing is stopped. MCSuperMods uploads nothing but through [Publish to Modrinth](publish-to-modrinth.md), only when you press **Publish**, with your own token, and only your mod's built files and the pictures and words you chose; there, files you may not share need your tick "I have <author>’s permission to share this" first. Its own examples and templates never hold brought-in files.
 
 ## Asking the AI helper
 
@@ -172,4 +172,5 @@ The AI helper reads **What this mod does** for the open mod when you ask it abou
 - [Checking Bring in a pack or mod](bring-in-check.md): what to check in the game yourself.
 - [Change anything in Minecraft](change-minecraft.md): the same Compare and Put back for Minecraft's own files.
 - [Modpacks](modpacks.md): grouping mods, and mods from Modrinth in a modpack.
+- [Publish to Modrinth](publish-to-modrinth.md): putting what you made on Modrinth, with the licence check for brought-in files.
 - [Live views of your data](live-views.md): what each Studio shows live.

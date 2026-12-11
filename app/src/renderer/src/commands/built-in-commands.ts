@@ -356,13 +356,37 @@ export const BUILT_IN_COMMANDS: Readonly<
     title: 'Publish to Modrinth…',
     sentence:
       'Put your mod on Modrinth as a new project or a new version, after showing what is sent.',
-    // The rest of ADR 0152 D16's words are B1268's, with the golden queries.
-    words: ['modrinth', 'publish', 'upload', 'share my mod online', 'new version'],
+    // ADR 0152 D16's words; the golden queries are in `app/test/search/golden-queries.json`.
+    words: [
+      'modrinth',
+      'publish',
+      'upload',
+      'publish my mod',
+      'upload to modrinth',
+      'upload my mod',
+      'put my mod on modrinth',
+      'share my mod online',
+      'release my mod',
+      'new version',
+      'new version on modrinth',
+      'update my mod on modrinth',
+      'modrinth project',
+      'modrinth page',
+      'modrinth gallery',
+      'modrinth changelog',
+    ],
   },
   modrinthToken: {
     title: 'Modrinth token…',
     sentence: 'Save, check or forget the Modrinth token MCSuperMods publishes with.',
-    words: ['modrinth token', 'personal access token', 'pat', 'modrinth key'],
+    words: [
+      'modrinth token',
+      'personal access token',
+      'pat',
+      'modrinth key',
+      'modrinth login',
+      'modrinth account',
+    ],
   },
   exportMap: {
     title: 'Export as a map…',

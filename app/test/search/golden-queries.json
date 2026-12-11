@@ -4589,6 +4589,113 @@
       "mode": "easy",
       "expect": "guide:bring-in-a-pack-or-mod#change-a-mod-without-changing-its-file",
       "reason": "B1254 (ADR 0151 D16, Bring in a pack or mod): the palette's Bring in a pack or mod… and What this mod does, and their guide page, are found by the words players use for other people's packs, mods and Modrinth."
+    },
+    {
+      "q": "publish my mod",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:publishToModrinth",
+      "same": ["guide:publish-to-modrinth#publish-to-modrinth"],
+      "reason": "B1268 (ADR 0152 D16, Publish to Modrinth): the palette's Publish to Modrinth… and Modrinth token…, Settings > Modrinth and the guide page are found by the words players use for putting a mod on Modrinth."
+    },
+    {
+      "q": "upload to modrinth",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:publishToModrinth",
+      "same": ["guide:publish-to-modrinth#publish-to-modrinth"],
+      "reason": "B1268 (ADR 0152 D16, Publish to Modrinth): the palette's Publish to Modrinth… and Modrinth token…, Settings > Modrinth and the guide page are found by the words players use for putting a mod on Modrinth."
+    },
+    {
+      "q": "upload my mod",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:publishToModrinth",
+      "same": ["guide:publish-to-modrinth#publish-to-modrinth"],
+      "reason": "B1268 (ADR 0152 D16, Publish to Modrinth): the palette's Publish to Modrinth… and Modrinth token…, Settings > Modrinth and the guide page are found by the words players use for putting a mod on Modrinth."
+    },
+    {
+      "q": "new version on modrinth",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:publishToModrinth",
+      "same": ["guide:publish-to-modrinth#publish-to-modrinth"],
+      "reason": "B1268 (ADR 0152 D16, Publish to Modrinth): the palette's Publish to Modrinth… and Modrinth token…, Settings > Modrinth and the guide page are found by the words players use for putting a mod on Modrinth."
+    },
+    {
+      "q": "put my mod on modrinth",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:publishToModrinth",
+      "same": ["guide:publish-to-modrinth#publish-to-modrinth"],
+      "reason": "B1268 (ADR 0152 D16, Publish to Modrinth): the palette's Publish to Modrinth… and Modrinth token…, Settings > Modrinth and the guide page are found by the words players use for putting a mod on Modrinth."
+    },
+    {
+      "q": "make a modrinth project",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:publishToModrinth",
+      "same": ["guide:publish-to-modrinth#publish-to-modrinth"],
+      "reason": "B1268 (ADR 0152 D16, Publish to Modrinth): the palette's Publish to Modrinth… and Modrinth token…, Settings > Modrinth and the guide page are found by the words players use for putting a mod on Modrinth."
+    },
+    {
+      "q": "update my mod on modrinth",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:publishToModrinth",
+      "same": ["guide:publish-to-modrinth#publish-to-modrinth"],
+      "reason": "B1268 (ADR 0152 D16, Publish to Modrinth): the palette's Publish to Modrinth… and Modrinth token…, Settings > Modrinth and the guide page are found by the words players use for putting a mod on Modrinth."
+    },
+    {
+      "q": "modrinth gallery",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:publishToModrinth",
+      "same": [
+        "guide:publish-to-modrinth#publish-to-modrinth",
+        "guide:publish-to-modrinth#pictures"
+      ],
+      "reason": "B1268 (ADR 0152 D16, Publish to Modrinth): the palette's Publish to Modrinth… and Modrinth token…, Settings > Modrinth and the guide page are found by the words players use for putting a mod on Modrinth."
+    },
+    {
+      "q": "publsh to modrinth",
+      "class": "misspelt",
+      "mode": "easy",
+      "expect": "command:publishToModrinth",
+      "same": ["guide:publish-to-modrinth#publish-to-modrinth"],
+      "reason": "B1268 (ADR 0152 D16, Publish to Modrinth): the palette's Publish to Modrinth… and Modrinth token…, Settings > Modrinth and the guide page are found by the words players use for putting a mod on Modrinth."
+    },
+    {
+      "q": "modrinth token",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "setting:modrinth-token",
+      "same": ["command:modrinthToken", "guide:publish-to-modrinth#your-modrinth-token"],
+      "reason": "B1268 (ADR 0152 D16, Publish to Modrinth): the palette's Publish to Modrinth… and Modrinth token…, Settings > Modrinth and the guide page are found by the words players use for putting a mod on Modrinth."
+    },
+    {
+      "q": "personal access token",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "setting:modrinth-token",
+      "same": ["command:modrinthToken", "guide:publish-to-modrinth#your-modrinth-token"],
+      "reason": "B1268 (ADR 0152 D16, Publish to Modrinth): the palette's Publish to Modrinth… and Modrinth token…, Settings > Modrinth and the guide page are found by the words players use for putting a mod on Modrinth."
+    },
+    {
+      "q": "how do I publish to modrinth",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "command:publishToModrinth",
+      "same": ["guide:publish-to-modrinth#publish-to-modrinth"],
+      "reason": "B1268 (ADR 0152 D16, Publish to Modrinth): the palette's Publish to Modrinth… and Modrinth token…, Settings > Modrinth and the guide page are found by the words players use for putting a mod on Modrinth."
+    },
+    {
+      "q": "what will be sent to modrinth",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "command:publishToModrinth",
+      "same": ["guide:publish-to-modrinth#what-will-be-sent"],
+      "reason": "B1268 (ADR 0152 D16, Publish to Modrinth): the palette's Publish to Modrinth… and Modrinth token…, Settings > Modrinth and the guide page are found by the words players use for putting a mod on Modrinth."
     }
   ]
 }

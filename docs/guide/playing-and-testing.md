@@ -6,6 +6,8 @@ For a quick look without Minecraft at all, press **Try it** (F6): a small test a
 
 For a one-off test with another launcher, or to install the mod into a world you already play, use **Test in Minecraft…** from the Export menu ([Blocks and items](blocks-and-items.md#test-in-minecraft)). Play is for trying things while you build.
 
+When your mod plays as you want, **Publish to Modrinth…** in the Export menu puts it on Modrinth for players to find, and pictures you take in Try it (K) or with F2 in Play's game can go in its gallery ([Publish to Modrinth](publish-to-modrinth.md)).
+
 ## What you need
 
 - [Prism Launcher](https://prismlauncher.org/), installed, started once and **signed in to a Microsoft account**. MCSuperMods cannot start Minecraft itself, because Minecraft needs your sign-in, and the official launcher and CurseForge cannot be told to start an instance. If Play's chip on the toolbar says Prism Launcher is missing, open the panel it offers (**Get Prism Launcher**): it says how to install and sign in, and has **Find Prism** and **Choose Prism's folder…**. Once found it says "Found Prism Launcher. Press Play to start." When you have already added a MultiMC, PolyMC or CurseForge folder in Settings, the panel names those first and what they can do now: **Test in Minecraft…** can put your mod into their Fabric instances, while Play and its test world need Prism Launcher for now.

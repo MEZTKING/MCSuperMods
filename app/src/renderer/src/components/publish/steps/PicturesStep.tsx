@@ -13,26 +13,38 @@ import { PUBLISH_WORDS as W } from '../publish-words';
 import type { GalleryPick, PublishState } from '../use-publish';
 import { inputClass, StepHeading, TextField } from './parts';
 
+/**
+ * `bytes` as a `data:` address: the window's content security policy lets pictures load from
+ * `data:` and not from `blob:` (B1268 found every thumbnail blocked).
+ */
+function dataAddress(bytes: Uint8Array): Promise<string> {
+  return new Promise((settle, fail) => {
+    const reader = new FileReader();
+    reader.onload = () => settle(String(reader.result));
+    reader.onerror = () => fail(reader.error);
+    reader.readAsDataURL(new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'image/png' }));
+  });
+}
+
 /** A chosen picture, drawn at most 160 pixels high, with its size in pixels. */
 function Thumb(props: { candidate: PictureCandidate | undefined; testId: string }) {
   const { candidate } = props;
   const [url, setUrl] = useState<string | null>(null);
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   useEffect(() => {
-    if (candidate === undefined || typeof URL.createObjectURL !== 'function') return;
-    let made: string | null = null;
+    if (candidate === undefined || typeof FileReader !== 'function') return;
     let live = true;
-    candidate.read().then(
-      (bytes) => {
-        if (!live) return;
-        made = URL.createObjectURL(new Blob([bytes as Uint8Array<ArrayBuffer>]));
-        setUrl(made);
-      },
-      () => {},
-    );
+    candidate
+      .read()
+      .then(dataAddress)
+      .then(
+        (address) => {
+          if (live) setUrl(address);
+        },
+        () => {},
+      );
     return () => {
       live = false;
-      if (made !== null) URL.revokeObjectURL(made);
     };
   }, [candidate]);
   if (url === null) return null;

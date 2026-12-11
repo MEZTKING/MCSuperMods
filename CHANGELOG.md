@@ -12,9 +12,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Search** finds Export for Bedrock by the words people use for Bedrock and its devices ("bedrock edition", "pocket edition", "mcaddon", "mcpack", "xbox", "playstation", "tablet", "will my mod work on bedrock").
 - **Bring in a pack or mod in the guide.** A page of its own: the four ways in (a file or folder, your game, Modrinth, another site), the review, what becomes what, files kept as they are, packs for other versions, Add to my open mod, **What this mod does** with what runs when, a mod's card and its code named in words, what a mod registers after a Play, changing a mod through an add-on, licences and credit, exports and the limits; with **Checking Bring in a pack or mod**, seven steps to try with real packs and mods.
 - **Search** finds Bring in a pack or mod and What this mod does by the words people use ("import a data pack", "open a resource pack", "edit a mod", "change a mod's texture", "download from modrinth", "mod overview", "what runs every tick in my mod", "mixins").
+- **Publish to Modrinth in the guide.** A page of its own: your Modrinth token, where it goes, what players get (the Fabric mod, the data pack, the resource pack, the Paper plugin), the page, pictures from Try it, your things and Play, the version and What changed, the checks, What will be sent, after publishing, Modrinth's rules in words and the limits; with **Checking Publish to Modrinth**, your first real publish step by step and what to look at on Modrinth.
+- **Search** finds Publish to Modrinth and your Modrinth token by the words people use ("publish my mod", "upload to modrinth", "put my mod on modrinth", "new version on modrinth", "modrinth gallery", "modrinth token", "personal access token").
 
 ### Fixed
 
+- **Publish to Modrinth** now shows the pictures you choose for the icon and the gallery, with their size in pixels; they were blank.
 - **What this mod does** opens again: bringing in a pack, or opening the page from the palette or the element list, left the window blank.
 
 ## [1.5.35] - 2026-12-11

@@ -22200,3 +22200,22 @@ Next: the open plans go on (HANDOFF).
 
 **Next**
 - If `game-studio`'s section cases fail again under load, the full game's Studio render (about 350 ms a case alone, sixteen cases) is the thing to reduce.
+
+## 2026-12-11 — executor — B1268 Publish to Modrinth: e2e, guide, search, palette words and changelog
+
+**What**
+- `app/e2e/publish-modrinth-path.spec.ts` (new) over a copy of the starter **Simple block**, a stand-in runtime jar (`MSM_E2E_RUNTIME_DIR`, so the Fabric mod nests it as a publish needs) and a local Modrinth stub, with `watchNetwork`: (1) the palette's **Modrinth token…**, a made-up token saved with **Save and check**, "The token works: it is msm_tester’s.", only "(…wxyz)" shown, one `GET /user`; (2) Try it's **Take a picture** into `.msm/pictures/`; (3) File > Export > **Publish to Modrinth…**: a new project, a taken address and a free one with **Check the name**, the Fabric mod and the data pack, a category, MIT, a Try it picture and a thing's picture (also the icon) with their sizes, the version card, the check step with the AI question, the dry run (five requests), Publish; the stub's five `POST`s equal the dry run's (method, address, `data`, each file's SHA-512, body length, the new project's id in place of `{new project}`); before Publish only the presses' reads reached the stub; the done step's list, link and review sentence; the record in `msm.project.json`; (4) a second publish from the palette: **Find my project**, "Last published: 1.0.0.", 1.0.1, one `POST /version`, the record's third version; (5) the stub without `VERSION_CREATE`: the 401 in words on the done step, nothing reached Modrinth.
+- `app/e2e/helpers/modrinth-stub-server.ts` (new): B1261's in-memory stub (`packages/interop/test/helpers/modrinth-stub.ts`) served over HTTP on `127.0.0.1`, every request recorded in a JSON file the spec reads; the game version list answered with the targets' versions.
+- Fixed: the Pictures step's thumbnails never loaded (blob addresses are refused by the window's `img-src 'self' data:`); `PicturesStep.tsx` now draws them from `data:` addresses, so the live view shows each picture at its size.
+- `docs/guide/publish-to-modrinth.md` and `publish-to-modrinth-check.md` (new), README rows and sidebar entries; pointers from `playing-and-testing.md` and `bring-in-a-pack-or-mod.md` (its "never uploads" sentence now says what ADR 0152 D15 says).
+- Palette: `publishToModrinth` carries ADR 0152 D16's words and more, `modrinthToken` two more; thirteen golden queries; `CHANGELOG.md` `[Unreleased]` (Added: the guide and search; Fixed: the pictures).
+- Checked: the new spec green three runs in a row (37 to 38 s); the whole e2e suite once (173 of 173 in 51.5 min); `pnpm lint`; the typecheck; the search, guide, publish and command tests (38 files, 322 tests); `pnpm --filter @msm/app build`, `dist:dir` and check-size within budget.
+- Golden first rates, base to now: mc-26.4 no names, empty mod 583/589 (99.0 %) to 597/602 (99.2 %); names, sample mod 605/612 (98.9 %) to 618/625 (98.9 %); mc-26.3 no names, empty mod 584/589 (99.2 %) to 597/602 (99.2 %); names, sample mod 605/612 (98.9 %) to 618/625 (98.9 %); every new query first in every configuration.
+- Sizes from an empty `app/out` against the base: first paint 5,689,502 to 5,689,763 bytes (+261, the palette words); renderer 23,261,015 to 23,262,215 (+1,200); `app.asar` 35,557,285 bytes (stop line 36,700,160).
+
+**Decisions**
+- "share my mod online", "release my mod" and a how-to about submitting for review were tried as golden queries and left out: Bring in's Find online section, the test versions setting and the check page's "On Modrinth" step rank first for them, fairly. "what will be sent to modrinth" counts the guide's section as the same as the command.
+- The data pack route leaves out Simple block's block things (said on the check step); it is still a second route with two files, which is what the spec needs.
+
+**Next**
+- Other `<img>` blob addresses meet the same policy: `studios/PackSettings.tsx`, `components/upgrade/parts/VanillaFiles.tsx`, `components/bedrock-export/parts/shared.tsx` (not checked here).
