@@ -148,10 +148,14 @@ function versionText(record: BedrockAddonRecord | undefined): string {
 export function reportText(plan: BedrockAddonPlan, projectName: string): string {
   const out: string[] = ['MSM Bedrock report', ''];
   const version = versionText(plan.record);
+  const left = plan.elements.filter((e) => e.status === 'left-out').length;
+  const one = (count: number, singular: string, plural: string): string =>
+    `${count} ${count === 1 ? singular : plural}`;
   out.push(
     `${projectName}: add-on version ${version} for Bedrock ${plan.bedrockVersion} or newer.`,
-    `${plan.goes.length} go to Bedrock, ${plan.goesWithChanges.length} go with changes, ` +
-      `${plan.elements.filter((e) => e.status === 'left-out').length} are left out.`,
+    `${one(plan.goes.length, 'goes', 'go')} to Bedrock, ` +
+      `${one(plan.goesWithChanges.length, 'goes', 'go')} with changes, ` +
+      `${one(left, 'is', 'are')} left out.`,
   );
   for (const section of reportSections(plan)) {
     out.push('', `${section.heading} (${section.count})`);

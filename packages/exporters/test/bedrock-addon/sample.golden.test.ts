@@ -376,7 +376,12 @@ async function sampleElements(): Promise<ContentBundleElement[]> {
     }),
     // Functions: one that carries, one that does not, and the tick list.
     el('minecraft:function', 'greet', {
-      lines: ['say Hello from the MSM sample', 'give @p minecraft:diamond 1'],
+      lines: [
+        'say Hello from the MSM sample',
+        'give @p minecraft:diamond 1',
+        // The sample's own sound, played by its Bedrock event name (B1331).
+        `playsound ${NS}:boar.grunt neutral @a ~ ~ ~ 1 1`,
+      ],
     }),
     el('minecraft:function', 'tick', {
       lines: ['effect give @a[tag=msm_sees] minecraft:night_vision 15 0 true'],

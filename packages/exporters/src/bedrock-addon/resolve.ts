@@ -27,7 +27,13 @@ import type {
   Json,
 } from '@msm/plugin-api';
 import { isBedrockRef } from '@msm/plugin-api';
-import { bedrockIdentifier, bedrockPictureName, namespaceOf, picturePath } from './identifiers';
+import {
+  bedrockIdentifier,
+  bedrockPictureName,
+  bedrockSoundEvent,
+  namespaceOf,
+  picturePath,
+} from './identifiers';
 import type { BedrockFunctionTranslation } from './index';
 
 /** A resolved reference, or why it has no answer. @experimental */
@@ -41,7 +47,10 @@ export type BedrockRefAnswer =
       lines?: readonly { line: number; reason: BedrockLeftOutReason; words: string }[];
     };
 
-/** The project's names that go, as Bedrock identifiers (pictures and sounds by Java name). */
+/**
+ * The project's names that go, as Bedrock identifiers (pictures and sounds by Java name; a
+ * sound is answered by its Bedrock event name, `bedrockSoundEvent`).
+ */
 export interface ProvidedNames {
   blocks: ReadonlySet<string>;
   items: ReadonlySet<string>;
@@ -278,7 +287,7 @@ export function createResolver(input: ResolverInput): (ref: BedrockRef) => Bedro
   };
 
   const sound = (java: string): BedrockRefAnswer => {
-    if (provided.sounds.has(java)) return { ok: true, value: java };
+    if (provided.sounds.has(java)) return { ok: true, value: bedrockSoundEvent(java) };
     if (namespaceOf(java) === MINECRAFT) {
       return no(
         'not-checked',

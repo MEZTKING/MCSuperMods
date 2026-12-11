@@ -52,12 +52,14 @@ const PARSERS: Readonly<Record<string, readonly string[]>> = {
   pos: ['minecraft:block_pos', 'minecraft:vec3'],
   range: ['minecraft:int_range'],
   rotation: ['minecraft:rotation'],
+  sound: ['minecraft:resource_location'],
   swizzle: ['minecraft:swizzle'],
   targets: ['minecraft:entity'],
   text: ['minecraft:component'],
   ticks: ['minecraft:time'],
   time_marker: ['minecraft:resource_location'],
   vec2: ['minecraft:vec2'],
+  volume: ['brigadier:float'],
   word: ['brigadier:string'],
 };
 

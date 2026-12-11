@@ -213,10 +213,13 @@ describe('a mob to Bedrock (ADR 0155 D6, B1308)', () => {
       'its death sound minecraft:entity.bat.death': 'not-checked',
     });
     const roost = lowering.leftOut.find((line) => line.part === 'the goal "roost"');
-    expect(roost?.words).toBe('Left out: the goal "roost", as Bedrock has no behaviour like it.');
+    expect(roost?.words).toBe('Bedrock has no behaviour like it.');
     for (const line of lowering.leftOut) {
       expect(line.element).toEqual({ id: 'demo:moth', kind: 'msm:entity' });
-      expect(line.words).toMatch(/^Left out: .*\.$/);
+      // The report writes the part before the words, so the words do not repeat it.
+      expect(line.words).toMatch(/^[A-Z"].*\.$/);
+      expect(line.words).not.toContain('Left out');
+      expect(line.words).not.toContain(line.part as string);
     }
   });
 
@@ -399,9 +402,7 @@ describe('a mob to Bedrock (ADR 0155 D6, B1308)', () => {
       'steering it with a saddle': 'no-component',
     });
     const settings = lowering.leftOut.find((line) => line.part?.startsWith('its settings'));
-    expect(settings?.words).toBe(
-      'Left out: its settings flying speed, fire immune, as Bedrock is not given them.',
-    );
+    expect(settings?.words).toBe('Bedrock is not given them.');
   });
 });
 

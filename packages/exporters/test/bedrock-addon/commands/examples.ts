@@ -131,6 +131,11 @@ export const EXAMPLES: Readonly<Record<string, readonly [string, string]>> = {
     'ride @s mount @e[type=minecraft:horse,limit=1,sort=nearest]',
     'ride @s start_riding @e[type=minecraft:horse,c=1]',
   ],
+  'playsound <sound> [ambient|block|hostile|master|music|neutral|player|record|ui|voice|weather] [<targets>] [<pos>] [<volume>] [<pitch>] [<minVolume>]':
+    [
+      'playsound demo:boar/grunt neutral @a[distance=..8] ~ ~1 ~ 0.5 1.5 0.2',
+      'playsound demo.boar.grunt @a[r=8] ~ ~1 ~ 0.5 1.5 0.2',
+    ],
   'say <message>': ['say Hello @p[distance=..10]', 'say Hello @p[r=10]'],
   'schedule clear <function>': ['schedule clear demo:later', 'schedule delay clear demo/later'],
   'schedule function <function> <time> [append|replace]': [

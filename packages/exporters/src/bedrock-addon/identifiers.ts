@@ -115,3 +115,16 @@ export function namespaceOf(javaId: string): string {
   const colon = javaId.indexOf(':');
   return colon < 0 ? 'minecraft' : javaId.slice(0, colon);
 }
+
+/**
+ * Bedrock's name of a Java sound event: the namespace, then the path, joined and split by `.`
+ * (`ruby_mod:block.ruby/chime` to `ruby_mod.block.ruby.chime`). Bedrock's sound events are not
+ * namespaced, so the sounds part writes each event by this name and the resolver answers a
+ * `sound` reference with it. @experimental
+ */
+export function bedrockSoundEvent(javaId: string): string {
+  const colon = javaId.indexOf(':');
+  const namespace = colon < 0 ? 'minecraft' : javaId.slice(0, colon);
+  const path = colon < 0 ? javaId : javaId.slice(colon + 1);
+  return `${namespace}.${path.replace(/\//g, '.')}`;
+}

@@ -1,7 +1,7 @@
 MSM Bedrock report
 
 MSM Sample Bedrock Addon: add-on version 1.0.0 for Bedrock 26.60 or newer.
-17 go to Bedrock, 8 go with changes, 1 are left out.
+17 go to Bedrock, 8 go with changes, 1 is left out.
 
 Goes (17)
   Blocks (6)
@@ -50,12 +50,12 @@ Goes with changes (8)
     msm_sample_bedrock:entity/moss_boar_animations
       - its name on Bedrock: Bedrock names take no /, so each becomes _.
     msm_sample_bedrock:moss_boar
-      - its attack animation: Left out: its attack animation, as Export to Bedrock does not write it yet.
-      - its babies growing up: Left out: its babies growing up, as they are born grown up on Bedrock.
-      - its shoot animation: Left out: its shoot animation, as Export to Bedrock does not write it yet.
-      - its sit animation: Left out: its sit animation, as Export to Bedrock does not write it yet.
-      - its swim animation: Left out: its swim animation, as Export to Bedrock does not write it yet.
-      - spawning only on grass: Left out: spawning only on grass, as Bedrock is not given it.
+      - its attack animation: Export to Bedrock does not write it yet.
+      - its babies growing up: They are born grown up on Bedrock.
+      - its shoot animation: Export to Bedrock does not write it yet.
+      - its sit animation: Export to Bedrock does not write it yet.
+      - its swim animation: Export to Bedrock does not write it yet.
+      - spawning only on grass: Bedrock is not given it.
 
 Left out (1)
   Functions (1)

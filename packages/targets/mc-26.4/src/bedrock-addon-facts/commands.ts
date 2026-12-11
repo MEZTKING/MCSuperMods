@@ -159,6 +159,13 @@ const FORMS: readonly (readonly [string, string, string])[] = [
   ['ride <target> dismount', 'ride $1 stop_riding', 'targets'],
   ['ride <target> mount <vehicle>', 'ride $1 start_riding $2', 'targets targets'],
   ['say <message>', 'say $1', 'message'],
+  // Bedrock's /playsound has no source (a sound's category is set where it is defined), so the
+  // source is not written; with no targets Java plays to the one running it, written `@s`.
+  [
+    'playsound <sound> [ambient|block|hostile|master|music|neutral|player|record|ui|voice|weather] [<targets>] [<pos>] [<volume>] [<pitch>] [<minVolume>]',
+    'playsound $1 $3|@s $4 $5 $6 $7',
+    'sound targets pos volume float float',
+  ],
   ['schedule clear <function>', 'schedule delay clear $1', 'function'],
   [
     'schedule function <function> <time> [append|replace]',

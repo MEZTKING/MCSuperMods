@@ -21645,3 +21645,21 @@ Next: the open plans go on (HANDOFF).
 
 **Next**
 - B1248 keeps the part's shape when its registry merges (`part` with `shows(model, host)` and `Part({ host })`); the part reads only `host.project.namespaces` and `host.target.mcVersion`.
+## 2026-12-11 — executor — B1331 Export to Bedrock: four follow-ups of X2 and X3
+
+**What**
+- Sound references: `bedrockSoundEvent` moved from `parts/sounds.ts` to `bedrock-addon/identifiers.ts` (one function for both); `resolve.ts` answers a project `sound` reference with it (`ruby_mod:golem/hum` to `ruby_mod.golem.hum`), the name the sounds part writes the event under. Test in `resolve.test.ts`.
+- `playsound`: a form row in both targets' `bedrock-addon-facts/commands.ts` (79 rows; `CHANGES.md` rows), `playsound <sound> [<source>] [<targets>] [<pos>] [<volume>] [<pitch>] [<minVolume>]` to `playsound $1 $3|@s $4 $5 $6 $7`, with two new rewrites in `parts/commands/rewrites.ts`: `sound` (through the resolver, so a project sound by its Bedrock event name and Minecraft's own not checked yet, EL16) and `volume` (0 to 1 only). The source is not written: Bedrock's `/playsound` has no source or category argument (a sound's category is set in `sound_definitions.json`). With no targets Java plays to the one running the function, written `@s`. Position, pitch and minimum volume go as written (Java's pitch 0 to 2 and minimum volume 0 to 1 sit inside Bedrock's ranges); a volume above 1, which Java uses to be heard further away, is refused ("Bedrock's /playsound takes a volume from 0 to 1."), and the function with it. The sample's `greet` plays `boar.grunt` again; its goldens on both targets moved (the line in `greet.mcfunction`, the report's wording below).
+- `functions/tick.json`: the assembler's new step `tickList()` (after the rounds) keeps only the functions the add-on holds; a function left out, missing or Minecraft's own is dropped and named on the tag ("It does not go to Bedrock, so it is not run every tick.", "Minecraft's own functions stay in the Java edition."); with none left no `tick.json` is written and the tag is left out ("None of the functions it runs every tick goes to Bedrock."). `test/bedrock-addon/tick-list.test.ts`.
+- The report: the counts line in the singular for one ("1 goes to Bedrock", "1 goes with changes", "1 is left out"); the mob plugin's lines (`entities/src/bedrock/notes.ts`) are the why alone as a sentence ("- its sit animation: Export to Bedrock does not write it yet."), since the report writes the part before them.
+- Two `@msm/tools` tests that timed out on the loaded machine, fixed at their cause: `check-bedrock-addon.test.ts`'s `beforeAll` (the sample exported twice a target) takes the tests' 120 s `hookTimeout`, and `measure-bedrock-blocks.test.ts`'s "pack again" case 60 s; both passed alone before.
+- B1303's assembler test "keep the tick list" now lists a function the add-on holds (`ruby_mod/tick`), since a list naming none is no longer written.
+- `node tools/check-bedrock-addon/index.ts --sample --library`: PASS; the floor stays 73 with nothing left out and 5 whole on both targets (no library function uses `playsound`).
+
+**Decisions**
+- A `volume` above 1 is refused rather than lowered to 1: Java's louder-than-1 means heard further away, and nothing changes silently (D10).
+- The `minecraft:` prefix of a tick value is dropped by name even when the function would go, as B1309's note asked.
+
+**Next**
+- The user's Bedrock check: `/playsound` with no position plays at each player on Bedrock, where Java plays at the function's own position (verify at implementation).
+- Minecraft's own sound names on Bedrock wait for B1330; until then a function that plays one is left out whole.

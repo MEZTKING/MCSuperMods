@@ -378,6 +378,20 @@ const functionPath: Rewrite = ({ tokens, at, context }) => {
   return { text: id.replace(':', '/'), next: at + 1 };
 };
 
+/**
+ * A sound event by its Java id, to the name the add-on's sounds part writes it under
+ * (`bedrockSoundEvent`, through the resolver): the project's own sounds that go; Minecraft's
+ * are not checked yet.
+ */
+const sound: Rewrite = ({ tokens, at, context }) => {
+  const text = tokens[at]?.text ?? '';
+  if (!/^[\w.:/-]+$/.test(text)) return no();
+  const answer = context.resolve(bedrockRef('sound', javaId(text)));
+  return answer.ok
+    ? { text: String(answer.value), next: at + 1 }
+    : fail(answer.reason, answer.words);
+};
+
 /** Java's dimensions to Bedrock's names; the project's own have none. */
 const DIMENSIONS: Readonly<Record<string, string>> = {
   'minecraft:overworld': 'overworld',
@@ -438,6 +452,7 @@ export const REWRITES: Readonly<Record<string, Rewrite>> = {
   pos: coordinates(3),
   range: one(/^(-?\d+(\.\.(-?\d+)?)?|\.\.-?\d+)$/),
   rotation: coordinates(2),
+  sound,
   swizzle: one(/^(?!.*(.).*\1)[xyz]{1,3}$/),
   targets: targets(false),
   text,
@@ -446,5 +461,11 @@ export const REWRITES: Readonly<Record<string, Rewrite>> = {
     word.replace(MINECRAFT, ''),
   ),
   vec2: coordinates(2),
+  // Java hears a sound louder than 1 further away; Bedrock's volume goes from 0 to 1.
+  volume: one(
+    NUMBER,
+    (text) => (Number(text) >= 0 && Number(text) <= 1 ? text : undefined),
+    "Bedrock's /playsound takes a volume from 0 to 1.",
+  ),
   word: one(WORD),
 };

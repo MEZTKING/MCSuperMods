@@ -718,6 +718,67 @@ class Run {
     return changed;
   }
 
+  /**
+   * Step 4c: `tick.json` names only functions the add-on holds. A value whose function is left
+   * out, missing or Minecraft's own is dropped and named; with no value left the file is not
+   * written, and the tag with no other file is left out.
+   */
+  tickList(): void {
+    const { paths } = this.facts;
+    const tick = paths.behaviour.tickList;
+    const folder = `${paths.behaviour.functions}/`;
+    const ending = paths.extensions.function;
+    const held = new Set<string>();
+    for (const element of this.candidates()) {
+      for (const file of element.files) {
+        if (
+          file.pack === 'behaviour' &&
+          file.path.startsWith(folder) &&
+          file.path.endsWith(ending)
+        ) {
+          held.add(file.path.slice(folder.length, -ending.length));
+        }
+      }
+    }
+    for (const element of this.candidates()) {
+      const at = element.files.findIndex((file) => file.pack === 'behaviour' && file.path === tick);
+      const file = element.files[at];
+      if (file === undefined || file.json === null || typeof file.json !== 'object') continue;
+      const json = file.json as { values?: Json };
+      const values = Array.isArray(json.values) ? json.values : [];
+      const kept: Json[] = [];
+      for (const value of values) {
+        const name = typeof value === 'string' ? value : '';
+        const slash = name.indexOf('/');
+        const java = slash < 0 ? name : `${name.slice(0, slash)}:${name.slice(slash + 1)}`;
+        if (name !== '' && !name.startsWith('minecraft/') && held.has(name)) {
+          kept.push(value);
+          continue;
+        }
+        element.round.push({
+          element: element.ref,
+          part: `the function ${java}`,
+          reason: name.startsWith('minecraft/') ? 'minecraft-content' : 'missing-name',
+          words: name.startsWith('minecraft/')
+            ? "Minecraft's own functions stay in the Java edition."
+            : 'It does not go to Bedrock, so it is not run every tick.',
+        });
+      }
+      if (kept.length === values.length) continue;
+      if (kept.length > 0) {
+        element.files[at] = { ...file, json: { ...json, values: kept } };
+        continue;
+      }
+      element.files.splice(at, 1);
+      if (element.files.length === 0 && element.structures.length === 0) {
+        this.leave(element, {
+          reason: 'missing-name',
+          words: 'None of the functions it runs every tick goes to Bedrock.',
+        });
+      }
+    }
+  }
+
   /** Steps 3 and 4 until nothing more is left out. */
   settle(): void {
     for (let rounds = 0; rounds <= this.working.length + 1; rounds++) {
@@ -799,6 +860,7 @@ function run(
   state.start();
   state.clashes();
   state.settle();
+  state.tickList();
   const record = nextRecord({
     ...(input.record !== undefined ? { previous: input.record } : {}),
     ...(input.newUuids === true ? { renew: true } : {}),

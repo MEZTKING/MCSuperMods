@@ -194,7 +194,21 @@ describe('identifiers (D10, A8)', () => {
         {
           pack: 'behaviour' as const,
           path: addon.facts.paths.behaviour.tickList,
-          contents: { json: { values: ['ruby_mod:tick'] } },
+          contents: { json: { values: ['ruby_mod/tick'] } },
+        },
+      ],
+      entries: [],
+      leftOut: [],
+    };
+    // The function it runs, so the list keeps it (B1331).
+    const { functions } = addon.facts.paths.behaviour;
+    const ending = addon.facts.paths.extensions.function;
+    const run = {
+      files: [
+        {
+          pack: 'behaviour' as const,
+          path: `${functions}/ruby_mod/tick${ending}`,
+          contents: { text: 'say tick\n' },
         },
       ],
       entries: [],
@@ -203,10 +217,14 @@ describe('identifiers (D10, A8)', () => {
     const result = plan(
       inputOf(addon, [
         element('msm:block', 'minecraft:stone', blockLowering(addon.facts, 'minecraft:stone')),
+        element('minecraft:function', 'ruby_mod:tick', run),
         element('minecraft:tag/function', 'minecraft:tick', tick),
       ]),
     );
-    expect(result.goes).toEqual([{ id: 'minecraft:tick', kind: 'minecraft:tag/function' }]);
+    expect(result.goes).toEqual([
+      { id: 'ruby_mod:tick', kind: 'minecraft:function' },
+      { id: 'minecraft:tick', kind: 'minecraft:tag/function' },
+    ]);
     expect(result.leftOut).toEqual([
       {
         element: { id: 'minecraft:stone', kind: 'msm:block' },

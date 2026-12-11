@@ -17,7 +17,9 @@ import { checkAddon } from './run.ts';
 import { checkSample, type SampleCheck } from './sample.ts';
 import { loadSchemas, MSM_SCHEMA_FILES, msmSchemaFolder, PACKAGE_CORRECTIONS } from './schemas.ts';
 
-vi.setConfig({ testTimeout: 120_000 });
+// The sample is exported twice on each target before the tests: the hook needs the tests' time
+// on a loaded machine too (it timed out at the default 10 s beside other suites).
+vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 
 const TARGETS = builtInTargets.map((bundle) => bundle.target.id);
 const NS = 'msm_sample_bedrock';

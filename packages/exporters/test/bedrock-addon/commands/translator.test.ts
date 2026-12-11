@@ -110,6 +110,19 @@ describe('the rewrites (ADR 0155 A10)', () => {
     });
   });
 
+  it("plays a project sound by its Bedrock name, without Java's source", async () => {
+    const setting = await settingOf();
+    expect(translate(setting, 'playsound demo:boar.grunt')).toEqual({
+      text: 'playsound demo.boar.grunt @s',
+    });
+    expect(translate(setting, 'playsound demo:golem/hum master')).toEqual({
+      text: 'playsound demo.golem.hum @s',
+    });
+    expect(translate(setting, 'playsound demo:golem/hum record @p 1 64 -3 1')).toEqual({
+      text: 'playsound demo.golem.hum @p 1 64 -3 1',
+    });
+  });
+
   it('joins a line that ends with a backslash to the next, and keeps comments', async () => {
     const out = await project({ 'demo:a': ['# Start', 'say one \\', '  two', ''] });
     expect(out['demo:a']).toEqual({ lines: ['# Start', 'say one two', ''] });
@@ -200,6 +213,18 @@ describe('what is not carried (ADR 0155 D13, A10)', () => {
     expect(await notCarried('function #demo:all')).toEqual({
       reason: 'no-twin',
       words: 'Bedrock has no function tags.',
+    });
+  });
+
+  it("leaves out Minecraft's own sounds, not checked yet, and a volume above 1", async () => {
+    expect(await notCarried('playsound minecraft:entity.pig.ambient neutral @a')).toEqual({
+      reason: 'not-checked',
+      words:
+        "MSM has not checked Bedrock's name for Minecraft's sound minecraft:entity.pig.ambient yet.",
+    });
+    expect(await notCarried('playsound demo:boom block @a ~ ~ ~ 4')).toEqual({
+      reason: 'no-command',
+      words: "Bedrock's /playsound takes a volume from 0 to 1.",
     });
   });
 

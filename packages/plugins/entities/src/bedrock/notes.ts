@@ -1,7 +1,8 @@
 /**
  * What a mob's lowering leaves out, in words (ADR 0155 D10: nothing dropped, changed or renamed
- * silently): one sentence a part, `Left out: <part>, as <why>.`, the why by the reason unless a
- * lowering says more. Small helpers shared by `mobs.ts` and `spawn-rules.ts`, kept short for the
+ * silently): one sentence a part, the why by the reason unless a lowering says more. The report
+ * already writes the part before it, under "Goes with changes" (`- <part>: <Why>.`), so the
+ * words are the why alone. Small helpers shared by `mobs.ts` and `spawn-rules.ts`, kept short for the
  * lazy chunk's size.
  */
 import type {
@@ -24,6 +25,9 @@ const WHY: Partial<Record<BedrockLeftOutReason, string>> = {
   'not-yet': 'Export to Bedrock does not write it yet',
 };
 
+/** A why as a sentence of its own: a capital first letter and a full stop. */
+const sentence = (why: string): string => `${why.charAt(0).toUpperCase()}${why.slice(1)}.`;
+
 /** Notes a part left out, with its reason and, if the reason's own words are not enough, why. */
 export type Note = (part: string, reason: BedrockLeftOutReason, why?: string) => void;
 
@@ -34,7 +38,7 @@ export function noter(element: Element, out: BedrockLeftOut[]): Note {
       element: { id: element.id, kind: element.kind },
       part,
       reason,
-      words: `Left out: ${part}, as ${why ?? WHY[reason]}.`,
+      words: sentence(why ?? WHY[reason] ?? ''),
     });
   };
 }

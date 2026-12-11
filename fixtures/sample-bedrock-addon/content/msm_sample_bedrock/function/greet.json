@@ -2,7 +2,8 @@
   "data": {
     "lines": [
       "say Hello from the MSM sample",
-      "give @p minecraft:diamond 1"
+      "give @p minecraft:diamond 1",
+      "playsound msm_sample_bedrock:boar.grunt neutral @a ~ ~ ~ 1 1"
     ]
   },
   "formatVersion": 1,

@@ -8,9 +8,13 @@ import { unzipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { build, plan } from '../../src/bedrock-addon/assemble';
 import { decodePng, encodePng } from '../../src/bedrock-addon/icon';
-import type { BedrockAddonRecord, BedrockPart } from '../../src/bedrock-addon/index';
+import type {
+  BedrockAddonPlan,
+  BedrockAddonRecord,
+  BedrockPart,
+} from '../../src/bedrock-addon/index';
 import { nextRecord, readRecord, recordJson } from '../../src/bedrock-addon/record';
-import { REPORT_FILE } from '../../src/bedrock-addon/report';
+import { REPORT_FILE, reportText } from '../../src/bedrock-addon/report';
 import {
   blockLowering,
   element,
@@ -303,7 +307,7 @@ describe('the report', () => {
         'MSM Bedrock report',
         '',
         `Ruby Mod: add-on version 1.0.3 for Bedrock ${versionWords(addon)} or newer.`,
-        '1 go to Bedrock, 2 go with changes, 1 are left out.',
+        '1 goes to Bedrock, 2 go with changes, 1 is left out.',
         '',
         'Goes (1)',
         '  Items (1)',
@@ -327,5 +331,41 @@ describe('the report', () => {
       ].join('\n'),
     );
     expect(decoder.decode(fileOf(result.files, REPORT_FILE))).toBe(result.report);
+  });
+});
+
+describe("the report's counts (B1331)", () => {
+  /** A plan of so many elements going, going with changes and left out. */
+  const planOf = (goes: number, changes: number, left: number): BedrockAddonPlan => {
+    const elements = [
+      ...Array.from({ length: goes }, () => 'goes' as const),
+      ...Array.from({ length: changes }, () => 'changes' as const),
+      ...Array.from({ length: left }, () => 'left-out' as const),
+    ].map((status, i) => ({
+      id: `demo:thing_${i}`,
+      kind: 'msm:item',
+      name: `demo:thing_${i}`,
+      bedrockId: `demo:thing_${i}`,
+      part: 'items' as const,
+      status,
+    }));
+    const refs = (status: string) =>
+      elements.filter((one) => one.status === status).map(({ id, kind }) => ({ id, kind }));
+    return {
+      goes: refs('goes'),
+      goesWithChanges: refs('changes'),
+      leftOut: [],
+      elements,
+      counts: {} as BedrockAddonPlan['counts'],
+      shared: { pictures: 0, sounds: 0, languages: 0 },
+      bedrockVersion: 'x.y',
+      notes: [],
+    } as unknown as BedrockAddonPlan;
+  };
+  const line = (plan: BedrockAddonPlan): string => reportText(plan, 'Demo').split('\n')[3] ?? '';
+
+  it('says one in the singular and the rest in the plural', () => {
+    expect(line(planOf(1, 1, 1))).toBe('1 goes to Bedrock, 1 goes with changes, 1 is left out.');
+    expect(line(planOf(2, 0, 3))).toBe('2 go to Bedrock, 0 go with changes, 3 are left out.');
   });
 });

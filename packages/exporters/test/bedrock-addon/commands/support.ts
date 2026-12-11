@@ -2,7 +2,7 @@
  * The command translator's tests' setting (B1309): a target's add-on facts and measured tables,
  * a resolver of references with the assembler's rules for the names the translator asks about
  * (Minecraft's items and blocks through the measured tables, mobs, effects and enchantments by
- * the facts' names, the project's own by namespace), and an export's input of functions lowered
+ * the facts' names, the project's own by namespace, sounds by `bedrockSoundEvent`), and an export's input of functions lowered
  * by the datapack plugin's real Bedrock lowering.
  */
 import type {
@@ -16,6 +16,7 @@ import type {
 } from '@msm/plugin-api';
 import dataPackPlugin from '@msm/plugin-datapack';
 import { defaultTargetId, targetById, targetFacts } from '@msm/targets';
+import { bedrockSoundEvent } from '../../../src/bedrock-addon/identifiers';
 import type { BedrockAddonElement, BedrockAddonInput } from '../../../src/bedrock-addon/index';
 import type {
   CommandRefAnswer,
@@ -60,6 +61,16 @@ export function settingOf(id = defaultTargetId): Promise<Setting> {
       const resolve: CommandResolve = (ref: BedrockRef) => {
         const { ref: kind, java, as } = ref.$msm;
         const id = String(java);
+        if (kind === 'sound') {
+          // The project's sounds by the sounds part's name; Minecraft's not checked, as the
+          // assembler's resolver answers.
+          return id.startsWith('minecraft:')
+            ? no(
+                'not-checked',
+                `MSM has not checked Bedrock's name for Minecraft's sound ${id} yet.`,
+              )
+            : { ok: true, value: bedrockSoundEvent(id) };
+        }
         if (!id.startsWith('minecraft:')) return { ok: true, value: as === 'data' ? 0 : id };
         switch (kind) {
           case 'item': {

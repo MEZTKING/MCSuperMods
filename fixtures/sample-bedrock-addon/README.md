@@ -10,7 +10,7 @@ MCSuperMods' own sample for **Export for Bedrock** (ADR 0155 D14): a small mod w
 - Words in English and German (`lang/en_us`, `lang/de_de`); German leaves some names untranslated on purpose, so the English ones show through.
 - A sound, `boar.grunt` (`assets/msm_sample_bedrock/sounds/boar/grunt.ogg`).
 - A mob, `moss_boar`, from the farm animal starter: its geo model, animations, spawn rule, loot table and spawn egg.
-- Functions: `greet` and `tick` (run every tick by the `minecraft:tick` tag) go to Bedrock; `java_only` uses `/data`, which Bedrock lacks, so it is left out whole and named in the report.
+- Functions: `greet` (it also plays `boar.grunt`, which `/playsound` names `msm_sample_bedrock.boar.grunt` on Bedrock) and `tick` (run every tick by the `minecraft:tick` tag) go to Bedrock; `java_only` uses `/data`, which Bedrock lacks, so it is left out whole and named in the report.
 - A structure, `ruby_hut`, written as `structures/msm_sample_bedrock/ruby_hut.mcstructure`.
 
 ## How it is made

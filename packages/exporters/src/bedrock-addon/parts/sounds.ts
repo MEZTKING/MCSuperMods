@@ -3,11 +3,12 @@
  * B1304).
  *
  * - **Event names.** A `sound` entry carries the Java sound event id (`<ns>:<path>`), which is
- *   what the resolver answers a `sound` reference with and what a mob's `entity_sound` names.
+ *   what a mob's `entity_sound` names.
  *   Bedrock's sound events are not namespaced (Mojang's tracker, MCPE-137614, in ADR 0155's
  *   context; the schemas package gives no pattern), so the part writes each as
  *   {@link bedrockSoundEvent}: the `:` and every `/` become `.` (`ruby_mod:golem/hum` is played as
- *   `ruby_mod.golem.hum`). Two events that meet on one name are both left out.
+ *   `ruby_mod.golem.hum`), the name the resolver answers a `sound` reference with (B1309's
+ *   `playsound` too). Two events that meet on one name are both left out.
  * - **Files.** A definition names project files by path (`assets/<ns>/sounds/<path>.ogg`); each
  *   is copied to `sounds/<ns>/<path>.ogg` and named without its ending, as Bedrock names sound
  *   files. A file the project lacks, or of a form Bedrock does not play, is left out by name; an
@@ -25,6 +26,7 @@
 
 import type { BedrockLeftOut, BedrockLeftOutReason, Json } from '@msm/plugin-api';
 import { comparePaths } from '../../zip';
+import { bedrockSoundEvent } from '../identifiers';
 import type {
   BedrockAddonInput,
   BedrockElementRef,
@@ -46,17 +48,6 @@ function rec(value: unknown): JsonObject {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
     ? (value as JsonObject)
     : {};
-}
-
-/**
- * Bedrock's name of a Java sound event: the namespace, then the path, joined and split by `.`
- * (`ruby_mod:block.ruby/chime` to `ruby_mod.block.ruby.chime`). @experimental
- */
-export function bedrockSoundEvent(javaId: string): string {
-  const colon = javaId.indexOf(':');
-  const namespace = colon < 0 ? 'minecraft' : javaId.slice(0, colon);
-  const path = colon < 0 ? javaId : javaId.slice(colon + 1);
-  return `${namespace}.${path.replace(/\//g, '.')}`;
 }
 
 /** The Java source a mob's sounds play in: `hostile` for a monster, else `neutral`. */

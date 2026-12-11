@@ -9,8 +9,8 @@ import type { BedrockAddonFacts, BedrockLowering, BedrockSharedEntry, Json } fro
 import { unzipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { decodePng } from '../../src/bedrock-addon/icon';
+import { bedrockSoundEvent } from '../../src/bedrock-addon/identifiers';
 import { build, plan } from '../../src/bedrock-addon/index';
-import { bedrockSoundEvent } from '../../src/bedrock-addon/parts/sounds';
 import {
   blockLowering,
   element,

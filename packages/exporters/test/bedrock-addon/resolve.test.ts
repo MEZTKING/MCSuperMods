@@ -5,6 +5,7 @@
 
 import { type BedrockRef, bedrockRef } from '@msm/plugin-api';
 import { describe, expect, it } from 'vitest';
+import { bedrockSoundEvent } from '../../src/bedrock-addon/identifiers';
 import {
   bedrockItemKey,
   createResolver,
@@ -261,12 +262,18 @@ describe('item tags, pictures and sounds', () => {
 
   it("resolve a project sound event that goes, and leave Minecraft's unchecked", async () => {
     const resolve = resolverOf(await targetAddon('plain'), {
-      sounds: new Set(['ruby_mod:block.ruby.chime']),
+      sounds: new Set(['ruby_mod:block.ruby.chime', 'ruby_mod:golem/hum']),
     });
+    // The same name the sounds part writes the event under (one rule, `bedrockSoundEvent`).
     expect(resolve(bedrockRef('sound', 'ruby_mod:block.ruby.chime'))).toEqual({
       ok: true,
-      value: 'ruby_mod:block.ruby.chime',
+      value: 'ruby_mod.block.ruby.chime',
     });
+    expect(resolve(bedrockRef('sound', 'ruby_mod:golem/hum'))).toEqual({
+      ok: true,
+      value: bedrockSoundEvent('ruby_mod:golem/hum'),
+    });
+    expect(bedrockSoundEvent('ruby_mod:golem/hum')).toBe('ruby_mod.golem.hum');
     expect(resolve(bedrockRef('sound', 'minecraft:block.stone.break'))).toMatchObject({
       ok: false,
       reason: 'not-checked',

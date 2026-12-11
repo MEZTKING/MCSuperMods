@@ -650,7 +650,8 @@ describe('the committed files', () => {
       standIns: derived.standIns,
       droppedProperties: derived.droppedProperties,
     });
-  });
+    // Packing and deriving every block state takes seconds: 5 s timed out beside other suites.
+  }, 60_000);
 
   /** The measured target's item rows back out of its committed item tables. */
   function itemRows(): ItemTableRow[] {
