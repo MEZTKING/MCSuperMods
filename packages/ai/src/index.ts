@@ -126,6 +126,7 @@ export {
   APP_MAP_LABELS,
   APP_MAP_TILES,
   BEDROCK_EXPORT_LABELS,
+  BRING_IN_LABELS,
   CHANGE_MINECRAFT_LABELS,
   CONTROLS_PROMPT_TEMPLATES,
   COPY_A_BUILDING_LABELS,
@@ -288,9 +289,11 @@ export type {
   TargetFactsInput,
   TemplateDataInput,
   UpgradeReportInput,
+  WhatsInModInput,
 } from './tools/read';
 export {
   SEARCH_LIBRARY_DEFAULT,
   SEARCH_LIBRARY_MAX,
   SEARCH_LIBRARY_TOTAL,
+  WHATS_IN_MOD_PARTS,
 } from './tools/read';

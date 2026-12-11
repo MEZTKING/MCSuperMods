@@ -22035,3 +22035,20 @@ Next: the open plans go on (HANDOFF).
 
 **Next**
 - B1295: the e2e through the stub launcher with a made-up `measure.json`, the guide's words.
+
+## 2026-12-11 — executor — B1255 The AI helper's words and tool (Bring in a pack or mod)
+
+**What**
+- `@msm/ai`: a read-only tool `whats_in_mod` after `bedrock_check` (27 tools): the page **What this mod does** for the open mod, an overview of every part with its count and first names, or one part (`adds`, `changes_minecraft`, `other_mods`, `runs`, `recipes`, `drops`, `worldgen`, `pictures`, `sounds`, `words`, `kept`, `credit`) in full with a cursor; names and words only, never a file's bytes or the original copy (ADR 0151 D14, D16).
+- ADR 0156 D7: `read_element`, `update_element`, `delete_element` and `rename_element` take an optional `kind`; given a shared id without one they answer `ambiguous` with the kinds that hold it and change nothing. `create_elements` and `rename_element` refuse a name only when a thing whose id space meets holds it; pending items, `list_elements`, `read_element` and `run_checks` key elements by kind and id.
+- The prompt: the app map's line for **Bring in a pack or mod…** (File), its three sources, **What this mod does** read with `whats_in_mod`, and **Change this mod**, and that only the user brings one in (`BRING_IN_LABELS`); paid for by rewording five other topics, 110,397 of 110,400 characters (budget unchanged).
+- App: `ai/whats-in-mod-tool.ts` (pure, lazy: the model, the parts, credit in licence words, What runs when from a graph), `ai/whats-in-mod-runs.ts` (the window's graph from the live views worker's lane, as the page reads it, passed by `ai-controller.ts`; kept out of the Node type project), the executor's handler.
+- Tests: `app/test/whats-in-mod/ai-tool.test.ts` (the made-up mod and the clash fixture), `app/test/ai-prompt-truth.bring-in.test.ts` (labels against the menu, dialog, page and add-on sources, with mutations), the pinned prompt and catalogue hashes, the tool counts.
+
+**Decisions**
+- What runs when is given by the window: the tool module stays pure so the Node type project can hold it; without the window's reader the part says it cannot be read.
+- A rename to a name of another space (a function named like the pack settings) is now allowed, as ADR 0156 says; `ai-tool-executor.test.ts`'s duplicate case uses a second function.
+
+**Next**
+- Sizes: two new lazy chunks, `whats-in-mod-tool` 3,031 bytes and `whats-in-mod-runs` 545 bytes (the plan gives B1254 and B1255 5 KB together); first paint unchanged at 5.4 MB.
+- B1256 (close): nothing of this brief is left; the search golden queries and CHANGELOG lines are B1254's.

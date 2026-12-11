@@ -528,10 +528,15 @@ describe('createToolExecutor: proposals', () => {
     const load = await fixture.call('read_element', { id: 'minecraft:load' });
     expect(load.value.data).toEqual({ values: ['demo:hello'] });
     await expectError(fixture, 'rename_element', { from: 'demo:greet', to: 'demo:x' }, 'not_found');
+    // A name another function holds is taken (ADR 0156: only a thing whose id space meets
+    // clashes, so the pack settings' demo:pack no longer does).
+    await fixture.call('create_elements', {
+      elements: [{ id: 'demo:taken', kind: 'minecraft:function', data: { lines: ['say taken'] } }],
+    });
     await expectError(
       fixture,
       'rename_element',
-      { from: 'demo:hello', to: 'demo:pack' },
+      { from: 'demo:hello', to: 'demo:taken' },
       'duplicate_id',
     );
     await expectError(

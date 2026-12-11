@@ -485,6 +485,9 @@ export class AiController {
           ? {}
           : { plugins: { tools: pluginTools, source } }),
         ...(options.photoRun && { more: { propose_building_plan: options.photoRun } }),
+        // whats_in_mod's What runs when (B1255): the page's graph, a lazy chunk of its own.
+        whatsInModRuns: async (project) =>
+          (await import('../../ai/whats-in-mod-runs')).sessionRuns(this.#session, project),
       },
     );
     const plugins = new Map(pluginTools.map((tool) => [tool.name, tool.pluginName]));

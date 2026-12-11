@@ -37,6 +37,9 @@
     "src/renderer/src/components/bedrock-export/export-bedrock-model.ts",
     "src/renderer/src/components/bedrock-export/gather.ts",
     "src/renderer/src/components/bedrock-export/on-bedrock-model.ts",
+    "src/renderer/src/whats-in-mod/model.ts",
+    "src/renderer/src/components/recipe-grid/recipe-words.ts",
+    "src/renderer/src/liveviews/functions/starters.ts",
     "src/renderer/src/session/perf-checks.ts",
     "src/renderer/src/liveviews/perf/fix-it.ts",
     "src/renderer/src/session/minecraft-changes.ts",
@@ -133,6 +136,7 @@
     "test/world-designer",
     "test/whats-in-mod",
     "test/liveviews/perf",
+    "src/renderer/src/ai/whats-in-mod-runs.ts",
     "src/renderer/src/plugins/views"
   ],
   "references": [

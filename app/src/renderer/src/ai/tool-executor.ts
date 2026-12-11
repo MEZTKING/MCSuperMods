@@ -50,12 +50,15 @@ import {
   SEARCH_LIBRARY_TOTAL,
 } from '@msm/ai';
 import {
+  clashes,
   type Element,
+  elementKey,
   isValidNamespace,
   type Json,
   type Problem,
   type Project,
   type ResourceLocation,
+  refsClash,
 } from '@msm/core';
 import type { Json as PluginJson, ProjectStarter, StarterParameter } from '@msm/plugin-api';
 import {
@@ -95,6 +98,7 @@ import type { PluginAiToolSource } from './plugin-tool-source';
 import { projectContextOf } from './project-context';
 import { kindSchemaSummary, kindSchemaSummaryOptions } from './schema-summary';
 import { UpgradeReportUnavailable, upgradeReportFor } from './upgrade-report-tool';
+import type { WhatsInModRuns } from './whats-in-mod-tool';
 
 /** What the executor asks the user (the panel answers; ADR 0041 D4 user-decision tools). */
 export interface DecisionHost {
@@ -221,12 +225,50 @@ function elementsOf(project: Project): Element[] {
   return project.namespaces.flatMap((namespace) => namespace.elements);
 }
 
-function findElement(project: Project, id: string): Element | undefined {
+function findElement(project: Project, id: string, kind?: string): Element | undefined {
   for (const namespace of project.namespaces) {
-    const found = namespace.elements.find((element) => element.id === id);
+    const found = namespace.elements.find(
+      (element) => element.id === id && (kind === undefined || element.kind === kind),
+    );
     if (found !== undefined) return found;
   }
   return undefined;
+}
+
+/**
+ * The one element with `id` (and `kind`, when given), ADR 0156 D7: given a shared id without a
+ * kind, it answers with the kinds that hold it instead of guessing.
+ *
+ * @throws ToolError `not_found` when none has it, `ambiguous` (with `choices`, the kinds) when
+ *   several share it and no kind was given.
+ */
+function elementNamed(project: Project, id: string, kind: string | undefined): Element {
+  const found: Element[] = [];
+  for (const namespace of project.namespaces) {
+    for (const element of namespace.elements) {
+      if (element.id === id && (kind === undefined || element.kind === kind)) found.push(element);
+    }
+  }
+  if (found.length === 0) {
+    throw new ToolError(
+      ToolErrorCodes.notFound,
+      kind === undefined ? `There is no element ${id}.` : `There is no ${kind} element ${id}.`,
+    );
+  }
+  if (found.length > 1) {
+    const kinds = found.map((element) => element.kind).sort();
+    throw new ToolError(
+      ToolErrorCodes.ambiguous,
+      `${kinds.length} things share the id ${id} (${kinds.join(', ')}): call again with kind.`,
+      { choices: kinds },
+    );
+  }
+  return found[0] as Element;
+}
+
+/** The key of a pending item's element: its kind and id (`elementKey`). */
+function itemKey(item: { readonly elementId?: string; readonly kind?: string }): string {
+  return elementKey({ id: item.elementId ?? '', kind: item.kind ?? '' });
 }
 
 function namespaceOf(id: string): string {
@@ -451,6 +493,12 @@ export interface ToolExecutorOptions {
    * default the preload's `window.msm.bedrockExport`, none without it.
    */
   bedrockExport?: BedrockExportPlatform | null;
+  /**
+   * **What runs when** for `whats_in_mod` (ADR 0151 D16): the mod's functions graph (the window
+   * passes `whats-in-mod-runs.ts`, the live views worker's lane over the mod lowered in memory, as
+   * the page reads it); without it the part says it cannot be read.
+   */
+  whatsInModRuns?: (project: Project) => Promise<WhatsInModRuns>;
 }
 
 /** The sentence the model reads after a plugin tool's change became cards. */
@@ -489,7 +537,7 @@ export function createToolExecutor(
     return msm?.bedrockExport ?? null;
   };
   const planOptions: ChangesetPlanOptions = {
-    renameReferences: (state, from) => session.referencesForRename(state, from),
+    renameReferences: (state, from, kind) => session.referencesForRename(state, from, kind),
   };
   let cache: { project: Project; version: number; state: Project } | null = null;
   /** Settles when the call before the newest one has finished. */
@@ -512,16 +560,20 @@ export function createToolExecutor(
     return state;
   };
 
-  /** The newest accepted, non-conflicting element item per element id. */
+  /**
+   * The newest accepted, non-conflicting element item per element, keyed by its kind and id
+   * (`itemKey`, ADR 0156: two things of different kinds may share an id).
+   */
   const pendingItems = (): Map<string, ChangeItem> => {
     const map = new Map<string, ChangeItem>();
     for (const item of changeset.items) {
       if (!item.accepted || item.conflict !== undefined || item.elementId === undefined) continue;
-      if (item.op === 'delete') map.delete(item.elementId);
-      else if (item.op !== 'asset') map.set(item.elementId, item);
+      if (item.op === 'delete') map.delete(itemKey(item));
+      else if (item.op !== 'asset') map.set(itemKey(item), item);
     }
     return map;
   };
+  const spaces = (kind: string): readonly string[] => session.registry.idSpacesFor(kind);
 
   const requireKind = (kind: string): void => {
     if (session.registry.get(kind) === undefined) {
@@ -662,27 +714,26 @@ export function createToolExecutor(
         .filter((element) => needle === undefined || element.id.toLowerCase().includes(needle))
         .sort((a, b) => a.id.localeCompare(b.id))
         .map((element) => {
-          const item = pending.get(element.id);
+          const item = pending.get(elementKey(element));
           return {
             id: element.id,
             kind: element.kind,
             problems:
-              item === undefined ? session.problemsFor(element.id).length : item.problems.length,
+              item === undefined
+                ? session.problemsFor(element.id, element.kind).length
+                : item.problems.length,
             ...(item === undefined ? {} : { pending: item.op }),
           };
         });
       return { value: page(all, cursor) };
     },
 
-    read_element: async ({ id }) => {
-      const element = findElement(scratch(), id);
-      if (element === undefined) {
-        throw new ToolError(ToolErrorCodes.notFound, `There is no element ${id}.`);
-      }
-      const item = pendingItems().get(id);
-      const problems = (item === undefined ? session.problemsFor(element.id) : item.problems).map(
-        (problem) => problemView(problem),
-      );
+    read_element: async ({ id, kind }) => {
+      const element = elementNamed(scratch(), id, kind);
+      const item = pendingItems().get(elementKey(element));
+      const problems = (
+        item === undefined ? session.problemsFor(element.id, element.kind) : item.problems
+      ).map((problem) => problemView(problem));
       const json = JSON.stringify(element.data);
       const bytes = new TextEncoder().encode(json);
       const base = {
@@ -943,6 +994,45 @@ export function createToolExecutor(
       }
     },
 
+    whats_in_mod: async ({ part, cursor }, signal) => {
+      const project = live();
+      // Loaded when first asked: the page's model and the function graph's words stay lazy.
+      const tool = await withSignal(() => import('./whats-in-mod-tool'), signal);
+      const model = await withSignal(
+        () =>
+          tool.whatsInModOf({
+            project,
+            expanded: () => session.expandedProject(),
+            minecraftChanges: session.snapshot.minecraftChanges,
+          }),
+        signal,
+      );
+      let runs: WhatsInModRuns | null = null;
+      if (part === undefined || part === 'runs') {
+        const read = options.whatsInModRuns;
+        runs =
+          read === undefined
+            ? { unavailable: 'The functions are read only in the app’s window.' }
+            : await withSignal(
+                () =>
+                  read(project).catch(
+                    (error: unknown): WhatsInModRuns => ({ unavailable: messageOf(error) }),
+                  ),
+                signal,
+              );
+      }
+      if (part === undefined) return { value: tool.whatsInModOverview(model, runs) };
+      const items = tool.whatsInModPart(model, part, runs);
+      return {
+        value: {
+          part,
+          label: tool.WHATS_IN_MOD_PART_LABELS[part],
+          ...(runs !== null && 'unavailable' in runs ? { unavailable: runs.unavailable } : {}),
+          ...page(items, cursor),
+        },
+      };
+    },
+
     script_api_typings: async () => ({ value: { typings: session.scriptTypings } }),
 
     pending_changes: async () => {
@@ -968,20 +1058,20 @@ export function createToolExecutor(
       const state = scratch();
       const results: Record<string, unknown>[] = [];
       const candidates: { id: ResourceLocation; kind: string; data: Json; index: number }[] = [];
-      const ids = new Set<string>();
       elements.forEach((entry, index) => {
         try {
           requireKind(entry.kind);
           checkNewId(entry.id, entry.kind);
-          if (findElement(state, entry.id) !== undefined || ids.has(entry.id)) {
+          // ADR 0156: an id is taken only by a thing whose kind's id spaces meet this kind's.
+          const twice = candidates.some((other) => refsClash(other, entry, spaces));
+          if (twice || clashes(state, entry, spaces).length > 0) {
             throw new ToolError(
               ToolErrorCodes.duplicateId,
-              ids.has(entry.id)
+              twice
                 ? `${entry.id} appears twice in this call.`
                 : `An element ${entry.id} already exists (in the project or in your pending changes). Use update_element to change it, or choose another id.`,
             );
           }
-          ids.add(entry.id);
           candidates.push({
             id: entry.id as ResourceLocation,
             kind: entry.kind,
@@ -1068,15 +1158,15 @@ export function createToolExecutor(
       };
     },
 
-    update_element: async ({ id, data }) => {
+    update_element: async ({ id, kind, data }) => {
       const state = scratch();
-      const element = findElement(state, id);
-      if (element === undefined) {
+      if (findElement(state, id, kind) === undefined) {
         throw new ToolError(
           ToolErrorCodes.notFound,
           `There is no element ${id}. Use create_elements for new elements.`,
         );
       }
+      const element = elementNamed(state, id, kind);
       const problems = await validate(element.kind, id, data as Json, state);
       const errors = errorsOf(problems);
       if (errors.length > 0) {
@@ -1098,16 +1188,13 @@ export function createToolExecutor(
       };
     },
 
-    delete_element: async ({ id }) => {
+    delete_element: async ({ id, kind }) => {
       const state = scratch();
-      const element = findElement(state, id);
-      if (element === undefined) {
-        throw new ToolError(ToolErrorCodes.notFound, `There is no element ${id}.`);
-      }
+      const element = elementNamed(state, id, kind);
       const referencedBy = [
         ...new Set(
           session
-            .referencesForRename(state, element.id)
+            .referencesForRename(state, element.id, element.kind)
             .map((reference) => reference.from)
             .filter((from) => from !== id),
         ),
@@ -1124,17 +1211,14 @@ export function createToolExecutor(
       };
     },
 
-    rename_element: async ({ from, to }) => {
+    rename_element: async ({ from, to, kind }) => {
       const state = scratch();
-      const element = findElement(state, from);
-      if (element === undefined) {
-        throw new ToolError(ToolErrorCodes.notFound, `There is no element ${from}.`);
-      }
+      const element = elementNamed(state, from, kind);
       checkNewId(to, element.kind);
-      if (findElement(state, to) !== undefined) {
+      if (clashes(state, { id: to, kind: element.kind }, spaces, { except: element }).length > 0) {
         throw new ToolError(ToolErrorCodes.duplicateId, `An element ${to} already exists.`);
       }
-      const references = session.referencesForRename(state, element.id);
+      const references = session.referencesForRename(state, element.id, element.kind);
       const [item] = changeset.add({
         op: 'rename',
         elementId: to as ResourceLocation,
@@ -1395,14 +1479,24 @@ export function createToolExecutor(
         if (list === undefined) byElement.set(problem.elementId, [problem]);
         else list.push(problem);
       }
+      // A problem that names a kind belongs to that kind's element only (ADR 0156).
+      const ofItem = (item: ChangeItem): Problem[] =>
+        (byElement.get(item.elementId ?? '') ?? []).filter(
+          (problem) => problem.elementKind === undefined || problem.elementKind === item.kind,
+        );
       const byItem = new Map<string, Problem[]>();
-      for (const [elementId, item] of pending)
-        byItem.set(item.itemId, byElement.get(elementId) ?? []);
+      const pendingIds = new Map<string, ChangeItem>();
+      for (const item of pending.values()) {
+        byItem.set(item.itemId, ofItem(item));
+        if (item.elementId !== undefined && !pendingIds.has(item.elementId)) {
+          pendingIds.set(item.elementId, item);
+        }
+      }
       changeset.setProblems(byItem);
       const groups = [...byElement.entries()]
-        .filter(([elementId]) => scope === 'all' || pending.has(elementId))
+        .filter(([elementId]) => scope === 'all' || pendingIds.has(elementId))
         .map(([elementId, list]) => {
-          const item = pending.get(elementId);
+          const item = pendingIds.get(elementId);
           return {
             elementId,
             ...(item === undefined ? {} : { itemId: item.itemId }),

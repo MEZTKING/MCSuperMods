@@ -772,7 +772,7 @@ describe('systemPrompt buckets, flight, habits, boats, fluids 2, villager looks,
         "fixed at the game's start",
         'fish buckets are for swimming mobs only',
         "vanilla's three formats",
-        'the Java project export includes the liquids, cauldrons, bottles, jobs, villager looks',
+        'the Java project export includes all of it',
         'checked in the game',
         // Q27: gravity the vanilla way.
         'minecraft:gravity base set',
@@ -1063,7 +1063,13 @@ describe('the prompt in topic files (B681)', () => {
   // proposals waiting for the user), the core rules (retry, run_checks again), the map's limits,
   // Copy a building's photo run, Reload, the plugins' head and the move notice (110,390
   // characters); the budget unchanged.
-  const PINNED = '8c4e7db5a62bd1a70615edf75318a8db6ecda3e9cd10317b6f73b22602148427';
+  // B1255 (Bring in a pack or mod, ADR 0151 D16) moved it: the app map names "Bring in a pack or
+  // mod…" with its three sources, "What this mod does", read with whats_in_mod, and its "Change
+  // this mod", and that only the user brings one in; paid for by rewording the mobs-and-commands
+  // limits (the Java project export includes all of it), the core rules (MSM's other routes), the
+  // plan's order and build steps, the plants' lightning rod and Try it's "proved" (110,397
+  // characters); the budget unchanged.
+  const PINNED = 'b59cb09f0479ec04c6d8ff20f1cb14c9ef1c11235b34ffd94038099d4e1cba92';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

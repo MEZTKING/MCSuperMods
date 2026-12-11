@@ -26,6 +26,7 @@ export const listElementsInput = z.object({
 });
 export const readElementInput = z.object({
   id: resourceIdSchema,
+  kind: kindIdSchema.optional().describe('Its kind, when several things share the id.'),
 });
 export const listProblemsInput = z.object({
   elementId: resourceIdSchema.optional(),
@@ -84,6 +85,28 @@ export const bedrockCheckInput = z.object({
   kind: kindIdSchema.optional().describe('Its kind, when several things share the id.'),
   cursor: cursorSchema.optional(),
 });
+/** The parts of the page What this mod does that `whats_in_mod` reads one at a time. */
+export const WHATS_IN_MOD_PARTS = [
+  'adds',
+  'changes_minecraft',
+  'other_mods',
+  'runs',
+  'recipes',
+  'drops',
+  'worldgen',
+  'pictures',
+  'sounds',
+  'words',
+  'kept',
+  'credit',
+] as const;
+export const whatsInModInput = z.object({
+  part: z
+    .enum(WHATS_IN_MOD_PARTS)
+    .optional()
+    .describe('One part of the page, listed in full; omit it for every part with its count.'),
+  cursor: cursorSchema.optional(),
+});
 export const scriptApiTypingsInput = z.object({});
 export const pendingChangesInput = z.object({});
 
@@ -100,6 +123,7 @@ export type ListStartersInput = z.infer<typeof listStartersInput>;
 export type TargetFactsInput = z.infer<typeof targetFactsInput>;
 export type UpgradeReportInput = z.infer<typeof upgradeReportInput>;
 export type BedrockCheckInput = z.infer<typeof bedrockCheckInput>;
+export type WhatsInModInput = z.infer<typeof whatsInModInput>;
 export type ScriptApiTypingsInput = z.infer<typeof scriptApiTypingsInput>;
 export type PendingChangesInput = z.infer<typeof pendingChangesInput>;
 
@@ -137,7 +161,7 @@ export const READ_TOOLS = [
     group: 'read',
     input: readElementInput,
     description:
-      "Returns one element's kind, data and current problems. Data larger than 64 kB is truncated and the result says so. Includes your pending proposals: an element you proposed reads as it would be after Apply and is marked with pending and the operation (see pending_changes for the whole list).",
+      "Returns one element's kind, data and current problems. Data larger than 64 kB is truncated and the result says so. Includes your pending proposals: an element you proposed reads as it would be after Apply and is marked with pending and the operation (see pending_changes for the whole list). Things of different kinds may share an id, as in Minecraft (a block's block state and item definition): give kind then; without it the answer lists the kinds that hold the id and reads none.",
   },
   {
     name: 'list_problems',
@@ -194,6 +218,13 @@ export const READ_TOOLS = [
     input: bedrockCheckInput,
     description:
       "Says what Export for Bedrock would make of the mod as it is (your proposals not counted), as the app's card shows it: the Bedrock version, how many things go whole, go with changes, are left out or go with the things that use them, how many pictures, sounds and languages, and each thing with something left out, with its parts and the sentence why; with an id, that one thing. Returns { items, nextCursor? } for the list. Nothing is written: only the user exports, in the dialog. Rules, scripts, key binds, the HUD, screens and vehicles need MCSuperMods' mod and stay on Java; Bedrock has no Fabric mod.",
+  },
+  {
+    name: 'whats_in_mod',
+    group: 'read',
+    input: whatsInModInput,
+    description:
+      "Says what the open mod adds and changes, as the page What this mod does shows it, for any mod, made here or brought in (your proposals not counted): its name and one sentence, then each part with its count and first names (the things it adds by kind, what it changes in Minecraft and in other mods, what runs when, recipes and drops, world generation, pictures, sounds and words, files kept as is, credit and licence). With part, that part's lines in full: each with its name, what it is, the things it opens (id and kind), its sentence and who made it; for runs, each function with what starts it, its first sentence and what it runs. Returns { items, nextCursor? } for a part. Names and words only: never a file's bytes, never the original copy of a brought-in file. Use it when the user asks what a mod does or where something of it is.",
   },
   {
     name: 'script_api_typings',

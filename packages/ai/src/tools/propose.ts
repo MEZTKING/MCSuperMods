@@ -212,16 +212,20 @@ export const createElementsInput = z.object({
 });
 export const updateElementInput = z.object({
   id: resourceIdSchema,
+  kind: kindIdSchema.optional().describe('Its kind, when several things share the id.'),
+
   data: elementDataSchema.describe(
     "The element's complete new data (not a patch). Read the element first and change only what is needed.",
   ),
 });
 export const deleteElementInput = z.object({
   id: resourceIdSchema,
+  kind: kindIdSchema.optional().describe('Its kind, when several things share the id.'),
 });
 export const renameElementInput = z.object({
   from: resourceIdSchema,
   to: resourceIdSchema,
+  kind: kindIdSchema.optional().describe('Its kind, when several things share the id from.'),
 });
 const hexColour = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
@@ -322,28 +326,28 @@ export const PROPOSE_TOOLS = [
     group: 'propose',
     input: createElementsInput,
     description:
-      'Proposes new elements (1 to 64 per call; batch related elements, for example a block with its item, loot table and recipes, in one call). Each needs an unused id "namespace:path" outside the reserved "minecraft" and "msm" namespaces, a kind from list_kinds and data matching the kind\'s schema. The host checks every element and returns, per element, whether it was added to the proposed changes and its problems; fix the rejected ones and call again. Run run_checks after every batch.',
+      'Proposes new elements (1 to 64 per call; batch related elements, for example a block with its item, loot table and recipes, in one call). Each needs an id "namespace:path" no thing of a clashing kind uses (things of different kinds may share one, as a block and its recipe and loot table do) outside the reserved "minecraft" and "msm" namespaces, a kind from list_kinds and data matching the kind\'s schema. The host checks every element and returns, per element, whether it was added to the proposed changes and its problems; fix the rejected ones and call again. Run run_checks after every batch.',
   },
   {
     name: 'update_element',
     group: 'propose',
     input: updateElementInput,
     description:
-      'Proposes new data for an existing element (the whole data, not a patch); the user sees a diff before applying. Read the element first. Also works on an element you proposed earlier in this run.',
+      'Proposes new data for an existing element (the whole data, not a patch); the user sees a diff before applying. Read the element first. Also works on an element you proposed earlier in this run. Give kind when things of different kinds share the id.',
   },
   {
     name: 'delete_element',
     group: 'propose',
     input: deleteElementInput,
     description:
-      'Proposes deleting an element. The result lists the elements that reference it, which would then have dangling references; say so to the user.',
+      'Proposes deleting an element. The result lists the elements that reference it, which would then have dangling references; say so to the user. Give kind when things of different kinds share the id.',
   },
   {
     name: 'rename_element',
     group: 'propose',
     input: renameElementInput,
     description:
-      'Proposes renaming an element to a new id; references to it in other elements are updated as a manual rename would.',
+      'Proposes renaming an element to a new id; references to it in other elements are updated as a manual rename would. Give kind when things of different kinds share the id.',
   },
   {
     name: 'create_texture',

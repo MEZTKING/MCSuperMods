@@ -24,6 +24,7 @@ const EXAMPLES: { [N in AiToolName]: AiToolInputs[N] } = {
   target_facts: {},
   upgrade_report: { version: '1.2' },
   bedrock_check: { id: 'ruby_tools:ruby_block', kind: 'msm:block' },
+  whats_in_mod: { part: 'adds' },
   script_api_typings: {},
   pending_changes: {},
   create_elements: {
@@ -108,6 +109,7 @@ describe('tool catalogue', () => {
       'target_facts',
       'upgrade_report',
       'bedrock_check',
+      'whats_in_mod',
       'script_api_typings',
       'pending_changes',
       'create_elements',
@@ -223,6 +225,27 @@ describe('tool catalogue', () => {
     expect(read?.description).toContain('Nothing is written: only the user exports');
   });
 
+  it('whats_in_mod takes an optional part and cursor and only reads (ADR 0151 D16)', () => {
+    expect(parseToolInput('whats_in_mod', {}).ok).toBe(true);
+    expect(parseToolInput('whats_in_mod', { part: 'runs', cursor: '50' }).ok).toBe(true);
+    expect(parseToolInput('whats_in_mod', { part: 'original' }).ok).toBe(false);
+    const read = TOOL_CATALOGUE.find((t) => t.name === 'whats_in_mod');
+    expect(read?.group).toBe('read');
+    expect(read?.description).toContain('never the original copy of a brought-in file');
+  });
+
+  it.each([
+    ['read_element', { id: 'demo:ruby', kind: 'minecraft:item_definition' }],
+    ['update_element', { id: 'demo:ruby', kind: 'minecraft:item_definition', data: {} }],
+    ['delete_element', { id: 'demo:ruby', kind: 'minecraft:item_definition' }],
+    ['rename_element', { from: 'demo:ruby', to: 'demo:gem', kind: 'minecraft:item_definition' }],
+  ] as const)('%s takes an optional kind for a shared id (ADR 0156 D7)', (name, input) => {
+    expect(parseToolInput(name, input).ok).toBe(true);
+    const { kind: _kind, ...withoutKind } = input;
+    expect(parseToolInput(name, withoutKind).ok).toBe(true);
+    expect(parseToolInput(name, { ...input, kind: 'Not a kind' }).ok).toBe(false);
+  });
+
   it('caps create_elements at 64 elements', () => {
     const element = { id: 'a:b', kind: 'minecraft:recipe', data: {} };
     expect(parseToolInput('create_elements', { elements: Array(64).fill(element) }).ok).toBe(true);
@@ -268,7 +291,12 @@ function order(group: string): number {
 }
 
 describe('tool catalogue is frozen (ADR 0055 D11)', () => {
-  // The hash last changed with B1316: the read-only bedrock_check after upgrade_report (ADR 0155
+  // The hash last changed with B1255: the read-only whats_in_mod after bedrock_check (ADR 0151
+  // D16: the page What this mod does by part, names and words only, never the original copy),
+  // an optional kind on read_element, update_element, delete_element and rename_element with a
+  // sentence each about shared ids, and create_elements' id rule naming kinds that may share one
+  // (ADR 0156 D7).
+  // Before that with B1316: the read-only bedrock_check after upgrade_report (ADR 0155
   // D15: what Export for Bedrock would make of the mod, or of one thing, in the card's words;
   // nothing written, only the user exports).
   // Before that with B1232: the proposal minecraft_file after add_starter (ADR 0150
@@ -293,11 +321,11 @@ describe('tool catalogue is frozen (ADR 0055 D11)', () => {
   // add_starter's and list_starters' no longer call the pictures placeholders (ADR 0092 D15).
   // B950 changed create_texture's and propose's descriptions for core 1.17.0 (every recipe but the
   // lucky block drawn).
-  it('has 26 tools in the documented order with unchanged schemas', () => {
+  it('has 27 tools in the documented order with unchanged schemas', () => {
     expect(TOOL_CATALOGUE.map((tool) => tool.name)).toEqual([...AI_TOOL_NAMES]);
-    expect(TOOL_CATALOGUE).toHaveLength(26);
+    expect(TOOL_CATALOGUE).toHaveLength(27);
     expect(createHash('sha256').update(JSON.stringify(TOOL_CATALOGUE)).digest('hex')).toBe(
-      'c5689f508dd910576875bf7346230fa69373e283568c66e40dd0dafa422dc9c2',
+      '6150542852f948c88fad1e9f3bd58d483d83b42c10222a0d3db4e40eda96592c',
     );
   });
 });
