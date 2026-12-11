@@ -415,6 +415,27 @@ describe('the write job', () => {
     expect(await readdir(join(parent, 'Empty'))).toEqual(['msm.project.json']);
   });
 
+  it("makes a first-time user's missing mods folder one level deep, and refuses deeper", async () => {
+    const { jobs, pack } = await packAndPlan();
+    const plan = { files: [PROJECT], copies: [], original: null };
+    const fresh = await jobs.run({
+      type: 'write',
+      handle: pack.handle,
+      target: join(temp, 'MCSuperMods', 'Twig Tweaks'),
+      ...plan,
+    });
+    expect(fresh).toMatchObject({ ok: true });
+    expect(await readdir(join(temp, 'MCSuperMods', 'Twig Tweaks'))).toEqual(['msm.project.json']);
+    const deep = await jobs.run({
+      type: 'write',
+      handle: pack.handle,
+      target: join(temp, 'not', 'there', 'Twig Tweaks'),
+      ...plan,
+    });
+    expect(deep).toMatchObject({ ok: false });
+    expect(await readdir(temp)).not.toContain('not');
+  });
+
   it('never copies code out of a mod', async () => {
     const jobs = newJobs();
     const pack = await opened(jobs, await fileOf('mod.jar', zipOf(madeUpFabricMod())));

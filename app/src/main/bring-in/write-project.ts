@@ -157,7 +157,16 @@ export async function writeProject(
   const parent = dirname(target);
   try {
     checkPlan(pack, prefix, plan);
-    const parentInfo = await stat(parent).catch(() => null);
+    let parentInfo = await stat(parent).catch(() => null);
+    if (parentInfo === null) {
+      // A first-time user's mods folder (Documents/MCSuperMods) is made only when the first mod
+      // is: make it here too, one level only, when the folder above it is there (as New mod does).
+      const aboveInfo = await stat(dirname(parent)).catch(() => null);
+      if (aboveInfo?.isDirectory() === true) {
+        await mkdir(parent).catch(() => {});
+        parentInfo = await stat(parent).catch(() => null);
+      }
+    }
     if (parentInfo === null || !parentInfo.isDirectory()) {
       throw new PlanRefused('The folder to put the new mod in is not there.');
     }

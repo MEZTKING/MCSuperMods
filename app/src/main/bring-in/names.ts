@@ -9,7 +9,7 @@
 const WINDOWS_RESERVED = /^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?$/i;
 /** Characters Windows does not allow in a name (and control characters). */
 // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are refused.
-const WINDOWS_BAD = /[<>:"|?*\\\u0000-\u001f]/;
+const WINDOWS_BAD = /[<>:"|?*\\/\u0000-\u001f]/;
 
 /** Whether `name` is one folder or file name every system can hold. */
 export function isPortableName(name: string): boolean {

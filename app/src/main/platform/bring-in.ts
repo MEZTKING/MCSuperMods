@@ -9,7 +9,7 @@
  * @packageDocumentation
  */
 
-import { readdir, stat } from 'node:fs/promises';
+import { mkdir, readdir, stat } from 'node:fs/promises';
 import { basename, dirname, isAbsolute, join, normalize } from 'node:path';
 import {
   BRING_IN_GAME_SOURCES_MAX,
@@ -371,7 +371,15 @@ export function createBringInService(deps: BringInDeps): BringInService {
         return { ok: false, reason: 'That folder name cannot be used. Choose another.' };
       }
       const parent = normalize(request.parent);
-      const parentInfo = await stat(parent).catch(() => null);
+      let parentInfo = await stat(parent).catch(() => null);
+      if (
+        parentInfo === null &&
+        (await stat(dirname(parent)).catch(() => null))?.isDirectory() === true
+      ) {
+        // A first-time user's mods folder is made only with the first mod: make it, one level only.
+        await mkdir(parent).catch(() => {});
+        parentInfo = await stat(parent).catch(() => null);
+      }
       if (parentInfo === null || !parentInfo.isDirectory()) {
         return { ok: false, reason: 'The folder to put the new mod in is not there.' };
       }
