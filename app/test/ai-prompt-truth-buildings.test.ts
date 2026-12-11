@@ -528,7 +528,7 @@ describe('the tool main hands a photo run', () => {
       tools.map((tool) => (tool as { name: string }).name);
     expect(names(toolParams([], REAL_TOOL))).toEqual([...AI_TOOL_NAMES, BUILDING_PLAN_TOOL_NAME]);
     expect(names(toolParams())).toEqual(AI_TOOL_NAMES);
-    expect(AI_TOOL_NAMES).toHaveLength(25);
+    expect(AI_TOOL_NAMES).toHaveLength(26);
   });
 
   it('takes the spike’s scripted call unchanged', () => {

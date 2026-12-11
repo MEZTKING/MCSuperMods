@@ -125,6 +125,7 @@ export {
   APP_MAP_COPY_A_BUILDING_MAX,
   APP_MAP_LABELS,
   APP_MAP_TILES,
+  BEDROCK_EXPORT_LABELS,
   CHANGE_MINECRAFT_LABELS,
   CONTROLS_PROMPT_TEMPLATES,
   COPY_A_BUILDING_LABELS,
@@ -272,6 +273,7 @@ export {
   type UpdateElementInput,
 } from './tools/propose';
 export type {
+  BedrockCheckInput,
   KindSchemaInput,
   ListElementsInput,
   ListKindsInput,

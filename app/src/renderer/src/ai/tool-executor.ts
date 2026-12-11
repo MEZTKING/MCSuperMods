@@ -72,6 +72,7 @@ import {
   type PlaceholderPattern,
 } from '@msm/plugin-library';
 import type { SearchHit } from '@msm/search';
+import type { BedrockExportPlatform } from '../../../shared/bedrock-export';
 import {
   bundleToNewItems,
   type ChangeItem,
@@ -162,6 +163,8 @@ export const ToolErrorCodes = {
   minecraftNotSetUp: 'minecraft_not_set_up',
   /** `minecraft_file`'s name or id is several files (listed in `choices`). */
   ambiguous: 'ambiguous',
+  /** `bedrock_check` could not work out what goes to Bedrock; the message says why. */
+  bedrockUnavailable: 'bedrock_unavailable',
   /** Anything else; the message says what. */
   internal: 'internal_error',
 } as const;
@@ -443,6 +446,11 @@ export interface ToolExecutorOptions {
    * the preload's `window.msm.minecraft`, none without it.
    */
   minecraftFiles?: MinecraftFileReader | null;
+  /**
+   * The Export for Bedrock channels that `bedrock_check` asks for the plan (ADR 0155 D15);
+   * default the preload's `window.msm.bedrockExport`, none without it.
+   */
+  bedrockExport?: BedrockExportPlatform | null;
 }
 
 /** The sentence the model reads after a plugin tool's change became cards. */
@@ -474,6 +482,11 @@ export function createToolExecutor(
     // The preload's bridge; this module is also built without the DOM's types.
     const msm = (globalThis as { msm?: { minecraft?: MinecraftFileReader } }).msm;
     return msm?.minecraft ?? null;
+  };
+  const bedrockPlatform = (): BedrockExportPlatform | null => {
+    if (options.bedrockExport !== undefined) return options.bedrockExport;
+    const msm = (globalThis as { msm?: { bedrockExport?: BedrockExportPlatform } }).msm;
+    return msm?.bedrockExport ?? null;
   };
   const planOptions: ChangesetPlanOptions = {
     renameReferences: (state, from) => session.referencesForRename(state, from),
@@ -885,6 +898,48 @@ export function createToolExecutor(
           );
         }
         throw error;
+      }
+    },
+
+    bedrock_check: async ({ id, kind, cursor }, signal) => {
+      const project = live();
+      // Loaded when first asked: the gatherer and the card's words stay out of the first paint.
+      const tool = await withSignal(() => import('./bedrock-check-tool'), signal);
+      try {
+        const plan = await withSignal(
+          () =>
+            tool.bedrockPlanOf(
+              {
+                project,
+                target:
+                  session.availableTargets.find((facts) => facts.id === session.target.id) ??
+                  session.target,
+                kindOf: (kindId) => session.registry.get(kindId),
+                isPluginKind: (kindId) => {
+                  const plugin = session.kindPlugins.get(kindId);
+                  return session.externalPlugins.some((state) => state.id === plugin);
+                },
+              },
+              bedrockPlatform(),
+            ),
+          signal,
+        );
+        if (id !== undefined) return { value: tool.bedrockCheckOne(plan, id, kind) };
+        const { things, ...whole } = tool.bedrockCheckWhole(plan);
+        return { value: { ...whole, ...page(things, cursor) } };
+      } catch (error) {
+        if (!(error instanceof tool.BedrockCheckUnavailable)) throw error;
+        const code =
+          error.code === 'not_found'
+            ? ToolErrorCodes.notFound
+            : error.code === 'ambiguous'
+              ? ToolErrorCodes.ambiguous
+              : ToolErrorCodes.bedrockUnavailable;
+        throw new ToolError(
+          code,
+          error.message,
+          error.choices.length === 0 ? {} : { choices: error.choices },
+        );
       }
     },
 

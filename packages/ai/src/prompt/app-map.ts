@@ -159,14 +159,29 @@ export const CHANGE_MINECRAFT_LABELS = Object.freeze({
   change: 'Change this in Minecraft',
 } as const);
 
+/**
+ * Export for Bedrock's door, card, list and tab (ADR 0155 D1, D12, D15; B1316): the menu's and
+ * the toolbar's entry (`menu.ts`, `Toolbar.tsx`), the dialog's card and list
+ * (`export-bedrock-model.ts` `BEDROCK_WORDS`) and the Studio's tab (`on-bedrock-model.ts`). The
+ * helper reads what goes with `bedrock_check` and never exports.
+ */
+export const BEDROCK_EXPORT_LABELS = Object.freeze({
+  door: 'Export for Bedrock…',
+  card: 'What Bedrock gets',
+  leftOut: 'Left out',
+  tab: 'On Bedrock',
+} as const);
+
 const M = APP_MAP_LABELS;
 const C = COPY_A_BUILDING_LABELS;
 const W = CHANGE_MINECRAFT_LABELS;
+const B = BEDROCK_EXPORT_LABELS;
 
-export const APP_MAP = `- The app, by its labels. The toolbar is one row, ${quoted(M.toolbar)}; "More" holds ${quoted(M.toolbarMore)}, and the menu bar the same ("${M.exportJar}" makes the jar). An open thing's last part "${M.whereItGoes}" holds what uses it and, under its "${M.moreOptions}", "${M.editAsRawText}". Home has "${M.makeSomething}", tiles that open the Creator or another maker: ${quoted(APP_MAP_TILES)}; then "${M.myThings}", a card per thing with a menu of ${quoted(M.thingMenu)} (the first for Creator sets). An empty mod shows "${M.showcase}", clips with ${quoted(M.showcaseButtons)}, later folded under "${M.showShowcase}". Problems are under "${M.thingsToFix}" ("${M.nothingToFix}" when none) with ${quoted(M.thingsToFixButtons)}; the right-hand tabs are ${quoted(M.dockTabs)}, and an open thing's header has ${quoted(M.elementHeader)}. "Play" saves, builds and starts Minecraft in a test world (its menu: ${quoted(M.playMenu)}); "Reload" sends changes into the running game and says when one needs a restart. "Share my mod" saves the mod as one file friends put in their mods folder next to Fabric API. Picture fields have "${M.draw}", Blockloom's drawing, and "${M.makeWithAi}", asking the AI picture service in Settings, "${M.aiPictures}" (${M.aiPictureService} by default; its own key and cost; until then "${M.setUpAiPictures}"); you cannot make AI pictures yourself. What note_missing_feature notes is in the Wishlist (Help, "${M.wishlist}").
+export const APP_MAP = `- The app, by its labels. The toolbar is one row, ${quoted(M.toolbar)}; "More" holds ${quoted(M.toolbarMore)}, and the menu bar the same ("${M.exportJar}" makes the jar). An open thing's last part "${M.whereItGoes}" holds what uses it and, under its "${M.moreOptions}", "${M.editAsRawText}". Home has "${M.makeSomething}", tiles that open the Creator or another maker: ${quoted(APP_MAP_TILES)}; then "${M.myThings}", a card per thing with a menu of ${quoted(M.thingMenu)} (the first for Creator sets). An empty mod shows "${M.showcase}", clips with ${quoted(M.showcaseButtons)}, later folded under "${M.showShowcase}". Problems are under "${M.thingsToFix}" ("${M.nothingToFix}" when none) with ${quoted(M.thingsToFixButtons)}; the right-hand tabs are ${quoted(M.dockTabs)}, and an open thing's header has ${quoted(M.elementHeader)}. "Play" saves, builds and starts Minecraft in a test world (its menu: ${quoted(M.playMenu)}); "Reload" sends changes to the running game, saying when one needs a restart. "Share my mod" saves the mod as one file friends put in their mods folder next to Fabric API. Picture fields have "${M.draw}", Blockloom's drawing, and "${M.makeWithAi}", asking the AI picture service in Settings, "${M.aiPictures}" (${M.aiPictureService} by default; its own key and cost; until then "${M.setUpAiPictures}"); you cannot make AI pictures yourself. What note_missing_feature notes is in the Wishlist (Help, "${M.wishlist}").
 - Instances: MSM makes the instance an action needs, never touching the user's own: "MCSuperMods Test (<mc>)" for Play; "MCSuperMods Plain (<mc>)", no mod loader, for the Play menu's "${M.playWithoutMods}" (a game of data packs alone); "MCSuperMods Pack <name> (<mc>)" per modpack; "MCSuperMods Map <name> (<mc>)" for a map that needs its mod ("${M.openInLauncher}" after a map export). A card says first what it makes: ${quoted(M.instanceOffer, 'or')}. "${M.playWithFriends}" (Play menu) makes a server on this computer (${quoted(M.serverButtons)}): the user ticks the Minecraft EULA, it runs only while MSM is open, friends on the same network join, and Reload does not reach it. MultiMC or PolyMC only in a folder added in Settings; CurseForge and the official launcher are install-only. Settings, "${M.instancesMade}", lists them.
-- ${C.copy}: File, "${C.copy}…" brings a real build into the mod as a building, ${quoted(C.sources, 'or')}. Photos are read only when the user presses "${C.read}" there, in a run with a tool of its own that gives a rough plan to fix by hand. In other runs send the user there; never make a building from a photo with create_elements.
-- "${W.picker}" lists Minecraft's files: "${W.startFrom}" copies one into the mod; "${W.change}" changes the game's own. Propose either with minecraft_file.`;
+- ${C.copy}: File, "${C.copy}…" brings a real build into the mod as a building, ${quoted(C.sources, 'or')}. Photos are read only when the user presses "${C.read}" there, in a run of its own giving a rough plan to fix by hand; otherwise send the user there and never make a building from a photo with create_elements.
+- "${W.picker}" lists Minecraft's files: "${W.startFrom}" copies one into the mod; "${W.change}" changes the game's own. Propose either with minecraft_file.
+- "${B.door}" (File or More, Export) makes a Bedrock add-on: "${B.card}" counts what goes, "${B.leftOut}" says why the rest stays on Java; a thing's "${B.tab}" tab shows it. Read it with bedrock_check; only the user exports.`;
 
 /** The Copy a building paragraph of {@link APP_MAP} (ADR 0145 A12: at most 450 characters). */
 export const APP_MAP_COPY_A_BUILDING_MAX = 450;

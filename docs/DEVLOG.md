@@ -21966,3 +21966,19 @@ Next: the open plans go on (HANDOFF).
 
 **Next**
 - Pass `problemWords` to `ExportBedrockDialog` in `App.tsx` once B1291 has merged.
+## 2026-12-11 — executor — B1316 The AI helper's words and bedrock_check
+
+**What**
+- `packages/ai/src/tools/read.ts`: the read-only tool `bedrock_check` after `upgrade_report` (an optional id, kind and cursor): what Export for Bedrock would make of the mod as it is, or of one thing; its description says nothing is written, only the user exports, and what stays on Java. The catalogue has 26 tools; its frozen hash moved (`packages/ai/test/tools.test.ts`, with an input case), the counts in `sdk.test.ts` and `app/test/ai-prompt-truth-buildings.test.ts`.
+- `app/src/renderer/src/ai/bedrock-check-tool.ts` (new, a lazy chunk): gathers the mod as the dialog does (`gather.ts`) and asks main for the plan only (`bedrockExport:plan`, nothing written); answers the card's version line, summary and counts (`export-bedrock-model.ts`), the dialog's limits sentence, the counts by status and each thing left out or going with changes with its lines, each line's sentence the lowering's own or its reason's (`bedrockLeftOutWords`, B1317); with an id, that thing with the On Bedrock tab's status words and its Bedrock identifier (the kind asked for when two things share the id). No path, no file, no export.
+- `tsconfig.node.json` lists `export-bedrock-model.ts`, `gather.ts` and `on-bedrock-model.ts`, which the tool imports (typecheck needs them).
+- `tool-executor.ts`: the handler (the list paged as the other list tools), the option `bedrockExport` (default the preload's `window.msm.bedrockExport`) and the error code `bedrock_unavailable` (main's refusal, or no Export for Bedrock in the window).
+- The prompt: the app map's line for **Export for Bedrock…** (File or More, Export), its card **What Bedrock gets**, **Left out** and a thing's **On Bedrock** tab, read with `bedrock_check`, only the user exporting; the labels in `BEDROCK_EXPORT_LABELS`. Paid for by rewording the head, the core rules, the map's limits, Copy a building's photo run, Reload, the plugins' head (no longer "add-ons", which now means Bedrock's) and the move notice: 110,390 characters, the budget of 110,400 unchanged; the pinned hash moved.
+- Tests: `app/test/ai-bedrock-check-tool.test.ts` (6 cases: the card's words and counts, the order and sentences of the lines, one thing and a shared id, the executor asking main for the plan only and changing nothing, main's refusal and no window), `app/test/ai-prompt-truth.bedrock.test.ts` (each label shown by the menu, the toolbar, the dialog or the tab; the tool read-only and no tool exporting; three mutation cases).
+
+**Decisions**
+- The check reads the mod as it is, not with the helper's pending proposals: main reads the pictures and sounds from the saved project, so a proposed picture could not be counted.
+- The plan's "within 110,300 characters" is stale: B1244 raised the budget to 110,400 before this brief. The words fit within 110,400 with no raise.
+
+**Next**
+- B1315's guide page for Export for Bedrock may name the AI helper's check.

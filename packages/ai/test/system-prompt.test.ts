@@ -1057,7 +1057,13 @@ describe('the prompt in topic files (B681)', () => {
   // the summary's placeholder clause (110,283 characters); the budget unchanged.
   // B1244 (Bring in a pack or mod, ADR 0151) moved it: the app map's tile list names Home's tile
   // Bring in a pack or mod after Surprise me (110,309 characters); the budget raised to 110,400.
-  const PINNED = 'b58799256e956bd64487503e3a41de8a6645277abafc87e7a6886f52aa4d9e8e';
+  // B1316 (Export for Bedrock, ADR 0155 D15) moved it: the app map names Export for Bedrock…,
+  // its card What Bedrock gets, Left out and a thing's On Bedrock tab, read with bedrock_check,
+  // and that only the user exports; paid for by rewording the head (pack files, the mod jar, the
+  // proposals waiting for the user), the core rules (retry, run_checks again), the map's limits,
+  // Copy a building's photo run, Reload, the plugins' head and the move notice (110,390
+  // characters); the budget unchanged.
+  const PINNED = '8c4e7db5a62bd1a70615edf75318a8db6ecda3e9cd10317b6f73b22602148427';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

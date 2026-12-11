@@ -79,6 +79,11 @@ export const upgradeReportInput = z.object({
       'A Minecraft version as the user says it ("1.2") or a target id. Omit it for the last move made to the mod\'s own version, else the newer version MCSuperMods would offer.',
     ),
 });
+export const bedrockCheckInput = z.object({
+  id: resourceIdSchema.optional().describe('One thing of the mod; omit it for the whole mod.'),
+  kind: kindIdSchema.optional().describe('Its kind, when several things share the id.'),
+  cursor: cursorSchema.optional(),
+});
 export const scriptApiTypingsInput = z.object({});
 export const pendingChangesInput = z.object({});
 
@@ -94,6 +99,7 @@ export type TemplateDataInput = z.infer<typeof templateDataInput>;
 export type ListStartersInput = z.infer<typeof listStartersInput>;
 export type TargetFactsInput = z.infer<typeof targetFactsInput>;
 export type UpgradeReportInput = z.infer<typeof upgradeReportInput>;
+export type BedrockCheckInput = z.infer<typeof bedrockCheckInput>;
 export type ScriptApiTypingsInput = z.infer<typeof scriptApiTypingsInput>;
 export type PendingChangesInput = z.infer<typeof pendingChangesInput>;
 
@@ -181,6 +187,13 @@ export const READ_TOOLS = [
     input: upgradeReportInput,
     description:
       'Returns the report of moving the mod to another Minecraft version, in the words the app shows: what changed in Minecraft for this mod, what MCSuperMods changes by itself, what the user needs to change (each with its thing, field path, sentence and hint, and whether it is still open after a move), what players need, what to check in the game and what the report cannot know. A move not made yet is tried on a copy; nothing changes. Only the changes listed there touch the mod as far as MCSuperMods knows: never state another change in Minecraft. You cannot move the mod; the user does, in the move dialog.',
+  },
+  {
+    name: 'bedrock_check',
+    group: 'read',
+    input: bedrockCheckInput,
+    description:
+      "Says what Export for Bedrock would make of the mod as it is (your proposals not counted), as the app's card shows it: the Bedrock version, how many things go whole, go with changes, are left out or go with the things that use them, how many pictures, sounds and languages, and each thing with something left out, with its parts and the sentence why; with an id, that one thing. Returns { items, nextCursor? } for the list. Nothing is written: only the user exports, in the dialog. Rules, scripts, key binds, the HUD, screens and vehicles need MCSuperMods' mod and stay on Java; Bedrock has no Fabric mod.",
   },
   {
     name: 'script_api_typings',

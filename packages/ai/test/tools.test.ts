@@ -23,6 +23,7 @@ const EXAMPLES: { [N in AiToolName]: AiToolInputs[N] } = {
   list_starters: {},
   target_facts: {},
   upgrade_report: { version: '1.2' },
+  bedrock_check: { id: 'ruby_tools:ruby_block', kind: 'msm:block' },
   script_api_typings: {},
   pending_changes: {},
   create_elements: {
@@ -106,6 +107,7 @@ describe('tool catalogue', () => {
       'list_starters',
       'target_facts',
       'upgrade_report',
+      'bedrock_check',
       'script_api_typings',
       'pending_changes',
       'create_elements',
@@ -210,6 +212,17 @@ describe('tool catalogue', () => {
     expect(read?.description).toContain('never state another change in Minecraft');
   });
 
+  it('bedrock_check takes an optional id, kind and cursor and never exports (ADR 0155 D15)', () => {
+    expect(parseToolInput('bedrock_check', {}).ok).toBe(true);
+    expect(parseToolInput('bedrock_check', { id: 'a:b', kind: 'msm:item', cursor: '200' }).ok).toBe(
+      true,
+    );
+    expect(parseToolInput('bedrock_check', { id: 'no colon' }).ok).toBe(false);
+    const read = TOOL_CATALOGUE.find((t) => t.name === 'bedrock_check');
+    expect(read?.group).toBe('read');
+    expect(read?.description).toContain('Nothing is written: only the user exports');
+  });
+
   it('caps create_elements at 64 elements', () => {
     const element = { id: 'a:b', kind: 'minecraft:recipe', data: {} };
     expect(parseToolInput('create_elements', { elements: Array(64).fill(element) }).ok).toBe(true);
@@ -255,7 +268,10 @@ function order(group: string): number {
 }
 
 describe('tool catalogue is frozen (ADR 0055 D11)', () => {
-  // The hash last changed with B1232: the proposal minecraft_file after add_starter (ADR 0150
+  // The hash last changed with B1316: the read-only bedrock_check after upgrade_report (ADR 0155
+  // D15: what Export for Bedrock would make of the mod, or of one thing, in the card's words;
+  // nothing written, only the user exports).
+  // Before that with B1232: the proposal minecraft_file after add_starter (ADR 0150
   // D11: Start from or Change one of Minecraft's own files, by path, id with its kind, or name),
   // and create_texture's description says it is the only way to draw textures, never traced or
   // recoloured from Mojang's (minecraft_file copies one of Minecraft's own when the user asks).
@@ -277,11 +293,11 @@ describe('tool catalogue is frozen (ADR 0055 D11)', () => {
   // add_starter's and list_starters' no longer call the pictures placeholders (ADR 0092 D15).
   // B950 changed create_texture's and propose's descriptions for core 1.17.0 (every recipe but the
   // lucky block drawn).
-  it('has 25 tools in the documented order with unchanged schemas', () => {
+  it('has 26 tools in the documented order with unchanged schemas', () => {
     expect(TOOL_CATALOGUE.map((tool) => tool.name)).toEqual([...AI_TOOL_NAMES]);
-    expect(TOOL_CATALOGUE).toHaveLength(25);
+    expect(TOOL_CATALOGUE).toHaveLength(26);
     expect(createHash('sha256').update(JSON.stringify(TOOL_CATALOGUE)).digest('hex')).toBe(
-      'cfd28043aec629e922c5ad744626540a6d701c0e6a911f8938ccd164a76bee76',
+      'c5689f508dd910576875bf7346230fa69373e283568c66e40dd0dafa422dc9c2',
     );
   });
 });
