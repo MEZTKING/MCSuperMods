@@ -109,7 +109,9 @@ function dropVendoredDataFromRenderer(): Plugin {
  * the world readers with their own copies of pako and fflate) and `bring-in-process-*.js` (B1240,
  * Bring in a pack or mod's reader) are separate bundles. `publish-*.js` (B1263) is Publish to
  * Modrinth's service with the write half of `@msm/interop`'s Modrinth client, loaded on first
- * use (`platform/publish-lazy.ts`). The rest of main stays unminified for readable stack traces.
+ * use (`platform/publish-lazy.ts`). `history-*.js` (B1276) is project history's service with core's
+ * history and `@msm/interop`'s Git reader, loaded on first use (`platform/project-history.ts`).
+ * The rest of main stays unminified for readable stack traces.
  */
 const MINIFIED_CHUNK_PREFIXES = [
   'scripting-engine',
@@ -120,6 +122,7 @@ const MINIFIED_CHUNK_PREFIXES = [
   'online-packs',
   'publish',
   'modrinth-client',
+  'history',
 ] as const;
 
 function minifyLazyChunks(prefixes: readonly string[] = MINIFIED_CHUNK_PREFIXES): Plugin {
@@ -150,6 +153,9 @@ const AI_SDK_ENTRY = /[\\/]packages[\\/]ai[\\/]src[\\/]sdk[\\/]index\.ts$/;
 const AI_SDK_MODULE =
   /[\\/]node_modules[\\/](?:\.pnpm[\\/][^\\/]+[\\/]node_modules[\\/])?@anthropic-ai[\\/]sdk[\\/]/;
 
+/** Project history's service in main (B1276), loaded with `import()`. */
+const HISTORY_SERVICE_ENTRY = /[\\/]src[\\/]main[\\/]history[\\/]service\.ts$/;
+
 /** Modules of `@msm/interop`'s Modrinth client. */
 const MODRINTH_CLIENT_MODULE = /[\\/]packages[\\/]interop[\\/]src[\\/]modrinth[\\/]/;
 
@@ -167,6 +173,9 @@ function mainChunkFileName(chunk: {
 }): string {
   if (chunk.facadeModuleId !== null && AI_SDK_ENTRY.test(chunk.facadeModuleId)) {
     return 'ai-client-[hash].js';
+  }
+  if (chunk.facadeModuleId !== null && HISTORY_SERVICE_ENTRY.test(chunk.facadeModuleId)) {
+    return 'history-[hash].js';
   }
   if (chunk.moduleIds.length > 0 && chunk.moduleIds.every((id) => AI_SDK_MODULE.test(id))) {
     return 'ai-client-[name]-[hash].js';
@@ -257,6 +266,9 @@ const MAIN_LIBRARY_SIDE_EFFECTS = [
   // B1263: the same for Modrinth's client; without this its write half (B1261) lands in the
   // shared `src-*.js` chunk, unminified, though only the lazy publish chunk runs it.
   { test: /[\\/]packages[\\/]interop[\\/]src[\\/]modrinth[\\/]/, sideEffects: false },
+  // B1276: the same for the Git reader and core's history; only the lazy history chunk runs them.
+  { test: /[\\/]packages[\\/]interop[\\/]src[\\/]git[\\/]/, sideEffects: false },
+  { test: /[\\/]packages[\\/]core[\\/]src[\\/]history[\\/]/, sideEffects: false },
 ];
 
 /**

@@ -1,5 +1,6 @@
 import { DEFAULT_AI_SETTINGS } from '@msm/ai';
 import { describe, expect, it } from 'vitest';
+import { isHistoryChangedPayload } from '../src/shared/ipc-channels';
 import {
   AI_CONTEXT_BLOCK_MAX,
   AI_KEY_MAX,
@@ -36,6 +37,7 @@ import {
 import { bringInSamples, onlinePacksSamples } from './helpers/bring-in-samples';
 import { convertWorldSamples } from './helpers/convert-world-samples';
 import { copyBuildingSamples } from './helpers/copy-building-samples';
+import { historySamples } from './helpers/history-samples';
 import { publishSamples } from './helpers/publish-samples';
 
 const bytes = new Uint8Array([1, 2, 3]);
@@ -1384,6 +1386,16 @@ const samples: Record<
   [InvokeChannels.publishCancel]: publishSamples.cancel,
   [InvokeChannels.publishScreenshots]: publishSamples.screenshots,
   [InvokeChannels.publishScreenshot]: publishSamples.screenshot,
+  [InvokeChannels.historyRecord]: historySamples.record,
+  [InvokeChannels.historyList]: historySamples.list,
+  [InvokeChannels.historyRead]: historySamples.read,
+  [InvokeChannels.historyName]: historySamples.name,
+  [InvokeChannels.historyDelete]: historySamples.delete,
+  [InvokeChannels.historySize]: historySamples.size,
+  [InvokeChannels.historyPrune]: historySamples.prune,
+  [InvokeChannels.historyGitLog]: historySamples.gitLog,
+  [InvokeChannels.historyGitRead]: historySamples.gitRead,
+  [InvokeChannels.historySetEnabled]: historySamples.setEnabled,
   [InvokeChannels.worldBackupsList]: {
     request: [undefined, { all: true }],
     response: [
@@ -2316,5 +2328,33 @@ describe('IPC contract', () => {
     expect(isMenuOpenRecent({ root: '/p' })).toBe(true);
     expect(isMenuOpenRecent({ root: '' })).toBe(false);
     expect(isMenuOpenRecent('/p')).toBe(false);
+  });
+
+  it('takes only the files a point holds in history requests (B1276)', () => {
+    const record = ipcContract[InvokeChannels.historyRecord].request;
+    const file = (path: string) => ({ path, bytes: new Uint8Array() });
+    const ok = (path: string) =>
+      record.safeParse({ kind: 'save', label: 'x', contentFiles: [file(path)] }).success;
+    expect(ok('msm.project.json')).toBe(true);
+    expect(ok('content/ruby/recipe/a.json')).toBe(true);
+    expect(ok('assets/ruby/textures/a.png')).toBe(true);
+    for (const path of [
+      '.msm/history/index.json',
+      'original/ruby.jar',
+      'README.md',
+      'content/../msm.project.json',
+      '/etc/passwd',
+      'content\\ruby\\a.json',
+      'content/ruby/.hidden.json',
+      '.git/HEAD',
+    ]) {
+      expect(ok(path)).toBe(false);
+    }
+    expect(record.safeParse({ kind: 'git', label: 'x' }).success).toBe(false);
+    expect(record.safeParse({ kind: 'save', label: 'x', root: '/home/a' }).success).toBe(false);
+    expect(isHistoryChangedPayload({ reason: 'recorded', id: 'p1-a' })).toBe(true);
+    expect(isHistoryChangedPayload({ reason: 'pruned' })).toBe(true);
+    expect(isHistoryChangedPayload({ reason: 'rewritten' })).toBe(false);
+    expect(isHistoryChangedPayload(null)).toBe(false);
   });
 });

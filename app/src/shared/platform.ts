@@ -26,6 +26,7 @@ import type { AiPicturesPlatform } from './ai-pictures';
 import type { BringInPlatform, OnlinePacksPlatform } from './bring-in';
 import type { ConvertWorldPlatform } from './convert-world';
 import type { CopyBuildingPlatform } from './copy-building';
+import type { HistoryPlatform } from './history';
 import type { PublishPlatform } from './publish';
 
 /** The mcfunction IPC's payload types, for the renderer (which may not import Spyglass). */
@@ -2652,6 +2653,14 @@ export interface PlatformAdapter {
    * written before it may omit it.
    */
   publish?: PublishPlatform;
+  /**
+   * Project history (ADR 0153 D2, D8, D9, D11; B1276): points of the open mod kept in its own
+   * `.msm/history/` by main (the window sends the mod's files as it holds them; main hashes and
+   * copies the pictures and sounds), read back checked, named, deleted on the user's press,
+   * measured and pruned, and the mod's Git commits read, never written. The preload always
+   * provides it; optional so that test doubles written before it may omit it.
+   */
+  history?: HistoryPlatform;
   /**
    * World backups (ADR 0102). The preload always provides it; optional so that test doubles
    * written before it may omit it.

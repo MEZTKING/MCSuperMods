@@ -46,6 +46,7 @@ import { bringInContract } from './bring-in-contract';
 import { convertWorldContract } from './convert-world-contract';
 import { copyBuildingContract } from './copy-building-contract';
 import { DRAWING_KINDS } from './drawing';
+import { historyContract } from './history-contract';
 import {
   BROKER_REFUSALS,
   type InvokeChannel,
@@ -2845,6 +2846,16 @@ export const ipcContract = {
   [InvokeChannels.publishCancel]: publishContract.cancel,
   [InvokeChannels.publishScreenshots]: publishContract.screenshots,
   [InvokeChannels.publishScreenshot]: publishContract.screenshot,
+  [InvokeChannels.historyRecord]: historyContract.record,
+  [InvokeChannels.historyList]: historyContract.list,
+  [InvokeChannels.historyRead]: historyContract.read,
+  [InvokeChannels.historyName]: historyContract.name,
+  [InvokeChannels.historyDelete]: historyContract.delete,
+  [InvokeChannels.historySize]: historyContract.size,
+  [InvokeChannels.historyPrune]: historyContract.prune,
+  [InvokeChannels.historyGitLog]: historyContract.gitLog,
+  [InvokeChannels.historyGitRead]: historyContract.gitRead,
+  [InvokeChannels.historySetEnabled]: historyContract.setEnabled,
   [InvokeChannels.worldBackupsList]: { request: noRequest, response: worldBackupList },
   [InvokeChannels.worldBackupsRestore]: {
     request: z

@@ -30,6 +30,7 @@ import type { AiSender, AiService } from './ai/ai-service';
 import type { AiPicturesService } from './ai-pictures/ai-pictures-service';
 import type { DrawingService } from './drawing';
 import { createGuideService, type GuideService, guideDirFor } from './guide';
+import type { HistoryService } from './history/service';
 import type { MainPlatform } from './platform/node-platform';
 import type { PluginsService } from './platform/plugins';
 import type { PublishService } from './platform/publish';
@@ -99,6 +100,14 @@ const NO_PUBLISH = new Proxy({} as PublishService, {
       : () => Promise.reject(new Error('Publishing is not available.')),
 });
 
+/** Without project history (older tests): every call fails plainly. */
+const NO_HISTORY = new Proxy({} as HistoryService, {
+  get: (_target, name) =>
+    name === 'onChanged'
+      ? () => () => undefined
+      : () => Promise.reject(new Error('History is not available.')),
+});
+
 /** Per-call services a handler may use. */
 export interface HandlerContext {
   /** Sends extraction progress to the calling renderer. */
@@ -134,6 +143,7 @@ export function createIpcHandlers(
   guide: GuideService = NO_GUIDE,
   drawing: DrawingService = NO_DRAWING,
   publish: PublishService = NO_PUBLISH,
+  history: HistoryService = NO_HISTORY,
 ): MainHandlers {
   return {
     [InvokeChannels.projectPickDirectory]: (req) =>
@@ -409,6 +419,17 @@ export function createIpcHandlers(
     [InvokeChannels.publishCancel]: () => publish.cancel(),
     [InvokeChannels.publishScreenshots]: () => publish.screenshots(),
     [InvokeChannels.publishScreenshot]: (req) => publish.screenshot({ fileName: req.fileName }),
+    // ADR 0153 (B1276): the open mod's history; main finds the folder itself.
+    [InvokeChannels.historyRecord]: (req) => history.record(req),
+    [InvokeChannels.historyList]: () => history.list(),
+    [InvokeChannels.historyRead]: (req) => history.read(req),
+    [InvokeChannels.historyName]: (req) => history.name(req),
+    [InvokeChannels.historyDelete]: (req) => history.delete({ id: req.id }),
+    [InvokeChannels.historySize]: () => history.size(),
+    [InvokeChannels.historyPrune]: (req) => history.prune(req),
+    [InvokeChannels.historyGitLog]: (req) => history.gitLog(req),
+    [InvokeChannels.historyGitRead]: (req) => history.gitRead(req),
+    [InvokeChannels.historySetEnabled]: (req) => history.setEnabled({ enabled: req.enabled }),
     [InvokeChannels.worldBackupsList]: () => platform.worldBackups.list(),
     [InvokeChannels.worldBackupsRestore]: (req) => platform.worldBackups.restore(req),
     [InvokeChannels.worldBackupsOpenFolder]: () => platform.worldBackups.openFolder(),
@@ -683,6 +704,26 @@ export function registerPublishEvents(publish: Pick<PublishService, 'onProgress'
   });
 }
 
+/**
+ * Pushes history changes to every window (ADR 0153 D5, B1276) and lets the open mod's history
+ * go (its lock) when the app quits. `registerIpc` calls it when it serves history.
+ */
+export function registerHistoryEvents(
+  history: Pick<HistoryService, 'onChanged' | 'dispose'>,
+  electronApp: Pick<Electron.App, 'on'>,
+): void {
+  history.onChanged((change) => {
+    for (const window of BrowserWindow.getAllWindows()) {
+      if (!window.webContents.isDestroyed()) {
+        window.webContents.send(EventChannels.historyChanged, change);
+      }
+    }
+  });
+  electronApp.on('will-quit', () => {
+    void history.dispose();
+  });
+}
+
 function isTrustedSender(event: IpcMainInvokeEvent): boolean {
   const window = BrowserWindow.fromWebContents(event.sender);
   return window !== null && event.senderFrame === event.sender.mainFrame;
@@ -697,6 +738,7 @@ export function registerIpc(
   aiPictures?: IpcAiPictures,
   drawing?: DrawingService,
   publish?: PublishService,
+  history?: HistoryService,
 ): void {
   // ADR 0124 D14: packaged, `resources/guide/`; from source, the repository's `docs/guide/`
   // next to `app/` (the app path is `app/` under electron-vite).
@@ -716,9 +758,11 @@ export function registerIpc(
     guide,
     drawing,
     publish,
+    history,
   );
   registerBringInEvents(platform.bringIn, app);
   if (publish !== undefined) registerPublishEvents(publish);
+  if (history !== undefined) registerHistoryEvents(history, app);
   for (const channel of Object.values(InvokeChannels) as InvokeChannel[]) {
     const { request } = ipcContract[channel];
     const handler = handlers[channel] as (

@@ -20985,3 +20985,21 @@ Supersedes the entry above ("stopped at step 0"): the orchestrator granted `pack
 
 **Next**
 - B1242f: the screens pass the kind (`select({ id, kind })`, `problemsFor(id, kind)`, the rename dialog over `renameReferencesFor` with its unticked `textApart`, `PluginChangeHost.spaces` and `openElementKind` where the app builds them, the banner's `putBack` with `MinecraftChangeRecord.kind`).
+
+## 2026-12-10 — executor — B1276: the history store in main and its channels
+
+**What**
+- `app/src/main/history/` (new, pure: no `electron`, nothing from `platform/`): `store.ts` (`HistoryStore`: a point from the files the window sends, `msm.project.json` and `content/` as core's writer makes them, or from disk for a change outside MSM, and the pictures and sounds read by main in place; blobs gzip'd and written before the manifest; no `save`, `before` or `outside` point when nothing differs from the newest; read back checked against SHA-256 and size; name, delete, size, prune; one call at a time), `blobs.ts`, `points.ts` (manifests and `index.json`, rebuilt when it does not name exactly the manifests on disk; damaged manifests listed, skipped, never deleted), `lock.ts` (process id, start time and computer; taken over when the process is gone, the file is damaged or another computer wrote it), `stat-cache.ts`, `sweep.ts` (core's `choosePrune`, then blobs no point names and crash leftovers older than an hour), `git-points.ts` (`NodeGitReader` keeping up to 16 files open between ranges, Node's zlib as `GitInflate`, `GitPoints.log` and `read`: a commit's mod files as a `git` point, LFS pointers left out and named), `kind-folders.ts`, `files.ts`, `service.ts` (follows the open mod; one sentence for every failure; a folder that cannot be written turns history off for it).
+- `platform/project-history.ts`: the service loaded on first use as the minified chunk `history-*.js` (`electron.vite.config.ts`: the chunk's name, its minifying, and `sideEffects: false` for `@msm/interop`'s `git/` and core's `history/`).
+- Channels `msm:v1:history:record|list|read|name|delete|size|prune|gitLog|gitRead|setEnabled` and the event `msm:v1:history:changed`; types in `shared/history.ts`, zod in `shared/history-contract.ts`; `PlatformAdapter.history?`; the preload; `registerHistoryEvents` (the lock let go when the app quits); `index.ts` passes the service to `registerIpc`.
+- Tests: `main-history.test.ts` (12), `main-history-git.test.ts` (4), `main-history-readonly.test.ts` (2, and 1 skipped as root), `main-history-timing.test.ts` (2), the contract's samples (`test/helpers/history-samples.ts`) and one bounds case; made-up mods in `test/helpers/made-up-history.ts`.
+
+**Decisions**
+- No folder path crosses: main asks its project service for the open mod. Paths are checked as a point holds them in the contract and again in the store.
+- Main loads no plugins, so the window sends `kindFolders` (folder to kind id) for a point's counts.
+- `gitLog` answers commit rows only; `gitRead` makes the full point (each file hashed once per blob id), since hashing 500 commits' files for the list would be slow.
+- Times: a point of 2,000 files cold 1,368 ms, warm 43 ms (55 ms in a new window), one element changed 71 ms; the timeline of 1,000 points 7 ms; 500 of 600 commits of a `git fast-import` pack through main's adapter 238 ms, the newest as a point 25 ms.
+- Sizes: main 11,783,463 to 11,852,992 bytes (+69,529): `index.js` +13,624 (the contract, the channels, the lazy shim), `history-*.js` 57,113 minified (the Git reader with core's point format and the store); over the plan's 12 KB (with B1275's 16 KB) share. Preload 58,638 to 61,904. Renderer output byte for byte the same, so first paint unchanged.
+
+**Next**
+- B1277 calls `history.record` from the save hook and before big changes, and `setEnabled` on open; B1278 lists, names and listens to `onChanged`; B1279 and B1280 read points with `read` and `gitRead`; B1281 uses `gitLog`; B1282 calls `size` and `prune` (with `dryRun` for **Make it smaller**).

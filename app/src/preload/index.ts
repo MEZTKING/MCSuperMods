@@ -10,12 +10,14 @@ import { contextBridge, type IpcRendererEvent, ipcRenderer, webUtils } from 'ele
 import type { BringInProgress } from '../shared/bring-in';
 import type { ConvertWorldProgress } from '../shared/convert-world';
 import type { DrawingBridge } from '../shared/drawing';
+import type { HistoryChanged, HistoryContentFile } from '../shared/history';
 import {
   EventChannels,
   InvokeChannels,
   isAiEventPayload,
   isBringInProgressPayload,
   isConvertWorldProgressPayload,
+  isHistoryChangedPayload,
   isLocalServerStatusPayload,
   isMenuCommand,
   isMenuOpenRecent,
@@ -636,6 +638,65 @@ const bridge: MsmBridge & { drawing: DrawingBridge } = {
       ipcRenderer.on(EventChannels.publishProgress, handler);
       return () => {
         ipcRenderer.removeListener(EventChannels.publishProgress, handler);
+      };
+    },
+  },
+  // ADR 0153 (B1276): no folder path crosses; main keeps the open mod's history.
+  history: {
+    record: (request) =>
+      ipcRenderer.invoke(InvokeChannels.historyRecord, {
+        kind: request.kind,
+        label: request.label,
+        ...(request.name === undefined ? {} : { name: request.name }),
+        ...(request.reason === undefined ? {} : { reason: request.reason }),
+        ...(request.contentFiles === undefined
+          ? {}
+          : {
+              contentFiles: request.contentFiles.map(
+                (file): HistoryContentFile => ({ path: file.path, bytes: file.bytes }),
+              ),
+            }),
+        ...(request.kindFolders === undefined ? {} : { kindFolders: request.kindFolders }),
+      }),
+    list: () => ipcRenderer.invoke(InvokeChannels.historyList),
+    read: (request) =>
+      ipcRenderer.invoke(InvokeChannels.historyRead, {
+        id: request.id,
+        ...(request.paths === undefined ? {} : { paths: request.paths }),
+      }),
+    name: (request) =>
+      ipcRenderer.invoke(InvokeChannels.historyName, { id: request.id, name: request.name }),
+    delete: (request) => ipcRenderer.invoke(InvokeChannels.historyDelete, { id: request.id }),
+    size: () => ipcRenderer.invoke(InvokeChannels.historySize),
+    prune: (request) =>
+      ipcRenderer.invoke(InvokeChannels.historyPrune, {
+        ...(request.capBytes === undefined ? {} : { capBytes: request.capBytes }),
+        ...(request.held === undefined ? {} : { held: request.held }),
+        ...(request.dryRun === undefined ? {} : { dryRun: request.dryRun }),
+        ...(request.utcOffsetMinutes === undefined
+          ? {}
+          : { utcOffsetMinutes: request.utcOffsetMinutes }),
+      }),
+    gitLog: (request) =>
+      ipcRenderer.invoke(
+        InvokeChannels.historyGitLog,
+        request.limit === undefined ? {} : { limit: request.limit },
+      ),
+    gitRead: (request) =>
+      ipcRenderer.invoke(InvokeChannels.historyGitRead, {
+        commit: request.commit,
+        ...(request.paths === undefined ? {} : { paths: request.paths }),
+        ...(request.kindFolders === undefined ? {} : { kindFolders: request.kindFolders }),
+      }),
+    setEnabled: (request) =>
+      ipcRenderer.invoke(InvokeChannels.historySetEnabled, { enabled: request.enabled }),
+    onChanged(listener) {
+      const handler = (_event: IpcRendererEvent, change: unknown): void => {
+        if (isHistoryChangedPayload(change)) listener(change as HistoryChanged);
+      };
+      ipcRenderer.on(EventChannels.historyChanged, handler);
+      return () => {
+        ipcRenderer.removeListener(EventChannels.historyChanged, handler);
       };
     },
   },

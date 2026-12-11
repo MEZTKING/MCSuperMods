@@ -224,6 +224,17 @@ export const InvokeChannels = {
   publishCancel: 'msm:v1:publish:cancel',
   publishScreenshots: 'msm:v1:publish:screenshots',
   publishScreenshot: 'msm:v1:publish:screenshot',
+  // ADR 0153 D2, D8, D9, D11 (B1276): project history in the open mod's `.msm/history/`.
+  historyRecord: 'msm:v1:history:record',
+  historyList: 'msm:v1:history:list',
+  historyRead: 'msm:v1:history:read',
+  historyName: 'msm:v1:history:name',
+  historyDelete: 'msm:v1:history:delete',
+  historySize: 'msm:v1:history:size',
+  historyPrune: 'msm:v1:history:prune',
+  historyGitLog: 'msm:v1:history:gitLog',
+  historyGitRead: 'msm:v1:history:gitRead',
+  historySetEnabled: 'msm:v1:history:setEnabled',
   /** World backups (ADR 0102 D3). */
   worldBackupsList: 'msm:v1:worldBackups:list',
   worldBackupsRestore: 'msm:v1:worldBackups:restore',
@@ -327,6 +338,11 @@ export const EventChannels = {
    * `PublishProgress`; never the token.
    */
   publishProgress: 'msm:v1:publish:progress',
+  /**
+   * Main to renderer: the open mod's history changed (ADR 0153 D5, B1276), payload
+   * `HistoryChanged`; the timeline reads the list again.
+   */
+  historyChanged: 'msm:v1:history:changed',
 } as const;
 
 /** The name of an invoke channel. */
@@ -948,3 +964,20 @@ export const PluginProblemCodes = {
 
 /** One of the `plugin.*` problem codes. */
 export type PluginProblemCode = (typeof PluginProblemCodes)[keyof typeof PluginProblemCodes];
+
+/** Whether a history change payload has the fields the window reads (B1276). */
+export function isHistoryChangedPayload(value: unknown): value is {
+  reason: 'recorded' | 'named' | 'deleted' | 'pruned' | 'enabled';
+  id?: string;
+} {
+  if (typeof value !== 'object' || value === null) return false;
+  const { reason, id } = value as Record<string, unknown>;
+  return (
+    (reason === 'recorded' ||
+      reason === 'named' ||
+      reason === 'deleted' ||
+      reason === 'pruned' ||
+      reason === 'enabled') &&
+    (id === undefined || (typeof id === 'string' && id.length <= 128))
+  );
+}

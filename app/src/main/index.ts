@@ -59,6 +59,7 @@ import { createPluginCatalogue } from './platform/plugin-catalogue';
 import { cataloguePublicKey } from './platform/plugin-catalogue-facts';
 import { withPluginDev } from './platform/plugin-dev';
 import { createPluginsService } from './platform/plugins';
+import { createLazyHistoryService } from './platform/project-history';
 import { createLazyPublishService } from './platform/publish-lazy';
 import { startSafeMode, type UsableWatch, watchUsable } from './platform/safe-mode';
 import { readSoftwareDrawingSync, resolveMsmHome } from './platform/settings';
@@ -444,6 +445,10 @@ const publish = createLazyPublishService(
     : e2ePublishDeps(e2eModrinth),
 );
 
+// ADR 0153 (B1276): project history in the open mod's `.msm/history/`, a lazy chunk loaded on
+// the first call; it follows the open mod and lets its lock go when the app quits.
+const history = createLazyHistoryService({ currentRoot: () => platform.project.currentRoot() });
+
 // `<userData>/logs/updater.log`, created on the first logged error.
 let updateLog: { path: string; write: ReturnType<typeof createUpdateLog> } | null = null;
 const updateLogFile = () => {
@@ -571,7 +576,7 @@ void app.whenReady().then(() => {
   // B870: the page and its workers get only the permissions the app uses (no notifications,
   // no devices); before this Electron granted every request.
   installPermissionHandlers(session.defaultSession, appOrigins(process.env.ELECTRON_RENDERER_URL));
-  registerIpc(platform, updater, plugins, aiService, aiPictures, drawing, publish);
+  registerIpc(platform, updater, plugins, aiService, aiPictures, drawing, publish, history);
   registerPlayEvents(platform.play, app);
   registerLocalServerEvents(platform.localServer, app);
   registerConvertWorldEvents(platform.convertWorld, app);
