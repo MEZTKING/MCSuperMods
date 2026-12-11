@@ -80,6 +80,14 @@ export const DISPENSE_VIEWS: Readonly<Record<string, LiveViewLoader>> = Object.f
   'minecraft:dispense_behavior': () => import('../studios/dispense/DispenseLiveView'),
 });
 
+/**
+ * The recipe's view (ADR 0150, B1228b): the recipe picture with its result and its things'
+ * pictures, for every recipe type the target has (`recipe/`). One index like the others.
+ */
+export const RECIPE_VIEWS: Readonly<Record<string, LiveViewLoader>> = Object.freeze({
+  'minecraft:recipe': () => import('./recipe/RecipeLiveView'),
+});
+
 /** Every live view by element kind id. */
 export const LIVE_VIEWS: Readonly<Record<string, LiveViewLoader>> = Object.freeze({
   ...DATA_VIEWS,
@@ -94,6 +102,8 @@ export const LIVE_VIEWS: Readonly<Record<string, LiveViewLoader>> = Object.freez
   ...CLIENT_VIEWS,
   // B1212: dispense behaviours (ADR 0149 D4).
   ...DISPENSE_VIEWS,
+  // B1228b: recipes (ADR 0150).
+  ...RECIPE_VIEWS,
 });
 
 /** The views of plugin kinds by mode; `none` and an unusable entry say why there is none. */

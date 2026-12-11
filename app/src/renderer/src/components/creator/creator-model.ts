@@ -650,6 +650,8 @@ export function opensLive(bundle: ContentBundle): boolean {
     main !== undefined &&
     main.kind !== ITEM_KIND &&
     main.kind !== BLOCK_KIND &&
+    // A recipe keeps the Recipes tab, which draws the same picture (B1228b).
+    main.kind !== 'minecraft:recipe' &&
     hasLiveView(main.kind) &&
     !CARD_KINDS.has(main.kind)
   );

@@ -12,7 +12,11 @@ import {
 import { EXISTING_VIEWS } from '../../../src/renderer/src/liveviews/existing';
 import { weakest } from '../../../src/renderer/src/liveviews/frame/fidelity';
 import { LOOKS_STUDIO_KINDS } from '../../../src/renderer/src/liveviews/looks';
-import { hasLiveView, liveViewKinds } from '../../../src/renderer/src/liveviews/registry';
+import {
+  hasLiveView,
+  liveViewKinds,
+  RECIPE_VIEWS,
+} from '../../../src/renderer/src/liveviews/registry';
 import { answerRequest } from '../../../src/renderer/src/liveviews/worker';
 import { builtInPlugins } from '../../../src/renderer/src/plugins/built-in';
 import type { ResourceFolders } from '../../../src/renderer/src/preview/model-chain';
@@ -82,8 +86,11 @@ describe('the live view stubs (B601)', () => {
     expect(hasLiveView('msm:building')).toBe(true);
     const existing = Object.keys(EXISTING_VIEWS);
     expect(existing.filter((kind) => declared.includes(kind))).toEqual([]);
-    // The studios' kinds of batch 3 have a view without a panel one (looks/index.ts).
-    expect([...declared, ...existing, ...LOOKS_STUDIO_KINDS].sort()).toEqual([...liveViewKinds()]);
+    // The studios' kinds of batch 3 have a view without a panel one (looks/index.ts), and so has
+    // the recipe (B1228b: the preview panel keeps its recipe picture).
+    expect(
+      [...declared, ...existing, ...LOOKS_STUDIO_KINDS, ...Object.keys(RECIPE_VIEWS)].sort(),
+    ).toEqual([...liveViewKinds()]);
     // The merchant trade tag has the merchant screen (B615), not the tag members.
     expect(hasLiveView('minecraft:tag/villager_trade')).toBe(true);
   });

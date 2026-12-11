@@ -22,6 +22,7 @@ import {
   LIVE_VIEWS,
   type LiveViewProps,
   liveViewComponent,
+  RECIPE_VIEWS,
 } from '../../../src/renderer/src/liveviews/registry';
 import { STRUCTURES_VIEWS } from '../../../src/renderer/src/liveviews/structures';
 import { builtInPlugins } from '../../../src/renderer/src/plugins/built-in';
@@ -52,6 +53,7 @@ describe('the looks index (B620)', () => {
       structures: STRUCTURES_VIEWS,
       client: CLIENT_VIEWS,
       dispense: DISPENSE_VIEWS,
+      recipe: RECIPE_VIEWS,
     };
     const seen = new Map<string, string>();
     for (const [name, index] of Object.entries(indexes)) {
