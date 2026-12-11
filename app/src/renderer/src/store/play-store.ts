@@ -555,6 +555,17 @@ function showBlocked(host: PlayHost, what: string, problems: readonly Problem[])
   });
 }
 
+/** Play's field of an add-on (ADR 0151 D11), or the sentence why its mod cannot go in. */
+async function addOnField(project: Project): Promise<Pick<PlayInput, 'addOn'> | string> {
+  const { addOnOf, playAddOnOf } = await import('../bring-in/add-on-play');
+  const addOn = addOnOf(project);
+  const fs = (globalThis as { msm?: { fs?: { readFile(path: string): Promise<Uint8Array> } } }).msm
+    ?.fs;
+  if (addOn === undefined || fs === undefined) return {};
+  const field = await playAddOnOf(addOn, (path) => fs.readFile(path));
+  return typeof field === 'string' ? field : { addOn: field };
+}
+
 /** The Play store. */
 export const usePlayStore = create<PlayState>()((set, get) => {
   /** Opens the Prism panel and reads the other launchers added in Settings for it. */
@@ -607,6 +618,12 @@ export const usePlayStore = create<PlayState>()((set, get) => {
         () => openPanel(host),
       );
       if (!ready.go) return;
+      // An add-on puts the mod it changes in too (ADR 0151 D11; a chunk read only for one).
+      const addOn = 'msm.addOn' in built.project.settings ? await addOnField(built.project) : {};
+      if (typeof addOn === 'string') {
+        notify({ kind: 'error', text: addOn });
+        return;
+      }
       const input: PlayInput = {
         targetId: host.session.target.id,
         modId: built.modId,
@@ -615,6 +632,7 @@ export const usePlayStore = create<PlayState>()((set, get) => {
         namespaces: playNamespaces(built.project),
         items: game === null ? playItems(built.project) : [],
         ...(game === null ? {} : { game }),
+        ...addOn,
       };
       const result = op === 'play' ? await host.play.play(input) : await host.play.restart(input);
       if (!result.ok) {

@@ -95,6 +95,23 @@ function playRequest(input: PlayInputOf): PlayInputOf {
             difficulty: input.game.difficulty,
           },
         }),
+    ...(input.addOn === undefined
+      ? {}
+      : {
+          addOn: {
+            namespaces: [...input.addOn.namespaces],
+            base:
+              'modrinth' in input.addOn.base
+                ? { modrinth: { ...input.addOn.base.modrinth } }
+                : {
+                    original: {
+                      fileName: input.addOn.base.original.fileName,
+                      sha512: input.addOn.base.original.sha512,
+                      data: input.addOn.base.original.data,
+                    },
+                  },
+          },
+        }),
   };
 }
 

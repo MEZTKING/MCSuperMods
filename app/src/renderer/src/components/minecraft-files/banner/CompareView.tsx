@@ -21,6 +21,8 @@ export interface CompareViewProps {
   readonly view: MinecraftChangesView;
   readonly record: MinecraftChangeRecord;
   readonly project: Project;
+  /** The mod an add-on changes, in words (ADR 0151 D11); Minecraft when absent. */
+  readonly base?: string;
 }
 
 /**
@@ -70,7 +72,8 @@ async function subjectOf(
 }
 
 /** Minecraft's file and the user's side by side. */
-export default function CompareView({ view, record, project }: CompareViewProps) {
+export default function CompareView({ view, record, project, base }: CompareViewProps) {
+  const owner = base ?? 'Minecraft';
   const [subject, setSubject] = useState<CompareSubject | null>(null);
   // The user's side follows each edit; Minecraft's is read again with it (small, when asked).
   const data = record.element === undefined ? undefined : changeElementOf(project, record)?.data;
@@ -86,7 +89,7 @@ export default function CompareView({ view, record, project }: CompareViewProps)
   if (subject === null) {
     return (
       <p className="text-muted text-sm" data-testid="compare-loading">
-        Reading Minecraft&apos;s own file…
+        Reading {owner}&apos;s own file…
       </p>
     );
   }
@@ -94,11 +97,11 @@ export default function CompareView({ view, record, project }: CompareViewProps)
   const SideBySide = sideBySide?.component;
   return (
     <section
-      aria-label="Compare with Minecraft's"
+      aria-label={`Compare with ${owner}'s`}
       className="flex flex-col gap-2"
       data-testid="compare-view"
     >
-      {!view.listed && (
+      {!view.listed && base === undefined && (
         <p className="text-muted text-sm" data-testid="compare-not-set-up">
           Minecraft&apos;s files come from your own Minecraft: set up the Minecraft folder first.
         </p>

@@ -934,3 +934,121 @@ describe('Play service: run_function and the player (ADR 0145 D11)', () => {
     expect(await service.runFunction(spot)).toEqual({ seq: 3 });
   });
 });
+
+describe('Play service: an add-on and the mod it changes (ADR 0151 D11)', () => {
+  /** A made-up mod jar: MSM's own bytes, never a real mod. */
+  const MOD_JAR = new TextEncoder().encode('made-up lumen mod');
+  const MOD_SHA = createHash('sha512').update(MOD_JAR).digest('hex');
+  const API_SHA = createHash('sha512').update(API_JAR).digest('hex');
+
+  function addOnOutputs(): PlayOutputFile[] {
+    return [
+      ...baseOutputs(),
+      { path: 'data/lumen/recipe/lamp.json', contents: { type: 'shapeless' }, elementId: 'l' },
+      {
+        path: 'data/lumen/worldgen/biome/glow.json',
+        contents: { temperature: 1 },
+        elementId: 'g',
+      },
+      { path: 'assets/lumen/textures/block/lamp.png', contents: new Uint8Array([7, 7]) },
+    ];
+  }
+
+  function addOnInput(base: NonNullable<PlayInput['addOn']>['base']): PlayInput {
+    return input({ outputs: addOnOutputs(), addOn: { namespaces: ['lumen'], base } });
+  }
+
+  it('installs the mod from the add-on’s copy and puts the changes above every mod', async () => {
+    const play = addOnInput({
+      original: { fileName: 'lumen-1.0.jar', sha512: MOD_SHA, data: MOD_JAR },
+    });
+    expect(ipcContract[InvokeChannels.playPlay].request.parse(play)).toBeTruthy();
+    const result = await service.play(play);
+    expect(result.ok ? 'ok' : result.message).toBe('ok');
+    const mods = join(gameDir(), 'mods');
+    expect((await readdir(mods)).sort()).toEqual([
+      '.msm-installed.json',
+      'fabric-api-0.1.0+9.9.jar',
+      'lumen-1.0.jar',
+      'ruby.jar',
+    ]);
+    expect(await readFile(join(mods, 'lumen-1.0.jar'))).toEqual(Buffer.from(MOD_JAR));
+    expect(await readJson(join(mods, '.msm-installed.json'))).toMatchObject({
+      files: { 'lumen-1.0.jar': { role: 'extra', sha512: MOD_SHA, id: 'add-on-original' } },
+    });
+    const pack = join(gameDir(), 'saves', WORLD, 'datapacks', 'msm-dev');
+    expect(await readJson(join(pack, 'data', 'lumen', 'recipe', 'lamp.json'))).toEqual({
+      type: 'shapeless',
+    });
+    expect(await readJson(join(pack, 'data', 'lumen', 'worldgen', 'biome', 'glow.json'))).toEqual({
+      temperature: 1,
+    });
+    expect(await readJson(join(pack, 'pack.mcmeta'))).toMatchObject({ pack: { pack_format: 121 } });
+    const picture = join(gameDir(), 'resourcepacks', 'msm-dev', 'assets', 'lumen', 'textures');
+    expect(await readFile(join(picture, 'block', 'lamp.png'))).toEqual(Buffer.from([7, 7]));
+    // The add-on's own files stay with its jar.
+    expect(await readdir(join(pack, 'data'))).toEqual(['lumen']);
+    const installed = parseInstalledDevRecord(await readFile(devFile('installed.json'), 'utf8'));
+    expect(Object.keys(installed?.overlay ?? {}).sort()).toEqual([
+      'assets/lumen/textures/block/lamp.png',
+      'data/lumen/recipe/lamp.json',
+      'data/lumen/worldgen/biome/glow.json',
+    ]);
+    expect(Object.keys(installed?.files ?? {}).some((path) => path.includes('lumen'))).toBe(false);
+
+    // A Reload finds the mod's changes in place: nothing to do, no reopen.
+    clock += 20_000;
+    await writeStatus('world', WORLD, { seq: 1, ok: true });
+    const again = await service.reload({ targetId: 't', modId: 'ruby', outputs: addOnOutputs() });
+    expect(again).toMatchObject({ ok: true, action: 'none', changes: 0, restart: [] });
+    // A changed recipe of the mod reloads in place, without reopening the world.
+    const changed = replace(addOnOutputs(), 'data/lumen/recipe/lamp.json', { type: 'shaped' });
+    const reload = await service.reload({ targetId: 't', modId: 'ruby', outputs: changed });
+    expect(reload).toMatchObject({ ok: true, action: 'reload', changes: 1 });
+    expect(await readJson(join(pack, 'data', 'lumen', 'recipe', 'lamp.json'))).toEqual({
+      type: 'shaped',
+    });
+
+    // Without the add-on, the next Play takes its mod out again.
+    clock += 60_000;
+    await writeStatus('title', null);
+    clock += 60_000;
+    const plain = await service.play(input());
+    expect(plain.ok ? 'ok' : plain.message).toBe('ok');
+    expect((await readdir(mods)).includes('lumen-1.0.jar')).toBe(false);
+  });
+
+  it('downloads a Modrinth mod once, checked against its pinned SHA-512', async () => {
+    const result = await service.play(
+      addOnInput({
+        modrinth: {
+          projectId: 'lumen-project',
+          versionId: 'v1',
+          title: 'Lumen',
+          fileName: 'lumen-2.0.jar',
+          url: 'https://cdn.modrinth.com/data/abc/versions/v1/lumen-2.0.jar',
+          sha1: '0'.repeat(40),
+          sha512: API_SHA,
+          size: API_JAR.length,
+        },
+      }),
+    );
+    expect(result.ok ? 'ok' : result.message).toBe('ok');
+    expect(await readJson(join(gameDir(), 'mods', '.msm-installed.json'))).toMatchObject({
+      files: { 'lumen-2.0.jar': { role: 'extra', sha512: API_SHA, id: 'lumen-project' } },
+    });
+  });
+
+  it('refuses a copy that changed since it was brought in, and installs nothing', async () => {
+    const result = await service.play(
+      addOnInput({
+        original: { fileName: 'lumen-1.0.jar', sha512: 'a'.repeat(128), data: MOD_JAR },
+      }),
+    );
+    expect(result).toMatchObject({ ok: false, code: 'bad-input' });
+    expect(result.ok ? '' : result.message).toBe(
+      'The copy of lumen-1.0.jar in your add-on has changed since it was brought in, so it was not installed.',
+    );
+    expect(writes.some((path) => path.includes('lumen'))).toBe(false);
+  });
+});

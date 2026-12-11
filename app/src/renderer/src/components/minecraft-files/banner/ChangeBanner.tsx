@@ -46,7 +46,12 @@ function kindOf(project: Project, record: MinecraftChangeRecord): string | undef
  * asset.
  */
 export function putBackTargetOf(record: MinecraftChangeRecord): PutBackTarget {
-  if (record.element === undefined) return { asset: record.asset ?? '' };
+  if (record.element === undefined) {
+    const namespace = (record as { readonly namespace?: string }).namespace;
+    return namespace === undefined
+      ? { asset: record.asset ?? '' }
+      : { asset: record.asset ?? '', namespace };
+  }
   const kind = (record as { readonly kind?: string }).kind;
   return (
     kind === undefined ? { element: record.element } : { element: record.element, kind }
@@ -60,13 +65,32 @@ export interface ChangeBannerProps {
   /** The thing's name in words, for the undo label. */
   readonly name: string;
   readonly project: Project;
+  /**
+   * What the change changes, in words (ADR 0151 D11, B1252: the mod an add-on changes, "This
+   * changes Lumen itself"); Minecraft when absent. Take it out stays Minecraft's only.
+   */
+  readonly base?: string;
 }
 
-/** The banner's heading for a change. */
-export function bannerWords(record: Pick<MinecraftChangeRecord, 'how'>): {
+/** The banner's heading for a change, of Minecraft's file or (with `base`) a mod's. */
+export function bannerWords(
+  record: Pick<MinecraftChangeRecord, 'how'>,
+  base?: string,
+): {
   title: string;
   line: string;
 } {
+  if (base !== undefined) {
+    return record.how === 'adds-to'
+      ? {
+          title: `This adds to ${base}'s list`,
+          line: `${base}'s own entries stay, and yours are added to them.`,
+        }
+      : {
+          title: `This changes ${base} itself`,
+          line: `Every world that uses your add-on gets yours in place of ${base}’s.`,
+        };
+  }
   return record.how === 'adds-to'
     ? {
         title: "This adds to Minecraft's list",
@@ -79,13 +103,16 @@ export function bannerWords(record: Pick<MinecraftChangeRecord, 'how'>): {
 }
 
 /** The banner, with Compare and Put back. */
-export default function ChangeBanner({ view, record, name, project }: ChangeBannerProps) {
+export default function ChangeBanner({ view, record, name, project, base }: ChangeBannerProps) {
   const [comparing, setComparing] = useState(false);
   const [busy, setBusy] = useState(false);
-  const words = bannerWords(record);
+  const words = bannerWords(record, base);
+  const owner = base ?? 'Minecraft';
   const target = putBackTargetOf(record);
   const takesOut =
-    record.element !== undefined && BANNER_TAKE_OUT_KINDS.includes(kindOf(project, record) ?? '');
+    base === undefined &&
+    record.element !== undefined &&
+    BANNER_TAKE_OUT_KINDS.includes(kindOf(project, record) ?? '');
   return (
     <aside
       aria-label={words.title}
@@ -103,18 +130,18 @@ export default function ChangeBanner({ view, record, name, project }: ChangeBann
           aria-expanded={comparing}
           onClick={() => setComparing((open) => !open)}
         >
-          Compare with Minecraft&apos;s
+          Compare with {owner}&apos;s
         </Button>
         <Button
           data-testid="minecraft-change-put-back"
           disabled={busy}
-          title="Take your change out, so Minecraft uses its own again. Undo brings it back."
+          title={`Take your change out, so ${owner} uses its own again. Undo brings it back.`}
           onClick={() => {
             setBusy(true);
             void view.putBack(target, name).finally(() => setBusy(false));
           }}
         >
-          Put Minecraft&apos;s back
+          Put {owner}&apos;s back
         </Button>
         {takesOut && (
           <Button
@@ -134,7 +161,12 @@ export default function ChangeBanner({ view, record, name, project }: ChangeBann
       </div>
       {comparing && (
         <Suspense fallback={null}>
-          <CompareView view={view} record={record} project={project} />
+          <CompareView
+            view={view}
+            record={record}
+            project={project}
+            {...(base === undefined ? {} : { base })}
+          />
         </Suspense>
       )}
     </aside>

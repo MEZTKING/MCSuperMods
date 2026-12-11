@@ -1489,6 +1489,22 @@ const playGame = z
     difficulty: z.enum(['peaceful', 'easy', 'normal', 'hard']),
   })
   .strict();
+/** The mod an add-on changes (ADR 0151 D11): a Modrinth file, or the add-on's copy of it. */
+const playAddOn = z
+  .object({
+    namespaces: z.array(playNamespace).min(1).max(64),
+    base: z.union([
+      z.object({ modrinth: modpackMod }).strict(),
+      z
+        .object({
+          original: z
+            .object({ fileName, sha512: z.string().regex(/^[0-9a-f]{128}$/), data: bytes })
+            .strict(),
+        })
+        .strict(),
+    ]),
+  })
+  .strict();
 const playInput = z
   .object({
     targetId,
@@ -1507,6 +1523,7 @@ const playInput = z
       )
       .max(PLAY_ITEMS_MAX),
     game: playGame.optional(),
+    addOn: playAddOn.optional(),
   })
   .strict();
 const reloadInput = z

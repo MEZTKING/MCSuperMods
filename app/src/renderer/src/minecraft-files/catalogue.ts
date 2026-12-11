@@ -361,9 +361,15 @@ export interface MinecraftCatalogueInput {
   readonly names: VanillaNames | null;
   /**
    * The event names of the store's `sounds.json` (read lazily by the picker, {@link
-   * soundEventsOf}); without them the sound events are not listed yet.
+   * soundEventsOf}); without them the sound events are not listed yet. For a base of several
+   * namespaces (ADR 0151 D11), the events of each namespace's `sounds.json` by namespace.
    */
-  readonly soundEvents?: readonly string[];
+  readonly soundEvents?: readonly string[] | Readonly<Record<string, readonly string[]>>;
+  /**
+   * The namespaces whose files are offered (ADR 0151 D11, B1252: a mod or pack the user changes
+   * through an add-on, its listing read from the mod's own file). Without it, `minecraft` only.
+   */
+  readonly namespaces?: readonly string[];
 }
 
 /**
@@ -373,6 +379,14 @@ export interface MinecraftCatalogueInput {
  */
 export function minecraftCatalogue(input: MinecraftCatalogueInput): MinecraftCatalogue {
   const { listing, places, names } = input;
+  const wanted = input.namespaces ?? [MINECRAFT_NAMESPACE];
+  const eventsOf = (namespace: string): readonly string[] => {
+    const events = input.soundEvents;
+    if (events === undefined) return [];
+    return Array.isArray(events)
+      ? events
+      : ((events as Readonly<Record<string, readonly string[]>>)[namespace] ?? []);
+  };
   const files = new Map<string, { path: string; source: 'jar' | 'store'; size: number }>();
   for (const entry of listing.store) {
     files.set(storeKeyPackPath(entry.key), { path: entry.key, source: 'store', size: entry.size });
@@ -384,7 +398,12 @@ export function minecraftCatalogue(input: MinecraftCatalogueInput): MinecraftCat
   const notOffered: { path: string; rule: NotOffered }[] = [];
   const unplaced: string[] = [];
   for (const [packPath, file] of files) {
-    const place = placeOf(packPath, places);
+    const split = splitPackPath(packPath);
+    const namespace = split?.namespace ?? MINECRAFT_NAMESPACE;
+    // A path of another namespace is placed as before (null, or its not-offered rule).
+    const place = placeOf(packPath, places, {
+      namespace: wanted.includes(namespace) ? namespace : (wanted[0] ?? MINECRAFT_NAMESPACE),
+    });
     if (place === null) {
       unplaced.push(file.path);
       continue;
@@ -394,7 +413,7 @@ export function minecraftCatalogue(input: MinecraftCatalogueInput): MinecraftCat
       continue;
     }
     const base = { path: file.path, source: file.source, packPath, size: file.size };
-    const rest = (splitPackPath(packPath) as { rest: string }).rest;
+    const rest = (split as { rest: string }).rest;
     if (place.role === 'texture-meta') continue;
     if (place.role === 'texture') {
       const inTextures = rest.slice(places.resource.textures.length + 1, -'.png'.length);
@@ -404,7 +423,7 @@ export function minecraftCatalogue(input: MinecraftCatalogueInput): MinecraftCat
         group: 'pictures',
         folder: inTextures.slice(0, inTextures.indexOf('/')),
         role: 'texture',
-        id: `${MINECRAFT_NAMESPACE}:${inTextures}`,
+        id: `${namespace}:${inTextures}`,
         name: pictureName(inTextures, names),
         how: 'replaces',
         ...(sidecar === undefined ? {} : { sidecar: sidecar.path }),
@@ -416,7 +435,7 @@ export function minecraftCatalogue(input: MinecraftCatalogueInput): MinecraftCat
         ...base,
         group: 'words',
         role: 'texts',
-        id: `${MINECRAFT_NAMESPACE}:${rest}`,
+        id: `${namespace}:${rest}`,
         name: words(stem(rest.slice(TEXTS_FOLDER.length + 1))),
         how: 'replaces',
       });
@@ -425,13 +444,13 @@ export function minecraftCatalogue(input: MinecraftCatalogueInput): MinecraftCat
     const kind = place.kind;
     if (kind === undefined) continue;
     if (place.role === 'sound-event') {
-      for (const event of input.soundEvents ?? []) {
+      for (const event of eventsOf(namespace)) {
         entries.push({
           ...base,
           group: 'sounds',
           kindId: kind.kindId,
           role: 'sound-event',
-          id: `${MINECRAFT_NAMESPACE}:${event}`,
+          id: `${namespace}:${event}`,
           name: soundEventName(event, names),
           how: 'by-key',
           key: event,
@@ -446,7 +465,7 @@ export function minecraftCatalogue(input: MinecraftCatalogueInput): MinecraftCat
         group: 'words',
         kindId: kind.kindId,
         role: 'language',
-        id: `${MINECRAFT_NAMESPACE}:${idPath}`,
+        id: `${namespace}:${idPath}`,
         name: languageName(idPath),
         how: 'by-key',
       });
@@ -460,7 +479,7 @@ export function minecraftCatalogue(input: MinecraftCatalogueInput): MinecraftCat
         group: groupOfPlace(kind),
         kindId: kind.kindId,
         role: 'source',
-        id: `${MINECRAFT_NAMESPACE}:${rest}`,
+        id: `${namespace}:${rest}`,
         name: dot <= 0 ? words(file) : `${words(file.slice(0, dot))} (${file.slice(dot + 1)})`,
         how: 'replaces',
       });
@@ -470,7 +489,7 @@ export function minecraftCatalogue(input: MinecraftCatalogueInput): MinecraftCat
       ...base,
       group: groupOfPlace(kind),
       kindId: kind.kindId,
-      id: `${MINECRAFT_NAMESPACE}:${idPath}`,
+      id: `${namespace}:${idPath}`,
       name: fileName(idPath, kind.kindId, names),
       how: howOfKind(kind),
     });

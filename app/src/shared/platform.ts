@@ -1067,6 +1067,25 @@ export interface PlayInput {
    * (`items` are then not used). Absent: the test world.
    */
   game?: PlayGameSettings;
+  /**
+   * An add-on (ADR 0151 D11, B1252): the mod it changes is installed beside the content jar, and
+   * the add-on's files in that mod's namespaces go into the test world's data pack and the dev
+   * resource pack, which sit above every mod.
+   */
+  addOn?: PlayAddOn;
+}
+
+/** The mod an add-on changes, as Play installs it (ADR 0151 D11, ADR 0046 D5). */
+export interface PlayAddOn {
+  /** The mod's namespaces: the add-on's files there are its changes to the mod. */
+  namespaces: string[];
+  /**
+   * The mod's file: pinned on Modrinth (downloaded once and checked against its SHA-512, as a
+   * modpack's extra mod), or the copy in the add-on's `original/` folder with its SHA-512.
+   */
+  base:
+    | { modrinth: ModpackMod }
+    | { original: { fileName: string; sha512: string; data: Uint8Array } };
 }
 
 /** What Reload needs from the renderer. */

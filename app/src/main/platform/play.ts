@@ -42,6 +42,7 @@ import {
   DEV_RESOURCE_PACK_ID,
   type DevChanges,
   type DevJarFacts,
+  type DevOutput,
   type DevOutputSource,
   type DevRequest,
   type DevSequence,
@@ -63,6 +64,7 @@ import {
   hashOutputs,
   type InstallFileSystem,
   installContentJar,
+  installExtraMod,
   installedDevRecord,
   installedFiles,
   isGameRunning,
@@ -105,6 +107,7 @@ import type { DevFacts, PackFormat } from '@msm/plugin-api';
 import { targetById } from '@msm/targets';
 import { unzipSync } from 'fflate';
 import type {
+  PlayAddOn,
   PlayFailureCode,
   PlayFailure as PlayFailureResult,
   PlayGameState,
@@ -123,6 +126,7 @@ import type {
 import type { SettingsStore } from './settings';
 import {
   builtInFabricFacts,
+  cachedModrinthMod,
   checkedFolderInGame,
   type FolderQueue,
   findPrismRoot,
@@ -130,6 +134,41 @@ import {
   NO_QUEUE,
   spawnDetached,
 } from './test-in-minecraft';
+
+/**
+ * An add-on's files (ADR 0151 D11, B1252): those in the namespaces of the mod it changes go into
+ * the test world's data pack and the dev resource pack, which the game puts above every mod
+ * (B1247 G1, G2), and are recorded as the overlay; the rest stay with the content jar.
+ */
+export function splitAddOnOutputs(
+  outputs: readonly DevOutput[],
+  namespaces: readonly string[],
+): { jar: DevOutput[]; base: DevOutput[] } {
+  const inBase = (path: string): boolean =>
+    namespaces.some(
+      (name) => path.startsWith(`data/${name}/`) || path.startsWith(`assets/${name}/`),
+    );
+  return {
+    jar: outputs.filter((file) => !inBase(file.path)),
+    base: outputs.filter((file) => inBase(file.path)),
+  };
+}
+
+/** The id an add-on's copy of its mod is recorded with in `mods/.msm-installed.json`. */
+export const ADD_ON_ORIGINAL_ID = 'add-on-original';
+
+/**
+ * `installed.json` after a Play: the content jar's files, and an add-on's files in its mod's
+ * namespaces as the overlay (so a Reload finds them in place, not new).
+ */
+export function playedRecord(
+  jar: DevJarFacts,
+  split: { jar: readonly DevOutput[]; base: readonly DevOutput[] },
+): ReturnType<typeof installedDevRecord> {
+  const record = installedDevRecord(jar, installedFiles(split.jar));
+  for (const file of split.base) record.overlay[file.path] = file.sha256;
+  return record;
+}
 
 /** How long after starting Prism the status says "Starting…" without a word from the game. */
 export const STARTING_WINDOW_MS = 180_000;
@@ -668,6 +707,10 @@ export function createPlayService(deps: PlayDeps): PlayService {
     // Everything that may download or fail is done before the game is asked to quit.
     const jar = await jarFacts(input.jar, input.modId, facts.api, sha256);
     const outputs = await hashOutputs(devSources(input.outputs), sha256);
+    const split = splitAddOnOutputs(outputs, input.addOn?.namespaces ?? []);
+    if (input.addOn !== undefined)
+      setProgress(targetId, op, 'Getting the mod your add-on changes…');
+    const base = input.addOn === undefined ? undefined : await addOnBaseFile(input.addOn);
     let setup: ReturnType<typeof setupFunctionLines>;
     try {
       setup =
@@ -687,10 +730,17 @@ export function createPlayService(deps: PlayDeps): PlayService {
       try {
         apiState = (await ensureFabricApi(installDeps, modsDir, facts.api, async () => api)).state;
         await installContentJar(installDeps, modsDir, input.modId, input.jar);
+        // An add-on's mod is installed as a modpack's extra mod (ADR 0151 D11, ADR 0046 D5).
+        if (base !== undefined) {
+          await installExtraMod(installDeps, modsDir, base.fileName, base.id, base.bytes);
+        }
         await removeUnlistedInstalls(
           installDeps,
           modsDir,
-          new Set([contentJarModsFileName(input.modId)]),
+          new Set([
+            contentJarModsFileName(input.modId),
+            ...(base === undefined ? [] : [base.fileName]),
+          ]),
         );
         return true;
       } catch (error) {
@@ -742,12 +792,28 @@ export function createPlayService(deps: PlayDeps): PlayService {
       paths.setup,
       textEncoder.encode(game === undefined ? setupFunctionText(setup) : gameSetupFunctionText()),
     );
-    await writeInGame(
-      location,
-      checked,
-      paths.installed,
-      text(installedDevRecord(jar, installedFiles(outputs))),
-    );
+    // An add-on's changes to its mod go above every mod (B1247): written as a Reload writes.
+    const sources = new Map(input.outputs.map((file) => [file.path, file]));
+    for (const file of split.base) {
+      const source = sources.get(file.path);
+      const relative = overlayTarget(file.path, world, target.dev.worldDataFolders);
+      if (source === undefined || relative === undefined) continue;
+      await writeInGame(
+        location,
+        checked,
+        join(gameDir, ...relative.split('/')),
+        await overlayBytes(source),
+      );
+    }
+    if (split.base.some((file) => file.path.startsWith('data/'))) {
+      await writeInGame(
+        location,
+        checked,
+        join(devDataPackPath(gameDir, world), 'pack.mcmeta'),
+        packMcmeta(target.packFormats.data, DEV_PACK_DESCRIPTION),
+      );
+    }
+    await writeInGame(location, checked, paths.installed, text(playedRecord(jar, split)));
     await writeInGame(
       location,
       checked,
@@ -828,8 +894,15 @@ export function createPlayService(deps: PlayDeps): PlayService {
     const changes = guardEventOverlays(
       classifyChanges(installed, next, { worldDataFolders: target.dev.worldDataFolders }),
     );
+    // An add-on's files Play wrote above the mods are in the overlay already (ADR 0151 D11):
+    // unchanged, they neither ask for a restart nor reopen the world.
+    const overlaid = new Set(
+      files.filter((file) => installed.overlay[file.path] === file.sha256).map((f) => f.path),
+    );
+    const fresh = <T extends { path: string }>(list: readonly T[]): T[] =>
+      list.filter((entry) => !overlaid.has(entry.path));
     const names = input.names ?? {};
-    const restart: PlayRestartReason[] = changes.restart.map((reason) => ({
+    const restart: PlayRestartReason[] = fresh(changes.restart).map((reason) => ({
       reason: reason.reason,
       path: reason.path,
       ...(reason.from === undefined ? {} : { from: reason.from }),
@@ -841,11 +914,11 @@ export function createPlayService(deps: PlayDeps): PlayService {
     else restartNeeded.delete(targetId);
 
     const counts = {
-      data: changes.reload.data.length,
+      data: fresh(changes.reload.data).length,
       scripts: changes.reload.scripts.length,
       events: changes.reload.events.length,
-      assets: changes.reload.assets.length,
-      worldData: changes.reopenWorld.length,
+      assets: fresh(changes.reload.assets).length,
+      worldData: fresh(changes.reopenWorld).length,
       removed: changes.stale.length,
     };
     if (changes.pending === 0) {
@@ -916,7 +989,7 @@ export function createPlayService(deps: PlayDeps): PlayService {
     );
     const assets =
       changes.reload.assets.length > 0 || changes.stale.some((path) => path.startsWith('assets/'));
-    const action = changes.reopenWorld.length > 0 ? 'reopen' : 'reload';
+    const action = fresh(changes.reopenWorld).length > 0 ? 'reopen' : 'reload';
     const latest = await readSession(gameDir);
     const request: DevRequest = nextRequest(sequence(latest), action, {
       assets,
@@ -937,6 +1010,36 @@ export function createPlayService(deps: PlayDeps): PlayService {
           ? `Reopening ${isGameWorldFolder(world) ? 'your game' : 'the test world'} for ${changes.pending} ${plural}. New land shows only in new chunks.`
           : `Reloading ${changes.pending} ${plural} in Minecraft.`,
     };
+  };
+
+  /**
+   * The file of the mod an add-on changes (ADR 0151 D11): a Modrinth file from the download
+   * cache, checked against its pinned SHA-512, or the add-on's copy checked against the SHA-512
+   * it was brought in with.
+   */
+  const addOnBaseFile = async (
+    addOn: PlayAddOn,
+  ): Promise<{ fileName: string; id: string; bytes: Uint8Array }> => {
+    if ('modrinth' in addOn.base) {
+      const mod = addOn.base.modrinth;
+      try {
+        const bytes = await cachedModrinthMod(
+          { fs, cacheDir: deps.cacheDir, download, sha512 },
+          mod,
+        );
+        return { fileName: mod.fileName, id: mod.projectId, bytes };
+      } catch (error) {
+        throw new PlayFailure('failed', messageOf(error));
+      }
+    }
+    const { fileName, sha512: wanted, data } = addOn.base.original;
+    if ((await sha512(data)) !== wanted) {
+      throw new PlayFailure(
+        'bad-input',
+        `The copy of ${fileName} in your add-on has changed since it was brought in, so it was not installed.`,
+      );
+    }
+    return { fileName, id: ADD_ON_ORIGINAL_ID, bytes: data };
   };
 
   /** The file as it goes to the overlay: scripts transpiled to JavaScript. */

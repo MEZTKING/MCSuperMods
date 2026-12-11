@@ -66,6 +66,7 @@ describe('What this mod does: the page', () => {
   it('finds its parts in parts/, in order, and refuses a module without one', () => {
     expect(WHATS_IN_MOD_PARTS.map((part) => part.id)).toEqual([
       'adds',
+      'add-on',
       'changes-minecraft',
       'changes-other-mods',
       'runs',
@@ -73,6 +74,7 @@ describe('What this mod does: the page', () => {
       'worldgen',
       'looks',
       'kept',
+      'change-this-mod',
       'mod-card',
       'mod-things',
       'mod-code',
@@ -96,7 +98,15 @@ describe('What this mod does: the page', () => {
     // The mod card, its things and its code are for a mod brought in whole (B1250's own test);
     // the made-up mod was a pack. What runs when (B1249) is left out of a mod that can hold no
     // function, as this one; its own test is `components/whats-in-mod/runs-part.test.tsx`.
-    const absent = new Set(['mod-card', 'mod-things', 'mod-code', 'runs']);
+    // The add-on's parts (B1252) are for a mod brought in whole and for an add-on.
+    const absent = new Set([
+      'mod-card',
+      'mod-things',
+      'mod-code',
+      'runs',
+      'add-on',
+      'change-this-mod',
+    ]);
     for (const id of WHATS_IN_MOD_PARTS.map((part) => part.id)) {
       if (absent.has(id)) {
         expect(screen.queryByTestId(`whats-in-mod-part-${id}`)).toBeNull();

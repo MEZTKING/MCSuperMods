@@ -48,18 +48,39 @@ export function minecraftChangeOf(
   listing: MinecraftListing | null,
   places: MinecraftPlaces,
 ): MinecraftHow | null {
+  return baseChangeOf(
+    project,
+    packPath,
+    MINECRAFT_NAMESPACE,
+    listing === null ? null : listedPackPaths(listing),
+    places,
+  );
+}
+
+/**
+ * {@link minecraftChangeOf} for any base (ADR 0151 D11, B1252): how the project's file at
+ * `packPath` changes the base's file in `namespace` (Minecraft's, or a mod's an add-on changes),
+ * against `listed`, the base's own pack paths (`null`: by namespace and kind alone).
+ */
+export function baseChangeOf(
+  project: Project,
+  packPath: string,
+  namespace: string,
+  listed: ReadonlySet<string> | null,
+  places: MinecraftPlaces,
+): MinecraftHow | null {
   const split = splitPackPath(packPath);
-  if (split === null || split.namespace !== MINECRAFT_NAMESPACE) return null;
-  const inListing = listing === null ? undefined : listedPackPaths(listing).has(packPath);
+  if (split === null || split.namespace !== namespace) return null;
+  const inListing = listed === null ? undefined : listed.has(packPath);
   if (inListing === false) return null;
-  const place = placeOf(packPath, places);
+  const place = placeOf(packPath, places, { namespace });
   if (place === null || 'notOffered' in place) return inListing === true ? 'replaces' : null;
   if (place.kind === undefined) return 'replaces';
   if (place.role === 'language' || place.role === 'sound-event') return 'by-key';
   if (place.role === 'source') return 'replaces';
   const how = howOfKind(place.kind);
   if (place.kind.merge === 'tag') {
-    const id = `${MINECRAFT_NAMESPACE}:${idPathOf(place.kind, split.rest)}` as ResourceLocation;
+    const id = `${namespace}:${idPathOf(place.kind, split.rest)}` as ResourceLocation;
     // The tag change of this place's own kind (ADR 0156: a block tag and an item tag may share
     // a name).
     const data = findElement(project, id, place.kind.kindId)?.data;
@@ -105,6 +126,11 @@ export interface MinecraftChangeRecord {
   readonly kind?: string;
   /** The asset path in the `minecraft` namespace, for a picture or other file. */
   readonly asset?: string;
+  /**
+   * The namespace of the change when it is not `minecraft` (a mod an add-on changes, ADR 0151
+   * D11): the asset is at this namespace's path.
+   */
+  readonly namespace?: string;
 }
 
 /**
@@ -116,29 +142,60 @@ export function minecraftChangesOf(
   listing: MinecraftListing | null,
   places: MinecraftPlaces,
 ): MinecraftChangeRecord[] {
-  const namespace = project.namespaces.find((entry) => entry.name === MINECRAFT_NAMESPACE);
-  if (namespace === undefined) return [];
+  return baseChangesOf(
+    project,
+    [MINECRAFT_NAMESPACE],
+    listing === null ? null : listedPackPaths(listing),
+    places,
+  );
+}
+
+/**
+ * {@link minecraftChangesOf} for any base (ADR 0151 D11, B1252): every change the project makes
+ * to the base's files in `namespaces`, against `listed`, the base's own pack paths. A record of
+ * another namespace than `minecraft` names it.
+ */
+export function baseChangesOf(
+  project: Project,
+  namespaces: readonly string[],
+  listed: ReadonlySet<string> | null,
+  places: MinecraftPlaces,
+): MinecraftChangeRecord[] {
   const out: MinecraftChangeRecord[] = [];
-  const counts = new Map<string, number>();
-  for (const element of namespace.elements) {
-    counts.set(element.id, (counts.get(element.id) ?? 0) + 1);
-  }
-  for (const element of namespace.elements) {
-    const packPath = elementPackPath(element, places);
-    if (packPath === null) continue;
-    const how = minecraftChangeOf(project, packPath, listing, places);
-    if (how === null) continue;
-    const shared = (counts.get(element.id) ?? 0) > 1;
-    out.push({ packPath, how, element: element.id, ...(shared ? { kind: element.kind } : {}) });
-  }
-  const assets = new Set(namespace.assets.map((asset) => asset.path));
-  for (const asset of namespace.assets) {
-    if (asset.path.endsWith('.png.mcmeta') && assets.has(asset.path.slice(0, -'.mcmeta'.length))) {
-      continue;
+  for (const name of namespaces) {
+    const namespace = project.namespaces.find((entry) => entry.name === name);
+    if (namespace === undefined) continue;
+    const other = name === MINECRAFT_NAMESPACE ? {} : { namespace: name };
+    const counts = new Map<string, number>();
+    for (const element of namespace.elements) {
+      counts.set(element.id, (counts.get(element.id) ?? 0) + 1);
     }
-    const packPath = assetPackPath(MINECRAFT_NAMESPACE, asset.path);
-    const how = minecraftChangeOf(project, packPath, listing, places);
-    if (how !== null) out.push({ packPath, how, asset: asset.path });
+    for (const element of namespace.elements) {
+      const packPath = elementPackPath(element, places);
+      if (packPath === null) continue;
+      const how = baseChangeOf(project, packPath, name, listed, places);
+      if (how === null) continue;
+      const shared = (counts.get(element.id) ?? 0) > 1;
+      out.push({
+        packPath,
+        how,
+        element: element.id,
+        ...(shared ? { kind: element.kind } : {}),
+        ...other,
+      });
+    }
+    const assets = new Set(namespace.assets.map((asset) => asset.path));
+    for (const asset of namespace.assets) {
+      if (
+        asset.path.endsWith('.png.mcmeta') &&
+        assets.has(asset.path.slice(0, -'.mcmeta'.length))
+      ) {
+        continue;
+      }
+      const packPath = assetPackPath(name, asset.path);
+      const how = baseChangeOf(project, packPath, name, listed, places);
+      if (how !== null) out.push({ packPath, how, asset: asset.path, ...other });
+    }
   }
   return out.sort((a, b) => a.packPath.localeCompare(b.packPath));
 }

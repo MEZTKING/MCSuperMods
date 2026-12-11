@@ -18,6 +18,11 @@
  * Pure: the bytes come from the reader (B1221) and go only into the user's project, on the
  * user's pick, one file at a time (D9).
  *
+ * The base (ADR 0151 D11, B1252): {@link changeOf} and {@link putBack} take the name of what is
+ * changed in words (`base`, Minecraft by default) and work in the namespace of the entry's own
+ * path, so an add-on changes a mod's files at the mod's own paths ("Change Lumen's Lamp", "Put
+ * Lumen's back") with the same items, and Minecraft's changes are as before.
+ *
  * @packageDocumentation
  */
 
@@ -122,13 +127,21 @@ function isObject(value: unknown): value is { [key: string]: Json } {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** The JSON of Minecraft's file. */
-function parseFile(entry: MinecraftEntry, bytes: Uint8Array): Json {
+/** The JSON of Minecraft's (or the base's) file. */
+function parseFile(entry: MinecraftEntry, bytes: Uint8Array, base = BASE_MINECRAFT): Json {
   try {
     return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)) as Json;
   } catch {
-    throw new MinecraftCopyError(`Minecraft's ${entry.name} could not be read.`);
+    throw new MinecraftCopyError(`${base}'s ${entry.name} could not be read.`);
   }
+}
+
+/** The base's name when none is given: Minecraft itself. */
+const BASE_MINECRAFT = 'Minecraft';
+
+/** The namespace of an entry's own path (`minecraft` for Minecraft's, a mod's for a base). */
+function namespaceOfEntry(entry: Pick<MinecraftEntry, 'packPath'>): string {
+  return splitPackPath(entry.packPath)?.namespace ?? MINECRAFT_NAMESPACE;
 }
 
 /**
@@ -402,6 +415,11 @@ export interface ChangeOfOptions {
   readonly sidecar?: Uint8Array | null;
   /** For a structure template: the importer. */
   readonly importStructure?: ImportStructure;
+  /**
+   * What is changed, in words (ADR 0151 D11: a mod's name for an add-on); Minecraft when absent.
+   * The change is written at the entry's own path whatever its namespace.
+   */
+  readonly base?: string;
 }
 
 /**
@@ -417,28 +435,28 @@ export function changeOf(
   project: Project | null,
   options: ChangeOfOptions = {},
 ): MinecraftChange {
-  const label = `Change Minecraft's ${entry.name}`;
+  const base = options.base ?? BASE_MINECRAFT;
+  const namespace = namespaceOfEntry(entry);
+  const label = `Change ${base}'s ${entry.name}`;
   const need = (): Uint8Array => {
-    if (bytes === null)
-      throw new MinecraftCopyError(`Minecraft's ${entry.name} could not be read.`);
+    if (bytes === null) throw new MinecraftCopyError(`${base}'s ${entry.name} could not be read.`);
     return bytes;
   };
   if (entry.role === 'texture' || entry.role === 'texts' || entry.role === 'source') {
     const path = assetPathOf(entry);
-    const opens = { asset: { namespace: MINECRAFT_NAMESPACE, path } };
-    if (hasAsset(project, MINECRAFT_NAMESPACE, path))
-      return { items: [], writes: [], opens, label };
+    const opens = { asset: { namespace, path } };
+    if (hasAsset(project, namespace, path)) return { items: [], writes: [], opens, label };
     const change =
       entry.role === 'texture'
-        ? pictureWrite(project, MINECRAFT_NAMESPACE, path, need(), options.sidecar)
-        : assetWrite(project, MINECRAFT_NAMESPACE, path, need());
+        ? pictureWrite(project, namespace, path, need(), options.sidecar)
+        : assetWrite(project, namespace, path, need());
     return { ...change, opens, label };
   }
   const kind = entry.kindId;
   if (kind === undefined)
-    throw new MinecraftCopyError(`Minecraft's ${entry.name} cannot be changed.`);
+    throw new MinecraftCopyError(`${base}'s ${entry.name} cannot be changed.`);
   if (entry.role === 'sound-event') {
-    const id = `${MINECRAFT_NAMESPACE}:${stem(entry.packPath)}` as ResourceLocation;
+    const id = `${namespace}:${stem(entry.packPath)}` as ResourceLocation;
     const opens = { element: id, kind, ...(entry.key === undefined ? {} : { key: entry.key }) };
     const items = elementOf(project, id, kind) === undefined ? [createItem(id, kind, {})] : [];
     return { items, writes: [], opens, label };
@@ -450,12 +468,12 @@ export function changeOf(
   if (entry.role === 'language' || entry.how === 'by-key') {
     data = {};
   } else if (entry.packPath.endsWith('.json')) {
-    const parsed = parseFile(entry, need());
+    const parsed = parseFile(entry, need(), base);
     data = entry.how === 'adds-to' ? emptied(parsed) : parsed;
   } else {
     const imported = options.importStructure?.(need()) ?? null;
     if (imported === null)
-      throw new MinecraftCopyError(`Minecraft's ${entry.name} could not be read.`);
+      throw new MinecraftCopyError(`${base}'s ${entry.name} could not be read.`);
     data = imported;
   }
   return { items: [createItem(id, kind, data)], writes: [], opens, label };
@@ -468,8 +486,11 @@ export function changeOf(
 export type PutBackTarget =
   /** A whole change: an element in the `minecraft` namespace (a tag change included). */
   | { readonly element: ResourceLocation; readonly kind?: string }
-  /** A changed picture or file at this path in the `minecraft` namespace, with its sidecar. */
-  | { readonly asset: string }
+  /**
+   * A changed picture or file at this path, with its sidecar: in the `minecraft` namespace, or
+   * in `namespace` (a mod an add-on changes, ADR 0151 D11).
+   */
+  | { readonly asset: string; readonly namespace?: string }
   /** One line of a language change. */
   | { readonly element: ResourceLocation; readonly kind?: string; readonly line: string }
   /** One sound event of the sound change. */
@@ -490,22 +511,33 @@ export interface PutBack {
   readonly label: string;
 }
 
+/** Options of {@link putBack}. */
+export interface PutBackOptions {
+  /** What is put back, in words (a mod's name for an add-on, ADR 0151 D11); Minecraft when absent. */
+  readonly base?: string;
+}
+
 /**
  * **Put Minecraft's back** (D3, D8): removes one change. Nothing when the project does not have
- * it. `name` is the thing's name in words, for the undo label.
+ * it. `name` is the thing's name in words, for the undo label. With `options.base`, **Put
+ * <mod>'s back** (ADR 0151 D11): the same, in the words of the mod an add-on changes.
  */
-export function putBack(project: Project, target: PutBackTarget, name?: string): PutBack {
-  const label = name === undefined ? "Put Minecraft's back" : `Put Minecraft's ${name} back`;
+export function putBack(
+  project: Project,
+  target: PutBackTarget,
+  name?: string,
+  options: PutBackOptions = {},
+): PutBack {
+  const base = options.base ?? BASE_MINECRAFT;
+  const label = name === undefined ? `Put ${base}'s back` : `Put ${base}'s ${name} back`;
   const none: PutBack = { items: [], writes: [], removeAssets: [], label };
   if ('asset' in target) {
+    const namespace = target.namespace ?? MINECRAFT_NAMESPACE;
     const paths = [target.asset, `${target.asset}.mcmeta`].filter((path) =>
-      hasAsset(project, MINECRAFT_NAMESPACE, path),
+      hasAsset(project, namespace, path),
     );
     if (!paths.includes(target.asset)) return none;
-    return {
-      ...none,
-      removeAssets: paths.map((path) => ({ namespace: MINECRAFT_NAMESPACE, path })),
-    };
+    return { ...none, removeAssets: paths.map((path) => ({ namespace, path })) };
   }
   const element = putBackElement(project, target.element, target.kind);
   if (element === 'shared') return { ...none, label: CHOOSE_WHICH_TO_PUT_BACK };

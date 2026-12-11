@@ -611,6 +611,18 @@ function playInput(req: PlayRequest): PlayInput {
       ...(item.count === undefined ? {} : { count: item.count }),
     })),
     ...(req.game === undefined ? {} : { game: { ...req.game } }),
+    ...(req.addOn === undefined ? {} : { addOn: playAddOnOf(req.addOn) }),
+  };
+}
+
+/** A validated add-on's base as the Play service takes it (ADR 0151 D11). */
+function playAddOnOf(addOn: NonNullable<PlayRequest['addOn']>): NonNullable<PlayInput['addOn']> {
+  return {
+    namespaces: [...addOn.namespaces],
+    base:
+      'modrinth' in addOn.base
+        ? { modrinth: { ...addOn.base.modrinth } }
+        : { original: { ...addOn.base.original } },
   };
 }
 

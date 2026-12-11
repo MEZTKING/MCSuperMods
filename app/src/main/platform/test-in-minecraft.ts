@@ -61,6 +61,39 @@ import type {
 import { type LocationResolver, toLocationView } from './locations';
 import type { SettingsStore } from './settings';
 
+/**
+ * A mod pinned on Modrinth from the download cache (`<cache>/modrinth/<sha512 prefix>/<file>`),
+ * downloaded once from Modrinth's CDN and checked against the pinned SHA-512 (ADR 0046 D5): a
+ * modpack's extra mod, and the mod an add-on changes (ADR 0151 D11, Play).
+ */
+export async function cachedModrinthMod(
+  deps: { fs: InstallFileSystem; cacheDir: string; download: Downloader; sha512: Sha512 },
+  mod: Pick<ModpackMod, 'title' | 'url' | 'fileName' | 'sha512'>,
+): Promise<Uint8Array> {
+  const { fs } = deps;
+  if (!isModrinthCdnUrl(mod.url)) {
+    throw new Error(`${mod.title} does not come from Modrinth's download server.`);
+  }
+  const folder = `${deps.cacheDir}/modrinth/${mod.sha512.slice(0, 16)}`;
+  const path = `${folder}/${mod.fileName}`;
+  if (await fs.exists(path)) {
+    const cached = await fs.readFile(path);
+    if ((await deps.sha512(cached)) === mod.sha512) return cached;
+  }
+  let bytes: Uint8Array;
+  try {
+    bytes = await deps.download(mod.url);
+  } catch (error) {
+    throw new Error(`${mod.title} could not be downloaded: ${messageOf(error)}`);
+  }
+  if ((await deps.sha512(bytes)) !== mod.sha512) {
+    throw new Error(`The download of ${mod.title} does not match its pinned checksum.`);
+  }
+  await fs.mkdirp(folder);
+  await fs.writeFile(path, bytes);
+  return bytes;
+}
+
 /** The main-process Test in Minecraft service; mirrors `PlatformAdapter['testInMinecraft']`. */
 export interface TestInMinecraftService {
   status(targetId: string): Promise<TestInMinecraftStatus>;
@@ -332,33 +365,9 @@ export function createTestInMinecraftService(deps: TestInMinecraftDeps): TestInM
     }
   };
 
-  /**
-   * A modpack's extra mod from the download cache (`<cache>/modrinth/<sha512 prefix>/<file>`),
-   * downloaded once from Modrinth's CDN and checked against the pinned SHA-512 (ADR 0046 D5).
-   */
-  const cachedModrinthFile = async (mod: ModpackMod): Promise<Uint8Array> => {
-    if (!isModrinthCdnUrl(mod.url)) {
-      throw new Error(`${mod.title} does not come from Modrinth's download server.`);
-    }
-    const folder = `${deps.cacheDir}/modrinth/${mod.sha512.slice(0, 16)}`;
-    const path = `${folder}/${mod.fileName}`;
-    if (await fs.exists(path)) {
-      const cached = await fs.readFile(path);
-      if ((await sha512(cached)) === mod.sha512) return cached;
-    }
-    let bytes: Uint8Array;
-    try {
-      bytes = await download(mod.url);
-    } catch (error) {
-      throw new Error(`${mod.title} could not be downloaded: ${messageOf(error)}`);
-    }
-    if ((await sha512(bytes)) !== mod.sha512) {
-      throw new Error(`The download of ${mod.title} does not match its pinned checksum.`);
-    }
-    await fs.mkdirp(folder);
-    await fs.writeFile(path, bytes);
-    return bytes;
-  };
+  /** A modpack's extra mod from the download cache ({@link cachedModrinthMod}). */
+  const cachedModrinthFile = (mod: ModpackMod): Promise<Uint8Array> =>
+    cachedModrinthMod({ fs, cacheDir: deps.cacheDir, download, sha512 }, mod);
 
   /**
    * A modpack's own instance (ADR 0133 D2, B767): `MCSuperMods Pack <name> (<mc>)` in the Prism
