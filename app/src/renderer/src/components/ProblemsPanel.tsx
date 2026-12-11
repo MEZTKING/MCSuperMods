@@ -1,9 +1,9 @@
 import type { Problem, Project } from '@msm/core';
 import { CircleAlert, FolderSearch, Info, Sparkles, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
-import { problemThingName } from '../session/plain-problems';
 import { plainWordsIn } from '../studios/plain-things';
 import { isToFix } from './fix-count';
+import { problemThingLabel } from './kind-words';
 import { iconButtonClass } from './ui/Button';
 import { MoreOptions, rememberedMoreOptions } from './ui/MoreOptions';
 
@@ -78,7 +78,7 @@ function ProblemRow(props: {
     <>
       <span className="sr-only">{problem.severity}: </span>
       {elementId !== undefined && (
-        <b className="mr-1">{problemThingName(props.project, problem)}</b>
+        <b className="mr-1">{problemThingLabel(props.project, problem)}</b>
       )}
       {shown.map(
         (part) =>

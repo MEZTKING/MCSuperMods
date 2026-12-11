@@ -9,14 +9,25 @@ import { displayNameOf } from '../session/plain-problems';
 import { useUiStore } from '../store/ui-store';
 import { useTextureDrop } from '../textures/texture-drop';
 import { type AssetActions, AssetList } from './AssetList';
+import { repeatedIds, sharedRowLabel } from './kind-words';
 import { buttonClass, iconButtonClass } from './ui/Button';
 
 /** Props of {@link ElementSidebar}. */
 export interface ElementSidebarProps {
   project: Project | null;
   selectedId: ResourceLocation | null;
-  onSelect(id: ResourceLocation): void;
-  onRemove(id: ResourceLocation): void;
+  /**
+   * The selected element's kind (ADR 0156 D7): of two rows with one id, only that kind's is
+   * marked. Without it, every row of the id is.
+   */
+  selectedKind?: string | null;
+  /**
+   * Selects an element; `kind` is given when another thing in the mod shares its id (ADR 0156
+   * D7), and left out otherwise.
+   */
+  onSelect(id: ResourceLocation, kind?: string): void;
+  /** Removes an element; `kind` as {@link ElementSidebarProps.onSelect}'s. */
+  onRemove(id: ResourceLocation, kind?: string): void;
   /** Asset import, thumbnails, reveal and remove; read-only list without it. */
   assetActions?: AssetActions;
   /** Recent projects, listed when no project is open (newest first). */
@@ -40,6 +51,12 @@ export interface ElementSidebarProps {
    */
   onOpenGame?(id: ResourceLocation): void;
 }
+
+/** A row's callbacks: the id, and the kind when another thing shares the id (ADR 0156 D7). */
+type RowCallback = (id: ResourceLocation, kind?: string) => void;
+
+/** A key for React and maps: the kind and the id (two things may share an id, ADR 0156). */
+const rowKey = (element: Element): string => `${element.kind} ${element.id}`;
 
 /** The kind whose rows open the Game and map Studio (ADR 0132 D2). */
 const GAME_KIND = 'msm:game';
@@ -419,11 +436,19 @@ const emptyClass = 'px-1 py-0.5 text-muted';
 function ElementRow(props: {
   element: Element;
   selected: boolean;
-  onSelect(id: ResourceLocation): void;
-  onRemove(id: ResourceLocation): void;
+  /**
+   * Whether another thing of the mod shares the id: the callbacks then name the kind, and the
+   * row says its kind in words when the other is shown too ({@link ElementRow}'s `label`).
+   */
+  shared: boolean;
+  /** The row's words: its name, with its kind's words when a shown row shares its id. */
+  label: string;
+  onSelect: RowCallback;
+  onRemove: RowCallback;
 }) {
-  const { element } = props;
-  const { over, dropProps } = useTextureDrop(element.id);
+  const { element, label } = props;
+  const { over, dropProps } = useTextureDrop(element.id, element.kind);
+  const kind = props.shared ? [element.kind] : [];
   return (
     <li
       className={`group flex min-w-0 items-center gap-1 rounded ${over ? 'outline-2 outline-accent' : ''}`}
@@ -433,10 +458,11 @@ function ElementRow(props: {
     >
       <button
         type="button"
-        aria-label={displayNameOf(element)}
+        aria-label={label}
         aria-current={props.selected ? 'true' : undefined}
-        title={displayNameOf(element)}
+        title={label}
         data-testid={`element-row-${element.id}`}
+        data-kind={props.shared ? element.kind : undefined}
         data-rk=""
         className={
           'w-0 min-w-0 flex-1 truncate rounded border px-2 py-0.5 text-left cursor-pointer ' +
@@ -444,16 +470,16 @@ function ElementRow(props: {
             ? 'border-accent bg-panel'
             : 'border-transparent hover:bg-panel hover:border-border')
         }
-        onClick={() => props.onSelect(element.id)}
+        onClick={() => props.onSelect(element.id, ...kind)}
       >
-        {displayNameOf(element)}
+        {label}
       </button>
       <button
         type="button"
         className={iconButtonClass}
-        aria-label={`Remove ${displayNameOf(element)}`}
-        title={`Remove ${displayNameOf(element)}`}
-        onClick={() => props.onRemove(element.id)}
+        aria-label={`Remove ${label}`}
+        title={`Remove ${label}`}
+        onClick={() => props.onRemove(element.id, ...kind)}
       >
         <Trash2 size={14} aria-hidden />
       </button>
@@ -486,7 +512,12 @@ export function foldedPieces(
 ): Map<string, Element[]> {
   const out = new Map<string, Element[]>();
   if (searching) return out;
-  const byId = new Map(elements.map((element) => [element.id as string, element]));
+  // A piece is a structure template (another thing may share its name, ADR 0156).
+  const byId = new Map(
+    elements
+      .filter((element) => element.kind === STRUCTURE_TEMPLATE_KIND)
+      .map((element) => [element.id as string, element]),
+  );
   for (const element of elements) {
     const list = (element.data as { pieces?: unknown } | null)?.pieces;
     if (element.kind !== 'msm:building' || !Array.isArray(list)) continue;
@@ -508,11 +539,16 @@ export function minecraftChangeRows(
   elements: readonly Element[],
   records: readonly MinecraftChangeRecord[] | undefined,
 ): { changes: Element[]; adds: Element[]; rest: Element[] } {
-  const how = new Map(
-    namespace === 'minecraft' ? (records ?? []).map((record) => [record.element, record.how]) : [],
-  );
+  const all = namespace === 'minecraft' ? (records ?? []) : [];
+  // A record names its element's kind when another thing shares the name (ADR 0156 D7).
+  const howOf = (element: Element) =>
+    all.find(
+      (record) =>
+        record.element === element.id &&
+        (record.kind === undefined || record.kind === element.kind),
+    )?.how;
   const pick = (test: (value: string | undefined) => boolean) =>
-    elements.filter((element) => test(how.get(element.id)));
+    elements.filter((element) => test(howOf(element)));
   return {
     changes: pick((value) => value !== undefined && value !== 'adds-to'),
     adds: pick((value) => value === 'adds-to'),
@@ -530,10 +566,15 @@ function GroupSection(props: {
   subtitle?: string | undefined;
   elements: readonly Element[];
   selectedId: ResourceLocation | null;
+  selectedKind: string | null;
+  /** The ids two things of the mod share (ADR 0156). */
+  shared: ReadonlySet<string>;
+  /** The ids two shown rows share: those rows say their kinds in words. */
+  repeated: ReadonlySet<string>;
   collapsed: boolean;
   onToggle(): void;
-  onSelect(id: ResourceLocation): void;
-  onRemove(id: ResourceLocation): void;
+  onSelect: RowCallback;
+  onRemove: RowCallback;
   /** Buildings' pieces ({@link foldedPieces}) and whether a building's are shown. */
   pieces: ReadonlyMap<string, Element[]>;
   shown(id: string): boolean;
@@ -542,9 +583,18 @@ function GroupSection(props: {
   const Chevron = props.collapsed ? ChevronRight : ChevronDown;
   const plain = (element: Element) => (
     <ElementRow
-      key={element.id}
+      key={rowKey(element)}
       element={element}
-      selected={element.id === props.selectedId}
+      selected={
+        element.id === props.selectedId &&
+        (props.selectedKind === null || element.kind === props.selectedKind)
+      }
+      shared={props.shared.has(element.id)}
+      label={
+        props.repeated.has(element.id)
+          ? sharedRowLabel(displayNameOf(element), element.kind)
+          : displayNameOf(element)
+      }
       onSelect={props.onSelect}
       onRemove={props.onRemove}
     />
@@ -555,7 +605,7 @@ function GroupSection(props: {
     const open = props.shown(element.id);
     return [
       plain(element),
-      <li key={`${element.id} pieces`} className="pl-2">
+      <li key={`${rowKey(element)} pieces`} className="pl-2">
         <button
           type="button"
           className="cursor-pointer text-muted text-xs"
@@ -616,8 +666,9 @@ function GroupSection(props: {
 function NamespaceSection(props: {
   namespace: Namespace;
   selectedId: ResourceLocation | null;
-  onSelect(id: ResourceLocation): void;
-  onRemove(id: ResourceLocation): void;
+  selectedKind: string | null;
+  onSelect: RowCallback;
+  onRemove: RowCallback;
   assetActions: AssetActions;
   query: string;
   /** Whether the project has more than one namespace (then each is headed by its name). */
@@ -639,6 +690,10 @@ function NamespaceSection(props: {
       : namespace.elements.filter((element) => !folded.has(element)),
     props.query,
   );
+  // Two things with one name (ADR 0156 D7): their rows name the kind to the host, and say it in
+  // words when both are shown.
+  const shared = repeatedIds(namespace.elements);
+  const repeated = shared.size === 0 ? shared : repeatedIds(visible);
   const keyOf = (group: string) => `${namespace.name}/${group}`;
   const section = (
     group: string,
@@ -655,6 +710,9 @@ function NamespaceSection(props: {
       subtitle={subtitle}
       elements={elements}
       selectedId={props.selectedId}
+      selectedKind={props.selectedKind}
+      shared={shared}
+      repeated={repeated}
       // A search shows every match, whatever is collapsed.
       collapsed={!searching && props.collapsed.has(keyOf(group))}
       onToggle={() => props.onToggleGroup(keyOf(group))}
@@ -672,8 +730,8 @@ function NamespaceSection(props: {
   } else {
     const changed = minecraftChangeRows(namespace.name, visible, records);
     const sets = creatorSets(changed.rest, props.flowTitles);
-    const inSets = new Set(sets.flatMap((set) => set.elements.map((element) => element.id)));
-    const rest = changed.rest.filter((element) => !inSets.has(element.id));
+    const inSets = new Set(sets.flatMap((set) => set.elements));
+    const rest = changed.rest.filter((element) => !inSets.has(element));
     const groups = groupByKind({ ...namespace, elements: rest });
     const main = groups.filter(([kind]) => !TECHNICAL_GROUPS.has(kind));
     const technical = groups.filter(([kind]) => TECHNICAL_GROUPS.has(kind));
@@ -805,6 +863,7 @@ export function RecentProjectsList(props: {
 export function ElementSidebar({
   project,
   selectedId,
+  selectedKind = null,
   onSelect,
   onRemove,
   assetActions = NO_ASSET_ACTIONS,
@@ -826,12 +885,15 @@ export function ElementSidebar({
     return () => void off.then((detach) => detach?.());
   }, []);
   // A game's row opens the Game and map Studio (B735).
-  const choose = (id: ResourceLocation): void => {
-    const kind = project?.namespaces
-      .flatMap((namespace) => namespace.elements)
-      .find((element) => element.id === id)?.kind;
-    if (kind === GAME_KIND && onOpenGame !== undefined) onOpenGame(id);
-    else onSelect(id);
+  const choose = (id: ResourceLocation, kind?: string): void => {
+    const rowKind =
+      kind ??
+      project?.namespaces
+        .flatMap((namespace) => namespace.elements)
+        .find((element) => element.id === id)?.kind;
+    if (rowKind === GAME_KIND && onOpenGame !== undefined) onOpenGame(id);
+    else if (kind === undefined) onSelect(id);
+    else onSelect(id, kind);
   };
   return (
     <ScrollArea.Root className="min-h-0 overflow-hidden border-r border-border">
@@ -868,6 +930,7 @@ export function ElementSidebar({
                 key={namespace.name}
                 namespace={namespace}
                 selectedId={selectedId}
+                selectedKind={selectedKind}
                 onSelect={choose}
                 onRemove={onRemove}
                 assetActions={assetActions}

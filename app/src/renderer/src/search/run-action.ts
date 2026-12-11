@@ -601,6 +601,7 @@ function problemOf(session: SearchActionSession, descriptor: ProblemDescriptor):
     (problem) =>
       problem.code === descriptor.code &&
       (problem.elementId ?? undefined) === descriptor.element &&
+      (descriptor.kind === undefined || problem.elementKind === descriptor.kind) &&
       (problem.path ?? undefined) === descriptor.path &&
       (problem.file ?? undefined) === descriptor.file,
   );
@@ -612,6 +613,7 @@ function problemOf(session: SearchActionSession, descriptor: ProblemDescriptor):
     ...(descriptor.element !== undefined
       ? { elementId: descriptor.element as ResourceLocation }
       : {}),
+    ...(descriptor.kind !== undefined ? { elementKind: descriptor.kind } : {}),
     ...(descriptor.path !== undefined ? { path: descriptor.path } : {}),
     ...(descriptor.file !== undefined ? { file: descriptor.file } : {}),
   };
@@ -718,24 +720,32 @@ export async function addSearchWish(
 
 // Elements ----------------------------------------------------------------------------------
 
-function elementById(session: SearchActionSession, id: string): Element | undefined {
+/** The element `id` of the open mod; with `kind`, that kind's (two may share an id, ADR 0156). */
+function elementById(session: SearchActionSession, id: string, kind?: string): Element | undefined {
   const project = projectOf(session);
-  return project === null ? undefined : elementsOf(project).find((entry) => entry.id === id);
+  return project === null
+    ? undefined
+    : elementsOf(project).find(
+        (entry) => entry.id === id && (kind === undefined || entry.kind === kind),
+      );
 }
 
 function elementAction(
   host: SearchActionHost,
   id: ResourceLocation,
   which: SearchActionKey,
+  kind: string | undefined,
 ): SearchActionOutcome {
-  const element = elementById(host.session, id);
+  const element = elementById(host.session, id, kind);
   if (element === undefined) return failed(host, 'That is not in your mod any more.');
+  // The kind goes with the id only when the result named it (another thing shares the id).
+  const own = kind === undefined ? [] : [element.kind];
   switch (which) {
     case 'rename':
-      host.renameElement(element.id);
+      host.renameElement(element.id, ...own);
       return opened;
     case 'find-usages':
-      host.findUsages(element.id);
+      host.findUsages(element.id, ...own);
       return opened;
     case 'edit-in-creator':
       if (element.meta.creator === undefined) {
@@ -743,13 +753,13 @@ function elementAction(
           kind: 'info',
           text: `${displayNameOf(element)} was not made with the Creator, so it opens here.`,
         });
-        host.openElement(element.id);
+        host.openElement(element.id, ...own);
         return opened;
       }
-      host.editInCreator(element.id);
+      host.editInCreator(element.id, ...own);
       return opened;
     default:
-      host.openElement(element.id);
+      host.openElement(element.id, ...own);
       return opened;
   }
 }
@@ -819,7 +829,7 @@ async function run(
       host.askAi();
       return opened;
     case 'element':
-      return elementAction(host, descriptor.element as ResourceLocation, which);
+      return elementAction(host, descriptor.element as ResourceLocation, which, descriptor.kind);
     case 'asset':
       host.openAsset(descriptor.namespace, descriptor.path);
       return opened;

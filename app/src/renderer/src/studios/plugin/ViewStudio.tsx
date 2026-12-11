@@ -41,7 +41,10 @@ export default function ViewStudio(props: StudioProps) {
             writer === undefined
               ? undefined
               : (pointer, value, options) =>
-                  writer(element.id, view.pluginId, pointer, value, options),
+                  writer(element.id, view.pluginId, pointer, value, {
+                    ...options,
+                    kind: element.kind,
+                  }),
         }}
       />
     </section>

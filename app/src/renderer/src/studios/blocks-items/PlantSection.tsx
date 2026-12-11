@@ -41,6 +41,7 @@ import type { Target } from '@msm/plugin-api';
 import { blockItemIdOf } from '@msm/plugin-blocks-items';
 import { ExternalLink, Plus, X } from 'lucide-react';
 import { useId, useMemo, useState } from 'react';
+import { kindArgs } from '../../components/kind-words';
 import {
   ThingPicker,
   type ThingPictures,
@@ -540,7 +541,7 @@ function TreeField(props: {
         data-testid={`${props.testId}-open`}
         disabled={own === undefined || host === null}
         onClick={() => {
-          if (own !== undefined) host?.openElement(own.id);
+          if (own !== undefined) host?.openElement(own.id, ...kindArgs(props.project, own));
         }}
       >
         <ExternalLink size={12} aria-hidden />

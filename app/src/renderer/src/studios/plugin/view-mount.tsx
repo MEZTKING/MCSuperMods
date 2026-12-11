@@ -56,11 +56,20 @@ export function pointerOf(path: unknown): string | null {
 export function ordinaryEdits(
   changeset: Changeset,
   openElementId: string | undefined,
+  openElementKind?: string,
 ): OrdinaryEdit[] | null {
   if (openElementId === undefined || changeset.changes.length === 0) return null;
   const edits: OrdinaryEdit[] = [];
   for (const change of changeset.changes) {
     if ((change.op !== 'set' && change.op !== 'unset') || change.elementId !== openElementId) {
+      return null;
+    }
+    // A change naming another kind is to the other thing with this id (ADR 0156 D6).
+    if (
+      openElementKind !== undefined &&
+      change.elementKind !== undefined &&
+      change.elementKind !== openElementKind
+    ) {
       return null;
     }
     const pointer = pointerOf(change.path);
@@ -107,7 +116,7 @@ export function PluginViewMount(props: PluginViewMountProps) {
   const { view } = props;
   const lastContext = useRef<CallContextData | null>(null);
   const context = useCallback((): CallContextData => {
-    const now = services?.context(latest.current.element?.id) ?? null;
+    const now = services?.context(latest.current.element?.id, latest.current.element?.kind) ?? null;
     if (now !== null) lastContext.current = now;
     return (lastContext.current ?? now) as CallContextData;
   }, [services]);
@@ -120,7 +129,8 @@ export function PluginViewMount(props: PluginViewMountProps) {
   );
   const onChangeset = useCallback((request: PluginChangeRequest) => {
     const { edit, element } = latest.current;
-    const edits = edit === undefined ? null : ordinaryEdits(request.changeset, element?.id);
+    const edits =
+      edit === undefined ? null : ordinaryEdits(request.changeset, element?.id, element?.kind);
     const writable =
       edits !== null &&
       edit !== undefined &&

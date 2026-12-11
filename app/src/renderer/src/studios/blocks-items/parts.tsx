@@ -10,6 +10,7 @@ import type { Json, Project } from '@msm/core';
 import { FULL_CUBE } from '@msm/plugin-blocks-items';
 import { ExternalLink } from 'lucide-react';
 import { useId, useState } from 'react';
+import { kindArgs } from '../../components/kind-words';
 import { iconButtonClass } from '../../components/ui/Button';
 import { type FormProblem, inputClass, ProblemList } from '../../forms';
 import { useStructureStudioHost } from '../structures/host';
@@ -123,7 +124,7 @@ export function ModelField(props: {
         className={iconButtonClass}
         disabled={own === undefined || host === null}
         onClick={() => {
-          if (own !== undefined) host?.openElement(own.id);
+          if (own !== undefined) host?.openElement(own.id, ...kindArgs(props.project, own));
         }}
       >
         <ExternalLink size={12} aria-hidden />

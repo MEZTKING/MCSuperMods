@@ -12,6 +12,7 @@ import type { Element, Json, Project, ResourceLocation } from '@msm/core';
 import { RULES_KIND } from '@msm/plugin-rules';
 import { displayNameOf } from '../../session/plain-problems';
 import { creatorSets } from '../ElementSidebar';
+import { repeatedIds } from '../kind-words';
 import type { ThingSort } from '../thing-picker/thing-sources';
 
 /**
@@ -46,7 +47,10 @@ export function isThingKind(kind: string): boolean {
 
 /** One card of "My things". */
 export interface ThingCard {
-  /** Stable key: `set:<setId>` or the element id; the card's test id is `my-thing-<key>`. */
+  /**
+   * Stable key: `set:<setId>` or the element id (`<id>#<kind>` when two cards' things share the
+   * id, ADR 0156); the card's test id is `my-thing-<key>`.
+   */
   readonly key: string;
   /** The name shown. */
   readonly name: string;
@@ -124,10 +128,13 @@ export function thingCards(
       sort: sortOf(main),
     });
   }
-  for (const element of elements) {
-    if (element.meta.creator !== undefined || !isThingKind(element.kind)) continue;
+  const loose = elements.filter(
+    (element) => element.meta.creator === undefined && isThingKind(element.kind),
+  );
+  const shared = repeatedIds(loose);
+  for (const element of loose) {
     cards.push({
-      key: element.id,
+      key: shared.has(element.id) ? `${element.id}#${element.kind}` : element.id,
       name: displayNameOf(element),
       what: kindWord(element),
       main: element,

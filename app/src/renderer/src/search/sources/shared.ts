@@ -51,8 +51,11 @@ export type SearchActionDescriptor =
   | { readonly type: 'rules-book' }
   | { readonly type: 'paint' }
   | { readonly type: 'ai' }
-  /** An element of the open mod (a Creator set opens its main element). */
-  | { readonly type: 'element'; readonly element: string }
+  /**
+   * An element of the open mod (a Creator set opens its main element); `kind` when another thing
+   * shares its id (ADR 0156 D7).
+   */
+  | { readonly type: 'element'; readonly element: string; readonly kind?: string }
   /** A picture or sound file of the open mod. */
   | { readonly type: 'asset'; readonly namespace: string; readonly path: string }
   /** A rule of one of the mod's rule books. */
@@ -72,6 +75,8 @@ export type SearchActionDescriptor =
       readonly type: 'problem';
       readonly code: string;
       readonly element?: string;
+      /** The element's kind, when another thing shares its id (ADR 0156 D7). */
+      readonly kind?: string;
       readonly path?: string;
       readonly file?: string;
     };

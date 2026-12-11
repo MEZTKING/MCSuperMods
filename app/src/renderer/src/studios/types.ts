@@ -111,7 +111,8 @@ export interface StudioSectionSlotProps {
         pluginId: string,
         pointer: string,
         value: Json | undefined,
-        options?: { coalesce?: string },
+        /** `kind`: the element's, so of two things with one id only it changes (ADR 0156). */
+        options?: { coalesce?: string; kind?: string },
       ) => void)
     | undefined;
 }

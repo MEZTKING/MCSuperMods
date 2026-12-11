@@ -129,6 +129,7 @@ export default function ViewHost(props: ViewHostProps) {
           pluginName: latest.current.pluginName,
           changeset,
           openElementId: latest.current.element?.id,
+          openElementKind: latest.current.element?.kind,
         }),
       onClose: () => latest.current.onClose?.(),
     });

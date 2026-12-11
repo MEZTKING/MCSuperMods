@@ -22,8 +22,11 @@ import type { PluginViewEntry } from './plugin-studio-host';
 export interface PluginViewServices {
   /** The channel of one view, the same object for the whole run. */
   channel(pluginId: string, viewId: string): ViewChannel;
-  /** The request context with the open thing; `null` when no mod is open. */
-  context(openElementId?: string): CallContextData | null;
+  /**
+   * The request context with the open thing (`openElementKind` when another thing shares its
+   * id, ADR 0156 D7); `null` when no mod is open.
+   */
+  context(openElementId?: string, openElementKind?: string): CallContextData | null;
   /** Whether the user let the plugin read the whole mod (`project:read`). */
   mayReadProject(pluginId: string): boolean;
   /** The mod as it is now: a new value renders the views that may read it again. */

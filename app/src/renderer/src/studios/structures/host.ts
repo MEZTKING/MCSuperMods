@@ -18,8 +18,11 @@ export interface StructureStudioHost {
   replaceFromFile(elementId: ResourceLocation): void;
   /** Runs File > Export's structure entries for every structure template: `.nbt` or Sponge `.schem`. */
   exportStructures(format: 'nbt' | 'schem'): void;
-  /** Selects another element (go to definition). */
-  openElement(id: ResourceLocation): void;
+  /**
+   * Selects another element (go to definition); `kind` when another thing shares its id (ADR
+   * 0156 D7).
+   */
+  openElement(id: ResourceLocation, kind?: string): void;
   /**
    * The Building Studio's **Export this building…** (ADR 0145 D12; B1128, B1131): runs one of the
    * plugin's building exporters (`building-sponge-schematic`, `building-litematic`,

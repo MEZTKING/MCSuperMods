@@ -17,7 +17,8 @@
     "test/helpers/worker-probe.ts",
     "test/helpers/plugins-fixtures.ts",
     "test/helpers/target-with.ts",
-    "test/helpers/upgrade-pair.ts"
+    "test/helpers/upgrade-pair.ts",
+    "test/helpers/shared-ids-fixture.ts"
   ],
   "references": [
     { "path": "../packages/plugin-api" },

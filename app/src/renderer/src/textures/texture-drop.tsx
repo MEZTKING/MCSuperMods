@@ -9,8 +9,11 @@
 import { createContext, type DragEvent, useContext, useState } from 'react';
 import { TEXTURE_DRAG_TYPE } from './retexture';
 
-/** Called with the element id and the dropped asset (`<namespace>:<asset path>`). */
-export type TextureDropHandler = (elementId: string, asset: string) => void;
+/**
+ * Called with the element id, the dropped asset (`<namespace>:<asset path>`) and the element's
+ * kind (two things may share an id, ADR 0156).
+ */
+export type TextureDropHandler = (elementId: string, asset: string, kind?: string) => void;
 
 export const TextureDropContext = createContext<TextureDropHandler | null>(null);
 
@@ -20,10 +23,13 @@ export function carriesTexture(event: DragEvent): boolean {
 }
 
 /**
- * Drop target props for `elementId` (none without a handler or element) and whether a
+ * Drop target props for `elementId` of `kind` (none without a handler or element) and whether a
  * texture is over it.
  */
-export function useTextureDrop(elementId: string | null): {
+export function useTextureDrop(
+  elementId: string | null,
+  kind?: string,
+): {
   over: boolean;
   dropProps: {
     onDragOver?(event: DragEvent): void;
@@ -52,7 +58,7 @@ export function useTextureDrop(elementId: string | null): {
         event.stopPropagation();
         setOver(false);
         const asset = event.dataTransfer.getData(TEXTURE_DRAG_TYPE);
-        if (asset !== '') handler(elementId, asset);
+        if (asset !== '') handler(elementId, asset, kind);
       },
     },
   };

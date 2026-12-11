@@ -1,4 +1,4 @@
-import type { Json, ResourceLocation } from '@msm/core';
+import { type Element, type Json, type ResourceLocation, spacesMeet } from '@msm/core';
 import type { JsonObject, MaybePromise, TargetFacts } from '@msm/plugin-api';
 import { Dialog } from 'radix-ui';
 import { type FormEvent, type ReactNode, useId, useState } from 'react';
@@ -236,12 +236,30 @@ export function withShownName(data: Json, name: string): Json {
     : data;
 }
 
-/** The ids of the open mod's elements, for {@link NewElementDialog}'s clash check. */
-function useOpenIds(): ReadonlySet<string> {
-  const project = useUiStore((state) => state.snapshot?.project);
-  return new Set(
-    (project?.namespaces ?? []).flatMap((entry) => entry.elements.map((element) => element.id)),
+/**
+ * Whether a new thing of `kind` may not take `id`: an element of the open mod has it and, with
+ * `spacesOf`, their kinds' id spaces meet (ADR 0156 D1: a block state and an item definition may
+ * share a name); without `spacesOf`, any element with the id takes it (the rule before ADR 0156).
+ */
+export function idTaken(
+  elements: readonly { readonly id: string; readonly kind: string }[],
+  id: string,
+  kind: string,
+  spacesOf?: (kind: string) => readonly string[],
+): boolean {
+  return elements.some(
+    (element) =>
+      element.id === id &&
+      (spacesOf === undefined ||
+        element.kind === kind ||
+        spacesMeet(spacesOf(kind), spacesOf(element.kind))),
   );
+}
+
+/** The open mod's elements, for {@link NewElementDialog}'s clash check. */
+function useOpenElements(): readonly Element[] {
+  const project = useUiStore((state) => state.snapshot?.project);
+  return (project?.namespaces ?? []).flatMap((entry) => entry.elements);
 }
 
 /**
@@ -264,10 +282,16 @@ export function NewElementDialog(props: {
   target: TargetFacts;
   onCancel(): void;
   onSubmit(input: NewElementInput): void;
+  /**
+   * The id spaces of a kind (the session's `registry.idSpacesFor`, ADR 0156 D2): a name used
+   * only by a thing whose space does not meet the new thing's stays free. Without it, any name
+   * in use is taken.
+   */
+  spacesOf?(kind: string): readonly string[];
 }) {
   const lastNamespace = useUiStore((state) => state.lastNamespace);
   const setLastNamespace = useUiStore((state) => state.setLastNamespace);
-  const takenIds = useOpenIds();
+  const openElements = useOpenElements();
   const firstNamespace = fallbackNamespace(props.namespaces, lastNamespace);
   const [namespace, setNamespace] = useState(
     props.templates[0]?.defaultNamespace ?? firstNamespace,
@@ -305,7 +329,9 @@ export function NewElementDialog(props: {
   const autoPath =
     fixed || typed === template?.defaultName
       ? madePath
-      : freePath(madePath, (path) => takenIds.has(idOf(path) ?? ''));
+      : freePath(madePath, (path) =>
+          idTaken(openElements, idOf(path) ?? '', template?.kind ?? '', props.spacesOf),
+        );
   const path = fixed ? autoPath : (idEdit ?? autoPath);
 
   const choose = (next: ElementTemplate): void => {

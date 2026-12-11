@@ -58,6 +58,8 @@
     "src/renderer/src/components/ai/ai-status.ts",
     "src/renderer/src/components/ai/ai-words.ts",
     "src/renderer/src/components/ai/proposal-things.ts",
+    "src/renderer/src/components/kind-words.ts",
+    "src/renderer/src/components/shared-name-lines.ts",
     "src/renderer/src/preview/bundle-source.ts",
     "src/renderer/src/components/wizard/wizard-model.ts",
     "src/renderer/src/components/home/tiles.ts",

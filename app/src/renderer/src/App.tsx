@@ -8,7 +8,13 @@ import {
   type ResourceLocation,
 } from '@msm/core';
 import { structureSaveFileName } from '@msm/interop';
-import type { ExampleProject, Plugin, ProjectStarter, Target } from '@msm/plugin-api';
+import type {
+  ExampleProject,
+  Plugin,
+  PluginSelection,
+  ProjectStarter,
+  Target,
+} from '@msm/plugin-api';
 import { RULES_KIND } from '@msm/plugin-rules';
 import type { SearchHit } from '@msm/search';
 import { builtInTargets, targetById, targetFacts } from '@msm/targets';
@@ -149,6 +155,7 @@ import {
 } from './components/install-target';
 import { OfferCardHost } from './components/instances/OfferCard';
 import { openPlayWithFriends, playWithFriendsAvailable } from './components/instances/server-words';
+import { isSharedId, kindArgs, problemElement, sharedRowLabel } from './components/kind-words';
 import { mainLayout } from './components/main-layout';
 import {
   MinecraftTexturesContext,
@@ -163,7 +170,7 @@ import {
 import { NewElementDialog, NewNamespaceDialog } from './components/NewElementDialog';
 import { modFolder, NewModDialog, NewProjectDialog } from './components/NewProjectDialog';
 import { PluginExportDialog } from './components/PluginExportDialog';
-import { RenameElementDialog } from './components/RenameElementDialog';
+import { RenameElementDialog, type SharedNameLines } from './components/RenameElementDialog';
 import { RightDock } from './components/RightDock';
 import { StatusBar } from './components/StatusBar';
 import { StatusToast } from './components/StatusToast';
@@ -298,6 +305,21 @@ import { rollSurprise, type SurpriseMod, themeById, themeOfSeed } from './surpri
 import { retexture, textureIdOf } from './textures/retexture';
 import { TextureDropContext, type TextureDropHandler } from './textures/texture-drop';
 import { useTryItStore } from './tryit/tryit-store';
+
+/**
+ * A plugin's selection of the open element: its id and kind (ADR 0156 D7: two things may share an
+ * id), or nothing open.
+ */
+function selectionOf(element: ProjectElement | null): PluginSelection {
+  return element === null
+    ? { elementIds: [] }
+    : {
+        openElementId: element.id,
+        openElementKind: element.kind,
+        elementIds: [element.id],
+        elementKinds: [element.kind],
+      };
+}
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -625,7 +647,7 @@ type DialogState =
     }
   | { type: 'surprise' }
   | { type: 'make-choice'; title: string; choices: readonly MakeChoice[] }
-  | { type: 'rename-thing'; id: ResourceLocation; name: string }
+  | { type: 'rename-thing'; id: ResourceLocation; name: string; kind?: string }
   | { type: 'import'; namespace?: string }
   | { type: 'copy-building'; start?: import('./copybuilding/CopyBuildingDialog').CopyBuildingStart }
   | { type: 'convert-world' }
@@ -644,7 +666,15 @@ type DialogState =
       confirmLabel: string;
       onConfirm(): void;
     }
-  | { type: 'rename'; id: ResourceLocation; references: number }
+  | {
+      type: 'rename';
+      id: ResourceLocation;
+      references: number;
+      /** The element's kind, when another thing shares its id (ADR 0156 D5). */
+      kind?: string;
+      /** The function lines of a shared name, listed unticked (ADR 0156 D5). */
+      apart?: SharedNameLines;
+    }
   | { type: 'usages'; id: ResourceLocation; usages: readonly Reference[] }
   | { type: 'worlds'; worlds: readonly WorldInfo[] }
   | { type: 'fabric-jar' }
@@ -916,6 +946,8 @@ export function App({
 }) {
   const snapshot = useUiStore((state) => state.snapshot) ?? session.snapshot;
   const selectedId = useUiStore((state) => state.selectedId);
+  // The selected element's kind: two things may share an id (ADR 0156 D7).
+  const selectedKindId = useUiStore((state) => state.selectedKind);
   const selectedPointer = useUiStore((state) => state.selectedPointer);
   const selectedRange = useUiStore((state) => state.selectedRange);
   const activeTab = useUiStore((state) => state.activeTab);
@@ -1146,13 +1178,18 @@ export function App({
   const selected =
     project?.namespaces
       .flatMap((namespace) => namespace.elements)
-      .find((e) => e.id === selectedId) ?? null;
+      .find((e) => e.id === selectedId && (selectedKindId === null || e.kind === selectedKindId)) ??
+    null;
   const selectedKind = selected === null ? undefined : session.registry.get(selected.kind);
   const selectedProblems = useMemo(
     () =>
       selected === null
         ? []
-        : snapshot.problems.filter((problem) => problem.elementId === selected.id),
+        : snapshot.problems.filter(
+            (problem) =>
+              problem.elementId === selected.id &&
+              (problem.elementKind === undefined || problem.elementKind === selected.kind),
+          ),
     [snapshot.problems, selected],
   );
 
@@ -1314,7 +1351,7 @@ export function App({
       useModpackStudioStore.getState().hide();
       useShowroomStore.getState().hide();
     }
-  }, [selectedId]);
+  }, [selectedId, selectedKindId]);
   const canReloadGame = usePlayStore((state) => state.status?.canReload === true);
   // The plain-language words for Rule cards and "Things to fix" (ADR 0083 D5).
   const plainWords = useMemo(() => plainProblemWords(project), [project]);
@@ -1788,20 +1825,21 @@ export function App({
   // Assets --------------------------------------------------------------------------------
 
   /** A texture asset dropped on an element: its model draws with it (ADR 0054), one undo step. */
-  const dropTexture = (elementId: string, asset: string): void => {
+  const dropTexture = (elementId: string, asset: string, kind?: string): void => {
     if (project === null) return;
     const colon = asset.indexOf(':');
     const texture = textureIdOf(asset.slice(0, colon), asset.slice(colon + 1));
-    const element = project.namespaces
-      .flatMap((namespace) => namespace.elements)
-      .find((entry) => entry.id === elementId);
+    const element = findProjectElement(project, elementId, kind);
     if (texture === null || element === undefined) return;
     const change = retexture(project, element, texture);
     if (!change.ok) {
       setMessage({ kind: 'error', text: change.reason });
       return;
     }
-    session.setElementData(change.modelId as ResourceLocation, change.data);
+    // The change is to the element itself (a block of its own pictures) or to its model.
+    session.setElementData(change.modelId as ResourceLocation, change.data, {
+      kind: change.modelId === element.id ? element.kind : 'minecraft:model',
+    });
     setMessage({
       kind: 'info',
       text: `${elementId} now draws with ${texture} (${change.slot} of ${change.modelId}). Undo puts ${change.previous ?? 'the old texture'} back.`,
@@ -2237,10 +2275,29 @@ export function App({
       else setMessage({ kind: 'error', text: 'Open a mod first.' });
     };
 
-  /** Change id (the Name section's More options, F2): the id rename, rewriting what uses it. */
-  const renameById = (id: ResourceLocation): void => {
-    const element = findProjectElement(session.snapshot.project, id);
-    if (element === undefined) return;
+  /**
+   * Change id (the Name section's More options, F2): the id rename, rewriting what uses it. For
+   * an id two things share, `kind` names the one, and the function lines that name the id are
+   * listed unticked (ADR 0156 D5).
+   */
+  const renameById = (id: ResourceLocation, kind?: string): void => {
+    const project = session.snapshot.project;
+    const element = findProjectElement(project, id, kind);
+    if (element === undefined || project === null) return;
+    if (isSharedId(project, id)) {
+      const found = session.renameReferencesFor(project, id, element.kind);
+      // The function lines' words come with the dialog's lazy part (few mods share a name).
+      void import('./components/shared-name-lines').then(({ sharedNameLines }) =>
+        setDialog({
+          type: 'rename',
+          id,
+          kind: element.kind,
+          references: found.references.length,
+          apart: sharedNameLines(project, element, found.textApart),
+        }),
+      );
+      return;
+    }
     const registry = kindRegistry(element.kind, session.registry);
     const references = session.references
       .to(id)
@@ -2252,30 +2309,64 @@ export function App({
       setMessage({ kind: 'error', text: 'Select an element to rename.' });
       return;
     }
-    renameById(selected.id);
+    renameById(selected.id, selected.kind);
   };
-  /** What uses `id` (Where it goes, ADR 0130 D4): each other element once, by name. */
-  const usedByOf = (id: ResourceLocation): UsedByEntry[] => {
+  /**
+   * What uses `id` of `kind` (Where it goes, ADR 0130 D4): each other element once, by name. For
+   * an id two things share, only the references of the thing's own registry (a function line may
+   * mean either, ADR 0156 D5), and each user keeps its kind.
+   */
+  const usedByOf = (id: ResourceLocation, kind?: string): UsedByEntry[] => {
+    const project = session.snapshot.project;
+    const shared = isSharedId(project, id);
+    const registry = shared && kind !== undefined ? kindRegistry(kind, session.registry) : null;
     const seen = new Set<string>();
     const out: UsedByEntry[] = [];
     for (const reference of session.references.to(id)) {
-      if (reference.from === id || seen.has(reference.from)) continue;
-      seen.add(reference.from);
-      const element = findProjectElement(session.snapshot.project, reference.from);
+      if (registry !== null && reference.registry !== registry) continue;
+      const fromKind = reference.fromKind;
+      const self =
+        reference.from === id &&
+        (kind === undefined || fromKind === undefined || fromKind === kind);
+      const key = `${fromKind ?? ''} ${reference.from}`;
+      if (self || seen.has(key)) continue;
+      seen.add(key);
+      const element = findProjectElement(project, reference.from, fromKind);
+      const user = element === undefined ? undefined : kindArgs(project, element)[0];
       out.push({
         id: reference.from,
-        name: element === undefined ? reference.from : displayNameOf(element),
+        ...(user === undefined ? {} : { kind: user }),
+        name:
+          element === undefined
+            ? reference.from
+            : user === undefined
+              ? displayNameOf(element)
+              : sharedRowLabel(displayNameOf(element), user),
       });
     }
     return out;
   };
 
+  /**
+   * The references to `id` of `kind`: for an id two things share, those of the thing's own
+   * registry and the function lines, which may mean either (ADR 0156 D5).
+   */
+  const usagesOf = (id: ResourceLocation, kind?: string): Reference[] => {
+    const all = session.references.to(id);
+    if (kind === undefined || !isSharedId(session.snapshot.project, id)) return all;
+    const registry = kindRegistry(kind, session.registry);
+    return all.filter((reference) => reference.registry === '' || reference.registry === registry);
+  };
   const findUsages = (): void => {
     if (selected === null) {
       setMessage({ kind: 'error', text: 'Select an element to find its usages.' });
       return;
     }
-    setDialog({ type: 'usages', id: selected.id, usages: session.references.to(selected.id) });
+    setDialog({
+      type: 'usages',
+      id: selected.id,
+      usages: usagesOf(selected.id, selected.kind),
+    });
   };
 
   const goToDefinition = (at?: FocusedLocation): void => {
@@ -2300,7 +2391,7 @@ export function App({
       });
       return;
     }
-    navigateTo(definition.id, null);
+    navigateTo({ id: definition.id, kind: definition.kind }, null);
   };
   const goToDefinitionRef = useRef(goToDefinition);
   goToDefinitionRef.current = goToDefinition;
@@ -2519,13 +2610,13 @@ export function App({
       .filter((element) => element.kind === RULES_KIND)
       .sort((a, b) => a.id.localeCompare(b.id))[0];
     if (book !== undefined) {
-      navigateTo(book.id, null);
+      navigateTo({ id: book.id, kind: book.kind }, null);
       return;
     }
     const id: ResourceLocation = `${ownNamespace}:rules`;
     try {
       session.addElement({ id, kind: RULES_KIND });
-      navigateTo(id, null);
+      navigateTo({ id, kind: RULES_KIND }, null);
     } catch (error) {
       setMessage({ kind: 'error', text: `Make things happen: ${messageOf(error)}` });
     }
@@ -3231,7 +3322,12 @@ export function App({
       setDialog({ type: 'rename', id: card.main.id, references });
       return;
     }
-    setDialog({ type: 'rename-thing', id: card.main.id, name: displayNameOf(card.main) });
+    setDialog({
+      type: 'rename-thing',
+      id: card.main.id,
+      name: displayNameOf(card.main),
+      kind: card.main.kind,
+    });
   };
   const duplicateThing = (card: ThingCard): void => {
     if (project === null) return;
@@ -3257,7 +3353,9 @@ export function App({
       );
   };
   const deleteThing = (card: ThingCard): void => {
-    const warning = session.deleteExportedIdsWarning(card.elements.map((element) => element.id));
+    const warning = session.deleteExportedIdsWarning(
+      card.elements.map((element) => ({ id: element.id, kind: element.kind })),
+    );
     if (warning !== null) {
       setDialog({
         type: 'delete-exported',
@@ -3286,7 +3384,15 @@ export function App({
       )
       .then(
         () => {
-          if (card.elements.some((element) => element.id === selectedId)) select(null);
+          if (
+            card.elements.some(
+              (element) =>
+                element.id === selectedId &&
+                (selectedKindId === null || element.kind === selectedKindId),
+            )
+          ) {
+            select(null);
+          }
           setMessage({ kind: 'info', text: `Deleted ${card.name}. Undo brings it back.` });
         },
         (error: unknown) => setMessage({ kind: 'error', text: `Delete: ${messageOf(error)}` }),
@@ -3295,9 +3401,7 @@ export function App({
   /** "Fix it" in Things to fix (ADR 0083 D5). */
   const fixProblem = (problem: Problem, fix: PlainFix): void => {
     if (problem.elementId === undefined || project === null) return;
-    const element = project.namespaces
-      .flatMap((namespace) => namespace.elements)
-      .find((entry) => entry.id === problem.elementId);
+    const element = findProjectElement(project, problem.elementId, problem.elementKind);
     if (element === undefined) return;
     if (fix === 'remove-step') {
       const pointer = stepPointerOf(problem.path);
@@ -3306,7 +3410,9 @@ export function App({
         setMessage({ kind: 'error', text: 'That step could not be found any more.' });
         return;
       }
-      run('Remove this step', () => session.setElementData(element.id, next));
+      run('Remove this step', () =>
+        session.setElementData(element.id, next, { kind: element.kind }),
+      );
       return;
     }
     const picture = missingPictureOf(project, problem, target?.folders.resource.textures);
@@ -3598,6 +3704,8 @@ export function App({
     },
     knownKind: (kind) => session.registry.get(kind) !== undefined,
     kindOwner: (kind) => pluginOwnersRef.current.get(kind.slice(0, kind.indexOf(':'))),
+    // A name used only by a thing whose space does not meet stays free (ADR 0156 D2).
+    spaces: (kind) => session.registry.idSpacesFor(kind),
     applyChangeset: (items, label, options) => session.applyChangeset(items, label, options),
     review: (review) =>
       new Promise<boolean>((resolve) => {
@@ -3674,10 +3782,7 @@ export function App({
         target: facts,
         settings: {},
         language: 'en-GB',
-        selection:
-          selected === null
-            ? { elementIds: [] }
-            : { openElementId: selected.id, elementIds: [selected.id] },
+        selection: selectionOf(selected),
       },
     ).then(sayPluginChange);
   };
@@ -3687,11 +3792,15 @@ export function App({
       pluginSuggestions.remove(id);
       return;
     }
-    void doSuggestion(pluginSuggestions, id, pluginChangeHostRef.current, selected?.id).then(
-      (words) => {
-        if (words !== null) sayPluginChange(words);
-      },
-    );
+    void doSuggestion(
+      pluginSuggestions,
+      id,
+      pluginChangeHostRef.current,
+      selected?.id,
+      selected?.kind,
+    ).then((words) => {
+      if (words !== null) sayPluginChange(words);
+    });
   };
 
   /** What the runner reads at the moment a command runs. */
@@ -3720,10 +3829,7 @@ export function App({
           target: facts,
           settings: {},
           language: 'en-GB',
-          selection:
-            element === null
-              ? { elementIds: [] }
-              : { openElementId: element.id, elementIds: [element.id] },
+          selection: selectionOf(element),
         };
       },
       applyChangeset: async (request) =>
@@ -3746,17 +3852,23 @@ export function App({
     ),
     () => pluginRunner?.running ?? null,
   );
-  /** Runs a plugin command; `elementId` when chosen from that element's menu. */
-  const runPluginCommand = (command: PluginCommand, elementId?: ResourceLocation): void => {
-    void pluginRunner?.run(command, elementId);
+  /**
+   * Runs a plugin command; `elementId` when chosen from that element's menu, with its kind (two
+   * things may share an id, ADR 0156 D7).
+   */
+  const runPluginCommand = (
+    command: PluginCommand,
+    elementId?: ResourceLocation,
+    elementKind?: string,
+  ): void => {
+    void pluginRunner?.run(command, elementId, elementKind);
   };
   /** From the palette or a key: on the selected element when the command is for its kind. */
   const runPluginCommandHere = (command: PluginCommand): void => {
     const element = pluginRunLatest.current.selected;
-    runPluginCommand(
-      command,
-      element !== null && command.elementKinds.includes(element.kind) ? element.id : undefined,
-    );
+    if (element !== null && command.elementKinds.includes(element.kind)) {
+      runPluginCommand(command, element.id, element.kind);
+    } else runPluginCommand(command);
   };
   const pluginPalette: PaletteCommand[] = pluginCommandList.commands.map((command) => ({
     id: command.id,
@@ -4096,21 +4208,14 @@ export function App({
           ?.scrollIntoView({ block: 'start' }),
       );
     },
-    openElement: (id) => {
+    openElement: (id, kind) => {
       useTryItStore.getState().close();
-      navigateTo(id, null);
+      navigateTo(kind === undefined ? id : { id, kind }, null);
     },
-    renameElement: (id) => {
-      const element = findProjectElement(session.snapshot.project, id);
-      const registry = element === undefined ? '' : kindRegistry(element.kind, session.registry);
-      const references = session.references
-        .to(id)
-        .filter((reference) => reference.registry === '' || reference.registry === registry).length;
-      setDialog({ type: 'rename', id, references });
-    },
-    findUsages: (id) => setDialog({ type: 'usages', id, usages: session.references.to(id) }),
-    editInCreator: (id) => {
-      const element = findProjectElement(session.snapshot.project, id);
+    renameElement: (id, kind) => renameById(id, kind),
+    findUsages: (id, kind) => setDialog({ type: 'usages', id, usages: usagesOf(id, kind) }),
+    editInCreator: (id, kind) => {
+      const element = findProjectElement(session.snapshot.project, id, kind);
       if (element !== undefined) editInCreator(element);
     },
     openAsset: (namespace, path) => {
@@ -4153,7 +4258,7 @@ export function App({
     showProblem: (problem) => {
       if (problem.elementId === undefined) return;
       useTryItStore.getState().close();
-      navigateTo(problem.elementId, problem.path ?? null, problem.range ?? null);
+      navigateTo(problemElement(problem), problem.path ?? null, problem.range ?? null);
     },
     paintMissing: (problem) => fixProblem(problem, 'paint-picture'),
     surprise: () => setDialog({ type: 'surprise' }),
@@ -4428,16 +4533,21 @@ export function App({
   // Form and preview -----------------------------------------------------------
 
   const selectedIdForEdit = selected?.id ?? null;
+  // The kind goes with every edit: two things may share the id (ADR 0156 D4).
+  const selectedKindForEdit = selected?.kind ?? null;
   const editValue = useCallback(
     (pointer: string, value: Json | undefined, options?: ChangeOptions) => {
       if (selectedIdForEdit === null) return;
       try {
-        session.setElementValue(selectedIdForEdit, pointer, value, options ?? {});
+        session.setElementValue(selectedIdForEdit, pointer, value, {
+          ...options,
+          ...(selectedKindForEdit === null ? {} : { kind: selectedKindForEdit }),
+        });
       } catch (error) {
         setMessage({ kind: 'error', text: `Edit: ${messageOf(error)}` });
       }
     },
-    [session, selectedIdForEdit, setMessage],
+    [session, selectedIdForEdit, selectedKindForEdit, setMessage],
   );
 
   const mcVersion = target?.mcVersion ?? null;
@@ -4628,7 +4738,7 @@ export function App({
         : exporting
           ? undefined
           : runFolderExport(exporterId, 'file(s)')),
-    openElement: (id) => select(id),
+    openElement: (id, kind) => select(kind === undefined ? id : { id, kind }),
     putInWorld: (buildingId, onClose) => (
       <Suspense fallback={null}>
         <PutInWorldHost
@@ -4661,7 +4771,7 @@ export function App({
     addElement: (input) => {
       try {
         session.addElement(input);
-        select(input.id);
+        select({ id: input.id, kind: input.kind });
       } catch (error) {
         setMessage({ kind: 'error', text: `Add ${input.id}: ${messageOf(error)}` });
       }
@@ -4677,7 +4787,7 @@ export function App({
       const add = (data: Json) => {
         try {
           session.addElement({ id, kind: template.kind, data });
-          select(id);
+          select({ id, kind: template.kind });
         } catch (error) {
           fail(error);
         }
@@ -4753,7 +4863,8 @@ export function App({
         vanilla={vanilla}
         onSetup={openSetUp}
         onJumpTo={(pointer) => {
-          if (selected !== null) navigateTo(selected.id, pointer, null);
+          if (selected !== null)
+            navigateTo({ id: selected.id, kind: selected.kind }, pointer, null);
         }}
         terrainSession={session}
         projectRoot={snapshot.root}
@@ -4961,8 +5072,8 @@ export function App({
       form={form}
       tab={activeTab}
       onTabChange={setActiveTab}
-      onApply={(id: ResourceLocation, data: Json) =>
-        run('Apply', () => session.setElementData(id, data))
+      onApply={(id: ResourceLocation, data: Json, kind: string) =>
+        run('Apply', () => session.setElementData(id, data, { kind }))
       }
       {...(aiController === null ? {} : { onAskAi: askAiAbout })}
       onEditInCreator={editInCreator}
@@ -4978,15 +5089,22 @@ export function App({
           });
           return;
         }
-        setDialog({ type: 'rename-thing', id: element.id, name: displayNameOf(element) });
+        setDialog({
+          type: 'rename-thing',
+          id: element.id,
+          name: displayNameOf(element),
+          kind: element.kind,
+        });
       }}
       onChangeId={(id) => {
-        select(id);
-        renameById(id);
+        // The Name section's element is the selected one (ADR 0156 D7: its kind goes with it).
+        const kind = selected?.id === id ? selected.kind : undefined;
+        select(kind === undefined ? id : { id, kind });
+        renameById(id, kind);
       }}
       usedBy={usedByOf}
-      filesOf={(id) => session.filesOf(id)}
-      onOpenElement={(id) => navigateTo(id, null)}
+      filesOf={(id, kind) => session.filesOf(id, kind)}
+      onOpenElement={(id, kind) => navigateTo(kind === undefined ? id : { id, kind }, null)}
       {...{
         home: (
           <Home
@@ -4996,7 +5114,7 @@ export function App({
             cards={homeCards}
             texturesFolder={target?.folders.resource.textures ?? 'textures'}
             pictures={thingPictures}
-            onOpenThing={(card) => navigateTo(card.main.id, null)}
+            onOpenThing={(card) => navigateTo({ id: card.main.id, kind: card.main.kind }, null)}
             onEditInCreator={(card) => editInCreator(card.main)}
             onRenameThing={renameThing}
             onDuplicateThing={duplicateThing}
@@ -5006,7 +5124,7 @@ export function App({
                 id: command.id,
                 label: command.title,
                 pluginName: command.pluginName,
-                onSelect: () => runPluginCommand(command, card.main.id),
+                onSelect: () => runPluginCommand(command, card.main.id, card.main.kind),
               }))
             }
             onNewProject={handlers.new}
@@ -5289,18 +5407,25 @@ export function App({
                     <ElementSidebar
                       project={project}
                       selectedId={selectedId}
-                      onSelect={(id) => {
+                      selectedKind={selectedKindId}
+                      onSelect={(id, kind) => {
                         useHubStore.getState().hide();
                         useModpackStudioStore.getState().hide();
-                        select(id);
+                        select(kind === undefined ? id : { id, kind });
                       }}
                       onOpenGame={(id) => {
                         select(id);
                         openGameHub('game');
                       }}
-                      onRemove={(id: ResourceLocation) => {
-                        const remove = () => run('Remove element', () => session.removeElement(id));
-                        const warning = session.deleteExportedIdsWarning([id]);
+                      onRemove={(id: ResourceLocation, kind?: string) => {
+                        // The kind names the one of two things with one id (ADR 0156 D4).
+                        const remove = () =>
+                          run('Remove element', () =>
+                            session.removeElement(id, kind === undefined ? {} : { kind }),
+                          );
+                        const warning = session.deleteExportedIdsWarning([
+                          kind === undefined ? id : { id, kind },
+                        ]);
                         if (warning === null) {
                           remove();
                           return;
@@ -5356,7 +5481,11 @@ export function App({
                       preview={dockPreview}
                       onNavigate={(problem) => {
                         setLastProblem(problem);
-                        navigateTo(problem.elementId, problem.path ?? null, problem.range ?? null);
+                        navigateTo(
+                          problemElement(problem),
+                          problem.path ?? null,
+                          problem.range ?? null,
+                        );
                       }}
                       onReveal={reveal}
                       {...(aiController === null
@@ -5384,7 +5513,11 @@ export function App({
                       problems={[...snapshot.problems, ...exportProblems]}
                       onShow={(problem) => {
                         if (problem.elementId === undefined) return;
-                        navigateTo(problem.elementId, problem.path ?? null, problem.range ?? null);
+                        navigateTo(
+                          problemElement(problem),
+                          problem.path ?? null,
+                          problem.range ?? null,
+                        );
                       }}
                       onFix={fixProblem}
                       {...(aiController === null ? {} : { onAsk: explainWithAi })}
@@ -5449,10 +5582,11 @@ export function App({
                   kindDefault={(kind) => session.kindDefault(kind)}
                   target={target}
                   onCancel={() => setDialog(null)}
+                  spacesOf={(kind) => session.registry.idSpacesFor(kind)}
                   onSubmit={(input) => {
                     // Throws on kind rules (e.g. `<ns>:sounds`) and duplicates; the dialog shows it.
                     session.addElement(input);
-                    navigateTo(input.id, null);
+                    navigateTo({ id: input.id, kind: input.kind }, null);
                     setDialog(null);
                   }}
                 />
@@ -6051,7 +6185,14 @@ export function App({
                   onCancel={() => setDialog(null)}
                   onSubmit={(name) => {
                     setDialog(null);
-                    run('Rename', () => session.setElementValue(dialog.id, '/display_name', name));
+                    run('Rename', () =>
+                      session.setElementValue(
+                        dialog.id,
+                        '/display_name',
+                        name,
+                        dialog.kind === undefined ? {} : { kind: dialog.kind },
+                      ),
+                    );
                   }}
                 />
               )}
@@ -6059,19 +6200,25 @@ export function App({
                 <RenameElementDialog
                   id={dialog.id}
                   references={dialog.references}
+                  {...(dialog.apart === undefined ? {} : { apart: dialog.apart })}
                   warning={(newId) => {
-                    const warning = session.renameExportedIdsWarning(dialog.id, newId);
+                    const warning = session.renameExportedIdsWarning(dialog.id, newId, dialog.kind);
                     if (warning === null) return null;
-                    const element = project?.namespaces
-                      .flatMap((namespace) => namespace.elements)
-                      .find((entry) => entry.id === dialog.id);
+                    const element = findProjectElement(project, dialog.id, dialog.kind);
                     const name = element === undefined ? dialog.id : displayNameOf(element);
                     return exportedIdsWarningText('rename', warning, false, name);
                   }}
                   onCancel={() => setDialog(null)}
-                  onSubmit={(newId) => {
-                    // Throws on kind rules and a missing namespace; the dialog shows it.
-                    const result = session.renameElement(dialog.id, newId);
+                  onSubmit={(newId, ticked) => {
+                    // Throws on kind rules and a missing namespace; the dialog shows it. For a
+                    // shared name, only the ticked function lines are rewritten (ADR 0156 D5).
+                    const result =
+                      dialog.kind === undefined
+                        ? session.renameElement(dialog.id, newId)
+                        : session.renameElement(dialog.id, newId, {
+                            kind: dialog.kind,
+                            textReferences: ticked ?? [],
+                          });
                     setDialog(null);
                     if (!result.renamed) {
                       setRightDock('problems');
@@ -6081,7 +6228,7 @@ export function App({
                       });
                       return;
                     }
-                    select(newId);
+                    select(dialog.kind === undefined ? newId : { id: newId, kind: dialog.kind });
                     const count = result.references;
                     setMessage({
                       kind: 'info',
@@ -6097,7 +6244,12 @@ export function App({
                   onClose={() => setDialog(null)}
                   onNavigate={(reference) => {
                     setDialog(null);
-                    navigateTo(reference.from, reference.path === '' ? null : reference.path);
+                    navigateTo(
+                      reference.fromKind === undefined
+                        ? reference.from
+                        : { id: reference.from, kind: reference.fromKind },
+                      reference.path === '' ? null : reference.path,
+                    );
                   }}
                 />
               )}

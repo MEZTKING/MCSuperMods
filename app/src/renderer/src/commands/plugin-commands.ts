@@ -294,6 +294,7 @@ export async function applyPluginChangeset(
     pluginName: name,
     changeset,
     openElementId: request.openElementId,
+    openElementKind: request.openElementKind,
   });
 }
 
@@ -320,6 +321,8 @@ export interface PluginChangesetRequest {
   readonly changeset: Changeset;
   /** The thing that was open, or the element of the menu the command came from (D5's rule). */
   readonly openElementId?: ResourceLocation | undefined;
+  /** Its kind, when another thing shares its id (ADR 0156 D7). */
+  readonly openElementKind?: string | undefined;
 }
 
 /** The runner's words after a command, for the app's message line (`undo`: offer Undo). */
@@ -410,9 +413,14 @@ export class PluginCommandRunner {
 
   /**
    * Runs `command` as the answer to a user action; `elementId` when it was chosen from that
-   * element's menu. Never rejects.
+   * element's menu, with `elementKind` when another thing shares its id (ADR 0156 D7). Never
+   * rejects.
    */
-  async run(command: PluginCommand, elementId?: ResourceLocation): Promise<PluginCommandOutcome> {
+  async run(
+    command: PluginCommand,
+    elementId?: ResourceLocation,
+    elementKind?: string,
+  ): Promise<PluginCommandOutcome> {
     const options = this.#options;
     const name = `${command.pluginName}: ${command.title}`;
     if (this.#running !== null) {
@@ -484,6 +492,7 @@ export class PluginCommandRunner {
           command,
           changeset: result.changeset,
           openElementId: elementId ?? data.selection?.openElementId,
+          openElementKind: elementId === undefined ? data.selection?.openElementKind : elementKind,
         });
         options.say(words);
         return this.#end(timer, words.kind === 'error' ? 'refused' : 'changed');

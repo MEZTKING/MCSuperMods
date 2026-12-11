@@ -589,8 +589,16 @@ function PluginSection(props: StudioSectionSlotProps & { entry: PluginSectionEnt
     change: meta
       ? (pointer, value, options) => {
           if (writer === undefined) return;
-          if (options?.coalesce === undefined) writer(element.id, entry.pluginId, pointer, value);
-          else writer(element.id, entry.pluginId, pointer, value, { coalesce: options.coalesce });
+          // The kind keeps the change on this thing when another shares its id (ADR 0156 D4).
+          const kind = { kind: element.kind };
+          if (options?.coalesce === undefined)
+            writer(element.id, entry.pluginId, pointer, value, kind);
+          else {
+            writer(element.id, entry.pluginId, pointer, value, {
+              coalesce: options.coalesce,
+              ...kind,
+            });
+          }
         }
       : props.onChange,
     ...(meta && writer === undefined ? { readOnly: true } : {}),

@@ -21084,3 +21084,25 @@ Next: the open plans go on (HANDOFF).
 - The app's rename (`session/references.ts`) rewrites only references of the element's `registry`; a block's `item` references (a recipe's result) are not rewritten, before and after this brief. With `idSpaces` it could rewrite every reference whose registry is one of the element's spaces (a line for B1242f or the close).
 - `msm:building` and `msm:world_design` could state their spaces (`@msm/plugin-structures`, `@msm/plugin-worldgen`); `MigrationChange.elementKind` (B1242b's follow-up) stands.
 - B1256's in-game checks: a mod with a block and a recipe of one name, and a mob and its model of one name, played on both targets.
+## 2026-12-11 — executor — B1242f the app's screens: two things with one name each open their own
+
+**What**
+- `components/kind-words.ts` (new): a kind in plain words (`kindThingWords`: "how the block looks", "how the item looks", "how it is made", "what it drops", "the feature", "where the feature goes", "<registry> tag", "mob tag", else the kind's last part in words), the row label "<Name>: <kind words>" and the sentence form "<Name> (<kind words>)", `kindArgs` (the kind only on a shared id), `problemElement` (an id or `{ id, kind }` from `Problem.elementKind`).
+- The element list: each row passes its kind on a shared id (select, remove, `data-kind`, keys by kind and id), and shows "Ruby: how the block looks" and "Ruby: how the item looks" only when the name repeats among the rows shown; the folded structure pieces, the sets and the minecraft change rows match by kind. My things keys two loose cards of one name by kind (`demo:ruby#msm:block`).
+- Problems: Things to fix, the problems panel and the fix count keep two problems of one name apart and say each thing in words; a problem opens its own element (`navigateTo({ id, kind })`).
+- `App.tsx` and the Studios: the selected element, its problems, Apply, values, files it makes, used by, go to definition, find usages, the texture drop, delete and rename name the kind; the structure and blocks-items Studio openers pass it; the plugin views, commands, fixes and suggestions carry `openElementKind` and `elementKinds`; `PluginChangeHost.spaces` is filled.
+- New element and Add to your mod: a name is taken only by a thing whose id space meets the new kind's (`idTaken`, `spacesOf` from the registry), so a recipe "Ruby" beside a block state `demo:ruby` keeps `demo:ruby`, and a clash typed by hand is still refused.
+- The rename dialog: for a shared name, the session's `textApart` lines listed unticked under "These function lines name <id>, which is also the name of <other>. Tick the ones that mean this <thing>.", each as "<function>, line N" with its text (`shared-name-lines.ts`, drawn by the lazy `RenameSharedLines.tsx`); only ticked lines follow the rename.
+- Search: two results for a shared name, each titled in words and opening, renaming, finding usages of and editing its own; problems kept apart by kind.
+- Tests: `app/test/components/shared-ids-screens.test.tsx` (happy-dom, over the new `test/helpers/shared-ids-fixture.ts`, the clash fixture's pure half that `shared-ids-project.ts` now re-exports) and `app/test/session/shared-ids-screens-session.test.ts` (node). Screenshots at device scale 2 in `docs/reference/spikes/b1242f/`.
+- Checked: the app's tests with `--maxWorkers=2` (735 of 737 files, 8,257 passed, 2 skipped; two timing cases in files not touched, `ai-pictures-service` "cancels a running request" and `plugins-dev-session` "within S10's time", failed under load and pass alone), the touched files again after the last split (8 files, 75 passed), lint and check-deps, typecheck. Build from an empty `app/out` on the base (`040bbac0`) and after: first paint 5,649,442 to 5,655,046 bytes (+5,604; stop line 5,767,168), renderer 22,467,615 to 22,476,684 (+9,069). Over the brief's share (300 bytes, 5 KB): `App.tsx` and the sidebar are first-paint modules (`index` +3.3 kB) and the kind words are a 2 kB chunk the list needs at once; the rename lines are lazy. A finding for the orchestrator.
+
+**Decisions**
+- Callbacks pass the kind only when the id is shared, so the existing tests' exact calls hold.
+- Kind words show only where names repeat in what is shown; elsewhere the plain name stands alone.
+- Held back for B1228: the banner's Put back with `MinecraftChangeRecord.kind` (`components/minecraft-files/**`), the `record.element` lookup by kind (`session/minecraft-changes.ts`) and `StartFromOptions.spaces` (`use-minecraft-files.ts`).
+
+**Next**
+- The held-back seams above, after B1228.
+- Studio openers of msm kinds still by id (Rules sections, Rule book, events, Made by design, Screen, Entity, Template pool connections) once B1242g gives msm kinds spaces; the AI helper's id paths (B1255); the upgrade report's Show; the sandbox's `editsOpenElementOnly`; `CallContextData.elementKind` in the plugin API; `definitionOf`'s `minecraft:<registry>` guess; import results selected by id only.
+- B1254: the sentences above for the guide.

@@ -133,6 +133,7 @@ function start(root: HTMLElement): void {
             get: pluginStudioData,
             set: setPluginStudioData,
             selectedId: () => useUiStore.getState().selectedId,
+            selectedKind: () => useUiStore.getState().selectedKind,
             showPanels: () => useUiStore.getState().setRightDock('plugins'),
           },
           msm.plugins,

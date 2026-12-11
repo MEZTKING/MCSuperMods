@@ -306,7 +306,7 @@ function PreviewBody(body: BodyProps) {
     case 'showcase':
       return <ShowcaseBody {...body} card={descriptor.card} example={descriptor.example} />;
     case 'element':
-      return <ElementBody {...body} element={descriptor.element} />;
+      return <ElementBody {...body} element={descriptor.element} kind={descriptor.kind} />;
     case 'asset':
       return <AssetBody {...body} namespace={descriptor.namespace} path={descriptor.path} />;
     case 'vanilla':
@@ -664,7 +664,7 @@ function ShowcaseBody(body: BodyProps & { card: string; example: string }) {
 // The mod's things ---------------------------------------------------------------------------
 
 /** A thing of the mod through the Preview panel's route for its kind. */
-function ElementBody(body: BodyProps & { element: string }) {
+function ElementBody(body: BodyProps & { element: string; kind?: string | undefined }) {
   const { hit, host, props } = body;
   const mode = host.mode;
   const project = host.project;
@@ -673,7 +673,10 @@ function ElementBody(body: BodyProps & { element: string }) {
       ? undefined
       : project.namespaces
           .flatMap((namespace) => namespace.elements)
-          .find((entry) => entry.id === body.element);
+          .find(
+            (entry) =>
+              entry.id === body.element && (body.kind === undefined || entry.kind === body.kind),
+          );
   if (project === null || element === undefined) return <TextBody hit={hit} mode={mode} />;
   const previewKind = host.previewKindOf?.(element.kind);
   const routed =

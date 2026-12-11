@@ -41,6 +41,8 @@ export interface PluginViewHost {
   set(data: PluginStudioData): void;
   /** The selected element's id. */
   selectedId(): string | null;
+  /** The selected element's kind (two things may share an id, ADR 0156 D7). */
+  selectedKind?(): string | null;
   /** Shows the right dock's Plugins tab. */
   showPanels(): void;
 }
@@ -106,7 +108,7 @@ export function connectPluginViews(
       }
       return channel;
     },
-    context: (openElementId): CallContextData | null => {
+    context: (openElementId, openElementKind): CallContextData | null => {
       if (session.snapshot.project == null) return null;
       let target: Target;
       try {
@@ -115,6 +117,8 @@ export function connectPluginViews(
         return null;
       }
       const open = openElementId ?? studio.selectedId() ?? undefined;
+      const kind =
+        openElementId === undefined ? (studio.selectedKind?.() ?? undefined) : openElementKind;
       return {
         target,
         settings: {},
@@ -122,7 +126,14 @@ export function connectPluginViews(
         selection:
           open === undefined
             ? { elementIds: [] }
-            : { openElementId: open as never, elementIds: [open as never] },
+            : kind === undefined
+              ? { openElementId: open as never, elementIds: [open as never] }
+              : {
+                  openElementId: open as never,
+                  openElementKind: kind,
+                  elementIds: [open as never],
+                  elementKinds: [kind],
+                },
       };
     },
     mayReadProject: (pluginId) => readers.has(pluginId),

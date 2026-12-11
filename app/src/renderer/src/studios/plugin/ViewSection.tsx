@@ -52,7 +52,10 @@ function ViewSection(props: StudioSectionSlotProps & { entry: PluginViewSectionE
                 setPluginValue === undefined
                   ? undefined
                   : (pointer, value, options) =>
-                      setPluginValue(element.id, entry.pluginId, pointer, value, options),
+                      setPluginValue(element.id, entry.pluginId, pointer, value, {
+                        ...options,
+                        kind: element.kind,
+                      }),
             }}
           />
         )}

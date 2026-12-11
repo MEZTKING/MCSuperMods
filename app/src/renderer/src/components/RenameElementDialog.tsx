@@ -8,9 +8,15 @@
  * @packageDocumentation
  */
 
-import type { ResourceLocation } from '@msm/core';
-import { useId, useState } from 'react';
+import type { Reference, ResourceLocation } from '@msm/core';
+import { lazy, Suspense, useId, useState } from 'react';
 import { attempt, fieldClass, Modal } from './NewElementDialog';
+import type { SharedNameLines } from './shared-name-lines';
+
+export type { SharedNameLines } from './shared-name-lines';
+
+/** The function lines of a shared name (ADR 0156 D5): rare, so after first paint. */
+const SharedLinesField = lazy(() => import('./RenameSharedLines'));
 
 /** Props of {@link RenameElementDialog}. */
 export interface RenameElementDialogProps {
@@ -19,8 +25,16 @@ export interface RenameElementDialogProps {
   /** How many references the rename rewrites. */
   references: number;
   onCancel(): void;
-  /** Renames to `newId`; throws to show an error. */
-  onSubmit(newId: ResourceLocation): void;
+  /**
+   * Renames to `newId`; throws to show an error. With {@link RenameElementDialogProps.apart},
+   * `ticked` are the function lines the user ticked (the other lines are left as they are).
+   */
+  onSubmit(newId: ResourceLocation, ticked?: readonly Reference[]): void;
+  /**
+   * For an id two things share (ADR 0156 D5): the function lines that name it, which may mean
+   * the other thing, listed unticked.
+   */
+  apart?: SharedNameLines;
   /**
    * The exported-ids warning for a rename to `newId` (`undefined` while the typed id is not a
    * valid new id), or `null` when nothing exported changes (ADR 0102 D5).
@@ -69,6 +83,8 @@ export function RenameElementDialog(props: RenameElementDialogProps) {
   const hintId = useId();
   const count = props.references;
   const warning = props.warning?.(typedId(text, props.id)) ?? null;
+  const apart = props.apart !== undefined && props.apart.lines.length > 0 ? props.apart : null;
+  const [ticked, setTicked] = useState<ReadonlySet<number>>(() => new Set());
   return (
     <Modal
       title={RENAME_TITLE}
@@ -76,7 +92,18 @@ export function RenameElementDialog(props: RenameElementDialogProps) {
       testId="rename-dialog"
       submitLabel={warning === null ? 'Rename' : RENAME_ANYWAY_LABEL}
       onCancel={props.onCancel}
-      onSubmit={() => attempt(() => props.onSubmit(parseNewId(text, props.id)), setError)}
+      onSubmit={() =>
+        attempt(() => {
+          const newId = parseNewId(text, props.id);
+          if (apart === null) props.onSubmit(newId);
+          else {
+            props.onSubmit(
+              newId,
+              apart.lines.flatMap((line, index) => (ticked.has(index) ? [line.reference] : [])),
+            );
+          }
+        }, setError)
+      }
     >
       <p className="text-sm" data-testid="rename-intro">
         {RENAME_INTRO}
@@ -100,6 +127,11 @@ export function RenameElementDialog(props: RenameElementDialogProps) {
           : `${count} reference${count === 1 ? '' : 's'} to ${props.id} will be rewritten.`}{' '}
         Undo reverts the rename in one step.
       </p>
+      {apart !== null && (
+        <Suspense fallback={null}>
+          <SharedLinesField id={props.id} apart={apart} ticked={ticked} onTicked={setTicked} />
+        </Suspense>
+      )}
       {warning !== null && (
         <p
           role="status"

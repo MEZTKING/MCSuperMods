@@ -694,6 +694,7 @@ export async function runPluginFix(
     pluginName: fix.pluginName,
     changeset: answer,
     ...(problem.elementId === undefined ? {} : { openElementId: problem.elementId }),
+    ...(problem.elementKind === undefined ? {} : { openElementKind: problem.elementKind }),
   });
 }
 
@@ -826,6 +827,7 @@ export async function doSuggestion(
   id: string,
   host: PluginChangeHost,
   openElementId?: ResourceLocation,
+  openElementKind?: string,
 ): Promise<PluginChangeMessage | null> {
   const suggestion = suggestions.get(id);
   if (suggestion === undefined) return null;
@@ -834,6 +836,7 @@ export async function doSuggestion(
     pluginName: suggestion.pluginName,
     changeset: suggestion.changeset,
     ...(openElementId === undefined ? {} : { openElementId }),
+    ...(openElementKind === undefined ? {} : { openElementKind }),
   });
   // Kept when the user said Not now in the sheet.
   if (words.kind === 'error' || words.undo === true) suggestions.remove(id);

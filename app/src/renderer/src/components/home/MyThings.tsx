@@ -68,7 +68,7 @@ const menuItemClass =
   'flex cursor-pointer rounded px-2 py-1 text-sm select-none ' +
   'data-[highlighted]:bg-bg data-[highlighted]:text-accent';
 
-/** The pictures of the project's things by element id. */
+/** The pictures of the project's things by element kind and id (two may share an id). */
 function usePictures(project: Project, texturesFolder: string): Map<string, ThingPicture | null> {
   return useMemo(() => {
     const out = new Map<string, ThingPicture | null>();
@@ -82,7 +82,7 @@ function usePictures(project: Project, texturesFolder: string): Map<string, Thin
         kinds: [kind],
       });
       for (const section of sections) {
-        for (const thing of section.things) out.set(thing.id, thing.picture);
+        for (const thing of section.things) out.set(`${kind} ${thing.id}`, thing.picture);
       }
     }
     return out;
@@ -301,7 +301,13 @@ export function MyThings(props: MyThingsProps) {
   const pictures = usePictures(props.project, props.texturesFolder);
   // A thing that changes one of Minecraft's own files says so (ADR 0150 D8, B1225).
   const records = useUiStore((state) => state.snapshot?.minecraftChanges?.records);
-  const changes = new Set(records?.map((record) => record.element));
+  // A record names its element's kind when another thing shares the name (ADR 0156 D7).
+  const changes = (element: Element): boolean =>
+    records?.some(
+      (record) =>
+        record.element === element.id &&
+        (record.kind === undefined || record.kind === element.kind),
+    ) === true;
   return (
     <>
       <section aria-labelledby="home-things-heading" className="flex flex-col gap-2">
@@ -332,7 +338,7 @@ export function MyThings(props: MyThingsProps) {
                 >
                   <ThingIcon
                     sort={card.sort}
-                    picture={pictures.get(card.main.id) ?? null}
+                    picture={pictures.get(`${card.main.kind} ${card.main.id}`) ?? null}
                     pictures={props.pictures}
                     size={48}
                   />
@@ -340,7 +346,7 @@ export function MyThings(props: MyThingsProps) {
                     {card.name}
                   </span>
                   <span className="text-muted text-xs">{card.what}</span>
-                  {changes.has(card.main.id) && (
+                  {changes(card.main) && (
                     <span className="text-accent text-xs" data-testid="my-thing-changes-minecraft">
                       Changes Minecraft
                     </span>

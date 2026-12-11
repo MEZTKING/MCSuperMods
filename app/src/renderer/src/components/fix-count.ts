@@ -10,7 +10,8 @@
 import type { Problem } from '@msm/core';
 
 /**
- * The problems without repeats (same severity, code, thing, place and message), in their order.
+ * The problems without repeats (same severity, code, thing and its kind, place and message), in
+ * their order.
  */
 export function uniqueProblems(problems: readonly Problem[]): Problem[] {
   const seen = new Set<string>();
@@ -20,6 +21,8 @@ export function uniqueProblems(problems: readonly Problem[]): Problem[] {
       problem.severity,
       problem.code,
       problem.elementId,
+      // Two things may share an id (ADR 0156): each keeps its own problems.
+      problem.elementKind,
       problem.path,
       problem.message,
     ].join('\u0000');

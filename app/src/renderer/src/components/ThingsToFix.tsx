@@ -35,9 +35,9 @@ import {
   type PlainFix,
   type PlainProblem,
   plainProblem,
-  problemThingName,
 } from '../session/plain-problems';
 import { fixCounts, isToFix, uniqueProblems } from './fix-count';
+import { problemThingWords } from './kind-words';
 import { todoItemHint, todoItemText } from './upgrade/sentences';
 
 export { uniqueProblems };
@@ -140,7 +140,7 @@ function Row(props: {
 }) {
   const { problem, testId } = props;
   const [details, setDetails] = useState(false);
-  const table = plainProblem(problem, problemThingName(props.project, problem));
+  const table = plainProblem(problem, problemThingWords(props.project, problem));
   const pluginFix = props.text === undefined ? props.pluginFix : undefined;
   const plain: PlainProblem =
     props.text !== undefined
@@ -348,7 +348,7 @@ export function ThingsToFix(props: ThingsToFixProps) {
         <ul className="flex flex-col gap-1">
           {errors.map((problem, index) => (
             <Row
-              key={`${problem.code}-${problem.elementId ?? ''}-${problem.path ?? ''}-${index}`}
+              key={`${problem.code}-${problem.elementKind ?? ''}${problem.elementId ?? ''}-${problem.path ?? ''}-${index}`}
               project={props.project}
               problem={problem}
               testId={`things-to-fix-${index}`}
@@ -412,7 +412,7 @@ export function ThingsToFix(props: ThingsToFixProps) {
           <ul className="mt-1 flex flex-col gap-1">
             {tips.map((problem, index) => (
               <Row
-                key={`${problem.code}-${problem.elementId ?? ''}-${problem.path ?? ''}-${index}`}
+                key={`${problem.code}-${problem.elementKind ?? ''}${problem.elementId ?? ''}-${problem.path ?? ''}-${index}`}
                 project={props.project}
                 problem={problem}
                 testId={`things-to-fix-tip-${index}`}

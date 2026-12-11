@@ -19,6 +19,7 @@
 import type { Element, Problem, Project } from '@msm/core';
 import { RULES_KIND } from '@msm/plugin-rules';
 import type { SearchEntry, SearchThing } from '@msm/search';
+import { repeatedIds, sharedRowLabel } from '../../components/kind-words';
 import { displayNameOf } from '../../session/plain-problems';
 import { problemEntries } from './problems';
 import { projectRuleEntries } from './rules';
@@ -100,15 +101,19 @@ export function projectEntries(input: ProjectSourceInput): SearchEntry[] {
     elements.map((element) => [element.id, displayNameOf(element)]),
   );
   const out: SearchEntry[] = [];
+  // Two things with one name (ADR 0156 D7): each result says its kind and opens its own.
+  const shared = repeatedIds(elements);
+  const kindOf = (element: Element) => (shared.has(element.id) ? { kind: element.kind } : {});
 
   for (const element of elements) {
     const label = kinds.label?.(element.kind);
-    const action = { type: 'element', element: element.id } as const;
+    const action = { type: 'element', element: element.id, ...kindOf(element) } as const;
     const tags = element.meta.tags ?? [];
+    const name = names.get(element.id) ?? idWords(element.id);
     out.push({
-      id: entryIds.element(element.id),
+      id: entryIds.element(shared.has(element.id) ? `${element.id}#${element.kind}` : element.id),
       source: 'project',
-      title: names.get(element.id) ?? idWords(element.id),
+      title: shared.has(element.id) ? sharedRowLabel(name, element.kind) : name,
       ...sentenceField(label),
       ...wordsField([label, idWords(element.id), ...tags]),
       ids: [element.id, element.kind],
@@ -132,7 +137,7 @@ export function projectEntries(input: ProjectSourceInput): SearchEntry[] {
     if (main === undefined) continue;
     const flowId = main.meta.creator?.flowId ?? '';
     const flowTitle = input.flowTitles?.[flowId];
-    const action = { type: 'element', element: main.id } as const;
+    const action = { type: 'element', element: main.id, ...kindOf(main) } as const;
     out.push({
       id: entryIds.set(setId),
       source: 'project',

@@ -21,13 +21,16 @@ export type EditorTab = 'form' | 'json';
 /** A thing that uses the open one (Where it goes, ADR 0130 D4). */
 export interface UsedByEntry {
   readonly id: string;
+  /** Its kind, when another thing shares its id (ADR 0156 D7): Open opens that one. */
+  readonly kind?: string;
   readonly name: string;
 }
 
 /** Props of {@link EditorArea}. */
 export interface EditorAreaProps {
   element: Element | null;
-  onApply(id: ResourceLocation, data: Json): void;
+  /** Replaces the element's data; `kind` is the element's (two things may share an id). */
+  onApply(id: ResourceLocation, data: Json, kind: string): void;
   /** The Studio (or form) for the selected element. */
   form?: ReactNode;
   /** `'json'` opens "Edit as raw text" (the palette's Edit as raw text). */
@@ -60,12 +63,12 @@ export interface EditorAreaProps {
   onRename?(element: Element): void;
   /** The Name section's More options **Change id…** (rewrites what uses it); hidden when absent. */
   onChangeId?(id: ResourceLocation): void;
-  /** What uses the element, for Where it goes; absent shows nothing. */
-  usedBy?(id: ResourceLocation): readonly UsedByEntry[];
-  /** The files the element becomes, for Where it goes' More options; absent hides it. */
-  filesOf?(id: ResourceLocation): Promise<readonly string[]>;
-  /** Opens another element (a Used by row). */
-  onOpenElement?(id: ResourceLocation): void;
+  /** What uses the element (of `kind`), for Where it goes; absent shows nothing. */
+  usedBy?(id: ResourceLocation, kind: string): readonly UsedByEntry[];
+  /** The files the element (of `kind`) becomes, for Where it goes' More options; absent hides it. */
+  filesOf?(id: ResourceLocation, kind: string): Promise<readonly string[]>;
+  /** Opens another element (a Used by row); `kind` when another thing shares its id. */
+  onOpenElement?(id: ResourceLocation, kind?: string): void;
 }
 
 /**
@@ -125,10 +128,15 @@ export function EditorArea({
   filesOf,
   onOpenElement,
 }: EditorAreaProps) {
-  const previewDrop = useTextureDrop(element?.id ?? null);
+  const previewDrop = useTextureDrop(element?.id ?? null, element?.kind);
   const changes = useUiStore((state) => state.snapshot?.minecraftChanges);
   const projectOf = useUiStore((state) => state.snapshot?.project ?? null);
-  const change = changes?.records.find((record) => record.element === element?.id);
+  // A record names its element's kind when another thing shares the name (ADR 0156 D7).
+  const change = changes?.records.find(
+    (record) =>
+      record.element === element?.id &&
+      (record.kind === undefined || record.kind === element?.kind),
+  );
 
   if (tryIt !== undefined) return tryIt;
   if (element === null) {
@@ -415,15 +423,15 @@ function NameSection(props: {
  */
 function WhereItGoes(props: {
   element: Element;
-  onApply(id: ResourceLocation, data: Json): void;
+  onApply(id: ResourceLocation, data: Json, kind: string): void;
   tab: EditorTab | undefined;
   onTabChange: ((tab: EditorTab) => void) | undefined;
-  usedBy: ((id: ResourceLocation) => readonly UsedByEntry[]) | undefined;
-  filesOf: ((id: ResourceLocation) => Promise<readonly string[]>) | undefined;
-  onOpenElement: ((id: ResourceLocation) => void) | undefined;
+  usedBy: ((id: ResourceLocation, kind: string) => readonly UsedByEntry[]) | undefined;
+  filesOf: ((id: ResourceLocation, kind: string) => Promise<readonly string[]>) | undefined;
+  onOpenElement: ((id: ResourceLocation, kind?: string) => void) | undefined;
 }) {
   const { element } = props;
-  const users = props.usedBy?.(element.id) ?? [];
+  const users = props.usedBy?.(element.id, element.kind) ?? [];
   const raw = props.tab === 'json';
   return (
     <section
@@ -445,14 +453,21 @@ function WhereItGoes(props: {
           {users.length > 0 && (
             <ul className="flex flex-col gap-0.5 text-xs" data-testid="where-used-by">
               {users.map((entry) => (
-                <li key={entry.id} className="flex flex-wrap items-center gap-x-2">
+                <li
+                  key={`${entry.kind ?? ''} ${entry.id}`}
+                  className="flex flex-wrap items-center gap-x-2"
+                >
                   <code className="font-mono [overflow-wrap:anywhere]">{entry.id}</code>
                   <span className="text-muted">{entry.name}</span>
                   {props.onOpenElement !== undefined && (
                     <button
                       type="button"
                       className="min-h-[28px] cursor-pointer px-1 text-accent underline-offset-2 hover:underline"
-                      onClick={() => props.onOpenElement?.(entry.id as ResourceLocation)}
+                      onClick={() =>
+                        entry.kind === undefined
+                          ? props.onOpenElement?.(entry.id as ResourceLocation)
+                          : props.onOpenElement?.(entry.id as ResourceLocation, entry.kind)
+                      }
                     >
                       Open
                     </button>
@@ -461,7 +476,9 @@ function WhereItGoes(props: {
               ))}
             </ul>
           )}
-          {props.filesOf !== undefined && <FilesItMakes id={element.id} filesOf={props.filesOf} />}
+          {props.filesOf !== undefined && (
+            <FilesItMakes id={element.id} kind={element.kind} filesOf={props.filesOf} />
+          )}
           <MoreOptions
             storageKey="where-raw-text"
             label="Edit as raw text"
@@ -470,7 +487,11 @@ function WhereItGoes(props: {
             onOpenChange={(open) => props.onTabChange?.(open ? 'json' : 'form')}
           >
             <div className="h-96 min-h-0" data-testid="where-raw-text">
-              <RawJsonPanel key={element.id} element={element} onApply={props.onApply} />
+              <RawJsonPanel
+                key={`${element.kind} ${element.id}`}
+                element={element}
+                onApply={(id, data) => props.onApply(id, data, element.kind)}
+              />
             </div>
           </MoreOptions>
         </MoreOptions>
@@ -482,7 +503,8 @@ function WhereItGoes(props: {
 /** The files a thing becomes, worked out when asked (lowering runs off the edit path). */
 function FilesItMakes(props: {
   id: ResourceLocation;
-  filesOf(id: ResourceLocation): Promise<readonly string[]>;
+  kind: string;
+  filesOf(id: ResourceLocation, kind: string): Promise<readonly string[]>;
 }) {
   const [files, setFiles] = useState<readonly string[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -491,11 +513,11 @@ function FilesItMakes(props: {
   useEffect(() => {
     setFiles(null);
     setError(null);
-  }, [props.id]);
+  }, [props.id, props.kind]);
   const show = (): void => {
     setBusy(true);
     setError(null);
-    props.filesOf(props.id).then(
+    props.filesOf(props.id, props.kind).then(
       (next) => {
         setBusy(false);
         setFiles(next);

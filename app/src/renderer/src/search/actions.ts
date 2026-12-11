@@ -121,11 +121,14 @@ export interface SearchActionHost {
   newElement(request: { readonly kind: string; readonly template?: string }): void;
   /** A kind's **Show mine**: the mod's things of it. */
   showMine(kind: string): void;
-  openElement(id: ResourceLocation): void;
-  renameElement(id: ResourceLocation): void;
-  findUsages(id: ResourceLocation): void;
+  /** Opens an element; `kind` when another thing shares its id (ADR 0156 D7). */
+  openElement(id: ResourceLocation, kind?: string): void;
+  /** Change id on an element; `kind` as {@link SearchActionHost.openElement}'s. */
+  renameElement(id: ResourceLocation, kind?: string): void;
+  /** What uses an element; `kind` as {@link SearchActionHost.openElement}'s. */
+  findUsages(id: ResourceLocation, kind?: string): void;
   /** The Creator reopened on the set the element belongs to. */
-  editInCreator(id: ResourceLocation): void;
+  editInCreator(id: ResourceLocation, kind?: string): void;
   openAsset(namespace: string, path: string): void;
   /** The Rule book on rule `index` of `book`. */
   openRule(book: ResourceLocation, index: number): void;
