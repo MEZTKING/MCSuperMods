@@ -84,11 +84,15 @@ interface Rule {
   readonly path: RegExp | null;
 }
 
-/** A pattern the whole text must match, or `null` when there is none or it cannot be read. */
-function wholeMatch(pattern: Json | undefined): RegExp | null | false {
+/**
+ * A pattern as the game reads it, or `null` when there is none or it cannot be read: found anywhere
+ * in the text, not matched whole (B1247 G5: `recipe/probe_prefix` also hides `probe_prefix_more`),
+ * so a rule hides in Try it exactly what it hides in the game.
+ */
+function gamePattern(pattern: Json | undefined): RegExp | null | false {
   if (typeof pattern !== 'string') return null;
   try {
-    return new RegExp(`^(?:${pattern})$`);
+    return new RegExp(pattern);
   } catch {
     return false;
   }
@@ -101,8 +105,8 @@ export function packFilterRules(files: SimFiles): Rule[] {
   const block = isObject(filter) && Array.isArray(filter.block) ? filter.block : [];
   return block.flatMap((rule) => {
     if (!isObject(rule)) return [];
-    const namespace = wholeMatch(rule.namespace);
-    const path = wholeMatch(rule.path);
+    const namespace = gamePattern(rule.namespace);
+    const path = gamePattern(rule.path);
     return namespace === false || path === false ? [] : [{ namespace, path }];
   });
 }

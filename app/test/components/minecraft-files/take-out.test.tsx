@@ -114,17 +114,31 @@ afterEach(() => {
 });
 
 describe('the filter rules (S6)', () => {
-  it('writes a file as the spike wrote it, with or without .json', () => {
+  it('writes a file anchored at both ends, with or without .json, since the game finds a pattern anywhere (B1247 G5)', () => {
     expect(filterRule('data/minecraft/recipe/stone_bricks.json')).toEqual({
-      namespace: 'minecraft',
-      path: 'recipe/stone_bricks(\\.json)?',
+      namespace: '^minecraft$',
+      path: '^recipe/stone_bricks(\\.json)?$',
     });
     expect(filterRule('data/minecraft/loot_table/blocks/dirt.json').path).toBe(
-      'loot_table/blocks/dirt(\\.json)?',
+      '^loot_table/blocks/dirt(\\.json)?$',
     );
-    const path = new RegExp(`^(?:${filterRule('data/minecraft/recipe/a.b.json').path})$`);
-    expect(path.test('recipe/a.b.json')).toBe(true);
-    expect(path.test('recipe/aXb.json')).toBe(false);
+    // As the game reads it: found anywhere in the text.
+    const path = new RegExp(filterRule('data/minecraft/recipe/stone.json').path);
+    expect(path.test('recipe/stone.json')).toBe(true);
+    expect(path.test('recipe/stone')).toBe(true);
+    expect(path.test('recipe/stone_bricks.json')).toBe(false);
+    expect(path.test('recipe/smooth_stone.json')).toBe(false);
+    expect(
+      new RegExp(filterRule('data/minecraft/recipe/a.b.json').path).test('recipe/aXb.json'),
+    ).toBe(false);
+  });
+
+  it('counts a rule 1.5.32 wrote without anchors as the same rule, so Put back still finds it', () => {
+    const old = { namespace: 'minecraft', path: 'recipe/stone_bricks(\\.json)?' };
+    const data = { pack: { description: 'D' }, filter: { block: [old] } };
+    const rule = filterRule('data/minecraft/recipe/stone_bricks.json');
+    expect(filterRules(withRules(data, [rule], false))).toEqual([]);
+    expect(filterRules(withRules(data, [rule], true))).toEqual([rule]);
   });
 
   it('adds and takes away rules, keeping the user’s own and dropping an empty filter', () => {

@@ -65,10 +65,14 @@ export function filePathOf(packPath: string): string {
   return rest.endsWith('.json') ? rest.slice(0, -'.json'.length) : rest;
 }
 
-/** A path as a pattern that matches it exactly, with or without `.json` (the spike's form). */
+/**
+ * A path as a pattern that matches it exactly, with or without `.json`. The game finds a pattern
+ * anywhere in the path (B1247 G5), so it is anchored at both ends: `recipe/stone` alone would also
+ * take out `recipe/stone_bricks`.
+ */
 export function filterRule(packPath: string): FilterRule {
   const path = filePathOf(packPath).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return { namespace: MINECRAFT_NAMESPACE, path: `${path}(\\.json)?` };
+  return { namespace: `^${MINECRAFT_NAMESPACE}$`, path: `^${path}(\\.json)?$` };
 }
 
 /** The project's pack settings element, if it has one. */
@@ -91,8 +95,12 @@ export function filterRules(data: Json | undefined): FilterRule[] {
   );
 }
 
+/** A rule without the anchors 1.5.32 did not write, so its rules still count as the same rule. */
+const unanchored = (pattern: string): string =>
+  pattern.replace(/^\^/, '').replace(/(?<!\\)\$$/, '');
+
 const sameRule = (a: FilterRule, b: FilterRule): boolean =>
-  a.namespace === b.namespace && a.path === b.path;
+  unanchored(a.namespace) === unanchored(b.namespace) && unanchored(a.path) === unanchored(b.path);
 
 /** Whether the project's pack settings take the file at `packPath` out (by MSM's own rule). */
 export function isTakenOut(project: Project | null, packPath: string): boolean {
