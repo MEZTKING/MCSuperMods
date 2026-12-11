@@ -13,6 +13,7 @@ import { Button } from '../../ui/Button';
 import { MoreOptions } from '../../ui/MoreOptions';
 import { PUBLISH_WORDS as W } from '../publish-words';
 import type { PublishState } from '../use-publish';
+import { FillItIn } from './FillItIn';
 import { inputClass, StepHeading, TextField } from './parts';
 
 const TYPES = ['release', 'beta', 'alpha'] as const;
@@ -85,6 +86,14 @@ export function VersionStep(props: { state: PublishState }) {
         help={W.changelogHelp}
         onChange={(changelog) => state.update({ changelog })}
       />
+      {state.source.drafts !== undefined && (
+        <FillItIn
+          value={draft.changelog}
+          testId="publish-fill-changelog"
+          draft={() => state.source.drafts?.changelog(state.record) ?? Promise.resolve('')}
+          apply={(changelog) => state.update({ changelog })}
+        />
+      )}
       <section
         aria-label={W.cardHeading}
         className="flex flex-col gap-1 rounded border border-border p-2 text-sm"

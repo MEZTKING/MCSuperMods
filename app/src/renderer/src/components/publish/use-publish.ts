@@ -102,6 +102,11 @@ export interface PublishSource {
       data: Uint8Array;
     }): Promise<string | null>;
   };
+  /** **Fill it in for me** (B1266): drafts of **What changed** and the description, made on a press. */
+  readonly drafts?: {
+    changelog(record: PublishRecord): Promise<string>;
+    description(routes: readonly PublishRoute[]): Promise<string>;
+  };
   /** The Fabric jar export's options when opened from its dialog. */
   readonly jarOptions?: Readonly<Record<string, Json>>;
 }

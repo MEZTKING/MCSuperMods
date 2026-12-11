@@ -170,6 +170,8 @@ export type PublishSession = Pick<
   | 'save'
   | 'markPublished'
   | 'readAsset'
+  | 'registry'
+  | 'expandedProject'
 >;
 
 /** Props of {@link PublishHost}. */
@@ -214,6 +216,12 @@ export default function PublishHost(props: PublishHostProps) {
       const clean = !session.snapshot.dirty;
       await session.applyChangeset([], W.recordLabel, { settings: { [PUBLISH_SETTING]: record } });
       if (clean) await session.save().catch(() => {});
+    },
+    drafts: {
+      changelog: async (record) =>
+        (await import('./fill-drafts')).fillChangelog(current(), session.registry, record),
+      description: async (routes) =>
+        (await import('./fill-drafts')).fillDescription(session, current(), routes),
     },
     markPublished: async (version) => {
       await session.markPublished(version, 'Modrinth');

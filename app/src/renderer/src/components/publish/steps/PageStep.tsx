@@ -14,6 +14,7 @@ import { Button } from '../../ui/Button';
 import { MoreOptions } from '../../ui/MoreOptions';
 import { PUBLISH_WORDS as W } from '../publish-words';
 import type { PublishState } from '../use-publish';
+import { FillItIn } from './FillItIn';
 import { AskedLine, inputClass, StepHeading, TextField } from './parts';
 
 function Categories(props: { state: PublishState }) {
@@ -175,14 +176,24 @@ export function PageStep(props: { state: PublishState }) {
         onChange={(summary) => state.update({ summary })}
       />
       <div className="grid gap-2 md:grid-cols-2">
-        <TextField
-          label={W.descriptionLabel}
-          value={draft.body}
-          rows={10}
-          testId="publish-description"
-          help={W.descriptionHelp}
-          onChange={(body) => state.update({ body })}
-        />
+        <div className="flex flex-col gap-1">
+          <TextField
+            label={W.descriptionLabel}
+            value={draft.body}
+            rows={10}
+            testId="publish-description"
+            help={W.descriptionHelp}
+            onChange={(body) => state.update({ body })}
+          />
+          {state.source.drafts !== undefined && (
+            <FillItIn
+              value={draft.body}
+              testId="publish-fill-description"
+              draft={() => state.source.drafts?.description(draft.routes) ?? Promise.resolve('')}
+              apply={(body) => state.update({ body })}
+            />
+          )}
+        </div>
         <section
           aria-label={W.descriptionPreview}
           className="flex min-w-0 flex-col gap-1 rounded border border-border p-2 text-sm"

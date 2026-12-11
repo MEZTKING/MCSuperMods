@@ -21876,3 +21876,20 @@ Next: the open plans go on (HANDOFF).
 
 **Next**
 - The same unkept spawn is in `MsmMobVariantGameTest` (its `spawnFinalized`) and `MsmScriptApi19GameTest` (line 93), and `MsmVillagerTypeGameTest` spawns a `NATURAL` zombie villager without persistence (villagers themselves never despawn); each can flake the same way and wants the same line.
+
+## 2026-12-11 — executor — B1266: Fill it in for me (the changelog and description drafts)
+
+**What**
+- `app/src/renderer/src/publish/drafts/changelog.ts`: the draft of **What changed** (ADR 0152 D5). With history (ADR 0153), the names and labels of the points since the newest "Published" point (oldest first, the quiet labels "History starts here", "Changes saved" and "Nothing changed since the point before" left out, at most 20), then the things added, changed (a rename counts as changed) and removed between that point and the mod in memory (core's `diffPoints` over the point's manifest and the mod's files hashed with Web Crypto), as Markdown under Added, Changed and Removed with each thing's name and kind in words. Without history (no history service, history off, no published point, or a failed read), the things now against the record's list of what the last publish held; without a record, every thing as Added; with nothing to list, "The first version." or "Nothing in the mod changed since the last version."
+- `publish/drafts/description.ts`: the draft of the description (D6) from the model of **What this mod does**: its summary, What it adds by group with names, How to get them (the recipes' and drops' sentences), What it changes in Minecraft, World generation, What you need (the Minecraft version; Fabric Loader and Fabric API when a Fabric version is ticked), Credits (a line for each brought-in pack or mod whose licence is not public domain, with its link, authors and licence in words) and "Made with MCSuperMods.". A mod with nothing in it gets "Say here what your mod adds or changes." in place of the summary. It reads the model through a structural type, so `publish/` stays in the node typecheck project.
+- `components/publish/steps/FillItIn.tsx`: the **Fill it in for me** button: it fills an empty box at once and over the user's words asks "This replaces what you wrote. Replace it?" with **Replace it** and **Keep mine**; a failure is one line. In `VersionStep.tsx` under **What changed** (`publish-fill-changelog`) and in `PageStep.tsx` under the description, beside its Markdown view (`publish-fill-description`).
+- `components/publish/fill-drafts.ts` (one lazy chunk, loaded on the first press): the history from `window.msm.history` and the expanded mod for the model. `PublishSource.drafts` (optional) and `PublishHost` wire it; `PublishSession` adds `registry` and `expandedProject`.
+- Tests: `app/test/components/publish/drafts.test.ts` (a history of three points after a publish, no history and a record, the first version, a brought-in pack's credit line, public domain without one, a mod with nothing to list) and `fill-it-in.test.tsx` (an empty box filled, the question before replacing and Keep mine, a failure, the buttons in both steps).
+
+**Decisions**
+- Only elements are listed in the changelog: the point of now is made from memory, where a picture's bytes are not, so pictures and sounds are left to the user's words.
+- Every licence but public domain asks for credit (unknown and own terms included, to be safe).
+- Nothing new is sent anywhere: the drafts read main's history and the window's mod only.
+
+**Next**
+- Renderer: +11,664 bytes against the 3 KB share (22,960,997 to 22,972,661, under the 23,907,532 stop line); about 3.7 KB of it is Vite's preload list of the fill chunk's dependencies in the dialog's chunk, 4.4 KB the fill chunk. First paint +58 bytes (5,677,797 to 5,677,855; share 0).
