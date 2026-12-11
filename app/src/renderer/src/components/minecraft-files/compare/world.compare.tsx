@@ -35,7 +35,7 @@ export function isWorldKind(kindId: string | undefined): boolean {
 const HOSTED_KINDS: ReadonlySet<string> = new Set([
   'minecraft:dimension_type',
   'minecraft:worldgen/placed_feature',
-  'minecraft:worldgen/configured_feature',
+  'minecraft:worldgen/feature',
 ]);
 
 /** The element id of a data pack path: `data/<ns>/<folders…>/<path>.json` has `<ns>:<path>`. */

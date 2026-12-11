@@ -29,7 +29,7 @@ const KIND_THING_WORDS: Readonly<Record<string, string>> = {
   'minecraft:function': 'function',
   'minecraft:predicate': 'check',
   'minecraft:item_modifier': 'item change',
-  'minecraft:worldgen/configured_feature': 'the feature',
+  'minecraft:worldgen/feature': 'the feature',
   'minecraft:worldgen/placed_feature': 'where the feature goes',
   'minecraft:worldgen/configured_carver': 'the carver',
   'minecraft:worldgen/structure': 'the structure',
