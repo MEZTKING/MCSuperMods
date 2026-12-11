@@ -18,6 +18,7 @@
  */
 
 import {
+  type BringBackThing,
   type CommandEffect,
   type CommandEvent,
   CommandStack,
@@ -163,6 +164,12 @@ import {
   serialiseExportedIds,
 } from './exported-ids';
 import { HISTORY_SETTING, HistoryPoints } from './history-points';
+import type {
+  BringBackChoicesOutcome,
+  BringBackOutcome,
+  RestoreFromPointOutcome,
+  RestoreHost,
+} from './history-restore';
 import { hudPictureProblems } from './hud-pictures';
 import {
   collectImporters,
@@ -580,6 +587,21 @@ export interface ApplyChangesetOptions {
    */
   settings?: Readonly<Record<string, Json>>;
 }
+
+export type {
+  BringBackChoice,
+  BringBackChoicesOutcome,
+  BringBackOutcome,
+  RestoreFromPointOutcome,
+} from './history-restore';
+
+type RestoreJobs = typeof import('./history-restore');
+type RestoreArgs<K extends keyof RestoreJobs> = RestoreJobs[K] extends (
+  host: RestoreHost,
+  ...rest: infer A
+) => unknown
+  ? A
+  : never;
 
 /** The result of {@link ProjectSession.applyChangeset}. */
 export interface ApplyChangesetResult {
@@ -2483,6 +2505,67 @@ export class ProjectSession {
       version,
       site,
     );
+  }
+
+  /**
+   * Goes back to point `id` (ADR 0153 D6; B1279; `history-restore.ts`): the mod as it is now is
+   * a point first ("Before going back to <label>"), the point's files are read and checked
+   * against its SHA-256, and the mod in memory becomes the point's as one undo step ("Go back
+   * to <label>"): elements, settings, namespaces, targets and the name, with pictures and sounds
+   * written back and removed through ADR 0045's asset effects. The mod is left unsaved. A point
+   * on another Minecraft version moves the mod to that version too. A damaged file changes
+   * nothing.
+   *
+   * @throws Error If no project is open.
+   */
+  restoreFromPoint(id: string): Promise<RestoreFromPointOutcome> {
+    return this.#restore('goBack', id);
+  }
+
+  /**
+   * What point `id` holds that can be brought back (ADR 0153 D6: **Bring back one thing**):
+   * each element and picture or sound by name, with how it stands now, things gone or changed
+   * first.
+   *
+   * @throws Error If no project is open.
+   */
+  bringBackChoices(id: string): Promise<BringBackChoicesOutcome> {
+    return this.#restore('choicesOf', id);
+  }
+
+  /**
+   * Brings one element or one picture or sound back from point `id` (ADR 0153 D6): added if it
+   * is gone, set to the point's content if it is there, as one undo step ("Bring back <name>")
+   * through {@link applyChangeset}, after a point of the mod as it is now.
+   *
+   * @throws Error If no project is open.
+   */
+  bringBackFromPoint(id: string, thing: BringBackThing): Promise<BringBackOutcome> {
+    return this.#restore('bringBack', id, thing);
+  }
+
+  /** Runs a job of `history-restore.ts` with what it needs of the session. */
+  async #restore<K extends 'goBack' | 'choicesOf' | 'bringBack'>(
+    job: K,
+    ...args: RestoreArgs<K>
+  ): Promise<Awaited<ReturnType<RestoreJobs[K]>>> {
+    const stack = this.#requireStack();
+    const host: RestoreHost = {
+      session: this,
+      history: this.#platform.history,
+      stack,
+      live: () => this.#stack === stack,
+      saved: (project) => this.#withPluginsInUse(project),
+      stage: (writes) => this.#stageAssetWrites(writes),
+      settle: () => this.#history.run('settle'),
+      fill: () => this.#fillKindDefaults(this.target),
+      fs: this.#fs,
+    };
+    const run = (await import('./history-restore'))[job] as unknown as (
+      host: RestoreHost,
+      ...rest: RestoreArgs<K>
+    ) => Promise<Awaited<ReturnType<RestoreJobs[K]>>>;
+    return run(host, ...args);
   }
 
   /**

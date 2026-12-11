@@ -16,6 +16,7 @@
     "src/renderer/src/session/element-defaults.ts",
     "src/renderer/src/session/exported-ids.ts",
     "src/renderer/src/session/history-points.ts",
+    "src/renderer/src/session/history-restore.ts",
     "src/renderer/src/session/history-run.ts",
     "src/renderer/src/session/hud-pictures.ts",
     "src/renderer/src/session/mcfunction-problems.ts",
