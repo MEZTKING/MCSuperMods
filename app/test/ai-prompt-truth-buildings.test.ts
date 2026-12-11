@@ -490,7 +490,7 @@ describe('the system prompt’s paragraph', () => {
   it('leaves the guidance and the tool to the photo run, and the budget alone', () => {
     expect(prompt).not.toContain(BUILDING_PLAN_TOOL_NAME);
     expect(prompt).not.toContain('masses');
-    expect(prompt.length).toBeLessThanOrEqual(110_300);
+    expect(prompt.length).toBeLessThanOrEqual(110_400);
   });
 });
 

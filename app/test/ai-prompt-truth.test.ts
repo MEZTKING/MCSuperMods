@@ -553,7 +553,7 @@ function checkAppMap(sources: TruthSources): string[] {
   if (JSON.stringify(APP_MAP_TILES) !== JSON.stringify(tiles)) {
     problems.push(`the tiles are ${tiles.join(', ')}, not the prompt's`);
   }
-  inMarkup(APP_MAP_TILES, F.tiles, F.changeMinecraftTile);
+  inMarkup(APP_MAP_TILES, F.tiles, F.changeMinecraftTile, F.bringInTile);
   return problems;
 }
 
@@ -918,10 +918,10 @@ describe('the prompt as a whole (ADR 0125 D2, D7)', () => {
     expect(systemPrompt('chat')).toBe(systemPrompt('build'));
   });
 
-  it('stays within its budget of 110,300 characters', () => {
+  it('stays within its budget of 110,400 characters', () => {
     // The budget of ADR 0125 D7: raise it only with a line in ADR 0125 (raised from 96,000 by B617,
     // B553, B561, the Try it commands, B632, B825, B771, B738 and B644).
-    expect(systemPrompt().length).toBeLessThanOrEqual(110_300);
+    expect(systemPrompt().length).toBeLessThanOrEqual(110_400);
   });
 });
 

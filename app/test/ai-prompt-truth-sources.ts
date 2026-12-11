@@ -108,6 +108,7 @@ export const SOURCE_FILES = Object.freeze({
   toolbar: 'app/src/renderer/src/components/Toolbar.tsx',
   tiles: 'app/src/renderer/src/components/home/tiles.ts',
   changeMinecraftTile: 'app/src/renderer/src/components/home/change-minecraft-tile.ts',
+  bringInTile: 'app/src/renderer/src/components/home/bring-in-tile.ts',
   makeTiles: 'app/src/renderer/src/components/home/MakeTiles.tsx',
   myThings: 'app/src/renderer/src/components/home/MyThings.tsx',
   home: 'app/src/renderer/src/components/home/Home.tsx',

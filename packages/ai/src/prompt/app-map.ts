@@ -100,6 +100,7 @@ export const APP_MAP_LABELS = Object.freeze({
  */
 export const APP_MAP_TILES = Object.freeze([
   'Surprise me',
+  'Bring in a pack or mod',
   'Make a block',
   'Make a chest or machine',
   'Make an item',

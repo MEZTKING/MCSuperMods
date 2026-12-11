@@ -1055,7 +1055,9 @@ describe('the prompt in topic files (B681)', () => {
   // list of proposals); textures are never traced or recoloured from Mojang's; paid for by
   // shorter core rules (never claim, proposals, run_checks, schemas first, the other routes) and
   // the summary's placeholder clause (110,283 characters); the budget unchanged.
-  const PINNED = '51a9339eb68ae990beb97ec86eae40132d5301525784ea43e9d86c06f75b414c';
+  // B1244 (Bring in a pack or mod, ADR 0151) moved it: the app map's tile list names Home's tile
+  // Bring in a pack or mod after Surprise me (110,309 characters); the budget raised to 110,400.
+  const PINNED = 'b58799256e956bd64487503e3a41de8a6645277abafc87e7a6886f52aa4d9e8e';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');
@@ -1094,8 +1096,8 @@ describe('the prompt made true (B682, ADR 0125 D2, D6, D7)', () => {
     expect(text).not.toMatch(/build mode|chat mode|switch to/i);
   });
 
-  it('stays within its size budget of 110,300 characters (ADR 0125 D7, raised by B617, B553, B561 the Try it commands, B632, B825, B771, B738, B644 and B887)', () => {
-    expect(text.length).toBeLessThanOrEqual(110_300);
+  it('stays within its size budget of 110,400 characters (ADR 0125 D7, raised by B617, B553, B561 the Try it commands, B632, B825, B771, B738, B644, B887 and B1244)', () => {
+    expect(text.length).toBeLessThanOrEqual(110_400);
   });
 
   it('searches the library before listing starters or templates (ADR 0124 D12, B669)', () => {
