@@ -12,6 +12,7 @@
 import type { Exporter, JsonObject, OutputFile, OutputLayer, Target } from '@msm/plugin-api';
 import { outputFileBytes } from '../contents';
 import { EXPORT_MANIFEST_FILE, exportManifest } from '../manifest';
+import { packMcmetaWithAnchoredFilter } from '../pack-filter';
 import { ExportProblemCodes } from '../problem-codes';
 import type { NoModRulesExporter } from '../rules-overlay';
 import { comparePaths } from '../zip';
@@ -152,7 +153,8 @@ export function createVanillaPacksExporter(pack: VanillaPackKind): Exporter {
           });
           continue;
         }
-        files.push(file);
+        // MSM's own take-out rules of 1.5.32 are re-anchored (B1247 G5); the user's are kept.
+        files.push(file.path === PACK_MCMETA_FILE ? packMcmetaWithAnchoredFilter(file) : file);
       }
       if (!files.some((file) => file.path === PACK_MCMETA_FILE)) {
         files.push({

@@ -95,7 +95,7 @@ A recipe, an advancement or a loot table of Minecraft's can be taken out of the 
 - an advancement: "It leaves the advancements screen, and so does everything after it on its tree.", with the advancements that leave with it named;
 - a loot table: "The game then finds the table empty: the block drops nothing, the chest holds nothing."
 
-**Take it out** writes it into your mod's pack settings (the data pack's filter), as one undo step; your change of the file goes in the same step. The picker then says "Taken out of the game by your pack." with **Put it back in the game**. "Your data pack, a Map and a Paper server take it out. The Fabric mod does not yet: there Minecraft’s stays."
+**Take it out** writes it into your mod's pack settings (the data pack's filter), as one undo step; your change of the file goes in the same step. The picker then says "Taken out of the game by your pack." with **Put it back in the game**. "Your data pack, a Map, a Paper server and the Fabric mod all take it out."
 
 ## Asking the AI helper
 
@@ -122,7 +122,6 @@ Your copies of Minecraft's files are copies of Mojang's work. They are fine in y
 - **Only what a pack can change.** Hardness, tools, how a mob behaves and anything else only code can change are not in Minecraft's files; Minecraft's built-in feature packs and its own resource packs are not offered.
 - **New land only.** A change of world generation or a dimension shapes only land made from now on; land already made stays as it is.
 - **Try it** uses your changed pictures, recipes (and the recipes you took out) and the names you changed in English. It does not read Minecraft's loot tables, so a loot table you took out shows nothing different there, and it shows no advancements.
-- **The Fabric mod does not take things out yet**: there Minecraft's recipe, advancement or loot table stays.
 - **A changed building's piece** is still called Minecraft's in the assembly's step list, though its blocks are yours.
 - **The splash lines** open from the picker, not from the banner above the change.
 - **Buildings are not compared** when you move to another version.

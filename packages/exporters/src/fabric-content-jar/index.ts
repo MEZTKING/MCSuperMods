@@ -25,6 +25,7 @@ import type {
 } from '@msm/plugin-api';
 import { outputFileBytes } from '../contents';
 import { EXPORT_MANIFEST_FILE, exportManifest } from '../manifest';
+import { filterKeeperTag, modPackMcmeta } from '../pack-filter';
 import { ExportProblemCodes } from '../problem-codes';
 import { comparePaths } from '../zip';
 
@@ -39,6 +40,9 @@ export const SEPARATE_RUNTIME_OPTION = 'separateRuntime';
 
 /** The runtime mod's id, written into `depends`. */
 export const MSM_RUNTIME_MOD_ID = 'msm_runtime';
+
+/** The pack metadata file at the jar root, written only for the pack settings' filter. */
+export const MOD_PACK_MCMETA_FILE = 'pack.mcmeta';
 
 /** The folder nested jars live in. */
 const NESTED_JARS_FOLDER = 'META-INF/jars/';
@@ -465,8 +469,11 @@ async function loadRuntime(
  * Builds the `fabric-content-jar` exporter (layers `resourcepack`, `datapack`, `msm`).
  *
  * It writes resource-layer files under `assets/`, data-layer files under `data/` (other
- * paths of those layers, such as `pack.mcmeta`, are left out with an
- * `export.outside-jar-folders` info), every `msm`-layer file at its path,
+ * paths of those layers are left out with an `export.outside-jar-folders` info), every
+ * `msm`-layer file at its path, `pack.mcmeta` only when the project's pack settings take
+ * something out (the data pack's `pack` and the `filter`, rules re-anchored by
+ * `modPackMcmeta`; ADR 0150 F5), with one empty block tag when the jar would hold no other
+ * data or assets,
  * `fabric.mod.json` (the layer-`msm` file when present, otherwise
  * {@link defaultFabricModJson}), the nested runtime jar unless `separateRuntime` is set,
  * and `msm.export.json` last. Without `Target.fabric` it reports `export.no-fabric-target`;
@@ -584,6 +591,7 @@ export function createFabricContentJarExporter(options: FabricContentJarOptions 
 
       const files: OutputFile[] = [];
       let provided: OutputFile | undefined;
+      let packSettings: OutputFile | undefined;
       let outside = 0;
       for (const file of input.files) {
         // A game's Paper settings are for the Paper plugin alone (ADR 0134 D10): the Fabric
@@ -605,12 +613,18 @@ export function createFabricContentJarExporter(options: FabricContentJarOptions 
           continue;
         }
         if (where === 'outside') {
+          if (file.layer === 'datapack' && file.path === MOD_PACK_MCMETA_FILE) {
+            packSettings = file;
+          }
           outside++;
           continue;
         }
         files.push(file);
       }
       files.push(...transpiled);
+      // ADR 0150 F5: the pack settings' filter takes Minecraft's files out here too (B1223 S6).
+      const jarMcmeta = modPackMcmeta(packSettings);
+      if (jarMcmeta !== undefined) outside--;
       if (outside > 0) {
         input.problems.report({
           severity: 'info',
@@ -650,6 +664,14 @@ export function createFabricContentJarExporter(options: FabricContentJarOptions 
         finalModJson = withGeckolib(finalModJson, geckolib, geckolibPath);
       }
       files.push({ path: FABRIC_MOD_JSON_FILE, contents: finalModJson, layer: 'msm' });
+      if (jarMcmeta !== undefined) {
+        files.push({ path: MOD_PACK_MCMETA_FILE, contents: jarMcmeta, layer: 'datapack' });
+        const filterTag = filterKeeperTag(
+          files.map((file) => file.path),
+          finalModJson,
+        );
+        if (filterTag !== undefined) files.push(filterTag);
+      }
 
       const conflicts = new Set<string>();
       const seen = new Set<string>();

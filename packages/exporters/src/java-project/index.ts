@@ -36,6 +36,7 @@ import {
   transpiledScriptPath,
 } from '../fabric-content-jar/index';
 import { EXPORT_MANIFEST_FILE, exportManifest } from '../manifest';
+import { filterKeeperTag, modPackMcmeta } from '../pack-filter';
 import { ExportProblemCodes } from '../problem-codes';
 import { comparePaths } from '../zip';
 import {
@@ -427,7 +428,9 @@ async function loadWrapper(
  * `export.scripts-not-ejected` (warning) per script and per definition event with `run_script`
  * actions; `export.java-generation-failed` is also a
  * warning for a malformed `assets/<ns>/sounds.json` or an invalid key (skipped; ADR 0057 D5); `export.gradle-wrapper-missing` (info);
- * `export.outside-jar-folders` (info) for pack files outside `assets/` and `data/`;
+ * `export.outside-jar-folders` (info) for pack files outside `assets/` and `data/` (but for
+ * `src/main/resources/pack.mcmeta`, written when the pack settings take something out, as in the
+ * content jar; ADR 0150 F5);
  * `export.not-in-eject` (warning) per key bind, HUD element and vehicle, which the eject leaves out
  * (ADR 0088 D10, ADR 0090 D14), and, when the scripts are left out, per script and
  * Mixin event it listens to (`block.place`, `world.explosion`; ADR 0096 D6); command, creative tab,
@@ -487,6 +490,7 @@ export function createJavaProjectExporter(options: JavaProjectOptions = {}): Exp
       const scriptFiles: OutputFile[] = [];
       const resources: OutputFile[] = [];
       let provided: OutputFile | undefined;
+      let packSettings: OutputFile | undefined;
       let outside = 0;
       const sorted = [...input.files].sort((a, b) => comparePaths(a.path, b.path));
       for (const file of sorted) {
@@ -495,7 +499,10 @@ export function createJavaProjectExporter(options: JavaProjectOptions = {}): Exp
         if (file.layer !== 'msm') {
           const prefix = file.layer === 'resourcepack' ? 'assets/' : 'data/';
           if (file.path.startsWith(prefix)) resources.push(file);
-          else outside++;
+          else {
+            if (file.layer === 'datapack' && file.path === 'pack.mcmeta') packSettings = file;
+            outside++;
+          }
           continue;
         }
         if (file.path === FABRIC_MOD_JSON_FILE) {
@@ -596,6 +603,9 @@ export function createJavaProjectExporter(options: JavaProjectOptions = {}): Exp
           Record<K, DefinitionInput[]>
         >;
       const soundEvents = collectSoundEvents(resources, problems);
+      // ADR 0150 F5: the pack settings' filter goes with the mod (B1223 S6), as in the jar.
+      const modMcmeta = modPackMcmeta(packSettings);
+      if (modMcmeta !== undefined) outside--;
       if (outside > 0) {
         problems.report({
           severity: 'info',
@@ -791,6 +801,19 @@ export function createJavaProjectExporter(options: JavaProjectOptions = {}): Exp
       }
       put(JAVA_PROJECT_MOD_JSON, modJsonText(finalModJson));
       for (const file of resources) put(`src/main/resources/${file.path}`, outputFileBytes(file));
+      if (modMcmeta !== undefined) {
+        put(
+          'src/main/resources/pack.mcmeta',
+          outputFileBytes({ path: 'pack.mcmeta', contents: modMcmeta, layer: 'datapack' }),
+        );
+        const keeper = filterKeeperTag(
+          resources.map((file) => file.path),
+          finalModJson,
+        );
+        if (keeper !== undefined) {
+          put(`src/main/resources/${keeper.path}`, outputFileBytes(keeper));
+        }
+      }
       for (const file of generated) put(file.path, file.contents);
       if (out.has(EXPORT_MANIFEST_FILE)) conflicts.add(EXPORT_MANIFEST_FILE);
       if (conflicts.size > 0) {

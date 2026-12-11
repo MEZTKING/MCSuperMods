@@ -90,6 +90,13 @@ export {
   mrpackFileName,
   mrpackIndex,
 } from './modpack/mrpack';
+export {
+  anchoredFilterRule,
+  filterKeeperTag,
+  modPackMcmeta,
+  packMcmetaWithAnchoredFilter,
+  withAnchoredFilter,
+} from './pack-filter';
 export { type ExportProblemCode, ExportProblemCodes } from './problem-codes';
 export {
   type ExportReport,

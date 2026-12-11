@@ -35,6 +35,7 @@ import {
   sanitiseModId,
 } from '../fabric-content-jar/index';
 import { EXPORT_MANIFEST_FILE, exportManifest } from '../manifest';
+import { packMcmetaWithAnchoredFilter } from '../pack-filter';
 import { ExportProblemCodes } from '../problem-codes';
 import { paperScriptTarget } from '../rules-overlay';
 import { defaultDataPackMcmeta, PACK_MCMETA_FILE } from '../vanilla-packs/index';
@@ -414,7 +415,7 @@ export function createPaperPluginExporter(options: PaperPluginOptions = {}): Exp
 
       const identity = paperPluginIdentity({ projectName: input.projectName, files: input.files });
       const pack = check.pack.map((file) => ({
-        ...file,
+        ...(file.path === PACK_MCMETA_FILE ? packMcmetaWithAnchoredFilter(file) : file),
         path: `${PAPER_PACK_FOLDER}/${file.path}`,
       }));
       if (!check.pack.some((file) => file.path === PACK_MCMETA_FILE)) {

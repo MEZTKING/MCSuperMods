@@ -208,6 +208,7 @@ At B1228b (`31e2c424`, with every open plan's merged briefs): first paint 5,665,
 - **F3 Numbers not recorded:** B1222's chunk sizes; B1231's `app.asar` from its `dist:dir` and its golden first rates.
 - **F4 A brief built before the spike answered.** B1227 built the sounds and words rules on ADR 0150's assumptions while B1223 ran (the waves overlapped by a day); S2 differed, and `43dab351` rebuilt the Sounds Studio's `replace` and subtitle. B1228 waited for the report as the plan said and needed no rework. A rule worth keeping: a brief that writes a file the game merges waits for the spike's answer on that file.
 - **F5 The Fabric content jar does not take things out.** A mod jar's own `pack.mcmeta` filter is honoured (S6), but `@msm/exporters`' `fabric-content-jar` leaves `pack.mcmeta` out; **Take it out of the game** says Minecraft's stays in the Fabric mod (guide limit).
+  Fixed after the close (this commit): the content jar and the Java eject write the pack settings' `filter` into the mod's own `pack.mcmeta` (with one empty block tag when the mod would hold no other data or assets, as the probe had), every exporter that writes the filter re-anchors the unanchored rules 1.5.32 wrote (`@msm/exporters` `pack-filter.ts`, spike B1247 G5), and the step and the guide say the Fabric mod takes it out too.
 - **F6 The words view is not in the looks index.** Registered, See it pictured a language file as a thing of its own ("En us") where ADR 0125 D3 counts it behind its thing, and the upgrade report's before and after lost its text fallback for languages; it is shown inside the Language Studio. The element list also names a language element "En us" (B1231).
 - **F7 Start from in the Studios.** Only the texture places and the Sounds Studio have a **Start from Minecraft's …** button; `openMinecraftFiles({ group, way: 'start' })` is ready for the others (a recipe, a loot table, a tag).
 - **F8 `applyChangeset` could not remove an asset** in the same step; B1225 added `ApplyChangesetOptions.removes` and `ApplyChangesetResult.removed` (records removed in the command, bytes to the trash by the existing sync).
@@ -222,7 +223,7 @@ At B1228b (`31e2c424`, with every open plan's merged briefs): first paint 5,665,
 
 ### Named follow-ups
 
-In ROADMAP "Change anything in Minecraft": F5's filter in the content jar's `pack.mcmeta`; F6's words view registered once See it counts a language file behind its thing; F7's Start from buttons in the Recipe, Tag and loot Studios; F9's golden runner with a stand-in files layer; F11's three load-sensitive tests made lighter at their cause; F12's leftovers; F13's probe as a CI job (the main session's decision) and the wait-for-chunk helper; F14's count in the pack export dialogs; the reserves below.
+In ROADMAP "Change anything in Minecraft": F6's words view registered once See it counts a language file behind its thing; F7's Start from buttons in the Recipe, Tag and loot Studios; F9's golden runner with a stand-in files layer; F11's three load-sensitive tests made lighter at their cause; F12's leftovers; F13's probe as a CI job (the main session's decision) and the wait-for-chunk helper; F14's count in the pack export dialogs; the reserves below.
 
 ### Reserves not run
 

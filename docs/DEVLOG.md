@@ -21595,3 +21595,19 @@ Next: the open plans go on (HANDOFF).
 - The main session cuts 1.5.33 when it decides (CI green on the tip, then publish) and asks the user item 57.
 - ADR 0151's B1252 and ADR 0153's B1280, which waited for this close, may start; the other open plans go on (HANDOFF "Next").
 - Follow-ups first in line: the Fabric content jar writing the pack settings' `filter` (F5), the three load-sensitive tests (F11), the pack export dialogs' count (F14).
+
+## 2026-12-11 — executor — ADR 0150 F5: Take it out of the game reaches the Fabric mod
+
+**What**
+- `@msm/exporters` `src/pack-filter.ts` (pure, exported): `anchoredFilterRule` and `withAnchoredFilter` re-anchor MSM's own unanchored rules of 1.5.32 (namespace exactly `minecraft`, path exactly an escaped path followed by `(\.json)?`) to `^minecraft$` and `^<path>(\.json)?$`, and write every other rule, the user's own, as it is (spike B1247 G5: the game finds a pattern anywhere in a path); `packMcmetaWithAnchoredFilter` is applied by both vanilla pack exporters and the Paper plugin's `msm_pack/pack.mcmeta`; `modPackMcmeta` gives a Fabric mod's `pack.mcmeta` (the data pack's `pack` and the re-anchored `filter`) only when the filter has a rule; `filterKeeperTag` adds one empty block tag, `data/<mod id>/tags/block/msm_pack_filter.json`, when the mod would hold no other data or assets (Fabric gives a mod a pack only then; the B1223 probe did the same).
+- `fabric-content-jar` writes `pack.mcmeta` at the jar root from the pack settings' filter (spike B1223 S6: the game honours a mod jar's own filter on both versions); the Java eject writes the same into `src/main/resources/pack.mcmeta`. Without a filter nothing changes: no golden moved (the whole exporters suite, 85 files, 3,206 tests, green with every jar and eject hash as before).
+- The take-out step's `TAKE_OUT_ROUTES` now reads "Your data pack, a Map, a Paper server and the Fabric mod all take it out."; the guide quotes it and loses the limit "The Fabric mod does not take things out yet". ADR 0150 F5 marked fixed after the close; ROADMAP's follow-ups, DESIGN section 25's **Taken out** line, `docs/COVERAGE-AUDIT.md`'s "What remains" and `packages/exporters/CLAUDE.md` updated.
+- Tests: `take-out-filter.test.ts` (re-anchoring both ways, the data pack's old rules, the jar with a filter on both targets, a jar holding only the filter, no filter and an empty filter unchanged, the eject on 26.3).
+
+**Decisions**
+- The mod's `pack.mcmeta` carries only `pack` (the data pack format, as the probe's mod had) and `filter`: overlays and `language` are a vanilla pack's, and the jar's other metadata stays Fabric's.
+- The empty keeper tag follows the probe's measured shape rather than leaving a filter-only mod's take-out silently unread.
+
+**Next**
+- HANDOFF item 57's check (l) and the "not yet the Fabric mod" mentions in HANDOFF are the orchestrator's to update; the in-game check of a recipe taken out with the Fabric mod belongs to item 57.
+- A Paper plugin test of the re-anchored rules was not added (the helper is shared and tested; the Paper exporter only maps its `pack.mcmeta` through it).

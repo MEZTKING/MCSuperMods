@@ -3,9 +3,10 @@
  * Minecraft's recipes, advancements or loot tables taken out through the data pack's
  * `pack.mcmeta` `filter`, which hides the files of the packs below it (Minecraft's and other
  * mods'). The filter lives in the project's pack settings (`minecraft:pack_mcmeta`), whose data
- * the exports copy into `pack.mcmeta` as it is: the data pack, a Map and a Paper plugin's data
- * half take it out (S6, S14). The Fabric mod jar leaves `pack.mcmeta` out today, so there
- * Minecraft's stays (the step says so).
+ * the exports copy into `pack.mcmeta`: the data pack, a Map and a Paper plugin's data half take
+ * it out (S6, S14), and so does the Fabric mod jar (and the Java eject), whose own `pack.mcmeta`
+ * carries the filter (S6; ADR 0150 F5, fixed after the close). The exporters re-anchor rules
+ * written by 1.5.32 (`@msm/exporters` `pack-filter.ts`).
  *
  * What the game does, as measured on both targets (S6):
  *
@@ -374,9 +375,9 @@ export function takeOutWords(plan: Pick<TakeOutPlan, 'what'>): string {
   }
 }
 
-/** Where taking out works (S6, S14), and where Minecraft's stays. */
+/** Where taking out works (S6, S14; the Fabric mod since ADR 0150 F5's fix). */
 export const TAKE_OUT_ROUTES =
-  'Your data pack, a Map and a Paper server take it out. The Fabric mod does not yet: there Minecraft’s stays.';
+  'Your data pack, a Map, a Paper server and the Fabric mod all take it out.';
 
 /** The line of a file the project takes out. */
 export const TAKEN_OUT_WORDS = 'Taken out of the game by your pack.';
