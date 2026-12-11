@@ -379,7 +379,16 @@ describe('references in a build', () => {
     expect(
       decoder.decode(packFiles(built.files, 'behaviour')['functions/ruby_mod/hello.mcfunction']),
     ).toBe('say hello\n');
-    expect(plan(input).leftOut.map((line) => line.reason)).toEqual(['not-yet', 'not-yet']);
+    // With the built-in translator (B1309), `data` has no Bedrock form: the function is left out
+    // whole with its first three lines named, as with the made-up translator above.
+    const builtIn = plan(input).leftOut.filter((line) => line.element.id === 'ruby_mod:store');
+    expect(builtIn.map((line) => line.part ?? 'whole')).toEqual([
+      'whole',
+      'line 1',
+      'line 2',
+      'line 3',
+    ]);
+    expect(new Set(builtIn.map((line) => line.reason))).toEqual(new Set(['no-command']));
   });
 });
 
