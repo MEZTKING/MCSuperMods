@@ -1207,6 +1207,8 @@ export class ProjectSession {
   #minecraft: MinecraftChangesFound | null = null;
   /** What the changes pass keeps between passes (the kinds' places, the listing). */
   readonly #minecraftMemo: object = {};
+  /** Will it slow the game?'s warnings of the last pass (ADR 0154 D9, B1292). */
+  #perfProblems: Problem[] = [];
   /** The last expansion asked for, by project state and target (ADR 0082 D9). */
   #expansionCache: {
     project: Project;
@@ -4435,6 +4437,22 @@ export class ProjectSession {
         this.#publish();
       })
       .catch(() => undefined);
+    // Will it slow the game?'s warnings (B1292, a lazy chunk): the same way, off the pass's path.
+    void import('./perf-checks')
+      .then((perf) =>
+        perf.sessionPerfProblems({
+          project,
+          targetId: this.target.id,
+          lower: () => this.lowerExpandedProject(),
+        }),
+      )
+      .then((found) => {
+        // `null`: no source yet, so there is nothing to show or take away.
+        if (found === null || generation !== this.#generation) return;
+        this.#perfProblems = found;
+        this.#publish();
+      })
+      .catch(() => undefined);
     if (functions.length > 0) await this.#checkFunctions(functions, context, project, generation);
     if (scripts.length > 0) await this.#checkScripts(scripts, generation);
     if (ruleScripts.length > 0) await this.#checkRuleScripts(ruleScripts, generation);
@@ -5243,6 +5261,7 @@ export class ProjectSession {
     this.#assetProblems = [];
     this.#textureProblems = [];
     this.#minecraft = null;
+    this.#perfProblems = [];
     this.#textureLayers.clear();
     this.#texturesPending = false;
     this.#renameProblems = [];
@@ -5299,6 +5318,7 @@ export class ProjectSession {
           ...signGuiPictureProblems(project, this.#currentTarget()),
           ...hudPictureProblems(project, this.#currentTarget()),
           ...(this.#minecraft?.problems ?? []),
+          ...this.#perfProblems,
         ],
         ...(this.#minecraft?.view && { minecraftChanges: this.#minecraft.view }),
       };

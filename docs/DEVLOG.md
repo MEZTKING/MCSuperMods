@@ -21784,3 +21784,23 @@ Next: the open plans go on (HANDOFF).
 **Next**
 - The renderer share (20 KB) is exceeded by about 8 KB, mostly the class table and the card; the stop line is not reached. Trimming the table further would leave more classes said by their own names.
 - `parts/index.ts`'s order table could name the three parts (80, 82, 84).
+
+## 2026-12-11 — executor — B1292 Things to fix and Fix it (Will it slow the game?, ADR 0154 D6, D9)
+
+**What**
+- `app/src/renderer/src/session/perf-checks.ts` (new, lazy): the reading's findings (B1289) that are Heavy, and every `perf.over-limit` and `perf.recursion`, become warnings with the finding's id as their code, on the function and its line (`/lines/<n>`), the function, line and command under Show details. A finding in a function the Rules made (`<ns>:msm_rules/run|load/<book path>/...`) points to its rule book; one in another function MSM made points to nothing. The findings come from a source registered with `setPerfFindingsSource` (the live views worker's lane `perf`, B1291); without one there are no performance warnings.
+- `session/plain-problems-perf.ts` (new, lazy): the words of the six findings that can be warnings; merged by one line in `plain-problems.ts` (`perfPlainProblemsLoaded`).
+- `session/project-session.ts`: the lazy pass beside the changes to Minecraft, the warnings kept and published after them, cleared on close.
+- `liveviews/perf/fix-it.ts` (new): `perfFixFor` works out **Add type=<kind>**, **Run it every tick instead** and **Run it every second instead** with each element's lines before and after for the page to show first; `applyPerfFix` applies one as one undo step through `applyChangeset`, labelled with its button's words.
+- Tests: `app/test/perf-checks.test.ts` (7) and `app/test/perf-fix-it.test.ts` (9).
+- `app/tsconfig.node.json`: the three new modules listed, as the other session files are (the session imports them).
+- Checked: the two new test files (16 tests); `pnpm --filter @msm/app test` 783 of 787 files at first, the plain-words test caught "tick" and "entity" in the new words (reworded) and three load-sensitive tests (search wording, the Creator's skip warning, the type floor) passed when run again alone; typecheck and lint clean. Sizes after `pnpm --filter @msm/app build`: first paint 5,673,983 bytes (this brief about 360 of them: the merge line and the session's lazy pass), renderer total 22,793,848; the lazy chunks `perf-checks` 1,295 and `plain-problems-perf` 959 bytes; `fix-it.ts` is in no chunk until the page imports it (about 4.7 KB minified).
+
+**Decisions**
+- The reading never runs in this chunk (it would carry about 18 KB of `@msm/sim`'s `perf/` past the 2 KB share): the session asks a registered source, which B1291's lane provides.
+- **Run it every second instead** uses a counter in the tick function (`<ns>.every_second`, holder `#<function path>`) calling `<function>_every_second`, which resets it; the scoreboard is made in the mod's load function, or in a new `<ns>:load` put in `#minecraft:load`. Offered only for functions directly in `#minecraft:tick`. A schedule loop was not used: it would need a start of its own.
+- Fixes are offered only on the project's own functions, on lines that still read as found, never on a macro line or after a `return`; **Run it every tick instead** only for a bare `schedule function` line in a function that already runs every tick.
+
+**Next**
+- B1291: register the lane with `setPerfFindingsSource` and show `perfFixFor`'s changes before **Fix it** applies them on the page.
+- ADR 0151's B1253 rebases its merge line in `plain-problems.ts` beside this one.

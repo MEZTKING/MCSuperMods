@@ -1037,6 +1037,13 @@ export const minecraftPlainProblemsLoaded: Promise<void> = import(
   );
 });
 
+/** The words of Will it slow the game?'s warnings (ADR 0154 D9, B1292), merged the same way. */
+export const perfPlainProblemsLoaded: Promise<void> = import('./plain-problems-perf').then(
+  (words) => {
+    Object.assign(PLAIN_PROBLEMS as Record<string, PlainProblemEntry>, words.PERF_PLAIN_PROBLEMS);
+  },
+);
+
 /** What "Things to fix" and the Rule cards show for one problem. */
 export interface PlainProblem {
   /** The sentence to show. */
