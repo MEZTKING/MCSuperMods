@@ -3,8 +3,8 @@
  * Showcase. A card shows the mod's picture (its `pack.png`, else its first item or block
  * texture, else a drawn monogram), its name, how many things it has and when it was last
  * opened, the Minecraft it is made for and the newer one it can move to (ADR 0136 D5, from its
- * file alone), with **Open** as its main action and a menu with **Show in folder** and **Remove from
- * this list**. The eight most recent show; **See all my mods** opens the whole list. A mod whose
+ * file alone), with **Open** as its main action and a menu with **Show in folder**, **Export for
+ * Bedrock…** (ADR 0155 D15) and **Remove from this list**. The eight most recent show; **See all my mods** opens the whole list. A mod whose
  * folder is gone says "This mod's folder is not there any more." with **Remove**.
  *
  * Pictures and counts are read per card after Home is drawn (`recent-summary.ts`, cached);
@@ -13,7 +13,7 @@
  * Test ids: `home-your-mods`, `home-recent-card-<n>`, `home-recent-<n>` (Open),
  * `home-recent-picture-<n>`, `home-recent-things-<n>`, `home-recent-made-for-<n>`,
  * `home-recent-menu-<n>`,
- * `home-recent-show`, `home-recent-remove` (menu items), `home-recent-missing-<n>`,
+ * `home-recent-show`, `home-recent-bedrock`, `home-recent-remove` (menu items), `home-recent-missing-<n>`,
  * `home-recent-remove-<n>` (a missing mod's Remove), `home-recent-all`, `your-mods-dialog`.
  *
  * @packageDocumentation
@@ -54,6 +54,8 @@ export interface YourModsProps {
   readonly onOpen: (root: string) => void;
   readonly onRemove?: (root: string) => void;
   readonly onShowInFolder?: (root: string) => void;
+  /** **Export for Bedrock…** (ADR 0155 D15): the host opens the mod first when it must. */
+  readonly onExportForBedrock?: ((root: string) => void) | undefined;
   /** Reads a mod's picture and thing count; absent shows monograms and no count. */
   readonly summary?: (root: string) => Promise<RecentProjectSummary>;
   /** The time now in milliseconds (tests). */
@@ -180,7 +182,9 @@ function ModCard(props: CardProps) {
               Open
             </Button>
             <span className="flex-1" />
-            {(props.onShowInFolder !== undefined || props.onRemove !== undefined) && (
+            {(props.onShowInFolder !== undefined ||
+              props.onExportForBedrock !== undefined ||
+              props.onRemove !== undefined) && (
               <DropdownMenu.Root modal={false}>
                 <DropdownMenu.Trigger asChild>
                   <button
@@ -205,6 +209,15 @@ function ModCard(props: CardProps) {
                         onSelect={() => props.onShowInFolder?.(entry.root)}
                       >
                         Show in folder
+                      </DropdownMenu.Item>
+                    )}
+                    {props.onExportForBedrock !== undefined && (
+                      <DropdownMenu.Item
+                        className={menuItemClass}
+                        data-testid="home-recent-bedrock"
+                        onSelect={() => props.onExportForBedrock?.(entry.root)}
+                      >
+                        Export for Bedrock…
                       </DropdownMenu.Item>
                     )}
                     {props.onRemove !== undefined && (

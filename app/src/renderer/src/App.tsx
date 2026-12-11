@@ -89,6 +89,7 @@ import { AiController, useAiPanelStore } from './components/ai/ai-controller';
 import type { AiPicture } from './components/ai/ai-pictures';
 import { AiPicturesContext } from './components/ai-pictures/ai-pictures-host';
 import { useAiPicturesHost } from './components/ai-pictures/use-ai-pictures-host';
+import { ExportBedrockDialog } from './components/bedrock-export/open';
 import { type BringInStart, isBringInFile, onOpenBringIn } from './components/bring-in/open';
 import { type Choice, ChoiceDialog } from './components/ChoiceDialog';
 import { CommandPalette, type PaletteCommand } from './components/CommandPalette';
@@ -689,6 +690,8 @@ type DialogState =
   | { type: 'fabric-jar' }
   | { type: 'export-map' }
   | { type: 'paper-plugin' }
+  // Export for Bedrock (ADR 0155 D1; B1312).
+  | { type: 'bedrock-export' }
   | { type: 'plugin-export'; exporterId: string }
   | { type: 'java-project' }
   | { type: 'test-in-minecraft' }
@@ -1791,6 +1794,20 @@ export function App({
     project !== null && bridge.exports.paperRuntimeJar !== undefined
       ? () => setDialog({ type: 'paper-plugin' })
       : undefined;
+  // Export for Bedrock (ADR 0155 D1, D15; B1312): the card says what goes and what is left out.
+  const exportForBedrock =
+    project !== null && bridge.bedrockExport !== undefined
+      ? () => setDialog({ type: 'bedrock-export' })
+      : undefined;
+  // Home's mod card (D15): the mod opened first when it is not the open one.
+  const exportRecentForBedrock = bridge.bedrockExport
+    ? async (root: string): Promise<void> => {
+        if (session.snapshot.root !== root) {
+          await openWith('Open project', () => session.openRecent(root));
+        }
+        if (session.snapshot.root === root) setDialog({ type: 'bedrock-export' });
+      }
+    : undefined;
   const testInMinecraft = guarded(fabricJarReason, () => setDialog({ type: 'test-in-minecraft' }));
   const exportStructures = guarded(
     structureExportReason,
@@ -3515,6 +3532,13 @@ export function App({
       }
       setDialog({ type: 'export-map' });
     },
+    exportForBedrock: () => {
+      if (exportForBedrock === undefined) {
+        setMessage({ kind: 'error', text: 'Open a mod to export it for Bedrock.' });
+        return;
+      }
+      exportForBedrock();
+    },
     testInMinecraft,
     settings: () => openSettings(),
     renameElement: renameSelected,
@@ -3627,6 +3651,7 @@ export function App({
     exportFabricJar: fabricJarReason === null ? exportFabricJar : null,
     exportJavaProject: fabricJarReason === null ? exportJavaProject : null,
     exportPaperPlugin: exportPaperPlugin ?? null,
+    exportForBedrock: exportForBedrock ?? null,
     exportMap: project === null || bridge.maps === undefined ? null : handlers.exportMap,
     testInMinecraft: fabricJarReason === null ? testInMinecraft : null,
     renameElement: selected === null ? null : renameSelected,
@@ -5171,6 +5196,7 @@ export function App({
             recentProjects={recentProjects}
             onOpenRecent={openRecent}
             onRemoveRecent={removeRecent}
+            onExportRecentForBedrock={exportRecentForBedrock}
             onShowRecentInFolder={(root) => {
               bridge.shell
                 .showItemInFolder(root)
@@ -5367,6 +5393,9 @@ export function App({
                     {...(exportPaperPlugin === undefined
                       ? {}
                       : { onExportPaperPlugin: exportPaperPlugin })}
+                    {...(exportForBedrock === undefined
+                      ? {}
+                      : { onExportForBedrock: exportForBedrock })}
                     onTestInMinecraft={testInMinecraft}
                     onInstall={installResource}
                     onInstallData={installData}
@@ -6352,6 +6381,20 @@ export function App({
                     />
                   </Suspense>
                 )}
+              {dialog?.type === 'bedrock-export' && project !== null && bridge.bedrockExport && (
+                <Suspense fallback={null}>
+                  <ExportBedrockDialog
+                    project={project}
+                    session={session}
+                    platform={bridge.bedrockExport}
+                    onShowElement={(element) => {
+                      setDialog(null);
+                      navigateTo({ id: element.id as ResourceLocation, kind: element.kind }, null);
+                    }}
+                    onClose={() => setDialog(null)}
+                  />
+                </Suspense>
+              )}
               {dialog?.type === 'paper-plugin' && project !== null && (
                 <Suspense fallback={null}>
                   <ExportPaperDialog

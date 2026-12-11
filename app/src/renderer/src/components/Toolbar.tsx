@@ -149,6 +149,11 @@ export interface ToolbarProps {
    * gets**; hidden without it.
    */
   onExportPaperPlugin?(): void;
+  /**
+   * More > Export > Export for Bedrock… (ADR 0155 D1, D15; B1312): opens the card **What Bedrock
+   * gets**; hidden without it.
+   */
+  onExportForBedrock?(): void;
   /** More > Test in Minecraft… (disabled for the same reason as the Fabric mod jar). */
   onTestInMinecraft?(): void;
   /** Installs the resource pack into the resourcepacks folder. */
@@ -803,6 +808,16 @@ function MoreMenu(props: ToolbarProps) {
             testId: 'export-paper-plugin',
             reason: modReason(null),
             onSelect: props.onExportPaperPlugin,
+          },
+        ]),
+    ...(props.onExportForBedrock === undefined
+      ? []
+      : [
+          {
+            label: 'Export for Bedrock…',
+            testId: 'export-bedrock',
+            reason: modReason(null),
+            onSelect: props.onExportForBedrock,
           },
         ]),
     ...(props.onExportMap === undefined

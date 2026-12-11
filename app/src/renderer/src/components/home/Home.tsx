@@ -81,6 +81,8 @@ export interface HomeProps {
   onRemoveRecent?(root: string): void;
   /** Your mods' **Show in folder**. */
   onShowRecentInFolder?(root: string): void;
+  /** **Export for Bedrock…** in a recent mod's card menu (ADR 0155 D15); hidden without it. */
+  onExportRecentForBedrock?: ((root: string) => void) | undefined;
   /** Reads a recent mod's picture and thing count for its card. */
   recentSummary?(root: string): Promise<RecentProjectSummary>;
   /** The remembered modpacks for **Your modpacks** (B750); absent shows no such row. */
@@ -267,6 +269,7 @@ export function Home(props: HomeProps) {
               {...(props.onShowRecentInFolder === undefined
                 ? {}
                 : { onShowInFolder: props.onShowRecentInFolder })}
+              onExportForBedrock={props.onExportRecentForBedrock}
               {...(props.recentSummary === undefined ? {} : { summary: props.recentSummary })}
               {...(props.targets === undefined ? {} : { targets: props.targets })}
               testVersions={props.testVersions === true}

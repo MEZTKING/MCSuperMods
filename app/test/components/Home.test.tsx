@@ -444,6 +444,25 @@ describe('My things', () => {
     await user.click(screen.getByTestId('home-recent-0'));
     expect(p.onOpenRecent).toHaveBeenCalledWith('/m/ruby');
   });
+
+  it('offers Export for Bedrock… in a recent mod’s card menu (ADR 0155 D15)', async () => {
+    const p = homeProps({
+      project: null,
+      recentProjects: [
+        { root: '/m/ruby', name: 'Ruby', openedAt: '2026-01-01T00:00:00.000Z', exists: true },
+      ],
+      onOpenRecent: vi.fn(),
+      onExportRecentForBedrock: vi.fn(),
+    });
+    render(<Home {...p} />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'More for Ruby' }));
+    const item = await screen.findByTestId('home-recent-bedrock');
+    expect(item.textContent).toBe('Export for Bedrock…');
+    await user.click(item);
+    expect(p.onExportRecentForBedrock).toHaveBeenCalledWith('/m/ruby');
+    expect(p.onOpenRecent).not.toHaveBeenCalled();
+  });
 });
 
 describe('Things to fix', () => {

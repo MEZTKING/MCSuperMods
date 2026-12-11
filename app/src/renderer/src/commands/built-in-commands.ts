@@ -49,6 +49,8 @@ export const BUILT_IN_COMMAND_IDS = [
   'exportJavaProject',
   // Export as a Paper plugin (B788, ADR 0134).
   'exportPaperPlugin',
+  // Export for Bedrock (ADR 0155 D1, D15; B1312).
+  'exportForBedrock',
   'exportMap',
   'testInMinecraft',
   'renameElement',
@@ -287,6 +289,12 @@ export const BUILT_IN_COMMANDS: Readonly<
     title: 'Export as a Paper plugin…',
     sentence: 'Turn your game into one plugin file for a Paper server, so players need no mods.',
     words: ['paper', 'paper plugin', 'server plugin', 'spigot', 'bukkit'],
+  },
+  exportForBedrock: {
+    title: 'Export for Bedrock…',
+    sentence: 'Make an add-on of your mod for Bedrock, with what goes and what is left out.',
+    // The rest of ADR 0155 D15's words are B1315's, with the golden queries.
+    words: ['bedrock', 'add-on', 'addon', 'mcaddon', 'mcpack', 'pocket edition'],
   },
   exportMap: {
     title: 'Export as a map…',

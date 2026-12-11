@@ -379,6 +379,8 @@ export const MENU_COMMANDS = [
   'installDataPack',
   // ADR 0116 D2: File > "Export as a Map…".
   'exportMap',
+  // ADR 0155 D1: File > Export > "Export for Bedrock…".
+  'exportForBedrock',
   'exportStructures',
   'exportSchematics',
   'exportFabricJar',

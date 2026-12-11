@@ -194,6 +194,8 @@ export function installMenu(recent: readonly RecentProject[] = currentRecent): v
             { label: 'Fabric mod (.jar)…', click: () => send('exportFabricJar') },
             { label: 'Fabric Java project (eject)…', click: () => send('exportJavaProject') },
             { label: 'Export as a map…', click: () => send('exportMap') },
+            // ADR 0155 D1, D15: a Bedrock add-on, with what goes and what is left out.
+            { label: 'Export for Bedrock…', click: () => send('exportForBedrock') },
             { type: 'separator' },
             { label: 'Structures (.nbt) into a folder…', click: () => send('exportStructures') },
             {

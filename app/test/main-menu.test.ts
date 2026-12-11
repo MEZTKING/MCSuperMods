@@ -97,6 +97,7 @@ describe("The menu bar speaks the toolbar's words (ADR 0131 D1, B711)", () => {
       'Fabric mod (.jar)…',
       'Fabric Java project (eject)…',
       'Export as a map…',
+      'Export for Bedrock…',
       '—',
       'Structures (.nbt) into a folder…',
       'Structures as Sponge schematics (.schem)…',
@@ -150,7 +151,7 @@ describe("The menu bar speaks the toolbar's words (ADR 0131 D1, B711)", () => {
       expect(labels.filter((label) => label.includes(word))).toEqual([]);
     }
     // Sentence case: after the first word only names keep their capitals.
-    const names = /^(Minecraft|Blockbench|Fabric|Java|Sponge|AI)\b/;
+    const names = /^(Minecraft|Blockbench|Fabric|Java|Sponge|AI|Bedrock)\b/;
     const titleCased = labels.filter((label) =>
       label
         .split(' ')
