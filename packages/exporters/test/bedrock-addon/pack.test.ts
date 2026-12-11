@@ -295,7 +295,8 @@ describe('the report', () => {
         ],
         { record: { uuids: UUIDS, version: [1, 0, 2] }, packPicture: new Uint8Array([0]) },
       ),
-      { parts: { pictures: quietPart } },
+      // The words part as a stub (B1304 wrote the real one), so its line stays in the report.
+      { parts: { pictures: quietPart, words: () => undefined } },
     );
     expect(result.report).toBe(
       [

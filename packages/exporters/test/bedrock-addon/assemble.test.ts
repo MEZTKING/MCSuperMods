@@ -386,6 +386,7 @@ describe('references in a build', () => {
 describe('the parts', () => {
   it('name what a part stub leaves out as not yet', async () => {
     const addon = await targetAddon('plain');
+    const stub = () => undefined;
     const result = plan(
       inputOf(addon, [
         element(
@@ -394,6 +395,8 @@ describe('the parts', () => {
           blockLowering(addon.facts, 'ruby_mod:ruby_block'),
         ),
       ]),
+      // Stubs in place of the parts B1304 wrote.
+      { parts: { pictures: stub, words: stub } },
     );
     expect(result.goesWithChanges).toHaveLength(1);
     expect(result.leftOut.map((line) => [line.part, line.reason])).toEqual([

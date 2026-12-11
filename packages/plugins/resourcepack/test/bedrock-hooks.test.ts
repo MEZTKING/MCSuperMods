@@ -14,15 +14,22 @@ const LOWERED = [
 ];
 /** Pack metadata, which the add-on's manifests read: neither lowered nor left out. */
 const NEITHER: string[] = ['minecraft:pack_mcmeta'];
-/** Kinds whose elements go with the elements that use them: nothing of their own. */
+/**
+ * Kinds whose elements go with the elements that use them, and an empty language or sounds file
+ * (B1304): nothing of their own.
+ */
 const CARRIED: string[] = [
   'minecraft:block_definition',
   'minecraft:item_definition',
+  'minecraft:lang',
   'minecraft:model',
+  'minecraft:sounds',
 ];
 
 const context: BedrockLowerContext = {
-  facts: {} as BedrockAddonFacts,
+  facts: {
+    identifiers: { reserved: ['minecraft'] },
+  } as unknown as BedrockAddonFacts,
   target: {} as TargetFacts,
   bedrockId: 'demo:thing',
   pictureOf: () => undefined,

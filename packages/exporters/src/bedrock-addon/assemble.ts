@@ -691,7 +691,9 @@ class Run {
     this.wordsWritten = false;
     for (const name of ['pictures', 'sounds', 'words'] as const) {
       const own = grouped[name];
-      if (own.length === 0 && name !== 'words') continue;
+      // Words always run (the packs' own lines); pictures too, for the pictures a client
+      // entity names by path with no entry of its own (B1304).
+      if (own.length === 0 && name === 'sounds') continue;
       const result = this.call(name, own);
       if (result === undefined) {
         const named = new Set<string>();
