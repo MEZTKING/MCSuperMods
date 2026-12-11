@@ -1,0 +1,37 @@
+{
+  "format_version": 2,
+  "header": {
+    "description": "pack.description",
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ],
+    "name": "pack.name",
+    "uuid": "33333333-3333-4333-8333-333333333333",
+    "version": [
+      1,
+      0,
+      0
+    ]
+  },
+  "metadata": {
+    "generated_with": {
+      "mcsupermods": [
+        "1.5.32"
+      ]
+    },
+    "product_type": "addon"
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "44444444-4444-4444-8444-444444444444",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

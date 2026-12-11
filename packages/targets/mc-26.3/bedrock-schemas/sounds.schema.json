@@ -1,0 +1,126 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "event": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "pitch": {
+              "$ref": "#/definitions/number"
+            },
+            "sound": {
+              "type": "string"
+            },
+            "volume": {
+              "$ref": "#/definitions/number"
+            }
+          },
+          "type": "object"
+        }
+      ]
+    },
+    "group": {
+      "additionalProperties": false,
+      "properties": {
+        "events": {
+          "additionalProperties": {
+            "$ref": "#/definitions/event"
+          },
+          "type": "object"
+        },
+        "pitch": {
+          "$ref": "#/definitions/number"
+        },
+        "volume": {
+          "$ref": "#/definitions/number"
+        }
+      },
+      "type": "object"
+    },
+    "number": {
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        }
+      ]
+    }
+  },
+  "description": "MSM's own schema for a resource pack's sounds.json, written from Microsoft's sound documentation (CC BY 4.0; see SOURCE.md): the sounds of blocks, mobs and single events, each an event name of sound_definitions.json with its volume and pitch.",
+  "properties": {
+    "block_sounds": {
+      "additionalProperties": {
+        "$ref": "#/definitions/group"
+      },
+      "type": "object"
+    },
+    "entity_sounds": {
+      "additionalProperties": false,
+      "properties": {
+        "defaults": {
+          "$ref": "#/definitions/group"
+        },
+        "entities": {
+          "additionalProperties": {
+            "$ref": "#/definitions/group"
+          },
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "individual_event_sounds": {
+      "additionalProperties": false,
+      "properties": {
+        "events": {
+          "additionalProperties": {
+            "$ref": "#/definitions/event"
+          },
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "interactive_sounds": {
+      "additionalProperties": false,
+      "properties": {
+        "block_sounds": {
+          "additionalProperties": {
+            "$ref": "#/definitions/group"
+          },
+          "type": "object"
+        },
+        "entity_sounds": {
+          "additionalProperties": false,
+          "properties": {
+            "defaults": {
+              "$ref": "#/definitions/group"
+            },
+            "entities": {
+              "additionalProperties": {
+                "$ref": "#/definitions/group"
+              },
+              "type": "object"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "title": "sounds.json",
+  "type": "object"
+}

@@ -1,0 +1,63 @@
+MSM Bedrock report
+
+MSM Sample Bedrock Addon: add-on version 1.0.0 for Bedrock 26.60 or newer.
+17 go to Bedrock, 8 go with changes, 1 are left out.
+
+Goes (17)
+  Blocks (6)
+    msm_sample_bedrock:ruby_block
+    msm_sample_bedrock:ruby_flower
+    msm_sample_bedrock:ruby_kiln
+    msm_sample_bedrock:ruby_lamp
+    msm_sample_bedrock:ruby_log
+    msm_sample_bedrock:ruby_table
+  Items (3)
+    msm_sample_bedrock:ruby
+    msm_sample_bedrock:ruby_apple
+    msm_sample_bedrock:ruby_sword
+  Recipes (2)
+    msm_sample_bedrock:ruby_apple_from_apple
+    msm_sample_bedrock:ruby_block_from_rubies
+  Words (2)
+    msm_sample_bedrock:de_de
+    msm_sample_bedrock:en_us
+  Functions (3)
+    minecraft:tick
+    msm_sample_bedrock:greet
+    msm_sample_bedrock:tick
+  Structures (1)
+    msm_sample_bedrock:ruby_hut
+
+Goes with changes (8)
+  Blocks (1)
+    msm_sample_bedrock:ruby_slab
+      - its double slab: Two halves do not join into a double slab on Bedrock.
+  Recipes (1)
+    msm_sample_bedrock:ruby_from_redstone_ore
+      - its cooking time and experience: Bedrock's furnaces use their own time and experience.
+  Loot tables (2)
+    msm_sample_bedrock:blocks/ruby_lamp
+      - its name on Bedrock: Bedrock names take no /, so each becomes _.
+    msm_sample_bedrock:entities/moss_boar
+      - its name on Bedrock: Bedrock names take no /, so each becomes _.
+      - pool 1: Bedrock has no twin for Java's entity properties check.
+  Sounds (1)
+    msm_sample_bedrock:sounds
+      - the sound msm_sample_bedrock:boar.grunt's subtitle: Bedrock sound events have no subtitle.
+  Mobs (3)
+    msm_sample_bedrock:entity/moss_boar
+      - its name on Bedrock: Bedrock names take no /, so each becomes _.
+    msm_sample_bedrock:entity/moss_boar_animations
+      - its name on Bedrock: Bedrock names take no /, so each becomes _.
+    msm_sample_bedrock:moss_boar
+      - its attack animation: Left out: its attack animation, as Export to Bedrock does not write it yet.
+      - its babies growing up: Left out: its babies growing up, as they are born grown up on Bedrock.
+      - its shoot animation: Left out: its shoot animation, as Export to Bedrock does not write it yet.
+      - its sit animation: Left out: its sit animation, as Export to Bedrock does not write it yet.
+      - its swim animation: Left out: its swim animation, as Export to Bedrock does not write it yet.
+      - spawning only on grass: Left out: spawning only on grass, as Bedrock is not given it.
+
+Left out (1)
+  Functions (1)
+    msm_sample_bedrock:java_only: A line of it has no Bedrock form, so the whole function is left out.
+      - line 1: Bedrock has no /data command.

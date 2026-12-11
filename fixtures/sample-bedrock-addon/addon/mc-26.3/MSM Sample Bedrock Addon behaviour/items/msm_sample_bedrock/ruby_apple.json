@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:item": {
+    "components": {
+      "minecraft:display_name": {
+        "value": "item.msm_sample_bedrock:ruby_apple.name"
+      },
+      "minecraft:food": {
+        "can_always_eat": false,
+        "nutrition": 4,
+        "saturation_modifier": 0.6
+      },
+      "minecraft:icon": "msm_sample_bedrock:item_ruby_apple",
+      "minecraft:use_animation": "eat",
+      "minecraft:use_modifiers": {
+        "use_duration": 1.6
+      }
+    },
+    "description": {
+      "identifier": "msm_sample_bedrock:ruby_apple",
+      "menu_category": {
+        "category": "items"
+      }
+    }
+  }
+}

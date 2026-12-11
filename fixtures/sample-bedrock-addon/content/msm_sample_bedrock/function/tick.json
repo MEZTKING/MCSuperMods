@@ -1,0 +1,13 @@
+{
+  "data": {
+    "lines": [
+      "effect give @a[tag=msm_sees] minecraft:night_vision 15 0 true"
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_bedrock:tick",
+  "kind": "minecraft:function",
+  "meta": {
+    "createdAt": "2026-12-11T00:00:00.000Z"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "data": {
+    "components": {
+      "msm:breakable": {
+        "hardness": 0,
+        "resistance": 0
+      },
+      "msm:shape": {
+        "preset": "cross"
+      }
+    },
+    "display_name": "Ruby Flower",
+    "format": 1,
+    "item": {
+      "creative_tab": "minecraft:natural_blocks"
+    },
+    "loot": "self",
+    "model": "msm_sample_bedrock:block/ruby_flower"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_bedrock:ruby_flower",
+  "kind": "msm:block",
+  "meta": {
+    "createdAt": "2026-12-11T00:00:00.000Z"
+  }
+}

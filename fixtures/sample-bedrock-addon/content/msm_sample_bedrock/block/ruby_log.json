@@ -1,0 +1,27 @@
+{
+  "data": {
+    "components": {
+      "msm:breakable": {
+        "hardness": 2,
+        "resistance": 2
+      }
+    },
+    "display_name": "Ruby Log",
+    "format": 1,
+    "item": {
+      "creative_tab": "minecraft:natural_blocks"
+    },
+    "loot": "self",
+    "textures": {
+      "end": "msm_sample_bedrock:block/ruby_log_top",
+      "side": "msm_sample_bedrock:block/ruby_log"
+    },
+    "type": "pillar"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_bedrock:ruby_log",
+  "kind": "msm:block",
+  "meta": {
+    "createdAt": "2026-12-11T00:00:00.000Z"
+  }
+}

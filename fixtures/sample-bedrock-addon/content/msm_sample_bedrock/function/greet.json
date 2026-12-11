@@ -1,0 +1,14 @@
+{
+  "data": {
+    "lines": [
+      "say Hello from the MSM sample",
+      "give @p minecraft:diamond 1"
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_bedrock:greet",
+  "kind": "minecraft:function",
+  "meta": {
+    "createdAt": "2026-12-11T00:00:00.000Z"
+  }
+}

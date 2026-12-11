@@ -224,6 +224,9 @@ catalogs:
     '@vitejs/plugin-react':
       specifier: 6.2.1
       version: 6.2.1
+    ajv:
+      specifier: 8.20.0
+      version: 8.20.0
     deepslate:
       specifier: 0.27.3
       version: 0.27.3
@@ -1134,6 +1137,9 @@ importers:
       '@msm/core':
         specifier: workspace:*
         version: link:../packages/core
+      '@msm/exporters':
+        specifier: workspace:*
+        version: link:../packages/exporters
       '@msm/interop':
         specifier: workspace:*
         version: link:../packages/interop
@@ -1155,6 +1161,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.2
+      ajv:
+        specifier: 'catalog:'
+        version: 8.20.0
       fflate:
         specifier: 'catalog:'
         version: 0.8.3

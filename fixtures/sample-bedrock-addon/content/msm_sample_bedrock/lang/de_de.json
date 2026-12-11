@@ -1,0 +1,13 @@
+{
+  "data": {
+    "block.msm_sample_bedrock.ruby_block": "Rubinblock",
+    "item.msm_sample_bedrock.ruby": "Rubin",
+    "item.msm_sample_bedrock.ruby_sword": "Rubinschwert"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_bedrock:de_de",
+  "kind": "minecraft:lang",
+  "meta": {
+    "createdAt": "2026-12-11T00:00:00.000Z"
+  }
+}

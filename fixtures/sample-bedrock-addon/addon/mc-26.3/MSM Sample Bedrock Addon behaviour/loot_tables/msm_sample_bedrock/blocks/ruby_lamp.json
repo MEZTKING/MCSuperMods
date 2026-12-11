@@ -1,0 +1,13 @@
+{
+  "pools": [
+    {
+      "entries": [
+        {
+          "name": "msm_sample_bedrock:ruby_lamp",
+          "type": "item"
+        }
+      ],
+      "rolls": 1
+    }
+  ]
+}

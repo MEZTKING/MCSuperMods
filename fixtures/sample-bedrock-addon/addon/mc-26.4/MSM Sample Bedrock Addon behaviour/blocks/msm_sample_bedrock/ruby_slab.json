@@ -1,0 +1,119 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:block": {
+    "components": {
+      "minecraft:collision_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          8,
+          16
+        ]
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 2
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 2
+      },
+      "minecraft:geometry": "geometry.msm_sample_bedrock.ruby_slab",
+      "minecraft:material_instances": {
+        "*": {
+          "render_method": "alpha_test",
+          "texture": "msm_sample_bedrock:block_ruby_slab"
+        },
+        "bottom": {
+          "render_method": "alpha_test",
+          "texture": "msm_sample_bedrock:block_ruby_slab"
+        },
+        "side": {
+          "render_method": "alpha_test",
+          "texture": "msm_sample_bedrock:block_ruby_slab"
+        },
+        "top": {
+          "render_method": "alpha_test",
+          "texture": "msm_sample_bedrock:block_ruby_slab"
+        }
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          8,
+          16
+        ]
+      }
+    },
+    "description": {
+      "identifier": "msm_sample_bedrock:ruby_slab",
+      "menu_category": {
+        "category": "construction"
+      },
+      "traits": {
+        "minecraft:placement_position": {
+          "enabled_states": [
+            "minecraft:vertical_half"
+          ]
+        }
+      }
+    },
+    "permutations": [
+      {
+        "components": {
+          "minecraft:collision_box": {
+            "origin": [
+              -8,
+              8,
+              -8
+            ],
+            "size": [
+              16,
+              8,
+              16
+            ]
+          },
+          "minecraft:geometry": "geometry.msm_sample_bedrock.ruby_slab_top",
+          "minecraft:material_instances": {
+            "*": {
+              "render_method": "alpha_test",
+              "texture": "msm_sample_bedrock:block_ruby_slab"
+            },
+            "bottom": {
+              "render_method": "alpha_test",
+              "texture": "msm_sample_bedrock:block_ruby_slab"
+            },
+            "side": {
+              "render_method": "alpha_test",
+              "texture": "msm_sample_bedrock:block_ruby_slab"
+            },
+            "top": {
+              "render_method": "alpha_test",
+              "texture": "msm_sample_bedrock:block_ruby_slab"
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              8,
+              -8
+            ],
+            "size": [
+              16,
+              8,
+              16
+            ]
+          }
+        },
+        "condition": "query.block_state('minecraft:vertical_half') == 'top'"
+      }
+    ]
+  }
+}

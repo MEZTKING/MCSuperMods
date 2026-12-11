@@ -1,0 +1,24 @@
+{
+  "data": {
+    "components": {
+      "msm:durability": {
+        "max": 1561
+      },
+      "msm:tool": {
+        "tier": "diamond",
+        "type": "sword"
+      }
+    },
+    "creative_tab": "minecraft:combat",
+    "display_name": "Ruby Sword",
+    "format": 1,
+    "max_stack_size": 1,
+    "model": "msm_sample_bedrock:item/ruby_sword"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_bedrock:ruby_sword",
+  "kind": "msm:item",
+  "meta": {
+    "createdAt": "2026-12-11T00:00:00.000Z"
+  }
+}

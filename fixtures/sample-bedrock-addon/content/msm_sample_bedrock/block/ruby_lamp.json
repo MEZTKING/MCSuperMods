@@ -1,0 +1,26 @@
+{
+  "data": {
+    "components": {
+      "msm:breakable": {
+        "hardness": 0.3,
+        "resistance": 0.3
+      },
+      "msm:light_emitter": {
+        "level": 15
+      }
+    },
+    "display_name": "Ruby Lamp",
+    "format": 1,
+    "item": {
+      "creative_tab": "minecraft:functional_blocks"
+    },
+    "loot": "msm_sample_bedrock:blocks/ruby_lamp",
+    "model": "msm_sample_bedrock:block/ruby_lamp"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_bedrock:ruby_lamp",
+  "kind": "msm:block",
+  "meta": {
+    "createdAt": "2026-12-11T00:00:00.000Z"
+  }
+}

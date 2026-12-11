@@ -1,0 +1,173 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "description": {
+      "additionalProperties": false,
+      "properties": {
+        "identifier": {
+          "$ref": "#/definitions/identifier"
+        }
+      },
+      "required": ["identifier"],
+      "type": "object"
+    },
+    "formatVersion": {
+      "pattern": "^[0-9]+\\.[0-9]+(\\.[0-9]+)?$",
+      "type": "string"
+    },
+    "identifier": {
+      "pattern": "^[a-z0-9_]+:[a-z0-9_]+$",
+      "type": "string"
+    },
+    "ingredient": {
+      "oneOf": [
+        {
+          "$ref": "#/definitions/itemName"
+        },
+        {
+          "$ref": "#/definitions/itemObject"
+        },
+        {
+          "$ref": "#/definitions/tagObject"
+        }
+      ]
+    },
+    "itemName": {
+      "pattern": "^[a-z0-9_]+:[a-z0-9_.]+(:[0-9]+)?$",
+      "type": "string"
+    },
+    "itemObject": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "data": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "item": {
+          "pattern": "^[a-z0-9_]+:[a-z0-9_.]+(:[0-9]+)?$",
+          "type": "string"
+        }
+      },
+      "required": ["item"],
+      "type": "object"
+    },
+    "result": {
+      "oneOf": [
+        {
+          "$ref": "#/definitions/itemName"
+        },
+        {
+          "$ref": "#/definitions/itemObject"
+        }
+      ]
+    },
+    "results": {
+      "oneOf": [
+        {
+          "$ref": "#/definitions/result"
+        },
+        {
+          "items": {
+            "$ref": "#/definitions/result"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      ]
+    },
+    "tagObject": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "tag": {
+          "pattern": "^[a-z0-9_:]+$",
+          "type": "string"
+        }
+      },
+      "required": ["tag"],
+      "type": "object"
+    },
+    "tags": {
+      "items": {
+        "pattern": "^[a-z0-9_]+$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "unlock": {
+      "items": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "context": {
+                "enum": ["AlwaysUnlocked", "None", "PlayerHasManyItems", "PlayerInWater"]
+              }
+            },
+            "required": ["context"],
+            "type": "object"
+          },
+          {
+            "$ref": "#/definitions/itemObject"
+          },
+          {
+            "$ref": "#/definitions/tagObject"
+          }
+        ]
+      },
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "description": "MSM's own schema for this recipe type, written from Microsoft's Recipe documentation (CC BY 4.0; see SOURCE.md). The same bytes in every target's bedrock-schemas folder.",
+  "properties": {
+    "format_version": {
+      "$ref": "#/definitions/formatVersion"
+    },
+    "minecraft:recipe_shapeless": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "$ref": "#/definitions/description"
+        },
+        "group": {
+          "type": "string"
+        },
+        "ingredients": {
+          "items": {
+            "$ref": "#/definitions/ingredient"
+          },
+          "maxItems": 9,
+          "minItems": 1,
+          "type": "array"
+        },
+        "priority": {
+          "type": "integer"
+        },
+        "result": {
+          "$ref": "#/definitions/results"
+        },
+        "tags": {
+          "$ref": "#/definitions/tags"
+        },
+        "unlock": {
+          "$ref": "#/definitions/unlock"
+        }
+      },
+      "required": ["description", "tags", "ingredients", "result"],
+      "type": "object"
+    }
+  },
+  "required": ["format_version", "minecraft:recipe_shapeless"],
+  "title": "Shapeless crafting recipe",
+  "type": "object"
+}

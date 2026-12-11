@@ -21452,3 +21452,20 @@ Next: the open plans go on (HANDOFF).
 
 **Next**
 - B1291: the `perf` lane calls `measureRun` (best by a dynamic import, so the run's host loads only on Run it for ten seconds) and words `limit.from`, `notRunCommands` and `stoppedByTime`; the area scenario takes the Try it area's ground and mobs.
+
+## 2026-12-11 — executor — B1314 the checks, the sample and CI
+
+**What**
+- `tools/check-bedrock-addon` (ADR 0155 D14, A11): reads an exported `.mcaddon`, `.mcpack` files or folders and runs the structural checks (manifests, UUIDs, the one-way dependency, folders, identifiers, every picture, model, animation, loot table, sound and word named, no `$msm` left, formats, JSON, `.mcstructure` read back by `@msm/interop`'s reader, the icon, every file's origin, sorted zips with fixed times) and the schemas: each JSON file against `@minecraft/bedrock-schemas` (Ajv 8.20.0, draft-07) with named corrections for the package's own defects, and MSM's own schemas for shaped, shapeless and furnace recipes, `sounds.json` and `.lang` lines. `--sample` exports `fixtures/sample-bedrock-addon` on both targets twice (determinism) and compares it with its goldens; `--library` exports every starter and example and checks each against `floor.json`.
+- MSM's schemas in `packages/targets/mc-26.3/bedrock-schemas/` and `mc-26.4/` (the same bytes, a test compares them; `SOURCE.md` credits Microsoft's pages, CC BY 4.0); a test that no app or package source imports the schemas package.
+- `fixtures/sample-bedrock-addon`: seven blocks (a flipbook, a pillar, a facing block, a slab, a cross, boxes, a light with a loot table), three items, a shaped, a shapeless and a smelting recipe, two languages, a sound, the farm animal starter's mob with its spawn rule, functions that go and one that is left out, a structure; written by `packages/exporters/test/bedrock-addon/sample.golden.test.ts`, with goldens of both targets.
+- The library floor on both targets: 73 entries with nothing left out, 5 whole (B1300's classifier said 86 and 33). CI runs `node tools/check-bedrock-addon/index.ts --sample --library` after the app's tests.
+- `docs/guide/export-for-bedrock-check.md`: the user's check in Bedrock on Windows.
+
+**Decisions**
+- The floor test lives in `tools/`, not the library plugin: a plugin may not depend on `@msm/exporters` (`tools/check-deps`).
+- The sample's structure is golden as its writer job, not as `.mcstructure` bytes; the tool reads the real bytes back.
+- A defect in the schemas package is corrected by name in `schemas.ts` (languages, manifest versions, model numbers, `set_data`, tempt items, block loot, collision box, flipbooks), counted by a test so a package update that fixes one shows.
+
+**Next**
+- The plan's notes: smithing recipes have no schema yet; the report's "1 are left out"; Bedrock biome tags for spawn rules (B1330); the user's check on Windows.

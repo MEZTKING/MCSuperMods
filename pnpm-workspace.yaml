@@ -14,6 +14,7 @@ catalog:
   "@minecraft/bedrock-schemas": 1.26.60
   "@minecraft/vanilla-data": 1.26.60
   "@biomejs/biome": 2.6.4
+  ajv: 8.20.0
   "@spyglassmc/core": 0.4.57
   "@spyglassmc/java-edition": 0.3.70
   "@spyglassmc/json": 0.3.61

@@ -1,0 +1,14 @@
+{
+  "data": {
+    "lines": [
+      "data merge entity @s {Glowing:1b}",
+      "say Java only"
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_bedrock:java_only",
+  "kind": "minecraft:function",
+  "meta": {
+    "createdAt": "2026-12-11T00:00:00.000Z"
+  }
+}

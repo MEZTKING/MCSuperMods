@@ -1,0 +1,11 @@
+{
+  "entity_sounds": {
+    "entities": {
+      "msm_sample_bedrock:moss_boar": {
+        "events": {
+          "ambient": "msm_sample_bedrock.boar.grunt"
+        }
+      }
+    }
+  }
+}

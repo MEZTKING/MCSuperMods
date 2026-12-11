@@ -1,0 +1,162 @@
+{
+  "format_version": "1.16.0",
+  "minecraft:geometry": [
+    {
+      "bones": [
+        {
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                13,
+                -8
+              ],
+              "size": [
+                16,
+                3,
+                16
+              ],
+              "uv": {
+                "down": {
+                  "material_instance": "wood",
+                  "uv": [
+                    16,
+                    16
+                  ],
+                  "uv_size": [
+                    -16,
+                    -16
+                  ]
+                },
+                "east": {
+                  "material_instance": "wood",
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    3
+                  ]
+                },
+                "north": {
+                  "material_instance": "wood",
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    3
+                  ]
+                },
+                "south": {
+                  "material_instance": "wood",
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    3
+                  ]
+                },
+                "up": {
+                  "material_instance": "wood",
+                  "uv": [
+                    16,
+                    16
+                  ],
+                  "uv_size": [
+                    -16,
+                    -16
+                  ]
+                },
+                "west": {
+                  "material_instance": "wood",
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    3
+                  ]
+                }
+              }
+            },
+            {
+              "origin": [
+                -1,
+                0,
+                -1
+              ],
+              "size": [
+                2,
+                13,
+                2
+              ],
+              "uv": {
+                "east": {
+                  "material_instance": "wood",
+                  "uv": [
+                    7,
+                    3
+                  ],
+                  "uv_size": [
+                    2,
+                    13
+                  ]
+                },
+                "north": {
+                  "material_instance": "wood",
+                  "uv": [
+                    7,
+                    3
+                  ],
+                  "uv_size": [
+                    2,
+                    13
+                  ]
+                },
+                "south": {
+                  "material_instance": "wood",
+                  "uv": [
+                    7,
+                    3
+                  ],
+                  "uv_size": [
+                    2,
+                    13
+                  ]
+                },
+                "west": {
+                  "material_instance": "wood",
+                  "uv": [
+                    7,
+                    3
+                  ],
+                  "uv_size": [
+                    2,
+                    13
+                  ]
+                }
+              }
+            }
+          ],
+          "name": "root",
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "description": {
+        "identifier": "geometry.msm_sample_bedrock.ruby_table",
+        "texture_height": 16,
+        "texture_width": 16
+      }
+    }
+  ]
+}

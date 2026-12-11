@@ -1,0 +1,26 @@
+{
+  "resource_pack_name": "MSM Sample Bedrock Addon",
+  "texture_data": {
+    "msm_sample_bedrock:item_moss_boar_spawn_egg": {
+      "textures": [
+        "textures/items/msm_sample_bedrock/moss_boar_spawn_egg"
+      ]
+    },
+    "msm_sample_bedrock:item_ruby": {
+      "textures": [
+        "textures/items/msm_sample_bedrock/ruby"
+      ]
+    },
+    "msm_sample_bedrock:item_ruby_apple": {
+      "textures": [
+        "textures/items/msm_sample_bedrock/ruby_apple"
+      ]
+    },
+    "msm_sample_bedrock:item_ruby_sword": {
+      "textures": [
+        "textures/items/msm_sample_bedrock/ruby_sword"
+      ]
+    }
+  },
+  "texture_name": "atlas.items"
+}

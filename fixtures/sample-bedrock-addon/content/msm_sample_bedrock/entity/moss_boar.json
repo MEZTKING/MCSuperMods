@@ -1,0 +1,84 @@
+{
+  "data": {
+    "base": "animal",
+    "category": "creature",
+    "components": {
+      "msm:ai_goals": {
+        "goals": [
+          {
+            "speed": 1.4,
+            "type": "panic"
+          },
+          {
+            "speed": 1,
+            "type": "wander"
+          },
+          {
+            "distance": 6,
+            "type": "look_at_player"
+          },
+          {
+            "type": "look_around"
+          }
+        ]
+      },
+      "msm:animated_model": {
+        "animations": "msm_sample_bedrock:entity/moss_boar_animations",
+        "attack": "attack",
+        "idle": "idle",
+        "model": "msm_sample_bedrock:entity/moss_boar",
+        "renderer": "auto",
+        "shoot": "shoot",
+        "sit": "sit",
+        "swim": "swim",
+        "texture": "msm_sample_bedrock:entity/moss_boar",
+        "walk": "walk"
+      },
+      "msm:breedable": {
+        "baby_scale": 0.5,
+        "follow_parents": true,
+        "grow_up_ticks": 24000,
+        "items": [
+          "minecraft:wheat"
+        ],
+        "tempted": true
+      },
+      "msm:health": {
+        "max": 10
+      },
+      "msm:movement": {
+        "speed": 0.2
+      }
+    },
+    "display_name": "Moss Boar",
+    "format": 1,
+    "loot_table": "msm_sample_bedrock:entities/moss_boar",
+    "size": {
+      "height": 1.1,
+      "width": 0.9
+    },
+    "sounds": {
+      "ambient": "msm_sample_bedrock:boar.grunt"
+    },
+    "spawn": {
+      "biomes": [
+        "minecraft:plains",
+        "minecraft:sunflower_plains",
+        "minecraft:meadow"
+      ],
+      "max_group": 4,
+      "min_group": 2,
+      "rule": "animal",
+      "weight": 8
+    },
+    "spawn_egg": {
+      "texture": "msm_sample_bedrock:item/moss_boar_spawn_egg"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_bedrock:moss_boar",
+  "kind": "msm:entity",
+  "meta": {
+    "createdAt": "2026-12-11T00:00:00.000Z"
+  }
+}

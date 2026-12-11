@@ -11,6 +11,7 @@
     "@minecraft/bedrock-schemas": "catalog:",
     "@minecraft/vanilla-data": "catalog:",
     "@msm/core": "workspace:*",
+    "@msm/exporters": "workspace:*",
     "@msm/interop": "workspace:*",
     "@msm/plugin-api": "workspace:*",
     "@msm/plugin-library": "workspace:*",
@@ -18,6 +19,7 @@
     "@msm/targets": "workspace:*",
     "@spyglassmc/mcdoc-cli": "catalog:",
     "@types/node": "catalog:",
+    "ajv": "catalog:",
     "fflate": "catalog:",
     "vitest": "catalog:"
   }

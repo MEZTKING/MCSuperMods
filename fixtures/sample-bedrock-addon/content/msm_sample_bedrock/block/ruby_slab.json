@@ -1,0 +1,26 @@
+{
+  "data": {
+    "components": {
+      "msm:breakable": {
+        "hardness": 2,
+        "resistance": 2
+      }
+    },
+    "display_name": "Ruby Slab",
+    "format": 1,
+    "item": {
+      "creative_tab": "minecraft:building_blocks"
+    },
+    "loot": "self",
+    "textures": {
+      "all": "msm_sample_bedrock:block/ruby_slab"
+    },
+    "type": "slab"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_bedrock:ruby_slab",
+  "kind": "msm:block",
+  "meta": {
+    "createdAt": "2026-12-11T00:00:00.000Z"
+  }
+}

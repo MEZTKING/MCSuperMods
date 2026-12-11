@@ -1,0 +1,56 @@
+{
+  "resource_pack_name": "MSM Sample Bedrock Addon",
+  "texture_data": {
+    "msm_sample_bedrock:block_kiln_front": {
+      "textures": [
+        "textures/blocks/msm_sample_bedrock/kiln_front"
+      ]
+    },
+    "msm_sample_bedrock:block_kiln_side": {
+      "textures": [
+        "textures/blocks/msm_sample_bedrock/kiln_side"
+      ]
+    },
+    "msm_sample_bedrock:block_kiln_top": {
+      "textures": [
+        "textures/blocks/msm_sample_bedrock/kiln_top"
+      ]
+    },
+    "msm_sample_bedrock:block_ruby_block": {
+      "textures": [
+        "textures/blocks/msm_sample_bedrock/ruby_block"
+      ]
+    },
+    "msm_sample_bedrock:block_ruby_flower": {
+      "textures": [
+        "textures/blocks/msm_sample_bedrock/ruby_flower"
+      ]
+    },
+    "msm_sample_bedrock:block_ruby_lamp": {
+      "textures": [
+        "textures/blocks/msm_sample_bedrock/ruby_lamp"
+      ]
+    },
+    "msm_sample_bedrock:block_ruby_log": {
+      "textures": [
+        "textures/blocks/msm_sample_bedrock/ruby_log"
+      ]
+    },
+    "msm_sample_bedrock:block_ruby_log_top": {
+      "textures": [
+        "textures/blocks/msm_sample_bedrock/ruby_log_top"
+      ]
+    },
+    "msm_sample_bedrock:block_ruby_slab": {
+      "textures": [
+        "textures/blocks/msm_sample_bedrock/ruby_slab"
+      ]
+    },
+    "msm_sample_bedrock:block_table": {
+      "textures": [
+        "textures/blocks/msm_sample_bedrock/table"
+      ]
+    }
+  },
+  "texture_name": "atlas.terrain"
+}

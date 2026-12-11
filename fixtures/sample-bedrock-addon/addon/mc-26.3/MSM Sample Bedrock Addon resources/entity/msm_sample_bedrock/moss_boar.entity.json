@@ -1,0 +1,33 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "animations": {
+        "idle": "animation.msm_sample_bedrock.entity_moss_boar_animations.idle",
+        "move": "controller.animation.msm_sample_bedrock.moss_boar.move",
+        "walk": "animation.msm_sample_bedrock.entity_moss_boar_animations.walk"
+      },
+      "geometry": {
+        "default": "geometry.msm_sample_bedrock.entity_moss_boar"
+      },
+      "identifier": "msm_sample_bedrock:moss_boar",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "scripts": {
+        "animate": [
+          "move"
+        ]
+      },
+      "spawn_egg": {
+        "texture": "msm_sample_bedrock:item_moss_boar_spawn_egg"
+      },
+      "textures": {
+        "default": "textures/entity/msm_sample_bedrock/moss_boar"
+      }
+    }
+  }
+}

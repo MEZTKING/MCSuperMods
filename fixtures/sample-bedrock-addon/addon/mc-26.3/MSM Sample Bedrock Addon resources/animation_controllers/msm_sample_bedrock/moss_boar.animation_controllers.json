@@ -1,0 +1,30 @@
+{
+  "animation_controllers": {
+    "controller.animation.msm_sample_bedrock.moss_boar.move": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "animations": [
+            "idle"
+          ],
+          "transitions": [
+            {
+              "walking": "query.modified_move_speed > 0.1"
+            }
+          ]
+        },
+        "walking": {
+          "animations": [
+            "walk"
+          ],
+          "transitions": [
+            {
+              "default": "query.modified_move_speed <= 0.1"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "format_version": "1.10.0"
+}

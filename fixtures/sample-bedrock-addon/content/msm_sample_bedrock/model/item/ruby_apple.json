@@ -1,0 +1,14 @@
+{
+  "data": {
+    "parent": "minecraft:item/generated",
+    "textures": {
+      "layer0": "msm_sample_bedrock:item/ruby_apple"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_bedrock:item/ruby_apple",
+  "kind": "minecraft:model",
+  "meta": {
+    "createdAt": "2026-12-11T00:00:00.000Z"
+  }
+}

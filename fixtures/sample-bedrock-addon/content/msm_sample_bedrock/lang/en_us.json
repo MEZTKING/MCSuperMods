@@ -1,0 +1,12 @@
+{
+  "data": {
+    "block.msm_sample_bedrock.ruby_block": "Block of Ruby",
+    "item.msm_sample_bedrock.ruby": "Ruby"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_bedrock:en_us",
+  "kind": "minecraft:lang",
+  "meta": {
+    "createdAt": "2026-12-11T00:00:00.000Z"
+  }
+}

@@ -1,0 +1,14 @@
+entity.msm_sample_bedrock:moss_boar.name=Moss Boar
+item.msm_sample_bedrock:ruby.name=Ruby
+item.msm_sample_bedrock:ruby_apple.name=Ruby Apple
+item.msm_sample_bedrock:ruby_sword.name=Ruby Sword
+item.spawn_egg.entity.msm_sample_bedrock:moss_boar.name=Moss Boar Spawn Egg
+pack.description=MSM's own sample of everything an add-on carries.
+pack.name=MSM Sample Bedrock Addon (resources)
+tile.msm_sample_bedrock:ruby_block.name=Block of Ruby
+tile.msm_sample_bedrock:ruby_flower.name=Ruby Flower
+tile.msm_sample_bedrock:ruby_kiln.name=Ruby Kiln
+tile.msm_sample_bedrock:ruby_lamp.name=Ruby Lamp
+tile.msm_sample_bedrock:ruby_log.name=Ruby Log
+tile.msm_sample_bedrock:ruby_slab.name=Ruby Slab
+tile.msm_sample_bedrock:ruby_table.name=Ruby Table

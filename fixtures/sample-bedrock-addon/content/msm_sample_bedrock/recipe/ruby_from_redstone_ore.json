@@ -1,0 +1,18 @@
+{
+  "data": {
+    "category": "misc",
+    "cookingtime": 200,
+    "experience": 0.7,
+    "ingredient": "minecraft:redstone_ore",
+    "result": {
+      "id": "msm_sample_bedrock:ruby"
+    },
+    "type": "minecraft:smelting"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_bedrock:ruby_from_redstone_ore",
+  "kind": "minecraft:recipe",
+  "meta": {
+    "createdAt": "2026-12-11T00:00:00.000Z"
+  }
+}

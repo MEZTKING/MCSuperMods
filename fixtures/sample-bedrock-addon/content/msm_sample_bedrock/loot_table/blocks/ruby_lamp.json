@@ -1,0 +1,22 @@
+{
+  "data": {
+    "pools": [
+      {
+        "entries": [
+          {
+            "name": "msm_sample_bedrock:ruby_lamp",
+            "type": "minecraft:item"
+          }
+        ],
+        "rolls": 1
+      }
+    ],
+    "type": "minecraft:block"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_bedrock:blocks/ruby_lamp",
+  "kind": "minecraft:loot_table",
+  "meta": {
+    "createdAt": "2026-12-11T00:00:00.000Z"
+  }
+}

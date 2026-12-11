@@ -1,0 +1,7 @@
+[
+  {
+    "atlas_tile": "msm_sample_bedrock:block_ruby_block",
+    "flipbook_texture": "textures/blocks/msm_sample_bedrock/ruby_block",
+    "ticks_per_frame": 4
+  }
+]

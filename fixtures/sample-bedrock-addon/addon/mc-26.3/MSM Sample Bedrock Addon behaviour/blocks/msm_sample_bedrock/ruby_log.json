@@ -1,0 +1,83 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:block": {
+    "components": {
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 2
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 2
+      },
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "render_method": "opaque",
+          "texture": "msm_sample_bedrock:block_ruby_log"
+        },
+        "down": {
+          "render_method": "opaque",
+          "texture": "msm_sample_bedrock:block_ruby_log_top"
+        },
+        "up": {
+          "render_method": "opaque",
+          "texture": "msm_sample_bedrock:block_ruby_log_top"
+        }
+      }
+    },
+    "description": {
+      "identifier": "msm_sample_bedrock:ruby_log",
+      "menu_category": {
+        "category": "nature"
+      },
+      "traits": {
+        "minecraft:placement_position": {
+          "enabled_states": [
+            "minecraft:block_face"
+          ]
+        }
+      }
+    },
+    "permutations": [
+      {
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "render_method": "opaque",
+              "texture": "msm_sample_bedrock:block_ruby_log"
+            },
+            "north": {
+              "render_method": "opaque",
+              "texture": "msm_sample_bedrock:block_ruby_log_top"
+            },
+            "south": {
+              "render_method": "opaque",
+              "texture": "msm_sample_bedrock:block_ruby_log_top"
+            }
+          }
+        },
+        "condition": "query.block_state('minecraft:block_face') == 'north' || query.block_state('minecraft:block_face') == 'south'"
+      },
+      {
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "render_method": "opaque",
+              "texture": "msm_sample_bedrock:block_ruby_log"
+            },
+            "east": {
+              "render_method": "opaque",
+              "texture": "msm_sample_bedrock:block_ruby_log_top"
+            },
+            "west": {
+              "render_method": "opaque",
+              "texture": "msm_sample_bedrock:block_ruby_log_top"
+            }
+          }
+        },
+        "condition": "query.block_state('minecraft:block_face') == 'east' || query.block_state('minecraft:block_face') == 'west'"
+      }
+    ]
+  }
+}

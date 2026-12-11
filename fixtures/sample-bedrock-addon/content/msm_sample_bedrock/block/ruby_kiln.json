@@ -1,0 +1,28 @@
+{
+  "data": {
+    "components": {
+      "msm:breakable": {
+        "hardness": 3.5,
+        "resistance": 3.5
+      }
+    },
+    "display_name": "Ruby Kiln",
+    "format": 1,
+    "item": {
+      "creative_tab": "minecraft:building_blocks"
+    },
+    "loot": "self",
+    "textures": {
+      "front": "msm_sample_bedrock:block/kiln_front",
+      "side": "msm_sample_bedrock:block/kiln_side",
+      "top": "msm_sample_bedrock:block/kiln_top"
+    },
+    "type": "horizontal"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_bedrock:ruby_kiln",
+  "kind": "msm:block",
+  "meta": {
+    "createdAt": "2026-12-11T00:00:00.000Z"
+  }
+}

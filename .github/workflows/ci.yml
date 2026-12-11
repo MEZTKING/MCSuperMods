@@ -40,6 +40,10 @@ jobs:
       # suite on its own.
       - run: pnpm exec turbo run test --filter=!@msm/app --concurrency=2 -- --maxWorkers=2
       - run: pnpm --filter @msm/app test
+      # Bedrock add-ons checked without Bedrock (ADR 0155 D14, B1314): MSM's sample on every
+      # built-in target against its goldens, and every library example exported and checked,
+      # with the count that exports with nothing left out held at its floor.
+      - run: node tools/check-bedrock-addon/index.ts --sample --library
       - run: pnpm build
       - run: node app/node_modules/electron/install.js
       - run: xvfb-run -a pnpm --filter @msm/app smoke

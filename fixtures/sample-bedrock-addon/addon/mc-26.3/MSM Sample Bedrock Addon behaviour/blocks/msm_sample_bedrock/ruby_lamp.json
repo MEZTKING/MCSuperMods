@@ -1,0 +1,28 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:block": {
+    "components": {
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0.3
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.3
+      },
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:light_emission": 15,
+      "minecraft:loot": "loot_tables/msm_sample_bedrock/blocks/ruby_lamp.json",
+      "minecraft:material_instances": {
+        "*": {
+          "render_method": "opaque",
+          "texture": "msm_sample_bedrock:block_ruby_lamp"
+        }
+      }
+    },
+    "description": {
+      "identifier": "msm_sample_bedrock:ruby_lamp",
+      "menu_category": {
+        "category": "items"
+      }
+    }
+  }
+}

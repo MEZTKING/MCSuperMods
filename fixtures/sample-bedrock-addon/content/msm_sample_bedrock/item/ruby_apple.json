@@ -1,0 +1,20 @@
+{
+  "data": {
+    "components": {
+      "msm:food": {
+        "nutrition": 4,
+        "saturation": 0.6
+      }
+    },
+    "creative_tab": "minecraft:food_and_drinks",
+    "display_name": "Ruby Apple",
+    "format": 1,
+    "model": "msm_sample_bedrock:item/ruby_apple"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_bedrock:ruby_apple",
+  "kind": "msm:item",
+  "meta": {
+    "createdAt": "2026-12-11T00:00:00.000Z"
+  }
+}

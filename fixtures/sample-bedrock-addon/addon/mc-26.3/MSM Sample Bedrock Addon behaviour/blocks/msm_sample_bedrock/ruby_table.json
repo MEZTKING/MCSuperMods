@@ -1,0 +1,55 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:block": {
+    "components": {
+      "minecraft:collision_box": {
+        "origin": [
+          -8,
+          13,
+          -8
+        ],
+        "size": [
+          16,
+          3,
+          16
+        ]
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 2
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 2
+      },
+      "minecraft:geometry": "geometry.msm_sample_bedrock.ruby_table",
+      "minecraft:light_dampening": 0,
+      "minecraft:material_instances": {
+        "*": {
+          "render_method": "alpha_test",
+          "texture": "msm_sample_bedrock:block_table"
+        },
+        "wood": {
+          "render_method": "alpha_test",
+          "texture": "msm_sample_bedrock:block_table"
+        }
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          13,
+          -8
+        ],
+        "size": [
+          16,
+          3,
+          16
+        ]
+      }
+    },
+    "description": {
+      "identifier": "msm_sample_bedrock:ruby_table",
+      "menu_category": {
+        "category": "items"
+      }
+    }
+  }
+}

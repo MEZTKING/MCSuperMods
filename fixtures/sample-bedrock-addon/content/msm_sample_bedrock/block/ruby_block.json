@@ -1,0 +1,23 @@
+{
+  "data": {
+    "components": {
+      "msm:breakable": {
+        "hardness": 5,
+        "resistance": 5
+      }
+    },
+    "display_name": "Block of Ruby",
+    "format": 1,
+    "item": {
+      "creative_tab": "minecraft:building_blocks"
+    },
+    "loot": "self",
+    "model": "msm_sample_bedrock:block/ruby_block"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_bedrock:ruby_block",
+  "kind": "msm:block",
+  "meta": {
+    "createdAt": "2026-12-11T00:00:00.000Z"
+  }
+}

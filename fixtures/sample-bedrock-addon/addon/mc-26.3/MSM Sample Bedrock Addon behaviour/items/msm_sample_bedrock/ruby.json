@@ -1,0 +1,17 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:item": {
+    "components": {
+      "minecraft:display_name": {
+        "value": "item.msm_sample_bedrock:ruby.name"
+      },
+      "minecraft:icon": "msm_sample_bedrock:item_ruby"
+    },
+    "description": {
+      "identifier": "msm_sample_bedrock:ruby",
+      "menu_category": {
+        "category": "items"
+      }
+    }
+  }
+}

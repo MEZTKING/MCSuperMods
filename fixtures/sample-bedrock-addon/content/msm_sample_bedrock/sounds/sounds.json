@@ -1,0 +1,16 @@
+{
+  "data": {
+    "boar.grunt": {
+      "sounds": [
+        "msm_sample_bedrock:boar/grunt"
+      ],
+      "subtitle": "subtitles.msm_sample_bedrock.boar.grunt"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_bedrock:sounds",
+  "kind": "minecraft:sounds",
+  "meta": {
+    "createdAt": "2026-12-11T00:00:00.000Z"
+  }
+}

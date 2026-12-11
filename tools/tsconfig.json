@@ -13,6 +13,7 @@
     { "path": "../packages/schemas" },
     { "path": "../packages/interop" },
     { "path": "../packages/core" },
+    { "path": "../packages/exporters" },
     { "path": "../packages/targets/mc-26.3" },
     { "path": "../packages/targets/mc-26.4" },
     { "path": "../packages/targets/all" },
