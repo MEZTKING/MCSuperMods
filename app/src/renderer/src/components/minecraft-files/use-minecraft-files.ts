@@ -18,7 +18,6 @@ import {
   type ResourceLocation,
 } from '@msm/core';
 import type { ElementKind, TargetFacts } from '@msm/plugin-api';
-import { useEffect, useState } from 'react';
 import type {
   MinecraftFilesListing,
   MinecraftPathAnswer,
@@ -180,27 +179,7 @@ export async function loadCatalogue(host: MinecraftFilesHost): Promise<Catalogue
   };
 }
 
-/** The catalogue, loaded again whenever `retry` changes (the Minecraft folder was set up). */
-export function useMinecraftCatalogue(host: MinecraftFilesHost, retry: unknown): CatalogueState {
-  const [state, setState] = useState<CatalogueState>({ state: 'loading' });
-  useEffect(() => {
-    let live = true;
-    loadCatalogue(host).then(
-      (found) => {
-        if (live) setState(found);
-      },
-      (caught: unknown) => {
-        if (live) setState({ state: 'failed', message: messageOf(caught) });
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [host.mcVersion, host.target, host.kinds, retry]);
-  return state;
-}
-
-function messageOf(caught: unknown): string {
+export function messageOf(caught: unknown): string {
   return caught instanceof Error ? caught.message : String(caught);
 }
 

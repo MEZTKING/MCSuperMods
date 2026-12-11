@@ -57,6 +57,7 @@ import type { MinecraftFilesRequest } from './open';
 import { TakeOutStep, takeOut } from './TakeOutStep';
 import { isTakenOut, TAKEN_OUT_WORDS, takeOutWhat } from './take-out';
 import { isLinesFile } from './texts/lines';
+import { useMinecraftCatalogue } from './use-minecraft-catalogue';
 import {
   batchedReader,
   CHANGES_MINECRAFT_WORDS,
@@ -67,7 +68,6 @@ import {
   ONLY_CHANGE_WORDS,
   projectChanges,
   startEntry,
-  useMinecraftCatalogue,
 } from './use-minecraft-files';
 
 /** The line list of a text file (B1227), a chunk of its own. */
