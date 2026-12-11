@@ -22150,3 +22150,15 @@ Next: the open plans go on (HANDOFF).
 
 **Next**
 - B1270 (close): the budget has one character left; the trim pass of ADR 0125 D7 is still due before the next words.
+
+## 2026-12-11 — executor — AI prompt trim pass (ADR 0125 D7)
+
+**What**
+- The trim pass ADR 0125 D7 had left due: the AI helper's system prompt goes from 110,399 to 107,373 characters (3,026 won back), the budget unchanged at 110,400. The same facts in fewer words in 15 topic files under `packages/ai/src/prompt/` (effects, vanilla additions, potions, the script API, blocks, containers, portals, particles, mobs, vehicles, key binds, vanilla parity, traders, jobs, storage, fluids, plants, sounds, boats, Rules, the map's limits); the "Explain and fix" lists keep every problem code but drop the glosses that only restated the code (such as "(list each item once)"), keeping those that say something the code does not. The project-sound rule is said once, in the effects topic, for jukebox songs, mob variants and instruments.
+- `packages/ai/test/system-prompt.test.ts`: the pinned hash moved with its history line; ADR 0125 D7's budget table has a row for the trim (before and after, budget unchanged).
+
+**Decisions**
+- Every phrase the truth tests pin was kept as it was; no test was changed but the hash. `PROMPT_PREFIX_CHARS` stays within its 5 % check.
+
+**Next**
+- About 3,000 characters of room for the next words; a deeper trim (lists said twice across topics) or topics behind a read tool (reserve B695) when that runs out.

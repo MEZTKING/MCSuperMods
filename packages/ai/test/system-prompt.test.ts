@@ -1076,7 +1076,12 @@ describe('the prompt in topic files (B681)', () => {
   // part, Home's tiles, the showcase, Problems, Share my mod, the picture service, the Wishlist,
   // the instances and the server, Copy a building, What this mod does) (110,399 characters); the
   // budget unchanged.
-  const PINNED = '97fbf23fd9918f775302df2b6dd19d382df939f8b3980fbc75e97ec61f4f99b5';
+  // The trim pass (ADR 0125 D7) moved it: the same facts in fewer words across the effects,
+  // vanilla additions, potions, script API, blocks, containers, portals, particles, mobs,
+  // vehicles, key binds, vanilla parity, traders, jobs, storage, fluids, plants, sounds, boats,
+  // rules and map topics, and the problem codes without the glosses that only restate the code
+  // (110,399 to 107,373 characters); the budget unchanged at 110,400.
+  const PINNED = 'f8c9da1462ac388b39effcd5c98d4ded1484988f4d3f836a269b24845e090712';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');
