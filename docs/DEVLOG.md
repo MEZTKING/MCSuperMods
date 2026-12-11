@@ -21575,3 +21575,23 @@ Next: the open plans go on (HANDOFF).
 - B1312: `gather.ts` calls `bedrockExport.facts`, sets `bedrockId` and `pictureOf` with the exporter's `identifiers.ts` (lazily), sends the asset paths and `packPicture`, writes `recordJson` to `settings[BEDROCK_EXPORT_RECORD_SETTING]` after a successful build; `cancelled` is not an error to show.
 - B1313: `previewElement` with the element's ref; files are `text`, `bytes` or `size` (past 16 MB in all).
 - B1317: the failure codes of `shared/bedrock-export.ts` already carry sentences; the reason codes stay its work.
+
+## 2026-12-11 — orchestrator — B1233 close: Change anything in Minecraft
+
+**What**
+- Closed the Change anything in Minecraft plan at `31e2c424` (every brief merged: B1221 to B1232 with B1228b), docs only. [ADR 0150](adr/0150-change-anything-in-minecraft.md) is accepted with findings: its new "Close (B1233)" holds what shipped by brief with commits (with the fixes `044a2800`, `abb8b845`, `43dab351`, `740c49f0`, `0ea6c9e8`), each decision as built (D1 to D14), the spike B1223's answers S1 to S14 as they held on 26.3 and the 26.4 release, budgets per brief, findings F1 to F16, named follow-ups, the reserves, the vetoable defaults as built, the user's seven questions and "From the plan" (P1 to P12 as they ended, the rules that worked, the notes). D3 is amended by the spike; the Context's "(verify at implementation)" is gone.
+- `docs/PLAN-change-minecraft.md` deleted; the links to it in the five open plans, ADRs 0151 and 0155, HANDOFF and the B1223 spike's README now name it as deleted and folded into ADR 0150 (`fixtures/change-minecraft-probe/probe.ts`'s comment is code and was left).
+- DESIGN section 25 "Change anything in Minecraft" (25 H2 headings) and a pointer in section 13's Minecraft installation; ADR 0129 D4, ADR 0121 D3 and the cache's rule amended in their Status, ADR 0066's table a row for a tag file that is not valid JSON (S5, S13).
+- ROADMAP "Change anything in Minecraft" ticked C0 to C4 with commits, follow-ups and questions, a Closed paragraph and a Milestone Log row; `docs/COVERAGE-AUDIT.md` section 3's paragraph closed (what remains: the Fabric mod's filter, the reserves); `docs/LIVE-VIEW-AUDIT.md` a count paragraph, the language row (its limit closed), the sounds row, and two surfaces (the picker's preview, Compare with Minecraft's); the recipe row was B1228b's.
+- HANDOFF: a State line, "Waiting on the user" item 57 (the seven questions, three more defaults, the checks in the app and in the game), the Next item closed. `docs/CLAUDE.md`: the plan closed, 25 H2 headings, the guide page listed. Root `CLAUDE.md`: the status sentence (1.5.32 published, 1.5.33 next and not cut, the plan's line, ADR 0150 in the accepted list, 89 e2e spec files); `app/CLAUDE.md` (the three channels, the folders, 89 specs) and `packages/interop/CLAUDE.md` (`jar-index.ts`, `openNodeRangeFile`, `sha1OfFile`, the widened store keys, the picked-files rule).
+- Checked by hand: DESIGN has 25 H2 headings and every `DESIGN.md#` link in the docs and every in-page link of DESIGN resolves (a script over the headings' anchors); root `CLAUDE.md` 70 lines, `app/CLAUDE.md` 55, `packages/interop/CLAUDE.md` 53; no emojis.
+
+**Decisions**
+- Budgets are the briefs' own numbers from their DEVLOG entries and merge notes, not measured again (a docs-only close): first paint +6,922 bytes against D14's +1,500 (F1, accepted at each merge), renderer +178,974 within +200 KB (F2); `app.asar` was measured by no brief (F3) and is left to the 1.5.33 cut.
+- The plan's work is described as shipping in 1.5.33, with most of it already in the 1.5.32 build (its CHANGELOG's "Early parts of the next batches", F15); no release is cut here.
+- Questions and defaults stay vetoable defaults (yes to each), asked with the checks in HANDOFF item 57; the reserves B1234 to B1236 wait for the user's word.
+
+**Next**
+- The main session cuts 1.5.33 when it decides (CI green on the tip, then publish) and asks the user item 57.
+- ADR 0151's B1252 and ADR 0153's B1280, which waited for this close, may start; the other open plans go on (HANDOFF "Next").
+- Follow-ups first in line: the Fabric content jar writing the pack settings' `filter` (F5), the three load-sensitive tests (F11), the pack export dialogs' count (F14).

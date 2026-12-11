@@ -29,6 +29,7 @@ Finding (2026-11-14; real vanilla dedicated servers on both targets, 26.3 and 26
 | Structure template (`structure/*.nbt`, palette block) | Loads; the unknown block places as air |
 | Tag, plain entry | That tag is dropped with an ERROR line; every recipe or enchantment using the tag then fails the whole pack |
 | Tag, `{ "id": ..., "required": false }` entry | Loads cleanly |
+| Tag file that is not valid JSON (at any path, Minecraft's own included) | Only that file is skipped with an ERROR line ("Couldn't read tag list ..."); the tag keeps the lower packs' entries and the reload succeeds; measured 2026-12-10 on 26.3 and the 26.4 release by B1223 ([ADR 0150](0150-change-anything-in-minecraft.md) S5, S13) |
 | Function | Only that function is dropped (ERROR line); a function calling it, also through `schedule`, loads |
 | Function tag, plain entry naming a dropped function | That tag is dropped with an ERROR line, with every pack's entries merged into it (`#minecraft:tick` stops running everything) |
 | Function tag, `{ "id": ..., "required": false }` entry naming a dropped function | Loads; only the function is dropped |
@@ -71,4 +72,4 @@ Recorded at acceptance (2026-11-14):
 
 ## Status
 
-Accepted (2026-11-14).
+Accepted (2026-11-14). The table's row for a tag file that is not valid JSON added at ADR 0150's close (B1233, 2026-12-11), from the spike B1223; a change of one of Minecraft's own files follows the table unchanged, and a change left out of the vanilla data pack says that Minecraft's own file stays (ADR 0150 D9, B1230).

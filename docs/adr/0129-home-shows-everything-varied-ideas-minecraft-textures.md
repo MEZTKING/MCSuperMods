@@ -31,4 +31,4 @@ The library has 82 starters (70 Creator flows), 215 examples and 309 templates; 
 
 ## Status
 
-Accepted (2026-11-23, the user's requests on Home; the defaults above are vetoable).
+Accepted (2026-11-23, the user's requests on Home; the defaults above are vetoable). D4 amended by [ADR 0150](0150-change-anything-in-minecraft.md) (accepted with findings at B1233, 2026-12-11): the texture picker lists every `textures/` folder of the user's jar and the title screen's pictures from the asset store, read in place by the reader of ADR 0150 D2 rather than from the cache, keeps Minecraft's own `.png.mcmeta` with a picture at its size, and Home's tile is **Change something in Minecraft**, which opens one picker of every file a pack can change.

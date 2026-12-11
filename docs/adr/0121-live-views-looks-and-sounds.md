@@ -199,7 +199,7 @@ The views also name, each in its own notes: a potion's colour when it mixes a Mi
 
 ## Status
 
-Accepted with findings (2026-11-23, close B633; briefs B619–B632; reserve B646 not run). The plan's fact table, limits and spike answers are above; the plan then kept batch 4 (closed into [ADR 0122](0122-live-views-assembled-structures.md); the plan was deleted at B645). Decided by the orchestrator under the user's rule and open to the user's veto, as vetoable defaults:
+Accepted with findings (2026-11-23, close B633; briefs B619–B632; reserve B646 not run). D3's asset store keys amended by [ADR 0150](0150-change-anything-in-minecraft.md) D9 (B1221; accepted with findings at B1233, 2026-12-11): the 144 language files and the store's textures are read in place too, still never cached; a file the user picks may be written into the user's project, and Minecraft's sound files never are. The plan's fact table, limits and spike answers are above; the plan then kept batch 4 (closed into [ADR 0122](0122-live-views-assembled-structures.md); the plan was deleted at B645). Decided by the orchestrator under the user's rule and open to the user's veto, as vetoable defaults:
 
 - reading Minecraft's sounds and unifont in place from the user's asset store, never cached or copied, with the Play button off without the folder (D3);
 - eighteen stand-in bodies written from MSM's own measurements and labelled About right, the villager at 0.9375, the zombie nautilus as the flat sheet, exact bodies only by reserve B646 (D4);
