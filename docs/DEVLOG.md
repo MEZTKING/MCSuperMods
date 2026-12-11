@@ -22087,3 +22087,19 @@ Next: the open plans go on (HANDOFF).
 
 **Next**
 - B1281 (git rows reuse `CompareView` with a git side), B1283 (e2e: Compare with now with a block's pair drawn).
+## 2026-12-11 — executor — B1281 Git in the timeline (Project history)
+
+**What**
+- `components/history/git/git-rows.ts` (new): a commit as a point of kind `git` with the id `git-<commit>`; `withGitReads` answers `read` of those ids through main's `gitRead` (with the kinds' folders), so what changed and every action of `actions/` (Compare, Go back) read a commit exactly as a point; `useGitLog` reads the newest 500 commits that touched the mod's files when the timeline opens and when **Show Git's history** turns on (on by default, remembered on this computer); `interleave` puts the commits among the points by time (the points keep their order; a point first at the same moment); what a commit changed since the commit before it in the log; the one-line limits.
+- `git/GitRow.tsx` (new): the **From Git** row (time, the message's first line, the author, the mark), opened: what changed in names, the Git LFS line, the actions that offer themselves on a commit, the commit's id only under More options; no Name it or Delete. `GitHistoryLine`: **Show Git's history** once a repository is found, and one line for where Git's history ends (the reader's sentence), the cap of 500, or a refusal.
+- `actions/git.action.tsx` (new): **About this commit** on Git's rows only.
+- `HistoryView.tsx` and `Timeline.tsx` (B1278's, merged): the Git log read, the merged rows, the switch and its line; Git's rows drawn by `GitRow`; **Only named points** hides them.
+- Tests: `app/test/components/history/git-rows.test.tsx` over a stubbed log and `gitRead` (no repository read, no `git` run).
+- Sizes (from an empty `app/out`): `HistoryView` chunk 15,094 to 22,666 bytes; renderer 23,191,317 to 23,198,889 (+7,572, over the 4 KB share, under the stop line 23,907,532); first paint 5,684,956 unchanged.
+
+**Decisions**
+- Git's rows reach the actions as points (`kind: 'git'`, counts nought until read) through the host's wrapped `history`, so B1279's and B1280's actions need no Git code of their own; whether they offer themselves on a commit is their `shows`.
+- Submodules: main's `gitRead` does not pass on the reader's submodule list, so no submodule line is shown (main is not this brief's).
+
+**Next**
+- B1279 and B1280: let Go back and Compare show on `git` points if they do not yet; B1283: guide and search words for **Show Git's history** and **About this commit**.

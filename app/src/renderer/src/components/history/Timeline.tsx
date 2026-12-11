@@ -3,6 +3,9 @@
  * one row opened at a time. The rows are one stop for Tab; the arrow keys, Home and End move
  * between them, Enter and Space open one.
  *
+ * Git's commits (ADR 0153 D8; B1281) come in `points` as points of kind `git`, interleaved by
+ * time, and are drawn by `git/GitRow.tsx` from `git`.
+ *
  * Test ids: `history-timeline`, `history-day` (each day's heading).
  *
  * @packageDocumentation
@@ -12,6 +15,8 @@ import type { ElementKindRegistry } from '@msm/core';
 import { type KeyboardEvent, useRef, useState } from 'react';
 import type { HistoryPointView } from '../../../../shared/history';
 import type { HistoryAction, HistoryActionHost } from './actions';
+import { GitRow } from './git/GitRow';
+import type { GitRowData } from './git/git-rows';
 import { groupByDay } from './history-store';
 import { dayWords } from './history-words';
 import { PointRow } from './PointRow';
@@ -25,6 +30,8 @@ export interface TimelineProps {
   readonly actions: readonly HistoryAction[];
   /** Today, for the days' headings. */
   readonly now?: Date;
+  /** Git's rows among `points`, by point id (B1281). */
+  readonly git?: ReadonlyMap<string, GitRowData>;
 }
 
 /** The point made just before `point` among `all` (newest first), if any. */
@@ -83,6 +90,29 @@ export function Timeline(props: TimelineProps) {
           <ul className="flex flex-col gap-1.5">
             {day.points.map((point) => {
               const mine = index++;
+              const row = point.kind === 'git' ? props.git?.get(point.id) : undefined;
+              const keys = {
+                tabIndex: mine === current ? (0 as const) : (-1 as const),
+                buttonRef: (element: HTMLButtonElement | null) => {
+                  buttons.current[mine] = element;
+                },
+                onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => move(event, mine),
+                onFocus: () => setFocused(mine),
+              };
+              if (row !== undefined) {
+                return (
+                  <GitRow
+                    key={point.id}
+                    row={row}
+                    host={props.host}
+                    registry={props.registry}
+                    actions={props.actions}
+                    expanded={expanded === point.id}
+                    onToggle={() => setExpanded(expanded === point.id ? null : point.id)}
+                    {...keys}
+                  />
+                );
+              }
               return (
                 <PointRow
                   key={point.id}
@@ -93,12 +123,7 @@ export function Timeline(props: TimelineProps) {
                   actions={props.actions}
                   expanded={expanded === point.id}
                   onToggle={() => setExpanded(expanded === point.id ? null : point.id)}
-                  tabIndex={mine === current ? 0 : -1}
-                  buttonRef={(element) => {
-                    buttons.current[mine] = element;
-                  }}
-                  onKeyDown={(event) => move(event, mine)}
-                  onFocus={() => setFocused(mine)}
+                  {...keys}
                 />
               );
             })}

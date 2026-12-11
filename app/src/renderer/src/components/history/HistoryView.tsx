@@ -4,7 +4,8 @@
  * (`open.ts`). Points newest first under each day, with their marks and what changed since the
  * point before; **Only named points**; **Save a point…**; each point's actions (`actions/`),
  * **Name it** and, under More options, **Delete this point**. It follows the history: a save's
- * point adds a row without reopening (`history:changed`).
+ * point adds a row without reopening (`history:changed`). When the mod's folder is in a Git
+ * repository, its commits show as **From Git** rows among the points (B1281, `git/`).
  *
  * Test ids: `history-view`, `history-close`, `history-save-point`, `history-only-named`,
  * `history-off`, `history-notice`, `history-ask-compare`, `history-loading`, `history-failed`,
@@ -19,6 +20,15 @@ import type { HistoryPlatform, HistoryPointView } from '../../../../shared/histo
 import type { ProjectSession } from '../../session/project-session';
 import { iconButtonClass, primaryButtonClass } from '../ui/Button';
 import { HISTORY_ACTIONS, type HistoryAction, type HistoryActionHost } from './actions';
+import { GitHistoryLine } from './git/GitRow';
+import {
+  gitRows,
+  interleave,
+  readShowGit,
+  rememberShowGit,
+  useGitLog,
+  withGitReads,
+} from './git/git-rows';
 import { isNamedPoint, useTimeline } from './history-store';
 import { HISTORY_TITLE } from './history-words';
 import { NamePointDialog } from './NamePointDialog';
@@ -51,12 +61,27 @@ export default function HistoryView(props: HistoryViewProps) {
     if (intent === 'name' && asked > 0) setNaming(true);
   }, [intent, asked]);
 
+  const [showGit, setShowGit] = useState(readShowGit);
+  const git = useGitLog(history, showGit);
+
   const points = timeline.status === 'ready' ? timeline.points : NO_POINTS;
+  const reads = useMemo(() => withGitReads(history, session.registry), [history, session]);
   const host = useMemo<HistoryActionHost>(
-    () => ({ session, history, points, close: onClose }),
-    [session, history, points, onClose],
+    () => ({ session, history: reads, points, close: onClose }),
+    [session, reads, points, onClose],
   );
-  const shown = onlyNamed ? points.filter(isNamedPoint) : points;
+  const commits = showGit && git.status === 'ready' ? git.commits : undefined;
+  const rows = useMemo(() => gitRows(commits ?? []), [commits]);
+  const shown = useMemo(
+    () =>
+      onlyNamed
+        ? points.filter(isNamedPoint)
+        : interleave(
+            points,
+            [...rows.values()].map((row) => row.point),
+          ),
+    [onlyNamed, points, rows],
+  );
 
   return (
     <section
@@ -115,6 +140,14 @@ export default function HistoryView(props: HistoryViewProps) {
           />
           Only named points
         </label>
+        <GitHistoryLine
+          git={git}
+          show={showGit}
+          onShow={(show) => {
+            rememberShowGit(show);
+            setShowGit(show);
+          }}
+        />
         {timeline.status === 'loading' && (
           <p className="text-muted text-sm" data-testid="history-loading">
             Reading the history…
@@ -138,6 +171,7 @@ export default function HistoryView(props: HistoryViewProps) {
             host={host}
             registry={session.registry}
             actions={props.actions ?? HISTORY_ACTIONS}
+            git={rows}
           />
         )}
         {timeline.status === 'ready' && timeline.damaged.length > 0 && (
