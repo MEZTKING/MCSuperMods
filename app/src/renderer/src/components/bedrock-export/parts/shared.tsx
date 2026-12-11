@@ -11,6 +11,7 @@ import { lazy, type ReactNode, Suspense, useEffect, useState } from 'react';
 import type { BedrockExportPreviewAnswer } from '../../../../../shared/bedrock-export';
 import type { GeoScene } from '../../../preview/geo/subject';
 import type { ResourceFolders } from '../../../preview/model-chain';
+import { pngDataUrl } from '../../AssetList';
 import { assetParts, ON_BEDROCK_WORDS } from '../on-bedrock-model';
 
 const GeoCanvas = lazy(() => import('../../../preview/geo/GeoCanvas'));
@@ -43,24 +44,24 @@ export async function readAssetPath(
   return await read(parts.namespace, parts.path).catch(() => null);
 }
 
-/** An object URL of a project picture, revoked when it changes. */
+/**
+ * A project picture as a `data:` address (the window's content security policy lets pictures load
+ * from `data:` and not from `blob:`).
+ */
 export function usePictureUrl(
   read: ReadProjectAsset,
   path: string | undefined,
 ): string | undefined {
   const [url, setUrl] = useState<string | undefined>();
   useEffect(() => {
-    let made: string | undefined;
     let live = true;
     void readAssetPath(read, path).then((bytes) => {
-      if (!live || bytes === null || typeof URL.createObjectURL !== 'function') return;
-      made = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'image/png' }));
-      setUrl(made);
+      if (!live || bytes === null) return;
+      setUrl(pngDataUrl(bytes));
     });
     return () => {
       live = false;
       setUrl(undefined);
-      if (made !== undefined) URL.revokeObjectURL(made);
     };
   }, [read, path]);
   return url;

@@ -17,6 +17,7 @@ import { type ReactNode, type RefObject, useEffect, useId, useState } from 'reac
 import { creditSession, removeCredit } from '../bring-in/credit';
 import { sourceRecordsIn } from '../bring-in/licences';
 import type { SourceRecord } from '../bring-in/source-record';
+import { pngDataUrl } from '../components/AssetList';
 import { LicenceLine } from '../components/bring-in/LicenceLine';
 import { Button } from '../components/ui/Button';
 import { MoreOptions } from '../components/ui/MoreOptions';
@@ -81,17 +82,15 @@ function PackPicture({ project }: { project: Project | undefined }) {
       return undefined;
     }
     let live = true;
-    let made: string | null = null;
     void thumbnail(path, 64)
       .then((bytes) => {
-        if (!live || bytes.length === 0) return;
-        made = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'image/png' }));
-        setUrl(made);
+        // A `data:` address: the window's content security policy lets pictures load from
+        // `data:` and not from `blob:`.
+        if (live && bytes.length > 0) setUrl(pngDataUrl(bytes));
       })
       .catch(() => undefined);
     return () => {
       live = false;
-      if (made !== null) URL.revokeObjectURL(made);
     };
     // `revision` reloads the picture when the asset changes.
   }, [path, thumbnail, revision]);

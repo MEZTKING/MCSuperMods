@@ -30,6 +30,7 @@ import type {
   VanillaFileChanges,
 } from '@msm/plugin-api';
 import { type ReactNode, useEffect, useState } from 'react';
+import { pngDataUrl } from '../../AssetList';
 import { MoreOptions } from '../../ui/MoreOptions';
 import { startAgainSubject } from './start-again';
 
@@ -329,15 +330,9 @@ function SideView(props: { side: Side; path: string; label: string; testId: stri
   const [url, setUrl] = useState<string | null>(null);
   const bytes = side.status === 'ready' ? side.bytes : undefined;
   useEffect(() => {
-    if (
-      bytes === undefined ||
-      !PICTURE_FILE.test(path) ||
-      typeof URL.createObjectURL !== 'function'
-    )
-      return;
-    const made = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'image/png' }));
-    setUrl(made);
-    return () => URL.revokeObjectURL(made);
+    // A `data:` address: the window's content security policy lets pictures load from `data:`
+    // and not from `blob:`.
+    setUrl(bytes === undefined || !PICTURE_FILE.test(path) ? null : pngDataUrl(bytes));
   }, [bytes, path]);
   let body: ReactNode;
   if (side.status === 'loading') body = <p className="text-muted text-xs">Reading…</p>;

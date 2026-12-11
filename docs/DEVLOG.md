@@ -22219,3 +22219,18 @@ Next: the open plans go on (HANDOFF).
 
 **Next**
 - Other `<img>` blob addresses meet the same policy: `studios/PackSettings.tsx`, `components/upgrade/parts/VanillaFiles.tsx`, `components/bedrock-export/parts/shared.tsx` (not checked here).
+
+## 2026-12-11 — executor — B1268 follow-up: pictures from data: addresses everywhere
+
+**What**
+- The window's content security policy lets pictures load from `'self'` and `data:` only, so three more `<img>` elements fed by `URL.createObjectURL` showed blank, as the Publish dialog's thumbnails did before B1268: the pack picture in `studios/PackSettings.tsx`, a picture's two sides in `components/upgrade/parts/VanillaFiles.tsx` (Before and after's moved vanilla files) and `usePictureUrl` in `components/bedrock-export/parts/shared.tsx` (the On Bedrock tab). Each now uses the existing `pngDataUrl` from `components/AssetList.tsx`; the policy is unchanged.
+- A grep of the renderer found no other `createObjectURL` reaching a picture or a `background-image`: the two left are the sound player (`media-src blob:`) and the plugin sandbox's worker (`worker-src blob:`).
+- New guard `app/test/components/ui/no-blob-pictures.test.ts`: walks the renderer source and fails on any `createObjectURL` outside an allow-list of those two files, checks the allow-list is current and that neither allowed file makes an `image/` blob.
+- CHANGELOG `[Unreleased]` Fixed has one line.
+- Checks: the guard and the touched components' tests (11 files, 111 tests), Biome on the touched files, the typecheck.
+
+**Decisions**
+- No new helper: `pngDataUrl` in `AssetList.tsx` already serves this (synchronous, no `FileReader`), and the first-paint chunk already exports it to lazy chunks. All three changed files are in lazy chunks (`PackSettings` through `ElementForm`'s `lazy`, the upgrade and Bedrock views behind their dialogs), so first paint cannot grow; not measured.
+
+**Next**
+- Several copies of the same PNG-to-`data:` function live in the renderer (`AssetList.tsx`, `TryItView.tsx`, `preview/bundle-source.ts`, `wizard/wizard-model.ts`, `history/compare/pairs.tsx`, `minecraft-files/compare/picture.compare.tsx`, PicturesStep's `FileReader` one); folding them into one is a tidy-up for later.

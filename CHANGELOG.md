@@ -19,6 +19,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 - **Publish to Modrinth** now shows the pictures you choose for the icon and the gallery, with their size in pixels; they were blank.
 - **What this mod does** opens again: bringing in a pack, or opening the page from the palette or the element list, left the window blank.
+- The pack picture in Pack settings, the pictures in **Before and after** when moving to a newer Minecraft, and the pictures on the **On Bedrock** tab show again; they were blank.
 
 ## [1.5.35] - 2026-12-11
 
