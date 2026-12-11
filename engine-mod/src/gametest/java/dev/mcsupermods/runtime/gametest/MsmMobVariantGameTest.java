@@ -72,6 +72,9 @@ public class MsmMobVariantGameTest {
     private static Mob spawnFinalized(GameTestHelper helper, String path) {
         Mob mob = type(path).spawn(helper.getLevel(), helper.absolutePos(AT), EntitySpawnReason.SPAWN_ITEM_USE);
         helper.assertTrue(mob != null, "no " + path + " spawned; errors " + errorsOf(path));
+        // Kept, as GameTestHelper.spawn keeps its mobs: vanilla's Mob.checkDespawn otherwise discards a spawn-egg mob
+        // when no (mock) player is within 128 blocks (MsmVariantModelGameTest's helper; the Windows run of 2026-12-11).
+        mob.setPersistenceRequired();
         return mob;
     }
 
