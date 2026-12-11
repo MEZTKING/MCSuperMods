@@ -8,8 +8,6 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import type { BedrockAddonInput } from '../src/bedrock-addon/index';
-import { buildStructures } from '../src/bedrock-addon/parts/structures';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -22,10 +20,5 @@ describe('the bedrock-addon entry (B1302)', () => {
       types: './src/bedrock-addon/index.ts',
       default: './src/bedrock-addon/index.ts',
     });
-  });
-
-  it('has stub parts that return nothing yet', () => {
-    const input = {} as BedrockAddonInput;
-    expect(buildStructures(input)).toBeUndefined();
   });
 });

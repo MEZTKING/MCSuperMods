@@ -526,7 +526,12 @@ describe('the parts', () => {
     expect(packFiles(result.files, 'behaviour')['structures/ruby_mod/hut.mcstructure']).toEqual(
       Uint8Array.from([1, 1, 1]),
     );
-    expect(plan(input).leftOut.map((line) => [line.element.id, line.reason])).toEqual([
+    expect(
+      plan(input, { parts: { structures: () => undefined } }).leftOut.map((line) => [
+        line.element.id,
+        line.reason,
+      ]),
+    ).toEqual([
       ['ruby_mod:hut', 'not-yet'],
       ['ruby_mod:tower', 'not-yet'],
     ]);

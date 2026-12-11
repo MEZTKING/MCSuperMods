@@ -19,7 +19,7 @@ const context: BedrockLowerContext = {
   projectElement: () => undefined,
 };
 
-describe('the Bedrock hooks of the skeleton (ADR 0155 D4 and D6, B1302)', () => {
+describe('the Bedrock hooks (ADR 0155 D4 and D6, B1302, B1310)', () => {
   it('gives the covered kinds a lowering and every other kind a sentence', () => {
     const lowered = kinds.filter((kind) => kind.lowerBedrock !== undefined).map((kind) => kind.id);
     expect(lowered.sort()).toEqual(LOWERED);
@@ -52,8 +52,8 @@ describe('the Bedrock hooks of the skeleton (ADR 0155 D4 and D6, B1302)', () => 
         : [
             {
               element: { id: 'demo:thing', kind: id },
-              reason: 'not-yet',
-              words: 'Export to Bedrock does not write this yet.',
+              reason: 'no-component',
+              words: 'Its size is not three whole numbers, so there is nothing to send.',
             },
           ],
     );
