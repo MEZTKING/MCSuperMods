@@ -1,13 +1,990 @@
 /**
- * The assembler (ADR 0155 D8, D9, D10): resolves references, applies the identifier rules,
- * builds the shared lists, the manifests, the icons, the zips and the report.
+ * The assembler (ADR 0155 D6's "Pack" row, D8, D9, D10): one pure function from the elements'
+ * Bedrock lowerings, the assets and the record to the add-on's files and the report.
  *
- * Owner: B1303. B1302's stub returns nothing.
+ * The steps, the same for `plan` and `build`:
+ *
+ * 1. Each element: its Bedrock identifier (D10, A8: `/`, `-` and `.` to `_`, each change named),
+ *    its lowering's own left-out lines, a reserved namespace left out (`minecraft`, `minecon`),
+ *    a kind without a lowering left out with its sentence.
+ * 2. Collisions after the identifier rule: two elements of one kind with one Bedrock identifier,
+ *    or two elements writing one file, are both left out; nothing is renamed silently.
+ * 3. References (`resolve.ts`) until nothing more changes: a reference with no answer removes
+ *    the file holding it (the element is left out when that file defines it, or when no file is
+ *    left), and an element left out takes the references to it with it.
+ * 4. The parts (`parts/`): structures, pictures, words and sounds, each given only what goes.
+ * 5. `blocks.json`, the manifests (D9, A7), the icons, the report and the layout (A7).
+ *
+ * Owner: B1303.
  */
 
-import type { BedrockAddonInput, BedrockAddonResult } from './index';
+import type {
+  BedrockFile,
+  BedrockLeftOut,
+  BedrockLowering,
+  BedrockPack,
+  BedrockRef,
+  BedrockSharedEntry,
+  Json,
+  Problem,
+  ResourceLocation,
+} from '@msm/plugin-api';
+import { ExportProblemCodes } from '../problem-codes';
+import { comparePaths, createZipBytes } from '../zip';
+import { packIcon } from './icon';
+import { bedrockIdentifier } from './identifiers';
+import type {
+  BedrockAddonInput,
+  BedrockAddonParts,
+  BedrockAddonPlan,
+  BedrockAddonPlanElement,
+  BedrockAddonRecord,
+  BedrockAddonResult,
+  BedrockAssembleOptions,
+  BedrockElementEntry,
+  BedrockElementRef,
+  BedrockFileFrom,
+  BedrockPartContext,
+  BedrockPartResult,
+  BedrockStructureFile,
+} from './index';
+import { blocksJson, entriesByPart, jsonBytes, langText, languagesJson, textBytes } from './lists';
+import { packManifest } from './manifest';
+import { translateFunction } from './parts/commands/index';
+import { buildPictures } from './parts/pictures';
+import { buildSounds } from './parts/sounds';
+import { buildStructures } from './parts/structures';
+import { buildWords } from './parts/words';
+import { nextRecord } from './record';
+import {
+  type BedrockReportPart,
+  partOfKind,
+  REPORT_FILE,
+  REPORT_PARTS,
+  reportText,
+} from './report';
+import {
+  type BedrockRefAnswer,
+  bedrockVersionName,
+  createResolver,
+  type ProvidedNames,
+  resolveJson,
+} from './resolve';
 
-/** Assembles the add-on. Stub: returns nothing until B1303. */
-export function assemble(_input: BedrockAddonInput): BedrockAddonResult | undefined {
-  return undefined;
+/** The part modules of their briefs (B1304, B1309, B1310); each answers nothing until written. */
+const BUILT_IN_PARTS: BedrockAddonParts = {
+  pictures: buildPictures,
+  words: buildWords,
+  sounds: buildSounds,
+  structures: buildStructures,
+  translate: translateFunction,
+};
+
+/** The sentence of a kind with no Bedrock lowering and no sentence of its own. */
+const NO_LOWERING = 'This kind stays in the Java edition: Bedrock add-ons have nothing like it.';
+
+type Failure = Extract<BedrockRefAnswer, { ok: false }>;
+
+/** A file after its references are answered. */
+interface ReadyFile {
+  pack: BedrockPack;
+  path: string;
+  json?: Json;
+  bytes?: Uint8Array;
+  text?: string;
+}
+
+/** One element as the steps see it. */
+interface Working {
+  ref: BedrockElementRef;
+  key: string;
+  name: string;
+  bedrockId: string;
+  part: BedrockReportPart;
+  lowering?: BedrockLowering;
+  status: 'candidate' | 'left-out' | 'carried';
+  /** Lines that stay whatever the references answer (the lowering's own, the name's change). */
+  base: BedrockLeftOut[];
+  /** Lines of the last round of references and parts. */
+  round: BedrockLeftOut[];
+  files: ReadyFile[];
+  entries: BedrockSharedEntry[];
+  structures: BedrockStructureFile[];
+}
+
+const keyOf = (ref: BedrockElementRef): string => `${ref.kind}|${ref.id}`;
+
+function compare(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/** A path inside a pack that is plain: relative, POSIX, no empty, `.` or `..` part. */
+function safePath(path: string): boolean {
+  if (path === '' || path.startsWith('/') || path.includes('\\')) return false;
+  return path.split('/').every((part) => part !== '' && part !== '.' && part !== '..');
+}
+
+/** `-, . and /` from a list of characters. */
+function listWords(items: readonly string[]): string {
+  if (items.length <= 1) return items.join('');
+  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+}
+
+/** A name a file system takes on every platform: the project's name without what Windows refuses. */
+function fileName(projectName: string): string {
+  const name = projectName
+    .replace(/[<>:"/\\|?*]/g, '')
+    .split('')
+    .filter((char) => char.charCodeAt(0) >= 32)
+    .join('')
+    .trim()
+    .replace(/[. ]+$/, '');
+  return name === '' ? 'Add-on' : name;
+}
+
+/** The working state of the run. */
+class Run {
+  readonly input: BedrockAddonInput;
+  readonly mode: 'plan' | 'build';
+  readonly parts: BedrockAddonParts;
+  readonly working: Working[] = [];
+  readonly problems: Problem[] = [];
+  /** Lines a part gave for no element of the project. */
+  stray: BedrockLeftOut[] = [];
+  partFiles: { pack: BedrockPack; path: string; bytes?: Uint8Array; from: BedrockFileFrom }[] = [];
+  provided?: ProvidedNames;
+  resolve: (ref: BedrockRef) => BedrockRefAnswer = () => ({
+    ok: false,
+    reason: 'not-yet',
+    words: '',
+  });
+  wordsWritten = false;
+
+  constructor(input: BedrockAddonInput, mode: 'plan' | 'build', options: BedrockAssembleOptions) {
+    this.input = input;
+    this.mode = mode;
+    this.parts = { ...BUILT_IN_PARTS, ...options.parts };
+  }
+
+  get facts() {
+    return this.input.facts;
+  }
+
+  /** The folder of a pack path, as the facts name it, for words and the report's part. */
+  folderOf(file: { pack: BedrockPack; path: string }): string | undefined {
+    const folders =
+      file.pack === 'behaviour'
+        ? Object.entries(this.facts.paths.behaviour)
+        : Object.entries(this.facts.paths.resources);
+    let best: string | undefined;
+    let length = -1;
+    for (const [name, folder] of folders) {
+      if ((file.path === folder || file.path.startsWith(`${folder}/`)) && folder.length > length) {
+        best = name;
+        length = folder.length;
+      }
+    }
+    return best;
+  }
+
+  /** Whether a file defines its element (a block, item or mob file of the behaviour pack). */
+  defines(file: { pack: BedrockPack; path: string }): boolean {
+    const folder = this.folderOf(file);
+    return (
+      file.pack === 'behaviour' &&
+      (folder === 'blocks' || folder === 'items' || folder === 'entities')
+    );
+  }
+
+  /** A removed file in words. */
+  fileWords(file: { pack: BedrockPack; path: string }): string {
+    const words: Readonly<Record<string, string>> = {
+      blocks: 'its block file',
+      items: 'its item file',
+      entities: 'its mob file',
+      spawnRules: 'its spawn rules',
+      recipes: 'its recipe',
+      lootTables: 'its loot table',
+      functions: 'its function',
+      tickList: 'its place among the functions run every tick',
+      structures: 'its structure',
+      blockModels: 'its block model',
+      entityModels: 'its model',
+      animations: 'its animations',
+      animationControllers: 'its animation controllers',
+      clientEntities: 'its look on Bedrock',
+      blockTextures: 'its picture',
+      itemTextures: 'its picture',
+      entityTextures: 'its picture',
+      sounds: 'its sound',
+    };
+    return words[this.folderOf(file) ?? ''] ?? 'one of its files';
+  }
+
+  /** The paths the assembler and the parts keep for the add-on's own lists. */
+  reserved(file: { pack: BedrockPack; path: string }): boolean {
+    const paths = this.facts.paths;
+    if (file.path === paths.manifest || file.path === paths.icon) return true;
+    if (file.path === paths.texts || file.path.startsWith(`${paths.texts}/`)) return true;
+    if (file.pack === 'behaviour') return false;
+    const r = paths.resources;
+    return [
+      r.terrainTextureList,
+      r.itemTextureList,
+      r.flipbookList,
+      r.blocksList,
+      r.soundDefinitions,
+      r.soundsList,
+    ].includes(file.path);
+  }
+
+  leave(element: Working, line: Omit<BedrockLeftOut, 'element'>): void {
+    element.status = 'left-out';
+    element.round.push({ element: element.ref, ...line });
+  }
+
+  /** Step 1: every element as it comes. */
+  start(): void {
+    const seen = new Set<string>();
+    const elements = [...this.input.elements].sort(
+      (a, b) => compare(a.element.kind, b.element.kind) || compare(a.element.id, b.element.id),
+    );
+    const rules = this.facts.identifiers;
+    for (const item of elements) {
+      const ref = { id: item.element.id, kind: item.element.kind };
+      const key = keyOf(ref);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const identifier = bedrockIdentifier(ref.id, rules);
+      const lowering = item.lowering;
+      const element: Working = {
+        ref,
+        key,
+        name: item.name ?? ref.id,
+        bedrockId: identifier.id,
+        part: partOfKind(ref.kind),
+        status: 'candidate',
+        base: [],
+        round: [],
+        files: [],
+        entries: [],
+        structures: [],
+      };
+      if (lowering !== undefined) element.lowering = lowering;
+      this.working.push(element);
+      if (lowering === undefined) {
+        element.status = 'left-out';
+        element.base.push({
+          element: ref,
+          reason: 'java-only',
+          words: item.leftOut ?? NO_LOWERING,
+        });
+        continue;
+      }
+      for (const line of lowering.leftOut) element.base.push({ ...line, element: ref });
+      if (element.part === 'other') {
+        const own = lowering.files.find((file) => this.defines(file)) ?? lowering.files[0];
+        const folder = own === undefined ? undefined : this.folderOf(own);
+        const byFolder: Readonly<Record<string, BedrockReportPart>> = {
+          blocks: 'blocks',
+          items: 'items',
+          entities: 'mobs',
+          spawnRules: 'mobs',
+          recipes: 'recipes',
+          lootTables: 'loot',
+          functions: 'functions',
+          structures: 'structures',
+        };
+        element.part = byFolder[folder ?? ''] ?? 'other';
+      }
+      if (lowering.leftOut.some((line) => line.part === undefined)) {
+        element.status = 'left-out';
+        continue;
+      }
+      if (lowering.files.length === 0 && lowering.entries.length === 0) {
+        if (lowering.leftOut.length === 0) element.status = 'carried';
+        else {
+          element.status = 'left-out';
+          element.base.push({
+            element: ref,
+            reason: 'not-yet',
+            words: 'Nothing of it goes to Bedrock.',
+          });
+        }
+        continue;
+      }
+      if (identifier.reserved) {
+        const segments = lowering.files.flatMap((file) => file.path.split('/').slice(1));
+        if (lowering.entries.length > 0 || segments.some((s) => rules.reserved.includes(s))) {
+          element.status = 'left-out';
+          element.base.push({
+            element: ref,
+            reason: 'minecraft-content',
+            words: "Changes to Minecraft's own content stay in the Java edition.",
+          });
+          continue;
+        }
+      }
+      if (!identifier.valid) {
+        element.status = 'left-out';
+        element.base.push({
+          element: ref,
+          reason: 'identifier-changed',
+          words: 'Its name has characters Bedrock does not take.',
+        });
+        continue;
+      }
+      const unsafe = lowering.files.find((file) => !safePath(file.path));
+      if (unsafe !== undefined) {
+        element.status = 'left-out';
+        element.base.push({
+          element: ref,
+          reason: 'not-yet',
+          words: 'Its Bedrock files could not be placed in the add-on.',
+        });
+        this.problems.push({
+          severity: 'error',
+          code: ExportProblemCodes.bedrockUnsafePath,
+          message: `A Bedrock file of ${element.name} has a path the add-on cannot hold.`,
+          elementId: ref.id as ResourceLocation,
+          elementKind: ref.kind,
+          file: unsafe.path,
+        });
+        continue;
+      }
+      if (identifier.replaced.length > 0) {
+        element.base.push({
+          element: ref,
+          part: 'its name on Bedrock',
+          reason: 'identifier-changed',
+          words: `Bedrock names take no ${listWords(identifier.replaced)}, so each becomes ${rules.replacement}.`,
+        });
+      }
+    }
+  }
+
+  candidates(): Working[] {
+    return this.working.filter((element) => element.status === 'candidate');
+  }
+
+  /** Step 2: one Bedrock identifier or one file for two elements; both are left out. */
+  clashes(): void {
+    const byId = new Map<string, Working[]>();
+    for (const element of this.candidates()) {
+      const key = `${element.ref.kind}|${element.bedrockId}`;
+      byId.set(key, [...(byId.get(key) ?? []), element]);
+    }
+    for (const group of byId.values()) {
+      if (group.length < 2) continue;
+      for (const element of group) {
+        const others = group.filter((other) => other !== element).map((other) => other.name);
+        element.status = 'left-out';
+        element.base.push({
+          element: element.ref,
+          reason: 'identifier-clash',
+          words: `On Bedrock it would have the same name as ${listWords(others)}.`,
+        });
+      }
+    }
+    const byPath = new Map<string, Working[]>();
+    for (const element of this.candidates()) {
+      const paths = new Set(element.lowering?.files.map((file) => `${file.pack}|${file.path}`));
+      for (const path of paths) byPath.set(path, [...(byPath.get(path) ?? []), element]);
+      const own = element.lowering?.files.find((file) => this.reserved(file));
+      if (own !== undefined) {
+        element.status = 'left-out';
+        element.base.push({
+          element: element.ref,
+          reason: 'identifier-clash',
+          words: 'It writes a file the add-on keeps for its own lists.',
+        });
+      }
+    }
+    for (const group of byPath.values()) {
+      if (group.length < 2) continue;
+      for (const element of group) {
+        if (element.status !== 'candidate') continue;
+        const others = group.filter((other) => other !== element).map((other) => other.name);
+        element.status = 'left-out';
+        element.base.push({
+          element: element.ref,
+          reason: 'identifier-clash',
+          words: `It writes the same Bedrock file as ${listWords(others)}.`,
+        });
+      }
+    }
+  }
+
+  /** The project's names that go, from the elements still in. */
+  names(): ProvidedNames {
+    const blocks = new Set<string>();
+    const items = new Set<string>();
+    const entities = new Set<string>();
+    const itemTags = new Set<string>();
+    const sounds = new Set<string>();
+    const leftOut = new Set<string>();
+    for (const element of this.working) {
+      if (element.status === 'left-out') leftOut.add(element.ref.id);
+      if (element.status !== 'candidate' || element.lowering === undefined) continue;
+      if (element.ref.kind === 'minecraft:tag/item') itemTags.add(element.bedrockId);
+      for (const entry of element.lowering.entries) {
+        if (entry.kind === 'sound') sounds.add(entry.event);
+      }
+      for (const file of element.lowering.files) {
+        if (!this.defines(file) || !('json' in file.contents)) continue;
+        const json = file.contents.json;
+        if (json === null || typeof json !== 'object' || Array.isArray(json)) continue;
+        const folder = this.folderOf(file);
+        for (const [key, value] of Object.entries(json)) {
+          if (key === 'format_version') continue;
+          const id = (value as { description?: { identifier?: unknown } } | null)?.description
+            ?.identifier;
+          if (typeof id !== 'string') continue;
+          if (folder === 'blocks') {
+            blocks.add(id);
+            items.add(id);
+          } else if (folder === 'items') items.add(id);
+          else entities.add(id);
+        }
+      }
+    }
+    const pictures = new Set(this.input.assets.map((asset) => asset.path));
+    return { blocks, items, entities, itemTags, sounds, pictures, leftOut };
+  }
+
+  /** Step 3, one round: answers every reference of every element still in. */
+  references(): boolean {
+    this.provided = this.names();
+    const resolve = createResolver({
+      facts: this.facts,
+      blockTables: this.input.blockTables,
+      itemTables: this.input.itemTables,
+      provided: this.provided,
+      translate: (lines, path) => this.parts.translate(lines, this.input, { path, resolve }),
+    });
+    this.resolve = resolve;
+    let changed = false;
+    for (const element of this.candidates()) {
+      element.round = [];
+      element.files = [];
+      element.entries = [];
+      element.structures = [];
+      const lowering = element.lowering as BedrockLowering;
+      const removed: { file: BedrockFile; failure: Failure }[] = [];
+      const files = [...lowering.files].sort(
+        (a, b) => compare(a.pack, b.pack) || comparePaths(a.path, b.path),
+      );
+      for (const file of files) {
+        const contents = file.contents;
+        if ('structure' in contents) {
+          element.structures.push({
+            element: element.ref,
+            pack: file.pack,
+            path: file.path,
+            job: contents.structure,
+          });
+        } else if ('json' in contents) {
+          const answer = resolveJson(contents.json, resolve);
+          if (answer.failed !== undefined) removed.push({ file, failure: answer.failed });
+          else element.files.push({ pack: file.pack, path: file.path, json: answer.value });
+        } else if ('lines' in contents) {
+          const answer = resolve(contents.lines);
+          if (!answer.ok) removed.push({ file, failure: answer });
+          else {
+            const lines = Array.isArray(answer.value) ? answer.value : [];
+            element.files.push({
+              pack: file.pack,
+              path: file.path,
+              text: lines.map((line) => `${String(line)}\n`).join(''),
+            });
+          }
+        } else if ('text' in contents) {
+          element.files.push({ pack: file.pack, path: file.path, text: contents.text });
+        } else {
+          element.files.push({ pack: file.pack, path: file.path, bytes: contents.bytes });
+        }
+      }
+      for (const entry of lowering.entries) {
+        if (entry.kind === 'sound') {
+          const answer = resolveJson(entry.definition, resolve);
+          if (answer.failed !== undefined) {
+            element.round.push({
+              element: element.ref,
+              part: `its sound ${entry.event}`,
+              reason: answer.failed.reason,
+              words: answer.failed.words,
+            });
+            continue;
+          }
+          element.entries.push({ ...entry, definition: answer.value });
+        } else element.entries.push(entry);
+      }
+      const defining = removed.find((item) => this.defines(item.file));
+      const nothingLeft =
+        removed.length > 0 && element.files.length === 0 && element.structures.length === 0;
+      const whole = defining ?? (nothingLeft ? removed[0] : undefined);
+      for (const item of removed) {
+        if (item !== whole) {
+          element.round.push({
+            element: element.ref,
+            part: this.fileWords(item.file),
+            reason: item.failure.reason,
+            words: item.failure.words,
+          });
+        }
+        for (const line of item.failure.lines ?? []) {
+          element.round.push({
+            element: element.ref,
+            part: `line ${line.line}`,
+            reason: line.reason,
+            words: line.words,
+          });
+        }
+      }
+      if (whole !== undefined) {
+        this.leave(element, { reason: whole.failure.reason, words: whole.failure.words });
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
+  context(entries: readonly BedrockElementEntry[]): BedrockPartContext {
+    const going = this.candidates();
+    return {
+      mode: this.mode,
+      elements: going.map((element) => ({ element: element.ref, bedrockId: element.bedrockId })),
+      entries,
+      structures: going.flatMap((element) => element.structures),
+      packLines: this.packLines(),
+      resolve: this.resolve,
+    };
+  }
+
+  /** Runs one part, catching a part that throws (it then answers nothing). */
+  call(
+    name: keyof Omit<BedrockAddonParts, 'translate'>,
+    entries: readonly BedrockElementEntry[],
+  ): BedrockPartResult | undefined {
+    try {
+      return this.parts[name](this.input, this.context(entries));
+    } catch (error) {
+      this.problems.push({
+        severity: 'warning',
+        code: ExportProblemCodes.bedrockPartFailed,
+        message: `The ${name} of the add-on could not be written: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      });
+      return undefined;
+    }
+  }
+
+  /** Applies a part's lines; true when an element is now left out whole. */
+  apply(result: BedrockPartResult): boolean {
+    let changed = false;
+    const byKey = new Map(this.working.map((element) => [element.key, element]));
+    for (const line of result.leftOut) {
+      const element = byKey.get(keyOf(line.element));
+      if (element === undefined || element.status !== 'candidate') {
+        this.stray.push(line);
+        continue;
+      }
+      if (line.part === undefined) {
+        this.leave(element, { reason: line.reason, words: line.words });
+        changed = true;
+      } else element.round.push({ ...line, element: element.ref });
+    }
+    return changed;
+  }
+
+  /** Step 4a: the structures part; a structure file it does not write is left out. */
+  structures(): boolean {
+    const going = this.candidates();
+    if (!going.some((element) => element.structures.length > 0)) return false;
+    const result = this.call('structures', []);
+    if (result !== undefined && this.apply(result)) return true;
+    const written = new Map<string, Uint8Array | undefined>();
+    for (const file of result?.files ?? []) {
+      if ('element' in file.from) {
+        written.set(`${keyOf(file.from.element)}|${file.pack}|${file.path}`, file.bytes);
+      }
+    }
+    let changed = false;
+    for (const element of going) {
+      if (element.status !== 'candidate') continue;
+      let kept = 0;
+      for (const structure of element.structures) {
+        const key = `${element.key}|${structure.pack}|${structure.path}`;
+        if (written.has(key)) {
+          const bytes = written.get(key);
+          element.files.push(
+            bytes === undefined
+              ? { pack: structure.pack, path: structure.path }
+              : { pack: structure.pack, path: structure.path, bytes },
+          );
+          kept++;
+        } else if (result === undefined) {
+          element.round.push({
+            element: element.ref,
+            part: 'its structure',
+            reason: 'not-yet',
+            words: 'Export to Bedrock does not write structures yet.',
+          });
+        } else if (!result.leftOut.some((line) => keyOf(line.element) === element.key)) {
+          element.round.push({
+            element: element.ref,
+            part: 'its structure',
+            reason: 'too-large',
+            words: 'Its structure does not go to Bedrock.',
+          });
+        }
+      }
+      if (element.structures.length > 0 && kept === 0 && element.files.length === 0) {
+        const first = element.round.find((line) => line.part === 'its structure');
+        element.round = element.round.filter((line) => line !== first);
+        this.leave(element, {
+          reason: first?.reason ?? 'too-large',
+          words: first?.words ?? 'Its structure does not go to Bedrock.',
+        });
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
+  /** The pack's own lines: each pack's name and description in every language written. */
+  packLines(): Extract<BedrockSharedEntry, { kind: 'language' }>[] {
+    const { facts, input } = this;
+    const first = facts.languages.fromJava.en_us ?? facts.languages.codes[0] ?? 'en_US';
+    const codes = new Set([first]);
+    for (const element of this.candidates()) {
+      for (const entry of element.entries) if (entry.kind === 'language') codes.add(entry.code);
+    }
+    const keys = facts.languages.keys;
+    const description = input.description.trim() === '' ? input.projectName : input.description;
+    const lines: Extract<BedrockSharedEntry, { kind: 'language' }>[] = [];
+    for (const code of [...codes].sort()) {
+      for (const pack of ['behaviour', 'resources'] as const) {
+        const name = `${input.projectName} (${pack === 'behaviour' ? 'behaviour' : 'resources'})`;
+        lines.push({ kind: 'language', pack, code, key: keys.packName, text: name });
+        lines.push({ kind: 'language', pack, code, key: keys.packDescription, text: description });
+      }
+    }
+    return lines;
+  }
+
+  /** Step 4b: pictures, sounds and words, each with its entries. */
+  shared(): boolean {
+    const entries: BedrockElementEntry[] = [];
+    for (const element of this.candidates()) {
+      for (const entry of element.entries) entries.push({ element: element.ref, entry });
+    }
+    const grouped = entriesByPart(entries);
+    const words: Record<'pictures' | 'sounds' | 'words', string> = {
+      pictures: 'pictures',
+      sounds: 'sounds',
+      words: 'words',
+    };
+    let changed = false;
+    this.partFiles = [];
+    this.wordsWritten = false;
+    for (const name of ['pictures', 'sounds', 'words'] as const) {
+      const own = grouped[name];
+      if (own.length === 0 && name !== 'words') continue;
+      const result = this.call(name, own);
+      if (result === undefined) {
+        const named = new Set<string>();
+        for (const item of own) {
+          const key = keyOf(item.element);
+          if (named.has(key)) continue;
+          named.add(key);
+          const element = this.working.find((candidate) => candidate.key === key);
+          element?.round.push({
+            element: item.element,
+            part: `its ${words[name]}`,
+            reason: 'not-yet',
+            words: `Export to Bedrock does not write ${words[name]} yet.`,
+          });
+        }
+        continue;
+      }
+      if (name === 'words') this.wordsWritten = true;
+      if (this.apply(result)) changed = true;
+      this.partFiles.push(...result.files);
+    }
+    return changed;
+  }
+
+  /** Steps 3 and 4 until nothing more is left out. */
+  settle(): void {
+    for (let rounds = 0; rounds <= this.working.length + 1; rounds++) {
+      if (this.references()) continue;
+      if (this.structures()) continue;
+      if (this.shared()) continue;
+      return;
+    }
+  }
+
+  statusOf(element: Working): BedrockAddonPlanElement['status'] {
+    if (element.status !== 'candidate') return element.status;
+    return element.base.length + element.round.length > 0 ? 'changes' : 'goes';
+  }
+
+  plan(record: BedrockAddonRecord, notes: readonly string[]): BedrockAddonPlan {
+    const elements: BedrockAddonPlanElement[] = this.working.map((element) => ({
+      id: element.ref.id,
+      kind: element.ref.kind,
+      name: element.name,
+      bedrockId: element.bedrockId,
+      part: element.part,
+      status: this.statusOf(element),
+    }));
+    const lines = [...this.working.flatMap((element) => [...element.base, ...element.round])];
+    lines.push(...this.stray);
+    lines.sort(
+      (a, b) =>
+        compare(a.element.kind, b.element.kind) ||
+        compare(a.element.id, b.element.id) ||
+        compare(a.part ?? '', b.part ?? '') ||
+        compare(a.words, b.words),
+    );
+    const counts = Object.fromEntries(REPORT_PARTS.map(([part]) => [part, 0])) as Record<
+      BedrockReportPart,
+      number
+    >;
+    const pictures = new Set<string>();
+    const sounds = new Set<string>();
+    const languages = new Set<string>();
+    for (const element of elements) {
+      if (element.status === 'goes' || element.status === 'changes') counts[element.part]++;
+    }
+    for (const element of this.candidates()) {
+      for (const entry of element.entries) {
+        if (entry.kind === 'picture') pictures.add(entry.name);
+        if (entry.kind === 'sound') sounds.add(entry.event);
+        if (entry.kind === 'language') languages.add(entry.code);
+      }
+    }
+    const ref = (element: BedrockAddonPlanElement): BedrockElementRef => ({
+      id: element.id,
+      kind: element.kind,
+    });
+    return {
+      goes: elements.filter((element) => element.status === 'goes').map(ref),
+      goesWithChanges: elements.filter((element) => element.status === 'changes').map(ref),
+      leftOut: lines,
+      record,
+      elements,
+      counts,
+      shared: { pictures: pictures.size, sounds: sounds.size, languages: languages.size },
+      bedrockVersion: bedrockVersionName(this.facts),
+      notes: [
+        ...notes,
+        ...this.stray.map((line) => line.words).filter((words, i, all) => all.indexOf(words) === i),
+      ],
+    };
+  }
+}
+
+/** Runs the steps; `build` also makes the bytes. */
+function run(
+  input: BedrockAddonInput,
+  mode: 'plan' | 'build',
+  options: BedrockAssembleOptions,
+): { run: Run; record: BedrockAddonRecord; icon: ReturnType<typeof packIcon>; notes: string[] } {
+  const state = new Run(input, mode, options);
+  state.start();
+  state.clashes();
+  state.settle();
+  const record = nextRecord({
+    ...(input.record !== undefined ? { previous: input.record } : {}),
+    ...(input.newUuids === true ? { renew: true } : {}),
+    ...(input.uuids !== undefined ? { uuids: input.uuids } : {}),
+    ...(input.version !== undefined ? { version: input.version } : {}),
+  });
+  const icon = packIcon(input.packPicture);
+  const notes: string[] = [];
+  if (icon.unreadable) {
+    notes.push("The pack picture could not be read, so both packs show MSM's own icon.");
+    state.problems.push({
+      severity: 'info',
+      code: ExportProblemCodes.bedrockIconUnreadable,
+      message: "The pack picture could not be read, so both packs show MSM's own icon.",
+    });
+  }
+  if (state.candidates().length === 0) {
+    state.problems.push({
+      severity: 'warning',
+      code: ExportProblemCodes.bedrockNothingGoes,
+      message: 'Nothing of this project goes to Bedrock: the add-on holds only its two packs.',
+    });
+  }
+  return { run: state, record, icon, notes };
+}
+
+/**
+ * What the add-on would hold, for the card **What Bedrock gets**: the same steps as
+ * {@link build}, without the bytes.
+ *
+ * @experimental
+ */
+export function plan(
+  input: BedrockAddonInput,
+  options: BedrockAssembleOptions = {},
+): BedrockAddonPlan {
+  const done = run(input, 'plan', options);
+  return done.run.plan(done.record, done.notes);
+}
+
+/** A pack's files by path, with where each came from. */
+type PackFiles = Map<string, { bytes: Uint8Array; from: BedrockFileFrom }>;
+
+/**
+ * Builds the add-on: its files laid out as `input.output` asks (one `.mcaddon` holding the two
+ * packs as the facts' `paths.addonLayout` says, two `.mcpack` files, or two folders), and
+ * `MSM Bedrock report.txt` beside them.
+ *
+ * @experimental
+ */
+export function build(
+  input: BedrockAddonInput,
+  options: BedrockAssembleOptions = {},
+): BedrockAddonResult {
+  const done = run(input, 'build', options);
+  const state = done.run;
+  const { facts } = input;
+  const paths = facts.paths;
+  const packs: Record<BedrockPack, PackFiles> = { behaviour: new Map(), resources: new Map() };
+  const put = (pack: BedrockPack, path: string, bytes: Uint8Array, from: BedrockFileFrom): void => {
+    if (packs[pack].has(path)) {
+      state.problems.push({
+        severity: 'warning',
+        code: ExportProblemCodes.bedrockPathConflict,
+        message: `Two parts of the add-on write ${path}; the first is kept.`,
+        file: path,
+      });
+      return;
+    }
+    packs[pack].set(path, { bytes, from });
+  };
+
+  for (const pack of ['behaviour', 'resources'] as const) {
+    put(
+      pack,
+      paths.manifest,
+      jsonBytes(
+        packManifest(pack, {
+          facts,
+          record: done.record,
+          msmVersion: input.msmVersion,
+          ...(input.authors !== undefined ? { authors: input.authors } : {}),
+        }),
+      ),
+      { msm: 'manifest' },
+    );
+    put(pack, paths.icon, done.icon.png, { msm: 'icon' });
+  }
+  for (const element of state.candidates()) {
+    for (const file of element.files) {
+      const bytes =
+        file.json !== undefined
+          ? jsonBytes(file.json)
+          : file.text !== undefined
+            ? textBytes(file.text)
+            : file.bytes;
+      if (bytes !== undefined) put(file.pack, file.path, bytes, { element: element.ref });
+    }
+  }
+  for (const file of state.partFiles) {
+    if (file.bytes !== undefined) put(file.pack, file.path, file.bytes, file.from);
+  }
+  const blockSounds: Extract<BedrockSharedEntry, { kind: 'block_sound' }>[] = [];
+  for (const element of state.candidates()) {
+    for (const entry of element.entries) if (entry.kind === 'block_sound') blockSounds.push(entry);
+  }
+  if (blockSounds.length > 0) {
+    put('resources', paths.resources.blocksList, jsonBytes(blocksJson(blockSounds, facts)), {
+      msm: 'list',
+    });
+  }
+  if (!state.wordsWritten) {
+    const lines = state.packLines();
+    for (const pack of ['behaviour', 'resources'] as const) {
+      const own = lines.filter((line) => line.pack === pack);
+      const codes = [...new Set(own.map((line) => line.code))].sort();
+      for (const code of codes) {
+        put(
+          pack,
+          `${paths.texts}/${code}${paths.extensions.lang}`,
+          textBytes(langText(own.filter((line) => line.code === code))),
+          { msm: 'texts' },
+        );
+      }
+      put(pack, paths.languagesList, jsonBytes(languagesJson(codes)), { msm: 'texts' });
+    }
+  }
+
+  const planned = state.plan(done.record, done.notes);
+  const report = reportText(planned, input.projectName);
+  const name = fileName(input.projectName);
+  const folders: Record<BedrockPack, string> = {
+    behaviour: `${name} behaviour`,
+    resources: `${name} resources`,
+  };
+  const entriesOf = (pack: BedrockPack): { path: string; data: Uint8Array }[] =>
+    [...packs[pack].entries()].map(([path, file]) => ({ path, data: file.bytes }));
+  const files: { path: string; bytes: Uint8Array }[] = [];
+  const ext = paths.extensions;
+  if (input.output === 'folders') {
+    for (const pack of ['behaviour', 'resources'] as const) {
+      for (const entry of entriesOf(pack)) {
+        files.push({ path: `${folders[pack]}/${entry.path}`, bytes: entry.data });
+      }
+    }
+  } else if (input.output === 'mcpacks') {
+    for (const pack of ['behaviour', 'resources'] as const) {
+      files.push({ path: `${folders[pack]}${ext.pack}`, bytes: createZipBytes(entriesOf(pack)) });
+    }
+  } else {
+    const inside: { path: string; data: Uint8Array }[] = [];
+    for (const pack of ['behaviour', 'resources'] as const) {
+      if (paths.addonLayout === 'folders') {
+        for (const entry of entriesOf(pack)) {
+          inside.push({ path: `${folders[pack]}/${entry.path}`, data: entry.data });
+        }
+      } else {
+        inside.push({ path: `${folders[pack]}${ext.pack}`, data: createZipBytes(entriesOf(pack)) });
+      }
+    }
+    files.push({ path: `${name}${ext.addon}`, bytes: createZipBytes(inside) });
+  }
+  files.push({ path: REPORT_FILE, bytes: textBytes(report) });
+  files.sort((a, b) => comparePaths(a.path, b.path));
+
+  const origins = (['behaviour', 'resources'] as const).flatMap((pack) =>
+    [...packs[pack].entries()]
+      .map(([path, file]) => ({ pack, path, from: file.from }))
+      .sort((a, b) => comparePaths(a.path, b.path)),
+  );
+  return {
+    plan: planned,
+    files,
+    report,
+    record: done.record,
+    origins,
+    problems: state.problems,
+  };
+}
+
+/**
+ * Assembles the add-on: the same as {@link build} (B1302's name for the entry's one step).
+ *
+ * @experimental
+ */
+export function assemble(
+  input: BedrockAddonInput,
+  options: BedrockAssembleOptions = {},
+): BedrockAddonResult {
+  return build(input, options);
 }

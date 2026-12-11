@@ -1,13 +1,14 @@
 /**
  * The `@msm/exporters/bedrock-addon` entry's skeleton (B1302): its own package entry, never reached
- * from `src/index.ts`, with stub parts that return nothing until their owner briefs fill them.
+ * from `src/index.ts`, with stub parts that return nothing until their owner briefs fill them (the assembler,
+ * B1303, is tested in `test/bedrock-addon/`).
  */
 
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { assemble, type BedrockAddonInput } from '../src/bedrock-addon/index';
+import type { BedrockAddonInput } from '../src/bedrock-addon/index';
 import { translateFunction } from '../src/bedrock-addon/parts/commands/index';
 import { buildPictures } from '../src/bedrock-addon/parts/pictures';
 import { buildSounds } from '../src/bedrock-addon/parts/sounds';
@@ -29,7 +30,6 @@ describe('the bedrock-addon entry (B1302)', () => {
 
   it('has stub parts that return nothing yet', () => {
     const input = {} as BedrockAddonInput;
-    expect(assemble(input)).toBeUndefined();
     expect(buildPictures(input)).toBeUndefined();
     expect(buildWords(input)).toBeUndefined();
     expect(buildSounds(input)).toBeUndefined();

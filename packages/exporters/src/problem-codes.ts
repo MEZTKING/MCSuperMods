@@ -177,6 +177,38 @@ export const ExportProblemCodes = {
    * command runs. One warning per command; the export goes ahead.
    */
   paperPlainArgument: 'export.paper.plain-argument',
+  /**
+   * Bedrock add-on (ADR 0155 D4, D8): the target gives no add-on facts or no measured tables
+   * (`Target.loadBedrockAddonFacts`, `BedrockFacts.loadItemTables`), so no add-on can be made for
+   * it. Raised by the host before the assembler runs. Nothing is written.
+   */
+  bedrockNoFacts: 'bedrock.no-facts',
+  /**
+   * Bedrock add-on: a part of the add-on (pictures, words, sounds, structures) threw while it was
+   * written; what it writes is left out, each element named. Warning; the export goes ahead.
+   */
+  bedrockPartFailed: 'bedrock.part-failed',
+  /**
+   * Bedrock add-on: a lowering named a Bedrock file by a path that is not a plain relative path
+   * inside its pack; the element is left out. Error, one an element; the export goes ahead.
+   */
+  bedrockUnsafePath: 'bedrock.unsafe-path',
+  /**
+   * Bedrock add-on: two parts of the add-on wrote one file of a pack; the first is kept. Warning.
+   * (Two elements writing one file are both left out instead, with the reason
+   * `identifier-clash`.)
+   */
+  bedrockPathConflict: 'bedrock.path-conflict',
+  /**
+   * Bedrock add-on (ADR 0155 D9): the project's pack picture could not be read, so both packs
+   * carry MSM's own icon. Info.
+   */
+  bedrockIconUnreadable: 'bedrock.icon-unreadable',
+  /**
+   * Bedrock add-on: nothing of the project goes to Bedrock; the add-on holds only its two packs.
+   * Warning; the report names why each element is left out.
+   */
+  bedrockNothingGoes: 'bedrock.nothing-goes',
 } as const;
 
 /** Any problem code reported by `@msm/exporters` itself (schema problems keep `schema.*`). */
