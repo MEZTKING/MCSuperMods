@@ -50,6 +50,8 @@ const RedstoneRunView = lazy(() => import('./RedstoneRunView'));
 // B1159 (ADR 0147 D15): **Use software drawing** under the message, a chunk of its own, so
 // first paint carries only this line and the message (the lazy previews import it directly).
 const SoftwareDrawingOffer = lazy(() => import('./SoftwareDrawingOffer'));
+/** **In Java** and **On Bedrock** (ADR 0155 D12, B1313): for a kind with a Bedrock lowering. */
+const OnBedrockTabs = lazy(() => import('../components/bedrock-export/OnBedrockTab'));
 const NO_WEBGL = (
   <Suspense
     fallback={
@@ -152,8 +154,27 @@ export function modelFieldSubject(element: Element, project: Project): PreviewSu
     : { previewKind: 'model', id: own.id, data: own.data };
 }
 
-/** Shows a 3D preview of the selected model, blockstate or item definition. */
+/**
+ * The preview, with the tab **On Bedrock** beside it for a kind with a Bedrock lowering when the
+ * window has Export for Bedrock's channels (ADR 0155 D12).
+ */
 export function PreviewPanel(props: PreviewPanelProps) {
+  const java = <JavaPreview {...props} />;
+  const { element } = props;
+  return element &&
+    (props.terrainSession?.registry.get(element.kind) as { lowerBedrock?: unknown } | undefined)
+      ?.lowerBedrock &&
+    (window as { msm?: { bedrockExport?: unknown } }).msm?.bedrockExport ? (
+    <Suspense fallback={java}>
+      <OnBedrockTabs {...props} java={java} />
+    </Suspense>
+  ) : (
+    java
+  );
+}
+
+/** Shows a 3D preview of the selected model, blockstate or item definition. */
+function JavaPreview(props: PreviewPanelProps) {
   const { project, element, previewKind, folders, vanilla, onSetup } = props;
   const [webglLost, setWebglLost] = useState(false);
   // The live views read the project's own files by path (`assets/<ns>/...`), as the Creator and
