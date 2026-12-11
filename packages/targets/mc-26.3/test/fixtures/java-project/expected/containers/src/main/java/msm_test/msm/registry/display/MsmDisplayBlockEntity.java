@@ -1,4 +1,4 @@
-// Copied by MCSuperMods from its runtime (msm_runtime 1.5.33; MIT licence, see LICENSE-NOTES.md).
+// Copied by MCSuperMods from its runtime (msm_runtime 1.5.34; MIT licence, see LICENSE-NOTES.md).
 package msm_test.msm.registry.display;
 
 import net.minecraft.core.BlockPos;

@@ -6,9 +6,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.33.
+Nothing yet since 1.5.34.
+
+## [1.5.34] - 2026-12-11
+
+Everything 1.5.33 was to carry (its tag has no release: its Windows build stopped on a test reading a document with Windows line ends), and more of seeing what a mod does, Bedrock and publishing.
+
+### Added
+
+- **What runs when.** What this mod does lists a mod's functions by what starts them (when the world loads, every tick, when a player earns an advancement, an enchantment, a dialog button, a command block, later, another function), with loops marked, the functions nothing starts, **Open** and **Run in Try it**.
+- **A mod's card and code.** For a mod brought in whole: **About this mod** (its description, authors, licence, links and what it needs, with **Find on Modrinth**), **Its blocks, items and mobs** with what each of its files says, and **Its code** named in words (where it starts, what of Minecraft its Mixins change), never decompiled.
+- **On Bedrock.** A Studio's preview has **In Java** and **On Bedrock** for everything that goes to Bedrock: whether it goes, goes with changes or is left out and why, and what Bedrock gets drawn in the kind's own view.
+- **Publish to Modrinth.** File > Export > **Publish to Modrinth…** (also the palette and the Fabric jar dialog) puts your mod on Modrinth as a new project or a new version, step by step, and shows exactly what will be sent before anything is; Settings > **Your Modrinth token** saves, checks or forgets the token.
+
+### Fixed
+
+- The AI helper's **See it** no longer shows a thing's id in its buttons' tooltips.
 
 ## [1.5.33] - 2026-12-11
+
+The 1.5.33 tag has no release; everything below is in 1.5.34.
 
 Change anything in Minecraft, and the first of bringing in other people's packs and mods and of Bedrock. Any of Minecraft's own files that a pack can change (pictures, sounds and music, words in every language, recipes, drops, tags, buildings and the rest) can be your own thing's start, or changed so the game uses yours. MCSuperMods reads them from your own game when you ask, one file at a time, and ships none.
 
