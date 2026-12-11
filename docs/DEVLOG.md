@@ -21752,3 +21752,18 @@ Next: the open plans go on (HANDOFF).
 **Next**
 - `creator-dialog.test.tsx` failed in every loaded round as a companion file ("Unable to find creator-tab-elements" in its `beforeAll`, then "window is not defined" at teardown); it passes alone. A follow-up for the same treatment.
 - `App.test.tsx`'s "opens from Ctrl/Cmd+K, Edit > Search… and the toolbar field" timed out once at 15 s under load 25 (before this change); a follow-up.
+## 2026-12-11 — executor — README and feature list (B1340)
+
+**What**
+- New `docs/FEATURES.md`: everything MCSuperMods can do in plain words, in groups (getting started; making things; pictures; worlds; games, maps and redstone; rules and scripts; Try it and live views; play, servers and sharing; bringing things in and converting; change anything in Minecraft; search, AI helper, plugins and looks; versions and upgrades; ready-made content), each line linking its guide page, and a short **Coming in the next release** for what is merged but unpublished (Bring in a pack or mod, What this mod does, Export for Bedrock, Publish to Modrinth, Project history, Will it slow the game?).
+- `README.md`: a link to the full list at the top of "What you can make"; Copy a building, Change something in Minecraft, Convert a world, rules on Paper and from the data pack, Try it's real shapes, light, sounds, screens, mobs and portal travel, dispense behaviours, the Nether and End in the World designer; counts 334 templates, 99 starters (72 Creator flows), 319 examples, 29 showroom contraptions; the versions table and Known limitations now say 26.4 is the release and the default, without Paper plugins, the Java project or GeckoLib models yet.
+- `app/e2e/readme-shots.spec.ts`: four new shots, `change-minecraft` (the picker on a stand-in Minecraft folder of MSM's own pictures, words, a recipe, a loot table and a tag, the Stone bricks recipe's live view showing), `copy-a-building` (the dialog's four ways in), `convert-world` (a scratch Java world to Bedrock up to Convert, with `MSM_E2E_CONVERTER` set to a script that never runs) and `try-it-night` (the sample mod's fences, stairs, slabs and walls at night, lit by its glow stone, built from the chat box); `start()` takes a stand-in Minecraft folder and a converter. `try-it.png` taken again (it showed a 26.3 mod). The other eight pictures were taken again and matched, so they are kept. PNGs quantised with `pngquant --quality 70-90` (97 to 183 KB).
+- Checked: the whole spec, 13 of 13 under xvfb; Biome clean on the spec; every relative link and picture in `README.md` and `docs/FEATURES.md` resolves.
+
+**Decisions**
+- Change anything in Minecraft is listed with the released features (the picker and both ways in were in 1.5.32's build), with a line saying the guide page, search for Minecraft's files, the AI helper's part and the recipe's live view come with the next release.
+- Copy a building is shown by its dialog, not the Building Studio: without a Minecraft folder the Studio draws a building as a grey box ("Colours need Minecraft's files").
+- The Try it shot uses the sample mod's own blocks: without a Minecraft folder, Minecraft's blocks are drawn as plain stand-in props.
+
+**Next**
+- The new pictures show the sidebar's **What this mod does** link, which is not in a published release yet; take the pictures again after 1.5.33 if that matters.

@@ -20,10 +20,20 @@ It is free and open source (MIT), runs on Windows and updates itself. Your mods 
   <img src="docs/images/try-it.png" alt="Try it, the preview inside the app: a two by two piston door from the Redstone showroom standing on a flat world, with the Redstone tools beside it" width="49%">
   <img src="docs/images/mob-studio.png" alt="The Studio of a flying mount, the Ember Drake: its settings on the left and its animated 3D model on the right" width="49%">
 </p>
+<p align="center">
+  <img src="docs/images/try-it-night.png" alt="Try it at night: a yard of maple fences, stairs and slabs in their own shapes in front of a ruby brick wall, lit only by glow stone blocks, with the Light and night switch on and Light here: 6 from blocks, 15 from the sky" width="49%">
+  <img src="docs/images/change-minecraft.png" alt="Change something in Minecraft: the picker's groups (Pictures, Words, Crafting and smelting, Drops and chests, Lists of things) with the Stone bricks recipe drawn as a crafting grid, and the buttons Change this in Minecraft, Start from this and Take it out of the game" width="49%">
+</p>
+<p align="center">
+  <img src="docs/images/copy-a-building.png" alt="Copy a building: four ways in, From a file (.litematic, .schem, .schematic, .nbt or Bedrock's .mcstructure), From one of my worlds, From a 3D model and From photos" width="49%">
+  <img src="docs/images/convert-world.png" alt="Convert a world: the world Castle to Bedrock 1.26.60, where the new world goes, the space it needs, and What will not come along listed before Convert" width="49%">
+</p>
 
-These pictures were taken from the app itself with no Minecraft folder set up, so every picture in them is drawn by MCSuperMods; with your own copy of Minecraft, the previews also show Minecraft's own textures.
+These pictures were taken from the app itself with no Minecraft folder set up, so every picture in them is drawn by MCSuperMods (the picker of Minecraft's files shows a stand-in folder of MCSuperMods' own files); with your own copy of Minecraft, the previews also show Minecraft's own textures.
 
 ## What you can make
+
+The full list, grouped and with a guide link for each, is in [What MCSuperMods can do](docs/FEATURES.md).
 
 Everything starts from Home: type into **What do you want to make?**, press **Start a new mod**, pick a card from the gallery of ready-made examples, or let **Surprise me** choose. Every Studio uses plain words first; the rarer settings, the ids and the raw files wait under **More options** at the bottom of each part.
 
@@ -31,23 +41,28 @@ Everything starts from Home: type into **What do you want to make?**, press **St
 - **Whole sets in one go with the Creator**: a gear set, a weapon, a mob, a tree, a world and many more from a few questions, with a live preview and one Undo. See [The Creator](docs/guide/creator.md).
 - **Mobs**: animals, monsters, pets, mounts and bosses, from a ready-made body or your own Blockbench model, with their behaviour in plain sentences. See [Entities and models](docs/guide/entities-and-models.md) and [Mob behaviours](docs/guide/mob-behaviours.md).
 - **Pictures**: Blockloom, built into MCSuperMods, draws 100 of the 101 kinds of picture (block faces, items, tools, plants, armour, patterns, particles and more) from a colour and a few words, offline: pick one of eight drawings, ask for more like the ones you like, match a picture of your own or teach it **My style**. You can also paint, turn a picture into a texture, or use the AI helper. See [Drawing pictures](docs/guide/pictures.md).
-- **Worlds**: design a world type of your own in the World designer, with a live map that redraws as you drag, then walk in it. Custom biomes, structures and dimensions have their own Studios. See [The World designer](docs/guide/world-designer.md), [The live world map](docs/guide/live-world.md), [Worldgen](docs/guide/worldgen.md) and [Structures](docs/guide/structures.md).
+- **Worlds**: design a world type of your own in the World designer, with a live map that redraws as you drag, a Nether and an End of your own, then walk in it. Custom biomes, structures and dimensions have their own Studios. See [The World designer](docs/guide/world-designer.md), [The live world map](docs/guide/live-world.md), [Worldgen](docs/guide/worldgen.md) and [Structures](docs/guide/structures.md).
+- **Buildings from anywhere**: **Copy a building** brings a build in from a Litematica, WorldEdit or MCEdit schematic, a structure file, Bedrock's `.mcstructure`, a box of one of your worlds, a 3D model or photos, checks it with you, and can put it straight into a world. See [Copy a building](docs/guide/copy-a-building.md).
+- **Change something in Minecraft**: pick any of Minecraft's own files that a pack can change (pictures, sounds and music, words in every language, recipes, drops, tags, buildings) from your own game, then start your own thing from it or change the game's own, with **Compare with Minecraft's** and **Put Minecraft's back**. See [Change anything in Minecraft](docs/guide/change-minecraft.md).
 - **Games and maps**: the Game and map Studio has eighteen game types, nearly all of which play as a plain data pack with no mods (Lifesteal, Manhunt, Bed Wars-style, Spleef, TNT run, Hide and seek and more), teams, kits, timers, stories, lobbies, command blocks in plain words and maps to share. See [The Game and map Studio](docs/guide/game-studio.md), [Game modes](docs/guide/game-modes.md), [Command blocks](docs/guide/command-blocks.md) and [Maps](docs/guide/maps.md).
-- **Redstone**: the Redstone showroom has 25 working contraptions to press, watch and put into your own buildings. See [Redstone](docs/guide/redstone.md).
-- **Rules**: say what happens in plain sentences ("when a player breaks this block, give them…") instead of code. See [Rules](docs/guide/rules.md).
-- **More of Minecraft**: villagers and traders, fluids, portals, particles, boats, vehicles, keys and the screen, sounds, status effects, potions and changes to Minecraft's own things. The [user guide](docs/guide/README.md) has a page for each.
+- **Redstone**: the Redstone showroom has 29 working contraptions to press, watch and put into your own buildings, from flying machines to sculk sensors. See [Redstone](docs/guide/redstone.md).
+- **Rules**: say what happens in plain sentences ("when a player breaks this block, give them…") instead of code. They also run on a Paper server, and rules made of commands play from the data pack alone. See [Rules](docs/guide/rules.md) and [Paper servers](docs/guide/paper.md).
+- **More of Minecraft**: villagers and traders, fluids, portals, particles, boats, vehicles, keys and the screen, sounds, status effects, potions, dispense behaviours (what a dispenser does with an item) and additions to Minecraft's own things. The [user guide](docs/guide/README.md) has a page for each.
 - **Code, if you want it**: TypeScript scripts that run in the game, or the whole mod as a Fabric Java project. See [Scripting](docs/guide/scripting.md) and [Eject to a Java project](docs/guide/eject.md).
 
 And around it:
 
-- **Try it**: a preview of Minecraft inside the app. Place and break your blocks, spawn your mobs, run your redstone and watch a round of your game before you start the real game. See [Try it](docs/guide/try-it.md).
+- **Try it**: a preview of Minecraft inside the app. Place and break your blocks, spawn your mobs, run your redstone and watch a round of your game before you start the real game. Minecraft's blocks take their real shapes, light and night are drawn, Minecraft's sounds play, screens and furnaces work, mobs follow their goals and can be hurt, and portals take you to their dimension. See [Try it](docs/guide/try-it.md).
 - **Live views**: what you can see or hear has a live view that follows your edits: models, mobs, maps, loot rolls, sounds and more. See [Live views of your data](docs/guide/live-views.md).
 - **Play**: one button builds your mod and starts Minecraft with it through Prism Launcher, and **Reload** brings your changes into the running game. See [Playing and testing](docs/guide/playing-and-testing.md) and [Instances and servers](docs/guide/instances.md).
 - **Share my mod**: a resource pack, a data pack, a Fabric mod jar, a Paper server plugin for games, a modpack (`.mrpack`) or a map. See [Paper servers](docs/guide/paper.md) and [Modpacks](docs/guide/modpacks.md).
+- **Bring in a pack or mod** (new in 1.5.33): open a resource pack, data pack or Fabric mod made elsewhere as a mod you can change, see **What this mod does** on one page, and keep its licence and where it came from. See [Bring in a pack or mod](docs/FEATURES.md#new-in-1533).
+- **Export for Bedrock** (new in 1.5.33): a Bedrock add-on of what Bedrock can take, with what is left out named.
+- **Convert a world**: a copy of a Java or Bedrock world for Bedrock or another Java version, with what will not come along said first and a report after. See [Convert a world](docs/guide/convert-a-world.md).
 - **Search everything**: one search finds things to make, your own things, settings, examples and guide pages. See [Search everything](docs/guide/search.md).
 - **The AI helper** (optional): with your own Anthropic API key it answers questions, explains problems and makes things from a description, always as changes you review first. See [The AI helper](docs/guide/ai-helper.md).
 - **Plugins**: add new kinds of things to make, Studios, themes and tools, each in a sandbox that asks before it does anything. See [Plugins](docs/guide/plugins.md) and [Looks](docs/guide/looks.md).
-- **Ready-made content**: 313 templates, 99 starters (72 of them Creator flows) and 309 examples, all checked against every supported Minecraft version. See [Templates, starters and examples](docs/guide/templates-and-examples.md).
+- **Ready-made content**: 334 templates, 99 starters (72 of them Creator flows) and 319 examples, all checked against every supported Minecraft version. See [Templates, starters and examples](docs/guide/templates-and-examples.md).
 
 ## Download and install
 
@@ -69,8 +84,8 @@ Releases are for Windows 10 and 11. You need Minecraft Java Edition to play what
 
 | Minecraft | Kind | Notes |
 |---|---|---|
-| 26.3 | Release | The default for new mods. |
-| 26.4-snapshot-7 | Test version (a snapshot) | Mobs are drawn by the runtime's own renderer (GeckoLib has no 26.4 build yet); no Java project export and no Paper server yet. |
+| 26.4 | Release (8 December 2026) | The default for new mods. No Paper server plugins, Java project export or GeckoLib models yet (mobs are drawn by the runtime's own renderer); for those, use 26.3 for now. |
+| 26.3 | Release | Paper server plugins, the Java project and GeckoLib models work here. |
 
 MCSuperMods supports the newest Minecraft release (26.4, where new mods start), the release before it (26.3) and test versions of the next one when there are any. A test version target stays on the build it was made for until a later MCSuperMods release moves it to a newer snapshot or to the release. When a newer Minecraft is ready for your mod, MCSuperMods says what would change and moves it in one step that Undo takes back. See [Moving to a newer Minecraft](docs/guide/targets.md).
 
@@ -93,7 +108,7 @@ A new instance has no game folder until it has run once: start it from its launc
 - Try it is a preview, not the real game: looks and block states are real, movement and mobs are rough. Check your mod in Minecraft.
 - Without your Minecraft folder, previews draw Minecraft's own blocks as MCSuperMods' stand-ins.
 - New blocks, items and mobs need the Fabric mod jar: plain resource and data packs cannot add them.
-- The 26.4 test version has no Java project export and no Paper server yet.
+- Minecraft 26.4 has no Paper server plugins, Java project export or GeckoLib models yet: mods that need them stay on 26.3 for now.
 - **Play** needs Prism Launcher; for the official launcher and CurseForge, MCSuperMods installs and you start the game yourself.
 - Scripts run on the server only, in Rhino's ES5 JavaScript (MCSuperMods compiles your TypeScript down to it).
 - The AI helper needs your own Anthropic API key and an internet connection.
