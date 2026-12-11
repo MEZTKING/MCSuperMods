@@ -114,7 +114,7 @@ Under each picture, **What this view leaves out** lists in plain words what the 
 | **Some parts cannot be drawn yet** | A type the preview cannot work out is named, with what was drawn instead. A few are drawn about right: the colours of badlands bands, which blocks of an ore vein are ore, the cold high up in a temperature check, and a biome check in a surface rule right at a biome border. |
 | **Vanilla's overworld and Nether biomes** | Their biome list is not in Minecraft's files, so they show their real land with one biome. The notes say the biomes show after you have pressed **Play** once; reading the list from the test game comes in a later version. |
 | **The End is about right** | Its biomes and land are close, not exact: "The End is about right here." |
-| **Biome borders on 26.4-snapshot-7** | That snapshot moves biome borders in a way the files do not show: "Biome borders are about right on this version." The land itself is checked. |
+| **Biome borders on 26.4** | Minecraft 26.4 moves biome borders in a way the files do not show: "Biome borders are about right on this version." The land itself is checked. |
 | **The ground is a window** | Try it's ground is 48 by 48 blocks and 32 high; taller land is cut. Use **Move up**, **Move down** and **Make the land around me**. |
 | **Old chunks are not blended** | The preview always draws a new world. |
 | **No mobs, light or weather** | As in every Try it ground. |

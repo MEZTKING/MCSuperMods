@@ -2,7 +2,7 @@
 
 A **boat** of your own is an item that places a boat on water, as Minecraft's oak or cherry boats do: you paddle it, two can ride it, it slides on ice and it breaks back into its item. A boat can come with a **chest boat** beside it, and it can be a **raft**, shaped like the bamboo raft. Boats are drawn exactly like Minecraft's, with the pictures of your wood.
 
-A boat is an item with the **Boat** part (`msm:boat`). It needs the **Fabric mod jar** and works on both Minecraft versions, 26.3 and the 26.4 snapshot; a vanilla pack leaves it out ([Vanilla packs](#vanilla-packs)).
+A boat is an item with the **Boat** part (`msm:boat`). It needs the **Fabric mod jar** and works on both Minecraft versions, 26.3 and 26.4; a vanilla pack leaves it out ([Vanilla packs](#vanilla-packs)).
 
 ## Make a boat
 

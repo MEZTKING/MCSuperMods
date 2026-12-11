@@ -8,22 +8,28 @@ This page also says which Minecraft versions MCSuperMods knows and what differs 
 
 | Minecraft | Kind | Id (under More options) |
 |---|---|---|
-| 26.3 | Release. New mods use it unless you choose otherwise. | `mc-26.3` |
-| 26.4-snapshot-7 | Test version (a snapshot). | `mc-26.4` |
+| 26.4 | Release. New mods use it unless you choose otherwise. | `mc-26.4` |
+| 26.3 | Release, the one before. Paper server plugins, Java projects and GeckoLib models need it until 26.4 has them. | `mc-26.3` |
 
-A **test version** (a snapshot or pre-release) is a Minecraft version Mojang has not released yet. MCSuperMods follows one particular build of it (here 26.4-snapshot-7), and a later MCSuperMods release can move to a newer build or to the release. A test version of Minecraft can change every week, so a mod moved to one may need moving again when MCSuperMods follows the next one. Use a test version to try your content on the coming Minecraft; use the release for mods and packs you share.
+A **test version** (a snapshot or pre-release) is a Minecraft version Mojang has not released yet. When MCSuperMods knows one, it follows one particular build of it, and a later MCSuperMods release can move to a newer build or to the release. A test version of Minecraft can change every week, so a mod moved to one may need moving again when MCSuperMods follows the next one. Use a test version to try your content on the coming Minecraft; use a release for mods and packs you share. MCSuperMods knows no test version of the next Minecraft yet.
 
-MCSuperMods supports the current Minecraft release and the next version's test builds (the release once it lands). An older release stays supported by the MCSuperMods release that was current with it.
+MCSuperMods supports the newest Minecraft release, the release before it and the next version's test builds. An older release stays supported by the MCSuperMods release that was current with it.
 
 ### Choose the version of a new mod
 
-The **New project** dialog has a **Minecraft version** select. For a starter without questions it is under the starter list; for a starter with the **Wizard** badge it is on the last step, beside the summary of your answers. It starts on the newest release. Choosing a test version shows a **snapshot** badge and the note "A snapshot target follows a Minecraft version that is not released yet; its facts may change when it is re-pinned."
+The **New project** dialog has a **Minecraft version** select. For a starter without questions it is under the starter list; for a starter with the **Wizard** badge it is on the last step, beside the summary of your answers. It starts on the newest release, 26.4. Under it, one line each says what the chosen version does not have yet; for 26.4:
 
-A wizard lists only the versions its starter can be made for. Every mob starter, including **Custom mob**, **Pet** and **Boss**, offers both: on the 26.4 test version the mobs are drawn by the runtime's built-in renderer. **New mod…** makes a blank mod on the newest release.
+- "Paper server plugins: not yet for this version"
+- "Export as a Java project: not yet for this version"
+- "GeckoLib models: not yet for this version"
+
+Choose 26.3 for any of those; the lines then go. Choosing a test version shows a **snapshot** badge and the note "A snapshot target follows a Minecraft version that is not released yet; its facts may change when it is re-pinned."
+
+A wizard lists only the versions its starter can be made for. Every mob starter, including **Custom mob**, **Pet** and **Boss**, offers both: on 26.4 the mobs are drawn by the runtime's built-in renderer. **New mod…** makes a blank mod on the newest release.
 
 ### See which version a mod is made for
 
-The status bar at the bottom of the window says "For Minecraft 26.3", with a **snapshot** badge for a test version. Home's **Your mods** says on each card which Minecraft the mod is made for.
+The status bar at the bottom of the window says "For Minecraft 26.4", with a **snapshot** badge for a test version. Home's **Your mods** says on each card which Minecraft the mod is made for.
 
 The **Install** menu (under **More** on the toolbar) and its **Change target** submenu are something else: they choose which game folder or launcher instance installs go into (see [Getting started](getting-started.md#2-first-launch-tell-mcsupermods-where-minecraft-is)). They do not change the Minecraft version of your mod.
 
@@ -49,7 +55,7 @@ The report follows your edits: if you change your mod while it is open, it says 
 - **If you exported a Java project** and **Mods in this pack**: see [Eject to a Java project](eject.md#after-moving-to-a-newer-minecraft) and [below](#mods-in-a-modpack).
 - **Check on other versions**: see [below](#check-on-other-versions).
 
-A last line says how many other changes in the new Minecraft do not touch your mod. A mod nothing touches gets one sentence instead ("Nothing in your mod needs changing for Minecraft X: none of the n changes MCSuperMods knows about touches it."), with what your players need and what to check in the game. A project made from the **Custom ore** starter, for example, moves from 26.3 to the 26.4 test version with nothing to change.
+A last line says how many other changes in the new Minecraft do not touch your mod. A mod nothing touches gets one sentence instead ("Nothing in your mod needs changing for Minecraft X: none of the n changes MCSuperMods knows about touches it."), with what your players need and what to check in the game. A project made from the **Custom ore** starter, for example, moves from 26.3 to 26.4 with nothing to change. For a mod moving to 26.4, **What your players need** shows the data pack format 129 and the resource pack format 104.
 
 **More options** at the bottom of the dialog shows the version ids, the ids and paths of the things, each step's before and after, and the counts of the changes by kind.
 
@@ -97,14 +103,29 @@ If your mod is in a modpack, the report shows **Mods in this pack**. MCSuperMods
 | Pack formats | `pack.mcmeta` gets the version's resource or data pack format; you never type a pack format. |
 | File names | Pack zips are named `<project>-<target id>.zip` (and `-data.zip` for the data pack), so exports for different versions do not overwrite each other. |
 | Fabric mod jar | `fabric.mod.json` names the version's Minecraft and Fabric API versions, and the nested `msm_runtime` is the build for that Minecraft version. |
-| Mobs | Mobs work on both versions. 26.3 has GeckoLib; the 26.4 test version has none yet, so there the runtime draws mobs with its built-in renderer (no Molang, easings or sound and particle keyframes; see [Mob behaviours](mob-behaviours.md#choose-how-the-mob-is-drawn)). A mob whose **Renderer** is **Automatic (GeckoLib when present)** or **Built-in renderer** exports for 26.4 without GeckoLib (an info line, `export.entity-vanilla-renderer`); only a mob set to **GeckoLib only** cannot (`export.no-geckolib-target`), and **Problems** says so. |
-| Java project export | **File → Export → Fabric Java project (eject)…** works for 26.3 only; for the 26.4 test version it reports `export.no-java-project-target`. |
+| Mobs | Mobs work on both versions. 26.3 has GeckoLib; 26.4 has none yet, so there the runtime draws mobs with its built-in renderer (no Molang, easings or sound and particle keyframes; see [Mob behaviours](mob-behaviours.md#choose-how-the-mob-is-drawn)). A mob whose **Renderer** is **Automatic (GeckoLib when present)** or **Built-in renderer** exports for 26.4 without GeckoLib (an info line, `export.entity-vanilla-renderer`); only a mob set to **GeckoLib only** cannot (`export.no-geckolib-target`), and **Problems** says so. |
+| Java project export | **File → Export → Fabric Java project (eject)…** works for 26.3 only; on 26.4 it says "Minecraft 26.4 does not have Java projects yet: move your mod back to Minecraft 26.3 with File, Move to another Minecraft version… to export one." (`export.no-java-project-target` under More options). |
 | Preview textures | The preview uses the vanilla assets of the version's Minecraft, extracted from your own copy of the game (**Settings → Vanilla assets**). Start that version once in any launcher if they are missing. |
 | Test in Minecraft | The managed test instance is named after the version, for example `MCSuperMods Test (26.3)`. |
-| Paper plugin | PaperMC makes Paper only for released Minecraft versions. **Export as a Paper plugin…** and a Paper server work on 26.3; the 26.4 test version has no Paper yet, and the card says so ([Paper servers](paper.md#versions)). |
+| Paper plugin | **Export as a Paper plugin…** and a Paper server work on 26.3. PaperMC has no stable Paper for 26.4 yet, so on 26.4 the card says "Minecraft 26.4 does not have Paper server plugins yet: move your mod back to Minecraft 26.3 with File, Move to another Minecraft version… to make one." ([Paper servers](paper.md#versions)). |
+| Dispense behaviours | New in 26.4: what a dispenser does with an item ([Dispense behaviours](adding-to-vanilla.md#dispense-behaviours)). On 26.3 a behaviour is left out of the mod and says so. |
 
-## When 26.4 is released
+## Minecraft 26.4
 
-When Mojang releases Minecraft 26.4, a later MCSuperMods release moves its 26.4 from the test version to the release. The id stays `mc-26.4`, so mods on it follow without a move; the status bar drops the **snapshot** badge, mobs keep using the built-in renderer until GeckoLib has a 26.4 build, when **Automatic** mobs will switch to it, and 26.4 becomes the version of new mods. Mods on 26.3 are then told that 26.4 is ready. If the release removed or renamed anything the test version had, the next check shows it in Things to fix. Paper for 26.4 comes in a later MCSuperMods once PaperMC has a build for the release.
+Mojang released Minecraft 26.4 on 8 December 2026, and MCSuperMods' 26.4 now follows the release instead of its test version (26.4-snapshot-7). The id stays `mc-26.4`, so a mod made on the test version follows without a move: the status bar drops the **snapshot** badge, and the next check shows in Things to fix anything the release removed or renamed. New mods start on 26.4, and every mod on 26.3 is told that 26.4 is ready. Everything MCSuperMods measured on the test version's game (Try it's blocks and redstone, the world generation, the World designer, Copy a building, Convert a world and the controls) was measured again on the release.
+
+What the release brings over the test version that MCSuperMods uses:
+
+- [Dispense behaviours](adding-to-vanilla.md#dispense-behaviours): what a dispenser does with an item, as data.
+- The data pack format 129 and the resource pack format 104; command arguments under new names, which MCSuperMods handles for you.
+- A new key on R, to repeat a recipe or trade; the vehicles' **Fire** key is now B on both versions ([Vehicles](vehicles.md)).
+
+What waits, and why:
+
+- **Paper server plugins** wait for PaperMC's first stable Paper build for 26.4; a later MCSuperMods adds it that day.
+- **GeckoLib models** wait for a GeckoLib build for Fabric on 26.4. Until then mobs on 26.4 are drawn by the runtime's built-in renderer; **Automatic** mobs switch to GeckoLib when it comes.
+- **Export as a Java project** for 26.4 comes in a later MCSuperMods.
+
+Until then, move a mod that needs one of them back to 26.3 ([Moving back](#moving-back)).
 
 The design behind this is in [ADR 0136](https://github.com/MEZTKING/MCSuperMods/blob/main/docs/adr/0136-version-upgrades-noticed-moved-and-explained.md) (noticing, moving and explaining a newer Minecraft), [ADR 0037](https://github.com/MEZTKING/MCSuperMods/blob/main/docs/adr/0037-second-target-mc-26.4-and-target-upgrade.md) (the second version and the first move command) and [ADR 0038](https://github.com/MEZTKING/MCSuperMods/blob/main/docs/adr/0038-per-version-runtime-builds.md) (one `msm_runtime` build per Minecraft version).

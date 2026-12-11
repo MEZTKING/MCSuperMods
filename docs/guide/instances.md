@@ -102,7 +102,7 @@ MCSuperMods writes only inside the folders it made (each holds a small marker fi
 |---|---|
 | Launchers | Instances are made in Prism Launcher, and in MultiMC or PolyMC in a folder you added. CurseForge and the official launcher are install-only. |
 | A local server | It runs on your own computer while MCSuperMods is open; it is not hosting. Friends outside your network need your own router set up. |
-| A Paper server | Only for a game that exports as a Paper plugin, and only on a released Minecraft (26.3; the 26.4 test version has no Paper). |
+| A Paper server | Only for a game that exports as a Paper plugin, and only on a released Minecraft (26.3; 26.4 has no stable Paper yet). |
 | Reload | Works in the single-player test world and your game's world only; a server needs **Restart the server**. |
 | Worlds | A world is always made by the game. MCSuperMods copies worlds; it does not write them. |
 | Snapshots | When a launcher does not offer a snapshot version, it says so when the game starts. |

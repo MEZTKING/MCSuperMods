@@ -6,7 +6,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.31.
+Minecraft 26.4 is released, and MCSuperMods follows it: new mods start on 26.4, mods on 26.3 are told it is ready, and dispensers learn what to do with your items.
+
+### Added
+
+- **Dispense behaviours.** New in Minecraft 26.4: what a dispenser does with an item, as data. **Add** offers seven under **Dispensers** (places the block, shoots it, drops it, fills a bucket, pours a bucket, spawns a mob, lights a fire), and the example **Sprinkler dispenser** pours out a bucket. The **Dispense behaviour** editor lists the steps the dispenser tries in order, in words, with a preview of what happens with water, lava, a chest, TNT, a mob or a block in front. An item picks one in **When a dispenser uses it**, under the Item editor's **More options**.
+- **Dispensers in Try it.** On 26.4 a powered dispenser plays the behaviour of the item it holds: it drops it, shoots arrows, places its block, lights a fire or TNT, fills and empties water and lava buckets, fills a bottle or puts the item into a chest in front, and says the rest once.
+
+### Changed
+
+- **Minecraft 26.4 is the release.** MCSuperMods' 26.4 follows Minecraft 26.4 as released on 8 December 2026, no longer its test version: the snapshot badge goes, packs carry the data pack format 129 and the resource pack format 104, and the mod jar needs Fabric API 0.169.3 for 26.4. A mod made on the test version follows without a move.
+- **New mods start on 26.4.** The version picker says under it what the chosen version does not have yet: on 26.4, Paper server plugins, Java projects and GeckoLib models, which need 26.3 for now. **Export as a Java project…** and **Export as a Paper plugin…** on 26.4 say which version to move back to.
+- **26.3 mods are told that 26.4 is ready**, in Things to fix and the status bar; **See what changes** shows the report and **Move my mod to Minecraft 26.4** moves it. A dispense behaviour moved back to 26.3 says that version does not have it.
+- **The vehicles' Fire key is B**, on both versions: Minecraft 26.4 uses R to repeat a recipe or trade.
+- **Measured again on the release.** Try it's blocks, sounds and redstone, the live world map, the World designer, Copy a building, Convert a world and the controls use facts measured on Minecraft 26.4 itself; fire now sounds like fire.
+- **Update mods** in a modpack asks Modrinth about all the pack's mods at once.
+- **Search** finds dispense behaviours by name and by what a dispenser does, and "update my mod" or "minecraft 26.4" finds **Move to another Minecraft version…** ahead of the app's own updates.
+- **The guide** has **Dispense behaviours** (Adding to vanilla) and a **Minecraft 26.4** section in Moving to a newer Minecraft, with what waits and why, and no longer speaks of the 26.4 snapshot; **Playing and testing your mod** is the page's new title.
+- **The AI helper** knows dispense behaviours, where new mods start and what 26.4 does not have yet.
 
 ## [1.5.31] - 2026-12-10
 

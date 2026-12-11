@@ -133,7 +133,7 @@ Good to know:
 
 ## Versions
 
-PaperMC makes Paper only for released Minecraft versions, never for test versions (snapshots). MCSuperMods has Paper for 26.3; the 26.4 test version has none yet, so a mod on it cannot be a Paper plugin and the card says why. When 26.4 is released and PaperMC has a build for it, a later MCSuperMods adds it ([Moving to a newer Minecraft](targets.md)).
+PaperMC makes Paper only for released Minecraft versions, never for test versions (snapshots), and MCSuperMods uses only its stable builds. MCSuperMods has Paper for 26.3. Minecraft 26.4 is released, but PaperMC has no stable Paper for it yet, so a mod on 26.4 cannot be a Paper plugin and the card says why: "Minecraft 26.4 does not have Paper server plugins yet: move your mod back to Minecraft 26.3 with File, Move to another Minecraft version… to make one." A later MCSuperMods adds Paper for 26.4 when PaperMC has a stable build ([Moving to a newer Minecraft](targets.md#minecraft-26-4)).
 
 ## Limits
 

@@ -32,18 +32,14 @@ export const PROMPT_NOT_AVAILABLE: readonly PromptAbsence[] = Object.freeze([
       'custom arrows',
       'instant effects',
     ],
-    'A trident-like 3D model in flight, a real return flight, custom arrows and instant effects are not available: propose the closest version and call note_missing_feature.',
+    'A trident-like 3D model in flight, a real return flight, custom arrows and instant effects are not available.',
   ),
   absence(
     'script-damage-amount',
     ['changing a damage amount from a script'],
-    'Changing a damage amount from a script is not available (entity.hurt can only cancel the damage): propose the closest version and call note_missing_feature.',
+    'Changing a damage amount from a script is not available (entity.hurt can only cancel the damage).',
   ),
-  absence(
-    'shelves',
-    ['shelves'],
-    'Shelves are not available: propose the closest version and call note_missing_feature.',
-  ),
+  absence('shelves', ['shelves'], 'Shelves are not available.'),
   absence(
     'container-screens',
     ['slot filters'],
@@ -52,7 +48,7 @@ export const PROMPT_NOT_AVAILABLE: readonly PromptAbsence[] = Object.freeze([
   absence(
     'machine-extras',
     ['brewing stands', 'crafting grids', 'fluid tanks', 'energy'],
-    'Brewing stands, crafting grids, fluid tanks and energy are not available: propose the closest version and call note_missing_feature.',
+    'Brewing stands, crafting grids, fluid tanks and energy are not available.',
   ),
   absence(
     'mob-extras',
@@ -64,7 +60,7 @@ export const PROMPT_NOT_AVAILABLE: readonly PromptAbsence[] = Object.freeze([
       'two triggered animations in one tick in the built-in renderer',
       'pets that follow their owner while swimming',
     ],
-    `Not available, so propose the closest version and call note_missing_feature: vanilla's brain-driven behaviours (a warden's senses, a frog's tongue, a piglin's brain, sculk reactions), a baby's own model (babies only shrink), a "geckolib" renderer on a target without GeckoLib (use "auto"), Molang, easings and sound or particle keyframes in the built-in renderer, two triggered animations in one tick there, and pets that follow their owner while swimming.`,
+    `Not available: vanilla's brain-driven behaviours (a warden's senses, a frog's tongue, a piglin's brain, sculk reactions), a baby's own model (babies only shrink), a "geckolib" renderer on a target without GeckoLib (use "auto"), Molang, easings and sound or particle keyframes in the built-in renderer, two triggered animations in one tick there, and pets that follow their owner while swimming.`,
   ),
   absence(
     'fluid-extras',
@@ -75,12 +71,12 @@ export const PROMPT_NOT_AVAILABLE: readonly PromptAbsence[] = Object.freeze([
       "a swim speed other than water's",
       'fire spread, lava particles or random ticks from a lava-like fluid',
     ],
-    "Not available, so propose the closest version and call note_missing_feature: potion-like mixtures in a cauldron, tanks and pipes, waterlogging by it, a swim speed other than water's, and fire spread, lava particles or random ticks from a lava-like fluid.",
+    "Not available: potion-like mixtures in a cauldron, tanks and pipes, waterlogging by it, a swim speed other than water's, and fire spread, lava particles or random ticks from a lava-like fluid.",
   ),
   absence(
     'sky-pictures',
     ["sky pictures of a dimension's own"],
-    'Sky pictures of its own are not available: call note_missing_feature.',
+    'Sky pictures of its own are not available.',
   ),
 ]);
 

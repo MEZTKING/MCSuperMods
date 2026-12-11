@@ -34,7 +34,7 @@ import { dirname, join } from 'node:path';
 import { deflateSync } from 'node:zlib';
 import { REPORT_FILE } from '@msm/interop';
 import type { BuildingFacts, ConversionFacts } from '@msm/plugin-api';
-import { defaultTargetId, targetById } from '@msm/targets';
+import { builtInTargets, defaultTargetId, targetById } from '@msm/targets';
 import {
   NbtCompound,
   NbtDouble,
@@ -58,6 +58,12 @@ let facts: BuildingFacts;
 let conversion: ConversionFacts;
 let dataVersion: number;
 let mcVersion: string;
+/**
+ * The target whose Java worlds the converter writes itself (no game upgrade, no licence to
+ * accept): a Bedrock world comes back to it in step 4. The default target may need the game's
+ * upgrade after the converter (ADR 0149 D5 made 26.4 the default; B1216).
+ */
+let converterJavaId: string;
 const launches: LaunchedApp[] = [];
 
 test.beforeAll(async () => {
@@ -68,6 +74,14 @@ test.beforeAll(async () => {
   conversion = await bundle.target.loadConversionFacts();
   dataVersion = bundle.target.dataVersion;
   mcVersion = bundle.target.mcVersion;
+  for (const entry of builtInTargets) {
+    const own = await entry.target.loadConversionFacts?.();
+    if (own?.formats.javaIsOwn === true) {
+      converterJavaId = entry.target.id;
+      break;
+    }
+  }
+  if (converterJavaId === undefined) throw new Error('No target the converter writes itself.');
 });
 
 test.afterEach(async () => {
@@ -470,6 +484,9 @@ test('a Java world to Bedrock and back, a cancel that leaves nothing, and a refu
   dialog = await openDialog(window);
   await dialog.getByTestId('convert-world-choose-mcworld').click();
   await expect(dialog.getByTestId('convert-world-to')).toBeVisible({ timeout: 60_000 });
+  await expect(dialog.getByTestId('convert-world-survey')).toBeHidden({ timeout: 60_000 });
+  // The Java version the converter writes itself, so no game run or licence is needed.
+  await dialog.getByTestId(`convert-world-to-java:${converterJavaId}`).check();
   await expect(dialog.getByTestId('convert-world-survey')).toBeHidden({ timeout: 60_000 });
   await chooseBy(dialog.getByTestId('convert-world-where'), (value) => value.startsWith('saves:'));
   await expect(dialog.getByTestId('convert-world-start')).toBeEnabled({ timeout: 30_000 });

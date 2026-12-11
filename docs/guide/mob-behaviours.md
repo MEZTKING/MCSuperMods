@@ -2,7 +2,7 @@
 
 A mob made with MCSuperMods can be more than something that wanders and hits: it can fly, hover or swim, shoot arrows or snowballs, be tamed into a pet, breed and have babies, be ridden with a saddle, dash, be caught in a bucket, fetch, dig, barter, roost or play dead, wear one of several skins and show a boss bar. This page covers those parts of the **Entity Studio**. The basics (importing a model, goals, spawning, spawn eggs, events and the preview) are in [Entities and models](entities-and-models.md).
 
-Everything here works in the **Fabric mod jar** only, like every mob, and on both Minecraft versions: on 26.3 the mobs are drawn by GeckoLib or by the built-in renderer, on the 26.4 snapshot by the built-in renderer (see [Choose how the mob is drawn](#choose-how-the-mob-is-drawn)).
+Everything here works in the **Fabric mod jar** only, like every mob, and on both Minecraft versions: on 26.3 the mobs are drawn by GeckoLib or by the built-in renderer, on 26.4 by the built-in renderer (see [Choose how the mob is drawn](#choose-how-the-mob-is-drawn)).
 
 ## The quick way: the Creator flows
 
@@ -72,7 +72,7 @@ A mob with hand bones can hold its bow or crossbow (see [Held items and aiming](
 
 ## Held items and aiming
 
-The **Held items** section gives a mob items in its hands. Pick the bones of its model that are its hands, **Right hand bone** and **Left hand bone** (a vanilla-shaped arm, pivoting at the shoulder), then what it holds when it appears: **Main hand** and **Off hand**, and **Drop chance (0 to 1)** (vanilla's is 0.085). Like vanilla's mobs, it drops its held items only when a player kills it. As in vanilla, a dropped tool or shield comes out a little worn; on the 26.4 snapshot one worn all the way through is lost instead of dropped (about one in forty), unless it is unbreakable. Players can also give it items with `/item replace entity`.
+The **Held items** section gives a mob items in its hands. Pick the bones of its model that are its hands, **Right hand bone** and **Left hand bone** (a vanilla-shaped arm, pivoting at the shoulder), then what it holds when it appears: **Main hand** and **Off hand**, and **Drop chance (0 to 1)** (vanilla's is 0.085). Like vanilla's mobs, it drops its held items only when a player kills it. As in vanilla, a dropped tool or shield comes out a little worn; on 26.4 one worn all the way through is lost instead of dropped (about one in forty), unless it is unbreakable. Players can also give it items with `/item replace entity`.
 
 A bow or crossbow pulls by itself while the mob uses it. While it aims, the mob plays its `aim` animation when the animation set has one; without one, its arms take vanilla's bow-and-arrow pose, following its head, on both Minecraft versions and with GeckoLib too. A crossbow uses the same pose. Turn on **Aiming** in the preview to see it. The template **Archer with a bow** and the example **The archers' camp** are ready to use.
 
@@ -118,7 +118,7 @@ In **Appearance**, beside **Idle animation**, **Walk animation** and **Attack an
 
 **Renderer** in **Appearance** has three choices:
 
-- **Automatic (GeckoLib when present)** is the default. On 26.3 the mob is drawn by GeckoLib, exactly as before. On a target without GeckoLib (the 26.4 snapshot) the same mob is drawn by the built-in renderer.
+- **Automatic (GeckoLib when present)** is the default. On 26.3 the mob is drawn by GeckoLib, exactly as before. On a target without GeckoLib (26.4, for now) the same mob is drawn by the built-in renderer.
 - **GeckoLib only** always uses GeckoLib. A mob set to this cannot be exported for a target without GeckoLib.
 - **Built-in renderer** never uses GeckoLib, on any target. A project whose mobs are all built-in needs no GeckoLib in the jar and no GeckoLib download.
 

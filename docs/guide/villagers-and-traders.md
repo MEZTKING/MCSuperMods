@@ -8,7 +8,7 @@ This page covers five things that make a mod feel lived in:
 - **storage** on a mob, so a pack mule carries things in its own chest;
 - a **shoulder pet**: a tamed animal that jumps onto its owner's shoulder, like a parrot.
 
-All five need the **Fabric mod jar**: the runtime comes inside it. A vanilla pack leaves them out ([Vanilla packs](#vanilla-packs)). They work on both Minecraft versions, 26.3 and the 26.4 snapshot.
+All five need the **Fabric mod jar**: the runtime comes inside it. A vanilla pack leaves them out ([Vanilla packs](#vanilla-packs)). They work on both Minecraft versions, 26.3 and 26.4.
 
 ## Make a trader
 

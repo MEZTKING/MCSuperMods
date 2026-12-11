@@ -259,8 +259,8 @@
       "mode": "easy",
       "expect": "guide:playing-and-testing#play",
       "top3": ["guide:blocks-and-items#test-in-minecraft"],
-      "reason": "B666: ids spelt as B660's entryIds (vanilla sorts mob, biome, effect; guide pages without .md and B656's anchors; project elements as project:element:<id>; the settings catalogue's ids), the same results. B661 indexes the page's own title: Playing and testing opens the same page as its Play section. The draft's getting-started#9-try-it-in-minecraft section no longer exists.",
-      "same": ["guide:playing-and-testing#playing-and-testing"]
+      "reason": "B666: ids spelt as B660's entryIds (vanilla sorts mob, biome, effect; guide pages without .md and B656's anchors; project elements as project:element:<id>; the settings catalogue's ids), the same results. B661 indexes the page's own title: Playing and testing opens the same page as its Play section. The draft's getting-started#9-try-it-in-minecraft section no longer exists. B1216: the page is titled Playing and testing your mod (its anchor with it), since \"my mod\" is no longer read as the one word \"mymod\" and the mod words now count.",
+      "same": ["guide:playing-and-testing#playing-and-testing-your-mod"]
     },
     {
       "q": "how to make a portal",
@@ -4163,6 +4163,55 @@
       "mode": "easy",
       "expect": "guide:more-options#every-setting",
       "reason": "B1204 (ADR 0148, Plain everywhere): the batch's new words are found as people say them: B1201's wolf sound variant by its template and example, Add's name-only dialog (B1198) and the shared Every setting (B1194, B1197) by the guide's sections that explain them."
+    },
+    {
+      "q": "dispense behaviour",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "kind:minecraft:dispense_behavior",
+      "same": ["guide:adding-to-vanilla#dispense-behaviours"],
+      "reason": "B1216 (ADR 0149 D4): dispense behaviours, new in Minecraft 26.4, are found by their name and by what a dispenser does; on a target without them the place-a-block template is unavailable and the dispenser itself is the answer there, so it counts as the result."
+    },
+    {
+      "q": "dispense behavior",
+      "class": "american",
+      "mode": "very-easy",
+      "expect": "kind:minecraft:dispense_behavior",
+      "same": ["guide:adding-to-vanilla#dispense-behaviours"],
+      "reason": "B1216 (ADR 0149 D4): dispense behaviours, new in Minecraft 26.4, are found by their name and by what a dispenser does; on a target without them the place-a-block template is unavailable and the dispenser itself is the answer there, so it counts as the result."
+    },
+    {
+      "q": "dispenser places block",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "template:dispense_place_block",
+      "top3": ["template:dispense_ignite"],
+      "same": ["vanilla:thing:dispenser"],
+      "reason": "B1216 (ADR 0149 D4): dispense behaviours, new in Minecraft 26.4, are found by their name and by what a dispenser does; on a target without them the place-a-block template is unavailable and the dispenser itself is the answer there, so it counts as the result."
+    },
+    {
+      "q": "what a dispenser does",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "vanilla:thing:dispenser",
+      "top3": ["example:example_dispense_behaviour", "example:redstone_dropper_and_dispenser"],
+      "reason": "B1216 (ADR 0149 D4): dispense behaviours, new in Minecraft 26.4, are found by their name and by what a dispenser does; on a target without them the place-a-block template is unavailable and the dispenser itself is the answer there, so it counts as the result."
+    },
+    {
+      "q": "minecraft 26.4",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:upgradeTarget",
+      "same": ["guide:targets#minecraft-26-4"],
+      "reason": "B1216 (ADR 0149 D5; ADR 0136 F15): the release's version number and \"update my mod\" find Move to another Minecraft version… ahead of the app's own updater (the Add namespace command's example id no longer joins \"my mod\" into one word)."
+    },
+    {
+      "q": "update my mod",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:upgradeTarget",
+      "top3": ["command:checkForUpdates"],
+      "reason": "B1216 (ADR 0149 D5; ADR 0136 F15): the release's version number and \"update my mod\" find Move to another Minecraft version… ahead of the app's own updater (the Add namespace command's example id no longer joins \"my mod\" into one word)."
     }
   ]
 }

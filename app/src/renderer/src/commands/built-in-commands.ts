@@ -185,7 +185,7 @@ export const BUILT_IN_COMMANDS: Readonly<
   },
   addNamespace: {
     title: 'Add namespace…',
-    sentence: 'Add another namespace, the first part of ids such as mymod:ruby.',
+    sentence: 'Add another namespace, the first part of ids such as gems:ruby.',
     words: ['namespace', 'mod id', 'id prefix', 'folder'],
   },
   importAssets: {

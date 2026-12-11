@@ -1045,7 +1045,12 @@ describe('the prompt in topic files (B681)', () => {
   // effects topic's jukebox example in fewer words (110,296 characters); the budget unchanged.
   // B1215b moved it: the vehicles topic names B as the runtime's fire key in the place of R, which
   // the newest release binds to key.repeatRecipeOrTrade (110,296 characters); the budget unchanged.
-  const PINNED = 'c38691b7dc62de84ec3802e1eec1eb12e4a93c5e3199e7919881cadca84d5a47';
+  // B1216 (the release re-pin, ADR 0149 D4 and D5) moved it: the data kinds name dispense behaviours,
+  // the move topic says where new mods start and what a version lacks yet, and the Paper code is
+  // for a version without Paper, not a test version; paid for by the "not available" claims
+  // leaning on the core rule to propose the closest version and call note_missing_feature, and
+  // "read kind_schema ... first" (110,296 characters); the budget unchanged.
+  const PINNED = '154485c2e600ee8a0ef8f1b40cdc9916f45f5951e7365f018005a7709213b42f';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

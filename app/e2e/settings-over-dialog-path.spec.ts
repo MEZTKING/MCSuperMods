@@ -5,7 +5,8 @@
  * uses: no Mojang file is read or written.
  *
  * New texture opens the painter; three pixels are painted. **Start from a Minecraft texture**
- * says the Minecraft folder is not set up, and its **Set up Minecraft folder** opens Settings at
+ * says the Minecraft folder is not set up (the folder has no client jar for the version yet;
+ * then Minecraft is played once and the jar arrives), and its **Set up Minecraft folder** opens Settings at
  * Vanilla assets, over the painter. Settings extracts the textures and closes: the painter is
  * still open with its three pixels (three undo steps take them back, three redo steps put them
  * back), and its **Start from a Minecraft texture** now lists the textures. Escape closes only
@@ -70,9 +71,9 @@ test('settings over the painter: set up Minecraft while painting keeps the paint
     outDir: join(base, 'out'),
     msmHome: join(base, 'msm-home'),
   };
-  const minecraftDir = await makeOfficialDir(join(base, 'minecraft'), {
-    jars: { [version]: standInJar() },
-  });
+  // A Minecraft folder where the version has not been played yet: no client jar (B1226 reads
+  // Minecraft's pictures in place from the jar, so a jar alone counts as set up).
+  const minecraftDir = await makeOfficialDir(join(base, 'minecraft'));
   mkdirSync(folders.msmHome, { recursive: true });
   writeFileSync(
     join(folders.msmHome, 'settings.json'),
@@ -113,6 +114,8 @@ test('settings over the painter: set up Minecraft while painting keeps the paint
   await painter.getByTestId('texture-start-minecraft').click();
   const picker = window.getByTestId('mc-texture-picker');
   await expect(picker.getByTestId('mc-texture-not-set-up')).toBeVisible();
+  // Minecraft is played once (its client jar arrives); Set up opens Settings on the folder.
+  await makeOfficialDir(minecraftDir, { jars: { [version]: standInJar() } });
   await picker.getByTestId('mc-texture-set-up').click();
   const settings = window.getByTestId('settings-dialog');
   await expect(settings).toBeVisible();

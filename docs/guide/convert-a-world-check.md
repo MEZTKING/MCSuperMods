@@ -67,7 +67,7 @@ You should see the building whole and the right way round, with banners and beds
 
 ## 7. A 26.4 world, back to 26.3 and to Bedrock
 
-You need a world made or opened in Minecraft 26.4-snapshot-7.
+You need a world made or opened in Minecraft 26.4.
 
 1. **Convert a world**: **From** that world, **To** Java 26.3, **Convert**. Read the lines about 26.4 in **What will not come along** and **Blocks it replaces** first.
 2. Open the new world in Minecraft 26.3.

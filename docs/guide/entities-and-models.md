@@ -130,7 +130,7 @@ A mob is drawn by **GeckoLib**, a free mod (MIT licence) for animated models, or
 - `fabric.mod.json`, which depends on `msm_runtime` and `geckolib` as well as Fabric Loader, Fabric API and Minecraft;
 - by default, both `msm_runtime` and GeckoLib nested inside it (`META-INF/jars/`), so one file plus Fabric API is all a player needs.
 
-When every mob is drawn by the built-in renderer, as on the 26.4 snapshot or with **Built-in renderer**, the dialog says: "Your mod’s mobs are drawn by MCSuperMods’ own renderer on this Minecraft version, so the file needs no GeckoLib." The jar then carries no GeckoLib, depends only on `msm_runtime`, and needs no download. The built-in renderer plays fewer animation features than GeckoLib (Molang, easings and sound or particle keyframes are left out), so a mob can look slightly different between the two.
+When every mob is drawn by the built-in renderer, as on 26.4 or with **Built-in renderer**, the dialog says: "Your mod’s mobs are drawn by MCSuperMods’ own renderer on this Minecraft version, so the file needs no GeckoLib." The jar then carries no GeckoLib, depends only on `msm_runtime`, and needs no download. The built-in renderer plays fewer animation features than GeckoLib (Molang, easings and sound or particle keyframes are left out), so a mob can look slightly different between the two.
 
 The first export of a GeckoLib mob downloads GeckoLib, checks it and keeps it in the app's download cache. Without an internet connection the export stops with: "GeckoLib could not be downloaded. A mod with entities needs a one-off download of GeckoLib: connect to the internet and try again, or choose "Separate runtime and GeckoLib (for modpacks)"." After one successful download it works offline.
 

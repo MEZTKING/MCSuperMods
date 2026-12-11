@@ -2,7 +2,7 @@
 
 This guide takes you from installing MCSuperMods to seeing your own content in Minecraft. You make a small Fabric mod with a new "Ruby Ore" block from the **Custom ore** starter, look at it with the Studios and the preview, export it as a Fabric mod jar and try it in the game, and then build a data pack from the **Functions** starter.
 
-You need Windows 10 or 11 and Minecraft Java Edition 26.3, the release MCSuperMods targets by default (it can also target the 26.4 snapshot; see [Minecraft versions](targets.md)). You do not need to write JSON or code.
+You need Windows 10 or 11 and Minecraft Java Edition 26.4, the release MCSuperMods targets by default (it can also target 26.3, the release before; see [Minecraft versions](targets.md)). You do not need to write JSON or code.
 
 ## 1. Install MCSuperMods
 
@@ -45,7 +45,7 @@ Close Settings.
 3. **Custom ore: Ore** (step 2) asks for the **Gem name** (`Ruby`), its **Colour**, the **Pickaxe needed** to mine it (**Iron pickaxe**) and whether to **Add a storage block**. Keep the answers for this guide (the steps below assume Ruby) and choose **Next**.
 4. **Custom ore: Drops** (step 3) asks for the **Fewest gems per ore** and **Most gems per ore** (1 and 2). Choose **Next**.
 5. **Custom ore: World** (step 4) asks whether to **Generate in the world** (on), the **Vein numbers** (your own, or a vanilla ore's), and the **Vein size**, **Veins per chunk**, **Lowest height** and **Highest height** of the ore veins. Keep the answers and choose **Next**.
-6. The last step, **Custom ore: Choose folder and create**, sums up your answers and has the **Minecraft version** select. Keep **Minecraft 26.3**: it is the release target, and [Minecraft versions](targets.md) explains the snapshot. **Back** returns to any earlier step.
+6. The last step, **Custom ore: Choose folder and create**, sums up your answers and has the **Minecraft version** select. Keep **Minecraft 26.4**: it is the newest release. The lines under it say what 26.4 does not have yet (Paper server plugins, Java projects, GeckoLib models); [Minecraft versions](targets.md) explains them. **Back** returns to any earlier step.
 7. Choose **Choose folder and create** and create a new, empty folder, for example `Documents\MCSuperMods\ruby_ore`. The folder name becomes your project's **namespace**, the prefix of every id in it: here `ruby_ore`.
 
 The project opens and is already saved. The Custom ore starter adds real new content: a **Ruby Ore** block, a **Ruby** item and a **Block of Ruby**. A resource or data pack cannot add blocks or items, so these exist only in the **Fabric mod jar** export (step 8). Nothing in Minecraft itself is changed: emerald ore stays emerald ore.
@@ -197,10 +197,10 @@ Minecraft keeps placed blocks, items and mobs in a world by their id. Each time 
 - [Known limitations](https://github.com/MEZTKING/MCSuperMods/blob/main/README.md#known-limitations) in the README.
 - [Structures](structures.md) and [Worldgen](worldgen.md): jigsaw structures, custom biomes and World Types.
 - [Blocks and items](blocks-and-items.md): exporting the Fabric mod jar and the separate runtime for modpacks.
-- [Entities and models](entities-and-models.md): animated mobs. Create a project from the **Custom mob** starter (a Ruby Golem with its model, animations and spawn egg), or import a model with **File → Bring in a Blockbench model…** and give it a body and behaviour in the Entity Studio; the Fabric mod jar then carries GeckoLib too (on the 26.4 snapshot the built-in renderer draws mobs instead). [Mob behaviours](mob-behaviours.md) covers pets, mounts, shooters, flyers, swimmers and bosses.
+- [Entities and models](entities-and-models.md): animated mobs. Create a project from the **Custom mob** starter (a Ruby Golem with its model, animations and spawn egg), or import a model with **File → Bring in a Blockbench model…** and give it a body and behaviour in the Entity Studio; the Fabric mod jar then carries GeckoLib too (on 26.4 the built-in renderer draws mobs instead). [Mob behaviours](mob-behaviours.md) covers pets, mounts, shooters, flyers, swimmers and bosses.
 - [Scripting](scripting.md): behaviour in TypeScript. Create a project from the **Scripted ore** starter, or add a script from the **Block interaction script** template under **Scripts** in **Add from the full list…**; the Script Studio completes `msm.` as you type, and the Fabric mod jar carries the scripts into the game.
 - [Eject to a Java project](eject.md): **File → Export → Fabric Java project (eject)…** writes a standalone Fabric Gradle project with generated Java that no longer needs `msm_runtime`, for when you want to carry on in code.
-- [Minecraft versions](targets.md): the 26.3 release and 26.4 snapshot targets, choosing one for a new project and **File → Move to another Minecraft version…**.
+- [Minecraft versions](targets.md): the 26.4 and 26.3 releases, choosing one for a new project and **File → Move to another Minecraft version…**.
 - [Plugins](plugins.md): additions made by other people (new kinds, commands, Studios, themes and more), added from a file or a link under **Settings → Plugins**, each asking first what it may do; [Looks](looks.md) chooses the app's colours.
 - [The AI helper](ai-helper.md): an optional assistant with your own Anthropic API key that explains problems, answers questions and builds content from a description, always as changes you review and apply in one undoable step.
 - The [roadmap](https://github.com/MEZTKING/MCSuperMods/blob/main/docs/ROADMAP.md): what comes after scripting.

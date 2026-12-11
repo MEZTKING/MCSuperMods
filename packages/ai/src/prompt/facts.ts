@@ -190,4 +190,5 @@ export const PROMPT_KINDS = Object.freeze([
   'minecraft:post_effect',
   'minecraft:shader',
   'minecraft:waypoint_style',
+  'minecraft:dispense_behavior',
 ]);

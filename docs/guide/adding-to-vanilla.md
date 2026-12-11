@@ -15,6 +15,7 @@ Most of MCSuperMods makes new things: a block, an item, a mob. This page is abou
 | What an axe, a shovel, a hoe, honeycomb, ageing and fire do to vanilla blocks | The **Rules for vanilla blocks** template and Studio (see [Rules for vanilla blocks](#rules-for-vanilla-blocks)) | Fabric mod jar only |
 | Pot patterns, block transformers, game tests, sulfur cube kinds and named numbers | Add element, by kind (see [Other data kinds](#other-data-kinds)) | Data pack and Fabric mod jar |
 | Screen effects, shader programs and locator bar dots | Add element, by kind (see [Screen effects, shaders and waypoints](#screen-effects-shaders-and-waypoints)) | Resource pack and Fabric mod jar |
+| What a dispenser does with an item (Minecraft 26.4) | The **Dispensers** templates and the Dispense behaviour Studio (see [Dispense behaviours](#dispense-behaviours)) | Data pack and Fabric mod jar; an item's setting in the Fabric mod jar |
 
 World additions and extra drops are MCSuperMods kinds (`msm:biome_addition` and `msm:loot_addition`): the `msm_runtime` mod applies them when the game starts, so they reach the game only through the **Fabric mod jar** export ([Blocks and items](blocks-and-items.md#export-a-fabric-mod-jar)). The resource and data pack exports leave them out. Trades are plain data and work in a data pack too.
 
@@ -133,6 +134,18 @@ Limits:
 - **Ageing vanilla blocks** works on Minecraft 26.3 only, and only for blocks that already age as copper does; on 26.4 the rule is skipped with a warning in the game log.
 - **Only players with the tool** use the rules; a dispenser does not.
 - A data pack can also change what vanilla's axes, shovels and hoes do with a `minecraft:block_transformer` named `minecraft:axe`, `minecraft:shovel` or `minecraft:hoe` (see [Other data kinds](#other-data-kinds)); the rules here run before it.
+
+## Dispense behaviours
+
+From Minecraft 26.4 a data pack can say what a dispenser does with an item. A **dispense behaviour** (sidebar **Dispense behaviours**) is a list of steps: a dispenser holding an item that uses it tries them in order, and the first that can happen does. **Add from the full list…** offers one template for each common thing, under **Dispensers**: **Dispenser places the block**, **Dispenser shoots it**, **Dispenser drops it**, **Dispenser fills a bucket**, **Dispenser pours a bucket**, **Dispenser spawns a mob** and **Dispenser lights a fire**. The example **Sprinkler dispenser** pours out a bucket, or else drops the item.
+
+The **Dispense behaviour** Studio says the steps in one sentence, for example "Places the item’s block in front, or else drops the item." Under **What the dispenser does**, **First it tries to** picks the first step and **Or else** each further one; a step moves up or down or is removed, and **Add a step** adds one. A step that shoots has **Speed (vanilla 1.1)**, **Spread (vanilla 6)**, **How far out it starts (blocks)** and a **Sound**; a step that changes a block names a [block transformer](#other-data-kinds). **Items that use it** lists your items that name it. Beside it, the live view puts an item that uses it in a dispenser and says what happens with nothing, water, lava, a chest, TNT, a mob or a block in front, each line saying whether Try it plays it; it follows every edit at once.
+
+An item uses a behaviour through **When a dispenser uses it** in the Item Studio (under **More options**): your mod's behaviours and Minecraft's, each said in words, or nothing (the dispenser drops it, as with most items). A block's item names one under **Every setting**, or in **Edit as raw text** as `"dispense_behavior"` in the block item's `"msm:components"`. The behaviours are data pack files; an item's setting reaches the game in the **Fabric mod jar**.
+
+In [Try it](try-it.md) a powered dispenser holding such an item plays its behaviour: it drops the item, shoots arrows, places the item's block, lights a fire, TNT, a campfire or a candle, places lit TNT, fills and empties water and lava buckets, fills a glass bottle from water and puts the item into a chest, hopper or other container in front. What happened says the rest once (equipping or shearing a mob in front, growing a plant, a shot other than an arrow), and it happens only in Minecraft. A dropper puts the item into the container in front, or else drops it.
+
+Minecraft 26.3 has no dispense behaviours. On a mod moved back to 26.3 a behaviour has no settings: its Studio says "Minecraft 26.3 does not have this: it is new in a later version, so it has no settings here and is left out of the mod", Things to fix names it, and **When a dispenser uses it** says the dispenser drops the item there. Move the mod to 26.4 to use them ([Moving to a newer Minecraft](targets.md)).
 
 ## Other data kinds
 

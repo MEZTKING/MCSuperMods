@@ -1,4 +1,4 @@
-# Playing and testing
+# Playing and testing your mod
 
 **Play** puts your mod in Minecraft with one click. **Reload** sends your next change to the game while it is running. Both are on the toolbar, and they are the quickest way to see what you made. This page also says when the game has to start again and why.
 

@@ -99,7 +99,8 @@ In the app, a piston moves blocks as it does in the game:
 - **The push limit**: a piston pushes at most 12 blocks, the blocks stuck to slime and honey included. With more, it does not move at all ("cannot move: more than 12 blocks to push").
 - **Blocks that will not move**: obsidian, bedrock and other blocks the game will not push stop the push ("cannot move: the obsidian in the way will not move"). A sign, banner or other part on the face the piston pushes stops it too ("cannot move: the oak sign on the face it pushes stops it").
 - **Parts drop off**: a lever, button, torch or dust on a block that moves away drops off, as in the game. Blocks that break when pushed (flowers, torches) break.
-- **Honey and parts**: on Minecraft 26.4-snapshot-7 a lever, button or other part can stand on a honey block and rides along with it. On 26.3 it cannot: Try it says "Lever cannot stand on a honey block in this version of Minecraft: it drops off there."
+- **Honey and parts**: on Minecraft 26.4 a lever, button or other part can stand on a honey block and rides along with it. On 26.3 it cannot: Try it says "Lever cannot stand on a honey block in this version of Minecraft: it drops off there."
+- **Dispensers and droppers** on Minecraft 26.4 play the [dispense behaviour](adding-to-vanilla.md#dispense-behaviours) of the item they hold: a dispenser drops it, shoots an arrow, places its block, lights a fire or TNT, fills or empties a water or lava bucket, fills a bottle or puts it into the container in front, and says the rest once; a dropper puts the item into the container in front, or else drops it. On 26.3 a dispenser shoots arrows and says what it would do with anything else.
 - **Power from above** (quasi-connectivity): a piston, dropper or dispenser also counts as powered when the space above it would be powered, for example by a redstone block two blocks above. It acts on that only when a block next to it changes, so a build can wait with a piston "powered from the block above it" until something nearby moves. The showroom's **Powered from above** shows it.
 
 ## Water, lava, things and sculk sensors
@@ -214,10 +215,10 @@ Other limits you may meet (each is said in **What happened** as "Only in Minecra
 - Things thrown or flying sideways (arrows from a dispenser, items pushed onto a plate): only falling things move here.
 - Sculk shriekers, catalysts and the warden do not hear or answer here; sensors hear you, mobs, things and blocks.
 - Item frames are filled and taken down as by a creative player: nothing is used up and nothing drops. Frames on mobs, invisible and fixed frames and a map in a frame are only in the game.
-- On 26.4-snapshot-7 a resting item is heard landing again a few times; here only its first landing is sent.
+- On 26.4 a resting item is heard landing again a few times; here only its first landing is sent.
 - Where water meets lava, the game makes stone, cobblestone or obsidian; here the two stop a block apart. Lava setting fire to things is only in the game.
 - A note block's instrument comes from the block under it in the game; here it plays its note only.
-- On 26.4-snapshot-7, a rail standing on a honey block drops off as soon as a piston moves it here; in the game it rides along first.
+- On 26.4, a rail standing on a honey block drops off as soon as a piston moves it here; in the game it rides along first.
 - A daylight detector updates once a second by the world's clock, so its timing depends on the time of day.
 - Which pieces of tripwire string show as pressed depends on the player's size; the hooks' signal does not.
 - An observer fires once when a build is placed all at once, so a build can start with a pulse nobody pressed for.
