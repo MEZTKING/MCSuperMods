@@ -166,6 +166,7 @@ export {
   PROMPT_NOT_AVAILABLE,
   type PromptAbsence,
   type PromptFlow,
+  PUBLISH_LABELS,
   projectContextBlock,
   RULES_PROMPT_CANCELLABLE,
   RULES_PROMPT_IDS,

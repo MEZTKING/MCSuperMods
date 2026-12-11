@@ -1069,7 +1069,14 @@ describe('the prompt in topic files (B681)', () => {
   // limits (the Java project export includes all of it), the core rules (MSM's other routes), the
   // plan's order and build steps, the plants' lightning rod and Try it's "proved" (110,397
   // characters); the budget unchanged.
-  const PINNED = 'b59cb09f0479ec04c6d8ff20f1cb14c9ef1c11235b34ffd94038099d4e1cba92';
+  // B1269 (Publish to Modrinth, ADR 0152 D16) moved it: the app map names "Publish to Modrinth…"
+  // (File, Export), the token in Settings' "Modrinth", the question "Did AI make a large part of
+  // this mod?" and "Publish", and that only the user publishes and the helper never asks for or
+  // reads the token; paid for by rewording the app map's own lines (the toolbar, a thing's last
+  // part, Home's tiles, the showcase, Problems, Share my mod, the picture service, the Wishlist,
+  // the instances and the server, Copy a building, What this mod does) (110,399 characters); the
+  // budget unchanged.
+  const PINNED = '97fbf23fd9918f775302df2b6dd19d382df939f8b3980fbc75e97ec61f4f99b5';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

@@ -22138,3 +22138,15 @@ Next: the open plans go on (HANDOFF).
 
 **Next**
 - B1283: guide and search words for Settings > History (the catalogue lines' words are in), the e2e path through Make it smaller.
+## 2026-12-11 — executor — B1269 The AI helper's words (Publish to Modrinth)
+
+**What**
+- `packages/ai/src/prompt/app-map.ts`: `PUBLISH_LABELS` (exported from `@msm/ai`) and one app map line: "Publish to Modrinth…" (File, Export) puts the mod on Modrinth with the token in Settings' "Modrinth", asks "Did AI make a large part of this mod?" and sends on "Publish"; only the user publishes, and the helper points there and never asks for or reads the token. No tool added: the helper has none that publishes or sends.
+- Paid for by rewording the app map's own lines (the toolbar, a thing's last part, Home's tiles, the showcase, Problems, Share my mod, the picture service, the Wishlist, the instances and the server, Copy a building, What this mod does): the prompt is 110,399 of its 110,400 characters, the budget unchanged; the pinned hash in `packages/ai/test/system-prompt.test.ts` moved with its line.
+- `app/test/ai-prompt-truth.publish.test.ts` (new): every quoted label a constant and shown where the line says (the menu and the command's title, `SettingsDialog.tsx`'s page, `checks-ai.ts`, `publish-words.ts`), the labels equal to the dialog's own constants (`PUBLISH_WORDS.title`, `PUBLISH_WORDS.publish`, `AI_QUESTION`), the line's limits, no catalogue tool that publishes or touches the token; mutation cases.
+
+**Decisions**
+- The plan's 110,300 target predates B1244's raise to 110,400; the words fit the current budget without a further raise.
+
+**Next**
+- B1270 (close): the budget has one character left; the trim pass of ADR 0125 D7 is still due before the next words.
