@@ -75,6 +75,8 @@ A notice names what was added: "Added 1 thing to your mod: Ruby Sword." with up 
 - **Undo** takes the whole step out again. The toolbar's Undo and Ctrl+Z do the same. The notice then says "Taken out again.".
 - **Put back** puts it in again. Undo is offered only while the helper's step is the last thing you did; after another edit it is not.
 
+Before the helper's changes go in, your mod's [history](project-history.md) makes a point "Before the AI helper's changes", so later, even after other edits or a restart, **File**, **History…** can compare your mod with it or go back to it. The helper never goes back by itself.
+
 After that, export as usual ([Blocks and items](blocks-and-items.md#export-a-fabric-mod-jar)). Redraw drawn textures with **Draw…**, or replace them with your own ([Drawing pictures](pictures.md)).
 
 ## Ask the helper about a problem

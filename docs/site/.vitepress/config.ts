@@ -92,6 +92,7 @@ export default defineConfig({
           { text: 'Checking Bring in a pack or mod', link: '/bring-in-check' },
           { text: 'Publish to Modrinth', link: '/publish-to-modrinth' },
           { text: 'Checking Publish to Modrinth', link: '/publish-to-modrinth-check' },
+          { text: 'Project history', link: '/project-history' },
           { text: 'Entities and models', link: '/entities-and-models' },
           { text: 'Mob behaviours', link: '/mob-behaviours' },
           { text: 'Scripting', link: '/scripting' },

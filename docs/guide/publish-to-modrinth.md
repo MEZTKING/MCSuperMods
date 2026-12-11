@@ -81,7 +81,7 @@ Each chosen picture is shown at its size in pixels. A project you already have k
 
 - **Version number**: the first publish starts with your mod's own version; after that MCSuperMods suggests the next, with **A small fix**, **New features** and **Bigger change** (1.0.1, 1.1.0, 2.0.0 after 1.0.0). The number is written into your mod, so the file says the same as Modrinth. A number the project already has is refused.
 - **Version type**, under More options: **Release**, **Beta** or **Alpha**.
-- **What changed**: the changelog players read. **Fill it in for me** drafts it from your mod's history (**File**, **History…**) since the last publish (the named points, what was added, changed and removed), or from what the last publish held when there is no history. What is in the box is what Modrinth shows.
+- **What changed**: the changelog players read. **Fill it in for me** drafts it from your mod's [history](project-history.md) (**File**, **History…**) since the last publish (the named points, what was added, changed and removed), or from what the last publish held when there is no history. What is in the box is what Modrinth shows.
 
 **As Modrinth lists it** shows each version as it will appear in Modrinth's list: the name and number, the way, the type and the Minecraft version.
 

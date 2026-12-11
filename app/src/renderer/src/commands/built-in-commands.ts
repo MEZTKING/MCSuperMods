@@ -778,21 +778,46 @@ export const BUILT_IN_COMMANDS: Readonly<
     sentence: 'Run your functions in the preview and count their work.',
     words: ['lag'],
   },
-  // Project history (B1278): B1283 adds the words and the golden queries (ADR 0153 D12).
+  // Project history (B1278; ADR 0153 D12's words, B1283); the golden queries are in
+  // `app/test/search/golden-queries.json`.
   history: {
     title: 'History',
-    sentence: 'Every point your mod was saved at.',
-    words: ['timeline'],
+    sentence: 'Every point your mod was saved at: see what changed, compare, or go back.',
+    words: [
+      'timeline',
+      'project history',
+      'mod history',
+      'version history',
+      'undo yesterday',
+      'go back to before',
+      'go back in time',
+      'restore my mod',
+      'older version of my mod',
+      'earlier version',
+      'revert',
+      'roll back',
+      'save points',
+      'bring back',
+      'lost my changes',
+    ],
   },
   savePoint: {
     title: 'Save a point…',
-    sentence: 'Name this moment of your mod.',
-    words: ['name a point'],
+    sentence: 'Name this moment of your mod, to find it again later.',
+    words: ['name a point', 'save a point', 'named point', 'bookmark'],
   },
   compareWithPoint: {
     title: 'Compare with a point…',
-    sentence: 'Your mod now beside an earlier point.',
-    words: ['what changed since'],
+    sentence: 'Your mod now beside an earlier point, each changed thing shown twice.',
+    words: [
+      'what changed since',
+      'what did i change',
+      'compare with yesterday',
+      'compare versions',
+      'compare with earlier',
+      'diff',
+      'before and after',
+    ],
   },
   openWorldDesigner: {
     title: 'Open the World designer',

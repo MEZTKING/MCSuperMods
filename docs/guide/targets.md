@@ -61,7 +61,7 @@ A last line says how many other changes in the new Minecraft do not touch your m
 
 ## Move my mod
 
-**Move my mod to Minecraft X** moves the mod as one step (**Not now** closes the dialog and leaves it). A note says "Your mod now uses Minecraft X." and **Undo** (Ctrl+Z) moves it back with every change the move made. Before moving, MCSuperMods keeps a copy of your mod as it was, and the report, in the mod's own hidden `.msm/upgrades/` folder (the three newest are kept), so the copy is still there after the app is closed.
+**Move my mod to Minecraft X** moves the mod as one step (**Not now** closes the dialog and leaves it). A note says "Your mod now uses Minecraft X." and **Undo** (Ctrl+Z) moves it back with every change the move made. Before moving, MCSuperMods keeps a copy of your mod as it was, and the report, in the mod's own hidden `.msm/upgrades/` folder (the three newest are kept), so the copy is still there after the app is closed. Your mod's [history](project-history.md) also gets a point "Before moving to Minecraft X", which you can compare with or go back to later.
 
 ### After moving
 

@@ -1081,7 +1081,11 @@ describe('the prompt in topic files (B681)', () => {
   // vehicles, key binds, vanilla parity, traders, jobs, storage, fluids, plants, sounds, boats,
   // rules and map topics, and the problem codes without the glosses that only restate the code
   // (110,399 to 107,373 characters); the budget unchanged at 110,400.
-  const PINNED = 'f8c9da1462ac388b39effcd5c98d4ded1484988f4d3f836a269b24845e090712';
+  // B1283 (Project history, ADR 0153 D12) moved it: the app map names "History…" (File), "Save a
+  // point…", "Compare with now", "Go back to this point" and the point "Before the AI helper's
+  // changes", and that only the user goes back (107,373 to 107,622 characters); the budget
+  // unchanged.
+  const PINNED = '2d32b65cd83cebe4ddfe966e8f1ffd28ad1b2348e11f611ede822df61bdbde72';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

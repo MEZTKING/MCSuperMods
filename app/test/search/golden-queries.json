@@ -4696,6 +4696,96 @@
       "expect": "command:publishToModrinth",
       "same": ["guide:publish-to-modrinth#what-will-be-sent"],
       "reason": "B1268 (ADR 0152 D16, Publish to Modrinth): the palette's Publish to Modrinth… and Modrinth token…, Settings > Modrinth and the guide page are found by the words players use for putting a mod on Modrinth."
+    },
+    {
+      "q": "undo yesterday",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:history",
+      "same": ["guide:project-history#project-history"],
+      "reason": "B1283 (ADR 0153 D12, Project history): the palette's History, Save a point… and Compare with a point…, Settings > History and the guide page are found by the words people use for going back to an earlier state of their mod."
+    },
+    {
+      "q": "go back to before",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:history",
+      "same": ["guide:project-history#project-history"],
+      "reason": "B1283 (ADR 0153 D12, Project history): the palette's History, Save a point… and Compare with a point…, Settings > History and the guide page are found by the words people use for going back to an earlier state of their mod."
+    },
+    {
+      "q": "restore my mod",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:history",
+      "same": ["guide:project-history#project-history"],
+      "reason": "B1283 (ADR 0153 D12, Project history): the palette's History, Save a point… and Compare with a point…, Settings > History and the guide page are found by the words people use for going back to an earlier state of their mod."
+    },
+    {
+      "q": "older version of my mod",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:history",
+      "same": ["guide:project-history#project-history"],
+      "reason": "B1283 (ADR 0153 D12, Project history): the palette's History, Save a point… and Compare with a point…, Settings > History and the guide page are found by the words people use for going back to an earlier state of their mod."
+    },
+    {
+      "q": "roll back my mod",
+      "class": "slang",
+      "mode": "very-easy",
+      "expect": "command:history",
+      "same": ["guide:project-history#project-history"],
+      "reason": "B1283 (ADR 0153 D12, Project history): the palette's History, Save a point… and Compare with a point…, Settings > History and the guide page are found by the words people use for going back to an earlier state of their mod."
+    },
+    {
+      "q": "version history",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:history",
+      "same": ["guide:project-history#project-history"],
+      "reason": "B1283 (ADR 0153 D12, Project history): the palette's History, Save a point… and Compare with a point…, Settings > History and the guide page are found by the words people use for going back to an earlier state of their mod."
+    },
+    {
+      "q": "save a point",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:savePoint",
+      "reason": "B1283 (ADR 0153 D12, Project history): the palette's History, Save a point… and Compare with a point…, Settings > History and the guide page are found by the words people use for going back to an earlier state of their mod."
+    },
+    {
+      "q": "compare with yesterday",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:compareWithPoint",
+      "reason": "B1283 (ADR 0153 D12, Project history): the palette's History, Save a point… and Compare with a point…, Settings > History and the guide page are found by the words people use for going back to an earlier state of their mod."
+    },
+    {
+      "q": "changes since yesterday",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:compareWithPoint",
+      "reason": "B1283 (ADR 0153 D12, Project history): the palette's History, Save a point… and Compare with a point…, Settings > History and the guide page are found by the words people use for going back to an earlier state of their mod."
+    },
+    {
+      "q": "history too big",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "setting:history-smaller",
+      "reason": "B1283 (ADR 0153 D12, Project history): the palette's History, Save a point… and Compare with a point…, Settings > History and the guide page are found by the words people use for going back to an earlier state of their mod."
+    },
+    {
+      "q": "turn off history",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "setting:history-off",
+      "reason": "B1283 (ADR 0153 D12, Project history): the palette's History, Save a point… and Compare with a point…, Settings > History and the guide page are found by the words people use for going back to an earlier state of their mod."
+    },
+    {
+      "q": "git commits of my mod",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:project-history#git",
+      "reason": "B1283 (ADR 0153 D12, Project history): the palette's History, Save a point… and Compare with a point…, Settings > History and the guide page are found by the words people use for going back to an earlier state of their mod."
     }
   ]
 }

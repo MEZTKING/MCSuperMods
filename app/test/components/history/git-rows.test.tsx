@@ -237,6 +237,15 @@ describe('Git in the timeline, the parts', () => {
     expect(history.list).toHaveBeenCalledTimes(1);
   });
 
+  it('wraps a frozen history, as the preload hands it over, without changing it', async () => {
+    const history = Object.freeze(stubHistory());
+    const reads = withGitReads(history, new ElementKindRegistry());
+    await reads.read({ id: `git-${COMMIT(1)}`, paths: [] });
+    expect(history.gitRead).toHaveBeenCalledTimes(1);
+    await reads.read({ id: 'p1' });
+    expect(history.read).toHaveBeenCalledWith({ id: 'p1' });
+  });
+
   it('says the LFS and cap limits in one line each', () => {
     expect(lfsWords(0)).toBeNull();
     expect(lfsWords(1)).toBe(

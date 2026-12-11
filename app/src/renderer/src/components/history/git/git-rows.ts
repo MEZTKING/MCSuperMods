@@ -77,7 +77,9 @@ export function withGitReads(
       kindFolders: kindFoldersOf(registry),
     });
   };
-  return Object.assign(Object.create(history) as HistoryPlatform, { read });
+  // A copy, never the bridge's own object: the preload's `window.msm.history` is frozen, and an
+  // object made over it cannot take its own `read` (B1283 found the timeline left blank).
+  return { ...history, read };
 }
 
 /** The Git half of the timeline as last read. */

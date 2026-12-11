@@ -17,6 +17,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { HistoryPlatform } from '../../../../../shared/history';
 import { bridge } from '../../../session/bridge-fs';
 import type { ProjectSession } from '../../../session/project-session';
+import { useUiStore } from '../../../store/ui-store';
 import { setOpenPair } from '../../upgrade/before-after/sides';
 import { ChangedList, changedGroups, countWords } from './ChangedList';
 import { type CompareViewsHost, FilePair, ThingPair } from './pairs';
@@ -46,7 +47,13 @@ function bridgeHost(session: ProjectSession): CompareViewsHost {
       minecraft === undefined ? Promise.resolve({}) : minecraft.status(version),
     readVanillaAsset: (version, path) =>
       minecraft === undefined ? Promise.resolve(null) : minecraft.readAsset(version, path),
-    onSetup: () => undefined,
+    // The Set up link says where Minecraft's folder is set up, as the Creator's and the AI
+    // helper's previews do (B1280's follow-up, B1283).
+    onSetup: () =>
+      useUiStore.getState().setMessage({
+        kind: 'info',
+        text: 'Set up your Minecraft folder in Settings, under Game locations, to see Minecraft’s own parts here.',
+      }),
     projectRoot: session.snapshot.root,
   };
 }
