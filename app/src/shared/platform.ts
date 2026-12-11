@@ -23,6 +23,7 @@ import type {
 import type { McfunctionCompletion, McfunctionProblem } from '@msm/schemas/mcfunction';
 // Type-only: the AI helper's protocol (ADR 0041); the SDK itself runs only in main.
 import type { AiPicturesPlatform } from './ai-pictures';
+import type { BedrockExportPlatform } from './bedrock-export';
 import type { BringInPlatform, OnlinePacksPlatform } from './bring-in';
 import type { ConvertWorldPlatform } from './convert-world';
 import type { CopyBuildingPlatform } from './copy-building';
@@ -2661,6 +2662,14 @@ export interface PlatformAdapter {
    * provides it; optional so that test doubles written before it may omit it.
    */
   history?: HistoryPlatform;
+  /**
+   * Export for Bedrock (ADR 0155 D8, D9, D12; B1311): the add-on facts for the window's Bedrock
+   * lowerings, the plan for the card, the build (main asks where to save and writes the add-on
+   * and its report), one element's preview for the On Bedrock tab, **Show in folder** and
+   * **Open in Minecraft**. The preload always provides it; optional so that test doubles written
+   * before it may omit it.
+   */
+  bedrockExport?: BedrockExportPlatform;
   /**
    * World backups (ADR 0102). The preload always provides it; optional so that test doubles
    * written before it may omit it.

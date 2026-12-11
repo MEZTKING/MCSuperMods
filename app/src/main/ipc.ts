@@ -31,6 +31,7 @@ import type { AiPicturesService } from './ai-pictures/ai-pictures-service';
 import type { DrawingService } from './drawing';
 import { createGuideService, type GuideService, guideDirFor } from './guide';
 import type { HistoryService } from './history/service';
+import type { BedrockExportService } from './platform/bedrock-export';
 import type { MainPlatform } from './platform/node-platform';
 import type { PluginsService } from './platform/plugins';
 import type { PublishService } from './platform/publish';
@@ -108,6 +109,11 @@ const NO_HISTORY = new Proxy({} as HistoryService, {
       : () => Promise.reject(new Error('History is not available.')),
 });
 
+/** Without Export for Bedrock (older tests): every call fails plainly. */
+const NO_BEDROCK_EXPORT = new Proxy({} as BedrockExportService, {
+  get: () => () => Promise.reject(new Error('Export for Bedrock is not available.')),
+});
+
 /** Per-call services a handler may use. */
 export interface HandlerContext {
   /** Sends extraction progress to the calling renderer. */
@@ -144,6 +150,7 @@ export function createIpcHandlers(
   drawing: DrawingService = NO_DRAWING,
   publish: PublishService = NO_PUBLISH,
   history: HistoryService = NO_HISTORY,
+  bedrockExport: BedrockExportService = NO_BEDROCK_EXPORT,
 ): MainHandlers {
   return {
     [InvokeChannels.projectPickDirectory]: (req) =>
@@ -430,6 +437,15 @@ export function createIpcHandlers(
     [InvokeChannels.historyGitLog]: (req) => history.gitLog(req),
     [InvokeChannels.historyGitRead]: (req) => history.gitRead(req),
     [InvokeChannels.historySetEnabled]: (req) => history.setEnabled({ enabled: req.enabled }),
+    // ADR 0155 D8 (B1311): the assembler runs here; main asks where to save, no path crosses.
+    [InvokeChannels.bedrockExportFacts]: (req) => bedrockExport.facts({ targetId: req.targetId }),
+    [InvokeChannels.bedrockExportPlan]: (req) => bedrockExport.plan(req),
+    [InvokeChannels.bedrockExportBuild]: (req) => bedrockExport.build(req),
+    [InvokeChannels.bedrockExportPreviewElement]: (req) => bedrockExport.previewElement(req),
+    [InvokeChannels.bedrockExportOpenInMinecraft]: (req) =>
+      bedrockExport.openInMinecraft({ exportId: req.exportId }),
+    [InvokeChannels.bedrockExportShowInFolder]: (req) =>
+      bedrockExport.showInFolder({ exportId: req.exportId }),
     [InvokeChannels.worldBackupsList]: () => platform.worldBackups.list(),
     [InvokeChannels.worldBackupsRestore]: (req) => platform.worldBackups.restore(req),
     [InvokeChannels.worldBackupsOpenFolder]: () => platform.worldBackups.openFolder(),
@@ -739,6 +755,7 @@ export function registerIpc(
   drawing?: DrawingService,
   publish?: PublishService,
   history?: HistoryService,
+  bedrockExport?: BedrockExportService,
 ): void {
   // ADR 0124 D14: packaged, `resources/guide/`; from source, the repository's `docs/guide/`
   // next to `app/` (the app path is `app/` under electron-vite).
@@ -759,6 +776,7 @@ export function registerIpc(
     drawing,
     publish,
     history,
+    bedrockExport,
   );
   registerBringInEvents(platform.bringIn, app);
   if (publish !== undefined) registerPublishEvents(publish);

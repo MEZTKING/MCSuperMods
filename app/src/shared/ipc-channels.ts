@@ -235,6 +235,13 @@ export const InvokeChannels = {
   historyGitLog: 'msm:v1:history:gitLog',
   historyGitRead: 'msm:v1:history:gitRead',
   historySetEnabled: 'msm:v1:history:setEnabled',
+  // ADR 0155 D8 (B1311): Export for Bedrock; the assembler runs in main, no path crosses.
+  bedrockExportFacts: 'msm:v1:bedrockExport:facts',
+  bedrockExportPlan: 'msm:v1:bedrockExport:plan',
+  bedrockExportBuild: 'msm:v1:bedrockExport:build',
+  bedrockExportPreviewElement: 'msm:v1:bedrockExport:previewElement',
+  bedrockExportOpenInMinecraft: 'msm:v1:bedrockExport:openInMinecraft',
+  bedrockExportShowInFolder: 'msm:v1:bedrockExport:showInFolder',
   /** World backups (ADR 0102 D3). */
   worldBackupsList: 'msm:v1:worldBackups:list',
   worldBackupsRestore: 'msm:v1:worldBackups:restore',

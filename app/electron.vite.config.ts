@@ -111,7 +111,10 @@ function dropVendoredDataFromRenderer(): Plugin {
  * Modrinth's service with the write half of `@msm/interop`'s Modrinth client, loaded on first
  * use (`platform/publish-lazy.ts`). `history-*.js` (B1276) is project history's service with core's
  * history and `@msm/interop`'s Git reader, loaded on first use (`platform/project-history.ts`).
- * The rest of main stays unminified for readable stack traces.
+ * `bedrock-export-*.js` (B1311) is Export for Bedrock's service with the add-on assembler and its
+ * command translator (`@msm/exporters/bedrock-addon`), loaded on first use
+ * (`platform/bedrock-export-lazy.ts`). The rest of main stays unminified for readable stack
+ * traces.
  */
 const MINIFIED_CHUNK_PREFIXES = [
   'scripting-engine',
@@ -123,6 +126,8 @@ const MINIFIED_CHUNK_PREFIXES = [
   'publish',
   'modrinth-client',
   'history',
+  'bedrock-export',
+  'bedrock-states',
 ] as const;
 
 function minifyLazyChunks(prefixes: readonly string[] = MINIFIED_CHUNK_PREFIXES): Plugin {
@@ -156,6 +161,9 @@ const AI_SDK_MODULE =
 /** Project history's service in main (B1276), loaded with `import()`. */
 const HISTORY_SERVICE_ENTRY = /[\\/]src[\\/]main[\\/]history[\\/]service\.ts$/;
 
+/** `@msm/interop`'s Bedrock block states between the editions (`bedrock/states.ts`). */
+const BEDROCK_STATES_MODULE = /[\\/]packages[\\/]interop[\\/]src[\\/]bedrock[\\/]states\.ts$/;
+
 /** Modules of `@msm/interop`'s Modrinth client. */
 const MODRINTH_CLIENT_MODULE = /[\\/]packages[\\/]interop[\\/]src[\\/]modrinth[\\/]/;
 
@@ -164,7 +172,9 @@ const MODRINTH_CLIENT_MODULE = /[\\/]packages[\\/]interop[\\/]src[\\/]modrinth[\
  * (`index-*.js`); it is named `ai-client-*.js` so the minifier and the size check find it. The
  * SDK's own lazy chunks (its Node helpers) become `ai-client-<name>-*.js` for the same reason.
  * A chunk of Modrinth's client alone (B1263: the part Find online's and Publish to Modrinth's
- * lazy chunks share) becomes `modrinth-client-*.js`, minified like them.
+ * lazy chunks share) becomes `modrinth-client-*.js`, minified like them. A chunk of
+ * `@msm/interop`'s Bedrock states alone (B1311: the part Copy a building's worker and Export for
+ * Bedrock's lazy chunk share) becomes `bedrock-states-*.js`, minified the same way.
  */
 function mainChunkFileName(chunk: {
   name: string;
@@ -186,6 +196,13 @@ function mainChunkFileName(chunk: {
     chunk.moduleIds.every((id) => MODRINTH_CLIENT_MODULE.test(id))
   ) {
     return 'modrinth-client-[hash].js';
+  }
+  if (
+    chunk.facadeModuleId === null &&
+    chunk.moduleIds.length > 0 &&
+    chunk.moduleIds.every((id) => BEDROCK_STATES_MODULE.test(id))
+  ) {
+    return 'bedrock-states-[hash].js';
   }
   return '[name]-[hash].js';
 }

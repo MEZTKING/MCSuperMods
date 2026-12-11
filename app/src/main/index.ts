@@ -52,6 +52,7 @@ import {
 } from './ipc';
 import { installMenu, registerMenuIpc } from './menu';
 import { appOrigins, installPermissionHandlers } from './permissions';
+import { createLazyBedrockExportService } from './platform/bedrock-export-lazy';
 import { CONVERT_JOBS_HEAP_MB } from './platform/convert-world';
 import { processJavaEnv } from './platform/local-server';
 import { createNodePlatform, type NativeDialogs } from './platform/node-platform';
@@ -449,6 +450,16 @@ const publish = createLazyPublishService(
 // the first call; it follows the open mod and lets its lock go when the app quits.
 const history = createLazyHistoryService({ currentRoot: () => platform.project.currentRoot() });
 
+// ADR 0155 D8 (B1311): Export for Bedrock. The assembler and the add-on facts are lazy chunks,
+// loaded on the first call; the save dialogs go through the e2e hooks in end-to-end runs.
+const bedrockExport = createLazyBedrockExportService({
+  currentRoot: () => platform.project.currentRoot(),
+  msmVersion: app.getVersion(),
+  dialogs: applyE2eHooks(electronDialogs, readE2eHooks(process.env)),
+  openPath: (path) => shell.openPath(path),
+  showItemInFolder: (path) => shell.showItemInFolder(path),
+});
+
 // `<userData>/logs/updater.log`, created on the first logged error.
 let updateLog: { path: string; write: ReturnType<typeof createUpdateLog> } | null = null;
 const updateLogFile = () => {
@@ -576,7 +587,17 @@ void app.whenReady().then(() => {
   // B870: the page and its workers get only the permissions the app uses (no notifications,
   // no devices); before this Electron granted every request.
   installPermissionHandlers(session.defaultSession, appOrigins(process.env.ELECTRON_RENDERER_URL));
-  registerIpc(platform, updater, plugins, aiService, aiPictures, drawing, publish, history);
+  registerIpc(
+    platform,
+    updater,
+    plugins,
+    aiService,
+    aiPictures,
+    drawing,
+    publish,
+    history,
+    bedrockExport,
+  );
   registerPlayEvents(platform.play, app);
   registerLocalServerEvents(platform.localServer, app);
   registerConvertWorldEvents(platform.convertWorld, app);

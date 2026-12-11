@@ -34,6 +34,11 @@ import {
   VANILLA_NAMES_MAX,
   WORLDGEN_FILES_MAX,
 } from '../src/shared/ipc-contract';
+import {
+  bedrockExportElement,
+  bedrockExportRequest,
+  bedrockExportSamples,
+} from './helpers/bedrock-export-samples';
 import { bringInSamples, onlinePacksSamples } from './helpers/bring-in-samples';
 import { convertWorldSamples } from './helpers/convert-world-samples';
 import { copyBuildingSamples } from './helpers/copy-building-samples';
@@ -1386,6 +1391,12 @@ const samples: Record<
   [InvokeChannels.publishCancel]: publishSamples.cancel,
   [InvokeChannels.publishScreenshots]: publishSamples.screenshots,
   [InvokeChannels.publishScreenshot]: publishSamples.screenshot,
+  [InvokeChannels.bedrockExportFacts]: bedrockExportSamples.facts,
+  [InvokeChannels.bedrockExportPlan]: bedrockExportSamples.plan,
+  [InvokeChannels.bedrockExportBuild]: bedrockExportSamples.build,
+  [InvokeChannels.bedrockExportPreviewElement]: bedrockExportSamples.previewElement,
+  [InvokeChannels.bedrockExportOpenInMinecraft]: bedrockExportSamples.openInMinecraft,
+  [InvokeChannels.bedrockExportShowInFolder]: bedrockExportSamples.showInFolder,
   [InvokeChannels.historyRecord]: historySamples.record,
   [InvokeChannels.historyList]: historySamples.list,
   [InvokeChannels.historyRead]: historySamples.read,
@@ -1742,6 +1753,82 @@ describe('IPC contract', () => {
       expect(schema.response.safeParse(sample.response[1]).success).toBe(false);
     });
   }
+
+  it('carries a Bedrock export request as it came, structure blocks and all (B1311)', () => {
+    const parsed =
+      ipcContract[InvokeChannels.bedrockExportBuild].request.parse(bedrockExportRequest);
+    expect(parsed).toBe(bedrockExportRequest);
+    const file = bedrockExportElement.lowering.files[1];
+    expect(file?.contents).toHaveProperty('structure.blocks', expect.any(Int32Array));
+  });
+
+  it('refuses Bedrock lowerings that would write outside a pack, and project paths outside assets/ (B1311)', () => {
+    const build = ipcContract[InvokeChannels.bedrockExportBuild].request;
+    const first = bedrockExportElement;
+    const withPath = (path: string) => ({
+      ...bedrockExportRequest,
+      elements: [
+        {
+          ...first,
+          lowering: {
+            ...first.lowering,
+            files: [{ pack: 'behaviour', path, contents: { text: 'x' } }],
+          },
+        },
+      ],
+    });
+    expect(build.safeParse(withPath('functions/ruby_mod/tick.mcfunction')).success).toBe(true);
+    for (const path of [
+      '../evil.json',
+      'blocks/../../evil.json',
+      '/etc/evil',
+      'C:/evil',
+      'a\\b',
+      'a//b',
+    ]) {
+      expect(build.safeParse(withPath(path)).success).toBe(false);
+    }
+    for (const asset of [
+      '../secret.png',
+      'content/ruby/recipe.json',
+      'assets/ruby/a.txt',
+      'assets/../x.png',
+    ]) {
+      expect(build.safeParse({ ...bedrockExportRequest, assets: [asset] }).success).toBe(false);
+    }
+    // A structure whose blocks do not fit its size, and a reason outside the closed list.
+    const job = { size: [2, 2, 2], palette: ['minecraft:stone'], blocks: Int32Array.from([0]) };
+    expect(
+      build.safeParse({
+        ...bedrockExportRequest,
+        elements: [
+          {
+            element: first.element,
+            lowering: {
+              files: [{ pack: 'behaviour', path: 's.mcstructure', contents: { structure: job } }],
+              entries: [],
+              leftOut: [],
+            },
+          },
+        ],
+      }).success,
+    ).toBe(false);
+    expect(
+      build.safeParse({
+        ...bedrockExportRequest,
+        elements: [
+          {
+            element: first.element,
+            lowering: {
+              files: [],
+              entries: [],
+              leftOut: [{ element: first.element, reason: 'because', words: 'No.' }],
+            },
+          },
+        ],
+      }).success,
+    ).toBe(false);
+  });
 
   it('carries Play my game (ADR 0116 D1): the game settings, the seed and Start over', () => {
     const play = ipcContract[InvokeChannels.playPlay].request;

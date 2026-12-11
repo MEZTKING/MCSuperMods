@@ -7,6 +7,7 @@
  */
 
 import { contextBridge, type IpcRendererEvent, ipcRenderer, webUtils } from 'electron';
+import type { BedrockExportRequest } from '../shared/bedrock-export';
 import type { BringInProgress } from '../shared/bring-in';
 import type { ConvertWorldProgress } from '../shared/convert-world';
 import type { DrawingBridge } from '../shared/drawing';
@@ -44,6 +45,24 @@ import type {
 import type { PublishProgress } from '../shared/publish';
 
 type PlayInputOf = Parameters<PlayPlatform['play']>[0];
+
+/** A Bedrock export request as the contract takes it (only the known fields cross). */
+function bedrockRequest(request: BedrockExportRequest): BedrockExportRequest {
+  return {
+    targetId: request.targetId,
+    projectName: request.projectName,
+    description: request.description,
+    elements: request.elements,
+    assets: request.assets,
+    output: request.output,
+    ...(request.authors === undefined ? {} : { authors: request.authors }),
+    ...(request.packPicture === undefined ? {} : { packPicture: request.packPicture }),
+    ...(request.record === undefined ? {} : { record: request.record }),
+    ...(request.newUuids === undefined ? {} : { newUuids: request.newUuids }),
+    ...(request.uuids === undefined ? {} : { uuids: request.uuids }),
+    ...(request.version === undefined ? {} : { version: request.version }),
+  };
+}
 type PlayOutputOf = PlayInputOf['outputs'][number];
 
 /** A lowered file as the contract takes it (only the known fields cross). */
@@ -640,6 +659,26 @@ const bridge: MsmBridge & { drawing: DrawingBridge } = {
         ipcRenderer.removeListener(EventChannels.publishProgress, handler);
       };
     },
+  },
+  // ADR 0155 D8 (B1311): the window's lowerings and project paths go in; no path comes back.
+  bedrockExport: {
+    facts: (request) =>
+      ipcRenderer.invoke(InvokeChannels.bedrockExportFacts, { targetId: request.targetId }),
+    plan: (request) =>
+      ipcRenderer.invoke(InvokeChannels.bedrockExportPlan, bedrockRequest(request)),
+    build: (request) =>
+      ipcRenderer.invoke(InvokeChannels.bedrockExportBuild, bedrockRequest(request)),
+    previewElement: (request) =>
+      ipcRenderer.invoke(InvokeChannels.bedrockExportPreviewElement, {
+        ...bedrockRequest(request),
+        element: { id: request.element.id, kind: request.element.kind },
+      }),
+    openInMinecraft: (request) =>
+      ipcRenderer.invoke(InvokeChannels.bedrockExportOpenInMinecraft, {
+        exportId: request.exportId,
+      }),
+    showInFolder: (request) =>
+      ipcRenderer.invoke(InvokeChannels.bedrockExportShowInFolder, { exportId: request.exportId }),
   },
   // ADR 0153 (B1276): no folder path crosses; main keeps the open mod's history.
   history: {
