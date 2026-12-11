@@ -54,7 +54,9 @@ B1186's steps, as the B1184 probe drove the stand-in (R41 to R55):
 `redstone_parity_test_plays_vanilla_cases` and `..._plays_project_blocks`). It plays each case
 the spike's way: in a place of its own, one row eastwards from x 4096 at y 100 with 48 blocks
 between places, on cleared ground (grass over dirt, under the box and one block round it; the
-world beyond is air, which the run logs once: "beyond the cleared ground ...: air"), its chunks forced and ticking, the world
+world beyond is air, which the run logs once: "beyond the cleared ground ...: air"), its chunks forced and ticking (every
+forced chunk ticking with its entities loaded, as the game asks before it ticks a block entity, a scheduled tick or an
+entity there; the run logs the ticks a case waited for that past its tickets), the world
 at time 1000, clear weather, no random ticks, peaceful; steps at the start of a server tick,
 the snapshot at its end; a stand-in player (Pat, creative, given redstone dust before each case as the spike's
 did, or what a case's setup line gives it) uses and places, looking into the face it uses (straight down on a top face) and parked

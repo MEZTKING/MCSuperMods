@@ -437,6 +437,14 @@ public class RedstoneParityTest {
         private Trace trace;
         private boolean recording;
         private boolean beyondNoted;
+        /**
+         * Ticks the case being prepared waited only for what {@link #ticking()} asks beyond the tickets
+         * ({@code waited}); in how many of them a chunk's entities were not loaded yet ({@code waitedForEntities}) and
+         * in how many a chunk's ticking chunk was not made yet ({@code waitedForTicking}).
+         */
+        private int waited;
+        private int waitedForEntities;
+        private int waitedForTicking;
 
         private Driver(MinecraftServer server) {
             this.server = server;
@@ -588,6 +596,11 @@ public class RedstoneParityTest {
             if (state == 1) {
                 if (serverTick < readyAt || !ticking()) return;
                 if (Math.floorMod(level.getGameTime() + settle, 20) != PHASE) return;
+                if (waited > 0) {
+                    log("case " + cur.name() + ": waited " + waited + " tick(s) for its chunks after their tickets"
+                            + " were ready (entities not loaded in " + waitedForEntities + ", ticking chunk not made in "
+                            + waitedForTicking + ")");
+                }
                 build(c, settle);
                 state = 2;
                 return;
@@ -652,6 +665,9 @@ public class RedstoneParityTest {
             command("time set 1000");
             command("weather clear");
             readyAt = serverTick + LOAD_TICKS;
+            waited = 0;
+            waitedForEntities = 0;
+            waitedForTicking = 0;
             state = 1;
         }
 
@@ -678,12 +694,38 @@ public class RedstoneParityTest {
             }
         }
 
+        /**
+         * Whether every chunk forced for the case ticks as the game ticks a chunk: its tickets in block and entity
+         * ticking range, and also what the game asks of a chunk before it runs anything in it, which comes later and
+         * on its own, since the entities are read and the ticking chunk made off the server thread: a block entity
+         * ticks only once its chunk's entities are loaded ({@code LevelChunk.isTicking}), a scheduled block tick only
+         * once the chunk is ticking with its entities loaded ({@code ServerLevel.isPositionTickingWithEntitiesLoaded}),
+         * an entity only once its chunk's entities are loaded and ticking. Before this, only the tickets and two corners
+         * were asked, and a case could be built while a chunk of its box was still loading (the 26.3 run of 2026-12-11:
+         * {@code piston_movers}' vault, in its last chunk, had its first tick, and so its every-20-ticks check for
+         * players, some ticks after the build, and missed the stand-in at tick 0). {@link #waited} counts the ticks a
+         * case waited for that alone.
+         */
         boolean ticking() {
             for (ChunkPos p : forced) {
                 if (!level.shouldTickBlocksAt(p.pack())) return false;
             }
-            return level.isPositionEntityTicking(new BlockPos(minX, minY, minZ))
-                    && level.isPositionEntityTicking(new BlockPos(maxX, maxY, maxZ));
+            if (!level.isPositionEntityTicking(new BlockPos(minX, minY, minZ))
+                    || !level.isPositionEntityTicking(new BlockPos(maxX, maxY, maxZ))) {
+                return false;
+            }
+            boolean ready = true;
+            boolean loaded = true;
+            boolean tickingChunks = true;
+            for (ChunkPos p : forced) {
+                ready &= level.isPositionTickingWithEntitiesLoaded(p.pack()) && level.areEntitiesActuallyLoadedAndTicking(p);
+                loaded &= level.areEntitiesLoaded(p.pack());
+                tickingChunks &= level.getChunkSource().isPositionTicking(p.pack());
+            }
+            if (!ready) waited++;
+            if (!loaded) waitedForEntities++;
+            if (!tickingChunks) waitedForTicking++;
+            return ready;
         }
 
         /** Places the build block by block with updates, fixes shapes, runs the setup, tells each block of its neighbours. */

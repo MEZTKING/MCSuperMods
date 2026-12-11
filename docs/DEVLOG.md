@@ -21541,3 +21541,16 @@ Next: the open plans go on (HANDOFF).
 
 **Next**
 - B1252: anchor every filter pattern and take a mod's recipe out with its recipe advancements; write changed block states whole and delete the file to put the mod's back; export strict JSON for every file; add `min_format`/`max_format` to an older pack's `pack.mcmeta`; the add-on's data pack in place before the world starts for worldgen. Findings for B1228 (unanchored filters) and B1242/B1244 (`worldgen/configured_feature/` is a dead folder on the targets) go to the orchestrator.
+
+## 2026-12-11 — executor — the redstone parity flake: piston_movers' vault
+
+**What**
+- CI run 48705541987 (first attempt, engine-mod 26.3, `:redstoneParity`) failed once: `piston_movers` tick 0, the vault at 2,0,120 inactive where `expectations.json` has it active; the rerun and 26.4 passed. Cause, from the game's code (26.3 and 26.4 the same): a vault changes state only on its own check (`VaultBlockEntity.Server.tick`: when the game time reaches `stateUpdatingResumesAt`, `updateStateForConnectedPlayers` looks for players within range and sets the next check 20 ticks on), and a new vault checks on its first tick. Built at the case's phase, that first tick is in the build tick (-20) with the stand-in parked 40 blocks up, so the next check falls in tick 0's level tick, after the stand-in has stood by the lever at z 120 and 122: active. But a block entity ticks only in a chunk whose entities are loaded (`LevelChunk.isTicking`: `BLOCK_TICKING` and `ServerLevel.areEntitiesLoaded`), and entities are read off the server thread; `RedstoneParityTest`'s readiness check asked only for the tickets of every forced chunk and entity ticking at the box's two corners. When the vault's chunk was built before its entities had loaded, the vault's first tick, and so every check after it, came some ticks late and missed the stand-in at tick 0. Nothing about redstone, the probes or the mock player's place.
+- `RedstoneParityTest.Driver.ticking()` now also waits until every forced chunk is ticking with its entities loaded (`isPositionTickingWithEntitiesLoaded`) and its entities loaded and ticking (`areEntitiesActuallyLoadedAndTicking`), what the game asks before it runs a block entity, a scheduled tick or an entity there; a case that waited for that logs how many ticks (and in how many its entities were not loaded, its ticking chunk not made). `fixtures/redstone-parity/README.md` says so. No case, expectation or compared position changed; nothing re-recorded.
+- Runs on this machine: 26.3 twice, 172 of 172 cases as recorded both times (118 cases waited 1 to 59 ticks in the first, `piston_movers` 21; 42 in the second, `piston_movers` 10 ticks, all for entities not loaded, the ticking chunk never); 26.4 once, 176 of 176 (35 cases waited). `@msm/sim`'s redstone parity unchanged: 335 of 348 runs, 13 named; the redstone, spike-trace, B1076, B1184 and B1214 tests green.
+
+**Decisions**
+- Fixed at the readiness check, not by leaving the vault out of the comparison: the same gap would let any block entity, scheduled tick or entity in a late chunk start late.
+
+**Next**
+- `PistonSweepParityTest` asks the same as the old check (tickets and one entity-ticking position a lane); it could wait the same way.
