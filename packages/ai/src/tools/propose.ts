@@ -286,12 +286,35 @@ export const addStarterInput = z.object({
     .describe("Values for the starter's parameters by parameter id; omitted ones use defaults."),
 });
 
+/** The two ways in of `minecraft_file` (ADR 0150 D3, D11). */
+export const MINECRAFT_FILE_WAYS = ['start_from', 'change'] as const;
+
+export const minecraftFileInput = z.object({
+  way: z.enum(MINECRAFT_FILE_WAYS),
+  file: z
+    .string()
+    .min(1)
+    .max(300)
+    .describe(
+      'A path ("textures/block/stone.png"), an id ("minecraft:stone_bricks") or a name ("Stone bricks").',
+    ),
+  kind: kindIdSchema.optional().describe('The kind, when several files share the id or name.'),
+  name: z
+    .string()
+    .min(1)
+    .max(64)
+    .optional()
+    .describe('start_from: the new name in words; the id is made from it.'),
+  namespace: namespaceSchema.optional(),
+});
+
 export type CreateElementsInput = z.infer<typeof createElementsInput>;
 export type UpdateElementInput = z.infer<typeof updateElementInput>;
 export type DeleteElementInput = z.infer<typeof deleteElementInput>;
 export type RenameElementInput = z.infer<typeof renameElementInput>;
 export type CreateTextureInput = z.infer<typeof createTextureInput>;
 export type AddStarterInput = z.infer<typeof addStarterInput>;
+export type MinecraftFileInput = z.infer<typeof minecraftFileInput>;
 
 export const PROPOSE_TOOLS = [
   {
@@ -327,7 +350,7 @@ export const PROPOSE_TOOLS = [
     group: 'propose',
     input: createTextureInput,
     description:
-      'Proposes a PNG texture at assets/<namespace>/textures/<path>.png from a recipe (what it is), a colour, an optional second colour, finish and seed; the size follows the recipe (16x16 for blocks and items). Blockloom draws every recipe but the lucky block (and a few finishes), which get a plain placeholder, and the result says so. This is the only way to create textures: Mojang textures are never copied, traced or recoloured. The user can redraw a Blockloom picture (Draw...) or paint over any picture. Models refer to the texture as "<namespace>:<path>". The result gives the recipe and seed used; call again on a new path with another seed for another variation.',
+      'Proposes a PNG texture at assets/<namespace>/textures/<path>.png from a recipe (what it is), a colour, an optional second colour, finish and seed; the size follows the recipe (16x16 for blocks and items). Blockloom draws every recipe but the lucky block (and a few finishes), which get a plain placeholder, and the result says so. This is the only way to draw textures: Mojang textures are never traced or recoloured. The user can redraw a Blockloom picture (Draw...) or paint over any picture. Models refer to the texture as "<namespace>:<path>". The result gives the recipe and seed used; call again on a new path with another seed for another variation.',
   },
   {
     name: 'add_starter',
@@ -335,5 +358,12 @@ export const PROPOSE_TOOLS = [
     input: addStarterInput,
     description:
       "Proposes a whole starter bundle (elements and textures) in a namespace, with values for the starter's parameters. The result lists the ids it would create; ids that already exist are reported as conflicts. Prefer a starter over hand-written elements when one matches the request, then adjust its elements with update_element.",
+  },
+  {
+    name: 'minecraft_file',
+    group: 'propose',
+    input: minecraftFileInput,
+    description:
+      "Proposes one of Minecraft's own files, read from the user's game, only when the user asks: start_from copies it into the mod under a new name; change puts the user's version at Minecraft's own place, so the game uses it. You never see Minecraft's list of files. The result gives the id, kind and how the game takes it: replaces (a copy of the whole file: read it, then update_element), by-key (language lines or sound events: it starts empty; write only the keys you change) or adds-to (tags, fonts, atlases: it starts empty and adds; taking out a tag entry needs \"replace\": true with the whole list, which also drops other mods' additions). A picture is copied for the user to paint. Languages, texts and shader sources can only be changed.",
   },
 ] as const;

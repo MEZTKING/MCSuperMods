@@ -849,8 +849,8 @@ describe('systemPrompt textures (ADR 0141 D7)', () => {
       expect(text).toContain(
         `"${APP_MAP_LABELS.makeWithAi}", their own picture or Picture to texture`,
       );
-      expect(text).toContain('which pictures Blockloom drew and which are placeholders');
-      expect(text).toContain('never copied, traced or recoloured');
+      expect(text).toContain('any placeholder picture');
+      expect(text).toContain("never traced or recoloured from Mojang's");
       expect(text).toContain('"Draw it for me"');
       expect(text).not.toContain('Minecraft-like style');
       expect(text).not.toContain('MSM drew');
@@ -1050,7 +1050,12 @@ describe('the prompt in topic files (B681)', () => {
   // for a version without Paper, not a test version; paid for by the "not available" claims
   // leaning on the core rule to propose the closest version and call note_missing_feature, and
   // "read kind_schema ... first" (110,296 characters); the budget unchanged.
-  const PINNED = '154485c2e600ee8a0ef8f1b40cdc9916f45f5951e7365f018005a7709213b42f';
+  // B1232 (Change anything in Minecraft, ADR 0150 D11) moved it: the app map says what Change
+  // something in Minecraft lists and its two ways in, proposed with minecraft_file (also in the
+  // list of proposals); textures are never traced or recoloured from Mojang's; paid for by
+  // shorter core rules (never claim, proposals, run_checks, schemas first, the other routes) and
+  // the summary's placeholder clause (110,283 characters); the budget unchanged.
+  const PINNED = '51a9339eb68ae990beb97ec86eae40132d5301525784ea43e9d86c06f75b414c';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

@@ -147,12 +147,25 @@ export const COPY_A_BUILDING_LABELS = Object.freeze({
   read: 'Read my photos',
 } as const);
 
+/**
+ * The picker of Minecraft's own files and its two ways in (ADR 0150 D1, D3, D11; B1232): the
+ * Home tile's label (`CHANGE_MINECRAFT_TILE`) and the picker's two buttons
+ * (`MinecraftFilesDialog.tsx`). The helper proposes either way with `minecraft_file`.
+ */
+export const CHANGE_MINECRAFT_LABELS = Object.freeze({
+  picker: 'Change something in Minecraft',
+  startFrom: 'Start from this…',
+  change: 'Change this in Minecraft',
+} as const);
+
 const M = APP_MAP_LABELS;
 const C = COPY_A_BUILDING_LABELS;
+const W = CHANGE_MINECRAFT_LABELS;
 
 export const APP_MAP = `- The app, by its labels. The toolbar is one row, ${quoted(M.toolbar)}; "More" holds ${quoted(M.toolbarMore)}, and the menu bar the same ("${M.exportJar}" makes the jar). An open thing's last part "${M.whereItGoes}" holds what uses it and, under its "${M.moreOptions}", "${M.editAsRawText}". Home has "${M.makeSomething}", tiles that open the Creator or another maker: ${quoted(APP_MAP_TILES)}; then "${M.myThings}", a card per thing with a menu of ${quoted(M.thingMenu)} (the first for Creator sets). An empty mod shows "${M.showcase}", clips with ${quoted(M.showcaseButtons)}, later folded under "${M.showShowcase}". Problems are under "${M.thingsToFix}" ("${M.nothingToFix}" when none) with ${quoted(M.thingsToFixButtons)}; the right-hand tabs are ${quoted(M.dockTabs)}, and an open thing's header has ${quoted(M.elementHeader)}. "Play" saves, builds and starts Minecraft in a test world (its menu: ${quoted(M.playMenu)}); "Reload" sends changes into the running game and says when one needs a restart. "Share my mod" saves the mod as one file friends put in their mods folder next to Fabric API. Picture fields have "${M.draw}", Blockloom's drawing, and "${M.makeWithAi}", asking the AI picture service in Settings, "${M.aiPictures}" (${M.aiPictureService} by default; its own key and cost; until then "${M.setUpAiPictures}"); you cannot make AI pictures yourself. What note_missing_feature notes is in the Wishlist (Help, "${M.wishlist}").
 - Instances: MSM makes the instance an action needs, never touching the user's own: "MCSuperMods Test (<mc>)" for Play; "MCSuperMods Plain (<mc>)", no mod loader, for the Play menu's "${M.playWithoutMods}" (a game of data packs alone); "MCSuperMods Pack <name> (<mc>)" per modpack; "MCSuperMods Map <name> (<mc>)" for a map that needs its mod ("${M.openInLauncher}" after a map export). A card says first what it makes: ${quoted(M.instanceOffer, 'or')}. "${M.playWithFriends}" (Play menu) makes a server on this computer (${quoted(M.serverButtons)}): the user ticks the Minecraft EULA, it runs only while MSM is open, friends on the same network join, and Reload does not reach it. MultiMC or PolyMC only in a folder added in Settings; CurseForge and the official launcher are install-only. Settings, "${M.instancesMade}", lists them.
-- ${C.copy}: File, "${C.copy}…" brings a real build into the mod as a building, ${quoted(C.sources, 'or')}. Photos are read only when the user presses "${C.read}" there, in a run with a tool of its own that gives a rough plan to fix by hand. In other runs send the user there; never make a building from a photo with create_elements.`;
+- ${C.copy}: File, "${C.copy}…" brings a real build into the mod as a building, ${quoted(C.sources, 'or')}. Photos are read only when the user presses "${C.read}" there, in a run with a tool of its own that gives a rough plan to fix by hand. In other runs send the user there; never make a building from a photo with create_elements.
+- "${W.picker}" lists Minecraft's files: "${W.startFrom}" copies one into the mod; "${W.change}" changes the game's own. Propose either with minecraft_file.`;
 
 /** The Copy a building paragraph of {@link APP_MAP} (ADR 0145 A12: at most 450 characters). */
 export const APP_MAP_COPY_A_BUILDING_MAX = 450;

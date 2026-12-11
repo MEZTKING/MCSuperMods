@@ -146,7 +146,7 @@ describe('createAnthropicModelClient against a local stub', () => {
       cache_control: { type: 'ephemeral' },
     });
     expect(request?.body).not.toHaveProperty('betas');
-    expect(request?.body.tools).toHaveLength(24);
+    expect(request?.body.tools).toHaveLength(25);
     expect(conversation.messages).toHaveLength(2);
   });
 

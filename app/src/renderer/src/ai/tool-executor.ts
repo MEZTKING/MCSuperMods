@@ -89,6 +89,7 @@ import type { ProjectSession } from '../session/project-session';
 import { templateContext, templatesFor } from '../studios/templates';
 import { addWish } from '../wishlist/wishlist';
 import type { LibrarySearch } from './library-search';
+import type { MinecraftFileReader } from './minecraft-file-tool';
 import type { PluginAiToolSource } from './plugin-tool-source';
 import { projectContextOf } from './project-context';
 import { kindSchemaSummary, kindSchemaSummaryOptions } from './schema-summary';
@@ -157,6 +158,10 @@ export const ToolErrorCodes = {
   pluginFailed: 'plugin_failed',
   /** A plugin tool's change does not fit the mod (B854). */
   pluginRefused: 'plugin_refused',
+  /** `minecraft_file` without the Minecraft folder set up (ADR 0150 D2). */
+  minecraftNotSetUp: 'minecraft_not_set_up',
+  /** `minecraft_file`'s name or id is several files (listed in `choices`). */
+  ambiguous: 'ambiguous',
   /** Anything else; the message says what. */
   internal: 'internal_error',
 } as const;
@@ -433,6 +438,11 @@ export interface ToolExecutorOptions {
    * `propose_building_plan` (B1124), whose input main has checked already.
    */
   more?: Readonly<Record<string, (input: unknown) => unknown>>;
+  /**
+   * The reader of the user's own Minecraft that `minecraft_file` uses (ADR 0150 D2, D11); default
+   * the preload's `window.msm.minecraft`, none without it.
+   */
+  minecraftFiles?: MinecraftFileReader | null;
 }
 
 /** The sentence the model reads after a plugin tool's change became cards. */
@@ -459,6 +469,12 @@ export function createToolExecutor(
   const library =
     options.library ??
     (() => import('./library-search').then((module) => module.sessionLibrarySearch(session)));
+  const minecraftReader = (): MinecraftFileReader | null => {
+    if (options.minecraftFiles !== undefined) return options.minecraftFiles;
+    // The preload's bridge; this module is also built without the DOM's types.
+    const msm = (globalThis as { msm?: { minecraft?: MinecraftFileReader } }).msm;
+    return msm?.minecraft ?? null;
+  };
   const planOptions: ChangesetPlanOptions = {
     renameReferences: (state, from) => session.referencesForRename(state, from),
   };
@@ -1272,6 +1288,36 @@ export function createToolExecutor(
               }),
         },
       };
+    },
+
+    minecraft_file: async (input, signal) => {
+      const state = scratch();
+      // Loaded when first asked: the picker's catalogue and copy model stay out of the first paint.
+      const tool = await withSignal(() => import('./minecraft-file-tool'), signal);
+      const value = await withSignal(
+        () =>
+          tool.proposeMinecraftFile(
+            {
+              target: session.target,
+              kinds: session.registry.all(),
+              project: state,
+              reader: minecraftReader(),
+              referencesForRename: (project, id) => session.referencesForRename(project, id),
+              spaces: (kindId) => session.registry.idSpacesFor(kindId),
+            },
+            input,
+            changeset,
+          ),
+        signal,
+      ).catch((error: unknown) => {
+        if (!(error instanceof tool.MinecraftFileUnavailable)) throw error;
+        throw new ToolError(
+          error.code as ToolErrorCode,
+          error.message,
+          error.choices.length === 0 ? {} : { choices: error.choices },
+        );
+      });
+      return { value };
     },
 
     // Checks ----------------------------------------------------------------------------

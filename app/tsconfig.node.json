@@ -72,6 +72,8 @@
     "src/renderer/src/components/mc-textures/picture-change.ts",
     "src/renderer/src/components/ai-pictures/texture-write.ts",
     "src/renderer/src/minecraft-files",
+    "src/renderer/src/components/minecraft-files/use-minecraft-files.ts",
+    "src/renderer/src/components/minecraft-files/structure-change.ts",
     "src/renderer/src/bring-in",
     "src/renderer/src/components/ai/ai-limits-model.ts",
     "src/renderer/src/studios/completions.ts",

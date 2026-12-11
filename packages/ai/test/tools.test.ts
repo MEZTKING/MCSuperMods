@@ -44,6 +44,12 @@ const EXAMPLES: { [N in AiToolName]: AiToolInputs[N] } = {
     seed: 3,
   },
   add_starter: { starterId: 'custom-mob', namespace: 'ruby_tools', values: { name: 'Ruby Golem' } },
+  minecraft_file: {
+    way: 'start_from',
+    file: 'minecraft:stone_bricks',
+    kind: 'minecraft:recipe',
+    name: 'Mossy bricks',
+  },
   run_checks: { scope: 'pending' },
   propose_plan: {
     title: 'Ruby tools',
@@ -108,6 +114,7 @@ describe('tool catalogue', () => {
       'rename_element',
       'create_texture',
       'add_starter',
+      'minecraft_file',
       'run_checks',
       'propose_plan',
       'checkpoint',
@@ -248,7 +255,11 @@ function order(group: string): number {
 }
 
 describe('tool catalogue is frozen (ADR 0055 D11)', () => {
-  // The hash last changed with B961: create_texture's recipe description lists only Blockloom's
+  // The hash last changed with B1232: the proposal minecraft_file after add_starter (ADR 0150
+  // D11: Start from or Change one of Minecraft's own files, by path, id with its kind, or name),
+  // and create_texture's description says it is the only way to draw textures, never traced or
+  // recoloured from Mojang's (minecraft_file copies one of Minecraft's own when the user asks).
+  // Before that with B961: create_texture's recipe description lists only Blockloom's
   // recipes and both descriptions say any other recipe gets a plain placeholder (ADR 0141 D7);
   // list_starters says Blockloom draws the starters' block faces.
   // Before that with B825: the read-only upgrade_report after target_facts (ADR 0136
@@ -266,11 +277,11 @@ describe('tool catalogue is frozen (ADR 0055 D11)', () => {
   // add_starter's and list_starters' no longer call the pictures placeholders (ADR 0092 D15).
   // B950 changed create_texture's and propose's descriptions for core 1.17.0 (every recipe but the
   // lucky block drawn).
-  it('has 24 tools in the documented order with unchanged schemas', () => {
+  it('has 25 tools in the documented order with unchanged schemas', () => {
     expect(TOOL_CATALOGUE.map((tool) => tool.name)).toEqual([...AI_TOOL_NAMES]);
-    expect(TOOL_CATALOGUE).toHaveLength(24);
+    expect(TOOL_CATALOGUE).toHaveLength(25);
     expect(createHash('sha256').update(JSON.stringify(TOOL_CATALOGUE)).digest('hex')).toBe(
-      '33890deb1ad2597ac69b8459e3252cdd63e5733d743a64f777db65e8f9220b2e',
+      'cfd28043aec629e922c5ad744626540a6d701c0e6a911f8938ccd164a76bee76',
     );
   });
 });
