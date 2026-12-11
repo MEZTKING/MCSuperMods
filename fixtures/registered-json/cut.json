@@ -1,0 +1,20 @@
+{
+  "cut": true,
+  "formatVersion": 1,
+  "mcVersion": "msm-test-version",
+  "namespaces": {
+    "msm_made_up": {
+      "blocks": [
+        {"hardness": -1.0, "id": "msm_made_up:bedrockish", "light": 0, "resistance": 3600000.0},
+        {"hardness": 1.5, "id": "msm_made_up:glow_stone_brick", "light": 12, "resistance": 6.0},
+        {"hardness": 0.0, "id": "msm_made_up:odd_numbers", "light": 15, "resistance": 1.0E9}
+      ],
+      "entities": [
+        {"category": "creature", "height": 2.7, "id": "msm_made_up:ruby_golem", "width": 1.4},
+        {"category": "misc", "height": 0.25, "id": "msm_made_up:spark", "width": 0.25}
+      ],
+      "items": [],
+      "sounds": []
+    }
+  }
+}

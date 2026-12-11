@@ -1,0 +1,34 @@
+{
+  "formatVersion": 1,
+  "mcVersion": "msm-test-version",
+  "namespaces": {
+    "msm_made_up": {
+      "blocks": [
+        {"hardness": -1.0, "id": "msm_made_up:bedrockish", "light": 0, "resistance": 3600000.0},
+        {"hardness": 1.5, "id": "msm_made_up:glow_stone_brick", "light": 12, "resistance": 6.0},
+        {"hardness": 0.0, "id": "msm_made_up:odd_numbers", "light": 15, "resistance": 1.0E9}
+      ],
+      "entities": [
+        {"category": "creature", "height": 2.7, "id": "msm_made_up:ruby_golem", "width": 1.4},
+        {"category": "misc", "height": 0.25, "id": "msm_made_up:spark", "width": 0.25}
+      ],
+      "items": [
+        {"food": false, "id": "msm_made_up:ruby", "maxDamage": 0, "maxStack": 64},
+        {"food": false, "id": "msm_made_up:ruby_pick", "maxDamage": 250, "maxStack": 1},
+        {"food": true, "id": "msm_made_up:ruby_pie", "maxDamage": 0, "maxStack": 16}
+      ],
+      "sounds": [
+        "msm_made_up:block.chime",
+        "msm_made_up:ruby_golem.hurt"
+      ]
+    },
+    "msm_made_up_tools": {
+      "blocks": [],
+      "entities": [],
+      "items": [
+        {"food": false, "id": "msm_made_up_tools:hammer", "maxDamage": 1561, "maxStack": 1}
+      ],
+      "sounds": []
+    }
+  }
+}
