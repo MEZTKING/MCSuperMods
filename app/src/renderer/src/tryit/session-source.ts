@@ -527,7 +527,7 @@ export class TryItArea {
     // Facts already loaded are in before the first ground (B1243); otherwise they come later
     // (`loadStateFacts`) and the source reads its blocks again then.
     const facts = loadedPreviewFacts(options.target);
-    if (facts !== null) this.source.setStateFacts(facts);
+    if (facts !== null) this.takeStateFacts(facts);
     for (const line of this.source.lines) this.addEntry(line, undefined, undefined);
     const log = this.source.log;
     this.particles = new ParticleField({ files: options.files, target: options.target, log });
@@ -578,8 +578,24 @@ export class TryItArea {
    */
   loadStateFacts(target: Target = this.targetNow): Promise<void> {
     return previewFactsOf(target).then((facts) => {
-      if (!this.disposed && this.targetNow === target) this.source.setStateFacts(facts);
+      if (!this.disposed && this.targetNow === target) this.takeStateFacts(facts);
     });
+  }
+
+  /**
+   * Hands facts to the source. The blocks it reads again with them (B1243) are the ground as it
+   * would have been laid, not the player's changes: no generated ground keeps them as edits, and
+   * the view hears once at the end, as after a ground.
+   */
+  private takeStateFacts(facts: PreviewFacts | undefined): void {
+    const loading = this.loadingGround;
+    this.loadingGround = true;
+    try {
+      this.source.setStateFacts(facts);
+    } finally {
+      this.loadingGround = loading;
+    }
+    this.changed();
   }
 
   /**
@@ -801,7 +817,7 @@ export class TryItArea {
     this.source.setFiles(files, target, vanillaBlockstates);
     if (newTarget) {
       const facts = loadedPreviewFacts(target);
-      if (facts !== null) this.source.setStateFacts(facts);
+      if (facts !== null) this.takeStateFacts(facts);
       void this.loadStateFacts(target);
     }
     this.redstone.setFacts(target.redstone);

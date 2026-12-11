@@ -4,6 +4,7 @@
  * fixture (the hills; no vanilla file).
  */
 
+import type { PreviewFacts, Target } from '@msm/plugin-api';
 import { GROUND_AIR, GROUND_SIZE, groundState } from '@msm/sim';
 import * as terrain from '@msm/terrain';
 import { describe, expect, it } from 'vitest';
@@ -20,6 +21,7 @@ import { GENERATED_WORDS } from '../../../src/renderer/src/tryit/grounds';
 import {
   type GeneratedGround,
   type GroundTerrainLink,
+  previewFactsOf,
   TryItArea,
   toSimFiles,
 } from '../../../src/renderer/src/tryit/session-source';
@@ -343,6 +345,41 @@ describe('the generated ground (B584)', () => {
     expect(area.whatHappened.map((entry) => entry.text)).toContain(
       '1 block you placed is gone: the new land fills its place.',
     );
+    area.dispose();
+  });
+
+  it('takes preview facts that arrive after the land as no edit of the player (B1243)', async () => {
+    // The target's facts held back until the land is in: the blocks they re-read are not the
+    // player's changes, so the edit keeps only the player's own blocks.
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const real = TARGET.loadPreviewFacts;
+    if (typeof real !== 'function') throw new Error('the target has no preview facts');
+    const late = Object.create(TARGET) as Target;
+    Object.defineProperty(late, 'loadPreviewFacts', {
+      value: (): Promise<PreviewFacts> => gate.then(() => real.call(TARGET)),
+    });
+    const { link: terrainLink, local, edit } = link(hillsFiles());
+    const area = new TryItArea({ files: toSimFiles(demoOutputs()), target: late, seed: 2 });
+    void area.useGenerated(terrainLink, SPEC, { retryMs: 0 });
+    await settle(local, () => area.generated);
+    const before = area.source.world.count;
+    release();
+    await previewFactsOf(late);
+    await Promise.resolve();
+    // The facts re-read the land (grass takes `snowy=false`) and nothing counts as an edit.
+    expect(area.source.world.count).toBe(before);
+    expect(area.generatedEdits).toEqual([]);
+    const ruby = { name: `${NS}:ruby_block`, properties: {} };
+    const keptAt = { x: 3, y: GROUND_SIZE.y - 1, z: 3 };
+    area.source.world.set(keptAt, ruby);
+    expect(area.generatedEdits).toHaveLength(1);
+    edit(higher());
+    await settle(local, () => area.generated);
+    expect(areaId(area, keptAt.x, keptAt.y, keptAt.z)).toBe(`${NS}:ruby_block`);
+    expect(area.generatedEdits).toHaveLength(1);
     area.dispose();
   });
 

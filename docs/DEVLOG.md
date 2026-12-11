@@ -21163,3 +21163,17 @@ Next: the open plans go on (HANDOFF).
 **Next**
 - The 1.5.32 release commit, then CI green on its tip and publish; then ask the user HANDOFF item 56, run `node tools/community-repo`, and start B1220's spike and ADR.
 - At each release cut: PaperMC's Fill for a `STABLE` 26.4 build (B1218), Modrinth for a Fabric GeckoLib build for 26.4 (B1219), `node tools/new-target/index.ts --check` (26.4.1 when it is released).
+
+## 2026-12-11 — executor — preview facts arriving late are no player edit
+
+**What**
+- Cause, found from the coordinator's one-off failure of `generated-ground.test.ts` "makes the land again after an edit…": the facts re-read of the morning's fix (`LocalWorldSource.restateBlocks`) sends `blockChanged` for every block it re-reads, and `TryItArea.onEvent` took each one as the player's change (`recordEdit`, `changedSinceGround`). When the target's facts landed after a generated ground's first stage (a slow inflate on a loaded machine), the grass of the whole land became about 1,950 "edits", laid back over the next stage. Reproduced by holding the facts back past the first stage: 1,957 edits where none belong.
+- Fix (`app/src/renderer/src/tryit/session-source.ts`): the area hands facts to the source through `takeStateFacts`, under `loadingGround` as a ground is laid, then tells the view once.
+- Test (failed first): `app/test/components/tryit/generated-ground.test.ts` "takes preview facts that arrive after the land as no edit of the player (B1243)": the facts released after the first stage leave no edit and the block count unchanged; a ruby placed then is the only edit and survives the next stage.
+- Checks: `app/test/components/tryit` and `showcase` 92 files, 700 tests; `pnpm lint`; `tsc -b`.
+
+**Decisions**
+- The re-read never changes a block's name or whether a cell is air, so it cannot rewrite a placed block, generated land or the player's cell. Its one imprecision: a later generated stage laid cell by cell (`applyCells`) is not the source's recorded ground, so a cell where both stages hold the same block whose properties the facts-less catalogue dropped (a log of another axis) takes the first stage's properties. Only when the facts arrive after that stage (a target switch, in practice); left as it is.
+
+**Next**
+- None.
