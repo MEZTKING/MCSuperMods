@@ -363,6 +363,8 @@ export const MENU_COMMANDS = [
   'copyBuilding',
   // ADR 0146 D1: File > "Convert a world…".
   'convertWorld',
+  // ADR 0151 D1: File > "Bring in a pack or mod…".
+  'bringIn',
   'exportResourcePack',
   'exportDataPack',
   'exportCombined',

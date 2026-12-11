@@ -89,6 +89,7 @@ import { AiController, useAiPanelStore } from './components/ai/ai-controller';
 import type { AiPicture } from './components/ai/ai-pictures';
 import { AiPicturesContext } from './components/ai-pictures/ai-pictures-host';
 import { useAiPicturesHost } from './components/ai-pictures/use-ai-pictures-host';
+import { type BringInStart, isBringInFile, onOpenBringIn } from './components/bring-in/open';
 import { type Choice, ChoiceDialog } from './components/ChoiceDialog';
 import { CommandPalette, type PaletteCommand } from './components/CommandPalette';
 import { ConfirmDialog } from './components/ConfirmDialog';
@@ -168,7 +169,12 @@ import {
   onOpenMinecraftFiles,
 } from './components/minecraft-files/open';
 import { NewElementDialog, NewNamespaceDialog } from './components/NewElementDialog';
-import { modFolder, NewModDialog, NewProjectDialog } from './components/NewProjectDialog';
+import {
+  modFolder,
+  modNameError,
+  NewModDialog,
+  NewProjectDialog,
+} from './components/NewProjectDialog';
 import { PluginExportDialog } from './components/PluginExportDialog';
 import { RenameElementDialog, type SharedNameLines } from './components/RenameElementDialog';
 import { RightDock } from './components/RightDock';
@@ -250,7 +256,7 @@ import {
   type ProjectSession,
 } from './session/project-session';
 import { createRenderLowering } from './session/render-lowering';
-import { kindRegistry } from './session/schema-context';
+import { kindRegistry, loadSchemaContext } from './session/schema-context';
 import {
   type CommandSource,
   createCommandDeduper,
@@ -394,6 +400,8 @@ const copyBuilding = () => import('./copybuilding/Host');
 const CopyBuildingHost = lazy(copyBuilding);
 /** Convert a world (ADR 0146 D1; B1146), a lazy chunk; needs no mod. */
 const ConvertWorldDialog = lazy(() => import('./convertworld/ConvertWorldDialog'));
+/** Bring in a pack or mod (ADR 0151 D1; B1244), a lazy chunk; needs no mod. */
+const BringInHost = lazy(() => import('./components/bring-in/BringInDialog'));
 const MinecraftFilesDialog = lazy(
   () => import('./components/minecraft-files/MinecraftFilesDialog'),
 );
@@ -651,6 +659,7 @@ type DialogState =
   | { type: 'import'; namespace?: string }
   | { type: 'copy-building'; start?: import('./copybuilding/CopyBuildingDialog').CopyBuildingStart }
   | { type: 'convert-world' }
+  | { type: 'bring-in'; start?: BringInStart | undefined }
   | {
       type: 'import-files';
       mode: ImportMode;
@@ -2782,6 +2791,11 @@ export function App({
       if (bridge.convertWorld !== undefined) handlers.convertWorld();
       return;
     }
+    // Neither does Bring in a pack or mod (ADR 0151 D1, D7: it makes a new one).
+    if (action.type === 'bring-in') {
+      handlers.bringIn();
+      return;
+    }
     if (project === null) {
       setMessage({ kind: 'error', text: 'Start or open a mod first.' });
       return;
@@ -3457,6 +3471,10 @@ export function App({
   const openSetUpRef = useRef(() => {});
   openSetUpRef.current = () => openSettings(undefined, 'vanilla-assets');
   const openSetUp = useCallback(() => openSetUpRef.current(), []);
+  /** Opens Bring in a pack or mod (ADR 0151 D1), on `start` when given; needs no mod. */
+  const openBringIn = (start?: BringInStart): void => {
+    if (bridge.bringIn !== undefined) setDialog({ type: 'bring-in', start });
+  };
   const handlers: Record<MenuCommand, Action> = {
     new: newMod,
     newProjectFromStarter: () => setDialog({ type: 'new-project' }),
@@ -3476,6 +3494,7 @@ export function App({
     importBlockbench: needsNamespace(() => setDialog({ type: 'import-files', mode: 'blockbench' })),
     copyBuilding: needsNamespace(() => setDialog({ type: 'copy-building' })),
     convertWorld: () => setDialog({ type: 'convert-world' }),
+    bringIn: () => openBringIn(),
     exportResourcePack: exportResourceZip,
     exportDataPack: exportDataZip,
     exportCombined,
@@ -3596,6 +3615,8 @@ export function App({
       canAddElement && importersFor('blockbench').length > 0 ? handlers.importBlockbench : null,
     copyBuilding: canAddElement && bridge.copyBuilding ? handlers.copyBuilding : null,
     convertWorld: bridge.convertWorld ? handlers.convertWorld : null,
+    bringIn: bridge.bringIn ? handlers.bringIn : null,
+    bringInFile: bridge.bringIn ? () => openBringIn({ type: 'pick', what: 'file' }) : null,
     exportResourcePack: exportReason === null ? exportResourceZip : null,
     exportDataPack: dataExportReason === null ? exportDataZip : null,
     exportCombined: combinedReason === null ? exportCombined : null,
@@ -4351,6 +4372,8 @@ export function App({
   useEffect(() => bridge.onMenu((command) => dispatch(command, 'menu')));
   // The Play menu's Convert a world… (B1146).
   useEffect(() => onOpenConvertWorld(() => handlers.convertWorld()));
+  // Bring in a pack or mod… from places outside the window's state (ADR 0151 D1; B1244).
+  useEffect(() => onOpenBringIn((start) => openBringIn(start)));
   useEffect(() =>
     onOpenMinecraftFiles((request) => {
       if (session.snapshot.project !== null) setDialog({ type: 'minecraft-files', request });
@@ -4369,6 +4392,15 @@ export function App({
         data: new Uint8Array(await file.arrayBuffer()),
       })),
     ).then((pictures) => setDialog({ type: 'picture', namespace, pictures }));
+  };
+  // A `.zip` or `.jar` dropped on the window opens Bring in a pack or mod on it (ADR 0151 D1):
+  // over nothing or over the dialog itself, never over another dialog or Settings.
+  const dropBringInRef = useRef<(file: File) => void>(() => {});
+  dropBringInRef.current = (file) => {
+    if ((dialog !== null && dialog.type !== 'bring-in') || settings !== null) return;
+    // A file the window has no path for (not one from this computer) is left alone.
+    const path = bridge.plugins?.pathForFile?.(file);
+    if (path) openBringIn({ type: 'path', path });
   };
   // A plugin file (`.msmplugin`) dropped on the window: main checks it and the question before
   // install shows what it adds and may do; nothing of it runs before **Add it** (ADR 0137 D9).
@@ -4436,6 +4468,12 @@ export function App({
       if (plugin !== undefined) {
         event.preventDefault();
         dropPluginRef.current(plugin);
+        return;
+      }
+      const pack = [...(event.dataTransfer?.files ?? [])].find((file) => isBringInFile(file.name));
+      if (pack !== undefined) {
+        event.preventDefault();
+        dropBringInRef.current(pack);
         return;
       }
       const files = [...(event.dataTransfer?.files ?? [])].filter(isPicture);
@@ -6077,6 +6115,18 @@ export function App({
                     platform={bridge.convertWorld}
                     copyBuilding={bridge.copyBuilding}
                     session={session}
+                    onClose={() => setDialog(null)}
+                  />
+                </Suspense>
+              )}
+              {dialog?.type === 'bring-in' && bridge.bringIn && (
+                <Suspense fallback={null}>
+                  <BringInHost
+                    session={session}
+                    bridge={{ ...bridge, bringIn: bridge.bringIn }}
+                    start={dialog.start}
+                    loadSchemas={(wanted) => loadSchemaContext(bridge, wanted, session.registry)}
+                    nameError={modNameError}
                     onClose={() => setDialog(null)}
                   />
                 </Suspense>

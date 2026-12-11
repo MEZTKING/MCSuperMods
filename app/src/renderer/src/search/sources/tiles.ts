@@ -10,6 +10,7 @@
  */
 
 import type { SearchEntry } from '@msm/search';
+import { BRING_IN_COMMAND } from '../../components/home/bring-in-tile';
 import { CHANGE_MINECRAFT_COMMAND } from '../../components/home/change-minecraft-tile';
 import {
   MAKE_BLOCK_PICKS,
@@ -64,6 +65,8 @@ function otherAction(action: MakeTileAction): SearchActionDescriptor | undefined
       return { type: 'command', command: 'copyBuilding' };
     case 'convert-world':
       return { type: 'command', command: 'convertWorld' };
+    case 'bring-in':
+      return { type: 'command', command: BRING_IN_COMMAND };
     default:
       return undefined;
   }

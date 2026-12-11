@@ -10,6 +10,7 @@
  * @packageDocumentation
  */
 
+import { BRING_IN_TILE } from './bring-in-tile';
 import { CHANGE_MINECRAFT_TILE } from './change-minecraft-tile';
 
 // ---------------------------------------------------------------------------------------------
@@ -260,7 +261,9 @@ export type MakeTileAction =
   /** Copy a building (ADR 0145 D1): the dialog of its four sources. */
   | { readonly type: 'copy-building' }
   /** Convert a world (ADR 0146): Java to Bedrock, Bedrock to Java, or another Java version. */
-  | { readonly type: 'convert-world' };
+  | { readonly type: 'convert-world' }
+  /** Bring in a pack or mod (ADR 0151 D1): the dialog of its four sources; needs no mod. */
+  | { readonly type: 'bring-in' };
 
 /** The headings Home groups its tiles under, in order (ADR 0086 D8). */
 export const TILE_GROUPS = [
@@ -329,6 +332,7 @@ export const MAKE_TILES: readonly MakeTile[] = [
     group: 'start',
     action: { type: 'surprise' },
   },
+  BRING_IN_TILE,
   {
     id: 'block',
     label: 'Make a block',

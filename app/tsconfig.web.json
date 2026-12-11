@@ -18,7 +18,10 @@
     "test/helpers/plugins-fixtures.ts",
     "test/helpers/target-with.ts",
     "test/helpers/upgrade-pair.ts",
-    "test/helpers/shared-ids-fixture.ts"
+    "test/helpers/shared-ids-fixture.ts",
+    "test/helpers/synthetic-jar.ts",
+    "test/minecraft-files/fixture.ts",
+    "test/bring-in/fixture.ts"
   ],
   "references": [
     { "path": "../packages/plugin-api" },

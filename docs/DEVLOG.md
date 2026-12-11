@@ -21469,3 +21469,21 @@ Next: the open plans go on (HANDOFF).
 
 **Next**
 - The plan's notes: smithing recipes have no schema yet; the report's "1 are left out"; Bedrock biome tags for spawn rules (B1330); the user's check on Windows.
+## 2026-12-11 — executor — B1244 the dialog, From a file and the review
+
+**What**
+- `app/src/renderer/src/components/bring-in/`: `BringInDialog.tsx` (lazy, wide; four source cards on a `CardGrid`: **From a file or folder** (`FileSource.tsx`: **Choose a file…**, **Choose a folder…**, or a `.zip` or `.jar` dropped on the window), **From my game** and **Find online** (each a panel with B1245's `GameSource` and `OnlineSource`, opened on a press, with **All the ways to bring one in** back), **From another site** (B1245's `AnotherSiteSource`); the reading step with its progress and **Cancel**; a refusal in main's one sentence; Escape closes from any step and the focus goes back to what opened it), `use-bring-in.ts` (open, read in batches of at most 64 with parts and `later` answers, the version chosen first, B1242's `mapPack` and `madeOfReport` with D6's check, the handle closed on Cancel, back and close), `ReviewStep.tsx` (name, what it is, the version line, **What this pack is made of** from `MadeOf.tsx`, B1245's `LicenceLine` and **Where did this come from?** on a press only, **Keep a copy of the original** ticked, the name and folder of the new mod, **Bring it in**; **Add to my open mod** under More options, with **Keep mine**, **Use the pack’s** or **Keep both** for each name the open mod already has), `write-step.ts` (B1246's `writeNewMod`, `addToModClashes`, `addToMod` and `readPackFiles`, and the source record from Modrinth's credit, Find online's hit, the mod's own description or the file), `open.ts`.
+- The tile **Bring in a pack or mod** (`components/home/bring-in-tile.ts`, group start, after Surprise me), File > **Bring in a pack or mod…**, the palette's **Bring in a pack or mod…** and **Bring in a pack or mod from a file…**, search's tile entry.
+- Tests: `app/test/components/bring-in/bring-in-dialog.test.tsx`, `use-bring-in.test.ts`, `write-step.test.ts` (made-up packs and a made-up Fabric jar only), Home, the File menu and the command count. Pictures at device scale 2 in `docs/reference/spikes/b1244/` (the sources, a made-up data pack's and resource pack's review). Bring it in checked in the built app: the made-up data pack written, opened and listed.
+- Sizes: first paint 5,668,501 bytes, +3,157 over the base with B1245 and B1246 (5,665,344), over B1244's 1,000-byte share; the dialog's chunk 82,148 bytes with B1245's sources and B1246's writer; the renderer +88,258.
+
+**Decisions**
+- The tile's sentence is the short one a card holds (65 characters, ADR 0143 D23); the palette keeps the brief's longer one.
+- From my game and Find online open as panels inside the dialog, so nothing is listed or sent before a press.
+- The name check and the schemas' loader come from `App.tsx`, so the dialog's chunk does not pull the New mod dialog into first paint.
+- A source record is left out, not refused, for a folder (no SHA-512) or a field that would not read back.
+
+**Next**
+- `bringIn:writeProject` refuses a default folder that does not exist yet ("The folder to put the new mod in is not there."), which a first-time user's Documents/MCSuperMods is; main could make it as New mod does.
+- B1255: the AI prompt's tile list (`APP_MAP_TILES`) needs **Bring in a pack or mod** and the tile's source pinned; `ai-prompt-truth.test.ts` fails two cases until then, and the 26 characters take the prompt to 110,309 of 110,300.
+- Home's tile icons have none for `bring-in` (it shows the fallback).

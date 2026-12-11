@@ -66,6 +66,7 @@
     "src/renderer/src/components/wizard/wizard-model.ts",
     "src/renderer/src/components/home/tiles.ts",
     "src/renderer/src/components/home/change-minecraft-tile.ts",
+    "src/renderer/src/components/home/bring-in-tile.ts",
     "src/renderer/src/components/home/minecraft-texture-tile.ts",
     "src/renderer/src/components/minecraft-files/open.ts",
     "src/renderer/src/components/mc-textures/catalogue.ts",

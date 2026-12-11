@@ -12,6 +12,7 @@ import type { Element, Project, Reference } from '@msm/core';
 import type { Command } from '@msm/plugin-api';
 import { REDSTONE_SHOWROOM_KEYWORDS } from '@msm/plugin-library';
 import type { PaletteCommand } from '../components/CommandPalette';
+import { BRING_IN_SENTENCE } from '../components/home/bring-in-tile';
 import { PLAY_WITH_FRIENDS_SEARCH } from '../components/instances/server-words';
 import { GAME_TYPES } from '../gamehub/catalogue-model';
 
@@ -34,6 +35,9 @@ export const BUILT_IN_COMMAND_IDS = [
   'copyBuilding',
   // Convert a world (ADR 0146 D1; B1146).
   'convertWorld',
+  // Bring in a pack or mod (ADR 0151 D1; B1244): the dialog, and the dialog on its file picker.
+  'bringIn',
+  'bringInFile',
   'exportResourcePack',
   'exportDataPack',
   'exportCombined',
@@ -222,6 +226,17 @@ export const BUILT_IN_COMMANDS: Readonly<
       'upgrade world',
       'old world',
     ],
+  },
+  bringIn: {
+    title: 'Bring in a pack or mod…',
+    sentence: BRING_IN_SENTENCE,
+    // B1254 adds the rest of the words and the golden queries.
+    words: ['import a data pack', 'open a resource pack', 'edit a mod', 'modrinth'],
+  },
+  bringInFile: {
+    title: 'Bring in a pack or mod from a file…',
+    sentence: 'Choose a .zip or .jar on your computer.',
+    words: ['import zip', 'import jar'],
   },
   exportResourcePack: {
     title: 'Export resource pack (.zip)…',

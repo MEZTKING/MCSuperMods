@@ -9,6 +9,11 @@ import userEvent from '@testing-library/user-event';
 import { Tooltip } from 'radix-ui';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  BRING_IN_COMMAND,
+  BRING_IN_SENTENCE,
+  BRING_IN_TILE,
+} from '../../src/renderer/src/components/home/bring-in-tile';
+import {
   CHANGE_MINECRAFT_COMMAND,
   CHANGE_MINECRAFT_TILE,
 } from '../../src/renderer/src/components/home/change-minecraft-tile';
@@ -86,6 +91,7 @@ describe('Home tiles', () => {
   it('lists the tiles in order under their headings (ADR 0083 D2, ADR 0086 D8, ADR 0091 D4)', () => {
     expect(MAKE_TILES.map((tile) => `${tile.group}: ${tile.label}`)).toEqual([
       'start: Surprise me',
+      'start: Bring in a pack or mod',
       'blocks: Make a block',
       'blocks: Make a chest or machine',
       'blocks: Make an item',
@@ -139,6 +145,38 @@ describe('Home tiles', () => {
     }).find((each) => each.id === 'tile:minecraft-texture');
     expect(entry?.title).toBe('Change something in Minecraft');
     expect(entry?.action).toEqual({ type: 'command', command: CHANGE_MINECRAFT_COMMAND });
+  });
+
+  it('offers Bring in a pack or mod under Start here, found as its palette command (ADR 0151 D1)', () => {
+    const shown = shownTiles({ flowAvailable: () => false, rules: false, ai: false });
+    expect(shown.map((entry) => entry.tile)).toContain(BRING_IN_TILE);
+    expect(BRING_IN_TILE.group).toBe('start');
+    expect(BRING_IN_TILE.action).toEqual({ type: 'bring-in' });
+    expect(BRING_IN_TILE.sentence).toBe(
+      'Open a data pack, resource pack or mod and change it your way.',
+    );
+    expect(BRING_IN_SENTENCE).toBe(
+      'Open a data pack, resource pack or mod, from your computer, your game or online, and change it your way.',
+    );
+    const entry = tileEntries({
+      flowAvailable: () => false,
+      starterAvailable: () => false,
+      rules: false,
+    }).find((each) => each.id === 'tile:bring-in');
+    expect(entry?.title).toBe('Bring in a pack or mod');
+    expect(entry?.action).toEqual({ type: 'command', command: BRING_IN_COMMAND });
+  });
+
+  it('opens Bring in a pack or mod from its tile', async () => {
+    const user = userEvent.setup();
+    const onTile = vi.fn();
+    render(
+      <Tooltip.Provider>
+        <Home {...homeProps({ onTile })} />
+      </Tooltip.Provider>,
+    );
+    await user.click(screen.getByTestId('home-tile-bring-in'));
+    expect(onTile.mock.calls[0]?.[0].tile).toBe(BRING_IN_TILE);
   });
 
   it('reaches every Creator flow of the library from some tile', async () => {
