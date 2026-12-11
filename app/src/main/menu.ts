@@ -170,6 +170,8 @@ export function installMenu(recent: readonly RecentProject[] = currentRecent): v
           submenu: recentSubmenu(recent, sendOpenRecent, () => send('clearRecentProjects')),
         },
         { label: 'Save', accelerator: 'CmdOrCtrl+S', click: () => send('save') },
+        // ADR 0153 D4: every point the mod was saved at.
+        { label: 'History…', click: () => send('history') },
         { type: 'separator' },
         // ADR 0043: opens the Creator.
         { label: 'Make something…', click: () => send('creator') },

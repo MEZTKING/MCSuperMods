@@ -386,6 +386,8 @@ export const MENU_COMMANDS = [
   'exportForBedrock',
   // ADR 0152 D1: File > Export > "Publish to Modrinth…".
   'publishToModrinth',
+  // ADR 0153 D4: File > "History…".
+  'history',
   'exportStructures',
   'exportSchematics',
   'exportFabricJar',

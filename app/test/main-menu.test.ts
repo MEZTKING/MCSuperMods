@@ -64,6 +64,7 @@ describe("The menu bar speaks the toolbar's words (ADR 0131 D1, B711)", () => {
       'Open a mod…',
       'Recent mods',
       'Save',
+      'History…',
       '—',
       'Make something…',
       'Bring in pictures or sounds…',

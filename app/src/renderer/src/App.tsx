@@ -3574,6 +3574,13 @@ export function App({
       }
       publishToModrinth();
     },
+    history: () => {
+      if (openHistory === null) {
+        setMessage({ kind: 'error', text: 'Open a mod to see its history.' });
+        return;
+      }
+      openHistory();
+    },
     exportForBedrock: () => {
       if (exportForBedrock === undefined) {
         setMessage({ kind: 'error', text: 'Open a mod to export it for Bedrock.' });
