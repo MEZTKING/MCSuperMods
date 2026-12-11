@@ -6,6 +6,7 @@
  * `minecraft:` equals the registry, so `registry` is not set.
  */
 import type { ElementKind, Json } from '@msm/plugin-api';
+import { BEDROCK_WORLDGEN } from '../bedrock-hook';
 import { lowerWorldgenJson } from '../lowering/json-data';
 
 /** The registries below `worldgen/` with a kind in this plugin, in a stable order. */
@@ -82,6 +83,7 @@ export function structureWorldgenKind(registry: StructureWorldgenRegistry): Elem
     folder: name,
     defaultData: structuredClone(DEFAULTS[registry]),
     ...(LIVE_VIEW_REGISTRIES.includes(registry) ? { previewKind: 'live_view' } : {}),
+    bedrockLeftOut: BEDROCK_WORLDGEN,
     lower: (element, target) => lowerWorldgenJson(element, target, registry, schema),
   };
 }

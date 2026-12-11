@@ -553,6 +553,9 @@ export function verifyText(input: VerifyInput): string {
     '- [ ] GeckoLib and Fabric Loader availability for this version.',
     '- [ ] Every fact read with `javap` or measured on a server or client (section 3).',
     '- [ ] The curated change file: confirm each rename candidate (and prove its shape), write the sentences, hints and in-game checks.',
+    "- [ ] Re-read the Bedrock add-on facts (`src/bedrock-addon-facts/`, ADR 0155 D5): whether this target pairs with the same Bedrock version as the one before it (`ConversionFacts.bedrock.version`, moved only with Chunker's pin); if it moved, set the workspace catalog's `@minecraft/vanilla-data` and `@minecraft/bedrock-schemas` to it and read each format version, component, rule and name again by the spike B1300's method (`docs/reference/spikes/b1300/README.md`), recording each in `CHANGES.md` with its date and source.",
+    "- [ ] Re-read the Bedrock add-on facts' `notInPairedVersion`: this target's blocks and items that the paired Bedrock version has by no name (`@minecraft/vanilla-data`), and measure the block and item tables again (`tools/measure-bedrock-blocks`).",
+    "- [ ] Re-read the Bedrock command table (`src/bedrock-addon-facts/commands.ts`): a row for each of this version's command roots; then `node tools/bedrock-names/index.ts --check` and `pnpm --filter @msm/targets test`.",
   );
   if (input.mode === 'new') {
     push(

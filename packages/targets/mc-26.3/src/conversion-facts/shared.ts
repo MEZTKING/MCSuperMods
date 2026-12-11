@@ -238,6 +238,9 @@ export function bedrockFacts(
     biomesWithoutId,
     fallbackBiome: { id: 1, java: 'minecraft:plains' },
     loadBlockTables,
+    // The item tables (ADR 0155 D7, plugin API 1.52.0): the same chunk as the block tables,
+    // whose inflated pack they share.
+    loadItemTables: () => import('./tables/index').then((module) => module.loadItemTables()),
   };
 }
 

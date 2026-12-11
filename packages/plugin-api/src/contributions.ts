@@ -9,6 +9,7 @@
 import type { CommandContext, CommandPlacement, CommandResult } from './app/commands';
 import type { AppContributions } from './app/points';
 import type { MaybePromise } from './async';
+import type { BedrockLowerContext, BedrockLowering } from './bedrock';
 import type { Json } from './json';
 import type { ElementTemplate, ExampleProject, ProjectStarter } from './library';
 import type { Asset, Element } from './model';
@@ -123,6 +124,42 @@ export interface ElementKind<D extends Json = Json> {
    * @returns The files that represent the element, or a Promise of them.
    */
   lower(element: Element<D>, target: TargetFacts): MaybePromise<OutputFile[]>;
+  /**
+   * Turns one element into its part of a Bedrock add-on (ADR 0155 D4): its own files, its lines
+   * in the add-on's shared files, and what of it is left out, each with its reason. Optional: a
+   * kind without it is left out of the add-on with {@link ElementKind.bedrockLeftOut}.
+   *
+   * Pure and deterministic like {@link ElementKind.lower}. Where a file names a vanilla block,
+   * item, biome, tag, picture, sound or function lines, the lowering writes a
+   * {@link BedrockRef} and the host resolves it; Bedrock's names and format versions come from
+   * `context.facts`, never from a literal. A built-in plugin loads its Bedrock code on first use
+   * through a dynamic `import()`, so none of it reaches the host's start-up bundle. Since 1.52.0.
+   *
+   * @example
+   * ```ts
+   * lowerBedrock: (element, context) =>
+   *   import('./bedrock/index').then((m) => m.lower(element, context)),
+   * ```
+   *
+   * @param element - The element to lower.
+   * @param context - The add-on facts, the target's facts and the element's Bedrock identifier.
+   * @returns The element's part of the add-on, or a Promise of it.
+   * @experimental
+   */
+  lowerBedrock?(element: Element<D>, context: BedrockLowerContext): MaybePromise<BedrockLowering>;
+  /**
+   * One plain sentence saying why elements of this kind are left out of a Bedrock add-on, for a
+   * kind without {@link ElementKind.lowerBedrock} (ADR 0155 D6). British English, no ids. When
+   * both are absent the host says a default sentence. Since 1.52.0.
+   *
+   * @example
+   * ```ts
+   * bedrockLeftOut: 'Bedrock has no advancements in an add-on.',
+   * ```
+   *
+   * @experimental
+   */
+  bedrockLeftOut?: string;
 }
 
 /**

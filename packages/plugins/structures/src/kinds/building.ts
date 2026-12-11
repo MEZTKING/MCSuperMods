@@ -11,6 +11,7 @@
  * {@link loadBuilding} first and then reads {@link buildingIfLoaded}.
  */
 import type { Element, ElementKind, ProjectExpander } from '@msm/plugin-api';
+import { lowerBedrock } from '../bedrock-hook';
 
 /** Everything of a building that loads on demand. */
 export type BuildingModule = typeof import('../building');
@@ -58,6 +59,7 @@ export const buildingKind: ElementKind = {
   previewKind: 'live_view',
   hiddenPaths: ['/generated_entries'],
   defaultData: { size: [1, 1, 1], origin: [0, 0, 0], pieces: [] },
+  lowerBedrock,
   lower: (element, target) =>
     loadBuilding().then((module) => module.lowerBuilding(element, target)),
 };

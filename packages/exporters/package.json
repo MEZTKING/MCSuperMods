@@ -12,6 +12,10 @@
     "./paper-plugin": {
       "types": "./src/paper-plugin/index.ts",
       "default": "./src/paper-plugin/index.ts"
+    },
+    "./bedrock-addon": {
+      "types": "./src/bedrock-addon/index.ts",
+      "default": "./src/bedrock-addon/index.ts"
     }
   },
   "scripts": {

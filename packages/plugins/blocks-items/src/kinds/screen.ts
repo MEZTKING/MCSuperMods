@@ -6,6 +6,7 @@
  */
 import type { ElementKind, JsonObject } from '@msm/plugin-api';
 import { MSM_SCHEMA_REFS } from '@msm/schemas';
+import { BEDROCK_NEEDS_MOD } from '../bedrock-hook';
 import { DEFAULT_SCREEN_SIZE, lowerScreen } from '../lowering/screen';
 import { SCREEN_SPACES } from './id-spaces';
 
@@ -64,5 +65,6 @@ export const screenKind: ElementKind = {
   hiddenPaths: ['/format'],
   // The Screen Studio's drawing, also in the preview panel (ADR 0142 D14).
   previewKind: 'live_view',
+  bedrockLeftOut: BEDROCK_NEEDS_MOD,
   lower: lowerScreen,
 };

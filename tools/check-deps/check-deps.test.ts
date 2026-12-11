@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   checkLayers,
+  checkToolsOnly,
   compareGradleFacts,
   compareTargetFabricFacts,
   findConversionFacts,
@@ -135,6 +136,29 @@ describe('checkLayers', () => {
       layers,
     );
     expect(violations.map((v) => v.kind)).toEqual(['unknown-package']);
+  });
+});
+
+describe('the tools-only Bedrock packages (ADR 0155 A3 and A11)', () => {
+  it('lets @msm/tools depend on them and refuses them anywhere else', () => {
+    const violations = checkToolsOnly([
+      {
+        name: '@msm/tools',
+        dir: 'tools',
+        dependencies: ['@minecraft/vanilla-data', '@minecraft/bedrock-schemas'],
+      },
+      { name: '@msm/app', dir: 'app', dependencies: ['@minecraft/vanilla-data'] },
+      {
+        name: '@msm/target-mc-x',
+        dir: 'packages/targets/mc-x',
+        dependencies: ['@minecraft/bedrock-schemas', '@msm/plugin-api'],
+      },
+    ]);
+    expect(violations.map((v) => v.kind)).toEqual(['tools-only', 'tools-only']);
+    expect(violations.map((v) => v.message)).toEqual([
+      'app: @msm/app must not depend on @minecraft/vanilla-data (only @msm/tools may)',
+      'packages/targets/mc-x: @msm/target-mc-x must not depend on @minecraft/bedrock-schemas (only @msm/tools may)',
+    ]);
   });
 });
 

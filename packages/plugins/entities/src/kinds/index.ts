@@ -16,6 +16,7 @@
  */
 import type { Element, ElementKind, OutputFile, TargetFacts } from '@msm/plugin-api';
 import { MSM_SCHEMA_REFS } from '@msm/schemas';
+import { lowerBedrock } from '../bedrock-hook';
 import { lowerEntity } from '../lowering/entity';
 import { isRecord } from '../lowering/paths';
 import { lowerShoulderComponent } from '../lowering/shoulder';
@@ -79,6 +80,7 @@ export const entityKind: ElementKind = {
   },
   // `format` is written by lowering, so the form hides it.
   hiddenPaths: ['/format'],
+  lowerBedrock,
   lower: lowerEntityWithComponents,
 };
 

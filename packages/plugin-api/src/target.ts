@@ -8,6 +8,7 @@
  * @packageDocumentation
  */
 
+import type { BedrockAddonFacts } from './bedrock';
 import type { Json, JsonObject, ResourceLocation } from './json';
 import type { Project } from './model';
 import type { Problem } from './problems';
@@ -4804,6 +4805,48 @@ export interface BedrockFacts {
    * @returns The tables.
    */
   loadBlockTables(): Promise<BedrockBlockTables>;
+  /**
+   * Loads the measured item tables on first use (ADR 0155 D7 and A4), read together with the
+   * block tables, whose inflated form they share. Optional: a target without it names no item
+   * on Bedrock, and a host leaves out every reference to a vanilla item. Every call resolves to
+   * the same tables. Since 1.52.0.
+   *
+   * @returns The tables.
+   * @experimental
+   */
+  loadItemTables?(): Promise<BedrockItemTables>;
+}
+
+/**
+ * A Bedrock item: its namespaced name and its data value (ADR 0155 A4). Since 1.52.0.
+ *
+ * @experimental
+ */
+export interface BedrockItem {
+  name: string;
+  data: number;
+}
+
+/**
+ * The measured item tables between the target's Java items and the paired Bedrock version's
+ * (ADR 0155 D7 and A4): every item of the target's item registry, one stack of one without
+ * components, to Bedrock and back through the pinned converter. Since 1.52.0.
+ *
+ * @experimental
+ */
+export interface BedrockItemTables {
+  /** Every Java item of the target that reaches Bedrock, to the Bedrock item it becomes. */
+  toBedrock: Readonly<Record<string, BedrockItem>>;
+  /**
+   * Every Bedrock item the target's items become, by its key (the name, and `:` and the data
+   * value when it is not 0), to the Java item that came back for it: a measured table, not the
+   * first one turned round.
+   */
+  toJava: Readonly<Record<string, string>>;
+  /** Every Java item to the Java item that came back for it (`minecraft:air` for none). */
+  back: Readonly<Record<string, string>>;
+  /** The Java items that reach Bedrock as an empty slot, sorted. */
+  notCarried: readonly string[];
 }
 
 /**
@@ -5291,6 +5334,25 @@ export interface Target extends TargetFacts {
    * @experimental
    */
   loadPackHistory?(): Promise<PackHistory>;
+  /**
+   * Loads the add-on facts of the target's paired Bedrock version (ADR 0155 D2 and D5) on first
+   * use, so a host keeps them out of its start-up bundle: format versions, identifier rules,
+   * paths, component names and the command table an Export to Bedrock writes by. Optional: a
+   * target without it cannot be exported to Bedrock, and a host says so. The paired version is
+   * the one {@link BedrockFacts.version} names. Every call resolves to the same facts; the promise
+   * rejects when they cannot be loaded. The hook is not part of {@link TargetFacts}, so a plugin's
+   * own code never sees it: a Bedrock lowering is given the facts in its context. Since 1.52.0.
+   *
+   * @example
+   * ```ts
+   * loadBedrockAddonFacts: () =>
+   *   import('./bedrock-addon-facts/index').then((m) => m.loadBedrockAddonFacts()),
+   * ```
+   *
+   * @returns The target's add-on facts.
+   * @experimental
+   */
+  loadBedrockAddonFacts?(): Promise<BedrockAddonFacts>;
   /**
    * Works out how to move a project written for `previous` to this target.
    *

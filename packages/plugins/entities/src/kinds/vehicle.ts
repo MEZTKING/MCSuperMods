@@ -5,6 +5,7 @@
  */
 import type { ElementKind } from '@msm/plugin-api';
 import { MSM_SCHEMA_REFS } from '@msm/schemas';
+import { BEDROCK_NEEDS_MOD } from '../bedrock-hook';
 import { lowerVehicle } from '../lowering/vehicle';
 
 /** Kind id of vehicles. */
@@ -27,5 +28,6 @@ export const vehicleKind: ElementKind = {
   },
   // `format` is written by lowering, so the form hides it.
   hiddenPaths: ['/format'],
+  bedrockLeftOut: BEDROCK_NEEDS_MOD,
   lower: lowerVehicle,
 };

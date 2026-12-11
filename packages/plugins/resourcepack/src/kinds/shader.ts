@@ -4,6 +4,7 @@
  * themselves (`.vsh`, `.fsh`, `.glsl`) are project assets under `shaders/`, exported unchecked.
  */
 import type { ElementKind, OutputFile } from '@msm/plugin-api';
+import { BEDROCK_RESOURCES } from '../bedrock-hook';
 import { splitResourceLocation } from '../lowering/paths';
 
 const SCHEMA = '::java::assets::shader::program::ShaderProgram';
@@ -28,6 +29,7 @@ export const shaderKind: ElementKind = {
     fragment: 'minecraft:core/position',
     uniforms: [],
   },
+  bedrockLeftOut: BEDROCK_RESOURCES,
   lower: (element): OutputFile[] => {
     const { namespace, path } = splitResourceLocation(element.id);
     return [

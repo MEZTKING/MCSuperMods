@@ -4,6 +4,7 @@
  * enderman, or for the blur behind menus (ADR 0106 D2).
  */
 import type { ElementKind, OutputFile } from '@msm/plugin-api';
+import { BEDROCK_RESOURCES } from '../bedrock-hook';
 import { splitResourceLocation } from '../lowering/paths';
 
 const SCHEMA = '::java::assets::shader::post::PostEffect';
@@ -25,6 +26,7 @@ export const postEffectKind: ElementKind = {
   // Live views 3 (ADR 0121): the registry in the app picks the view by element kind.
   previewKind: 'live_view',
   defaultData: { passes: [] },
+  bedrockLeftOut: BEDROCK_RESOURCES,
   lower: (element): OutputFile[] => {
     const { namespace, path } = splitResourceLocation(element.id);
     return [

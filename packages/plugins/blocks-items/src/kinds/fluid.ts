@@ -7,6 +7,7 @@
  */
 import type { ElementKind } from '@msm/plugin-api';
 import { MSM_SCHEMA_REFS } from '@msm/schemas';
+import { BEDROCK_NOT_MADE } from '../bedrock-hook';
 import { lowerFluid } from '../lowering/fluid';
 import { FLUID_SPACES } from './id-spaces';
 
@@ -81,5 +82,6 @@ export const fluidKind: ElementKind = {
   },
   // `format` is written by lowering, so the form hides it.
   hiddenPaths: ['/format'],
+  bedrockLeftOut: BEDROCK_NOT_MADE,
   lower: lowerFluid,
 };

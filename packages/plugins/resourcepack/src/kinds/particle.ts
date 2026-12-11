@@ -6,6 +6,7 @@
  * of `@msm/plugin-blocks-items`, which writes its own description).
  */
 import type { ElementKind, OutputFile } from '@msm/plugin-api';
+import { BEDROCK_RESOURCES } from '../bedrock-hook';
 import { splitResourceLocation } from '../lowering/paths';
 
 const SCHEMA = '::java::assets::particle::Particle';
@@ -27,6 +28,7 @@ export const particleKind: ElementKind = {
   // Live views 3 (ADR 0121): the registry in the app picks the view by element kind.
   previewKind: 'live_view',
   defaultData: { textures: ['minecraft:generic_0'] },
+  bedrockLeftOut: BEDROCK_RESOURCES,
   lower: (element, target): OutputFile[] => {
     const { namespace, path } = splitResourceLocation(element.id);
     const folder = target.particles?.descriptionFolder ?? PARTICLE_DESCRIPTION_FOLDER;

@@ -5,6 +5,7 @@
  * `templates/registries.ts`.
  */
 import type { DataFolderKey, ElementKind, Json, VersionedDataFolderKey } from '@msm/plugin-api';
+import { BEDROCK_DATA } from '../bedrock-hook';
 import { lowerJsonData } from '../lowering/json-data';
 
 /** The registries with a generic kind, in a stable order. Each is also a `DataFolderKey`. */
@@ -364,6 +365,7 @@ export function genericKind(registry: GenericDataRegistry | VersionedDataRegistr
     ...((LIVE_VIEW_REGISTRIES as readonly string[]).includes(registry)
       ? { previewKind: 'live_view' }
       : {}),
+    bedrockLeftOut: BEDROCK_DATA,
     lower: (element, target) => lowerJsonData(element, target, registry, schema),
   };
 }

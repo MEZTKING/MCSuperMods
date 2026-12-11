@@ -3,6 +3,7 @@
  * There is one per namespace, so the element id must be `<ns>:sounds`.
  */
 import type { ElementKind } from '@msm/plugin-api';
+import { lowerBedrock } from '../bedrock-hook';
 import { lowerJsonAsset } from '../lowering/json-asset';
 import { ResourcePackLoweringError, splitResourceLocation } from '../lowering/paths';
 
@@ -20,6 +21,7 @@ export const soundsKind: ElementKind = {
   // Live views 3 (ADR 0121): the registry in the app picks the view by element kind.
   previewKind: 'live_view',
   defaultData: {},
+  lowerBedrock,
   lower: (element, target) => {
     const { namespace, path } = splitResourceLocation(element.id);
     if (path !== SOUNDS_ELEMENT_PATH) {

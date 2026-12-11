@@ -17,6 +17,13 @@ if ((import.meta as { env?: { SSR?: boolean } }).env?.SSR !== false) {
   Object.defineProperty(target, 'loadConversionFacts', {
     value: () => import('./conversion-facts/index').then((module) => module.loadConversionFacts()),
   });
+  // The Bedrock add-on facts (ADR 0155 D5, plugin API 1.52.0): the same way, beside the tables
+  // they are read with; the export's assembler runs outside the window (D8), which hands the
+  // facts to the window's Bedrock lowerings.
+  Object.defineProperty(target, 'loadBedrockAddonFacts', {
+    value: () =>
+      import('./bedrock-addon-facts/index').then((module) => module.loadBedrockAddonFacts()),
+  });
 }
 // The preview facts (ADR 0147 D16, plugin API 1.47.0): the same way, in every bundle, as Try it
 // runs in the window.

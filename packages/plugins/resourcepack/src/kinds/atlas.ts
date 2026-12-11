@@ -3,6 +3,7 @@
  * <path>.json`), the sources stitched into an atlas such as `minecraft:blocks` (ADR 0064 D2).
  */
 import type { ElementKind } from '@msm/plugin-api';
+import { BEDROCK_RESOURCES } from '../bedrock-hook';
 import { lowerJsonAsset } from '../lowering/json-asset';
 
 const SCHEMA = '::java::assets::atlas::Atlas';
@@ -14,5 +15,6 @@ export const atlasKind: ElementKind = {
   schema: SCHEMA,
   folder: 'atlas',
   defaultData: { sources: [] },
+  bedrockLeftOut: BEDROCK_RESOURCES,
   lower: (element, target) => lowerJsonAsset(element, target, 'atlases', SCHEMA),
 };

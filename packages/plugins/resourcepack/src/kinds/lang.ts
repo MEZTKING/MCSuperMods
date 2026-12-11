@@ -4,6 +4,7 @@
  * (ADR 0027).
  */
 import type { ElementKind } from '@msm/plugin-api';
+import { lowerBedrock } from '../bedrock-hook';
 import { lowerJsonAsset } from '../lowering/json-asset';
 
 const SCHEMA = '::java::assets::lang::Lang';
@@ -15,6 +16,7 @@ export const langKind: ElementKind = {
   schema: SCHEMA,
   folder: 'lang',
   defaultData: {},
+  lowerBedrock,
   lower: (element, target) =>
     lowerJsonAsset(element, target, 'lang', SCHEMA).map((file) => ({ ...file, merge: 'object' })),
 };

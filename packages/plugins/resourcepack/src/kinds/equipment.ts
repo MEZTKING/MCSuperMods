@@ -3,6 +3,7 @@
  * drawn when an armour piece whose `equippable` component names it is worn (ADR 0042 D2).
  */
 import type { ElementKind, OutputFile } from '@msm/plugin-api';
+import { BEDROCK_ARMOUR } from '../bedrock-hook';
 import { splitResourceLocation } from '../lowering/paths';
 
 const SCHEMA = '::java::assets::equipment::Equipment';
@@ -22,6 +23,7 @@ export const equipmentKind: ElementKind = {
   schema: SCHEMA,
   folder: 'equipment',
   defaultData: { layers: {} },
+  bedrockLeftOut: BEDROCK_ARMOUR,
   lower: (element): OutputFile[] => {
     const { namespace, path } = splitResourceLocation(element.id);
     return [

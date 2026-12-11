@@ -2,6 +2,7 @@
  * `minecraft:model`: a block or item model (`assets/<ns>/<models>/<path>.json`).
  */
 import type { ElementKind } from '@msm/plugin-api';
+import { lowerBedrock } from '../bedrock-hook';
 import { lowerJsonAsset } from '../lowering/json-asset';
 
 const SCHEMA = '::java::assets::model::Model';
@@ -15,5 +16,6 @@ export const modelKind: ElementKind = {
   // The app substitutes the texture reference with one in the user's namespace.
   defaultData: { parent: 'minecraft:block/cube_all', textures: { all: '<set by the app>' } },
   previewKind: 'model',
+  lowerBedrock,
   lower: (element, target) => lowerJsonAsset(element, target, 'model', SCHEMA),
 };

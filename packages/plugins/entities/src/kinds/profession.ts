@@ -5,6 +5,7 @@
  */
 import type { ElementKind } from '@msm/plugin-api';
 import { MSM_SCHEMA_REFS } from '@msm/schemas';
+import { BEDROCK_VILLAGERS } from '../bedrock-hook';
 import { lowerProfession } from '../lowering/profession';
 
 /** Kind id of villager professions. */
@@ -25,5 +26,6 @@ export const professionKind: ElementKind = {
   },
   // `format` is written by lowering, so the form hides it.
   hiddenPaths: ['/format'],
+  bedrockLeftOut: BEDROCK_VILLAGERS,
   lower: lowerProfession,
 };

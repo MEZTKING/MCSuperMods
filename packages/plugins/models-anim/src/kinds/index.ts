@@ -7,6 +7,7 @@
  */
 import type { ElementKind, JsonObject } from '@msm/plugin-api';
 import { MSM_SCHEMA_REFS } from '@msm/schemas';
+import { lowerBedrock } from '../bedrock-hook';
 import { lowerAnimation } from '../lowering/animation';
 import { lowerGeoModel } from '../lowering/geo-model';
 
@@ -70,6 +71,7 @@ export const geoModelKind: ElementKind = {
   idSpaces: ['geo_model'],
   defaultData: DEFAULT_GEO_MODEL,
   previewKind: 'geo_model',
+  lowerBedrock,
   lower: lowerGeoModel,
 };
 
@@ -82,6 +84,7 @@ export const animationKind: ElementKind = {
   idSpaces: ['animation'],
   defaultData: DEFAULT_ANIMATION,
   previewKind: 'animation',
+  lowerBedrock,
   lower: lowerAnimation,
 };
 

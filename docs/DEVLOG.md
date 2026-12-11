@@ -21177,3 +21177,21 @@ Next: the open plans go on (HANDOFF).
 
 **Next**
 - None.
+
+## 2026-12-11 — executor — B1302 plugin API 1.52.0, the Bedrock add-on facts and the skeleton
+
+**What**
+- Plugin API 1.52.0 (ADR 0155 D4, A1), every new member `@experimental`, additive: `src/bedrock.ts` (`BedrockLowering`, `BedrockFile`, `BedrockStructureJob`, `BedrockSharedEntry`, `BedrockRef` with `bedrockRef` and `isBedrockRef`, `BedrockLeftOut` and the closed `BedrockLeftOutReason`, `BedrockLowerContext`, `BedrockAddonFacts` and its parts with `notInPairedVersion` and `paths.addonLayout`), `ElementKind.lowerBedrock?` and `bedrockLeftOut?`, `Target.loadBedrockAddonFacts?`, `BedrockFacts.loadItemTables?`, `BedrockItem`, `BedrockItemTables`; the CHANGELOG entry; tests, a `^1.0.0` plugin with `lowerBedrock` among them.
+- Both targets: `src/bedrock-addon-facts/` (`shared.ts` and `commands.ts` the same bytes in both, `index.ts` with mc-26.4's 23 blocks and 24 items only Bedrock 1.26.70 has), the hook as a non-enumerable property with a dynamic `import()`, set where `loadConversionFacts` is; `loadItemTables` beside `loadBlockTables` sharing one inflated block pack; `items-unpack.ts` on the plugin API's types; `CHANGES.md` rows with sources. Tests `all/test/bedrock-addon-facts.test.ts` and `all/test/item-tables.test.ts`.
+- `@minecraft/vanilla-data` and `@minecraft/bedrock-schemas` 1.26.60 (MIT) as catalog entries and devDependencies of `@msm/tools` only; `tools/check-deps` refuses them anywhere else; `tools/bedrock-names` (`--check`: every Bedrock name in both targets' facts is in the installed package, both packages at `ConversionFacts.bedrock.version`); `tools/new-target`'s VERIFY lines.
+- The skeleton: `@msm/exporters/bedrock-addon` (its own entry, types and stubs); the six plugins' `lowerBedrock` hook lines on the kinds of D6, `bedrockLeftOut` sentences on the others, and `src/bedrock/` dispatchers whose stubs answer "not yet" for every element.
+- Sizes: first paint +1,981 bytes (5,656,647 to 5,658,628, from an empty `app/out`, base and branch built on the same machine); `app.asar` +64,498 bytes (34,586,556 to 34,651,054), of which the add-on facts 41,020 and the item tables 16,517 (both targets, main only).
+
+**Decisions**
+- The facts hook is set on the main and test bundles only (like `loadConversionFacts`); the renderer will get the facts from main through B1311's channel.
+- Minecraft's model, block definition and item definition files lower to nothing on Bedrock (they go with the elements that use them), so they carry the hook and no left-out line; `msm:mod` and `pack.mcmeta` carry neither.
+- The left-out sentences are shared constants in each plugin's `bedrock-hook.ts`, and the factory kinds (data pack generic kinds, tags, worldgen JSON kinds) carry one sentence a factory, to keep first paint small. It still passes the plan's +900-byte share: the sentences were not in that share.
+- Names B1300 did not measure are not written: Bedrock's ingredient tags but the six tool tier tags, Minecraft's picture short names, biome tags and block sound groups wait for B1330.
+
+**Next**
+- B1303 to B1310 fill their stubs; B1311 carries the facts to the renderer.

@@ -5,6 +5,7 @@
  */
 import type { ElementKind } from '@msm/plugin-api';
 import { MSM_SCHEMA_REFS } from '@msm/schemas';
+import { BEDROCK_TABS } from '../bedrock-hook';
 import { lowerCreativeTab } from '../lowering/creative-tab';
 import { CREATIVE_TAB_SPACES } from './id-spaces';
 
@@ -36,5 +37,6 @@ export const creativeTabKind: ElementKind = {
   defaultData: { format: 1, icon: 'minecraft:diamond', display_name: 'My mod' },
   // `format` is written by lowering, so the form hides it.
   hiddenPaths: ['/format'],
+  bedrockLeftOut: BEDROCK_TABS,
   lower: lowerCreativeTab,
 };

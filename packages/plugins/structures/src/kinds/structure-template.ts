@@ -3,6 +3,7 @@
  * `msm:structure_template`) and lowered to a gzip vanilla structure `.nbt` file.
  */
 import type { ElementKind } from '@msm/plugin-api';
+import { lowerBedrock } from '../bedrock-hook';
 import { lowerStructureTemplate } from '../lowering/structure-template';
 import type { StructureTemplateData } from '../nbt/structure-template';
 
@@ -39,5 +40,6 @@ export const structureTemplateKind: ElementKind = {
   idSpaces: ['structure'],
   previewKind: 'structure',
   defaultData: DEFAULT_DATA,
+  lowerBedrock,
   lower: lowerStructureTemplate,
 };

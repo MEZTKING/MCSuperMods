@@ -8,6 +8,8 @@
     "test": "vitest run"
   },
   "devDependencies": {
+    "@minecraft/bedrock-schemas": "catalog:",
+    "@minecraft/vanilla-data": "catalog:",
     "@msm/core": "workspace:*",
     "@msm/interop": "workspace:*",
     "@msm/plugin-api": "workspace:*",

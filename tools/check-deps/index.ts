@@ -25,6 +25,11 @@
  *    `fabric.loader`, `api`, `loom`, `minecraftDependency`) equal the runtime's Gradle facts for
  *    that line (`engine-mod/versions/<line>.properties`), which the target's exports name in their
  *    `fabric.mod.json` and the runtime is built against (B1211).
+ * 7. The published Bedrock packages `@minecraft/vanilla-data` and `@minecraft/bedrock-schemas`
+ *    are dependencies of `@msm/tools` only (ADR 0155 A3 and A11): never of the app or any
+ *    package, so no name list or schema of theirs is bundled. Their one version literal is the
+ *    workspace catalog's line in `pnpm-workspace.yaml`, which this check reads only for its
+ *    `packages:` list.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, posix, relative, resolve, sep } from 'node:path';
@@ -56,7 +61,8 @@ export interface Violation {
     | 'unknown-package'
     | 'gradle-facts'
     | 'target-fabric-facts'
-    | 'engine-import';
+    | 'engine-import'
+    | 'tools-only';
   message: string;
 }
 
@@ -105,6 +111,29 @@ export function checkLayers(packages: readonly WorkspacePackage[], layers: Layer
         violations.push({
           kind: 'layer',
           message: `${pkg.dir}: ${pkg.name} must not depend on ${dep} (allowed: ${allowed.length === 0 ? 'none' : allowed.join(', ')})`,
+        });
+      }
+    }
+  }
+  return violations;
+}
+
+/** Third-party packages only these workspace packages may depend on (check 7). */
+export const TOOLS_ONLY: Readonly<Record<string, readonly string[]>> = {
+  '@minecraft/bedrock-schemas': ['@msm/tools'],
+  '@minecraft/vanilla-data': ['@msm/tools'],
+};
+
+/** Reports every dependency on a package of {@link TOOLS_ONLY} outside the packages it allows. */
+export function checkToolsOnly(packages: readonly WorkspacePackage[]): Violation[] {
+  const violations: Violation[] = [];
+  for (const pkg of packages) {
+    for (const dep of pkg.dependencies) {
+      const allowed = TOOLS_ONLY[dep];
+      if (allowed !== undefined && !allowed.includes(pkg.name)) {
+        violations.push({
+          kind: 'tools-only',
+          message: `${pkg.dir}: ${pkg.name} must not depend on ${dep} (only ${allowed.join(', ')} may)`,
         });
       }
     }
@@ -441,8 +470,10 @@ export function run(root: string): Violation[] {
     existsSync(engine) && existsSync(parity)
       ? compareGradleFacts(readFileSync(engine, 'utf8'), readFileSync(parity, 'utf8'))
       : [];
+  const packages = loadPackages(root);
   return [
-    ...checkLayers(loadPackages(root), layers),
+    ...checkLayers(packages, layers),
+    ...checkToolsOnly(packages),
     ...findVersionFacts(sources),
     ...findConversionFacts(sources),
     ...findEngineImports(sources),
@@ -460,7 +491,7 @@ function main(): void {
     process.exit(1);
   }
   console.log(
-    "check-deps: dependency direction, version facts, conversion facts, the migration engine, Gradle facts and the targets' Fabric facts OK",
+    "check-deps: dependency direction, version facts, conversion facts, the migration engine, Gradle facts, the targets' Fabric facts and the tools-only packages OK",
   );
 }
 

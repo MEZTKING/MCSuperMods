@@ -4,6 +4,7 @@
  * declare `merge: 'tag'`, so several elements may contribute to one tag file (ADR 0027).
  */
 import type { ElementKind } from '@msm/plugin-api';
+import { BEDROCK_DATA, lowerBedrock } from '../bedrock-hook';
 import { lowerJsonData } from '../lowering/json-data';
 
 /** The registries that have a tag kind, in a stable order. */
@@ -52,6 +53,9 @@ export function tagKind(registry: string): ElementKind {
     defaultData: { replace: false, values: [] },
     // Live views 2 (ADR 0120 D2); the merchant trade tags already have Try it's merchant screen.
     ...(registry === 'villager_trade' ? {} : { previewKind: 'live_view' }),
+    ...(registry === 'item' || registry === 'function'
+      ? { lowerBedrock }
+      : { bedrockLeftOut: BEDROCK_DATA }),
     lower: (element, target) =>
       lowerJsonData(element, target, 'tags', schema, registry).map((file) => ({
         ...file,

@@ -15,6 +15,12 @@
 import type { ElementKind } from '@msm/plugin-api';
 import { MSM_SCHEMA_REFS } from '@msm/schemas';
 import {
+  BEDROCK_MINECRAFT_OWN,
+  BEDROCK_NOT_MADE,
+  BEDROCK_PARTICLES,
+  lowerBedrock,
+} from '../bedrock-hook';
+import {
   lowerBiomeAddition,
   lowerLootAddition,
   lowerVanillaBlockRules,
@@ -82,6 +88,7 @@ export const blockKind: ElementKind = {
     components: { 'msm:breakable': { hardness: 1.5, resistance: 6 } },
   },
   hiddenPaths: HIDDEN,
+  lowerBedrock,
   lower: lowerBlock,
 };
 
@@ -99,6 +106,7 @@ export const itemKind: ElementKind = {
   idSpaces: ITEM_SPACES,
   defaultData: { format: 1, model: 'minecraft:item/stick', max_stack_size: 64 },
   hiddenPaths: HIDDEN,
+  lowerBedrock,
   lower: lowerItem,
 };
 
@@ -114,6 +122,7 @@ export const effectKind: ElementKind = {
   idSpaces: EFFECT_SPACES,
   defaultData: { format: 1, category: 'beneficial', color: 0x33ebff },
   hiddenPaths: HIDDEN,
+  bedrockLeftOut: BEDROCK_NOT_MADE,
   lower: lowerEffect,
 };
 
@@ -134,6 +143,7 @@ export const potionKind: ElementKind = {
     brewing: { reagent: 'minecraft:amethyst_shard' },
   },
   hiddenPaths: HIDDEN,
+  bedrockLeftOut: BEDROCK_NOT_MADE,
   lower: lowerPotion,
 };
 
@@ -163,6 +173,7 @@ export const particleKind: ElementKind = {
     lifetime: 20,
   },
   hiddenPaths: HIDDEN,
+  bedrockLeftOut: BEDROCK_PARTICLES,
   lower: lowerParticle,
 };
 
@@ -194,6 +205,7 @@ export const biomeAdditionKind: ElementKind = {
   hiddenPaths: HIDDEN,
   // The live Scatter of flat land in one of its biomes, the addition on or off (ADR 0119 D7, B585).
   previewKind: 'worldgen_map',
+  bedrockLeftOut: BEDROCK_MINECRAFT_OWN,
   lower: lowerBiomeAddition,
 };
 
@@ -214,6 +226,7 @@ export const lootAdditionKind: ElementKind = {
   hiddenPaths: HIDDEN,
   // Live views 2 (ADR 0120 D2): the registry in the app picks the view by element kind.
   previewKind: 'live_view',
+  bedrockLeftOut: BEDROCK_MINECRAFT_OWN,
   lower: lowerLootAddition,
 };
 
@@ -235,6 +248,7 @@ export const vanillaBlockRulesKind: ElementKind = {
   hiddenPaths: HIDDEN,
   // Live views 2 (ADR 0120 D2): the registry in the app picks the view by element kind.
   previewKind: 'live_view',
+  bedrockLeftOut: BEDROCK_MINECRAFT_OWN,
   lower: lowerVanillaBlockRules,
 };
 

@@ -3,6 +3,7 @@
  * line, and lowered to `data/<ns>/<function>/<path>.mcfunction` (ADR 0015).
  */
 import type { ElementKind } from '@msm/plugin-api';
+import { lowerBedrock } from '../bedrock-hook';
 import { lowerFunction } from '../lowering/function';
 
 export const functionKind: ElementKind = {
@@ -14,5 +15,6 @@ export const functionKind: ElementKind = {
   defaultData: { lines: ['# Written with MCSuperMods'] },
   // Live views 2 (ADR 0120 D2): the registry in the app picks the view by element kind.
   previewKind: 'live_view',
+  lowerBedrock,
   lower: (element, target) => lowerFunction(element, target),
 };

@@ -2,6 +2,7 @@
  * `minecraft:item_definition`: an item model definition (`assets/<ns>/<items>/<path>.json`).
  */
 import type { ElementKind } from '@msm/plugin-api';
+import { lowerBedrock } from '../bedrock-hook';
 import { lowerJsonAsset } from '../lowering/json-asset';
 
 const SCHEMA = '::java::assets::item_definition::ItemDefinition';
@@ -14,5 +15,6 @@ export const itemDefinitionKind: ElementKind = {
   folder: 'item_definition',
   defaultData: { model: { type: 'model', model: '' } },
   previewKind: 'item_definition',
+  lowerBedrock,
   lower: (element, target) => lowerJsonAsset(element, target, 'item_definition', SCHEMA),
 };

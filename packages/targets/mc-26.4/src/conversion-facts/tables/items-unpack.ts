@@ -9,9 +9,13 @@
  * components; it reaches Bedrock under its own name with data value 0 and comes back as
  * itself unless {@link PackedItemTables.changed} says otherwise.
  *
- * The local types here are the shape the plugin API is to take (B1302).
+ * The tables take the plugin API's `BedrockItem` and `BedrockItemTables` (1.52.0, B1302); the
+ * names `BedrockItem` and `UnpackedItemTables` stay exported for `tools/measure-bedrock-blocks`.
  */
+import type { BedrockItem, BedrockItemTables } from '@msm/plugin-api';
 import type { PackedBlockTables } from './unpack';
+
+export type { BedrockItem } from '@msm/plugin-api';
 
 /**
  * One item whose Bedrock item or way back is not its own: the Java item, the Bedrock name
@@ -41,25 +45,8 @@ export interface PackedItemTables {
   changed: PackedItemChange[];
 }
 
-/** A Bedrock item: its namespaced name and its data value. */
-export interface BedrockItem {
-  name: string;
-  data: number;
-}
-
-export interface UnpackedItemTables {
-  /** Every Java item of the target that reaches Bedrock, to the Bedrock item it becomes. */
-  toBedrock: Record<string, BedrockItem>;
-  /**
-   * Every Bedrock item the target's items become, by {@link bedrockItemKey}, to the Java item
-   * that came back for it: a measured table, not the first turned round.
-   */
-  toJava: Record<string, string>;
-  /** Every Java item to the Java item that came back for it (`minecraft:air` for none). */
-  back: Record<string, string>;
-  /** The Java items that reach Bedrock as an empty slot, sorted. */
-  notCarried: string[];
-}
+/** The unpacked tables: the plugin API's {@link BedrockItemTables}. */
+export type UnpackedItemTables = BedrockItemTables;
 
 const NAMESPACE = 'minecraft:';
 

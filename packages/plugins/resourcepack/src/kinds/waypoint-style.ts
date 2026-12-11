@@ -4,6 +4,7 @@
  * (ADR 0106 D2). A player or mob uses it through `/waypoint modify <target> style set <style>`.
  */
 import type { ElementKind, OutputFile } from '@msm/plugin-api';
+import { BEDROCK_RESOURCES } from '../bedrock-hook';
 import { splitResourceLocation } from '../lowering/paths';
 
 const SCHEMA = '::java::assets::waypoint_style::WaypointStyle';
@@ -23,6 +24,7 @@ export const waypointStyleKind: ElementKind = {
   // Live views 3 (ADR 0121): the registry in the app picks the view by element kind.
   previewKind: 'live_view',
   defaultData: { sprites: ['minecraft:default_0'] },
+  bedrockLeftOut: BEDROCK_RESOURCES,
   lower: (element): OutputFile[] => {
     const { namespace, path } = splitResourceLocation(element.id);
     return [

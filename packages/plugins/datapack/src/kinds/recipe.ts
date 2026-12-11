@@ -2,6 +2,7 @@
  * `minecraft:recipe`: a recipe (`data/<ns>/<recipe>/<path>.json`).
  */
 import type { ElementKind } from '@msm/plugin-api';
+import { lowerBedrock } from '../bedrock-hook';
 import { lowerJsonData } from '../lowering/json-data';
 
 const SCHEMA = 'resource:recipe';
@@ -18,5 +19,6 @@ export const recipeKind: ElementKind = {
     key: { '#': 'minecraft:stone' },
     result: { id: 'minecraft:stone', count: 1 },
   },
+  lowerBedrock,
   lower: (element, target) => lowerJsonData(element, target, 'recipe', SCHEMA),
 };
