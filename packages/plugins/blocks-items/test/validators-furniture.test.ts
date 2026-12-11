@@ -60,7 +60,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         torch('demo:lamp'),
         block('demo:lamp_wall'),
         sign('demo:board'),
-        item('demo:board_wall'),
+        block('demo:board_wall'),
+        sign('demo:plank'),
+        item('demo:plank_wall'),
         stem('demo:gourd', 'minecraft:melon'),
         torch('demo:quiet'),
         block('demo:quiet_attached'),
@@ -69,6 +71,8 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         ['demo:lamp', '/type', 'error'],
         ['demo:board', '/type', 'error'],
       ]);
+      // `demo:plank_wall` is an item, and the wall sign `demo:plank_wall` a block with no item:
+      // their id spaces do not meet (ADR 0156 D9).
       // Two elements whose companions share an id (built in memory, so ids repeat).
       const twins = await validate([torch('demo:twin'), sign('demo:twin')]);
       expect(withCode(twins, 'generated-block-clash')).toEqual([['demo:twin', '/type', 'error']]);

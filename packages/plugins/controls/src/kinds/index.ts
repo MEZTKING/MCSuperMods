@@ -28,6 +28,8 @@ export const keyBindKind: ElementKind = {
   id: KEY_BIND_KIND,
   schema: MSM_SCHEMA_REFS.keyBind,
   folder: 'key_bind',
+  // ADR 0156 D9 (B1242g): its runtime definition only, at no game id.
+  idSpaces: ['msm:key_bind'],
   defaultData: { format: 1, default_key: 'key.keyboard.j' },
   hiddenPaths: HIDDEN,
   lower: lowerKeyBind,
@@ -41,6 +43,8 @@ export const hudKind: ElementKind = {
   id: HUD_KIND,
   schema: MSM_SCHEMA_REFS.hud,
   folder: 'hud',
+  // ADR 0156 D9 (B1242g): its runtime definition only, at no game id.
+  idSpaces: ['msm:hud'],
   defaultData: { format: 1, type: 'bar', value: { source: 'set' } },
   hiddenPaths: HIDDEN,
   lower: lowerHud,

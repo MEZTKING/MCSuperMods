@@ -2,6 +2,9 @@
  * Element kinds contributed by `@msm/plugin-rules` (ADR 0082 D2): `msm:rules`, a rule book
  * (kind folder `rules`, schema `msm:rules`, no registry). The runtime never reads rule books:
  * they reach the game through the expander's patches and the generated script.
+ *
+ * A rule book declares no id spaces, so it holds its id across the whole project (ADR 0156 D9,
+ * B1242g): its counters and the generated script, functions and Paper files are named after it.
  */
 import type { ElementKind } from '@msm/plugin-api';
 import {

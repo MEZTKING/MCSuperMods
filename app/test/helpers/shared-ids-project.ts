@@ -56,7 +56,6 @@ export const SHARED_IDS_ENTRIES: readonly SharedIdsEntry[] = Object.freeze([
       pools: [
         {
           bonus_rolls: 0,
-          conditions: [{ condition: 'minecraft:survives_explosion' }],
           entries: [{ name: 'minecraft:emerald_block', type: 'minecraft:item' }],
           rolls: 1,
         },
@@ -88,25 +87,23 @@ export const SHARED_IDS_ENTRIES: readonly SharedIdsEntry[] = Object.freeze([
   },
   {
     id: 'demo:spring',
-    kind: 'minecraft:worldgen/configured_feature',
+    kind: 'minecraft:worldgen/feature',
     data: {
-      config: {
-        hole_count: 1,
-        requires_block_below: true,
-        rock_count: 4,
-        state: { Name: 'minecraft:water', Properties: { falling: 'true' } },
-        valid_blocks: [
-          'minecraft:stone',
-          'minecraft:granite',
-          'minecraft:diorite',
-          'minecraft:andesite',
-          'minecraft:deepslate',
-          'minecraft:tuff',
-          'minecraft:calcite',
-          'minecraft:dirt',
-        ],
-      },
+      hole_count: 1,
+      requires_block_below: true,
+      rock_count: 4,
+      state: { id: 'minecraft:water', properties: { falling: 'true' } },
       type: 'minecraft:spring_feature',
+      valid_blocks: [
+        'minecraft:stone',
+        'minecraft:granite',
+        'minecraft:diorite',
+        'minecraft:andesite',
+        'minecraft:deepslate',
+        'minecraft:tuff',
+        'minecraft:calcite',
+        'minecraft:dirt',
+      ],
     },
   },
   {

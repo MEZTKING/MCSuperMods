@@ -15,6 +15,8 @@ export const professionKind: ElementKind = {
   schema: MSM_SCHEMA_REFS.villagerProfession,
   folder: 'villager_profession',
   registry: 'villager_profession',
+  // ADR 0156 D9 (B1242g): the profession and its job site's point of interest type, both at its id.
+  idSpaces: ['villager_profession', 'point_of_interest_type'],
   // The one required field; the user picks the job site block. Lowering creates the five trade
   // sets and their tags while `trade_sets` is absent.
   defaultData: {

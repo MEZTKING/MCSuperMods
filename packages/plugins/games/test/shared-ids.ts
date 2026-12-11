@@ -2,7 +2,8 @@
  * The clash fixture of ADR 0156 (`packages/core/test/fixtures/shared-ids/`, B1242b) read as the
  * elements a validator, an expander or the compiler receives: a block state and an item
  * definition `demo:ruby`, block and item tags `demo:ores`, a configured and a placed feature
- * `demo:spring`, a loot table and a recipe `demo:ruby_block`, and a function naming `demo:ruby`.
+ * `demo:spring`, a loot table, a recipe and an `msm:block` `demo:ruby_block` (B1242g), and a function
+ * naming `demo:ruby`.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -16,14 +17,6 @@ const CONTENT = fileURLToPath(
 const byIdThenKind = (a: Element, b: Element): number =>
   a.id < b.id ? -1 : a.id > b.id ? 1 : a.kind < b.kind ? -1 : a.kind > b.kind ? 1 : 0;
 
-/**
- * The fixture's stand-in kind for a configured feature and the built-in kind it stands for: the
- * worldgen plugin's configured feature is `minecraft:worldgen/feature` (folder `worldgen/feature`).
- */
-const KIND_OF_STAND_IN: Readonly<Record<string, string>> = {
-  'minecraft:worldgen/configured_feature': 'minecraft:worldgen/feature',
-};
-
 /** The fixture's elements, by id then kind, as the host hands them in. */
 export function sharedIdElements(): Element[] {
   const out: Element[] = [];
@@ -32,8 +25,7 @@ export function sharedIdElements(): Element[] {
       const path = join(folder, entry.name);
       if (entry.isDirectory()) walk(path);
       else if (entry.name.endsWith('.json')) {
-        const element = JSON.parse(readFileSync(path, 'utf8')) as Element;
-        out.push({ ...element, kind: KIND_OF_STAND_IN[element.kind] ?? element.kind });
+        out.push(JSON.parse(readFileSync(path, 'utf8')) as Element);
       }
     }
   };

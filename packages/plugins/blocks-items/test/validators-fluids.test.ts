@@ -116,12 +116,24 @@ describe('fluid validators', () => {
       expect(withCode(twice, 'generated-item-clash')).toEqual([]);
     });
 
-    it('reports a second fluid whose bucket is the same id', async () => {
-      // `demo:goo_bucket` is both an element (a fluid) and `demo:goo`'s bucket.
-      const problems = await validate([fluid('demo:goo'), fluid('demo:goo_bucket')]);
+    it('reports a bucket id taken by an item, not by a fluid or a recipe (ADR 0156 D9)', async () => {
+      // `demo:goo_bucket` is both an item and `demo:goo`'s bucket: one item id, two items.
+      const problems = await validate([fluid('demo:goo'), item('demo:goo_bucket')]);
       expect(withCode(problems, 'generated-item-clash')).toEqual([
         ['demo:goo', undefined, 'error'],
       ]);
+      // A fluid `demo:mud_bucket` is a fluid and a liquid block, never an item, and a recipe
+      // `demo:mud_bucket` is a recipe: neither takes the bucket's item id.
+      const apart = await validate([
+        fluid('demo:mud'),
+        fluid('demo:mud_bucket'),
+        element('minecraft:recipe', 'demo:mud_bucket', {
+          type: 'minecraft:crafting_shapeless',
+          ingredients: ['minecraft:mud'],
+          result: { id: 'demo:mud_bucket' },
+        } as never),
+      ]);
+      expect(withCode(apart, 'generated-item-clash')).toEqual([]);
     });
 
     it('reports a bottle id taken by an element or another fluid, only with bottle', async () => {
@@ -136,14 +148,13 @@ describe('fluid validators', () => {
       expect(withCode(problems, 'generated-item-clash')).toEqual([
         ['demo:tea', '/bottle', 'error'],
       ]);
-      const bottleIsBucket = await validate([
+      const bottleIsFluid = await validate([
         fluid('demo:a', { bottle: {} }),
         fluid('demo:a_bottle'),
       ]);
-      // `demo:a_bottle` is an element; its own bucket `demo:a_bottle_bucket` is free.
-      expect(withCode(bottleIsBucket, 'generated-item-clash')).toEqual([
-        ['demo:a', '/bottle', 'error'],
-      ]);
+      // `demo:a_bottle` is a fluid, never an item (ADR 0156 D9), and its own bucket
+      // `demo:a_bottle_bucket` is free: the bottle's item id is free too.
+      expect(withCode(bottleIsFluid, 'generated-item-clash')).toEqual([]);
     });
 
     it('stays quiet without fluids, even when a block item ends in _bucket', async () => {

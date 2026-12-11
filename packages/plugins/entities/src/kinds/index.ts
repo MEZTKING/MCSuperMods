@@ -59,6 +59,9 @@ export const entityKind: ElementKind = {
   schema: MSM_SCHEMA_REFS.entity,
   folder: 'entity',
   registry: 'entity_type',
+  // ADR 0156 D9 (B1242g): the entity type, as `msm:vehicle`, so the two never share a name; and
+  // `msm:bucket`, the item `<id>_bucket` a mob in a bucket registers, as a fluid's bucket does.
+  idSpaces: ['entity_type', 'msm:bucket'],
   previewKind: 'entity',
   defaultData: {
     format: 1,

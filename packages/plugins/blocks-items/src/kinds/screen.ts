@@ -7,6 +7,7 @@
 import type { ElementKind, JsonObject } from '@msm/plugin-api';
 import { MSM_SCHEMA_REFS } from '@msm/schemas';
 import { DEFAULT_SCREEN_SIZE, lowerScreen } from '../lowering/screen';
+import { SCREEN_SPACES } from './id-spaces';
 
 export {
   blockScreenOf,
@@ -52,6 +53,7 @@ export const screenKind: ElementKind = {
   id: SCREEN_KIND,
   schema: MSM_SCHEMA_REFS.screen,
   folder: 'screen',
+  idSpaces: SCREEN_SPACES,
   defaultData: {
     format: 1,
     size: { ...DEFAULT_SCREEN_SIZE },

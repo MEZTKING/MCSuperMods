@@ -509,9 +509,7 @@ describe('world designs with spaces (ADR 0156 D4)', () => {
         expect(
           findElement(after, 'demo:spring', 'minecraft:worldgen/placed_feature'),
         ).toBeUndefined();
-        expect(
-          findElement(after, 'demo:spring', 'minecraft:worldgen/configured_feature'),
-        ).toBeDefined();
+        expect(findElement(after, 'demo:spring', 'minecraft:worldgen/feature')).toBeDefined();
       },
     );
     const stack = new CommandStack(project);

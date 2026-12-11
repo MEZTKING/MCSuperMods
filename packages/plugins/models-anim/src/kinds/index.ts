@@ -65,6 +65,9 @@ export const geoModelKind: ElementKind = {
   schema: MSM_SCHEMA_REFS.geoModel,
   folder: 'geo_model',
   registry: 'geo_model',
+  // ADR 0156 D9 (B1242g): its one file, `geckolib/models/<path>.geo.json`, so a mob and its model
+  // may share a name.
+  idSpaces: ['geo_model'],
   defaultData: DEFAULT_GEO_MODEL,
   previewKind: 'geo_model',
   lower: lowerGeoModel,
@@ -75,6 +78,8 @@ export const animationKind: ElementKind = {
   schema: MSM_SCHEMA_REFS.animation,
   folder: 'animation',
   registry: 'animation',
+  // ADR 0156 D9 (B1242g): its one file, `geckolib/animations/<path>.animation.json`.
+  idSpaces: ['animation'],
   defaultData: DEFAULT_ANIMATION,
   previewKind: 'animation',
   lower: lowerAnimation,

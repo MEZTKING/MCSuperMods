@@ -23,6 +23,7 @@ export const gameRuleKind: ElementKind = {
   schema: MSM_SCHEMA_REFS.gameRule,
   folder: 'game_rule',
   registry: GAME_RULE_REGISTRY,
+  idSpaces: [GAME_RULE_REGISTRY],
   defaultData: {
     format: 1,
     kind: 'boolean',

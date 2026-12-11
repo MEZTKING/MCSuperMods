@@ -24,6 +24,7 @@ import type {
   ValidationRegistry,
 } from '@msm/plugin-api';
 import { BLOCK_KIND } from './kinds';
+import { GENERATED_BLOCK_SPACES, takenIn } from './kinds/id-spaces';
 import { isRecord } from './lowering/paths';
 import { blockGeneratedBlockIds } from './lowering/types/companions';
 
@@ -46,14 +47,14 @@ const blocksOfType = (elements: readonly Element[], type: string) =>
     .map((element) => ({ element, data: dataOf(element) }));
 
 function generatedBlockClashes(elements: readonly Element[]): Problem[] {
-  const ids = new Set(elements.map((element) => element.id as string));
   const owners = new Map<string, string>();
   const problems: Problem[] = [];
   for (const element of elements) {
     if (element.kind !== BLOCK_KIND) continue;
     for (const companion of blockGeneratedBlockIds(element.id, element.data)) {
       const other = owners.get(companion);
-      if (ids.has(companion)) {
+      // Taken only by a thing whose id spaces meet a block's (ADR 0156 D9).
+      if (takenIn(elements, companion, GENERATED_BLOCK_SPACES)) {
         problems.push({
           severity: 'error',
           code: 'blocks-items.generated-block-clash',

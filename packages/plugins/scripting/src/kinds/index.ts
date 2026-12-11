@@ -25,6 +25,8 @@ export const scriptKind: ElementKind = {
   id: SCRIPT_KIND,
   schema: SCRIPT_SCHEMA,
   folder: 'script',
+  // ADR 0156 D9 (B1242g): its one file, `msm/<ns>/script/<path>.ts`, at no game id.
+  idSpaces: ['msm:script'],
   defaultData: {
     lines: [
       'import { msm } from "msm:runtime";',
@@ -49,6 +51,8 @@ export const commandKind: ElementKind = {
   id: COMMAND_KIND,
   schema: MSM_SCHEMA_REFS.command,
   folder: 'command',
+  // ADR 0156 D9 (B1242g): its runtime definition only; the command's name is its own field.
+  idSpaces: ['msm:command'],
   defaultData: {
     format: 1,
     name: 'hello',

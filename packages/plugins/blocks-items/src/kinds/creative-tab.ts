@@ -6,6 +6,7 @@
 import type { ElementKind } from '@msm/plugin-api';
 import { MSM_SCHEMA_REFS } from '@msm/schemas';
 import { lowerCreativeTab } from '../lowering/creative-tab';
+import { CREATIVE_TAB_SPACES } from './id-spaces';
 
 export {
   CREATIVE_TAB_BY_HAND,
@@ -31,6 +32,7 @@ export const creativeTabKind: ElementKind = {
   schema: MSM_SCHEMA_REFS.creativeTab,
   folder: 'creative_tab',
   registry: CREATIVE_TAB_REGISTRY,
+  idSpaces: CREATIVE_TAB_SPACES,
   defaultData: { format: 1, icon: 'minecraft:diamond', display_name: 'My mod' },
   // `format` is written by lowering, so the form hides it.
   hiddenPaths: ['/format'],

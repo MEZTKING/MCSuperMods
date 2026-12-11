@@ -15,6 +15,9 @@ export const vehicleKind: ElementKind = {
   schema: MSM_SCHEMA_REFS.vehicle,
   folder: 'vehicle',
   registry: 'entity_type',
+  // ADR 0156 D9 (B1242g): the entity type, and the item that places it with its item model
+  // definition, all at the vehicle's id.
+  idSpaces: ['entity_type', 'item', 'item_definition'],
   previewKind: 'vehicle',
   // The two required records; every other field takes the defaults of ADR 0090 D2 and D3.
   defaultData: {

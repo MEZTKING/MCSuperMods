@@ -21,6 +21,7 @@ export const statKind: ElementKind = {
   schema: MSM_SCHEMA_REFS.stat,
   folder: 'stat',
   registry: STAT_REGISTRY,
+  idSpaces: [STAT_REGISTRY],
   defaultData: { format: 1, formatter: 'default', display_name: 'My statistic' },
   // `format` is written by lowering, so the form hides it.
   hiddenPaths: ['/format'],

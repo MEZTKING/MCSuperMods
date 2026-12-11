@@ -134,7 +134,12 @@ const AREA_DEFAULT: Json = {
   to: [15, 79, 15],
 };
 
-/** A games kind: no registry of its own beyond its id, lowered by the games plugin. */
+/**
+ * A games kind: no registry of its own beyond its id, lowered by the games plugin. It declares no
+ * id spaces, so it holds its id across the whole project (ADR 0156 D9, B1242g): its id names
+ * scoreboard objectives, teams, boss bars, entity tags and functions inside commands, which no
+ * output path shows.
+ */
 const gamesKind = (id: GamesKindId, schema: string, folder: string, defaultData: Json) =>
   ({ id, schema, folder, defaultData, lower: lowerNothing }) satisfies ElementKind;
 

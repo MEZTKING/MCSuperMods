@@ -40,6 +40,12 @@ import type {
 } from '@msm/plugin-api';
 import { BLOCK_KIND, ITEM_KIND } from './kinds';
 import { FLUID_KIND } from './kinds/fluid';
+import {
+  CHEST_BOAT_SPACES,
+  GENERATED_BLOCK_SPACES,
+  ITEM_REGISTRY_SPACES,
+  takenIn,
+} from './kinds/id-spaces';
 import { BOAT_COMPONENT, boatChestId, boatOf, boatPlanksId, boatTextureId } from './lowering/boat';
 import { fluidCauldronId } from './lowering/cauldron';
 import { fluidBehaviourOf } from './lowering/fluid';
@@ -82,7 +88,6 @@ const safe = <T>(make: () => T): T | undefined => {
 const token = (key: string): string => key.replaceAll('~', '~0').replaceAll('/', '~1');
 
 function boatProblems(elements: readonly Element[], registry: ValidationRegistry): Problem[] {
-  const ids = new Set(elements.map((element) => element.id as string));
   const checkItems = registry.ids('item').length > 0;
   const checkTextures = registry.ids('texture').length > 0;
   const chests = new Map<string, string>();
@@ -153,7 +158,8 @@ function boatProblems(elements: readonly Element[], registry: ValidationRegistry
       const chestId = safe(() => boatChestId(element.id, data));
       if (chestId !== undefined) {
         const other = chests.get(chestId);
-        if (ids.has(chestId) || other !== undefined) {
+        // Taken only by a thing whose id spaces meet a chest boat's (ADR 0156 D9).
+        if (takenIn(elements, chestId, CHEST_BOAT_SPACES) || other !== undefined) {
           problems.push({
             severity: 'error',
             code: 'blocks-items.boat-chest-clash',
@@ -171,7 +177,12 @@ function boatProblems(elements: readonly Element[], registry: ValidationRegistry
       }
     }
     const planks = safe(() => boatPlanksId(element.id));
-    if (checkItems && planks !== undefined && !ids.has(planks) && !registry.has('item', planks)) {
+    if (
+      checkItems &&
+      planks !== undefined &&
+      !takenIn(elements, planks, ITEM_REGISTRY_SPACES) &&
+      !registry.has('item', planks)
+    ) {
       problems.push({
         severity: 'warning',
         code: 'blocks-items.boat-planks-missing',
@@ -201,7 +212,6 @@ function boatProblems(elements: readonly Element[], registry: ValidationRegistry
 }
 
 function cauldronProblems(elements: readonly Element[], vanilla: ReadonlySet<string>): Problem[] {
-  const ids = new Set(elements.map((element) => element.id as string));
   const owners = new Map<string, string>();
   const problems: Problem[] = [];
   for (const element of elements) {
@@ -225,7 +235,7 @@ function cauldronProblems(elements: readonly Element[], vanilla: ReadonlySet<str
     let message: string | undefined;
     if (vanilla.has(cauldron)) {
       message = `This fluid's cauldron would be "${cauldron}", which is one of vanilla's cauldrons. Rename the fluid.`;
-    } else if (ids.has(cauldron)) {
+    } else if (takenIn(elements, cauldron, GENERATED_BLOCK_SPACES)) {
       message = `This fluid's cauldron would be "${cauldron}", but the project already has an element with that id. Rename that element, or this fluid.`;
     } else if (other !== undefined) {
       message = `This fluid's cauldron would be "${cauldron}", and the fluid "${other}" has a cauldron with the same id. Rename one of them.`;

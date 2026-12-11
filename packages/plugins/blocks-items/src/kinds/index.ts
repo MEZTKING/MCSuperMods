@@ -27,6 +27,17 @@ import { lowerParticle } from '../lowering/particle';
 import { lowerPotion } from '../lowering/potion';
 import { creativeTabKind } from './creative-tab';
 import { fluidKind } from './fluid';
+import {
+  BIOME_ADDITION_SPACES,
+  BLOCK_SPACES,
+  EFFECT_SPACES,
+  ITEM_SPACES,
+  LOOT_ADDITION_SPACES,
+  MOD_SPACES,
+  PARTICLE_SPACES,
+  POTION_SPACES,
+  VANILLA_BLOCK_RULES_SPACES,
+} from './id-spaces';
 import { screenKind } from './screen';
 
 /** Kind id of custom blocks. */
@@ -62,6 +73,7 @@ export const blockKind: ElementKind = {
   schema: MSM_SCHEMA_REFS.block,
   folder: 'block',
   registry: 'block',
+  idSpaces: BLOCK_SPACES,
   defaultData: {
     format: 1,
     model: 'minecraft:block/stone',
@@ -84,6 +96,7 @@ export const itemKind: ElementKind = {
   schema: MSM_SCHEMA_REFS.item,
   folder: 'item',
   registry: 'item',
+  idSpaces: ITEM_SPACES,
   defaultData: { format: 1, model: 'minecraft:item/stick', max_stack_size: 64 },
   hiddenPaths: HIDDEN,
   lower: lowerItem,
@@ -98,6 +111,7 @@ export const effectKind: ElementKind = {
   schema: MSM_SCHEMA_REFS.effect,
   folder: 'effect',
   registry: 'mob_effect',
+  idSpaces: EFFECT_SPACES,
   defaultData: { format: 1, category: 'beneficial', color: 0x33ebff },
   hiddenPaths: HIDDEN,
   lower: lowerEffect,
@@ -113,6 +127,7 @@ export const potionKind: ElementKind = {
   schema: MSM_SCHEMA_REFS.potion,
   folder: 'potion',
   registry: 'potion',
+  idSpaces: POTION_SPACES,
   defaultData: {
     format: 1,
     effects: [{ id: 'minecraft:haste', duration_ticks: 3600 }],
@@ -132,6 +147,7 @@ export const particleKind: ElementKind = {
   schema: MSM_SCHEMA_REFS.particle,
   folder: 'particle',
   registry: 'particle_type',
+  idSpaces: PARTICLE_SPACES,
   defaultData: {
     format: 1,
     textures: [
@@ -154,6 +170,7 @@ export const modKind: ElementKind = {
   id: MOD_KIND,
   schema: MSM_SCHEMA_REFS.mod,
   folder: 'mod',
+  idSpaces: MOD_SPACES,
   defaultData: { mod_id: 'my_mod', version: '1.0.0' },
   lower: lowerMod,
 };
@@ -166,6 +183,7 @@ export const biomeAdditionKind: ElementKind = {
   id: BIOME_ADDITION_KIND,
   schema: MSM_SCHEMA_REFS.biomeAddition,
   folder: 'biome_addition',
+  idSpaces: BIOME_ADDITION_SPACES,
   defaultData: {
     format: 1,
     biomes: ['minecraft:plains'],
@@ -187,6 +205,7 @@ export const lootAdditionKind: ElementKind = {
   id: LOOT_ADDITION_KIND,
   schema: MSM_SCHEMA_REFS.lootAddition,
   folder: 'loot_addition',
+  idSpaces: LOOT_ADDITION_SPACES,
   defaultData: {
     format: 1,
     tables: ['minecraft:entities/zombie'],
@@ -208,6 +227,7 @@ export const vanillaBlockRulesKind: ElementKind = {
   id: VANILLA_BLOCK_RULES_KIND,
   schema: MSM_SCHEMA_REFS.vanillaBlockRules,
   folder: 'vanilla_block_rules',
+  idSpaces: VANILLA_BLOCK_RULES_SPACES,
   defaultData: {
     format: 1,
     strip: [{ block: 'minecraft:mossy_cobblestone', into: 'minecraft:cobblestone' }],

@@ -8,6 +8,7 @@
 import type { ElementKind } from '@msm/plugin-api';
 import { MSM_SCHEMA_REFS } from '@msm/schemas';
 import { lowerFluid } from '../lowering/fluid';
+import { FLUID_SPACES } from './id-spaces';
 
 export {
   BOTTLE_FALLBACK_LAYERS,
@@ -66,6 +67,7 @@ export const fluidKind: ElementKind = {
   schema: MSM_SCHEMA_REFS.fluid,
   folder: 'fluid',
   registry: FLUID_REGISTRY,
+  idSpaces: FLUID_SPACES,
   defaultData: {
     format: 1,
     behaves_like: 'water',

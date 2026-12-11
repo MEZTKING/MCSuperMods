@@ -1,0 +1,20 @@
+{
+  "data": {
+    "components": {
+      "msm:breakable": {
+        "hardness": 5,
+        "resistance": 6
+      }
+    },
+    "format": 1,
+    "loot": "self",
+    "model": "minecraft:block/emerald_block",
+    "sound_type": "stone"
+  },
+  "formatVersion": 1,
+  "id": "demo:ruby_block",
+  "kind": "msm:block",
+  "meta": {
+    "createdAt": "2026-12-10T12:00:00.000Z"
+  }
+}

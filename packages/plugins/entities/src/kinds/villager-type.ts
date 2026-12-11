@@ -15,6 +15,7 @@ export const villagerTypeKind: ElementKind = {
   schema: MSM_SCHEMA_REFS.villagerType,
   folder: 'villager_type',
   registry: 'villager_type',
+  idSpaces: ['villager_type'],
   // The user picks the biomes (one at least); a default biome would take vanilla's own type
   // away from it without asking.
   defaultData: { format: 1, biomes: [] },

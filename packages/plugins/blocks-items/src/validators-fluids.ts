@@ -40,6 +40,7 @@
 import type { Element, JsonObject, Problem, ProjectValidator, TargetFacts } from '@msm/plugin-api';
 import { BLOCK_KIND } from './kinds';
 import { FLUID_KIND } from './kinds/fluid';
+import { GENERATED_ITEM_SPACES, takenIn } from './kinds/id-spaces';
 import { blockItemIdOf } from './lowering/block-item';
 import { fluidBottleId, hasFluidBottle } from './lowering/cauldron';
 import {
@@ -131,7 +132,6 @@ function generatedItemsOf(element: Element): { id: string; what: string }[] {
 function generatedItemClashes(elements: readonly Element[]): Problem[] {
   const fluids = elements.filter((element) => element.kind === FLUID_KIND);
   if (fluids.length === 0) return [];
-  const ids = new Set(elements.map((element) => element.id as string));
   const blockItems = new Map<string, string>();
   for (const element of elements) {
     if (element.kind !== BLOCK_KIND) continue;
@@ -145,7 +145,8 @@ function generatedItemClashes(elements: readonly Element[]): Problem[] {
       const block = blockItems.get(item);
       const other = owners.get(item);
       let message: string | undefined;
-      if (ids.has(item)) {
+      // Taken only by a thing whose id spaces meet an item's (ADR 0156 D9): a recipe may share the name.
+      if (takenIn(elements, item, GENERATED_ITEM_SPACES)) {
         message = `This fluid registers its ${what} as "${item}", but the project already has an element with that id, so the game would load only one of them. Rename that element, or this fluid.`;
       } else if (block !== undefined) {
         message = `This fluid registers its ${what} as "${item}", and the block "${block}" registers its item under the same id. Rename one of them.`;

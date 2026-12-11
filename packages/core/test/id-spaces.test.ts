@@ -87,8 +87,8 @@ describe('the id space helpers', () => {
     expect(Object.fromEntries(sharedIds(project))).toEqual({
       'demo:ores': ['minecraft:tag/block', 'minecraft:tag/item'],
       'demo:ruby': ['minecraft:block_definition', 'minecraft:item_definition'],
-      'demo:ruby_block': ['minecraft:loot_table', 'minecraft:recipe'],
-      'demo:spring': ['minecraft:worldgen/configured_feature', 'minecraft:worldgen/placed_feature'],
+      'demo:ruby_block': ['minecraft:loot_table', 'minecraft:recipe', 'msm:block'],
+      'demo:spring': ['minecraft:worldgen/feature', 'minecraft:worldgen/placed_feature'],
     });
   });
 
@@ -126,11 +126,12 @@ describe('the clash fixture', () => {
       'demo:ruby minecraft:item_definition',
       'demo:ruby_block minecraft:loot_table',
       'demo:ruby_block minecraft:recipe',
+      'demo:ruby_block msm:block',
       'demo:ruby_tools minecraft:function',
-      'demo:spring minecraft:worldgen/configured_feature',
+      'demo:spring minecraft:worldgen/feature',
       'demo:spring minecraft:worldgen/placed_feature',
     ]);
-    expect(manifest.elementFiles).toHaveLength(9);
+    expect(manifest.elementFiles).toHaveLength(10);
 
     const result = await saveProject(fs, project, registry, { manifest });
     expect(result.removed).toEqual([]);
@@ -159,8 +160,9 @@ describe('the clash fixture', () => {
       'data/demo/recipe/ruby_block.json',
       'data/demo/tags/block/ores.json',
       'data/demo/tags/item/ores.json',
-      'data/demo/worldgen/configured_feature/spring.json',
+      'data/demo/worldgen/feature/spring.json',
       'data/demo/worldgen/placed_feature/spring.json',
+      'msm/demo/block/ruby_block.json',
       'assets/demo/blockstate/ruby.json',
       'assets/demo/item_definition/ruby.json',
     ]);

@@ -93,9 +93,7 @@ describe('the clash fixture in the session (ADR 0156)', () => {
     session.removeElement('demo:spring', { kind: 'minecraft:worldgen/placed_feature' });
     const project = session.snapshot.project;
     expect(elementOf(project, 'demo:spring', 'minecraft:worldgen/placed_feature')).toBeUndefined();
-    expect(
-      elementOf(project, 'demo:spring', 'minecraft:worldgen/configured_feature'),
-    ).toBeDefined();
+    expect(elementOf(project, 'demo:spring', 'minecraft:worldgen/feature')).toBeDefined();
     expect(session.undo()).toBe(true);
     expect(saved(session.snapshot.project)).toBe(before);
   });

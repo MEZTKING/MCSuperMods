@@ -124,6 +124,30 @@ describe('boat validators', () => {
         ]);
       });
 
+      it('takes a chest boat id only in the spaces a chest boat holds (ADR 0156 D9)', async () => {
+        const problems = await validate(
+          [
+            boat('demo:maple_boat', { chest: true }),
+            element('minecraft:loot_table', 'demo:maple_chest_boat', { pools: [] } as never),
+            boat('demo:elm_boat', { chest: true }),
+            element('minecraft:recipe', 'demo:elm_chest_boat', {
+              type: 'minecraft:crafting_shapeless',
+              ingredients: ['minecraft:chest'],
+              result: { id: 'demo:elm_chest_boat' },
+            } as never),
+            boat('demo:fir_boat', { chest: true }),
+            block('demo:fir_chest_boat'),
+          ],
+          bundle,
+          { item: ['demo:maple_planks', 'demo:elm_planks', 'demo:fir_planks'] },
+        );
+        // A loot table may share the name; the chest boat's own recipe and a block's item may not.
+        expect(withCode(problems, 'boat-chest-clash')).toEqual([
+          ['demo:elm_boat', '/components/msm:boat/chest', 'error'],
+          ['demo:fir_boat', '/components/msm:boat/chest', 'error'],
+        ]);
+      });
+
       it('warns about a boat whose planks are nowhere', async () => {
         const problems = await validate(
           [boat('demo:maple_boat'), boat('demo:birch_boat'), boat('demo:woods/elm_boat')],
@@ -238,6 +262,22 @@ describe('cauldron validators', () => {
         ['minecraft:water', '/cauldron', 'error'],
         ['demo:tea', '/cauldron', 'error'],
       ]);
+      // An item or a recipe of the cauldron's name is no block: their id spaces do not meet a
+      // block's (ADR 0156 D9).
+      const apart = await validate(
+        [
+          fluid('demo:soup', { cauldron: {} }),
+          item('demo:soup_cauldron'),
+          fluid('demo:broth', { cauldron: {} }),
+          element('minecraft:recipe', 'demo:broth_cauldron', {
+            type: 'minecraft:crafting_shapeless',
+            ingredients: ['minecraft:cauldron'],
+            result: { id: 'minecraft:cauldron' },
+          } as never),
+        ],
+        bundle,
+      );
+      expect(withCode(apart, 'cauldron-id-clash')).toEqual([]);
     },
   );
 

@@ -29,10 +29,8 @@ export const blockDefinitionKind = minecraftKind('block_definition', 'blockstate
 export const itemDefinitionKind = minecraftKind('item_definition', 'item_definition', 'resource');
 export const blockTagKind = minecraftKind('tag/block', 'tags/block');
 export const itemTagKind = minecraftKind('tag/item', 'tags/item');
-export const configuredFeatureKind = minecraftKind(
-  'worldgen/configured_feature',
-  'worldgen/configured_feature',
-);
+/** The worldgen plugin's configured feature: kind `minecraft:worldgen/feature`, folder `worldgen/feature`. */
+export const configuredFeatureKind = minecraftKind('worldgen/feature', 'worldgen/feature');
 export const placedFeatureKind = minecraftKind(
   'worldgen/placed_feature',
   'worldgen/placed_feature',
@@ -40,6 +38,32 @@ export const placedFeatureKind = minecraftKind(
 export const lootTableKind = minecraftKind('loot_table', 'loot_table');
 export const recipeKind = minecraftKind('recipe', 'recipe');
 export const functionKind = minecraftKind('function', 'function');
+
+/**
+ * A stand-in for `msm:block` (B1242g): the spaces the blocks and items plugin declares on it (the
+ * registries the runtime registers a block's id in and the files it writes at that id), lowered
+ * to its runtime definition only.
+ */
+export const blockKind: ElementKind = {
+  id: 'msm:block',
+  schema: '::msm::Block',
+  folder: 'block',
+  registry: 'block',
+  idSpaces: [
+    'block',
+    'item',
+    'block_definition',
+    'item_definition',
+    'block_entity_type',
+    'recipe_type',
+    'recipe_serializer',
+    'block_sound_set',
+  ],
+  lower: (element) => {
+    const [namespace, path] = element.id.split(':') as [string, string];
+    return [{ path: `msm/${namespace}/block/${path}.json`, contents: element.data, layer: 'msm' }];
+  },
+};
 
 /** One of MSM's own kinds: it declares no spaces, so it holds the whole project (`*`). */
 export const wholeKind: ElementKind = {
@@ -76,6 +100,7 @@ export const sharedIdKinds: readonly ElementKind[] = [
   lootTableKind,
   recipeKind,
   functionKind,
+  blockKind,
   wholeKind,
   mobKind,
   carKind,
