@@ -12,6 +12,7 @@ import type { ExporterOption, Project } from '@msm/plugin-api';
 import { useId, useState } from 'react';
 import { useUiStore } from '../store/ui-store';
 import { Modal } from './NewElementDialog';
+import { Button } from './ui/Button';
 import { MoreOptions } from './ui/MoreOptions';
 import { CheckOtherVersionsLine } from './upgrade/CheckOtherVersionsLine';
 
@@ -84,7 +85,12 @@ export interface ExportFabricJarDialogProps {
   onClose(): void;
   /** Opens **Move to another Minecraft version** at its other versions (ADR 0136 D7). */
   onCheckOtherVersions?(): void;
+  /** **Publish to Modrinth…** with the chosen values (ADR 0152 D1); absent hides the button. */
+  onPublish?(values: Record<string, Json>): void;
 }
+
+/** Beside **Publish to Modrinth…** (ADR 0152 D1). */
+export const FABRIC_JAR_PUBLISH_LINE = 'Or put it on Modrinth for players to find.';
 
 /** The dialog's title. */
 export const FABRIC_JAR_DIALOG_TITLE = 'Save the mod as a file';
@@ -160,6 +166,7 @@ export function ExportFabricJarDialog({
   onExport,
   onClose,
   onCheckOtherVersions,
+  onPublish,
 }: ExportFabricJarDialogProps) {
   const [values, setValues] = useState<Record<string, Json>>(() => defaultOptionValues(options));
   const changes = useUiStore((state) => state.snapshot?.minecraftChanges?.records.length ?? 0);
@@ -190,6 +197,20 @@ export function ExportFabricJarDialog({
       {hasEntities === true && needsGeckolib === false && (
         <p className="text-muted text-sm" data-testid="fabric-jar-vanilla-renderer-note">
           {FABRIC_JAR_VANILLA_RENDERER_NOTE}
+        </p>
+      )}
+      {onPublish && (
+        <p
+          className="flex flex-wrap items-center gap-2 text-sm"
+          data-testid="fabric-jar-publish-line"
+        >
+          {FABRIC_JAR_PUBLISH_LINE}
+          <Button
+            data-testid="fabric-jar-publish"
+            onClick={() => onPublish({ ...defaultOptionValues(options), ...values })}
+          >
+            Publish to Modrinth…
+          </Button>
         </p>
       )}
       <MoreOptions storageKey="dialog-fabric-jar">

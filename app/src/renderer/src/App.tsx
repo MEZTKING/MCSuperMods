@@ -177,6 +177,7 @@ import {
   NewProjectDialog,
 } from './components/NewProjectDialog';
 import { PluginExportDialog } from './components/PluginExportDialog';
+import { PublishToModrinthDialog } from './components/publish/open';
 import { RenameElementDialog, type SharedNameLines } from './components/RenameElementDialog';
 import { RightDock } from './components/RightDock';
 import { StatusBar } from './components/StatusBar';
@@ -695,6 +696,8 @@ type DialogState =
   | { type: 'paper-plugin' }
   // Export for Bedrock (ADR 0155 D1; B1312).
   | { type: 'bedrock-export' }
+  // Publish to Modrinth (ADR 0152 D1; B1265), from the Fabric jar dialog with its options.
+  | { type: 'publish-modrinth'; jarOptions?: Record<string, Json> }
   | { type: 'plugin-export'; exporterId: string }
   | { type: 'java-project' }
   | { type: 'test-in-minecraft' }
@@ -1801,6 +1804,15 @@ export function App({
   const exportForBedrock =
     project !== null && bridge.bedrockExport !== undefined
       ? () => setDialog({ type: 'bedrock-export' })
+      : undefined;
+  // Publish to Modrinth (ADR 0152 D1; B1265): nothing is sent before the dialog's presses.
+  const publishToModrinth =
+    project !== null && bridge.publish !== undefined
+      ? (jarOptions?: Record<string, Json>) =>
+          setDialog({
+            type: 'publish-modrinth',
+            ...(jarOptions === undefined ? {} : { jarOptions }),
+          })
       : undefined;
   // Home's mod card (D15): the mod opened first when it is not the open one.
   const exportRecentForBedrock = bridge.bedrockExport
@@ -3536,6 +3548,13 @@ export function App({
       }
       setDialog({ type: 'export-map' });
     },
+    publishToModrinth: () => {
+      if (publishToModrinth === undefined) {
+        setMessage({ kind: 'error', text: 'Open a mod to publish it to Modrinth.' });
+        return;
+      }
+      publishToModrinth();
+    },
     exportForBedrock: () => {
       if (exportForBedrock === undefined) {
         setMessage({ kind: 'error', text: 'Open a mod to export it for Bedrock.' });
@@ -3656,6 +3675,9 @@ export function App({
     exportJavaProject: fabricJarReason === null ? exportJavaProject : null,
     exportPaperPlugin: exportPaperPlugin ?? null,
     exportForBedrock: exportForBedrock ?? null,
+    publishToModrinth: publishToModrinth === undefined ? null : () => publishToModrinth(),
+    modrinthToken:
+      bridge.publish === undefined ? null : () => openSettings(undefined, 'modrinth-token'),
     exportMap: project === null || bridge.maps === undefined ? null : handlers.exportMap,
     testInMinecraft: fabricJarReason === null ? testInMinecraft : null,
     renameElement: selected === null ? null : renameSelected,
@@ -6418,6 +6440,21 @@ export function App({
                   />
                 </Suspense>
               )}
+              {dialog?.type === 'publish-modrinth' && project !== null && bridge.publish && (
+                <Suspense fallback={null}>
+                  <PublishToModrinthDialog
+                    project={project}
+                    session={session}
+                    platform={bridge.publish}
+                    lower={lowerForTarget}
+                    files={bridge.fs}
+                    dialogs={bridge.dialogs}
+                    {...(dialog.jarOptions === undefined ? {} : { jarOptions: dialog.jarOptions })}
+                    onOpenTokenSettings={() => openSettings(undefined, 'modrinth-token')}
+                    onClose={() => setDialog(null)}
+                  />
+                </Suspense>
+              )}
               {dialog?.type === 'paper-plugin' && project !== null && (
                 <Suspense fallback={null}>
                   <ExportPaperDialog
@@ -6446,6 +6483,9 @@ export function App({
                     void runFabricJarExport(values);
                   }}
                   onCheckOtherVersions={() => setDialog({ type: 'upgrade-target' })}
+                  {...(publishToModrinth === undefined
+                    ? {}
+                    : { onPublish: (values: Record<string, Json>) => publishToModrinth(values) })}
                 />
               )}
               {dialog?.type === 'java-project' && (
@@ -6611,6 +6651,7 @@ export function App({
               {settings !== null && (
                 <Suspense fallback={null}>
                   <SettingsDialog
+                    publish={bridge.publish}
                     focus={settings.focus}
                     focusSetting={settings.focusSetting}
                     mcVersion={mcVersion ?? 'unknown'}

@@ -302,6 +302,21 @@ export const SETTINGS_CATALOGUE: readonly SettingsCatalogueEntry[] = [
     words: ['api key', 'ai pictures key', 'openai key', 'retro diffusion key', 'token'],
   },
   {
+    id: 'modrinth-token',
+    title: 'Your Modrinth token',
+    sentence: 'Save, check or forget the token MCSuperMods uses to publish your mod to Modrinth.',
+    section: 'Modrinth',
+    words: [
+      'modrinth token',
+      'modrinth',
+      'personal access token',
+      'pat',
+      'publish',
+      'upload',
+      'api key',
+    ],
+  },
+  {
     id: 'plugins-all-off',
     title: 'All plugins off',
     sentence:

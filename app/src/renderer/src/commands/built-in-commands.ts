@@ -52,6 +52,9 @@ export const BUILT_IN_COMMAND_IDS = [
   'exportPaperPlugin',
   // Export for Bedrock (ADR 0155 D1, D15; B1312).
   'exportForBedrock',
+  // Publish to Modrinth (ADR 0152 D1, D2, D16; B1265): the dialog and Settings > Modrinth.
+  'publishToModrinth',
+  'modrinthToken',
   'exportMap',
   'testInMinecraft',
   'renameElement',
@@ -298,6 +301,18 @@ export const BUILT_IN_COMMANDS: Readonly<
     sentence: 'Make an add-on of your mod for Bedrock, with what goes and what is left out.',
     // The rest of ADR 0155 D15's words are B1315's, with the golden queries.
     words: ['bedrock', 'add-on', 'addon', 'mcaddon', 'mcpack', 'pocket edition'],
+  },
+  publishToModrinth: {
+    title: 'Publish to Modrinth…',
+    sentence:
+      'Put your mod on Modrinth as a new project or a new version, after showing what is sent.',
+    // The rest of ADR 0152 D16's words are B1268's, with the golden queries.
+    words: ['modrinth', 'publish', 'upload', 'share my mod online', 'new version'],
+  },
+  modrinthToken: {
+    title: 'Modrinth token…',
+    sentence: 'Save, check or forget the Modrinth token MCSuperMods publishes with.',
+    words: ['modrinth token', 'personal access token', 'pat', 'modrinth key'],
   },
   exportMap: {
     title: 'Export as a map…',

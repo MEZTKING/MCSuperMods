@@ -21,6 +21,7 @@ import type {
   PluginsPlatform,
   WorldBackupsPlatform,
 } from '../../../shared/platform';
+import type { PublishPlatform } from '../../../shared/publish';
 import type { ExternalPluginState } from '../plugins/external-plugins';
 import { usePreferences } from '../store/preferences';
 import { AiSettingsSection } from './ai/AiSettingsSection';
@@ -37,6 +38,7 @@ import {
 import { InstanceList } from './instances/InstanceList';
 import { fieldClass } from './NewElementDialog';
 import type { PluginRegistryLike } from './plugins/plugin-actions';
+import { ModrinthTokenSection } from './publish/ModrinthTokenSection';
 import { SETTINGS_CATALOGUE } from './settings-catalogue';
 import { Button } from './ui/Button';
 import { DialogContent, DialogRoot } from './ui/DialogContent';
@@ -111,6 +113,11 @@ export interface SettingsDialogProps {
    * window's over `window.msm.artStyle`; without either the part is not shown.
    */
   myStyle?: MyStyleStore | undefined;
+  /**
+   * Main's publish services (ADR 0152 D2); the page "Modrinth" is shown only with them. Defaults
+   * to the preload's `window.msm.publish` when the host passes none.
+   */
+  publish?: PublishPlatform | undefined;
   /** Main's world backups (ADR 0102 D3); the "World backups" section is shown only with them. */
   worldBackups?: WorldBackupsPlatform | undefined;
   /**
@@ -190,6 +197,7 @@ export const SETTINGS_PAGES = [
   { slug: 'world-backups', label: 'World backups' },
   { slug: 'ai-helper', label: 'AI helper' },
   { slug: 'ai-pictures', label: 'AI pictures' },
+  { slug: 'modrinth', label: 'Modrinth' },
   { slug: 'plugins', label: 'Plugins' },
 ] as const;
 
@@ -663,12 +671,15 @@ export function SettingsDialog(props: SettingsDialogProps) {
     props.myStyle !== undefined ||
     (globalThis as { msm?: { artStyle?: unknown } }).msm?.artStyle !== undefined;
 
+  const publish =
+    props.publish ?? (globalThis as { msm?: { publish?: PublishPlatform } }).msm?.publish;
   const shownPages = SETTINGS_PAGES.filter(
     (entry) =>
       (entry.slug !== 'pictures' || hasMyStyle) &&
       (entry.slug !== 'world-backups' || props.worldBackups !== undefined) &&
       (entry.slug !== 'ai-helper' || props.ai !== undefined) &&
-      (entry.slug !== 'ai-pictures' || props.aiPictures !== undefined),
+      (entry.slug !== 'ai-pictures' || props.aiPictures !== undefined) &&
+      (entry.slug !== 'modrinth' || publish !== undefined),
   );
   const current = shownPages.some((entry) => entry.slug === page) ? page : 'game-locations';
   const pageBox = useRef<HTMLDivElement>(null);
@@ -1161,6 +1172,12 @@ export function SettingsDialog(props: SettingsDialogProps) {
                       aiPictures={props.aiPictures}
                       onChanged={props.onAiPicturesChanged}
                     />
+                  </div>
+                )}
+
+                {publish !== undefined && (
+                  <div {...pageProps('modrinth')}>
+                    <ModrinthTokenSection publish={publish} />
                   </div>
                 )}
 

@@ -21823,3 +21823,21 @@ Next: the open plans go on (HANDOFF).
 **Next**
 - The renderer share is exceeded by about 15 KB (still under the stop line); first paint +9 bytes against a share of 0.
 - Functions written by MSM's own kinds open what made them only when the expansion's origins name it; a function lowered by a plain element of another kind opens that element.
+
+## 2026-12-11 — executor — B1265 the Publish dialog and Settings > Modrinth
+
+**What**
+- `app/src/renderer/src/components/publish/`: **Publish to Modrinth…** as a lazy dialog (`open.ts`, `PublishDialog.tsx` with `PublishHost` over the session) of steps **Where** (a new project, the recorded one, a project I already have, **Find my project**), **What** (the routes with what each holds and why one is not offered), **Page** (title, address with **Check the name**, summary, description beside its Markdown view, **Choose categories** with suggestions by what the mod holds, the licence picker, links under More options), **Pictures** (icon for a new project, gallery picks with titles, the first featured, at their size), **Version** (number, the three bumps, type under More options, **What changed**, the version card), **Check** (the version and licence written into `msm:mod` as one undo step, then the build and B1264's checks), **What will be sent** (main's dry run, **Save this list**, **Publish**, progress in words, **Stop**) and **Done** (links, **Open on Modrinth**, the review sentence). The record is written after a send as "Record the publish", then `markPublished(version, 'Modrinth')`. State in `use-publish.ts`, words in `publish-words.ts`, shared parts in `steps/parts.tsx`.
+- Settings > **Modrinth** (`ModrinthTokenSection.tsx`): the three-step token card, the six scopes in words, **Save and check**, the saved token's tail and user name, **Check my token**, **Forget my token**; catalogue line `modrinth-token`.
+- Doors: File > Export > **Publish to Modrinth…** (`publishToModrinth` in `MENU_COMMANDS`), palette commands `publishToModrinth` and `modrinthToken`, the Fabric jar dialog's **Publish to Modrinth…** with its options.
+- Tests: `app/test/components/publish/publish-dialog.test.tsx` (23 cases over a fake `window.msm.publish`), the catalogue, menu and command-count tests updated.
+
+**Decisions**
+- Modrinth's game versions are read beside **Find my project** and **Check the name**, presses that already talk to Modrinth; no read happens on opening.
+- Every edit counts up a revision; the dry run is fresh only at its revision over the same state of the mod. Entering the send step makes a new dry run when the old one is stale, and **Publish** stays off while it is made.
+- The dialog cannot be closed while a send runs.
+
+**Next**
+- Sizes from an empty `app/out` on `7fb21a73`: first paint 5,673,586 to 5,676,972 (+3,386, over the 800-byte share: the command and catalogue words, the jar dialog's line and App's handlers); renderer 22,791,197 to 22,865,221 (+74,024), **6,265 bytes over the stop line 22,858,956**; the dialog's chunk 61,823 bytes, about 26 KB of it B1262's and B1264's `publish/` modules loaded for the first time. Needs the orchestrator's decision before merging.
+- Under load, `command-blocks-section.test.tsx` and `polish-explains.test.tsx` failed once in the whole suite (lazy chunks not shown in time) and pass alone; not touched here.
+- B1266 adds **Fill it in for me** in `PageStep.tsx` and `VersionStep.tsx`; B1267 adds its lines in `CheckStep.tsx`.

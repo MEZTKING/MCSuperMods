@@ -196,6 +196,8 @@ export function installMenu(recent: readonly RecentProject[] = currentRecent): v
             { label: 'Export as a map…', click: () => send('exportMap') },
             // ADR 0155 D1, D15: a Bedrock add-on, with what goes and what is left out.
             { label: 'Export for Bedrock…', click: () => send('exportForBedrock') },
+            // ADR 0152 D1: a new project or version on Modrinth, after a dry run.
+            { label: 'Publish to Modrinth…', click: () => send('publishToModrinth') },
             { type: 'separator' },
             { label: 'Structures (.nbt) into a folder…', click: () => send('exportStructures') },
             {

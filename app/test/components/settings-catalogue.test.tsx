@@ -23,6 +23,7 @@ import type {
   WorldBackupList,
   WorldBackupsPlatform,
 } from '../../src/shared/platform';
+import type { PublishPlatform } from '../../src/shared/publish';
 import { fakeAi } from './ai-fixtures';
 import { fakePictures } from './ai-pictures-fake';
 import { PRELOAD_TIMEOUT_MS, preloadChunks } from './lazy-chunks';
@@ -93,6 +94,16 @@ const instances = {
   showInFolder: vi.fn(async () => ({ ok: true as const })),
 } as unknown as InstancesPlatform;
 
+/** Settings > Modrinth's services (ADR 0152 D2): a saved token, nothing sent anywhere. */
+const publish = {
+  tokenStatus: vi.fn(async () => ({
+    set: true,
+    tail: 'wxyz',
+    encryptionAvailable: true,
+    username: null,
+  })),
+} as unknown as PublishPlatform;
+
 /** The dialog with every section and every line a control can sit in. */
 function renderFull(extra: Partial<SettingsDialogProps> = {}) {
   return render(
@@ -117,6 +128,7 @@ function renderFull(extra: Partial<SettingsDialogProps> = {}) {
       aiPictures={fakePictures()}
       worldBackups={backups()}
       instances={instances}
+      publish={publish}
       myStyle={createMyStyleStore({
         platform: {
           read: async () => ({ text: null, notice: null }),
@@ -150,6 +162,7 @@ async function loaded(timeout?: number): Promise<HTMLElement> {
     expect((screen.getByTestId('settings-ai-model') as HTMLSelectElement).disabled).toBe(false);
     expect(screen.getByTestId('settings-ai-pictures-status').textContent).not.toBe('Checking…');
     expect((screen.getByTestId('settings-auto-update') as HTMLInputElement).disabled).toBe(false);
+    expect(screen.getByTestId('settings-modrinth-status').textContent).not.toBe('Checking…');
   };
   await waitFor(ready, timeout === undefined ? {} : { timeout });
   return dialog;
@@ -404,8 +417,9 @@ describe('built-in command words (B662)', () => {
     // Export as a Paper plugin (B788); 67 with Open the World designer (B927); 71 with Copy a
     // building (B1125); 72 with Convert a world (B1146); 74 with Change something in Minecraft
     // and Start from Minecraft's file (B1224); 76 with Bring in a pack or mod and its From a file
-    // (B1244); 77 with Export for Bedrock (B1312); 78 with What this mod does (B1248).
-    expect(BUILT_IN_COMMAND_IDS).toHaveLength(78);
+    // (B1244); 77 with Export for Bedrock (B1312); 78 with What this mod does (B1248); 80 with
+    // Publish to Modrinth and its token (B1265).
+    expect(BUILT_IN_COMMAND_IDS).toHaveLength(80);
     for (const id of BUILT_IN_COMMAND_IDS) {
       const command = BUILT_IN_COMMANDS[id];
       expect(command.sentence, id).toMatch(/^[A-Z].*\.$/);
