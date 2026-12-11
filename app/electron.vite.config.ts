@@ -284,6 +284,9 @@ const RENDERER_SIDE_EFFECTS = [
   { test: /[\\/]packages[\\/]plugins[\\/]worldgen[\\/]src[\\/]design[\\/]/, sideEffects: false },
   // B1127: the photo run's request stays in its lazy chunk, out of `@msm/ai`'s first-paint one.
   { test: /[\\/]packages[\\/]ai[\\/]src[\\/]building-plan-request\.ts$/, sideEffects: false },
+  // B1277: core's history (the point format, the difference, the labels) stays in the lazy
+  // `history-run` chunk; first paint only queues points.
+  { test: /[\\/]packages[\\/]core[\\/]src[\\/]history[\\/]/, sideEffects: false },
 ];
 
 export default defineConfig({

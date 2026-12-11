@@ -113,6 +113,7 @@ import { MSM_RUNTIME_TYPINGS } from '@msm/plugin-scripting';
 import { loadWorldDesignLowering } from '@msm/plugin-worldgen';
 import { type SchemaNode, type VanillaMcdocSymbols, validateJson } from '@msm/schemas';
 import { targetFacts } from '@msm/targets';
+import type { HistoryPointView } from '../../../shared/history';
 import { PluginProblemCodes } from '../../../shared/ipc-channels';
 import type {
   AppSettingsPatch,
@@ -159,6 +160,7 @@ import {
   renameWarning,
   serialiseExportedIds,
 } from './exported-ids';
+import { HISTORY_SETTING, HistoryPoints } from './history-points';
 import { hudPictureProblems } from './hud-pictures';
 import {
   collectImporters,
@@ -564,6 +566,12 @@ export interface ApplyChangesetOptions {
    * moves them, and Undo brings them back. An asset the project does not record is left out.
    */
   removes?: readonly { readonly namespace: string; readonly path: string }[];
+  /**
+   * A point made before the change (ADR 0153 D3; B1277): `before` is its label ("Before the AI
+   * helper's changes") and the undo label its reason. Made from the mod in memory and the
+   * pictures and sounds on disk before anything is written; a point that fails never stops it.
+   */
+  history?: { readonly before: string };
 }
 
 /** The result of {@link ProjectSession.applyChangeset}. */
@@ -1126,6 +1134,8 @@ export class ProjectSession {
   readonly #spaces: IdSpacesLookup = (kind) => this.registry.idSpacesFor(kind);
   readonly #platform: PlatformAdapter;
   readonly #fs: ProjectFileSystem;
+  /** The open mod's points made by themselves (ADR 0153 D3, B1277). */
+  readonly #history: HistoryPoints;
   readonly #now: (() => string) | undefined;
   #plugins: readonly Plugin[];
   #externalPluginIds: ReadonlySet<string>;
@@ -1251,7 +1261,8 @@ export class ProjectSession {
   constructor(platform: PlatformAdapter, options: ProjectSessionOptions = {}) {
     this.#options = options;
     this.#platform = platform;
-    this.#fs = platform.fs;
+    this.#history = new HistoryPoints(platform.history, this.registry);
+    this.#fs = this.#history.watch(platform.fs);
     this.#now = options.now;
     const builtIn = options.plugins ?? [];
     for (const plugin of builtIn) registerPlugin(this.registry, plugin);
@@ -1986,6 +1997,14 @@ export class ProjectSession {
     const stack = this.#requireStack();
     const next = this.#targetById(targetId);
     if (next === undefined) throw new Error(`Unknown target ${JSON.stringify(targetId)}.`);
+    const undoLabel = `Move to Minecraft ${next.mcVersion}`;
+    // ADR 0153 D3: the mod as it is now is a point first, moving up or back.
+    await this.#history.run(
+      'before',
+      this.#withPluginsInUse(stack.state),
+      `Before moving to Minecraft ${next.mcVersion}`,
+      undoLabel,
+    );
     const before = stack.state;
     const from = this.target;
     const existing = elementsById(before);
@@ -2003,7 +2022,7 @@ export class ProjectSession {
       options.upgradeReport ?? (dryRun?.state === before ? dryRun.settled?.report : undefined);
     stack.execute({
       id: 'app.upgrade-target',
-      label: `Move to Minecraft ${next.mcVersion}`,
+      label: undoLabel,
       apply(draft) {
         for (const part of parts) part.apply(draft);
       },
@@ -2220,6 +2239,7 @@ export class ProjectSession {
     await this.#writeScriptTypings();
     await this.#readExportedIds();
     this.#notifyHooks({ hook: 'opened' });
+    void this.#history.run('opened', this.#withPluginsInUse(state));
     return { ok: true };
   }
 
@@ -2365,6 +2385,7 @@ export class ProjectSession {
       await this.#writeScriptTypings();
       await this.#readExportedIds();
       this.#notifyHooks({ hook: 'opened' });
+      void this.#history.run('opened', project);
       return { ok: true };
     } catch (error) {
       await this.#platform.project.closeRoot();
@@ -2394,9 +2415,10 @@ export class ProjectSession {
     await flushPendingEdits();
     const stack = this.#requireStack();
     const state = stack.state;
+    const saved = this.#withPluginsInUse(state);
     const result = await saveProject(
       this.#fs,
-      this.#withPluginsInUse(state),
+      saved,
       this.registry,
       this.#manifest === undefined ? {} : { manifest: this.#manifest },
     );
@@ -2411,6 +2433,47 @@ export class ProjectSession {
     this.#publish();
     // B855: sent, never waited for (ADR 0137 D2: hooks cannot delay saving).
     this.#notifyHooks({ hook: 'saved' });
+    // ADR 0153 D3, D11: a point of what was saved, never waited for; a failure is a status line.
+    void this.#history.run('afterSave', saved);
+  }
+
+  /**
+   * Makes a point of the mod as it is now, named by the user (ADR 0153 D4: **Save a point…**),
+   * without saving it. Resolves with the point, or `null` when none was made (history off or
+   * failed, said in the status line).
+   *
+   * @throws Error If no project is open.
+   */
+  savePoint(name: string): Promise<HistoryPointView | null> {
+    return this.#history.run('named', this.#withPluginsInUse(this.#requireStack().state), name);
+  }
+
+  /**
+   * Turns new points on or off for the open mod (ADR 0153 D9: **Turn history off for this mod**):
+   * the project setting `msm.history`, as one undo step; the points already made stay.
+   *
+   * @throws Error If no project is open.
+   */
+  setHistoryEnabled(enabled: boolean): void {
+    this.#requireStack().execute({
+      ...commands.setSetting(HISTORY_SETTING, { enabled }),
+      label: `Turn history ${enabled ? 'on' : 'off'}`,
+    });
+  }
+
+  /**
+   * Marks the mod as it is now as published (ADR 0152 D10, ADR 0153 D3): a point "Published
+   * <version> to <site>", kept until the user deletes it. Never rejects.
+   *
+   * @throws Error If no project is open.
+   */
+  markPublished(version: string, site: string): Promise<HistoryPointView | null> {
+    return this.#history.run(
+      'published',
+      this.#withPluginsInUse(this.#requireStack().state),
+      version,
+      site,
+    );
   }
 
   /**
@@ -2885,6 +2948,15 @@ export class ProjectSession {
     }
     // Earlier byte moves must finish before the current bytes are read.
     await this.flushAssetFiles();
+    // ADR 0153 D3: the mod as it is, before anything of the change is written.
+    if (options.history !== undefined) {
+      await this.#history.run(
+        'before',
+        this.#withPluginsInUse(stack.state),
+        options.history.before,
+        label,
+      );
+    }
     const effects = await this.#stageAssetWrites(writes);
     const accepted = items.filter((item) => item.accepted);
     const existing = new Set<string>();
@@ -3533,7 +3605,9 @@ export class ProjectSession {
    */
   createScratch(fs: ProjectFileSystem): ProjectSession {
     const { mcfunction: _own, ...options } = this.#options;
-    const platform = { ...this.#platform, fs };
+    // A scratch session's files are not the open mod's: it makes no points (ADR 0153 D3).
+    const { history: _history, ...host } = this.#platform;
+    const platform = { ...host, fs };
     const scratch: ProjectSession = new ProjectSession(platform, {
       ...options,
       ...(this.#platform.mcfunction === undefined
@@ -5016,6 +5090,8 @@ export class ProjectSession {
 
   async #confirmDiscard(): Promise<boolean> {
     await flushPendingEdits();
+    // The last mod's points are made before main lets it go.
+    await this.#history.run('settle');
     if (!this.#snapshot.dirty) return true;
     return this.#platform.dialogs.confirmDiscard(
       'The current project has unsaved changes. Discard them?',

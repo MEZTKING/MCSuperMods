@@ -106,6 +106,8 @@ export interface CreatorChanges {
   items: NewChangeItem[];
   /** Bytes written over assets the project already records (replaced untouched textures). */
   writes: ChangeAsset[];
+  /** The plan updates a set the mod has: a point is made before it (ADR 0153 D3). */
+  update?: true;
 }
 
 /** The project's element of a singleton kind, if any. */
@@ -621,7 +623,11 @@ export function creatorChanges(
     else if (change.item.op === 'asset') assets.push(change.item);
     else elements.push(change.item);
   }
-  return { items: [...elements, ...assets], writes };
+  return {
+    items: [...elements, ...assets],
+    writes,
+    ...(plan.mode === 'update' ? { update: true } : {}),
+  };
 }
 
 /** The undo label of a Create or Update (ADR 0043 D3, D4). */
@@ -629,13 +635,24 @@ export function creatorLabel(plan: CreatorPlan, flowTitle: string): string {
   return `${plan.mode === 'create' ? 'Create' : 'Update'} ${flowTitle}`;
 }
 
+/**
+ * The label of the point made before an Update (ADR 0153 D3): "Before updating Ruby block" for
+ * the undo label "Update Ruby block".
+ */
+export function creatorBeforeLabel(label: string): string {
+  return label.startsWith('Update ') ? `Before updating ${label.slice(7)}` : `Before ${label}`;
+}
+
 /** What {@link applyCreatorPlan} needs of the session. */
 export interface CreatorApplyHost {
-  /** `ProjectSession.applyChangeset`; `options.writes` must be applied in the same undo step. */
+  /**
+   * `ProjectSession.applyChangeset`; `options.writes` must be applied in the same undo step and
+   * `options.history` makes a point first.
+   */
   applyChangeset(
     items: readonly ChangeItem[],
     label: string,
-    options?: { writes?: readonly ChangeAsset[] },
+    options?: { writes?: readonly ChangeAsset[]; history?: { readonly before: string } },
   ): Promise<{ applied: string[]; skipped: string[]; written?: string[] }>;
 }
 
@@ -665,7 +682,11 @@ export async function applyCreatorPlan(
   if (items.length === 0 && changes.writes.length === 0) {
     return { applied: 0, skipped: 0, written: 0 };
   }
-  const result = await host.applyChangeset(items, label, { writes: changes.writes });
+  const result = await host.applyChangeset(items, label, {
+    writes: changes.writes,
+    // ADR 0153 D3: only an Update of a set the mod has changes what is there.
+    ...(changes.update === true ? { history: { before: creatorBeforeLabel(label) } } : {}),
+  });
   return {
     applied: result.applied.length,
     skipped: result.skipped.length,

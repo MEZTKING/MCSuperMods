@@ -508,7 +508,7 @@ export interface PluginChangeHost {
   applyChangeset(
     items: readonly ChangeItem[],
     label: string,
-    options: { writes?: readonly ChangeAsset[] },
+    options: { writes?: readonly ChangeAsset[]; history?: { readonly before: string } },
   ): Promise<{ applied: readonly string[]; skipped: readonly string[] }>;
   /**
    * Shows the review sheet; resolves `true` on **Do it**, `false` on **Not now**. Without it a
@@ -585,8 +585,11 @@ export async function applyPluginChange(
       if (!planned.ok) return refused(planned.reason);
     }
   }
-  const result = await host.applyChangeset(planned.items, `${name}: ${changeset.title}`, {
+  const label = `${name}: ${changeset.title}`;
+  // ADR 0153 D3: the mod as it was is a point first ("Before Board tools: Tidy up").
+  const result = await host.applyChangeset(planned.items, label, {
     writes: planned.writes,
+    history: { before: `Before ${label}` },
   });
   if (result.skipped.length > 0 && result.applied.length === 0 && planned.writes.length === 0) {
     return refused('The mod changed in the meantime.');

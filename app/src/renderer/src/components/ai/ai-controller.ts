@@ -186,6 +186,9 @@ export interface AiControllerDeps {
   newId?: () => string;
 }
 
+/** The label of the point made before the helper's changes are applied (ADR 0153 D3). */
+export const AI_BEFORE_LABEL = "Before the AI helper's changes";
+
 /** One run the controller is answering tool requests for. */
 interface ActiveRun {
   root: string;
@@ -636,7 +639,10 @@ export class AiController {
     try {
       const items = conversation.changeset.items;
       const label = APPLY_CHANGESET_LABEL;
-      const result = await this.#session.applyChangeset(items, label);
+      // ADR 0153 D3: the mod as it was is a point first.
+      const result = await this.#session.applyChangeset(items, label, {
+        history: { before: AI_BEFORE_LABEL },
+      });
       // Read before the changeset forgets the applied items.
       const text = applyNotice(result);
       const step = appliedStepOf(items, result, label, this.#session.snapshot, text);
