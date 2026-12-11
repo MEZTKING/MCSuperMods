@@ -162,7 +162,7 @@ export function RecipeFullView(props: RecipeFullViewProps) {
   const hasResult = resultCell !== null || layout !== 'special';
   return (
     <figure
-      aria-label={props.label}
+      aria-label={idWords(props.label)}
       className="m-0 flex flex-col gap-1 rounded border border-border p-2"
     >
       <figcaption className="text-sm text-muted">

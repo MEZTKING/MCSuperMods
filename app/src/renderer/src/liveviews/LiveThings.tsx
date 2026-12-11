@@ -53,7 +53,6 @@ export default function LiveThings(props: LiveThingsProps) {
                   data-testid={`${testId}-thing-${index + 1}`}
                   data-element={thing.element.id}
                   aria-pressed={selected}
-                  title={thing.element.id}
                   onClick={() => setChosen(thing.element.id)}
                   className={
                     'flex cursor-pointer items-center gap-1 rounded border px-1.5 py-1 text-xs ' +
