@@ -109,6 +109,10 @@ export const BUILT_IN_COMMAND_IDS = [
   // Will it slow the game? (ADR 0154 D1; B1291): the page, and the page running for ten seconds.
   'performanceCheck',
   'runPerformanceCheck',
+  // Project history (ADR 0153 D4, D5; B1278): the timeline, a named point, a point to compare.
+  'history',
+  'savePoint',
+  'compareWithPoint',
   // The World designer (ADR 0139 D10; B927): a new world design, opened in the designer.
   'openWorldDesigner',
   // Size of everything a step at a time, as View > Bigger, Smaller and Normal size (ADR 0143 D11;
@@ -690,6 +694,22 @@ export const BUILT_IN_COMMANDS: Readonly<
     title: 'Run it for ten seconds',
     sentence: 'Run your functions in the preview and count their work.',
     words: ['lag'],
+  },
+  // Project history (B1278): B1283 adds the words and the golden queries (ADR 0153 D12).
+  history: {
+    title: 'History',
+    sentence: 'Every point your mod was saved at.',
+    words: ['timeline'],
+  },
+  savePoint: {
+    title: 'Save a point…',
+    sentence: 'Name this moment of your mod.',
+    words: ['name a point'],
+  },
+  compareWithPoint: {
+    title: 'Compare with a point…',
+    sentence: 'Your mod now beside an earlier point.',
+    words: ['what changed since'],
   },
   openWorldDesigner: {
     title: 'Open the World designer',

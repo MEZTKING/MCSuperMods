@@ -17,13 +17,15 @@ export function thingsToFixWords(count: number): string | null {
  * Your mods). Messages go to toasts. When a newer Minecraft is ready for the mod (ADR 0136 D5),
  * a small "X is ready" mark beside the version opens the report (`project-target-newer`).
  * The count is {@link fixCounts}'s (ADR 0143 D20), the same as Things to fix and the Problems
- * tab; with a mod open and nothing to fix it says "Nothing to fix".
+ * tab; with a mod open and nothing to fix it says "Nothing to fix". Beside the saved state, the
+ * **History** link opens the mod's timeline (ADR 0153 D5; B1278) when the window keeps history.
  */
 export function StatusBar({
   snapshot,
   target = null,
   newer = null,
   exportProblems = [],
+  onHistory,
 }: {
   snapshot: SessionSnapshot;
   /** The last export's problems, counted with the live ones. */
@@ -32,6 +34,8 @@ export function StatusBar({
   target?: TargetFacts | null;
   /** A newer Minecraft the mod's report is ready for (its version, and opening the report). */
   newer?: { readonly mcVersion: string; readonly onOpen: () => void } | null;
+  /** Opens the mod's timeline; without it the link is left out. */
+  onHistory?: (() => void) | undefined;
 }) {
   const toFix = thingsToFixWords(fixCounts(snapshot.problems, exportProblems).toFix);
   const project = snapshot.project;
@@ -41,6 +45,16 @@ export function StatusBar({
         {project === null ? 'No mod is open' : project.name}
       </span>
       {project !== null && <span>{snapshot.dirty ? 'Not saved yet' : 'Saved'}</span>}
+      {project !== null && onHistory !== undefined && (
+        <button
+          type="button"
+          className="min-h-[24px] cursor-pointer text-accent hover:underline"
+          data-testid="status-history"
+          onClick={onHistory}
+        >
+          History
+        </button>
+      )}
       {project !== null && target !== null && (
         <span className="flex items-center gap-1" data-testid="project-target">
           For Minecraft {target.mcVersion}

@@ -120,6 +120,12 @@ import {
   monacoCaret,
 } from './components/function-editor/caret';
 import { lineOffset } from './components/function-editor/source-text';
+import {
+  type HistoryIntent,
+  hideHistory,
+  showHistory,
+  useHistoryView,
+} from './components/history/open';
 import { exampleForStarter } from './components/home/gallery/flow-examples';
 import {
   type GalleryCard,
@@ -399,6 +405,8 @@ const WhatThisModDoes = lazy(() => import('./whats-in-mod/view'));
 // Will it slow the game? (ADR 0154 D1; B1291), the same way.
 const loadPerf = () => import('./session/perf-doors');
 const PerfPage = lazy(() => loadPerf().then((module) => ({ default: module.PerfPageDoor })));
+// Project history's timeline (ADR 0153 D5; B1278), a lazy view over the editor area.
+const HistoryView = lazy(() => import('./components/history/HistoryView'));
 /** A game type's name when the open mod has no game yet (B735). */
 const GameNameDialog = lazy(() => import('./gamehub/GameNameDialog'));
 /** "Export as a map…" (ADR 0116 D2), a lazy chunk loaded when it opens. */
@@ -2609,6 +2617,7 @@ export function App({
     useShowroomStore.getState().hide();
     hideWhatsInMod();
     hidePerfPage();
+    hideHistory();
     select(null);
   };
   /**
@@ -3647,6 +3656,18 @@ export function App({
       .catch(() => {});
   };
 
+  /**
+   * Opens the mod's timeline (ADR 0153 D5; B1278) over the other pages, for a look, to save a
+   * named point or to pick a point to compare; `null` without a mod or without history.
+   */
+  const openHistory =
+    project === null || bridge.history === undefined
+      ? null
+      : (intent?: HistoryIntent): void => {
+          hideWhatsInMod();
+          hidePerfPage();
+          showHistory(intent);
+        };
   /** Opens Change something in Minecraft on `request` (ADR 0150 D12), with a mod open. */
   const minecraftFiles = (request: MinecraftFilesRequest) =>
     project === null ? null : () => setDialog({ type: 'minecraft-files', request });
@@ -3706,6 +3727,9 @@ export function App({
     whatsInMod: project === null ? null : showWhatsInMod,
     performanceCheck: project === null ? null : () => showPerfPage(),
     runPerformanceCheck: project === null ? null : () => showPerfPage(true),
+    history: openHistory === null ? null : () => openHistory(),
+    savePoint: openHistory === null ? null : () => openHistory('name'),
+    compareWithPoint: openHistory === null ? null : () => openHistory('compare'),
     openWorldDesigner: designerAvailable && canAddElement ? () => startDesign() : null,
     newWithAi: aiController === null ? null : buildWithAi,
     pictureToTexture: canAddElement ? handlers.pictureToTexture : null,
@@ -5158,6 +5182,8 @@ export function App({
   // What this mod does (B1248): under the other views; it closes itself when a thing is opened.
   const whatsOpen = useWhatsInMod((state) => state.open) && project !== null;
   const perfOpen = usePerfPage((state) => state.open) && project !== null;
+  const historyView = useHistoryView();
+  const historyOpen = historyView.open && project !== null && bridge.history !== undefined;
   const centreView =
     tryItView ??
     hubView ??
@@ -5178,6 +5204,18 @@ export function App({
           onClose={hideWhatsInMod}
         />
       </Suspense>
+    ) : undefined) ??
+    (historyOpen && bridge.history !== undefined && project !== null ? (
+      <Suspense fallback={null}>
+        <HistoryView
+          session={session}
+          history={bridge.history}
+          modName={project.name}
+          intent={historyView.intent}
+          asked={historyView.asked}
+          onClose={hideHistory}
+        />
+      </Suspense>
     ) : undefined);
 
   // Whether nothing covers Home, so its one clip may play.
@@ -5190,6 +5228,7 @@ export function App({
     !showroomOpen &&
     !whatsOpen &&
     !perfOpen &&
+    !historyOpen &&
     !paletteOpen &&
     searchDoor === null;
   const editorArea = (
@@ -5684,6 +5723,7 @@ export function App({
                     snapshot={snapshot}
                     exportProblems={exportProblems}
                     target={project === null ? null : target}
+                    onHistory={openHistory === null ? undefined : () => openHistory()}
                     newer={
                       readyNewer === null
                         ? null

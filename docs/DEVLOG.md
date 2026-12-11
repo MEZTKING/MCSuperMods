@@ -21982,3 +21982,21 @@ Next: the open plans go on (HANDOFF).
 
 **Next**
 - B1315's guide page for Export for Bedrock may name the AI helper's check.
+## 2026-12-11 — executor — B1278 The timeline
+
+**What**
+- `app/src/renderer/src/components/history/` (new): `HistoryView.tsx` (lazy, a panel over the editor area as What this mod does is): the mod's points newest first under Today, Yesterday or the date, each row with its time, its words (a named point's name over its label), its kind's mark (Named, Before a change, Published, Changed outside, From Git) and what the mod held; a row opened says what changed since the point before in names with counts (B1274's `diffPoints` over the two manifests, read with `history.read({ paths: [] })`; the first point against an empty mod); **Only named points**; **Save a point…** (`NamePointDialog.tsx`, through `session.savePoint`); **Name it**; **Delete this point** under More options for named points only; damaged points listed with main's sentence; the notices when history is off or the folder cannot be written. It reads the list again on every `history:changed`, so a save adds a row without reopening. Rows are one Tab stop with the arrow keys, Home and End.
+- `actions/index.ts`: the registry of a point's actions by `import.meta.glob('./*.action.tsx')` (id, order, title, `shows`, a `Panel` opened under the row), empty until B1279 to B1281 add theirs; `history-store.ts` (the list hook, days, the named filter, `readChange`), `history-words.ts`, `open.ts` (first paint: the store with the intent look, name or compare).
+- `App.tsx`: the view in the centre view (after What this mod does and Will it slow the game?, which it hides when opened), Home closes it; palette `history`, `savePoint` (opens the view and the name dialog) and `compareWithPoint` (opens the view asking for a point); `StatusBar.tsx`: the **History** link beside the saved state.
+- Tests: `app/test/components/history/` (23 cases over a stubbed `window.msm.history`); the Settings catalogue counts 85 commands.
+- Checked: `pnpm --filter @msm/app test -- --maxWorkers=2` 804 of 806 files (`creator-gear-preview` and `command-blocks-section` timed out under load and pass alone); `pnpm typecheck`, `pnpm lint` clean.
+- Sizes from an empty `app/out`, base built the same way: first paint 5,682,525 bytes (+1,414, all `index.js`); renderer 23,168,914 (+16,662: `HistoryView` 15,094, the rest `index.js` and chunk names).
+
+**Decisions**
+- A panel in the editor area, not a dialog, so B1280's compare and B1279's confirmations open under a row with room.
+- File > **History…** is not added: the menu command needs `'history'` in `MENU_COMMANDS` (`shared/ipc-channels.ts`), held by B1294.
+- The commands carry one word each; B1283 adds the words of ADR 0153 D12 and the golden queries.
+
+**Next**
+- After B1294: `'history'` in `MENU_COMMANDS`, `{ label: 'History…', click: () => send('history') }` in `main/menu.ts` File, and the case in App's menu handler (`openHistory?.()`).
+- Shares exceeded, under the stop lines: first paint +1,414 of 500; the timeline's chunk 15,094 of 14 KB.
