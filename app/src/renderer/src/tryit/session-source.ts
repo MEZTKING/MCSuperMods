@@ -331,6 +331,16 @@ export interface TryItAreaOptions {
 }
 
 const previewFactsByTarget = new WeakMap<Target, Promise<PreviewFacts | undefined>>();
+/** The facts of each target whose load has finished (`undefined`: none to be had). */
+const previewFactsLoaded = new WeakMap<Target, PreviewFacts | undefined>();
+
+/**
+ * The target's preview facts if their load has finished, so an area made afterwards lays its
+ * first ground with them (B1243); `null` while they are not loaded yet.
+ */
+export function loadedPreviewFacts(target: Target): PreviewFacts | undefined | null {
+  return previewFactsLoaded.has(target) ? previewFactsLoaded.get(target) : null;
+}
 
 /**
  * Minecraft's measured state facts of a target (B1160, ADR 0147 D16): loaded once per target, on
@@ -348,6 +358,10 @@ export function previewFactsOf(target: Target): Promise<PreviewFacts | undefined
             () => undefined,
           )
         : Promise.resolve(undefined);
+    facts = facts.then((loaded) => {
+      previewFactsLoaded.set(target, loaded);
+      return loaded;
+    });
     previewFactsByTarget.set(target, facts);
   }
   return facts;
@@ -510,6 +524,10 @@ export class TryItArea {
           }),
     });
     this.scripts = options.scripts;
+    // Facts already loaded are in before the first ground (B1243); otherwise they come later
+    // (`loadStateFacts`) and the source reads its blocks again then.
+    const facts = loadedPreviewFacts(options.target);
+    if (facts !== null) this.source.setStateFacts(facts);
     for (const line of this.source.lines) this.addEntry(line, undefined, undefined);
     const log = this.source.log;
     this.particles = new ParticleField({ files: options.files, target: options.target, log });
@@ -781,7 +799,11 @@ export class TryItArea {
     this.filesNow = files;
     this.targetNow = target;
     this.source.setFiles(files, target, vanillaBlockstates);
-    if (newTarget) void this.loadStateFacts(target);
+    if (newTarget) {
+      const facts = loadedPreviewFacts(target);
+      if (facts !== null) this.source.setStateFacts(facts);
+      void this.loadStateFacts(target);
+    }
     this.redstone.setFacts(target.redstone);
     void this.loadVanillaData(target);
     if (newTarget) void this.loadVanillaRecipes(target);

@@ -631,6 +631,13 @@ export class LocalWorldSource implements WorldSource {
   private templateFiles: ReadonlyMap<string, unknown> = new Map();
   /** Minecraft's measured state facts (B1160); none until the app hands them in. */
   private stateFactsNow: VanillaStateFacts = NO_STATE_FACTS;
+  /** The facts last handed to {@link setStateFacts}, so the same ones again change nothing. */
+  private stateFactsGiven: PreviewFacts | VanillaStateFacts | undefined;
+  /**
+   * The state key each ground palette slot was laid as (B1243), so facts arriving after the
+   * ground re-read its untouched cells from the ground's own text; empty on the grid.
+   */
+  private groundLaidKeys: readonly string[] = [];
   /** The area's light (B1160's seam; B1162's engine). */
   readonly light: LightEngine = new VanillaLight({
     cells: () => this.world,
@@ -1827,15 +1834,8 @@ export class LocalWorldSource implements WorldSource {
     const ground = this.groundBlocks;
     const { size } = ground;
     // One state per palette entry, through the catalogue.
-    const leftOutBySlot = new Map<number, string>();
-    const states = ground.palette.map((text, slot): BlockState | null => {
-      if (slot === 0) return null;
-      const parsed = groundState(text);
-      if (parsed.name === GROUND_AIR) return null;
-      const normal = this.blockCatalogue.normalise(parsed);
-      if (normal === null) leftOutBySlot.set(slot, parsed.name);
-      return normal;
-    });
+    const { states, leftOutBySlot } = this.groundStates(ground);
+    this.groundLaidKeys = states.map((state) => (state === null ? '' : stateKey(state)));
     const leftOut = new Map<string, number>();
     let blocks = 0;
     const sizeX = Math.min(size.x, this.world.sizeX);
@@ -1861,6 +1861,74 @@ export class LocalWorldSource implements WorldSource {
     this.player.teleport(start);
     this.player.setFlying(false);
     return { blocks, props: this.groundIds.size, leftOut, start };
+  }
+
+  /** A ground's palette as states through the catalogue, and the slots no block answers. */
+  private groundStates(ground: GroundBlocks): {
+    states: (BlockState | null)[];
+    leftOutBySlot: Map<number, string>;
+  } {
+    const leftOutBySlot = new Map<number, string>();
+    const states = ground.palette.map((text, slot): BlockState | null => {
+      if (slot === 0) return null;
+      const parsed = groundState(text);
+      if (parsed.name === GROUND_AIR) return null;
+      const normal = this.blockCatalogue.normalise(parsed);
+      if (normal === null) leftOutBySlot.set(slot, parsed.name);
+      return normal;
+    });
+    return { states, leftOutBySlot };
+  }
+
+  /**
+   * Reads the area's blocks again after the state facts changed (B1243): a vanilla block's
+   * properties come from the facts once they are in, so a block placed before them would keep
+   * the catalogue's earlier answer while the same block placed later took the facts'. A cell still
+   * holding what the ground laid takes the ground's own text again (properties the earlier
+   * catalogue did not know come back); any other block is normalised as it stands. Nothing is
+   * woken: the cells are the same blocks, read as they would have been laid.
+   */
+  private restateBlocks(): void {
+    const ground = this.groundBlocks;
+    const laid = this.groundLaidKeys;
+    const fresh = laid.length === 0 ? null : this.groundStates(ground).states;
+    const keyOf = new Map<BlockState, string>();
+    const key = (state: BlockState): string => {
+      let known = keyOf.get(state);
+      if (known === undefined) {
+        known = stateKey(state);
+        keyOf.set(state, known);
+      }
+      return known;
+    };
+    const normalOf = new Map<BlockState, BlockState>();
+    const changes: { pos: BlockPos; state: BlockState }[] = [];
+    const { size } = ground;
+    for (const { pos, state } of this.world.blocks()) {
+      let next: BlockState | undefined;
+      if (fresh !== null && pos.x < size.x && pos.y < size.y && pos.z < size.z) {
+        const slot = ground.blocks[(pos.y * size.z + pos.z) * size.x + pos.x] ?? 0;
+        if (slot !== 0 && laid[slot] === key(state)) next = fresh[slot] ?? undefined;
+      }
+      if (next === undefined) {
+        next = normalOf.get(state);
+        if (next === undefined) {
+          next = this.blockCatalogue.normalise(state) ?? state;
+          normalOf.set(state, next);
+        }
+      }
+      if (key(next) !== key(state)) changes.push({ pos, state: next });
+    }
+    if (fresh !== null) {
+      this.groundLaidKeys = fresh.map((state) => (state === null ? '' : stateKey(state)));
+    }
+    if (changes.length === 0) return;
+    this.filling = true;
+    try {
+      for (const change of changes) this.world.set(change.pos, change.state);
+    } finally {
+      this.filling = false;
+    }
   }
 
   /** Feet on the highest block something can stand on in the centre column (or the floor). */
@@ -2149,6 +2217,8 @@ export class LocalWorldSource implements WorldSource {
    * them; what uses them comes with the briefs after B1160.
    */
   setStateFacts(facts: PreviewFacts | VanillaStateFacts | undefined): void {
+    if (facts === this.stateFactsGiven) return;
+    this.stateFactsGiven = facts;
     this.stateFactsNow =
       facts === undefined
         ? NO_STATE_FACTS
@@ -2156,6 +2226,8 @@ export class LocalWorldSource implements WorldSource {
           ? fromPreviewFacts(facts)
           : facts;
     this.blockCatalogue.setStateFacts(this.stateFactsNow);
+    // Blocks already in the area read as they would have been laid with these facts (B1243).
+    this.restateBlocks();
   }
 
   /** Sends a Script API event to the scripts, when the area runs any (B1160's route). */

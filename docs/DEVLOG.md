@@ -21051,3 +21051,18 @@ Next: the open plans go on (HANDOFF).
 **Next**
 - The dispense Studio's **Items that use it** and the live view do not list a block whose item names the behaviour; the dispenser's line names a project item by its id ("msm starter:ruby tiles").
 - The sidebar label in `docs/site/.vitepress/config.ts` still reads "Playing and testing".
+## 2026-12-11 — executor — a ground the same with or without the preview facts
+
+**What**
+- Cause: Try it's and the Showcase clips' grounds were laid by `LocalWorldSource.fillGround`, which normalises each palette entry through the block catalogue, and a vanilla prop takes its properties from the target's measured `PreviewFacts` (B1179) once they are in. The facts load lazily (`previewFactsOf`, `Target.loadPreviewFacts`) and reach the source a promise turn after the area is made, so the first ground was laid without them (`minecraft:grass_block`) and a ground laid again (a restarted clip, Clear the area, a ground switch) with them (`minecraft:grass_block[snowy=false]`). Even facts loaded beforehand arrived a turn after the clip's first ground.
+- `packages/sim/src/local-source.ts`: `setStateFacts` now reads the area's blocks again (`restateBlocks`): a cell still holding what the ground laid takes the ground's own text through the new catalogue (so `oak_log[axis=x]` or a waterlogged stair the earlier catalogue could not hold comes back), any other block is normalised as it stands; nothing is woken (the cells change under `filling`, so the redstone engine is not told; light and the drawing are). The same facts handed twice change nothing. The ground's per-slot states are kept by `fillGroundNow` (`groundLaidKeys`).
+- `app/src/renderer/src/tryit/session-source.ts`: `previewFactsOf` remembers each target's finished load; `loadedPreviewFacts(target)` reads it, and a new `TryItArea` (and `setFiles` to another target) hands already-loaded facts to the source at once, so the first ground has them.
+- Tests (each failed on the old code, run by checking the two source files out at the base): `app/test/components/tryit/ground-facts.test.ts` (4: a Flat world laid before the facts arrive against Clear the area and a reload after; a ground's own properties kept; a block placed before the facts re-read; facts preloaded, read at once) and `app/test/components/showcase/clip-ground-facts.test.ts` (2: the wood set started before its facts arrive, then started over; facts preloaded), each comparing every block's full state.
+- Checks: `app/test/components/tryit` and `app/test/components/showcase` 92 files, 699 tests; `@msm/sim` 136 files, 2,623 tests; `pnpm lint`; `tsc -b`. First paint from an empty `app/out`: 5,649,225 bytes before and after (base bccd80c7).
+
+**Decisions**
+- Re-reading on arrival rather than waiting for the facts: the load is quick (about 30 to 70 ms in Node), but every ground path (the clip's constructor, Try it's first files, a target switch, generated stages) is synchronous today, and waiting would have meant async area creation in four callers; re-reading in the one place the facts arrive covers all of them, costs one pass over the 48 by 32 by 48 area once per target, and keeps start-up as it was.
+- A block placed by hand, a template or a command before the facts arrived (a fraction of a second) is normalised as it stands: a property the earlier catalogue dropped is not recoverable for it, only for the ground's own cells.
+
+**Next**
+- `app/test/components/showcase/clip-player.test.ts` can read the ground's grass by its full state again (B1242's `nameAt` workaround) once its owner touches it.
