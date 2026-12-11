@@ -11,7 +11,7 @@ import type { RouteTarget } from './routes';
 
 /** Reads a target's {@link JobFacts}; the tables or save layout are `null` when unreadable. */
 export async function readJobFacts(target: RouteTarget): Promise<JobFacts> {
-  const { loadBlockTables, ...bedrock } = target.facts.bedrock;
+  const { loadBlockTables, loadItemTables: _items, ...bedrock } = target.facts.bedrock;
   const [tables, save] = await Promise.all([
     loadBlockTables().catch(() => null),
     target.save === undefined ? Promise.resolve(null) : target.save().catch(() => null),

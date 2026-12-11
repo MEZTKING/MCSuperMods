@@ -21,7 +21,7 @@ import type { BedrockBlockTables, BuildingSaveFacts, ConversionFacts } from '@ms
 
 /** A target's conversion facts as plain data: the measured tables travel beside them. */
 export type PlainConversionFacts = Omit<ConversionFacts, 'bedrock'> & {
-  bedrock: Omit<ConversionFacts['bedrock'], 'loadBlockTables'>;
+  bedrock: Omit<ConversionFacts['bedrock'], 'loadBlockTables' | 'loadItemTables'>;
 };
 
 /** What a job knows of one target, sent from main with the job. */
