@@ -249,12 +249,22 @@ async function changedWords(
 
 /** Starts following main's changes made elsewhere (a point deleted, the history pruned). */
 function listen(state: HistoryRunState): void {
-  state.unlisten ??= state.history.onChanged((change) => {
-    if (change.reason === 'recorded' && change.id === state.newestId) return;
-    if (change.reason === 'named' || change.reason === 'enabled') return;
-    delete state.newestId;
-    delete state.newest;
-  });
+  if (state.unlisten !== undefined) return;
+  let off: unknown;
+  try {
+    off = state.history.onChanged((change) => {
+      if (change.reason === 'recorded' && change.id === state.newestId) return;
+      if (change.reason === 'named' || change.reason === 'enabled') return;
+      delete state.newestId;
+      delete state.newest;
+    });
+  } catch {
+    return;
+  }
+  // A history service that cannot follow changes (one that throws or answers with a rejected
+  // promise) leaves the points made without it, never an unhandled rejection.
+  if (typeof off === 'function') state.unlisten = off as () => void;
+  else Promise.resolve(off).catch(() => {});
 }
 
 /** Asks main for a point; the made point, or `null` with the failure shown. */
