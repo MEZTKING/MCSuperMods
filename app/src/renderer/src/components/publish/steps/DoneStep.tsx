@@ -1,11 +1,13 @@
 /**
  * The Publish dialog's **Done** step (ADR 0152 D4, D9): what reached Modrinth with links, **Open
  * on Modrinth**, the review sentence for a new project, and Modrinth's refusal in words when it
- * did not take everything.
+ * did not take everything; after the AI question's "Yes", where to add Modrinth's disclosure
+ * (B1267: Modrinth's API has no field for it).
  *
  * @packageDocumentation
  */
 
+import { AI_DISCLOSURE_DONE } from '../../../publish/checks-ai';
 import { ROUTE_NAMES } from '../../../publish/routes';
 import { primaryButtonClass } from '../../ui/Button';
 import { projectAddress, versionAddress, PUBLISH_WORDS as W } from '../publish-words';
@@ -80,6 +82,9 @@ export function DoneStep(props: { state: PublishState }) {
           )}
           {draft.where === 'new' && sent.projectId !== null && (
             <p data-testid="publish-review">{W.review}</p>
+          )}
+          {props.state.aiAnswer === 'yes' && (
+            <p data-testid="publish-ai-disclosure">{AI_DISCLOSURE_DONE}</p>
           )}
         </>
       )}

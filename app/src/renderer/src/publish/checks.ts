@@ -1,7 +1,7 @@
 /**
  * The checks before a publish (ADR 0152 D12), each one sentence: what blocks **Publish** and what
  * is only said. The brought-in licences and the AI question are B1267's (`checks-licence.ts`,
- * `checks-ai.ts`). Pure.
+ * `checks-ai.ts`), answered in the check step. Pure.
  *
  * @packageDocumentation
  */
@@ -31,6 +31,11 @@ export interface PublishCheck {
   readonly route?: PublishRoute;
   /** The route's errors, for the dialog to list in its own words. */
   readonly problems?: readonly Problem[];
+  /**
+   * A blocking check the user can answer in the check step (B1267): the tick box's words, or
+   * the AI question's. Answered, it no longer keeps **Publish** off.
+   */
+  readonly confirm?: string;
 }
 
 /** Everything {@link publishChecks} reads. */
@@ -243,7 +248,15 @@ export function publishChecks(input: PublishCheckInput): PublishCheck[] {
   ];
 }
 
-/** Whether any check keeps **Publish** off. */
-export function publishBlocked(checks: readonly PublishCheck[]): boolean {
-  return checks.some((check) => check.level === 'blocks');
+/**
+ * Whether any check keeps **Publish** off; a check with {@link PublishCheck.confirm} whose id is
+ * in `answered` does not (B1267: the licence ticks and the AI question).
+ */
+export function publishBlocked(
+  checks: readonly PublishCheck[],
+  answered: ReadonlySet<string> = new Set(),
+): boolean {
+  return checks.some(
+    (check) => check.level === 'blocks' && !(check.confirm !== undefined && answered.has(check.id)),
+  );
 }

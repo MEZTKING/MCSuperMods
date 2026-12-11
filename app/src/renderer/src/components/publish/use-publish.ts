@@ -33,6 +33,16 @@ import {
 } from '../../../../shared/publish';
 import type { BuiltRoute } from '../../publish/build-files';
 import { type PublishCheck, publishBlocked, publishChecks } from '../../publish/checks';
+import {
+  AI_QUESTION_ID,
+  type AiHints,
+  aiPictureCheck,
+  aiQuestionCheck,
+  helperChangesIn,
+  historyPoints,
+  notedPictures,
+} from '../../publish/checks-ai';
+import { licenceChecks } from '../../publish/checks-licence';
 import { modrinthLicence, OTHER_LICENCE } from '../../publish/licence';
 import {
   currentModId,
@@ -163,6 +173,8 @@ export type Prepared =
       project: Project;
       built: BuiltRoute[];
       checks: PublishCheck[];
+      /** What MCSuperMods knows of AI in the mod (B1267). */
+      aiHints: AiHints;
       icon: PublishPicture | null;
       gallery: Omit<PublishGalleryItem, 'featured'>[];
       fitted: ReadonlyMap<string, FittedPicture>;
@@ -298,6 +310,13 @@ export interface PublishState {
   addFromComputer(): Promise<void>;
   readonly prepared: Prepared;
   prepare(): Promise<Prepared>;
+  /** The checks the user answered in the check step: the licence ticks and the AI question. */
+  readonly answered: ReadonlySet<string>;
+  /** Ticks or unticks a licence check's box. */
+  tick(id: string, on: boolean): void;
+  /** The AI question's answer (asked on every publish), `null` until answered. */
+  readonly aiAnswer: 'yes' | 'no' | null;
+  answerAi(answer: 'yes' | 'no'): void;
   /** Whether the checks are of the form and mod as they are now. */
   readonly preparedFresh: boolean;
   readonly dryRun: DryRun;
@@ -358,6 +377,21 @@ export function usePublish(source: PublishSource, platform: PublishPlatform): Pu
   const [prepared, setPrepared] = useState<Prepared>({ kind: 'idle' });
   const [dryRun, setDryRun] = useState<DryRun>({ kind: 'idle' });
   const [sending, setSending] = useState<Sending>({ kind: 'idle' });
+  // B1267: answers in the check step. They change no file, so they leave the revision alone.
+  const [ticks, setTicks] = useState<ReadonlySet<string>>(() => new Set());
+  const [aiAnswer, setAiAnswer] = useState<'yes' | 'no' | null>(null);
+  const answered = useMemo(
+    () => new Set([...ticks, ...(aiAnswer === null ? [] : [AI_QUESTION_ID])]),
+    [ticks, aiAnswer],
+  );
+  const tick = useCallback((id: string, on: boolean) => {
+    setTicks((current) => {
+      const next = new Set(current);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }, []);
 
   /** Modrinth's game versions, read beside a press that already talks to Modrinth. */
   const readGameVersions = useCallback(async () => {
@@ -518,7 +552,14 @@ export function usePublish(source: PublishSource, platform: PublishPlatform): Pu
       const candidate = byKey.get(key);
       if (candidate === undefined) return null;
       try {
-        const picture = await fitForModrinth(await candidate.read(), {
+        const raw = await candidate.read();
+        // B1267: a picture made with Make with AI is refused (Modrinth's rule).
+        const ai = aiPictureCheck(key, candidate.title, raw, icon);
+        if (ai !== null) {
+          problems.push(ai);
+          return null;
+        }
+        const picture = await fitForModrinth(raw, {
           icon,
           codec: source.codec,
         });
@@ -575,7 +616,21 @@ export function usePublish(source: PublishSource, platform: PublishPlatform): Pu
       );
       const pictures = await fitPictures(now);
       const form = formOf(now, found);
-      const local: PublishCheck[] = [...pictures.problems];
+      const current = source.current();
+      const aiHints: AiHints = {
+        helperChanges: helperChangesIn(
+          await historyPoints(
+            (globalThis as { msm?: { history?: Parameters<typeof historyPoints>[0] } }).msm
+              ?.history,
+          ),
+        ),
+        pictures: await notedPictures(current, source.pictures.readAsset),
+      };
+      const local: PublishCheck[] = [
+        ...pictures.problems,
+        ...licenceChecks(current),
+        aiQuestionCheck(),
+      ];
       if (form === null) {
         local.push({ id: 'where.find', level: 'blocks', sentence: W.findFirst });
       }
@@ -605,12 +660,13 @@ export function usePublish(source: PublishSource, platform: PublishPlatform): Pu
       const ready: Prepared = {
         kind: 'ready',
         revision: at,
-        project: source.current(),
+        project: current,
         built,
         checks: [
           ...checks.filter((check) => check.level === 'blocks'),
           ...checks.filter((check) => check.level === 'says'),
         ],
+        aiHints,
         icon: pictures.icon,
         gallery: pictures.gallery,
         fitted: pictures.fitted,
@@ -645,7 +701,7 @@ export function usePublish(source: PublishSource, platform: PublishPlatform): Pu
       });
       return;
     }
-    if (publishBlocked(ready.checks)) {
+    if (publishBlocked(ready.checks, answered)) {
       setDryRun({ kind: 'blocked', revision: at });
       return;
     }
@@ -686,7 +742,7 @@ export function usePublish(source: PublishSource, platform: PublishPlatform): Pu
     token?.set === true &&
     sending.kind === 'idle' &&
     prepared.kind === 'ready' &&
-    !publishBlocked(prepared.checks);
+    !publishBlocked(prepared.checks, answered);
 
   const pageOf = (answer: PublishSendAnswer): { ref: string; title: string } | null => {
     const sent = answer.ok ? answer.answer : answer.sent;
@@ -793,6 +849,10 @@ export function usePublish(source: PublishSource, platform: PublishPlatform): Pu
     addFromComputer,
     prepared,
     prepare,
+    answered,
+    tick,
+    aiAnswer,
+    answerAi: setAiAnswer,
     preparedFresh,
     dryRun,
     makeDryRun,

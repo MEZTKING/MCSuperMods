@@ -22000,3 +22000,20 @@ Next: the open plans go on (HANDOFF).
 **Next**
 - After B1294: `'history'` in `MENU_COMMANDS`, `{ label: 'History…', click: () => send('history') }` in `main/menu.ts` File, and the case in App's menu handler (`openHistory?.()`).
 - Shares exceeded, under the stop lines: first paint +1,414 of 500; the timeline's chunk 15,094 of 14 KB.
+
+## 2026-12-11 — executor — B1267 Publish's checks: brought-in licences and AI
+
+**What**
+- `app/src/renderer/src/publish/checks-licence.ts` (new): one check per source record of `settings['msm.source']`, by its licence's family through B1253's `bring-in/licences.ts`: all rights reserved, no licence, the author's own terms and no derivatives block Publish with ADR 0152 D12's sentence and the tick box **I have <author>'s permission to share this**; credit, the same licence and no money are said, with ADR 0151's sharing sentence and that Fill it in for me adds the credit line; public domain and open licences say nothing. Exports are never blocked.
+- `app/src/renderer/src/publish/checks-ai.ts` (new): the question "Did AI make a large part of this mod?" on every publish (blocking until answered), its hints (history's points made before the AI helper's Apply, and the mod's pictures carrying the `msm-ai` note, at most 2,000 read), what "Yes" means (not listed publicly if mostly AI; the disclosure "Contains AI-generated content" set on Modrinth's page, since B1261's M7 found no API field), and the refusal of a noted picture for the icon or gallery quoting Modrinth's content rules 6.2.
+- `components/ai-pictures/ai-note.ts` (new): the `tEXt` note `msm-ai` (the service's name and the date, after `IHDR`, an earlier one replaced) and its reader; `MakeWithAiDialog.tsx` writes it on every picked picture from now on (loaded on the pick, out of the first paint).
+- `publish/checks.ts`: `PublishCheck.confirm` and `publishBlocked(checks, answered)`; `use-publish.ts`: the licence and AI checks in `prepare()`'s list, a noted picture refused while fitting, the ticks and the AI answer as dialog state outside the revision (they change no file), `aiHints` on the prepared state; `CheckStep.tsx`: the tick boxes and the AI question with its hints; `DoneStep.tsx`: the disclosure sentence after "Yes".
+- Tests: `app/test/publish/checks-licence.test.ts`, `checks-ai.test.ts` (each family; the tick; hints from a made-up history and a noted picture; a noted picture refused; a Blockloom picture not flagged; the helper's label pinned to `AI_BEFORE_LABEL`'s source), three dialog cases in `publish-dialog.test.tsx` (`fillNewPage` now answers the AI question). App suite 8869 passed, typecheck, lint.
+
+**Decisions**
+- The AI answer and the ticks are asked each time the dialog opens and are never stored in the project.
+- The helper's point label is duplicated (pinned by a test reading the controller's source) so the Publish chunk does not load the AI helper.
+
+**Next**
+- Renderer share exceeded: about 5 KB in the Publish dialog's chunk against a 1 KB share, plus the 2 KB `ai-note` chunk; renderer 23,159,407 bytes, first paint about 5,681,374 (no B1267 file in it), both under their stop lines.
+- B1268: guide words for the licence tick and the AI question; B1269: the AI helper's words.

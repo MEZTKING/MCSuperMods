@@ -10,9 +10,11 @@
 import type { JsonObject, Project } from '@msm/core';
 import type { PublishRoute } from '@msm/interop';
 import type { OutputLayer } from '@msm/plugin-api';
+import { encodePng } from '@msm/plugin-library';
 import { targetById } from '@msm/targets';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { withAiNote } from '../../../src/renderer/src/components/ai-pictures/ai-note';
 import { ExportFabricJarDialog } from '../../../src/renderer/src/components/ExportFabricJarDialog';
 import { ModrinthTokenSection } from '../../../src/renderer/src/components/publish/ModrinthTokenSection';
 import { PublishDialog } from '../../../src/renderer/src/components/publish/PublishDialog';
@@ -278,6 +280,9 @@ async function fillNewPage() {
   tab('page');
   type('publish-summary', 'Adds ruby blocks to build with.');
   fireEvent.change(screen.getByTestId('publish-licence-choice'), { target: { value: 'MIT' } });
+  // The AI question is asked on every publish (B1267).
+  tab('check');
+  fireEvent.click(await screen.findByTestId('publish-ai-no'));
 }
 
 async function toSend() {
@@ -671,6 +676,90 @@ describe('the Publish dialog (ADR 0152; B1265)', () => {
     const { onClose } = open();
     fireEvent.keyDown(screen.getByTestId('publish-where-new'), { key: 'Escape' });
     expect(onClose).toHaveBeenCalled();
+  });
+});
+
+describe('the Publish dialog’s licence and AI checks (B1267)', () => {
+  const RECORD: JsonObject = {
+    authors: ['Test Author'],
+    broughtIn: '2026-12-11T12:00:00.000Z',
+    fileName: 'made-up-pack.zip',
+    kind: 'datapack',
+    licence: { id: 'LicenseRef-All-Rights-Reserved' },
+    name: 'Made-up Pack',
+    sha512: 'ab'.repeat(64),
+  };
+
+  it('keeps Publish off for brought-in files until the permission box is ticked', async () => {
+    const { platform } = open({ project: madeUpProject({ 'msm.source': RECORD }) });
+    await fillNewPage();
+    const id = `licence.${'ab'.repeat(8)}`;
+    expect(screen.getByTestId(`publish-check-${id}`).textContent).toContain(
+      'This mod holds files from Made-up Pack by Test Author (All rights reserved). Modrinth’s rules say you must have the right to share everything you upload.',
+    );
+    expect(screen.queryByTestId('publish-checks-clear')).toBeNull();
+    tab('send');
+    await screen.findByTestId('publish-blocked');
+    expect(platform.dryRun).not.toHaveBeenCalled();
+    tab('check');
+    fireEvent.click(await screen.findByTestId(`publish-check-${id}-tick`));
+    expect(screen.getByTestId('publish-checks-clear')).toBeTruthy();
+    await toSend();
+    expect((screen.getByTestId('publish-publish') as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('asks the AI question with its hints, and says where to disclose after Yes', async () => {
+    open();
+    tab('page');
+    type('publish-summary', 'Adds ruby blocks to build with.');
+    fireEvent.change(screen.getByTestId('publish-licence-choice'), { target: { value: 'MIT' } });
+    tab('check');
+    await screen.findByTestId('publish-ai-question');
+    expect(screen.getByTestId('publish-ai-hints').textContent).toBe(
+      'MCSuperMods knows of no AI-made changes or pictures in this mod.',
+    );
+    expect(screen.queryByTestId('publish-checks-clear')).toBeNull();
+    fireEvent.click(screen.getByTestId('publish-ai-yes'));
+    expect(screen.getAllByTestId('publish-ai-yes-line')).toHaveLength(2);
+    await toSend();
+    fireEvent.click(screen.getByTestId('publish-publish'));
+    await screen.findByTestId('publish-step-done');
+    expect(screen.getByTestId('publish-ai-disclosure').textContent).toContain(
+      '“Contains AI-generated content”',
+    );
+  });
+
+  it('refuses a picture made with Make with AI for the gallery', async () => {
+    const noted = withAiNote(encodePng(new Uint8Array(16).fill(200), 2, 2), {
+      service: 'Made-up Images',
+      date: '2026-12-11',
+    });
+    open({
+      source: {
+        pictures: {
+          project: madeUpProject(),
+          readAsset: async () => new Uint8Array(),
+          files: {
+            exists: async () => true,
+            readDir: async () => [{ name: '2026-12-11-1.png', kind: 'file' as const }],
+            readFile: async () => noted,
+          },
+          screenshots: null,
+        },
+      },
+    });
+    await fillNewPage();
+    tab('pictures');
+    fireEvent.click(await screen.findByTestId('publish-candidate-tryit:2026-12-11-1.png'));
+    tab('check');
+    fireEvent.click(screen.getByTestId('publish-check-again'));
+    const line = await screen.findByTestId(
+      'publish-check-picture.gallery.tryit:2026-12-11-1.png.ai',
+    );
+    expect(line.textContent).toContain(
+      'was made with Make with AI, so it cannot go in the gallery.',
+    );
+    expect(line.getAttribute('data-level')).toBe('blocks');
   });
 });
 

@@ -293,7 +293,12 @@ export function MakeWithAiDialog(props: MakeWithAiDialogProps) {
     setSaving(true);
     setError(null);
     try {
-      await props.onPick(bytes);
+      // B1267: the picture says it was made with AI (the `msm-ai` note), for Publish's checks.
+      // Loaded on the pick, so the dialog's first paint does not carry it.
+      const { noteDate, withAiNote } = await import('./ai-note');
+      await props.onPick(
+        withAiNote(bytes, { service: service?.label ?? 'an image service', date: noteDate() }),
+      );
       props.onClose();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : String(caught));
