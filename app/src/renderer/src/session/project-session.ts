@@ -86,6 +86,7 @@ import {
 } from '@msm/exporters';
 // Types only: the Paper exporter is its own chunk, reached by `import()` (ADR 0134 D10).
 import type { PaperCheck } from '@msm/exporters/paper-plugin';
+import type { PublishRoute } from '@msm/interop';
 import type {
   BundleContext,
   Command,
@@ -130,6 +131,7 @@ import type {
 } from '../../../shared/platform';
 import { type ChangeAsset, type ChangeItem, planChangeItems } from '../changeset/changeset';
 import type { ExternalPluginState, ExternalPluginStatus } from '../plugins/external-plugins';
+import type { BuiltRoute } from '../publish/build-files';
 import {
   parseWishlist,
   serialiseWishlist,
@@ -3649,6 +3651,30 @@ export class ProjectSession {
   ): Promise<{ report: ExportResult; modId: string; data?: Uint8Array }> {
     const { project: _project, target: _target, ...built } = await this.#buildContentJar(options);
     return built;
+  }
+
+  /**
+   * Builds the data pack or the resource pack in memory, as {@link exportPack} builds it, without
+   * asking where to save it (ADR 0152 D11: Publish to Modrinth). `data` is absent when an error
+   * blocked the pack.
+   *
+   * @throws Error If no project is open.
+   */
+  async buildPack(
+    pack: PackKind,
+  ): Promise<{ report: ExportReport; fileName: string; data?: Uint8Array }> {
+    const { project: _project, target: _target, ...built } = await this.#buildPack(pack);
+    return built;
+  }
+
+  /**
+   * Builds each of `routes` of a publish to Modrinth with its report (ADR 0152 D3), the Fabric mod
+   * with the runtime inside; `publish/build-files.ts`, loaded on first use.
+   *
+   * @throws Error If no project is open.
+   */
+  async buildPublishFiles(routes: readonly PublishRoute[]): Promise<BuiltRoute[]> {
+    return (await import('../publish/build-files')).buildPublishFiles(this, routes);
   }
 
   /** {@link buildContentJar} with the project and target it built. */

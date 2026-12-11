@@ -77,6 +77,7 @@
     "src/renderer/src/components/minecraft-files/use-minecraft-files.ts",
     "src/renderer/src/components/minecraft-files/structure-change.ts",
     "src/renderer/src/bring-in",
+    "src/renderer/src/publish",
     "src/renderer/src/components/ai/ai-limits-model.ts",
     "src/renderer/src/studios/completions.ts",
     "src/renderer/src/studios/templates.ts",
