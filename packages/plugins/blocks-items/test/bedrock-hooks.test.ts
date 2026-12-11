@@ -10,6 +10,8 @@ const LOWERED = ['msm:block', 'msm:item'];
 const NEITHER: string[] = ['msm:mod'];
 /** Kinds whose elements go with the elements that use them: nothing of their own. */
 const CARRIED: string[] = [];
+/** Kinds whose Bedrock lowering is written, with tests of their own (B1305: `bedrock-blocks`). */
+const WRITTEN: string[] = ['msm:block'];
 
 const context: BedrockLowerContext = {
   facts: {} as BedrockAddonFacts,
@@ -34,28 +36,31 @@ describe('the Bedrock hooks of the skeleton (ADR 0155 D4 and D6, B1302)', () => 
       expect(kinds.find((kind) => kind.id === id)?.lowerBedrock).toBeUndefined();
   });
 
-  it.each(LOWERED)('loads the Bedrock code of %s on first use', async (id) => {
-    const kind = kinds.find((one) => one.id === id);
-    const element: Element = {
-      formatVersion: 1,
-      id: 'demo:thing',
-      kind: id,
-      data: {},
-      meta: { createdAt: '2026-12-11T00:00:00.000Z' },
-    };
-    const lowering = await kind?.lowerBedrock?.(element, context);
-    expect(lowering?.files).toEqual([]);
-    expect(lowering?.entries).toEqual([]);
-    expect(lowering?.leftOut).toEqual(
-      CARRIED.includes(id)
-        ? []
-        : [
-            {
-              element: { id: 'demo:thing', kind: id },
-              reason: 'not-yet',
-              words: 'Export to Bedrock does not write this yet.',
-            },
-          ],
-    );
-  });
+  it.each(LOWERED.filter((id) => !WRITTEN.includes(id)))(
+    'loads the Bedrock code of %s on first use',
+    async (id) => {
+      const kind = kinds.find((one) => one.id === id);
+      const element: Element = {
+        formatVersion: 1,
+        id: 'demo:thing',
+        kind: id,
+        data: {},
+        meta: { createdAt: '2026-12-11T00:00:00.000Z' },
+      };
+      const lowering = await kind?.lowerBedrock?.(element, context);
+      expect(lowering?.files).toEqual([]);
+      expect(lowering?.entries).toEqual([]);
+      expect(lowering?.leftOut).toEqual(
+        CARRIED.includes(id)
+          ? []
+          : [
+              {
+                element: { id: 'demo:thing', kind: id },
+                reason: 'not-yet',
+                words: 'Export to Bedrock does not write this yet.',
+              },
+            ],
+      );
+    },
+  );
 });
