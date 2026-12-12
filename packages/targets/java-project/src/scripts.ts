@@ -31,6 +31,7 @@
 import type { JavaProjectInput } from '@msm/plugin-api';
 import { TRIGGERED_CONTROLLER } from './actions';
 import { classPath, type GenerationContext, packageOf } from './context';
+import { drawnMobClass } from './entities';
 import { JavaFile, javaString } from './java';
 import { noteParticleSpecs } from './particles';
 import { copiedClass, isCopied } from './runtime-copies';
@@ -95,6 +96,29 @@ export function mixinConfigName(modId: string): string {
 }
 
 /**
+ * Writes `<mod id>.mixins.json` when a Mixin was copied (`context.mixins`: the script events' and
+ * a version's own, ADR 0157 D4), all in `<package>.msm.mixin`.
+ */
+export function writeMixinConfig(context: GenerationContext): void {
+  if (context.mixins.length === 0) return;
+  context.files.push({
+    path: `src/main/resources/${mixinConfigName(context.input.modId)}`,
+    contents: `${JSON.stringify(
+      {
+        compatibilityLevel: 'JAVA_25',
+        injectors: { defaultRequire: 1 },
+        minVersion: '0.8',
+        mixins: context.mixins,
+        package: `${context.input.javaPackage}.${MSM_PACKAGE}.mixin`,
+        required: true,
+      },
+      null,
+      2,
+    )}\n`,
+  });
+}
+
+/**
  * Writes the script engine, this mod's services, the script Mixins and their config and the
  * scripts, and returns the initialiser's lines: `before` the registrations (the services) and
  * `after` them (the bridges, as `MsmRuntime.onInitialize` orders them).
@@ -103,7 +127,7 @@ export function writeScripting(
   context: GenerationContext,
   scripts: readonly EjectedScript[],
 ): { before: (file: JavaFile) => string[]; after: (file: JavaFile) => string[] } {
-  const { javaPackage, modId } = context.input;
+  const { javaPackage } = context.input;
   const msmRoot = `${context.javaRoot}/${MSM_PACKAGE}`;
   for (const [name, text] of Object.entries(SCRIPTING_SOURCES)) {
     context.files.push({
@@ -111,26 +135,10 @@ export function writeScripting(
       contents: rewrite(text, javaPackage),
     });
   }
-  const mixins: string[] = [];
   for (const [name, text] of Object.entries(SCRIPT_MIXIN_SOURCES)) {
     context.files.push({ path: `${msmRoot}/mixin/${name}`, contents: rewrite(text, javaPackage) });
-    mixins.push(name.replace(/\.java$/, ''));
+    context.mixins.push(name.replace(/\.java$/, ''));
   }
-  context.files.push({
-    path: `src/main/resources/${mixinConfigName(modId)}`,
-    contents: `${JSON.stringify(
-      {
-        compatibilityLevel: 'JAVA_25',
-        injectors: { defaultRequire: 1 },
-        minVersion: '0.8',
-        mixins,
-        package: `${javaPackage}.${MSM_PACKAGE}.mixin`,
-        required: true,
-      },
-      null,
-      2,
-    )}\n`,
-  });
   for (const script of scripts) {
     context.files.push({
       path: `src/main/resources/${SCRIPT_RESOURCE_FOLDER}/${script.path.slice('msm/'.length)}`,
@@ -303,15 +311,17 @@ function scriptServicesJava(context: GenerationContext): string {
   const blockEntity = file.use('net.minecraft.world.level.block.entity.BlockEntity');
   const vec3 = file.use('net.minecraft.world.phys.Vec3');
   const animated = [...new Set(context.input.entities.map((e) => e.id))].sort();
+  const drawn = context.seams.mobRenderer === 'runtime';
   const animation =
-    context.input.geckolib && animated.length > 0
+    drawn && animated.length > 0
       ? (() => {
+          // ADR 0157 D5: mobs drawn by the runtime's renderer play through their synched animation value.
           const set = file.use('java.util.Set');
-          const geo = file.use('com.geckolib.animatable.GeoEntity');
+          const mob = file.use(drawnMobClass(context));
           return {
             field: [
               '',
-              "    /** The project's mobs, which play animations through GeckoLib (as their play_animation actions do). */",
+              "    /** The project's mobs, which play animations through their synched animation value (as their play_animation actions do). */",
               `    private static final ${set}<${identifier}> ANIMATED = ${set}.of(`,
               ...animated.map(
                 (id, i) =>
@@ -319,16 +329,37 @@ function scriptServicesJava(context: GenerationContext): string {
               ),
             ],
             body: [
-              `        if (entity instanceof ${geo} geo && ANIMATED.contains(${registries}.ENTITY_TYPE.getKey(entity.getType()))) {`,
-              `            geo.triggerAnim(controller == null ? ${javaString(TRIGGERED_CONTROLLER)} : controller, name);`,
+              `        if (entity instanceof ${mob} drawn && ANIMATED.contains(${registries}.ENTITY_TYPE.getKey(entity.getType()))) {`,
+              `            drawn.triggerAnim(controller == null ? ${javaString(TRIGGERED_CONTROLLER)} : controller, name);`,
               '        }',
             ],
           };
         })()
-      : {
-          field: [],
-          body: ['        // The project has no animated mobs: nothing plays animations here.'],
-        };
+      : context.input.geckolib && animated.length > 0
+        ? (() => {
+            const set = file.use('java.util.Set');
+            const geo = file.use('com.geckolib.animatable.GeoEntity');
+            return {
+              field: [
+                '',
+                "    /** The project's mobs, which play animations through GeckoLib (as their play_animation actions do). */",
+                `    private static final ${set}<${identifier}> ANIMATED = ${set}.of(`,
+                ...animated.map(
+                  (id, i) =>
+                    `            ${identifier}.parse(${javaString(id)})${i === animated.length - 1 ? ');' : ','}`,
+                ),
+              ],
+              body: [
+                `        if (entity instanceof ${geo} geo && ANIMATED.contains(${registries}.ENTITY_TYPE.getKey(entity.getType()))) {`,
+                `            geo.triggerAnim(controller == null ? ${javaString(TRIGGERED_CONTROLLER)} : controller, name);`,
+                '        }',
+              ],
+            };
+          })()
+        : {
+            field: [],
+            body: ['        // The project has no animated mobs: nothing plays animations here.'],
+          };
   const lines = [
     '/**',
     " * What the copied script engine ({@code msm/scripting/}) reaches in this mod (ADR 0142 D10): this mod's id and",

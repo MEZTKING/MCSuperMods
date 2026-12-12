@@ -2435,11 +2435,13 @@ export const target: Target = {
   // No geckolib: Modrinth lists no Fabric GeckoLib build for 26.4 (read 2026-12-10; ADR 0037,
   // ADR 0149 D6; reserve B1219). Mobs still work here: the runtime draws `renderer: auto` mobs with its built-in
   // renderer (ADR 0072), and only `renderer: geckolib` mobs report export.no-geckolib-target.
-  // No javaProject or loadJavaProject: the 26.3 generator's Java does not compile against 26.4 (B151: SoundType
-  // is gone, block sounds are the data-driven `block_sound_set` registry; entity renderers
-  // register through the client registry), so the java-project exporter reports
-  // export.no-java-project-target for this target (ADR 0037 D2).
   // Moving a project from mc-26.3: removed ids and known renames (ADR 0037 D3), and noise
   // settings reshaped without default_block (ADR 0036 D8).
   migrateFrom: createMigrateFrom(migrationTables(ID, MC_VERSION, NOISE_SETTINGS_DEFAULT_BLOCK)),
+  // The Java generator: the shared generator with this version's seams (ADR 0157, B1342), loaded on
+  // first eject in a chunk of its own, out of the app's start-up bundle (ADR 0126). Nothing else may
+  // import `./java-project/` statically, or the chunk folds back in. Without GeckoLib here, `auto`
+  // and `vanilla` mobs are drawn by the runtime's own renderer, copied into the project (ADR 0157 D5).
+  loadJavaProject: () =>
+    import('./java-project/index').then((module) => module.javaProjectGenerator),
 };

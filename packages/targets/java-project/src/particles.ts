@@ -32,13 +32,13 @@ import type { DefinitionInput, Json, JsonObject } from '@msm/plugin-api';
 import { classPath, type GenerationContext, packageOf } from './context';
 import { identifierExpression, indent, JavaFile, javaFloat, javaInt, javaString } from './java';
 import { constantName, NameTable, splitId } from './names';
-import { OPTION_PARTICLES } from './portals';
 import { checkFormat, type Reader, readDefinition } from './read';
 import { ambientParticlesJava } from './templates/ambient-particles-java';
 import { modParticleJava } from './templates/particle-java';
 import { particleLookJava } from './templates/particle-look-java';
 import { modParticleProviderJava } from './templates/particle-provider-java';
 import { particleSpecsJava } from './templates/particle-specs-java';
+import { vanillaFacts } from './vanilla';
 
 /** The keys of a particle definition (the runtime's `ParticleDefinition.KEYS`). */
 export const PARTICLE_KEYS = [
@@ -100,7 +100,7 @@ export const AMBIENT_KEYS = [
 const ID = /^([a-z0-9_.-]+:)?[a-z0-9_./-]+$/;
 
 /** The shape of one options field's value. */
-type FieldShape =
+export type FieldShape =
   | 'block_id'
   | 'float'
   | 'scale'
@@ -114,48 +114,15 @@ type FieldShape =
   | 'position_source';
 
 /** One field of a particle type's options: its shape and whether it must be written. */
-interface OptionField {
+export interface OptionField {
   readonly shape: FieldShape;
   readonly required: boolean;
 }
 
-const req = (shape: FieldShape): OptionField => ({ shape, required: true });
-const opt = (shape: FieldShape): OptionField => ({ shape, required: false });
-
-/**
- * The options fields of each particle type that takes options, as vanilla's codecs read
- * them (the vendored vanilla-mcdoc `minecraft:particle` dispatcher, fields current on the target; a
- * test ties the two). A block state is a block id only: the `{Name, Properties}` form fails at
- * server start (B352).
- */
-export const PARTICLE_OPTIONS: Readonly<Record<string, Readonly<Record<string, OptionField>>>> = {
-  'minecraft:block': { block_state: req('block_id') },
-  'minecraft:block_crumble': { block_state: req('block_id') },
-  'minecraft:block_marker': { block_state: req('block_id') },
-  'minecraft:dragon_breath': { power: opt('float') },
-  'minecraft:dust': { color: req('rgb'), scale: req('scale') },
-  'minecraft:dust_color_transition': {
-    from_color: req('rgb'),
-    to_color: req('rgb'),
-    scale: req('scale'),
-  },
-  'minecraft:dust_pillar': { block_state: req('block_id') },
-  'minecraft:effect': { power: opt('float'), color: opt('rgb') },
-  'minecraft:entity_effect': { color: req('rgba') },
-  'minecraft:falling_dust': { block_state: req('block_id') },
-  'minecraft:flash': { color: req('rgba') },
-  'minecraft:geyser': { water_blocks: req('int_min_1') },
-  'minecraft:geyser_base': { water_blocks: req('int_min_1'), burst_impulse_base: req('float') },
-  'minecraft:geyser_plume': { water_blocks: req('int_min_1') },
-  'minecraft:geyser_poof': { water_blocks: req('int_min_1'), burst_impulse_base: req('float') },
-  'minecraft:instant_effect': { power: opt('float'), color: opt('rgb') },
-  'minecraft:item': { item: req('item') },
-  'minecraft:sculk_charge': { roll: req('float') },
-  'minecraft:shriek': { delay: req('int_min_0') },
-  'minecraft:tinted_leaves': { color: req('rgba') },
-  'minecraft:trail': { target: req('vec3'), color: req('rgb'), duration: req('int_min_1') },
-  'minecraft:vibration': { destination: req('position_source'), arrival_in_ticks: req('int') },
-};
+/** A required options field of `shape`. */
+export const req = (shape: FieldShape): OptionField => ({ shape, required: true });
+/** An optional options field of `shape`. */
+export const opt = (shape: FieldShape): OptionField => ({ shape, required: false });
 
 /** A particle named by an action or a component: a type id, and the options object if any. */
 export interface ParticleSpecInfo {
@@ -180,7 +147,7 @@ export function readParticleSpec(reader: Reader, key: string): ParticleSpecInfo 
   if (typeof value === 'string') {
     if (!ID.test(value)) reader.fail(`${key} '${value}' is not a particle type id`);
     const type = namespaced(value);
-    if ((OPTION_PARTICLES as readonly string[]).includes(type)) {
+    if (Object.hasOwn(vanillaFacts().particleOptions, type)) {
       reader.fail(
         `${key}: ${type} is not a particle type without options (write an options object with its fields)`,
       );
@@ -194,7 +161,9 @@ export function readParticleSpec(reader: Reader, key: string): ParticleSpecInfo 
     object.fail('type is missing (an options object names its particle type in type)');
   if (!ID.test(rawType)) object.fail(`type '${rawType}' is not a particle type id`);
   const type = namespaced(rawType);
-  const fields = PARTICLE_OPTIONS[type];
+  const fields = Object.hasOwn(vanillaFacts().particleOptions, type)
+    ? vanillaFacts().particleOptions[type]
+    : undefined;
   const extra = object.keys().filter((k) => k !== 'type');
   if (fields === undefined) {
     // A vanilla type without options or a project or mod particle: no other field.

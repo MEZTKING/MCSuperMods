@@ -90,12 +90,37 @@ describe.each(
       `${PKG}/entity/GlowGolemEntity.java`,
       `${PKG}/entity/FollowTypesGoal.java`,
       `${PKG}/client/MsmSampleMobModClient.java`,
-      `${PKG}/client/entity/GeoModelBase.java`,
-      `${PKG}/client/entity/GlowGolemModel.java`,
+      // GeckoLib's models, or without GeckoLib the runtime's renderer copied (ADR 0157 D5).
+      ...(bundle.target.geckolib === undefined
+        ? [
+            `${PKG}/msm/client/vanilla/MsmVanillaRenderer.java`,
+            `${PKG}/msm/client/vanilla/MobLook.java`,
+            `${PKG}/msm/mob/DrawnMob.java`,
+          ]
+        : [`${PKG}/client/entity/GeoModelBase.java`, `${PKG}/client/entity/GlowGolemModel.java`]),
     ]) {
       expect(paths, path).toContain(path);
     }
-    expect(paths.some((path) => path.startsWith('msm/') || path.includes('/msm/'))).toBe(false);
+    expect(paths.some((path) => path.startsWith('msm/'))).toBe(false);
+    if (bundle.target.geckolib === undefined) {
+      // Only the copies of the runtime under the package's msm/, and no GeckoLib anywhere in the build.
+      expect(
+        paths.filter((path) => path.includes('/msm/') && !path.startsWith(`${PKG}/msm/`)),
+      ).toEqual([]);
+      for (const path of [
+        'build.gradle.kts',
+        'gradle.properties',
+        'src/main/resources/fabric.mod.json',
+        'LICENSE-NOTES.md',
+      ]) {
+        expect(utf8.decode(files.get(path) as Uint8Array).toLowerCase(), path).not.toContain(
+          'geckolib',
+        );
+      }
+      expect(paths.some((path) => path.includes('/client/entity/'))).toBe(false);
+      return;
+    }
+    expect(paths.some((path) => path.includes('/msm/'))).toBe(false);
     expect(
       paths.filter((path) => path.startsWith('src/main/resources/assets/')).length,
     ).toBeGreaterThan(0);

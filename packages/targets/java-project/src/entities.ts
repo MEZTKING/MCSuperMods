@@ -60,12 +60,14 @@ import { noteParticleSpecs } from './particles';
 import { checkFormat, type Reader, readDefinition } from './read';
 import { RUNTIME_PACKAGE } from './runtime-client-sources.generated';
 import {
+  COPY_PACKAGE,
   copiedClass,
   copyClientComponents,
   copyRuntime,
   decodeExpression,
   writeRuntimeStandIn,
 } from './runtime-copies';
+import { vanillaFacts } from './vanilla';
 
 /** The GeckoLib controller that loops `idle` and `walk`. */
 export const MAIN_CONTROLLER = 'msm_main';
@@ -178,26 +180,6 @@ const BOSS_BAR_OVERLAYS = [
   'notched_12',
   'notched_20',
 ] as const;
-/**
- * The vanilla items a mob may fire (`TargetFacts.entities.projectileItems`, kept equal by
- * a test; this generator cannot import the target, which imports it).
- */
-export const VANILLA_PROJECTILE_ITEMS: readonly string[] = [
-  'minecraft:arrow',
-  'minecraft:tipped_arrow',
-  'minecraft:spectral_arrow',
-  'minecraft:snowball',
-  'minecraft:egg',
-  'minecraft:blue_egg',
-  'minecraft:brown_egg',
-  'minecraft:experience_bottle',
-  'minecraft:fire_charge',
-  'minecraft:firework_rocket',
-  'minecraft:splash_potion',
-  'minecraft:lingering_potion',
-  'minecraft:trident',
-  'minecraft:wind_charge',
-];
 /** The `ArrowItem`s among them: shot through `ProjectileUtil.getMobArrow` with a bow. */
 const ARROW_ITEMS = ['minecraft:arrow', 'minecraft:tipped_arrow', 'minecraft:spectral_arrow'];
 /** A bee's flying move control turn (`MobMovement.FLY_MAX_TURN`). */
@@ -264,6 +246,12 @@ export interface EntitySpec {
     transitionTicks: number;
     /** `hands` (ADR 0142 D6): the bones the mob holds its items at; `undefined` without. */
     hands: { right: string | undefined; left: string | undefined } | undefined;
+    /** `renderer` (ADR 0072 D8): `auto`, `geckolib` or `vanilla`. */
+    renderer: (typeof RENDERERS)[number];
+    /** `texture` as written (`<ns>:entity/x`), the runtime's renderer's form. */
+    textureId: string;
+    /** `animations` as written; `undefined` when the model's id is tried. */
+    ownAnimations: string | undefined;
   };
   readonly base: Base;
   readonly maxHealth: number;
@@ -506,7 +494,7 @@ function readRanged(
   let kind: RangedAttack['kind'];
   if (throwables.has(projectile)) kind = 'throwable';
   else if (ARROW_ITEMS.includes(projectile)) kind = 'arrow';
-  else if (VANILLA_PROJECTILE_ITEMS.includes(projectile)) kind = 'item';
+  else if (vanillaFacts().projectileItems.includes(projectile)) kind = 'item';
   else {
     // Stricter than msm_runtime, which logs one error at the first shot and shoots nothing.
     return component.fail(
@@ -826,8 +814,11 @@ function readEntity(input: DefinitionInput, throwables: ReadonlySet<string>): En
     if (bone === '') hands?.fail(`${key} must not be empty`);
     return bone;
   };
-  // ADR 0072 D8, limit M15: the Java project draws every entity with GeckoLib, whatever the renderer.
-  model.enumConstant('renderer', RENDERERS, 'auto');
+  // ADR 0072 D8, limit M15: with GeckoLib, the Java project draws every entity with it, whatever the
+  // renderer; without (ADR 0157 D5), `auto` and `vanilla` draw with the runtime's own renderer.
+  const renderer = model
+    .enumConstant('renderer', RENDERERS, 'auto')
+    .toLowerCase() as (typeof RENDERERS)[number];
   const modelId = model.requiredString('model');
   const texture = splitId(model.requiredString('texture'));
 
@@ -905,6 +896,9 @@ function readEntity(input: DefinitionInput, throwables: ReadonlySet<string>): En
       swim: model.optionalString('swim'),
       transitionTicks: model.integer('transition_ticks', 0),
       hands: hands === undefined ? undefined : { right: handBone('right'), left: handBone('left') },
+      renderer,
+      textureId: `${texture.namespace}:${texture.path}`,
+      ownAnimations: model.optionalString('animations'),
     },
     base: base as Base,
     maxHealth: health?.requiredNumber('max') ?? 20,
@@ -1202,13 +1196,25 @@ export function generateEntities(
 ): { className: string; entities: EntityNames[]; usesRangedGoal: boolean } | undefined {
   const { entities } = context.input;
   if (entities.length === 0) return undefined;
-  if (!context.input.geckolib) {
+  const drawn = context.seams.mobRenderer === 'runtime';
+  if (!drawn && !context.input.geckolib) {
     throw new Error(
       'Entities render through GeckoLib, but the project has no GeckoLib (JavaProjectInput.geckolib is false).',
     );
   }
   const throwables = throwableItemIds(context);
   const specs = entities.map((entity) => readEntity(entity, throwables));
+  if (drawn) {
+    // ADR 0157 D5 as amended: no GeckoLib on this version; auto and vanilla mobs draw with the runtime's renderer.
+    for (const spec of specs) {
+      if (spec.model.renderer === 'geckolib') {
+        spec.reader.fail(
+          "renderer geckolib cannot be ejected for this Minecraft version, which has no GeckoLib; renderer auto or vanilla draws the mob with MCSuperMods' own renderer",
+        );
+      }
+    }
+    writeDrawnMob(context);
+  }
   const fields = new NameTable();
   const file = new JavaFile(
     context.input.javaPackage,
@@ -1516,11 +1522,15 @@ function writeEntityClass(
 ): void {
   const file = new JavaFile(packageOf(context, 'entity'), spec.input.path);
   const baseClass = file.use(BASE_CLASSES[spec.base]);
-  const geoEntity = file.use('com.geckolib.animatable.GeoEntity');
+  // ADR 0157 D5 as amended: GeckoLib's animatable, or the runtime renderer's DrawnMob.
+  const drawn = context.seams.mobRenderer === 'runtime';
+  const geoEntity = drawn ? '' : file.use('com.geckolib.animatable.GeoEntity');
   const entityType = file.use('net.minecraft.world.entity.EntityType');
   const level = file.use('net.minecraft.world.level.Level');
-  const instanceCache = file.use('com.geckolib.animatable.instance.AnimatableInstanceCache');
-  const geckoLibUtil = file.use('com.geckolib.util.GeckoLibUtil');
+  const instanceCache = drawn
+    ? ''
+    : file.use('com.geckolib.animatable.instance.AnimatableInstanceCache');
+  const geckoLibUtil = drawn ? '' : file.use('com.geckolib.util.GeckoLibUtil');
   const attributeSupplier = file.use('net.minecraft.world.entity.ai.attributes.AttributeSupplier');
   const attributes = file.use('net.minecraft.world.entity.ai.attributes.Attributes');
   const mob = file.use('net.minecraft.world.entity.Mob');
@@ -1890,9 +1900,13 @@ function writeEntityClass(
     );
   }
   members.push(...batch2Fields(context, file, spec, name));
+  if (drawn) members.push(...drawnFields(context, file, spec, name));
+  else
+    members.push(
+      '',
+      `private final ${instanceCache} cache = ${geckoLibUtil}.createInstanceCache(this);`,
+    );
   members.push(
-    '',
-    `private final ${instanceCache} cache = ${geckoLibUtil}.createInstanceCache(this);`,
     '',
     `public ${name}(${entityType}<? extends ${baseClass}> type, ${level} level) {`,
     '    super(type, level);',
@@ -2252,129 +2266,133 @@ function writeEntityClass(
     );
   }
 
-  // GeckoLib controllers, as MsmGeoEntity.registerControllers.
-  const controllerRegistrar = file.use(
-    'com.geckolib.animatable.manager.AnimatableManager',
-    'ControllerRegistrar',
-  );
-  const animationController = file.use('com.geckolib.animation.AnimationController');
-  const rawAnimation = file.use('com.geckolib.animation.RawAnimation');
-  const playState = file.use('com.geckolib.animation.object.PlayState');
-  const triggers = triggerable(spec);
-  const loop = (value: string | undefined) =>
-    value === undefined ? 'null' : `${rawAnimation}.begin().thenLoop(${javaString(value)})`;
-  // ADR 0071 D6 (GeoControllers.loop): sit while sitting (animal bodies), swim while moving in
-  // water, fly while moving in the air (mode fly); a state without its animation falls through.
-  const states: { name: string; animation: string; condition: string }[] = [];
-  if (spec.base === 'animal' && spec.model.sit !== undefined) {
-    states.push({ name: 'sit', animation: spec.model.sit, condition: 'isInSittingPose()' });
-  }
-  if (spec.model.swim !== undefined) {
-    states.push({
-      name: 'swim',
-      animation: spec.model.swim,
-      condition: 'test.isMoving() && isInWater()',
-    });
-  }
-  if (mode === 'fly' && spec.model.fly !== undefined) {
-    states.push({
-      name: 'fly',
-      animation: spec.model.fly,
-      condition: 'test.isMoving() && !onGround() && !isInWater()',
-    });
-  }
-  const mainLoop =
-    states.length === 0
-      ? [`    ${rawAnimation} loop = test.isMoving() && walk != null ? walk : idle;`]
-      : [
-          `    ${rawAnimation} loop;`,
-          ...states.map(
-            (state, i) =>
-              `    ${i === 0 ? '' : '} else '}if (${state.condition}) {\n        loop = ${state.name};`,
-          ),
-          '    } else {',
-          '        loop = test.isMoving() && walk != null ? walk : idle;',
-          '    }',
-        ];
-  const controllers: string[] = [
-    `${rawAnimation} idle = ${loop(spec.model.idle)};`,
-    `${rawAnimation} walk = ${loop(spec.model.walk)};`,
-    ...states.map((state) => `${rawAnimation} ${state.name} = ${loop(state.animation)};`),
-    `${animationController}<${name}> main = new ${animationController}<>(${javaString(MAIN_CONTROLLER)}, ${javaInt(spec.model.transitionTicks)}, test -> {`,
-    ...mainLoop.flatMap((line) => line.split('\n')),
-    `    return loop == null ? ${playState}.STOP : test.setAndContinue(loop);`,
-    '});',
-  ];
-  for (const anim of triggers.get(MAIN_CONTROLLER) ?? []) {
-    controllers.push(
-      `main.triggerableAnim(${javaString(anim)}, ${rawAnimation}.begin().thenPlay(${javaString(anim)}));`,
+  if (drawn) {
+    members.push(...drawnMembers(context, file, spec));
+  } else {
+    // GeckoLib controllers, as MsmGeoEntity.registerControllers.
+    const controllerRegistrar = file.use(
+      'com.geckolib.animatable.manager.AnimatableManager',
+      'ControllerRegistrar',
     );
-  }
-  controllers.push('controllers.add(main);');
-  const controllerNames = new NameTable();
-  controllerNames.reserve(
-    'main',
-    'idle',
-    'walk',
-    'sit',
-    'swim',
-    'fly',
-    'controllers',
-    'aim',
-    'aimLoop',
-  );
-  const aims = aimsWithBow(spec);
-  for (const [controller, anims] of triggers) {
-    if (controller === MAIN_CONTROLLER) continue;
-    if (aims && controller === 'msm_aim') continue;
-    const variable = controllerNames.take(
-      controller === TRIGGERED_CONTROLLER ? 'triggered' : 'controller',
-      (v) => [v],
-      '',
-    );
-    controllers.push(
-      `${animationController}<${name}> ${variable} = new ${animationController}<>(${javaString(controller)}, 0, test -> ${playState}.STOP);`,
-    );
-    for (const anim of anims) {
+    const animationController = file.use('com.geckolib.animation.AnimationController');
+    const rawAnimation = file.use('com.geckolib.animation.RawAnimation');
+    const playState = file.use('com.geckolib.animation.object.PlayState');
+    const triggers = triggerable(spec);
+    const loop = (value: string | undefined) =>
+      value === undefined ? 'null' : `${rawAnimation}.begin().thenLoop(${javaString(value)})`;
+    // ADR 0071 D6 (GeoControllers.loop): sit while sitting (animal bodies), swim while moving in
+    // water, fly while moving in the air (mode fly); a state without its animation falls through.
+    const states: { name: string; animation: string; condition: string }[] = [];
+    if (spec.base === 'animal' && spec.model.sit !== undefined) {
+      states.push({ name: 'sit', animation: spec.model.sit, condition: 'isInSittingPose()' });
+    }
+    if (spec.model.swim !== undefined) {
+      states.push({
+        name: 'swim',
+        animation: spec.model.swim,
+        condition: 'test.isMoving() && isInWater()',
+      });
+    }
+    if (mode === 'fly' && spec.model.fly !== undefined) {
+      states.push({
+        name: 'fly',
+        animation: spec.model.fly,
+        condition: 'test.isMoving() && !onGround() && !isInWater()',
+      });
+    }
+    const mainLoop =
+      states.length === 0
+        ? [`    ${rawAnimation} loop = test.isMoving() && walk != null ? walk : idle;`]
+        : [
+            `    ${rawAnimation} loop;`,
+            ...states.map(
+              (state, i) =>
+                `    ${i === 0 ? '' : '} else '}if (${state.condition}) {\n        loop = ${state.name};`,
+            ),
+            '    } else {',
+            '        loop = test.isMoving() && walk != null ? walk : idle;',
+            '    }',
+          ];
+    const controllers: string[] = [
+      `${rawAnimation} idle = ${loop(spec.model.idle)};`,
+      `${rawAnimation} walk = ${loop(spec.model.walk)};`,
+      ...states.map((state) => `${rawAnimation} ${state.name} = ${loop(state.animation)};`),
+      `${animationController}<${name}> main = new ${animationController}<>(${javaString(MAIN_CONTROLLER)}, ${javaInt(spec.model.transitionTicks)}, test -> {`,
+      ...mainLoop.flatMap((line) => line.split('\n')),
+      `    return loop == null ? ${playState}.STOP : test.setAndContinue(loop);`,
+      '});',
+    ];
+    for (const anim of triggers.get(MAIN_CONTROLLER) ?? []) {
       controllers.push(
-        `${variable}.triggerableAnim(${javaString(anim)}, ${rawAnimation}.begin().thenPlay(${javaString(anim)}));`,
+        `main.triggerableAnim(${javaString(anim)}, ${rawAnimation}.begin().thenPlay(${javaString(anim)}));`,
       );
     }
-    controllers.push(`controllers.add(${variable});`);
-  }
-  if (aims) {
-    // ADR 0142 D6 (GeoControllers.register): msm_aim, registered last so it wins over the loops on the bones it
-    // moves, loops the aim animation while the mob draws its bow and its animation file has one.
-    context.mobShared.add('MobAim');
-    controllers.push(
-      `${rawAnimation} aimLoop = ${rawAnimation}.begin().thenLoop(MobAim.AIM);`,
-      `${animationController}<${name}> aim = new ${animationController}<>(MobAim.AIM_CONTROLLER, ${javaInt(spec.model.transitionTicks)},`,
-      `        test -> test.getDataOrDefault(MobAim.AIM_CLIP, false) ? test.setAndContinue(aimLoop) : ${playState}.STOP);`,
-      ...(triggers.get('msm_aim') ?? []).map(
-        (anim) =>
-          `aim.triggerableAnim(${javaString(anim)}, ${rawAnimation}.begin().thenPlay(${javaString(anim)}));`,
-      ),
-      'controllers.add(aim);',
+    controllers.push('controllers.add(main);');
+    const controllerNames = new NameTable();
+    controllerNames.reserve(
+      'main',
+      'idle',
+      'walk',
+      'sit',
+      'swim',
+      'fly',
+      'controllers',
+      'aim',
+      'aimLoop',
+    );
+    const aims = aimsWithBow(spec);
+    for (const [controller, anims] of triggers) {
+      if (controller === MAIN_CONTROLLER) continue;
+      if (aims && controller === 'msm_aim') continue;
+      const variable = controllerNames.take(
+        controller === TRIGGERED_CONTROLLER ? 'triggered' : 'controller',
+        (v) => [v],
+        '',
+      );
+      controllers.push(
+        `${animationController}<${name}> ${variable} = new ${animationController}<>(${javaString(controller)}, 0, test -> ${playState}.STOP);`,
+      );
+      for (const anim of anims) {
+        controllers.push(
+          `${variable}.triggerableAnim(${javaString(anim)}, ${rawAnimation}.begin().thenPlay(${javaString(anim)}));`,
+        );
+      }
+      controllers.push(`controllers.add(${variable});`);
+    }
+    if (aims) {
+      // ADR 0142 D6 (GeoControllers.register): msm_aim, registered last so it wins over the loops on the bones it
+      // moves, loops the aim animation while the mob draws its bow and its animation file has one.
+      context.mobShared.add('MobAim');
+      controllers.push(
+        `${rawAnimation} aimLoop = ${rawAnimation}.begin().thenLoop(MobAim.AIM);`,
+        `${animationController}<${name}> aim = new ${animationController}<>(MobAim.AIM_CONTROLLER, ${javaInt(spec.model.transitionTicks)},`,
+        `        test -> test.getDataOrDefault(MobAim.AIM_CLIP, false) ? test.setAndContinue(aimLoop) : ${playState}.STOP);`,
+        ...(triggers.get('msm_aim') ?? []).map(
+          (anim) =>
+            `aim.triggerableAnim(${javaString(anim)}, ${rawAnimation}.begin().thenPlay(${javaString(anim)}));`,
+        ),
+        'controllers.add(aim);',
+      );
+    }
+    members.push(
+      '',
+      states.length === 0
+        ? '/** msm_main loops walk while moving and idle otherwise; the other controllers play animations on request. */'
+        : `/** msm_main loops ${states.map((state) => state.name).join(', ')} in that order of precedence, then walk while moving and idle otherwise; the other controllers play animations on request. */`,
+      '@Override',
+      `public void registerControllers(${controllerRegistrar} controllers) {`,
+      ...indent(controllers),
+      '}',
+      '',
+      '@Override',
+      `public ${instanceCache} getAnimatableInstanceCache() {`,
+      '    return cache;',
+      '}',
     );
   }
-  members.push(
-    '',
-    states.length === 0
-      ? '/** msm_main loops walk while moving and idle otherwise; the other controllers play animations on request. */'
-      : `/** msm_main loops ${states.map((state) => state.name).join(', ')} in that order of precedence, then walk while moving and idle otherwise; the other controllers play animations on request. */`,
-    '@Override',
-    `public void registerControllers(${controllerRegistrar} controllers) {`,
-    ...indent(controllers),
-    '}',
-    '',
-    '@Override',
-    `public ${instanceCache} getAnimatableInstanceCache() {`,
-    '    return cache;',
-    '}',
-  );
   members.push(...eventMethods(file, spec.events, 'entity', actions));
 
-  const interfaces = [geoEntity];
+  const interfaces = [drawn ? file.use(drawnMobClass(context)) : geoEntity];
   if (spec.ranged !== undefined) {
     interfaces.push(file.use('net.minecraft.world.entity.monster.RangedAttackMob'));
   }
@@ -2397,9 +2415,10 @@ function writeEntityClass(
     interfaces.push('VariantMob');
   }
   mergeSaveAndSync(file, members, spec);
+  if (drawn) defineAnimData(file, members);
   const kind = { mob: '', animal: ' (base animal)', monster: ' (base monster)' }[spec.base];
   const lines = [
-    `/** The entity {@code ${spec.input.id}}${kind}, animated with GeckoLib. */`,
+    `/** The entity {@code ${spec.input.id}}${kind}, animated with ${drawn ? "MCSuperMods' renderer" : 'GeckoLib'}. */`,
     `public class ${name} extends ${baseClass} implements ${interfaces.join(', ')} {`,
     ...indent(trimBlank(members)),
     '}',
@@ -4519,4 +4538,217 @@ function bucketItemLines(
     `public static final ${item} ${field}_BUCKET = ${registry}.register(${builtIn}.ITEM, ${field}_BUCKET_KEY,`,
     `        ${made});`,
   ];
+}
+
+// The runtime's renderer (ADR 0157 D5 as amended after B1340) ----------------------------------
+
+/** The fully qualified name of the generated `DrawnMob`, beside the copied renderer (`msm/mob/`). */
+export function drawnMobClass(context: GenerationContext): string {
+  return copiedClass(context, 'mob/DrawnMob.java');
+}
+
+/**
+ * Writes `msm/mob/DrawnMob.java` once: what the copied `MsmVanillaRenderer` reads of a mob (the
+ * runtime's `MsmMob` and its driver, as a plain interface), with the triggered animations'
+ * encoding of the runtime's `MobAnimations`. A mob class of the project implements it.
+ */
+function writeDrawnMob(context: GenerationContext): void {
+  const fqcn = drawnMobClass(context);
+  const pkg = fqcn.slice(0, fqcn.lastIndexOf('.'));
+  const file = new JavaFile(pkg, 'the project');
+  const accessor = file.use('net.minecraft.network.syncher.EntityDataAccessor');
+  const identifier = file.use('net.minecraft.resources.Identifier');
+  const list = file.use('java.util.List');
+  const optional = file.use('java.util.Optional');
+  context.files.push({
+    path: `${context.javaRoot}/${COPY_PACKAGE}/mob/DrawnMob.java`,
+    contents: file.render([
+      '/**',
+      " * What MCSuperMods' vanilla renderer ({@code msm/client/vanilla/MsmVanillaRenderer}, copied from its runtime) reads",
+      " * of a mob of this project: the runtime's mob body and driver as a plain interface (ADR 0157 D5). Triggered",
+      " * animations go through the synched {@link #animData()} as the runtime's {@code DATA_ANIM}: the index in",
+      ' * {@link #triggerable()} shifted left by 8, joined with a counter in the low byte.',
+      ' */',
+      'public interface DrawnMob {',
+      '    /** One triggerable animation: the controller and the animation name. */',
+      '    record Triggered(String controller, String animation) {}',
+      '',
+      '    /** The synched triggered animation value. */',
+      `    ${accessor}<Integer> animData();`,
+      '',
+      "    /** The mob's triggerable animations in {@link #animData()} index order. */",
+      `    ${list}<Triggered> triggerable();`,
+      '',
+      '    /** Plays a triggerable animation; a name not in {@link #triggerable()} does nothing. */',
+      '    void triggerAnim(String controller, String animation);',
+      '',
+      '    /** The variant index (msm:variants; 0 without). */',
+      '    default int drawnVariant() {',
+      '        return 0;',
+      '    }',
+      '',
+      "    /** The texture file drawn in place of msm:animated_model.texture (a variant's), if any. */",
+      `    default ${optional}<${identifier}> drawnTexture() {`,
+      `        return ${optional}.empty();`,
+      '    }',
+      '',
+      '    /** Whether the mob flies (msm:movement mode fly, hover or phase). */',
+      '    default boolean drawnFlies() {',
+      '        return false;',
+      '    }',
+      '',
+      '    /** Whether the saddle bone is drawn (the saddle slot holds an item). */',
+      '    default boolean drawnSaddleVisible() {',
+      '        return false;',
+      '    }',
+      '',
+      '    /** Whether the mob roosts, drawn upside down (the roost goal). */',
+      '    default boolean drawnRoosting() {',
+      '        return false;',
+      '    }',
+      '',
+      '    /** Whether the mob plays dead, drawn fallen over (the play_dead goal). */',
+      '    default boolean drawnPlayingDead() {',
+      '        return false;',
+      '    }',
+      '',
+      '    /** Packs an index and a counter into an {@link #animData()} value. */',
+      '    static int encode(int index, int counter) {',
+      '        return (index << 8) | (counter & 0xFF);',
+      '    }',
+      '',
+      '    /** The animation index of an {@link #animData()} value. */',
+      '    static int index(int value) {',
+      '        return value >>> 8;',
+      '    }',
+      '}',
+    ]),
+  });
+}
+
+/** The triggerable animations of `spec` in `DATA_ANIM` index order, controller by controller. */
+export function triggerableList(spec: EntitySpec): [string, string][] {
+  return [...triggerable(spec)].flatMap(([controller, names]) =>
+    names.map((name): [string, string] => [controller, name]),
+  );
+}
+
+/** The fields of a mob drawn by the runtime's renderer: `DATA_ANIM` and `TRIGGERABLE`. */
+function drawnFields(
+  context: GenerationContext,
+  file: JavaFile,
+  spec: EntitySpec,
+  name: string,
+): string[] {
+  const drawnMob = file.use(drawnMobClass(context));
+  const accessor = file.use('net.minecraft.network.syncher.EntityDataAccessor');
+  const serializers = file.use('net.minecraft.network.syncher.EntityDataSerializers');
+  const synched = file.use('net.minecraft.network.syncher.SynchedEntityData');
+  const list = file.use('java.util.List');
+  const entries = triggerableList(spec);
+  return [
+    '',
+    "/** The triggered animation: its index in {@link #TRIGGERABLE} shifted left by 8, joined with a counter (the runtime's DATA_ANIM). */",
+    `private static final ${accessor}<Integer> DATA_ANIM = ${synched}.defineId(${name}.class, ${serializers}.INT);`,
+    '/** The animations triggerAnim plays, in DATA_ANIM index order, as the renderer reads them. */',
+    entries.length === 0
+      ? `private static final ${list}<${drawnMob}.Triggered> TRIGGERABLE = ${list}.of();`
+      : `private static final ${list}<${drawnMob}.Triggered> TRIGGERABLE = ${list}.of(`,
+    ...(entries.length === 0
+      ? []
+      : entries.map(
+          ([controller, animation], i) =>
+            `        new ${drawnMob}.Triggered(${javaString(controller)}, ${javaString(animation)})${i === entries.length - 1 ? ');' : ','}`,
+        )),
+  ];
+}
+
+/** The `DrawnMob` members of a mob drawn by the runtime's renderer. */
+function drawnMembers(context: GenerationContext, file: JavaFile, spec: EntitySpec): string[] {
+  const drawnMob = file.use(drawnMobClass(context));
+  const accessor = file.use('net.minecraft.network.syncher.EntityDataAccessor');
+  const list = file.use('java.util.List');
+  const members = [
+    '',
+    '@Override',
+    `public ${accessor}<Integer> animData() {`,
+    '    return DATA_ANIM;',
+    '}',
+    '',
+    '@Override',
+    `public ${list}<${drawnMob}.Triggered> triggerable() {`,
+    '    return TRIGGERABLE;',
+    '}',
+    '',
+    "/** Plays a triggerable animation (the runtime's MobAnimations.play): DATA_ANIM moves to it, its counter on by one. */",
+    '@Override',
+    'public void triggerAnim(String controller, String animation) {',
+    `    int index = TRIGGERABLE.indexOf(new ${drawnMob}.Triggered(controller, animation));`,
+    '    if (index >= 0) {',
+    `        getEntityData().set(DATA_ANIM, ${drawnMob}.encode(index, (getEntityData().get(DATA_ANIM) & 0xFF) + 1));`,
+    '    }',
+    '}',
+  ];
+  if (spec.variants !== undefined) {
+    const optional = file.use('java.util.Optional');
+    const identifier = file.use('net.minecraft.resources.Identifier');
+    members.push(
+      '',
+      '@Override',
+      'public int drawnVariant() {',
+      '    return variant();',
+      '}',
+      '',
+      '@Override',
+      `public ${optional}<${identifier}> drawnTexture() {`,
+      `    return ${optional}.of(variantTexture());`,
+      '}',
+    );
+  }
+  if (fliesIn(spec.movement.mode)) {
+    members.push('', '@Override', 'public boolean drawnFlies() {', '    return true;', '}');
+  }
+  if (spec.rideable?.saddleBone !== undefined) {
+    members.push(
+      '',
+      '@Override',
+      'public boolean drawnSaddleVisible() {',
+      '    return isSaddled();',
+      '}',
+    );
+  }
+  if (spec.habits !== undefined) {
+    members.push(
+      '',
+      '@Override',
+      'public boolean drawnRoosting() {',
+      '    return getEntityData().get(DATA_ROOSTING);',
+      '}',
+      '',
+      '@Override',
+      'public boolean drawnPlayingDead() {',
+      '    return getEntityData().get(DATA_PLAYING_DEAD);',
+      '}',
+    );
+  }
+  return members;
+}
+
+/** Defines `DATA_ANIM` in the mob's `defineSynchedData`, written when the mob has none yet. */
+function defineAnimData(file: JavaFile, members: string[]): void {
+  const at = members.findIndex((line) => line.includes('void defineSynchedData('));
+  if (at >= 0) {
+    members.splice(members.indexOf('}', at), 0, '    builder.define(DATA_ANIM, 0);');
+    return;
+  }
+  const synched = file.use('net.minecraft.network.syncher.SynchedEntityData');
+  members.push(
+    '',
+    '/** The triggered animation value the renderer follows. */',
+    '@Override',
+    `protected void defineSynchedData(${synched}.Builder builder) {`,
+    '    super.defineSynchedData(builder);',
+    '    builder.define(DATA_ANIM, 0);',
+    '}',
+  );
 }

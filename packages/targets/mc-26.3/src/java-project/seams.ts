@@ -21,13 +21,121 @@ import {
   javaFloat,
   javaString,
   nullable,
+  type OptionField,
+  opt,
   putText,
   registries,
+  req,
   SOUND_EVENTS,
   typedAfter,
 } from '@msm/target-java-project';
 import { SOUND_TYPES } from '../sound-types';
-import { RUNTIME_CLIENT_SEAMS } from './runtime-client-seams.generated';
+import { RUNTIME_CLIENT_SEAMS, RUNTIME_VERSION_MIXINS } from './runtime-client-seams.generated';
+
+// Vanilla facts ----------------------------------------------------------------------------------
+
+/**
+ * The vanilla items a mob may fire (`TargetFacts.entities.projectileItems`, kept equal by a test;
+ * the seams cannot import the target, which imports them).
+ */
+export const VANILLA_PROJECTILE_ITEMS: readonly string[] = [
+  'minecraft:arrow',
+  'minecraft:tipped_arrow',
+  'minecraft:spectral_arrow',
+  'minecraft:snowball',
+  'minecraft:egg',
+  'minecraft:blue_egg',
+  'minecraft:brown_egg',
+  'minecraft:experience_bottle',
+  'minecraft:fire_charge',
+  'minecraft:firework_rocket',
+  'minecraft:splash_potion',
+  'minecraft:lingering_potion',
+  'minecraft:trident',
+  'minecraft:wind_charge',
+];
+
+/**
+ * The vanilla `mob_effect` registry (paths in the `minecraft` namespace), from the vendored
+ * `vendor/mcmeta/registries.json`; a test keeps the two equal.
+ */
+export const VANILLA_MOB_EFFECTS: readonly string[] = [
+  'absorption',
+  'bad_omen',
+  'blindness',
+  'breath_of_the_nautilus',
+  'conduit_power',
+  'darkness',
+  'dolphins_grace',
+  'fire_resistance',
+  'glowing',
+  'haste',
+  'health_boost',
+  'hero_of_the_village',
+  'hunger',
+  'infested',
+  'instant_damage',
+  'instant_health',
+  'invisibility',
+  'jump_boost',
+  'levitation',
+  'luck',
+  'mining_fatigue',
+  'nausea',
+  'night_vision',
+  'oozing',
+  'poison',
+  'raid_omen',
+  'regeneration',
+  'resistance',
+  'saturation',
+  'slow_falling',
+  'slowness',
+  'speed',
+  'strength',
+  'trial_omen',
+  'unluck',
+  'water_breathing',
+  'weakness',
+  'weaving',
+  'wind_charged',
+  'wither',
+];
+
+/**
+ * The options fields of each particle type that takes options, as vanilla's codecs read them (the
+ * vendored vanilla-mcdoc `minecraft:particle` dispatcher, fields current on 26.3; a test ties the
+ * two). A block state is a block id only: the `{Name, Properties}` form fails at server start
+ * (B352).
+ */
+export const PARTICLE_OPTIONS: Readonly<Record<string, Readonly<Record<string, OptionField>>>> = {
+  'minecraft:block': { block_state: req('block_id') },
+  'minecraft:block_crumble': { block_state: req('block_id') },
+  'minecraft:block_marker': { block_state: req('block_id') },
+  'minecraft:dragon_breath': { power: opt('float') },
+  'minecraft:dust': { color: req('rgb'), scale: req('scale') },
+  'minecraft:dust_color_transition': {
+    from_color: req('rgb'),
+    to_color: req('rgb'),
+    scale: req('scale'),
+  },
+  'minecraft:dust_pillar': { block_state: req('block_id') },
+  'minecraft:effect': { power: opt('float'), color: opt('rgb') },
+  'minecraft:entity_effect': { color: req('rgba') },
+  'minecraft:falling_dust': { block_state: req('block_id') },
+  'minecraft:flash': { color: req('rgba') },
+  'minecraft:geyser': { water_blocks: req('int_min_1') },
+  'minecraft:geyser_base': { water_blocks: req('int_min_1'), burst_impulse_base: req('float') },
+  'minecraft:geyser_plume': { water_blocks: req('int_min_1') },
+  'minecraft:geyser_poof': { water_blocks: req('int_min_1'), burst_impulse_base: req('float') },
+  'minecraft:instant_effect': { power: opt('float'), color: opt('rgb') },
+  'minecraft:item': { item: req('item') },
+  'minecraft:sculk_charge': { roll: req('float') },
+  'minecraft:shriek': { delay: req('int_min_0') },
+  'minecraft:tinted_leaves': { color: req('rgba') },
+  'minecraft:trail': { target: req('vec3'), color: req('rgb'), duration: req('int_min_1') },
+  'minecraft:vibration': { destination: req('position_source'), arrival_in_ticks: req('int') },
+};
 
 // Blocks (C01 to C07) -------------------------------------------------------------------------
 
@@ -806,6 +914,23 @@ export const seams: JavaSeams = {
     registeredIds: 'List.of(id, flowingId(id))',
     rendererRegister:
       'FluidRenderingRegistry.register(entry.fluids().still(), entry.fluids().flowing(), model);',
+    registryNote:
+      ' * The fluids (ADR 0099 D1, D2): per fluid, the still fluid {@code <id>} and the flowing fluid {@code <ns>:flowing_<path>},',
+    fluidsNote:
+      '    /** The fluids one definition registers: the source (a bucket holds it), the still and the flowing entry. */',
+    flowingIdMethod: [
+      '',
+      "    /** The flowing fluid's id: {@code flowing_} before the last path segment. */",
+      '    public static Identifier flowingId(Identifier id) {',
+      '        String path = id.getPath();',
+      "        int slash = path.lastIndexOf('/');",
+      '        return id.withPath(path.substring(0, slash + 1) + "flowing_" + path.substring(slash + 1));',
+      '    }',
+    ],
+    renderersNote:
+      ' * {@code FluidRenderingRegistry} for the still and the flowing fluid, with the still, flowing and optional overlay',
+    // 26.3 swims through the fluid tags alone (the runtime's MixinVersions.entityFluid() is false).
+    entityMixins: RUNTIME_VERSION_MIXINS,
   },
   // C18
   clientSeams: RUNTIME_CLIENT_SEAMS,
@@ -820,4 +945,11 @@ export const seams: JavaSeams = {
     particleLayers: ` * Written from ADR 0080, never from a vanilla particle class; it touches no member that differs between 26.3 and
  * 26.4-snapshot-7 (the {@code Layer} constants are read, never constructed).`,
   },
+  vanilla: {
+    projectileItems: VANILLA_PROJECTILE_ITEMS,
+    mobEffects: VANILLA_MOB_EFFECTS,
+    particleOptions: PARTICLE_OPTIONS,
+  },
+  // GeckoLib 5 (TargetFacts.geckolib): every mob, whatever its renderer (ADR 0072 D8).
+  mobRenderer: 'geckolib',
 };

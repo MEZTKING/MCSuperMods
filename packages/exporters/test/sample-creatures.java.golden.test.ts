@@ -93,12 +93,13 @@ describe
     // Project ids are not in the vanilla registries the gate checks against: warnings only.
     expect(problems.filter(notIdWarningOrInfo)).toEqual([]);
     expect(ok).toBe(true);
-    // The boss's `vanilla` renderer is ejected with GeckoLib (ADR 0072 D8): one info.
+    // The boss's `vanilla` renderer is ejected with GeckoLib (ADR 0072 D8): one info; without
+    // GeckoLib every mob is drawn by the runtime's renderer (ADR 0157 D5): none.
     expect(
       problems
         .filter((problem) => problem.code === 'export.eject-uses-geckolib')
         .map((problem) => problem.severity),
-    ).toEqual(['info']);
+    ).toEqual(bundle.target.geckolib === undefined ? [] : ['info']);
     const paths = [...files.keys()];
     for (const path of [
       'build.gradle.kts',
@@ -108,10 +109,13 @@ describe
       `${PKG}/MsmSampleCreaturesMod.java`,
       `${PKG}/ModEntities.java`,
       `${PKG}/client/MsmSampleCreaturesModClient.java`,
-      `${PKG}/client/entity/GeoModelBase.java`,
+      // GeckoLib's models, or without GeckoLib the runtime's renderer copied (ADR 0157 D5).
+      ...(bundle.target.geckolib === undefined
+        ? [`${PKG}/msm/client/vanilla/MsmVanillaRenderer.java`, `${PKG}/msm/mob/DrawnMob.java`]
+        : [`${PKG}/client/entity/GeoModelBase.java`]),
       ...MOBS.flatMap((name) => [
         `${PKG}/entity/${name}Entity.java`,
-        `${PKG}/client/entity/${name}Model.java`,
+        ...(bundle.target.geckolib === undefined ? [] : [`${PKG}/client/entity/${name}Model.java`]),
       ]),
       'src/main/resources/data/minecraft/tags/entity_type/can_equip_saddle.json',
     ]) {
@@ -128,14 +132,19 @@ describe
       utf8.decode(files.get('src/main/resources/fabric.mod.json') as Uint8Array),
     ) as { depends: Record<string, string>; entrypoints: Record<string, string[]> };
     const geckolib = bundle.target.geckolib;
-    if (geckolib === undefined) throw new Error('no GeckoLib facts');
     expect(modJson.depends.msm_runtime).toBeUndefined();
-    expect(modJson.depends[geckolib.modId]).toBe(geckolib.dependency);
     expect(modJson.entrypoints).toEqual({
       client: ['msm_sample_creatures.client.MsmSampleCreaturesModClient'],
       main: ['msm_sample_creatures.MsmSampleCreaturesMod'],
     });
-    expect(utf8.decode(files.get('build.gradle.kts') as Uint8Array)).toContain('include(geckolib)');
+    const build = utf8.decode(files.get('build.gradle.kts') as Uint8Array);
+    if (geckolib === undefined) {
+      expect(Object.keys(modJson.depends)).not.toContain('geckolib');
+      expect(build.toLowerCase()).not.toContain('geckolib');
+      return;
+    }
+    expect(modJson.depends[geckolib.modId]).toBe(geckolib.dependency);
+    expect(build).toContain('include(geckolib)');
   });
 
   it('has the recorded tree SHA-256 in two time zones', async () => {

@@ -28,6 +28,7 @@ export {
   javaInt,
   javaString,
 } from './java';
+export { type FieldShape, type OptionField, opt, req } from './particles';
 export type {
   BlockSeams,
   BoatSeams,
@@ -35,8 +36,10 @@ export type {
   EntityRendererSeams,
   FluidSeams,
   JavaSeams,
+  MobRenderer,
   ProfessionSeams,
   ThrowableSeams,
+  VanillaSeams,
   VersionNotes,
 } from './seams';
 export { type BlockSoundsSpec, nullable, SOUND_EVENTS } from './sounds-and-pairs';

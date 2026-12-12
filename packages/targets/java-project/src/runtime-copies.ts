@@ -73,6 +73,11 @@ export function isCopied(context: GenerationContext, path: string): boolean {
   return writtenOf(context).has(path);
 }
 
+/** Records `path` as written in this generation (a generated class among the copies). */
+export function markCopied(context: GenerationContext, path: string): void {
+  writtenOf(context).add(path);
+}
+
 /**
  * The runtime's text of `path`, with the copy rules applied (pure; for the tests too). A path
  * that is no version-free source is looked up in `clientSeams`, the target's copies of the

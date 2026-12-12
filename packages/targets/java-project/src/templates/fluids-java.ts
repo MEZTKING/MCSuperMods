@@ -134,7 +134,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The fluids (ADR 0099 D1, D2): per fluid, the still fluid {@code <id>} and the flowing fluid {@code <ns>:flowing_<path>},
+${own.registryNote}
  * the {@link ModLiquidBlock} under the fluid's id and the {@link BucketItem} {@code <ns>:<path>_bucket}. Flow, sources,
  * draining and buckets are vanilla's; dispensers use vanilla's own filled-bucket behaviour; the bucket goes into vanilla's
  * Tools and Utilities tab. A taken id is logged and that fluid is not registered.
@@ -147,7 +147,7 @@ public final class FluidRegistry {
 
     private FluidRegistry() {}
 
-    /** The fluids one definition registers: the source (a bucket holds it), the still and the flowing entry. */
+${own.fluidsNote}
     public record Fluids(FlowingFluid source, Fluid still, Fluid flowing) {}
 
     /** One registered fluid. */
@@ -169,14 +169,7 @@ public final class FluidRegistry {
     public static Identifier bucketId(Identifier id) {
         return id.withSuffix("_bucket");
     }
-
-    /** The flowing fluid's id: {@code flowing_} before the last path segment. */
-    public static Identifier flowingId(Identifier id) {
-        String path = id.getPath();
-        int slash = path.lastIndexOf('/');
-        return id.withPath(path.substring(0, slash + 1) + "flowing_" + path.substring(slash + 1));
-    }
-
+${lines(own.flowingIdMethod)}
     /** Registers one fluid with its liquid block and bucket; a taken id is logged and nothing is registered. */
     public static void register(Identifier id, FluidSpec spec) {
         String clash = clash(id);
@@ -1106,7 +1099,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * The fluids' renderers (ADR 0099 D2 and its amendment): one {@code FluidModel.Unbaked} per fluid through Fabric's
- * {@code FluidRenderingRegistry} for the still and the flowing fluid, with the still, flowing and optional overlay
+${seams.fluids.renderersNote}
  * pictures named in the liquid block's model ({@code assets/<ns>/models/block/<path>.json}, texture variables
  * {@code still}, {@code flowing} and {@code overlay}) and the fluid's tint. A model without them falls back to vanilla's
  * water pictures (lava's for a lava-like fluid) and no overlay.

@@ -11,12 +11,9 @@ import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { DefinitionInput, GeneratedFile, JavaProjectInput, JsonObject } from '@msm/plugin-api';
-import {
-  generateJavaProject as generate,
-  OPTION_PARTICLES,
-} from '@msm/target-java-project/internals';
+import { generateJavaProject as generate } from '@msm/target-java-project/internals';
 import { describe, expect, it } from 'vitest';
-import { seams } from '../src/java-project/seams';
+import { PARTICLE_OPTIONS, seams } from '../src/java-project/seams';
 
 /** The shared generator with 26.3's seams, as `loadJavaProject` makes it (ADR 0157 D1). */
 const generateJavaProject = (input: JavaProjectInput) => generate(input, seams);
@@ -513,7 +510,7 @@ describe('Java generator: portals (mc-26.3)', () => {
       await readFile(join(here, '..', 'vendor', 'mcmeta', 'registries.json'), 'utf8'),
     ) as Record<string, string[]>;
     const particles = new Set((registries.particle_type ?? []).map((id) => `minecraft:${id}`));
-    for (const id of OPTION_PARTICLES) expect(particles.has(id), id).toBe(true);
+    for (const id of Object.keys(PARTICLE_OPTIONS)) expect(particles.has(id), id).toBe(true);
     expect(particles.has('minecraft:portal')).toBe(true);
   });
 });

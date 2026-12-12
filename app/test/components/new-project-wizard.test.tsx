@@ -57,7 +57,13 @@ describe('NewProjectDialog with targets and wizards', () => {
         (line) => line.textContent,
       ),
     ).toEqual(notYetLines(start, full));
-    expect(notYetLines(start, full)).toHaveLength(3);
+    // One line a thing the default lacks: since B1342 it has the Java project (its facts say the rest).
+    expect(notYetLines(start, full)).toHaveLength(
+      (start.paper === undefined ? 1 : 0) + (start.geckolib === undefined ? 1 : 0),
+    );
+    expect(notYetLines(start, full)).not.toContain(
+      'Export as a Java project: not yet for this version',
+    );
     await user.selectOptions(select, snapshot.id);
     expect(screen.getByTestId('new-project-target-snapshot').textContent).toBe('snapshot');
     await user.click(screen.getByTestId('new-project-dialog-submit'));

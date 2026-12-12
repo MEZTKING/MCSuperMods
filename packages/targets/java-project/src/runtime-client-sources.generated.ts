@@ -11,7 +11,11 @@
 /** The runtime's root package. */
 export const RUNTIME_PACKAGE = 'dev.mcsupermods.runtime';
 
-/** The copied sources by path under the runtime package, sorted. */
+/**
+ * The copied sources by path under the runtime package, sorted: the client batch byte for byte,
+ * and the runtime's mob renderer with its links into the runtime cut (`MOB_RENDERER_EDITS` in the
+ * tool; ADR 0157 D5 as amended after B1340).
+ */
 export const RUNTIME_CLIENT_SOURCES: Readonly<Record<string, string>> = {
   'client/blockentity/BlockEntityClient.java': `package dev.mcsupermods.runtime.client.blockentity;
 
@@ -1106,6 +1110,70 @@ public final class AimPose {
     }
 }
 `,
+  'client/mob/HandChain.java': `package dev.mcsupermods.runtime.client.mob;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+import net.minecraft.client.model.geom.ModelPart;
+
+/**
+ * The walk from a model's root to one hand bone (ADR 0142 D6 as amended after B1000 CS13): the parts from the root down
+ * to the bone, each posed by {@code translateAndRotate} in order, as vanilla's {@code ArmedModel.translateToHand} does
+ * for a humanoid's arm. Vanilla's {@code ItemInHandLayer} then draws the item from there with its own offsets, so a hand
+ * bone behaves as a vanilla arm: its pivot is the shoulder and the item is held at the arm's end, where a skeleton holds
+ * its bow; the fixed aim pose ({@link AimPose}) turns that bone.
+ *
+ * @param bone  the hand bone's own part
+ * @param parts the root first, then each ancestor bone, then the bone
+ */
+public record HandChain(ModelPart bone, List<ModelPart> parts) {
+    public HandChain {
+        parts = List.copyOf(parts);
+    }
+
+    /** Poses {@code poseStack} at the hand bone: every part from the root down, as posed this frame. */
+    public void translateToBone(PoseStack poseStack) {
+        for (ModelPart part : parts) {
+            part.translateAndRotate(poseStack);
+        }
+    }
+
+    /**
+     * The chain of {@code name}, or empty when the model has no such bone.
+     *
+     * @param root   the model's root part (the baker's root, which holds the root bones)
+     * @param bones  every bone's part by name ({@code GeoModelBaker.Baked.bones()})
+     * @param parent each bone's parent bone name, empty for a root bone
+     * @param name   the hand bone's name
+     */
+    public static Optional<HandChain> of(ModelPart root, Map<String, ModelPart> bones, Function<String, Optional<String>> parent,
+            String name) {
+        ModelPart bone = bones.get(name);
+        if (bone == null) {
+            return Optional.empty();
+        }
+        List<ModelPart> parts = new ArrayList<>();
+        String at = name;
+        // A parent cycle cannot happen (the baker makes a cyclic bone a root), but stop after every bone in any case.
+        for (int guard = 0; at != null && guard <= bones.size(); guard++) {
+            ModelPart part = bones.get(at);
+            if (part == null) {
+                break;
+            }
+            parts.add(part);
+            at = parent.apply(at).filter(bones::containsKey).orElse(null);
+        }
+        parts.add(root);
+        Collections.reverse(parts);
+        return Optional.of(new HandChain(bone, parts));
+    }
+}
+`,
   'client/portal/PortalClient.java': `package dev.mcsupermods.runtime.client.portal;
 
 import dev.mcsupermods.runtime.MsmRuntime;
@@ -2186,6 +2254,727 @@ public final class GeoModelBaker {
             out.put(order[i], new FaceRect(e[0] + u, e[1] + v, e[0] + e[2] + u, e[1] + e[3] + v, 0));
         }
         return out;
+    }
+}
+`,
+  'client/vanilla/MsmVanillaModel.java': `package dev.mcsupermods.runtime.client.vanilla;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import dev.mcsupermods.runtime.client.mob.AimPose;
+import dev.mcsupermods.runtime.client.mob.HandChain;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.client.model.ArmedModel;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.AnimationState;
+import net.minecraft.world.entity.HumanoidArm;
+
+/**
+ * The vanilla model of one runtime mob type (ADR 0072 D1, D2): the {@link GeoModelBaker} tree and the baked
+ * animations of {@code msm:animated_model}.
+ *
+ * <p>Each frame, after the reset to the rest pose: the saddle bone is shown only while saddled; the main loop is
+ * {@code sit} while sitting, else {@code fly} while flying, else {@code swim} while swimming (ADR 0071 D6), each only
+ * when the definition names it; otherwise {@code walk} through vanilla's {@code applyWalk} (weighted by the walk
+ * speed) and {@code idle} with the rest of the weight, so a standing mob plays idle fully and a walking mob walk
+ * fully. Triggered animations ({@code attack}, {@code shoot}, {@code play_animation}) are applied on top through
+ * their own {@link AnimationState}s. Vanilla adds every channel to the rest pose, as GeckoLib does.
+ *
+ * <p>Hands (ADR 0142 D6 as amended after B1000 CS13): the model is vanilla's {@link ArmedModel}, so vanilla's
+ * {@code ItemInHandLayer} draws the held items; {@link #translateToHand} walks to the {@code hands} bone of that arm
+ * ({@link HandChain}). While the mob aims ({@link MsmVanillaRenderState#aiming}) its {@code aim} animation plays when
+ * the animation file has one; without it the hand bones take the fixed pose of {@link AimPose}, set last so it wins
+ * over the loops.
+ */
+public class MsmVanillaModel extends EntityModel<MsmVanillaRenderState> implements ArmedModel<MsmVanillaRenderState> {
+    /** {@code applyWalk}'s position scale: 1 plays the walk loop at real time at full walking speed. */
+    static final float WALK_POS_SCALE = 1.0f;
+    /** {@code applyWalk}'s speed scale: the walk weight is {@code min(walkAnimationSpeed × this, 1)}. */
+    static final float WALK_SPEED_SCALE = 2.5f;
+
+    /**
+     * The animations a model plays; any may be {@code null} when the definition does not name it or the file lacks it.
+     *
+     * @param idle      the idle loop
+     * @param walk      the walk loop
+     * @param sit       the sitting loop
+     * @param fly       the flying loop
+     * @param swim      the swimming loop
+     * @param triggered the triggerable animations in {@code DATA_ANIM} index order ({@code null} for a name the file
+     *                  lacks)
+     * @param aim       the loop named {@code aim} (ADR 0142 D6), played while aiming; {@code null} when the file has none
+     */
+    public record Animations(GeoAnimationBaker.Baked idle, GeoAnimationBaker.Baked walk, GeoAnimationBaker.Baked sit,
+            GeoAnimationBaker.Baked fly, GeoAnimationBaker.Baked swim, List<GeoAnimationBaker.Baked> triggered,
+            GeoAnimationBaker.Baked aim) {
+        /** No animations at all. */
+        public static final Animations NONE = new Animations(null, null, null, null, null, List.of(), null);
+
+        /** Animations without an {@code aim} loop. */
+        public Animations(GeoAnimationBaker.Baked idle, GeoAnimationBaker.Baked walk, GeoAnimationBaker.Baked sit,
+                GeoAnimationBaker.Baked fly, GeoAnimationBaker.Baked swim, List<GeoAnimationBaker.Baked> triggered) {
+            this(idle, walk, sit, fly, swim, triggered, null);
+        }
+    }
+
+    private final ModelPart saddle;
+    private final Animations animations;
+    /** The right {@code hands} bone's chain, or {@code null}. */
+    private final HandChain right;
+    /** The left {@code hands} bone's chain, or {@code null}. */
+    private final HandChain left;
+    /** Every bone's part by name, for the GameTests and the walks. */
+    private final Map<String, ModelPart> bones;
+
+    /**
+     * @param root       the baked model root ({@link GeoModelBaker.Baked#root()})
+     * @param saddle     the {@code saddle_bone} part, or {@code null}
+     * @param animations the baked animations
+     */
+    public MsmVanillaModel(ModelPart root, ModelPart saddle, Animations animations) {
+        this(root, Map.of(), saddle, animations, null, null);
+    }
+
+    /**
+     * @param root       the baked model root ({@link GeoModelBaker.Baked#root()})
+     * @param bones      every bone's part by name ({@link GeoModelBaker.Baked#bones()})
+     * @param saddle     the {@code saddle_bone} part, or {@code null}
+     * @param animations the baked animations
+     * @param right      the right hand bone's chain, or {@code null} without one
+     * @param left       the left hand bone's chain, or {@code null} without one
+     */
+    public MsmVanillaModel(ModelPart root, Map<String, ModelPart> bones, ModelPart saddle, Animations animations,
+            HandChain right, HandChain left) {
+        super(root);
+        this.bones = Map.copyOf(bones);
+        this.saddle = saddle;
+        this.animations = animations;
+        this.right = right;
+        this.left = left;
+    }
+
+    /** A model that draws nothing, for missing or broken files. */
+    public static MsmVanillaModel empty() {
+        return new MsmVanillaModel(new ModelPart(List.of(), java.util.Map.of()), null, Animations.NONE);
+    }
+
+    public Animations animations() {
+        return animations;
+    }
+
+    /** The part of a bone, or {@code null} when the geometry has none of that name. */
+    public ModelPart bone(String name) {
+        return bones.get(name);
+    }
+
+    /** The hand bone's chain of {@code arm}, or {@code null} when the model has no such hand bone. */
+    public HandChain hand(HumanoidArm arm) {
+        return arm == HumanoidArm.RIGHT ? right : left;
+    }
+
+    /**
+     * {@link ArmedModel}: poses {@code poseStack} at the arm's hand bone for vanilla's {@code ItemInHandLayer}. The model
+     * is set up for {@code state} first, because a layer may draw before the deferred model draw poses the parts; an arm
+     * without a hand bone draws nothing (the renderer clears its item).
+     */
+    @Override
+    public void translateToHand(MsmVanillaRenderState state, HumanoidArm arm, PoseStack poseStack) {
+        HandChain chain = hand(arm);
+        if (chain == null) {
+            return;
+        }
+        setupAnim(state);
+        chain.translateToBone(poseStack);
+    }
+
+    @Override
+    public void setupAnim(MsmVanillaRenderState state) {
+        super.setupAnim(state);
+        if (saddle != null) {
+            saddle.visible = state.saddled;
+        }
+        float age = state.ageInTicks;
+        long millis = (long) (age * 50f);
+        GeoAnimationBaker.Baked main = mainLoop(state);
+        if (main != null) {
+            main.animation().apply(millis, 1f);
+        } else {
+            float walkWeight = 0f;
+            if (animations.walk() != null) {
+                walkWeight = Math.min(state.walkAnimationSpeed * WALK_SPEED_SCALE, 1f);
+                animations.walk().animation().applyWalk(state.walkAnimationPos, state.walkAnimationSpeed,
+                        WALK_POS_SCALE, WALK_SPEED_SCALE);
+            }
+            if (animations.idle() != null && walkWeight < 1f) {
+                animations.idle().animation().apply(millis, 1f - walkWeight);
+            }
+        }
+        List<GeoAnimationBaker.Baked> triggered = animations.triggered();
+        for (int i = 0; i < triggered.size() && i < state.triggered.length; i++) {
+            GeoAnimationBaker.Baked clip = triggered.get(i);
+            AnimationState animationState = state.triggered[i];
+            if (clip != null && animationState != null && animationState.isStarted()
+                    && !clip.ended(animationState.getTimeInMillis(age))) {
+                clip.animation().apply(animationState, age);
+            }
+        }
+        if (state.aiming) {
+            aim(state, millis);
+        }
+    }
+
+    /**
+     * While aiming: the {@code aim} loop when the file has one, else the fixed pose ({@link AimPose}) on the hand bones,
+     * from the head's pitch and yaw (the render state's {@code xRot} and {@code yRot}, in degrees).
+     */
+    private void aim(MsmVanillaRenderState state, long millis) {
+        if (animations.aim() != null) {
+            animations.aim().animation().apply(millis, 1f);
+            return;
+        }
+        float pitch = state.xRot * Mth.DEG_TO_RAD;
+        float yaw = state.yRot * Mth.DEG_TO_RAD;
+        if (right != null) {
+            float[] r = AimPose.right(pitch, yaw);
+            right.bone().setRotation(r[0], r[1], r[2]);
+        }
+        if (left != null) {
+            float[] l = AimPose.left(pitch, yaw);
+            left.bone().setRotation(l[0], l[1], l[2]);
+        }
+    }
+
+    /** The state loop that replaces idle and walk this frame (ADR 0071 D6 order), or {@code null}. */
+    GeoAnimationBaker.Baked mainLoop(MsmVanillaRenderState state) {
+        if (state.sitting && animations.sit() != null) {
+            return animations.sit();
+        }
+        if (state.flying && animations.fly() != null) {
+            return animations.fly();
+        }
+        if (state.swimming && animations.swim() != null) {
+            return animations.swim();
+        }
+        return null;
+    }
+}
+`,
+  'client/vanilla/MsmVanillaRenderState.java': `package dev.mcsupermods.runtime.client.vanilla;
+
+import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.AnimationState;
+
+/**
+ * What {@link MsmVanillaModel} needs of one runtime mob for one frame (ADR 0072 D2), filled by
+ * {@link MsmVanillaRenderer#extractRenderState}. Walk position and speed, {@code ageScale} (the baby scale) and
+ * {@code isBaby} come from vanilla's {@link LivingEntityRenderState}. Since ADR 0142 D6 it is an
+ * {@link ArmedEntityRenderState}, so vanilla's {@code ItemInHandLayer} draws the hands' items (filled only for a model
+ * with {@code hands}).
+ */
+public class MsmVanillaRenderState extends ArmedEntityRenderState {
+    /** The full texture path ({@code ns:textures/....png}): the variant's texture, else {@code msm:animated_model}'s. */
+    public Identifier texture;
+    /** A tamed animal in its sitting pose. */
+    public boolean sitting;
+    /** A {@code fly} mob in the air and moving. */
+    public boolean flying;
+    /** In water and moving. */
+    public boolean swimming;
+    /** The saddle slot holds an item ({@code saddle_bone} is drawn). */
+    public boolean saddled;
+    /**
+     * The mob's triggered animation states, one per triggerable name in {@code DATA_ANIM} index order (shared with
+     * the renderer's per-entity record, read only by the model); empty when none has started.
+     */
+    public AnimationState[] triggered = new AnimationState[0];
+    /**
+     * The model drawn this frame (ADR 0142 D7): the current variant's own geometry or animations, else the mob's; never
+     * {@code null} once extracted.
+     */
+    public MsmVanillaModel model;
+    /**
+     * Charging a bow or crossbow (ADR 0142 D6): using the main-hand item while it is a launcher. The model plays its
+     * {@code aim} animation, or the fixed aim pose without one.
+     */
+    public boolean aiming;
+}
+`,
+  'client/vanilla/MsmVanillaRenderer.java': `package dev.mcsupermods.runtime.client.vanilla;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.client.mob.HandChain;
+import dev.mcsupermods.runtime.model.GeoAnimationClip;
+import dev.mcsupermods.runtime.model.GeoAnimationReader;
+import dev.mcsupermods.runtime.model.GeoMesh;
+import dev.mcsupermods.runtime.model.GeoMeshReader;
+import dev.mcsupermods.runtime.mob.DrawnMob;
+import java.io.IOException;
+import java.io.Reader;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
+import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.world.entity.AnimationState;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * The vanilla renderer of a runtime mob type without GeckoLib (ADR 0072 D1, D2): {@code renderer: vanilla}, or
+ * {@code auto} when GeckoLib is not loaded. The provider reads the geo and animation files named by
+ * {@code msm:animated_model} from GeckoLib's paths ({@code assets/<ns>/geckolib/models/<path>.geo.json},
+ * {@code assets/<ns>/geckolib/animations/<path>.animation.json}) through {@code Context.getResourceManager()}, so a
+ * resource reload rebuilds it. A missing or broken model draws nothing (shadow and name tag stay vanilla's) and each
+ * problem is logged once per game; nothing here throws into the render loop.
+ *
+ * <p>Triggered animations follow {@code DATA_ANIM} ({@link DrawnMob}): when the synched value changes, the
+ * animation at its index starts (others of the same controller stop, as GeckoLib's triggered controller plays one at a
+ * time). The value seen when a mob first renders only records the counter, so an old animation does not replay when
+ * a mob comes into view. One value per tick reaches the client (plan limit M3).
+ *
+ * <p>Hands and variants (ADR 0142 D6, D7 as amended after B1000 CS13, CS16): with {@code hands} the render state is
+ * filled as vanilla's {@link ArmedEntityRenderState} and vanilla's {@link ItemInHandLayer} draws both hands' items at the
+ * hand bones (the model is an {@code ArmedModel}); a pulled bow and a charging crossbow draw by themselves through the
+ * item's own {@code using_item} and {@code use_duration} properties. While the mob uses a bow or crossbow it aims
+ * ({@link MsmVanillaRenderState#aiming}). Each variant with its own {@code geometry} or {@code animations} gets its own
+ * baked model, picked per frame from the synched variant; a variant file that is missing or broken falls back to the
+ * mob's model with one warning. A variant's {@code scale} is the {@code minecraft:scale} attribute, which vanilla's
+ * renderer already applies.
+ */
+public class MsmVanillaRenderer extends MobRenderer<Mob, MsmVanillaRenderState, MsmVanillaModel> {
+    /** Problems already logged this game (resource reloads rebuild renderers and would repeat them). */
+    private static final Set<String> LOGGED = ConcurrentHashMap.newKeySet();
+
+    private final MobLook def;
+    private final Identifier texture;
+    /** The mob's own model ({@link #model} is swapped per frame for a variant's). */
+    private final MsmVanillaModel base;
+    /** The model of each variant index with its own geometry or animations; others draw {@link #base}. */
+    private final Map<Integer, MsmVanillaModel> variantModels;
+    /** {@code msm:animated_model.hands} is set: the armed state is extracted and the hand layer added. */
+    private final boolean armed;
+    /** Client-only animation records of the mobs this renderer drew (weak: dropped with the entity). */
+    private final Map<Mob, Tracker> trackers = new WeakHashMap<>();
+
+    /** Per-mob triggered animation state on the client. */
+    private static final class Tracker {
+        int lastValue;
+        AnimationState[] states;
+    }
+
+    MsmVanillaRenderer(EntityRendererProvider.Context context, MobLook def, MsmVanillaModel model,
+            Map<Integer, MsmVanillaModel> variantModels) {
+        super(context, model, 0.5f * def.scale());
+        this.def = def;
+        this.texture = textureLocation(def.texture());
+        this.base = model;
+        this.variantModels = Map.copyOf(variantModels);
+        this.armed = def.hands().isPresent();
+        if (armed) {
+            addLayer(new ItemInHandLayer<>(this));
+        }
+    }
+
+    /** The renderer provider of one entity type. */
+    public static EntityRendererProvider<Mob> provider(Identifier typeId, MobLook definition) {
+        return context -> {
+            ResourceManager resources = context.getResourceManager();
+            MsmVanillaModel model = load(resources, typeId, definition);
+            return new MsmVanillaRenderer(context, definition, model,
+                    loadVariants(resources, typeId, definition, model));
+        };
+    }
+
+    /** The model drawn for {@code state}: the variant's own, else the mob's (also for a state not yet extracted). */
+    public MsmVanillaModel modelFor(MsmVanillaRenderState state) {
+        return state.model != null ? state.model : base;
+    }
+
+    /** The mob's own model, without a variant's geometry. */
+    public MsmVanillaModel baseModel() {
+        return base;
+    }
+
+    /** {@code ns:entity/x} to {@code ns:textures/entity/x.png}, as {@code MsmGeoModel}. */
+    static Identifier textureLocation(Identifier id) {
+        return id.withPath(p -> "textures/" + p + ".png");
+    }
+
+    /** {@code ns:entity/x} to {@code ns:geckolib/models/entity/x.geo.json}. */
+    static Identifier modelLocation(Identifier id) {
+        return id.withPath(p -> "geckolib/models/" + p + ".geo.json");
+    }
+
+    /** {@code ns:entity/x} to {@code ns:geckolib/animations/entity/x.animation.json}. */
+    static Identifier animationLocation(Identifier id) {
+        return id.withPath(p -> "geckolib/animations/" + p + ".animation.json");
+    }
+
+    // Loading
+
+    /** Builds the model of a type; never throws: on any failure the model draws nothing and the reason is logged once. */
+    static MsmVanillaModel load(ResourceManager resources, Identifier typeId, MobLook definition) {
+        MobLook def = definition;
+        try {
+            MsmVanillaModel model = build(resources, typeId, definition, def.model(), def.animations(), "the mob");
+            return model != null ? model : MsmVanillaModel.empty();
+        } catch (RuntimeException e) {
+            warn(typeId + ": the vanilla renderer could not build the model (" + e + "); the mob is drawn as nothing");
+            return MsmVanillaModel.empty();
+        }
+    }
+
+    /**
+     * The models of the variants with their own {@code geometry} or {@code animations} (ADR 0142 D7), by variant index.
+     * A variant without either draws the mob's model; variants naming the same files share one model; a variant whose
+     * files are missing or broken draws the mob's model (logged once).
+     */
+    static Map<Integer, MsmVanillaModel> loadVariants(ResourceManager resources, Identifier typeId, MobLook definition,
+            MsmVanillaModel base) {
+        Optional<MobLook.Variants> variants = definition.variants();
+        if (variants.isEmpty()) {
+            return Map.of();
+        }
+        MobLook def = definition;
+        Map<Integer, MsmVanillaModel> out = new LinkedHashMap<>();
+        Map<List<Object>, MsmVanillaModel> shared = new HashMap<>();
+        List<MobLook.Variant> list = variants.get().variants();
+        for (int i = 0; i < list.size(); i++) {
+            MobLook.Variant variant = list.get(i);
+            if (variant.geometry().isEmpty() && variant.animations().isEmpty()) {
+                continue;
+            }
+            Identifier geometry = variant.geometry().orElse(def.model());
+            Optional<Identifier> animations = variant.animations().or(def::animations);
+            String who = "variant '" + variant.id() + "'";
+            MsmVanillaModel model = shared.computeIfAbsent(List.of(geometry, animations), k -> {
+                try {
+                    MsmVanillaModel built = build(resources, typeId, definition, geometry, animations, who);
+                    return built != null ? built : base;
+                } catch (RuntimeException e) {
+                    warn(typeId + ": the vanilla renderer could not build " + who + "'s model (" + e + "); it draws the mob's");
+                    return base;
+                }
+            });
+            out.put(i, model);
+        }
+        return out;
+    }
+
+    /**
+     * Builds one model from a geometry and an animations id; {@code null} when the geometry file is missing or cannot be
+     * read (logged once, naming {@code who}).
+     */
+    private static MsmVanillaModel build(ResourceManager resources, Identifier typeId, MobLook definition,
+            Identifier geometry, Optional<Identifier> animationsId, String who) {
+        MobLook def = definition;
+        String fallback = who.equals("the mob") ? "the mob is drawn as nothing" : "it draws the mob's model";
+        Identifier modelFile = modelLocation(geometry);
+        Optional<Resource> modelResource = resources.getResource(modelFile);
+        if (modelResource.isEmpty()) {
+            warn(typeId + ": model file " + modelFile + " not found; " + fallback);
+            return null;
+        }
+        GeoMesh mesh;
+        try (Reader reader = modelResource.get().openAsReader()) {
+            mesh = GeoMeshReader.read(reader);
+        } catch (IOException e) {
+            warn(typeId + ": model file " + modelFile + " could not be read (" + e.getMessage() + "); " + fallback);
+            return null;
+        }
+        for (String problem : mesh.problems()) {
+            warn(typeId + ": " + modelFile + ": " + problem);
+        }
+        GeoModelBaker.Baked baked = GeoModelBaker.bake(mesh);
+
+        ModelPart saddle = null;
+        Optional<String> saddleBone = definition.saddleBone();
+        if (saddleBone.isPresent()) {
+            saddle = baked.bones().get(saddleBone.get());
+            if (saddle == null) {
+                warn(typeId + ": saddle_bone '" + saddleBone.get() + "' is not a bone of " + modelFile);
+            }
+        }
+
+        GeoAnimationReader.Result clips = readAnimations(resources, typeId, animationsId, geometry);
+        List<GeoAnimationBaker.Baked> triggered = new ArrayList<>();
+        for (DrawnMob.Triggered t : triggerable(definition)) {
+            triggered.add(clip(clips, baked, typeId, t.animation()));
+        }
+        // ADR 0142 D6: an animation named "aim" plays while the mob aims; without one the fixed pose is used.
+        GeoAnimationBaker.Baked aim = clips.clip(AIM) != null ? clip(clips, baked, typeId, AIM) : null;
+        MsmVanillaModel.Animations animations = new MsmVanillaModel.Animations(
+                clip(clips, baked, typeId, def.idle().orElse(null)), clip(clips, baked, typeId, def.walk().orElse(null)),
+                clip(clips, baked, typeId, def.sit().orElse(null)), clip(clips, baked, typeId, def.fly().orElse(null)),
+                clip(clips, baked, typeId, def.swim().orElse(null)), triggered, aim);
+        Map<String, Optional<String>> parents = new HashMap<>();
+        for (GeoMesh.Bone bone : mesh.bones()) {
+            parents.putIfAbsent(bone.name(), bone.parent());
+        }
+        Optional<MobLook.HandBones> hands = def.hands();
+        HandChain right = hand(baked, parents, hands.flatMap(MobLook.HandBones::right), typeId, modelFile);
+        HandChain left = hand(baked, parents, hands.flatMap(MobLook.HandBones::left), typeId, modelFile);
+        return new MsmVanillaModel(baked.root(), baked.bones(), saddle, animations, right, left);
+    }
+
+    /** The name of the animation played while aiming (ADR 0142 D6). */
+    public static final String AIM = "aim";
+
+    /** The chain of a {@code hands} bone, or {@code null} without a name or when the geometry lacks the bone (logged once). */
+    private static HandChain hand(GeoModelBaker.Baked baked, Map<String, Optional<String>> parents, Optional<String> name,
+            Identifier typeId, Identifier modelFile) {
+        if (name.isEmpty()) {
+            return null;
+        }
+        Optional<HandChain> chain = HandChain.of(baked.root(), baked.bones(), n -> parents.getOrDefault(n, Optional.empty()),
+                name.get());
+        if (chain.isEmpty()) {
+            warn(typeId + ": hand bone '" + name.get() + "' is not a bone of " + modelFile + "; that hand draws no item");
+        }
+        return chain.orElse(null);
+    }
+
+    /**
+     * The animations file's clips; empty without a file. Without {@code animations} the model id is tried (as
+     * GeckoLib does) and a missing file is not a problem.
+     */
+    private static GeoAnimationReader.Result readAnimations(ResourceManager resources, Identifier typeId,
+            Optional<Identifier> animations, Identifier geometry) {
+        Identifier file = animationLocation(animations.orElse(geometry));
+        Optional<Resource> resource = resources.getResource(file);
+        if (resource.isEmpty()) {
+            if (animations.isPresent()) {
+                warn(typeId + ": animation file " + file + " not found; nothing is animated");
+            }
+            return new GeoAnimationReader.Result(List.of(), List.of());
+        }
+        GeoAnimationReader.Result result;
+        try (Reader reader = resource.get().openAsReader()) {
+            result = GeoAnimationReader.read(reader);
+        } catch (IOException e) {
+            warn(typeId + ": animation file " + file + " could not be read (" + e.getMessage() + "); nothing is animated");
+            return new GeoAnimationReader.Result(List.of(), List.of());
+        }
+        for (String problem : result.problems()) {
+            warn(typeId + ": " + file + ": " + problem);
+        }
+        return result;
+    }
+
+    /** One named clip baked against the model, or {@code null} for no name or a name the file lacks (logged once). */
+    private static GeoAnimationBaker.Baked clip(GeoAnimationReader.Result clips, GeoModelBaker.Baked model,
+            Identifier typeId, String name) {
+        if (name == null) {
+            return null;
+        }
+        GeoAnimationClip clip = clips.clip(name);
+        if (clip == null) {
+            warn(typeId + ": animation '" + name + "' is not in the animation file");
+            return null;
+        }
+        GeoAnimationBaker.Baked baked = GeoAnimationBaker.bake(clip, model.bones());
+        if (!baked.missing().isEmpty()) {
+            warn(typeId + ": animation '" + name + "' names bones the model does not have: "
+                    + String.join(", ", baked.missing()));
+        }
+        return baked;
+    }
+
+    /** The triggerable animations in {@code DATA_ANIM} index order, the same list {@link DrawnMob#triggerable()} builds. */
+    static List<DrawnMob.Triggered> triggerable(MobLook definition) {
+        List<DrawnMob.Triggered> out = new ArrayList<>();
+        for (Map.Entry<String, Set<String>> entry : definition.triggerableAnimations().entrySet()) {
+            for (String name : entry.getValue()) {
+                out.add(new DrawnMob.Triggered(entry.getKey(), name));
+            }
+        }
+        return out;
+    }
+
+    private static void warn(String message) {
+        if (LOGGED.add(message)) {
+            MsmRuntime.LOGGER.warn("[{}] {}", MsmRuntime.MOD_ID, message);
+        }
+    }
+
+    // Rendering
+
+    @Override
+    public MsmVanillaRenderState createRenderState() {
+        return new MsmVanillaRenderState();
+    }
+
+    @Override
+    public Identifier getTextureLocation(MsmVanillaRenderState state) {
+        return state.texture != null ? state.texture : texture;
+    }
+
+    @Override
+    public void extractRenderState(Mob entity, MsmVanillaRenderState state, float partialTick) {
+        super.extractRenderState(entity, state, partialTick);
+        state.texture = texture;
+        state.sitting = entity instanceof TamableAnimal tamable && tamable.isInSittingPose();
+        double dx = entity.getX() - entity.xo;
+        double dy = entity.getY() - entity.yo;
+        double dz = entity.getZ() - entity.zo;
+        boolean moving = dx * dx + dy * dy + dz * dz > MOVING_SQUARED;
+        state.swimming = moving && entity.isInWater();
+        state.flying = false;
+        state.saddled = false;
+        state.triggered = NO_STATES;
+        state.model = base;
+        state.aiming = false;
+        if (armed) {
+            ArmedEntityRenderState.extractArmedEntityRenderState(entity, state, itemModelResolver, partialTick);
+        }
+        if (!(entity instanceof DrawnMob mob)) {
+            return;
+        }
+        try {
+            mob.drawnTexture().ifPresent(id -> state.texture = id);
+            if (!variantModels.isEmpty()) {
+                state.model = variantModels.getOrDefault(mob.drawnVariant(), base);
+            }
+            if (armed) {
+                state.aiming = aiming(entity);
+                // A model without the arm's hand bone draws no item there (vanilla's layer would draw it at the root).
+                for (HumanoidArm arm : HumanoidArm.values()) {
+                    if (state.model.hand(arm) == null) {
+                        clearHand(state, arm);
+                    }
+                }
+            }
+            state.flying = moving && !entity.onGround() && !entity.isInWater()
+                    && mob.drawnFlies();
+            state.saddled = mob.drawnSaddleVisible();
+            state.triggered = triggered(entity, mob, state.model);
+            // ADR 0109 D3, D5 as amended after B524: one synched flag each. Roosting is vanilla's upside-down flip; playing
+            // dead is vanilla's fallen-over death pose (the death time at its end), without the red hurt tint.
+            if (mob.drawnRoosting()) {
+                state.isUpsideDown = true;
+            }
+            if (mob.drawnPlayingDead()) {
+                state.deathTime = Math.max(state.deathTime, PLAY_DEAD_DEATH_TIME);
+            }
+        } catch (RuntimeException e) {
+            warn(entity.getType() + ": the vanilla renderer could not read the mob's state (" + e + ")");
+        }
+    }
+
+    /**
+     * Charging a launcher (ADR 0142 D6): the mob uses an item ({@code startUsingItem}, synched by vanilla) and that item
+     * is a bow or crossbow.
+     */
+    static boolean aiming(Mob entity) {
+        if (!entity.isUsingItem()) {
+            return false;
+        }
+        ItemStack used = entity.getUseItem();
+        return used.getItem() instanceof BowItem || used.getItem() instanceof CrossbowItem;
+    }
+
+    private static void clearHand(MsmVanillaRenderState state, HumanoidArm arm) {
+        if (arm == HumanoidArm.RIGHT) {
+            state.rightHandItemState.clear();
+            state.rightHandItemStack = ItemStack.EMPTY;
+        } else {
+            state.leftHandItemState.clear();
+            state.leftHandItemStack = ItemStack.EMPTY;
+        }
+    }
+
+    /**
+     * Draws with the frame's model: the variant's own when it has one (ADR 0142 D7). The model is swapped for this call
+     * only, so the hand layer ({@code getParentModel()}) walks the same model that is drawn.
+     */
+    @Override
+    public void submit(MsmVanillaRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        this.model = modelFor(state);
+        try {
+            super.submit(state, poseStack, collector, camera);
+        } finally {
+            this.model = base;
+        }
+    }
+
+    /** The death time that draws a mob playing dead lying on its side (vanilla's fall-over ends at 20 ticks). */
+    static final float PLAY_DEAD_DEATH_TIME = 20.0f;
+
+    /** Below this squared distance per tick a mob counts as standing (for {@code fly} and {@code swim}). */
+    static final double MOVING_SQUARED = 1.0E-6;
+
+    private static final AnimationState[] NO_STATES = new AnimationState[0];
+
+    /** Updates the mob's triggered animation states from {@code DATA_ANIM} and returns them. */
+    private AnimationState[] triggered(Mob entity, DrawnMob mob, MsmVanillaModel drawn) {
+        List<DrawnMob.Triggered> list = mob.triggerable();
+        if (list.isEmpty()) {
+            return NO_STATES;
+        }
+        int value = entity.getEntityData().get(mob.animData());
+        Tracker tracker = trackers.get(entity);
+        if (tracker == null) {
+            tracker = new Tracker();
+            tracker.lastValue = value;
+            tracker.states = new AnimationState[list.size()];
+            for (int i = 0; i < tracker.states.length; i++) {
+                tracker.states[i] = new AnimationState();
+            }
+            trackers.put(entity, tracker);
+            return tracker.states;
+        }
+        if (value != tracker.lastValue) {
+            tracker.lastValue = value;
+            int index = DrawnMob.index(value);
+            if (index < tracker.states.length) {
+                String controller = list.get(index).controller();
+                for (int i = 0; i < tracker.states.length; i++) {
+                    if (i != index && list.get(i).controller().equals(controller)) {
+                        tracker.states[i].stop();
+                    }
+                }
+                tracker.states[index].start(entity.tickCount);
+            }
+        }
+        List<GeoAnimationBaker.Baked> clips = drawn.animations().triggered();
+        for (int i = 0; i < tracker.states.length && i < clips.size(); i++) {
+            GeoAnimationBaker.Baked clip = clips.get(i);
+            AnimationState s = tracker.states[i];
+            if (clip != null && s.isStarted() && clip.ended(s.getTimeInMillis(entity.tickCount))) {
+                s.stop();
+            }
+        }
+        return tracker.states;
+    }
+
+    /** {@code msm:animated_model.scale} times the baby scale ({@code ageScale}, the definition's {@code baby_scale}). */
+    @Override
+    protected void scale(MsmVanillaRenderState state, PoseStack poseStack) {
+        float s = def.scale() * state.ageScale;
+        poseStack.scale(s, s, s);
     }
 }
 `,

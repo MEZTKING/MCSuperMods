@@ -141,21 +141,50 @@ describe.each(
     ]) {
       expect(paths, path).toContain(path);
     }
-    expect(paths.some((path) => path.startsWith('msm/') || path.includes('/msm/'))).toBe(false);
+    // No definitions; only the runtime's own code copied under the package's msm/ (on a version
+    // without GeckoLib its renderer, and the fluid Mixin where entities need it: ADR 0157 D4, D5).
+    expect(
+      paths.some(
+        (path) =>
+          path.startsWith('msm/') || (path.includes('/msm/') && !path.startsWith(`${PKG}/msm/`)),
+      ),
+    ).toBe(false);
+    if (bundle.target.geckolib !== undefined) {
+      expect(paths.some((path) => path.includes('/msm/'))).toBe(false);
+    }
     const java = (path: string): string => utf8.decode(files.get(`${PKG}/${path}`) as Uint8Array);
     expect(java('ModProfessions.java')).toContain(
       '"entity.msm_sample_villagers.villager.glassblower"',
     );
     expect(java('ModFluids.java')).toContain('BrineFluidEvents::inside');
     expect(java('entity/PedlarEntity.java')).toContain(
-      'implements GeoEntity, Merchant, MobTrader.Trading',
+      `implements ${bundle.target.geckolib === undefined ? 'DrawnMob' : 'GeoEntity'}, Merchant, MobTrader.Trading`,
     );
+    // One fluid a liquid: entities swim in brine and amber through the runtime's own Mixin,
+    // copied and named in the mod's Mixin config (C19, ADR 0157 D4).
+    const oneFluid = bundle.target.blocks?.fluidModel === 'one_fluid';
+    expect(paths.includes(`${PKG}/msm/mixin/EntityFluidMixin.java`)).toBe(oneFluid);
+    expect(paths.includes(`${PKG}/fluid/ModFlowingFluid.java`)).toBe(!oneFluid);
     expect(java('entity/SugarGliderEntity.java')).toContain('MobShoulder.Pet');
     const modJson = JSON.parse(
       utf8.decode(files.get('src/main/resources/fabric.mod.json') as Uint8Array),
     ) as { depends: Record<string, string>; entrypoints: Record<string, string[]> };
     expect(modJson.depends.msm_runtime).toBeUndefined();
     expect(modJson.entrypoints.client).toHaveLength(1);
+    if (oneFluid) {
+      const mixins = JSON.parse(
+        utf8.decode(files.get('src/main/resources/msm_sample_villagers.mixins.json') as Uint8Array),
+      ) as { mixins: string[]; package: string };
+      expect(mixins).toMatchObject({
+        mixins: ['EntityFluidMixin'],
+        package: 'msm_sample_villagers.msm.mixin',
+      });
+      expect((modJson as { mixins?: unknown }).mixins).toEqual([
+        'msm_sample_villagers.mixins.json',
+      ]);
+      // The fluid's Mixin alone nests no Rhino.
+      expect(utf8.decode(files.get('build.gradle.kts') as Uint8Array)).not.toContain('rhino');
+    }
   });
 
   it('has the recorded tree SHA-256 in two time zones', async () => {

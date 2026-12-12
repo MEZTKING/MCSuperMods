@@ -20,10 +20,17 @@
 import type { LeafTint } from './block-types';
 import type { LeafTintEntry } from './blocks';
 import { classPath, type GenerationContext, packageOf } from './context';
-import { aimsWithBow, type EntityNames } from './entities';
+import { aimsWithBow, type EntityNames, triggerableList } from './entities';
 import { identifierExpression, indent, JavaFile, javaFloat, javaString } from './java';
 import { type ParticleEntry, particleProviderLines } from './particles';
-import { copyRuntime } from './runtime-copies';
+import {
+  COPY_PACKAGE,
+  copiedClass,
+  copyRuntime,
+  isCopied,
+  markCopied,
+  writeRuntimeStandIn,
+} from './runtime-copies';
 import { boatRenderersJava } from './templates/boats-java';
 import { geoModelBaseJava } from './templates/geo-model-base-java';
 
@@ -48,7 +55,9 @@ export function generateClient(
 ): string {
   const clientPackage = packageOf(context, 'client');
   const modelPackage = packageOf(context, 'client.entity');
-  if (entities.length > 0) {
+  // ADR 0157 D5 as amended: without GeckoLib, the runtime's own renderer draws the mobs.
+  const drawn = context.seams.mobRenderer === 'runtime';
+  if (entities.length > 0 && !drawn) {
     context.files.push({
       path: classPath(context, 'client.entity', 'GeoModelBase'),
       contents: geoModelBaseJava(modelPackage),
@@ -102,7 +111,7 @@ export function generateClient(
       `${register()}${thrown}.TYPE, ${thrownRenderer}<${thrown}>::new);`,
     );
   }
-  for (const entity of entities) {
+  for (const entity of drawn ? [] : entities) {
     const modEntities = file.use(`${context.input.javaPackage}.ModEntities`);
     const modelBase = file.use(`${modelPackage}.GeoModelBase`);
     const modelClass = file.use(`${modelPackage}.${entity.modelClass}`);
@@ -119,6 +128,8 @@ export function generateClient(
     );
     writeModel(context, entity);
   }
+  if (drawn && entities.length > 0)
+    body.push(...drawnRendererLines(context, file, entities, register));
   if (leafTints.length > 0) {
     const colours = file.use('net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry');
     const list = file.use('java.util.List');
@@ -144,7 +155,7 @@ export function generateClient(
   }
   const renders = entities.length > 0 || throwables || boats;
   const lines = [
-    `/** Client entrypoint: ${joined([throwables ? "vanilla's thrown item renderer" : undefined, entities.length > 0 ? 'a GeckoLib renderer per entity type' : undefined, leafTints.length > 0 ? 'leaf tints' : undefined, particles.length > 0 ? 'a particle provider per particle type' : undefined, boats ? "vanilla's boat renderers" : undefined, context.clientInit.length > 0 ? "the client features copied from MCSuperMods' runtime" : undefined])}. */`,
+    `/** Client entrypoint: ${joined([throwables ? "vanilla's thrown item renderer" : undefined, entities.length > 0 ? (drawn ? "MCSuperMods' vanilla renderer per entity type" : 'a GeckoLib renderer per entity type') : undefined, leafTints.length > 0 ? 'leaf tints' : undefined, particles.length > 0 ? 'a particle provider per particle type' : undefined, boats ? "vanilla's boat renderers" : undefined, context.clientInit.length > 0 ? "the client features copied from MCSuperMods' runtime" : undefined])}. */`,
     `public final class ${name} implements ${initializer} {`,
     ...(renders
       ? [
@@ -287,4 +298,141 @@ function writeModel(context: GenerationContext, entity: EntityNames): void {
     path: classPath(context, 'client.entity', entity.modelClass),
     contents: file.render(lines),
   });
+}
+
+/** The runtime renderer's classes the eject copies (ADR 0157 D5 as amended), with what they read. */
+const DRAWN_RENDERER_COPIES = [
+  'model/GeoMesh.java',
+  'model/GeoMeshReader.java',
+  'model/GeoAnimationClip.java',
+  'model/GeoAnimationReader.java',
+  'client/vanilla/GeoModelBaker.java',
+  'client/vanilla/GeoAnimationBaker.java',
+  'client/mob/AimPose.java',
+  'client/mob/HandChain.java',
+  'client/vanilla/MsmVanillaModel.java',
+  'client/vanilla/MsmVanillaRenderState.java',
+  'client/vanilla/MsmVanillaRenderer.java',
+] as const;
+
+/**
+ * The client lines registering MCSuperMods' vanilla renderer (`MsmVanillaRenderer`, copied from
+ * the runtime) for each mob, with its `MobLook` written from `msm:animated_model`, `msm:variants`
+ * and `msm:rideable` as the runtime reads them from the definition (ADR 0157 D5 as amended after
+ * B1340); writes the copies and `msm/client/vanilla/MobLook.java` once.
+ */
+function drawnRendererLines(
+  context: GenerationContext,
+  file: JavaFile,
+  entities: readonly EntityNames[],
+  register: () => string,
+): string[] {
+  writeRuntimeStandIn(context);
+  for (const path of DRAWN_RENDERER_COPIES) copyRuntime(context, path);
+  const renderer = file.use(copiedClass(context, 'client/vanilla/MsmVanillaRenderer.java'));
+  const look = file.use(writeMobLook(context));
+  const modEntities = file.use(`${context.input.javaPackage}.ModEntities`);
+  const optional = file.use('java.util.Optional');
+  const list = file.use('java.util.List');
+  const identifier = (id: string): string => identifierExpression(file, id);
+  const maybe = (value: string | undefined, text: (v: string) => string = javaString): string =>
+    value === undefined ? `${optional}.empty()` : `${optional}.of(${text(value)})`;
+  const lines = [
+    "// Mobs (ADR 0072, ADR 0157 D5): MCSuperMods' vanilla renderer over the GeckoLib-format model and animations.",
+  ];
+  for (const entity of entities) {
+    const { model } = entity.spec;
+    const hands =
+      model.hands === undefined
+        ? `${optional}.empty()`
+        : `${optional}.of(new ${look}.HandBones(${maybe(model.hands.right)}, ${maybe(model.hands.left)}))`;
+    const variants =
+      entity.spec.variants === undefined
+        ? `${optional}.empty()`
+        : `${optional}.of(new ${look}.Variants(${list}.of(${entity.spec.variants.variants
+            .map(
+              (v) =>
+                `\n                new ${look}.Variant(${javaString(v.id)}, ${maybe(v.geometry, identifier)}, ${maybe(v.animations, identifier)})`,
+            )
+            .join(',')})))`;
+    const triggerable = triggerableMap(file, look, entity.spec);
+    lines.push(
+      `${register()}${modEntities}.${entity.field}, ${renderer}.provider(${identifier(entity.spec.input.id)}, new ${look}(`,
+      `        ${identifier(model.model)}, ${maybe(model.ownAnimations, identifier)}, ${identifier(model.textureId)}, ${javaFloat(model.scale)},`,
+      `        ${maybe(model.idle)}, ${maybe(model.walk)}, ${maybe(model.sit)}, ${maybe(model.fly)}, ${maybe(model.swim)},`,
+      `        ${hands}, ${maybe(entity.spec.rideable?.saddleBone)},`,
+      `        ${variants},`,
+      `        ${triggerable})));`,
+    );
+  }
+  return lines;
+}
+
+/**
+ * The mob's triggerable animations by controller, in `DATA_ANIM` order: `MobLook.byController` over
+ * one list a controller (its name, then its animations).
+ */
+function triggerableMap(file: JavaFile, look: string, spec: EntityNames['spec']): string {
+  const byController = new Map<string, string[]>();
+  for (const [controller, name] of triggerableList(spec)) {
+    byController.set(controller, [...(byController.get(controller) ?? []), name]);
+  }
+  const list = file.use('java.util.List');
+  return `${look}.byController(${list}.of(${[...byController]
+    .map(
+      ([controller, names]) => `${list}.of(${[controller, ...names].map(javaString).join(', ')})`,
+    )
+    .join(', ')}))`;
+}
+
+/** Writes `msm/client/vanilla/MobLook.java` once: a mob's look, as the runtime's renderer reads it from the definition. */
+function writeMobLook(context: GenerationContext): string {
+  const fqcn = copiedClass(context, 'client/vanilla/MobLook.java');
+  if (isCopied(context, 'client/vanilla/MobLook.java')) return fqcn;
+  markCopied(context, 'client/vanilla/MobLook.java');
+  const pkg = fqcn.slice(0, fqcn.lastIndexOf('.'));
+  const file = new JavaFile(pkg, 'the msm/<namespace>/entity/*.json definitions');
+  const identifier = file.use('net.minecraft.resources.Identifier');
+  const optional = file.use('java.util.Optional');
+  const list = file.use('java.util.List');
+  const map = file.use('java.util.Map');
+  const set = file.use('java.util.Set');
+  const linkedMap = file.use('java.util.LinkedHashMap');
+  const linkedSet = file.use('java.util.LinkedHashSet');
+  const collections = file.use('java.util.Collections');
+  context.files.push({
+    path: `${context.javaRoot}/${COPY_PACKAGE}/client/vanilla/MobLook.java`,
+    contents: file.render([
+      '/**',
+      " * A mob's look as {@link MsmVanillaRenderer} draws it (ADR 0157 D5): msm:animated_model's model, animations and",
+      " * texture ids ({@code <ns>:entity/x}, as GeckoLib's paths name them), scale, loops and hand bones; msm:rideable's",
+      " * saddle bone; msm:variants' own geometry and animations; and the triggerable animations by controller, in the",
+      " * mob's {@code DrawnMob.triggerable()} order. Written by the generator for each mob, as the runtime reads it from the",
+      ' * definition.',
+      ' */',
+      `public record MobLook(${identifier} model, ${optional}<${identifier}> animations, ${identifier} texture, float scale,`,
+      `        ${optional}<String> idle, ${optional}<String> walk, ${optional}<String> sit, ${optional}<String> fly,`,
+      `        ${optional}<String> swim, ${optional}<HandBones> hands, ${optional}<String> saddleBone,`,
+      `        ${optional}<Variants> variants, ${map}<String, ${set}<String>> triggerableAnimations) {`,
+      '    /** The bones the mob holds its items at. */',
+      `    public record HandBones(${optional}<String> right, ${optional}<String> left) {}`,
+      '',
+      "    /** One variant's id and its own geometry and animations, if any. */",
+      `    public record Variant(String id, ${optional}<${identifier}> geometry, ${optional}<${identifier}> animations) {}`,
+      '',
+      '    /** The variants in definition order (the synched variant index). */',
+      `    public record Variants(${list}<Variant> variants) {}`,
+      '',
+      '    /** Triggerable animations by controller, in order: each list is a controller, then its animations. */',
+      `    public static ${map}<String, ${set}<String>> byController(${list}<${list}<String>> byController) {`,
+      `        ${map}<String, ${set}<String>> out = new ${linkedMap}<>();`,
+      `        for (${list}<String> controller : byController) {`,
+      `            out.put(controller.get(0), new ${linkedSet}<>(controller.subList(1, controller.size())));`,
+      '        }',
+      `        return ${collections}.unmodifiableMap(out);`,
+      '    }',
+      '}',
+    ]),
+  });
+  return fqcn;
 }

@@ -22559,3 +22559,22 @@ Next
 **Next**
 - Test in Minecraft installs the add-on as it does today; installing the copy there needs `project-session.ts` (not this brief's file).
 - The orchestrator folds the notes into ADR 0151 R2 and the parts index's order table.
+
+## 2026-12-12 — executor — B1342: the Java project on Minecraft 26.4
+
+**What**
+- `mc-26.4` has `loadJavaProject` (a lazy `import()` as on 26.3): the shared generator with 26.4's seams in `packages/targets/mc-26.4/src/java-project/seams.ts` (C01 to C20 and C16b at the spike B1340's sites, each from the runtime's 26.4 overlay and `javap` of the release jar; sources in the target's `CHANGES.md`). The version picker no longer says "Export as a Java project: not yet for this version" on 26.4.
+- Mobs without GeckoLib (ADR 0157 D5): on 26.4 `auto` and `vanilla` mobs are drawn by the runtime's `MsmVanillaRenderer`, `MsmVanillaModel`, `MsmVanillaRenderState`, `HandChain` and the model readers, copied by `tools/sync-runtime-sources` with named exact replacements (`MOB_RENDERER_EDITS`, each with its count, a miscount fails the sync), over a generated `MobLook` and `DrawnMob`; a `renderer: geckolib` mob is refused by name ("Target mc-26.4 has no GeckoLib version, so a Java project with entity … (renderer "geckolib") cannot be generated for it. Choose the renderer "auto" or "vanilla", or target a version with GeckoLib."). 26.3 keeps GeckoLib.
+- C19: a project with a water-like or lava-like fluid on 26.4 gets the runtime's `EntityFluidMixin` (the sync tool's `VERSION_MIXINS`) and its `<mod id>.mixins.json`; Rhino is nested only when the script engine is (it was keyed on the Mixin config). C20: only a dispensable throwable has a `dispense_behavior` component.
+- The vanilla tables (projectile items, mob effects, particle options) moved from shared code into each target's seams (`seams.vanilla`); 26.4 adds `ice_ball`, `freezing` and the `bubble_column_up` and `current_down` options. 26.4 goldens for 13 samples (two with expected trees).
+- Proof: the 214 ejects of `examples/` and `fixtures/sample-*` on 26.3 hashed before and after, identical (210 ejected, the same 4 refused); on 26.4 211 eject (the three tank projects refused for `explode`, as on 26.3). Six samples ejected on 26.4 (mod, mob, client, vanilla blocks, mobs and commands, villagers and fluids) built with their own Gradle wrapper on JDK 25 and started on a 26.4 server without the runtime; ejected parity GameTests on 26.4: sample mod 83 of 83, villagers and fluids 15 of 15, mob 10 of 10, vanilla blocks 21 of 21, mobs and commands 31 of 31, client 15 of 15. The sample mob's build files name no GeckoLib.
+- Sizes (base e5e2aeff, now): first paint 5,694,215 to 5,695,711 bytes; renderer 23,273,770 to 23,371,119; app.asar 35,576,934 to 35,788,586. The renderer's one `java-project` chunk (1,627,390) is now the shared generator `src-*.js` (1,635,100) and two seams chunks, 26.3's (40,819) and 26.4's (47,324); main's (1,921,843) is now 1,927,688, 49,446 and 57,848.
+- Eject timing in memory (13 runs in one process, the first apart, warm median of the other 12): sample mod 26.3 316 ms then 33 ms, 26.4 317 ms then 29 ms (base 26.3: 343 ms then 36 ms); sample vanilla blocks 26.3 90 then 37 ms, 26.4 77 then 38 ms.
+
+**Decisions**
+- The exporter (not only the generator) changed: without GeckoLib only `geckolib` mobs stop the eject; the README and licence notes name the copied renderer and the fluid Mixin.
+- 26.4's `SOUND_TYPES` is a literal list kept equal to the facts by a test: importing `sound-sets.ts` into the lazy chunk split it out of the first paint's chunk.
+- The shared commands code gained a `holders` hook (26.4's score holder wildcard) and writes `NO_STRUCTURE` only where a getter takes it.
+
+**Next**
+- Over this brief's budgets: renderer +95.1 KB (75 KB), app.asar +206.7 KB (about 79 KB left), first paint +1,496 bytes (150), all within the stop lines; the orchestrator to decide. The guide pages that still say 26.4 has no Java project, CI's 26.4 eject jobs (B1345) and GeckoLib on 26.4 (B1219).

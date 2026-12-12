@@ -33,6 +33,7 @@ import { exitPortalsJava, portalFrameJava } from './templates/portal-frame-java'
 import { portalIndexAttachmentJava, portalIndexJava } from './templates/portal-index-java';
 import { portalLightingJava } from './templates/portal-lighting-java';
 import { portalTravelJava } from './templates/portal-travel-java';
+import { vanillaFacts } from './vanilla';
 
 /** A portal's own top-level fields (`BlockType.PORTAL.fields()`). */
 export const PORTAL_FIELDS = [
@@ -65,36 +66,6 @@ export const PORTAL_BREAKABLE = { hardness: -1, resistance: 0 } as const;
 
 /** `particles.count` when absent (`BlockType.PortalParticles.DEFAULT_COUNT`). */
 export const PORTAL_PARTICLE_COUNT = 4;
-
-/**
- * The particle types that take options (every `ParticleTypes` field that is not a
- * `SimpleParticleType`, read with `javap` on the target's jar on 2026-11-14; ids from the
- * registration strings). A portal cannot use one without `color` (the runtime's load error).
- */
-export const OPTION_PARTICLES = [
-  'minecraft:block',
-  'minecraft:block_crumble',
-  'minecraft:block_marker',
-  'minecraft:dragon_breath',
-  'minecraft:dust',
-  'minecraft:dust_color_transition',
-  'minecraft:dust_pillar',
-  'minecraft:effect',
-  'minecraft:entity_effect',
-  'minecraft:falling_dust',
-  'minecraft:flash',
-  'minecraft:geyser',
-  'minecraft:geyser_base',
-  'minecraft:geyser_plume',
-  'minecraft:geyser_poof',
-  'minecraft:instant_effect',
-  'minecraft:item',
-  'minecraft:sculk_charge',
-  'minecraft:shriek',
-  'minecraft:tinted_leaves',
-  'minecraft:trail',
-  'minecraft:vibration',
-] as const;
 
 /** The only particle type a `color` applies to. */
 const DUST = 'minecraft:dust';
@@ -287,7 +258,7 @@ export function readPortal(reader: Reader, components: Reader | undefined): Port
   if (
     particleType !== undefined &&
     particleColor === undefined &&
-    (OPTION_PARTICLES as readonly string[]).includes(particleType)
+    Object.hasOwn(vanillaFacts().particleOptions, particleType)
   ) {
     particles?.fail(
       `type ${particleType} is not a particle type without options${particleType === DUST ? ' (give dust a color)' : ''}`,

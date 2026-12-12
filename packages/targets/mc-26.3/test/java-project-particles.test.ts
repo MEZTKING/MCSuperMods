@@ -18,13 +18,9 @@ import type {
   Json,
   JsonObject,
 } from '@msm/plugin-api';
-import {
-  generateJavaProject as generate,
-  OPTION_PARTICLES,
-  PARTICLE_OPTIONS,
-} from '@msm/target-java-project/internals';
+import { generateJavaProject as generate } from '@msm/target-java-project/internals';
 import { describe, expect, it } from 'vitest';
-import { seams } from '../src/java-project/seams';
+import { PARTICLE_OPTIONS, seams } from '../src/java-project/seams';
 
 /** The shared generator with 26.3's seams, as `loadJavaProject` makes it (ADR 0157 D1). */
 const generateJavaProject = (input: JavaProjectInput) => generate(input, seams);
@@ -567,7 +563,6 @@ describe('Java generator: particles (mc-26.3)', () => {
     const registries = JSON.parse(
       await readFile(join(here, '..', 'vendor', 'mcmeta', 'registries.json'), 'utf8'),
     ) as Record<string, string[]>;
-    expect(Object.keys(PARTICLE_OPTIONS).sort()).toEqual([...OPTION_PARTICLES].sort());
     const particles = new Set((registries.particle_type ?? []).map((id) => `minecraft:${id}`));
     for (const id of Object.keys(PARTICLE_OPTIONS)) expect(particles.has(id), id).toBe(true);
     const symbols = JSON.parse(

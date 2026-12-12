@@ -29,13 +29,11 @@ import {
   generateJavaProject as generate,
   JAVA_KEYWORDS,
   NameTable,
-  VANILLA_MOB_EFFECTS,
-  VANILLA_PROJECTILE_ITEMS,
 } from '@msm/target-java-project/internals';
 import { describe, expect, it } from 'vitest';
 import { target } from '../src/index';
 import { javaProjectGenerator } from '../src/java-project/index';
-import { seams } from '../src/java-project/seams';
+import { seams, VANILLA_MOB_EFFECTS, VANILLA_PROJECTILE_ITEMS } from '../src/java-project/seams';
 
 /** The shared generator with 26.3's seams, as `loadJavaProject` makes it (ADR 0157 D1). */
 const generateJavaProject = (input: JavaProjectInput) => generate(input, seams);

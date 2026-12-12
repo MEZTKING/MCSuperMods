@@ -71,7 +71,7 @@ import { checkLightPortals, isPortal, portalInitLines } from './portals';
 import { generatePotions } from './potions';
 import { generateProfessions } from './professions';
 import { writeScreens } from './screens';
-import { ejectedScripts, writeScripting } from './scripts';
+import { ejectedScripts, writeMixinConfig, writeScripting } from './scripts';
 import type { JavaSeams } from './seams';
 import { generateSounds } from './sounds';
 import { actionsJava } from './templates/actions-java';
@@ -107,6 +107,7 @@ import { thrownItemEntityJava } from './templates/thrown-item-entity-java';
 import { tickLimiterJava } from './templates/tick-limiter-java';
 import { DRIVER_CLASSES } from './templates/vanilla-blocks-java';
 import { vanillaComponentsJava } from './templates/vanilla-components-java';
+import { useVanillaFacts } from './vanilla';
 import { generateVanillaBlockRules } from './vanilla-rules';
 import { generateVillagerTypes } from './villager-types';
 import { generateWorldgen } from './worldgen';
@@ -129,6 +130,8 @@ export function generateJavaProject(
   files: GeneratedFile[];
   entrypoints: JavaEntrypoints;
 } {
+  // The readers check projectiles, mob effects and particle options against the target's facts.
+  useVanillaFacts(seams.vanilla);
   const context: GenerationContext = {
     input,
     seams,
@@ -154,6 +157,7 @@ export function generateJavaProject(
     mobShared: new Set(),
     clientInit: [],
     clientMixins: [],
+    mixins: [],
   };
   const throwables = input.items.some((item) => {
     const components = item.definition.components;
@@ -319,6 +323,7 @@ export function generateJavaProject(
           context.usesBoats,
         );
   writeClientMixinConfig(context);
+  writeMixinConfig(context);
   writeParticleSpecFiles(context);
   if (context.usesActions) {
     context.files.push({

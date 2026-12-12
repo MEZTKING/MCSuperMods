@@ -21,8 +21,13 @@ import {
 
 afterEach(cleanup);
 
-const from = builtInTargets.find((bundle) => bundle.target.loadJavaProject !== undefined)
-  ?.target as Target;
+// A version with a Java project that a newer built-in version follows (every built-in version has
+// one since B1342).
+const from = builtInTargets.find(
+  (bundle) =>
+    bundle.target.loadJavaProject !== undefined &&
+    builtInTargets.some((next) => next.target.previous === bundle.target.id),
+)?.target as Target;
 const to = builtInTargets.find((bundle) => bundle.target.previous === from.id)?.target as Target;
 const changeSets = [to.changes as TargetChangeSet];
 const removed = changeSets[0]?.changes.find(

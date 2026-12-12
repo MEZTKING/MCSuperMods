@@ -637,15 +637,43 @@ describe.each(
     ]);
   });
 
-  it('needs GeckoLib facts for entities and adds GeckoLib to the build', async () => {
+  const withRenderer = (name: string, renderer: string) =>
+    raw(`ruby:${name}`, {
+      path: `msm/ruby/entity/${name}.json`,
+      layer: 'msm',
+      json: {
+        format: 1,
+        category: 'creature',
+        size: { width: 1, height: 2 },
+        components: {
+          'msm:animated_model': {
+            model: 'ruby:entity/golem',
+            renderer,
+            texture: 'ruby:entity/golem',
+          },
+        },
+      },
+    });
+
+  it('refuses a geckolib entity without GeckoLib facts, and adds GeckoLib to the build where there are', async () => {
     const { geckolib: _geckolib, ...withoutGeckolib } = target;
-    const missing = await eject([entity], { wrapper, target: withoutGeckolib });
-    expect(codes(missing.report.problems)).toEqual([ExportProblemCodes.noGeckolibTarget]);
+    const missing = await eject([withRenderer('gecko_golem', 'geckolib')], {
+      wrapper,
+      target: withoutGeckolib,
+    });
+    expect(missing.report.problems).toEqual([
+      {
+        severity: 'error',
+        code: ExportProblemCodes.noGeckolibTarget,
+        file: 'msm/ruby/entity/gecko_golem.json',
+        message: `Target ${target.id} has no GeckoLib version, so a Java project with entity ruby:gecko_golem (renderer "geckolib") cannot be generated for it. Choose the renderer "auto" or "vanilla", or target a version with GeckoLib.`,
+      },
+    ]);
     expect(missing.files.size).toBe(0);
+    const geckolib = target.geckolib;
+    if (geckolib === undefined) return; // drawn by the runtime's renderer: the next test
     const { report, files } = await eject([entity]);
     expect(report.ok).toBe(true);
-    const geckolib = target.geckolib;
-    if (geckolib === undefined) throw new Error('no GeckoLib facts');
     const json = JSON.parse(text(files, JAVA_PROJECT_MOD_JSON)) as {
       depends: Record<string, string>;
       entrypoints: Record<string, string[]>;
@@ -656,95 +684,108 @@ describe.each(
     expect(text(files, 'LICENSE-NOTES.md')).toContain('GeckoLib');
   });
 
-  it('reports export.eject-uses-geckolib for vanilla entities (ADR 0072 D8)', async () => {
-    const withRenderer = (name: string, renderer: string) =>
-      raw(`ruby:${name}`, {
-        path: `msm/ruby/entity/${name}.json`,
-        layer: 'msm',
-        json: {
-          format: 1,
-          category: 'creature',
-          size: { width: 1, height: 2 },
-          components: {
-            'msm:animated_model': {
-              model: 'ruby:entity/golem',
-              renderer,
-              texture: 'ruby:entity/golem',
-            },
+  it.runIf(target.geckolib === undefined)(
+    "draws auto and vanilla entities with the runtime's renderer where there is no GeckoLib (ADR 0157 D5)",
+    async () => {
+      const { report, files } = await eject([entity, withRenderer('plain_golem', 'vanilla')]);
+      expect(report.ok).toBe(true);
+      expect(codes(report.problems)).not.toContain(ExportProblemCodes.ejectUsesGeckolib);
+      const json = JSON.parse(text(files, JAVA_PROJECT_MOD_JSON)) as {
+        depends: Record<string, string>;
+      };
+      expect(Object.keys(json.depends)).not.toContain('geckolib');
+      for (const path of ['build.gradle.kts', 'gradle.properties', 'LICENSE-NOTES.md']) {
+        expect(text(files, path).toLowerCase(), path).not.toContain('geckolib');
+      }
+      const pkg = 'src/main/java/ruby_pack';
+      expect([...files.keys()]).toContain(`${pkg}/msm/client/vanilla/MsmVanillaRenderer.java`);
+      expect([...files.keys()]).toContain(`${pkg}/msm/client/vanilla/MobLook.java`);
+      expect([...files.keys()]).toContain(`${pkg}/msm/mob/DrawnMob.java`);
+      expect(text(files, 'README.md')).toContain('the renderer that draws its entities');
+      expect(text(files, 'LICENSE-NOTES.md')).toContain('copied from the MCSuperMods runtime');
+    },
+  );
+
+  it.runIf(target.geckolib !== undefined)(
+    'reports export.eject-uses-geckolib for vanilla entities (ADR 0072 D8)',
+    async () => {
+      // A spy generator: the target's own generator learns the renderer field in B301.
+      let captured: JavaProjectInput | undefined;
+      const spy: Target = {
+        ...target,
+        javaProject: {
+          generate(input) {
+            captured = input;
+            return [];
           },
         },
-      });
-    // A spy generator: the target's own generator learns the renderer field in B301.
-    let captured: JavaProjectInput | undefined;
-    const spy: Target = {
-      ...target,
-      javaProject: {
-        generate(input) {
-          captured = input;
-          return [];
+      };
+      const { report } = await eject(
+        [
+          entity,
+          withRenderer('auto_golem', 'auto'),
+          withRenderer('gecko_golem', 'geckolib'),
+          withRenderer('plain_golem', 'vanilla'),
+        ],
+        { wrapper, target: spy },
+      );
+      expect(report.ok).toBe(true);
+      expect(captured?.geckolib).toBe(true);
+      expect(captured?.entities.map((entry) => entry.id)).toEqual([
+        'ruby:auto_golem',
+        'ruby:gecko_golem',
+        'ruby:golem',
+        'ruby:plain_golem',
+      ]);
+      const infos = report.problems.filter(
+        (problem) => problem.code === ExportProblemCodes.ejectUsesGeckolib,
+      );
+      expect(infos).toEqual([
+        {
+          severity: 'info',
+          code: 'export.eject-uses-geckolib',
+          file: 'msm/ruby/entity/plain_golem.json',
+          message:
+            'Entity ruby:plain_golem asks for the vanilla renderer, but the Java project draws every entity with GeckoLib (same model, more animation features).',
         },
-      },
-    };
-    const { report } = await eject(
-      [
-        entity,
-        withRenderer('auto_golem', 'auto'),
-        withRenderer('gecko_golem', 'geckolib'),
-        withRenderer('plain_golem', 'vanilla'),
-      ],
-      { wrapper, target: spy },
-    );
-    expect(report.ok).toBe(true);
-    expect(captured?.geckolib).toBe(true);
-    expect(captured?.entities.map((entry) => entry.id)).toEqual([
-      'ruby:auto_golem',
-      'ruby:gecko_golem',
-      'ruby:golem',
-      'ruby:plain_golem',
-    ]);
-    const infos = report.problems.filter(
-      (problem) => problem.code === ExportProblemCodes.ejectUsesGeckolib,
-    );
-    expect(infos).toEqual([
-      {
-        severity: 'info',
-        code: 'export.eject-uses-geckolib',
-        file: 'msm/ruby/entity/plain_golem.json',
-        message:
-          'Entity ruby:plain_golem asks for the vanilla renderer, but the Java project draws every entity with GeckoLib (same model, more animation features).',
-      },
-    ]);
-    const plain = await eject([entity]);
-    expect(codes(plain.report.problems)).not.toContain(ExportProblemCodes.ejectUsesGeckolib);
-  });
+      ]);
+      const plain = await eject([entity]);
+      expect(codes(plain.report.problems)).not.toContain(ExportProblemCodes.ejectUsesGeckolib);
+    },
+  );
 });
 
 // A target without a Java generator (its Java would not compile there, ADR 0037 D2) refuses
-// the eject with export.no-java-project-target and writes nothing.
-describe.each(
-  builtInTargets
-    .filter((bundle) => bundle.target.loadJavaProject === undefined)
-    .map((bundle) => [bundle.target.id, bundle] as const),
-)('java project without a generator (%s)', (_id, bundle) => {
-  it('reports export.no-java-project-target and writes nothing', async () => {
-    const { schemaIndex, registries } = await indexesFor(bundle);
-    const sink = createMemorySink();
-    const report = await runExport({
-      project: project([plainItem, modJson], [], 'Ruby Pack'),
-      registry: testRegistry(),
-      target: bundle.target,
-      schemaIndex,
-      registries,
-      exporter: createJavaProjectExporter({ loadGradleWrapper: async () => wrapper }),
-      sink,
-      readAsset: fakeAsset,
-      meta,
+// the eject with export.no-java-project-target and writes nothing. Every built-in target has one
+// since B1342, so a built-in target stripped of it stands in.
+describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const))(
+  'java project without a generator (%s stripped of it)',
+  (_id, bundle) => {
+    it('reports export.no-java-project-target and writes nothing', async () => {
+      const { schemaIndex, registries } = await indexesFor(bundle);
+      const {
+        javaProject: _javaProject,
+        loadJavaProject: _loadJavaProject,
+        ...stripped
+      } = bundle.target;
+      const sink = createMemorySink();
+      const report = await runExport({
+        project: project([plainItem, modJson], [], 'Ruby Pack'),
+        registry: testRegistry(),
+        target: stripped,
+        schemaIndex,
+        registries,
+        exporter: createJavaProjectExporter({ loadGradleWrapper: async () => wrapper }),
+        sink,
+        readAsset: fakeAsset,
+        meta,
+      });
+      expect(report.ok).toBe(false);
+      expect(codes(report.problems)).toEqual([ExportProblemCodes.noJavaProjectTarget]);
+      expect(sink.files().size).toBe(0);
     });
-    expect(report.ok).toBe(false);
-    expect(codes(report.problems)).toEqual([ExportProblemCodes.noJavaProjectTarget]);
-    expect(sink.files().size).toBe(0);
-  });
-});
+  },
+);
 
 it('at least one built-in target can eject a Java project', () => {
   expect(builtInTargets.some((bundle) => bundle.target.loadJavaProject !== undefined)).toBe(true);

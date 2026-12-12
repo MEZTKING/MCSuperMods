@@ -18,53 +18,7 @@ import { classPath, type GenerationContext } from './context';
 import { indent, JavaFile, javaInt, javaString } from './java';
 import { constantName, NameTable, splitId } from './names';
 import { checkFormat, readDefinition } from './read';
-
-/**
- * The vanilla `mob_effect` registry (paths in the `minecraft` namespace), from the
- * vendored `vendor/mcmeta/registries.json`; a test keeps the two equal.
- */
-export const VANILLA_MOB_EFFECTS: readonly string[] = [
-  'absorption',
-  'bad_omen',
-  'blindness',
-  'breath_of_the_nautilus',
-  'conduit_power',
-  'darkness',
-  'dolphins_grace',
-  'fire_resistance',
-  'glowing',
-  'haste',
-  'health_boost',
-  'hero_of_the_village',
-  'hunger',
-  'infested',
-  'instant_damage',
-  'instant_health',
-  'invisibility',
-  'jump_boost',
-  'levitation',
-  'luck',
-  'mining_fatigue',
-  'nausea',
-  'night_vision',
-  'oozing',
-  'poison',
-  'raid_omen',
-  'regeneration',
-  'resistance',
-  'saturation',
-  'slow_falling',
-  'slowness',
-  'speed',
-  'strength',
-  'trial_omen',
-  'unluck',
-  'water_breathing',
-  'weakness',
-  'weaving',
-  'wind_charged',
-  'wither',
-];
+import { vanillaFacts } from './vanilla';
 
 const POTION_KEYS = ['format', 'name', 'effects'];
 const EFFECT_KEYS = ['id', 'duration_ticks', 'amplifier', 'ambient', 'show_particles', 'show_icon'];
@@ -136,7 +90,7 @@ export function generatePotions(context: GenerationContext): string | undefined 
   const potions = context.input.potions ?? [];
   if (potions.length === 0) return undefined;
   const knownEffects = new Set([
-    ...VANILLA_MOB_EFFECTS.map((path) => `minecraft:${path}`),
+    ...vanillaFacts().mobEffects.map((path) => `minecraft:${path}`),
     ...(context.input.effects ?? []).map((effect) => {
       const { namespace, path } = splitId(effect.id);
       return `${namespace}:${path}`;

@@ -29,6 +29,7 @@ import { classPath, type GenerationContext, packageOf } from './context';
 import { identifierExpression, indent, JavaFile, javaFloat, javaInt, javaString } from './java';
 import { className, constantName, NameTable, splitId } from './names';
 import { checkFormat, type Reader, readDefinition } from './read';
+import { COPY_PACKAGE, copiedText } from './runtime-copies';
 import {
   fluidCauldronsJava,
   fluidMixingJava,
@@ -87,6 +88,7 @@ export function generateFluids(
   const fogs: FluidFog[] = [];
   const tintedCauldrons: { id: string; rgb: number }[] = [];
   let mixes = false;
+  let entityMixinsNeeded = false;
   for (const fluid of fluids) {
     const reader = readDefinition(fluid);
     reader.onlyKeys(
@@ -108,6 +110,7 @@ export function generateFluids(
     );
     checkFormat(reader);
     const behaviour = reader.string('behaves_like', 'water');
+    if (behaviour === 'water' || behaviour === 'lava') entityMixinsNeeded = true;
     if (!(BEHAVIOURS as readonly string[]).includes(behaviour)) {
       reader.fail(`behaves_like '${behaviour}' is not one of ${BEHAVIOURS.join(', ')}`);
     }
@@ -272,6 +275,17 @@ export function generateFluids(
     ),
   });
   writeFluidFogs(context, fogs);
+  // C19 (ADR 0157 D4): a version whose entities swim in a water-like or lava-like fluid only through
+  // the runtime's own Mixin gets that Mixin, copied.
+  if (entityMixinsNeeded) {
+    for (const path of Object.keys(context.seams.fluids.entityMixins)) {
+      context.files.push({
+        path: `${context.javaRoot}/${COPY_PACKAGE}/${path}`,
+        contents: copiedText(path, pkg, modId, {}, context.seams.fluids.entityMixins),
+      });
+      context.mixins.push(path.slice(path.lastIndexOf('/') + 1).replace(/\.java$/, ''));
+    }
+  }
   if (tintedCauldrons.length > 0) {
     context.clientInit.push((clientFile: JavaFile) =>
       cauldronTintLines(clientFile, tintedCauldrons),

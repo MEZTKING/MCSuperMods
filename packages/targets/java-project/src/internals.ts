@@ -7,7 +7,6 @@
  * @packageDocumentation
  */
 
-export { VANILLA_PROJECTILE_ITEMS } from './entities';
 export { generateJavaProject } from './generate';
 export {
   className,
@@ -17,9 +16,6 @@ export {
   JAVA_KEYWORDS,
   NameTable,
 } from './names';
-export { PARTICLE_OPTIONS } from './particles';
-export { OPTION_PARTICLES } from './portals';
-export { VANILLA_MOB_EFFECTS } from './potions';
 export { RUNTIME_CLIENT_SOURCES, RUNTIME_PACKAGE } from './runtime-client-sources.generated';
 export { copiedText } from './runtime-copies';
 export { PLANT_CLASSES } from './templates/growing-plants-java';

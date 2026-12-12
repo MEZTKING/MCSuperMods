@@ -199,8 +199,14 @@ describe.each(
         `${companion} = Registry.register(BuiltInRegistries.BLOCK`,
       );
     }
-    expect(blocks).toContain('.sound(WoodType.SPRUCE.soundType())');
-    expect(blocks).toContain('.sound(WoodType.SPRUCE.hangingSignSoundType())');
+    // The wood type's sounds (C04): its block_sound_set on a version that has them.
+    const setNamed = bundle.target.blocks?.soundModel === 'block_sound_set';
+    expect(blocks).toContain(
+      `.sound(WoodType.SPRUCE.${setNamed ? 'blockSoundSet' : 'soundType'}())`,
+    );
+    expect(blocks).toContain(
+      `.sound(WoodType.SPRUCE.${setNamed ? 'hangingSignSoundSet' : 'hangingSignSoundType'}())`,
+    );
     expect(blocks).toContain(
       `BlockWaxing.wax(TIN, Identifier.fromNamespaceAndPath("${NAMESPACE}", "waxed_tin"));`,
     );
@@ -215,7 +221,12 @@ describe.each(
     expect(commands).toContain('"hiya"');
     expect(commands).toContain('"kit"');
     expect(commands).toContain('EntityArgument.player()');
-    expect(commands).toContain('IntegerArgumentType.integer(1, 16)');
+    // Brigadier's type, or the game's own wrapper where the command tree holds only those (C16b).
+    const gameArguments =
+      bundle.target.commands?.argumentTypes.integer?.parser === 'minecraft:integer';
+    expect(commands).toContain(
+      `${gameArguments ? 'IntegerArgument' : 'IntegerArgumentType'}.integer(1, 16)`,
+    );
     // The plain rule on /greet: a cookie after the wave (B462b).
     expect(commands).toContain('minecraft:cookie');
     expect(java('ModCreativeTabs.java')).toContain(

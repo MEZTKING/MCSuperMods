@@ -18,6 +18,7 @@
     { "path": "../../plugin-api" },
     { "path": "../../schemas" },
     { "path": "../../core" },
-    { "path": "../migrate" }
+    { "path": "../migrate" },
+    { "path": "../java-project" }
   ]
 }

@@ -425,9 +425,15 @@ describe('the vanilla parity types in the Java project', () => {
       expect(blocks).toContain('new StandingAndWallBlockItem(LAMP, LAMP_WALL, Direction.DOWN');
       expect(blocks).toContain('new HangingSignItem(HANGING_BOARD, HANGING_BOARD_WALL');
       expect(blocks).toContain('BlockEntityTypes.SIGN.addValidBlock(BOARD_WALL);');
-      // B457a: a sign sounds like its wood_type (the runtime's rule), not its sound_type.
-      expect(blocks).toContain('.sound(WoodType.CHERRY.soundType())');
-      expect(blocks).toContain('.sound(WoodType.BAMBOO.hangingSignSoundType())');
+      // B457a: a sign sounds like its wood_type (the runtime's rule), not its sound_type; on a
+      // version whose block sounds are block_sound_set entries, the wood type's set (C04).
+      const setNamed = bundle.target.blocks?.soundModel === 'block_sound_set';
+      expect(blocks).toContain(
+        `.sound(WoodType.CHERRY.${setNamed ? 'blockSoundSet' : 'soundType'}())`,
+      );
+      expect(blocks).toContain(
+        `.sound(WoodType.BAMBOO.${setNamed ? 'hangingSignSoundSet' : 'hangingSignSoundType'}())`,
+      );
       expect(blocks).toContain('new AttachedStemBlock(');
       expect(blocks).toContain('new ModScaffoldingBlock.PlacingItem(SCAFFOLD');
       expect(blocks).toContain(
@@ -473,15 +479,27 @@ describe('the vanilla parity types in the Java project', () => {
       const commands = text('ModCommands.java');
       expect(commands).toContain('dispatcher.register(command2("hello", buildContext));');
       expect(commands).toContain('dispatcher.register(command2("hi", buildContext));');
-      expect(commands).toContain('Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)');
+      // The command rework (the game's own argument classes, C16b) also drops the LEVEL_*
+      // constants for permission checks (C15) and the build context of the types (C16).
+      const reworked =
+        bundle.target.commands?.argumentTypes.integer?.parser === 'minecraft:integer';
+      expect(commands).toContain(
+        reworked
+          ? 'Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER))'
+          : 'Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)',
+      );
       expect(commands).toContain('EntityArgument.player()');
       // A player argument reaches the macro as the name: vanilla give refuses a UUID (B464a).
       expect(commands).toContain(
         'args.putString("target", EntityArgument.getPlayer(context, "target").getName().getString());',
       );
       expect(commands).not.toContain('getPlayer(context, "target").getStringUUID()');
-      expect(commands).toContain('IntegerArgumentType.integer(1, 64)');
-      expect(commands).toContain('ItemArgument.item(buildContext)');
+      expect(commands).toContain(
+        reworked ? 'IntegerArgument.integer(1, 64)' : 'IntegerArgumentType.integer(1, 64)',
+      );
+      expect(commands).toContain(
+        reworked ? 'ItemArgument.item()' : 'ItemArgument.item(buildContext)',
+      );
       const tabs = text('ModCreativeTabs.java');
       expect(tabs).toContain('FabricCreativeModeTab.builder()');
       expect(tabs).toContain('Component.translatable("itemGroup.demo.curios")');

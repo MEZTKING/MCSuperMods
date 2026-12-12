@@ -1,19 +1,25 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  applyEdits,
   CLIENT_SEAMS,
   CLIENT_SOURCES,
   generateModules,
+  MOB_RENDERER_EDITS,
+  MOB_RENDERER_SOURCES,
   OUTPUTS,
   propertyOf,
+  REPO_ROOT,
   RUNTIME_JAVA,
   SCRIPT_MIXINS,
   SEAMS_26_3,
+  SEAMS_26_4,
   seamsOutput,
   staleModules,
   templateLiteral,
+  VERSION_MIXINS,
 } from './index.ts';
 
 /** `$` and `{`, written so no linter takes it for a placeholder. */
@@ -37,6 +43,27 @@ describe('sync-runtime-sources', () => {
       '1.2.3',
     );
     expect(() => propertyOf('a=1\n', 'b')).toThrow('b is missing');
+  });
+
+  it("cuts the mob renderer's links into the runtime, and fails when one moved (ADR 0157 D5)", () => {
+    const path = 'client/vanilla/MsmVanillaRenderer.java';
+    const edits = MOB_RENDERER_EDITS[path] ?? [];
+    const text = readFileSync(`${REPO_ROOT}/${RUNTIME_JAVA}/${path}`, 'utf8');
+    const cut = applyEdits(path, text, edits);
+    for (const runtimeName of [
+      'EntityComponents',
+      'ClientComponents',
+      'EntityDefinition',
+      'MobAnimations',
+      'MsmMob ',
+      '.driver()',
+    ]) {
+      expect(cut, runtimeName).not.toContain(runtimeName);
+    }
+    expect(cut).toContain('import dev.mcsupermods.runtime.mob.DrawnMob;');
+    expect(() =>
+      applyEdits(path, text.replace('entity instanceof MsmMob mob', 'entity instanceof X'), edits),
+    ).toThrow(`${path}: "entity instanceof MsmMob mob" occurs 0 time(s), not 1`);
   });
 
   describe('on a small tree', () => {
@@ -71,19 +98,35 @@ describe('sync-runtime-sources', () => {
       write(base, 'LICENSE', 'MIT License\n');
       for (const name of CLIENT_SOURCES)
         write(base, `${RUNTIME_JAVA}/${name}`, `package c;\nclass C {}\n`);
-      for (const name of CLIENT_SEAMS)
+      // The mob renderer's real sources: its edits must find their text.
+      for (const name of MOB_RENDERER_SOURCES)
+        write(
+          base,
+          `${RUNTIME_JAVA}/${name}`,
+          readFileSync(`${REPO_ROOT}/${RUNTIME_JAVA}/${name}`, 'utf8'),
+        );
+      for (const name of CLIENT_SEAMS) {
         write(base, `${SEAMS_26_3}/${name}`, `package s;\nclass S {}\n`);
+        write(base, `${SEAMS_26_4}/${name}`, `package t;\nclass T {}\n`);
+      }
+      for (const name of VERSION_MIXINS['mc-26.4'] ?? [])
+        write(base, `${SEAMS_26_4}/${name}`, `package v;\nclass V {}\n`);
       return base;
     };
 
     it("writes the sources sorted, the versions, the licence and each target's seams", () => {
       root = tree();
-      const [sources, facts, client, seams] = generateModules(root);
+      const [sources, facts, client, seams, seams264] = generateModules(root);
       expect(client?.path).toBe(OUTPUTS.client);
       expect(client?.text).toContain(`'${CLIENT_SOURCES[0]}': \`package c;`);
       expect(client?.text).not.toContain('package s;');
       expect(seams?.path).toBe(seamsOutput('mc-26.3'));
       expect(seams?.text).toContain(`'${CLIENT_SEAMS[0]}': \`package s;`);
+      expect(seams?.text).not.toContain('package v;');
+      expect(seams264?.path).toBe(seamsOutput('mc-26.4'));
+      expect(seams264?.text).toContain(`'${CLIENT_SEAMS[0]}': \`package t;`);
+      expect(seams264?.text).toContain("'mixin/EntityFluidMixin.java': `package v;");
+      expect(client?.text).toContain("'client/vanilla/MsmVanillaRenderer.java': `");
       expect(sources?.path).toBe(OUTPUTS.sources);
       expect(facts?.path).toBe(OUTPUTS.facts);
       const text = sources?.text ?? '';
@@ -98,6 +141,7 @@ describe('sync-runtime-sources', () => {
         OUTPUTS.facts,
         OUTPUTS.client,
         seamsOutput('mc-26.3'),
+        seamsOutput('mc-26.4'),
       ]);
     });
 

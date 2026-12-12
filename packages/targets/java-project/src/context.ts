@@ -79,6 +79,11 @@ export interface GenerationContext {
   readonly clientInit: ((file: JavaFile) => string[])[];
   /** Simple names of the client-only Mixins (`<mod id>.client.mixins.json`, B1014). */
   readonly clientMixins: string[];
+  /**
+   * Simple names of the Mixins in `<mod id>.mixins.json`, in its order: the script events' (B1013)
+   * and a version's own (ADR 0157 D4, C19); the config is written when there is any.
+   */
+  readonly mixins: string[];
 }
 
 /** The file path of a class in a sub-package (`''` for the mod package itself). */

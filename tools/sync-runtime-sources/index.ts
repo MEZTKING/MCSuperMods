@@ -19,10 +19,12 @@
  *   eject nests and the MIT notice its copies carry.
  * - `packages/targets/java-project/src/runtime-client-sources.generated.ts` (B1014): the client
  *   batch's classes, the same on every version, byte for byte, which the generator copies with the
- *   eject's own names.
+ *   eject's own names; with them the runtime's mob renderer ({@link MOB_RENDERER_SOURCES}, ADR 0157
+ *   D5 as amended after B1340), its links into the runtime cut by {@link MOB_RENDERER_EDITS}.
  * - `packages/targets/mc-<version>/src/java-project/runtime-client-seams.generated.ts`, one a
  *   target (ADR 0157 D4): that version's copies of the client seams, byte for byte, the target's
- *   `JavaSeams.clientSeams`.
+ *   `JavaSeams.clientSeams`, and the version-only Mixins of its overlay the eject copies
+ *   ({@link VERSION_MIXINS}).
  *
  * The two modules in the shared package are the only files there that may carry a version
  * literal (copied from the runtime's comments): `tools/check-deps` knows them by the first two
@@ -118,10 +120,105 @@ export const CLIENT_SEAMS = [
 /** The runtime's 26.3 overlay, relative to the repository. */
 export const SEAMS_26_3 = 'engine-mod/src/mc/26.3/java/dev/mcsupermods/runtime';
 
+/** The runtime's 26.4 overlay, relative to the repository (ADR 0157 D4 as amended after B1340). */
+export const SEAMS_26_4 = 'engine-mod/src/mc/26.4/java/dev/mcsupermods/runtime';
+
 /** Each target with a Java generator, and the runtime overlay its client seams are copied from. */
 export const SEAMS_BY_TARGET: Readonly<Record<string, string>> = {
   'mc-26.3': SEAMS_26_3,
+  'mc-26.4': SEAMS_26_4,
 };
+
+/**
+ * The version-only Mixins of a target's overlay that the eject copies (ADR 0157 D4, C19), relative
+ * to the overlay: 26.4's `EntityFluidMixin`, which lets entities swim in a project's water-like and
+ * lava-like fluids. A target without one copies none.
+ */
+export const VERSION_MIXINS: Readonly<Record<string, readonly string[]>> = {
+  'mc-26.4': ['mixin/EntityFluidMixin.java'],
+};
+
+/**
+ * The runtime's renderer of `auto` and `vanilla` mobs (ADR 0072; ADR 0157 D5 as amended after
+ * B1340), relative to {@link RUNTIME_JAVA}: copied into the version-free client sources, for the
+ * targets whose seams draw mobs without GeckoLib.
+ */
+export const MOB_RENDERER_SOURCES = [
+  'client/mob/HandChain.java',
+  'client/vanilla/MsmVanillaModel.java',
+  'client/vanilla/MsmVanillaRenderState.java',
+  'client/vanilla/MsmVanillaRenderer.java',
+] as const;
+
+/**
+ * One exact replacement in a runtime source: its text, its replacement, and how many times the
+ * text occurs (1 when not given). A count that differs fails the tool, so `--check` fails when
+ * the runtime's file moves rather than ejecting a renderer that no longer fits.
+ */
+export type SourceEdit = readonly [from: string, to: string, count?: number];
+
+/**
+ * The cuts of the mob renderer's links into the runtime (the spike B1340's 42 places, JQ5): the
+ * runtime's definition and mob driver become the generator's `MobLook` record (the mob's model,
+ * texture, variants and animations, in `client/vanilla/`) and its `DrawnMob` interface (what the
+ * renderer reads of a mob, in `mob/`), both written by the eject; `MsmRuntime` stays, as the
+ * eject's stand-in. Applied in order.
+ */
+export const MOB_RENDERER_EDITS: Readonly<Record<string, readonly SourceEdit[]>> = {
+  'client/vanilla/MsmVanillaRenderer.java': [
+    [
+      'import dev.mcsupermods.runtime.components.ClientComponents;\nimport dev.mcsupermods.runtime.components.EntityComponents;\nimport dev.mcsupermods.runtime.loader.EntityDefinition;\n',
+      '',
+    ],
+    [
+      'import dev.mcsupermods.runtime.registry.MsmMob;\nimport dev.mcsupermods.runtime.registry.mob.MobAnimations;\n',
+      'import dev.mcsupermods.runtime.mob.DrawnMob;\n',
+    ],
+    ['EntityComponents.AnimatedModel', 'MobLook', 5],
+    ['EntityDefinition definition', 'MobLook definition', 5],
+    ['definition.components().animatedModel()', 'definition', 4],
+    ['definition.components().variants()', 'definition.variants()'],
+    ['Optional<EntityComponents.Variants>', 'Optional<MobLook.Variants>'],
+    ['List<EntityComponents.Variant>', 'List<MobLook.Variant>'],
+    ['EntityComponents.Variant variant', 'MobLook.Variant variant'],
+    [
+      'definition.components().rideable().flatMap(EntityComponents.Rideable::saddleBone)',
+      'definition.saddleBone()',
+    ],
+    ['ClientComponents.HandBones', 'MobLook.HandBones', 3],
+    ['MobAnimations.Triggered', 'DrawnMob.Triggered', 5],
+    ['MobAnimations.index(value)', 'DrawnMob.index(value)'],
+    ['entity instanceof MsmMob mob', 'entity instanceof DrawnMob mob'],
+    [
+      'mob.driver().variants().texture().ifPresent(id -> state.texture = textureLocation(id));',
+      'mob.drawnTexture().ifPresent(id -> state.texture = id);',
+    ],
+    ['mob.driver().variants().variant()', 'mob.drawnVariant()'],
+    ['mob.driver().movement().mode().flies()', 'mob.drawnFlies()'],
+    ['mob.driver().riding().saddleBoneVisible()', 'mob.drawnSaddleVisible()'],
+    ['entity.getEntityData().get(mob.roostingData())', 'mob.drawnRoosting()'],
+    ['entity.getEntityData().get(mob.playingDeadData())', 'mob.drawnPlayingDead()'],
+    ['triggered(Mob entity, MsmMob mob,', 'triggered(Mob entity, DrawnMob mob,'],
+    ['mob.driver().animations().triggerable()', 'mob.triggerable()'],
+    ['({@link MobAnimations})', '({@link DrawnMob})'],
+    ['{@link MobAnimations#triggerable()}', '{@link DrawnMob#triggerable()}'],
+  ],
+};
+
+/** `text` with `edits` applied in order; throws when an edit's text does not occur its count of times. */
+export function applyEdits(path: string, text: string, edits: readonly SourceEdit[]): string {
+  let out = text;
+  for (const [from, to, count = 1] of edits) {
+    const found = out.split(from).length - 1;
+    if (found !== count) {
+      throw new Error(
+        `${path}: ${JSON.stringify(from)} occurs ${found} time(s), not ${count}: the runtime's file moved; update MOB_RENDERER_EDITS`,
+      );
+    }
+    out = out.replaceAll(from, () => to);
+  }
+  return out;
+}
 
 /** Where the generated modules go, relative to the repository. */
 export const OUTPUTS = {
@@ -261,11 +358,17 @@ export function generateModules(root: string = REPO_ROOT): GeneratedModule[] {
     "/** The runtime's root package. */",
     "export const RUNTIME_PACKAGE = 'dev.mcsupermods.runtime';",
     '',
-    '/** The copied sources by path under the runtime package, sorted. */',
+    '/**',
+    ' * The copied sources by path under the runtime package, sorted: the client batch byte for byte,',
+    " * and the runtime's mob renderer with its links into the runtime cut (`MOB_RENDERER_EDITS` in the",
+    ' * tool; ADR 0157 D5 as amended after B1340).',
+    ' */',
     'export const RUNTIME_CLIENT_SOURCES: Readonly<Record<string, string>> = {',
-    ...sorted(CLIENT_SOURCES).map(
-      (name) => `  ${quotedPath(name)}: ${templateLiteral(read(root, `${RUNTIME_JAVA}/${name}`))},`,
-    ),
+    ...sorted([...CLIENT_SOURCES, ...MOB_RENDERER_SOURCES]).map((name) => {
+      const text = read(root, `${RUNTIME_JAVA}/${name}`);
+      const edits = MOB_RENDERER_EDITS[name];
+      return `  ${quotedPath(name)}: ${templateLiteral(edits === undefined ? text : applyEdits(name, text, edits))},`;
+    }),
     '};',
     '',
   ].join('\n');
@@ -287,6 +390,18 @@ export function generateModules(root: string = REPO_ROOT): GeneratedModule[] {
         (name) => `  ${quotedPath(name)}: ${templateLiteral(read(root, `${overlay}/${name}`))},`,
       ),
       '};',
+      '',
+      "/** The version-only Mixins of this target's overlay the eject copies, by path under the runtime package (ADR 0157 D4). */",
+      ...((VERSION_MIXINS[targetId] ?? []).length === 0
+        ? ['export const RUNTIME_VERSION_MIXINS: Readonly<Record<string, string>> = {};']
+        : [
+            'export const RUNTIME_VERSION_MIXINS: Readonly<Record<string, string>> = {',
+            ...sorted(VERSION_MIXINS[targetId] ?? []).map(
+              (name) =>
+                `  ${quotedPath(name)}: ${templateLiteral(read(root, `${overlay}/${name}`))},`,
+            ),
+            '};',
+          ]),
       '',
     ].join('\n'),
   }));

@@ -1102,6 +1102,9 @@ importers:
       '@msm/schemas':
         specifier: workspace:*
         version: link:../../schemas
+      '@msm/target-java-project':
+        specifier: workspace:*
+        version: link:../java-project
       '@msm/target-migrate':
         specifier: workspace:*
         version: link:../migrate

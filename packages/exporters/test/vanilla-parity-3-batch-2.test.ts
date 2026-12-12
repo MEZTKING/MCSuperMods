@@ -256,7 +256,10 @@ describe.each(
     expect(text('ModEntities.java')).toContain('new MobBucketItem(CARP, Fluids.WATER');
     expect(text('entity/RunnerEntity.java')).toContain('dashCooldown = 55;');
     const peddler = text('entity/PeddlerEntity.java');
-    expect(peddler).toContain('implements GeoEntity, Merchant, MobTrader.Trading');
+    // GeckoLib's GeoEntity, or without GeckoLib the runtime renderer's DrawnMob (ADR 0157 D5).
+    expect(peddler).toContain(
+      `implements ${bundle.target.geckolib === undefined ? 'DrawnMob' : 'GeoEntity'}, Merchant, MobTrader.Trading`,
+    );
     expect(peddler).toContain('new MobTrader(this, false, 1, TRADER, this::tradeEvent)');
     expect(peddler).toContain('Optional.of("minecraft:cartography_table")');
     expect(text('entity/RestockAtWorkSiteGoal.java')).toContain(
@@ -269,7 +272,13 @@ describe.each(
     );
     expect(pet).toContain('shoulder().addGoals(goalSelector, 1, 1.0f);');
     expect(text('ModItems.java')).toContain('ModBoats.itemFor(');
-    expect(text('boat/ModBoats.java')).toContain('new BoatDispenseItemBehavior(boat.boat())');
+    // A dispenser behaviour registered per boat item, or named in its properties where dispense
+    // behaviours are data (C13).
+    if (bundle.target.items?.dispenseBehaviours === undefined) {
+      expect(text('boat/ModBoats.java')).toContain('new BoatDispenseItemBehavior(boat.boat())');
+    } else {
+      expect(text('ModItems.java')).toContain('.spawns(boat).dispensed(DispenseBehaviorIds.BOAT)');
+    }
     expect(text('client/boat/BoatRenderers.java')).toContain(
       'ModelLayerRegistry.registerModelLayer',
     );

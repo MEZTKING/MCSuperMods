@@ -32,10 +32,19 @@ export interface ProjectFacts {
    */
   /**
    * Code copied from the runtime (ADR 0142 D10): `rhino` with the script engine (B1013), `client`
-   * with the client batch's classes (B1014).
+   * with the client batch's classes (B1014), `fluidMixin` with the Mixin that lets entities swim in
+   * the project's fluids and `mobRenderer` with the renderer that draws its entities, on a version
+   * that needs them (ADR 0157 D4, D5).
    */
   runtimeCode:
-    | { version: string; rhino: string | undefined; licence: string; client: boolean }
+    | {
+        version: string;
+        rhino: string | undefined;
+        licence: string;
+        client: boolean;
+        fluidMixin?: boolean;
+        mobRenderer?: boolean;
+      }
     | undefined;
   /** Whether the host supplied the Gradle wrapper. */
   wrapper: boolean;
@@ -202,6 +211,9 @@ zipStorePath=wrapper/dists
 `;
 }
 
+/** What the version's own fluid Mixin does (C19, ADR 0157 D4), in the README's rows. */
+const SWIM = "lets entities swim in the project's water-like and lava-like fluids";
+
 export function readme(facts: ProjectFacts): string {
   const packagePath = facts.javaPackage.replaceAll('.', '/');
   const sections: string[] = [
@@ -244,17 +256,22 @@ export function readme(facts: ProjectFacts): string {
     `| \`src/main/java/${packagePath}/ModRecipes.java\` | The recipe type and recipe serialiser of each machine |`,
     `| \`src/main/java/${packagePath}/block/\`, \`item/\`, \`entity/\`, \`recipe/\` | Classes for content with behaviour (events, redstone, containers, machines, AI goals, animations) and the machine recipes |`,
     `| \`src/main/java/${packagePath}/Actions.java\` | The event actions (functions, particles, block states, items, sounds) |`,
-    `| \`src/main/java/${packagePath}/client/\` | The client entrypoint and GeckoLib models (projects with entities) |`,
+    `| \`src/main/java/${packagePath}/client/\` | The client entrypoint and ${facts.runtimeCode?.mobRenderer === true ? "each entity's look for the renderer that draws it" : 'GeckoLib models'} (projects with entities) |`,
     ...(facts.runtimeCode?.rhino === undefined
       ? []
       : [
           `| \`src/main/java/${packagePath}/msm/\` | The script engine copied from the MCSuperMods runtime (\`scripting/\`, the Mixins of the script events in \`mixin/\`) and \`ModScriptServices.java\`, what the scripts reach in this mod |`,
           '| `src/main/resources/msm_scripts/` | The scripts, as the JavaScript the engine runs |',
-          `| \`src/main/resources/${facts.modId}.mixins.json\` | The Mixins of the script events |`,
+          `| \`src/main/resources/${facts.modId}.mixins.json\` | The Mixins of the script events${facts.runtimeCode.fluidMixin === true ? `, and the one that ${SWIM}` : ''} |`,
         ]),
+    ...(facts.runtimeCode?.rhino === undefined && facts.runtimeCode?.fluidMixin === true
+      ? [
+          `| \`src/main/java/${packagePath}/msm/mixin/\`, \`src/main/resources/${facts.modId}.mixins.json\` | The Mixin, copied from the MCSuperMods runtime, that ${SWIM} |`,
+        ]
+      : []),
     ...(facts.runtimeCode?.client === true
       ? [
-          `| \`src/main/java/${packagePath}/msm/client/\`, \`msm/registry/\`, \`msm/components/\` and the other \`msm/\` folders | Code copied from the MCSuperMods runtime for the client features the project uses: block displays, a fluid's own fog and a portal's own overlay |`,
+          `| \`src/main/java/${packagePath}/msm/client/\`, \`msm/registry/\`, \`msm/components/\` and the other \`msm/\` folders | Code copied from the MCSuperMods runtime for the client features the project uses: ${facts.runtimeCode.mobRenderer === true ? 'the renderer that draws its entities, ' : ''}block displays, a fluid's own fog and a portal's own overlay |`,
         ]
       : []),
     '| `src/main/resources/fabric.mod.json` | Mod metadata |',
@@ -324,6 +341,11 @@ export function licenceNotes(facts: ProjectFacts): string {
   if (facts.runtimeCode?.client === true) {
     lines.push(
       `- The client classes in \`src/main/java/${facts.javaPackage.replaceAll('.', '/')}/msm/\` (all but \`scripting/\` and \`mixin/\`): copied from the MCSuperMods runtime (\`msm_runtime\` ${facts.runtimeCode.version}, https://github.com/MEZTKING/MCSuperMods) with their package names and this project's class names and mod id put in, under the MIT licence below, which must stay with them.`,
+    );
+  }
+  if (facts.runtimeCode?.rhino === undefined && facts.runtimeCode?.fluidMixin === true) {
+    lines.push(
+      `- The Mixin in \`src/main/java/${facts.javaPackage.replaceAll('.', '/')}/msm/mixin/\`: copied from the MCSuperMods runtime (\`msm_runtime\` ${facts.runtimeCode.version}, https://github.com/MEZTKING/MCSuperMods) with only its package name changed, under the MIT licence below, which must stay with it.`,
     );
   }
   if (facts.runtimeCode?.rhino !== undefined) {

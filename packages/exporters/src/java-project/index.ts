@@ -616,22 +616,31 @@ export function createJavaProjectExporter(options: JavaProjectOptions = {}): Exp
 
       const geckolib = entities.length > 0 ? target.geckolib : undefined;
       if (entities.length > 0 && geckolib === undefined) {
-        problems.report({
-          severity: 'error',
-          code: ExportProblemCodes.noGeckolibTarget,
-          message: `Target ${target.id} has no GeckoLib version, so a Java project with animated entities cannot be generated for it.`,
-        });
-        return;
-      }
-      // ADR 0072 D8: the eject has no vanilla renderer, so `vanilla` entities use GeckoLib.
-      for (const entry of entityRenderers(input.files)) {
-        if (entry.renderer !== 'vanilla') continue;
-        problems.report({
-          severity: 'info',
-          code: ExportProblemCodes.ejectUsesGeckolib,
-          file: entry.path,
-          message: `Entity ${entry.id} asks for the vanilla renderer, but the Java project draws every entity with GeckoLib (same model, more animation features).`,
-        });
+        // ADR 0157 D5 as amended after B1340: without GeckoLib the eject draws `auto` and `vanilla`
+        // entities with the runtime's own renderer, copied into the project; a `geckolib` one stops.
+        let blocked = false;
+        for (const entry of entityRenderers(input.files)) {
+          if (entry.renderer !== 'geckolib') continue;
+          blocked = true;
+          problems.report({
+            severity: 'error',
+            code: ExportProblemCodes.noGeckolibTarget,
+            file: entry.path,
+            message: `Target ${target.id} has no GeckoLib version, so a Java project with entity ${entry.id} (renderer "geckolib") cannot be generated for it. Choose the renderer "auto" or "vanilla", or target a version with GeckoLib.`,
+          });
+        }
+        if (blocked) return;
+      } else {
+        // ADR 0072 D8: the eject has no vanilla renderer, so `vanilla` entities use GeckoLib.
+        for (const entry of entityRenderers(input.files)) {
+          if (entry.renderer !== 'vanilla') continue;
+          problems.report({
+            severity: 'info',
+            code: ExportProblemCodes.ejectUsesGeckolib,
+            file: entry.path,
+            message: `Entity ${entry.id} asks for the vanilla renderer, but the Java project draws every entity with GeckoLib (same model, more animation features).`,
+          });
+        }
       }
 
       let modJson: JsonObject;
@@ -728,9 +737,13 @@ export function createJavaProjectExporter(options: JavaProjectOptions = {}): Exp
         : {};
       entrypoints.main = [`${javaPackage}.${modClassName}`];
       if (hasClient) entrypoints.client = [clientClass];
-      // The script Mixins' config, when the generator wrote the script engine (B1013).
+      // The Mixins' config: the script events' (B1013) and a version's own (C19, ADR 0157 D4).
       const mixinConfig = `${modId}.mixins.json`;
       const hasMixins = generated.some((file) => file.path === `src/main/resources/${mixinConfig}`);
+      // The script engine, which nests Rhino (B1013).
+      const hasScripting = generated.some((file) =>
+        file.path.startsWith(`${javaRoot}/msm/scripting/`),
+      );
       const mixins: Json[] = Array.isArray(modJson.mixins) ? [...modJson.mixins] : [];
       if (hasMixins && !mixins.includes(mixinConfig)) mixins.push(mixinConfig);
       // The client-only Mixin config of the copied client classes (B1014: a fluid's own fog), which a
@@ -745,6 +758,15 @@ export function createJavaProjectExporter(options: JavaProjectOptions = {}): Exp
           !file.path.startsWith(`${javaRoot}/msm/scripting/`) &&
           !file.path.startsWith(`${javaRoot}/msm/mixin/`) &&
           file.path !== `${javaRoot}/msm/ModScriptServices.java`,
+      );
+      // The runtime's own Mixin that lets entities swim in water-like and lava-like fluids, on a
+      // version that needs it (C19, ADR 0157 D4).
+      const fluidMixin = generated.some(
+        (file) => file.path === `${javaRoot}/msm/mixin/EntityFluidMixin.java`,
+      );
+      // The runtime's own entity renderer, copied on a version without GeckoLib (ADR 0157 D5).
+      const mobRenderer = generated.some(
+        (file) => file.path === `${javaRoot}/msm/client/vanilla/MsmVanillaRenderer.java`,
       );
       const finalModJson: JsonObject = {
         ...modJson,
@@ -773,9 +795,11 @@ export function createJavaProjectExporter(options: JavaProjectOptions = {}): Exp
           hasMixins || hasClientCopies
             ? {
                 version: RUNTIME_VERSION,
-                rhino: hasMixins ? RHINO_VERSION : undefined,
+                rhino: hasScripting ? RHINO_VERSION : undefined,
                 licence: RUNTIME_LICENCE,
                 client: hasClientCopies,
+                ...(fluidMixin ? { fluidMixin } : {}),
+                ...(mobRenderer ? { mobRenderer } : {}),
               }
             : undefined,
         wrapper: wrapper !== undefined,

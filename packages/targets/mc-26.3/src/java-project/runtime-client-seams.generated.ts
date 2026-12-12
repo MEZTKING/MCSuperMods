@@ -283,3 +283,6 @@ public final class SlotFactory {
 }
 `,
 };
+
+/** The version-only Mixins of this target's overlay the eject copies, by path under the runtime package (ADR 0157 D4). */
+export const RUNTIME_VERSION_MIXINS: Readonly<Record<string, string>> = {};

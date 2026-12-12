@@ -15,6 +15,7 @@
 import type { ArgumentTypes } from './commands';
 import type { ThrowableSpec } from './items';
 import type { JavaFile } from './java';
+import type { OptionField } from './particles';
 import type { BlockSoundsSpec } from './sounds-and-pairs';
 
 /** Block sounds, set types and plants (C01 to C07). */
@@ -147,7 +148,49 @@ export interface FluidSeams {
   readonly registeredIds: string;
   /** `client/fluid/FluidRenderers.java`: the statement registering one fluid's renderer. */
   readonly rendererRegister: string;
+  /**
+   * `fluid/FluidRegistry.java`: the class comment's first line, which says what one definition
+   * registers (two fluids, or one fluid whose states are its source and flowing liquid).
+   */
+  readonly registryNote: string;
+  /** `fluid/FluidRegistry.java`: the comment of the `Fluids` record. */
+  readonly fluidsNote: string;
+  /** `fluid/FluidRegistry.java`: the `flowingId` method with the empty line before it; none for one fluid a liquid. */
+  readonly flowingIdMethod: readonly string[];
+  /** `client/fluid/FluidRenderers.java`: the class comment's second line (which fluids a renderer covers). */
+  readonly renderersNote: string;
+  /**
+   * The version-only Mixins of the runtime the eject copies for a project with a water-like or
+   * lava-like fluid (C19; `tools/sync-runtime-sources`), by path under the runtime's package: on a
+   * version whose entities need one to swim in such a fluid. Empty when the fluid tags suffice.
+   */
+  readonly entityMixins: Readonly<Record<string, string>>;
 }
+
+/**
+ * Vanilla facts the generator checks definitions against (the target's `TargetFacts`, which this
+ * package cannot import; each target's tests keep them equal).
+ */
+export interface VanillaSeams {
+  /** The vanilla items a mob may fire (`TargetFacts.entities.projectileItems`). */
+  readonly projectileItems: readonly string[];
+  /** Vanilla's mob effects by path (the vendored `mob_effect` registry). */
+  readonly mobEffects: readonly string[];
+  /**
+   * The options fields of each particle type that takes options, as vanilla's codecs read them
+   * (the vendored vanilla-mcdoc `minecraft:particle` dispatcher); every other particle type takes
+   * none.
+   */
+  readonly particleOptions: Readonly<Record<string, Readonly<Record<string, OptionField>>>>;
+}
+
+/**
+ * How ejected mobs are drawn (ADR 0157 D5 as amended after B1340): `geckolib`, GeckoLib's
+ * controllers and models with GeckoLib nested; or `runtime`, the runtime's own renderer of `auto`
+ * and `vanilla` mobs copied into the project (`MsmVanillaRenderer` with a generated `MobLook` and
+ * `DrawnMob`), with no GeckoLib, where a `renderer: geckolib` mob cannot be ejected.
+ */
+export type MobRenderer = 'geckolib' | 'runtime';
 
 /** Emitted comment lines that name a Minecraft version, the same bytes as the target wrote them. */
 export interface VersionNotes {
@@ -184,4 +227,6 @@ export interface JavaSeams {
    */
   readonly clientSeams: Readonly<Record<string, string>>;
   readonly notes: VersionNotes;
+  readonly vanilla: VanillaSeams;
+  readonly mobRenderer: MobRenderer;
 }

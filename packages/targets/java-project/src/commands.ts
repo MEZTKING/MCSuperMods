@@ -58,6 +58,12 @@ export interface ArgumentKind {
    * argument's name as a Java string literal and the file (for imports).
    */
   readonly put: (cls: string, name: string, file: JavaFile) => string[];
+  /**
+   * The score holders of a `score_holders` argument for its script value, given the class's simple
+   * name and the argument's name as a Java string literal; `<cls>.getNames(context, <name>)` when
+   * absent.
+   */
+  readonly holders?: (cls: string, name: string) => string;
 }
 
 /** The statement putting a text macro value `value` into `args` under the Java string literal `name`. */
@@ -249,7 +255,7 @@ function jsonArgument(file: JavaFile, arg: ArgumentSpec, types: ArgumentTypes): 
       ]);
     case 'score_holders':
       return array([
-        `${cls()}.getNames(context, ${name}).forEach(h -> values.add(h.getScoreboardName()));`,
+        `${info.holders?.(cls(), name) ?? `${cls()}.getNames(context, ${name})`}.forEach(h -> values.add(h.getScoreboardName()));`,
       ]);
     case 'position':
       return array([
@@ -374,12 +380,18 @@ export function generateCommands(context: GenerationContext): string | undefined
     if (args.length > 0) {
       body.push(`${compound} args = new ${compound}();`);
       args.forEach((arg, i) => {
-        const helper = HELPERS[arg.type];
-        if (helper !== undefined) helpersUsed.add(helper);
         const put = [
           ...putArgument(file, arg, types),
           ...(scripted ? jsonArgument(file, arg, types) : []),
         ];
+        // NO_STRUCTURE only where the target's getter takes it (a merged resource_or_tag does not).
+        const helper = HELPERS[arg.type];
+        if (
+          helper !== undefined &&
+          (helper !== 'noStructure' || put.some((line) => line.includes('NO_STRUCTURE')))
+        ) {
+          helpersUsed.add(helper);
+        }
         if (arg.optional) body.push(`if (present > ${i}) {`, ...indent(put), '}');
         else body.push(...put);
       });

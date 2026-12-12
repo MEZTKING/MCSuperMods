@@ -17,6 +17,7 @@
     "@msm/core": "workspace:*",
     "@msm/plugin-api": "workspace:*",
     "@msm/schemas": "workspace:*",
+    "@msm/target-java-project": "workspace:*",
     "@msm/target-migrate": "workspace:*"
   },
   "devDependencies": {

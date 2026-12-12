@@ -2,7 +2,7 @@ import { createMemoryFileSystem } from '@msm/core';
 import { ExportProblemCodes } from '@msm/exporters';
 import type { Problem, Target } from '@msm/plugin-api';
 import { SCRIPT_KIND } from '@msm/plugin-scripting';
-import { targetById } from '@msm/targets';
+import { builtInTargets, targetById } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import { plainProblem } from '../src/renderer/src/session/plain-problems';
 import type { ScriptingChecker } from '../src/renderer/src/session/scripting-problems';
@@ -135,25 +135,29 @@ describe('ProjectSession.exportJavaProject (ADR 0033)', () => {
     expect(result.location).toBeUndefined();
   });
 
-  it('says a release without the Java project in plain words, with the version to move back to (ADR 0149 D5)', async () => {
-    const without = targetById(targetWithout('loadJavaProject'))?.target as Target;
-    const back = targetById(targetWith('loadJavaProject'))?.target as Target;
-    const { session, picks, trees } = await openSession({ targetId: without.id });
-    const result = await session.exportJavaProject();
-    expect(result.ok).toBe(false);
-    const problem = result.problems.find(
-      (entry) => entry.code === ExportProblemCodes.noJavaProjectTarget,
-    );
-    const words =
-      without.channel === 'release'
-        ? `Minecraft ${without.mcVersion} does not have Java projects yet: move your mod back to Minecraft ${back.mcVersion} with File, Move to another Minecraft version… to export one.`
-        : notYetWords('java-project', without, back.mcVersion);
-    expect(problem?.message).toBe(words);
-    // Things to fix shows the same sentence.
-    expect(plainProblem(problem as Problem, 'Demo').text).toBe(words);
-    expect(picks).toEqual([]);
-    expect(trees).toEqual([]);
-  });
+  // Every built-in version has a Java project since B1342: a release stripped of it stands in.
+  it.runIf(builtInTargets.some((entry) => entry.target.loadJavaProject === undefined))(
+    'says a release without the Java project in plain words, with the version to move back to (ADR 0149 D5)',
+    async () => {
+      const without = targetById(targetWithout('loadJavaProject'))?.target as Target;
+      const back = targetById(targetWith('loadJavaProject'))?.target as Target;
+      const { session, picks, trees } = await openSession({ targetId: without.id });
+      const result = await session.exportJavaProject();
+      expect(result.ok).toBe(false);
+      const problem = result.problems.find(
+        (entry) => entry.code === ExportProblemCodes.noJavaProjectTarget,
+      );
+      const words =
+        without.channel === 'release'
+          ? `Minecraft ${without.mcVersion} does not have Java projects yet: move your mod back to Minecraft ${back.mcVersion} with File, Move to another Minecraft version… to export one.`
+          : notYetWords('java-project', without, back.mcVersion);
+      expect(problem?.message).toBe(words);
+      // Things to fix shows the same sentence.
+      expect(plainProblem(problem as Problem, 'Demo').text).toBe(words);
+      expect(picks).toEqual([]);
+      expect(trees).toEqual([]);
+    },
+  );
 
   it('blocks on errors without asking for a folder', async () => {
     const { session, picks, trees } = await openSession();

@@ -162,7 +162,11 @@ test('Minecraft 26.4: new mods start there, a mod moves up, a dispense behaviour
   await expect(select).toHaveValue(newer.id);
   await expect(dialog.getByTestId('new-project-target-snapshot')).toHaveCount(0);
   const lines = notYetLines(newer);
-  expect(lines).toHaveLength(3);
+  // Since B1342 the newest release has the Java project; its facts say what else it lacks.
+  expect(lines).toHaveLength(
+    (newer.paper === undefined ? 1 : 0) + (newer.geckolib === undefined ? 1 : 0),
+  );
+  expect(lines).not.toContain('Export as a Java project: not yet for this version');
   await expect(dialog.getByTestId('new-project-target-not-yet').locator('li')).toHaveText(lines);
   await window.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
