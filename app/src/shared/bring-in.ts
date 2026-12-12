@@ -135,6 +135,43 @@ export interface BringInModInfo {
   mixinsCut: boolean;
 }
 
+/** One Bedrock pack of an opened thing (ADR 0151 R4), as its manifest names it. */
+export interface BringInBedrockPack {
+  /** Its folder among the entries: `''`, or a path ending in `/` (`<name>.mcpack/` in an add-on). */
+  folder: string;
+  /** At the top, in a folder of what was opened, or inside a `.mcpack` file. */
+  from: 'top' | 'folder' | 'mcpack';
+  /** The header's name and description as written (either may be a language key). */
+  name: string;
+  description: string;
+  uuid: string | null;
+  /** `major.minor.patch`, or `null`. */
+  version: string | null;
+  minEngineVersion: string | null;
+  /** Its modules' types as written, sorted, each once (the facts' `reading.moduleTypes` say what each makes it). */
+  moduleTypes: string[];
+  authors: string[];
+  /** The tool names that made it (`metadata.generated_with`), sorted. */
+  generatedWith: string[];
+}
+
+/** A `.mcpack` inside an add-on that was not opened, and why, in one sentence. */
+export interface BringInBedrockRefused {
+  path: string;
+  reason: string;
+}
+
+/** The Bedrock packs of an opened thing (ADR 0151 R4). */
+export interface BringInBedrock {
+  /** Several packs, or packs in folders or `.mcpack` files of an add-on. */
+  addon: boolean;
+  packs: BringInBedrockPack[];
+  refused: BringInBedrockRefused[];
+}
+
+/** The ending of a picture's animation sidecar a plan may write below `assets/` (a Bedrock flipbook's). */
+export const BRING_IN_SIDECAR_ENDING = '.png.mcmeta';
+
 /** An opened pack or mod, as the review reads it. */
 export interface BringInOpened {
   /** Names this opening in `read`, `close` and `writeProject`. */
@@ -162,9 +199,14 @@ export interface BringInOpened {
   totalBytes: number;
   /** Whether a copy of the original can be kept in `original/` (an archive of at most 256 MB). */
   originalKeepable: boolean;
+  /**
+   * A Bedrock pack's or add-on's packs (`identity.kind` `bedrock-pack`); absent for anything else.
+   * A `.mcpack` inside an add-on is opened one level deep and its files listed below its folder.
+   */
+  bedrock?: BringInBedrock;
 }
 
-/** `bringIn:open`'s answer. A modpack, a Bedrock pack and a world are refused with `kind`. */
+/** `bringIn:open`'s answer. A modpack and a world are refused with `kind`. */
 export type BringInOpenAnswer =
   | { ok: true; opened: BringInOpened }
   | { ok: false; cancelled: boolean; reason: string; kind: PackKind | null };
@@ -201,7 +243,10 @@ export interface BringInCloseRequest {
 
 /** One file of a plan, written as given (UTF-8). */
 export interface BringInPlanFile {
-  /** `msm.project.json`, or a path below `content/`. */
+  /**
+   * `msm.project.json`, a path below `content/`, or a picture's animation sidecar below
+   * `assets/` (ending in {@link BRING_IN_SIDECAR_ENDING}, made from a Bedrock flipbook).
+   */
   path: string;
   text: string;
 }
@@ -211,6 +256,15 @@ export interface BringInPlanCopy {
   /** The file's path relative to the pack's root. */
   from: string;
   to: string;
+  /** Turns a Bedrock TGA picture into a PNG in main as it is copied (its bytes never cross). */
+  convert?: 'tga-to-png';
+}
+
+/** A copy the writer left out of the new mod (a TGA it could not read), with one sentence. */
+export interface BringInCopyLeftOut {
+  /** The copy's `to`. */
+  to: string;
+  reason: string;
 }
 
 /** `bringIn:writeProject`: a new mod's folder written from the review's plan. */
@@ -242,6 +296,8 @@ export type BringInWriteAnswer =
       /** Bytes copied from the pack (the original's included). */
       bytes: number;
       original: BringInOriginalOutcome;
+      /** Copies left out, each with its sentence; absent when none was. */
+      leftOut?: BringInCopyLeftOut[];
     }
   | { ok: false; reason: string };
 

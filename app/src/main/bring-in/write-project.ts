@@ -6,9 +6,12 @@
  * is renamed into place at the end, so a failed write leaves nothing behind; a folder that is not
  * empty is refused.
  *
- * Every path of the plan is checked before anything is written: the project file or a path below
- * `content/` for a file, a path below `assets/` for a copy, no `.` or `..` part, no name Windows
- * cannot hold, and no two paths that differ only in case.
+ * Every path of the plan is checked before anything is written: the project file, a path below
+ * `content/` or a picture's animation sidecar below `assets/` (a Bedrock flipbook's, B1260) for a
+ * file, a path below `assets/` for a copy, no `.` or `..` part, no name Windows cannot hold, and
+ * no two paths that differ only in case. A copy marked `tga-to-png` (a Bedrock picture, ADR 0151
+ * R4) is read here, turned into a PNG and written as one; a TGA MSM cannot read is left out and
+ * named in the answer, and the rest of the mod is written.
  *
  * @packageDocumentation
  */
@@ -23,12 +26,15 @@ import {
   BRING_IN_ORIGINAL_DIR,
   BRING_IN_ORIGINAL_MAX_BYTES,
   BRING_IN_PROJECT_FILE,
+  BRING_IN_SIDECAR_ENDING,
+  type BringInCopyLeftOut,
   type BringInOriginalOutcome,
   type BringInPlanCopy,
   type BringInPlanFile,
   type BringInWriteAnswer,
   bringInFileKind,
 } from '../../shared/bring-in';
+import { tgaToPng } from './bedrock';
 import { isPortableName, isPortableProjectPath } from './names';
 import type { BringInJobProgress } from './protocol';
 
@@ -54,7 +60,11 @@ function checkPath(path: string, kind: 'file' | 'copy'): void {
   const top = path.split('/')[0];
   const allowed =
     kind === 'file'
-      ? path === BRING_IN_PROJECT_FILE || (top === BRING_IN_CONTENT_DIR && path.includes('/'))
+      ? path === BRING_IN_PROJECT_FILE ||
+        (top === BRING_IN_CONTENT_DIR && path.includes('/')) ||
+        (top === BRING_IN_ASSETS_DIR &&
+          path.includes('/') &&
+          path.endsWith(BRING_IN_SIDECAR_ENDING))
       : top === BRING_IN_ASSETS_DIR && path.includes('/');
   if (!allowed) {
     throw new PlanRefused(
@@ -200,6 +210,7 @@ export async function writeProject(
   let done = 0;
   onProgress({ step: 'copying', done, total });
 
+  const leftOut: BringInCopyLeftOut[] = [];
   const staging = join(parent, `.msm-bring-in-${randomBytes(6).toString('hex')}`);
   try {
     await mkdir(staging);
@@ -218,8 +229,19 @@ export async function writeProject(
     for (let index = 0; index < plan.copies.length; index += 1) {
       const copy = plan.copies[index] as BringInPlanCopy;
       const at = placeOf(staging, copy.to);
+      let bytes = await pack.read(`${prefix}${copy.from}`);
+      if (copy.convert === 'tga-to-png') {
+        const png = tgaToPng(bytes);
+        if (!png.ok) {
+          leftOut.push({ to: copy.to, reason: png.reason });
+          done += sizes[index] ?? 0;
+          onProgress({ step: 'copying', done, total });
+          continue;
+        }
+        bytes = png.png;
+      }
       await ensureFolder(at);
-      await writeFile(at, await pack.read(`${prefix}${copy.from}`));
+      await writeFile(at, bytes);
       done += sizes[index] ?? 0;
       onProgress({ step: 'copying', done, total });
     }
@@ -241,9 +263,10 @@ export async function writeProject(
     ok: true,
     root: target,
     files: plan.files.length,
-    copied: plan.copies.length,
+    copied: plan.copies.length - leftOut.length,
     bytes: done,
     original,
+    ...(leftOut.length === 0 ? {} : { leftOut }),
   };
 }
 

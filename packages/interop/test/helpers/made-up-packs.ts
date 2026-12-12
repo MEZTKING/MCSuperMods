@@ -5,6 +5,7 @@
  * them): the reader names no format, so any number shows it reads the forms.
  */
 
+import type { BedrockAddonFacts } from '@msm/plugin-api';
 import { strToU8, zipSync } from 'fflate';
 import type { PackFolderItem, PackFolderReader, RangeReader } from '../../src/index';
 import { makePng } from './synthetic-jar';
@@ -445,5 +446,251 @@ export function madeUpOverrides(): { both: MadeUpFiles; client: MadeUpFiles; ser
       'server.properties': 'motd=MSM made-up server\n',
       ...inFolder('saves/world/datapacks/msm-world-data', madeUpDataPack()),
     },
+  };
+}
+
+// Made-up Bedrock packs (ADR 0151 R4, B1260): MSM's own manifests, words, pictures, a TGA and an
+// Ogg-shaped tone, laid out by the facts' folder and file names (never typed here), so the
+// reader is tested with the names the add-on writes with. Nothing of Mojang's or Microsoft's.
+
+/** Made-up UUIDs (version 4 in form, MSM's own digits). */
+export const MADE_UP_UUIDS = Object.freeze({
+  resources: '0d5e1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a2b',
+  resourcesModule: '1d5e1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a2b',
+  behaviour: '2d5e1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a2b',
+  behaviourModule: '3d5e1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a2b',
+});
+
+/** A made-up manifest's text, with a comment as Bedrock allows. */
+export function madeUpBedrockManifest(
+  facts: BedrockAddonFacts,
+  pack: 'resources' | 'behaviour',
+  options: { name?: string; generatedWith?: string; types?: string[] } = {},
+): string {
+  const uuids =
+    pack === 'resources'
+      ? [MADE_UP_UUIDS.resources, MADE_UP_UUIDS.resourcesModule]
+      : [MADE_UP_UUIDS.behaviour, MADE_UP_UUIDS.behaviourModule];
+  const types = options.types ?? [facts.manifest.modules[pack]];
+  const manifest = {
+    format_version: facts.manifest.formatVersion,
+    header: {
+      name: options.name ?? (pack === 'resources' ? 'MSM made-up looks' : 'MSM made-up rules'),
+      description: 'Made up by MSM for its tests',
+      uuid: uuids[0],
+      version: [1, 2, 3],
+      min_engine_version: [...facts.minEngineVersion],
+    },
+    modules: types.map((type, index) => ({
+      type,
+      uuid: index === 0 ? uuids[1] : `4d5e1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a2${index}`,
+      version: [1, 2, 3],
+    })),
+    ...(options.generatedWith === undefined
+      ? {}
+      : { metadata: { generated_with: { [options.generatedWith]: ['0.0.1'] } } }),
+  };
+  return `// MSM made-up manifest\n${JSON.stringify(manifest, null, 2)}\n`;
+}
+
+/** Options of {@link madeUpTga}. */
+export interface MadeUpTgaOptions {
+  depth?: 24 | 32;
+  rle?: boolean;
+  /** Rows from the top (the descriptor's bit 5); from the bottom by default. */
+  fromTop?: boolean;
+  /** Pixels from the right (bit 4). */
+  fromRight?: boolean;
+  /** Another image type (1 colour-mapped, 3 greyscale) for the refusals. */
+  imageType?: number;
+  /** Bits a pixel written in the header, over `depth`. */
+  headerDepth?: number;
+}
+
+/** The made-up picture's RGBA pixel at a place: its own pattern of MSM's. */
+export function madeUpPixel(x: number, y: number): [number, number, number, number] {
+  return [(x * 40 + 10) & 0xff, (y * 60 + 20) & 0xff, ((x + y) * 25 + 5) & 0xff, 200 + x];
+}
+
+/** A made-up TGA picture of `madeUpPixel`'s pattern (alpha 255 at 24 bits). */
+export function madeUpTga(
+  width: number,
+  height: number,
+  options: MadeUpTgaOptions = {},
+): Uint8Array {
+  const depth = options.depth ?? 32;
+  const id = strToU8('MSM');
+  const header = new Uint8Array(18);
+  header[0] = id.length;
+  header[2] = options.imageType ?? (options.rle === true ? 10 : 2);
+  header[12] = width & 0xff;
+  header[13] = width >> 8;
+  header[14] = height & 0xff;
+  header[15] = height >> 8;
+  header[16] = options.headerDepth ?? depth;
+  header[17] =
+    (depth === 32 ? 8 : 0) |
+    (options.fromTop === true ? 0x20 : 0) |
+    (options.fromRight === true ? 0x10 : 0);
+  const stored: number[][] = [];
+  for (let row = 0; row < height; row += 1) {
+    const y = options.fromTop === true ? row : height - 1 - row;
+    for (let column = 0; column < width; column += 1) {
+      const x = options.fromRight === true ? width - 1 - column : column;
+      const [r, g, b, a] = madeUpPixel(x, y);
+      stored.push(depth === 32 ? [b, g, r, a] : [b, g, r]);
+    }
+  }
+  const body: number[] = [];
+  if (options.rle === true) {
+    // Runs of equal pixels as run packets, the rest as raw packets of up to 128.
+    let at = 0;
+    while (at < stored.length) {
+      let run = 1;
+      while (
+        at + run < stored.length &&
+        run < 128 &&
+        stored[at + run]?.join() === stored[at]?.join()
+      )
+        run += 1;
+      if (run > 1) {
+        body.push(0x80 | (run - 1), ...(stored[at] as number[]));
+        at += run;
+        continue;
+      }
+      let raw = 1;
+      while (
+        at + raw < stored.length &&
+        raw < 128 &&
+        stored[at + raw]?.join() !== stored[at + raw - 1]?.join()
+      )
+        raw += 1;
+      body.push(raw - 1);
+      for (let n = 0; n < raw; n += 1) body.push(...(stored[at + n] as number[]));
+      at += raw;
+    }
+  } else {
+    for (const pixel of stored) body.push(...pixel);
+  }
+  const out = new Uint8Array(header.length + id.length + body.length);
+  out.set(header, 0);
+  out.set(id, header.length);
+  out.set(body, header.length + id.length);
+  return out;
+}
+
+/** Bytes shaped like an Ogg file's start (MSM's own made-up tone; not real audio). */
+export function madeUpOgg(seed = 1): Uint8Array {
+  const out = new Uint8Array(64);
+  out.set(strToU8('OggS'), 0);
+  for (let index = 4; index < out.length; index += 1) out[index] = (index * 7 + seed) & 0xff;
+  return out;
+}
+
+/** A path of the facts' resource folders with a file name. */
+function at(folder: string, name: string): string {
+  return `${folder}/${name}`;
+}
+
+/** The facts' file forms and language codes the made-up packs use. */
+export function madeUpBedrockForms(facts: BedrockAddonFacts): {
+  png: string;
+  tga: string;
+  ogg: string;
+  other: string;
+  english: string;
+  norwegian: string;
+} {
+  const reading = facts.reading;
+  if (reading === undefined) throw new Error('The facts have no reading part.');
+  const png = reading.javaPictureForm;
+  const ogg = reading.javaSoundForms[0] as string;
+  return {
+    png,
+    tga: reading.pictureForms.find((form) => form !== png) as string,
+    ogg,
+    other: facts.sounds.fileForms.find((form) => !reading.javaSoundForms.includes(form)) as string,
+    english: facts.languages.fromJava.en_us as string,
+    norwegian: facts.languages.fromJava.no_no as string,
+  };
+}
+
+/** A made-up Bedrock resource pack laid out by the facts. */
+export function madeUpBedrockResourcePack(
+  facts: BedrockAddonFacts,
+  options: { generatedWith?: string } = {},
+): MadeUpFiles {
+  const r = facts.paths.resources;
+  const f = madeUpBedrockForms(facts);
+  const lang = facts.paths.extensions.lang;
+  const fields = facts.textures.listFields;
+  const flip = facts.textures.flipbook;
+  return {
+    [facts.paths.manifest]: madeUpBedrockManifest(facts, 'resources', options),
+    [facts.paths.icon]: makePng(4, 4),
+    [facts.paths.languagesList]: jsonText([f.english, f.norwegian]),
+    [`${facts.paths.texts}/${f.english}${lang}`]:
+      '## MSM made-up words\npack.name=MSM made-up looks\ntile.msm_made_up:soft_stone.name=Soft stone\t## a note\n',
+    [`${facts.paths.texts}/${f.norwegian}${lang}`]:
+      'tile.msm_made_up:soft_stone.name=Myk stein\r\n',
+    [at(r.blockTextures, `soft_stone${f.png}`)]: makePng(16, 16),
+    [at(r.blockTextures, `msm_tile${f.tga}`)]: madeUpTga(2, 2),
+    [at(r.blockTextures, `glow_stone_msm${f.png}`)]: makePng(16, 32),
+    [at(r.itemTextures, `soft_lump${f.png}`)]: makePng(16, 16),
+    [at(r.entityTextures, `msm_critter/critter${f.png}`)]: makePng(8, 8),
+    [r.terrainTextureList]: jsonText({
+      [fields.packName]: 'msm_made_up',
+      [fields.atlas]: facts.textures.atlases.terrain,
+      [fields.data]: {
+        soft_stone: { textures: at(r.blockTextures, 'soft_stone') },
+        msm_tile: { textures: [at(r.blockTextures, 'msm_tile')] },
+      },
+    }),
+    [r.itemTextureList]: jsonText({
+      [fields.packName]: 'msm_made_up',
+      [fields.atlas]: facts.textures.atlases.item,
+      [fields.data]: { soft_lump: { textures: at(r.itemTextures, 'soft_lump') } },
+    }),
+    [r.flipbookList]: jsonText([
+      {
+        [flip.texture]: at(r.blockTextures, 'glow_stone_msm'),
+        [flip.tile]: 'glow_stone_msm',
+        [flip.ticksPerFrame]: 4,
+        blend_frames: false,
+      },
+    ]),
+    [r.soundDefinitions]: jsonText({
+      format_version: facts.formatVersions.sound_definitions,
+      sound_definitions: {
+        'msm_made_up.tone': {
+          category: 'block',
+          sounds: [at(r.sounds, 'msm/tone'), { name: at(r.sounds, 'msm/beep'), volume: 0.5 }],
+        },
+      },
+    }),
+    [at(r.sounds, `msm/tone${f.ogg}`)]: madeUpOgg(1),
+    [at(r.sounds, `msm/beep${f.other}`)]: strToU8('RIFF MSM made-up'),
+    [at(r.animations, 'msm.animation.json')]: jsonText({ format_version: '1.8.0' }),
+  };
+}
+
+/** A made-up Bedrock behaviour pack laid out by the facts. */
+export function madeUpBedrockBehaviourPack(facts: BedrockAddonFacts): MadeUpFiles {
+  const b = facts.paths.behaviour;
+  const reading = facts.reading;
+  if (reading === undefined) throw new Error('The facts have no reading part.');
+  const scriptType = Object.keys(reading.moduleTypes).find(
+    (type) =>
+      reading.moduleTypes[type] === 'behaviour' && type !== facts.manifest.modules.behaviour,
+  );
+  return {
+    [facts.paths.manifest]: madeUpBedrockManifest(facts, 'behaviour', {
+      types: [facts.manifest.modules.behaviour, ...(scriptType === undefined ? [] : [scriptType])],
+    }),
+    [at(b.blocks, 'soft_stone.json')]: jsonText({ msm: 'made up' }),
+    [at(b.items, 'soft_lump.json')]: jsonText({ msm: 'made up' }),
+    [at(b.entities, 'critter.json')]: jsonText({ msm: 'made up' }),
+    [at(b.functions, 'hello.mcfunction')]: 'say MSM made-up words\n',
+    [at(reading.behaviourFolders.scripts, 'main.js')]: '// MSM made-up script, never run\n',
   };
 }

@@ -182,14 +182,11 @@ describe('the open job', () => {
     expect(pack.entries).toHaveLength(4);
   });
 
-  it('refuses a modpack, a Bedrock pack, a world and nothing known, each in one sentence', async () => {
+  // A Bedrock pack opens since B1260 (ADR 0151 R4): `test/bring-in/bedrock/jobs.test.ts`.
+  it('refuses a modpack, a world and nothing known, each in one sentence', async () => {
     const jobs = newJobs();
     const cases: [Record<string, string>, string][] = [
       [{ 'modrinth.index.json': jsonText({ formatVersion: 1 }) }, 'modpack'],
-      [
-        { 'manifest.json': jsonText({ format_version: 2, header: { name: 'MSM made-up' } }) },
-        'bedrock-pack',
-      ],
       [{ 'level.dat': 'MSM made-up level', 'region/r.0.0.mca': 'x' }, 'world'],
       [{ 'notes.txt': 'MSM made-up words' }, 'unknown'],
     ];

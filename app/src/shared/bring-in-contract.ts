@@ -217,6 +217,31 @@ const fileKind = z.enum([
   'other',
 ]);
 const leftOut = z.object({ path: z.string().max(4096), size }).strict();
+const versionText = z.string().max(64).nullable();
+const bedrock = z
+  .object({
+    addon: z.boolean(),
+    packs: z
+      .array(
+        z
+          .object({
+            folder: z.string().max(4096),
+            from: z.enum(['top', 'folder', 'mcpack']),
+            name: text,
+            description: text,
+            uuid: z.string().max(64).nullable(),
+            version: versionText,
+            minEngineVersion: versionText,
+            moduleTypes: z.array(z.string().max(64)).max(64),
+            authors: z.array(text).max(64),
+            generatedWith: z.array(z.string().max(64)).max(64),
+          })
+          .strict(),
+      )
+      .max(256),
+    refused: z.array(z.object({ path: z.string().max(4096), reason: text }).strict()).max(256),
+  })
+  .strict();
 const opened = z
   .object({
     handle,
@@ -258,6 +283,7 @@ const opened = z
     outside: z.array(leftOut).max(BRING_IN_ENTRIES_MAX),
     totalBytes: size,
     originalKeepable: z.boolean(),
+    bedrock: bedrock.optional(),
   })
   .strict();
 const openAnswer = z.union([
@@ -307,6 +333,10 @@ const writeAnswer = z.union([
       copied: count,
       bytes: size,
       original: z.enum(['kept', 'not-asked', 'too-large', 'folder']),
+      leftOut: z
+        .array(z.object({ to: z.string().max(1024), reason: text }).strict())
+        .max(BRING_IN_PLAN_MAX)
+        .optional(),
     })
     .strict(),
   z.object({ ok: z.literal(false), reason: text }).strict(),
@@ -493,7 +523,15 @@ export const bringInContract = {
             .min(1)
             .max(BRING_IN_PLAN_MAX),
           copies: z
-            .array(z.object({ from: packPath, to: planPath }).strict())
+            .array(
+              z
+                .object({
+                  from: packPath,
+                  to: planPath,
+                  convert: z.literal('tga-to-png').optional(),
+                })
+                .strict(),
+            )
             .max(BRING_IN_PLAN_MAX),
           keepOriginal: z.boolean(),
           progressId: progressId.optional(),

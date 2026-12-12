@@ -22515,3 +22515,18 @@ Next
 
 **Next**
 - B1342: the 26.4 seams; the projectile, mob effect and particle tables still in shared code are 26.3's facts.
+## 2026-12-12 — executor — B1260: Bedrock packs, the reader and the names
+
+**What**
+- `@msm/interop` `bedrock/packs/`: a Bedrock manifest reader (lenient JSON, a pack's roles from its modules), a true-colour TGA reader (types 2 and 10, 24 and 32 bits, other forms refused by name), `.lang` files, texture lists and flipbooks, `sound_definitions.json` in both forms, a file's place in a pack, and `openBedrockPacks` for one pack, an add-on folder or `.mcpack` files inside an add-on (nested packs read in memory under D2's limits counted together; a damaged one refused alone). Exported from `src/index.ts`.
+- Plugin API 1.53.0: `BedrockReadingFacts` and `BedrockAddonFacts.reading?`, given the same bytes in both targets' `bedrock-addon-facts/shared.ts` (module roles, picture forms, picture folders, Java's key forms, the `.lang` comment, Java's animation fields).
+- The app: the bring-in process opens a Bedrock pack (`main/bring-in/bedrock.ts`, `@msm/targets` loaded lazily) and answers with `bedrock` (packs, refused, add-on); a copy may convert a TGA to PNG and a picture that cannot be read is left out by name; `renderer/src/bring-in/bedrock/` places a resource pack's pictures (matched to Minecraft's by the listing, or the mod's own), animations, Ogg sounds and sound events, and words in languages Java has, with every left-out thing in plain words, and a behaviour pack named but not brought in. Pure, for B1344's dialog.
+- Made-up packs only (`test/helpers/made-up-packs.ts`); 2,000 pictures (half TGA) open, place and write in 0.82 s against 15 s.
+
+**Decisions**
+- A pack MSM made itself (`generated_with` names `mcsupermods`) is read back to the mod's own names.
+- Sound event and language key paths with `/` come back with `.` or `_` (the export's own forms); noted for B1318.
+- Renderer and first paint unchanged; main grew 22,095 bytes.
+
+**Next**
+- B1344 builds elements from `BedrockPlan` with `bedrockFilesToRead`; B1330 adds Bedrock's vanilla names, which turn today's "Bedrock's own" left-outs into matches.

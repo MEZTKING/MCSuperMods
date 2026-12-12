@@ -2,7 +2,9 @@
  * The jobs of the bring-in process (ADR 0151 D2, D7 and D10; B1240): open a zip, a jar or a
  * folder with `@msm/interop`'s pack reader, name what it is, read its `pack.mcmeta`, a mod's
  * description and the Mixin classes' targets (class files read for their names only), answer
- * files for **Add to my open mod**, and write a new mod's folder from the review's plan.
+ * files for **Add to my open mod**, and write a new mod's folder from the review's plan. A
+ * Bedrock pack or add-on opens too (ADR 0151 R4, B1260: `./bedrock.ts`), a `.mcpack` inside an
+ * add-on read one level deep.
  *
  * Pure code and Node: no `electron` and no `platform/` module, so a test runs every job in its
  * own process. Brought-in files are untrusted: every limit of D2 holds (`@msm/interop`'s
@@ -28,6 +30,7 @@ import {
   type PackListing,
   PackReadError,
   parseLenientJsonBytes,
+  type RangeReader,
   readClassNames,
   readFabricModJson,
   readMixinConfig,
@@ -36,11 +39,12 @@ import {
   readQuiltModJson,
 } from '@msm/interop';
 import { createNodePackFolderReader, openNodeRangeFile } from '@msm/interop/node';
-import type { Json } from '@msm/plugin-api';
+import type { BedrockAddonFacts, Json } from '@msm/plugin-api';
 import {
   BRING_IN_ANSWER_MAX_BYTES,
   BRING_IN_MIXIN_CLASSES_MAX,
   BRING_IN_ORIGINAL_MAX_BYTES,
+  type BringInBedrock,
   type BringInEntry,
   type BringInMixinConfig,
   type BringInModInfo,
@@ -49,6 +53,7 @@ import {
   type BringInReadFile,
   bringInFileKind,
 } from '../../shared/bring-in';
+import { bedrockReadingFacts, nestedReaderOf, openBedrock } from './bedrock';
 import type {
   BringInJobProgress,
   BringInJobRequest,
@@ -72,6 +77,8 @@ export interface BringInJobsOptions {
   newHandle?(): string;
   /** The process's heap cap in megabytes, for `ping`. */
   heapLimitMb?(): number;
+  /** The Bedrock add-on facts a reader needs (`./bedrock.ts`'s by default). */
+  bedrockFacts?(): Promise<BedrockAddonFacts | null>;
 }
 
 /** The jobs, with the packs they hold open. */
@@ -101,7 +108,8 @@ export function refusalOf(kind: string): string | null {
     case 'modpack':
       return 'This is a Modrinth modpack, not one pack or mod. Make a modpack of your own in the Modpack Studio, and add its mods there.';
     case 'bedrock-pack':
-      return 'This is a Bedrock pack. MSM brings in Java packs and mods only.';
+      // Opened since B1260 (ADR 0151 R4); said only when the reader's facts cannot be loaded.
+      return 'This is a Bedrock pack, but MSM could not read it.';
     case 'world':
       return 'This is a world, not a pack. Use Convert a world to change its edition, or Copy a building to bring a building out of it.';
     case 'unknown':
@@ -232,6 +240,7 @@ async function openThing(
   path: string,
   name: string,
   limits: Partial<PackLimits> | undefined,
+  bedrockFacts: () => Promise<BedrockAddonFacts | null>,
   onProgress: (progress: BringInJobProgress) => void,
 ): Promise<{ result: BringInOpenResult; held: Held | null }> {
   let info: Awaited<ReturnType<typeof stat>>;
@@ -247,6 +256,7 @@ async function openThing(
   let pack: OpenedPack;
   let close: () => Promise<void> = async () => {};
   let hashes: { sha512: string; sha1: string } | null = null;
+  let archiveFile: { read: RangeReader } | null = null;
   try {
     if (info.isDirectory()) {
       pack = await openPackFolder(createNodePackFolderReader(), path, options);
@@ -255,6 +265,7 @@ async function openThing(
       close = () => file.close();
       try {
         pack = await openPackArchive(file.read, file.size, options);
+        archiveFile = file;
         hashes = await hashFile(path, file.size, onProgress);
       } catch (error) {
         await file.close();
@@ -270,8 +281,8 @@ async function openThing(
     return { result: { ok: false, reason: sentenceOf(error), kind: null }, held: null };
   }
 
-  const root = findPackRoot(pack.listing.entries);
-  const prefix = root.prefix;
+  let root = findPackRoot(pack.listing.entries);
+  let prefix = root.prefix;
   let manifest: Json | undefined;
   if (root.entries.some((entry) => entry.path === 'manifest.json')) {
     const bytes = await readSmall(pack, `${prefix}manifest.json`);
@@ -281,11 +292,36 @@ async function openThing(
       // Not JSON: not a Bedrock pack's manifest either.
     }
   }
-  const identity = identifyPack(
+  let identity = identifyPack(
     root.entries.map((entry) => entry.path),
     manifest === undefined ? {} : { manifest },
   );
-  const refusal = refusalOf(identity.kind);
+  // A Bedrock pack, or an add-on of folders and `.mcpack` files (ADR 0151 R4).
+  let bedrock: BringInBedrock | undefined;
+  if (identity.kind === 'bedrock-pack' || identity.kind === 'unknown') {
+    try {
+      const facts = await bedrockFacts();
+      const found =
+        facts === null
+          ? null
+          : await openBedrock(
+              pack,
+              facts,
+              nestedReaderOf(pack, archiveFile, createNodePackFolderReader()),
+            );
+      if (found !== null) {
+        pack = found.pack;
+        root = findPackRoot(pack.listing.entries);
+        prefix = found.prefix;
+        bedrock = found.bedrock;
+        identity = { kind: 'bedrock-pack', hasPackMeta: false, hasData: false, hasAssets: false };
+      }
+    } catch (error) {
+      await close();
+      return { result: { ok: false, reason: sentenceOf(error), kind: null }, held: null };
+    }
+  }
+  const refusal = bedrock === undefined ? refusalOf(identity.kind) : null;
   if (refusal !== null) {
     await close();
     return { result: { ok: false, reason: refusal, kind: identity.kind }, held: null };
@@ -299,7 +335,7 @@ async function openThing(
         ? { ok: false, reason: 'Its pack.mcmeta could not be read.' }
         : readPackMeta(bytes);
   }
-  const mod = await readModInfo(pack, prefix, identity.kind);
+  const mod = bedrock === undefined ? await readModInfo(pack, prefix, identity.kind) : null;
   const entries: BringInEntry[] = root.entries.map((entry) => ({
     path: entry.path,
     size: entry.size,
@@ -323,6 +359,7 @@ async function openThing(
     outside: root.outside.map(({ path: outsidePath, size }) => ({ path: outsidePath, size })),
     totalBytes: totalOf(pack.listing),
     originalKeepable: isArchive && Number(info.size) <= BRING_IN_ORIGINAL_MAX_BYTES,
+    ...(bedrock === undefined ? {} : { bedrock }),
   };
   return {
     result: { ok: true, opened: { ...opened, handle: '' } },
@@ -403,6 +440,7 @@ function randomHandle(): string {
 export function createBringInJobs(options: BringInJobsOptions = {}): BringInJobs {
   const held = new Map<string, Held>();
   const newHandle = options.newHandle ?? randomHandle;
+  const bedrockFacts = options.bedrockFacts ?? bedrockReadingFacts;
   const noProgress = (): void => {};
 
   const closeHandle = async (handle: string): Promise<void> => {
@@ -430,6 +468,7 @@ export function createBringInJobs(options: BringInJobsOptions = {}): BringInJobs
           request.path,
           request.name || basename(request.path),
           options.limits,
+          bedrockFacts,
           onProgress,
         );
         if (!result.ok || pack === null) return result;

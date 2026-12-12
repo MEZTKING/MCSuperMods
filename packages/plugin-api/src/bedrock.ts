@@ -841,6 +841,47 @@ export interface BedrockNotInPairedVersion {
 }
 
 /**
+ * What a manifest module's `type` makes a pack, for a reader (ADR 0151 R4): a resource pack, a
+ * behaviour pack (its data or its scripts), or another kind of pack MSM does not bring in (a
+ * skin pack, a world template). Since 1.53.0.
+ *
+ * @experimental
+ */
+export type BedrockModuleRole = 'resources' | 'behaviour' | 'other';
+
+/**
+ * The names a reader of Bedrock packs needs beside the ones the add-on writes (ADR 0151 R4, ADR
+ * 0155 D16): one set of names for reading and writing, so Bring in a pack or mod reads a pack
+ * with the folders, file forms and key forms the export writes with, and these say the rest.
+ * Each list is sorted. Since 1.53.0.
+ *
+ * @experimental
+ */
+export interface BedrockReadingFacts {
+  /** Each manifest module `type` and what it makes the pack; a type not listed is `other`. */
+  moduleTypes: Readonly<Record<string, BedrockModuleRole>>;
+  /** The picture file endings a Bedrock pack holds (a TGA is turned into a PNG for Java). */
+  pictureForms: readonly string[];
+  /** The picture file ending Java reads. */
+  javaPictureForm: string;
+  /** The sound file endings Java plays, of the facts' `sounds.fileForms`. */
+  javaSoundForms: readonly string[];
+  /** Java's folder below `textures/` for each picture folder of `paths.resources`. */
+  pictureFolders: { blockTextures: string; itemTextures: string; entityTextures: string };
+  /**
+   * Java's language key form of each thing form of `languages.keys`, with `<namespace>` and
+   * `<path>` for the Java id's parts.
+   */
+  javaKeys: { block: string; item: string; entity: string; spawnEgg: string };
+  /** What starts a comment in a `.lang` file, a line's own or after a tab at its end. */
+  langComment: string;
+  /** Java's `animation` field and the field each flipbook field of `textures.flipbook` takes. */
+  javaAnimation: { field: string; ticksPerFrame: string };
+  /** A behaviour pack's folders beside `paths.behaviour`'s: its scripts. */
+  behaviourFolders: { scripts: string };
+}
+
+/**
  * The add-on facts of a Java target's paired Bedrock version (ADR 0155 D5 as amended by A2 and
  * A3), loaded through {@link Target.loadBedrockAddonFacts}. Plain data: a host may send them to
  * another process by structured clone. Since 1.52.0.
@@ -870,4 +911,11 @@ export interface BedrockAddonFacts {
   structures: BedrockStructureFacts;
   names: BedrockNameFacts;
   notInPairedVersion: BedrockNotInPairedVersion;
+  /**
+   * The names a reader of Bedrock packs needs beside these (Bring in a pack or mod, ADR 0151
+   * R4). Since 1.53.0.
+   *
+   * @experimental
+   */
+  reading?: BedrockReadingFacts;
 }

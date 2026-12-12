@@ -23,6 +23,7 @@ import type {
   BedrockManifestFacts,
   BedrockNameFacts,
   BedrockPathFacts,
+  BedrockReadingFacts,
   BedrockRecipeFacts,
   BedrockSoundFacts,
   BedrockSpawnRuleFacts,
@@ -529,6 +530,37 @@ export const NAMES: BedrockNameFacts = {
   ),
 };
 
+/**
+ * What a reader of Bedrock packs needs beside the names above (ADR 0151 R4, plugin API 1.53.0),
+ * so Bring in a pack or mod reads with the add-on's own names (ADR 0155 D16): the module types
+ * of Microsoft's manifest page (`data` and `script` a behaviour pack's, `resources`; skin packs
+ * and world templates not brought in), Bedrock's picture forms (PNG and TGA, Microsoft's texture
+ * pages), Java's Ogg Vorbis, Java's picture folders and language key forms, a `.lang` file's
+ * `##` comments (Microsoft's localisation page) and the scripts folder of the scripting pages.
+ */
+export const READING: BedrockReadingFacts = {
+  moduleTypes: {
+    data: 'behaviour',
+    resources: 'resources',
+    script: 'behaviour',
+    skin_pack: 'other',
+    world_template: 'other',
+  },
+  pictureForms: words('.png .tga'),
+  javaPictureForm: '.png',
+  javaSoundForms: words('.ogg'),
+  pictureFolders: { blockTextures: 'block', itemTextures: 'item', entityTextures: 'entity' },
+  javaKeys: {
+    block: 'block.<namespace>.<path>',
+    item: 'item.<namespace>.<path>',
+    entity: 'entity.<namespace>.<path>',
+    spawnEgg: 'item.<namespace>.<path>_spawn_egg',
+  },
+  langComment: '##',
+  javaAnimation: { field: 'animation', ticksPerFrame: 'frametime' },
+  behaviourFolders: { scripts: 'scripts' },
+};
+
 /** The facts both targets share; `index.ts` adds the command table and its own. */
 export const SHARED: Omit<BedrockAddonFacts, 'commands' | 'notInPairedVersion'> = {
   version: VERSION,
@@ -548,4 +580,5 @@ export const SHARED: Omit<BedrockAddonFacts, 'commands' | 'notInPairedVersion'> 
   textures: TEXTURES,
   structures: STRUCTURES,
   names: NAMES,
+  reading: READING,
 };

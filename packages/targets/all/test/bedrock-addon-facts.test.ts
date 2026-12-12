@@ -225,4 +225,35 @@ describe('the Bedrock add-on facts of the built-in targets (ADR 0155 D5, A2, A3)
       expect(paths.behaviour.tickList.startsWith(`${paths.behaviour.functions}/`)).toBe(true);
     }
   });
+
+  it("gives a reader's names that agree with the add-on's own (ADR 0151 R4)", async () => {
+    for (const target of targets) {
+      const facts = await factsOf(target);
+      const reading = facts.reading;
+      expect(reading, target.id).toBeDefined();
+      if (reading === undefined) continue;
+      // Both packs the add-on writes read back as what they are.
+      expect(reading.moduleTypes[facts.manifest.modules.resources]).toBe('resources');
+      expect(reading.moduleTypes[facts.manifest.modules.behaviour]).toBe('behaviour');
+      // Java plays a form Bedrock plays too, and Java's picture form is one Bedrock holds.
+      for (const form of reading.javaSoundForms) expect(facts.sounds.fileForms).toContain(form);
+      expect(reading.pictureForms).toContain(reading.javaPictureForm);
+      // One Java folder a picture folder of the add-on, each a single folder name.
+      expect(Object.keys(reading.pictureFolders).sort()).toEqual(
+        Object.keys(facts.paths.resources)
+          .filter((key) => key.endsWith('Textures'))
+          .sort(),
+      );
+      for (const folder of Object.values(reading.pictureFolders)) {
+        expect(folder).toMatch(/^[a-z_]+$/);
+      }
+      // A Java key form for each thing form of the Bedrock keys, each naming both id parts.
+      for (const key of ['block', 'item', 'entity', 'spawnEgg'] as const) {
+        expect(facts.languages.keys[key]).toContain('<identifier>');
+        expect(reading.javaKeys[key]).toContain('<namespace>');
+        expect(reading.javaKeys[key]).toContain('<path>');
+      }
+      expect(reading.langComment.length).toBeGreaterThan(0);
+    }
+  });
 });

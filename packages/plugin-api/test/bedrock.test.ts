@@ -9,6 +9,7 @@ import {
   type BedrockLeftOut,
   type BedrockLowerContext,
   type BedrockLowering,
+  type BedrockReadingFacts,
   type BedrockRef,
   bedrockRef,
   definePlugin,
@@ -23,10 +24,6 @@ import {
 import { testTarget } from './target-fixture';
 
 describe('1.52.0 additions (ADR 0155 D4)', () => {
-  it('is 1.52.0', () => {
-    expect(API_VERSION).toBe('1.52.0');
-  });
-
   it('builds and tells references, which are plain JSON', () => {
     const web = bedrockRef('item', 'minecraft:cobweb');
     expect(web).toEqual({ $msm: { ref: 'item', java: 'minecraft:cobweb' } });
@@ -154,5 +151,27 @@ describe('1.52.0 additions (ADR 0155 D4)', () => {
     // A caret range of 1.0.0 takes every 1.x: the major is 1 and the version is not below it.
     const [major] = API_VERSION.split('.').map(Number);
     expect(major).toBe(1);
+  });
+});
+
+describe('1.53.0 additions (ADR 0151 R4)', () => {
+  it('is 1.53.0', () => {
+    expect(API_VERSION).toBe('1.53.0');
+  });
+
+  it('gives the add-on facts an optional reading part of plain data', () => {
+    expectTypeOf<BedrockAddonFacts['reading']>().toEqualTypeOf<BedrockReadingFacts | undefined>();
+    const reading: BedrockReadingFacts = {
+      moduleTypes: { data: 'behaviour', resources: 'resources' },
+      pictureForms: ['.png'],
+      javaPictureForm: '.png',
+      javaSoundForms: ['.ogg'],
+      pictureFolders: { blockTextures: 'a', itemTextures: 'b', entityTextures: 'c' },
+      javaKeys: { block: 'b.<namespace>.<path>', item: 'i', entity: 'e', spawnEgg: 's' },
+      langComment: '#',
+      javaAnimation: { field: 'animation', ticksPerFrame: 'time' },
+      behaviourFolders: { scripts: 'scripts' },
+    };
+    expect(structuredClone(reading)).toEqual(reading);
   });
 });

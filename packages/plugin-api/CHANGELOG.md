@@ -2,6 +2,12 @@
 
 All changes to the `@msm/plugin-api` surface. The package follows semver; every breaking change is a major bump with a migration note.
 
+## 1.53.0 — 2026-12-12
+
+Bring in a pack or mod, Bedrock packs (ADR 0151 amendment R4 with ADR 0155 D16; plan brief B1260 of `PLAN-approved-reserves.md`, wave R1). `API_VERSION` is `1.53.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Facts only; no output changes.
+
+- `BedrockAddonFacts.reading?: BedrockReadingFacts`: the names a reader of Bedrock packs needs beside the ones the add-on writes, so reading and writing use one set of names: `moduleTypes` (a manifest module's `type` to `BedrockModuleRole`, `'resources' | 'behaviour' | 'other'`), `pictureForms` and `javaPictureForm`, `javaSoundForms`, `pictureFolders` (Java's folder below `textures/` for each Bedrock picture folder), `javaKeys` (Java's language key form of each thing form of `languages.keys`), `langComment`, `javaAnimation` (Java's `animation` field and the field a flipbook's `ticks_per_frame` takes) and `behaviourFolders` (`scripts`). Both built-in targets give it in `bedrock-addon-facts/shared.ts`, the same bytes in each.
+
 ## 1.52.0 — 2026-12-11
 
 Export to Bedrock, the add-on facts and the lowering hooks (ADR 0155 D4, D5, D7 and A1 to A4; plan brief B1302 of `PLAN-export-bedrock.md`, wave X1). `API_VERSION` is `1.52.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Bedrock is not a `Target`: each Java target gives the facts of its paired Bedrock version. Nothing exports yet (the exporter's parts are stubs until B1303 to B1310), so no output changes.
