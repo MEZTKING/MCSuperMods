@@ -6,7 +6,7 @@
  */
 
 import type { Json, Project } from '@msm/core';
-import type { PlayAddOn } from '../../../shared/platform';
+import type { PlayAddOn, TestInMinecraftChangedCopy } from '../../../shared/platform';
 import {
   readSourceRecord,
   SOURCE_SETTING,
@@ -130,4 +130,26 @@ export async function playAddOnOf(
   if (maker === undefined) return field;
   const copy = await maker();
   return typeof copy === 'string' ? copy : { ...field, changed: copy };
+}
+
+/**
+ * Test in Minecraft's changed copy (ADR 0151 R2 decision 4; B1349): when the add-on plays with
+ * its changed copy, the copy made now by the same maker as Play's, with the mod's own file name
+ * it goes in place of; `undefined` for any other mod or an add-on without one.
+ *
+ * @throws Error With the sentence why, when the copy cannot be made (nothing is installed).
+ */
+export async function testChangedCopyOf(
+  project: Pick<Project, 'settings'>,
+): Promise<TestInMinecraftChangedCopy | undefined> {
+  const addOn = addOnOf(project);
+  const maker = addOn === undefined ? undefined : playWithCopy.get(addOnKey(addOn));
+  if (addOn === undefined || maker === undefined) return undefined;
+  const copy = await maker();
+  if (typeof copy === 'string') throw new Error(copy);
+  const replaces =
+    'modrinth' in addOn.base
+      ? addOn.base.modrinth.fileName
+      : addOn.base.original.slice(addOn.base.original.lastIndexOf('/') + 1);
+  return { fileName: copy.fileName, data: copy.data, replaces };
 }

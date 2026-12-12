@@ -22706,3 +22706,19 @@ Next
 
 **Next**
 - Start wave F1 (B1349, B1352, B1353, B1355, B1356), then F1b as slots free (B1358 once the 1.5.37 release commit's CI run has finished).
+
+## 2026-12-12 — executor — B1349: the changed copy in Test in Minecraft and Reload
+
+**What**
+- ADR 0151 F16 (D-a): **Test in Minecraft** for an add-on that plays with its changed copy makes the copy again through Play's maker (`add-on-play.ts` `testChangedCopyOf`) and main installs it beside the content jar, recorded as `add-on-changed`, in place of the mod; the mod's own file is never installed beside it, a copy MSM installed earlier goes as every unlisted install does, and a copy of the mod MSM did not install stops the run before anything is written ("The mods folder holds lumen-1.0.jar, the mod your add-on changes, so the changed copy cannot go in beside it. …"). Without a copy, Test in Minecraft is unchanged. `testInMinecraft.run` gained an optional fourth argument `changed` (`TestInMinecraftChangedCopy`: `fileName`, `data`, `replaces`) through `shared/platform.ts`, `ipc-contract.ts`, the preload and `ipc.ts`; `ADD_ON_CHANGED_ID` moved into `test-in-minecraft.ts` (re-exported by `play.ts`).
+- ADR 0151 F18 (D-b): Play with the changed copy writes `msm-dev/changed-copy.json` (the mod's namespaces and the add-on's files there with their SHA-256) and removes it on any other Play; Reload, when it finds that record, sends none of the add-on's files in those namespaces, and a change to them since the copy was made (changed, added or removed) is one restart reason, `changed-copy`, in words: "You changed what your add-on changes in its mod. Minecraft keeps the changed copy open while it runs, so these changes go into the copy the next time you press Play." Everything else reloads as before.
+- Tests: `test/main/play.test.ts` (Reload with the copy in place), `test/main-test-in-minecraft.test.ts` (the copy installed alone and taken out by the next plain run; the user's own copy of the mod refused), `test/bring-in/add-on.test.ts` (the session's Test in Minecraft with and without a copy, and a copy that cannot be made).
+- Sizes (from an empty `app/out`, before and after on `e115dc31`): first paint 5,699,578 to 5,699,814 (+236); renderer 23,437,136 to 23,437,705 (+569); main 12,266,008 to 12,270,083 (+4,075); preload +54. `app.asar` not built.
+
+**Decisions**
+- The record of what the copy holds is MSM's own file in `msm-dev/` beside `installed.json`, so Reload needs no new field from the window and finds the copy even after the app restarts.
+- One restart reason for all of the add-on's changes, named by its first path, since the sentence is the same for each.
+- The content jar keeps the add-on's files as Play's does; only packs above the copy are left out.
+
+**Next**
+- B1360: the guide's limit for F18 and search words for the two new sentences.

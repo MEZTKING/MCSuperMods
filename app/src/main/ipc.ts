@@ -259,7 +259,7 @@ export function createIpcHandlers(
     [InvokeChannels.testInMinecraftCreateInstance]: (req) =>
       platform.testInMinecraft.createInstance(req.targetId),
     [InvokeChannels.testInMinecraftRun]: (req) =>
-      platform.testInMinecraft.run(req.targetId, req.modId, req.data),
+      platform.testInMinecraft.run(req.targetId, req.modId, req.data, req.changed),
     [InvokeChannels.testInMinecraftRunModpack]: (req) =>
       platform.testInMinecraft.runModpack(req.targetId, req.jars, req.mods, req.name, req.kept),
     [InvokeChannels.modpacksList]: () => platform.modpacks.list(),

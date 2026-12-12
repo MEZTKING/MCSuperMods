@@ -43,6 +43,7 @@ import {
   type RecipeMod,
   type RecipePack,
   type RecipeTargetFacts,
+  readInstalledRecord,
   readInstanceMarker,
   readMmcConfig,
   recipeFor,
@@ -56,6 +57,7 @@ import type {
   FileFilter,
   LaunchableLauncher,
   ModpackTestResult,
+  TestInMinecraftChangedCopy,
   TestInMinecraftResult,
   TestInMinecraftStatus,
 } from '../../shared/platform';
@@ -95,11 +97,27 @@ export async function cachedModrinthMod(
   return bytes;
 }
 
+/** The id an add-on's changed copy of its mod is recorded with (ADR 0151 R2, B1258, B1349). */
+export const ADD_ON_CHANGED_ID = 'add-on-changed';
+
+/**
+ * Why an add-on's changed copy cannot go into `mods/` (ADR 0151 R2 decision 4, B1349): the mod's
+ * own file is there and MSM did not put it in, so the game would load both.
+ */
+export function changedCopyBesideOriginalMessage(fileName: string): string {
+  return `The mods folder holds ${fileName}, the mod your add-on changes, so the changed copy cannot go in beside it. Take ${fileName} out of the mods folder, or use Put it in my game… on the add-on's page, then press Test in Minecraft again.`;
+}
+
 /** The main-process Test in Minecraft service; mirrors `PlatformAdapter['testInMinecraft']`. */
 export interface TestInMinecraftService {
   status(targetId: string): Promise<TestInMinecraftStatus>;
   createInstance(targetId: string): Promise<TestInMinecraftStatus>;
-  run(targetId: string, modId: string, data: Uint8Array): Promise<TestInMinecraftResult>;
+  run(
+    targetId: string,
+    modId: string,
+    data: Uint8Array,
+    changed?: TestInMinecraftChangedCopy,
+  ): Promise<TestInMinecraftResult>;
   runModpack(
     targetId: string,
     jars: readonly { modId: string; data: Uint8Array }[],
@@ -515,7 +533,7 @@ export function createTestInMinecraftService(deps: TestInMinecraftDeps): TestInM
       return (await computeStatus(targetId)).status;
     },
 
-    async run(targetId, modId, data) {
+    async run(targetId, modId, data, changed) {
       const facts = factsFor(targetId);
       const { status, selected } = await computeStatus(targetId);
       const readiness = fabricReadiness(selected, facts);
@@ -524,12 +542,32 @@ export function createTestInMinecraftService(deps: TestInMinecraftDeps): TestInM
       }
       const modsDir = await checkedModsDir(selected, readiness.modsDir);
       const installDeps = { fs, sha512 };
+      // An add-on's changed copy goes in place of the mod, alone (ADR 0151 R2 decision 4, B1349):
+      // a copy of the mod MSM did not install stops it before anything is written; one MSM
+      // installed (Play's) is taken out below as every unlisted install is.
+      if (
+        changed !== undefined &&
+        (await fs.exists(joinInstallPath(modsDir, changed.replaces))) &&
+        (await readInstalledRecord(fs, modsDir)).files[changed.replaces] === undefined
+      ) {
+        throw new Error(changedCopyBesideOriginalMessage(changed.replaces));
+      }
       const api = await ensureFabricApi(installDeps, modsDir, facts.api, () =>
         cachedFabricApi({ fs, cacheDir: deps.cacheDir, download, sha512 }, facts.api),
       );
       const jar = await installContentJar(installDeps, modsDir, modId, data);
       // Only this project runs: jars MSM installed for other projects or modpacks go.
       const keep = new Set([contentJarModsFileName(modId)]);
+      if (changed !== undefined) {
+        await installExtraMod(
+          installDeps,
+          modsDir,
+          changed.fileName,
+          ADD_ON_CHANGED_ID,
+          changed.data,
+        );
+        keep.add(changed.fileName);
+      }
       const removed = await removeUnlistedInstalls(installDeps, modsDir, keep);
       const result: TestInMinecraftResult = {
         jarPath: normalize(jar.path),

@@ -4088,9 +4088,11 @@ export class ProjectSession {
    * Test in Minecraft (ADR 0026 D5): exports the Fabric mod jar with the runtime nested (as
    * {@link exportFabricJar} with default options; every error blocks), then main installs it
    * as `mods/<mod id>.jar` with Fabric API into the selected Fabric location and starts the
-   * launcher when it can.
+   * launcher when it can. An add-on that plays with its changed copy has the copy made again
+   * and installed in place of the mod (ADR 0151 R2; B1349).
    *
-   * @throws Error If no project is open, or the install fails in main.
+   * @throws Error If no project is open, the changed copy cannot be made, or the install fails
+   *   in main.
    */
   async testInMinecraft(): Promise<TestInMinecraftOutcome> {
     this.#requireStack();
@@ -4106,7 +4108,11 @@ export class ProjectSession {
     const modId =
       modIdOf(written.get(FABRIC_MOD_JSON_FILE)) ?? sanitiseModId(project.name) ?? 'mod';
     const data = createZipBytes([...written].map(([path, bytes]) => ({ path, data: bytes })));
-    const test = await this.#platform.testInMinecraft.run(target.id, modId, data);
+    const copy =
+      'msm.addOn' in project.settings
+        ? await (await import('../bring-in/add-on-play')).testChangedCopyOf(project)
+        : undefined;
+    const test = await this.#platform.testInMinecraft.run(target.id, modId, data, copy);
     if (test.launched) this.#notifyHooks({ hook: 'playStarted' });
     await this.#recordExport(project, target, 'jar', 'test-in-minecraft');
     return { ...report, test };

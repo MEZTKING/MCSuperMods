@@ -13,6 +13,8 @@ import { createNodeInstallFileSystem } from '@msm/interop/node';
 import { strToU8, zipSync } from 'fflate';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  CHANGED_COPY_RECORD_FILE,
+  CHANGED_COPY_RESTART_TEXT,
   CLOSE_MINECRAFT_MESSAGE,
   createPlayService,
   type PlayService,
@@ -1080,6 +1082,76 @@ describe('Play service: an add-on and the mod it changes (ADR 0151 D11)', () => 
     expect(back.ok ? 'ok' : back.message).toBe('ok');
     expect((await readdir(mods)).includes('lumen-1.0-changed.jar')).toBe(false);
     expect((await readdir(mods)).includes('lumen-1.0.jar')).toBe(true);
+  });
+
+  it('Reload with the changed copy in the game (B1349): no add-on file above it, and the change waits for Play', async () => {
+    const COPY = new TextEncoder().encode('made-up lumen mod, changed');
+    const withCopy = (outputs: PlayOutputFile[]): PlayInput =>
+      input({
+        outputs,
+        addOn: {
+          namespaces: ['lumen'],
+          base: { original: { fileName: 'lumen-1.0.jar', sha512: MOD_SHA, data: MOD_JAR } },
+          changed: { fileName: 'lumen-1.0-changed.jar', data: COPY },
+        },
+      });
+    expect((await service.play(withCopy(addOnOutputs()))).ok).toBe(true);
+    expect(await readJson(devFile(CHANGED_COPY_RECORD_FILE))).toMatchObject({
+      format: 1,
+      namespaces: ['lumen'],
+    });
+    clock += 20_000;
+    await writeStatus('world', WORLD, { seq: 1, ok: true });
+    // Nothing changed since the copy was made: nothing to reload, no restart.
+    const same = await service.reload({ targetId: 't', modId: 'ruby', outputs: addOnOutputs() });
+    expect(same).toMatchObject({ ok: true, action: 'none', changes: 0, restart: [] });
+
+    // The add-on's recipe changes: nothing of the add-on is written, and Play makes the copy again.
+    const pack = join(gameDir(), 'saves', WORLD, 'datapacks', 'msm-dev');
+    const resources = join(gameDir(), 'resourcepacks', 'msm-dev', 'assets', 'lumen');
+    writes.length = 0;
+    const lamp = replace(addOnOutputs(), 'data/lumen/recipe/lamp.json', { type: 'shaped' });
+    const changed = replace(lamp, 'data/ruby/recipe/ruby.json', { type: 'shapeless' });
+    const reload = await service.reload({ targetId: 't', modId: 'ruby', outputs: changed });
+    expect(reload).toMatchObject({ ok: true, action: 'reload', changes: 1 });
+    expect(ipcContract[InvokeChannels.playReload].response.parse(reload)).toEqual(reload);
+    expect(reload.ok ? reload.restart : []).toEqual([
+      {
+        reason: 'changed-copy',
+        path: 'data/lumen/recipe/lamp.json',
+        text: CHANGED_COPY_RESTART_TEXT,
+      },
+    ]);
+    expect(writes.some((path) => path.startsWith(join(pack, 'data', 'lumen')))).toBe(false);
+    expect(writes.some((path) => path.startsWith(resources))).toBe(false);
+    // The mod's own change reloads as before.
+    expect(await readJson(join(pack, 'data', 'ruby', 'recipe', 'ruby.json'))).toEqual({
+      type: 'shapeless',
+    });
+    expect((await service.status('t')).restartNeeded.map((reason) => reason.reason)).toContain(
+      'changed-copy',
+    );
+
+    // A removed file of the add-on waits for Play too.
+    const removed = addOnOutputs().filter((file) => !file.path.startsWith('assets/lumen/'));
+    const gone = await service.reload({ targetId: 't', modId: 'ruby', outputs: removed });
+    expect(gone.ok ? gone.restart.map((reason) => reason.path) : []).toContain(
+      'assets/lumen/textures/block/lamp.png',
+    );
+    expect(writes.some((path) => path.startsWith(resources))).toBe(false);
+
+    // Play without the copy: the record goes, and the add-on's changes are above the mod again.
+    clock += 60_000;
+    await writeStatus('title', null);
+    clock += 60_000;
+    const back = await service.play(
+      addOnInput({ original: { fileName: 'lumen-1.0.jar', sha512: MOD_SHA, data: MOD_JAR } }),
+    );
+    expect(back.ok ? 'ok' : back.message).toBe('ok');
+    expect(await readdir(join(gameDir(), 'msm-dev'))).not.toContain(CHANGED_COPY_RECORD_FILE);
+    expect(await readJson(join(pack, 'data', 'lumen', 'recipe', 'lamp.json'))).toEqual({
+      type: 'shapeless',
+    });
   });
 
   it('refuses a copy that changed since it was brought in, and installs nothing', async () => {

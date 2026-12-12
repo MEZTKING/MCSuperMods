@@ -139,6 +139,7 @@ import {
 } from './measure-results';
 import type { SettingsStore } from './settings';
 import {
+  ADD_ON_CHANGED_ID,
   builtInFabricFacts,
   cachedModrinthMod,
   checkedFolderInGame,
@@ -171,7 +172,7 @@ export function splitAddOnOutputs(
 /** The id an add-on's copy of its mod is recorded with in `mods/.msm-installed.json`. */
 export const ADD_ON_ORIGINAL_ID = 'add-on-original';
 /** The id an add-on's changed copy of its mod is recorded with (ADR 0151 R2, B1258). */
-export const ADD_ON_CHANGED_ID = 'add-on-changed';
+export { ADD_ON_CHANGED_ID };
 
 /**
  * `installed.json` after a Play: the content jar's files, and an add-on's files in its mod's
@@ -184,6 +185,73 @@ export function playedRecord(
   const record = installedDevRecord(jar, installedFiles(split.jar));
   for (const file of split.base) record.overlay[file.path] = file.sha256;
   return record;
+}
+
+/** The record of what a changed copy Play put in holds (ADR 0151 R2, B1349), in `msm-dev/`. */
+export const CHANGED_COPY_RECORD_FILE = 'changed-copy.json';
+
+/**
+ * What Play put into the changed copy it installed: the mod's namespaces and the add-on's files
+ * there with their SHA-256. A Reload finds the add-on's changes since by it and sends none of
+ * them, since the copy is open in the game (ADR 0151 F18).
+ */
+export interface ChangedCopyRecord {
+  format: 1;
+  namespaces: string[];
+  files: Record<string, string>;
+}
+
+/** The record of a changed copy made from `base` (the add-on's files in the mod's namespaces). */
+export function changedCopyRecord(
+  namespaces: readonly string[],
+  base: readonly DevOutput[],
+): ChangedCopyRecord {
+  const files: Record<string, string> = {};
+  for (const file of base) files[file.path] = file.sha256;
+  return { format: 1, namespaces: [...namespaces], files };
+}
+
+/** Reads {@link CHANGED_COPY_RECORD_FILE}; `null` when missing or not one. */
+export function parseChangedCopyRecord(text: string | null): ChangedCopyRecord | null {
+  if (text === null) return null;
+  try {
+    const value: unknown = JSON.parse(text);
+    if (typeof value !== 'object' || value === null) return null;
+    const { format, namespaces, files } = value as Record<string, unknown>;
+    if (format !== 1 || !Array.isArray(namespaces) || namespaces.length === 0) return null;
+    if (!namespaces.every((name) => typeof name === 'string' && /^[a-z0-9_.-]{1,64}$/.test(name)))
+      return null;
+    if (typeof files !== 'object' || files === null || Array.isArray(files)) return null;
+    const entries = Object.entries(files);
+    if (!entries.every(([, sha]) => typeof sha === 'string' && /^[0-9a-f]{64}$/.test(sha)))
+      return null;
+    return { format: 1, namespaces, files: Object.fromEntries(entries) as Record<string, string> };
+  } catch {
+    return null;
+  }
+}
+
+/** Reload's restart reason when the add-on changed what is inside the changed copy (B1349). */
+export const CHANGED_COPY_RESTART_TEXT =
+  'You changed what your add-on changes in its mod. Minecraft keeps the changed copy open while it runs, so these changes go into the copy the next time you press Play.';
+
+/**
+ * The add-on's files a Reload leaves for the next Play because they are inside the changed copy
+ * in the game (B1349): `null` when nothing changed since that copy was made.
+ */
+export function changedCopyRestart(
+  record: ChangedCopyRecord,
+  base: readonly DevOutput[],
+): PlayRestartReason | null {
+  const now = new Map(base.map((file) => [file.path, file.sha256]));
+  const moved = [
+    ...base.filter((file) => record.files[file.path] !== file.sha256).map((file) => file.path),
+    ...Object.keys(record.files).filter((path) => !now.has(path)),
+  ].sort();
+  const [path] = moved;
+  return path === undefined
+    ? null
+    : { reason: 'changed-copy', path, text: CHANGED_COPY_RESTART_TEXT };
 }
 
 /** How long after starting Prism the status says "Starting…" without a word from the game. */
@@ -751,6 +819,10 @@ export function createPlayService(deps: PlayDeps): PlayService {
     // **Play with it** (ADR 0151 R2, B1258): the changed copy goes in place of the mod, and the
     // add-on's files in the mod's namespaces, which are inside it, are not put above it (B1341).
     const changed = input.addOn?.changed;
+    const copyRecord =
+      changed === undefined || input.addOn === undefined
+        ? undefined
+        : changedCopyRecord(input.addOn.namespaces, split.base);
     if (changed !== undefined) split.base = [];
     if (input.addOn !== undefined && changed === undefined)
       setProgress(targetId, op, 'Getting the mod your add-on changes…');
@@ -863,6 +935,10 @@ export function createPlayService(deps: PlayDeps): PlayService {
       );
     }
     await writeInGame(location, checked, paths.installed, text(playedRecord(jar, split)));
+    // What the changed copy holds, so a Reload leaves the add-on's changes for the next Play.
+    const copyPath = join(paths.dir, CHANGED_COPY_RECORD_FILE);
+    if (copyRecord === undefined) await removeInGame(location, copyPath);
+    else await writeInGame(location, checked, copyPath, textEncoder.encode(stableJson(copyRecord)));
     await writeInGame(
       location,
       checked,
@@ -934,7 +1010,17 @@ export function createPlayService(deps: PlayDeps): PlayService {
       );
     }
     setProgress(targetId, 'reload', 'Comparing your changes…');
-    const files = await hashOutputs(devSources(input.outputs), sha256);
+    const outputs = await hashOutputs(devSources(input.outputs), sha256);
+    // With an add-on's changed copy in the game (B1349), its files in the mod's namespaces are
+    // inside that copy, which cannot be swapped while the game runs: none is written above it,
+    // and a change to them waits for the next Play.
+    const copy = parseChangedCopyRecord(
+      await readText(join(session.paths.dir, CHANGED_COPY_RECORD_FILE)),
+    );
+    const copySplit = copy === null ? null : splitAddOnOutputs(outputs, copy.namespaces);
+    const files = copySplit === null ? outputs : copySplit.jar;
+    const copyRestart =
+      copy === null || copySplit === null ? null : changedCopyRestart(copy, copySplit.base);
     const nextJar =
       input.jar === undefined
         ? { ...installed.jar, modId: input.modId }
@@ -959,6 +1045,7 @@ export function createPlayService(deps: PlayDeps): PlayService {
       ...(reason.elementId === undefined ? {} : { elementId: reason.elementId }),
       text: restartReasonText(reason, plainName(reason, names)),
     }));
+    if (copyRestart !== null) restart.push(copyRestart);
     if (restart.length > 0) restartNeeded.set(targetId, restart);
     else restartNeeded.delete(targetId);
 

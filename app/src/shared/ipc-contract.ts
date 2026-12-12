@@ -2583,7 +2583,22 @@ export const ipcContract = {
     response: testInMinecraftStatus,
   },
   [InvokeChannels.testInMinecraftRun]: {
-    request: z.object({ targetId, modId: fabricModId, data: bytes }).strict(),
+    request: z
+      .object({
+        targetId,
+        modId: fabricModId,
+        data: bytes,
+        // ADR 0151 R2 (B1349): an add-on's changed copy, in place of the mod.
+        changed: z
+          .object({
+            fileName: fileName.refine((name) => name.endsWith('.jar')),
+            data: bytes,
+            replaces: fileName,
+          })
+          .strict()
+          .optional(),
+      })
+      .strict(),
     response: z
       .object({
         jarPath: absolutePath,

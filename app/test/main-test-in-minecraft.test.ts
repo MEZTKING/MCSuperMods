@@ -9,6 +9,7 @@ import { createLocationResolver } from '../src/main/platform/locations';
 import { createSettingsStore, type SettingsStore } from '../src/main/platform/settings';
 import {
   builtInFabricFacts,
+  changedCopyBesideOriginalMessage,
   createTestInMinecraftService,
   type TestInMinecraftService,
 } from '../src/main/platform/test-in-minecraft';
@@ -154,6 +155,56 @@ describe('Test in Minecraft service', () => {
       'sapphire.jar',
       'someone-elses.jar',
     ]);
+  });
+
+  it('installs an add-on’s changed copy in place of the mod, alone (ADR 0151 R2, B1349)', async () => {
+    await select('fabric-inst');
+    const mods = join(prism.instanceDir('fabric-inst'), 'minecraft', 'mods');
+    const COPY = new TextEncoder().encode('made-up lumen mod, changed');
+    const changed = { fileName: 'lumen-1.0-changed.jar', data: COPY, replaces: 'lumen-1.0.jar' };
+    const request = { targetId: 't', modId: 'ruby', data: new Uint8Array([1]), changed };
+    expect(ipcContract[InvokeChannels.testInMinecraftRun].request.parse(request)).toBeTruthy();
+    const result = await service.run('t', 'ruby', new Uint8Array([1]), changed);
+    expect(runSchema.parse(result)).toEqual(result);
+    expect((await readdir(mods)).sort()).toEqual([
+      '.msm-installed.json',
+      'fabric-api-0.1.0+9.9.jar',
+      'lumen-1.0-changed.jar',
+      'ruby.jar',
+    ]);
+    expect(await readFile(join(mods, 'lumen-1.0-changed.jar'))).toEqual(Buffer.from(COPY));
+    expect(JSON.parse(await readFile(join(mods, '.msm-installed.json'), 'utf8'))).toMatchObject({
+      files: { 'lumen-1.0-changed.jar': { role: 'extra', id: 'add-on-changed' } },
+    });
+    // No pack of the add-on is written anywhere in the game folder.
+    const game = join(prism.instanceDir('fabric-inst'), 'minecraft');
+    expect((await readdir(game)).filter((name) => name !== 'mods')).toEqual([]);
+
+    // Without the copy, Test in Minecraft is as before: the copy MSM put in goes.
+    const plain = await service.run('t', 'ruby', new Uint8Array([2]));
+    expect(plain.removed).toEqual(['lumen-1.0-changed.jar']);
+    expect((await readdir(mods)).sort()).toEqual([
+      '.msm-installed.json',
+      'fabric-api-0.1.0+9.9.jar',
+      'ruby.jar',
+    ]);
+  });
+
+  it('never puts the changed copy beside the mod’s own file it did not install (B1349)', async () => {
+    await select('fabric-inst');
+    const mods = join(prism.instanceDir('fabric-inst'), 'minecraft', 'mods');
+    await mkdir(mods, { recursive: true });
+    await writeFile(join(mods, 'lumen-1.0.jar'), 'the user’s own copy');
+    const changed = {
+      fileName: 'lumen-1.0-changed.jar',
+      data: new Uint8Array([5]),
+      replaces: 'lumen-1.0.jar',
+    };
+    await expect(service.run('t', 'ruby', new Uint8Array([1]), changed)).rejects.toThrow(
+      changedCopyBesideOriginalMessage('lumen-1.0.jar'),
+    );
+    expect(await readdir(mods)).toEqual(['lumen-1.0.jar']);
+    expect(await readFile(join(mods, 'lumen-1.0.jar'), 'utf8')).toBe('the user’s own copy');
   });
 
   it('launches with the chosen launcher program', async () => {

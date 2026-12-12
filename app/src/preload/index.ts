@@ -409,8 +409,13 @@ const bridge: MsmBridge & { drawing: DrawingBridge } = {
     status: (targetId) => ipcRenderer.invoke(InvokeChannels.testInMinecraftStatus, { targetId }),
     createInstance: (targetId) =>
       ipcRenderer.invoke(InvokeChannels.testInMinecraftCreateInstance, { targetId }),
-    run: (targetId, modId, data) =>
-      ipcRenderer.invoke(InvokeChannels.testInMinecraftRun, { targetId, modId, data }),
+    run: (targetId, modId, data, changed) =>
+      ipcRenderer.invoke(InvokeChannels.testInMinecraftRun, {
+        targetId,
+        modId,
+        data,
+        ...(changed === undefined ? {} : { changed }),
+      }),
     pickLauncherProgram: (launcher) =>
       ipcRenderer.invoke(InvokeChannels.testInMinecraftPickLauncherProgram, { launcher }),
   },

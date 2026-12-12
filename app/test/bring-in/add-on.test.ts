@@ -25,6 +25,7 @@ import {
   onPlayWithChangedCopy,
   playsWithChangedCopy,
   setPlayWithChangedCopy,
+  testChangedCopyOf,
 } from '../../src/renderer/src/bring-in/add-on-play';
 import { readSourceRecord, type SourceRecord } from '../../src/renderer/src/bring-in/source-record';
 import {
@@ -35,6 +36,7 @@ import {
 import { baseChangesOf } from '../../src/renderer/src/minecraft-files/classify';
 import { changeOf, putBack } from '../../src/renderer/src/minecraft-files/copy-model';
 import type { BringInOpened, BringInPlatform } from '../../src/shared/bring-in';
+import type { TestInMinecraftChangedCopy } from '../../src/shared/platform';
 import { bringInOpenedSample } from '../helpers/bring-in-samples';
 import { makePng } from '../helpers/synthetic-jar';
 import { placesFor } from '../minecraft-files/fixture';
@@ -345,6 +347,62 @@ describe('the add-on’s record, Play’s field and the packs (ADR 0151 D11)', (
     expect(await playAddOnOf(addOn, read)).not.toHaveProperty('changed');
     expect(seen).toEqual([true, true, false]);
     stop();
+  });
+
+  it('Test in Minecraft installs the changed copy in place of the mod, or nothing of it (B1349)', async () => {
+    const { project, files } = await made();
+    const fs = createMemoryFileSystem();
+    for (const file of files) await fs.writeFile(file.path, utf8.encode(file.text));
+    const { session, platform } = newSession(fs);
+    // A made-up runtime jar to nest (MSM's own bytes).
+    platform.exports = {
+      ...platform.exports,
+      runtimeJar: async () => new Uint8Array([0x50, 0x4b, 0x05, 0x06, 1, 2, 3]),
+    };
+    expect((await session.openProject()).ok).toBe(true);
+    const runs: unknown[][] = [];
+    platform.testInMinecraft.run = async (...args: unknown[]) => {
+      runs.push(args);
+      return {
+        jarPath: '/game/mods/lumen_changes.jar',
+        replaced: false,
+        removed: [],
+        fabricApi: 'present',
+        fabricApiFile: 'fabric-api.jar',
+        launched: false,
+        note: null,
+      };
+    };
+    const addOn = addOnOf(project);
+    if (addOn === undefined) throw new Error('No add-on');
+
+    // Without a changed copy: as before, the content jar alone.
+    expect(await testChangedCopyOf(project)).toBeUndefined();
+    expect((await session.testInMinecraft()).ok).toBe(true);
+    expect(runs[0]?.[3]).toBeUndefined();
+
+    // With one: the copy made now, in place of the mod's own file.
+    const copy = utf8.encode('made-up changed jar');
+    let makes = 0;
+    setPlayWithChangedCopy(addOn, async () => {
+      makes += 1;
+      return { fileName: 'lumen-1.0-changed.jar', data: copy };
+    });
+    const wanted: TestInMinecraftChangedCopy = {
+      fileName: 'lumen-1.0-changed.jar',
+      data: copy,
+      replaces: 'lumen-1.0.jar',
+    };
+    expect(await testChangedCopyOf(project)).toEqual(wanted);
+    expect((await session.testInMinecraft()).ok).toBe(true);
+    expect(runs[1]?.[3]).toEqual(wanted);
+    expect(makes).toBe(2);
+
+    // A copy that cannot be made stops it with its sentence, before anything is installed.
+    setPlayWithChangedCopy(addOn, async () => 'Nope, in words.');
+    await expect(session.testInMinecraft()).rejects.toThrow('Nope, in words.');
+    expect(runs).toHaveLength(2);
+    setPlayWithChangedCopy(addOn, null);
   });
 
   it('names the packs Export writes, with the mod and its version', async () => {

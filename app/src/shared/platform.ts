@@ -1101,6 +1101,15 @@ export interface PlayAddOn {
   changed?: { fileName: string; data: Uint8Array };
 }
 
+/** An add-on's changed copy as Test in Minecraft installs it (ADR 0151 R2; B1349). */
+export interface TestInMinecraftChangedCopy {
+  /** The copy's file name in `mods/`. */
+  fileName: string;
+  data: Uint8Array;
+  /** The mod's own file name, which must not be in `mods/` beside the copy. */
+  replaces: string;
+}
+
 /** What Reload needs from the renderer. */
 export interface ReloadInput {
   targetId: string;
@@ -2642,7 +2651,16 @@ export interface PlatformAdapter {
      * Fabric API is present (downloaded and checked when missing) and starts the launcher
      * when the location allows it.
      */
-    run(targetId: string, modId: string, data: Uint8Array): Promise<TestInMinecraftResult>;
+    run(
+      targetId: string,
+      modId: string,
+      data: Uint8Array,
+      /**
+       * An add-on's changed copy of its mod (ADR 0151 R2 decision 4, B1349): installed beside the
+       * content jar in place of the mod, never with the mod's own file `replaces` beside it.
+       */
+      changed?: TestInMinecraftChangedCopy,
+    ): Promise<TestInMinecraftResult>;
     /**
      * Installs every member jar as `mods/<modId>.jar` and every extra mod (downloaded once,
      * SHA-512 checked), removes jars MSM installed that are not in the modpack, makes sure
