@@ -11,5 +11,6 @@ export * from './identity';
 export * from './junk';
 export * from './limits';
 export * from './mod-meta';
+export * from './mrpack';
 export * from './pack-meta';
 export * from './root';

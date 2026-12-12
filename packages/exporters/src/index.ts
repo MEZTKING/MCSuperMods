@@ -85,8 +85,13 @@ export { EXPORT_MANIFEST_FILE, EXPORT_MANIFEST_FORMAT_VERSION, exportManifest } 
 export {
   createMrpack,
   MRPACK_INDEX_FILE,
+  MRPACK_OVERRIDES_FOLDERS,
   type MrpackDownload,
+  type MrpackEnv,
   type MrpackInput,
+  type MrpackKeptFile,
+  type MrpackKeptSide,
+  type MrpackSideSupport,
   mrpackFileName,
   mrpackIndex,
 } from './modpack/mrpack';

@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   createModpack,
+  isModpackKeptPath,
   isModpackProjectPath,
   type Modpack,
   ModpackFormatError,
+  type ModpackKeptFile,
+  modpackKeptLocation,
   parseModpack,
   serialiseModpack,
 } from '../src/index';
@@ -79,5 +82,107 @@ describe('modpack files', () => {
     for (const path of ['', '/', 'C:/', 'a//b', './a', 'a\\b', 'a/./b']) {
       expect(isModpackProjectPath(path)).toBe(false);
     }
+  });
+
+  it('writes a modpack without kept files exactly as before', () => {
+    const value = pack({ mods: [mod] });
+    const text = serialiseModpack(value);
+    expect(text).not.toContain('kept');
+    expect(text).not.toContain('env');
+    expect(parseModpack(text)).toEqual(value);
+    expect(parseModpack(text)).not.toHaveProperty('kept');
+  });
+});
+
+const kept = (path: string, side: ModpackKeptFile['side'], digit = 'c'): ModpackKeptFile => ({
+  path,
+  side,
+  sha512: digit.repeat(128),
+  size: 12,
+});
+
+describe('kept files', () => {
+  it('round-trips, sorted by path and then side, whatever order they were given in', () => {
+    const value = pack({
+      kept: [
+        kept('options.txt', 'client'),
+        kept('config/msm.toml', 'server'),
+        kept('config/msm.toml', 'both'),
+        kept('config/msm.toml', 'client'),
+        kept('mods/msm-helper.jar', 'both', 'd'),
+      ],
+    });
+    const text = serialiseModpack(value);
+    const read = parseModpack(text);
+    expect(read.kept?.map((file) => `${file.side}:${file.path}`)).toEqual([
+      'both:config/msm.toml',
+      'client:config/msm.toml',
+      'server:config/msm.toml',
+      'both:mods/msm-helper.jar',
+      'client:options.txt',
+    ]);
+    expect(serialiseModpack(read)).toBe(text);
+    const shuffled = JSON.parse(text) as { kept: unknown[] };
+    shuffled.kept.reverse();
+    expect(serialiseModpack(parseModpack(JSON.stringify(shuffled)))).toBe(text);
+  });
+
+  it("keeps a pinned mod's env", () => {
+    const value = pack({ mods: [{ ...mod, env: { client: 'unsupported', server: 'required' } }] });
+    expect(parseModpack(serialiseModpack(value))).toEqual(value);
+    const base = JSON.parse(serialiseModpack(value)) as { mods: { env: unknown }[] };
+    for (const env of [{ client: 'sometimes', server: 'required' }, { client: 'required' }, 'x']) {
+      const changed = structuredClone(base);
+      (changed.mods[0] as { env: unknown }).env = env;
+      expect(() => parseModpack(JSON.stringify(changed))).toThrow(ModpackFormatError);
+    }
+  });
+
+  it('refuses bad kept files with a reason', () => {
+    const base = JSON.parse(serialiseModpack(pack())) as Record<string, unknown>;
+    const cases: unknown[] = [
+      'not a list',
+      [kept('../x', 'both')],
+      [kept('/x', 'both')],
+      [kept('C:/x', 'both')],
+      [kept('a\\b', 'both')],
+      [kept('a//b', 'both')],
+      [kept('mods/NUL.txt', 'both')],
+      [{ ...kept('x', 'both'), side: 'everywhere' }],
+      [{ ...kept('x', 'both'), sha512: 'abc' }],
+      [{ ...kept('x', 'both'), size: -1 }],
+      [{ ...kept('x', 'both'), size: 1.5 }],
+      [kept('x', 'both'), kept('X', 'both')],
+    ];
+    for (const value of cases) {
+      expect(() => parseModpack(JSON.stringify({ ...base, kept: value }))).toThrow(
+        ModpackFormatError,
+      );
+    }
+    expect(
+      parseModpack(JSON.stringify({ ...base, kept: [kept('x', 'both'), kept('x', 'client')] }))
+        .kept,
+    ).toHaveLength(2);
+  });
+
+  it('checks kept paths as a .mrpack index does, and places their bytes by side', () => {
+    for (const path of ['config/a.toml', 'options.txt', 'resourcepacks/My looks/pack.mcmeta']) {
+      expect(isModpackKeptPath(path)).toBe(true);
+    }
+    for (const path of [
+      '',
+      '/a',
+      'a/',
+      '../a',
+      'a/./b',
+      'C:/a',
+      'a:b',
+      'a\\b',
+      'con',
+      'lpt1.txt',
+    ]) {
+      expect(isModpackKeptPath(path)).toBe(false);
+    }
+    expect(modpackKeptLocation(kept('config/a.toml', 'client'))).toBe('kept/client/config/a.toml');
   });
 });

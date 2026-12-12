@@ -349,3 +349,101 @@ export function memoryFolder(
     },
   };
 }
+
+// Made-up Modrinth modpacks (`.mrpack`, ADR 0151 R3, B1259): MSM's own index, names, hashes and
+// files. The Minecraft and loader versions are made up as well; tests pass the targets they plan
+// against, so no real version is named here.
+
+/** A Minecraft version made up for the modpack tests. */
+export const MADE_UP_GAME = 'msm-made-up-9';
+
+/** A Fabric Loader version made up for the modpack tests. */
+export const MADE_UP_LOADER = '0.0.1-msm';
+
+/** One made-up index file entry, in the format's words. */
+export interface MadeUpMrpackFile {
+  path: string;
+  hashes?: Record<string, string>;
+  env?: Record<string, string>;
+  downloads?: string[];
+  fileSize?: number;
+  [extra: string]: unknown;
+}
+
+/** A made-up SHA-1 and SHA-512 from one hex digit. */
+export function madeUpHashes(digit: string): { sha1: string; sha512: string } {
+  return { sha1: digit.repeat(40), sha512: digit.repeat(128) };
+}
+
+/** A made-up file on Modrinth's file host. */
+export function madeUpModrinthFile(
+  name: string,
+  digit: string,
+  env?: Record<string, string>,
+): MadeUpMrpackFile {
+  return {
+    path: `mods/${name}.jar`,
+    hashes: madeUpHashes(digit),
+    ...(env === undefined ? {} : { env }),
+    downloads: [
+      `https://cdn.modrinth.com/data/MsmMadeU${digit}/versions/MsmVers${digit}/${name}.jar`,
+    ],
+    fileSize: 1000 + name.length,
+  };
+}
+
+/** Options of {@link madeUpMrpack}. */
+export interface MadeUpMrpackOptions {
+  /** The index's fields over the defaults (`dependencies` replaces them whole). */
+  index?: Record<string, unknown>;
+  /** The index's files; one Modrinth mod when left out. */
+  files?: MadeUpMrpackFile[];
+  /** Files below `overrides/`, `client-overrides/` and `server-overrides/`, by side. */
+  overrides?: { both?: MadeUpFiles; client?: MadeUpFiles; server?: MadeUpFiles };
+  /** More files beside the index. */
+  extra?: MadeUpFiles;
+  /** Leaves the index out. */
+  noIndex?: boolean;
+}
+
+/** A made-up modpack's files: the index and its overrides. */
+export function madeUpMrpack(options: MadeUpMrpackOptions = {}): MadeUpFiles {
+  const index = {
+    formatVersion: 1,
+    game: 'minecraft',
+    versionId: '1.0.0',
+    name: 'MSM made-up modpack',
+    summary: 'Soft stone and made-up mods',
+    files: options.files ?? [madeUpModrinthFile('msm-soft-stone', 'a')],
+    dependencies: { minecraft: MADE_UP_GAME, 'fabric-loader': MADE_UP_LOADER },
+    ...options.index,
+  };
+  const out: MadeUpFiles =
+    options.noIndex === true ? {} : { 'modrinth.index.json': jsonText(index) };
+  const folders = { both: 'overrides', client: 'client-overrides', server: 'server-overrides' };
+  for (const side of ['both', 'client', 'server'] as const) {
+    Object.assign(out, inFolder(folders[side], options.overrides?.[side] ?? {}));
+  }
+  return { ...out, ...options.extra };
+}
+
+/** A made-up modpack's overrides: a setting file, a mod jar, packs zipped and unpacked. */
+export function madeUpOverrides(): { both: MadeUpFiles; client: MadeUpFiles; server: MadeUpFiles } {
+  return {
+    both: {
+      'config/msm-soft-stone.toml': 'softness = 3\n',
+      'mods/msm-own-helper.jar': zipOf(madeUpFabricMod()),
+      'datapacks/msm-made-up-data.zip': zipOf(madeUpDataPack()),
+      ...inFolder('resourcepacks/MSM looks', madeUpResourcePack()),
+    },
+    client: {
+      'options.txt': 'msmMadeUp:true\n',
+      'resourcepacks/msm-made-up-looks.zip': zipOf(madeUpResourcePack()),
+      'shaderpacks/msm-made-up-shader/shaders/msm.fsh': '// MSM made-up shader\n',
+    },
+    server: {
+      'server.properties': 'motd=MSM made-up server\n',
+      ...inFolder('saves/world/datapacks/msm-world-data', madeUpDataPack()),
+    },
+  };
+}

@@ -54,15 +54,28 @@ export { mergeOutputFiles } from './lowering/merge-outputs';
 export { isPaperOnlyFile, PAPER_FOLDER, paperFilePath } from './lowering/paper-files';
 export { AsyncResultError, requireSyncResult } from './lowering/sync-result';
 export * from './model/index';
-export type { Modpack, ModpackMod, ModpackProject } from './modpack/modpack';
+export type {
+  Modpack,
+  ModpackKeptFile,
+  ModpackMod,
+  ModpackModEnv,
+  ModpackProject,
+  ModpackSide,
+  ModpackSideSupport,
+} from './modpack/modpack';
 export {
+  compareModpackKeptFiles,
   createModpack,
+  isModpackKeptPath,
   isModpackProjectPath,
   isModrinthCdnUrl,
   MODPACK_FILE,
   MODPACK_FORMAT_VERSION,
+  MODPACK_KEPT_FOLDER,
   MODPACK_MAX_ENTRIES,
+  MODPACK_MAX_KEPT_FILES,
   ModpackFormatError,
+  modpackKeptLocation,
   parseModpack,
   serialiseModpack,
 } from './modpack/modpack';

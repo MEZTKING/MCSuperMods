@@ -1,6 +1,15 @@
-import { strFromU8, unzipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
-import { createMrpack, type MrpackInput, mrpackFileName, mrpackIndex } from '../src/index';
+import {
+  createMrpack,
+  MRPACK_OVERRIDES_FOLDERS,
+  type MrpackDownload,
+  type MrpackEnv,
+  type MrpackInput,
+  type MrpackKeptFile,
+  mrpackFileName,
+  mrpackIndex,
+} from '../src/index';
 
 const fabricApi = {
   fileName: 'fabric-api-0.1.0+test.jar',
@@ -73,4 +82,155 @@ describe('mrpack', () => {
     expect(mrpackFileName('Ruby pack', '1.0.0')).toBe('Ruby pack-1.0.0.mrpack');
     expect(mrpackFileName('a/b:c', '')).toBe('a_b_c-modpack.mrpack');
   });
+
+  it('writes kept files to the overrides folder of their side', () => {
+    const files = unzipSync(
+      createMrpack(
+        input({
+          kept: [
+            { path: 'server.properties', side: 'server', data: strToU8('motd=MSM') },
+            { path: 'config/msm.toml', side: 'both', data: strToU8('a = 1') },
+            { path: 'config/msm.toml', side: 'client', data: strToU8('a = 2') },
+            { path: 'resourcepacks/MSM looks.zip', side: 'client', data: new Uint8Array([9]) },
+          ],
+        }),
+      ),
+    );
+    expect(Object.keys(files).sort()).toEqual([
+      'client-overrides/config/msm.toml',
+      'client-overrides/resourcepacks/MSM looks.zip',
+      'modrinth.index.json',
+      'overrides/config/msm.toml',
+      'overrides/mods/golem.jar',
+      'overrides/mods/ruby_mod.jar',
+      'server-overrides/server.properties',
+    ]);
+    expect(strFromU8(files['client-overrides/config/msm.toml'] ?? new Uint8Array())).toBe('a = 2');
+  });
+
+  it("writes each download's env as given, required by default", () => {
+    const index = mrpackIndex(
+      input({
+        downloads: [
+          fabricApi,
+          {
+            ...fabricApi,
+            fileName: 'msm-server-only.jar',
+            env: { client: 'unsupported', server: 'required' },
+          },
+          {
+            ...fabricApi,
+            fileName: 'msm-maybe.jar',
+            env: { client: 'optional', server: 'unknown' },
+          },
+        ],
+      }),
+    ) as { files: { path: string; env: unknown }[] };
+    expect(index.files.map((file) => [file.path, file.env])).toEqual([
+      ['mods/fabric-api-0.1.0+test.jar', { client: 'required', server: 'required' }],
+      ['mods/msm-maybe.jar', { client: 'optional', server: 'unknown' }],
+      ['mods/msm-server-only.jar', { client: 'unsupported', server: 'required' }],
+    ]);
+  });
+
+  it('writes the same bytes without kept files as with an empty list', () => {
+    expect(createMrpack(input({ kept: [] }))).toEqual(createMrpack(input()));
+  });
+
+  it('refuses unsafe kept paths and two files at one place', () => {
+    for (const path of ['../x', '/x', 'C:/x', 'a\\b', 'a//b', 'aux.txt', '']) {
+      expect(() =>
+        createMrpack(input({ kept: [{ path, side: 'both', data: new Uint8Array() }] })),
+      ).toThrow(/not a path in the game folder/);
+    }
+    expect(() =>
+      createMrpack(
+        input({ kept: [{ path: 'mods/Golem.jar', side: 'client', data: new Uint8Array() }] }),
+      ),
+    ).toThrow(/Two files/);
+    expect(() =>
+      createMrpack(
+        input({
+          kept: [
+            { path: 'config/a', side: 'both', data: new Uint8Array() },
+            { path: 'config/A', side: 'both', data: new Uint8Array() },
+          ],
+        }),
+      ),
+    ).toThrow(/Two files/);
+  });
+
+  it('round-trips the index and kept files, equal once parsed', () => {
+    const downloads: MrpackDownload[] = [
+      { ...fabricApi, env: { client: 'required', server: 'optional' } },
+      {
+        ...fabricApi,
+        fileName: 'msm-client.jar',
+        sha1: '3'.repeat(40),
+        env: { client: 'required', server: 'unsupported' },
+      },
+    ];
+    const kept: MrpackKeptFile[] = [
+      { path: 'config/msm.toml', side: 'both', data: strToU8('a = 1') },
+      { path: 'options.txt', side: 'client', data: strToU8('msm:true') },
+      { path: 'server.properties', side: 'server', data: strToU8('motd=MSM') },
+    ];
+    const written = input({ summary: 'Round trip', downloads, kept, jars: [] });
+    const read = parseMrpack(createMrpack(written));
+    expect(read).toEqual({
+      name: written.name,
+      version: written.version,
+      summary: written.summary,
+      minecraft: written.minecraft,
+      fabricLoader: written.fabricLoader,
+      downloads: [...downloads].sort((a, b) => (a.fileName < b.fileName ? -1 : 1)),
+      kept,
+    });
+  });
 });
+
+/** Reads a `.mrpack` back into the writer's input, as a reader would: the test's own parser. */
+function parseMrpack(bytes: Uint8Array): Omit<MrpackInput, 'jars'> {
+  const files = unzipSync(bytes);
+  const index = JSON.parse(strFromU8(files['modrinth.index.json'] ?? new Uint8Array())) as {
+    name: string;
+    versionId: string;
+    summary?: string;
+    dependencies: Record<string, string>;
+    files: {
+      path: string;
+      downloads: string[];
+      env: MrpackEnv;
+      fileSize: number;
+      hashes: { sha1: string; sha512: string };
+    }[];
+  };
+  const kept: MrpackKeptFile[] = [];
+  for (const [path, data] of Object.entries(files)) {
+    for (const [side, folder] of Object.entries(MRPACK_OVERRIDES_FOLDERS)) {
+      if (path.startsWith(`${folder}/`)) {
+        kept.push({
+          path: path.slice(folder.length + 1),
+          side: side as MrpackKeptFile['side'],
+          data,
+        });
+      }
+    }
+  }
+  return {
+    name: index.name,
+    version: index.versionId,
+    ...(index.summary === undefined ? {} : { summary: index.summary }),
+    minecraft: index.dependencies.minecraft ?? '',
+    fabricLoader: index.dependencies['fabric-loader'] ?? '',
+    downloads: index.files.map((file) => ({
+      fileName: file.path.slice('mods/'.length),
+      url: file.downloads[0] ?? '',
+      sha1: file.hashes.sha1,
+      sha512: file.hashes.sha512,
+      size: file.fileSize,
+      env: file.env,
+    })),
+    kept: kept.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0)),
+  };
+}

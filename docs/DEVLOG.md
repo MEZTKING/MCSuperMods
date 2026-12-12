@@ -22422,3 +22422,19 @@ Next
 
 **Next**
 - B1346 keeps the paragraph and lists the sentence in the changelog; the close asks the user R-a.
+## 2026-12-12 — executor — B1259: the `.mrpack` reader, kept files and the writer
+
+**What**
+- `@msm/interop` `packs/mrpack.ts` (new): `readMrpackIndex(pack)` over a pack opened with ADR 0151 D2's limits reads `modrinth.index.json` field by field (unknown fields skipped; `formatVersion` 1 and `game` `minecraft` or a refusal; at most 4,096 files and an 8 MB index), every file with its SHA-1 and SHA-512, `env` (both `required` when absent, an unknown value read as `unknown`), download hosts and size; files without both hashes, a second file at one path and entries that are not files are listed as skipped. A path that is absolute, names a drive, goes up, holds a backslash, colon or control character or names a Windows device refuses the whole pack (`safeInstancePath`). The overrides are listed by folder and side (`overrides/` both, `client-overrides/`, `server-overrides/`), with mod jars, resource packs, data packs (also a world's) and shader packs found by place, unpacked packs named by their files; archives are listed, never opened. `planModpackFromMrpack(index, targets)` chooses the target by `mcVersion` (Fabric or no loader) or refuses naming the version and loaders (Quilt, Forge, NeoForge) in a sentence; jars in `mods/` on Modrinth's host become the pinned-mod candidates, other files on the allowed hosts are downloads to keep, anything else is refused by host.
+- `@msm/interop` `modrinth/hashes.ts` (new): `modrinthFilesBySha512(api, hashes)`, one `POST /v2/version_files` (split above 1,000 hashes) and one `GET /v2/projects?ids=` per 100 projects for the titles, read field by field; `createModrinthPost` over `fetch` with the generic user agent and the stub rule.
+- `@msm/core` `modpack.ts`: the optional `kept` list (`path`, `side`, `sha512`, `size`; paths checked as the index's; sorted by path then side when parsed and written; duplicates refused; at most 10,000), `modpackKeptLocation` (`kept/<side>/<path>`), and an optional `env` on a pinned mod. Format 1 unchanged; a modpack without them is written exactly as before.
+- `@msm/exporters` `modpack/mrpack.ts`: kept files written to their side's overrides folder, each download's `env` as given (both `required` by default); unsafe kept paths and two files at one place refused. Without kept files and `env` the bytes are as before (the existing test passes unchanged).
+- Tests with made-up packs only (`test/helpers/made-up-packs.ts`: `madeUpMrpack`, `madeUpOverrides`, made-up versions): interop 987 passed, core 366, exporters 3,220; typecheck, Biome and check-deps clean. A made-up modpack of 300 files and 300 overrides is read and planned well inside two seconds.
+
+**Decisions**
+- The format was checked against Modrinth's own server code (the pack model, its validator and its safe path type, read 2026-12-12); the format page answered 403. Modrinth's configuration lists `cdn.modrinth.com`, `github.com` and `raw.githubusercontent.com`; `gitlab.com` stays from memory, marked "(verify at implementation)".
+- A pack that names no loader comes in (only another loader is refused); a Modrinth-hosted file that is not a jar in `mods/` is a download to keep, not a pinned mod; a plain-HTTP download is refused in its own sentence.
+- `env` on a pinned mod added beside `kept`, so a server-only mod keeps its `env` through a brought-in modpack and its export (R3).
+
+**Next**
+- B1343 wires it into main and the Modpack Studio; a round trip through both packages belongs in an app test there, since `@msm/interop` and `@msm/exporters` may not import each other.

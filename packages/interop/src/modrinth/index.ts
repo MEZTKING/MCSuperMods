@@ -17,6 +17,16 @@ export {
   downloadChecked,
   MODRINTH_MAX_FILE_BYTES,
 } from './download';
+export {
+  createModrinthPost,
+  MODRINTH_HASHES_MAX,
+  MODRINTH_HASHES_PER_CALL,
+  MODRINTH_PROJECTS_PER_CALL,
+  type ModrinthHashApi,
+  type ModrinthHashedFile,
+  type ModrinthPost,
+  modrinthFilesBySha512,
+} from './hashes';
 export { type LicenceFamily, licenceFamily } from './licences';
 export {
   canonicalJson,
