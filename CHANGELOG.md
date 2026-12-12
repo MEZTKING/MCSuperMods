@@ -6,9 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-### Fixed
-
-- **The guide** says what Test in Minecraft and Reload do with a changed copy and how a changed copy is made from a mod pinned on Modrinth, that a Bedrock pack's TGA icon becomes the pack picture, that a brought-in modpack keeps its own Fabric Loader and that kept files you take out leave its instance, and that a map never carries Measure in Minecraft's pause pack; **search** finds them ("test in minecraft changed copy", "reload changed copy", "changed copy from modrinth", "modpack fabric loader").
+Nothing yet since 1.5.37.
 
 ## [1.5.37] - 2026-12-12
 
@@ -28,6 +26,7 @@ Modrinth modpacks and Bedrock packs brought in, a changed copy of a mod's jar fo
 
 ### Fixed
 
+- **The guide** says what Test in Minecraft and Reload do with a changed copy and how a changed copy is made from a mod pinned on Modrinth, that a Bedrock pack's TGA icon becomes the pack picture, that a brought-in modpack keeps its own Fabric Loader and that kept files you take out leave its instance, and that a map never carries Measure in Minecraft's pause pack; **search** finds them ("test in minecraft changed copy", "reload changed copy", "changed copy from modrinth", "modpack fabric loader").
 - **Make a changed copy for my game** works for an add-on whose mod comes from Modrinth: the pinned file is downloaded on the press, checked against its SHA-512 and changed like a kept copy.
 - **An exported modpack** asks for the pack's own Fabric Loader where it is not older than the one MCSuperMods uses for that Minecraft, and says so when it is older; files a modpack no longer keeps leave its instance, unless you changed them.
 - **A Bedrock pack's TGA icon** becomes the mod's picture, and **Open it in the Modpack Studio** opens the modpack you chose without asking for it again.
