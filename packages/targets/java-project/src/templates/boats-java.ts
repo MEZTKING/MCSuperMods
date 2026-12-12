@@ -8,9 +8,9 @@
  * (widened by Fabric API). No class of our own drives a boat: vanilla's `Boat`, `Raft`,
  * `ChestBoat`, `ChestRaft`, `BoatItem`, `BoatRenderer` and `RaftRenderer` do, with vanilla's
  * dispenser behaviour (`BoatDispenseItemBehavior`, or on a target whose items carry it, the
- * item's `dispensed` property; the `seams.boats` hooks). The class's Javadoc still names
- * `BoatDispenseItemBehavior` on every target: changing it would change the ejects' bytes. The
- * targets tests compare the code lines with the runtime sources.
+ * item's `dispensed` property; the `seams.boats` hooks, with the class Javadoc's paragraph that
+ * says so, `seams.boats.registerNote`). The targets tests compare the code lines with the runtime
+ * sources.
  *
  * Mojang names.
  *
@@ -66,9 +66,7 @@ import org.slf4j.LoggerFactory;
  * read from {@link EntityTypes} at registration. No class of our own drives a boat: paddling, water and ice, the two
  * seats, the chest menu and the drops on breaking are vanilla's.
  *
- * <p>{@link #register} (from the mod initialiser, after every item) gives each boat item and chest boat item vanilla's
- * boat dispenser behaviour ({@link BoatDispenseItemBehavior}), puts the chest boat into the boat's creative tab right
- * after it, and logs the entity types. The client draws them with vanilla's renderer ({@code client.boat.BoatRenderers}).
+${boats.registerNote}
  */
 public final class ModBoats {
     private static final Logger LOGGER = LoggerFactory.getLogger(${javaString(modId)});

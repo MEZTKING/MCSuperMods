@@ -22722,3 +22722,17 @@ Next
 
 **Next**
 - B1360: the guide's limit for F18 and search words for the two new sentences.
+## 2026-12-12 — executor — B1356: the eject's comments, and `new-target`'s sync entry
+
+**What**
+- ADR 0157 F2: the emitted comments that differ by version are seams. `VersionNotes` gains `emitterMobs` (`EmitterSources`' class comment, last two lines) and `emitterGeo` (`geo()`'s comment); `BoatSeams` gains `registerNote` (`ModBoats`' last Javadoc paragraph). 26.3's values are the earlier text exactly; 26.4's say that the project's mobs are drawn by the copied `MsmVanillaRenderer`, not GeckoLib, that `geo()` answers where emitters and hands are placed, and that the boat items carry `dispensed(DispenseBehaviorIds.BOAT)`. 26.4's `notes.portalFillFlags` and `notes.particleLayers` say "26.4", not "26.4-snapshot-7". The TypeScript comments in `emitters.ts` and `boats-java.ts` that said the Java comments could not change now name the seams.
+- ADR 0157 F5: `EntityFluidMixin.java`'s comment names Fabric API 0.169.3 (from `engine-mod/versions/26.4.properties`); the sync copied it into 26.4's generated seams.
+- ADR 0157 F3: each target's record for `tools/sync-runtime-sources` is a data file in its own folder, `src/java-project/runtime-overlay.json` (`overlay`, `versionMixins`), replacing `SEAMS_BY_TARGET` and `VERSION_MIXINS`; the sync finds the targets by it (`targetOverlays`, `parseOverlay`, `overlayText`, `seamsModule`). `tools/new-target` copies the base's record and seams with the folder; when `engine-mod/src/mc/<line>/` already has every client seam and the base's version-only Mixins it points the record there and writes the seams from it (`retargetOverlay`), else `VERIFY.md` says to. Both READMEs say so.
+- Proof: the 214 ejects of `examples/` and `fixtures/sample-*` on 26.3 hashed before and after, identical (210 ejected, the same 4 refused); on 26.4 15 moved, each by comment lines only (`EmitterSources`, `ModBoats`, `ModParticle`, `PortalFrame`, `EntityFluidMixin`), and five 26.4 goldens re-recorded (client, mobs and commands, particles, portals, villagers and fluids). `new-target`'s test makes `mc-99.0` from `mc-26.4` and runs `sync-runtime-sources --check --root` over it. Exporters 3,278 tests, the targets' and tools' suites, check-deps, typecheck, lint green. Renderer +866 bytes (the lazy `java-project` chunk), main +863, first paint 0.
+
+**Decisions**
+- `MOB_RENDERER_EDITS` is keyed by runtime file, not by target (the mob renderer is version-free), so it needs no entry per target.
+- No Gradle run: only the Mixin's comment changed.
+
+**Next**
+- B1219 can add GeckoLib's side of 26.4's seams; `packages/targets/CLAUDE.md` could name `runtime-overlay.json` (orchestrator).

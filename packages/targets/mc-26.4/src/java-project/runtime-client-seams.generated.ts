@@ -377,7 +377,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * for an entity whose eyes were in a project water-like fluid while the client answered true (mobs' and players' "under
  * water" rules then disagree between the sides).
  *
- * <p>Why a Mixin (DESIGN section 10 "Mixin policy"): Fabric API 0.165.4 (26.4) has no event or registry for an entity's
+ * <p>Why a Mixin (DESIGN section 10 "Mixin policy"): Fabric API 0.169.3 (26.4) has no event or registry for an entity's
  * fluid state ({@code fabric-content-registries-v0}'s {@code FluidBehavior} exists for 26.3 only), and 26.4's single
  * {@code FlowingFluid} class (the {@code MsmFluid} seam) cannot change what these {@code Entity} methods answer. 26.4
  * only: the class lives in {@code src/mc/26.4/java}, and {@link MsmMixinPlugin} adds it to the config on this version

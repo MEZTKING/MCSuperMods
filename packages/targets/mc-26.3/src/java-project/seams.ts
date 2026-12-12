@@ -868,6 +868,9 @@ export const seams: JavaSeams = {
     dispenseLines: (item, type) => [
       `DispenserBlock.registerBehavior(${item}, new BoatDispenseItemBehavior(${type}));`,
     ],
+    registerNote: ` * <p>{@link #register} (from the mod initialiser, after every item) gives each boat item and chest boat item vanilla's
+ * boat dispenser behaviour ({@link BoatDispenseItemBehavior}), puts the chest boat into the boat's creative tab right
+ * after it, and logs the entity types. The client draws them with vanilla's renderer ({@code client.boat.BoatRenderers}).`,
   },
   // C14: Fabric's PoiHelper.
   professions: {
@@ -944,6 +947,9 @@ export const seams: JavaSeams = {
     containerMenusSlot: ' * 26.4, F7 of the plan).',
     particleLayers: ` * Written from ADR 0080, never from a vanilla particle class; it touches no member that differs between 26.3 and
  * 26.4-snapshot-7 (the {@code Layer} constants are read, never constructed).`,
+    emitterMobs: ` * written in and decoded with the runtime's closed Codecs when the client starts. Every mob of the project is drawn
+ * with GeckoLib.`,
+    emitterGeo: '    /** Whether {@code type} is drawn with GeckoLib: every project mob is. */',
   },
   vanilla: {
     projectileItems: VANILLA_PROJECTILE_ITEMS,

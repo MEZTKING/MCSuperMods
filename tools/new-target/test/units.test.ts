@@ -2,11 +2,18 @@
  * The parts of `new-target` one at a time: the derived facts against the repository's own
  * targets, the text edits of `target.ts`, the Fabric drafts, `--check` and the arguments.
  */
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { target as target263 } from '../../../packages/targets/mc-26.3/src/index.ts';
 import { target as target264 } from '../../../packages/targets/mc-26.4/src/index.ts';
+import {
+  CLIENT_SEAMS,
+  OVERLAY_FILE,
+  overlayText,
+  parseOverlay,
+} from '../../sync-runtime-sources/index.ts';
 import { main, parseArgs } from '../cli.ts';
 import { compareFacts, DERIVERS, listDelta, onLine, plainFacts, readVendored } from '../derive.ts';
 import {
@@ -25,8 +32,10 @@ import {
 } from '../fabric-meta.ts';
 import {
   isInside,
+  ownOverlay,
   removeStepWiring,
   replaceOnce,
+  retargetOverlay,
   rewriteTargetSource,
   touchesOf,
 } from '../make.ts';
@@ -522,5 +531,66 @@ describe('VERIFY.md', () => {
       ['A', '`x`', 'jar, 2099-02-03', ['2099-02-03'], '2099-01-01'],
       ['A', '`y`', 'dump', [], '2099-01-01'],
     ]);
+  });
+});
+
+describe("a new target's record for sync-runtime-sources (ADR 0157 F3)", () => {
+  const put = async (base: string, rel: string, text: string): Promise<void> => {
+    await mkdir(dirname(join(base, rel)), { recursive: true });
+    await writeFile(join(base, rel), text);
+  };
+
+  it("points the record at the target's own overlay when it has every seam, and writes the seams from it", async () => {
+    const scratch = await mkdtemp(join(tmpdir(), 'msm-new-target-overlay-'));
+    try {
+      const root = join(scratch, 'repo');
+      const work = join(scratch, 'work', 'mc-99.0');
+      const own = ownOverlay('mc-99.0');
+      expect(own).toBe('engine-mod/src/mc/99.0/java/dev/mcsupermods/runtime');
+      await put(
+        work,
+        OVERLAY_FILE,
+        overlayText({
+          overlay: 'engine-mod/src/mc/26.4/java/dev/mcsupermods/runtime',
+          versionMixins: ['mixin/EntityFluidMixin.java'],
+        }),
+      );
+      // Without the Mixin the overlay is not complete: the record stays the base's.
+      for (const name of CLIENT_SEAMS)
+        await put(root, `${own}/${name}`, 'package o;\nclass O {}\n');
+      const written: string[] = [];
+      expect(await retargetOverlay(root, work, 'mc-99.0', written)).toEqual({
+        overlay: 'engine-mod/src/mc/26.4/java/dev/mcsupermods/runtime',
+        own: false,
+      });
+      expect(written).toEqual([]);
+      await put(root, `${own}/mixin/EntityFluidMixin.java`, 'package m;\nclass M {}\n');
+      expect(await retargetOverlay(root, work, 'mc-99.0', written)).toEqual({
+        overlay: own,
+        own: true,
+      });
+      expect(written).toEqual([OVERLAY_FILE, 'src/java-project/runtime-client-seams.generated.ts']);
+      expect(parseOverlay(OVERLAY_FILE, await readFile(join(work, OVERLAY_FILE), 'utf8'))).toEqual({
+        overlay: own,
+        versionMixins: ['mixin/EntityFluidMixin.java'],
+      });
+      const seams = await readFile(
+        join(work, 'src/java-project/runtime-client-seams.generated.ts'),
+        'utf8',
+      );
+      expect(seams).toContain('(`engine-mod/src/mc/99.0/`)');
+      expect(seams).toContain("'mixin/EntityFluidMixin.java': `package m;");
+    } finally {
+      await rm(scratch, { recursive: true, force: true });
+    }
+  });
+
+  it('leaves a base without a Java generator alone', async () => {
+    const scratch = await mkdtemp(join(tmpdir(), 'msm-new-target-overlay-'));
+    try {
+      expect(await retargetOverlay(scratch, scratch, 'mc-99.0', [])).toBeUndefined();
+    } finally {
+      await rm(scratch, { recursive: true, force: true });
+    }
   });
 });

@@ -1,0 +1,4 @@
+{
+  "overlay": "engine-mod/src/mc/26.4/java/dev/mcsupermods/runtime",
+  "versionMixins": ["mixin/EntityFluidMixin.java"]
+}

@@ -975,6 +975,10 @@ export const seams: JavaSeams = {
     chestItem: (type, key) =>
       `new BoatItem(new Item.Properties().setId(${key}).stacksTo(1).spawns(${type}).dispensed(DispenseBehaviorIds.BOAT))`,
     dispenseLines: () => [],
+    registerNote: ` * <p>Each boat item and chest boat item carries vanilla's boat dispenser behaviour as its item property
+ * {@code dispensed(DispenseBehaviorIds.BOAT)}. {@link #register} (from the mod initialiser, after every item) puts the
+ * chest boat into the boat's creative tab right after it, and logs the entity types. The client draws them with
+ * vanilla's renderer ({@code client.boat.BoatRenderers}).`,
   },
   // C14: vanilla's private PoiTypes.register by its Mojang name (the runtime's 26.4 PoiTypes);
   // Fabric API has no PoiHelper on 26.4.
@@ -1041,12 +1045,16 @@ export const seams: JavaSeams = {
     bedHome:
       "     * Makes every head state of {@code bed} a villager home (the runtime's 26.4 {@code PoiTypes.addHome}): joining",
     portalFillFlags:
-      '     * fills its own portal with (read with {@code javap -c} on 26.3 and 26.4-snapshot-7): clients are told, but no',
+      '     * fills its own portal with (read with {@code javap -c} on 26.3 and 26.4): clients are told, but no',
     copperAge:
       '    /** An age rule: only a block that already ages as copper does takes a next stage (26.4). */',
     containerMenusSlot: ' * 26.4, F7 of the plan).',
     particleLayers: ` * Written from ADR 0080, never from a vanilla particle class; it touches no member that differs between 26.3 and
- * 26.4-snapshot-7 (the {@code Layer} constants are read, never constructed).`,
+ * 26.4 (the {@code Layer} constants are read, never constructed).`,
+    emitterMobs: ` * written in and decoded with the runtime's closed Codecs when the client starts. Every mob of the project is drawn
+ * by the runtime's renderer copied into this project ({@code MsmVanillaRenderer}), not with GeckoLib.`,
+    emitterGeo:
+      "    /** Whether {@code type}'s emitters and hands are placed as a GeckoLib mob's: every project mob's are. */",
   },
   vanilla: {
     projectileItems: VANILLA_PROJECTILE_ITEMS,

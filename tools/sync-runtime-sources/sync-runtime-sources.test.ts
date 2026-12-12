@@ -10,17 +10,21 @@ import {
   MOB_RENDERER_EDITS,
   MOB_RENDERER_SOURCES,
   OUTPUTS,
+  OVERLAY_FILE,
+  parseOverlay,
   propertyOf,
   REPO_ROOT,
   RUNTIME_JAVA,
   SCRIPT_MIXINS,
-  SEAMS_26_3,
-  SEAMS_26_4,
   seamsOutput,
   staleModules,
+  targetOverlays,
   templateLiteral,
-  VERSION_MIXINS,
 } from './index.ts';
+
+const SEAMS_26_3 = 'engine-mod/src/mc/26.3/java/dev/mcsupermods/runtime';
+const SEAMS_26_4 = 'engine-mod/src/mc/26.4/java/dev/mcsupermods/runtime';
+const FLUID_MIXIN = 'mixin/EntityFluidMixin.java';
 
 /** `$` and `{`, written so no linter takes it for a placeholder. */
 const OPEN = '$\u007b';
@@ -30,6 +34,22 @@ describe('sync-runtime-sources', () => {
   // `node tools/sync-runtime-sources/index.ts` after changing scripting/ or the seven Mixins.
   it('the committed modules equal what engine-mod gives', () => {
     expect(staleModules()).toEqual([]);
+  });
+
+  it("reads each target's overlay record (ADR 0157 D4, F3)", () => {
+    expect(targetOverlays()).toEqual({
+      'mc-26.3': { overlay: SEAMS_26_3, versionMixins: [] },
+      'mc-26.4': { overlay: SEAMS_26_4, versionMixins: [FLUID_MIXIN] },
+    });
+    expect(() =>
+      parseOverlay('x.json', '{"overlay": "engine-mod/src/main/java", "versionMixins": []}'),
+    ).toThrow('x.json: overlay must be');
+    expect(() =>
+      parseOverlay('x.json', `{"overlay": "${SEAMS_26_4}", "versionMixins": ["../A.java"]}`),
+    ).toThrow('x.json: versionMixins must be');
+    expect(() => parseOverlay('x.json', `{"overlay": "${SEAMS_26_4}"}`)).toThrow(
+      'x.json: expected',
+    );
   });
 
   it('round-trips any text through a template literal', () => {
@@ -109,8 +129,19 @@ describe('sync-runtime-sources', () => {
         write(base, `${SEAMS_26_3}/${name}`, `package s;\nclass S {}\n`);
         write(base, `${SEAMS_26_4}/${name}`, `package t;\nclass T {}\n`);
       }
-      for (const name of VERSION_MIXINS['mc-26.4'] ?? [])
-        write(base, `${SEAMS_26_4}/${name}`, `package v;\nclass V {}\n`);
+      write(base, `${SEAMS_26_4}/${FLUID_MIXIN}`, `package v;\nclass V {}\n`);
+      write(
+        base,
+        `packages/targets/mc-26.3/${OVERLAY_FILE}`,
+        JSON.stringify({ overlay: SEAMS_26_3, versionMixins: [] }),
+      );
+      write(
+        base,
+        `packages/targets/mc-26.4/${OVERLAY_FILE}`,
+        JSON.stringify({ overlay: SEAMS_26_4, versionMixins: [FLUID_MIXIN] }),
+      );
+      // A target folder without a record has no Java generator and gets no seams.
+      mkdirSync(join(base, 'packages/targets/mc-1.0/src'), { recursive: true });
       return base;
     };
 

@@ -98,6 +98,11 @@ export interface BoatSeams {
   chestItem(type: string, key: string): string;
   /** `boat/ModBoats.java`: statements giving a boat item its dispenser behaviour. */
   dispenseLines(item: string, type: string): string[];
+  /**
+   * `boat/ModBoats.java`: the class comment's last paragraph, from ` * <p>{@link #register}` to the
+   * line naming `BoatRenderers`, which says where the boats' dispenser behaviour comes from (F2).
+   */
+  readonly registerNote: string;
 }
 
 /** Entity renderer registration (C10). */
@@ -204,6 +209,13 @@ export interface VersionNotes {
   readonly containerMenusSlot: string;
   /** `client/particle/ModParticle.java`, the class comment's last two lines. */
   readonly particleLayers: string;
+  /**
+   * `client/emitter/EmitterSources.java`, the class comment's last two lines, which say how the
+   * project's mobs are drawn (F2).
+   */
+  readonly emitterMobs: string;
+  /** `client/emitter/EmitterSources.java`, the comment of `geo` (F2). */
+  readonly emitterGeo: string;
 }
 
 /** Everything that differs between versions in an ejected project (ADR 0157 D2). */

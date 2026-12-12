@@ -68,6 +68,11 @@ export async function fixtureRepo(): Promise<string> {
   for (const name of ['plugin-api', 'schemas', 'core', 'targets/migrate', 'targets/java-project']) {
     await symlink(join(REPO, 'packages', name), join(root, 'packages', name));
   }
+  // What `tools/sync-runtime-sources --check --root` reads (ADR 0157 F3): the runtime and its
+  // overlays, the licence and the exporters' generated facts; never written by the tool.
+  await symlink(join(REPO, 'engine-mod'), join(root, 'engine-mod'));
+  await symlink(join(REPO, 'packages/exporters'), join(root, 'packages/exporters'));
+  await cp(join(REPO, 'LICENSE'), join(root, 'LICENSE'));
   return root;
 }
 

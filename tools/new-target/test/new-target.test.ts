@@ -228,6 +228,24 @@ describe('--from: a new target', () => {
     expect(await text('CHANGES.md')).toContain('# Target mc-99.0');
   });
 
+  it("carries the base's record for sync-runtime-sources, and the sync's check passes over it (ADR 0157 F3)", async () => {
+    const base = join(root, 'packages/targets/mc-26.4/src/java-project');
+    for (const name of ['runtime-overlay.json', 'runtime-client-seams.generated.ts']) {
+      expect(await text(`src/java-project/${name}`), name).toBe(
+        await readFile(join(base, name), 'utf8'),
+      );
+    }
+    expect(logs).toContain(
+      "java project: client seams still mc-26.4's (engine-mod/src/mc/26.4/java/dev/mcsupermods/runtime); no engine-mod/src/mc/99.0/java/dev/mcsupermods/runtime with every seam yet",
+    );
+    expect(await text('VERIFY.md')).toContain(
+      "`src/java-project/runtime-overlay.json` still names mc-26.4's runtime overlay (`engine-mod/src/mc/26.4/`)",
+    );
+    const sync = join(REPO, 'tools/sync-runtime-sources/index.ts');
+    const result = await run(process.execPath, [sync, '--check', '--root', root]);
+    expect(result.stdout).toBe('sync-runtime-sources: up to date\n');
+  });
+
   it('refuses to make a target that exists', async () => {
     await expect(
       runNewTarget({

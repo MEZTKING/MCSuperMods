@@ -7,8 +7,8 @@
  *
  * Reads `engine-mod/src/main/java/dev/mcsupermods/runtime/scripting/*.java`, the seven script
  * Mixins in `mixin/` ({@link SCRIPT_MIXINS}), the client batch's classes ({@link CLIENT_SOURCES})
- * and each target's overlay copies of its version seams ({@link CLIENT_SEAMS} under
- * {@link SEAMS_BY_TARGET}), `engine-mod/gradle.properties` (`mod_version`, `rhino_version`) and
+ * and each target's overlay copies of its version seams ({@link CLIENT_SEAMS} in the overlay
+ * its {@link OVERLAY_FILE} names), `engine-mod/gradle.properties` (`mod_version`, `rhino_version`) and
  * the repository's `LICENSE`, and writes these TypeScript modules:
  *
  * - `packages/targets/java-project/src/runtime-sources.generated.ts`: the script sources as
@@ -24,7 +24,7 @@
  * - `packages/targets/mc-<version>/src/java-project/runtime-client-seams.generated.ts`, one a
  *   target (ADR 0157 D4): that version's copies of the client seams, byte for byte, the target's
  *   `JavaSeams.clientSeams`, and the version-only Mixins of its overlay the eject copies
- *   ({@link VERSION_MIXINS}).
+ *   ({@link TargetOverlay.versionMixins}).
  *
  * The two modules in the shared package are the only files there that may carry a version
  * literal (copied from the runtime's comments): `tools/check-deps` knows them by the first two
@@ -34,7 +34,7 @@
  * (run it after changing `scripting/`, the seven Mixins, a copied client class or seam, the Rhino
  * version or the runtime's `mod_version`). `sync-runtime-sources.test.ts` makes the same check.
  */
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -117,26 +117,75 @@ export const CLIENT_SEAMS = [
   'registry/container/SlotFactory.java',
 ] as const;
 
-/** The runtime's 26.3 overlay, relative to the repository. */
-export const SEAMS_26_3 = 'engine-mod/src/mc/26.3/java/dev/mcsupermods/runtime';
+/**
+ * Each target's record of where its client seams come from (ADR 0157 D4; F3), relative to the
+ * target's folder: a data file, so a target `tools/new-target` makes from a base carries the base's
+ * record under its own id (the copied folder) until a person points it at the target's own overlay.
+ */
+export const OVERLAY_FILE = 'src/java-project/runtime-overlay.json';
 
-/** The runtime's 26.4 overlay, relative to the repository (ADR 0157 D4 as amended after B1340). */
-export const SEAMS_26_4 = 'engine-mod/src/mc/26.4/java/dev/mcsupermods/runtime';
+/** A target's {@link OVERLAY_FILE}. */
+export interface TargetOverlay {
+  /**
+   * The runtime overlay its client seams are copied from, relative to the repository
+   * (`engine-mod/src/mc/<version>/java/dev/mcsupermods/runtime`).
+   */
+  readonly overlay: string;
+  /**
+   * The version-only Mixins of the overlay that the eject copies (ADR 0157 D4, C19), relative to
+   * the overlay: 26.4's `EntityFluidMixin`, which lets entities swim in a project's water-like and
+   * lava-like fluids. A target without one copies none.
+   */
+  readonly versionMixins: readonly string[];
+}
 
-/** Each target with a Java generator, and the runtime overlay its client seams are copied from. */
-export const SEAMS_BY_TARGET: Readonly<Record<string, string>> = {
-  'mc-26.3': SEAMS_26_3,
-  'mc-26.4': SEAMS_26_4,
-};
+const OVERLAY_PATH = /^engine-mod\/src\/mc\/[A-Za-z0-9._-]+\/java\/dev\/mcsupermods\/runtime$/;
+
+/** `text` as a {@link TargetOverlay}; throws, naming `path`, when it is not one. */
+export function parseOverlay(path: string, text: string): TargetOverlay {
+  const value = JSON.parse(text) as unknown;
+  const record = (value ?? {}) as Record<string, unknown>;
+  const keys = Object.keys(record).sort().join(',');
+  if (typeof value !== 'object' || Array.isArray(value) || keys !== 'overlay,versionMixins') {
+    throw new Error(`${path}: expected { "overlay", "versionMixins" }`);
+  }
+  if (typeof record.overlay !== 'string' || !OVERLAY_PATH.test(record.overlay)) {
+    throw new Error(
+      `${path}: overlay must be engine-mod/src/mc/<version>/java/dev/mcsupermods/runtime`,
+    );
+  }
+  const mixins = record.versionMixins;
+  if (
+    !Array.isArray(mixins) ||
+    mixins.some((m) => typeof m !== 'string' || !/^mixin\/[A-Za-z0-9_]+\.java$/.test(m))
+  ) {
+    throw new Error(`${path}: versionMixins must be paths mixin/<Name>.java`);
+  }
+  return { overlay: record.overlay, versionMixins: mixins as string[] };
+}
+
+/** A {@link TargetOverlay} as its file's text (two spaces, the list on one line, as Biome writes it). */
+export function overlayText(record: TargetOverlay): string {
+  const mixins = record.versionMixins.map((m) => JSON.stringify(m)).join(', ');
+  return `{\n  "overlay": ${JSON.stringify(record.overlay)},\n  "versionMixins": [${mixins}]\n}\n`;
+}
 
 /**
- * The version-only Mixins of a target's overlay that the eject copies (ADR 0157 D4, C19), relative
- * to the overlay: 26.4's `EntityFluidMixin`, which lets entities swim in a project's water-like and
- * lava-like fluids. A target without one copies none.
+ * Each target with a Java generator (a folder `packages/targets/mc-*` holding an
+ * {@link OVERLAY_FILE}), sorted by id, with its record.
  */
-export const VERSION_MIXINS: Readonly<Record<string, readonly string[]>> = {
-  'mc-26.4': ['mixin/EntityFluidMixin.java'],
-};
+export function targetOverlays(root: string = REPO_ROOT): Readonly<Record<string, TargetOverlay>> {
+  const targets = join(root, 'packages', 'targets');
+  const out: Record<string, TargetOverlay> = {};
+  for (const id of readdirSync(targets)
+    .filter((name) => name.startsWith('mc-'))
+    .sort()) {
+    const path = `packages/targets/${id}/${OVERLAY_FILE}`;
+    if (!existsSync(join(root, path))) continue;
+    out[id] = parseOverlay(path, read(root, path));
+  }
+  return out;
+}
 
 /**
  * The runtime's renderer of `auto` and `vanilla` mobs (ADR 0072; ADR 0157 D5 as amended after
@@ -372,7 +421,30 @@ export function generateModules(root: string = REPO_ROOT): GeneratedModule[] {
     '};',
     '',
   ].join('\n');
-  const seams = Object.entries(SEAMS_BY_TARGET).map(([targetId, overlay]) => ({
+  const seams = Object.entries(targetOverlays(root)).map(([targetId, record]) =>
+    seamsModule(root, targetId, record),
+  );
+  return [
+    { path: OUTPUTS.sources, text: sources },
+    { path: OUTPUTS.facts, text: facts },
+    { path: OUTPUTS.client, text: client },
+    ...seams,
+  ];
+}
+
+/**
+ * The client seams module of target `targetId` from the overlay `record` names, read from the
+ * repository at `root` (also used by `tools/new-target` for a target it makes).
+ */
+export function seamsModule(
+  root: string,
+  targetId: string,
+  record: TargetOverlay,
+): GeneratedModule {
+  const { overlay, versionMixins } = record;
+  const sorted = (names: readonly string[]): string[] =>
+    [...names].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  return {
     path: seamsOutput(targetId),
     text: [
       '/**',
@@ -392,11 +464,11 @@ export function generateModules(root: string = REPO_ROOT): GeneratedModule[] {
       '};',
       '',
       "/** The version-only Mixins of this target's overlay the eject copies, by path under the runtime package (ADR 0157 D4). */",
-      ...((VERSION_MIXINS[targetId] ?? []).length === 0
+      ...(versionMixins.length === 0
         ? ['export const RUNTIME_VERSION_MIXINS: Readonly<Record<string, string>> = {};']
         : [
             'export const RUNTIME_VERSION_MIXINS: Readonly<Record<string, string>> = {',
-            ...sorted(VERSION_MIXINS[targetId] ?? []).map(
+            ...sorted(versionMixins).map(
               (name) =>
                 `  ${quotedPath(name)}: ${templateLiteral(read(root, `${overlay}/${name}`))},`,
             ),
@@ -404,13 +476,7 @@ export function generateModules(root: string = REPO_ROOT): GeneratedModule[] {
           ]),
       '',
     ].join('\n'),
-  }));
-  return [
-    { path: OUTPUTS.sources, text: sources },
-    { path: OUTPUTS.facts, text: facts },
-    { path: OUTPUTS.client, text: client },
-    ...seams,
-  ];
+  };
 }
 
 /** A single-quoted TypeScript string of a relative source path. */

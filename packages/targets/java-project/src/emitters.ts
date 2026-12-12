@@ -13,7 +13,7 @@
  * GeckoLib the eject draws every mob with it (ADR 0072 D8, limit M15), so a mob's emitters spawn at
  * its body centre and held items at the hand bone's rest place, as the runtime does under GeckoLib;
  * on a target without it the copied runtime renderer draws them (ADR 0157 D5). The Java comments
- * below still say GeckoLib on every target: changing them would change the ejects' bytes.
+ * that say how mobs are drawn are the target's (`seams.notes.emitterMobs` and `emitterGeo`).
  *
  * Mojang names.
  *
@@ -256,8 +256,7 @@ function writeEmitterSources(
     '/**',
     " * This project's particle emitters for the copied {@link EmitterClient} (ADR 0142 D8): a mob's {@code msm:particles}",
     " * and hand bones, an item's {@code msm:held_particles} and a thrown item's {@code trail}, kept as the JSON they were",
-    " * written in and decoded with the runtime's closed Codecs when the client starts. Every mob of the project is drawn",
-    ' * with GeckoLib.',
+    ...context.seams.notes.emitterMobs.split('\n'),
     ' */',
     'public final class EmitterSources {',
     "    /** A mob's model, for its bones' places. */",
@@ -328,7 +327,7 @@ function writeEmitterSources(
     `        return mob == null ? ${optional}.empty() : ${optional}.of(mob.model());`,
     '    }',
     '',
-    '    /** Whether {@code type} is drawn with GeckoLib: every project mob is. */',
+    context.seams.notes.emitterGeo,
     `    static boolean geo(${entityType}<?> type) {`,
     '        load();',
     '        return MOBS.containsKey(type);',

@@ -24,6 +24,14 @@ import {
   vanillaFilesText,
 } from '../diff-targets/vanilla-files.ts';
 import {
+  CLIENT_SEAMS,
+  OVERLAY_FILE,
+  overlayText,
+  parseOverlay,
+  seamsModule,
+  type TargetOverlay,
+} from '../sync-runtime-sources/index.ts';
+import {
   compareFacts,
   type FactComparison,
   factDiffLines,
@@ -41,6 +49,7 @@ import {
   type ChangeSetSummary,
   factPaths,
   NOT_PARITY_FIXTURES,
+  type OverlayState,
   subjectWords,
   verifyText,
 } from './verify.ts';
@@ -343,6 +352,42 @@ export function changesStub(id: string, version: string, base: string, date: str
   ].join('\n');
 }
 
+/** The runtime overlay `tools/sync-runtime-sources` reads for target `id` (`mc-<line>`). */
+export function ownOverlay(id: string): string {
+  return `engine-mod/src/mc/${id.replace(/^mc-/, '')}/java/dev/mcsupermods/runtime`;
+}
+
+/**
+ * The new target's record for `tools/sync-runtime-sources` (ADR 0157 F3): the copied folder
+ * carries the base's `src/java-project/runtime-overlay.json` and the client seams generated from
+ * it. When the repository at `root` already has the new line's runtime overlay with every client
+ * seam and the base's version-only Mixins, the record is pointed at it and the seams module is
+ * written again from it, as the sync writes it; otherwise both stay the base's, byte for byte,
+ * and `VERIFY.md` says what to change. `undefined` when the base has no Java generator.
+ */
+export async function retargetOverlay(
+  root: string,
+  work: string,
+  id: string,
+  written: string[],
+): Promise<OverlayState | undefined> {
+  const recordPath = join(work, OVERLAY_FILE);
+  if (!(await exists(recordPath))) return undefined;
+  const base = parseOverlay(OVERLAY_FILE, await readFile(recordPath, 'utf8'));
+  const own = ownOverlay(id);
+  if (base.overlay === own) return { overlay: own, own: true };
+  const needed = [...CLIENT_SEAMS, ...base.versionMixins];
+  const present = await Promise.all(needed.map((name) => exists(join(root, own, name))));
+  if (present.some((p) => !p)) return { overlay: base.overlay, own: false };
+  const record: TargetOverlay = { overlay: own, versionMixins: base.versionMixins };
+  await write(work, OVERLAY_FILE, overlayText(record), written);
+  const module = seamsModule(root, id, record);
+  const prefix = `packages/targets/${id}/`;
+  if (!module.path.startsWith(prefix)) throw new Error(`unexpected seams path ${module.path}`);
+  await write(work, module.path.slice(prefix.length), module.text, written);
+  return { overlay: own, own: true };
+}
+
 async function write(folder: string, rel: string, text: string, written: string[]): Promise<void> {
   const path = join(folder, rel);
   await mkdir(dirname(path), { recursive: true });
@@ -428,7 +473,16 @@ export async function runNewTarget(options: RunOptions): Promise<RunResult> {
     const written: string[] = ['vendor/mcmeta', 'vendor/vanilla-mcdoc', 'vendor/worldgen'];
     let applied: string[] = [];
     let notApplied: string[] = [];
+    let overlay: OverlayState | undefined;
     if (mode === 'new') {
+      overlay = await retargetOverlay(root, work, id, written);
+      if (overlay !== undefined) {
+        log(
+          overlay.own
+            ? `java project: client seams from ${overlay.overlay}`
+            : `java project: client seams still ${base}'s (${overlay.overlay}); no ${ownOverlay(id)} with every seam yet`,
+        );
+      }
       const targetPath = join(work, 'src', 'target.ts');
       const rewritten = rewriteTargetSource(await readFile(targetPath, 'utf8'), facts, {
         previous: base,
@@ -571,6 +625,7 @@ export async function runNewTarget(options: RunOptions): Promise<RunResult> {
         applied,
         notApplied,
         ...(changeSet === undefined ? {} : { changeSet }),
+        ...(overlay === undefined ? {} : { overlay }),
         tests,
         fixtures,
       }),

@@ -334,6 +334,16 @@ export interface ChangeSetSummary {
   touches?: { noiseSettings: boolean; blockStates: boolean };
 }
 
+/**
+ * A new target's record for `tools/sync-runtime-sources` (`src/java-project/runtime-overlay.json`,
+ * ADR 0157 F3): the runtime overlay its eject's client seams come from, and whether it is the
+ * target's own (`engine-mod/src/mc/<line>/`) or still the base's.
+ */
+export interface OverlayState {
+  overlay: string;
+  own: boolean;
+}
+
 export interface VerifyInput {
   mode: 'new' | 'repin';
   /** The target this file belongs to (`mc-<line>`) and the version it is pinned to now. */
@@ -354,6 +364,8 @@ export interface VerifyInput {
   applied: readonly string[];
   notApplied: readonly string[];
   changeSet?: ChangeSetSummary;
+  /** A new target's runtime overlay record, when the base has a Java generator. */
+  overlay?: OverlayState;
   /** The test files of the target folder (`test/*.test.ts`). */
   tests: readonly string[];
   /** The repository's sample projects (`fixtures/sample-*`) and parity fixtures (`*-parity`). */
@@ -568,6 +580,16 @@ export function verifyText(input: VerifyInput): string {
       `- [ ] \`engine-mod/versions/${line}.properties\` from \`drafts/engine-mod.properties\`; \`tools/check-deps\` (version pattern, Gradle facts) and the CI matrix.`,
       '- [ ] The header comment and every "Verified" comment in `src/target.ts`, `CHANGES.md` row by row.',
     );
+    if (input.overlay !== undefined) {
+      const at = code(
+        `${input.overlay.overlay.slice(0, input.overlay.overlay.indexOf('/java/'))}/`,
+      );
+      push(
+        input.overlay.own
+          ? `- [ ] The Java project's client seams: \`src/java-project/runtime-overlay.json\` names this target's runtime overlay (${at}) and \`runtime-client-seams.generated.ts\` was written from it; check \`versionMixins\` against the overlay's version-only Mixins, then \`node tools/sync-runtime-sources/index.ts --check\`.`
+          : `- [ ] The Java project's client seams: \`src/java-project/runtime-overlay.json\` still names ${input.base.id}'s runtime overlay (${at}), so an eject copies ${input.base.id}'s client seams and version-only Mixins; once \`engine-mod/src/mc/${line}/\` has them, point \`overlay\` at it, set \`versionMixins\`, and run \`node tools/sync-runtime-sources/index.ts\`.`,
+      );
+    }
   }
   push('');
   return out.join('\n');
