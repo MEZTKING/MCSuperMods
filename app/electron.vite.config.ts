@@ -304,6 +304,11 @@ const RENDERER_SIDE_EFFECTS = [
   // B1277: core's history (the point format, the difference, the labels) stays in the lazy
   // `history-run` chunk; first paint only queues points.
   { test: /[\\/]packages[\\/]core[\\/]src[\\/]history[\\/]/, sideEffects: false },
+  // B1354 (ADR 0151 F24): the pack reader's modules only declare constants and functions, as in
+  // main (B1240). Without this the `@msm/interop` barrel kept every one of them, the modpack
+  // planning of `mrpack.ts` with them, in the interop chunk the first paint loads; now each is
+  // kept only where something uses it, and the planning goes with the Modpack Studio's chunk.
+  { test: /[\\/]packages[\\/]interop[\\/]src[\\/]packs[\\/]/, sideEffects: false },
 ];
 
 export default defineConfig({

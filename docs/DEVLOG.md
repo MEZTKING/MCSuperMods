@@ -22789,3 +22789,16 @@ Next
 
 **Next**
 - None in this brief.
+## 2026-12-12 — executor — B1354 the modpack planning out of the first paint
+
+**What**
+- ADR 0151 F24: `packages/interop/src/packs/mrpack.ts` (the modpack planning, `planModpackFromMrpack`, its loader words and the hosts) sat in the interop chunk the first paint loads, though only the Modpack Studio's lazy chunk calls it. Nothing in the first paint imported it: the renderer's bundler kept every module of the `@msm/interop` barrel that has top-level constants (`Object.freeze`, `new Set`), since the package declares no `sideEffects`, and with the module came its functions.
+- `app/electron.vite.config.ts`: the renderer's tree-shaking rules mark `packages/interop/src/packs/` free of side effects, as main has since B1240. The planning now lands in `ModpackStudio-*.js`.
+- Measured from an empty `app/out` each time: first paint 5,699,831 to 5,697,243 bytes (**-2,588**); renderer total 23,439,345 to 23,438,977 (-368). Main is unchanged (the rule is the renderer's).
+- `app/test/components/modpacks/modpack-bring-in-door.test.tsx`: File > Bring in a modpack… through `App`'s own lazy import of the Modpack Studio, to the planned review's "Made for Minecraft … with Fabric Loader …" (ADR 0151 F1's rule), and the rule's presence in the config.
+
+**Decisions**
+- A tree-shaking rule rather than a lazy door or the planning moved to main: no import had to move, the packs modules only declare constants and functions (checked), and main already relies on the same rule. Behaviour is unchanged; no channel, no new chunk name.
+
+**Next**
+- None for this brief. `app.asar` was not rebuilt (`dist:dir`); the renderer only shrank.
