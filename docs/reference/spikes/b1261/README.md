@@ -1,6 +1,6 @@
 # B1261: Modrinth's write API, the facts behind the client
 
-Answers M1 to M12 of [`docs/PLAN-publish-modrinth.md`](../../../PLAN-publish-modrinth.md) for [ADR 0152](../../../adr/0152-publish-to-modrinth.md), checked on 2026-12-10. Nothing was sent to Modrinth: no account, no token, no `POST`.
+Answers M1 to M12 of `docs/PLAN-publish-modrinth.md` (deleted at its close B1270, folded into ADR 0152) for [ADR 0152](../../../adr/0152-publish-to-modrinth.md), checked on 2026-12-10. Nothing was sent to Modrinth: no account, no token, no `POST`.
 
 ## Sources
 

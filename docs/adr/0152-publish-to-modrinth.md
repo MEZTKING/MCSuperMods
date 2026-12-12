@@ -1,8 +1,8 @@
 # ADR 0152: Publish to Modrinth: one door that uploads the user's mod as a new Modrinth project or a new version of one, with the user's own token, after a dry run that shows exactly what will be sent
 
-Drafted by the orchestrator on 2026-12-10, while three plans are open: the Minecraft 26.4 release ([ADR 0149](0149-minecraft-26-4-release.md)), Change anything in Minecraft ([ADR 0150](0150-change-anything-in-minecraft.md)) and Bring in a pack or mod ([ADR 0151](0151-bring-in-a-pack-or-mod.md)), with a fourth planned by another planner the same day ([ADR 0155](0155-export-to-bedrock.md), Export to Bedrock, `PLAN-export-bedrock.md`, briefs B1300 to B1319, reserves B1320 to B1329). The user asked the same day to "do all" of a list that included publishing to Modrinth from the app. The plan is [`docs/PLAN-publish-modrinth.md`](../PLAN-publish-modrinth.md) (briefs B1261 to B1270; reserves B1271 to B1273). Two sibling ADRs were drafted with it: [ADR 0153](0153-project-history.md) (project history, whose points draft the changelog) and [ADR 0154](0154-datapack-performance-check.md).
+Drafted by the orchestrator on 2026-12-10, while three plans are open: the Minecraft 26.4 release ([ADR 0149](0149-minecraft-26-4-release.md)), Change anything in Minecraft ([ADR 0150](0150-change-anything-in-minecraft.md)) and Bring in a pack or mod ([ADR 0151](0151-bring-in-a-pack-or-mod.md)), with a fourth planned by another planner the same day ([ADR 0155](0155-export-to-bedrock.md), Export to Bedrock, `PLAN-export-bedrock.md`, briefs B1300 to B1319, reserves B1320 to B1329). The user asked the same day to "do all" of a list that included publishing to Modrinth from the app. The plan was `docs/PLAN-publish-modrinth.md` (briefs B1261 to B1270; reserves B1271 to B1273), folded into "Close (B1270)" and deleted at the close. Two sibling ADRs were drafted with it: [ADR 0153](0153-project-history.md) (project history, whose points draft the changelog) and [ADR 0154](0154-datapack-performance-check.md).
 
-**Status: Proposed (2026-12-10).**
+**Status: Accepted with findings at close B1270 (2026-12-11).** Each decision as built, M1 to M12 as answered, budgets, findings F1 to F12, the vetoable defaults and the user's questions are in "Close (B1270)" below; the plan is folded in there and deleted. [ADR 0151](0151-bring-in-a-pack-or-mod.md) D13 is amended as D15 says.
 
 ## Context
 
@@ -26,7 +26,7 @@ Drafted by the orchestrator on 2026-12-10, while three plans are open: the Minec
 - **Limits and manners:** 300 requests a minute per IP with or without a token (`X-Ratelimit-Limit`, `-Remaining`, `-Reset`); a unique user agent is required; staging at `staging-api.modrinth.com`.
 - **Content rules** (`modrinth.com/legal/rules`): an honest description of what the project adds; the uploader must have the right to share every part; no reupload of another's content without permission; every dependency named on each version; unrelated things as separate projects; projects must disclose substantial generative AI use, may not be published publicly when mostly AI output, and icons and gallery pictures may not be made or derived from generative AI output.
 
-Not read, each "(verify at implementation)" and answered by the first brief (B1261) from the docs and the server's open source: the slug check route; the user route that answers the token's owner; the values of `environment`; whether one project may hold Fabric, data pack, resource pack and Paper versions side by side and how Modrinth then types it; the icon's largest size; whether the API has a field for the AI disclosure; how review is requested.
+Not read when drafted; each was "(verify at implementation)" and answered by the first brief (B1261) from the docs and the server's open source: the slug check route; the user route that answers the token's owner; the values of `environment`; whether one project may hold Fabric, data pack, resource pack and Paper versions side by side and how Modrinth then types it; the icon's largest size; whether the API has a field for the AI disclosure; how review is requested.
 
 ## Decision
 
@@ -75,7 +75,7 @@ The dialog's first step asks once per mod:
 
 ### D7. Pictures: the icon and the gallery
 
-- **Icon:** the mod's pack picture (`assets/<ns>/pack.png`), else one picked from the gallery candidates or a file; scaled down by MSM to Modrinth's size (verify at implementation).
+- **Icon:** the mod's pack picture (`assets/<ns>/pack.png`), else one picked from the gallery candidates or a file; scaled down by MSM to Modrinth's size (256 KiB, B1261's M6; cut square by `fitForModrinth`).
 - **Gallery:** the user picks any number (each at most 5 MiB, MSM converts and scales to fit) from: **Pictures from Try it** (a new **Take a picture** in Try it saves the view as a PNG into `.msm/pictures/`, MSM's own folder, never exported), **Pictures of my things** (the stills My things draws for the mod's own things), **Screenshots from Play** (the managed instance's `screenshots/` folder, read-only) and **A picture from my computer**. Each gets a title and description; the first is featured. For an existing project, the chosen pictures are added to its gallery; MSM never removes or reorders a gallery picture (reserve B1273).
 
 ### D8. The dry run: exactly what will be sent
@@ -100,12 +100,12 @@ Shown on the check step, each in one sentence, before the dry run:
 
 - **Blocks:** an export error in a ticked route; no licence chosen; a version number already on the project; a picture over 5 MiB that cannot be made smaller; no file in a ticked route; a game version Modrinth does not list.
 - **Asks to confirm (a tick box, then Publish is enabled):** the mod holds brought-in content ([ADR 0151](0151-bring-in-a-pack-or-mod.md) D13) whose licence does not allow sharing (all rights reserved, no licence, the author's own terms, no derivatives): "This mod holds files from <name> by <author> (<licence>). Modrinth's rules say you must have the right to share everything you upload." with **I have <author>'s permission to share this**; a licence that asks for credit or the same licence: the credit line is added to the description draft and said.
-- **AI:** Modrinth asks projects to disclose substantial use of generative AI, forbids publishing mostly AI-made projects publicly, and forbids AI-made icons and gallery pictures. The check step asks "Did AI make a large part of this mod?" with what MSM knows ticked as a hint: changes the AI helper applied (history's AI points, [ADR 0153](0153-project-history.md) D4) and pictures made with **Make with AI** (from now on marked in the picture's PNG note, as Blockloom marks its own, [ADR 0135](0135-blockloom-block-pictures.md) D8). The answer goes into Modrinth's disclosure field when the API has one (verify at implementation), else the done step says where to tick it on Modrinth's page. A gallery picture or icon MSM knows was made with AI is refused for the gallery with Modrinth's rule quoted. Blockloom's drawings are MSM's own procedural pictures, not generative AI, and are not flagged.
+- **AI:** Modrinth asks projects to disclose substantial use of generative AI, forbids publishing mostly AI-made projects publicly, and forbids AI-made icons and gallery pictures. The check step asks "Did AI make a large part of this mod?" with what MSM knows ticked as a hint: changes the AI helper applied (history's AI points, [ADR 0153](0153-project-history.md) D4) and pictures made with **Make with AI** (from now on marked in the picture's PNG note, as Blockloom marks its own, [ADR 0135](0135-blockloom-block-pictures.md) D8). The answer goes into Modrinth's disclosure field when the API has one (B1261's M7: no v2 body sets it), else the done step says where to tick it on Modrinth's page. A gallery picture or icon MSM knows was made with AI is refused for the gallery with Modrinth's rule quoted. Blockloom's drawings are MSM's own procedural pictures, not generative AI, and are not flagged.
 - **Says:** what vanilla pack safety left out of the data pack; the Fabric API dependency; that the project starts as a draft.
 
 ### D13. Safety
 
-The token never leaves main (D2). The renderer never holds a request with the token in it. Main refuses a plan whose files are not the ones the dry run hashed, an address that is not Modrinth's (or the loopback stub's), a body over 500 MB in all (verify at implementation against Modrinth's own limits), and more than 64 requests in one publish. Nothing about the user's computer, other projects or Minecraft goes into a request: only the mod's built files, the pictures the user picked and the words in the form. Minecraft's own files are never uploaded (vanilla pack safety and [ADR 0150](0150-change-anything-in-minecraft.md)'s rules already keep them out of exports; a test pins that a publish holds no file the exporters would not write).
+The token never leaves main (D2). The renderer never holds a request with the token in it. Main refuses a plan whose files are not the ones the dry run hashed, an address that is not Modrinth's (or the loopback stub's), a body over 500 MB in all (Modrinth documents no limit, M9; a staging run settles it, F3), and more than 64 requests in one publish. Nothing about the user's computer, other projects or Minecraft goes into a request: only the mod's built files, the pictures the user picked and the words in the form. Minecraft's own files are never uploaded (vanilla pack safety and [ADR 0150](0150-change-anything-in-minecraft.md)'s rules already keep them out of exports; a test pins that a publish holds no file the exporters would not write).
 
 ### D14. No plugin API change
 
@@ -145,6 +145,110 @@ Search finds **Publish to Modrinth** ("publish my mod", "upload to modrinth", "s
 - The project file gains one setting (`msm.publish`); history gains a point kind; ADR 0151 D13's "never uploads" sentence is amended (D15).
 - Left for later: a modpack project from the Modpack Studio (reserve B1271), CurseForge with the user's own token (reserve B1272), changing an existing project's page and gallery and submitting for review from MSM (reserve B1273).
 
+## Close (B1270)
+
+Closed by the orchestrator on 2026-12-11 at `2bd2f7ee`, docs only. Waves P0 to P4 ran on 2026-12-10 and 2026-12-11 beside six other plans; the files shared with them (`ipc.ts`, `ipc-channels.ts`, `project-session.ts`, `App.tsx`, `built-in-commands.ts`, the specs, the golden queries, the prompt, `CHANGELOG.md`) were held in turn as the plan's section 4 said. The reserves **B1271** to **B1273** were not run (below). The Pictures step's thumbnails were blank in the built app until B1268 (F1). Releases: **1.5.34** (published 2026-12-11) carries the token, the dialog and **Fill it in for me**; **1.5.35** (cut 2026-12-11) the checks; B1268's guide, search words and the pictures' fix and B1269's words ship in the next version, not cut at this close.
+
+### What shipped, by brief
+
+| Brief | Wave | Commit | What |
+|---|---|---|---|
+| Planning | | `6afc8333` | This ADR proposed with ADRs 0153 and 0154, the plan, ROADMAP section, HANDOFF state line |
+| B1261 | P0 | `f4526938` | The write client: `@msm/interop` `modrinth/multipart.ts`, `publish.ts` (`publishRequests`, `planHash`, `describeRequests`), `write.ts` (`modrinthSend` and the reads), `dependency-projects.ts`; the stub `test/helpers/modrinth-stub.ts`; M1 to M12 in `docs/reference/spikes/b1261/` |
+| (fix) | | `93be108c` | Bring in's online failures narrowed to the reading codes beside the publish codes |
+| B1263 | P1 | `b28f3814` | Main: `main/publish/` (token store, guards, plan hash, send), `platform/publish.ts` loaded on first use, fourteen `publish:*` channels and the progress event, the e2e token in memory |
+| B1264 | P1 | `3ca397a4` | The plan: `app/src/renderer/src/publish/` (routes, dependencies, version, the `msm:mod` change, the record, licence, plan, checks, `build-files.ts`); `project-session.ts`'s `buildPack` and `buildPublishFiles` |
+| B1262 | P1 | `a258d250` | Pictures: Try it's **Take a picture** (K) into `.msm/pictures/`, `publish/pictures.ts` (candidates, `fitForModrinth`), `own-thing-stills.ts`, main's `play-screenshots.ts` |
+| B1265 | P2 | `ba635a23` | The dialog (Where, What, Page, Pictures, Version, Check, What will be sent, Done), Settings > **Modrinth**, File > Export, the palette, the Fabric jar dialog's door |
+| B1266 | P3 | `46d6b03e` | **Fill it in for me**: the changelog from history, the description from What this mod does |
+| B1267 | P3 | `656cd9da` | The checks: brought-in licences with the permission tick, the AI question with its hints, the `msm-ai` PNG note on Make with AI pictures, noted pictures refused for the icon and gallery |
+| B1269 | P4 | `30a1e5ad` | The AI helper's words (`PUBLISH_LABELS`, the app map's line; no tool) |
+| B1268 | P4 | `222c219a`, `ed875800` | e2e `publish-modrinth-path` over a local stub, guide pages `publish-to-modrinth.md` and `publish-to-modrinth-check.md`, thirteen golden queries, palette words, CHANGELOG; the Pictures step's thumbnails from `data:` addresses, then the same fix in Pack settings, Before and after and On Bedrock with the guard `no-blob-pictures.test.ts` |
+| B1270 | P5 | this commit | This close |
+
+### Each decision as built
+
+- **D1 One door** as written: File > Export > **Publish to Modrinth…**, the palette's **Publish to Modrinth…** and **Modrinth token…**, search, and the Fabric jar dialog's **Publish to Modrinth…**. Modrinth's game versions, categories and loaders are read only on presses that already talk to Modrinth (**Find my project**, **Check the name**, **Choose categories**); opening and filling send nothing (the e2e holds it).
+- **D2 The token** as written: `main/publish/token-store.ts` over the AI key store (`modrinth-token.bin`, "MSM Modrinth publishing"), the status with the tail and the user name **Check my token** read (kept in memory); Settings > **Modrinth** with the three-step card and the six scopes in words; every answer, event, log line and console line checked for the token in the tests. Whether the scope words match Modrinth's own settings page is not settled (F3).
+- **D3 What is published** as written, with M4: one project takes Fabric, data pack, resource pack and Paper versions side by side (typed `mod`), so no route needs its own project. Routes: the Fabric mod always (runtime nested; a separate runtime asked for is said in D3's sentence), the data pack whenever the mod has data (ticked only when nothing needs the Fabric mod; the resource pack as its `required-resource-pack` second file when the mod has looks), the resource pack for a mod of looks only, the Paper plugin where the target has Paper (never ticked by itself). Dependencies from the built jar's `fabric.mod.json` and the targets' Modrinth addresses (`modrinthProjectOfUrl`). `environment`: Fabric `client_and_server`, Paper `dedicated_server_only`, packs none (M3). **Deviation:** game versions are the built target's `mcVersion` only (the session builds for `targets[0]`), so a mod with two targets publishes for one (F9).
+- **D4 Where it goes** as written: a new project as a draft (`is_draft: true`, M12), the recorded one, or one pasted; the token's owner checked against the team; the done step's "Look at your project's page, then press Submit for review on Modrinth.".
+- **D5 The version and the changelog** as written: the next patch suggested with the minor and major bumps, checked against the project's numbers; the number and licence written into `msm:mod` as one undo step "Set the version for Modrinth" (created with the jar's own id when missing). **Fill it in for me** drafts **What changed** from the history's points since the newest "Published" point and `diffPoints` against the mod in memory, else from the record's list, and asks before replacing the user's words. The draft lists things, not pictures or sounds (F7).
+- **D6 The page** as written: the description drafted from **What this mod does**' model (what it adds, how to get them, what it changes, world generation, what you need, credits for brought-in sources, "Made with MCSuperMods."), beside its Markdown view; categories suggested by what the mod holds; the licence picker's ten choices in words; links under More options.
+- **D7 Pictures** as written: the pack picture first (the icon's default), **Pictures from Try it** (the new **Take a picture**, key K, into `.msm/pictures/`), **Pictures of my things** (stills at 1280 by 720), **Screenshots from Play** (the managed instance's `screenshots/`, newest 50, 16 MB a file, real paths) and **A picture from my computer**; `fitForModrinth` cuts the icon square (at most 512, at least 128) under 256 KiB (M6) and shrinks gallery pictures under 5 MiB. The thumbnails were blank until B1268 (F1).
+- **D8 The dry run** as written: the same `publishRequests` and `planHash` in the window's dry run and main's send; **Save this list**; every edit counts up a revision and a stale dry run is made again before **Publish** is enabled; main sends only a kept dry run whose hash and file SHA-512s match (kept 30 minutes and 1 GB), once.
+- **D9 While sending** as written: progress in words, **Stop** between requests, one wait for a 429 of at most 60 s, refusals in words with what had reached Modrinth (`unauthorised` with the scope, `slug-taken`, `version-taken`, `file-refused`, `not-a-member`); the dialog cannot be closed while a send runs.
+- **D10 The record** as written: `settings['msm.publish']` (at most 1,000 versions, the things of the last publish by id and kind), written after a send as "Record the publish", then `markPublished(version, 'Modrinth')` makes the history point.
+- **D11 Main sends** as written; MSM's own multipart writer, no new dependency; only `api.modrinth.com/v2` or the loopback stub.
+- **D12 Checks** as written for the blocks and the said lines; brought-in sources by their licence family (all rights reserved, no licence, the author's own terms and no derivatives need **I have <author>'s permission to share this**; credit, the same licence and no money are said); the AI question on every publish with its hints (history's points before the AI helper's Apply, pictures carrying the new `msm-ai` note) and the noted pictures refused for the icon and gallery. M7: no API field sets Modrinth's AI disclosure, so after "Yes" the done step says where to tick it on Modrinth's page. Pictures made with Make with AI before B1267 carry no note (F8).
+- **D13 Safety** as written: at most 64 requests and 500 MB in all (M9's limit not documented, F3), redirects refused, every message scrubbed of the token.
+- **D14 No plugin API change** held.
+- **D15 ADR 0151 D13 amended** at this close (its "MSM uploads nothing" sentence now says what D15 says); the guide's sentence was changed by B1268.
+- **D16 Findable** as written: thirteen golden queries ("publish my mod", "upload to modrinth", "put my mod on modrinth", "new version on modrinth", "modrinth token", "personal access token", "find a data pack on modrinth" stays Bring in's); the AI helper's line with no tool that sends (`ai-prompt-truth.publish.test.ts`); guide pages `publish-to-modrinth.md` and `publish-to-modrinth-check.md`; the Try it keys table gains K.
+- **D17 Budgets**: below.
+
+### M1 to M12 as answered (B1261)
+
+From Modrinth's OpenAPI file (v2.7.0 at `366f528`) and unauthenticated reads, nothing sent (`docs/reference/spikes/b1261/README.md`): **M1** `GET /v2/project/{id|slug}/check` (200 taken, 404 free); **M2** `GET /v2/user` with `USER_READ`; **M3** `environment` values, Fabric `client_and_server`, Paper `dedicated_server_only`, packs none; **M4** one project holds every route, typed `mod` (vetoable default 2 not needed); **M5** `file_types` `required-resource-pack`; **M6** icon 256 KiB (on edit; assumed on create), gallery 5 MiB; **M7** disclosures exist but no v2 body sets them; **M8** review is the site's **Submit for review**; **M9** no documented limit for version files (MSM keeps 500 MB and 64 requests); **M10** answer shapes and codes of the five routes; **M11** game versions are Minecraft's names (26.3 and 26.4 listed as releases), loaders `fabric`, `datapack`, `minecraft`, `paper`; **M12** `is_draft` deprecated but read, a project made without versions stays a draft. Still "(verify at implementation)", for a staging run with the user's own staging token on the user's word: Modrinth's error texts, whether a 401 names the missing scope, the largest version file, a pack version without `environment`, `initial_versions: []`, the icon's size on create (F3).
+
+### Budgets as measured
+
+Each brief measured from an empty `app/out` on its own base (the briefs' own numbers; none measured again at this close).
+
+| Brief | First paint (share) | Renderer (share) | Notes |
+|---|---|---|---|
+| B1261 with B1263 | 0 (0) | 0 | Main +45,143 bytes (`publish-*.js` 29,276, the contract 9,231 in `index.js`) against 15 KB; preload +3,138 |
+| B1264 | **+354** (0) | +1,637 (6 KB) | `publish/` about 16 KB once the dialog loads it |
+| B1262 | 0 (0) | +3,329 (4 KB) | About 9.8 KB once loaded; main +4,679 |
+| B1265 | **+3,386** (800) | **+74,024** (8 KB) | The dialog's chunk 61,823, 26 KB of it B1262's and B1264's modules; 6,265 bytes over the renderer's stop line of the day (F2) |
+| B1266 | **+58** (0) | **+11,664** (3 KB) | 3.7 KB of it Vite's preload list |
+| B1267 | 0 (0) | **about +7,000** (1 KB) | The `ai-note` chunk 2 KB |
+| B1269 | | | AI prompt 110,399 of 110,400 |
+| B1268 | **+261** (0) | +1,200 | `app.asar` 35,557,285 |
+| **The batch** | **+4,059** over D17's +1,000 (F2) | **about +98,850** over +30 KB (F2) | Main about +49,800 against +45 KB of `app.asar` |
+
+At B1268 (`222c219a`, with every open plan's merged briefs): first paint 5,689,763 bytes (stop line 5,767,168); renderer 23,262,215 (stop line 23,907,532 since ADR 0126's second amendment of 2026-12-11, `2c5d1406`); `app.asar` 35,557,285 (stop line 36,700,160). AI prompt 110,399 of 110,400 at B1269, then 107,373 after the trim pass (`0be58abb`). e2e one new spec file (`publish-modrinth-path`); 93 at this close. Counts: 133 kinds, 334 templates, 99 starters, 319 examples, unchanged; plugin API unchanged.
+
+### Findings
+
+- **F1 The Pictures step's thumbnails were blank.** The window's content security policy has `img-src 'self' data:` and no `blob:`, and `PicturesStep.tsx` drew from `URL.createObjectURL`. The unit tests (happy-dom) do not enforce the policy; B1268's e2e found it and the thumbnails now load from `data:` addresses. The same blank pictures were in Pack settings' pack picture, Before and after's vanilla pictures (ADR 0136) and the On Bedrock tab (ADR 0155), fixed in `ed875800` with the existing `pngDataUrl`; `app/test/components/ui/no-blob-pictures.test.ts` now fails on any `createObjectURL` outside the sound player and the plugin sandbox's worker. Shipped blank in 1.5.34 and 1.5.35; fixed for the next version.
+- **F2 Budgets over D17 by far.** First paint +4,059 against +1,000 (the commands' and catalogue's words, the jar dialog's line, App's handlers); renderer about +98,850 against +30 KB (the dialog, the planner and the pictures loaded together); main about +49,800 against 45 KB. B1265 took the renderer 6,265 bytes over the stop line of the day, and the main session raised the renderer budget to 23 MB (stop line 22.8 MB, ADR 0126's second amendment) before merging it. D17's shares were too small for a dialog of eight steps; later plans give a dialog of that size about 60 KB.
+- **F3 Modrinth facts not settled** without a staging run (M2, M3, M6, M9, M10, M12 above), and whether `MODRINTH_SCOPE_WORDS` match Modrinth's own token page; the checks wait for a run against `staging-api.modrinth.com` with the user's own staging token, on the user's word, never automated.
+- **F4 Vetoable default 2 is moot** (M4): Modrinth takes every route in one project.
+- **F5 The AI disclosure is set by hand** on Modrinth's page (M7); the done step says where.
+- **F6 A first publish puts the pack-only note on later pack exports.** Publishing creates an `msm:mod` element when the mod had none, and `hasMsmOutput` (`studios/export-state.ts`) counts its `msm`-layer file, so a mod of packs only then gets "Blocks and items do not fit in resource or data packs; use Export Fabric mod jar for them." on its vanilla pack exports. `hasMsmOutput` needs the `msm:mod` exception.
+- **F7 The changelog draft lists things only**: the point of now is built in memory without asset bytes, so changed pictures and sounds are left to the user's words.
+- **F8 Older AI pictures are not recognised**: only pictures picked from Make with AI after B1267 carry the `msm-ai` note.
+- **F9 One target published.** A mod with two targets publishes versions for the target it was built for only; D3's "one version each when the mod targets two" needs a build per target.
+- **F10 Copies of one helper.** Seven copies of a PNG-to-`data:` function in the renderer (`AssetList.tsx`, `TryItView.tsx`, `preview/bundle-source.ts`, `wizard/wizard-model.ts`, `history/compare/pairs.tsx`, `minecraft-files/compare/picture.compare.tsx`, PicturesStep's); one is enough.
+- **F11 Load-sensitive tests** met by the briefs (`type-floor`, `redstone-ui`'s worker, `showcase/world-stills`, `command-blocks-section`, `polish-explains`, `game-studio`, `sections-prison`) failed under five workers and passed alone; the main session's `4f484d97` fixed the app's at their cause.
+- **F12 The AI prompt was full** at B1269 (110,399 of 110,400); the main session's trim pass brought it to 107,373.
+
+### Named follow-ups
+
+In ROADMAP "Publish to Modrinth": F3's staging run on the user's word; F6's `hasMsmOutput` exception for `msm:mod`; F7's pictures and sounds in the changelog draft; F9's version per target; F10's one picture helper; the reserves below.
+
+### Reserves not run
+
+On the user's word (none given at the close): **B1271** a modpack project (the Modpack Studio's `.mrpack` as a Modrinth modpack); **B1272** CurseForge with the user's own API token; **B1273** changing an existing project's page, reordering or removing gallery pictures, and submitting for review from MSM (question 9).
+
+### Vetoable defaults as built
+
+Seven of the eight were built as written, none vetoed; default 2 was not needed (M4). (1) one project per mod, one version per ticked route; (3) a new project is a draft and MSM never submits it; (4) the version number is written into `msm:mod`; (5) **Fill it in for me** drafts, the box is what is sent; (6) brought-in content that may not be shared needs the permission tick; (7) the AI question every time, AI-made pictures refused for the icon and gallery; (8) nothing on a Modrinth project is removed or reordered. Defaults added on the way: the data pack is ticked only when nothing needs the Fabric mod and the Paper plugin never by itself; the AI answer and the ticks are asked each time and never stored; every licence but public domain gets a credit line in the description draft; Take a picture is K (F2 renames in MSM).
+
+### The user's questions
+
+The plan's nine questions were never put to the user and are asked with the checks (`docs/HANDOFF.md` "Waiting on the user" item 59); question 2 is answered by M4 and kept as information. Built on their defaults (yes to each; no to question 9 until the user says otherwise).
+
+### From the plan
+
+The plan (`docs/PLAN-publish-modrinth.md`, deleted at this close) held the facts P1 to P10, M1 to M12 as questions, the nine questions, the rules, the waves and owners and the briefs; what lasts is here.
+
+- **P1 to P10 as they ended.** P1: `project-session.ts` has public `buildPack(pack)` and `buildPublishFiles(routes)`. P2: `msm:mod` gains the version and licence on a publish (F6). P3: the Modrinth project ids of Fabric API and GeckoLib are read from the targets' existing URLs, no fact added. P4: `@msm/interop` `modrinth/` has the write half (`multipart.ts`, `publish.ts`, `write.ts`, `dependency-projects.ts`). P5: the token store is the AI key store with its own file. P6: Settings has the page **Modrinth**. P7: Try it saves pictures (`tryit/take-picture.ts`). P8: M1 to M12 above. P9: ADR 0151's source record, licence words and page model are read. P10: the budgets above.
+- **Rules that worked:** the one pure function for the dry run and the send, with main refusing any plan whose hash and files differ; no test, CI job or spec talking to Modrinth (a local stub on `127.0.0.1` through `MSM_E2E_MODRINTH`, B1261's in-memory stub served over HTTP); every answer, event and log line checked for the token.
+- **Notes from implementation:** Modrinth's content rules (an honest description, the right to share every part, AI disclosure, no AI-made icons or gallery pictures) shaped the checks as much as the routes; B1261 read the OpenAPI file only, not `labrinth`'s source, so its open checks need a staging run.
+
 ## Status
 
-Proposed (2026-12-10). Waves P0 to P5 go ahead on the user's request of 2026-12-10 ("do all") and the standing words; the vetoable defaults are asked at the close with the checks (HANDOFF "Waiting on the user", the next free item). DESIGN gets its own section at the close (the next free number; 27 expected after ADR 0150's 25 and ADR 0151's 26).
+**Accepted with findings at close B1270 (2026-12-11)**: briefs B1261 to B1269; reserves B1271 to B1273 not run, on the user's word; findings F1 to F12 and each decision as built in "Close (B1270)" above; vetoable default 2 not needed (M4). [ADR 0151](0151-bring-in-a-pack-or-mod.md) D13 amended (D15). DESIGN section 27 "Publish to Modrinth". The plan `PLAN-publish-modrinth.md` is deleted; its facts, rules and notes are above. Released in part: 1.5.34 (published) and 1.5.35 (cut) carry all but B1268's guide, search words and pictures' fix and B1269's words, which ship in the next version, not cut at this close. Awaiting the user's checks and answers (`docs/HANDOFF.md` "Waiting on the user" item 59).
+
+Earlier: **Proposed (2026-12-10).** Waves P0 to P5 went ahead on the user's request of 2026-12-10 ("do all") and the standing words; the vetoable defaults were asked at the close with the checks.
