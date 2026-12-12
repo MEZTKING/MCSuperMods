@@ -3,7 +3,7 @@
  * chunk. Four source cards on a `CardGrid`: **From a file or folder** (its pickers), **From my
  * game** and **Find online** (each opens its own panel, B1245's `GameSource` and `OnlineSource`,
  * so nothing is listed or sent before the user asks), and **From another site** (B1245's
- * `AnotherSiteSource`); then the reading step with its progress and **Cancel**, a refusal in
+ * `AnotherSiteSource`, with B1257's sentence on why CurseForge is not searched, ADR 0151 R1); then the reading step with its progress and **Cancel**, a refusal in
  * main's one sentence, and the review (`ReviewStep.tsx`) before anything is written. Escape closes
  * it from any step and the focus goes back to what opened it.
  *
@@ -11,7 +11,7 @@
  * {@link BringInHost}, builds that from the window's session and bridge.
  *
  * Test ids: `bring-in-dialog`, `bring-in-sources`, `bring-in-source-<file|game|online|site>`,
- * `bring-in-show-game`, `bring-in-show-online`, `bring-in-panel-<game|online>`,
+ * `bring-in-curseforge-why`, `bring-in-show-game`, `bring-in-show-online`, `bring-in-panel-<game|online>`,
  * `bring-in-panel-back`, `bring-in-reading`, `bring-in-progress`, `bring-in-cancel`,
  * `bring-in-refused`, `bring-in-refused-back`, `bring-in-close`, and `ReviewStep`'s.
  *
@@ -49,6 +49,13 @@ import { addToModWith, bringItInWith, clashesWith, type WriteStepDeps } from './
 
 /** The dialog's title, the menu's and the palette's words. */
 export const BRING_IN_TITLE = 'Bring in a pack or mod';
+
+/**
+ * Why there is no CurseForge search, under the card's links (ADR 0151 R1; B1257): CurseForge's
+ * rules for apps forbid keeping what is downloaded through its API, so MSM uses it with no key.
+ */
+export const CURSEFORGE_SENTENCE =
+  'CurseForge’s rules for apps don’t allow keeping files downloaded through them, and bringing a mod in keeps it. Download the file on CurseForge’s site, then bring it in From a file.';
 
 /** Whether this is a test build: an unfinished part says "Coming soon" only there. */
 const TEST_BUILD = import.meta.env.MODE !== 'production';
@@ -175,7 +182,14 @@ export function BringInDialog(props: BringInDialogProps) {
       id: 'site',
       title: 'From another site',
       sentence: '',
-      body: <AnotherSiteSource />,
+      body: (
+        <>
+          <AnotherSiteSource />
+          <p className="m-0 mt-2 text-muted text-sm" data-testid="bring-in-curseforge-why">
+            {CURSEFORGE_SENTENCE}
+          </p>
+        </>
+      ),
     },
   ];
   const shown = cards.filter((card) => card.body !== null);

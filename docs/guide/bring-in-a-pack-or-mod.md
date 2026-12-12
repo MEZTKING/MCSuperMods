@@ -43,7 +43,11 @@ Only the words you typed, the filters and the file you asked for are sent, with 
 
 ## From another site
 
-"Download it in your browser, then bring it in From a file." **Open CurseForge** and **Open Planet Minecraft** open those sites in your browser. CurseForge lets apps download only with a key of their own, and its authors can forbid it, so MCSuperMods does not search it.
+"Download it in your browser, then bring it in From a file." **Open CurseForge** and **Open Planet Minecraft** open those sites in your browser. Under them: "CurseForge's rules for apps don't allow keeping files downloaded through them, and bringing a mod in keeps it. Download the file on CurseForge's site, then bring it in From a file."
+
+### Why MCSuperMods does not search CurseForge
+
+CurseForge's **3rd Party API Terms and Conditions** (its rules for apps, read on 12 December 2026) give a key only to a developer who applies for one, and say the key may not be shared with anyone else, nothing got through CurseForge's API may be saved or kept, and an app may not compete with CurseForge's own. Each author can also switch off downloads of their project through other apps. Bringing a mod in keeps it: its files become your mod's, and a copy of the original stays with your mod. So MCSuperMods does not use CurseForge's API with any key, its own or yours, and never asks you for one. What works: press **Open CurseForge**, download the file in your browser, then bring it in **From a file or folder**; a file you downloaded yourself is yours to bring in like any other. If CurseForge changes its rules, this is read again.
 
 ## The review
 

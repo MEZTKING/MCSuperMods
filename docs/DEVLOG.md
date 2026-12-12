@@ -22408,3 +22408,17 @@ Next
 
 **Next**
 - Wave R0 at once: B1340 and B1341 (the two Gradle briefs), B1257, B1259. Then the fold, then R1 to R3; the close B1348 asks the user the ten questions with the checks.
+
+## 2026-12-12 — executor — B1257 CurseForge: the refusal in words
+
+**What**
+- ADR 0151 R1: the card **From another site** in Bring in a pack or mod keeps **Open CurseForge** and **Open Planet Minecraft** and says under them why there is no CurseForge search, in R1's words ("CurseForge’s rules for apps don’t allow keeping files downloaded through them, and bringing a mod in keeps it. Download the file on CurseForge’s site, then bring it in From a file."). No key field, no setting, no request.
+- The guide `bring-in-a-pack-or-mod.md`: the section From another site quotes the card's sentence, and a short paragraph **Why MCSuperMods does not search CurseForge** gives the terms' sections in words (the key the applying developer's and never shared, nothing obtained through the API kept, no competing app, authors' own switch) and the way that works.
+- Two golden queries, "curseforge key" and "curseforge api", expect the guide paragraph with the dialog's command as the same result; both are first in all four configurations. Bare "curseforge" finds the instances guide's CurseForge section first and this paragraph second (not a golden query).
+- Checked: the card's test (the sentence after the links, no text field, no fetch, no Modrinth or main call), the seven bring-in component test files (74 tests); the golden set (first rates unchanged in every class, plain 238 of 238 and 236 of 238 as before); Biome; the typecheck; check-size against the base from an empty `app/out`: first paint 5,692,023 bytes both, renderer +363 bytes (23,269,747 to 23,270,110), main unchanged.
+
+**Decisions**
+- The sentence sits in the dialog's card (the owner file), not in `OnlineSource.tsx`; no palette words were added, since the command list is first-paint code and this brief's first-paint share is 0: the guide heading carries the search.
+
+**Next**
+- B1346 keeps the paragraph and lists the sentence in the changelog; the close asks the user R-a.

@@ -4534,6 +4534,22 @@
       "reason": "B1254 (ADR 0151 D16, Bring in a pack or mod): the palette's Bring in a pack or mod… and What this mod does, and their guide page, are found by the words players use for other people's packs, mods and Modrinth."
     },
     {
+      "q": "curseforge key",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "guide:bring-in-a-pack-or-mod#why-mcsupermods-does-not-search-curseforge",
+      "same": ["command:bringIn"],
+      "reason": "B1257 (ADR 0151 R1, CurseForge stays in the browser): CurseForge's name, its key and its API find the guide's paragraph on why MCSuperMods does not search CurseForge, with the dialog whose card From another site says the same."
+    },
+    {
+      "q": "curseforge api",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:bring-in-a-pack-or-mod#why-mcsupermods-does-not-search-curseforge",
+      "same": ["command:bringIn"],
+      "reason": "B1257 (ADR 0151 R1, CurseForge stays in the browser): CurseForge's name, its key and its API find the guide's paragraph on why MCSuperMods does not search CurseForge, with the dialog whose card From another site says the same."
+    },
+    {
       "q": "import zip",
       "class": "command",
       "mode": "easy",

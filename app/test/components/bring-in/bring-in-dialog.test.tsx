@@ -15,6 +15,7 @@ import type { AddClash } from '../../../src/renderer/src/bring-in/add-to-mod';
 import {
   BringInDialog,
   type BringInDialogProps,
+  CURSEFORGE_SENTENCE,
 } from '../../../src/renderer/src/components/bring-in/BringInDialog';
 import { licenceWords } from '../../../src/renderer/src/components/bring-in/LicenceLine';
 import { ANOTHER_SITE_SENTENCE } from '../../../src/renderer/src/components/bring-in/OnlineSource';
@@ -78,6 +79,32 @@ describe('the source cards (ADR 0151 D1)', () => {
     expect(screen.getByTestId('bring-in-source-site').textContent).toContain(ANOTHER_SITE_SENTENCE);
     const links = within(screen.getByTestId('bring-in-source-site')).getAllByRole('link');
     expect(links.map((link) => link.getAttribute('target'))).toEqual(['_blank', '_blank']);
+  });
+
+  it('says under the links why CurseForge is not searched, and asks nothing of anyone (ADR 0151 R1)', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    const online = onlineStub();
+    const platform = stubBringIn(null);
+    renderDialog(platform, { onlinePacks: online });
+    const card = screen.getByTestId('bring-in-source-site');
+    const why = within(card).getByTestId('bring-in-curseforge-why');
+    expect(why.textContent).toBe(CURSEFORGE_SENTENCE);
+    expect(CURSEFORGE_SENTENCE).toContain('CurseForge’s rules for apps');
+    const links = within(card).getAllByRole('link');
+    expect(links.map((link) => link.textContent)).toEqual([
+      'Open CurseForge',
+      'Open Planet Minecraft',
+    ]);
+    // The sentence comes after the links, and the card has no field for a key.
+    const last = links.at(-1);
+    if (last === undefined) throw new Error('no links');
+    expect(last.compareDocumentPosition(why) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    expect(within(card).queryByRole('textbox')).toBeNull();
+    await new Promise((settle) => setTimeout(settle, 0));
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(online.calls()).toBe(0);
+    expect(platform.open).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
   });
 
   it('leaves Find online out where the window has no Modrinth service', () => {
