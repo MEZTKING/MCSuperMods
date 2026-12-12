@@ -52,6 +52,14 @@
  *   made-up token held in memory ({@link E2E_MODRINTH_TOKEN}) and no token file
  *   ({@link e2ePublishDeps}).
  *
+ * One more, read only while `MSM_E2E_PROJECT_DIR` is set (ADR 0151 F22, B1352):
+ *
+ * - `MSM_E2E_MRPACK_FILES` (optional): the base address of a local stub for a modpack's files
+ *   from the other hosts the format allows (`http://127.0.0.1:<port>/files` or `localhost`), used
+ *   by **Download them** in place of those hosts; only an address on this machine is taken. The
+ *   host check still runs on each file's own address, and the stub is asked for
+ *   `<base>/<host><path>` ({@link e2eMrpackFileUrl}). Production paths never read it.
+ *
  * Combine with `MSM_HOME` (see `platform/settings.ts`) so settings and the asset cache live
  * in a temporary folder. The hooks are inert unless `MSM_E2E_PROJECT_DIR` is set.
  *
@@ -280,19 +288,50 @@ export function e2eConverterDeps(
  * unset or e2e mode is off. Throws unless it is an HTTP or HTTPS address on this machine.
  */
 export function readE2eModrinth(env: Readonly<Record<string, string | undefined>>): string | null {
-  const base = env.MSM_E2E_MODRINTH;
+  return readE2eLocalBase(env, 'MSM_E2E_MODRINTH');
+}
+
+/**
+ * A local stub's base address named by `name`, or `null` when it is unset or e2e mode is off.
+ * Throws unless it is an HTTP or HTTPS address on this machine.
+ */
+function readE2eLocalBase(
+  env: Readonly<Record<string, string | undefined>>,
+  name: 'MSM_E2E_MODRINTH' | 'MSM_E2E_MRPACK_FILES',
+): string | null {
+  const base = env[name];
   if (base === undefined || base === '' || readE2eHooks(env) === null) return null;
   let parsed: URL;
   try {
     parsed = new URL(base);
   } catch {
-    throw new Error('MSM_E2E_MODRINTH must be an address.');
+    throw new Error(`${name} must be an address.`);
   }
   const local = ['127.0.0.1', 'localhost', '[::1]'].includes(parsed.hostname);
   if ((parsed.protocol !== 'http:' && parsed.protocol !== 'https:') || !local) {
-    throw new Error('MSM_E2E_MODRINTH must be an address on this machine.');
+    throw new Error(`${name} must be an address on this machine.`);
   }
   return base.replace(/\/+$/, '');
+}
+
+/**
+ * The local stub for a modpack's files from other hosts named by `MSM_E2E_MRPACK_FILES`
+ * (ADR 0151 F22, B1352), or `null` when it is unset or e2e mode is off. Throws unless it is an
+ * HTTP or HTTPS address on this machine.
+ */
+export function readE2eMrpackFiles(
+  env: Readonly<Record<string, string | undefined>>,
+): string | null {
+  return readE2eLocalBase(env, 'MSM_E2E_MRPACK_FILES');
+}
+
+/**
+ * Where the stub `base` serves a modpack's file `url`: `<base>/<host><path><query>`, so the stub
+ * sees which allowed host the modpack named. `url` is checked against the allowed hosts first.
+ */
+export function e2eMrpackFileUrl(base: string, url: string): string {
+  const parsed = new URL(url);
+  return `${base}/${parsed.hostname}${parsed.pathname}${parsed.search}`;
 }
 
 /**

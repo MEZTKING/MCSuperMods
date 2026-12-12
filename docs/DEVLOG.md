@@ -22750,3 +22750,16 @@ Next
 
 **Next**
 - B1360: `docs/guide/bring-in-a-pack-or-mod.md` line 196 says "A TGA pack icon is not turned into a PNG."; that sentence goes. No new sentence a user reads.
+## 2026-12-12 — executor — B1352: modpack downloads over a stub, and `gitlab.com`
+
+**What**
+- A new e2e hook, `MSM_E2E_MRPACK_FILES` (`app/src/main/e2e-hooks.ts`), read only while `MSM_E2E_PROJECT_DIR` is set and only for an address on this machine, under the same rules as `MSM_E2E_MODRINTH` (one shared reader now). When set, the modpack service (`app/src/main/platform/modpacks.ts`) asks the local stub for each of **Download them**'s files at `<base>/<host><path>`, with no redirect followed; the allowed hosts are still checked on each file's own address first. The service takes the stub's base as `filesStubBase` and reads the hook itself when it is left out, so `index.ts` and `node-platform.ts` are unchanged; a normal start reads `null` and downloads over HTTPS as before.
+- `app/e2e/fixtures.ts`: `startFileStub` and the launch option `mrpackFiles`. `bring-in-more-path` no longer seeds MSM's download cache: its made-up modpack names two files, one on `github.com` and one on `raw.githubusercontent.com` whose served bytes are not the named ones; the spec presses **Download them**, sees the GitHub file "Downloaded and checked." and kept under its SHA-512 with those bytes, the other left out in words and not kept, the stub asked for exactly those two paths, and the export without the left-out file; `watchNetwork` allows only the two stubs. Green three runs in a row.
+- `app/test/main/e2e-mrpack-files.test.ts`: the hook off in a normal start, an address off this machine refused, the stub's address for a file, and the service over a real local stub (kept, wrong bytes refused, a host not allowed never asked).
+- `gitlab.com` (F20): Modrinth's format page answered 403 again on the one try, so `mrpack-hosts.ts` is unchanged and the host stays "(verify at implementation)".
+
+**Decisions**
+- The hook is read inside the modpack service rather than wired through `node-platform.ts`, to keep to the brief's owner files.
+
+**Next**
+- B1354 (after this brief), then B1351 on the same service.

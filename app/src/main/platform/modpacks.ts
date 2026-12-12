@@ -74,6 +74,7 @@ import type {
   ProjectSnapshotFile,
 } from '../../shared/platform';
 import type { ModpackKeptCopy, ModpackKeptWritten } from '../bring-in/protocol';
+import { e2eMrpackFileUrl, readE2eMrpackFiles } from '../e2e-hooks';
 import { readModInfo, readRecentSummary } from './recent-summary';
 import type { SettingsStore } from './settings';
 
@@ -130,6 +131,12 @@ export interface ModpackDeps {
   /** The e2e stub's base address (`MSM_E2E_MODRINTH`), on this machine only. */
   stubBase?: string;
   /**
+   * The e2e stub for a modpack's files from other hosts (`MSM_E2E_MRPACK_FILES`, B1352), on this
+   * machine only; `null` for none. Read from the e2e hooks when left out, which give `null` in a
+   * normal start. The allowed hosts are still checked on each file's own address.
+   */
+  filesStubBase?: string | null;
+  /**
    * Downloads a modpack's file from an allowed host (the address checked before); over `fetch`,
    * HTTPS only, by default.
    */
@@ -184,19 +191,7 @@ const MAX_REDIRECTS = 5;
  * at most `maxBytes`. The SHA-512 check after it is what makes the bytes trusted.
  */
 async function fetchFileOverHttps(url: string, maxBytes: number): Promise<Uint8Array> {
-  const fetchFn = (
-    globalThis as {
-      fetch?: (
-        url: string,
-        init: { redirect: 'manual'; headers: Record<string, string> },
-      ) => Promise<{
-        status: number;
-        headers: { get(name: string): string | null };
-        arrayBuffer(): Promise<ArrayBuffer>;
-      }>;
-    }
-  ).fetch;
-  if (fetchFn === undefined) throw new Error('fetch is not available.');
+  const fetchFn = globalFetch();
   let at = url;
   for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
     const response = await fetchFn(at, {
@@ -211,16 +206,62 @@ async function fetchFileOverHttps(url: string, maxBytes: number): Promise<Uint8A
       at = target.toString();
       continue;
     }
-    if (response.status < 200 || response.status > 299) {
-      throw new Error(`The server answered ${response.status}.`);
-    }
-    const length = Number(response.headers.get('content-length') ?? '0');
-    if (length > maxBytes) throw new Error('The file is larger than MCSuperMods takes.');
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    if (bytes.byteLength > maxBytes) throw new Error('The file is larger than MCSuperMods takes.');
-    return bytes;
+    return fileBody(response, maxBytes);
   }
   throw new Error('The download moved too many times.');
+}
+
+/** The answer `fetch` gives, as far as a download reads it. */
+interface FileResponse {
+  status: number;
+  headers: { get(name: string): string | null };
+  arrayBuffer(): Promise<ArrayBuffer>;
+}
+
+/** `fetch` as it is at the call (so an e2e run's network watch sees every request). */
+function globalFetch(): (
+  url: string,
+  init: { redirect: 'manual' | 'error'; headers: Record<string, string> },
+) => Promise<FileResponse> {
+  const fetchFn = (
+    globalThis as {
+      fetch?: (
+        url: string,
+        init: { redirect: 'manual' | 'error'; headers: Record<string, string> },
+      ) => Promise<FileResponse>;
+    }
+  ).fetch;
+  if (fetchFn === undefined) throw new Error('fetch is not available.');
+  return fetchFn;
+}
+
+/** A download's bytes when the server answered with them, at most `maxBytes`. */
+async function fileBody(response: FileResponse, maxBytes: number): Promise<Uint8Array> {
+  if (response.status < 200 || response.status > 299) {
+    throw new Error(`The server answered ${response.status}.`);
+  }
+  const length = Number(response.headers.get('content-length') ?? '0');
+  if (length > maxBytes) throw new Error('The file is larger than MCSuperMods takes.');
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (bytes.byteLength > maxBytes) throw new Error('The file is larger than MCSuperMods takes.');
+  return bytes;
+}
+
+/**
+ * An e2e run's downloads (B1352): each allowed address asked of the local stub at `base` as
+ * `<base>/<host><path>`, with no redirect followed, so nothing leaves the machine.
+ */
+export function stubFileFetcher(
+  base: string,
+): (url: string, maxBytes: number) => Promise<Uint8Array> {
+  return async (url, maxBytes) =>
+    fileBody(
+      await globalFetch()(e2eMrpackFileUrl(base, url), {
+        redirect: 'error',
+        headers: { 'User-Agent': 'MCSuperMods', Accept: '*/*' },
+      }),
+      maxBytes,
+    );
 }
 
 /** `path` with `/` separators, for member paths written to the modpack file. */
@@ -340,7 +381,10 @@ export function createModpackService(deps: ModpackDeps): ModpackService {
       ? { get, post: postJson }
       : { get, post: postJson, base: deps.stubBase };
   };
-  const fetchFile = deps.fetchFile ?? fetchFileOverHttps;
+  const filesStub =
+    deps.filesStubBase === undefined ? readE2eMrpackFiles(process.env) : deps.filesStubBase;
+  const fetchFile =
+    deps.fetchFile ?? (filesStub === null ? fetchFileOverHttps : stubFileFetcher(filesStub));
   const filesCache = (): string | null =>
     deps.cacheDir === undefined ? null : join(deps.cacheDir, MODPACK_FILES_CACHE_FOLDER);
 

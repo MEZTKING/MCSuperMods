@@ -4,14 +4,16 @@
  * here at test time: no pack, mod, modpack, picture, sound or class file of anyone else's, and
  * nothing of Minecraft's or Microsoft's. Bedrock's folder and file names come from the default
  * target's Bedrock facts, Minecraft's version and Fabric Loader from its facts. Modrinth is a
- * local stub (`MSM_E2E_MODRINTH`), and `watchNetwork` fails the run on any other request.
+ * local stub (`MSM_E2E_MODRINTH`), the modpack's files from other hosts another
+ * (`MSM_E2E_MRPACK_FILES`, B1352), and `watchNetwork` fails the run on any other request.
  *
  * 1. **Bring in a modpack…** in the Modpack Studio: a made-up `.mrpack` with one mod on Modrinth's
- *    host, one file from GitHub and overrides on every side. Its review **What this modpack is made
- *    of** names Minecraft and the loader, finds the mod by one batched call to the stub with its
- *    licence, lists the GitHub file with **Download them** (the file is already in MSM's
- *    download folder, checked by its SHA-512, so nothing leaves the machine), counts the kept
- *    files and names the pack inside. **Bring it in** writes the modpack; the Studio shows its
+ *    host, one file from GitHub, one from GitHub's file host whose bytes are not the ones named,
+ *    and overrides on every side. Its review **What this modpack is made of** names Minecraft and
+ *    the loader, finds the mod by one batched call to the stub with its licence, lists both files
+ *    with **Download them**, which asks the files stub for them (nothing leaves the machine):
+ *    the GitHub file is kept in MSM's download folder under its SHA-512 and the wrong one is left
+ *    out in words. The review counts the kept files and names the pack inside. **Bring it in** writes the modpack; the Studio shows its
  *    mod and its kept files, a kept text file shown; **Export modpack (.mrpack)…** writes an
  *    index that pins the mod and overrides that hold the kept files byte for byte.
  * 2. **Find online**: the chip **Modpacks** and its note, with nothing sent; **From another site**'s
@@ -57,7 +59,7 @@ import {
   zipOf,
 } from '../../packages/interop/test/helpers/made-up-packs';
 import { makeMmcRoot } from '../test/helpers/fake-launchers';
-import { type LaunchedApp, launchApp, outputDir } from './fixtures';
+import { type FileStub, type LaunchedApp, launchApp, outputDir, startFileStub } from './fixtures';
 import { checkerPng } from './png';
 import { watchNetwork } from './search-helpers';
 
@@ -66,6 +68,12 @@ const MOD_TITLE = 'MSM Soft Stone';
 const MOD_PROJECT = 'MsmProjA';
 const MOD_VERSION = 'MsmVersA';
 const HELPER_JAR = 'msm-helper.jar';
+const HELPER_URL = `https://github.com/msm-made-up/msm-helper/releases/download/1/${HELPER_JAR}`;
+const BROKEN_JAR = 'msm-broken.jar';
+const BROKEN_URL = `https://raw.githubusercontent.com/msm-made-up/msm-helper/main/${BROKEN_JAR}`;
+/** The bytes the modpack names for {@link BROKEN_JAR}; the files stub serves others. */
+const BROKEN_NAMED = new TextEncoder().encode('MSM made-up bytes the modpack names\n');
+const BROKEN_SERVED = new TextEncoder().encode('MSM made-up bytes that are not the named file\n');
 const KEPT_CONFIG = 'config/msm-soft-stone.toml';
 const KEPT_CONFIG_TEXT = 'softness = 3\n';
 const KEPT_OPTIONS = 'options.txt';
@@ -106,7 +114,7 @@ function sha(bytes: Uint8Array, algorithm: 'sha1' | 'sha512'): string {
   return createHash(algorithm).update(bytes).digest('hex');
 }
 
-/** The made-up modpack: a Modrinth mod, a GitHub file and overrides on every side. */
+/** The made-up modpack: a Modrinth mod, two files from GitHub and overrides on every side. */
 function modpackFile(helper: Uint8Array): Uint8Array {
   const facts = target();
   const loader = facts.fabric?.loader;
@@ -128,10 +136,14 @@ function modpackFile(helper: Uint8Array): Uint8Array {
         {
           path: `mods/${HELPER_JAR}`,
           hashes: { sha1: sha(helper, 'sha1'), sha512: sha(helper, 'sha512') },
-          downloads: [
-            `https://github.com/msm-made-up/msm-helper/releases/download/1/${HELPER_JAR}`,
-          ],
+          downloads: [HELPER_URL],
           fileSize: helper.byteLength,
+        },
+        {
+          path: `mods/${BROKEN_JAR}`,
+          hashes: { sha1: sha(BROKEN_NAMED, 'sha1'), sha512: sha(BROKEN_NAMED, 'sha512') },
+          downloads: [BROKEN_URL],
+          fileSize: BROKEN_SERVED.byteLength,
         },
       ],
       overrides,
@@ -235,11 +247,14 @@ async function startStub(): Promise<Stub> {
 let base: string | undefined;
 const launches: LaunchedApp[] = [];
 let stub: Stub | undefined;
+let fileStub: FileStub | undefined;
 
 test.afterEach(async () => {
   for (const launched of launches.splice(0)) await launched.close();
   await stub?.close();
   stub = undefined;
+  await fileStub?.close();
+  fileStub = undefined;
   if (base !== undefined) rmSync(base, { recursive: true, force: true, maxRetries: 5 });
   base = undefined;
 });
@@ -275,11 +290,15 @@ async function bringItIn(window: Page, dialog: Locator, name: string): Promise<L
   return page;
 }
 
-/** Fails on any request but the stub's; never one to CurseForge. */
+/** Fails on any request but the stubs'; never one to CurseForge. */
 async function onlyTheStub(network: () => Promise<string[]>): Promise<void> {
   const sent = await network();
   expect(sent.filter((url) => /curseforge/i.test(url))).toEqual([]);
-  expect(sent.filter((url) => !url.startsWith(stub?.base ?? '-'))).toEqual([]);
+  expect(
+    sent.filter(
+      (url) => !url.startsWith(stub?.base ?? '-') && !url.startsWith(fileStub?.base ?? '-'),
+    ),
+  ).toEqual([]);
 }
 
 test('Bring in more: a Modrinth modpack, the Modpacks chip, CurseForge, a Bedrock pack and a changed copy', async () => {
@@ -324,8 +343,18 @@ test('Bring in more: a Modrinth modpack, the Modpacks chip, CurseForge, a Bedroc
     )}\n`,
   );
   stub = await startStub();
+  // The files from GitHub's hosts, served on this machine under each file's own address.
+  fileStub = await startFileStub({
+    [HELPER_URL.slice('https://'.length)]: helper,
+    [BROKEN_URL.slice('https://'.length)]: BROKEN_SERVED,
+  });
 
-  let launched = await launchApp({ reuse: folders, pickFiles: [mrpack], modrinth: stub.base });
+  let launched = await launchApp({
+    reuse: folders,
+    pickFiles: [mrpack],
+    modrinth: stub.base,
+    mrpackFiles: fileStub.base,
+  });
   launches.push(launched);
   let { window } = launched;
   let network = await watchNetwork(launched.app);
@@ -334,12 +363,10 @@ test('Bring in more: a Modrinth modpack, the Modpacks chip, CurseForge, a Bedroc
   await window.waitForLoadState('domcontentloaded');
   await window.emulateMedia({ reducedMotion: 'reduce' });
   await expect(window.getByTestId('home')).toBeVisible({ timeout: 30_000 });
-  // The GitHub file already in MSM's download folder under its SHA-512, as Download them keeps
-  // it: Download them checks it there and nothing leaves the machine.
+  // MSM's download folder starts without the GitHub files: Download them fetches them.
   const userData = await launched.app.evaluate(({ app }) => app.getPath('userData'));
   const downloads = join(userData, 'downloads', 'modpack-files');
-  mkdirSync(downloads, { recursive: true });
-  writeFileSync(join(downloads, sha(helper, 'sha512')), helper);
+  expect(existsSync(downloads)).toBe(false);
 
   // 1. Bring in a modpack… in the Modpack Studio. -----------------------------------------------
   await palette(window, 'modpacks', 'modpacks');
@@ -360,14 +387,30 @@ test('Bring in more: a Modrinth modpack, the Modpacks chip, CurseForge, a Bedroc
   await expect(mods).toContainText(MOD_TITLE);
   await expect(mods).toContainText('MIT');
   expect(stub.requests.filter((line) => line.startsWith('POST /v2/version_files'))).toHaveLength(1);
-  // The GitHub file, downloaded only on Download them and checked.
-  const download = modpackReview.getByTestId('modpack-bring-in-download');
-  await expect(download).toHaveCount(1);
-  await expect(download).toContainText(HELPER_JAR);
+  // The GitHub files, downloaded only on Download them, over the files stub, and checked.
+  const downloadRows = modpackReview.getByTestId('modpack-bring-in-download');
+  await expect(downloadRows).toHaveCount(2);
+  const download = downloadRows.filter({ hasText: HELPER_JAR });
+  const broken = downloadRows.filter({ hasText: BROKEN_JAR });
   await expect(download).toContainText('github.com');
   await expect(download).toContainText('Not downloaded yet.');
+  await expect(broken).toContainText('raw.githubusercontent.com');
+  await expect(broken).toContainText('Not downloaded yet.');
+  expect(fileStub.requests).toEqual([]);
   await modpackReview.getByTestId('modpack-bring-in-download-them').click();
   await expect(download).toContainText('Downloaded and checked.', { timeout: 30_000 });
+  await expect(broken).toContainText(
+    `The download of ${BROKEN_JAR} is not the file the modpack names, so MCSuperMods leaves it out.`,
+  );
+  expect(fileStub.requests).toEqual([
+    `/files/${HELPER_URL.slice('https://'.length)}`,
+    `/files/${BROKEN_URL.slice('https://'.length)}`,
+  ]);
+  // The GitHub file kept under its SHA-512 with those very bytes; the wrong one not kept.
+  expect(readdirSync(downloads)).toEqual([sha(helper, 'sha512')]);
+  expect(sha(new Uint8Array(readFileSync(join(downloads, sha(helper, 'sha512')))), 'sha512')).toBe(
+    sha(helper, 'sha512'),
+  );
   // The kept files by side, and the pack inside.
   const kept = modpackReview.getByTestId('modpack-bring-in-kept');
   await expect(kept).toContainText('4 files of settings and extras: 2 for both, 1 for players’');
@@ -419,6 +462,8 @@ test('Bring in more: a Modrinth modpack, the Modpacks chip, CurseForge, a Bedroc
     KEPT_OPTIONS_TEXT,
   );
   expect(entries[`overrides/mods/${HELPER_JAR}`]).toEqual(helper);
+  expect(entries[`overrides/mods/${BROKEN_JAR}`]).toBeUndefined();
+  expect(index.files?.map((file) => file.path)).not.toContain(`mods/${BROKEN_JAR}`);
   await studio.getByTestId('modpacks-close').click();
   await expect(studio).toBeHidden();
 

@@ -17,6 +17,8 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
+import { createServer, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -85,6 +87,12 @@ export interface LaunchOptions {
    * `http://127.0.0.1:<port>/v2`: Find online then asks it in place of Modrinth.
    */
   modrinth?: string;
+  /**
+   * The base address of a local stub for a modpack's files from other hosts
+   * (`MSM_E2E_MRPACK_FILES`, B1352), such as {@link FileStub.base}: **Download them** then asks it
+   * for `<base>/<host><path>` in place of the host.
+   */
+  mrpackFiles?: string;
   /**
    * Whether every More options never opened starts open (ADR 0130): `'open'` by default, so the
    * specs written before one mode find each field; `'closed'` is what people see.
@@ -197,6 +205,46 @@ async function waitForExit(pids: readonly number[]): Promise<number> {
   return left.length;
 }
 
+/** A local stub for a modpack's files from other hosts (`MSM_E2E_MRPACK_FILES`, B1352). */
+export interface FileStub {
+  /** `http://127.0.0.1:<port>/files`, for {@link LaunchOptions.mrpackFiles}. */
+  readonly base: string;
+  /** Each request's path, in order. */
+  readonly requests: string[];
+  close(): Promise<void>;
+}
+
+/**
+ * Starts a {@link FileStub} on this machine serving `files`, keyed by the file's own address
+ * without its scheme (`github.com/<path>`); anything else answers 404.
+ */
+export async function startFileStub(
+  files: Readonly<Record<string, Uint8Array>>,
+): Promise<FileStub> {
+  const requests: string[] = [];
+  const server: Server = createServer((request, response) => {
+    const path = request.url ?? '/';
+    requests.push(path);
+    const bytes = path.startsWith('/files/') ? files[path.slice('/files/'.length)] : undefined;
+    if (request.method !== 'GET' || bytes === undefined) {
+      response.writeHead(404);
+      response.end();
+      return;
+    }
+    response.writeHead(200, {
+      'Content-Type': 'application/octet-stream',
+      'Content-Length': String(bytes.byteLength),
+    });
+    response.end(Buffer.from(bytes));
+  });
+  await new Promise<void>((settle) => server.listen(0, '127.0.0.1', settle));
+  return {
+    base: `http://127.0.0.1:${(server.address() as AddressInfo).port}/files`,
+    requests,
+    close: () => new Promise((settle) => server.close(() => settle())),
+  };
+}
+
 /** Launches the built app (`out/main/index.js`) in e2e mode. */
 export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedApp> {
   const temp = mkdtempSync(join(tmpdir(), 'msm-e2e-'));
@@ -222,6 +270,7 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
   if (options.aiScript !== undefined) env.MSM_E2E_AI_SCRIPT = options.aiScript;
   if (options.converter !== undefined) env.MSM_E2E_CONVERTER = options.converter;
   if (options.modrinth !== undefined) env.MSM_E2E_MODRINTH = options.modrinth;
+  if (options.mrpackFiles !== undefined) env.MSM_E2E_MRPACK_FILES = options.mrpackFiles;
   if ((options.moreOptions ?? 'open') === 'open') env.MSM_E2E_MORE_OPTIONS = 'open';
 
   const app = await _electron.launch({
