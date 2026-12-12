@@ -26,6 +26,7 @@ Modrinth modpacks and Bedrock packs brought in, a changed copy of a mod's jar fo
 
 ### Fixed
 
+- **Test in Minecraft** with an add-on that plays with its changed copy installs that copy in place of the mod, and Reload waits for the next Play instead of laying the add-on's files over the copy.
 - **The guide** no longer says Minecraft 26.4 has no Java project, on the versions page, the eject page, Getting started and the pages that named 26.3 only.
 - **Bring in a pack or mod from a file…** says it takes a Bedrock pack too.
 
