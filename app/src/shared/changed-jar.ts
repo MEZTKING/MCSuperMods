@@ -8,7 +8,9 @@
  *
  * No path crosses to the window: game folders are named by ids main gives. The window gives the
  * add-on's own copy of the mod by its absolute path (the add-on's `original/` file, as **Change
- * this mod** opens it), and main checks it by its SHA-512 in the process.
+ * this mod** opens it), or a Modrinth-pinned base by the SHA-512 and name it has in MSM's
+ * download cache (fetched first by `onlinePacks:download`, which checks it; ADR 0151 F17,
+ * B1350), and main checks it by its SHA-512 in the process.
  *
  * @packageDocumentation
  */
@@ -25,13 +27,13 @@ export const CHANGED_JAR_MAX_BYTES = 256 * 1024 * 1024;
 export const CHANGED_JAR_FOLDERS_MAX = 500;
 
 /**
- * The mod an add-on changes, as the copy is made from it: the add-on's own copy in `original/`
- * (an absolute path), with the SHA-512 it was brought in with (D11; an add-on made by **Change
- * this mod** always has one).
+ * The mod an add-on changes, as the copy is made from it (D11): the add-on's own copy in
+ * `original/` (an absolute path), with the SHA-512 it was brought in with; or the Modrinth-pinned
+ * file in MSM's download cache, by the pin's SHA-512 and its file name (B1350).
  */
-export interface ChangedJarBase {
-  original: { path: string; sha512: string };
-}
+export type ChangedJarBase =
+  | { original: { path: string; sha512: string } }
+  | { download: { sha512: string; fileName: string } };
 
 /** **Make a changed copy for my game**. */
 export interface ChangedJarMakeRequest {
@@ -202,7 +204,10 @@ const changePath = z
       !value.split('/').some((part) => part === '' || part === '.' || part === '..'),
     { message: 'Not a path a changed copy changes' },
   );
-const base = z.object({ original: z.object({ path: absolutePath, sha512 }).strict() }).strict();
+const base = z.union([
+  z.object({ original: z.object({ path: absolutePath, sha512 }).strict() }).strict(),
+  z.object({ download: z.object({ sha512, fileName: jarName }).strict() }).strict(),
+]);
 const refusal = z.enum([
   'missing',
   'changed',

@@ -24,18 +24,27 @@ import { type BringInPort, serveBringIn } from '../../src/main/bring-in/serve';
 import {
   type BringInChild,
   createBringInService,
+  PINNED_BASE_NOT_THE_SAME,
   putCopyInMods,
   putOriginalBackInMods,
   REPLACED_FOLDER,
   REPLACED_RECORD,
   readReplacedRecord,
 } from '../../src/main/platform/bring-in';
+import { createOnlinePacksService } from '../../src/main/platform/online-packs';
+import { type AddOn, baseFileOf } from '../../src/renderer/src/bring-in/add-on-play';
+import {
+  makeChangedCopy,
+  PINNED_BASE_NOT_THE_SAME as WINDOW_NOT_THE_SAME,
+} from '../../src/renderer/src/bring-in/changed-jar-plan';
+import { changedJarContract } from '../../src/shared/changed-jar';
 import {
   bigMadeUpJar,
   jarOf,
   MADE_UP_CLASS,
   MADE_UP_MOD_NS,
   madeUpModJar,
+  madeUpPinnedBase,
   madeUpSignedModJar,
 } from '../helpers/made-up-jars';
 
@@ -488,6 +497,189 @@ describe('the service (changedJar:*)', () => {
       expect(await readFile(saved)).toEqual(Buffer.from(made.bytes));
     } finally {
       service.dispose();
+    }
+  });
+});
+
+describe('a changed copy from a Modrinth-pinned base (ADR 0151 F17; B1350)', () => {
+  let temp: string;
+  beforeEach(async () => {
+    temp = await mkdtemp(join(tmpdir(), 'msm-changed-pinned-'));
+  });
+  afterEach(async () => {
+    await rm(temp, { recursive: true, force: true });
+  });
+
+  const FOLDERS = { recipe: 'recipe', advancement: 'advancement', tags: 'tags', lang: 'lang' };
+
+  /** The add-on over the pin, as its source record says it. */
+  function pinnedAddOn(pin: ReturnType<typeof madeUpPinnedBase>['pin']): AddOn {
+    return {
+      record: {
+        name: 'Made-up mod',
+        authors: ['MSM test'],
+        licence: { id: 'MIT' },
+        sha512: pin.sha512,
+        fileName: pin.fileName,
+        kind: 'fabric-mod',
+        broughtIn: '2026-12-12T00:00:00.000Z',
+        base: { modrinth: { ...pin } },
+      },
+      base: { modrinth: { ...pin } },
+      name: 'Made-up mod',
+      namespaces: [ns],
+    } as AddOn;
+  }
+
+  /** Main's bring-in and online services over a test-served jar: no network at all. */
+  function services(served: Uint8Array) {
+    const asked: string[] = [];
+    const cacheDir = join(temp, 'downloads');
+    const bringIn = createBringInService({
+      dialogs: { openFiles: async () => [], pickDirectory: async () => null },
+      locations: {
+        resolve: async () => ({ locations: [], selected: null, targetMissing: false }) as never,
+      },
+      managedGameDir: () => null,
+      cacheDir,
+      start: async () => inPlaceChild(),
+    });
+    const onlinePacks = createOnlinePacksService({
+      cacheDir,
+      get: async (url) => {
+        asked.push(url);
+        return { status: 200, header: () => null, body: served };
+      },
+    });
+    return { asked, bringIn, onlinePacks, cacheDir };
+  }
+
+  function deps(made: ReturnType<typeof services>, sent: unknown[]) {
+    return {
+      bringIn: made.bringIn,
+      changedJar: {
+        make: async (request: Parameters<typeof made.bringIn.makeChangedJar>[0]) => {
+          sent.push(request);
+          return made.bringIn.makeChangedJar(request);
+        },
+      },
+      onlinePacks: made.onlinePacks,
+      root: join(temp, 'Made-up mod changes'),
+      lowered: async () => [
+        {
+          path: `data/${ns}/recipe/glow.json`,
+          contents: { type: 'minecraft:crafting_shapeless', ingredients: ['minecraft:diamond'] },
+        },
+      ],
+      assets: [],
+      readAsset: async () => new Uint8Array(),
+      folders: FOLDERS,
+    };
+  }
+
+  it('takes a cached base by its SHA-512 and jar name across the window, and nothing else', () => {
+    const request = (base: unknown) =>
+      changedJarContract.make.request.safeParse({ base, put: [], remove: [] }).success;
+    const sha = 'a'.repeat(128);
+    expect(request({ download: { sha512: sha, fileName: 'made-up-1.0.0.jar' } })).toBe(true);
+    expect(request({ download: { sha512: sha, fileName: '../made-up.jar' } })).toBe(false);
+    expect(request({ download: { sha512: 'nope', fileName: 'made-up.jar' } })).toBe(false);
+    expect(request({ download: { sha512: sha, fileName: 'made-up.jar', path: '/x' } })).toBe(false);
+  });
+
+  it('downloads the pinned file once, checks it, and copies every untouched entry as stored', async () => {
+    const { jar, pin } = madeUpPinnedBase();
+    const made = services(jar);
+    const sent: unknown[] = [];
+    try {
+      const addOn = pinnedAddOn(pin);
+      const result = await makeChangedCopy(deps(made, sent), addOn);
+      if (typeof result === 'string') throw new Error(result);
+      expect(made.asked).toEqual([pin.url]);
+      expect(sent).toMatchObject([
+        { base: { download: { sha512: pin.sha512, fileName: pin.fileName } } },
+      ]);
+      expect(result.copy).toMatchObject({
+        fileName: 'made-up-1.0.0-changed.jar',
+        baseFileName: pin.fileName,
+        counts: { replaced: 1, added: 0, removed: 0 },
+      });
+      const before = storedRecords(jar);
+      const after = storedRecords(result.copy.bytes);
+      for (const [name, record] of before) {
+        if (name === `data/${ns}/recipe/glow.json`) continue;
+        expect(after.get(name), name).toEqual(record);
+      }
+      expect(
+        JSON.parse(
+          text(
+            (await readBack(result.copy.bytes)).get(`data/${ns}/recipe/glow.json`) ??
+              new Uint8Array(),
+          ),
+        ),
+      ).toMatchObject({ ingredients: ['minecraft:diamond'] });
+      // Put it in my game finds the mod by the pin's own file and SHA-512.
+      expect(baseFileOf(addOn)).toEqual({ fileName: pin.fileName, sha512: pin.sha512 });
+      // A second copy takes the file from the cache.
+      expect(typeof (await makeChangedCopy(deps(made, sent), addOn))).not.toBe('string');
+      expect(made.asked).toEqual([pin.url]);
+    } finally {
+      made.bringIn.dispose();
+    }
+  });
+
+  it('refuses a download whose bytes are not the pinned file, and writes nothing', async () => {
+    const { pin } = madeUpPinnedBase();
+    const other = madeUpSignedModJar();
+    const made = services(other);
+    const sent: unknown[] = [];
+    try {
+      const said = await makeChangedCopy(
+        deps(made, sent),
+        pinnedAddOn({ ...pin, size: other.byteLength }),
+      );
+      expect(said).toBe(
+        'Made-up mod could not be downloaded from Modrinth, so no changed copy was made. The downloaded file is not the one Modrinth lists, so MCSuperMods did not keep it.',
+      );
+      expect(sent).toEqual([]);
+      await expect(readdir(join(made.cacheDir, 'bring-in'))).rejects.toThrow();
+    } finally {
+      made.bringIn.dispose();
+    }
+  });
+
+  it('refuses a cached file that is not the pinned one, in the window and in main', async () => {
+    const { jar, pin } = madeUpPinnedBase();
+    const made = services(jar);
+    const sent: unknown[] = [];
+    try {
+      // Another readable jar under the pin's SHA-512, at the size the pin lists.
+      const wrong = madeUpSignedModJar();
+      await mkdir(join(made.cacheDir, 'bring-in'), { recursive: true });
+      await writeFile(join(made.cacheDir, 'bring-in', pin.sha512), wrong);
+      expect(
+        await makeChangedCopy(deps(made, sent), pinnedAddOn({ ...pin, size: wrong.byteLength })),
+      ).toBe(PINNED_BASE_NOT_THE_SAME);
+      expect(sent).toEqual([]);
+      expect(made.asked).toEqual([]);
+      // Main checks again in the pack reader, and says the same words for a file gone.
+      expect(
+        await made.bringIn.makeChangedJar({
+          base: { download: { sha512: pin.sha512, fileName: pin.fileName } },
+          put: [],
+          remove: [],
+        }),
+      ).toEqual({ ok: false, code: 'changed', reason: PINNED_BASE_NOT_THE_SAME });
+      expect(
+        await made.bringIn.makeChangedJar({
+          base: { download: { sha512: 'c'.repeat(128), fileName: pin.fileName } },
+          put: [],
+          remove: [],
+        }),
+      ).toEqual({ ok: false, code: 'missing', reason: PINNED_BASE_NOT_THE_SAME });
+      expect(WINDOW_NOT_THE_SAME).toBe(PINNED_BASE_NOT_THE_SAME);
+    } finally {
+      made.bringIn.dispose();
     }
   });
 });

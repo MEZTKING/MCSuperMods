@@ -206,4 +206,32 @@ describe('the part', () => {
       ),
     ).toBe(true);
   });
+
+  it('shows on an add-on over a Modrinth-pinned mod, and says it downloads it first (B1350)', () => {
+    const host = (settings: Record<string, unknown>) => ({ project: { settings } }) as never;
+    const modrinth = {
+      projectId: 'MSMmadeUp',
+      versionId: 'MSMv1000',
+      title: 'Made-up mod',
+      fileName: 'made-up-1.0.0.jar',
+      url: 'https://cdn.modrinth.com/data/MSMmadeUp/versions/MSMv1000/made-up-1.0.0.jar',
+      sha1: 'a'.repeat(40),
+      sha512: 'd'.repeat(128),
+      size: 3,
+    };
+    const record = { ...addOnWith('MIT').record, base: { modrinth } };
+    expect(
+      part.shows(
+        {} as never,
+        host({ 'msm.source': [record], 'msm.addOn': { namespaces: ['msm_made_up_mod'] } }),
+      ),
+    ).toBe(true);
+    renderBody({ addOn: { ...addOnWith('MIT'), record, base: { modrinth } } });
+    expect(screen.getByTestId('changed-copy-part').textContent).toContain(
+      'MCSuperMods downloads Made-up mod from Modrinth first, and checks it is the file your add-on changes.',
+    );
+    cleanup();
+    renderBody();
+    expect(screen.getByTestId('changed-copy-part').textContent).not.toContain('Modrinth');
+  });
 });

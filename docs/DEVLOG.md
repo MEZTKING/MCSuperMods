@@ -22817,3 +22817,18 @@ Next
 
 **Next**
 - B1360: the guide's words for the loader line and the tidy (sentence in the report).
+## 2026-12-12 — executor — B1350: a changed copy from a Modrinth-pinned base
+
+**What**
+- ADR 0151 F17 by D-c. **Make a changed copy for my game** now works for an add-on whose base is a Modrinth pin (no `original/` copy): on the press the pinned file goes through the existing `onlinePacks:download` into MSM's download cache (or is taken from it), checked against the pin's SHA-512 by `@msm/interop`'s `downloadChecked`, opened as a `download` source and handed to the same writer. `ChangedJarBase` (`app/src/shared/changed-jar.ts`) gained `{ download: { sha512, fileName } }` beside `original`, in its zod half and the preload; main's `makeChangedJar` (`app/src/main/platform/bring-in.ts`) finds the file under its SHA-512 in the cache, and the bring-in process checks the SHA-512 again before writing.
+- A failed download is refused as "<mod> could not be downloaded from Modrinth, so no changed copy was made." with Modrinth's own sentence after it; a cached or downloaded file that is not the pinned one, in the window or in main, as "The file downloaded from Modrinth is not the one your add-on changes, so no changed copy was made." Nothing is written in either case, and nothing is kept in the project.
+- The part **A copy for my game** shows for every add-on; for a pinned one it adds "MCSuperMods downloads <mod> from Modrinth first, and checks it is the file your add-on changes." **Put it in my game…**, its places and **Put the original back** find the mod by the pin's own file name and SHA-512 (`baseFileOf` in `add-on-play.ts`). Play's field now carries the changed copy for a pinned base too (it dropped it before), and Test in Minecraft's copy names the pin's file as the one it replaces.
+- Tests: `app/test/main/changed-jar.test.ts` runs the window's `makeChangedCopy` over main's real bring-in and online services with a test-served made-up jar (`madeUpPinnedBase` in `app/test/helpers/made-up-jars.ts`; no network): one download then the cache, every untouched entry's stored record byte for byte, a wrong hash refused with nothing kept, a wrong cached file refused in the window and in main, the contract's new base. `add-on.test.ts` and `changed-jar-part.test.tsx` cover Play, Test in Minecraft and the part for a pinned add-on.
+
+**Decisions**
+- The base's fetch reuses `onlinePacks:download` and Bring in's `download` source instead of a new channel; the cache's file is named to main by its SHA-512, so no path crosses to the window.
+- The mismatch sentence is written twice (window and main, which share no runtime module without pulling zod into the renderer); a test holds them equal.
+
+**Next**
+- B1360: the guide's "A changed copy for my game" may drop "from your add-on's own copy only" if it says so, and list the new sentences.
+- Change this mod's listing part (`add-on.part.tsx` `useBase`) still reads only an `original/` copy; a pinned add-on there shows no listing (outside this brief).

@@ -23,8 +23,17 @@
  */
 
 import { type Json, stableStringify } from '@msm/core';
-import type { BringInPlatform, BringInReadAnswer } from '../../../shared/bring-in';
-import type { ChangedJarMakeAnswer, ChangedJarPlatform } from '../../../shared/changed-jar';
+import type {
+  BringInPlatform,
+  BringInReadAnswer,
+  BringInSource,
+  OnlinePacksPlatform,
+} from '../../../shared/bring-in';
+import type {
+  ChangedJarBase,
+  ChangedJarMakeAnswer,
+  ChangedJarPlatform,
+} from '../../../shared/changed-jar';
 import type { AddOn } from './add-on-play';
 import { readJsonFile } from './lenient-json';
 
@@ -348,6 +357,12 @@ export function planWords(plan: Pick<ChangedJarPlan, 'replaced' | 'added' | 'rem
 export interface MakeChangedCopyDeps {
   readonly bringIn: Pick<BringInPlatform, 'open' | 'read' | 'close'>;
   readonly changedJar: Pick<ChangedJarPlatform, 'make'>;
+  /**
+   * Modrinth through main, for a Modrinth-pinned base (B1350): its file fetched into the download
+   * cache and checked against the pin's SHA-512 (or taken from the cache). Without it such a base
+   * has no copy.
+   */
+  readonly onlinePacks?: Pick<OnlinePacksPlatform, 'download'> | undefined;
   /** The add-on's folder. */
   readonly root: string;
   /** The add-on's lowered files, as they are now. */
@@ -395,24 +410,68 @@ async function readModFiles(
 }
 
 /**
- * **Make a changed copy for my game**: opens the add-on's copy of the mod, works out the plan
- * from the add-on as it is now, and has main's pack reader write the copy. The sentence when it
- * cannot be made.
+ * A Modrinth-pinned base whose downloaded file is not the pinned one (B1350); main's
+ * `platform/bring-in.ts` says the same words when the cache's file is gone or changed.
+ */
+export const PINNED_BASE_NOT_THE_SAME =
+  'The file downloaded from Modrinth is not the one your add-on changes, so no changed copy was made.';
+
+/** The sentence when a Modrinth-pinned base cannot be fetched (B1350). */
+export function pinnedBaseFailed(modName: string, why: string): string {
+  return `${modName} could not be downloaded from Modrinth, so no changed copy was made. ${why}`;
+}
+
+/** The base to open and to send: the add-on's copy, or the pinned file fetched into the cache. */
+async function baseOf(
+  deps: MakeChangedCopyDeps,
+  addOn: Pick<AddOn, 'base' | 'name' | 'record'>,
+): Promise<{ source: BringInSource; base: ChangedJarBase; sha512: string } | string> {
+  if ('original' in addOn.base) {
+    const path = `${deps.root}/${addOn.base.original}`;
+    return {
+      source: { type: 'path', path },
+      base: { original: { path, sha512: addOn.record.sha512 } },
+      sha512: addOn.record.sha512,
+    };
+  }
+  const pin = addOn.base.modrinth;
+  if (deps.onlinePacks === undefined) {
+    return pinnedBaseFailed(addOn.name, 'Downloading is not available here.');
+  }
+  const answer = await deps.onlinePacks.download({
+    file: { fileName: pin.fileName, url: pin.url, size: pin.size, sha512: pin.sha512 },
+  });
+  if (!answer.ok) return pinnedBaseFailed(addOn.name, answer.message);
+  const sha512 = pin.sha512.toLowerCase();
+  if (answer.download.sha512.toLowerCase() !== sha512) return PINNED_BASE_NOT_THE_SAME;
+  const { fileName } = pin;
+  return {
+    source: { type: 'download', sha512, fileName },
+    base: { download: { sha512, fileName } },
+    sha512,
+  };
+}
+
+/**
+ * **Make a changed copy for my game**: opens the add-on's base (its copy in `original/`, or the
+ * Modrinth-pinned file fetched into MSM's download cache, B1350), works out the plan from the
+ * add-on as it is now, and has main's pack reader write the copy. The sentence when it cannot be
+ * made.
  */
 export async function makeChangedCopy(
   deps: MakeChangedCopyDeps,
   addOn: Pick<AddOn, 'base' | 'name' | 'namespaces' | 'record'>,
 ): Promise<MadeChangedCopy | string> {
-  if (!('original' in addOn.base)) {
-    return `Your add-on has no copy of ${addOn.name}, so a changed copy cannot be made.`;
-  }
-  const path = `${deps.root}/${addOn.base.original}`;
-  const answer = await deps.bringIn.open({ source: { type: 'path', path } });
+  const from = await baseOf(deps, addOn);
+  if (typeof from === 'string') return from;
+  const answer = await deps.bringIn.open({ source: from.source });
   if (!answer.ok) return answer.reason;
   const { opened } = answer;
   try {
-    if (opened.sha512 !== addOn.record.sha512) {
-      return `Your add-on's copy of ${addOn.name} has changed since it was brought in, so no changed copy was made.`;
+    if (opened.sha512 !== from.sha512) {
+      return 'original' in addOn.base
+        ? `Your add-on's copy of ${addOn.name} has changed since it was brought in, so no changed copy was made.`
+        : PINNED_BASE_NOT_THE_SAME;
     }
     if (opened.source !== 'archive' || opened.rootPrefix !== '') {
       return `${addOn.name} is not a mod's jar with its files at the top, so a changed copy cannot be made.`;
@@ -437,7 +496,7 @@ export async function makeChangedCopy(
       read: (paths) => readModFiles(deps.bringIn, opened.handle, paths),
     });
     const made = await deps.changedJar.make({
-      base: { original: { path, sha512: addOn.record.sha512 } },
+      base: from.base,
       put: plan.put.map((file) => ({ path: file.path, bytes: file.bytes })),
       remove: [...plan.remove],
     });

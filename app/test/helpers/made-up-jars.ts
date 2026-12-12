@@ -6,7 +6,7 @@
  * file magic, the words are MSM's, the pictures come from `makePng`. Nothing of anyone else's.
  */
 
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { deflateRawSync } from 'node:zlib';
 import { strToU8 } from 'fflate';
 import { crc32, makePng } from './synthetic-jar';
@@ -219,6 +219,41 @@ export function madeUpSignedModJar(): Uint8Array {
     { name: 'META-INF/MSMMADE.RSA', data: new Uint8Array([0x30, 0x82, 1, 2, 3]) },
     ...entries.slice(1),
   ]);
+}
+
+/** A Modrinth pin as an add-on's base names one (`ModrinthModFile` of `@msm/interop`). */
+export interface MadeUpPin {
+  readonly projectId: string;
+  readonly versionId: string;
+  readonly title: string;
+  readonly fileName: string;
+  readonly url: string;
+  readonly sha1: string;
+  readonly sha512: string;
+  readonly size: number;
+}
+
+/**
+ * The made-up mod as a Modrinth-pinned base (ADR 0151 D11, F17; B1350): the jar a test serves
+ * itself in place of Modrinth's CDN, and the pin that names it. The ids and address are made up;
+ * nothing is fetched from anywhere.
+ */
+export function madeUpPinnedBase(): { jar: Uint8Array; pin: MadeUpPin } {
+  const jar = madeUpModJar();
+  const hash = (name: 'sha1' | 'sha512') => createHash(name).update(jar).digest('hex');
+  return {
+    jar,
+    pin: {
+      projectId: 'MSMmadeUp',
+      versionId: 'MSMv1000',
+      title: 'Made-up mod',
+      fileName: 'made-up-1.0.0.jar',
+      url: 'https://cdn.modrinth.com/data/MSMmadeUp/versions/MSMv1000/made-up-1.0.0.jar',
+      sha1: hash('sha1'),
+      sha512: hash('sha512'),
+      size: jar.byteLength,
+    },
+  };
 }
 
 /** A made-up jar of `count` entries of `size` bytes each, every one deflated with a descriptor. */

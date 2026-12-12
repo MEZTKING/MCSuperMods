@@ -4,7 +4,9 @@
  *
  * **Make a changed copy for my game** writes a jar of the mod with the add-on's changes inside
  * (`bring-in/changed-jar-plan.ts`, then main's pack reader): its code and description byte for
- * byte, only its file name saying it is changed. Then:
+ * byte, only its file name saying it is changed. The base is the add-on's copy in `original/` or,
+ * for a Modrinth-pinned mod, the pinned file downloaded on the press into MSM's download cache
+ * and checked against the pin's SHA-512 (ADR 0151 F17, B1350). Then:
  *
  * - **Play with it**: Play puts the copy in place of the mod (made afresh at every Play from the
  *   add-on as it is then), without the add-on's changes above it;
@@ -23,7 +25,7 @@
 
 import { licenceFamily } from '@msm/interop';
 import { useEffect, useMemo, useState } from 'react';
-import type { BringInPlatform } from '../../../../shared/bring-in';
+import type { BringInPlatform, OnlinePacksPlatform } from '../../../../shared/bring-in';
 import type {
   ChangedJarFolder,
   ChangedJarPlace,
@@ -32,6 +34,7 @@ import type {
 import {
   type AddOn,
   addOnOf,
+  baseFileOf,
   onPlayWithChangedCopy,
   playsWithChangedCopy,
   setPlayWithChangedCopy,
@@ -63,11 +66,14 @@ export function mayShareChangedCopy(addOn: Pick<AddOn, 'record'>): boolean {
   return SHARES_CHANGED_COPIES.has(licenceFamily(addOn.record.licence.id));
 }
 
-function bridges(): { bringIn?: BringInPlatform; changedJar?: ChangedJarPlatform } {
-  return (
-    (globalThis as { msm?: { bringIn?: BringInPlatform; changedJar?: ChangedJarPlatform } }).msm ??
-    {}
-  );
+interface Bridges {
+  bringIn?: BringInPlatform;
+  changedJar?: ChangedJarPlatform;
+  onlinePacks?: OnlinePacksPlatform;
+}
+
+function bridges(): Bridges {
+  return (globalThis as { msm?: Bridges }).msm ?? {};
 }
 
 function messageOf(error: unknown): string {
@@ -76,13 +82,14 @@ function messageOf(error: unknown): string {
 
 /** What making the copy needs, from the page's host. */
 function copyDeps(host: WhatsInModHost): MakeChangedCopyDeps | null {
-  const { bringIn, changedJar } = bridges();
+  const { bringIn, changedJar, onlinePacks } = bridges();
   if (bringIn === undefined || changedJar === undefined || host.root === null) return null;
   const data = host.target.folders.data as Readonly<Partial<Record<string, string>>>;
   const resource = host.target.folders.resource as Readonly<Partial<Record<string, string>>>;
   return {
     bringIn,
     changedJar,
+    onlinePacks,
     root: host.root,
     lowered: async () => (await host.session.lowerExpandedProject()).files,
     assets: host.project.namespaces.flatMap((namespace) =>
@@ -116,7 +123,8 @@ function ChangedCopy({ host }: WhatsInModPartProps) {
   const [folders, setFolders] = useState<ChangedJarFolder[] | null>(null);
   const [chosen, setChosen] = useState('');
   const [places, setPlaces] = useState<ChangedJarPlace[]>([]);
-  const sha512 = addOn?.record.sha512;
+  // The mod's own file as a game's `mods/` finds it (a Modrinth pin's own SHA-512, B1350).
+  const sha512 = addOn === undefined ? undefined : baseFileOf(addOn).sha512;
 
   const refreshPlaces = async (): Promise<void> => {
     const { changedJar } = bridges();
@@ -196,7 +204,7 @@ function ChangedCopy({ host }: WhatsInModPartProps) {
             folderId: chosen,
             fileName: made.copy.fileName,
             bytes: made.copy.bytes,
-            base: { fileName: made.copy.baseFileName, sha512: addOn.record.sha512 },
+            base: { fileName: made.copy.baseFileName, sha512: baseFileOf(addOn).sha512 },
             modName: addOn.name,
           });
           setSaid(
@@ -219,7 +227,7 @@ function ChangedCopy({ host }: WhatsInModPartProps) {
         try {
           const answer = await changedJar.putBack({
             folderId: place.folderId,
-            baseSha512: addOn.record.sha512,
+            baseSha512: baseFileOf(addOn).sha512,
           });
           setSaid(
             answer.ok
@@ -300,6 +308,8 @@ export function ChangedCopyBody(props: ChangedCopyBodyProps) {
       <p className="m-0 text-sm">
         Make a jar of {addOn.name} with your changes inside, for your own game. {addOn.name}&apos;s
         code and description stay exactly as they are; only the file&apos;s name says it is changed.
+        {'modrinth' in addOn.base &&
+          ` MCSuperMods downloads ${addOn.name} from Modrinth first, and checks it is the file your add-on changes.`}
       </p>
       <Button
         className="self-start"
@@ -424,9 +434,7 @@ export const part: WhatsInModPart = {
   id: 'changed-copy',
   order: 16,
   title: CHANGED_COPY_TITLE,
-  shows: (_model, host) => {
-    const addOn = addOnOf(host.project);
-    return addOn !== undefined && 'original' in addOn.base;
-  },
+  // Either base (D11): the copy in `original/`, or a Modrinth-pinned file (B1350).
+  shows: (_model, host) => addOnOf(host.project) !== undefined,
   Part: ChangedCopy,
 };

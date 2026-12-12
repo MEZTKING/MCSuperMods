@@ -65,6 +65,12 @@ export const BRING_IN_HEAP_MB = 1024;
 export const BRING_IN_IDLE_MS = 2 * 60 * 1000;
 /** The download cache's folder of Bring in's files (`<downloads>/bring-in/<sha512>`). */
 export const BRING_IN_CACHE_FOLDER = 'bring-in';
+/**
+ * A Modrinth-pinned base gone from, or changed in, the download cache (B1350); the window's
+ * `changed-jar-plan.ts` says the same words (a test holds them equal).
+ */
+export const PINNED_BASE_NOT_THE_SAME =
+  'The file downloaded from Modrinth is not the one your add-on changes, so no changed copy was made.';
 /** The game folder id of MSM's own Play instance. */
 export const MANAGED_GAME_SOURCE_ID = 'msm-play';
 
@@ -768,15 +774,26 @@ export function createBringInService(deps: BringInDeps): BringInService {
       });
     },
     async makeChangedJar(request): Promise<ChangedJarMakeAnswer> {
-      if (!isAbsolute(request.base.original.path)) {
-        return { ok: false, code: 'missing', reason: 'The copy of the mod could not be found.' };
+      // The base: the add-on's own copy, or the Modrinth-pinned file in the download cache
+      // (ADR 0151 F17, B1350), checked by its SHA-512 in the process either way.
+      let path: string;
+      let baseFileName: string;
+      let sha512: string;
+      if ('download' in request.base) {
+        sha512 = request.base.download.sha512.toLowerCase();
+        path = join(deps.cacheDir, BRING_IN_CACHE_FOLDER, sha512);
+        baseFileName = request.base.download.fileName;
+      } else {
+        if (!isAbsolute(request.base.original.path)) {
+          return { ok: false, code: 'missing', reason: 'The copy of the mod could not be found.' };
+        }
+        path = normalize(request.base.original.path);
+        baseFileName = basename(path);
+        sha512 = request.base.original.sha512;
       }
-      const path = normalize(request.base.original.path);
-      const baseFileName = basename(path);
       if (!isJarName(baseFileName)) {
         return { ok: false, code: 'not-allowed', reason: 'Only a mod’s jar has a changed copy.' };
       }
-      const { sha512 } = request.base.original;
       try {
         const result = await client.run({
           type: 'changedJar',
@@ -786,6 +803,14 @@ export function createBringInService(deps: BringInDeps): BringInService {
           put: request.put,
           remove: request.remove,
         });
+        if (
+          !result.ok &&
+          'download' in request.base &&
+          (result.code === 'missing' || result.code === 'changed')
+        ) {
+          // The cache's file is gone or is not the pinned one.
+          return { ok: false, code: result.code, reason: PINNED_BASE_NOT_THE_SAME };
+        }
         if (!result.ok) return { ok: false, code: result.code, reason: result.reason };
         const { stats } = result;
         return {

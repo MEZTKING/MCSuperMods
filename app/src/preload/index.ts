@@ -661,13 +661,25 @@ const bridge: MsmBridge & { drawing: DrawingBridge } = {
       };
     },
   },
-  // ADR 0151 R2 (B1258): game folders by ids main gave; only the add-on's own copy by its path.
+  // ADR 0151 R2 (B1258): game folders by ids main gave; only the add-on's own copy by its path,
+  // or a Modrinth-pinned base by its SHA-512 and name in the download cache (F17, B1350).
   changedJar: {
     make: (request) =>
       ipcRenderer.invoke(InvokeChannels.changedJarMake, {
-        base: {
-          original: { path: request.base.original.path, sha512: request.base.original.sha512 },
-        },
+        base:
+          'download' in request.base
+            ? {
+                download: {
+                  sha512: request.base.download.sha512,
+                  fileName: request.base.download.fileName,
+                },
+              }
+            : {
+                original: {
+                  path: request.base.original.path,
+                  sha512: request.base.original.sha512,
+                },
+              },
         put: request.put.map((file) => ({ path: file.path, bytes: file.bytes })),
         remove: [...request.remove],
       }),

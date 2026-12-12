@@ -22,12 +22,17 @@ import {
   requiredModsOf,
 } from '../../src/renderer/src/bring-in/add-on';
 import {
+  baseFileOf,
   onPlayWithChangedCopy,
   playsWithChangedCopy,
   setPlayWithChangedCopy,
   testChangedCopyOf,
 } from '../../src/renderer/src/bring-in/add-on-play';
-import { readSourceRecord, type SourceRecord } from '../../src/renderer/src/bring-in/source-record';
+import {
+  readSourceRecord,
+  type SourceRecord,
+  sourceRecordJson,
+} from '../../src/renderer/src/bring-in/source-record';
 import {
   type MinecraftEntry,
   type MinecraftListing,
@@ -347,6 +352,48 @@ describe('the add-on’s record, Play’s field and the packs (ADR 0151 D11)', (
     expect(await playAddOnOf(addOn, read)).not.toHaveProperty('changed');
     expect(seen).toEqual([true, true, false]);
     stop();
+  });
+
+  it('gives Play and Test in Minecraft the changed copy of a Modrinth-pinned base (B1350)', async () => {
+    const addOn = addOnOf((await made()).project);
+    if (addOn === undefined) throw new Error('No add-on');
+    const modrinth = {
+      projectId: 'p',
+      versionId: 'v',
+      title: 'Lumen',
+      fileName: 'lumen-1.1.jar',
+      url: 'https://cdn.modrinth.com/data/p/versions/v/lumen-1.1.jar',
+      sha1: 'd'.repeat(40),
+      sha512: 'e'.repeat(128),
+      size: 3,
+    };
+    const pinned = { ...addOn, base: { modrinth } };
+    const record = { ...pinned.record, base: { modrinth } };
+    const project = {
+      settings: {
+        'msm.source': [sourceRecordJson(record)],
+        [ADD_ON_SETTING]: { namespaces: ['lumen'] },
+      },
+    };
+    // The mod's own file as a game finds it: the pin's name and its SHA-512.
+    expect(baseFileOf(pinned)).toEqual({ fileName: 'lumen-1.1.jar', sha512: 'e'.repeat(128) });
+    expect(baseFileOf(addOn)).toEqual({ fileName: 'lumen-1.0.jar', sha512: SHA });
+    const copy = utf8.encode('made-up changed jar');
+    setPlayWithChangedCopy(pinned, async () => ({ fileName: 'lumen-1.1-changed.jar', data: copy }));
+    try {
+      expect(await playAddOnOf(pinned, async () => null)).toEqual({
+        namespaces: ['lumen'],
+        base: { modrinth },
+        changed: { fileName: 'lumen-1.1-changed.jar', data: copy },
+      });
+      expect(await testChangedCopyOf(project)).toEqual({
+        fileName: 'lumen-1.1-changed.jar',
+        data: copy,
+        replaces: 'lumen-1.1.jar',
+      });
+    } finally {
+      setPlayWithChangedCopy(pinned, null);
+    }
   });
 
   it('Test in Minecraft installs the changed copy in place of the mod, or nothing of it (B1349)', async () => {

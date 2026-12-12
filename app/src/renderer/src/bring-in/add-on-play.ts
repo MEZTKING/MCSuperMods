@@ -69,6 +69,25 @@ export function addOnOf(project: Pick<Project, 'settings'>): AddOn | undefined {
  */
 export type ChangedCopyMaker = () => Promise<{ fileName: string; data: Uint8Array } | string>;
 
+/**
+ * The mod's own file as the add-on's base names it (D11): the Modrinth pin's file, or the copy in
+ * `original/`, with the SHA-512 a game's `mods/` finds it by (the pin's for a Modrinth base,
+ * B1350; the one brought in for a copy).
+ */
+export function baseFileOf(addOn: Pick<AddOn, 'base' | 'record'>): {
+  fileName: string;
+  sha512: string;
+} {
+  if ('modrinth' in addOn.base) {
+    return {
+      fileName: addOn.base.modrinth.fileName,
+      sha512: addOn.base.modrinth.sha512.toLowerCase(),
+    };
+  }
+  const path = addOn.base.original;
+  return { fileName: path.slice(path.lastIndexOf('/') + 1), sha512: addOn.record.sha512 };
+}
+
 /** The add-ons that Play with their changed copy this session, by {@link addOnKey}. */
 const playWithCopy = new Map<string, ChangedCopyMaker>();
 const copyListeners = new Set<() => void>();
@@ -107,25 +126,26 @@ export type ReadProjectFile = (path: string) => Promise<Uint8Array | null>;
  * Play's add-on field (D11): the mod's namespaces and where its file comes from: the Modrinth
  * file pinned in the record, or the add-on's copy in `original/` with the SHA-512 it was brought
  * in with (main checks it before installing), and the changed copy when the add-on plays with
- * it (R2). A sentence when the copy is missing or the changed copy cannot be made.
+ * it (R2), from either base. A sentence when the copy is missing or the changed copy cannot be made.
  */
 export async function playAddOnOf(
   addOn: AddOn,
   readProject: ReadProjectFile,
 ): Promise<PlayAddOn | string> {
   const namespaces = [...addOn.namespaces];
-  if ('modrinth' in addOn.base)
-    return { namespaces, base: { modrinth: { ...addOn.base.modrinth } } };
-  const data = await readProject(addOn.base.original).catch(() => null);
-  if (data === null) {
-    return `Your add-on's copy of ${addOn.name} is missing from its original folder, so Play cannot put ${addOn.name} in.`;
+  let field: PlayAddOn;
+  if ('modrinth' in addOn.base) {
+    field = { namespaces, base: { modrinth: { ...addOn.base.modrinth } } };
+  } else {
+    const data = await readProject(addOn.base.original).catch(() => null);
+    if (data === null) {
+      return `Your add-on's copy of ${addOn.name} is missing from its original folder, so Play cannot put ${addOn.name} in.`;
+    }
+    const { fileName } = baseFileOf(addOn);
+    field = { namespaces, base: { original: { fileName, sha512: addOn.record.sha512, data } } };
   }
-  const fileName = addOn.base.original.slice(addOn.base.original.lastIndexOf('/') + 1);
-  const field: PlayAddOn = {
-    namespaces,
-    base: { original: { fileName, sha512: addOn.record.sha512, data } },
-  };
-  // **Play with it** (B1258): the changed copy in place of the mod, made now.
+  // **Play with it** (B1258): the changed copy in place of the mod, made now, from either base
+  // (a Modrinth-pinned one since B1350).
   const maker = playWithCopy.get(addOnKey(addOn));
   if (maker === undefined) return field;
   const copy = await maker();
@@ -147,9 +167,5 @@ export async function testChangedCopyOf(
   if (addOn === undefined || maker === undefined) return undefined;
   const copy = await maker();
   if (typeof copy === 'string') throw new Error(copy);
-  const replaces =
-    'modrinth' in addOn.base
-      ? addOn.base.modrinth.fileName
-      : addOn.base.original.slice(addOn.base.original.lastIndexOf('/') + 1);
-  return { fileName: copy.fileName, data: copy.data, replaces };
+  return { fileName: copy.fileName, data: copy.data, replaces: baseFileOf(addOn).fileName };
 }
