@@ -326,8 +326,70 @@ The plan (`docs/PLAN-import-packs-and-mods.md`, deleted at this close) held the 
 - **Rules that worked:** one owner a shared file across seven plans, handed over wave by wave; MSM's own made-up packs and jars written at test time in every test, real downloads only behind `MSM_REAL_PACKS_DIR` and `MSM_MODRINTH_LIVE`, reporting counts; main never sending a path to the window; the census before the defaults it decided (D6 was amended by it, not by the user's reports).
 - **Notes from implementation:** ADR 0156 came from B1242's finding that two files of different kinds share ids in every content mod; the census settled D2's limits and D6; the spike settled G1 to G10, and its filter finding (G5) also fixed ADR 0150's take-out rules; the plugin API minors were taken in the order the briefs started (1.50.0 B1241, 1.51.0 B1242b, 1.52.0 ADR 0155's B1302).
 
+## Amendment (2026-12-12): the approved reserves B1257 to B1260 (Proposed)
+
+Drafted by the orchestrator on 2026-12-12 for the plan `docs/PLAN-approved-reserves.md` (briefs B1257 to B1260 with B1341, B1343 and B1344; the user's word of 2026-12-10, "do all of them"). R1 to R4 below amend D2, D3, D11 and the Consequences' "What stays out"; everything else stands as built. **Proposed**; accepted with findings at the plan's close (B1348).
+
+### R1. CurseForge stays in the browser (B1257): the terms read, and the refusal in words
+
+CurseForge's **3rd Party API Terms and Conditions** (support.curseforge.com, article 9000207405, updated 2024-08-14; read 2026-12-12 from the public page) make the Developer the one who applies (at least 18 years old), and say: an API key is issued to that Developer, "non-transferable and may not be shared with any third party" (2.2); the Developer shall not "save or cache any data obtained through the API or SDK" (3.1) nor use the API or what it gives "in order to build any product or service that competes, directly or indirectly, with CF" (3.1); Overwolf may cut access above a quota it sets (2.3). The review of an application weighs "Authors' earnings", the load on CurseForge's servers and CDN, and authors' consent to third-party distribution (article 9000208346); authors can switch third-party distribution off per project (the Project Distribution Toggle, article 9000207877).
+
+Bringing a pack or mod in keeps what is downloaded (the project's files and the copy in `original/`, D7), which 3.1 forbids for anything obtained through the API, whoever's key it is; a key asked of each user would make every user a Developer bound by a contract MSM cannot keep for them, and MSM's own search would be a service beside CurseForge's own app. So **MSM does not use CurseForge's API with any key** (vetoable default R-a). D3 stands as built and gains words: the card **From another site** keeps **Open CurseForge** and says why there is no search ("CurseForge's rules for apps don't allow keeping files downloaded through them, and bringing a mod in keeps it. Download the file on CurseForge's site, then bring it in From a file."); the guide says the same; search finds it ("curseforge", "curseforge key"). A file downloaded from CurseForge in the browser and brought in From a file is the user's own download, as today. If CurseForge's terms change, this is read again.
+
+### R2. A changed copy of a mod's jar, for the user's own game (B1258, after the spike B1341)
+
+**Make a changed copy for my game** (on an add-on's page **What this mod does**, the part **Change this mod**, and the palette) writes a new jar from the add-on's base (D11: the copy in `original/` checked by its SHA-512, or the Modrinth-pinned file): every entry the add-on does not change copied as stored (its compressed bytes and CRC-32, never inflated and deflated again; class files never read beyond D10's names), and the add-on's changes put in place inside the jar at their own paths:
+
+- a picture, sound, model, block state, item definition, recipe, loot table or any file the add-on writes whole replaces the jar's entry or is added;
+- a tag the add-on adds to is written as the mod's tag with the additions (and without the entries taken out), since inside the jar it is the mod's own file and nothing below it merges;
+- a language file is the mod's with the changed lines laid over;
+- something taken out (ADR 0150's take-out) is removed from the jar with what the spike says must go with it (a recipe with its recipe advancement, G5);
+- `fabric.mod.json`, the Mixin configurations, the access widener, nested jars under `META-INF/jars/` and every class are byte for byte (vetoable default R-c); the jar's file name says it is changed (`<original name>-changed.jar`).
+
+The job runs in the bring-in `utilityProcess` with D2's limits. A **signed jar** (`META-INF/*.SF`) is not changed if the spike finds Java refuses a changed signed entry; the page says so and the add-on stays the way to change it.
+
+**Play** installs the changed copy into MSM's instance in place of the base and without the add-on's packs (the changes are inside). **Put it in my game…** writes it into a game folder MSM finds (ADR 0133's instances and the official launcher), moving the base jar aside into `mods/.msm-replaced/` so the game does not load both, with **Put the original back** (vetoable default R-b). **Save it as a file…**, Publish to Modrinth, the modpack's export and the Map refuse a changed copy unless the base's licence family is open, same-licence, credit or public domain (`bring-in/licences.ts`), and then name the author and licence (D13's words); the user's own game is never refused. The spike B1341 answers CJ1 to CJ11 on both versions before B1258 relies on them; anything it rules out is a limit in the guide.
+
+### R3. Modrinth modpacks (`.mrpack`) as a source (B1259, B1343)
+
+A `.mrpack` (from a file, a dropped file, the user's game folders or Modrinth's search with the chip **Modpacks**) no longer gets D2's refusal: it opens in the **Modpack Studio** as a new MSM modpack ([ADR 0046](0046-modpacks.md)), after a review in words:
+
+- **The index** (`modrinth.index.json`: `formatVersion` 1, `game`, `name`, `versionId`, `summary`, `files` with `path`, `hashes`, `env`, `downloads` and `fileSize`, `dependencies`; verify at implementation against Modrinth's format page) is read in the bring-in process with D2's limits.
+- **Minecraft and the loader:** a pack whose `dependencies.minecraft` is one of MSM's targets' `mcVersion` and whose loader is `fabric-loader` comes in on that target; any other version or loader (Quilt, Forge, NeoForge) is refused in a sentence that names them (vetoable default R-d).
+- **Mods from Modrinth** (a download on `cdn.modrinth.com`) are found by their SHA-512 in one batched Modrinth call and become the modpack's pinned extra mods (ADR 0046 D6), with their titles.
+- **Files from the other hosts the format allows** (verify at implementation: `github.com`, `raw.githubusercontent.com`, `gitlab.com`) are downloaded on the user's press from those hosts only, checked by SHA-512, and kept with the modpack; any other host is refused by name (vetoable default R-e).
+- **Overrides** (`overrides/`, `client-overrides/`, `server-overrides/`): configuration and other files are **kept as they are** with the modpack (a new optional `kept` list in `msm.modpack.json`, each file with its path, side and SHA-512, the bytes in the modpack folder's `kept/`), installed into the modpack's instance and written back to the same overrides folder on export; a resource pack or data pack inside is listed with **Bring this in**, which makes it a member project through D1's review (vetoable default R-f); a jar under `overrides/mods/` is kept as is.
+- `env`: a file the pack marks `unsupported` on the client is kept but not installed into MSM's (client) instance; the export writes `env` back as read.
+
+The format of `msm.modpack.json` stays 1 with the optional `kept` member; `packages/exporters/src/modpack/mrpack.ts` writes kept files and each file's `env`. Nothing in a brought-in modpack runs in MSM; its mods run in the user's game, as any modpack's extra mods.
+
+### R4. Bedrock packs (B1260, B1344; one set of names with ADR 0155)
+
+A Bedrock resource pack (`.mcpack`, a folder with `manifest.json`, or a `.mcaddon`, whose packs are opened one level deep as the only exception to D2's "nested archives never opened", inside the same limits counted together) no longer gets D2's refusal. It is read with the names ADR 0155 D5 writes with, through `Target.loadBedrockAddonFacts` (`paths`, `textures`, `languages`, `sounds`): **one set of Bedrock names for reading and writing**; a name the reader needs that the facts lack is added to `bedrock-addon-facts/shared.ts` in both targets (the same bytes), never written in the app.
+
+- **Pictures** (`.png`, and `.tga`, turned into PNG by MSM's own reader in main) under the facts' block, item and entity texture folders go to the Java picture of the same name in the same group when the user's own Minecraft has one (read from ADR 0150's jar listing, nothing copied: a change to Minecraft, shown as a change), else into the new mod's namespace as its own pictures; `terrain_texture.json` and `item_texture.json` short names name them in the review; a flipbook becomes a Java `.mcmeta` animation where its fields map. Without Minecraft set up, pictures at Minecraft's names are kept with "Set up Minecraft so MCSuperMods can match these to Java's pictures."
+- **Sounds:** `.ogg` files and the `sound_definitions.json` events whose names are valid Java sound events come in as the mod's sounds; `.wav` and `.fsb` files are listed and left out ("Java plays Ogg Vorbis only"), since MSM has no encoder (vetoable default R-g).
+- **Words:** each `texts/<code>.lang` becomes a Java language file for the locale the facts pair with that code; `pack.name` and `pack.description` keys go to the pack settings.
+- **Behaviour packs** (and a `.mcaddon`'s behaviour pack): their blocks, items, mobs, functions and scripts are Bedrock's own and are not brought in; the review lists them in words and the original stays in `original/` (vetoable default R-h).
+- The new mod's source record names Bedrock and the pack's UUID and version; the pack icon becomes the pack picture.
+
+**The round trip (ADR 0155 D16, B1318):** MSM's own `fixtures/sample-bedrock-addon`, exported by `@msm/exporters/bedrock-addon` and read back by this reader, finds every picture and sound at the path the export wrote, and every word.
+
+### Vetoable defaults of this amendment
+
+- **R-a** No CurseForge API in MSM, with any key; CurseForge opens in the browser and the downloaded file comes in From a file.
+- **R-b** A changed copy of a mod's jar goes into the user's own game (MSM's instance, or a game folder with the original moved aside); saving or sharing it as a file needs a licence that allows it.
+- **R-c** The changed copy keeps the mod's id, version, metadata and classes byte for byte; only its file name says it is changed.
+- **R-d** A `.mrpack` for 26.3 or 26.4 with Fabric comes in; another Minecraft version or loader is refused by name.
+- **R-e** Mods on Modrinth become pinned extra mods; files from the other hosts the format allows are downloaded on the user's press, checked and kept; other hosts are refused.
+- **R-f** A modpack's overrides are kept as they are; a resource or data pack inside is brought in only on **Bring this in**.
+- **R-g** Bedrock pictures go to Java's picture of the same name where the user's Minecraft has one, else into the mod; Ogg sounds come in, WAV and FSB are left out by name.
+- **R-h** A Bedrock behaviour pack's blocks, items, mobs, functions and scripts are not brought in.
+
 ## Status
 
 **Accepted with findings at close B1256 (2026-12-11)**: briefs B1237 to B1255 with wave I1b's B1242b to B1242g; reserves B1257 to B1260 approved by the user and not run; findings F1 to F15 and each decision as built in "Close (B1256)" above; D6 amended by the census B1237, D4 by [ADR 0156](0156-ids-unique-per-id-space.md) (accepted with findings at the same close). DESIGN section 26 "Bring in a pack or mod", and DESIGN sections 4 and 5 for ADR 0156. The plan `PLAN-import-packs-and-mods.md` is deleted; its facts, rules and notes are above. Released in part: 1.5.34 (published) and 1.5.35 (cut) carry everything but B1254's guide, search words and page fix and B1255's tool, which ship in the next version, not cut at this close. Awaiting the user's checks and answers (`docs/HANDOFF.md` "Waiting on the user" item 58).
+
+**Amendment of 2026-12-12 (R1 to R4, the reserves B1257 to B1260): Proposed**, for `docs/PLAN-approved-reserves.md`; accepted with findings at its close (B1348).
 
 Earlier: **Proposed (2026-12-10).** The waves I0 to I6 went ahead on the user's request of 2026-12-10 and the standing words; the vetoable defaults were asked at the close with the checks.

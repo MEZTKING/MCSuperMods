@@ -22389,3 +22389,22 @@ Decisions
 
 Next
 - Checked: the spec 5 of 5 green alone (41 to 45 s), 3 of 3 under six busy loops (1.4 min each); `home-ideas-path` green; the Home and IdeaList unit tests (102); `pnpm typecheck`; Biome on the three files.
+
+## 2026-12-12 — orchestrator — Approved reserves: planned
+
+**What**
+- After 1.5.36 was published with no plan open, planned the reserves the user approved on 2026-12-10 ("do all of them") that never ran: ADR 0151's B1257 to B1260, ADR 0155's B1318 (which waited only for B1260) and ADR 0149's B1220. Not planned: B1218 and B1219 (Paper and GeckoLib on 26.4, waiting for upstream) and every reserve or follow-up the user has not approved.
+- Read CurseForge's public pages for B1257: the 3rd Party API Terms and Conditions (article 9000207405: a key is the applying developer's, non-transferable and not shared, 2.2; no saving or caching of data obtained through the API and no competing service, 3.1; a quota, 2.3), About the CurseForge API (article 9000208346) and the Project Distribution Toggle (article 9000207877).
+- Checked at `00d2121b`: Bring in's refusals of modpacks and Bedrock packs (`main/bring-in/jobs.ts`), the modpack format and the `.mrpack` writer (no overrides), the Bedrock names in both targets' `bedrock-addon-facts/shared.ts`, B1252's add-on, the 26.3 Java generator (76 files, 47,846 lines), the runtime's per-version overlays (36 files a version, one different on each side), CI's eject steps (26.3 only) and the room under each stop line from B1295's measure.
+- Wrote `docs/PLAN-approved-reserves.md` (Q1 to Q8, ten questions as vetoable defaults, rules, waves R0 to R4 with an orchestrator fold after the spikes, owner rows, briefs B1340, B1341, B1257, B1259, B1220, B1260, B1258, B1342, B1343, B1344, B1318, B1345, B1346, B1347 and the close B1348); ADR 0151 "Amendment (2026-12-12)" R1 to R4 (Proposed); ADR 0155 "Amendment (2026-12-12)" for B1318 (Proposed); the new [ADR 0157](adr/0157-java-project-on-every-target.md) (Proposed: one generator with per-version seams, JQ1 to JQ12 for the spike); ADR 0149 "Amendment (2026-12-12)"; the ROADMAP section "Approved reserves"; HANDOFF's State line and Next item; the open-plan lines in `docs/CLAUDE.md` and the root `CLAUDE.md`.
+
+**Decisions**
+- B1257 plans only the refusal and its words: bringing a mod in keeps the downloaded file, which the terms' 3.1 forbids for anything obtained through the API whoever's key it is, and a key per user would make each user a developer bound by a contract MSM cannot keep for them.
+- B1258 writes the changed copy from stored entries (classes and metadata byte for byte), merging tags and language lines into the mod's own files, and puts it only into the user's own game unless the licence allows sharing; a spike (B1341) measures the jar on both versions first.
+- B1259 keeps `msm.modpack.json` at format 1 with an optional `kept` list; Modrinth files become pinned extra mods, files from the format's other hosts are downloaded on the user's press, checked and kept; other versions and loaders are refused by name.
+- B1260 reads Bedrock packs with the export's own facts (one set of names); without B1330's name table, pictures at Minecraft's names are matched against the user's own jar listing. A `.mcaddon`'s packs are the one nested archive opened, one level deep.
+- B1220 follows the runtime's overlay layout: the generator moves to a version-free `@msm/target-java-project` with per-version seams (ADR 0157); a copy per target (about 0.98 MB) would not fit the renderer's room (about 638 KB). A spike (B1340) comes first, and the move keeps every 26.3 eject byte for byte.
+- No DESIGN change now: sections 9, 26 and 29 are updated at the close, as earlier plans did.
+
+**Next**
+- Wave R0 at once: B1340 and B1341 (the two Gradle briefs), B1257, B1259. Then the fold, then R1 to R3; the close B1348 asks the user the ten questions with the checks.
