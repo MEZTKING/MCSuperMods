@@ -39,6 +39,7 @@ import { recordInstallBackups } from '../../src/renderer/src/session/install-bac
 import type { McfunctionChecker } from '../../src/renderer/src/session/mcfunction-problems';
 import { registerPendingEdit } from '../../src/renderer/src/session/pending-edits';
 import { type ExportResult, ProjectSession } from '../../src/renderer/src/session/project-session';
+import { DEDUPE_WINDOW_MS } from '../../src/renderer/src/shortcuts';
 import { useAiStore } from '../../src/renderer/src/store/ai-store';
 import { usePreferences } from '../../src/renderer/src/store/preferences';
 import { useUiStore } from '../../src/renderer/src/store/ui-store';
@@ -2201,7 +2202,19 @@ describe('App search doors (ADR 0124 D10, B667)', () => {
     await waitFor(() => expect(screen.queryByTestId('search-dialog')).toBeNull());
     expect(document.activeElement).toBe(settings);
 
-    await harness.menu('search');
+    // The app runs a command that arrives from the menu within DEDUPE_WINDOW_MS of the same
+    // command from the keyboard only once, as the key press's menu echo. Here no echo comes and
+    // a person's next door is far later than the test's, so the clock moves past the window
+    // first: otherwise Edit > Search… is dropped whenever the steps above run in under 300 ms.
+    const realNow = performance.now.bind(performance);
+    const clock = vi
+      .spyOn(performance, 'now')
+      .mockImplementation(() => realNow() + DEDUPE_WINDOW_MS + 1);
+    try {
+      await harness.menu('search');
+    } finally {
+      clock.mockRestore();
+    }
     expect(await screen.findByTestId('search-panel')).toBeTruthy();
     await user.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByTestId('search-dialog')).toBeNull());

@@ -22832,3 +22832,16 @@ Next
 **Next**
 - B1360: the guide's "A changed copy for my game" may drop "from your add-on's own copy only" if it says so, and list the new sentences.
 - Change this mod's listing part (`add-on.part.tsx` `useBase`) still reads only an `original/` copy; a pinned add-on there shows no listing (outside this brief).
+
+## 2026-12-12 — executor — FX3: App's search doors test and the shortcut's menu echo
+
+**What**
+- Cause: "App search doors > opens from Ctrl/Cmd+K, Edit > Search… and the toolbar field" sent Edit > Search… (`harness.menu('search')`) 178 to 281 ms after its first Ctrl+K. App's `createCommandDeduper` (`shortcuts.ts`) drops a menu command that arrives within `DEDUPE_WINDOW_MS` (300 ms) of the same command from the keyboard, as that key press's menu echo; tests send no echo, so the menu door was dropped and `search-panel` never came. No earlier test leaves state behind (the deduper is per App); it failed in the whole file because warm runs are faster, and alone too once it ran under 300 ms (281 ms measured). FX2's preload did not cause it but made the steps fast enough to hit the window every time.
+- Fix (test only): `performance.now` is moved past the window for the menu door's dispatch and restored at once, as a person's next door comes far later than the key press. The assertions, timeouts and FX2's preload are unchanged; the app is unchanged (a user cannot close the panel and choose Edit > Search… within 300 ms of Ctrl+K).
+- Runs: the whole `App.test.tsx` 90 of 90 three times in a row, `-t "search doors"` 6 of 6, `test/search` 130 of 130; `tsc -b app` and Biome clean.
+
+**Decisions**
+- The clock is moved rather than waited on, so the test takes no real time and cannot land just inside the window.
+
+**Next**
+- None.
