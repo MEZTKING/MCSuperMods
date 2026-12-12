@@ -3,10 +3,14 @@
  * edit reaches a query within the debounce; the context with the mod's ids and the history; the
  * vanilla layer on first need, named from the jar or from the ids; the static layer rebuilt when
  * the mod's target changes.
+ *
+ * Time is the test's own (B1355, the plan's D-i): the debounce runs on Vitest's fake timers, and
+ * every other wait is for the feed's own signal, the layer it hands the client, never a fixed
+ * number of milliseconds.
  */
 
 import type { SearchEntry, SearchThing } from '@msm/search';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { SearchClient, type StaticSpec } from '../../src/renderer/src/search/client';
 import { withChoice } from '../../src/renderer/src/search/history';
 import {
@@ -29,7 +33,24 @@ import {
 
 const DEFAULT_TARGET = TARGET_IDS[TARGET_IDS.length - 1] as string;
 const OTHER_TARGET = TARGET_IDS[0] as string;
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Something the feed hands the client: resolves once `seen` holds for a call. */
+type Waiter = { seen: () => boolean; resolve: () => void };
+const waiters: Waiter[] = [];
+const settle = (): void => {
+  for (const waiter of [...waiters]) {
+    if (!waiter.seen()) continue;
+    waiters.splice(waiters.indexOf(waiter), 1);
+    waiter.resolve();
+  }
+};
+/** Waits for the feed's own signal: a call to the client after which `seen` holds. */
+const until = (seen: () => boolean): Promise<void> =>
+  seen()
+    ? Promise.resolve()
+    : new Promise((resolve) => {
+        waiters.push({ seen, resolve });
+      });
 
 let lists: AppLists;
 let client: SearchClient;
@@ -52,6 +73,7 @@ beforeAll(async () => {
     setStatic: (spec: StaticSpec) => {
       statics.push(spec);
       client.setStatic(spec);
+      settle();
     },
     setLayer: (
       layer: string,
@@ -60,6 +82,7 @@ beforeAll(async () => {
     ) => {
       layers.push({ layer, entries: entries.length, things: extras?.things?.length ?? 0 });
       client.setLayer(layer, entries, extras);
+      settle();
     },
     patchLayer: (
       layer: string,
@@ -69,6 +92,7 @@ beforeAll(async () => {
     ) => {
       patches.push({ at: Date.now(), upserts: upserts.map((e) => e.id), removes: [...removes] });
       client.patchLayer(layer, upserts, removes, things);
+      settle();
     },
     setContext: client.setContext.bind(client),
     layerEntries: client.layerEntries.bind(client),
@@ -112,6 +136,10 @@ beforeAll(async () => {
   await feed.prepare();
 });
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 afterAll(() => {
   feed.dispose();
   client.dispose();
@@ -126,7 +154,8 @@ const ids = async (text: string): Promise<string[]> => {
 
 describe('the search feed', () => {
   it('sends the static, guide, vanilla and project layers', async () => {
-    await wait(20);
+    // The guide's layer is built beside the start, not awaited by it: wait for the layer itself.
+    await until(() => layers.some((entry) => entry.layer === 'guide'));
     expect(statics.map((spec) => spec.targetId)).toEqual([DEFAULT_TARGET]);
     expect(layers.map((entry) => entry.layer).sort()).toEqual(['guide', 'project', 'vanilla']);
     expect(layers.find((entry) => entry.layer === 'vanilla')?.things).toBeGreaterThan(1000);
@@ -136,6 +165,7 @@ describe('the search feed', () => {
   });
 
   it('lets a project edit reach a query within the debounce', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
     const before = patches.length;
     const edited = Date.now();
     session.set(
@@ -150,14 +180,19 @@ describe('the search feed', () => {
         { id: 'gems:moonstone_lamp', kind: 'msm:block', data: { display_name: 'Moonstone Lamp' } },
       ]),
     );
-    await wait(PROJECT_DELAY_MS - 100);
+    // Nothing is sent until the debounce has passed, and the two edits are sent as one patch.
+    await vi.advanceTimersByTimeAsync(PROJECT_DELAY_MS - 1);
     expect(patches.length).toBe(before);
-    await wait(150);
+    await vi.advanceTimersByTimeAsync(1);
     expect(patches.length).toBe(before + 1);
     const patch = patches[patches.length - 1];
     expect(patch?.upserts).toContain('project:element:gems:moonstone_lamp');
     expect(patch?.upserts).not.toContain('project:element:gems:ruby_sword');
-    expect((patch?.at ?? 0) - edited).toBeGreaterThanOrEqual(PROJECT_DELAY_MS - 5);
+    expect((patch?.at ?? 0) - edited).toBe(PROJECT_DELAY_MS);
+    // The client's host drains the patch on a zero-delay timer queued at that same moment: run it
+    // before the real timers come back, or it would never run.
+    await vi.runOnlyPendingTimersAsync();
+    vi.useRealTimers();
     expect(await ids('moonstone lamp')).toContain('project:element:gems:moonstone_lamp');
   });
 
@@ -177,7 +212,8 @@ describe('the search feed', () => {
     if (OTHER_TARGET === DEFAULT_TARGET) return;
     const project = projectWith([{ id: 'gems:ruby_sword', kind: 'msm:item' }]);
     session.set({ ...project, targets: [OTHER_TARGET] });
-    await wait(50);
+    // The new target's static layer is the feed's signal that the rebuild has run.
+    await until(() => statics.some((spec) => spec.targetId === OTHER_TARGET));
     await feed.prepare();
     expect(statics.map((spec) => spec.targetId)).toEqual([DEFAULT_TARGET, OTHER_TARGET]);
     // No jar names for the other target: names are made from the ids.

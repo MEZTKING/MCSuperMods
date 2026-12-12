@@ -779,11 +779,13 @@ export const BUILT_IN_COMMANDS: Readonly<
       'mod licence',
     ],
   },
-  // ADR 0151 R2 (B1258): an add-on's page, where its part makes the copy.
+  // ADR 0151 R2 (B1258): an add-on's page, where its part makes the copy. "change a mod's jar"
+  // (B1355, ADR 0151 F29) is its golden query; "patch a mod jar" became "patch a jar" with it, so
+  // "mod" is not counted twice and "what my mod adds and changes" stays What this mod does'.
   changedCopy: {
     title: 'Make a changed copy for my game',
     sentence: 'Put your add-on’s changes inside a copy of the mod’s jar, for your own game.',
-    words: ['changed copy', 'patch a mod jar', 'put the original back'],
+    words: ['changed copy', "change a mod's jar", 'patch a jar', 'put the original back'],
   },
   // Will it slow the game? (B1291; ADR 0154 D12's words, B1295); the golden queries are in
   // `app/test/search/golden-queries.json`.

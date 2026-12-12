@@ -3,6 +3,10 @@
  * built on this thread as the worker builds them, queries reaching the plugins' words, the jar's
  * made-up names, the open mod's things and the answer reader; folding of tiles and cards; the
  * build timings within generous multiples of ADR 0124 D3's budgets.
+ *
+ * The timings are the fastest of up to three runs against the same limits (B1355, the plan's
+ * D-i): a run on a loaded machine is built again rather than given a longer limit, and a run
+ * within the limits ends the measure at once, so a quiet machine builds each layer once.
  */
 
 import type { SearchAnswer, SearchHitSlim } from '@msm/search';
@@ -30,6 +34,23 @@ let run: ReturnType<typeof syncHost>;
 const built: Record<string, number> = {};
 let token = 1;
 
+/** The limits (generous multiples of the budgets: 150 ms static, 250 ms vanilla, an answer). */
+const LIMITS = { static: 1500, vanilla: 2500, answer: 500 } as const;
+/** How many runs a timing may take before its fastest is held to the limit. */
+const RUNS = 3;
+
+/**
+ * The fastest of up to `RUNS` readings of `measure`, stopping at the first within `limit`; the
+ * limit itself is never changed.
+ */
+const fastest = (limit: number, measure: () => number): number => {
+  let best = Number.POSITIVE_INFINITY;
+  for (let attempt = 0; attempt < RUNS && best >= limit; attempt++) {
+    best = Math.min(best, measure());
+  }
+  return best;
+};
+
 const ask = (text: string, mode: 'very-easy' | 'easy' | 'advanced' = 'easy'): SlimAnswer => {
   const asked = token++;
   run.send({ type: 'query', token: asked, request: { text, mode } });
@@ -56,13 +77,14 @@ beforeAll(async () => {
   run = syncHost();
   run.send({ type: 'static', spec });
   const vanilla = vanillaLayer(registriesOf(TARGET), madeUpNames());
-  run.send({
+  const vanillaMessage = {
     type: 'layer',
     layer: 'vanilla',
     entries: vanilla.entries,
     things: vanilla.things,
     protect: vanilla.protect,
-  });
+  } as const;
+  run.send(vanillaMessage);
   const project = projectWith([
     { id: 'gems:ruby_sword', kind: 'msm:item', data: { display_name: 'Ruby Sword' } },
     { id: 'gems:ruby_block', kind: 'msm:block', data: { display_name: 'Block of Ruby' } },
@@ -74,14 +96,28 @@ beforeAll(async () => {
     things: projectThings(project),
   });
   for (const message of run.out) if (message.type === 'built') built[message.layer] = message.ms;
+  // A layer over its limit on this run is built again on a fresh host, up to `RUNS` in all.
+  const rebuilt = (layer: 'static' | 'vanilla'): number => {
+    const again = syncHost();
+    again.send({ type: 'static', spec });
+    if (layer === 'vanilla') again.send(vanillaMessage);
+    const message = again.out.find((m) => m.type === 'built' && m.layer === layer);
+    return message?.type === 'built' ? message.ms : Number.POSITIVE_INFINITY;
+  };
+  for (const layer of ['static', 'vanilla'] as const) {
+    const first = built[layer];
+    if (first === undefined) continue;
+    let runs = 0;
+    built[layer] = fastest(LIMITS[layer], () => (runs++ === 0 ? first : rebuilt(layer)));
+  }
 });
 
 describe('the search host', () => {
   it('builds every layer and reports how long each took', () => {
     expect(Object.keys(built).sort()).toEqual(['project', 'static', 'vanilla']);
-    // Generous multiples of the budgets (150 ms static, 250 ms vanilla) for a busy runner.
-    expect(built.static).toBeLessThan(1500);
-    expect(built.vanilla).toBeLessThan(2500);
+    // Generous multiples of the budgets, each the fastest of up to three runs (see the top).
+    expect(built.static).toBeLessThan(LIMITS.static);
+    expect(built.vanilla).toBeLessThan(LIMITS.vanilla);
     expect(run.out.some((message) => message.type === 'failed')).toBe(false);
   });
 
@@ -127,7 +163,17 @@ describe('the search host', () => {
   it('answers a query quickly once built (the dictionary is warm)', () => {
     const answers = run.out.filter((message) => message.type === 'answer');
     const last = answers[answers.length - 1];
-    expect(last?.type === 'answer' ? last.ms : 0).toBeLessThan(500);
+    if (last?.type !== 'answer') throw new Error('no answer yet');
+    let runs = 0;
+    // The first reading is the last answer so far; a reading again asks the earlier test's last
+    // query, as warm as it was.
+    const ms = fastest(LIMITS.answer, () => {
+      if (runs++ === 0) return last.ms;
+      ask('make a car', 'very-easy');
+      const again = run.out[run.out.length - 1];
+      return again?.type === 'answer' ? again.ms : Number.POSITIVE_INFINITY;
+    });
+    expect(ms).toBeLessThan(LIMITS.answer);
   });
 
   it('never throws on odd text', () => {

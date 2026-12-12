@@ -22763,3 +22763,16 @@ Next
 
 **Next**
 - B1354 (after this brief), then B1351 on the same service.
+## 2026-12-12 — executor — B1355: deterministic search tests, and "change a mod's jar"
+
+**What**
+- `app/test/search/feed.test.ts`: the 300 ms debounce now runs on Vitest's fake timers (`setTimeout`, `clearTimeout` and `Date` faked): nothing is sent 299 ms after two edits, one patch at 300 ms, sent exactly 300 ms after the edit; the host's zero-delay drain is run before the real timers come back. The fixed 20 ms and 50 ms waits became waits for the feed's own signal, the guide layer and the new target's static layer reaching the client (the test's spy on the client settles a waiter).
+- `app/test/search/host.test.ts`: the limits stay 1,500 ms (static), 2,500 ms (vanilla) and 500 ms (an answer); each timing is the fastest of up to three runs (a layer over its limit is built again on a fresh host, the answer asked again), stopping at the first within the limit, so a quiet machine builds each layer once.
+- The changed copy's palette words gained "change a mod's jar" (ADR 0151 F29); "patch a mod jar" became "patch a jar" with it, since a second "mod" in the words took "what my mod adds and changes" from What this mod does. The golden query was already in the set; its reason now names B1355. "patch a mod jar", the guide's quoted word, still finds the command first.
+
+**Decisions**
+- The host's timings use the fastest of three runs rather than an injected clock: an injected clock would make the limits say nothing about the real build.
+- No clock seam was needed in `app/src/renderer/src/search/`.
+
+**Next**
+- B1360 may quote "change a mod's jar" in `bring-in-a-pack-or-mod.md` beside "changed copy" ("patch a mod jar" still works).

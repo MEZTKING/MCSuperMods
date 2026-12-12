@@ -4960,7 +4960,7 @@
       "mode": "very-easy",
       "expect": "command:changedCopy",
       "same": ["guide:bring-in-a-pack-or-mod#a-changed-copy-for-my-game"],
-      "reason": "B1346 (ADR 0151 R2, the changed copy): the palette's Make a changed copy for my game and the guide's section are found by the words players use for patching a mod's jar and putting it back."
+      "reason": "B1346 (ADR 0151 R2, the changed copy): the palette's Make a changed copy for my game and the guide's section are found by the words players use for patching a mod's jar and putting it back. B1355 (ADR 0151 F29): the words themselves are now the command's, so the query is first by them rather than by the words around them."
     },
     {
       "q": "put the original back",
