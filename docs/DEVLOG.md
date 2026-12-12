@@ -22845,3 +22845,20 @@ Next
 
 **Next**
 - None.
+
+## 2026-12-12 — executor — B1360: guide, changelog and search words for follow-ups 2
+
+**What**
+- `bring-in-a-pack-or-mod.md`: two new sections under A changed copy for my game, **A changed copy from Modrinth** (B1350's four sentences: the download, the fingerprint check, the two refusals, Put it in my game… finding the pinned file) and **Test in Minecraft and Reload with a changed copy** (B1349's refusal when the mod's own file is in `mods/` and Reload's restart sentence); the palette's words now quote "change a mod's jar" and "patch a jar" (B1355); the limits no longer say a TGA pack icon stays TGA, that Test in Minecraft never installs the changed copy, or that a copy is made only from `original/`; they now say a copy put in a game under another name is not recognised.
+- `modpacks.md`: kept files that leave the modpack come out of its instance when MSM put them there unchanged (B1351, F21); the section **The modpack's own Fabric Loader** with the export's loader sentence (F19); a Troubleshooting row for the hand-edited loader's message.
+- `bring-in-check.md`: step 9 checks a TGA icon as the pack picture; step 10 gains Test in Minecraft with the copy and Reload's sentence. `maps.md` and `performance.md`: a map never carries Measure in Minecraft's pause pack (B1357). `README.md`: the three pages' lines.
+- `CHANGELOG.md` `[Unreleased]`: one Fixed line for the guide and search. `golden-queries.json`: five queries for the new sections, all first on every configuration.
+- Checks: the app's search suite (golden included), `main/guide.test.ts`, `WhatsNew.test.tsx` and the ai-prompt-truth tests (36 files, 318 tests); biome on the touched files. Golden overall first: before 634 of 639 (99.2 %) and 655 of 662 (98.9 %) per target; after 639 of 644 (99.2 %) and 660 of 667 (99.0 %); no class lower. Sizes from `pnpm --filter @msm/app build` and `dist:dir`: first paint 5,697,243 bytes, renderer 23,442,467, `app.asar` 35,969,642, check-size within budget.
+
+**Decisions**
+- Nothing on GeckoLib on 26.4 (B1219 held): the guide keeps saying 26.4 has no GeckoLib.
+- The limits' "Not in an add-on yet: … an add-on that takes its mod from Modrinth rather than from its own copy" stays: Change this mod still writes only an `original/` base (`add-on.ts`), so a Modrinth-pinned add-on comes only from a source record that names one.
+- No spec's words moved, so `bring-in-more-path` was not run.
+
+**Next**
+- `docs/reference/search-golden-report.md` was not regenerated (not an owner file of this brief).

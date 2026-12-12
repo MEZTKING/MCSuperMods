@@ -101,7 +101,11 @@ A modpack made for a Minecraft MCSuperMods knows (26.3 or 26.4) with Fabric, or 
 
 **Bring it in** asks for an empty folder, writes the modpack there and opens it in the Studio: "Brought in <name>: 3 mods from Modrinth and 5 files kept as they are." **Cancel** leaves nothing behind.
 
-The modpack then shows **Kept as they are** with each file: press a text file or a picture to see it. Beside each pack inside, **Bring this in** opens [Bring in a pack or mod](bring-in-a-pack-or-mod.md) on the kept copy; once that pack is a mod of yours, the Studio offers to make it one of the modpack's mods in place of the kept copy. The kept files go into the modpack's own instance on **Test modpack in Minecraft**, each to its side, and back into the `.mrpack` on **Export modpack (.mrpack)…**, so a modpack brought in and exported again holds the same files.
+The modpack then shows **Kept as they are** with each file: press a text file or a picture to see it. Beside each pack inside, **Bring this in** opens [Bring in a pack or mod](bring-in-a-pack-or-mod.md) on the kept copy; once that pack is a mod of yours, the Studio offers to make it one of the modpack's mods in place of the kept copy. The kept files go into the modpack's own instance on **Test modpack in Minecraft**, each to its side, and back into the `.mrpack` on **Export modpack (.mrpack)…**, so a modpack brought in and exported again holds the same files. A kept file you take out of the modpack comes out of its own instance at the next test, but only when MCSuperMods put it there and it is still as MCSuperMods wrote it: a file you or the game changed in the instance stays.
+
+### The modpack's own Fabric Loader
+
+The modpack keeps the Fabric Loader it came with. **Export modpack (.mrpack)…** names that loader when it is not older than the one MCSuperMods uses for the modpack's Minecraft; when it is older, the file asks for MCSuperMods' own and the message says so: "The modpack came with Fabric Loader <version>, older than the <version> MCSuperMods uses for Minecraft <version>, so the file asks for <version>." A modpack made in MCSuperMods names MCSuperMods' loader, as before.
 
 ## Troubleshooting
 
@@ -113,4 +117,5 @@ The modpack then shows **Kept as they are** with each file: press a text file or
 | "the project folder was not found" | The project was moved or deleted: **Remove** it and add it again from its new folder. |
 | "… has no Fabric version for Minecraft …" | That mod is not available for this Minecraft version yet. |
 | "… does not match its pinned checksum" | The download was damaged or changed: remove the mod and add it again. |
+| "fabricLoader must be a Fabric Loader version: numbers separated by dots." | The modpack's `msm.modpack.json` was edited by hand: write the loader as a version, numbers separated by dots, or remove the line to use MCSuperMods' own. |
 | "A modpack is tested in its own instance, never in MCSuperMods Test …" | Install Prism Launcher and start it once, or choose one of your own Fabric instances in Settings, Game locations. |

@@ -27,7 +27,7 @@ What the file holds:
 What is left out:
 
 - Without **Keep my player data**, the players' inventories, advancements and statistics are left out, so every player starts fresh, as a new player of your game would. Turn it on to keep them (for a world you only want to move).
-- MCSuperMods' own test files (the `msm-dev` pack) and the game's lock file are never copied.
+- MCSuperMods' own test files (the `msm-dev` pack, and the pack **Measure in Minecraft** pauses your tick functions with, if the game crashed while it measured) and the game's lock file are never copied.
 
 What stays: the world's own settings, such as whether cheats are on and the seed. MCSuperMods does not change the world's settings file; your game's world setup sets the game mode, the game rules, the difficulty and the spawn when the world starts.
 

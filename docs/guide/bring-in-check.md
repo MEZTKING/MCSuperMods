@@ -92,7 +92,7 @@ You should see **What this Bedrock pack is made of** with **Pictures matched to 
 
 2. **Bring it in**, then **Play**.
 
-You should see Minecraft's blocks and items with the pack's pictures, as on Bedrock. Write down any picture that looks cut, turned or the wrong size, and any sound that does not play.
+You should see Minecraft's blocks and items with the pack's pictures, as on Bedrock. Write down any picture that looks cut, turned or the wrong size, and any sound that does not play. If the pack's icon is a `.tga` file, open **Pack settings**: you should see it as your mod's pack picture.
 
 ## 10. A changed copy in your game
 
@@ -109,3 +109,10 @@ You should see the mod in the game with your picture inside it and nothing else 
 You should see the same picture, and in the instance's `mods` folder the changed copy, with the mod's own file in `mods/.msm-replaced/`. Close the game, press **Put the original back** and start it again: the mod's own picture is back.
 
 4. If you can, repeat with a mod whose author signed it: the page says "This mod was signed by its author. Your changed copy is not." Write down whether the mod starts and works.
+5. Press **Play with it** again, close the game, then press **Test in Minecraft**.
+
+You should see the game start with the changed copy in its `mods` folder and not the mod's own file beside it. If the mod's own file is in that folder because you put it there, you should see "The mods folder holds …, the mod your add-on changes, so the changed copy cannot go in beside it." and nothing changed in the folder.
+
+6. Press **Play**, open your test world, change the picture in your add-on again and press **Reload**.
+
+You should see "You changed what your add-on changes in its mod. …" and the old picture still in the game. Press **Play** again: the new picture is in the game.

@@ -4985,6 +4985,44 @@
       "expect": "guide:eject#mobs-without-geckolib",
       "same": ["command:exportJavaProject"],
       "reason": "B1346 (ADR 0157, the Java project on 26.4): Export Java project… and the eject page's Mobs without GeckoLib are found by the version and by the mobs' renderer."
+    },
+    {
+      "q": "test in minecraft changed copy",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:bring-in-a-pack-or-mod#test-in-minecraft-and-reload-with-a-changed-copy",
+      "same": ["command:changedCopy"],
+      "reason": "B1360 (ADR 0151 F16, F18; B1349): the guide's Test in Minecraft and Reload with a changed copy, with the refusal when the mod's own file is in the mods folder and Reload's restart sentence, is found by the doors' names beside the changed copy."
+    },
+    {
+      "q": "reload changed copy",
+      "class": "how-to",
+      "mode": "very-easy",
+      "expect": "guide:bring-in-a-pack-or-mod#test-in-minecraft-and-reload-with-a-changed-copy",
+      "same": ["command:reloadGame"],
+      "reason": "B1360 (ADR 0151 F16, F18; B1349): the guide's Test in Minecraft and Reload with a changed copy, with the refusal when the mod's own file is in the mods folder and Reload's restart sentence, is found by the doors' names beside the changed copy."
+    },
+    {
+      "q": "changed copy from modrinth",
+      "class": "plain",
+      "mode": "advanced",
+      "expect": "guide:bring-in-a-pack-or-mod#a-changed-copy-from-modrinth",
+      "same": ["command:changedCopy"],
+      "reason": "B1360 (ADR 0151 F17; B1350): the guide's A changed copy from Modrinth, with the download, the fingerprint check and the two refusals, is found by the changed copy and Modrinth."
+    },
+    {
+      "q": "modpack fabric loader",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:modpacks#the-modpack-s-own-fabric-loader",
+      "reason": "B1360 (ADR 0151 F19, F21; B1351): the Modpacks guide's The modpack's own Fabric Loader, with the export's loader sentence and the kept files that leave the instance, is found by the loader's words."
+    },
+    {
+      "q": "modpack loader version",
+      "class": "setting",
+      "mode": "advanced",
+      "expect": "guide:modpacks#the-modpack-s-own-fabric-loader",
+      "reason": "B1360 (ADR 0151 F19, F21; B1351): the Modpacks guide's The modpack's own Fabric Loader, with the export's loader sentence and the kept files that leave the instance, is found by the loader's words."
     }
   ]
 }

@@ -96,7 +96,7 @@ The preview estimates; the game measures. **Measure in Minecraft** asks the runn
 
 Without Play, the page lists the commands to type yourself in a world with cheats on, and where their files appear: `/tick query` (how long the last ticks took), `/debug function <your function>` (runs it once and writes every command it ran to `debug/` in the game folder) and `/perf start` (on a server only: a ten-second profile in `debug/profiling/`).
 
-Measuring works only in Play's test world on your own computer, never on a server, and only for your mod's own functions.
+Measuring works only in Play's test world on your own computer, never on a server, and only for your mod's own functions. While it measures without your tick functions, the game holds a small pack of MCSuperMods' in the world; it goes when the measure ends, and [Export as a Map](maps.md) never carries it, even when the game crashed and left it behind.
 
 ## The AI helper
 

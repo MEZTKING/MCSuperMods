@@ -6,7 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.37.
+### Fixed
+
+- **The guide** says what Test in Minecraft and Reload do with a changed copy and how a changed copy is made from a mod pinned on Modrinth, that a Bedrock pack's TGA icon becomes the pack picture, that a brought-in modpack keeps its own Fabric Loader and that kept files you take out leave its instance, and that a map never carries Measure in Minecraft's pause pack; **search** finds them ("test in minecraft changed copy", "reload changed copy", "changed copy from modrinth", "modpack fabric loader").
 
 ## [1.5.37] - 2026-12-12
 

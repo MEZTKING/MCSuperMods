@@ -71,7 +71,7 @@ A Bedrock resource pack (`.mcpack`), an add-on of several packs (`.mcaddon`) or 
 - **Pictures matched to Minecraft’s**: a Bedrock picture with the name of one of Minecraft's own changes that picture in your game. MCSuperMods matches them against your own Minecraft, so set up Minecraft first; without it every picture is one of **Pictures for your mod**, with "Set up Minecraft so MCSuperMods can match these to Java’s pictures."
 - **Pictures for your mod**: the rest, at the same names in your mod. A TGA picture becomes a PNG, and a picture that moves (a flipbook) gets the same frame time in Java's form.
 - **Sounds**: each sound with its Ogg files. Java plays Ogg Vorbis only, so WAV and FSB sounds are named under **Left out**.
-- **Words**: each language Java has, by its name; the pack's own name and description become your mod's pack settings, and its icon the pack picture.
+- **Words**: each language Java has, by its name; the pack's own name and description become your mod's pack settings, and its icon the pack picture (a TGA icon as a PNG; **Add to my open mod** keeps your mod's own picture).
 - **Left out**, each with its reason, such as "Java plays Ogg Vorbis only." or "Java has no language paired with this one."
 - **A behaviour pack**, named by its parts with counts: "A behaviour pack’s blocks, items, mobs, functions and scripts are Bedrock’s own, so they are not brought in. The original stays with your mod."
 
@@ -154,7 +154,7 @@ The add-on opens on its page with **Your add-on**:
 
 ## A changed copy for my game
 
-An add-on changes a mod from above. When you would rather have one jar with your changes inside, the add-on's page has **A copy for my game** with **Make a changed copy for my game** (the palette finds it too: "changed copy", "patch a mod jar"). "Make a jar of <mod> with your changes inside, for your own game. <mod>'s code and description stay exactly as they are; only the file's name says it is changed." The copy is made from the copy of the original kept with your add-on; the mod's file in your game is never changed.
+An add-on changes a mod from above. When you would rather have one jar with your changes inside, the add-on's page has **A copy for my game** with **Make a changed copy for my game** (the palette finds it too: "changed copy", "change a mod's jar", "patch a jar"). "Make a jar of <mod> with your changes inside, for your own game. <mod>'s code and description stay exactly as they are; only the file's name says it is changed." The copy is made from the copy of the original kept with your add-on, or [from Modrinth](#a-changed-copy-from-modrinth); the mod's file in your game is never changed.
 
 When it is ready, the page says what it holds ("Your changed copy is ready: …"), then:
 
@@ -164,6 +164,16 @@ When it is ready, the page says what it holds ("Your changed copy is ready: …"
 - **Save it as a file…**, only when the mod's licence lets a changed copy be shared (an open licence, a same-licence one, one that asks for credit, or public domain), with what the licence asks. Otherwise: "Your changed copy of <mod> goes only into your own games: its licence does not let a changed copy be saved or shared as a file. Ask its author if you want to share it."
 
 Only pictures, models, words and data change; a change to a mod's code is never possible. A recipe you take out goes with the advancements that unlock it ("The advancements that unlock the recipes taken out go too, as the game needs."), since Minecraft does not start with an advancement whose recipe is gone. A mod signed by its author gets the line "This mod was signed by its author. Your changed copy is not.": Minecraft never checks a signature, but a mod that checks its own would notice.
+
+### A changed copy from Modrinth
+
+An add-on whose mod is pinned to a file on Modrinth, with no copy of its own, makes its changed copy from that file: "MCSuperMods downloads <mod> from Modrinth first, and checks it is the file your add-on changes." The file goes into MCSuperMods' download folder (or is taken from it when it is already there) and is checked against the fingerprint the pin names before anything is written. When it cannot be downloaded: "<mod> could not be downloaded from Modrinth, so no changed copy was made.", with Modrinth's own reason after it. When the file is not the pinned one: "The file downloaded from Modrinth is not the one your add-on changes, so no changed copy was made." Nothing is written, and nothing is kept in your project, in either case. **Put it in my game…** and **Put the original back** find the mod in a game by the pinned file's name and fingerprint.
+
+### Test in Minecraft and Reload with a changed copy
+
+While your add-on plays with its changed copy, **Test in Minecraft** does as Play does in the game it uses: it makes the copy again and installs it in place of the mod, never beside it. When that game's `mods` folder already holds the mod's own file, put there by you rather than by MCSuperMods, nothing is written: "The mods folder holds <file>, the mod your add-on changes, so the changed copy cannot go in beside it. Take <file> out of the mods folder, or use Put it in my game… on the add-on's page, then press Test in Minecraft again."
+
+**Reload**, while the game runs with the changed copy, sends everything else as usual, but not your add-on's changes to the mod: Minecraft keeps the copy's file open. "You changed what your add-on changes in its mod. Minecraft keeps the changed copy open while it runs, so these changes go into the copy the next time you press Play."
 
 ## Licences and credit
 
@@ -193,12 +203,12 @@ The AI helper reads **What this mod does** for the open mod when you ask it abou
 - **No copy of a folder.** A pack brought in from a folder has no single original to keep.
 - **The copy of the original** is kept in your mod's `original/` folder, but nothing on the page compares a file with it or puts it back yet.
 - **Names with `/`.** A Bedrock name cannot hold `/`, so a pack MCSuperMods exported for Bedrock comes back with `_` in a word's key (`block.ns.gems.ruby` as `block.ns.gems_ruby`) and `.` in a sound's name (`ns:a/b` as `ns:a.b`), the same files under a name that differs.
-- **Bedrock packs.** Only a resource pack's pictures, sounds and words come in, with its name, description and icon; a behaviour pack is named, never brought in. WAV and FSB sounds are left out. A TGA pack icon is not turned into a PNG. Words that name Bedrock's own blocks and items are left out until MCSuperMods knows Bedrock's own names.
+- **Bedrock packs.** Only a resource pack's pictures, sounds and words come in, with its name, description and icon; a behaviour pack is named, never brought in. WAV and FSB sounds are left out. A TGA pack icon becomes your mod's pack picture as a PNG. Words that name Bedrock's own blocks and items are left out until MCSuperMods knows Bedrock's own names.
 - **Add to my open mod** keeps your mod's own pack settings: the pack's own are not added.
 - **Code.** What a mod's code does (hardness, behaviour, drops set in code) is not shown until a Play reads what the game registered; MCSuperMods never decompiles a mod.
 - **A mod's language file** may open empty in the add-on, and the add-on's changes have no group of their own in the element list yet (use its page).
-- **Play and add-ons.** **What it registers in the game** needs the brought-in mod in MCSuperMods' own game; **Test in Minecraft** does not install an add-on's mod, nor its changed copy. After **Play with it**, **Reload** sends the add-on's packs above the copy until the next Play.
-- **The changed copy.** It is made only from the copy of the original kept with the add-on, never from a Modrinth file. A taken-out recipe always takes out every advancement that unlocks it. A signed mod's copy is unsigned. A large-format (Zip64) jar is refused: "This mod’s file is a large-format (Zip64) jar, which MSM does not make changed copies of. Your add-on still changes it from above." A copy holds no code change and no pack filter.
+- **Play and add-ons.** **What it registers in the game** needs the brought-in mod in MCSuperMods' own game; **Test in Minecraft** does not install an add-on's mod, only its changed copy when the add-on plays with one. After **Play with it**, a change to what your add-on changes in its mod waits for the next Play.
+- **The changed copy.** It is made from the copy of the original kept with the add-on, or from the Modrinth file its mod is pinned to, downloaded and checked first. A copy you put in a game under another file name yourself is not recognised as the mod. A taken-out recipe always takes out every advancement that unlocks it. A signed mod's copy is unsigned. A large-format (Zip64) jar is refused: "This mod’s file is a large-format (Zip64) jar, which MSM does not make changed copies of. Your add-on still changes it from above." A copy holds no code change and no pack filter.
 - **Not in an add-on yet:** a mod's buildings, taking a mod's recipe out with its advancements, and an add-on that takes its mod from Modrinth rather than from its own copy.
 - **Find on Modrinth** for a needed mod opens Modrinth's search in your browser, not in the app.
 - **The licence warning** shows in the Fabric mod jar, Java project, Map, Paper and modpack exports; the packs' exports and **Share my mod** do not show it yet, nor does Things to fix.
