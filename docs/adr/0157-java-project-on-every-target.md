@@ -2,7 +2,7 @@
 
 Drafted by the orchestrator on 2026-12-12, after 1.5.36 was published and every plan was closed. The user approved [ADR 0149](0149-minecraft-26-4-release.md)'s reserve **B1220** (the Java project, the eject, on 26.4) on 2026-12-10 ("do all of them"), "to start with its spike and ADR". The plan is `docs/PLAN-approved-reserves.md` (briefs B1340 the spike, B1220 the shared generator, B1342 the 26.4 seams, B1345 the ejected builds and parity on 26.4 in CI), beside ADR 0151's reserves B1257 to B1260 and ADR 0155's B1318.
 
-**Status: Proposed (2026-12-12).** D1 to D9 and three vetoable defaults below; the spike B1340 answers JQ1 to JQ12 and the orchestrator folds its answers in as "Amended after B1340" before B1220 starts.
+**Status: Proposed (2026-12-12).** D1 to D9 and three vetoable defaults below; the spike B1340 answered JQ1 to JQ12 and its answers are folded in below as "Amended after the spike (B1340)" (2026-12-12), which amends D1, D4, D5, D7 and D8 before B1220 starts.
 
 ## Context
 
@@ -76,6 +76,64 @@ Answered on both versions in `docs/reference/spikes/b1340/README.md` with counts
 - **JQ11** The data generator and resources the eject writes (lang, models, loot) on 26.4: anything that differs from 26.3 beyond what the content jar already lowers per target.
 - **JQ12** A timing: the eject of `sample-mod` on 26.3 and (patched) on 26.4.
 
+## Amended after the spike (B1340)
+
+Folded by the orchestrator on 2026-12-12 from `docs/reference/spikes/b1340/README.md` and `measured.json` (the spike B1340, merged at `2ca3cac1`). The decisions below replace the text of the same number above where they differ; D2, D3, D6 and D9 stand as written. The ADR stays **Proposed**.
+
+### The answers in brief
+
+- **JQ1 The runtime's overlays.** 36 files a version (26 Java, 10 GameTest). One file each in one version only (`registry/fluid/MsmFlowingFluid.java` on 26.3, `mixin/EntityFluidMixin.java` on 26.4); all 25 shared Java files and all 10 GameTest files differ (`FluidFog` in a comment only). The differences are names, shapes and APIs in one version only (`SoundType` gone for `BlockSoundSets` and `block_sound_set` data, Fabric's `PoiHelper` and entity renderer registry gone, Brigadier's number, boolean and string argument types no longer accepted in the command tree).
+- **JQ2 The 26.3 eject against 26.4's facts.** All 13 samples ejected; none compiled: 301 unique errors (client 46, creatures 19, machines 12, mob 3, mobs and commands 54, mod 46, particles 3, plants 47, portals 6, rules 6, script 3, vanilla blocks 33, villagers 23), every one in generated or copied Java, none in the build files.
+- **JQ3 The errors' generator sites.** 18 changes, C01 to C18 (C18 in four parts), each traced to its generator file (the table in the spike's README); about 40 template sites in 17 files, two tables (138 sound-set rows, 21 argument-type rows), the 7 client seam files and one new Mixin. Three more changes compiled and failed at run time: **C16b** (Brigadier's `integer`, `double`, `bool` and `string` factories must be the game's own argument wrappers, or the server stops while it checks the command tree), **C19** (26.4 needs the runtime's `EntityFluidMixin` for entities in water-like and lava-like project fluids; 26.4's `fabric-content-registries-v0` 16.0.1 has no `FluidBehavior`) and **C20** (the dispense behaviour only on dispensable throwables).
+- **JQ4 Client seams and script Mixins.** All 7 `CLIENT_SEAMS` differ on 26.4 (12,776 bytes on 26.3, 16,167 on 26.4) and the 26.4 overlay's copies compiled in `sample-client`'s eject; the 7 script Mixins and `CLIENT_SOURCES` have the same bytes on both versions and compiled unchanged.
+- **JQ5 Mobs without GeckoLib.** The 26.3 eject draws every mob with GeckoLib, `auto` (the default) and `vanilla` alike; the samples hold 25 mobs and none is `geckolib`. The runtime's 4 renderer classes (`MsmVanillaRenderer`, `MsmVanillaModel`, `MsmVanillaRenderState`, `HandChain`: 785 lines, 37,811 bytes) with the 7 client classes already copied drew `sample-mob` on 26.4 without GeckoLib (parity 10 of 10; a client GameTest found the renderer with 7 parts and the mob's own texture) once 42 places in `MsmVanillaRenderer` read a generated `MobLook` record and a `DrawnMob` interface instead of the runtime, and the mob class carried a synced animation value instead of GeckoLib's controllers. A plain copy of the renderer's import closure would pull in 345 runtime classes (about 2.66 MB).
+- **JQ6 The patched ejects on a 26.4 server.** All 13 started without `msm_runtime`; ejected parity full on 11 samples, `sample-mod` 82 of 83 (C20) and `sample-villagers-and-fluids` 13 of 15 (C19); vanilla blocks and mobs and commands stopped at command registration until C16b was patched.
+- **JQ7 Build files.** `build.gradle.kts`, `settings.gradle.kts` and the wrapper are the same bytes on both versions; `gradle.properties` differs only in the three values of `Target.fabric`. No build seam.
+- **JQ8 `fabric.mod.json` and Mixins.** Only the `minecraft` range differs; `compatibilityLevel` is `JAVA_25` on both; C19 adds one Mixin entry on 26.4.
+- **JQ9 Sizes.** The generator's chunks today: renderer 1,624,730 bytes, main 1,918,898 (the Context's 976,443 and 1,228,398 are stale). The 26.4 seams chunk: about 30 KB without the mob renderer, about 70 to 75 KB with it, as source; B1342 measures it.
+- **JQ10 Goldens.** The exporters' goldens go through `loadJavaProject` and survive a move; nothing in `app/` imports the generator statically; 12 test files in `packages/targets/mc-26.3/test/` import 15 of its internal modules by path; one import leaves the folder (`blocks.ts` imports `../sound-types.ts`); 40 emitted lines carry `26.3`, 31 from the generated runtime copies and 9 from templates.
+- **JQ11 Data and resources.** Assets the same; data differs only where the content jar already lowers per target (one fluid per liquid in the fluid tags with `swimmable.json`, own block sounds as `block_sound_set` data). Nothing new for the data generator; C02 and C17 name what those files declare.
+- **JQ12 Timing.** `sample-mod`'s eject with the 26.3 generator against each target's facts: first run 153 ms (26.3) and 381 ms (26.4, module loading), warm medians 41 and 45 ms (9.8 % apart).
+
+### D1, as amended
+
+As D1, and:
+
+- **`SOUND_TYPES` is a seam.** `blocks.ts` imports `../sound-types.ts`, a file of the 26.3 target outside the generator's folder; that table becomes a member of `JavaSeams` (26.3's value the table as it is), so the rule "imports no target" holds. The shared package's only imports stay `@msm/plugin-api` (and `@msm/schemas` if a file already imports it).
+- **The version check has one exemption.** The files `tools/sync-runtime-sources` writes (the generated runtime copies, whose headers and comments carry `26.3` byte for byte from `engine-mod`: 31 emitted lines) are exempt from the version grep over the shared folder, by their generated header, not by path patterns that could cover hand-written files. Their bytes stay as copied.
+- **Nine template lines become 26.3 seams.** The 9 emitted lines that print `26.3` (`vanilla-blocks-java`, `portal-frame-java`, `vanilla-rules.ts`, `professions.ts`, `storage-block-entity-java`, `particle-java` twice, `fluids-java` twice) move into 26.3's seams with the same bytes; `26.3` in TypeScript comments that are never emitted is reworded.
+- **Tests that read internals.** The 12 test files of `packages/targets/mc-26.3/test/` that import the generator's internal modules by path move to the shared package's `test/` or are repointed; the eject goldens are not touched.
+
+### D4, as amended
+
+`SEAMS_26_4` is exactly the 26.4 overlay's copies of the 7 `CLIENT_SEAMS` files, written by `tools/sync-runtime-sources` with the eject's header and package as `SEAMS_26_3` is. The 7 script Mixins and `CLIENT_SOURCES` are version-free and stay in the shared copies. The 26.4 seams are C01 to C18 at the generator sites of JQ3, plus:
+
+- **C16b:** the game's own argument wrappers in place of Brigadier's factories for numbers, booleans and strings (the getters stay Brigadier's). It fails at server start, not at compile, so B1342's check is a server start of the ejected `sample-vanilla-blocks` and `sample-mobs-and-commands`, not a build alone.
+- **C19:** the runtime's 26.4 `mixin/EntityFluidMixin.java`, copied from the 26.4 overlay by the same tool, with its Mixin configuration entry, in a project with water-like or lava-like fluids. (Its comment names Fabric API 0.165.4; it is still needed on 0.169.3. The copy keeps the runtime's bytes; the comment is the runtime's follow-up, not the eject's.)
+- **C20:** C08's dispensing seam keeps the item's `dispensable` flag: the dispense behaviour goes only on dispensable throwables.
+
+### D5, as amended
+
+D5 covers `renderer: vanilla` as well as `renderer: auto`, which is every mob in the samples. On 26.4, while there is no Fabric GeckoLib build (B1219):
+
+- A project with a `renderer: geckolib` mob is refused by name (`export.no-geckolib-target`), as before. B1219 keeps refusing them until it lands.
+- `auto` and `vanilla` mobs are ejected with the runtime's own renderer: the 4 classes of JQ5 are copied by `tools/sync-runtime-sources` into the **version-free runtime client copies** in the shared package, beside the 7 classes already there, not into the 26.4 seams (they live in `engine-mod/src/main` and compile on both versions). Their links into the runtime are cut by a named list of replacements in the tool (the spike's 42 places; each must match exactly once and `--check` fails when the runtime's file moves), never by hand; the runtime itself does not change (D9). The generator writes a `MobLook` record (the mob's model, texture, variants and animations) and a `DrawnMob` interface, and the mob class carries a synced integer for its animation (the animation's index shifted left by 8, joined with a counter, as the runtime's `DATA_ANIM`) instead of GeckoLib's controllers.
+- Which renderer an ejected mob uses is a seam (26.3: GeckoLib; 26.4: the runtime's), so the shared copies add nothing to a 26.3 eject and 26.3's bytes hold (D3).
+- The fallback (refusing every mob on 26.4) is not taken: the copy is neither too large nor too tangled (JQ5). Vetoable default 2 and the plan's question 10 hold as written; the picker needs no "mobs not yet" line.
+
+When B1219 lands, the 26.4 seams switch to GeckoLib as 26.3 has it.
+
+### D7, as amended
+
+The generator's chunks are 1,624,730 bytes in the renderer and 1,918,898 in main (B1340, JQ9, from an empty `app/out`), not the 976,443 and 1,228,398 of the Context. A copy per target would add about 1.62 MB to the renderer, more than twice the room under the stop line (about 638 KB), and about 1.9 MB to `app.asar`: D7 holds more firmly than first written.
+
+### D8, as amended
+
+- **First paint:** unchanged (the one hook line, at most 150 bytes).
+- **Renderer (lazy):** B1220 at most +5 KB against today's chunk (1,624,730 bytes); B1342 at most **+75 KB** (the 26.4 seams chunk of about 30 KB, the 4 renderer classes and the `MobLook` and `DrawnMob` adapter in the shared copies, about 39 KB, and the mob template's variant, about 5 KB). B1342 measures the minified chunks and names each. The plan's renderer total rises by the same 45 KB and stays far under the stop line (23,907,532).
+- **`app.asar`:** at most **+85 KB** together for B1220 and B1342 (main's chunks of the same code, the renderer copy included). Stop line 36,700,160.
+- **Time:** as D8, and tight: the warm medians were 41 and 45 ms, 9.8 % apart, with the unpatched generator. B1342 times its own seams on both versions (12 rounds a target, the warm median compared, the first run reported apart as module loading); a miss is a finding for the close, not a stop.
+
 ## Vetoable defaults
 
 1. One shared generator with per-version seams (D1, D2), not a copy per target (D7).
@@ -91,4 +149,4 @@ Answered on both versions in `docs/reference/spikes/b1340/README.md` with counts
 
 ## Status
 
-**Proposed (2026-12-12).** To be amended after B1340 and accepted with findings at the plan's close (B1348).
+**Proposed (2026-12-12).** Amended after B1340 on 2026-12-12; to be accepted with findings at the plan's close (B1348).

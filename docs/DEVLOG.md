@@ -22438,3 +22438,33 @@ Next
 
 **Next**
 - B1343 wires it into main and the Modpack Studio; a round trip through both packages belongs in an app test there, since `@msm/interop` and `@msm/exporters` may not import each other.
+
+## 2026-12-12 — executor — B1340, the Java project on 26.4 spike
+
+**What**
+- ADR 0157's JQ1 to JQ12 and D5 (mobs without GeckoLib) answered in `docs/reference/spikes/b1340/README.md` with `measured.json` (counts and names only).
+- The 26.3 generator pointed at 26.4's facts: 0 of 13 ejected samples compile (301 unique errors in 18 changes, C01 to C18, each traced to its generator site); nothing in the build files is version-specific beyond `Target.fabric`'s three values.
+- A hand patch in the scratch worktree (described, not kept) built all 13; ejected parity on a 26.4 dedicated server without `msm_runtime` was full on 11 samples, `sample-mod` 82 of 83 (C20) and `sample-villagers-and-fluids` 13 of 15 (C19); `sample-vanilla-blocks` and `sample-mobs-and-commands` stopped at command registration until C16b was patched.
+- Mobs: `sample-mob` ejected without GeckoLib, drawn by the runtime's own renderer copied (4 classes, 37,811 bytes, with a generated `MobLook` and `DrawnMob`): parity 10 of 10 and a client GameTest under Xvfb.
+- Sizes and timing: the generator's chunks are 1,624,730 bytes (renderer) and 1,918,898 (main); warm eject medians 41 ms (26.3) and 45 ms (26.4 facts).
+
+**Decisions**
+- D5's copy is neither too large nor too tangled to work; it needs about 75 KB of renderer room rather than B1342's 30 KB, or D5's fallback. The choice is left to the fold.
+
+**Next**
+- Fold into ADR 0157, then B1220.
+
+## 2026-12-12 — orchestrator — B1340 fold: ADR 0157 amended after the spike, the plan adjusted
+
+**What**
+- ADR 0157 gains "Amended after the spike (B1340)" with the JQ answers in brief and D1, D4, D5, D7 and D8 as amended; it stays Proposed.
+- `docs/PLAN-approved-reserves.md`: B1220's brief names `SOUND_TYPES` as a seam, the version grep's exemption for the generated copies, the 9 template lines as 26.3 seams, the 12 test files that import the generator's internals by path, and today's chunk sizes; B1342's brief names C01 to C18 at their JQ3 sites with C16b, C19 and C20, the mob renderer's copy, six ejected builds and server starts, and parity for C19 and C20; B1345's brief has the expected ejected parity counts on 26.4 (270 in all) and treats a server stop at command registration as C16b come back; section 7 records B1340 as done and this fold.
+- `docs/reference/spikes/README.md`: the `b1340/` index line.
+
+**Decisions**
+- D5 is kept, not its fallback: on 26.4 `auto` and `vanilla` mobs are drawn by the runtime's renderer, whose 4 classes go into the shared package's version-free client copies (not the 26.4 seams), their runtime links cut by a named, checked list of replacements in `tools/sync-runtime-sources`, so the runtime does not change. `geckolib` mobs stay refused by name until B1219. Vetoable default 2 (the plan's question 10) holds.
+- B1342's renderer share rises from 30 KB to 75 KB. The spare 18 KB could not cover 45 KB and no other share had room to give, so the plan's renderer total rises from +170 KB to +215 KB, about 417 KB under the stop line. Main's chunks carry the same code, so B1220 and B1342's `app.asar` share rises from 40 KB to 85 KB and the plan's `app.asar` total from +280 KB to +370 KB, still under its stop line.
+- `SEAMS_26_4` is exactly the 26.4 overlay's 7 client seam files; the 26.4-only `EntityFluidMixin` (C19) is copied by the same tool as its own seam.
+
+**Next**
+- B1220 can start now (its fold is done); B1260 needs no spike. B1258 waits for B1341 to merge and its fold into ADR 0151 R2.
