@@ -139,6 +139,12 @@ describe('map export plan (ADR 0116 D2)', () => {
     expect(mapEntryLeftOut('data/stats', true, options)).toBeNull();
     expect(mapEntryLeftOut('datapacks/msm-dev/pack.mcmeta', false, options)).toBe('dev-pack');
     expect(mapEntryLeftOut('datapacks/msm-devil.zip', false, options)).toBeNull();
+    expect(mapEntryLeftOut('datapacks/msm_dev_measure_pause', true, options)).toBe('dev-pack');
+    expect(mapEntryLeftOut('datapacks/msm_dev_measure_pause/pack.mcmeta', false, options)).toBe(
+      'dev-pack',
+    );
+    expect(mapEntryLeftOut('datapacks/msm_dev_measure_pause.zip', false, options)).toBe('dev-pack');
+    expect(mapEntryLeftOut('datapacks/msm_dev_measure_pauses.zip', false, options)).toBeNull();
     expect(mapEntryLeftOut('region/session.lock', false, options)).toBeNull();
     expect(
       mapEntryLeftOut('datapacks/Ruby-Data.zip', false, {

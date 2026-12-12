@@ -1,6 +1,7 @@
 import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { DEV_MEASURE_PAUSE_PACK } from '@msm/interop';
 import { createNodeInstallFileSystem } from '@msm/interop/node';
 import { strFromU8, unzipSync } from 'fflate';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -209,6 +210,37 @@ describe('Export as a map (ADR 0116 D2)', () => {
       { path: 'datapacks/msm-dev', reason: 'dev-pack' },
       { path: 'session.lock', reason: 'lock' },
     ]);
+  });
+
+  it("leaves out the measure's pause pack a crash left in the world (ADR 0154 F7)", async () => {
+    const world = await fixtureWorld(join(managedGameDir, 'saves'), GAME_WORLD);
+    const pause = join(world, 'datapacks', DEV_MEASURE_PAUSE_PACK);
+    await mkdir(join(pause, 'data', 'minecraft', 'tags', 'function'), { recursive: true });
+    await writeFile(join(pause, 'pack.mcmeta'), '{}');
+    await writeFile(join(pause, 'data', 'minecraft', 'tags', 'function', 'tick.json'), '{}');
+    await writeFile(join(world, 'datapacks', `${DEV_MEASURE_PAUSE_PACK}.zip`), 'zipped pause');
+    const request = {
+      targetId: TARGET,
+      sourceId: MANAGED_MAP_SOURCE,
+      worldDir: GAME_WORLD,
+      keepPlayerData: true,
+    };
+    const result = await (await service()).exportMap({ ...request, mapName: 'Paused' });
+    const names = Object.keys(await unzipped(join(outDir, 'Paused.zip')));
+    expect(names).toContain('Paused/datapacks/other.zip');
+    expect(names).toContain('Paused/datapacks/ruby-data.zip');
+    expect(names.some((name) => name.includes(DEV_MEASURE_PAUSE_PACK))).toBe(false);
+    expect(result?.leftOut).toEqual([
+      { path: 'datapacks/msm-dev', reason: 'dev-pack' },
+      { path: `datapacks/${DEV_MEASURE_PAUSE_PACK}`, reason: 'dev-pack' },
+      { path: `datapacks/${DEV_MEASURE_PAUSE_PACK}.zip`, reason: 'dev-pack' },
+      { path: 'session.lock', reason: 'lock' },
+    ]);
+    // Play without mods and Open this map copy the world by the same plan.
+    const copy = join(temp, 'copied');
+    const copied = await (await service()).copyWorld(request, copy);
+    expect((await readdir(join(copy, 'datapacks'))).sort()).toEqual(['other.zip', 'ruby-data.zip']);
+    expect(copied.leftOut).toEqual(result?.leftOut);
   });
 
   it('refuses a world open in the game, a map inside the world, and a bad index', async () => {

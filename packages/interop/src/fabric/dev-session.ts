@@ -38,6 +38,14 @@ export const SETUP_FUNCTION_FILE = 'setup.mcfunction';
 export const OVERLAY_FOLDER = 'overlay';
 /** The folder pack name, both `resourcepacks/msm-dev/` and `saves/<world>/datapacks/msm-dev/`. */
 export const DEV_PACK_FOLDER = 'msm-dev';
+/**
+ * The overlay data pack Measure in Minecraft puts in the open world's `datapacks/` while it
+ * reads the ticks without the project's tick functions (ADR 0154 D7): the runtime's
+ * `DevMeasure.PAUSE_PACK`, the same name (pinned by `dev-measure-pause-pack.test.ts`). The
+ * runtime deletes it when the server stops and at the next dev-mode start; a crash between
+ * them leaves it in the world, so Export as a Map leaves it out (ADR 0154 F7).
+ */
+export const DEV_MEASURE_PAUSE_PACK = 'msm_dev_measure_pause';
 /** The `options.txt` id of the dev resource pack. */
 export const DEV_RESOURCE_PACK_ID = `file/${DEV_PACK_FOLDER}`;
 

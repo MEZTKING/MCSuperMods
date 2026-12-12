@@ -8,10 +8,12 @@
  *   with the project's data pack in `datapacks/` and its resource pack as `resources.zip`, or,
  *   for a project that needs the jar, a `.mrpack` (ADR 0046 D4: `modrinth.index.json`, the jar
  *   under `overrides/mods/`, the world under `overrides/saves/`). What goes in and what is left
- *   out is `@msm/interop`'s map plan. `level.dat` is copied, never written.
+ *   out is `@msm/interop`'s map plan (the dev pack `msm-dev` and Measure in Minecraft's pause
+ *   pack `msm_dev_measure_pause` that a crash can leave, ADR 0154 F7, among what stays out).
+ *   `level.dat` is copied, never written.
  * - `locateWorld` and `copyWorld` serve Play without mods and Open this map (ADR 0133 D6, B766):
- *   the same world plan as a map, written as a folder (the data pack in, the dev pack and the
- *   game's lock out) for `ensureInstance` to move into the Plain instance.
+ *   the same world plan as a map, written as a folder (the data pack in, the dev and pause packs
+ *   and the game's lock out) for `ensureInstance` to move into the Plain instance.
  * - `listStructureSaves` and `readStructureSave` read the structure-block saves of the managed
  *   instance's worlds (`generated/<ns>/structure/<path>.nbt`, B547) for the `.nbt` importer.
  *

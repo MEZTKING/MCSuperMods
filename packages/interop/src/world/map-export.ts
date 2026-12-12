@@ -11,7 +11,9 @@
  *
  * Left out always: the game's `session.lock` (it may be held open; the game makes a new one)
  * and the dev data pack `datapacks/msm-dev/` that Play and Reload write (ADR 0084 D6; the
- * runtime's other overlays live in the game folder's `msm-dev/`, never in a world). Left out
+ * runtime's other overlays live in the game folder's `msm-dev/`, never in a world), and Measure
+ * in Minecraft's pause pack `datapacks/msm_dev_measure_pause` (a folder, or a `.zip` of that
+ * name) that a crash during a measure can leave behind (ADR 0154 F7). Left out
  * unless "Keep my player data": the players' files (26.x `players/` with `data`,
  * `advancements` and `stats`, B547 Y14; the older top-level `playerdata/`, `advancements/` and
  * `stats/`) and `level.dat_old`. Replaced: an existing `resources.zip` when the map carries the
@@ -21,7 +23,7 @@
  * @packageDocumentation
  */
 
-import { DEV_PACK_FOLDER } from '../fabric/dev-session';
+import { DEV_MEASURE_PAUSE_PACK, DEV_PACK_FOLDER } from '../fabric/dev-session';
 
 /** What a map is written as. */
 export type MapPackage = 'world-zip' | 'mrpack';
@@ -40,6 +42,12 @@ export const MAP_ALWAYS_LEFT_OUT: readonly string[] = ['session.lock'];
 
 /** The dev data pack Play writes into its worlds, relative to the world folder. */
 export const MAP_DEV_PACK_PATH = `${MAP_DATAPACKS_FOLDER}/${DEV_PACK_FOLDER}`;
+
+/**
+ * Measure in Minecraft's pause pack (ADR 0154 D7, F7), relative to the world folder, without
+ * an extension: the folder the runtime writes, or a `.zip` of the same name.
+ */
+export const MAP_MEASURE_PAUSE_PACK_PATH = `${MAP_DATAPACKS_FOLDER}/${DEV_MEASURE_PAUSE_PACK}`;
 
 /**
  * Top-level world entries holding the players' data, left out unless "Keep my player data":
@@ -81,6 +89,13 @@ export function mapEntryLeftOut(
   const top = parts[0] ?? '';
   if (parts.length === 1 && !directory && MAP_ALWAYS_LEFT_OUT.includes(top)) return 'lock';
   if (relative === MAP_DEV_PACK_PATH || relative.startsWith(`${MAP_DEV_PACK_PATH}/`)) {
+    return 'dev-pack';
+  }
+  if (
+    relative === MAP_MEASURE_PAUSE_PACK_PATH ||
+    relative.startsWith(`${MAP_MEASURE_PAUSE_PACK_PATH}/`) ||
+    (!directory && relative === `${MAP_MEASURE_PAUSE_PACK_PATH}.zip`)
+  ) {
     return 'dev-pack';
   }
   if (!options.keepPlayerData && MAP_PLAYER_DATA.includes(top)) {

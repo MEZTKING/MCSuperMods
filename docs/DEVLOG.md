@@ -22776,3 +22776,16 @@ Next
 
 **Next**
 - B1360 may quote "change a mod's jar" in `bring-in-a-pack-or-mod.md` beside "changed copy" ("patch a mod jar" still works).
+
+## 2026-12-12 — executor — B1357: Export as a Map leaves out the pause pack
+
+**What**
+- ADR 0154 F7: a world left with Measure in Minecraft's pause pack by a crash no longer passes it into a map. `@msm/interop` names the pack `DEV_MEASURE_PAUSE_PACK` (`msm_dev_measure_pause`) beside `DEV_PACK_FOLDER` and the dev request's types in `fabric/dev-session.ts`; the map plan (`world/map-export.ts`, `MAP_MEASURE_PAUSE_PACK_PATH`) leaves out `datapacks/msm_dev_measure_pause` as a folder with everything in it, or as a `.zip` of that name, with the reason `dev-pack`. Export as a Map, Play without mods and Open this map all copy by that plan.
+- `packages/interop/test/fabric/dev-measure-pause-pack.test.ts` reads `DevMeasure.java`'s `PAUSE_PACK` and pins the constant to it; `test/world/map-export.test.ts` decides the folder, a file in it, the zip and a near name; `app/test/main/map-export.test.ts` exports and copies a made-up world with the pause pack (folder and zip) beside two other data packs: the others kept, the pause pack absent (the test fails without the fix).
+- Checks: interop 1032 tests, the app's map export, map instance and plain play tests, lint with check-deps, typecheck. Sizes from an empty `app/out`: first paint 5,699,831 before and after, renderer 23,439,345 before and after, main +1,358 bytes.
+
+**Decisions**
+- The skip lives in `@msm/interop`'s map plan, which the app's service already asks about every entry, rather than in the service: one rule for the map and both world copies. No new reason and no new sentence: the result's `dev-pack` reason already covers MSM's own test packs.
+
+**Next**
+- None in this brief.
