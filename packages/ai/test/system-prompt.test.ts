@@ -1089,7 +1089,15 @@ describe('the prompt in topic files (B681)', () => {
   // slow the game?", which finds heavy functions and performance_check reads, levels as estimates
   // and never milliseconds, and "Run it for ten seconds", "Fix it" and "Measure in Minecraft" as
   // the user's (107,622 to 107,820 characters); the budget unchanged.
-  const PINNED = 'f84f598c081993d2f01c80a99ec4439ef8d2e9be5ef1d77b474b1b3969aa3d5b';
+  // B1347 (the approved reserves, ADR 0151 R1 to R4, ADR 0157) moved it: the app map's Bring in
+  // line names a Bedrock pack, the fourth source "From another site" and why CurseForge's files are
+  // downloaded on its site; a new line names "Bring in a modpack…" (File or the Modpack Studio),
+  // "What this modpack is made of", Find online's "Modpacks", and on What this mod does "Make a
+  // changed copy for my game", "Put it in my game…" and "Put the original back", only the user's;
+  // the mobs topic says the Java project draws mobs with MSM's renderer on a version without
+  // GeckoLib and refuses "geckolib" ones there; the move topic's list of what a version may lack
+  // drops the Java project (107,820 to 108,433 characters); the budget unchanged.
+  const PINNED = '5bbba0332b8fb73ad8bd875b08e3179cabf755860739a950cbcc78e56df089a6';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

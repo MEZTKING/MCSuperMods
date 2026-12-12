@@ -173,17 +173,39 @@ export const BEDROCK_EXPORT_LABELS = Object.freeze({
 } as const);
 
 /**
- * Bring in a pack or mod, its page and the add-on (ADR 0151 D1, D8, D11, D16; B1255): the File
- * menu's entry (`main/menu.ts`), the dialog's three sources (`BringInDialog.tsx`,
+ * Bring in a pack or mod, its page and the add-on (ADR 0151 D1, D8, D11, D16; B1255; the fourth
+ * source B1257, R1): the File menu's entry (`main/menu.ts`), the dialog's four sources (`BringInDialog.tsx`,
  * `FileSource.tsx`), the page's name (`whats-in-mod/open.ts` `WHATS_IN_MOD`) and the page's
  * button that makes an add-on (`bring-in/add-on.ts` `CHANGE_THIS_MOD`). The helper reads the page
  * with `whats_in_mod`; it never brings anything in, searches or downloads.
  */
 export const BRING_IN_LABELS = Object.freeze({
   door: 'Bring in a pack or mod…',
-  sources: Object.freeze(['From a file or folder', 'From my game', 'Find online']),
+  sources: Object.freeze([
+    'From a file or folder',
+    'From my game',
+    'Find online',
+    'From another site',
+  ]),
   page: 'What this mod does',
   addOn: 'Change this mod',
+} as const);
+
+/**
+ * Modpacks and the changed copy of a mod's jar (ADR 0151 R2, R3; B1347): the File menu's and the
+ * Modpack Studio's **Bring in a modpack…** (`main/menu.ts`, `modpacks/ModpackStudio.tsx`), its
+ * review's title (`modpacks/bring-in-modpack.ts` `MODPACK_REVIEW_TITLE`), Find online's chip
+ * (`components/bring-in/OnlineSource.tsx`), and the page's part that writes the copy and its two
+ * buttons (`whats-in-mod/parts/changed-jar.part.tsx`). The helper has no tool that brings in,
+ * downloads or writes, moves or puts back a jar; it points there.
+ */
+export const BRING_IN_MORE_LABELS = Object.freeze({
+  modpack: 'Bring in a modpack…',
+  review: 'What this modpack is made of',
+  chip: 'Modpacks',
+  copy: 'Make a changed copy for my game',
+  putIn: 'Put it in my game…',
+  putBack: 'Put the original back',
 } as const);
 
 /**
@@ -233,6 +255,7 @@ const C = COPY_A_BUILDING_LABELS;
 const W = CHANGE_MINECRAFT_LABELS;
 const B = BEDROCK_EXPORT_LABELS;
 const I = BRING_IN_LABELS;
+const J = BRING_IN_MORE_LABELS;
 const P = PUBLISH_LABELS;
 const H = HISTORY_LABELS;
 const F = PERFORMANCE_LABELS;
@@ -242,7 +265,8 @@ export const APP_MAP = `- The app, by its labels. The toolbar: ${quoted(M.toolba
 - ${C.copy}: File, "${C.copy}…" brings a real build in as a building, ${quoted(C.sources, 'or')}. Photos are read only when the user presses "${C.read}" there, giving a rough plan to fix by hand; send the user there, never make a building from a photo with create_elements.
 - "${W.picker}" lists Minecraft's files: "${W.startFrom}" copies one into the mod; "${W.change}" changes the game's own. Propose either with minecraft_file.
 - "${B.door}" (File or More, Export) makes a Bedrock add-on: "${B.card}" counts what goes, "${B.leftOut}" says why the rest stays on Java; a thing's "${B.tab}" tab shows it. Read it with bedrock_check; only the user exports.
-- "${I.door}" (File) makes a pack or Fabric mod (${quoted(I.sources, 'or')}) a mod of the user's; only the user brings one in. "${I.page}" says what a mod adds, changes and runs; read it with whats_in_mod. Its "${I.addOn}" makes an add-on that leaves the mod's jar alone.
+- "${I.door}" (File) makes a pack, Bedrock pack or Fabric mod (${quoted(I.sources, 'or')}) a mod of the user's; only the user brings one in. CurseForge's rules forbid apps keeping its files: the user downloads there, then brings the file in. "${I.page}" says what a mod adds, changes and runs; read it with whats_in_mod. Its "${I.addOn}" makes an add-on that leaves the mod's jar alone.
+- "${J.modpack}" (File or the Modpack Studio) reads a Modrinth .mrpack: "${J.review}" shows its mods, files and packs first; Find online's "${J.chip}" opens one there. On "${I.page}", "${J.copy}" writes the mod's jar with its add-on, "${J.putIn}" swaps it into a game, "${J.putBack}" undoes that. Only the user brings in or moves a jar: point there.
 - "${P.door}" (File, Export) puts the mod on Modrinth with the token in Settings, "${P.settings}", asks "${P.aiQuestion}" and sends on "${P.publish}". Only the user publishes: point there; never ask for or read the token.
 - "${H.door}" (File) shows the mod's past points: "${H.save}", "${H.compare}", "${H.goBack}"; "${H.before}" is a point made before your changes go in. Only the user goes back: point there; never go back yourself.
 - "${F.door}" finds heavy functions; performance_check reads it. Levels are estimates, never milliseconds; "${F.run}", "${F.fix}" and "${F.measure}" are the user's.`;

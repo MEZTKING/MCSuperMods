@@ -2,9 +2,10 @@
  * The prompt's truth test for Bring in a pack or mod (ADR 0151 D16, B1255; ADR 0125 D7): a sibling
  * of `ai-prompt-truth.bedrock.test.ts`. Every label the line quotes is a constant of
  * `BRING_IN_LABELS`, and each is in the source of the place that shows it (the File menu's entry,
- * the dialog's three sources, the page's name, the page's add-on button); the tool it names is a
- * read-only tool of the catalogue; the line says only the user brings one in, and no tool brings
- * anything in, searches online or downloads. Each check returns what it finds false, so the
+ * the dialog's four sources, the fourth since B1257, the page's name, the page's add-on button);
+ * the tool it names is a read-only tool of the catalogue; the line says only the user brings one
+ * in, a Bedrock pack among what comes in (B1260, B1347) and CurseForge's files downloaded on its
+ * site (B1257's sentence, B1347), and no tool brings anything in, searches online or downloads. Each check returns what it finds false, so the
  * mutation cases prove that it bites.
  */
 
@@ -25,8 +26,8 @@ const FILES = Object.freeze({
 
 type FileKey = keyof typeof FILES;
 
-/** The dialog's three sources, in its order. */
-const SOURCES = BRING_IN_LABELS.sources as readonly [string, string, string];
+/** The dialog's four sources, in its order. */
+const SOURCES = BRING_IN_LABELS.sources as readonly [string, string, string, string];
 
 /** Where each label is shown. */
 const LABEL_FILES: readonly (readonly [string, FileKey])[] = Object.freeze([
@@ -34,6 +35,7 @@ const LABEL_FILES: readonly (readonly [string, FileKey])[] = Object.freeze([
   [SOURCES[0], 'file'],
   [SOURCES[1], 'dialog'],
   [SOURCES[2], 'dialog'],
+  [SOURCES[3], 'dialog'],
   [BRING_IN_LABELS.page, 'page'],
   [BRING_IN_LABELS.addOn, 'addOn'],
 ]);
@@ -83,6 +85,19 @@ function checkTool(line: string, catalogue: readonly { name: string; group: stri
   return problems;
 }
 
+/** The line names a Bedrock pack and CurseForge's answer, each where the code says so. */
+function checkMore(line: string, files: Readonly<Record<FileKey, string>>): string[] {
+  const problems: string[] = [];
+  if (!line.includes('Bedrock pack')) problems.push('the line does not name a Bedrock pack');
+  if (!line.includes("CurseForge's rules forbid apps keeping its files")) {
+    problems.push("the line does not say why CurseForge's files are not fetched");
+  }
+  if (!files.dialog.includes('CurseForge’s rules for apps don’t allow keeping files')) {
+    problems.push(`${FILES.dialog} no longer says why CurseForge is not searched`);
+  }
+  return problems;
+}
+
 describe('the Bring in a pack or mod words against the code (B1255)', () => {
   const text = systemPrompt();
   const line = lineOf(text);
@@ -96,6 +111,10 @@ describe('the Bring in a pack or mod words against the code (B1255)', () => {
 
   it('names whats_in_mod, a read-only tool, and says only the user brings one in', () => {
     expect(checkTool(line, TOOL_CATALOGUE)).toEqual([]);
+  });
+
+  it('names a Bedrock pack and why CurseForge files are downloaded on its site (B1347)', () => {
+    expect(checkMore(line, files)).toEqual([]);
   });
 
   describe('mutations bite', () => {
@@ -112,6 +131,15 @@ describe('the Bring in a pack or mod words against the code (B1255)', () => {
     it('a quoted label no constant lists', () => {
       expect(checkLabels(`${line} "Import a mod"`, files)).toEqual([
         'the line quotes "Import a mod", which no constant lists',
+      ]);
+    });
+
+    it('a line without Bedrock or CurseForge, and a dialog without its sentence', () => {
+      const changed = { ...files, dialog: files.dialog.replaceAll('CurseForge’s rules', 'Rules') };
+      expect(checkMore('no words here', changed)).toEqual([
+        'the line does not name a Bedrock pack',
+        "the line does not say why CurseForge's files are not fetched",
+        `${FILES.dialog} no longer says why CurseForge is not searched`,
       ]);
     });
 

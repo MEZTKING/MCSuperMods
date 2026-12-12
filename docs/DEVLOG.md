@@ -22610,3 +22610,11 @@ Next
 
 **Next**
 - The first CI run on both versions will show the job's added time on 26.4 (14 Gradle builds of ejected projects).
+
+## 2026-12-12 — executor — B1347: the AI helper's words for the approved reserves
+
+**What.** The app map's Bring in line names a Bedrock pack among what comes in, the fourth source "From another site" and why CurseForge's files are downloaded on its site (B1257's refusal); a new line names "Bring in a modpack…" (File or the Modpack Studio), its review "What this modpack is made of", Find online's chip "Modpacks", and on What this mod does "Make a changed copy for my game", "Put it in my game…" and "Put the original back", which only the user presses (`BRING_IN_MORE_LABELS`). The mobs topic says the Java project draws mobs with MSM's own renderer on a version without GeckoLib and refuses "geckolib" ones there (ADR 0157 D5 as amended); the move topic's list of what a version may lack drops the Java project. The prompt went from 107,820 to 108,433 characters (+613 of the brief's 1,500). The truth test `ai-prompt-truth.bring-in.test.ts` checks four sources and the Bedrock and CurseForge words against `BringInDialog.tsx`; the new `ai-prompt-truth.bring-in-more.test.ts` checks the new line's labels against the menu, the Modpack Studio, the review, Find online and the changed copy's part, the line's limits and that no tool brings a modpack in or moves a jar, with mutation cases; the pinned hash moved with its reason.
+
+**Decisions.** No new tool: `whats_in_mod` already reads an add-on. Version numbers stay out of the prompt ("a version without GeckoLib", not 26.4).
+
+**Next.** B1348's close.
