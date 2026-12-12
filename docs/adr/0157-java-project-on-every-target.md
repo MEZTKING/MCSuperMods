@@ -196,8 +196,19 @@ In memory, 13 runs in one process, the first apart: `sample-mod` on 26.3 316 ms 
 
 All three were built as written, none vetoed: (1) one shared generator with per-version seams; (2) on 26.4, `geckolib` mobs refused by name and `auto` and `vanilla` mobs drawn by the runtime's renderer copied (D5 as amended covers `vanilla` too); (3) the 26.3 eject byte for byte. They are questions 9 and 10 of `docs/HANDOFF.md` "Waiting on the user" item 63.
 
+## Amendment (2026-12-12): GeckoLib on 26.4 (B1219)
+
+Drafted by the orchestrator on 2026-12-12 for the plan `docs/PLAN-follow-ups-2.md`, when Modrinth first listed a Fabric GeckoLib build for 26.4 (`5.6-alpha-1`, version id `L2ekeT1K`, `version_type` alpha, published 2026-12-10). It amends D5 and answers F6; everything else stands as built. Proposed.
+
+- **G1 The pin.** `mc-26.4`'s `geckolib` facts and `engine-mod/versions/26.4.properties` name the newest Fabric GeckoLib build whose `game_versions` contain 26.4, a release when one exists, else GeckoLib's own test build; the pin moves when GeckoLib releases. [ADR 0149](0149-minecraft-26-4-release.md) D6's trigger for GeckoLib names no channel (Paper's does, for a server that holds players' worlds); GeckoLib reaches only mods with a `renderer: geckolib` mob, nested by exact file and SHA-512. If the build does not compile with the runtime's bridge (or a 26.4 overlay of it) or an ejected project, B1219 stops and the facts stay absent.
+- **G2 D5 with GeckoLib.** On a target with GeckoLib the generator uses it for every mob only where the target's seam says so: 26.3 "every mob" (byte for byte, ADR 0072 D8), 26.4 "when the project has a `geckolib` mob". A 26.4 project without one keeps the runtime's renderer copied (D5 as amended), so 26.4's existing goldens and its 270 ejected parity checks do not move; a 26.4 project with one ejects as 26.3 does.
+- **G3 What follows by itself.** The version picker's "GeckoLib models: not yet for this version" goes on 26.4 (it reads the facts); CI's GeckoLib steps run on 26.4 (they read the properties file); Play and the content jar nest GeckoLib for `geckolib` mobs on 26.4 as on 26.3. No plugin API change.
+- **Vetoable default.** GeckoLib's test build is used on 26.4 until its release (the plan's question 3).
+
 ## Status
 
 **Accepted with findings at close B1348 (2026-12-12)**: briefs B1340, B1220, B1342 and B1345 (with B1346's `eject-path` case and guide pages and B1347's words); each decision as built, the spike's answers as they held, ejected parity on 26.4 (270 of 270), timings, budgets and findings F1 to F6 in "Close (B1348)" above. DESIGN section 9. The plan `PLAN-approved-reserves.md` is deleted; the batch's table, rules and notes are in ADR 0151's "Close of the amendment (B1348)". ADR 0038 D5's "26.3 only" ends with B1345 (CI's first run is F4). Unreleased at the close: in the next version. Awaiting the user's checks and answers (`docs/HANDOFF.md` "Waiting on the user" item 63).
+
+**Amendment of 2026-12-12 (GeckoLib on 26.4, B1219): Proposed**, for the plan `PLAN-follow-ups-2.md`.
 
 Earlier: **Proposed (2026-12-12)**, amended after B1340 the same day.

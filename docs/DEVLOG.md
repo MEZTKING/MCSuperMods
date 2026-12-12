@@ -22689,3 +22689,20 @@ Next
 
 **Next**
 - If the flake comes back, keep the run's log so the failing test and its message are named.
+
+## 2026-12-12 — orchestrator — Plan: follow-ups 2
+
+**What**
+- `docs/PLAN-follow-ups-2.md`: briefs B1349 to B1361 with reserve B1219, in waves F1, F1b, F2, F3 and the close F4, with section 1's facts, section 2's decisions D-a to D-i and three questions, the rules and budgets, an owner table by wave and by brief, and exit criteria for each brief. It carries fixes and gaps in approved features only: ADR 0151 F16 to F24, F28 and F29 (the changed copy in Test in Minecraft and Reload, a copy from a Modrinth pin, a modpack's own loader, kept copies tidied, an e2e seam for `modpacks:downloadFiles` with the spec pressing **Download them**, `gitlab.com`, a Bedrock TGA `pack_icon`, the refused answer's path, the modpack planning out of the first paint, the flaky search tests made deterministic, "change a mod's jar"); ADR 0157 F2 to F5 (the eject's emitted comments on 26.4 through seams with 26.3 byte for byte, `tools/new-target`'s entry for `sync-runtime-sources`, the runtime's `EntityFluidMixin` comment, CI's first run of the 26.4 eject read and named); ADR 0154 F7 (Export as a Map leaves out `msm_dev_measure_pause`); and B1219.
+- Upstream read with read-only GETs, no keys: PaperMC's Fill lists 26.4 builds up to 64, all `ALPHA`, `?channel=STABLE` empty, so B1218 waits; Modrinth lists GeckoLib `5.6-alpha-1` for Fabric on 26.4 (version id `L2ekeT1K`, alpha, 2026-12-10), so B1219 is in the plan. Modrinth's `.mrpack` format page answered 403 again; `gitlab.com` stays marked unless B1352's one try reads it.
+- [ADR 0157](adr/0157-java-project-on-every-target.md): "Amendment (2026-12-12): GeckoLib on 26.4 (B1219)" (Proposed): G1 the pin (newest 26.4 Fabric build, a release when one exists), G2 D5 with GeckoLib (26.3 every mob, 26.4 only when the project has a `geckolib` mob), G3 what follows by itself. [ADR 0149](adr/0149-minecraft-26-4-release.md): "B1219 planned" with B1218's reading.
+- ROADMAP "Follow-ups 2" section; HANDOFF's Next item 0 and the State line; root `CLAUDE.md` "Open plans:" and `docs/CLAUDE.md` name the plan.
+
+**Decisions**
+- GeckoLib's alpha is used on 26.4: ADR 0149 D6 names no channel for GeckoLib (it does for Paper), and GeckoLib reaches only mods with a `geckolib` mob; the user can veto it (question 3). B1219 stops and waits again if the alpha does not build with the runtime or an ejected project.
+- The 26.3 vanilla tables named in the notes as shared code were already moved into each target's seams by B1342; no brief.
+- F25 was done by FX1; F26 and F27, ADR 0155 F15 and F16, B1320 to B1330 and other ADRs' reserves and follow-ups are not in scope (new decisions, the user's checks, or not approved).
+- Budgets: the plan ends with first paint at least 1,500 bytes lower (B1354 at least −2,000), the renderer within +40 KB, `app.asar` within +90 KB, the AI prompt unchanged; the room from B1346's measure (67,590, 470,467, 749,187 bytes and 1,967 characters).
+
+**Next**
+- Start wave F1 (B1349, B1352, B1353, B1355, B1356), then F1b as slots free (B1358 once the 1.5.37 release commit's CI run has finished).
