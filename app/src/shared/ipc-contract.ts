@@ -830,6 +830,8 @@ const modpackShapeObject = z
       .max(MODPACK_IPC_MAX),
     mods: z.array(modpackMod).max(MODPACK_IPC_MAX),
     kept: z.array(modpackKept).max(MODPACK_KEPT_MAX).optional(),
+    /** A brought-in pack's own Fabric Loader (ADR 0151 F19, B1351); `parseModpack` checks it. */
+    fabricLoader: z.string().min(1).max(256).optional(),
   })
   .strict();
 /** {@link Modpack} as a schema: its optional `summary` and `kept` are left out when absent. */
@@ -2791,6 +2793,7 @@ export const ipcContract = {
         version: modpackText,
         summary: modpackText.optional(),
         targetId,
+        fabricLoader: z.string().min(1).max(256).optional(),
         mods: z.array(modpackMod).max(MODPACK_IPC_MAX),
         kept: z
           .array(

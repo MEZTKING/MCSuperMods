@@ -89,6 +89,11 @@ export interface ModpackBringInRequest {
   version: string;
   summary?: string;
   targetId: string;
+  /**
+   * The pack's own Fabric Loader version, kept with the modpack (ADR 0151 F19, B1351); may come
+   * over the channel as `undefined`, which main reads as none.
+   */
+  fabricLoader?: string | undefined;
   mods: ModpackMod[];
   kept: ModpackBringInKept[];
 }

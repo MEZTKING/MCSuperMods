@@ -8,7 +8,7 @@
  * made-up packs only; no network.
  */
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -39,6 +39,7 @@ import {
   sideOfEnv,
 } from '../../src/renderer/src/modpacks/bring-in-modpack';
 import { modpackMrpack } from '../../src/renderer/src/modpacks/build';
+import { InvokeChannels, ipcContract } from '../../src/shared/ipc-contract';
 import type { ModpackFoundMod } from '../../src/shared/modpack-bring-in';
 
 const target = builtInTargets[0]?.target;
@@ -282,8 +283,8 @@ describe('the round trip: reader, review, the modpack folder, the writer', () =>
         'mods/msm-soft-stone.jar',
       ]);
       expect(again.files[1]).toEqual(index.files[0]);
-      // The name, version, summary and Minecraft as read; the loader is the target's own Fabric
-      // Loader, as every MSM modpack names it (ADR 0046 D4).
+      // The name, version, summary and Minecraft as read; the made-up pack's loader is older
+      // than the target's, so the export names the target's (ADR 0151 F19, B1351).
       expect({ ...again, files: [], overrides: [], found: [], loaders: [] }).toEqual({
         ...index,
         files: [],
@@ -319,5 +320,80 @@ describe('the round trip: reader, review, the modpack folder, the writer', () =>
     } finally {
       await jobs.closeAll();
     }
+  });
+});
+
+describe("the modpack's own Fabric Loader (ADR 0151 F19, B1351)", () => {
+  /** Brings a made-up pack naming `loader` in through main's service, then exports it. */
+  const bringInAndExport = async (loader: string) => {
+    const bytes = packOf({ minecraft: target.mcVersion, 'fabric-loader': loader }, [STONE]);
+    const path = join(temp, 'pack.mrpack');
+    await writeFile(path, bytes);
+    const jobs = createBringInJobs();
+    try {
+      const opened = await jobs.run({ type: 'open', path, name: 'pack.mrpack', modpack: true });
+      if (!opened.ok || opened.opened.modpack === undefined) throw new Error('not opened');
+      const index = opened.opened.modpack;
+      const review = reviewModpack(index, ready(index), found);
+      const folder = join(temp, 'Brought in');
+      await mkdir(folder);
+      const service = createModpackService({
+        settings: {
+          modpackRoots: async () => [folder],
+          addModpackRoot: async () => [folder],
+          removeModpackRoot: async () => [folder],
+        },
+        pickDirectory: async () => folder,
+        writeFileAtomic,
+        caseInsensitive: false,
+        cacheDir: join(temp, 'downloads'),
+        copyKept: (request) => jobs.run({ type: 'modpackKept', ...request }),
+      });
+      const request = modpackBringInRequest(review, opened.opened.handle, new Set());
+      const channel = ipcContract[InvokeChannels.modpacksBringIn];
+      expect(channel.request.parse(request)).toEqual(request);
+      const answer = await service.bringIn(request);
+      if (!answer.ok) throw new Error(answer.reason);
+      // The view, with the loader in its modpack, crosses the channel as it is.
+      expect(channel.response.parse(answer)).toEqual(answer);
+      const out = modpackMrpack(answer.view.modpack, target, [], await service.readKept(folder));
+      const file = JSON.parse(await readFile(join(folder, 'msm.modpack.json'), 'utf8'));
+      return { request, file, out, again: await indexOf(out.data) };
+    } finally {
+      await jobs.closeAll();
+    }
+  };
+
+  it('keeps a newer loader in the modpack file and names it in the export, with no line', async () => {
+    const { request, file, out, again } = await bringInAndExport('99.0.0');
+    expect(request.fabricLoader).toBe('99.0.0');
+    expect(file.fabricLoader).toBe('99.0.0');
+    expect(again.loaders).toEqual([{ id: 'fabric-loader', version: '99.0.0' }]);
+    expect(out.loaderLine).toBeNull();
+  });
+
+  it("names the target's loader for an older one, and says so in one line", async () => {
+    const own = target.fabric?.loader;
+    const { file, out, again } = await bringInAndExport(MADE_UP_LOADER);
+    expect(file.fabricLoader).toBe(MADE_UP_LOADER);
+    expect(again.loaders).toEqual([{ id: 'fabric-loader', version: own }]);
+    expect(out.loaderLine).toBe(
+      `The modpack came with Fabric Loader ${MADE_UP_LOADER}, older than the ${own} MCSuperMods uses for Minecraft ${target.mcVersion}, so the file asks for ${own}.`,
+    );
+  });
+
+  it('keeps an equal loader as the pack named it', async () => {
+    const own = target.fabric?.loader ?? '';
+    const { again, out } = await bringInAndExport(own);
+    expect(again.loaders).toEqual([{ id: 'fabric-loader', version: own }]);
+    expect(out.loaderLine).toBeNull();
+  });
+
+  it('keeps no loader the pack names in a form MSM cannot compare', async () => {
+    const { request, file, again, out } = await bringInAndExport('latest');
+    expect(request.fabricLoader).toBe('latest');
+    expect(file).not.toHaveProperty('fabricLoader');
+    expect(again.loaders).toEqual([{ id: 'fabric-loader', version: target.fabric?.loader }]);
+    expect(out.loaderLine).toBeNull();
   });
 });

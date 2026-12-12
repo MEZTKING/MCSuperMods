@@ -1,6 +1,8 @@
 import { strFromU8, strToU8, unzipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import {
+  chooseMrpackFabricLoader,
+  compareFabricLoaderVersions,
   createMrpack,
   MRPACK_OVERRIDES_FOLDERS,
   type MrpackDownload,
@@ -234,3 +236,48 @@ function parseMrpack(bytes: Uint8Array): Omit<MrpackInput, 'jars'> {
     kept: kept.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0)),
   };
 }
+
+describe("the modpack's own Fabric Loader (ADR 0151 F19, B1351)", () => {
+  it('compares loader versions number by number', () => {
+    expect(compareFabricLoaderVersions('0.20.1', '0.20.1')).toBe(0);
+    expect(compareFabricLoaderVersions('0.20', '0.20.0')).toBe(0);
+    expect(compareFabricLoaderVersions('0.20.10', '0.20.9')).toBe(1);
+    expect(compareFabricLoaderVersions('0.9.0', '0.20.1')).toBe(-1);
+    expect(compareFabricLoaderVersions('1.0.0', '0.99.99')).toBe(1);
+    expect(compareFabricLoaderVersions('0.20.1+build.3', '0.20.1')).toBe(0);
+  });
+
+  it('puts a pre-release before its release and compares pre-releases part by part', () => {
+    expect(compareFabricLoaderVersions('0.21.0-beta.1', '0.21.0')).toBe(-1);
+    expect(compareFabricLoaderVersions('0.21.0', '0.21.0-beta.1')).toBe(1);
+    expect(compareFabricLoaderVersions('0.21.0-beta.2', '0.21.0-beta.10')).toBe(-1);
+    expect(compareFabricLoaderVersions('0.21.0-alpha', '0.21.0-beta')).toBe(-1);
+    expect(compareFabricLoaderVersions('0.21.0-beta', '0.21.0-beta.1')).toBe(-1);
+    expect(compareFabricLoaderVersions('0.21.0-1', '0.21.0-rc')).toBe(-1);
+    expect(compareFabricLoaderVersions('0.21.0-beta.1', '0.20.1')).toBe(1);
+  });
+
+  it('cannot compare what is not a version', () => {
+    expect(compareFabricLoaderVersions('latest', '0.20.1')).toBeNull();
+    expect(compareFabricLoaderVersions('0.20.1', '')).toBeNull();
+  });
+
+  it("writes the pack's own loader when newer or equal, else the target's", () => {
+    expect(chooseMrpackFabricLoader(undefined, '0.20.1')).toEqual({
+      version: '0.20.1',
+      setAside: null,
+    });
+    expect(chooseMrpackFabricLoader('0.21.0', '0.20.1')).toEqual({
+      version: '0.21.0',
+      setAside: null,
+    });
+    expect(chooseMrpackFabricLoader('0.20.1', '0.20.1')).toEqual({
+      version: '0.20.1',
+      setAside: null,
+    });
+    expect(chooseMrpackFabricLoader('0.16.14', '0.20.1')).toEqual({
+      version: '0.20.1',
+      setAside: '0.16.14',
+    });
+  });
+});

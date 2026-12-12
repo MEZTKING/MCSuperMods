@@ -22802,3 +22802,18 @@ Next
 
 **Next**
 - None for this brief. `app.asar` was not rebuilt (`dist:dir`); the renderer only shrank.
+
+## 2026-12-12 — executor — B1351: the modpack's own loader and kept copies tidied
+
+**What**
+- ADR 0151 F19 (D-d): `msm.modpack.json` (format 1) takes an optional `fabricLoader`, checked by `isFabricLoaderVersion` (`@msm/core`), written in its sorted place and only when present, so a modpack made in MSM is written as before. **Bring in a modpack…** records the pack's own loader (`ModpackReview.fabricLoader`, `ModpackBringInRequest.fabricLoader` and its channel schema, main's `bringIn`, which keeps it only when it reads as a version). `@msm/exporters` adds `modpack/mrpack-loader.ts` with `compareFabricLoaderVersions` (numbers, then pre-release parts as semantic versions, build part ignored) and `chooseMrpackFabricLoader`: the export names the pack's own loader when not older than the target's, else the target's, and `modpackMrpack` returns `loaderLine`, which the Modpack Studio adds to its export message.
+- ADR 0151 F21 (D-e): the modpack's own instance records the kept files it put in (`.msm-kept.json` beside `.msm-managed.json`, path and SHA-512) and, before installing, takes out those no longer in the modpack whose bytes are still the ones written (`installModpackKeptFiles` in `test-in-minecraft.ts`). A file MSM did not write, or one the player changed, stays; no record is written for a modpack that never had kept files there.
+- Tests: core (round trip with and without the field, refusals), exporters (the comparison, the choice), the app's bring-in round trip (newer, equal and older loaders through main's service and the channel's schemas; the existing round trip's loader stays the target's since the made-up pack's is older), `modpack-build` (a modpack made in MSM: no line), `modpack-instance` (a kept file leaving the modpack leaves the instance; the user's file and a changed one stay; no record without kept files).
+
+**Decisions**
+- The comparison and the choice live beside `@msm/exporters`' `.mrpack` writer, in a module of functions only, and the format check in `@msm/core` is called by main only: both would otherwise have landed in chunks the first paint loads (measured +1,064 and +134 bytes before the moves). A hand-edited file with an odd loader is refused by the parser rather than written into an export.
+- Sizes from an empty `app/out`: first paint 5,697,243 before and after; renderer 23,438,977 to 23,440,261 (+1,284, the Modpack Studio's lazy chunk); main 12,274,701 to 12,278,223 (+3,522). `app.asar` not rebuilt.
+- The kept record sits in the instance folder, outside the game folder, in MSM's own file rather than in `@msm/interop`'s instance marker (not an owner file of this brief).
+
+**Next**
+- B1360: the guide's words for the loader line and the tidy (sentence in the report).

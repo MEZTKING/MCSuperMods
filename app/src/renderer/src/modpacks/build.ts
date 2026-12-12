@@ -7,7 +7,7 @@
  */
 
 import { createMemoryFileSystem, type Modpack } from '@msm/core';
-import { createMrpack, mrpackFileName } from '@msm/exporters';
+import { chooseMrpackFabricLoader, createMrpack, mrpackFileName } from '@msm/exporters';
 import type { Problem, TargetFacts } from '@msm/plugin-api';
 import type { ModpackKeptBytes } from '../../../shared/modpack-bring-in';
 import type { ModpackView, PlatformAdapter } from '../../../shared/platform';
@@ -153,7 +153,17 @@ export async function buildModpackJars(
 }
 
 /**
- * The `.mrpack` bytes and file name for built jars (ADR 0046 D4).
+ * The line an export adds when a brought-in modpack's own Fabric Loader was older than the one
+ * MSM tests with, so the file names the target's (ADR 0151 F19, B1351).
+ */
+export function modpackLoaderLine(own: string, written: string, mcVersion: string): string {
+  return `The modpack came with Fabric Loader ${own}, older than the ${written} MCSuperMods uses for Minecraft ${mcVersion}, so the file asks for ${written}.`;
+}
+
+/**
+ * The `.mrpack` bytes and file name for built jars (ADR 0046 D4), with the Fabric Loader the
+ * file names: a brought-in modpack's own when not older than the target's, else the target's
+ * with {@link modpackLoaderLine} as `loaderLine` (ADR 0151 F19, B1351).
  *
  * @throws Error With `modpack.no-fabric-api-file` in the message when the target has no
  *   Modrinth Fabric API facts.
@@ -164,7 +174,7 @@ export function modpackMrpack(
   jars: readonly ModpackJar[],
   /** A brought-in modpack's kept files (ADR 0151 R3, B1343), written back to their overrides. */
   kept: readonly ModpackKeptBytes[] = [],
-): { fileName: string; data: Uint8Array } {
+): { fileName: string; data: Uint8Array; loaderLine: string | null } {
   const fabric = target.fabric;
   const api = fabric?.apiModrinth;
   if (fabric === undefined || api === undefined) {
@@ -172,12 +182,13 @@ export function modpackMrpack(
       `Minecraft ${target.mcVersion} has no Fabric API download on record, so a .mrpack cannot be written (${ModpackProblemCodes.noFabricApiFile}).`,
     );
   }
+  const loader = chooseMrpackFabricLoader(modpack.fabricLoader, fabric.loader);
   const data = createMrpack({
     name: modpack.name,
     version: modpack.version,
     ...(modpack.summary === undefined ? {} : { summary: modpack.summary }),
     minecraft: target.mcVersion,
-    fabricLoader: fabric.loader,
+    fabricLoader: loader.version,
     downloads: [
       { fileName: api.fileName, url: api.url, sha1: api.sha1, sha512: api.sha512, size: api.size },
       ...modpack.mods.map((mod) => ({
@@ -195,5 +206,12 @@ export function modpackMrpack(
       ? {}
       : { kept: kept.map((file) => ({ path: file.path, side: file.side, data: file.data })) }),
   });
-  return { fileName: mrpackFileName(modpack.name, modpack.version), data };
+  return {
+    fileName: mrpackFileName(modpack.name, modpack.version),
+    data,
+    loaderLine:
+      loader.setAside === null
+        ? null
+        : modpackLoaderLine(loader.setAside, loader.version, target.mcVersion),
+  };
 }

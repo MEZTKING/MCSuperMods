@@ -76,6 +76,11 @@ export interface ModpackReview {
   targetId: string;
   /** "Made for Minecraft <version> with Fabric Loader <version>." */
   madeFor: string;
+  /**
+   * The pack's own Fabric Loader version, kept with the modpack for its export (ADR 0151 F19,
+   * B1351); `null` when it names none. Main keeps it only when it can compare it as a version.
+   */
+  fabricLoader: string | null;
   mods: ModpackReviewMod[];
   downloads: ModpackReviewDownload[];
   leftOut: ModpackReviewLeftOut[];
@@ -266,6 +271,7 @@ export function reviewModpack(
       plan.fabricLoader === null
         ? `Made for Minecraft ${plan.minecraft}; it names no loader, so it comes in with Fabric.`
         : `Made for Minecraft ${plan.minecraft} with Fabric Loader ${plan.fabricLoader}.`,
+    fabricLoader: plan.fabricLoader,
     mods,
     downloads,
     leftOut,
@@ -307,6 +313,7 @@ export function modpackBringInRequest(
     version: review.version,
     ...(review.summary === null ? {} : { summary: review.summary }),
     targetId: review.targetId,
+    ...(review.fabricLoader === null ? {} : { fabricLoader: review.fabricLoader }),
     mods: review.mods.map((entry) => entry.mod),
     kept,
   };

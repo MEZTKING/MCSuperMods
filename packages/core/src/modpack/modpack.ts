@@ -89,6 +89,12 @@ export interface Modpack {
   mods: ModpackMod[];
   /** Files kept as they are, sorted by path and then side (both, client, server). */
   kept?: ModpackKeptFile[];
+  /**
+   * The Fabric Loader version a brought-in `.mrpack` named (ADR 0151 F19, B1351), checked by
+   * {@link isFabricLoaderVersion}; written back on export when not older than the target's.
+   * Left out for a modpack made in MSM, which names the target's loader.
+   */
+  fabricLoader?: string;
 }
 
 /** Why {@link parseModpack} refused a file. */
@@ -107,6 +113,18 @@ export const MODPACK_MAX_ENTRIES = 512;
 
 /** The most kept files a modpack may list. */
 export const MODPACK_MAX_KEPT_FILES = 10_000;
+
+/**
+ * Whether `version` is a Fabric Loader version a modpack file keeps (compared as versions): as a
+ * `.mrpack` names it, dot-separated numbers, then an optional `-` pre-release and `+` build part
+ * (for example `0.20.1` or `0.17.0-beta.1`). The pattern lives in the function so a bundle that
+ * does not call it leaves it out.
+ */
+export function isFabricLoaderVersion(version: string): boolean {
+  return /^[0-9]{1,9}(\.[0-9]{1,9}){0,5}(-[0-9A-Za-z.-]{1,64})?(\+[0-9A-Za-z.-]{1,64})?$/.test(
+    version,
+  );
+}
 
 /** The folder inside the modpack folder that holds kept files' bytes. */
 export const MODPACK_KEPT_FOLDER = 'kept';
@@ -334,6 +352,15 @@ export function parseModpack(source: string): Modpack {
   }
   const summary = text(root.summary, 'summary', true);
   const kept = parseKeptList(root.kept);
+  const fabricLoader = root.fabricLoader;
+  if (
+    fabricLoader !== undefined &&
+    (typeof fabricLoader !== 'string' || !isFabricLoaderVersion(fabricLoader))
+  ) {
+    throw new ModpackFormatError(
+      'fabricLoader must be a Fabric Loader version: numbers separated by dots.',
+    );
+  }
   return {
     formatVersion: 1,
     name: text(root.name, 'name') as string,
@@ -343,12 +370,14 @@ export function parseModpack(source: string): Modpack {
     projects,
     mods,
     ...(kept === undefined ? {} : { kept }),
+    ...(fabricLoader === undefined ? {} : { fabricLoader }),
   };
 }
 
 /**
  * Writes a modpack as `msm.modpack.json` text: 2-space JSON with sorted keys, kept files sorted
- * by path and then side. A modpack without `kept` is written exactly as before it existed.
+ * by path and then side. A modpack without `kept` or `fabricLoader` is written exactly as before
+ * they existed.
  */
 export function serialiseModpack(modpack: Modpack): string {
   const value =

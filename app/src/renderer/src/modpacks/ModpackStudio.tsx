@@ -405,7 +405,7 @@ export function ModpackStudio(props: ModpackStudioProps) {
         return;
       }
       const kept = await readKept(view);
-      const { fileName, data } = modpackMrpack(view.modpack, target, built.jars, kept);
+      const { fileName, data, loaderLine } = modpackMrpack(view.modpack, target, built.jars, kept);
       const location = await props.saveFile({
         title: 'Export modpack',
         defaultName: fileName,
@@ -415,7 +415,7 @@ export function ModpackStudio(props: ModpackStudioProps) {
       if (location !== null) {
         setMessage({
           kind: 'info',
-          text: `Exported ${built.jars.length} mod(s) as one modpack file.`,
+          text: `Exported ${built.jars.length} mod(s) as one modpack file.${loaderLine === null ? '' : ` ${loaderLine}`}`,
           file: location,
         });
       }

@@ -84,6 +84,8 @@ describe('modpack builds', () => {
     if (target === undefined) throw new Error('no target');
     const mrpack = modpackMrpack(view([]).modpack, target, build.jars);
     expect(mrpack.fileName).toBe('Ruby pack-1.0.0.mrpack');
+    // A modpack made in MSM names the target's loader, with no line (ADR 0151 F19, B1351).
+    expect(mrpack.loaderLine).toBeNull();
     const files = unzipSync(mrpack.data);
     expect(Object.keys(files).sort()).toEqual([
       'modrinth.index.json',

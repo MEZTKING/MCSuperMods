@@ -25,6 +25,7 @@ import { dirname, isAbsolute, join, normalize, relative, resolve, sep } from 'no
 import {
   compareModpackKeptFiles,
   createModpack,
+  isFabricLoaderVersion,
   isModpackKeptPath,
   isModpackProjectPath,
   MODPACK_FILE,
@@ -468,6 +469,10 @@ export function createModpackService(deps: ModpackDeps): ModpackService {
           : { summary: request.summary.trim() }),
         mods: request.mods,
         ...(kept.length === 0 ? {} : { kept }),
+        // The pack's own loader, kept only when it reads as a version (ADR 0151 F19, B1351).
+        ...(request.fabricLoader === undefined || !isFabricLoaderVersion(request.fabricLoader)
+          ? {}
+          : { fabricLoader: request.fabricLoader }),
       }),
     );
 

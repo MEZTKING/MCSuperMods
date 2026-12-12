@@ -97,6 +97,86 @@ export async function cachedModrinthMod(
   return bytes;
 }
 
+/**
+ * MSM's record of the kept files it put into a modpack's own instance (ADR 0151 F21, B1351),
+ * beside the instance's marker: each game-folder path with the SHA-512 of the bytes written.
+ */
+export const MODPACK_KEPT_RECORD_FILE = '.msm-kept.json';
+
+/** The kept files a record lists, by path; a missing or unreadable record lists none. */
+export async function readModpackKeptRecord(
+  fs: InstallFileSystem,
+  instanceDir: string,
+): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  const path = joinInstallPath(instanceDir, MODPACK_KEPT_RECORD_FILE);
+  if (!(await fs.exists(path))) return out;
+  try {
+    const parsed: unknown = JSON.parse(new TextDecoder().decode(await fs.readFile(path)));
+    const files = (parsed as { files?: unknown } | null)?.files;
+    if (typeof files !== 'object' || files === null || Array.isArray(files)) return out;
+    for (const [file, hash] of Object.entries(files)) {
+      if (isModpackKeptPath(file) && typeof hash === 'string' && /^[0-9a-f]{128}$/.test(hash)) {
+        out.set(file, hash);
+      }
+    }
+  } catch {
+    // Unreadable: nothing counts as MSM's, so nothing is removed.
+  }
+  return out;
+}
+
+/**
+ * Puts a modpack's kept files (all but the server's) into its own instance's game folder and
+ * takes out the ones MSM put there earlier that are no longer in the modpack (ADR 0151 F21,
+ * B1351). A file is taken out only when MSM's record lists it and its bytes are still the ones
+ * written; a file MSM did not write, or one changed since, is never touched. Returns how many
+ * were put in and taken out.
+ */
+export async function installModpackKeptFiles(
+  deps: { fs: InstallFileSystem; sha512: Sha512 },
+  instanceDir: string,
+  gameDir: string,
+  kept: readonly ModpackKeptBytes[],
+): Promise<{ installed: number; removed: number }> {
+  const { fs } = deps;
+  const at = (path: string): string => joinInstallPath(gameDir, ...path.split('/'));
+  const wanted = kept.filter((file) => file.side !== 'server' && isModpackKeptPath(file.path));
+  const wantedPaths = new Set(wanted.map((file) => file.path));
+  const before = await readModpackKeptRecord(fs, instanceDir);
+  let removed = 0;
+  for (const [path, hash] of before) {
+    if (wantedPaths.has(path)) continue;
+    const file = at(path);
+    if (!(await fs.exists(file))) continue;
+    try {
+      if ((await deps.sha512(await fs.readFile(file))) !== hash) continue;
+    } catch {
+      continue;
+    }
+    await fs.remove(file);
+    removed += 1;
+  }
+  const record: Record<string, string> = {};
+  for (const file of wanted) {
+    const parts = file.path.split('/');
+    await fs.mkdirp(joinInstallPath(gameDir, ...parts.slice(0, -1)));
+    await fs.writeFile(at(file.path), file.data);
+    record[file.path] = await deps.sha512(file.data);
+  }
+  // No record is written for a modpack that never had kept files in this instance.
+  if (before.size > 0 || wanted.length > 0) {
+    const sorted = Object.fromEntries(
+      Object.entries(record).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
+    );
+    await fs.writeFile(
+      joinInstallPath(instanceDir, MODPACK_KEPT_RECORD_FILE),
+      new TextEncoder().encode(`${JSON.stringify({ files: sorted, formatVersion: 1 }, null, 2)}\n`),
+    );
+  }
+  return { installed: wanted.length, removed };
+}
+
 /** The id an add-on's changed copy of its mod is recorded with (ADR 0151 R2, B1258, B1349). */
 export const ADD_ON_CHANGED_ID = 'add-on-changed';
 
@@ -439,17 +519,14 @@ export function createTestInMinecraftService(deps: TestInMinecraftDeps): TestInM
     );
     const instanceName = ensured.folder;
     const modsDir = joinInstallPath(ensured.gameDir, 'mods');
-    // ADR 0151 R3 (B1343): a brought-in modpack's kept files, all but the server's, at their paths.
-    let keptInstalled = 0;
-    for (const file of kept) {
-      if (file.side === 'server' || !isModpackKeptPath(file.path)) continue;
-      const parts = file.path.split('/');
-      let folder = ensured.gameDir;
-      for (const part of parts.slice(0, -1)) folder = joinInstallPath(folder, part);
-      await fs.mkdirp(folder);
-      await fs.writeFile(joinInstallPath(folder, parts[parts.length - 1] ?? ''), file.data);
-      keptInstalled += 1;
-    }
+    // ADR 0151 R3 (B1343): a brought-in modpack's kept files, all but the server's, at their
+    // paths; those MSM put in earlier and no longer in the modpack come out (F21, B1351).
+    const { installed: keptInstalled } = await installModpackKeptFiles(
+      { fs, sha512 },
+      ensured.instanceDir,
+      ensured.gameDir,
+      kept,
+    );
     const apiFile = recipe.mods.find((mod) => mod.role === 'fabric-api')?.fileName ?? '';
     const result: ModpackTestResult = {
       modsDir: normalize(modsDir),

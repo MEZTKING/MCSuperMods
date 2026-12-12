@@ -66,6 +66,7 @@ export type {
 export {
   compareModpackKeptFiles,
   createModpack,
+  isFabricLoaderVersion,
   isModpackKeptPath,
   isModpackProjectPath,
   isModrinthCdnUrl,

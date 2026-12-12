@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   createModpack,
+  isFabricLoaderVersion,
   isModpackKeptPath,
   isModpackProjectPath,
   type Modpack,
@@ -184,5 +185,33 @@ describe('kept files', () => {
       expect(isModpackKeptPath(path)).toBe(false);
     }
     expect(modpackKeptLocation(kept('config/a.toml', 'client'))).toBe('kept/client/config/a.toml');
+  });
+});
+
+describe("a brought-in modpack's own Fabric Loader (ADR 0151 F19, B1351)", () => {
+  it('round-trips fabricLoader, written in its sorted place', () => {
+    const value = pack({ mods: [mod], fabricLoader: '0.99.0-beta.2+build.7' });
+    const text = serialiseModpack(value);
+    expect(text).toContain('  "fabricLoader": "0.99.0-beta.2+build.7",\n  "formatVersion": 1,');
+    expect(parseModpack(text)).toEqual(value);
+  });
+
+  it('reads a file without fabricLoader as before and writes it without one', () => {
+    const value = pack({ mods: [mod] });
+    const text = serialiseModpack(value);
+    expect(text).not.toContain('fabricLoader');
+    expect(parseModpack(text)).not.toHaveProperty('fabricLoader');
+  });
+
+  it('refuses a fabricLoader that is not a version', () => {
+    const base = JSON.parse(serialiseModpack(pack())) as Record<string, unknown>;
+    for (const bad of ['', 'latest', '1..2', '../0.1', 7, '0.1 beta']) {
+      expect(() => parseModpack(JSON.stringify({ ...base, fabricLoader: bad }))).toThrow(
+        ModpackFormatError,
+      );
+    }
+    for (const good of ['0.20.1', '1', '0.17.0-beta.1', '0.0.1-msm', '0.16.14+build.3']) {
+      expect(isFabricLoaderVersion(good), good).toBe(true);
+    }
   });
 });

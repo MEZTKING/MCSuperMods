@@ -96,6 +96,11 @@ export {
   mrpackIndex,
 } from './modpack/mrpack';
 export {
+  chooseMrpackFabricLoader,
+  compareFabricLoaderVersions,
+  type MrpackLoaderChoice,
+} from './modpack/mrpack-loader';
+export {
   anchoredFilterRule,
   filterKeeperTag,
   modPackMcmeta,

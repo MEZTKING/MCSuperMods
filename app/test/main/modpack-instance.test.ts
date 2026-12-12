@@ -10,6 +10,7 @@ import { createLocationResolver } from '../../src/main/platform/locations';
 import { createSettingsStore, type SettingsStore } from '../../src/main/platform/settings';
 import {
   createTestInMinecraftService,
+  MODPACK_KEPT_RECORD_FILE,
   MODPACK_LAUNCH_WAIT_MS,
   MODPACK_NOT_IN_TEST_INSTANCE,
   type TestInMinecraftService,
@@ -346,6 +347,39 @@ describe('Test modpack in its own instance (B767)', () => {
     );
     expect(await readFile(join(game, 'options.txt'), 'utf8')).toBe('msmMadeUp:true\n');
     await expect(readFile(join(game, 'server.properties'))).rejects.toThrow();
+  });
+
+  it('takes a kept file out of the instance once it leaves the modpack, and leaves the user’s own files (B1351)', async () => {
+    const text = (value: string) => new TextEncoder().encode(value);
+    const config = { path: 'config/msm-soft-stone.toml', side: 'both' as const, data: text('a\n') };
+    const extra = { path: 'config/msm-extra.toml', side: 'client' as const, data: text('b\n') };
+    const shaders = { path: 'shaderpacks/msm.zip', side: 'both' as const, data: text('zip') };
+    await service.runModpack('t', jars, [], 'Ruby pack', [config, extra, shaders]);
+    const instance = await packInstance();
+    const game = join(instance, 'minecraft');
+    // The user's own file at another path, and the user's change to a kept file MSM put in.
+    await writeFile(join(game, 'config', 'theirs.toml'), 'their own\n');
+    await writeFile(join(game, 'config', 'msm-extra.toml'), 'changed by the player\n');
+    const result = await service.runModpack('t', jars, [], 'Ruby pack', [config]);
+    expect(result.kept).toEqual({ installed: 1, notInstalled: 0 });
+    // Gone: the kept file that left the modpack, still as MSM wrote it.
+    await expect(readFile(join(game, 'shaderpacks', 'msm.zip'))).rejects.toThrow();
+    // Stays: the kept file still in the modpack, the user's own file, and the one the player changed.
+    expect(await readFile(join(game, 'config', 'msm-soft-stone.toml'), 'utf8')).toBe('a\n');
+    expect(await readFile(join(game, 'config', 'theirs.toml'), 'utf8')).toBe('their own\n');
+    expect(await readFile(join(game, 'config', 'msm-extra.toml'), 'utf8')).toBe(
+      'changed by the player\n',
+    );
+    // MSM's record sits beside the instance's marker, never in the game folder.
+    const record = JSON.parse(await readFile(join(instance, MODPACK_KEPT_RECORD_FILE), 'utf8'));
+    expect(Object.keys(record.files)).toEqual(['config/msm-soft-stone.toml']);
+    await expect(readFile(join(game, MODPACK_KEPT_RECORD_FILE))).rejects.toThrow();
+  });
+
+  it('writes no record of kept files for a modpack that has none (B1351)', async () => {
+    await service.runModpack('t', jars, [], 'Ruby pack');
+    const instance = await packInstance();
+    await expect(readFile(join(instance, MODPACK_KEPT_RECORD_FILE))).rejects.toThrow();
   });
 
   it('never puts kept files into a selected location that is not the modpack’s own (B1343)', async () => {
