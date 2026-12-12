@@ -206,7 +206,7 @@ export function Home(props: HomeProps) {
       <section
         aria-label="Home"
         data-testid="home"
-        className="flex min-h-0 flex-col overflow-auto pb-10"
+        className="relative flex min-h-0 flex-col overflow-auto pb-10"
       >
         <PageColumn className="flex min-w-0 flex-col gap-6 pt-4">
           {props.search !== undefined && props.search !== null && (
@@ -297,7 +297,7 @@ export function Home(props: HomeProps) {
     <section
       aria-label="Home"
       data-testid="home"
-      className="flex min-h-0 flex-col overflow-auto pb-10"
+      className="relative flex min-h-0 flex-col overflow-auto pb-10"
     >
       <PageColumn className="flex min-w-0 flex-col gap-6 pt-4">
         {props.search !== undefined && props.search !== null && (

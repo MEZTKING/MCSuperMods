@@ -458,7 +458,12 @@ export function IdeaList(props: IdeaListProps) {
   const total = window_?.rows ?? rows;
   if (isRow) {
     return (
-      <div ref={host} className="w-full min-w-0" data-testid="ideas-list" data-layout="row">
+      <div
+        ref={host}
+        className="relative w-full min-w-0"
+        data-testid="ideas-list"
+        data-layout="row"
+      >
         <ul
           ref={list}
           aria-label="More ideas"
@@ -470,6 +475,8 @@ export function IdeaList(props: IdeaListProps) {
         >
           {slots}
         </ul>
+        {/* The host is `relative` so this absolutely placed status stays inside the scroller it
+            sits in; held by the page instead, it made the whole window scroll on Home. */}
         <p aria-live="polite" className="sr-only" data-testid="ideas-status">
           {status}
         </p>
@@ -477,7 +484,7 @@ export function IdeaList(props: IdeaListProps) {
     );
   }
   return (
-    <div ref={host} className="w-full" data-testid="ideas-list">
+    <div ref={host} className="relative w-full" data-testid="ideas-list">
       <ul
         ref={list}
         aria-label="More ideas"

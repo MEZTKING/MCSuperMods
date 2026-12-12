@@ -79,7 +79,14 @@ async function sizeWindow(launched: LaunchedApp, width: number): Promise<void> {
       const rows = [...document.querySelectorAll('[data-testid^="gallery-row-"]')]
         .filter((list) => list.tagName === 'UL')
         .map((list) => [...list.children].map((card) => Math.round(card.getBoundingClientRect().left)));
-      return JSON.stringify([box?.getAttribute('data-page-cards'), box?.getBoundingClientRect().width, rows]);
+      const page = document.documentElement;
+      return JSON.stringify([
+        box?.getAttribute('data-page-cards'),
+        box?.getBoundingClientRect().width,
+        box?.firstElementChild?.getBoundingClientRect().left,
+        rows,
+        page.scrollHeight - page.clientHeight,
+      ]);
     })()`);
   let last = await layout();
   await expect
@@ -134,6 +141,13 @@ async function checkLayout(launched: LaunchedApp, home: Locator, width: number):
       window: (globalThis as unknown as { innerWidth: number }).innerWidth,
     };
   });
+  // Only Home scrolls, never the window: a window scrollbar narrows Home by its width and moves
+  // the column (it did, late, while More ideas' status line sat outside Home's scroller).
+  const page = await launched.window.evaluate(`(() => {
+    const page = document.documentElement;
+    return [page.scrollHeight - page.clientHeight, page.scrollWidth - page.clientWidth];
+  })()`);
+  expect(page, `${width}: the window scrolls`).toEqual([0, 0]);
   const wanted = columnAt(column.width);
   const where = `${width}: ${JSON.stringify(column)}`;
   expect(column.cards, where).toBe(wanted.cards);

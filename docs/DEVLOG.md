@@ -22377,3 +22377,15 @@ Next: the open plans go on (HANDOFF).
 **Next**
 - The main session cuts the next version (it carries the e2e, the guide, the search words, the AI helper's words and `performance_check`) and asks the user item 62.
 - No plan is open. The reserves B1297 to B1299 and the follow-ups (F1, F5 to F9, F13, F14) on the user's or the main session's word.
+## 2026-12-12 — executor — home-gallery-path's 900 px layout check fixed at its cause
+
+What
+- The cause: More ideas' screen reader status line (`ideas-status`, `sr-only`, so `position: absolute`) had no positioned ancestor inside Home's scroller, so the page itself held it. It sat at Home's full content height (about 5,650 px down), outside Home's `overflow-auto` clip, and made the whole window scroll. About a second after the ideas loaded the window's own scrollbar appeared, Home lost 15 px of width (885 to 870 at a 900 px window), and the column moved 7.5 px left (67.5 to 60). The spec's settle check could read the column before that and the rows after it, which is the "row at 60 against the column's 67" seen in the full suite. Measured with a frame-by-frame probe of the window, Home and its ancestors; it was the only absolutely placed element in Home held by the page.
+- The fix, in the app: Home's two scroll sections (`components/home/Home.tsx`) and both `ideas-list` hosts (`ideas/IdeaList.tsx`) are `relative`, so the status line stays inside the scroller and the window never scrolls.
+- The spec (`app/e2e/home-gallery-path.spec.ts`): `sizeWindow`'s settled layout also reads the column's left edge and the window's own overflow, and `checkLayout` asserts that the window itself does not scroll (only Home does). Without the app fix that assertion fails at 900 ("900: the window scrolls"); no timeout raised, no retry, nothing skipped.
+
+Decisions
+- Fixed where the element escapes (the scroller and the list host) rather than in the spec: the window's scrollbar was a real, if brief, layout fault on Home at every width.
+
+Next
+- Checked: the spec 5 of 5 green alone (41 to 45 s), 3 of 3 under six busy loops (1.4 min each); `home-ideas-path` green; the Home and IdeaList unit tests (102); `pnpm typecheck`; Biome on the three files.
