@@ -4786,6 +4786,85 @@
       "mode": "easy",
       "expect": "guide:project-history#git",
       "reason": "B1283 (ADR 0153 D12, Project history): the palette's History, Save a point… and Compare with a point…, Settings > History and the guide page are found by the words people use for going back to an earlier state of their mod."
+    },
+    {
+      "q": "lag",
+      "class": "slang",
+      "mode": "very-easy",
+      "expect": "command:performanceCheck",
+      "same": ["guide:performance#will-it-slow-the-game"],
+      "reason": "B1295 (ADR 0154 D12, Will it slow the game?): the palette's Will it slow the game? and Run it for ten seconds and the guide page are found by the words makers use for a data pack that lags."
+    },
+    {
+      "q": "laggy data pack",
+      "class": "slang",
+      "mode": "very-easy",
+      "expect": "command:performanceCheck",
+      "same": ["guide:performance#will-it-slow-the-game"],
+      "reason": "B1295 (ADR 0154 D12, Will it slow the game?): the palette's Will it slow the game? and Run it for ten seconds and the guide page are found by the words makers use for a data pack that lags."
+    },
+    {
+      "q": "is my data pack slow",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:performanceCheck",
+      "same": ["guide:performance#will-it-slow-the-game"],
+      "reason": "B1295 (ADR 0154 D12, Will it slow the game?): the palette's Will it slow the game? and Run it for ten seconds and the guide page are found by the words makers use for a data pack that lags."
+    },
+    {
+      "q": "my mod lags",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:performanceCheck",
+      "same": ["guide:performance#will-it-slow-the-game"],
+      "reason": "B1295 (ADR 0154 D12, Will it slow the game?): the palette's Will it slow the game? and Run it for ten seconds and the guide page are found by the words makers use for a data pack that lags."
+    },
+    {
+      "q": "data pack performance",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:performanceCheck",
+      "same": ["guide:performance#will-it-slow-the-game"],
+      "reason": "B1295 (ADR 0154 D12, Will it slow the game?): the palette's Will it slow the game? and Run it for ten seconds and the guide page are found by the words makers use for a data pack that lags."
+    },
+    {
+      "q": "measure lag",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:performanceCheck",
+      "same": ["guide:performance#will-it-slow-the-game"],
+      "reason": "B1295 (ADR 0154 D12, Will it slow the game?): the palette's Will it slow the game? and Run it for ten seconds and the guide page are found by the words makers use for a data pack that lags."
+    },
+    {
+      "q": "server tps",
+      "class": "slang",
+      "mode": "advanced",
+      "expect": "command:performanceCheck",
+      "same": ["guide:performance#will-it-slow-the-game"],
+      "reason": "B1295 (ADR 0154 D12, Will it slow the game?): the palette's Will it slow the game? and Run it for ten seconds and the guide page are found by the words makers use for a data pack that lags."
+    },
+    {
+      "q": "heavy functions",
+      "class": "plain",
+      "mode": "advanced",
+      "expect": "command:performanceCheck",
+      "same": ["guide:performance#will-it-slow-the-game"],
+      "reason": "B1295 (ADR 0154 D12, Will it slow the game?): the palette's Will it slow the game? and Run it for ten seconds and the guide page are found by the words makers use for a data pack that lags."
+    },
+    {
+      "q": "will it slow the game",
+      "class": "command",
+      "mode": "very-easy",
+      "expect": "command:performanceCheck",
+      "same": ["guide:performance#will-it-slow-the-game"],
+      "reason": "B1295 (ADR 0154 D12, Will it slow the game?): the palette's Will it slow the game? and Run it for ten seconds and the guide page are found by the words makers use for a data pack that lags."
+    },
+    {
+      "q": "benchmark my functions",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:runPerformanceCheck",
+      "reason": "B1295 (ADR 0154 D12, Will it slow the game?): the palette's Will it slow the game? and Run it for ten seconds and the guide page are found by the words makers use for a data pack that lags."
     }
   ]
 }

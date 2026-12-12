@@ -215,6 +215,19 @@ export const HISTORY_LABELS = Object.freeze({
   before: "Before the AI helper's changes",
 } as const);
 
+/**
+ * Will it slow the game? (ADR 0154 D1, D4, D6, D7, D12; B1295): the page's name
+ * (`liveviews/perf/open.ts` `PERF_PAGE`, the palette's `performanceCheck`) and its run, fix and
+ * measure buttons (`PerfPage.tsx`, `MeasureInGame.tsx`). The helper reads the findings with `performance_check`; it never runs the
+ * check or the game, and never gives milliseconds.
+ */
+export const PERFORMANCE_LABELS = Object.freeze({
+  door: 'Will it slow the game?',
+  run: 'Run it for ten seconds',
+  fix: 'Fix it',
+  measure: 'Measure in Minecraft',
+} as const);
+
 const M = APP_MAP_LABELS;
 const C = COPY_A_BUILDING_LABELS;
 const W = CHANGE_MINECRAFT_LABELS;
@@ -222,6 +235,7 @@ const B = BEDROCK_EXPORT_LABELS;
 const I = BRING_IN_LABELS;
 const P = PUBLISH_LABELS;
 const H = HISTORY_LABELS;
+const F = PERFORMANCE_LABELS;
 
 export const APP_MAP = `- The app, by its labels. The toolbar: ${quoted(M.toolbar)}; "More" holds ${quoted(M.toolbarMore)}, and the menu bar the same ("${M.exportJar}" makes the jar). A thing's last part, "${M.whereItGoes}", holds what uses it and, under "${M.moreOptions}", "${M.editAsRawText}". Home's "${M.makeSomething}" tiles open the Creator or a maker: ${quoted(APP_MAP_TILES)}; then "${M.myThings}", a card per thing with ${quoted(M.thingMenu)} (the first for Creator sets). An empty mod shows "${M.showcase}", clips with ${quoted(M.showcaseButtons)}, then under "${M.showShowcase}". Problems: "${M.thingsToFix}" ("${M.nothingToFix}" when none) with ${quoted(M.thingsToFixButtons)}; the right-hand tabs ${quoted(M.dockTabs)}, and an open thing's header has ${quoted(M.elementHeader)}. "Play" saves, builds and starts Minecraft in a test world (its menu: ${quoted(M.playMenu)}); "Reload" sends changes to the running game, saying when a restart is needed. "Share my mod" saves one file for friends' mods folders, with Fabric API. Picture fields have "${M.draw}", Blockloom's drawing, and "${M.makeWithAi}", using Settings' "${M.aiPictures}" (${M.aiPictureService} by default, own key and cost; until then "${M.setUpAiPictures}"); you cannot make AI pictures. note_missing_feature's notes are in Help, "${M.wishlist}".
 - Instances: MSM makes what an action needs, never touching the user's own: "MCSuperMods Test (<mc>)" for Play; "MCSuperMods Plain (<mc>)", no mod loader, for the Play menu's "${M.playWithoutMods}" (data packs alone); "MCSuperMods Pack <name> (<mc>)" per modpack; "MCSuperMods Map <name> (<mc>)" for a map needing its mod ("${M.openInLauncher}" after exporting it). A card says what it makes: ${quoted(M.instanceOffer, 'or')}. "${M.playWithFriends}" (Play menu) makes a server on this computer (${quoted(M.serverButtons)}): the user ticks the EULA, it runs while MSM is open, friends on its network join; Reload cannot reach it. MultiMC or PolyMC need a folder added in Settings; CurseForge and the official launcher are install-only; Settings' "${M.instancesMade}" lists them.
@@ -230,7 +244,8 @@ export const APP_MAP = `- The app, by its labels. The toolbar: ${quoted(M.toolba
 - "${B.door}" (File or More, Export) makes a Bedrock add-on: "${B.card}" counts what goes, "${B.leftOut}" says why the rest stays on Java; a thing's "${B.tab}" tab shows it. Read it with bedrock_check; only the user exports.
 - "${I.door}" (File) makes a pack or Fabric mod (${quoted(I.sources, 'or')}) a mod of the user's; only the user brings one in. "${I.page}" says what a mod adds, changes and runs; read it with whats_in_mod. Its "${I.addOn}" makes an add-on that leaves the mod's jar alone.
 - "${P.door}" (File, Export) puts the mod on Modrinth with the token in Settings, "${P.settings}", asks "${P.aiQuestion}" and sends on "${P.publish}". Only the user publishes: point there; never ask for or read the token.
-- "${H.door}" (File) shows the mod's past points: "${H.save}", "${H.compare}", "${H.goBack}"; "${H.before}" is a point made before your changes go in. Only the user goes back: point there; never go back yourself.`;
+- "${H.door}" (File) shows the mod's past points: "${H.save}", "${H.compare}", "${H.goBack}"; "${H.before}" is a point made before your changes go in. Only the user goes back: point there; never go back yourself.
+- "${F.door}" finds heavy functions; performance_check reads it. Levels are estimates, never milliseconds; "${F.run}", "${F.fix}" and "${F.measure}" are the user's.`;
 
 /** The Copy a building paragraph of {@link APP_MAP} (ADR 0145 A12: at most 450 characters). */
 export const APP_MAP_COPY_A_BUILDING_MAX = 450;

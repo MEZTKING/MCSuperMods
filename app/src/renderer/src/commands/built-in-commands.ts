@@ -766,17 +766,27 @@ export const BUILT_IN_COMMANDS: Readonly<
       'mod licence',
     ],
   },
+  // Will it slow the game? (B1291; ADR 0154 D12's words, B1295); the golden queries are in
+  // `app/test/search/golden-queries.json`.
   performanceCheck: {
     // As `liveviews/perf/open.ts` PERF_PAGE, written out so that file stays in the window's chunk.
     title: 'Will it slow the game?',
     sentence: 'See which functions are heavy.',
-    // B1295 adds the rest of the words and the golden queries.
-    words: ['lag'],
+    words: [
+      'lag',
+      'laggy',
+      'does my mod lag',
+      'performance',
+      'is my data pack slow',
+      'heavy functions',
+      'measure lag',
+      'server tps',
+    ],
   },
   runPerformanceCheck: {
     title: 'Run it for ten seconds',
     sentence: 'Run your functions in the preview and count their work.',
-    words: ['lag'],
+    words: ['benchmark my functions'],
   },
   // Project history (B1278; ADR 0153 D12's words, B1283); the golden queries are in
   // `app/test/search/golden-queries.json`.

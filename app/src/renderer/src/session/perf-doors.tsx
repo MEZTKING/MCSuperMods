@@ -11,7 +11,7 @@
 
 import { lazy, Suspense } from 'react';
 import type { PerfPageProps } from '../liveviews/perf/PerfPage';
-import { perfOwnerOf, setPerfFindingsSource } from './perf-checks';
+import { perfOwnerOf, setPerfFindingsSource, setPerfSummarySource } from './perf-checks';
 
 const Page = lazy(() => import('../liveviews/perf/PerfPage'));
 /** Measure in Minecraft (ADR 0154 D7, B1294), a chunk of its own. */
@@ -38,10 +38,16 @@ export function PerfPageDoor(props: Omit<PerfPageProps, 'ownerOf'>) {
 export const loadPerfLine = () => import('../liveviews/perf/PerfLine');
 
 /**
- * Registers the lane as Things to fix's findings source (the window does it once it starts); where
- * no worker can be made (a test without a stubbed client) nothing is registered.
+ * Registers the lane as Things to fix's findings source and the AI helper's whole reading (the
+ * window does it once it starts); where no worker can be made (a test without a stubbed client)
+ * nothing is registered.
  */
 export async function registerPerfReading(): Promise<void> {
   const reading = await import('../liveviews/perf/reading');
-  if (reading.perfLaneAvailable()) setPerfFindingsSource(reading.readPerfNow);
+  if (!reading.perfLaneAvailable()) return;
+  setPerfFindingsSource(reading.readPerfNow);
+  // The AI helper's performance_check (B1295): the same reading, as the page reads it.
+  setPerfSummarySource(async (input) =>
+    (await reading.readPerfNow(input)) === null ? null : reading.usePerfReading.getState().summary,
+  );
 }

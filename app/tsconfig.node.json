@@ -44,6 +44,8 @@
     "src/renderer/src/liveviews/functions/starters.ts",
     "src/renderer/src/session/perf-checks.ts",
     "src/renderer/src/liveviews/perf/fix-it.ts",
+    "src/renderer/src/liveviews/perf/perf-words.ts",
+    "src/renderer/src/liveviews/perf/summary.ts",
     "src/renderer/src/session/minecraft-changes.ts",
     "src/renderer/src/session/version-words.ts",
     "src/renderer/src/session/client-needs-jar.ts",

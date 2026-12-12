@@ -13,7 +13,9 @@
  *   `difficulty`, makes the world folder with a stand-in `level.dat` when it has none (as the
  *   runtime makes a game world) and reports a fixed `seed` (`STUB_SEED`) while in it;
  * - reads `request.json` when its time or size changes and its `seq` is new: `reload` and
- *   `reopen` are handled in the world; `quit` writes `handled` once and stops;
+ *   `reopen` are handled in the world; `quit` writes `handled` once and stops; `measure` (ADR
+ *   0154 D7) writes `msm-dev/measure.json` from `<prismRoot>/measure.json` (the test's made-up
+ *   answer) with the request's `seq`, then handles it, as the runtime does when a measure is over;
  * - appends one JSON line per event to `<prismRoot>/stub-log.jsonl` (what it saw, for the test).
  *
  * An instance with no `msm-dev` folder (no runtime: the Plain, a map's or a modpack's own
@@ -195,11 +197,26 @@ function tick() {
           handled = { message: 'Not in a world.', ok: false, seq: request.seq };
           log('refused', { seq: request.seq, action: request.action });
         } else {
+          if (request.action === 'measure') {
+            const answer = readJson(join(root, 'measure.json'));
+            if (answer !== null) {
+              const temp = join(devDir, 'measure.json.tmp');
+              writeFileSync(temp, `${JSON.stringify({ ...answer, seq: request.seq }, null, 2)}\n`);
+              renameSync(temp, join(devDir, 'measure.json'));
+            }
+          }
           handled = { ok: true, seq: request.seq };
           log(request.action, {
             seq: request.seq,
             assets: request.assets,
             changes: request.changes,
+            ...(request.action === 'measure'
+              ? {
+                  seconds: request.seconds,
+                  compareWithout: request.compareWithout,
+                  trace: request.trace ?? null,
+                }
+              : {}),
             files: [
               ...filesUnder(join(gameDir, 'saves', world, 'datapacks', 'msm-dev')),
               ...filesUnder(join(devDir, 'overlay')),

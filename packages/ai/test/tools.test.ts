@@ -25,6 +25,7 @@ const EXAMPLES: { [N in AiToolName]: AiToolInputs[N] } = {
   upgrade_report: { version: '1.2' },
   bedrock_check: { id: 'ruby_tools:ruby_block', kind: 'msm:block' },
   whats_in_mod: { part: 'adds' },
+  performance_check: { function: 'perf_demo:tick' },
   script_api_typings: {},
   pending_changes: {},
   create_elements: {
@@ -110,6 +111,7 @@ describe('tool catalogue', () => {
       'upgrade_report',
       'bedrock_check',
       'whats_in_mod',
+      'performance_check',
       'script_api_typings',
       'pending_changes',
       'create_elements',
@@ -234,6 +236,15 @@ describe('tool catalogue', () => {
     expect(read?.description).toContain('never the original copy of a brought-in file');
   });
 
+  it('performance_check takes an optional function and cursor and never runs the game (ADR 0154 D12)', () => {
+    expect(parseToolInput('performance_check', {}).ok).toBe(true);
+    expect(parseToolInput('performance_check', { function: 'a:b/c', cursor: '50' }).ok).toBe(true);
+    expect(parseToolInput('performance_check', { function: 'no colon' }).ok).toBe(false);
+    const read = TOOL_CATALOGUE.find((t) => t.name === 'performance_check');
+    expect(read?.group).toBe('read');
+    expect(read?.description).toContain('It never runs the game and never gives milliseconds');
+  });
+
   it.each([
     ['read_element', { id: 'demo:ruby', kind: 'minecraft:item_definition' }],
     ['update_element', { id: 'demo:ruby', kind: 'minecraft:item_definition', data: {} }],
@@ -291,7 +302,10 @@ function order(group: string): number {
 }
 
 describe('tool catalogue is frozen (ADR 0055 D11)', () => {
-  // The hash last changed with B1255: the read-only whats_in_mod after bedrock_check (ADR 0151
+  // The hash last changed with B1295: the read-only performance_check after whats_in_mod (ADR
+  // 0154 D12: Will it slow the game?'s levels and findings with their lines, for the mod or one
+  // function; it never runs the game and never gives milliseconds).
+  // Before that with B1255: the read-only whats_in_mod after bedrock_check (ADR 0151
   // D16: the page What this mod does by part, names and words only, never the original copy),
   // an optional kind on read_element, update_element, delete_element and rename_element with a
   // sentence each about shared ids, and create_elements' id rule naming kinds that may share one
@@ -321,11 +335,11 @@ describe('tool catalogue is frozen (ADR 0055 D11)', () => {
   // add_starter's and list_starters' no longer call the pictures placeholders (ADR 0092 D15).
   // B950 changed create_texture's and propose's descriptions for core 1.17.0 (every recipe but the
   // lucky block drawn).
-  it('has 27 tools in the documented order with unchanged schemas', () => {
+  it('has 28 tools in the documented order with unchanged schemas', () => {
     expect(TOOL_CATALOGUE.map((tool) => tool.name)).toEqual([...AI_TOOL_NAMES]);
-    expect(TOOL_CATALOGUE).toHaveLength(27);
+    expect(TOOL_CATALOGUE).toHaveLength(28);
     expect(createHash('sha256').update(JSON.stringify(TOOL_CATALOGUE)).digest('hex')).toBe(
-      '6150542852f948c88fad1e9f3bd58d483d83b42c10222a0d3db4e40eda96592c',
+      '4487c88ff422f61a467898d7f071722ef21c8b9077d0cd8087c8dc6e52b1b5c2',
     );
   });
 });

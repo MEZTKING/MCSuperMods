@@ -20,6 +20,7 @@
 import type { Element, Problem, Project, ResourceLocation } from '@msm/core';
 import type { OutputFile } from '@msm/plugin-api';
 import type { PerfFinding } from '@msm/sim';
+import type { PerfSummary } from '../liveviews/perf/summary';
 
 /** The kind of function elements (`{ lines: string[] }`). */
 export const PERF_FUNCTION_KIND = 'minecraft:function';
@@ -67,6 +68,22 @@ export function setPerfFindingsSource(next: PerfFindingsSource | null): void {
 
 /** Whether a source is registered. */
 export const hasPerfFindingsSource = (): boolean => source !== null;
+
+/**
+ * The whole reading the page reads (the summary of every function, its findings and levels), for
+ * the AI helper's `performance_check` (ADR 0154 D12, B1295), or `null` when it cannot be made.
+ */
+export type PerfSummarySource = (input: PerfFindingsInput) => Promise<PerfSummary | null>;
+
+let summarySource: PerfSummarySource | null = null;
+
+/** Registers where the whole reading comes from (the lane `perf`, beside the findings source). */
+export function setPerfSummarySource(next: PerfSummarySource | null): void {
+  summarySource = next;
+}
+
+/** The registered source of the whole reading, or `null` (no window, or not started yet). */
+export const perfSummarySource = (): PerfSummarySource | null => summarySource;
 
 /** Where a function's finding points. */
 export type PerfOwner =

@@ -97,6 +97,8 @@ A tag shows **Everything in it**: every member the game ends up with, tags insid
 
 In Try it, `/function` works in the chat box, your `#minecraft:load` functions run when the area starts and after an edit, and your `#minecraft:tick` functions run every tick. See [Try it: The chat box](try-it.md#the-chat-box).
 
+Under the marks, **How heavy it is** says the function's level (Light, Busy or Heavy), how often it runs and its top finding, following your edits; **See all** opens [Will it slow the game?](performance.md).
+
 ## Block transformers and rules for vanilla blocks
 
 A block transformer and the **Vanilla block rules** show the block before and after, with the tool that changes it (an axe, a shovel, a hoe, honeycomb). The rules' Studio section **Try it here** has the same view and an **In Try it** box that says which blocks and tools Try it's picker has: "Place a block, hold the tool and use it on the block." In Try it the vanilla block is a prop that changes as your rules say.

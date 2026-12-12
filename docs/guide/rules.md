@@ -19,6 +19,8 @@ Rules play with MSM's mod, and many also play without mods: on a Paper server, a
 
 "Made only of commands" means every step, check and reading of the rule is one a data pack function can do, and every rule on the same moment is too. The Rule book shows where each rule plays under **More options** > **What this becomes**: "On a Paper server: …" and "In a data pack or a Map: …".
 
+Rules that play from a data pack become functions, some of them run every tick. [Will it slow the game?](performance.md) reads them with the rest of your functions; a finding in one points to its rule in the Rule book, since Fix it never changes what your rules made.
+
 From a data pack alone, the four player moments act on the server tick after the moment ([Paper servers](paper.md#the-four-player-moments-from-the-data-pack)).
 
 ## Where rules live

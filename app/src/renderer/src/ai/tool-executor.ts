@@ -169,6 +169,8 @@ export const ToolErrorCodes = {
   ambiguous: 'ambiguous',
   /** `bedrock_check` could not work out what goes to Bedrock; the message says why. */
   bedrockUnavailable: 'bedrock_unavailable',
+  /** `performance_check` could not read the mod's functions; the message says why. */
+  performanceUnavailable: 'performance_unavailable',
   /** Anything else; the message says what. */
   internal: 'internal_error',
 } as const;
@@ -1031,6 +1033,15 @@ export function createToolExecutor(
           ...page(items, cursor),
         },
       };
+    },
+
+    performance_check: async (input, signal) => {
+      // Loaded when first asked: the tool and the page's words stay out of the first paint.
+      const tool = await withSignal(() => import('./performance-tool'), signal);
+      return withSignal(
+        () => tool.performanceCheck(input, live(), session, page, ToolError),
+        signal,
+      );
     },
 
     script_api_typings: async () => ({ value: { typings: session.scriptTypings } }),

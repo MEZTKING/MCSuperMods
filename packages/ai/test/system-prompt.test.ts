@@ -1085,7 +1085,11 @@ describe('the prompt in topic files (B681)', () => {
   // point…", "Compare with now", "Go back to this point" and the point "Before the AI helper's
   // changes", and that only the user goes back (107,373 to 107,622 characters); the budget
   // unchanged.
-  const PINNED = '2d32b65cd83cebe4ddfe966e8f1ffd28ad1b2348e11f611ede822df61bdbde72';
+  // B1295 (Will it slow the game?, ADR 0154 D12) moved it: the app map names the page "Will it
+  // slow the game?", which finds heavy functions and performance_check reads, levels as estimates
+  // and never milliseconds, and "Run it for ten seconds", "Fix it" and "Measure in Minecraft" as
+  // the user's (107,622 to 107,820 characters); the budget unchanged.
+  const PINNED = 'f84f598c081993d2f01c80a99ec4439ef8d2e9be5ef1d77b474b1b3969aa3d5b';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

@@ -93,6 +93,7 @@ export default defineConfig({
           { text: 'Publish to Modrinth', link: '/publish-to-modrinth' },
           { text: 'Checking Publish to Modrinth', link: '/publish-to-modrinth-check' },
           { text: 'Project history', link: '/project-history' },
+          { text: 'Will it slow the game?', link: '/performance' },
           { text: 'Entities and models', link: '/entities-and-models' },
           { text: 'Mob behaviours', link: '/mob-behaviours' },
           { text: 'Scripting', link: '/scripting' },

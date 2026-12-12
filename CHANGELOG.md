@@ -20,6 +20,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Settings > History** says what your mod's history takes, sets the most it may keep (250 MB, 1 GB, 4 GB or no limit), shows which old points would go before **Make it smaller** removes them, and has **Turn history off for this mod**. Old points are thinned out by themselves after a save; named points stay.
 - **Project history in the guide.** A page of its own: what a point holds, the points made by themselves, named points, the timeline, compare, going back, bringing one thing back, Git, keeping it small, where it is kept and the limits.
 - **Search** finds History, Save a point… and Compare with a point… by the words people use ("undo yesterday", "go back to before", "restore my mod", "older version of my mod", "roll back my mod", "compare with yesterday", "changes since yesterday", "history too big").
+- **Will it slow the game? in the guide.** A page of its own: how often each function can run, every finding and what to do about it, Light, Busy and Heavy as MCSuperMods' estimate (never a time), Run it for ten seconds, the three Fix its, the warnings in Things to fix, Measure in Minecraft through Play and the commands to type without it, and the limits.
+- **Search** finds Will it slow the game? and Run it for ten seconds by the words makers use for a slow data pack ("lag", "laggy data pack", "is my data pack slow", "my mod lags", "measure lag", "server tps", "benchmark my functions").
+- **The AI helper** can read Will it slow the game?'s levels and findings of your mod, or of one function, with their lines, to explain them or suggest a lighter version. It never runs the check or the game and never gives times in milliseconds.
 
 ### Fixed
 

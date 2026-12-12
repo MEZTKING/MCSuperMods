@@ -107,6 +107,10 @@ export const whatsInModInput = z.object({
     .describe('One part of the page, listed in full; omit it for every part with its count.'),
   cursor: cursorSchema.optional(),
 });
+export const performanceCheckInput = z.object({
+  function: resourceIdSchema.optional().describe('Omit for the whole mod.'),
+  cursor: cursorSchema.optional(),
+});
 export const scriptApiTypingsInput = z.object({});
 export const pendingChangesInput = z.object({});
 
@@ -124,6 +128,7 @@ export type TargetFactsInput = z.infer<typeof targetFactsInput>;
 export type UpgradeReportInput = z.infer<typeof upgradeReportInput>;
 export type BedrockCheckInput = z.infer<typeof bedrockCheckInput>;
 export type WhatsInModInput = z.infer<typeof whatsInModInput>;
+export type PerformanceCheckInput = z.infer<typeof performanceCheckInput>;
 export type ScriptApiTypingsInput = z.infer<typeof scriptApiTypingsInput>;
 export type PendingChangesInput = z.infer<typeof pendingChangesInput>;
 
@@ -225,6 +230,13 @@ export const READ_TOOLS = [
     input: whatsInModInput,
     description:
       "Says what the open mod adds and changes, as the page What this mod does shows it, for any mod, made here or brought in (your proposals not counted): its name and one sentence, then each part with its count and first names (the things it adds by kind, what it changes in Minecraft and in other mods, what runs when, recipes and drops, world generation, pictures, sounds and words, files kept as is, credit and licence). With part, that part's lines in full: each with its name, what it is, the things it opens (id and kind), its sentence and who made it; for runs, each function with what starts it, its first sentence and what it runs. Returns { items, nextCursor? } for a part. Names and words only: never a file's bytes, never the original copy of a brought-in file. Use it when the user asks what a mod does or where something of it is.",
+  },
+  {
+    name: 'performance_check',
+    group: 'read',
+    input: performanceCheckInput,
+    description:
+      "Will it slow the game?'s levels and findings with lines, for the mod or a function. It never runs the game and never gives milliseconds.",
   },
   {
     name: 'script_api_typings',
