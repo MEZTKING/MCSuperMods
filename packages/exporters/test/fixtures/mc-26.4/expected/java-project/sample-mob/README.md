@@ -33,7 +33,7 @@ Files that did not exist for this project (for example `ModEntities.java` withou
 
 ## Code copied from MCSuperMods' runtime (MIT)
 
-The client features this project uses (and the server classes they share, such as the block displays' sync) are the MCSuperMods runtime's own classes (`msm_runtime` 1.5.36), copied into `src/main/java/msm_sample_mob/msm/` at their place in the runtime with their package names changed, the names of this project's own classes put in, and the runtime's id replaced by this mod's (`msm_sample_mob`), so its payloads, menus and Mixin configs are its own. A copied class starts with a line saying so. They are MCSuperMods' code under the MIT licence (see `LICENSE-NOTES.md`).
+The client features this project uses (and the server classes they share, such as the block displays' sync) are the MCSuperMods runtime's own classes (`msm_runtime` 1.5.37), copied into `src/main/java/msm_sample_mob/msm/` at their place in the runtime with their package names changed, the names of this project's own classes put in, and the runtime's id replaced by this mod's (`msm_sample_mob`), so its payloads, menus and Mixin configs are its own. A copied class starts with a line saying so. They are MCSuperMods' code under the MIT licence (see `LICENSE-NOTES.md`).
 
 ## Licences
 

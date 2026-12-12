@@ -7,7 +7,7 @@ Libraries and tools the project uses:
 - Fabric Loader 0.20.1 and Fabric API 0.169.3+26.4: Apache License 2.0 (https://github.com/FabricMC/fabric).
 - Fabric Loom 1.19.7 (Gradle plugin, build only): MIT licence (https://github.com/FabricMC/fabric-loom).
 - The Gradle wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper/`), Gradle 9.8.2: Apache License 2.0 (https://gradle.org).
-- The client classes in `src/main/java/msm_sample_mob/msm/` (all but `scripting/` and `mixin/`): copied from the MCSuperMods runtime (`msm_runtime` 1.5.36, https://github.com/MEZTKING/MCSuperMods) with their package names and this project's class names and mod id put in, under the MIT licence below, which must stay with them.
+- The client classes in `src/main/java/msm_sample_mob/msm/` (all but `scripting/` and `mixin/`): copied from the MCSuperMods runtime (`msm_runtime` 1.5.37, https://github.com/MEZTKING/MCSuperMods) with their package names and this project's class names and mod id put in, under the MIT licence below, which must stay with them.
 - Minecraft 26.4: Mojang's game code is downloaded by Loom at build time under the Minecraft EULA and is not part of this project or of the built jar.
 
 ## The MCSuperMods runtime code

@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+Nothing yet since 1.5.37.
+
+## [1.5.37] - 2026-12-12
+
 Modrinth modpacks and Bedrock packs brought in, a changed copy of a mod's jar for your own game, and the Java project on Minecraft 26.4.
 
 ### Added
