@@ -22530,3 +22530,15 @@ Next
 
 **Next**
 - B1344 builds elements from `BedrockPlan` with `bedrockFilesToRead`; B1330 adds Bedrock's vanilla names, which turn today's "Bedrock's own" left-outs into matches.
+
+## 2026-12-12 — executor — B1318: the round trip of MSM's own add-on
+
+**What**
+- `app/test/bring-in/bedrock-round-trip.test.ts` (ADR 0155 D16 as amended): MSM's Bedrock sample exported as a `.mcaddon` on 26.3 and 26.4 (gathered as `tools/check-bedrock-addon` gathers it), opened and read by the bring-in jobs (B1260's reader), placed by `renderer/src/bring-in/bedrock/places.ts` with no listing of Minecraft's. On both targets: all 15 pictures come back at the sample's own picture paths with equal pixels and none elsewhere, the animated picture's frame time as its Java sidecar, the sound at its path with equal bytes, the sound event under its own name with its files, and every language line (12 in `en_us`, 12 in `de_de` with English filling in as Bedrock shows it) equal to the Java lowering's line; the pack's name and description too.
+- No code changed: nothing in the sample's names broke the trip.
+
+**Decisions**
+- The two names B1260 noted are pinned in the test, not fixed: neither side can carry them. A Java id's `/` (written `.` in Java's keys) becomes `_` in Bedrock's identifier (A8: Bedrock's identifiers take only lower case letters, digits and `_`), so `block.ns.gems.ruby` comes back as `block.ns.gems_ruby`, which the reader cannot tell from a name that always had `_`. A sound event `ns:a/b` is written `ns.a.b` (D10), the same name `ns:a.b` gets, so it comes back as `ns:a.b`, a valid Java event with the same files; keeping `/` in a Bedrock sound event name is not documented (BQ13), so the export is not changed.
+
+**Next**
+- B1348 accepts ADR 0155's amendment with these two pinned names as findings. B1344 builds elements from the plan with these names.
