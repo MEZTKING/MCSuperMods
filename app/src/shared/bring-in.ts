@@ -18,6 +18,7 @@ import type {
   ModrinthProjectDetails,
   ModrinthSearchResult,
   ModrinthVersion,
+  MrpackIndex,
   PackIdentity,
   PackKind,
   PackMeta,
@@ -99,6 +100,12 @@ export interface BringInOpenRequest {
   source: BringInSource;
   /** Names the `bringIn:progressChanged` events of this opening (reading a large file). */
   progressId?: string;
+  /**
+   * `modpack`: the Modpack Studio's **Bring in a modpack…** (ADR 0151 R3, B1343): a Modrinth
+   * modpack (`.mrpack`) opens with its index read, anything else is refused; the picker offers
+   * `.mrpack` files. Left out, a modpack is refused with `kind` `modpack`.
+   */
+  accept?: 'modpack';
 }
 
 /** Which side a Mixin class runs on, from the configuration's list it is in. */
@@ -204,9 +211,14 @@ export interface BringInOpened {
    * A `.mcpack` inside an add-on is opened one level deep and its files listed below its folder.
    */
   bedrock?: BringInBedrock;
+  /**
+   * A Modrinth modpack's index and overrides as `@msm/interop`'s `readMrpackIndex` read them
+   * (ADR 0151 R3, B1343); only when the open asked `accept: 'modpack'`.
+   */
+  modpack?: MrpackIndex;
 }
 
-/** `bringIn:open`'s answer. A modpack and a world are refused with `kind`. */
+/** `bringIn:open`'s answer. A modpack (unless asked for) and a world are refused with `kind`. */
 export type BringInOpenAnswer =
   | { ok: true; opened: BringInOpened }
   | { ok: false; cancelled: boolean; reason: string; kind: PackKind | null };
@@ -426,7 +438,8 @@ export interface OnlinePacksFailure {
 /** `onlinePacks:search`. */
 export interface OnlinePacksSearchRequest {
   query: string;
-  type: 'datapack' | 'resourcepack' | 'mod';
+  /** `modpack`: Find online's chip **Modpacks** (ADR 0151 R3, B1343), opened in the Modpack Studio. */
+  type: 'datapack' | 'resourcepack' | 'mod' | 'modpack';
   mcVersion?: string | null;
   loader?: string;
   sort?: 'relevance' | 'downloads' | 'newest';

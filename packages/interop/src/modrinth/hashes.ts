@@ -26,8 +26,9 @@ import {
   stubBaseOf,
   textOf,
   textsOf,
+  webAddressOf,
 } from './api';
-import type { ModrinthVersionFile } from './projects';
+import type { ModrinthLicence, ModrinthVersionFile } from './projects';
 import { MODRINTH_USER_AGENT } from './updates';
 
 /** Sends a `POST` of JSON text to `url`; rejects only when nothing came back. */
@@ -64,6 +65,8 @@ export interface ModrinthHashedFile {
   gameVersions: string[];
   /** The version's file with this SHA-512. */
   file: ModrinthVersionFile;
+  /** The project's licence as Modrinth gives it (B1343), or `null` when it gave none. */
+  licence: ModrinthLicence | null;
 }
 
 const SHA1 = /^[0-9a-f]{40}$/;
@@ -152,7 +155,7 @@ export async function modrinthFilesBySha512(
       `At most ${MODRINTH_HASHES_MAX.toLocaleString('en-GB')} files can be looked up at once.`,
     );
   }
-  const found = new Map<string, Omit<ModrinthHashedFile, 'title'>>();
+  const found = new Map<string, Omit<ModrinthHashedFile, 'title' | 'licence'>>();
   for (const part of chunks(hashes, MODRINTH_HASHES_PER_CALL)) {
     const answer = recordOf(
       await modrinthPostJson(api, '/version_files', { hashes: part, algorithm: 'sha512' }),
@@ -166,6 +169,7 @@ export async function modrinthFilesBySha512(
   }
 
   const titles = new Map<string, string>();
+  const licences = new Map<string, ModrinthLicence>();
   const ids = [...new Set([...found.values()].map((entry) => entry.projectId))];
   for (const part of chunks(ids, MODRINTH_PROJECTS_PER_CALL)) {
     const params = new URLSearchParams({ ids: JSON.stringify(part) });
@@ -176,12 +180,22 @@ export async function modrinthFilesBySha512(
       const id = textOf(project.id);
       const title = textOf(project.title).trim();
       if (id !== '' && title !== '') titles.set(id, title.slice(0, 256));
+      const licence = recordOf(project.license);
+      const licenceId = textOf(licence.id).slice(0, 256);
+      const licenceName = textOf(licence.name).slice(0, 256);
+      if (id !== '' && (licenceId !== '' || licenceName !== '')) {
+        licences.set(id, { id: licenceId, name: licenceName, url: webAddressOf(licence.url) });
+      }
     }
   }
 
   const out = new Map<string, ModrinthHashedFile>();
   for (const [hash, entry] of found) {
-    out.set(hash, { ...entry, title: titles.get(entry.projectId) ?? entry.projectId });
+    out.set(hash, {
+      ...entry,
+      title: titles.get(entry.projectId) ?? entry.projectId,
+      licence: licences.get(entry.projectId) ?? null,
+    });
   }
   return out;
 }
@@ -191,7 +205,7 @@ function versionFileOf(
   api: ModrinthApi,
   hash: string,
   value: unknown,
-): Omit<ModrinthHashedFile, 'title'> | null {
+): Omit<ModrinthHashedFile, 'title' | 'licence'> | null {
   if (value === undefined) return null;
   const version = recordOf(value);
   const versionId = textOf(version.id);

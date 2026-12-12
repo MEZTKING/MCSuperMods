@@ -26,6 +26,7 @@ import type { OpenedPack, PackEntry } from './archive';
 import { identifyPack } from './identity';
 import { isJunkPath } from './junk';
 import { baseName, PackReadError } from './limits';
+import { MRPACK_DOWNLOAD_HOSTS, MRPACK_MODRINTH_HOST } from './mrpack-hosts';
 import { parseLenientJsonBytes } from './pack-meta';
 import { findPackRootPrefix } from './root';
 
@@ -38,21 +39,7 @@ export const MRPACK_INDEX_MAX_BYTES = 8 * 1024 * 1024;
 /** The most files an index may list. */
 export const MRPACK_MAX_FILES = 4096;
 
-/**
- * The hosts a modpack's downloads may come from. `cdn.modrinth.com`, `github.com` and
- * `raw.githubusercontent.com` are in Modrinth's server configuration
- * (`WHITELISTED_MODPACK_DOMAINS`, read 2026-12-12); `gitlab.com` is in the format page as
- * remembered, which could not be read (verify at implementation).
- */
-export const MRPACK_DOWNLOAD_HOSTS: readonly string[] = Object.freeze([
-  'cdn.modrinth.com',
-  'github.com',
-  'raw.githubusercontent.com',
-  'gitlab.com',
-]);
-
-/** Modrinth's own file host: a mod there becomes a pinned extra mod. */
-export const MRPACK_MODRINTH_HOST = 'cdn.modrinth.com';
+export { MRPACK_DOWNLOAD_HOSTS, MRPACK_MODRINTH_HOST } from './mrpack-hosts';
 
 /** How a file is needed on one side, as the index says. */
 export type MrpackSideSupport = 'required' | 'optional' | 'unsupported' | 'unknown';

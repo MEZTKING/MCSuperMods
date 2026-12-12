@@ -893,6 +893,93 @@ const samples: Record<
       [{ from: 'a'.repeat(40), file: sampleMod, versionNumber: '0.7.0' }],
     ],
   },
+  // ADR 0151 R3 (B1343): Bring in a modpack….
+  [InvokeChannels.modpacksFindMods]: {
+    request: [{ sha512s: ['b'.repeat(128)] }, { sha512s: ['B'.repeat(128)] }],
+    response: [
+      {
+        ok: true,
+        found: [
+          {
+            sha512: 'b'.repeat(128),
+            projectId: 'AANobbMI',
+            versionId: 'VERSION1',
+            title: 'Sodium',
+            versionNumber: '0.6.2',
+            licence: { id: 'MIT', name: 'MIT License', url: null },
+          },
+        ],
+      },
+      { ok: true, found: [{ sha512: 'b'.repeat(128), projectId: '../x' }] },
+    ],
+  },
+  [InvokeChannels.modpacksDownloadFiles]: {
+    request: [
+      {
+        files: [
+          {
+            name: 'hub.zip',
+            urls: ['https://github.com/msm/hub/releases/download/v1/hub.zip'],
+            sha512: 'c'.repeat(128),
+            size: 12,
+          },
+        ],
+      },
+      { files: [{ name: 'hub.zip', urls: [], sha512: 'c'.repeat(128), size: 12 }] },
+    ],
+    response: [
+      [
+        { sha512: 'c'.repeat(128), ok: true },
+        { sha512: 'd'.repeat(128), ok: false, message: 'It could not be downloaded.' },
+      ],
+      [{ sha512: 'c'.repeat(128), ok: 'yes' }],
+    ],
+  },
+  [InvokeChannels.modpacksBringIn]: {
+    request: [
+      {
+        handle: 'pack-1',
+        name: 'Pack',
+        version: '1.0.0',
+        targetId: 'mc-26.3',
+        mods: [{ ...sampleMod, env: { client: 'required', server: 'unsupported' } }],
+        kept: [
+          {
+            path: 'config/a.toml',
+            side: 'both',
+            from: { type: 'pack', entry: 'overrides/config/a.toml' },
+          },
+          {
+            path: 'resourcepacks/hub.zip',
+            side: 'client',
+            from: { type: 'download', sha512: 'c'.repeat(128) },
+          },
+        ],
+      },
+      {
+        handle: 'pack-1',
+        name: 'Pack',
+        version: '1.0.0',
+        targetId: 'mc-26.3',
+        mods: [],
+        kept: [{ path: '../evil', side: 'both', from: { type: 'pack', entry: 'x' } }],
+      },
+    ],
+    response: [
+      { ok: true, view: sampleView, files: 2, bytes: 40 },
+      { ok: false, cancelled: false },
+    ],
+  },
+  [InvokeChannels.modpacksReadKept]: {
+    request: [
+      { root: '/m/pack', files: [{ path: 'config/a.toml', side: 'both' }] },
+      { root: '/m/pack', files: [{ path: 'C:/a.toml', side: 'both' }] },
+    ],
+    response: [
+      [{ path: 'config/a.toml', side: 'both', data: bytes }],
+      [{ path: 'config/a.toml', side: 'nowhere', data: bytes }],
+    ],
+  },
   [InvokeChannels.testInMinecraftRun]: {
     request: [
       { targetId: 'mc-26.3', modId: 'ruby_mod', data: bytes },
@@ -1932,6 +2019,44 @@ describe('IPC contract', () => {
     expect(
       request.safeParse({ ...base, dataPack: { fileName: 'a/b.zip', data: bytes } }).success,
     ).toBe(false);
+  });
+
+  it('carries a brought-in modpack: its kept files, a mod’s env and the kept files of a test (B1343)', () => {
+    const kept = [{ path: 'config/a.toml', side: 'both', sha512: 'c'.repeat(128), size: 4 }];
+    const modpack = {
+      ...sampleView.modpack,
+      mods: [{ ...sampleMod, env: { client: 'required', server: 'optional' } }],
+      kept,
+    };
+    const write = ipcContract[InvokeChannels.modpacksWrite].request;
+    expect(write.parse({ root: '/m/pack', modpack })).toEqual({ root: '/m/pack', modpack });
+    expect(
+      write.safeParse({
+        root: '/m/pack',
+        modpack: { ...modpack, kept: [{ ...kept[0], path: 'a/../b' }] },
+      }).success,
+    ).toBe(false);
+    const parsed = write.parse({ root: '/m/pack', modpack: sampleView.modpack });
+    expect(Object.keys(parsed.modpack.mods[0] ?? {})).not.toContain('env');
+    const run = ipcContract[InvokeChannels.testInMinecraftRunModpack];
+    expect(
+      run.request.safeParse({
+        targetId: 'mc-26.3',
+        jars: [],
+        mods: [],
+        name: 'Pack',
+        kept: [{ path: 'options.txt', side: 'client', data: bytes }],
+      }).success,
+    ).toBe(true);
+    const open = ipcContract[InvokeChannels.bringInOpen].request;
+    expect(
+      open.safeParse({ source: { type: 'pick', what: 'file' }, accept: 'modpack' }).success,
+    ).toBe(true);
+    expect(
+      open.safeParse({ source: { type: 'pick', what: 'file' }, accept: 'world' }).success,
+    ).toBe(false);
+    const search = ipcContract[InvokeChannels.onlinePacksSearch].request;
+    expect(search.safeParse({ query: 'msm', type: 'modpack' }).success).toBe(true);
   });
 
   it('has unique channel names prefixed msm:v1:', () => {

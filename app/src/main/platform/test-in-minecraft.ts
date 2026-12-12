@@ -16,7 +16,7 @@ import { spawn } from 'node:child_process';
 import { realpath } from 'node:fs/promises';
 import { dirname, isAbsolute, normalize } from 'node:path';
 import type { ModpackMod } from '@msm/core';
-import { isModrinthCdnUrl } from '@msm/core';
+import { isModpackKeptPath, isModrinthCdnUrl } from '@msm/core';
 import {
   cachedFabricApi,
   contentJarModsFileName,
@@ -51,6 +51,7 @@ import {
   webCryptoSha512,
 } from '@msm/interop';
 import { targetById } from '@msm/targets';
+import type { ModpackKeptBytes } from '../../shared/modpack-bring-in';
 import type {
   FileFilter,
   LaunchableLauncher,
@@ -104,6 +105,7 @@ export interface TestInMinecraftService {
     jars: readonly { modId: string; data: Uint8Array }[],
     mods: readonly ModpackMod[],
     name?: string,
+    kept?: readonly ModpackKeptBytes[],
   ): Promise<ModpackTestResult>;
   pickLauncherProgram(launcher: LaunchableLauncher): Promise<string | null>;
 }
@@ -382,6 +384,7 @@ export function createTestInMinecraftService(deps: TestInMinecraftDeps): TestInM
     name: string,
     jars: readonly { modId: string; data: Uint8Array }[],
     mods: readonly ModpackMod[],
+    kept: readonly ModpackKeptBytes[],
   ): Promise<ModpackTestResult> => {
     const recipe = recipeFor(
       {
@@ -418,6 +421,17 @@ export function createTestInMinecraftService(deps: TestInMinecraftDeps): TestInM
     );
     const instanceName = ensured.folder;
     const modsDir = joinInstallPath(ensured.gameDir, 'mods');
+    // ADR 0151 R3 (B1343): a brought-in modpack's kept files, all but the server's, at their paths.
+    let keptInstalled = 0;
+    for (const file of kept) {
+      if (file.side === 'server' || !isModpackKeptPath(file.path)) continue;
+      const parts = file.path.split('/');
+      let folder = ensured.gameDir;
+      for (const part of parts.slice(0, -1)) folder = joinInstallPath(folder, part);
+      await fs.mkdirp(folder);
+      await fs.writeFile(joinInstallPath(folder, parts[parts.length - 1] ?? ''), file.data);
+      keptInstalled += 1;
+    }
     const apiFile = recipe.mods.find((mod) => mod.role === 'fabric-api')?.fileName ?? '';
     const result: ModpackTestResult = {
       modsDir: normalize(modsDir),
@@ -428,6 +442,7 @@ export function createTestInMinecraftService(deps: TestInMinecraftDeps): TestInM
       launched: false,
       note: null,
       instanceName,
+      ...(kept.length === 0 ? {} : { kept: { installed: keptInstalled, notInstalled: 0 } }),
     };
     const programs = await deps.settings.launcherPrograms();
     const program = await findLauncherProgram(fs, 'prism', root, deps.env, programs.prism);
@@ -528,12 +543,12 @@ export function createTestInMinecraftService(deps: TestInMinecraftDeps): TestInM
       return { ...result, ...(await launch(readiness, status, selected)) };
     },
 
-    async runModpack(targetId, jars, mods, name) {
+    async runModpack(targetId, jars, mods, name, kept = []) {
       const facts = factsFor(targetId);
       // B767: a named modpack gets its own Prism instance, `MCSuperMods Pack <name> (<mc>)`.
       if (name !== undefined) {
         const root = await prismRoot();
-        if (root !== null) return runModpackInstance(root, targetId, facts, name, jars, mods);
+        if (root !== null) return runModpackInstance(root, targetId, facts, name, jars, mods, kept);
       }
       const { status, selected } = await computeStatus(targetId);
       const readiness = fabricReadiness(selected, facts);
@@ -573,6 +588,15 @@ export function createTestInMinecraftService(deps: TestInMinecraftDeps): TestInM
         fabricApiFile: api.file,
         launched: false,
         note: null,
+        // Kept files go only into the modpack's own instance, never another game folder (B1343).
+        ...(kept.length === 0
+          ? {}
+          : {
+              kept: {
+                installed: 0,
+                notInstalled: kept.filter((file) => file.side !== 'server').length,
+              },
+            }),
       };
       return { ...result, ...(await launch(readiness, status, selected)) };
     },

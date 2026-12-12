@@ -67,6 +67,8 @@ export const BUILT_IN_COMMAND_IDS = [
   'whatsNew',
   'firstMod',
   'modpacks',
+  // A Modrinth modpack brought in (ADR 0151 R3; B1343), in the Modpack Studio.
+  'bringInModpack',
   'newWithAi',
   'pictureToTexture',
   'changeMinecraftTexture',
@@ -468,6 +470,12 @@ export const BUILT_IN_COMMANDS: Readonly<
       'my modpacks',
       'your modpacks',
     ],
+  },
+  // ADR 0151 R3 (B1343).
+  bringInModpack: {
+    title: 'Bring in a modpack…',
+    sentence: 'Open a Modrinth modpack (.mrpack) in the Modpack Studio.',
+    words: ['mrpack', 'import modpack'],
   },
   newWithAi: {
     title: 'Build with the AI helper (new project or this one)…',

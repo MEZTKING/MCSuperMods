@@ -22578,3 +22578,21 @@ Next
 
 **Next**
 - Over this brief's budgets: renderer +95.1 KB (75 KB), app.asar +206.7 KB (about 79 KB left), first paint +1,496 bytes (150), all within the stop lines; the orchestrator to decide. The guide pages that still say 26.4 has no Java project, CI's 26.4 eject jobs (B1345) and GeckoLib on 26.4 (B1219).
+## 2026-12-12 — executor — B1343: modpacks in the app
+
+**What**
+- **Bring in a modpack…** (ADR 0151 R3): a `.mrpack` from a file, a drop, a path or Find online's new chip **Modpacks** opens in the Modpack Studio's review **What this modpack is made of** (`renderer/src/modpacks/ModpackBringIn.tsx` over the pure `bring-in-modpack.ts`): Minecraft and loader in words, the files on Modrinth's host found in one batched `modpacks:findMods` call (`modrinthFilesBySha512` with titles and now licences, through `createModrinthPost` and `createModrinthFetch` in main), files from other allowed hosts listed with **Download them**, files from any other host left out by name, overrides counted by side, packs inside named. **Bring it in** asks for an empty folder and writes `msm.modpack.json` with `kept/` through main (`modpacks:bringIn`).
+- Main: the bring-in process opens a modpack only when asked (`accept: 'modpack'`) and copies overrides as stored, nested archives never opened (`bring-in/modpack-kept.ts`, job `modpackKept`); `modpacks:downloadFiles` downloads only HTTPS from `MRPACK_DOWNLOAD_HOSTS`, redirects followed by hand, each file checked by SHA-512 into a cache folder and then kept with the modpack as a kept file; `modpacks:readKept` reads kept files back, checked against the manifest.
+- The modpack's own instance gets kept files by side (never the selected game folder); Export as `.mrpack` writes them back through B1259's writer. **Kept as they are** in the Studio with a look at text and pictures, and **Bring this in** on a pack inside, which opens the Bring in dialog on its kept copy and then offers to make the brought-in mod a member in its place.
+- File > **Bring in a modpack…**, the palette command, the drop handler taking `.mrpack`, `.mcpack` and `.mcaddon`, and `open-bring-in.ts` for B1344's button.
+- Tests: the review over a made-up `.mrpack` (Modrinth files, a GitHub file, a refused host, overrides on every side, packs inside), refusals by version and loader, the instance's files, the round trip reader, review, main's writing and the exporter with the index equal once parsed and kept files byte for byte; main's jobs, downloads and refusals; IPC contracts; the Studio and the chip.
+
+**Decisions**
+- A file named both as a download and as an override is kept from the override, as a launcher would leave it.
+- A downloaded file's side follows its `env` (client unsupported: server only; server unsupported: players' games only).
+- Brought-in mods take the target's Fabric Loader on export, not the pack's own loader version.
+- Making a kept pack a member is a confirmation card, never automatic.
+- The download hosts moved to `@msm/interop` `packs/mrpack-hosts.ts` (re-exported by `mrpack.ts`), and the bring-in process checks kept places without `@msm/core`, so main's bundle and the process load nothing more than they need.
+
+**Next**
+- B1344's refused step calls `openModpackBringIn({ type: 'path', path })`. B1346: e2e, search words and golden queries for **Bring in a modpack…** and the chip.

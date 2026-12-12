@@ -242,6 +242,93 @@ const bedrock = z
     refused: z.array(z.object({ path: z.string().max(4096), reason: text }).strict()).max(256),
   })
   .strict();
+/** A side support of a modpack file's `env` (ADR 0151 R3, B1343). */
+const sideSupport = z.enum(['required', 'optional', 'unsupported', 'unknown']);
+const mrpackSide = z.enum(['both', 'client', 'server']);
+/** The largest index `@msm/interop`'s reader takes is 4,096 files; overrides as D2's entries. */
+const MRPACK_FILES_MAX = 4096;
+const webAddress = z.string().min(1).max(4096);
+const host = z.string().min(1).max(256);
+/** `@msm/interop`'s `MrpackIndex`, as the open answer carries it (B1343). */
+const mrpackIndex = z
+  .object({
+    formatVersion: z.literal(1),
+    name: z.string().max(512),
+    versionId: z.string().max(512),
+    summary: z.string().max(2048).optional(),
+    minecraft: z.string().max(256).nullable(),
+    loaders: z
+      .array(
+        z
+          .object({
+            id: z.enum(['fabric-loader', 'quilt-loader', 'forge', 'neoforge']),
+            version: z.string().max(256),
+          })
+          .strict(),
+      )
+      .max(8),
+    otherDependencies: z.array(z.string().max(256)).max(256),
+    files: z
+      .array(
+        z
+          .object({
+            path: packPath,
+            sha1,
+            sha512,
+            env: z.object({ client: sideSupport, server: sideSupport }).strict(),
+            downloads: z.array(webAddress).max(64),
+            hosts: z.array(host).max(64),
+            fileSize: size,
+          })
+          .strict(),
+      )
+      .max(MRPACK_FILES_MAX),
+    skipped: z
+      .array(
+        z
+          .object({
+            path: z.string().max(1024),
+            reason: z.enum(['no-hashes', 'duplicate', 'not-a-file']),
+          })
+          .strict(),
+      )
+      .max(MRPACK_FILES_MAX),
+    overrides: z
+      .array(
+        z
+          .object({
+            path: packPath,
+            side: mrpackSide,
+            entry: packPath,
+            size,
+            nested: z.boolean(),
+            tooLarge: z.boolean(),
+          })
+          .strict(),
+      )
+      .max(BRING_IN_ENTRIES_MAX),
+    found: z
+      .array(
+        z
+          .object({
+            path: packPath,
+            side: mrpackSide,
+            kind: z.enum([
+              'resourcepack',
+              'datapack',
+              'datapack-and-resourcepack',
+              'shaderpack',
+              'mod',
+            ]),
+            archive: z.boolean(),
+            files: z.array(packPath).max(BRING_IN_ENTRIES_MAX),
+          })
+          .strict(),
+      )
+      .max(BRING_IN_ENTRIES_MAX),
+    outside: z.array(z.string().max(1024)).max(BRING_IN_ENTRIES_MAX),
+  })
+  .strict();
 const opened = z
   .object({
     handle,
@@ -284,6 +371,7 @@ const opened = z
     totalBytes: size,
     originalKeepable: z.boolean(),
     bedrock: bedrock.optional(),
+    modpack: mrpackIndex.optional(),
   })
   .strict();
 const openAnswer = z.union([
@@ -477,7 +565,13 @@ const project = z
 export const bringInContract = {
   open: {
     request: typed<BringInOpenRequest>(
-      z.object({ source, progressId: progressId.optional() }).strict(),
+      z
+        .object({
+          source,
+          progressId: progressId.optional(),
+          accept: z.literal('modpack').optional(),
+        })
+        .strict(),
     ),
     response: typed<BringInOpenAnswer>(openAnswer),
   },
@@ -553,7 +647,7 @@ export const bringInContract = {
       z
         .object({
           query: z.string().max(200),
-          type: z.enum(['datapack', 'resourcepack', 'mod']),
+          type: z.enum(['datapack', 'resourcepack', 'mod', 'modpack']),
           mcVersion: mcVersion.nullable().optional(),
           loader: loader.optional(),
           sort: z.enum(['relevance', 'downloads', 'newest']).optional(),

@@ -21,6 +21,11 @@ import {
   downloadsWords,
   modrinthPageUrl,
 } from '../../../src/renderer/src/components/bring-in/ResultCard';
+import {
+  type ModpackBringInStart,
+  onOpenModpackBringIn,
+  takeModpackBringIn,
+} from '../../../src/renderer/src/modpacks/open-bring-in';
 import { madeUpHit, madeUpVersion, onlineStub, SHA512 } from './online-stub';
 
 afterEach(cleanup);
@@ -86,6 +91,28 @@ describe('Find online', () => {
     expect(screen.getByTestId('bring-in-online-version').textContent).toBe(
       'For Minecraft 26.3, made for Fabric',
     );
+  });
+
+  it('hands a modpack from the Modpacks chip to the Modpack Studio, checked (B1343)', async () => {
+    const { stub, onChosen } = show();
+    const asked: (ModpackBringInStart | null)[] = [];
+    const stop = onOpenModpackBringIn(() => asked.push(takeModpackBringIn()));
+    const user = userEvent.setup();
+    await user.click(screen.getByTestId('bring-in-online-chip-modpack'));
+    expect(screen.getByTestId('bring-in-online-modpack-note').textContent).toBe(
+      'A modpack opens in the Modpack Studio, where you see what it is made of before it comes in.',
+    );
+    await user.click(screen.getByTestId('bring-in-online-search'));
+    expect(stub.searches[0]).toMatchObject({ type: 'modpack', loader: 'fabric' });
+    const [card] = await screen.findAllByTestId('bring-in-result');
+    if (card === undefined) throw new Error('no card');
+    await user.click(within(card).getByTestId('bring-in-result-bring'));
+    await waitFor(() => expect(asked).toHaveLength(1));
+    expect(stub.versionCalls).toEqual([{ id: 'msmproj1', loaders: ['fabric'], mcVersion: '26.3' }]);
+    expect(asked[0]).toEqual({ type: 'download', sha512: SHA512, fileName: 'made-up-pack.zip' });
+    expect(takeModpackBringIn()).toBeNull();
+    expect(onChosen).not.toHaveBeenCalled();
+    stop();
   });
 
   it('orders by Most downloaded once searched', async () => {

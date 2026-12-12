@@ -387,14 +387,24 @@ const bridge: MsmBridge & { drawing: DrawingBridge } = {
       ipcRenderer.invoke(InvokeChannels.modpacksLookupMod, { input, gameVersion }),
     checkMods: (sha1s, gameVersion) =>
       ipcRenderer.invoke(InvokeChannels.modpacksCheckMods, { sha1s, gameVersion }),
+    // ADR 0151 R3 (B1343): Bring in a modpack….
+    findMods: (sha512s) => ipcRenderer.invoke(InvokeChannels.modpacksFindMods, { sha512s }),
+    downloadFiles: (files) => ipcRenderer.invoke(InvokeChannels.modpacksDownloadFiles, { files }),
+    bringIn: (request) => ipcRenderer.invoke(InvokeChannels.modpacksBringIn, request),
+    readKept: (root, files) =>
+      ipcRenderer.invoke(InvokeChannels.modpacksReadKept, {
+        root,
+        ...(files === undefined ? {} : { files }),
+      }),
   },
   testInMinecraft: {
-    runModpack: (targetId, jars, mods, name) =>
+    runModpack: (targetId, jars, mods, name, kept) =>
       ipcRenderer.invoke(InvokeChannels.testInMinecraftRunModpack, {
         targetId,
         jars,
         mods,
         ...(name === undefined ? {} : { name }),
+        ...(kept === undefined || kept.length === 0 ? {} : { kept }),
       }),
     status: (targetId) => ipcRenderer.invoke(InvokeChannels.testInMinecraftStatus, { targetId }),
     createInstance: (targetId) =>

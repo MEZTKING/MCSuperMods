@@ -330,6 +330,38 @@ describe('Test modpack in its own instance (B767)', () => {
     ]);
   });
 
+  it("puts a brought-in modpack's kept files, all but the server's, into its own instance (B1343)", async () => {
+    const text = (value: string) => new TextEncoder().encode(value);
+    const kept = [
+      { path: 'config/msm-soft-stone.toml', side: 'both' as const, data: text('softness = 3\n') },
+      { path: 'options.txt', side: 'client' as const, data: text('msmMadeUp:true\n') },
+      { path: 'server.properties', side: 'server' as const, data: text('motd=MSM\n') },
+    ];
+    const result = await service.runModpack('t', jars, [], 'Ruby pack', kept);
+    expect(resultSchema.parse(result)).toEqual(result);
+    expect(result.kept).toEqual({ installed: 2, notInstalled: 0 });
+    const game = join(await packInstance(), 'minecraft');
+    expect(await readFile(join(game, 'config', 'msm-soft-stone.toml'), 'utf8')).toBe(
+      'softness = 3\n',
+    );
+    expect(await readFile(join(game, 'options.txt'), 'utf8')).toBe('msmMadeUp:true\n');
+    await expect(readFile(join(game, 'server.properties'))).rejects.toThrow();
+  });
+
+  it('never puts kept files into a selected location that is not the modpack’s own (B1343)', async () => {
+    await settings.set({
+      installTarget: { launcher: 'prism', root: prism.root, instance: 'Mine 0' },
+    });
+    const before = await snapshot(prism.gameDir('Mine 0'));
+    const kept = [{ path: 'options.txt', side: 'both' as const, data: new Uint8Array([1]) }];
+    const result = await service.runModpack('t', jars, [], undefined, kept);
+    expect(result.kept).toEqual({ installed: 0, notInstalled: 1 });
+    const after = await snapshot(prism.gameDir('Mine 0'));
+    expect([...after.keys()].filter((path) => !path.startsWith('mods'))).toEqual(
+      [...before.keys()].filter((path) => !path.startsWith('mods')),
+    );
+  });
+
   it('carries the modpack name over the channel', () => {
     const request = ipcContract[InvokeChannels.testInMinecraftRunModpack].request;
     expect(

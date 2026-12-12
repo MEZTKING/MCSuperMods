@@ -9,6 +9,7 @@
 import { createMemoryFileSystem, type Modpack } from '@msm/core';
 import { createMrpack, mrpackFileName } from '@msm/exporters';
 import type { Problem, TargetFacts } from '@msm/plugin-api';
+import type { ModpackKeptBytes } from '../../../shared/modpack-bring-in';
 import type { ModpackView, PlatformAdapter } from '../../../shared/platform';
 import { licenceShareProblems } from '../bring-in/licences';
 import type { ProjectSession } from '../session/project-session';
@@ -62,7 +63,12 @@ export async function buildModpackJars(
   const problems: Problem[] = [];
   const jars: ModpackJar[] = [];
   const { modpack } = view;
-  if (modpack.projects.length === 0) {
+  // A brought-in modpack (ADR 0151 R3) may hold only Modrinth mods and kept files.
+  if (
+    modpack.projects.length === 0 &&
+    modpack.mods.length === 0 &&
+    (modpack.kept ?? []).length === 0
+  ) {
     return {
       ok: false,
       problems: [
@@ -156,6 +162,8 @@ export function modpackMrpack(
   modpack: Modpack,
   target: TargetFacts,
   jars: readonly ModpackJar[],
+  /** A brought-in modpack's kept files (ADR 0151 R3, B1343), written back to their overrides. */
+  kept: readonly ModpackKeptBytes[] = [],
 ): { fileName: string; data: Uint8Array } {
   const fabric = target.fabric;
   const api = fabric?.apiModrinth;
@@ -178,9 +186,14 @@ export function modpackMrpack(
         sha1: mod.sha1,
         sha512: mod.sha512,
         size: mod.size,
+        // As a brought-in modpack said (ADR 0151 R3); both `required` when left out.
+        ...(mod.env === undefined ? {} : { env: mod.env }),
       })),
     ],
     jars: jars.map((jar) => ({ fileName: `${jar.modId}.jar`, data: jar.data })),
+    ...(kept.length === 0
+      ? {}
+      : { kept: kept.map((file) => ({ path: file.path, side: file.side, data: file.data })) }),
   });
   return { fileName: mrpackFileName(modpack.name, modpack.version), data };
 }

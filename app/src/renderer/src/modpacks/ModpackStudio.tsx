@@ -25,7 +25,7 @@
  * @packageDocumentation
  */
 
-import type { Modpack } from '@msm/core';
+import type { Modpack, ModpackKeptFile } from '@msm/core';
 import type { Problem, TargetFacts } from '@msm/plugin-api';
 import { X } from 'lucide-react';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -36,6 +36,7 @@ import type {
   ModpackView,
   PlatformAdapter,
 } from '../../../shared/platform';
+import { openBringIn } from '../components/bring-in/open';
 import { fieldClass } from '../components/NewElementDialog';
 import { imageDataUrl } from '../components/texture-editor/png-canvas';
 import { Button } from '../components/ui/Button';
@@ -49,8 +50,27 @@ import {
   useInstancesStore,
 } from '../store/instances-store';
 import { buildModpackJars, modpackMrpack } from './build';
+import {
+  KEPT_LISTED_MAX,
+  type KeptLook,
+  keptCountWords,
+  keptDiskPath,
+  keptLookOf,
+  keptPacks,
+  keptText,
+  keptWithout,
+  pendingMemberFor,
+  setPendingMember,
+} from './kept-files';
 import { MemberCards } from './MemberCards';
+import { ModpackBringIn, type ModpackBringInOpen } from './ModpackBringIn';
 import { ModpackInstance } from './ModpackInstance';
+import {
+  type ModpackBringInStart,
+  onModpackBringInAsked,
+  openModpackBringIn,
+  takeModpackBringIn,
+} from './open-bring-in';
 import { PlayersGet } from './PlayersGet';
 import { whatPlayersGet } from './players-get';
 import {
@@ -97,7 +117,20 @@ export interface ModpackStudioProps {
   onChoose?(root: string | null): void;
   /** Told when the remembered list may have changed (Home's Your modpacks reads it again). */
   onListChanged?(): void;
+  /** The bring-in calls of **Bring in a modpack…** (B1343); `window.msm.bringIn` by default. */
+  bringIn?: ModpackBringInOpen | null;
 }
+
+/** The bring-in service the preload gives, or `null` (a browser preview, a test double). */
+function bridgeBringIn(): ModpackBringInOpen | null {
+  return (globalThis as { msm?: { bringIn?: ModpackBringInOpen } }).msm?.bringIn ?? null;
+}
+
+/** The words of a kept file's look: its text, a picture's data address, or nothing to show. */
+type KeptShown =
+  | { path: string; side: ModpackKeptFile['side']; look: 'text'; text: string; cut: boolean }
+  | { path: string; side: ModpackKeptFile['side']; look: 'picture'; url: string }
+  | { path: string; side: ModpackKeptFile['side']; look: 'failed'; message: string };
 
 /** The preload's shell, or `null` (a browser preview, a test double). */
 function shellOf(): { showItemInFolder(path: string): Promise<void> } | null {
@@ -131,6 +164,20 @@ export function ModpackStudio(props: ModpackStudioProps) {
   const [modInput, setModInput] = useState('');
   const [summaries, setSummaries] = useState<ReadonlyMap<string, ModpackMemberSummary>>(new Map());
   const [instanceRevision, setInstanceRevision] = useState(0);
+  // Bring in a modpack… (ADR 0151 R3; B1343): the review shown in place of the details.
+  const [bringInStart, setBringInStart] = useState<ModpackBringInStart | null>(() =>
+    takeModpackBringIn(),
+  );
+  const [keptShown, setKeptShown] = useState<KeptShown | null>(null);
+  const [memberDismissed, setMemberDismissed] = useState(false);
+  useEffect(
+    () =>
+      onModpackBringInAsked(() => {
+        const start = takeModpackBringIn();
+        if (start !== null) setBringInStart(start);
+      }),
+    [],
+  );
   const ids = {
     title: useId(),
     name: useId(),
@@ -140,8 +187,23 @@ export function ModpackStudio(props: ModpackStudioProps) {
     mod: useId(),
     members: useId(),
     mods: useId(),
+    kept: useId(),
   };
   const instances = props.instances === undefined ? bridgeInstances() : props.instances;
+  const bringInService = props.bringIn === undefined ? bridgeBringIn() : props.bringIn;
+  const bringInModpacks =
+    modpacks.findMods !== undefined &&
+    modpacks.downloadFiles !== undefined &&
+    modpacks.bringIn !== undefined &&
+    modpacks.readKept !== undefined
+      ? {
+          findMods: modpacks.findMods.bind(modpacks),
+          downloadFiles: modpacks.downloadFiles.bind(modpacks),
+          bringIn: modpacks.bringIn.bind(modpacks),
+          readKept: modpacks.readKept.bind(modpacks),
+        }
+      : null;
+  const canBringIn = bringInService !== null && bringInModpacks !== null;
 
   const refreshList = useCallback(async (): Promise<ModpackListEntry[]> => {
     const next = await modpacks.list();
@@ -161,6 +223,7 @@ export function ModpackStudio(props: ModpackStudioProps) {
           },
     );
     setProblems([]);
+    setKeptShown(null);
     callbacks.current.onChoose?.(next?.root ?? null);
   }, []);
 
@@ -272,6 +335,61 @@ export function ModpackStudio(props: ModpackStudioProps) {
     return result;
   };
 
+  /** A brought-in modpack's kept files, checked by main (none for a modpack without them). */
+  const readKept = async (current: ModpackView) => {
+    if ((current.modpack.kept ?? []).length === 0) return [];
+    if (bringInModpacks === null) {
+      throw new Error('The files kept with this modpack cannot be read here.');
+    }
+    return bringInModpacks.readKept(current.root);
+  };
+
+  /** Shows one kept file's text or picture (its live view). */
+  const lookAt = (file: ModpackKeptFile, look: KeptLook): void => {
+    if (view === null || bringInModpacks === null || look === 'none') return;
+    const root = view.root;
+    void bringInModpacks.readKept(root, [{ path: file.path, side: file.side }]).then(
+      ([bytes]) => {
+        if (bytes === undefined) return;
+        if (look === 'picture') {
+          setKeptShown({
+            path: file.path,
+            side: file.side,
+            look: 'picture',
+            url: imageDataUrl(bytes.data),
+          });
+        } else {
+          setKeptShown({ path: file.path, side: file.side, look: 'text', ...keptText(bytes.data) });
+        }
+      },
+      (error: unknown) =>
+        setKeptShown({
+          path: file.path,
+          side: file.side,
+          look: 'failed',
+          message: messageOf(error),
+        }),
+    );
+  };
+
+  /** A kept pack's new mod, open now, made a member in place of the kept pack. */
+  const addPendingMember = (): Promise<void> =>
+    run('Adding…', async () => {
+      if (view === null) return;
+      const member = pendingMemberFor(view.root, props.currentProjectRoot);
+      if (member === null || props.currentProjectRoot === null) return;
+      const added = await modpacks.addProject(view.root, props.currentProjectRoot);
+      if (added === null) return;
+      const kept = keptWithout(added.modpack.kept ?? [], member.pack);
+      const { kept: _old, ...rest } = added.modpack;
+      show(await modpacks.write(view.root, kept.length === 0 ? rest : { ...rest, kept }));
+      setPendingMember(null);
+      setMessage({
+        kind: 'info',
+        text: `${member.pack.name} is now one of your mods in this modpack, in place of the kept copy.`,
+      });
+    });
+
   const targetOf = (current: ModpackView): TargetFacts | undefined =>
     props.targets.find((target) => target.id === current.modpack.targetId);
 
@@ -286,7 +404,8 @@ export function ModpackStudio(props: ModpackStudioProps) {
         setMessage({ kind: 'error', text: 'Nothing was exported: fix the problems below first.' });
         return;
       }
-      const { fileName, data } = modpackMrpack(view.modpack, target, built.jars);
+      const kept = await readKept(view);
+      const { fileName, data } = modpackMrpack(view.modpack, target, built.jars, kept);
       const location = await props.saveFile({
         title: 'Export modpack',
         defaultName: fileName,
@@ -322,11 +441,13 @@ export function ModpackStudio(props: ModpackStudioProps) {
         );
         if (!go) return;
         setBusy(MODPACK_TEST_WORDS.installing);
+        const kept = await readKept(view);
         const result = await props.testInMinecraft.runModpack(
           view.modpack.targetId,
           jars,
           view.modpack.mods,
           view.modpack.name,
+          ...(kept.length === 0 ? [] : [kept]),
         );
         setMessage({ kind: 'info', text: modpackTestMessage(result) });
       } finally {
@@ -418,6 +539,10 @@ export function ModpackStudio(props: ModpackStudioProps) {
   const labelOf = (entry: ModpackListEntry): string => entry.name ?? 'A modpack that was moved';
   const target = view === null ? undefined : targetOf(view);
   const players = view === null ? [] : whatPlayersGet(view, summaries, target);
+  const kept = view?.modpack.kept ?? [];
+  const packsKept = useMemo(() => keptPacks(kept), [kept]);
+  const pendingMember =
+    view === null ? null : pendingMemberFor(view.root, props.currentProjectRoot);
   const instanceService = useMemo(
     () =>
       instances !== null &&
@@ -448,7 +573,7 @@ export function ModpackStudio(props: ModpackStudioProps) {
       show(added);
     });
   // Nothing made yet (ADR 0143 D22): one sentence and the action that fills the page, centred.
-  const empty = list.length === 0 && view === null;
+  const empty = list.length === 0 && view === null && bringInStart === null;
 
   return (
     <section
@@ -491,6 +616,15 @@ export function ModpackStudio(props: ModpackStudioProps) {
             >
               Add existing modpack…
             </Button>
+            {canBringIn && (
+              <Button
+                data-testid="modpack-bring-in"
+                disabled={busy !== null}
+                onClick={() => openModpackBringIn()}
+              >
+                Bring in a modpack…
+              </Button>
+            )}
           </div>
         ) : (
           <div className="flex flex-col gap-4 @3xl:flex-row">
@@ -524,6 +658,15 @@ export function ModpackStudio(props: ModpackStudioProps) {
               >
                 Add existing modpack…
               </Button>
+              {canBringIn && (
+                <Button
+                  data-testid="modpack-bring-in"
+                  disabled={busy !== null}
+                  onClick={() => openModpackBringIn()}
+                >
+                  Bring in a modpack…
+                </Button>
+              )}
               {view !== null && (
                 <Button
                   data-testid="modpack-forget"
@@ -541,11 +684,30 @@ export function ModpackStudio(props: ModpackStudioProps) {
               )}
             </nav>
 
-            {view === null && list.length > 0 && (
+            {bringInStart !== null && bringInService !== null && bringInModpacks !== null && (
+              <div className="flex min-w-0 flex-1 flex-col gap-4">
+                <ModpackBringIn
+                  key={JSON.stringify(bringInStart)}
+                  start={bringInStart}
+                  bringIn={bringInService}
+                  modpacks={bringInModpacks}
+                  targets={props.targets}
+                  onCancel={() => setBringInStart(null)}
+                  onDone={(next, words) => {
+                    setBringInStart(null);
+                    void listChanged();
+                    show(next);
+                    setMessage({ kind: 'info', text: words });
+                  }}
+                />
+              </div>
+            )}
+
+            {bringInStart === null && view === null && list.length > 0 && (
               <p className="text-muted text-sm">Choose a modpack on the left, or make a new one.</p>
             )}
 
-            {view !== null && draft !== null && (
+            {bringInStart === null && view !== null && draft !== null && (
               <div className="flex min-w-0 flex-1 flex-col gap-4" data-testid="modpack-details">
                 <div className="grid max-w-xl grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1 text-sm">
                   <label htmlFor={ids.name}>Name</label>
@@ -694,6 +856,122 @@ export function ModpackStudio(props: ModpackStudioProps) {
                     )}
                   </div>
                 </section>
+
+                {pendingMember !== null && !memberDismissed && (
+                  <section
+                    className="flex flex-col gap-2 rounded-card border border-accent p-3 text-sm"
+                    data-testid="modpack-pending-member"
+                  >
+                    <p>
+                      {pendingMember.pack.name} came in as the mod open now. Make it one of your
+                      mods in this modpack, in place of the kept copy?
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        data-testid="modpack-pending-member-add"
+                        disabled={busy !== null}
+                        onClick={() => void addPendingMember()}
+                      >
+                        Add it to the modpack
+                      </Button>
+                      <Button onClick={() => setMemberDismissed(true)}>Not now</Button>
+                    </div>
+                  </section>
+                )}
+
+                {kept.length > 0 && (
+                  <section className="flex flex-col gap-1" aria-labelledby={ids.kept}>
+                    <h3 id={ids.kept} className="font-semibold text-sm">
+                      Kept as they are
+                    </h3>
+                    <p className="text-sm" data-testid="modpack-kept-count">
+                      {keptCountWords(kept)} They go into the modpack’s own instance and back into
+                      the file when you export it.
+                    </p>
+                    {packsKept.length > 0 && (
+                      <ul className="flex flex-col gap-1" data-testid="modpack-kept-packs">
+                        {packsKept.map((pack) => (
+                          <li
+                            key={`${pack.side}:${pack.path}`}
+                            className="flex flex-wrap items-center gap-2 text-sm"
+                            data-testid="modpack-kept-pack"
+                          >
+                            <span className="font-medium">{pack.name}</span>
+                            <span className="flex-1" />
+                            <Button
+                              data-testid="modpack-kept-bring-in"
+                              disabled={busy !== null}
+                              onClick={() => {
+                                setPendingMember({
+                                  modpackRoot: view.root,
+                                  pack: { name: pack.name, path: pack.path, side: pack.side },
+                                  since: props.currentProjectRoot,
+                                });
+                                setMemberDismissed(false);
+                                openBringIn({
+                                  type: 'path',
+                                  path: keptDiskPath(view.root, pack.side, pack.path),
+                                });
+                              }}
+                            >
+                              Bring this in
+                            </Button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <ul className="flex flex-col text-sm" data-testid="modpack-kept-files">
+                      {kept.slice(0, KEPT_LISTED_MAX).map((file) => {
+                        const look = keptLookOf(file.path);
+                        return (
+                          <li key={`${file.side}:${file.path}`} className="flex items-center gap-2">
+                            {look === 'none' ? (
+                              <span className="text-muted">{file.path}</span>
+                            ) : (
+                              <button
+                                type="button"
+                                className="cursor-pointer text-left text-accent hover:underline"
+                                data-testid="modpack-kept-file"
+                                onClick={() => lookAt(file, look)}
+                              >
+                                {file.path}
+                              </button>
+                            )}
+                          </li>
+                        );
+                      })}
+                      {kept.length > KEPT_LISTED_MAX && (
+                        <li className="text-muted">
+                          and {(kept.length - KEPT_LISTED_MAX).toLocaleString('en-GB')} more
+                        </li>
+                      )}
+                    </ul>
+                    {keptShown !== null && (
+                      <figure
+                        className="flex flex-col gap-1 rounded-card border border-border bg-bg p-2"
+                        data-testid="modpack-kept-shown"
+                      >
+                        <figcaption className="text-muted text-xs">{keptShown.path}</figcaption>
+                        {keptShown.look === 'text' && (
+                          <pre className="max-h-64 overflow-auto whitespace-pre-wrap text-xs">
+                            {keptShown.text}
+                            {keptShown.cut ? '\n…' : ''}
+                          </pre>
+                        )}
+                        {keptShown.look === 'picture' && (
+                          <img
+                            src={keptShown.url}
+                            alt={keptShown.path}
+                            className="max-h-48 self-start [image-rendering:pixelated]"
+                          />
+                        )}
+                        {keptShown.look === 'failed' && (
+                          <p className="text-error text-sm">{keptShown.message}</p>
+                        )}
+                      </figure>
+                    )}
+                  </section>
+                )}
 
                 <PlayersGet rows={players} />
 

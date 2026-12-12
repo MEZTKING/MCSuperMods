@@ -178,6 +178,8 @@ export function installMenu(recent: readonly RecentProject[] = currentRecent): v
         { label: 'Bring in pictures or sounds…', click: () => send('importAssets') },
         // ADR 0151 D1: a data pack, resource pack or mod, from a file, the game or online.
         { label: 'Bring in a pack or mod…', click: () => send('bringIn') },
+        // ADR 0151 R3 (B1343): a Modrinth modpack, opened in the Modpack Studio.
+        { label: 'Bring in a modpack…', click: () => send('bringInModpack') },
         { label: 'Bring in a building…', click: () => send('importStructure') },
         // ADR 0145 D1: a schematic, a box of a world, a 3D model or photos as a building.
         { label: 'Copy a building…', click: () => send('copyBuilding') },

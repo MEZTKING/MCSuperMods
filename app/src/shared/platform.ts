@@ -29,6 +29,7 @@ import type { ChangedJarPlatform } from './changed-jar';
 import type { ConvertWorldPlatform } from './convert-world';
 import type { CopyBuildingPlatform } from './copy-building';
 import type { HistoryPlatform } from './history';
+import type { ModpackBringInPlatform, ModpackKeptBytes } from './modpack-bring-in';
 import type { PublishPlatform } from './publish';
 
 /** The mcfunction IPC's payload types, for the renderer (which may not import Spyglass). */
@@ -1009,6 +1010,11 @@ export interface ModpackTestResult {
    * absent when the mods went into the selected location (no Prism Launcher).
    */
   instanceName?: string;
+  /**
+   * Kept files put into the modpack's own instance (B1343), and those not put in because the
+   * mods went into the selected location instead; absent when the modpack keeps none.
+   */
+  kept?: { installed: number; notInstalled: number };
 }
 
 // ---- One-click Play and Reload (ADR 0084). ----
@@ -2622,7 +2628,7 @@ export interface PlatformAdapter {
      * mods**). Files without a build are absent from the answer.
      */
     checkMods(sha1s: string[], gameVersion: string): Promise<ModrinthModUpdate[]>;
-  };
+  } & Partial<ModpackBringInPlatform>;
   testInMinecraft: {
     /** What a run would do with the selected location. */
     status(targetId: string): Promise<TestInMinecraftStatus>;
@@ -2650,6 +2656,11 @@ export interface PlatformAdapter {
       jars: { modId: string; data: Uint8Array }[],
       mods: ModpackMod[],
       name?: string,
+      /**
+       * A brought-in modpack's kept files (ADR 0151 R3, B1343): those not for the server only go
+       * into the modpack's own instance at their paths; never into another game folder.
+       */
+      kept?: ModpackKeptBytes[],
     ): Promise<ModpackTestResult>;
     /** Asks for a launcher program and stores it; returns its path, or `null` when cancelled. */
     pickLauncherProgram(launcher: LaunchableLauncher): Promise<string | null>;

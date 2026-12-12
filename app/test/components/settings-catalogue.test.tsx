@@ -437,8 +437,9 @@ describe('built-in command words (B662)', () => {
     // and Start from Minecraft's file (B1224); 76 with Bring in a pack or mod and its From a file
     // (B1244); 77 with Export for Bedrock (B1312); 78 with What this mod does (B1248); 80 with
     // Publish to Modrinth and its token (B1265); 82 with Will it slow the game? and its run (B1291);
-    // 85 with History, Save a point and Compare with a point (B1278).
-    expect(BUILT_IN_COMMAND_IDS).toHaveLength(85);
+    // 85 with History, Save a point and Compare with a point (B1278); 86 with Make a changed
+    // copy for my game (B1258); 87 with Bring in a modpack… (B1343).
+    expect(BUILT_IN_COMMAND_IDS).toHaveLength(87);
     for (const id of BUILT_IN_COMMAND_IDS) {
       const command = BUILT_IN_COMMANDS[id];
       expect(command.sentence, id).toMatch(/^[A-Z].*\.$/);

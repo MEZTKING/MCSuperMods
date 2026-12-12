@@ -261,7 +261,7 @@ export function createIpcHandlers(
     [InvokeChannels.testInMinecraftRun]: (req) =>
       platform.testInMinecraft.run(req.targetId, req.modId, req.data),
     [InvokeChannels.testInMinecraftRunModpack]: (req) =>
-      platform.testInMinecraft.runModpack(req.targetId, req.jars, req.mods, req.name),
+      platform.testInMinecraft.runModpack(req.targetId, req.jars, req.mods, req.name, req.kept),
     [InvokeChannels.modpacksList]: () => platform.modpacks.list(),
     [InvokeChannels.modpacksCreate]: (req) => platform.modpacks.create(req.name, req.targetId),
     [InvokeChannels.modpacksAddExisting]: () => platform.modpacks.addExisting(),
@@ -287,6 +287,14 @@ export function createIpcHandlers(
       platform.modpacks.lookupMod(req.input, req.gameVersion),
     [InvokeChannels.modpacksCheckMods]: (req) =>
       platform.modpacks.checkMods(req.sha1s, req.gameVersion),
+    // ADR 0151 R3 (B1343): Bring in a modpack….
+    [InvokeChannels.modpacksFindMods]: (req) => platform.modpacks.findMods(req.sha512s),
+    [InvokeChannels.modpacksDownloadFiles]: (req) => platform.modpacks.downloadFiles(req.files),
+    [InvokeChannels.modpacksBringIn]: (req) => {
+      const { summary, ...rest } = req;
+      return platform.modpacks.bringIn(summary === undefined ? rest : { ...rest, summary });
+    },
+    [InvokeChannels.modpacksReadKept]: (req) => platform.modpacks.readKept(req.root, req.files),
     [InvokeChannels.testInMinecraftPickLauncherProgram]: (req) =>
       platform.testInMinecraft.pickLauncherProgram(req.launcher),
     [InvokeChannels.thumbnailsGet]: (req) => platform.thumbnails.get(req.assetPath, req.size),

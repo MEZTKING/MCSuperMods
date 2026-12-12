@@ -85,7 +85,12 @@ describe('modrinthFilesBySha512', () => {
         },
       }),
       [
-        { id: 'ProjA001', title: 'MSM Made-up Stone', slug: 'msm-stone' },
+        {
+          id: 'ProjA001',
+          title: 'MSM Made-up Stone',
+          slug: 'msm-stone',
+          license: { id: 'MIT', name: 'MIT License', url: 'https://msm-made-up.invalid/licence' },
+        },
         { id: 'ProjB001', title: '' },
       ],
     );
@@ -123,9 +128,11 @@ describe('modrinthFilesBySha512', () => {
         sha1: hex('a', 40),
         sha512: hex('a', 128),
       },
+      licence: { id: 'MIT', name: 'MIT License', url: 'https://msm-made-up.invalid/licence' },
     });
-    // No title given: the project's id stands in.
+    // No title given: the project's id stands in; no licence given: none.
     expect(found.get(hex('b', 128))?.title).toBe('ProjB001');
+    expect(found.get(hex('b', 128))?.licence).toBeNull();
   });
 
   it('leaves out a file whose address is not on Modrinth or whose name is unsafe', async () => {

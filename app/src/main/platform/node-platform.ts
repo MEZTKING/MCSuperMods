@@ -515,6 +515,12 @@ export function createNodePlatform(deps: NodePlatformDeps): MainPlatform {
     writeFileAtomic: (path, data) => writeFileAtomic(path, data),
     caseInsensitive: deps.installEnv.platform === 'win32' || deps.installEnv.platform === 'darwin',
     ...(testOptions.download === undefined ? {} : { download: testOptions.download }),
+    // ADR 0151 R3 (B1343): Bring in a modpack… copies the opened `.mrpack`'s kept files in the
+    // bring-in process, asks Modrinth as Find online does and keeps other hosts' files in the cache.
+    cacheDir: downloadsDir,
+    copyKept: (request) => bringIn.writeModpackKept(request),
+    ...(deps.onlinePacks?.stubBase === undefined ? {} : { stubBase: deps.onlinePacks.stubBase }),
+    ...(deps.onlinePacks?.get === undefined ? {} : { modrinthGet: deps.onlinePacks.get }),
   });
   const now = deps.now ?? (() => new Date().toISOString());
   // ADR 0133 D7: one local server at a time, in `<msmHome>/servers/`.

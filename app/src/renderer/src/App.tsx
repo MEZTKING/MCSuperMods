@@ -217,6 +217,7 @@ import type { Idea, IdeaInput, IdeaSpec } from './ideas/ideas';
 import { hidePerfPage, showPerfPage, usePerfPage } from './liveviews/perf/open';
 import { usePluginLiveViews } from './liveviews/plugin-views';
 import { useModpackStudioStore } from './modpacks/modpack-store';
+import { onOpenModpackBringIn, openModpackBringIn } from './modpacks/open-bring-in';
 import type { PackMove } from './modpacks/upgrade';
 import { builtInPlugins } from './plugins/built-in';
 import type { ExternalPluginState } from './plugins/external-plugins';
@@ -3547,6 +3548,14 @@ export function App({
     copyBuilding: needsNamespace(() => setDialog({ type: 'copy-building' })),
     convertWorld: () => setDialog({ type: 'convert-world' }),
     bringIn: () => openBringIn(),
+    // ADR 0151 R3 (B1343): the Modpack Studio's review of a Modrinth modpack.
+    bringInModpack: () => {
+      if (bridge.modpacks?.bringIn === undefined) {
+        setMessage({ kind: 'error', text: 'Modpacks are not available.' });
+        return;
+      }
+      openModpackBringIn();
+    },
     exportResourcePack: exportResourceZip,
     exportDataPack: exportDataZip,
     exportCombined,
@@ -3730,6 +3739,7 @@ export function App({
     whatsNew,
     firstMod: handlers.firstMod,
     modpacks: handlers.modpacks,
+    bringInModpack: bridge.modpacks?.bringIn === undefined ? null : handlers.bringInModpack,
     redstoneShowroom: () => openShowroom(),
     whatsInMod: project === null ? null : showWhatsInMod,
     // B1258: on an add-on (ADR 0151 R2), its page with the part that makes the copy.
@@ -4471,6 +4481,13 @@ export function App({
   useEffect(() => onOpenConvertWorld(() => handlers.convertWorld()));
   // Bring in a pack or mod… from places outside the window's state (ADR 0151 D1; B1244).
   useEffect(() => onOpenBringIn((start) => openBringIn(start)));
+  // Bring in a modpack… (ADR 0151 R3; B1343): the Modpack Studio over everything else.
+  useEffect(() =>
+    onOpenModpackBringIn(() => {
+      setDialog(null);
+      openModpackStudio();
+    }),
+  );
   useEffect(() =>
     onOpenMinecraftFiles((request) => {
       if (session.snapshot.project !== null) setDialog({ type: 'minecraft-files', request });

@@ -22,7 +22,9 @@ import {
   identifyPack,
   listedEntry,
   type ModMeta,
+  MrpackReadError,
   mixinClassPath,
+  type NestedArchiveReader,
   type OpenedPack,
   openPackArchive,
   openPackFolder,
@@ -35,6 +37,7 @@ import {
   readFabricModJson,
   readMixinConfig,
   readModsToml,
+  readMrpackIndex,
   readPackMeta,
   readQuiltModJson,
 } from '@msm/interop';
@@ -54,6 +57,7 @@ import {
   bringInFileKind,
 } from '../../shared/bring-in';
 import { bedrockReadingFacts, nestedReaderOf, openBedrock } from './bedrock';
+import { writeModpackKept } from './modpack-kept';
 import type {
   BringInJobProgress,
   BringInJobRequest,
@@ -97,6 +101,8 @@ export interface BringInJobs {
 interface Held {
   pack: OpenedPack;
   prefix: string;
+  /** Reads an archive inside it as stored (a modpack's kept jars and zips, B1343). */
+  nested: NestedArchiveReader;
   close(): Promise<void>;
   /** The last file read whole, so a large file's parts are inflated once. */
   last: { path: string; bytes: Uint8Array } | null;
@@ -106,7 +112,7 @@ interface Held {
 export function refusalOf(kind: string): string | null {
   switch (kind) {
     case 'modpack':
-      return 'This is a Modrinth modpack, not one pack or mod. Make a modpack of your own in the Modpack Studio, and add its mods there.';
+      return 'This is a Modrinth modpack, not one pack or mod. Bring it in with Bring in a modpack… in the Modpack Studio.';
     case 'bedrock-pack':
       // Opened since B1260 (ADR 0151 R4); said only when the reader's facts cannot be loaded.
       return 'This is a Bedrock pack, but MSM could not read it.';
@@ -242,6 +248,7 @@ async function openThing(
   limits: Partial<PackLimits> | undefined,
   bedrockFacts: () => Promise<BedrockAddonFacts | null>,
   onProgress: (progress: BringInJobProgress) => void,
+  wantModpack = false,
 ): Promise<{ result: BringInOpenResult; held: Held | null }> {
   let info: Awaited<ReturnType<typeof stat>>;
   try {
@@ -321,7 +328,33 @@ async function openThing(
       return { result: { ok: false, reason: sentenceOf(error), kind: null }, held: null };
     }
   }
-  const refusal = bedrock === undefined ? refusalOf(identity.kind) : null;
+  // ADR 0151 R3 (B1343): the Modpack Studio asks for a modpack, and only a modpack opens there.
+  let modpack: BringInOpened['modpack'];
+  if (wantModpack) {
+    if (identity.kind !== 'modpack') {
+      await close();
+      return {
+        result: {
+          ok: false,
+          reason:
+            'This is not a Modrinth modpack (.mrpack). Bring packs and mods in with Bring in a pack or mod….',
+          kind: identity.kind,
+        },
+        held: null,
+      };
+    }
+    try {
+      modpack = await readMrpackIndex(pack, { prefix });
+    } catch (error) {
+      await close();
+      const reason =
+        error instanceof MrpackReadError || error instanceof PackReadError
+          ? error.message
+          : 'MSM could not read this modpack.';
+      return { result: { ok: false, reason, kind: 'modpack' }, held: null };
+    }
+  }
+  const refusal = bedrock === undefined && modpack === undefined ? refusalOf(identity.kind) : null;
   if (refusal !== null) {
     await close();
     return { result: { ok: false, reason: refusal, kind: identity.kind }, held: null };
@@ -360,10 +393,17 @@ async function openThing(
     totalBytes: totalOf(pack.listing),
     originalKeepable: isArchive && Number(info.size) <= BRING_IN_ORIGINAL_MAX_BYTES,
     ...(bedrock === undefined ? {} : { bedrock }),
+    ...(modpack === undefined ? {} : { modpack }),
   };
   return {
     result: { ok: true, opened: { ...opened, handle: '' } },
-    held: { pack, prefix, close, last: null },
+    held: {
+      pack,
+      prefix,
+      nested: nestedReaderOf(pack, archiveFile, createNodePackFolderReader()),
+      close,
+      last: null,
+    },
   };
 }
 
@@ -470,6 +510,7 @@ export function createBringInJobs(options: BringInJobsOptions = {}): BringInJobs
           options.limits,
           bedrockFacts,
           onProgress,
+          request.modpack === true,
         );
         if (!result.ok || pack === null) return result;
         const handle = newHandle();
@@ -484,6 +525,17 @@ export function createBringInJobs(options: BringInJobsOptions = {}): BringInJobs
       case 'close':
         await closeHandle(request.handle);
         return null;
+      case 'modpackKept': {
+        const pack = heldOf(request.handle);
+        return writeModpackKept(
+          pack.pack,
+          pack.nested,
+          pack.pack.limits.maxEntryBytes,
+          request.target,
+          request.files,
+          onProgress,
+        );
+      }
       case 'write': {
         const pack = heldOf(request.handle);
         return writeProject(

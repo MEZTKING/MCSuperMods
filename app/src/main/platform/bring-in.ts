@@ -45,6 +45,8 @@ import type {
   BringInJobResult,
   BringInProcessRequest,
   FromBringIn,
+  ModpackKeptCopy,
+  ModpackKeptWritten,
   ToBringIn,
 } from '../bring-in/protocol';
 import { readRegistered } from '../bring-in/registered';
@@ -249,6 +251,15 @@ export interface ChangedJarService {
 
 /** The service the IPC layer serves `bringIn:*` and `changedJar:*` from. */
 export interface BringInService extends Omit<BringInPlatform, 'onProgress'>, ChangedJarService {
+  /**
+   * Copies an opened modpack's kept files into its new folder (ADR 0151 R3, B1343), for main's
+   * modpack service only; the window never calls it.
+   */
+  writeModpackKept(request: {
+    handle: string;
+    target: string;
+    files: ModpackKeptCopy[];
+  }): Promise<ModpackKeptWritten[]>;
   /** Every progress event of an open or a write that named a `progressId`. */
   onProgress(listener: (progress: BringInProgress) => void): () => void;
   /** Stops the process (the app quits). */
@@ -579,9 +590,18 @@ export function createBringInService(deps: BringInDeps): BringInService {
   /** Where the thing to open is, or a refusal. */
   const resolve = async (
     source: Parameters<BringInPlatform['open']>[0]['source'],
+    modpack = false,
   ): Promise<{ path: string; name: string } | BringInOpenAnswer> => {
     switch (source.type) {
       case 'pick': {
+        if (modpack) {
+          // ADR 0151 R3 (B1343): the Modpack Studio's Bring in a modpack….
+          const [file] = await deps.dialogs.openFiles({
+            title: 'Bring in a modpack',
+            filters: [{ name: 'Modrinth modpacks', extensions: ['mrpack'] }],
+          });
+          return file === undefined ? cancelled() : { path: file, name: basename(file) };
+        }
         if (source.what === 'folder') {
           const folder = await deps.dialogs.pickDirectory({
             title: 'Choose the folder of the pack to bring in',
@@ -637,11 +657,12 @@ export function createBringInService(deps: BringInDeps): BringInService {
 
   return {
     async open(request) {
-      const where = await resolve(request.source);
+      const modpack = request.accept === 'modpack';
+      const where = await resolve(request.source, modpack);
       if ('ok' in where) return where;
       try {
         const result = await client.run(
-          { type: 'open', path: where.path, name: where.name },
+          { type: 'open', path: where.path, name: where.name, ...(modpack ? { modpack } : {}) },
           progressTo(request.progressId),
         );
         if (!result.ok) return { ...result, cancelled: false };
@@ -718,6 +739,17 @@ export function createBringInService(deps: BringInDeps): BringInService {
       } catch (error) {
         return { ok: false, reason: error instanceof Error ? error.message : PROCESS_ENDED };
       }
+    },
+    async writeModpackKept(request) {
+      if (!opened.has(request.handle)) {
+        throw new Error('This modpack is no longer open. Open it again.');
+      }
+      return client.run({
+        type: 'modpackKept',
+        handle: request.handle,
+        target: request.target,
+        files: request.files,
+      });
     },
     async gameSources(): Promise<BringInGameSources> {
       const found = await findGameSources(await gameFolders());

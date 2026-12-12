@@ -27,8 +27,8 @@ export type ResultDownloadState =
 /** The sentence a checked download shows (ADR 0151 D3). */
 export const CHECKED_SENTENCE = 'Checked: this is the file Modrinth lists.';
 
-/** The kinds of page modrinth.com has for the types Find online searches. */
-const PAGE_KINDS = new Set(['mod', 'datapack', 'resourcepack']);
+/** The kinds of page modrinth.com has for the types Find online searches (modpacks: B1343). */
+const PAGE_KINDS = new Set(['mod', 'datapack', 'resourcepack', 'modpack']);
 
 /** The project's page on modrinth.com, for **Open on Modrinth**. */
 export function modrinthPageUrl(hit: Pick<ModrinthHit, 'slug' | 'types'>, type: string): string {

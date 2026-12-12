@@ -30,6 +30,8 @@ export function createLazyBringInService(deps: BringInDeps): BringInService {
     read: async (request) => (await service()).read(request),
     close: async (request) => (await service()).close(request),
     writeProject: async (request) => (await service()).writeProject(request),
+    // ADR 0151 R3 (B1343): a brought-in modpack's kept files.
+    writeModpackKept: async (request) => (await service()).writeModpackKept(request),
     gameSources: async () => (await service()).gameSources(),
     registered: async (request) => (await service()).registered(request),
     // ADR 0151 R2 (B1258): the changed copy of a mod's jar.

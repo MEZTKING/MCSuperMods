@@ -20,8 +20,8 @@ import {
   textsOf,
 } from './api';
 
-/** The project types Bring in a pack or mod searches. */
-export type ModrinthProjectType = 'datapack' | 'resourcepack' | 'mod';
+/** The project types Bring in a pack or mod searches, and the Modpack Studio's (B1343). */
+export type ModrinthProjectType = 'datapack' | 'resourcepack' | 'mod' | 'modpack';
 
 /** The orders of a search: Modrinth's relevance, the most downloaded, the newest. */
 export type ModrinthSort = 'relevance' | 'downloads' | 'newest';

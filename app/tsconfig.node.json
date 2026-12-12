@@ -61,6 +61,7 @@
     "src/renderer/src/shortcuts.ts",
     "src/renderer/src/changeset",
     "src/renderer/src/modpacks/build.ts",
+    "src/renderer/src/modpacks/bring-in-modpack.ts",
     "src/renderer/src/modpacks/upgrade.ts",
     "src/renderer/src/modpacks/players-get.ts",
     "src/renderer/src/modpacks/modpack-store.ts",

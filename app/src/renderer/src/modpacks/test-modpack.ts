@@ -36,10 +36,19 @@ export function modpackTestMessage(result: ModpackTestResult): string {
       ? ''
       : ` Removed ${result.removed.length} jar(s) from earlier tests.`;
   const started = result.launched ? 'The launcher is starting.' : (result.note ?? '');
+  // A brought-in modpack's kept files (ADR 0151 R3, B1343) go only into its own instance.
+  const kept =
+    result.kept === undefined
+      ? ''
+      : result.kept.installed > 0
+        ? ` Put ${result.kept.installed} kept file(s) in with them.`
+        : result.kept.notInstalled > 0
+          ? ` The ${result.kept.notInstalled} kept file(s) go only into the modpack's own instance, which needs Prism Launcher, so they were left out.`
+          : '';
   if (result.instanceName !== undefined) {
-    return `Put ${result.installed.length} mod(s) and Fabric's mod library into ${result.instanceName}, the modpack's own instance.${removed} ${started}`.trim();
+    return `Put ${result.installed.length} mod(s) and Fabric's mod library into ${result.instanceName}, the modpack's own instance.${kept}${removed} ${started}`.trim();
   }
-  return `Put ${result.installed.length} mod(s) and Fabric's mod library in Minecraft's mods folder.${removed} ${started}`.trim();
+  return `Put ${result.installed.length} mod(s) and Fabric's mod library in Minecraft's mods folder.${kept}${removed} ${started}`.trim();
 }
 
 /** The instances service the preload gives, or `null` (a browser preview, an old test double). */

@@ -15,6 +15,7 @@ import {
   aiSettingsSchema,
   PLUGIN_TOOLS_MAX,
 } from '@msm/ai';
+import type { Modpack, ModpackMod } from '@msm/core';
 import {
   APP_POINT_NAMES,
   type AppPointName,
@@ -75,6 +76,13 @@ import {
   UPDATE_STATUS_MESSAGE_MAX,
   VENDORED_KEYS,
 } from './ipc-channels';
+import {
+  MODPACK_DOWNLOAD_MAX,
+  MODPACK_DOWNLOAD_MAX_BYTES,
+  MODPACK_DOWNLOAD_URLS_MAX,
+  MODPACK_FIND_MAX,
+  MODPACK_KEPT_MAX,
+} from './modpack-bring-in';
 import { publishContract } from './publish-contract';
 import { RECOVERY_NOTICE_PLUGINS_MAX } from './recovery-notice';
 
@@ -741,7 +749,7 @@ const fabricModId = z.string().regex(FABRIC_MOD_ID);
 /** The most member jars or extra mods one modpack call carries (ADR 0046). */
 const MODPACK_IPC_MAX = 512;
 const modpackText = z.string().min(1).max(256);
-const modpackMod = z
+const modpackModObject = z
   .object({
     projectId: modpackText,
     versionId: modpackText,
@@ -751,10 +759,66 @@ const modpackMod = z
     sha1: z.string().regex(/^[0-9a-f]{40}$/),
     sha512: z.string().regex(/^[0-9a-f]{128}$/),
     size: z.number().int().positive(),
+    // ADR 0151 R3 (B1259, B1343): what a brought-in modpack said the client and server need.
+    env: z
+      .object({
+        client: z.enum(['required', 'optional', 'unsupported', 'unknown']),
+        server: z.enum(['required', 'optional', 'unsupported', 'unknown']),
+      })
+      .strict()
+      .optional(),
+  })
+  .strict();
+/**
+ * {@link ModpackMod} as a schema: its optional `env` (B1259) is left out when absent, never
+ * `undefined`, so the parsed value is the core type as it is.
+ */
+const modpackMod = modpackModObject as unknown as z.ZodType<ModpackMod, ModpackMod>;
+const sha512Hex = z.string().regex(/^[0-9a-f]{128}$/);
+/** A failed Modrinth call, as `onlinePacks:*` answers one. */
+const onlineFailure = z
+  .object({
+    ok: z.literal(false),
+    code: z.enum([
+      'rate-limited',
+      'unreachable',
+      'bad-answer',
+      'bad-request',
+      'refused-address',
+      'too-large',
+      'hash-mismatch',
+    ]),
+    message: z.string().max(2000),
+    retryAfterSeconds: z.number().int().min(0).nullable(),
+  })
+  .strict();
+/** A kept file's game-folder path (core's `isModpackKeptPath` checks it fully). */
+const keptPath = z
+  .string()
+  .min(1)
+  .max(1024)
+  .refine(
+    (value) =>
+      !value.startsWith('/') &&
+      // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are refused.
+      !/[\u0000-\u001f:\\]/.test(value) &&
+      !value.split('/').some((part) => part === '' || part === '.' || part === '..'),
+    { message: 'Not a game-folder path' },
+  );
+const keptSide = z.enum(['both', 'client', 'server']);
+const keptRef = z.object({ path: keptPath, side: keptSide }).strict();
+const keptBytes = z.object({ path: keptPath, side: keptSide, data: bytes }).strict();
+/** A modpack's kept file (ADR 0151 R3, B1259). */
+const modpackKept = z
+  .object({
+    path: keptPath,
+    side: keptSide,
+    sha512: z.string().regex(/^[0-9a-f]{128}$/),
+    size: z.number().int().min(0),
   })
   .strict();
 /** A modpack's shape; main validates it fully with `parseModpack` before writing. */
-const modpackShape = z
+const modpackShapeObject = z
   .object({
     formatVersion: z.literal(1),
     name: modpackText,
@@ -765,8 +829,11 @@ const modpackShape = z
       .array(z.object({ path: z.string().min(1).max(1024) }).strict())
       .max(MODPACK_IPC_MAX),
     mods: z.array(modpackMod).max(MODPACK_IPC_MAX),
+    kept: z.array(modpackKept).max(MODPACK_KEPT_MAX).optional(),
   })
   .strict();
+/** {@link Modpack} as a schema: its optional `summary` and `kept` are left out when absent. */
+const modpackShape = modpackShapeObject as unknown as z.ZodType<Modpack, Modpack>;
 const modpackView = z
   .object({
     root: absolutePath,
@@ -2536,6 +2603,7 @@ export const ipcContract = {
         jars: z.array(z.object({ modId: fabricModId, data: bytes }).strict()).max(MODPACK_IPC_MAX),
         mods: z.array(modpackMod).max(MODPACK_IPC_MAX),
         name: ownerName.optional(),
+        kept: z.array(keptBytes).max(MODPACK_KEPT_MAX).optional(),
       })
       .strict(),
     response: z
@@ -2548,6 +2616,10 @@ export const ipcContract = {
         launched: z.boolean(),
         note: z.string().max(1024).nullable(),
         instanceName: z.string().min(1).max(512).optional(),
+        kept: z
+          .object({ installed: z.number().int().min(0), notInstalled: z.number().int().min(0) })
+          .strict()
+          .optional(),
       })
       .strict(),
   },
@@ -2624,12 +2696,124 @@ export const ipcContract = {
         z
           .object({
             from: z.string().regex(/^[0-9a-f]{40}$/),
-            file: modpackMod.omit({ title: true }),
+            file: modpackModObject.omit({ title: true, env: true }),
             versionNumber: z.string().max(256),
           })
           .strict(),
       )
       .max(MODPACK_IPC_MAX),
+  },
+  // ADR 0151 R3 (B1343): Bring in a modpack… in the Modpack Studio.
+  [InvokeChannels.modpacksFindMods]: {
+    request: z.object({ sha512s: z.array(sha512Hex).max(MODPACK_FIND_MAX) }).strict(),
+    response: z.union([
+      z
+        .object({
+          ok: z.literal(true),
+          found: z
+            .array(
+              z
+                .object({
+                  sha512: sha512Hex,
+                  projectId: z.string().regex(/^[A-Za-z0-9]{1,64}$/),
+                  versionId: z.string().regex(/^[A-Za-z0-9]{1,64}$/),
+                  title: z.string().min(1).max(256),
+                  versionNumber: z.string().max(256),
+                  licence: z
+                    .object({
+                      id: z.string().max(256),
+                      name: z.string().max(256),
+                      url: z.string().max(4096).nullable(),
+                    })
+                    .strict()
+                    .nullable(),
+                })
+                .strict(),
+            )
+            .max(MODPACK_FIND_MAX),
+        })
+        .strict(),
+      onlineFailure,
+    ]),
+  },
+  [InvokeChannels.modpacksDownloadFiles]: {
+    request: z
+      .object({
+        files: z
+          .array(
+            z
+              .object({
+                name: z.string().min(1).max(255),
+                urls: z.array(z.string().min(1).max(4096)).min(1).max(MODPACK_DOWNLOAD_URLS_MAX),
+                sha512: sha512Hex,
+                size: z.number().int().min(0).max(MODPACK_DOWNLOAD_MAX_BYTES),
+              })
+              .strict(),
+          )
+          .max(MODPACK_DOWNLOAD_MAX),
+      })
+      .strict(),
+    response: z
+      .array(
+        z.union([
+          z.object({ sha512: sha512Hex, ok: z.literal(true) }).strict(),
+          z
+            .object({ sha512: sha512Hex, ok: z.literal(false), message: z.string().max(2000) })
+            .strict(),
+        ]),
+      )
+      .max(MODPACK_DOWNLOAD_MAX),
+  },
+  [InvokeChannels.modpacksBringIn]: {
+    request: z
+      .object({
+        handle: z
+          .string()
+          .min(1)
+          .max(64)
+          .regex(/^[A-Za-z0-9_-]+$/),
+        name: modpackText,
+        version: modpackText,
+        summary: modpackText.optional(),
+        targetId,
+        mods: z.array(modpackMod).max(MODPACK_IPC_MAX),
+        kept: z
+          .array(
+            z
+              .object({
+                path: keptPath,
+                side: keptSide,
+                from: z.union([
+                  z
+                    .object({ type: z.literal('pack'), entry: z.string().min(1).max(1024) })
+                    .strict(),
+                  z.object({ type: z.literal('download'), sha512: sha512Hex }).strict(),
+                ]),
+              })
+              .strict(),
+          )
+          .max(MODPACK_KEPT_MAX),
+      })
+      .strict(),
+    response: z.union([
+      z
+        .object({
+          ok: z.literal(true),
+          view: modpackView,
+          files: z.number().int().min(0),
+          bytes: z.number().int().min(0),
+        })
+        .strict(),
+      z
+        .object({ ok: z.literal(false), cancelled: z.boolean(), reason: z.string().max(2000) })
+        .strict(),
+    ]),
+  },
+  [InvokeChannels.modpacksReadKept]: {
+    request: z
+      .object({ root: absolutePath, files: z.array(keptRef).max(MODPACK_KEPT_MAX).optional() })
+      .strict(),
+    response: z.array(keptBytes).max(MODPACK_KEPT_MAX),
   },
   [InvokeChannels.testInMinecraftPickLauncherProgram]: {
     request: z.object({ launcher: z.enum(['prism', 'multimc']) }).strict(),

@@ -27,7 +27,11 @@ export function onOpenBringIn(open: (start?: BringInStart) => void): () => void 
   };
 }
 
-/** Whether a file dropped on the window is one the dialog brings in (a `.zip` or a `.jar`). */
+/**
+ * Whether a file dropped on the window is one the dialog takes: a `.zip` or a `.jar`, a Modrinth
+ * modpack (`.mrpack`, which the dialog hands to the Modpack Studio) or a Bedrock pack or add-on
+ * (`.mcpack`, `.mcaddon`; ADR 0151 R3 and R4, B1343).
+ */
 export function isBringInFile(name: string): boolean {
-  return /\.(zip|jar)$/i.test(name);
+  return /\.(zip|jar|mrpack|mcpack|mcaddon)$/i.test(name);
 }

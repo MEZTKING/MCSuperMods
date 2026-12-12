@@ -81,6 +81,11 @@ export const InvokeChannels = {
   modpacksMemberSummary: 'msm:v1:modpacks:memberSummary',
   modpacksLookupMod: 'msm:v1:modpacks:lookupMod',
   modpacksCheckMods: 'msm:v1:modpacks:checkMods',
+  // ADR 0151 R3 (B1343): Bring in a modpack… in the Modpack Studio.
+  modpacksFindMods: 'msm:v1:modpacks:findMods',
+  modpacksDownloadFiles: 'msm:v1:modpacks:downloadFiles',
+  modpacksBringIn: 'msm:v1:modpacks:bringIn',
+  modpacksReadKept: 'msm:v1:modpacks:readKept',
   testInMinecraftPickLauncherProgram: 'msm:v1:testInMinecraft:pickLauncherProgram',
   thumbnailsGet: 'msm:v1:thumbnails:get',
   updatesCheck: 'msm:v1:updates:check',
@@ -382,6 +387,8 @@ export const MENU_COMMANDS = [
   'convertWorld',
   // ADR 0151 D1: File > "Bring in a pack or mod…".
   'bringIn',
+  // ADR 0151 R3 (B1343): File > "Bring in a modpack…", in the Modpack Studio.
+  'bringInModpack',
   'exportResourcePack',
   'exportDataPack',
   'exportCombined',

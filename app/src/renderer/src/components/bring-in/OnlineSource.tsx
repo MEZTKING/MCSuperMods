@@ -3,7 +3,8 @@
  * and D3; B1245), hosted by the dialog (B1244).
  *
  * - **Find online** searches Modrinth through main (`onlinePacks:*`): the search box, the chips
- *   **Data packs**, **Resource packs** and **Mods** (mods for Fabric), the version line "For
+ *   **Data packs**, **Resource packs**, **Mods** (mods for Fabric) and **Modpacks** (B1343: Fabric
+ *   modpacks, whose **Bring it in** opens the Modpack Studio's review), the version line "For
  *   Minecraft <version>" with **Any version** under More options, the order (relevance, **Most
  *   downloaded**, **Newest**), result cards ({@link ResultCard}) and paging. Nothing is sent until
  *   the user presses **Search** or Enter; after that a chip, the order or a page asks again, one
@@ -28,6 +29,7 @@ import type {
   OnlinePacksPlatform,
   OnlinePacksSearchRequest,
 } from '../../../../shared/bring-in';
+import { openModpackBringIn } from '../../modpacks/open-bring-in';
 import { buttonClass, primaryButtonClass } from '../ui/Button';
 import { MoreOptions } from '../ui/MoreOptions';
 import { ResultCard, type ResultDownloadState } from './ResultCard';
@@ -43,6 +45,8 @@ export const ONLINE_CHIPS: readonly { type: OnlineType; label: string }[] = Obje
   { type: 'datapack', label: 'Data packs' },
   { type: 'resourcepack', label: 'Resource packs' },
   { type: 'mod', label: 'Mods' },
+  // ADR 0151 R3 (B1343): a modpack is brought in by the Modpack Studio, not this dialog.
+  { type: 'modpack', label: 'Modpacks' },
 ]);
 
 /** The orders, in order. */
@@ -60,7 +64,7 @@ export const ONLINE_MOD_LOADER = 'fabric';
 
 /** The loaders a version must name for each type (Modrinth's names). */
 export function versionLoaders(type: OnlineType): string[] {
-  if (type === 'mod') return [ONLINE_MOD_LOADER];
+  if (type === 'mod' || type === 'modpack') return [ONLINE_MOD_LOADER];
   if (type === 'datapack') return ['datapack'];
   return ['minecraft'];
 }
@@ -77,7 +81,7 @@ export function searchRequestOf(options: {
     query: options.query.trim().slice(0, 200),
     type: options.type,
     mcVersion: options.mcVersion,
-    ...(options.type === 'mod' ? { loader: ONLINE_MOD_LOADER } : {}),
+    ...(options.type === 'mod' || options.type === 'modpack' ? { loader: ONLINE_MOD_LOADER } : {}),
     sort: options.sort,
     offset: options.offset,
     limit: ONLINE_PAGE_SIZE,
@@ -96,7 +100,7 @@ export interface OnlineChosen {
 
 /** The sentence for a project with no file for the version and loader asked for. */
 export function noVersionSentence(type: OnlineType, mcVersion: string | null): string {
-  const what = type === 'mod' ? 'Fabric file' : 'file';
+  const what = type === 'mod' || type === 'modpack' ? 'Fabric file' : 'file';
   return mcVersion === null
     ? `This project has no ${what} to bring in.`
     : `This project has no ${what} for Minecraft ${mcVersion}. Try Any version under More options.`;
@@ -273,6 +277,15 @@ export function OnlineSource(props: OnlineSourceProps) {
       }
       setDownload(hit.projectId, { state: 'checked', fileName: answer.download.fileName });
       if (!live.current) return;
+      if (shownType === 'modpack') {
+        // ADR 0151 R3 (B1343): the checked .mrpack opens in the Modpack Studio's review.
+        openModpackBringIn({
+          type: 'download',
+          sha512: answer.download.sha512,
+          fileName: answer.download.fileName,
+        });
+        return;
+      }
       onChosen({
         source: {
           type: 'download',
@@ -365,7 +378,7 @@ export function OnlineSource(props: OnlineSourceProps) {
       </div>
       <p className="text-muted text-sm" data-testid="bring-in-online-version">
         {anyVersion ? 'For any Minecraft version' : `For Minecraft ${mcVersion}`}
-        {type === 'mod' ? ', made for Fabric' : ''}
+        {type === 'mod' || type === 'modpack' ? ', made for Fabric' : ''}
       </p>
       <MoreOptions storageKey="bring-in-online">
         <label className="flex items-center gap-2 text-sm">
@@ -379,6 +392,12 @@ export function OnlineSource(props: OnlineSourceProps) {
         </label>
       </MoreOptions>
       <div aria-live="polite" className="flex flex-col gap-3">
+        {type === 'modpack' && (
+          <p className="text-muted text-sm" data-testid="bring-in-online-modpack-note">
+            A modpack opens in the Modpack Studio, where you see what it is made of before it comes
+            in.
+          </p>
+        )}
         {results.state === 'idle' && (
           <p className="text-muted text-sm" data-testid="bring-in-online-idle">
             Type what you are looking for, then press Search. Nothing is sent until you do.
