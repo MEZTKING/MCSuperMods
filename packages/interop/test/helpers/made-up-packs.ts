@@ -615,19 +615,34 @@ export function madeUpBedrockForms(facts: BedrockAddonFacts): {
   };
 }
 
-/** A made-up Bedrock resource pack laid out by the facts. */
+/**
+ * The path of a made-up pack's icon: the facts' own (a PNG), or the same name with the TGA form
+ * (B1353, ADR 0151 F23).
+ */
+export function madeUpBedrockIconPath(facts: BedrockAddonFacts, form: 'png' | 'tga'): string {
+  const icon = facts.paths.icon;
+  if (form === 'png') return icon;
+  const dot = icon.lastIndexOf('.');
+  return `${dot <= 0 ? icon : icon.slice(0, dot)}${madeUpBedrockForms(facts).tga}`;
+}
+
+/**
+ * A made-up Bedrock resource pack laid out by the facts. `iconForm` `tga` gives it a TGA icon of
+ * `madeUpPixel`'s pattern (4 by 4) in place of the PNG one.
+ */
 export function madeUpBedrockResourcePack(
   facts: BedrockAddonFacts,
-  options: { generatedWith?: string } = {},
+  options: { generatedWith?: string; iconForm?: 'png' | 'tga' } = {},
 ): MadeUpFiles {
   const r = facts.paths.resources;
   const f = madeUpBedrockForms(facts);
   const lang = facts.paths.extensions.lang;
   const fields = facts.textures.listFields;
   const flip = facts.textures.flipbook;
+  const { iconForm = 'png', ...manifestOptions } = options;
   return {
-    [facts.paths.manifest]: madeUpBedrockManifest(facts, 'resources', options),
-    [facts.paths.icon]: makePng(4, 4),
+    [facts.paths.manifest]: madeUpBedrockManifest(facts, 'resources', manifestOptions),
+    [madeUpBedrockIconPath(facts, iconForm)]: iconForm === 'tga' ? madeUpTga(4, 4) : makePng(4, 4),
     [facts.paths.languagesList]: jsonText([f.english, f.norwegian]),
     [`${facts.paths.texts}/${f.english}${lang}`]:
       '## MSM made-up words\npack.name=MSM made-up looks\ntile.msm_made_up:soft_stone.name=Soft stone\t## a note\n',

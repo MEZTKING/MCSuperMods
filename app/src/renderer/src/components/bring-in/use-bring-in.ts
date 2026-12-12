@@ -140,7 +140,7 @@ export type BringInStep =
       readonly reason: string;
       /** What main found it to be, when it said (a modpack is handed to the Modpack Studio). */
       readonly kind: PackKind | null;
-      /** The file's path, when the window held it (a drop). */
+      /** The file's path: main's for a modpack (B1353), else the window's (a drop). */
       readonly path: string | null;
     }
   | { readonly step: 'review'; readonly review: BringInReview };
@@ -505,7 +505,8 @@ export function useBringIn(
                     step: 'refused',
                     reason: answer.reason,
                     kind: answer.kind,
-                    path: source.type === 'path' ? source.path : null,
+                    // Main's path for a modpack chosen in its picker (B1353), else the drop's.
+                    path: answer.path ?? (source.type === 'path' ? source.path : null),
                   },
             );
             return;

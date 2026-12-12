@@ -9,7 +9,8 @@
  * - the sound events of a namespace are one element of the sound events' kind (`sounds.json`),
  *   with the names Bedrock gave them (B1318: `ns:a.b` for an event once `ns:a/b`);
  * - each language's words are one element of the language kind in the mod's main namespace;
- * - the pack's name and description are the pack settings, its icon the pack picture.
+ * - the pack's name and description are the pack settings, its icon the pack picture (a TGA icon
+ *   turned into a PNG like the other pictures, B1353).
  *
  * Every Java place comes from the target's folders through `placePackFile`, never typed here.
  * Pure but for the injected reader.
@@ -322,7 +323,14 @@ export function bedrockBringInPlan(input: BedrockBringInInput): BringInPlan {
   }
   if (plan.packPicture !== null) {
     files.push({
-      ...asset(plan.packPicture, main, PACK_PICTURE_FILE, 'pack-picture', 'pack'),
+      ...asset(
+        plan.packPicture,
+        main,
+        PACK_PICTURE_FILE,
+        'pack-picture',
+        'pack',
+        plan.packPictureConvert ? { convert: 'tga-to-png' } : {},
+      ),
       packPath: PACK_PICTURE_FILE,
     });
   }

@@ -80,10 +80,13 @@ export type ChangedJarJobRequest = { type: 'changedJar' } & ChangedJarJobInput;
 /** Every job the process serves. */
 export type BringInProcessRequest = BringInJobRequest | ChangedJarJobRequest;
 
-/** What the open job answers: the opened pack, or a refusal in one sentence. */
+/**
+ * What the open job answers: the opened pack, or a refusal in one sentence (a modpack's with its
+ * path, B1353).
+ */
 export type BringInOpenResult =
   | { ok: true; opened: BringInOpened }
-  | { ok: false; reason: string; kind: PackKind | null };
+  | { ok: false; reason: string; kind: PackKind | null; path?: string };
 
 /** What each job answers. */
 export interface BringInJobResults {

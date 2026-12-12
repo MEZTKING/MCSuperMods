@@ -357,7 +357,16 @@ async function openThing(
   const refusal = bedrock === undefined && modpack === undefined ? refusalOf(identity.kind) : null;
   if (refusal !== null) {
     await close();
-    return { result: { ok: false, reason: refusal, kind: identity.kind }, held: null };
+    // A modpack's refusal names its file, for the Modpack Studio's review (B1353).
+    return {
+      result: {
+        ok: false,
+        reason: refusal,
+        kind: identity.kind,
+        ...(identity.kind === 'modpack' ? { path } : {}),
+      },
+      held: null,
+    };
   }
 
   let packMeta: BringInOpened['packMeta'] = null;

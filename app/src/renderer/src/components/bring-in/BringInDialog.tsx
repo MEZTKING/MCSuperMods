@@ -17,7 +17,8 @@
  * `ReviewStep`'s.
  *
  * A modpack is refused here with **Open it in the Modpack Studio** (B1344, ADR 0151 R3), which
- * hands it to B1343's review; a Bedrock pack or add-on comes in through the same review with its
+ * hands its file to B1343's review (the path main's refusal carries, B1353; the review's own
+ * picker only when there is none); a Bedrock pack or add-on comes in through the same review with its
  * own card (ADR 0151 R4).
  *
  * @packageDocumentation

@@ -10,7 +10,7 @@
  * `content/` or a picture's animation sidecar below `assets/` (a Bedrock flipbook's, B1260) for a
  * file, a path below `assets/` for a copy, no `.` or `..` part, no name Windows cannot hold, and
  * no two paths that differ only in case. A copy marked `tga-to-png` (a Bedrock picture, ADR 0151
- * R4) is read here, turned into a PNG and written as one; a TGA MSM cannot read is left out and
+ * R4, or a pack's TGA icon as the pack picture, B1353) is read here, turned into a PNG and written as one; a TGA MSM cannot read is left out and
  * named in the answer, and the rest of the mod is written.
  *
  * @packageDocumentation

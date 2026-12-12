@@ -70,6 +70,7 @@ describe('bedrockReport (ADR 0151 R4)', () => {
       packName: null,
       packDescription: null,
       packPicture: null,
+      packPictureConvert: false,
       leftOut: [],
       behaviour: [],
       unmatched: false,
@@ -107,6 +108,7 @@ describe('bedrockReport (ADR 0151 R4)', () => {
       packName: null,
       packDescription: null,
       packPicture: null,
+      packPictureConvert: false,
       leftOut: [
         { from: 'texts/fr_CA.lang', reason: 'own-name', detail: '3' },
         { from: 'texts/zz_QQ.lang', reason: 'no-locale', detail: 'zz_QQ' },

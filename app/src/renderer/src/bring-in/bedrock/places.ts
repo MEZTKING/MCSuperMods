@@ -10,6 +10,9 @@
  *   namespace as the first folder below each picture folder, and gets it back.
  * - **Flipbooks** become the picture's Java animation sidecar where their fields map (the ticks a
  *   frame); the fields Java has none for are named.
+ * - **The icon** (the facts' `pack_icon` as a PNG, or the same name in another picture form, a
+ *   TGA marked to be turned into a PNG, B1353) becomes the pack picture: a resource pack's, else
+ *   the first pack's, a PNG before a TGA.
  * - **Sounds:** the files Java plays (Ogg) come in with the sound events whose names are valid
  *   Java names; other forms (WAV, FSB) and events left with no file are left out by name.
  * - **Words:** each `.lang` file becomes the Java language of the locale the facts pair with its
@@ -161,6 +164,8 @@ export interface BedrockPlan {
   packDescription: string | null;
   /** The resource pack's icon (else the first pack's), for the pack picture. */
   packPicture: string | null;
+  /** The icon is a TGA main (or the window, for Add to my open mod) turns into a PNG (B1353). */
+  packPictureConvert: boolean;
   leftOut: BedrockLeftOut[];
   behaviour: BedrockBehaviourFile[];
   /** No jar listing: pictures went into the mod without being matched to Minecraft's. */
@@ -245,6 +250,21 @@ const GROUPS: Readonly<Record<BedrockPictureFolder, BedrockPictureGroup>> = {
   entityTextures: 'mobs',
 };
 
+/**
+ * The picture form of a pack's icon, when `path` (relative to the pack's folder) is one: the
+ * facts' icon itself, or its name in another of the reading's picture forms (a TGA, B1353).
+ */
+function iconFormOf(path: string, facts: BedrockAddonFacts): string | null {
+  const icon = facts.paths.icon;
+  const dot = icon.lastIndexOf('.');
+  if (dot <= 0) return path === icon ? '' : null;
+  if (path === icon) return icon.slice(dot).toLowerCase();
+  const stem = icon.slice(0, dot);
+  if (!path.startsWith(stem) || path.indexOf('/', stem.length) !== -1) return null;
+  const form = path.slice(stem.length).toLowerCase();
+  return readingOf(facts).pictureForms.includes(form) ? form : null;
+}
+
 /** Every Minecraft picture path the listing has (`assets/minecraft/textures/…`). */
 function minecraftPictures(listing: MinecraftListing | null): Set<string> {
   const out = new Set<string>();
@@ -274,6 +294,7 @@ export function placeBedrockPacks(input: BedrockPlaceInput): BedrockPlan {
     packName: null,
     packDescription: null,
     packPicture: null,
+    packPictureConvert: false,
     leftOut: [],
     behaviour: [],
     unmatched: false,
@@ -306,6 +327,7 @@ export function placeBedrockPacks(input: BedrockPlaceInput): BedrockPlan {
   const byBedrockName = new Map<string, BedrockPicturePlace>();
   const soundsByName = new Map<string, BedrockSoundPlace>();
   const files: { entry: string; pack: BringInBedrockPack; file: BedrockPackFile }[] = [];
+  const iconForms = new Map<string, string>();
   const sorted = [...input.entries].map((entry) => entry.path).sort(compare);
   for (const path of sorted) {
     const pack = packOf(path, bedrock.packs);
@@ -314,7 +336,11 @@ export function placeBedrockPacks(input: BedrockPlaceInput): BedrockPlan {
       continue;
     }
     const role = roleOf(pack, facts);
-    const file = bedrockPackFile(path.slice(pack.folder.length), facts, role === 'behaviour');
+    const inPack = path.slice(pack.folder.length);
+    const iconForm = iconFormOf(inPack, facts);
+    if (iconForm !== null) iconForms.set(path, iconForm);
+    const file: BedrockPackFile =
+      iconForm !== null ? { role: 'icon' } : bedrockPackFile(inPack, facts, role === 'behaviour');
     if (role === 'other') {
       leave(path, 'other-pack', pack.moduleTypes.join(', '));
       continue;
@@ -322,11 +348,15 @@ export function placeBedrockPacks(input: BedrockPlaceInput): BedrockPlan {
     files.push({ entry: path, pack, file });
   }
 
-  // The pack picture: a resource pack's icon, else the first pack's.
-  const icons = files.filter(({ file }) => file.role === 'icon');
+  // The pack picture: a resource pack's icon, else the first pack's; a PNG before a TGA.
+  const converts = (entry: string): boolean => iconForms.get(entry) !== javaPicture;
+  const icons = files
+    .filter(({ file }) => file.role === 'icon')
+    .sort((a, b) => Number(converts(a.entry)) - Number(converts(b.entry)));
   const icon =
     icons.find(({ pack }) => roleOf(pack, facts) === 'resources') ?? icons[0] ?? undefined;
   plan.packPicture = icon?.entry ?? null;
+  plan.packPictureConvert = icon !== undefined && converts(icon.entry);
 
   for (const { entry, pack, file } of files) {
     const fromMsm = madeByMsm(pack, facts);

@@ -34,6 +34,7 @@ import {
   type BringInOpened,
   type BringInWriteAnswer,
 } from '../src/shared/bring-in';
+import { bringInContract } from '../src/shared/bring-in-contract';
 
 let temp: string;
 /** Every set of jobs a test made, so their open files are closed after it. */
@@ -202,6 +203,20 @@ describe('the open job', () => {
       expect(answer.reason).toMatch(/^[A-Z].*\.$/);
     }
     expect(jobs.handles()).toEqual([]);
+  });
+
+  it('names a refused modpack’s file for the Modpack Studio, and no other refusal’s (B1353)', async () => {
+    const jobs = newJobs();
+    const modpack = await fileOf('pack.mrpack', zipOf({ 'modrinth.index.json': jsonText({}) }));
+    const world = await fileOf('world.zip', zipOf({ 'level.dat': 'MSM made-up level' }));
+    const pack = await jobs.run({ type: 'open', path: modpack, name: 'pack.mrpack' });
+    const other = await jobs.run({ type: 'open', path: world, name: 'world.zip' });
+    expect(pack).toMatchObject({ ok: false, kind: 'modpack', path: modpack });
+    expect(other).toMatchObject({ ok: false, kind: 'world' });
+    expect('path' in other).toBe(false);
+    // The answer as the window gets it passes the channel's contract.
+    const answer = { ...pack, cancelled: false };
+    expect(bringInContract.open.response.safeParse(answer).success).toBe(true);
   });
 
   it("refuses what is not a zip, and a pack over D2's limits", async () => {

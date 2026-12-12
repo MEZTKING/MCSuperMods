@@ -218,10 +218,14 @@ export interface BringInOpened {
   modpack?: MrpackIndex;
 }
 
-/** `bringIn:open`'s answer. A modpack (unless asked for) and a world are refused with `kind`. */
+/**
+ * `bringIn:open`'s answer. A modpack (unless asked for) and a world are refused with `kind`; a
+ * modpack's refusal carries the chosen file's `path`, so the Modpack Studio opens that file's
+ * review without a second picker (B1353, ADR 0151 F23).
+ */
 export type BringInOpenAnswer =
   | { ok: true; opened: BringInOpened }
-  | { ok: false; cancelled: boolean; reason: string; kind: PackKind | null };
+  | { ok: false; cancelled: boolean; reason: string; kind: PackKind | null; path?: string };
 
 /** One file asked of `bringIn:read`; `from` reads a large file in parts. */
 export interface BringInReadFile {

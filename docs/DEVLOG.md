@@ -22736,3 +22736,17 @@ Next
 
 **Next**
 - B1219 can add GeckoLib's side of 26.4's seams; `packages/targets/CLAUDE.md` could name `runtime-overlay.json` (orchestrator).
+## 2026-12-12 — executor — B1353: a Bedrock pack's icon, and the refused answer's path
+
+**What**
+- A Bedrock pack whose icon is a TGA (`pack_icon` in one of the reading facts' picture forms other than PNG) now gives the new mod its pack picture: `places.ts` takes it as the icon (a PNG icon before a TGA one, a resource pack's before another pack's) and marks it with the new `packPictureConvert`, and the dialog's plan gives the pack picture `convert: 'tga-to-png'`, so main turns it into `pack.png` as it writes a new mod and the window does the same for **Add to my open mod** (where the open mod keeps its own picture, as before). A PNG icon is copied as it is.
+- `bringIn:open`'s refusal of a modpack carries the chosen file's `path` (the job, its protocol type, the shared answer and the channel's contract), and the refused step's **Open it in the Modpack Studio** hands that path to the Modpack Studio's review; its own picker opens only when there is no path.
+- Tests: the written `pack.png` decodes to the made-up TGA icon's pixels through main, the window's conversion likewise, a PNG icon byte for byte, the places' choice of icon, the job's refusal naming a modpack's file and no other refusal's, the answer passing the contract, and the dialog handing the path over with no second picker. The made-up resource pack takes `iconForm: 'tga'` (`madeUpBedrockIconPath`).
+- Sizes from an empty `app/out`: first paint 5,699,578 bytes before and after; renderer 23,437,136 to 23,437,694 (+558); main output +68 bytes.
+
+**Decisions**
+- The TGA icon is recognised in the window's `places.ts` by the facts' icon name in another picture form, not by a change to `@msm/interop`'s `layout.ts`, so the reader and every other caller are unchanged.
+- Only a modpack's refusal carries a path; a world's and the others' do not, as D-f names.
+
+**Next**
+- B1360: `docs/guide/bring-in-a-pack-or-mod.md` line 196 says "A TGA pack icon is not turned into a PNG."; that sentence goes. No new sentence a user reads.

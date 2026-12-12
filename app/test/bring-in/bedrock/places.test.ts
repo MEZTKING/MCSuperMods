@@ -9,9 +9,11 @@ import {
   jsonText,
   madeUpBedrockBehaviourPack,
   madeUpBedrockForms,
+  madeUpBedrockIconPath,
   madeUpBedrockManifest,
   madeUpBedrockResourcePack,
   madeUpOgg,
+  madeUpTga,
 } from '../../../../packages/interop/test/helpers/made-up-packs';
 import { makePng } from '../../../../packages/interop/test/helpers/synthetic-jar';
 import {
@@ -149,6 +151,7 @@ describe('placeBedrockPacks (ADR 0151 R4)', () => {
     expect(plan.packName).toBe('MSM made-up looks');
     expect(plan.packDescription).toBe('Made up by MSM for its tests');
     expect(plan.packPicture).toBe(facts.paths.icon);
+    expect(plan.packPictureConvert).toBe(false);
     expect(plan.leftOut).toEqual([
       {
         from: `${r.animations}/msm.animation.json`,
@@ -158,6 +161,30 @@ describe('placeBedrockPacks (ADR 0151 R4)', () => {
       { from: `${r.sounds}/msm/beep${f.other}`, reason: 'sound-form' },
     ]);
     expect(plan.behaviour).toEqual([]);
+  });
+
+  it('takes a TGA icon as the pack picture, to be turned into a PNG (B1353)', async () => {
+    const facts = await addonFacts();
+    const files = madeUpBedrockResourcePack(facts, { iconForm: 'tga' });
+    const opened = openedBedrock({ '': files }, facts);
+    const plan = placeBedrockPacks({ facts, ...opened, namespace: NS, listing: null });
+    expect(plan.packPicture).toBe(madeUpBedrockIconPath(facts, 'tga'));
+    expect(plan.packPictureConvert).toBe(true);
+    expect(plan.leftOut.map((left) => left.from)).not.toContain(
+      madeUpBedrockIconPath(facts, 'tga'),
+    );
+  });
+
+  it('prefers a PNG icon to a TGA one of the same pack (B1353)', async () => {
+    const facts = await addonFacts();
+    const files = {
+      ...madeUpBedrockResourcePack(facts),
+      [madeUpBedrockIconPath(facts, 'tga')]: madeUpTga(4, 4),
+    };
+    const opened = openedBedrock({ '': files }, facts);
+    const plan = placeBedrockPacks({ facts, ...opened, namespace: NS, listing: null });
+    expect(plan.packPicture).toBe(facts.paths.icon);
+    expect(plan.packPictureConvert).toBe(false);
   });
 
   it('places every picture in the mod without a listing, and says so', async () => {

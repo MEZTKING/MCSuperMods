@@ -382,6 +382,7 @@ const openAnswer = z.union([
       cancelled: z.boolean(),
       reason: text,
       kind: packKind.nullable(),
+      path: absolutePath.optional(),
     })
     .strict(),
 ]);

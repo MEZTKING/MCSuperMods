@@ -15,9 +15,12 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   madeUpBedrockBehaviourPack,
   madeUpBedrockForms,
+  madeUpBedrockIconPath,
   madeUpBedrockResourcePack,
+  madeUpPixel,
 } from '../../../../packages/interop/test/helpers/made-up-packs';
 import { tgaToPng } from '../../../src/main/bring-in/bedrock';
+import { decodePng } from '../../../src/main/copy-building/png';
 import { addToMod, readPackFiles } from '../../../src/renderer/src/bring-in/add-to-mod';
 import {
   BEDROCK_NO_FACTS,
@@ -49,6 +52,15 @@ import { addonFacts } from './facts';
 import { openedBedrockPack } from './opened';
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47];
+
+/** The made-up TGA's pixels as RGBA rows from the top (`madeUpPixel`'s pattern). */
+function madeUpPixels(width: number, height: number): Uint8Array {
+  const out: number[] = [];
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) out.push(...madeUpPixel(x, y));
+  }
+  return new Uint8Array(out);
+}
 const LOOKS_NAMESPACE = 'msm_made_up_looks';
 
 /** A stand-in listing naming two of the made-up pack's pictures as Minecraft's (no files). */
@@ -285,9 +297,12 @@ describe('a Bedrock pack brought in through main (ADR 0151 R4)', () => {
   });
 
   /** The made-up pack opened by main's real reader, and its plan. */
-  async function reviewed() {
+  async function reviewed(iconForm: 'png' | 'tga' = 'png') {
     const facts = await addonFacts();
-    const opened = await rig.openPack(madeUpBedrockResourcePack(facts), 'Made-up looks.mcpack');
+    const opened = await rig.openPack(
+      madeUpBedrockResourcePack(facts, { iconForm }),
+      'Made-up looks.mcpack',
+    );
     expect(opened.bedrock).toBeDefined();
     const read = async (path: string) => {
       const got = await readPackFiles(rig.service, opened.handle, [path]);
@@ -359,6 +374,61 @@ describe('a Bedrock pack brought in through main (ADR 0151 R4)', () => {
     }
     const project = session.snapshot.project;
     expect(readSourceRecord(project?.settings ?? {})).toEqual({ state: 'ok', record });
+  });
+
+  /** A new mod written from the plan through main; its folder. */
+  async function writtenMod(plan: BringInPlan, handle: string): Promise<string> {
+    const session = rig.session();
+    const outcome = await writeNewMod(
+      { bringIn: rig.service, open: (root) => session.openPath(root) },
+      {
+        handle,
+        parent: await rig.parent(),
+        folderName: 'MSM made-up looks',
+        keepOriginal: false,
+        plan,
+        name: 'MSM made-up looks',
+        registry: session.registry,
+        plugins: newModPlugins(),
+        source: null,
+      },
+    );
+    if (!outcome.ok) throw new Error('The new mod was not written.');
+    expect(outcome.written.leftOut).toBeUndefined();
+    return outcome.root;
+  }
+
+  it('makes a TGA icon the new mod’s pack picture as a PNG of its pixels (B1353)', async () => {
+    const { opened, plan, facts } = await reviewed('tga');
+    const icon = assets(plan).find((file) => file.role === 'pack-picture');
+    expect(icon).toMatchObject({
+      path: madeUpBedrockIconPath(facts, 'tga'),
+      convert: 'tga-to-png',
+      packPath: 'pack.png',
+    });
+    const root = await writtenMod(plan, opened.handle);
+    const png = decodePng(await readFile(join(root, 'assets', LOOKS_NAMESPACE, 'pack.png')));
+    expect(png).toEqual({ width: 4, height: 4, pixels: madeUpPixels(4, 4) });
+  });
+
+  it('copies a PNG icon as it is (B1353)', async () => {
+    const { opened, plan, facts } = await reviewed('png');
+    const icon = assets(plan).find((file) => file.role === 'pack-picture');
+    expect(icon?.path).toBe(madeUpBedrockIconPath(facts, 'png'));
+    expect(icon?.convert).toBeUndefined();
+    const root = await writtenMod(plan, opened.handle);
+    const written = await readFile(join(root, 'assets', LOOKS_NAMESPACE, 'pack.png'));
+    const own = madeUpBedrockResourcePack(facts)[facts.paths.icon] as Uint8Array;
+    expect([...written]).toEqual([...own]);
+  });
+
+  it('turns a TGA icon into a PNG in the window for Add to my open mod (B1353)', async () => {
+    const { opened, plan } = await reviewed('tga');
+    const icon = assets(plan).find((file) => file.role === 'pack-picture');
+    const got = await readPlanFiles(rig.service, opened.handle, plan, [icon?.path ?? ''], toPng);
+    expect(got.failed).toEqual([]);
+    const png = decodePng(got.files.get(icon?.path ?? '') ?? new Uint8Array());
+    expect(png).toEqual({ width: 4, height: 4, pixels: madeUpPixels(4, 4) });
   });
 
   it('adds it to the open mod as one undo step, the TGA a PNG and the sidecar its text', async () => {

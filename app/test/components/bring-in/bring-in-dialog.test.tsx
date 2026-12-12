@@ -634,6 +634,25 @@ describe('a modpack and a Bedrock pack (B1344; ADR 0151 R3, R4)', () => {
     stop();
   });
 
+  it('hands the Modpack Studio the file main’s refusal names, with no second picker (B1353)', async () => {
+    const user = userEvent.setup();
+    const stop = onOpenModpackBringIn(() => {});
+    const path = '/home/msm/Downloads/Picked pack.mrpack';
+    const platform = stubBringIn(null, async () => ({
+      ok: false,
+      cancelled: false,
+      reason: MODPACK,
+      kind: 'modpack',
+      path,
+    }));
+    const { onClose } = renderDialog(platform);
+    await user.click(screen.getByTestId('bring-in-choose-file'));
+    await user.click(await screen.findByTestId('bring-in-open-modpack'));
+    expect(takeModpackBringIn()).toEqual({ type: 'path', path });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    stop();
+  });
+
   it('opens the Modpack Studio’s own picker for a modpack the window holds no path of', async () => {
     const user = userEvent.setup();
     const stop = onOpenModpackBringIn(() => {});
