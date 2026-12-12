@@ -2169,6 +2169,16 @@ describe('App showcase (ADR 0118 D1, D10; B569)', () => {
 });
 
 describe('App search doors (ADR 0124 D10, B667)', () => {
+  // The panel is lazy: load its modules (and the module graph Vite transforms for them) before
+  // the first test, so the field's wait measures the app and not the first transform under load.
+  beforeAll(async () => {
+    await Promise.all([
+      import('../../src/renderer/src/search/SearchPanel'),
+      import('../../src/renderer/src/search/run-action'),
+      import('../../src/renderer/src/search/ResultPreview'),
+    ]);
+  });
+
   const ctrlK = () =>
     act(() => {
       fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
