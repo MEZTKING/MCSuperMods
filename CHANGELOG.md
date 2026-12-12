@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+Nothing yet since 1.5.36.
+
+## [1.5.36] - 2026-12-12
+
+Going back in your mod's history, comparing with any point, Git in the timeline, and a guide page for each of the new tools; pictures that showed blank now show.
+
 ### Added
 
 - **Export for Bedrock in the guide.** A page of its own: what goes to Bedrock and what stays on Java, and why, the On Bedrock tab, the version number, UUIDs, names on Bedrock, the Bedrock version, how to put the add-on in Bedrock on Windows, phones and tablets, consoles and a server, and the limits; with **Checking Export for Bedrock**, the steps to try the sample add-on in Bedrock yourself.

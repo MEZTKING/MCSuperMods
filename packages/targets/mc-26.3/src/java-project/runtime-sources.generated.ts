@@ -8,7 +8,7 @@
  */
 
 /** The runtime's `mod_version` the sources come from (`msm.runtime.version` in an ejected project). */
-export const RUNTIME_VERSION = '1.5.35';
+export const RUNTIME_VERSION = '1.5.36';
 
 /** The runtime's package of `scripting/`. */
 export const RUNTIME_SCRIPTING_PACKAGE = 'dev.mcsupermods.runtime.scripting';
