@@ -1,6 +1,7 @@
 /**
- * The B1341 spike's probe (ADR 0151 R2; plan `docs/PLAN-approved-reserves.md`): what the game does with a changed copy
- * of a mod's jar, measured on one target. Answers in `docs/reference/spikes/b1341/README.md`.
+ * The B1341 spike's probe (ADR 0151 R2; plan `docs/PLAN-approved-reserves.md`, deleted at its close B1348 and folded
+ * into ADR 0151): what the game does with a changed copy of a mod's jar, measured on one target. Answers in
+ * `docs/reference/spikes/b1341/README.md`.
  *
  * Run from the repository root with JDK 25 as `JAVA_HOME` (Node >= 22.18 strips types; only erasable TypeScript and
  * `node:` imports, plus the run-fabric-server helpers, B1223's picture writer and this folder's jar writer):

@@ -9,9 +9,11 @@
  * kept as their JSON and decoded at client start with the copied closed Codecs
  * (`ClientComponents.EntityParticles`, `HeldParticles`, `Emitter`), so they read exactly as the
  * runtime reads them. Everything else of the copy (the cap of 250 a tick with the nearest
- * sources first, the bone and hand places, the counts) is the runtime's text. The eject draws
- * every mob with GeckoLib (ADR 0072 D8, limit M15), so a mob's emitters spawn at its body centre
- * and held items at the hand bone's rest place, as the runtime does under GeckoLib.
+ * sources first, the bone and hand places, the counts) is the runtime's text. On a target with
+ * GeckoLib the eject draws every mob with it (ADR 0072 D8, limit M15), so a mob's emitters spawn at
+ * its body centre and held items at the hand bone's rest place, as the runtime does under GeckoLib;
+ * on a target without it the copied runtime renderer draws them (ADR 0157 D5). The Java comments
+ * below still say GeckoLib on every target: changing them would change the ejects' bytes.
  *
  * Mojang names.
  *

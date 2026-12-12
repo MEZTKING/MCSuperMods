@@ -2,7 +2,7 @@
 
 Drafted by the orchestrator on 2026-12-10, while two plans are open: the Minecraft 26.4 release ([ADR 0149](0149-minecraft-26-4-release.md), `PLAN-minecraft-26-4.md` (deleted at its close B1217, folded into ADR 0149); M1 and B1212 merged) and Change anything in Minecraft ([ADR 0150](0150-change-anything-in-minecraft.md), `docs/PLAN-change-minecraft.md` (deleted at its close B1233, folded into ADR 0150); B1221, B1222, B1224 and B1226 merged, B1225 running). The user asked the same day: "You should be able to import any mod datapack resource pack from online and edit it however you like. You should be able to see all parts of what it does and how tweak it to what you like". The plan was `docs/PLAN-import-packs-and-mods.md` (briefs B1237 to B1256 with wave I1b's B1242b to B1242g; reserves B1257 to B1260), folded into "Close (B1256)" and deleted at the close.
 
-**Status: Accepted with findings at close B1256 (2026-12-11).** Each decision as built, the census's and the spike's answers as they held, budgets, timings, findings F1 to F15, the reserves, the vetoable defaults and the user's questions are in "Close (B1256)" below; the plan is folded in there and deleted. [ADR 0156](0156-ids-unique-per-id-space.md) (ids unique within an id space) is accepted with it.
+**Status: Accepted with findings at close B1256 (2026-12-11).** Each decision as built, the census's and the spike's answers as they held, budgets, timings, findings F1 to F15, the reserves, the vetoable defaults and the user's questions are in "Close (B1256)" below; the plan is folded in there and deleted. [ADR 0156](0156-ids-unique-per-id-space.md) (ids unique within an id space) is accepted with it. **The amendment of 2026-12-12 (R1 to R4, the reserves B1257 to B1260) is accepted with findings at close B1348 (2026-12-12)**: R1 to R4 as built, timings, budgets and findings F16 to F29 in "Close of the amendment (B1348)" below, where the plan `PLAN-approved-reserves.md` is folded in and deleted.
 
 ## Context
 
@@ -326,9 +326,9 @@ The plan (`docs/PLAN-import-packs-and-mods.md`, deleted at this close) held the 
 - **Rules that worked:** one owner a shared file across seven plans, handed over wave by wave; MSM's own made-up packs and jars written at test time in every test, real downloads only behind `MSM_REAL_PACKS_DIR` and `MSM_MODRINTH_LIVE`, reporting counts; main never sending a path to the window; the census before the defaults it decided (D6 was amended by it, not by the user's reports).
 - **Notes from implementation:** ADR 0156 came from B1242's finding that two files of different kinds share ids in every content mod; the census settled D2's limits and D6; the spike settled G1 to G10, and its filter finding (G5) also fixed ADR 0150's take-out rules; the plugin API minors were taken in the order the briefs started (1.50.0 B1241, 1.51.0 B1242b, 1.52.0 ADR 0155's B1302).
 
-## Amendment (2026-12-12): the approved reserves B1257 to B1260 (Proposed)
+## Amendment (2026-12-12): the approved reserves B1257 to B1260 (accepted with findings at B1348)
 
-Drafted by the orchestrator on 2026-12-12 for the plan `docs/PLAN-approved-reserves.md` (briefs B1257 to B1260 with B1341, B1343 and B1344; the user's word of 2026-12-10, "do all of them"). R1 to R4 below amend D2, D3, D11 and the Consequences' "What stays out"; everything else stands as built. **Proposed**; accepted with findings at the plan's close (B1348).
+Drafted by the orchestrator on 2026-12-12 for the plan `docs/PLAN-approved-reserves.md` (deleted at its close B1348 and folded into "Close of the amendment (B1348)" below; briefs B1257 to B1260 with B1341, B1343 and B1344; the user's word of 2026-12-10, "do all of them"). R1 to R4 below amend D2, D3, D11 and the Consequences' "What stays out"; everything else stands as built. Proposed; **accepted with findings at the plan's close (B1348)**, below.
 
 ### R1. CurseForge stays in the browser (B1257): the terms read, and the refusal in words
 
@@ -414,10 +414,107 @@ A Bedrock resource pack (`.mcpack`, a folder with `manifest.json`, or a `.mcaddo
 - **R-h** A Bedrock behaviour pack's blocks, items, mobs, functions and scripts are not brought in.
 - **R-i** A signed mod's changed copy is made without the author's signature files and says so on the page; signed jars are not refused (B1341's CJ9: the game never checks signatures).
 
+## Close of the amendment (B1348)
+
+Closed by the orchestrator on 2026-12-12 at `311cd4d8`, docs only. The plan `docs/PLAN-approved-reserves.md` (written 2026-12-12 at `00d2121b`, deleted at this close) carried R1 to R4 here, ADR 0155's B1318 and ADR 0149's B1220 under [ADR 0157](0157-java-project-on-every-target.md); this section is its main fold, and ADR 0155's and ADR 0157's closes point here for what the batch shared. Waves R0 to R3 ran the same day; no other plan was open. Every brief merged; nothing of the plan was left unrun, and section 6 named no reserves.
+
+### What shipped, by brief
+
+| Brief | Wave | Commit | What |
+|---|---|---|---|
+| Planning | | `36740995` | The plan; R1 to R4 (Proposed); ADR 0155's amendment; ADR 0157 (Proposed); ADR 0149's amendment; ROADMAP section, HANDOFF state line |
+| B1257 | R0 | `174b74b5` | R1: the card **From another site** says why there is no CurseForge search; the guide's paragraph **Why MCSuperMods does not search CurseForge**; two golden queries |
+| B1259 | R0 | `d620c3a7` | R3's pure half: `@msm/interop` `packs/mrpack.ts` (`readMrpackIndex`, `planModpackFromMrpack`), `modrinth/hashes.ts` (`modrinthFilesBySha512`, `createModrinthPost`); `@msm/core` `modpack.ts`'s optional `kept` list and a pinned mod's `env`; the `.mrpack` writer's overrides by side |
+| B1340 | R0 | `2ca3cac1` | ADR 0157's spike (JQ1 to JQ12); folded at `345f72d7` |
+| B1341 | R0 | `aededd93` | R2's spike (CJ1 to CJ11) on both versions, `fixtures/changed-jar-probe/`, the parity mod's `ChangedJarProbeTest` and `ChangedJarProbeClientGameTest`; folded at `be05a04d` ("R2 as measured (B1341)") |
+| B1220 | R1 | `e5e2aeff` | ADR 0157 D1 to D3: the generator in `@msm/target-java-project`, 26.3 byte for byte |
+| B1260 | R1 | `82ea77a6` | R4's reading half: `@msm/interop` `bedrock/packs/`, plugin API 1.53.0 (`BedrockReadingFacts`, `BedrockModuleRole`, `BedrockAddonFacts.reading?`), main's `bring-in/bedrock.ts`, the window's pure `bring-in/bedrock/` |
+| B1318 | R2 | `8d5db3e4` | ADR 0155 D16: the round trip, `app/test/bring-in/bedrock-round-trip.test.ts`; no code changed |
+| B1258 | R1 | `3c314555` | R2: **Make a changed copy for my game** with **Play with it**, **Put it in my game…**, **Put the original back** and **Save it as a file…**; `changed-jar-plan.ts`, main's `bring-in/changed-jar.ts`, six `changedJar:*` channels |
+| B1342 | R2 | `e28601aa` | ADR 0157 D4 and D5: 26.4's seams and `loadJavaProject`, mobs drawn by the runtime's renderer copied, 26.4 goldens |
+| B1343 | R2 | `e670aa50` | R3 in the app: **Bring in a modpack…** with **What this modpack is made of**, the chip **Modpacks**, main's `modpack-kept.ts` and four `modpacks:*` channels, kept files in the instance and the export |
+| B1345 | R3 | `50324e7b` | ADR 0157 D6: the `engine-mod` job's eject steps on both versions |
+| B1347 | R3 | `442805cd` | The AI helper's words for every new door; two truth tests |
+| B1344 | R2 | `53d6bc8a` | R4 in the dialog: **What this Bedrock pack is made of**, **Bring it in** and **Add to my open mod**, the Bedrock source record, **Open it in the Modpack Studio** on a refused modpack, `.mcpack` and `.mcaddon` in the picker |
+| B1346 | R3 | `311cd4d8` | e2e `bring-in-more-path` (95 spec files) and `eject-path`'s 26.4 case; the guide (four topics, `bring-in-check.md` steps 8 to 10, `modpacks.md`, `eject.md`, `targets.md` and five pages that said 26.3 only); 13 golden queries; palette words; the changelog |
+| B1348 | R4 | this commit | This close |
+
+### R1 to R4 as built
+
+- **R1 CurseForge** as written: no key field, no setting, no request to `api.curseforge.com` anywhere (`bring-in-more-path` watches the network). The card's sentence under **Open CurseForge** and **Open Planet Minecraft**: "CurseForge’s rules for apps don’t allow keeping files downloaded through them, and bringing a mod in keeps it. Download the file on CurseForge’s site, then bring it in From a file." The guide names the terms' sections in words (the key the applying developer's and never shared, 2.2; nothing obtained through the API kept and no competing app, 3.1; the authors' own switch). Search: "curseforge key" and "curseforge api" find the paragraph first; bare "curseforge" finds the instances guide's CurseForge section first and this paragraph second. The terms were not read again at the close.
+- **R2 A changed copy**, as "R2 as measured (B1341)" decided, all six decisions built: the part **A copy for my game** on an add-on's **What this mod does** (`whats-in-mod/parts/changed-jar.part.tsx`, sixteenth in the parts' order) and the palette's command; `changed-jar-plan.ts` (renderer, pure) works out what is replaced, added, merged (tags and language files over the mod's own) and removed (what the add-on's pack filter takes out, each recipe with every advancement whose `rewards.recipes` names it); `main/bring-in/changed-jar.ts` (pure, in the bring-in process) copies every untouched entry's local record as stored through its data descriptor under a fresh central directory, leaves out `META-INF/*.SF` and its signature block with `MANIFEST.MF` kept as stored ("This mod was signed by its author. Your changed copy is not."), refuses a Zip64 original by name and checks the mod's own copy by its SHA-512 first. **Put it in my game…** moves the mod's own file into `mods/.msm-replaced/` before writing the copy, recorded in `mods/.msm-replaced/.msm-replaced.json` (not `.msm-installed.json`, so MSM's own tidying never removes the user's copy or the mod's file); **Put the original back** is the swap back. Play installs the copy in place of the mod with none of the add-on's packs. **Save it as a file…** only for open, same-licence, credit and public domain families. The writer refuses a jar whose own root `pack.mcmeta` the plan would change (a changed copy changes only pictures, models, words and data). Checked against B1341's probe: the GameTest and the server starts over jars this writer made (`copied`, `changed`, `signed_changed_stripped`), "as measured before" on both versions. Built from `original/` only (F17); Test in Minecraft does not install the copy (F16).
+- **R3 Modrinth modpacks** as written, with these choices: the format checked against Modrinth's own server code (its pack model, validator and safe path type, 2026-12-12), since the format page answered 403; `readMrpackIndex` takes at most 4,096 files and an 8 MB index, skips unknown fields, lists files without both hashes or at a repeated path as skipped, and refuses the whole pack for an unsafe path (absolute, a drive, `..`, a backslash, colon, control character or Windows device name); a pack naming no loader comes in, another loader is refused naming it; a Modrinth-hosted file that is not a jar in `mods/` is a download to keep, not a pinned mod; a plain-HTTP download is refused in its own sentence; `env` is kept on a pinned mod as well as on kept files, so a server-only mod keeps its `env` through the export. In the app: the bring-in process opens a modpack only when asked (`accept: 'modpack'`) and copies overrides as stored (`modpack-kept.ts`, job `modpackKept`), nested archives never opened; the mods found in one batched `version_files` call with titles and licences (`modpacks:findMods`); `modpacks:downloadFiles` downloads only HTTPS from `MRPACK_DOWNLOAD_HOSTS` (`@msm/interop` `packs/mrpack-hosts.ts`), redirects followed by hand, each file checked by SHA-512 into a cache and kept with the modpack; kept files at `kept/<side>/<path>` (`modpackKeptLocation`); a file named both as a download and an override is kept from the override, as a launcher would; a download's side follows its `env`; making a pack inside a member is a confirmation card after **Bring this in**, never automatic. Doors: the Modpack Studio's **Bring in a modpack…**, File > **Bring in a modpack…**, the palette, a dropped `.mrpack`, Find online's chip **Modpacks**, and **Open it in the Modpack Studio** on Bring in's refused step. The export writes the target's Fabric Loader, not the pack's own (F19).
+- **R4 Bedrock packs** as written, through the facts (plugin API 1.53.0, `BedrockAddonFacts.reading?`: module roles, picture forms and folders, Java's key forms, the `.lang` comment, Java's animation fields, the behaviour folders, given as the same bytes in both targets' `shared.ts`). The reader (`@msm/interop` `bedrock/packs/`): manifests read as lenient JSON; TGA of types 2 and 10 at 24 and 32 bits, other forms refused by name; `.lang`, texture lists, flipbooks and `sound_definitions.json` in both forms; `openBedrockPacks` for one pack, an add-on folder or the `.mcpack` files inside a `.mcaddon`, read in memory under D2's limits counted together, a damaged nested pack refused alone. A pack MSM made itself (`generated_with` naming `mcsupermods`) is read back to the mod's own names. **As built (B1344):** the window reads only each pack's picture lists, flipbook list, sound definitions and language files (`bedrockFilesToRead`), places the files with `placeBedrockPacks` (Minecraft's pictures matched from the user's own listing when Minecraft is set up) and turns the plan into the dialog's plan (`bring-in/bedrock/bring-in-plan.ts`); a pack comes in on the default version with its namespace from its name; the open mod keeps its own pack settings on **Add to my open mod**. Two new members of the plan's asset outcome (`AssetOutcome` in `app/src/shared/bring-in.ts` and its contract): `convert: 'tga-to-png'`, done by main when writing a new mod and in the window for Add to my open mod, and `text`, a file MSM made (a flipbook's `.mcmeta` sidecar), whose plan path is the list it came from with `#` and its place. The source record has the kind `bedrock-pack` and carries the manifest's `uuid` and version. The window gets the Bedrock facts from main (`bedrockExport.facts`), since the window's bundle leaves the targets' hook out. A TGA `pack_icon` is not converted (F23).
+
+### Timings
+
+| What | Budget | Measured |
+|---|---|---|
+| A changed copy of a made-up 25 MB jar | 10 s | 23 to 29 ms with the spike's writer (B1341); "well inside" with B1258's (its report gives no figure) |
+| A made-up `.mrpack` of 300 files and 300 overrides read and planned | 2 s | well inside (B1259; no figure) |
+| A made-up Bedrock pack of 2,000 pictures (half TGA) opened, placed and written | 15 s | 0.82 s (B1260) |
+
+### Budgets as measured
+
+Each brief measured from an empty `app/out` on its own base (the briefs' own numbers; none measured again at this close). Plan totals: first paint +2,000 bytes, renderer +215 KB (raised from +170 KB at the B1340 fold), `app.asar` +370 KB (from +280 KB), the AI prompt +1,500 characters.
+
+| Brief | First paint (share) | Renderer (share) | `app.asar` and main (share) |
+|---|---|---|---|
+| B1257 | 0 (0) | +363 (2 KB) | main unchanged |
+| B1259 | about +2,190 by inference (0): first paint moved from 5,692,023 (B1257's base) to 5,694,215 (B1220's), and only B1259 touched code between; it measured no app build | | |
+| B1220 | 0 (0) | +2,660, the `java-project` chunk 1,627,390 (5 KB) | main +2,945 (with B1342, 85 KB) |
+| B1260 | 0 (0) | 0 (25 KB) | main +22,095 (25 KB) |
+| B1258 | its report gives none (300) | its report gives none (15 KB) | `app.asar` **+44.6 KB** against its 35 KB with the renderer's (F24) |
+| B1342 | **+1,496** (150) | **+97,349** (75 KB): the shared `src-*.js` 1,635,100 and two seams chunks, 26.3's 40,819 and 26.4's 47,324 | `app.asar` **+211,652** (with B1220, 85 KB); main's 1,927,688 with 49,446 and 57,848 |
+| B1343 | **+2,632** (500): `mrpack.ts` joined the interop chunk the first paint loads | its report gives none (40 KB) | main **+40.8 KB**, `app.asar` +63 KB (10 KB) |
+| B1344 | +86 (0) | +26,816 (30 KB), the dialog's chunk 46,655 to 72,792 | main +19 |
+| B1347 | (250) | (with B1346, 5 KB) | the AI prompt 107,820 to 108,433 characters (+613 of 1,500) |
+| B1346 | +98 (800) | +3,221 | `app.asar` 35,950,973 |
+| **The batch** | **about +7,573** (5,692,005 at B1295 to 5,699,578 at B1346) against +2,000 (F24) | **+167,570** (23,269,495 to 23,437,065) within +215 KB | **about +384,100** (35,566,871 at B1295 to 35,950,973) against +370 KB (F24) |
+
+Stop lines at the close: first paint 5,767,168 (67,590 bytes of room), renderer 23,907,532 (470,467), `app.asar` 36,700,160 (749,187), the AI prompt 110,400 (1,967).
+
+### Findings (F16 onwards; F1 to F15 are the first close's)
+
+- **F16 Test in Minecraft does not install a changed copy.** Play installs the copy in place of the mod (R2 decision 4); Test in Minecraft installs the add-on as before, since that needs `project-session.ts`, not B1258's file.
+- **F17 A changed copy is made only from `original/`**, not from a Modrinth-pinned base, which R2 named as the other source.
+- **F18 Reload with the copy in the game** writes the add-on's packs above the copy until the next Play (CJ7: they win until then). The guide's limits say so.
+- **F19 A brought-in modpack's export writes the target's Fabric Loader version**, not the pack's own loader version.
+- **F20 `gitlab.com` is still "(verify at implementation)".** Modrinth's server configuration lists `cdn.modrinth.com`, `github.com` and `raw.githubusercontent.com`; `gitlab.com` stays in `MRPACK_DOWNLOAD_HOSTS` from memory.
+- **F21 Kept copies stay in the modpack's instance** after a kept file is removed from the modpack.
+- **F22 No main-side e2e seam for `modpacks:downloadFiles`.** `bring-in-more-path` puts the made-up GitHub file into MSM's download cache under its SHA-512 before **Download them**, so the check and keeping are proven without a request leaving the machine, but the download itself goes over no stub.
+- **F23 A TGA `pack_icon` is not converted**; the pack picture is left out for such a pack. Also from B1344: Bring in's refused answer could carry the path, so a modpack chosen through the dialog's own picker hands the Modpack Studio its own picker.
+- **F24 Budgets over the plan.** First paint about +7,573 bytes against +2,000 (B1343's +2,632 with `mrpack.ts` in the first paint's interop chunk, which moving the planning to main would undo; B1342's +1,496 against 150; B1259's about +2,190); B1342's renderer +97 KB against 75 KB and `app.asar` +207 KB; B1258's `app.asar` +44.6 KB against 35 KB; B1343's main +40.8 KB; the batch's `app.asar` about +375 KB against +370 KB. All under the stop lines, all accepted at their merges.
+- **F25 `FileSource.tsx`'s sentence** (the From a file card) does not name Bedrock packs, where the palette's says "Choose a .zip, a .jar or a Bedrock pack on your computer."; a separate brief fixes it beside this close.
+- **F26 Names with `/` come back changed** (B1318, ADR 0155 F15): a Java id's `/` becomes `_` in Bedrock's identifiers and language keys, a sound event's `/` becomes `.`; read back they stay so.
+- **F27 Real files not tried.** No real `.mrpack`, Bedrock pack or signed mod was brought in (`MSM_REAL_PACKS_DIR` unset everywhere); the user's check (`bring-in-check.md` steps 8 to 10) is the first. The census was not run again.
+- **F28 One unidentified app test failure** in 1 of 6 runs of the search, guide, What's new and commands tests after B1346 (130 tests); to be chased at its cause with a loop of 20 logged runs.
+- **F29 Search:** "change a mod's jar" was not added to the changed copy's words (it took "what my mod adds and changes" from What this mod does); "changed copy" and the other 12 golden queries are first.
+
+### Named follow-ups
+
+In ROADMAP "Approved reserves": F16's Test in Minecraft with the copy, F17's copy from a pinned base, F19's loader version, F20's host, F21's tidy, F22's seam, F23's icon and path, F24's first paint (the modpack planning in main), F25's sentence, F28's flake, F29's words.
+
+### Vetoable defaults as built
+
+All nine (R-a to R-i) were built as written, none vetoed. Added on the way: a signed jar's copy is made, not refused (R-i, from B1341); the record of a moved-aside mod is its own file in `mods/.msm-replaced/`; a pack naming no loader comes in; a server-only mod keeps its `env`; a Bedrock pack comes in on the default version and Add to my open mod keeps the mod's own pack settings.
+
+### The user's questions
+
+The plan's eleven questions (R-a to R-i with ADR 0157's defaults 1 to 3) were never put to the user and are asked with the checks (`docs/HANDOFF.md` "Waiting on the user" item 63). Built on their defaults (yes to each).
+
+### From the plan
+
+The plan (`docs/PLAN-approved-reserves.md`, deleted at this close) held the facts Q1 to Q8, the eleven questions, the rules, the waves and owners and the briefs B1340 to B1348 with the reserves' own ids; what lasts is here and in ADR 0157's close.
+
+- **Q1 to Q8 as they ended.** Q1: CurseForge's terms as quoted in R1 (not read again). Q2: both refusals in `jobs.ts` replaced (a modpack opens when asked, a Bedrock pack opens). Q3: `msm.modpack.json` stays format 1 with `kept` and `env`. Q4: the `.mrpack` fields as checked against Modrinth's server code (F20 for `gitlab.com`). Q5: one set of Bedrock names, the reading side added as `reading`. Q6: the add-on's page gained the changed copy's part. Q7: the generator moved (ADR 0157). Q8: the room at the start, used as measured above.
+- **Rules that worked:** a fold after each spike before the briefs that relied on it (B1340's answers raised B1342's share before it started; B1341's six decisions bound B1258); MSM's own made-up packs, jars, modpacks and Bedrock packs written at test time, real downloads only behind `MSM_REAL_PACKS_DIR`; one owner a shared file, handed over wave by wave (`jobs.ts` and `shared/bring-in.ts` from B1260 to B1343, `ipc.ts` from B1258 to B1343, `BringInDialog.tsx` from B1257 to B1344); at most two Gradle or server briefs at once.
+- **Notes from implementation:** the B1341 probe's writer copied stored entries in milliseconds, so B1258 kept the same design; B1318 found nothing to fix; B1346's e2e needs a launch for the `.mrpack` and another for the `.mcpack`, since the e2e file picker answers the same files every time.
+
 ## Status
 
 **Accepted with findings at close B1256 (2026-12-11)**: briefs B1237 to B1255 with wave I1b's B1242b to B1242g; reserves B1257 to B1260 approved by the user and not run; findings F1 to F15 and each decision as built in "Close (B1256)" above; D6 amended by the census B1237, D4 by [ADR 0156](0156-ids-unique-per-id-space.md) (accepted with findings at the same close). DESIGN section 26 "Bring in a pack or mod", and DESIGN sections 4 and 5 for ADR 0156. The plan `PLAN-import-packs-and-mods.md` is deleted; its facts, rules and notes are above. Released in part: 1.5.34 (published) and 1.5.35 (cut) carry everything but B1254's guide, search words and page fix and B1255's tool, which ship in the next version, not cut at this close. Awaiting the user's checks and answers (`docs/HANDOFF.md` "Waiting on the user" item 58).
 
-**Amendment of 2026-12-12 (R1 to R4, the reserves B1257 to B1260): Proposed**, for `docs/PLAN-approved-reserves.md`; R2 as measured by the spike B1341 and folded the same day ("R2 as measured (B1341)", vetoable default R-i); accepted with findings at its close (B1348).
+**Amendment of 2026-12-12 (R1 to R4, the reserves B1257 to B1260): accepted with findings at close B1348 (2026-12-12)**: briefs B1257 to B1260 with the spike B1341, B1343, B1344, B1346 and B1347; R2 as measured by B1341 and folded the same day ("R2 as measured (B1341)", vetoable default R-i); R1 to R4 as built, timings, budgets and findings F16 to F29 in "Close of the amendment (B1348)" above. DESIGN section 26 gained "From another site, modpacks and Bedrock packs" and "A changed copy for the user's own game". The plan `PLAN-approved-reserves.md` is deleted. Unreleased at the close: in the next version. Awaiting the user's checks and answers (`docs/HANDOFF.md` "Waiting on the user" item 63). Earlier: Proposed (2026-12-12), for that plan.
 
 Earlier: **Proposed (2026-12-10).** The waves I0 to I6 went ahead on the user's request of 2026-12-10 and the standing words; the vetoable defaults were asked at the close with the checks.

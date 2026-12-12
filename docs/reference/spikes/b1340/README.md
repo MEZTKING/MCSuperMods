@@ -1,6 +1,6 @@
 # B1340: the Java project (eject) on Minecraft 26.4, the spike
 
-The spike for [ADR 0157](../../../adr/0157-java-project-on-every-target.md) (brief B1340 of `docs/PLAN-approved-reserves.md`, wave R0), run on 2026-12-12 in a scratch worktree of `main` after 1.5.36. It answers JQ1 to JQ12 and the mobs question (D5). `measured.json` holds the numbers, counts and names behind every answer. Nothing of Mojang's is kept here: no vanilla files, decompiled code, `javap` listings or screenshots, only Mojang and Fabric class and member names where an answer needs them.
+The spike for [ADR 0157](../../../adr/0157-java-project-on-every-target.md) (brief B1340 of `docs/PLAN-approved-reserves.md`, wave R0; the plan was deleted at its close B1348 and folded into ADR 0157's "Close (B1348)"), run on 2026-12-12 in a scratch worktree of `main` after 1.5.36. It answers JQ1 to JQ12 and the mobs question (D5). `measured.json` holds the numbers, counts and names behind every answer. Nothing of Mojang's is kept here: no vanilla files, decompiled code, `javap` listings or screenshots, only Mojang and Fabric class and member names where an answer needs them.
 
 ## How it was run
 

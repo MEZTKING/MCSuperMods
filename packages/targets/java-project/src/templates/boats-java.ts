@@ -6,8 +6,11 @@
  * the item for the boat's entity type, `Optional` arguments by `null`, the runtime's registrar
  * lists by the logger, and the `EntityRendererRegistration` seam by vanilla's `EntityRenderers`
  * (widened by Fabric API). No class of our own drives a boat: vanilla's `Boat`, `Raft`,
- * `ChestBoat`, `ChestRaft`, `BoatItem`, `BoatDispenseItemBehavior`, `BoatRenderer` and
- * `RaftRenderer` do. The targets tests compare the code lines with the runtime sources.
+ * `ChestBoat`, `ChestRaft`, `BoatItem`, `BoatRenderer` and `RaftRenderer` do, with vanilla's
+ * dispenser behaviour (`BoatDispenseItemBehavior`, or on a target whose items carry it, the
+ * item's `dispensed` property; the `seams.boats` hooks). The class's Javadoc still names
+ * `BoatDispenseItemBehavior` on every target: changing it would change the ejects' bytes. The
+ * targets tests compare the code lines with the runtime sources.
  *
  * Mojang names.
  *

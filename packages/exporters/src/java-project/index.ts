@@ -437,8 +437,10 @@ async function loadWrapper(
  * villager profession, fluid, villager type, game rule, statistic and vanilla block rules
  * definitions go to the generator (ADR 0096 D6, ADR 0112 D3; B537); every mob component is
  * generated (boats, mount storage, fish buckets, the habits, hovering, phasing and the dash since
- * B537b, traders and shoulder pets since eject 2c); `export.eject-uses-geckolib` (info) per entity with renderer `vanilla`, which the eject draws
- * with GeckoLib (ADR 0072 D8).
+ * B537b, traders and shoulder pets since eject 2c); on a target with GeckoLib, `export.eject-uses-geckolib`
+ * (info) per entity with renderer `vanilla`, which the eject then draws with GeckoLib (ADR 0072 D8); on a
+ * target without it, `auto` and `vanilla` entities are drawn by the runtime's own renderer copied into the
+ * project and a `geckolib` one stops the eject (ADR 0157 D5).
  *
  * @param options - Where the Gradle wrapper comes from, and the script transpiler.
  */
@@ -631,7 +633,7 @@ export function createJavaProjectExporter(options: JavaProjectOptions = {}): Exp
         }
         if (blocked) return;
       } else {
-        // ADR 0072 D8: the eject has no vanilla renderer, so `vanilla` entities use GeckoLib.
+        // ADR 0072 D8: on a target with GeckoLib the eject draws `vanilla` entities with it too.
         for (const entry of entityRenderers(input.files)) {
           if (entry.renderer !== 'vanilla') continue;
           problems.report({

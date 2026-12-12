@@ -1,8 +1,8 @@
 # ADR 0157: The Java project on every target: one generator with per-version seams
 
-Drafted by the orchestrator on 2026-12-12, after 1.5.36 was published and every plan was closed. The user approved [ADR 0149](0149-minecraft-26-4-release.md)'s reserve **B1220** (the Java project, the eject, on 26.4) on 2026-12-10 ("do all of them"), "to start with its spike and ADR". The plan is `docs/PLAN-approved-reserves.md` (briefs B1340 the spike, B1220 the shared generator, B1342 the 26.4 seams, B1345 the ejected builds and parity on 26.4 in CI), beside ADR 0151's reserves B1257 to B1260 and ADR 0155's B1318.
+Drafted by the orchestrator on 2026-12-12, after 1.5.36 was published and every plan was closed. The user approved [ADR 0149](0149-minecraft-26-4-release.md)'s reserve **B1220** (the Java project, the eject, on 26.4) on 2026-12-10 ("do all of them"), "to start with its spike and ADR". The plan was `docs/PLAN-approved-reserves.md` (deleted at its close B1348 and folded into this ADR's "Close (B1348)" and ADR 0151's "Close of the amendment (B1348)"; briefs B1340 the spike, B1220 the shared generator, B1342 the 26.4 seams, B1345 the ejected builds and parity on 26.4 in CI), beside ADR 0151's reserves B1257 to B1260 and ADR 0155's B1318.
 
-**Status: Proposed (2026-12-12).** D1 to D9 and three vetoable defaults below; the spike B1340 answered JQ1 to JQ12 and its answers are folded in below as "Amended after the spike (B1340)" (2026-12-12), which amends D1, D4, D5, D7 and D8 before B1220 starts.
+**Status: Accepted with findings at close B1348 (2026-12-12).** Each decision as built, the spike's answers as they held, ejected parity on 26.4, timings, budgets and findings F1 to F6 are in "Close (B1348)" below. Earlier: Proposed (2026-12-12), D1 to D9 and three vetoable defaults; the spike B1340 answered JQ1 to JQ12 and its answers are folded in as "Amended after the spike (B1340)" (2026-12-12), which amends D1, D4, D5, D7 and D8.
 
 ## Context
 
@@ -78,7 +78,7 @@ Answered on both versions in `docs/reference/spikes/b1340/README.md` with counts
 
 ## Amended after the spike (B1340)
 
-Folded by the orchestrator on 2026-12-12 from `docs/reference/spikes/b1340/README.md` and `measured.json` (the spike B1340, merged at `2ca3cac1`). The decisions below replace the text of the same number above where they differ; D2, D3, D6 and D9 stand as written. The ADR stays **Proposed**.
+Folded by the orchestrator on 2026-12-12 from `docs/reference/spikes/b1340/README.md` and `measured.json` (the spike B1340, merged at `2ca3cac1`). The decisions below replace the text of the same number above where they differ; D2, D3, D6 and D9 stand as written. The ADR stayed Proposed until its close (B1348).
 
 ### The answers in brief
 
@@ -147,6 +147,57 @@ The generator's chunks are 1,624,730 bytes in the renderer and 1,918,898 in main
 - CI builds and tests ejected projects on both versions.
 - The shared package is a new member of `packages/targets`; `tools/check-deps` keeps it free of version literals and of target imports.
 
+## Close (B1348)
+
+Closed by the orchestrator on 2026-12-12 at `311cd4d8`, docs only, with the plan `docs/PLAN-approved-reserves.md` (deleted at this close; the batch's table of briefs, its rules and its notes are in [ADR 0151](0151-bring-in-a-pack-or-mod.md) "Close of the amendment (B1348)"). This ADR's briefs: B1340 (`2ca3cac1`, the spike, folded at `345f72d7`), B1220 (`e5e2aeff`, the move), B1342 (`e28601aa`, 26.4), B1345 (`50324e7b`, CI), with B1346's `eject-path` case and guide pages (`311cd4d8`) and B1347's AI words (`442805cd`).
+
+### Each decision as built
+
+- **D1 One generator** as amended: `packages/targets/java-project/` (`@msm/target-java-project`, plugin API only), the generator moved with `git mv`; `makeJavaProjectGenerator(seams)` in `src/generate.ts`, the seams' types in `src/seams.ts`, a public `src/index.ts` and `src/internals.ts` for the targets' tests (the tests that pin 26.3's output stayed in `mc-26.3/test/` and reach the internals through `@msm/target-java-project/internals` with 26.3's seams; only `read.test.ts` moved). `tools/check-deps` greps the package for version literals except files that start with `tools/sync-runtime-sources`' header, checks its imports as the migration engine's, and `layers.json` lets targets depend on it. The package's comments say "the target" where they said 26.3.
+- **D2 Seams** as written, with hooks B1220 added beyond the spike's sites (empty on 26.3): `throwables.propertyLines`, `boats.itemPropertyLines` and `boats.itemConstructor`, and `ArgumentKind.bounded` for C16b; B1342 added `holders` (26.4's score holder wildcard) and `vanilla`: the projectile items, mob effects and particle options moved from shared code into each target's seams (26.4 adds `ice_ball`, `freezing` and the `bubble_column_up` and `current_down` options). Each target's `src/java-project/` is `index.ts`, `seams.ts` and the generated `runtime-client-seams.generated.ts`; `target.ts` loads it with `import()`.
+- **D3 26.3 byte for byte**: all 233 ejects of `examples/` and `fixtures/sample-*` on 26.3 hashed before and after B1220, identical (229 ejected, the same 4 refused); after B1342, 214 of them (210 ejected, the same 4 refused) identical again; the exporters' 26.3 goldens unchanged.
+- **D4 26.4's `loadJavaProject`**: 26.4's seams C01 to C20 with C16b at B1340's sites, each from the runtime's 26.4 overlay and `javap` of the release jar, sources in `mc-26.4/CHANGES.md`; C19 by the sync tool's `VERSION_MIXINS` (the runtime's `EntityFluidMixin` with a `<mod id>.mixins.json`; Rhino nested only when the script engine is); C20 a `dispense_behavior` component only on a dispensable throwable. `tools/sync-runtime-sources` writes the version-free sources into the shared package and each target's client seams into that target (`SEAMS_BY_TARGET`, `--check` over both). The version picker no longer says "Export as a Java project: not yet for this version" on 26.4.
+- **D5 Mobs without GeckoLib** as amended: `auto` and `vanilla` mobs on 26.4 are drawn by the runtime's `MsmVanillaRenderer`, `MsmVanillaModel`, `MsmVanillaRenderState`, `HandChain` and the model readers, copied by the sync tool with named exact replacements (`MOB_RENDERER_EDITS`, each with its count; a miscount fails the sync) over a generated `MobLook` and `DrawnMob`; a `renderer: geckolib` mob stops the export by name ("Target mc-26.4 has no GeckoLib version, so a Java project with entity … (renderer "geckolib") cannot be generated for it. Choose the renderer "auto" or "vanilla", or target a version with GeckoLib."). The exporter changed as well as the generator: without GeckoLib only `geckolib` mobs stop the eject, and the project's README and licence notes name the copied renderer and the fluid Mixin. 26.4's `SOUND_TYPES` is a literal list held equal to the target's facts by a test (importing `sound-sets.ts` split it out of the first paint's chunk). 26.3 keeps GeckoLib.
+- **D6 CI on both versions**: the `engine-mod` job's 44 eject steps no longer carry `if: matrix.mc == '26.3'`; the six `--extra …/geckolib.jar` arguments are given only where the version has GeckoLib (`steps.facts.outputs.geckolib`); `vanilla-parity-3-batch-2.test.ts` writes its CI tree only for the selected target (`MSM_TARGET_ID`), since with two generators both trees had gone into one folder. `actionlint` clean. Not yet run on CI (F4).
+- **D7** held: no copy per target.
+- **D8 Budgets**: below (F1).
+- **D9** as written but for the exporter's GeckoLib check (D5): no plugin API change, the eject's dialog and layout unchanged, the runtime unchanged.
+
+### The spike's answers as they held
+
+JQ1 to JQ12 held as built. JQ6's counts on 26.4 after the real seams: every ejected sample full (below), C16b, C19 and C20 closing the three gaps the hand patch had. JQ9's estimate held for the seams (26.4's chunk 47,324 bytes in the renderer, 57,848 in main) and was low for the whole (F1). JQ12: the 26.4 eject is as fast as 26.3's (below).
+
+### Ejected parity on 26.4
+
+Run locally by B1345 with CI's own steps and filters (`--no-runtime`, one sample at a time; CI's first run on both versions is F4): sample mod 83, mob 10, creatures 12, machines 19, portals 13, particles 11, plants and storage 22, script 15, vanilla blocks 21, villagers and fluids 15, mobs and commands 31, client 15, rules 3: **270 of 270**, as B1340 expected; every headless start (vanilla blocks, plants and storage, villagers and fluids, mobs and commands, batch 2, portals, particles, rules, script, client) ended `PASS: no msm_runtime`. B1342 first built and started six of them on 26.4 with their own wrappers on JDK 25; `sample-mob`'s build files name no GeckoLib. On 26.3 nothing changed. On 26.4 211 projects of `examples/` and the fixtures eject; the three tank projects are refused for `explode`, as on 26.3.
+
+### Timings (D8)
+
+In memory, 13 runs in one process, the first apart: `sample-mod` on 26.3 316 ms then a warm median of 33 ms, on 26.4 317 ms then 29 ms (before B1342 on 26.3: 343 ms then 36 ms); `sample-vanilla-blocks` 90 then 37 ms on 26.3, 77 then 38 ms on 26.4. Within D8's 10 %.
+
+### Budgets (D8 as amended)
+
+| Brief | First paint (share) | Renderer (share) | `app.asar` and main |
+|---|---|---|---|
+| B1220 | 0 (0) | +2,660 (5 KB): the `java-project` chunk 1,624,730 to 1,627,390 | main's chunk 1,918,898 to 1,921,843 (+2,945) |
+| B1342 | **+1,496** (150) | **+97,349** (75 KB): the shared `src-*.js` 1,635,100, 26.3's seams 40,819, 26.4's 47,324 | `app.asar` **+211,652**: main's 1,927,688, 49,446 and 57,848 |
+| Together | about +1,496 | about +100 KB against +80 KB | about +215 KB against +85 KB |
+
+### Findings
+
+- **F1 Budgets over D8.** B1342's first paint +1,496 bytes against 150 (the target's hook and its chunk names), its renderer +97 KB against 75 KB and B1220's and B1342's `app.asar` about +215 KB against 85 KB, mostly main's copy of the same chunks with the vanilla tables now in each target's seams. Accepted at the merge under the stop lines (ADR 0151 F24 for the batch).
+- **F2 Stale comments that are emitted into ejects, left because changing them changes an eject's bytes** (26.3's goldens and B1342's 26.4 goldens): `EmitterSources`' class comment ("Every mob of the project is drawn with GeckoLib") and its `geo()` comment, which on 26.4 says what is no longer so (whether `geo()`'s answer matters for a mob drawn by the copied renderer was not checked at this close; `sample-client`'s 15 ejected checks pass on 26.4); `ModBoats`' Javadoc naming `BoatDispenseItemBehavior`, which on 26.4 is the item's `dispensed(DispenseBehaviorIds.BOAT)` property (C13); 26.4's `notes.portalFillFlags` and `notes.particleLayers` saying "26.4-snapshot-7" where the facts were read again on the release. The TypeScript comments around them were fixed at this close. Each wants a seam or a golden update in one brief.
+- **F3 `tools/new-target` has no entry for `tools/sync-runtime-sources`**: a target made from 26.4 gets no client seams or version Mixins until one is added by hand.
+- **F4 CI has not run the eject on 26.4 yet**: every batch commit carried `[skip ci]`; the first run on both versions shows the job's added time (14 Gradle builds of ejected projects) and confirms B1345's local 270 of 270.
+- **F5 The runtime's `EntityFluidMixin` comment** names Fabric API 0.165.4; the Mixin is still needed on 0.169.3 (B1340). The copy keeps the runtime's bytes; the comment is the runtime's to fix.
+- **F6 GeckoLib on 26.4 (B1219)** still waits for upstream; until it lands `geckolib` mobs stay refused on a 26.4 eject, and the 26.4 seams switch to GeckoLib when it does.
+
+### Vetoable defaults as built
+
+All three were built as written, none vetoed: (1) one shared generator with per-version seams; (2) on 26.4, `geckolib` mobs refused by name and `auto` and `vanilla` mobs drawn by the runtime's renderer copied (D5 as amended covers `vanilla` too); (3) the 26.3 eject byte for byte. They are questions 9 and 10 of `docs/HANDOFF.md` "Waiting on the user" item 63.
+
 ## Status
 
-**Proposed (2026-12-12).** Amended after B1340 on 2026-12-12; to be accepted with findings at the plan's close (B1348).
+**Accepted with findings at close B1348 (2026-12-12)**: briefs B1340, B1220, B1342 and B1345 (with B1346's `eject-path` case and guide pages and B1347's words); each decision as built, the spike's answers as they held, ejected parity on 26.4 (270 of 270), timings, budgets and findings F1 to F6 in "Close (B1348)" above. DESIGN section 9. The plan `PLAN-approved-reserves.md` is deleted; the batch's table, rules and notes are in ADR 0151's "Close of the amendment (B1348)". ADR 0038 D5's "26.3 only" ends with B1345 (CI's first run is F4). Unreleased at the close: in the next version. Awaiting the user's checks and answers (`docs/HANDOFF.md` "Waiting on the user" item 63).
+
+Earlier: **Proposed (2026-12-12)**, amended after B1340 the same day.
