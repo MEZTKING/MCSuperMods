@@ -1,6 +1,6 @@
 /**
- * **From a file or folder** (ADR 0151 D1): the source card's words and its two pickers, a `.zip`
- * or `.jar` file and a pack's folder (main shows the system's pickers; nothing is read before
+ * **From a file or folder** (ADR 0151 D1): the source card's words and its two pickers, a `.zip`,
+ * `.jar`, `.mcpack` or `.mcaddon` file and a pack's folder (main shows the system's pickers; nothing is read before
  * the user chooses). A file dropped on the window comes in the same way (`open.ts`'s
  * `isBringInFile`, `App.tsx`'s drop handler).
  *
@@ -17,7 +17,7 @@ import { Button } from '../ui/Button';
 export const FROM_A_FILE = {
   title: 'From a file or folder',
   sentence:
-    'A .zip or .jar on your computer, or a pack’s folder. You can drop a file on this window too.',
+    'A .zip, a .jar or a Bedrock pack on your computer, or a pack’s folder. You can drop a file on this window too.',
 } as const;
 
 /** The card's pickers. */

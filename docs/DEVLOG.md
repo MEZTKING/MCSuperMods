@@ -22678,3 +22678,14 @@ Next
 **Next**
 - Let CI run the 26.4 eject steps once (ADR 0157 F4), cut the next version when the main session decides, then ask the user item 63.
 - B1218 and B1219 when upstream has their builds; the follow-ups (ADR 0151 F16 to F29, ADR 0157 F2 to F5) on the user's or the main session's word. No plan is open.
+## 2026-12-12 — executor — FX1: the search and guide tests' flake, and Bring in's file sentence
+
+**What**
+- Looked for the test that failed once in six runs of `test/search test/guide test/WhatsNew test/commands` (130 tests): 20 runs with two workers and 10 with four were all green, so the failing test was not found and no test was changed. The timing-sensitive candidates read were `test/search/host.test.ts` (build and answer times against generous budgets) and `test/search/feed.test.ts` (the project debounce measured with real timers); neither failed.
+- Bring in's **From a file or folder** card now says "A .zip, a .jar or a Bedrock pack on your computer, or a pack’s folder. You can drop a file on this window too.", matching the palette's "Choose a .zip, a .jar or a Bedrock pack on your computer."; the guide's quote in `bring-in-a-pack-or-mod.md` follows. No test pinned the old sentence.
+
+**Decisions**
+- Nothing changed for a flake that could not be reproduced, rather than guessing at a cause.
+
+**Next**
+- If the flake comes back, keep the run's log so the failing test and its message are named.

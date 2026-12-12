@@ -21,7 +21,7 @@ No mod needs to be open. The dialog shows four ways to bring one in, and nothing
 
 ## From a file or folder
 
-"A .zip or .jar on your computer, or a pack’s folder. You can drop a file on this window too." **Choose a file…** takes a `.zip` (a data pack or a resource pack, or both in one), a `.jar` (a mod), or a Bedrock `.mcpack` or `.mcaddon` ([Bedrock packs](#bedrock-packs)); **Choose a folder…** takes a pack's folder, or a folder that holds one. A zip that holds one folder with the pack inside is fine: MCSuperMods finds the pack in it.
+"A .zip, a .jar or a Bedrock pack on your computer, or a pack’s folder. You can drop a file on this window too." **Choose a file…** takes a `.zip` (a data pack or a resource pack, or both in one), a `.jar` (a mod), or a Bedrock `.mcpack` or `.mcaddon` ([Bedrock packs](#bedrock-packs)); **Choose a folder…** takes a pack's folder, or a folder that holds one. A zip that holds one folder with the pack inside is fine: MCSuperMods finds the pack in it.
 
 A Modrinth modpack (`.mrpack`) is not one pack or mod: "This is a Modrinth modpack, not one pack or mod. Bring it in with Bring in a modpack… in the Modpack Studio." **Open it in the Modpack Studio** takes it there, to its review ([Bring in a modpack](modpacks.md#bring-in-a-modpack)). A world is not a pack either: see [Convert a world](convert-a-world.md) and [Copy a building](copy-a-building.md).
 
