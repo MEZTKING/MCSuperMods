@@ -1,7 +1,7 @@
 # B1300: Bedrock add-on formats, versions, names and the library's fit
 
 The spike of [ADR 0155](../../../adr/0155-export-to-bedrock.md) (Export to Bedrock), wave X0 of
-[`docs/PLAN-export-bedrock.md`](../../../PLAN-export-bedrock.md). It answers BQ1 to BQ21 before any code, run on
+`docs/PLAN-export-bedrock.md` (deleted at its close B1319, folded into ADR 0155). It answers BQ1 to BQ21 before any code, run on
 2026-12-10 in a worktree of the branch point, on the cloud machine. Nothing here is a file of Mojang's or Microsoft's:
 names, format version strings, counts and dates only. [`counts.json`](counts.json) holds the counts and names.
 
