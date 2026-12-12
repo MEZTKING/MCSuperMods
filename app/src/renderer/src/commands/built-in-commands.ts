@@ -272,11 +272,14 @@ export const BUILT_IN_COMMANDS: Readonly<
       'planet minecraft',
       'pack from my game',
       'add-on for a mod',
+      // ADR 0151 R4 (B1344, B1346): a Bedrock pack's pictures, sounds and words.
+      'import a bedrock pack',
+      'import mcpack',
     ],
   },
   bringInFile: {
     title: 'Bring in a pack or mod from a file…',
-    sentence: 'Choose a .zip or .jar on your computer.',
+    sentence: 'Choose a .zip, a .jar or a Bedrock pack on your computer.',
     words: ['import zip', 'import jar', 'open a zip', 'open a jar', 'pack from a file'],
   },
   exportResourcePack: {
@@ -475,7 +478,7 @@ export const BUILT_IN_COMMANDS: Readonly<
   bringInModpack: {
     title: 'Bring in a modpack…',
     sentence: 'Open a Modrinth modpack (.mrpack) in the Modpack Studio.',
-    words: ['mrpack', 'import modpack'],
+    words: ['mrpack', 'import modpack', 'bring in a modpack', 'modrinth modpack'],
   },
   newWithAi: {
     title: 'Build with the AI helper (new project or this one)…',

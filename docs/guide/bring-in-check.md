@@ -71,3 +71,41 @@ You should see "Made for Minecraft 1.20.1" (or its version) in the review, and h
 2. Bring it in and **Play**.
 
 Write down which of its parts work in the game and which do not.
+
+## 8. A Modrinth modpack
+
+1. Download a small Fabric modpack (`.mrpack`) for your Minecraft version from Modrinth in your browser, or use the chip **Modpacks** in **Find online**.
+2. **File**, **Bring in a modpack…**, and choose the file.
+
+You should see **What this modpack is made of**: the Minecraft and Fabric Loader it was made for, its mods under **Mods from Modrinth** with their licences, any **Files from other sites** with **Download them**, and **Kept as they are** with its settings files counted by side.
+
+3. Press **Download them** if it is there, then **Bring it in** and choose an empty folder.
+4. **Test modpack in Minecraft**.
+
+You should see the modpack's own instance start with its mods, its settings files (for example its `config` files and `options.txt`) in place, and the game play as the modpack does in the Modrinth app. Then **Export modpack (.mrpack)…**, import that file into Prism Launcher and check that it starts the same.
+
+## 9. Pictures from a Bedrock pack
+
+1. Bring in a Bedrock resource pack (`.mcpack`) whose pictures change some of Minecraft's blocks or items, with **Choose a file…**.
+
+You should see **What this Bedrock pack is made of** with **Pictures matched to Minecraft’s**, any **Pictures for your mod**, **Sounds**, **Words** and **Left out** with reasons.
+
+2. **Bring it in**, then **Play**.
+
+You should see Minecraft's blocks and items with the pack's pictures, as on Bedrock. Write down any picture that looks cut, turned or the wrong size, and any sound that does not play.
+
+## 10. A changed copy in your game
+
+1. With the add-on of step 4 open on its page, under **A copy for my game**, press **Make a changed copy for my game**.
+
+You should see "Your changed copy is ready: …", and **Save it as a file…** only if the mod's licence lets a changed copy be shared.
+
+2. Press **Play with it**.
+
+You should see the mod in the game with your picture inside it and nothing else changed.
+
+3. Press **Put it in my game…**, choose one of your own Fabric instances and press **Put it in**, then start that instance from your launcher.
+
+You should see the same picture, and in the instance's `mods` folder the changed copy, with the mod's own file in `mods/.msm-replaced/`. Close the game, press **Put the original back** and start it again: the mod's own picture is back.
+
+4. If you can, repeat with a mod whose author signed it: the page says "This mod was signed by its author. Your changed copy is not." Write down whether the mod starts and works.

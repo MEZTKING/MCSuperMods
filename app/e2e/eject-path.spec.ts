@@ -18,6 +18,10 @@
  * copied under its id first) and checks that the tree holds the trader and fluid classes and
  * that the export lists no `export.not-in-eject` warning: traders are ejected since eject 2c.
  *
+ * A fourth test (ADR 0157, B1346) makes a new mod on the default version, gives it a block from
+ * its template and exports the Java project: the tree is written for that version, with its
+ * Fabric toolchain and Minecraft read from the target.
+ *
  * Gradle never runs here: CI builds the ejected sample projects (`engine-mod` job).
  */
 
@@ -35,11 +39,13 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { defaultTargetId, targetById } from '@msm/targets';
 import { expect, type Locator, type Page, test } from 'playwright/test';
 import {
   appDir,
   type LaunchedApp,
   launchApp,
+  newProjectInFolder,
   openAddDialog,
   openDockTab,
   openToolbarMenu,
@@ -63,8 +69,8 @@ test.afterEach(async () => {
 
 /** The current target's Fabric toolchain, read from the target rather than written here. */
 function fabricFacts(): { loader: string; loom: string; api: string; gradle: string } {
-  // The eject's target: the Java project is made on the versions with its generator (ADR 0149
-  // D6), not yet on the default.
+  // The eject's target: the first version with the Java project's generator (ADR 0157: every
+  // built-in version has one; the fourth test exports on the default).
   const fabric = targetWith('loadJavaProject').fabric;
   if (fabric === undefined) throw new Error('The built-in target has no Fabric facts.');
   return fabric;
@@ -388,4 +394,82 @@ test('eject: a trader and a fluid are ejected with no not-in-eject warning (ejec
   await expect(window.locator('[data-code="export.not-in-eject"]')).toHaveCount(0);
   await expect(window.getByTestId('export-problems')).toHaveCount(0);
   await window.screenshot({ path: join(outputDir, 'eject-path-trader-fluid.png') });
+});
+
+test('eject: a new mod on the default version exports its Java project', async () => {
+  const target = targetById(defaultTargetId)?.target;
+  const fabric = target?.fabric;
+  if (target === undefined || fabric === undefined) throw new Error('No default Fabric target.');
+  expect(target.loadJavaProject).toBeDefined();
+  const modId = 'msm_new_mod';
+  base = mkdtempSync(join(tmpdir(), 'msm-eject-default-'));
+  const folders = {
+    projectDir: join(base, modId),
+    outDir: join(base, 'out'),
+    msmHome: join(base, 'msm-home'),
+  };
+  mkdirSync(outputDir, { recursive: true });
+  const launched = await launchApp({ reuse: folders });
+  launches.push(launched);
+  const { window } = launched;
+  await window.waitForLoadState('domcontentloaded');
+
+  // A blank mod starts on the default version; one block from its template.
+  await newProjectInFolder(window);
+  await expect(window.getByTestId('project-target')).toContainText(
+    `For Minecraft ${target.mcVersion}`,
+    { timeout: 30_000 },
+  );
+  await openAddDialog(window);
+  const add = window.getByTestId('new-element-dialog');
+  await expect(add).toBeVisible();
+  await add.getByTestId('new-element-filter').fill('simple block');
+  await add.getByTestId('template-msm_block_simple').check();
+  await expect(add.getByTestId('new-element-namespace')).toHaveValue(modId);
+  await add.getByTestId('new-element-name').fill('amber_block');
+  await add.getByTestId('new-element-dialog-submit').click();
+  await expect(add).toBeHidden();
+  await expect(window.getByTestId(`element-row-${modId}:amber_block`)).toBeVisible();
+
+  const dialog = await openJavaProjectDialog(window);
+  await dialog.getByTestId('java-project-dialog-submit').click();
+  await expect(dialog).toBeHidden();
+  const root = join(folders.outDir, modId);
+  await expect(toast(window)).toContainText(`Java project written to ${root}`, {
+    timeout: 30_000,
+  });
+
+  // The files written, for the default version's Minecraft and Fabric toolchain.
+  const read = (path: string): string => readFileSync(join(root, path), 'utf8');
+  for (const path of [
+    'build.gradle.kts',
+    'settings.gradle.kts',
+    'gradle.properties',
+    'gradlew',
+    'README.md',
+    'LICENSE-NOTES.md',
+    'msm.export.json',
+    'src/main/resources/fabric.mod.json',
+  ]) {
+    expect(existsSync(join(root, path)), path).toBe(true);
+  }
+  const gradleProperties = properties(read('gradle.properties'));
+  expect(gradleProperties.minecraft_version).toBe(target.mcVersion);
+  expect(gradleProperties.loader_version).toBe(fabric.loader);
+  expect(gradleProperties.fabric_api_version).toBe(fabric.api);
+  expect(gradleProperties.loom_version).toBe(fabric.loom);
+  const modJson = JSON.parse(read('src/main/resources/fabric.mod.json')) as {
+    id?: string;
+    depends?: Record<string, string>;
+  };
+  expect(modJson.id).toBe(modId);
+  expect(modJson.depends?.minecraft).toContain(target.mcVersion);
+  const javaFiles = (readdirSync(join(root, 'src/main/java'), { recursive: true }) as string[])
+    .map((path) => path.replaceAll('\\', '/'))
+    .filter((path) => path.endsWith('.java'));
+  const blocks = javaFiles.find((path) => path.endsWith('/ModBlocks.java'));
+  expect(blocks).toBeDefined();
+  expect(readFileSync(join(root, 'src/main/java', blocks ?? ''), 'utf8')).toContain(
+    '"amber_block"',
+  );
 });

@@ -9,7 +9,7 @@ This page also says which Minecraft versions MCSuperMods knows and what differs 
 | Minecraft | Kind | Id (under More options) |
 |---|---|---|
 | 26.4 | Release. New mods use it unless you choose otherwise. | `mc-26.4` |
-| 26.3 | Release, the one before. Paper server plugins, Java projects and GeckoLib models need it until 26.4 has them. | `mc-26.3` |
+| 26.3 | Release, the one before. Paper server plugins and GeckoLib models need it until 26.4 has them. | `mc-26.3` |
 
 A **test version** (a snapshot or pre-release) is a Minecraft version Mojang has not released yet. When MCSuperMods knows one, it follows one particular build of it, and a later MCSuperMods release can move to a newer build or to the release. A test version of Minecraft can change every week, so a mod moved to one may need moving again when MCSuperMods follows the next one. Use a test version to try your content on the coming Minecraft; use a release for mods and packs you share. MCSuperMods knows no test version of the next Minecraft yet.
 
@@ -20,7 +20,6 @@ MCSuperMods supports the newest Minecraft release, the release before it and the
 The **New project** dialog has a **Minecraft version** select. For a starter without questions it is under the starter list; for a starter with the **Wizard** badge it is on the last step, beside the summary of your answers. It starts on the newest release, 26.4. Under it, one line each says what the chosen version does not have yet; for 26.4:
 
 - "Paper server plugins: not yet for this version"
-- "Export as a Java project: not yet for this version"
 - "GeckoLib models: not yet for this version"
 
 Choose 26.3 for any of those; the lines then go. Choosing a test version shows a **snapshot** badge and the note "A snapshot target follows a Minecraft version that is not released yet; its facts may change when it is re-pinned."
@@ -106,7 +105,7 @@ If your mod is in a modpack, the report shows **Mods in this pack**. MCSuperMods
 | File names | Pack zips are named `<project>-<target id>.zip` (and `-data.zip` for the data pack), so exports for different versions do not overwrite each other. |
 | Fabric mod jar | `fabric.mod.json` names the version's Minecraft and Fabric API versions, and the nested `msm_runtime` is the build for that Minecraft version. |
 | Mobs | Mobs work on both versions. 26.3 has GeckoLib; 26.4 has none yet, so there the runtime draws mobs with its built-in renderer (no Molang, easings or sound and particle keyframes; see [Mob behaviours](mob-behaviours.md#choose-how-the-mob-is-drawn)). A mob whose **Renderer** is **Automatic (GeckoLib when present)** or **Built-in renderer** exports for 26.4 without GeckoLib (an info line, `export.entity-vanilla-renderer`); only a mob set to **GeckoLib only** cannot (`export.no-geckolib-target`), and **Problems** says so. |
-| Java project export | **File → Export → Fabric Java project (eject)…** works for 26.3 only; on 26.4 it says "Minecraft 26.4 does not have Java projects yet: move your mod back to Minecraft 26.3 with File, Move to another Minecraft version… to export one." (`export.no-java-project-target` under More options). |
+| Java project export | **File → Export → Fabric Java project (eject)…** works on both versions, from one generator, so a 26.3 project comes out exactly as before. On 26.4, which has no GeckoLib yet, mobs in the Java project are drawn by a copy of the runtime's built-in renderer; a mob set to **GeckoLib only** stops the export and is named ([Eject to a Java project](eject.md#mobs-without-geckolib)). |
 | Preview textures | The preview uses the vanilla assets of the version's Minecraft, extracted from your own copy of the game (**Settings → Vanilla assets**). Start that version once in any launcher if they are missing. |
 | Test in Minecraft | The managed test instance is named after the version, for example `MCSuperMods Test (26.3)`. |
 | Paper plugin | **Export as a Paper plugin…** and a Paper server work on 26.3. PaperMC has no stable Paper for 26.4 yet, so on 26.4 the card says "Minecraft 26.4 does not have Paper server plugins yet: move your mod back to Minecraft 26.3 with File, Move to another Minecraft version… to make one." ([Paper servers](paper.md#versions)). |
@@ -126,7 +125,8 @@ What waits, and why:
 
 - **Paper server plugins** wait for PaperMC's first stable Paper build for 26.4; a later MCSuperMods adds it that day.
 - **GeckoLib models** wait for a GeckoLib build for Fabric on 26.4. Until then mobs on 26.4 are drawn by the runtime's built-in renderer; **Automatic** mobs switch to GeckoLib when it comes.
-- **Export as a Java project** for 26.4 comes in a later MCSuperMods.
+
+**Export as a Java project** works on 26.4 too, without GeckoLib ([Eject to a Java project](eject.md#mobs-without-geckolib)).
 
 Until then, move a mod that needs one of them back to 26.3 ([Moving back](#moving-back)).
 

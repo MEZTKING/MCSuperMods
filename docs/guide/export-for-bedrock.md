@@ -88,6 +88,8 @@ Bedrock knows an add-on by four long numbers called UUIDs, two for each pack. MC
 
 Every thing keeps its name: `ruby_mod:ruby_block` stays `ruby_mod:ruby_block`. Bedrock names take only lower case letters, digits and underscores, so a `/`, `-` or `.` in a name becomes `_` (`ruby_mod:blocks/ruby_lamp` becomes `ruby_mod:blocks_ruby_lamp`), and the change is listed. A thing in the `minecraft` namespace changes Minecraft's own content, which an add-on cannot do, so it is left out. Two things that come to the same Bedrock name, or a name Bedrock already uses, are both left out with the reason: rename one and export again.
 
+Bringing the add-on back in ([Bring in a pack or mod](bring-in-a-pack-or-mod.md#bedrock-packs)) gives back its pictures, sounds and words under your mod's own names, except two that Bedrock cannot carry: a word's key with `/` comes back with `_`, and a sound's name with `/` comes back with `.`.
+
 The packs are named after your mod, with "(behaviour)" and "(resources)" after it, and carry your pack picture as their icon (made square), or MCSuperMods' own icon when your mod has none. The description is your pack settings' description.
 
 ## Bedrock versions
@@ -128,5 +130,6 @@ Then, in Minecraft: **Create New World**, and under **Behaviour Packs** turn on 
 
 - [Checking Export for Bedrock](export-for-bedrock-check.md): the steps to try the sample add-on in Bedrock yourself.
 - [Convert a world](convert-a-world.md): a whole world for Bedrock, or from it.
+- [Bring in a pack or mod](bring-in-a-pack-or-mod.md#bedrock-packs): a Bedrock resource pack's pictures, sounds and words into a Java mod.
 - [Copy a building](copy-a-building.md): one building as a Bedrock structure file.
 - [Paper servers](paper.md): a game for a Java server whose players have no mods.

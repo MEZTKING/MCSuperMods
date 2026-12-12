@@ -4881,6 +4881,110 @@
       "mode": "easy",
       "expect": "command:runPerformanceCheck",
       "reason": "B1295 (ADR 0154 D12, Will it slow the game?): the palette's Will it slow the game? and Run it for ten seconds and the guide page are found by the words makers use for a data pack that lags."
+    },
+    {
+      "q": "import a modpack",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:bringInModpack",
+      "same": ["guide:modpacks#bring-in-a-modpack"],
+      "reason": "B1346 (ADR 0151 R3, Bring in a modpack): the Modpack Studio's Bring in a modpack… and its guide section are found by the words players use for a Modrinth modpack (.mrpack); the Modpacks command opens the Studio whose button it is."
+    },
+    {
+      "q": "mrpack",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:bringInModpack",
+      "same": ["command:modpacks", "guide:modpacks#bring-in-a-modpack"],
+      "reason": "B1346 (ADR 0151 R3, Bring in a modpack): the Modpack Studio's Bring in a modpack… and its guide section are found by the words players use for a Modrinth modpack (.mrpack); the Modpacks command opens the Studio whose button it is."
+    },
+    {
+      "q": "bring in a modpack",
+      "class": "command",
+      "mode": "very-easy",
+      "expect": "command:bringInModpack",
+      "same": ["guide:modpacks#bring-in-a-modpack"],
+      "reason": "B1346 (ADR 0151 R3, Bring in a modpack): the Modpack Studio's Bring in a modpack… and its guide section are found by the words players use for a Modrinth modpack (.mrpack); the Modpacks command opens the Studio whose button it is."
+    },
+    {
+      "q": "modrinth modpack",
+      "class": "plain",
+      "mode": "advanced",
+      "expect": "command:bringInModpack",
+      "same": ["guide:modpacks#bring-in-a-modpack"],
+      "reason": "B1346 (ADR 0151 R3, Bring in a modpack): the Modpack Studio's Bring in a modpack… and its guide section are found by the words players use for a Modrinth modpack (.mrpack); the Modpacks command opens the Studio whose button it is."
+    },
+    {
+      "q": "kept files modpack",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:modpacks#bring-in-a-modpack",
+      "same": ["command:bringInModpack"],
+      "reason": "B1346 (ADR 0151 R3, Bring in a modpack): the Modpack Studio's Bring in a modpack… and its guide section are found by the words players use for a Modrinth modpack (.mrpack); the Modpacks command opens the Studio whose button it is."
+    },
+    {
+      "q": "import a bedrock pack",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:bringIn",
+      "same": ["command:bringInFile", "guide:bring-in-a-pack-or-mod#bedrock-packs"],
+      "reason": "B1346 (ADR 0151 R4, Bedrock packs brought in): Bring in a pack or mod… and the guide's Bedrock packs section are found by the words players use for a Bedrock pack; Bring in a pack or mod from a file… is the same dialog's door straight to the file picker."
+    },
+    {
+      "q": "import mcpack",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:bringIn",
+      "same": ["command:bringInFile", "guide:bring-in-a-pack-or-mod#bedrock-packs"],
+      "reason": "B1346 (ADR 0151 R4, Bedrock packs brought in): Bring in a pack or mod… and the guide's Bedrock packs section are found by the words players use for a Bedrock pack; Bring in a pack or mod from a file… is the same dialog's door straight to the file picker."
+    },
+    {
+      "q": "bedrock pack pictures",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:bring-in-a-pack-or-mod#bedrock-packs",
+      "same": ["command:bringIn", "guide:bring-in-check#_9-pictures-from-a-bedrock-pack"],
+      "reason": "B1346 (ADR 0151 R4, Bedrock packs brought in): Bring in a pack or mod… and the guide's Bedrock packs section are found by the words players use for a Bedrock pack; Bring in a pack or mod from a file… is the same dialog's door straight to the file picker."
+    },
+    {
+      "q": "changed copy",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:changedCopy",
+      "same": ["guide:bring-in-a-pack-or-mod#a-changed-copy-for-my-game"],
+      "reason": "B1346 (ADR 0151 R2, the changed copy): the palette's Make a changed copy for my game and the guide's section are found by the words players use for patching a mod's jar and putting it back."
+    },
+    {
+      "q": "change a mod's jar",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:changedCopy",
+      "same": ["guide:bring-in-a-pack-or-mod#a-changed-copy-for-my-game"],
+      "reason": "B1346 (ADR 0151 R2, the changed copy): the palette's Make a changed copy for my game and the guide's section are found by the words players use for patching a mod's jar and putting it back."
+    },
+    {
+      "q": "put the original back",
+      "class": "command",
+      "mode": "advanced",
+      "expect": "command:changedCopy",
+      "same": ["guide:bring-in-a-pack-or-mod#a-changed-copy-for-my-game"],
+      "reason": "B1346 (ADR 0151 R2, the changed copy): the palette's Make a changed copy for my game and the guide's section are found by the words players use for patching a mod's jar and putting it back."
+    },
+    {
+      "q": "java project 26.4",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:exportJavaProject",
+      "same": ["guide:eject#mobs-without-geckolib"],
+      "reason": "B1346 (ADR 0157, the Java project on 26.4): Export Java project… and the eject page's Mobs without GeckoLib are found by the version and by the mobs' renderer."
+    },
+    {
+      "q": "eject without geckolib",
+      "class": "plain",
+      "mode": "advanced",
+      "expect": "guide:eject#mobs-without-geckolib",
+      "same": ["command:exportJavaProject"],
+      "reason": "B1346 (ADR 0157, the Java project on 26.4): Export Java project… and the eject page's Mobs without GeckoLib are found by the version and by the mobs' renderer."
     }
   ]
 }

@@ -148,7 +148,7 @@ Project particles do not exist in the vanilla packs, and the app says so where i
 - **Particles on mobs, held items and trails are drawn on each player's game only.** A dedicated server sees none of them, a recording made on the server has none, and the vanilla packs leave them out. A player's game spawns at most 250 of them a tick ([above](#particles-on-mobs-items-and-throws)).
 - **A particle without pictures shows nothing.** The game logs one warning, `particle <id> has no sprites`; the app warns earlier about a frame without its picture.
 - **Many particles with motion cost bandwidth.** Each one sends its own packet to each player in range. The count is capped at 1000 per action; use **Spread** for big bursts.
-- **Ejected projects are 26.3 only.** The Java project export writes particles for the 26.3 target ([Eject to a Java project](eject.md)).
+- **Ejected projects** write particles for the mod's own version, 26.3 or 26.4 ([Eject to a Java project](eject.md)).
 - **Scripts run on the server.** They send particles; they cannot draw or move them on the client.
 - **Vanilla data packs leave out or warn** (see [Vanilla packs](#vanilla-packs)).
 

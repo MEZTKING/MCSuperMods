@@ -22635,3 +22635,21 @@ Next
 
 **Next**
 - B1346: e2e, guide, search words and golden queries for the Bedrock review and the modpack button. B1348: the asset outcome's two new members in ADR 0151 R4's "as built".
+
+## 2026-12-12 — executor — B1346: e2e, guide, search, palette words and changelog for the approved reserves
+
+**What**
+- e2e `bring-in-more-path` (95 spec files): a made-up `.mrpack` through the Modpack Studio's **Bring in a modpack…** (the review's Minecraft and loader line, the mod found by one batched `version_files` call to the local Modrinth stub with its licence, the GitHub file through **Download them**, the kept files by side and the pack inside, **Bring it in**, the Studio's mod and kept files with one shown, **Export modpack (.mrpack)…** with the mod pinned and the kept files back byte for byte); Find online's chip **Modpacks** with nothing sent; the CurseForge sentence; the same `.mrpack` refused in Bring in a pack or mod with **Open it in the Modpack Studio**; in a second launch a made-up Bedrock `.mcpack` (PNG, TGA, a flipbook, Ogg, WAV, `.lang`) with **What this Bedrock pack is made of**, brought in, a picture shown larger and the words on What this mod does; a made-up all-rights-reserved mod from a made-up Prism instance, **Change this mod**, a picture changed, **Make a changed copy for my game** with no **Save it as a file…**, **Put it in my game…** (the mod's own file in `mods/.msm-replaced/`) and **Put the original back**. Green three runs in a row (about 20 s each). `watchNetwork` checks that only the stub was asked and never CurseForge.
+- `eject-path`: a fourth test, a new mod on the default version (26.4) with a block, **Export Java project…**, the files written with the target's Minecraft, Loader, Fabric API and Loom.
+- Guide: `bring-in-a-pack-or-mod.md` (Bedrock packs, A changed copy for my game, the modpack doors, the Modpacks chip, Add to my open mod keeping the mod's own pack settings, the limits: names with `/`, Bedrock's limits, the changed copy's recipe and advancements, unsigned copies and Zip64 refusal, Test in Minecraft and Reload with the copy), `modpacks.md` (Bring in a modpack), `bring-in-check.md` (steps 8 to 10), `export-for-bedrock.md` (the round trip in one paragraph), `eject.md` (26.3 or 26.4, Mobs without GeckoLib), `targets.md`, `getting-started.md` and five pages that said the Java project was 26.3 only; the guide's README rows.
+- Search: 13 golden queries (665 in all); palette words for Bring in a pack or mod ("import a bedrock pack", "import mcpack") and Bring in a modpack… ("bring in a modpack", "modrinth modpack"); Bring in a pack or mod from a file… says "Choose a .zip, a .jar or a Bedrock pack on your computer." Golden first rates, base then now: 26.4 and 26.3 without names 99.20 % (621 of 626) to 99.22 % (634 of 639), with names and the sample mod 98.92 % (642 of 649) to 98.94 % (655 of 662), the same misses.
+- `CHANGELOG.md` `[Unreleased]`: Added and Fixed.
+- Sizes from an empty `app/out` (base, now): renderer 23,433,844 to 23,437,065 (+3,221), first paint 5,699,480 to 5,699,578 (+98), main unchanged; `app.asar` 35,950,973.
+
+**Decisions**
+- The GitHub file of the made-up modpack is put in MSM's download folder under its SHA-512 before **Download them** (found through `app.getPath('userData')`): main has no e2e seam for the other hosts, so this checks the download's check and keeping without any request leaving the machine; the Modrinth part goes over the stub.
+- The `.mrpack` and the `.mcpack` each need their own launch, since the e2e file picker answers the same files every time.
+- "change a mod's jar" was not added to the changed copy's words: it took "what my mod adds and changes" from What this mod does.
+
+**Next**
+- B1348's close. A main-side e2e seam for a modpack's other-host downloads would let the spec press Download them over the stub.

@@ -107,7 +107,7 @@ The Creator's **Pet** flow has the answer **Rides on your shoulder**, with **Whi
 
 ## Vanilla packs
 
-None of this is in the resource or data pack exports: it needs the runtime. A profession and its job site tag, a villager look, trades and trade sets that name a project item, and recipes that use a project bucket are left out of vanilla packs, which cannot hold them; the export tells you that they need the Fabric mod jar. The [Java project export](eject.md) (Minecraft 26.3) includes them all: traders with their levels, restocks, reputation, demand and work sites, village jobs, villager looks, project beds as homes, storage and shoulder pets.
+None of this is in the resource or data pack exports: it needs the runtime. A profession and its job site tag, a villager look, trades and trade sets that name a project item, and recipes that use a project bucket are left out of vanilla packs, which cannot hold them; the export tells you that they need the Fabric mod jar. The [Java project export](eject.md) includes them all: traders with their levels, restocks, reputation, demand and work sites, village jobs, villager looks, project beds as homes, storage and shoulder pets.
 
 ## Check it in Try it
 

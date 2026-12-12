@@ -94,7 +94,7 @@ You make a fluid the same way on both. What differs:
 
 ## Vanilla packs
 
-A fluid is not in the resource or data pack exports: it needs the runtime. Its fluid, `flowing_` form, liquid block, bucket, cauldron, bottle and tags are mod-only; where a vanilla tag lists them it does so as optional entries, so a game without the mod ignores them, and recipes that use a project bucket or bottle are left out. The [Java project export](eject.md) (Minecraft 26.3) includes fluids with their buckets, mixing, cauldrons and bottles.
+A fluid is not in the resource or data pack exports: it needs the runtime. Its fluid, `flowing_` form, liquid block, bucket, cauldron, bottle and tags are mod-only; where a vanilla tag lists them it does so as optional entries, so a game without the mod ignores them, and recipes that use a project bucket or bottle are left out. The [Java project export](eject.md) includes fluids with their buckets, mixing, cauldrons and bottles.
 
 ## Check it in Try it
 

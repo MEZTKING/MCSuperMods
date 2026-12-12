@@ -120,7 +120,7 @@ Build the frame in [Try it](try-it.md#portals) (F6) and use the igniter on it: "
 - **The Nether rule applies.** A portal to the Nether does not work while the game rule `allow_entering_nether_using_portals` is off.
 - **Arriving in the End** does not start the dragon fight; you land near the scaled position, often the main island. The **Portal to the End** template lands you on the ground.
 - **No dimension types.** Portals lead to vanilla dimension types; the `dimension_type` kind is for those who want their own.
-- **The Java project export covers 26.3 only**, as every runtime feature does.
+- **The Java project export** covers portals on 26.3 and 26.4.
 - **The links are the mod's own.** Portals placed some other way are linked only after something has used them, and removing the mod forgets the links.
 
 ## In the game

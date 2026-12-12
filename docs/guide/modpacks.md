@@ -17,6 +17,7 @@ The left side lists the modpacks MCSuperMods knows about. Select one to see it o
 
 - **New modpack…** asks for a new, empty folder and makes the modpack there. The modpack's own file is `msm.modpack.json`; keep it next to your projects or anywhere you like.
 - **Add existing modpack…** adds a modpack folder made earlier, for example one you copied from another computer.
+- **Bring in a modpack…** opens a Modrinth modpack (`.mrpack`) made by someone else and makes it a modpack of yours ([below](#bring-in-a-modpack)).
 - **Forget this modpack** removes it from the list. Its folder and the projects are not deleted.
 
 With no modpack yet, the Studio says "No modpacks yet." with **Make a modpack** (it does what **New modpack…** does) and **Add existing modpack…** in the middle.
@@ -84,6 +85,23 @@ Both download Fabric Loader, Fabric API and your Modrinth mods by themselves. Th
 The first time, a card says what will be made, for example "A Prism Launcher instance named MCSuperMods Pack My RPG Pack (26.3), with …". Press **Make it and test**, or Cancel; **Do this by itself next time** skips the question for later modpacks ([Instances and servers](instances.md#make-an-instance)). The message after the test says "Put N mod(s) and Fabric's mod library into MCSuperMods Pack … (26.3), the modpack's own instance." Mods an earlier test of this modpack put there and that are no longer in it are removed first, so the game runs exactly the modpack.
 
 Without Prism Launcher, the modpack goes into the game location Test in Minecraft uses ([Blocks and items, Test in Minecraft](blocks-and-items.md#test-in-minecraft)), as before: mods an earlier test installed that are not in this modpack are removed first, and mods you put into the `mods` folder yourself are never touched. That location cannot be the test instance: the message says "A modpack is tested in its own instance, never in MCSuperMods Test, so Play's mods stay as they are." Install Prism Launcher and start it once, or choose one of your own Fabric instances in Settings.
+
+## Bring in a modpack
+
+**Bring in a modpack…** in the Modpack Studio, **File → Bring in a modpack…** or the palette ("mrpack", "import a modpack") asks for a `.mrpack` file. A `.mrpack` dropped on the window, or picked in [Bring in a pack or mod](bring-in-a-pack-or-mod.md) (**Open it in the Modpack Studio**), comes here too, and so does one found online: Find online's chip **Modpacks** searches Modrinth's Fabric modpacks, and its **Bring it in** downloads the file, checks it and opens it here.
+
+A modpack made for a Minecraft MCSuperMods knows (26.3 or 26.4) with Fabric, or with no loader named, comes in; one for another Minecraft or for Quilt, Forge or NeoForge is refused, naming what it is made for. Nothing is written before the review, **What this modpack is made of**:
+
+- The modpack's name and summary, and what it was made for, for example "Made for Minecraft 26.4 with Fabric Loader <version>."
+- **Mods from Modrinth**: the mods it downloads from Modrinth, found on Modrinth in one question with all their fingerprints and nothing else ("Looking them up on Modrinth…"), each with its version and its licence in words. They become the modpack's Modrinth mods, pinned to those exact files.
+- **Files from other sites**: files the modpack downloads from GitHub or GitLab. "MCSuperMods downloads these only when you press Download them, checks each one and keeps it with the modpack. Files not downloaded are left out." **Download them** downloads each into MCSuperMods' download folder and checks it against the fingerprint the modpack lists ("Downloaded and checked.").
+- **Left out**, each with its reason: a file from any other site, a file that is also among the modpack's own files, one without a fingerprint MCSuperMods can check.
+- **Kept as they are**: the modpack's own files (settings, extras, mods and packs it carries), counted for both, for players' games and for the server. "They go into the modpack’s own instance and back into the file when you export it." Nothing inside them is opened.
+- **Packs inside**: the resource packs and data packs among them, by name.
+
+**Bring it in** asks for an empty folder, writes the modpack there and opens it in the Studio: "Brought in <name>: 3 mods from Modrinth and 5 files kept as they are." **Cancel** leaves nothing behind.
+
+The modpack then shows **Kept as they are** with each file: press a text file or a picture to see it. Beside each pack inside, **Bring this in** opens [Bring in a pack or mod](bring-in-a-pack-or-mod.md) on the kept copy; once that pack is a mod of yours, the Studio offers to make it one of the modpack's mods in place of the kept copy. The kept files go into the modpack's own instance on **Test modpack in Minecraft**, each to its side, and back into the `.mrpack` on **Export modpack (.mrpack)…**, so a modpack brought in and exported again holds the same files.
 
 ## Troubleshooting
 

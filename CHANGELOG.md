@@ -6,7 +6,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.36.
+Modrinth modpacks and Bedrock packs brought in, a changed copy of a mod's jar for your own game, and the Java project on Minecraft 26.4.
+
+### Added
+
+- **Bring in a modpack…** in the Modpack Studio (also File > Bring in a modpack…, the palette, a dropped `.mrpack` and Find online's new chip **Modpacks**): a Modrinth modpack made for 26.3 or 26.4 with Fabric is reviewed as **What this modpack is made of**, its mods found on Modrinth in one question with their licences, files from GitHub or GitLab downloaded only when you press **Download them** and checked, and its settings and extras kept as they are by side. **Bring it in** makes it a modpack of yours; the kept files go into its own instance and back into the `.mrpack` when you export it, and **Bring this in** makes a pack inside one of your mods.
+- **Bedrock packs brought in**: a `.mcpack`, an `.mcaddon` or a pack's folder through **Bring in a pack or mod…**, with **What this Bedrock pack is made of**: its pictures (TGA turned into PNG, flipbooks into Java's moving pictures, matched to Minecraft's own when your game is set up), its Ogg sounds and its words in Java's languages, what is left out and why, and a behaviour pack named but not brought in. **Add to my open mod** works for them too.
+- **Open it in the Modpack Studio** when a modpack is given to Bring in a pack or mod.
+- **CurseForge**: Bring in's card From another site says why CurseForge is not searched in the app (its rules for apps forbid keeping what is downloaded through them), and the guide explains it.
+- **Make a changed copy for my game** on an add-on's page: a jar of the mod with your changes inside, its code and description exactly as they were, with **Play with it**, **Put it in my game…** (the mod's own file moved aside), **Put the original back**, and **Save it as a file…** only when the mod's licence allows it.
+- **Export as a Java project** on Minecraft 26.4, from one generator shared with 26.3; mobs are drawn by a copy of the runtime's built-in renderer while 26.4 has no GeckoLib.
+- **The guide** has Bedrock packs, A changed copy for my game and Bring in a modpack, three new checks in Checking Bring in a pack or mod, Mobs without GeckoLib on the eject page, and the limits: names with `/` back from Bedrock with `_` or `.`, a recipe taken out with the advancements that unlock it, a signed mod's copy unsigned, large-format (Zip64) jars refused, and Add to my open mod keeping your mod's own pack settings.
+- **Search** finds them by the words people use ("import a modpack", "mrpack", "modrinth modpack", "import a bedrock pack", "import mcpack", "changed copy", "put the original back", "java project 26.4", "eject without geckolib").
+- **The AI helper** knows the new doors: Bring in a modpack…, Bedrock packs, the changed copy's buttons, why CurseForge is not searched, and the Java project without GeckoLib.
+
+### Fixed
+
+- **The guide** no longer says Minecraft 26.4 has no Java project, on the versions page, the eject page, Getting started and the pages that named 26.3 only.
+- **Bring in a pack or mod from a file…** says it takes a Bedrock pack too.
 
 ## [1.5.36] - 2026-12-12
 

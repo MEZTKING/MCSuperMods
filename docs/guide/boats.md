@@ -39,7 +39,7 @@ A boat is placed only where its whole box touches no block, which is Minecraft's
 
 ## Vanilla packs
 
-A boat is not in the resource or data pack exports: it needs the runtime. Its items, recipes and tag entries are mod-only; the export says so. The [Java project export](eject.md) (Minecraft 26.3) includes boats and chest boats, with their renderers.
+A boat is not in the resource or data pack exports: it needs the runtime. Its items, recipes and tag entries are mod-only; the export says so. The [Java project export](eject.md) includes boats and chest boats, with their renderers.
 
 ## Check it in Try it
 

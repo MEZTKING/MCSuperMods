@@ -53,7 +53,7 @@ Any Java IDE that opens Gradle projects (IntelliJ IDEA, Eclipse, Visual Studio C
 
 ## What it covers
 
-Besides blocks, items, mobs, effects, potions, particles and the additions to vanilla, the Java project of a Minecraft 26.3 project contains:
+Besides blocks, items, mobs, effects, potions, particles and the additions to vanilla, the Java project of a Minecraft 26.3 or 26.4 project contains:
 
 - [commands and creative tabs](commands-and-tabs.md), with all 44 kinds of command words and tabs in your own order, and your [game rules and statistics](commands-and-tabs.md#game-rules);
 - the [block types](block-types-and-plants.md) of vanilla parity, growing and climbing plants, flower pots of your own, weathering and waxing, lightning, double and per-player chests, containers that hold water, your own block sounds and set types, and the [rules for vanilla blocks](adding-to-vanilla.md);
@@ -64,13 +64,13 @@ Besides blocks, items, mobs, effects, potions, particles and the additions to va
 - [scripts](scripting.md), with every `run_script` action, the events of the game's hooks (a block placed, an explosion, crafting, picking up, eating, sleeping, waking, advancements) and the [rules](rules.md) that compile to a script. The script engine (Rhino) is nested in the jar, and the README's **Scripts** section lists them. In the Java project a script's key, on-screen element and vehicle calls do nothing, an item's **On use on a block** gives the script no block, and a command's event belongs to the mod;
 - [screens of your own](screens-and-displays.md) and [machines with more slots](screens-and-displays.md#machines-with-more-slots), with their recipes, what [blocks show](screens-and-displays.md#what-a-block-shows) (items and moving models), [held items and aiming](mob-behaviours.md#held-items-and-aiming), a [variant's](mob-behaviours.md#variants) own model and size, [particles on mobs, items and throws](particles.md#particles-on-mobs-items-and-throws), a [fluid's own fog](fluids.md#the-fluid-studio), a [portal's own overlay](portals.md#overlay), and the actions that change how a mob looks and play a block's animation.
 
-A 26.4 project has no Java project export yet, and the Java project is one-way (above).
+Both versions are made by one generator: a 26.3 project comes out exactly as it did before 26.4 had a Java project, and a 26.4 project gets the same parts with 26.4's own names. The Java project is one-way (above).
 
 ## What is not included
 
 - **Key binds, on-screen elements and vehicles.** They need the runtime's own client and vehicle code, which runs on the runtime's own event engine; the Java project has its events as generated code instead, so they cannot simply be copied. The export warns once for each (`export.not-in-eject`). They wait for a later decision.
 - **A few screen mistakes stop the export.** Where the `msm_runtime` mod would only log a line and open a vanilla window, the export stops with an error: a block naming a screen the project does not have, a holder (no slots) with a screen, or a machine with more than one input or output and no screen it can use. **Problems** shows most of these first.
-- **Two poses.** An ejected mob is drawn by GeckoLib and keeps its normal pose while it roosts or plays dead.
+- **Two poses.** An ejected mob drawn by GeckoLib (on 26.3) keeps its normal pose while it roosts or plays dead.
 - **The MCSuperMods project itself.** The `msm/` definitions do not appear in the output; the Java code replaces them.
 
 Resource and data pack content (models, textures, recipes, loot tables, functions, structures, worldgen) is copied as it is and works as before.
@@ -79,9 +79,13 @@ The additions and triggers behave as with the `msm_runtime` mod: world additions
 
 ## GeckoLib and licences
 
-A project with mobs uses GeckoLib for their models and animations, including mobs set to **Built-in renderer** in the Entity Studio, which look the same but may play a few more animation features (the export notes this with `export.eject-uses-geckolib`). The ejected project depends on GeckoLib from the Modrinth Maven, and the build nests it in the mod jar (jar-in-jar), so players do not need to install it. Loom prints a line that GeckoLib's version "is not valid semver" while building; that line is harmless.
+On 26.3, a project with mobs uses GeckoLib for their models and animations, including mobs set to **Built-in renderer** in the Entity Studio, which look the same but may play a few more animation features (the export notes this with `export.eject-uses-geckolib`). The ejected project depends on GeckoLib from the Modrinth Maven, and the build nests it in the mod jar (jar-in-jar), so players do not need to install it. Loom prints a line that GeckoLib's version "is not valid semver" while building; that line is harmless.
 
-`LICENSE-NOTES.md` lists the licences: Fabric Loader and Fabric API (Apache 2.0), Fabric Loom (MIT, build only), the Gradle wrapper (Apache 2.0) and GeckoLib (MIT). Minecraft itself is downloaded by Loom at build time under the Minecraft EULA and is not part of the project or of the built jar. The generated sources carry no licence of their own: choose one for your mod (the `license` field of `fabric.mod.json` comes from the `msm:mod` element).
+### Mobs without GeckoLib
+
+GeckoLib has no build for Minecraft 26.4 yet, so a 26.4 Java project draws its mobs as the `msm_runtime` mod does on 26.4: with a copy of the runtime's built-in renderer, written into the project as plain Java, and no GeckoLib at all. Mobs set to **Automatic (GeckoLib when present)** or **Built-in renderer** are drawn this way, with the built-in renderer's limits (no Molang, easings or sound and particle keyframes; see [Mob behaviours](mob-behaviours.md#choose-how-the-mob-is-drawn)). A mob set to **GeckoLib only** stops the export, named in **Problems** with what to do: choose **Automatic** or **Built-in renderer** for it, or export on 26.3. A project with a water-like or lava-like [fluid](fluids.md) gets one small Mixin on 26.4, copied from the runtime, so mobs swim in it as in water or lava.
+
+`LICENSE-NOTES.md` lists the licences: Fabric Loader and Fabric API (Apache 2.0), Fabric Loom (MIT, build only), the Gradle wrapper (Apache 2.0), GeckoLib (MIT) where it is used, and the copied renderer and Mixin (MIT, MCSuperMods' own). Minecraft itself is downloaded by Loom at build time under the Minecraft EULA and is not part of the project or of the built jar. The generated sources carry no licence of their own: choose one for your mod (the `license` field of `fabric.mod.json` comes from the `msm:mod` element).
 
 ## After moving to a newer Minecraft
 

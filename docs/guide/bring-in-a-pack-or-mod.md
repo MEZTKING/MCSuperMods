@@ -1,27 +1,29 @@
 # Bring in a pack or mod
 
-MCSuperMods can open any data pack, resource pack or Fabric mod, from a file on your computer, from your own game or from Modrinth, show you in plain words everything it adds and changes, and make it a mod of your own that you change in the Studios like anything you made yourself. The original file is never changed, and nothing in it is ever run.
+MCSuperMods can open any data pack, resource pack or Fabric mod, and the pictures, sounds and words of a Bedrock pack, from a file on your computer, from your own game or from Modrinth, show you in plain words everything it adds and changes, and make it a mod of your own that you change in the Studios like anything you made yourself. The original file is never changed, and nothing in it is ever run.
 
 Three things come out of it:
 
 - **A mod of your own** made from the pack, with every file it holds in a Studio that shows it live (see [What becomes what](#what-becomes-what)).
 - **What this mod does**, a page that says what any mod adds, changes and runs, yours too (see [What this mod does](#what-this-mod-does)).
-- **An add-on** for a mod you want to tweak without copying it: your changes sit above the mod in the game, and the mod's own file stays as its author made it (see [Change a mod without changing its file](#change-a-mod-without-changing-its-file)).
+- **An add-on** for a mod you want to tweak without copying it: your changes sit above the mod in the game, and the mod's own file stays as its author made it (see [Change a mod without changing its file](#change-a-mod-without-changing-its-file)), with **a changed copy** of the mod's jar for your own game when you want one (see [A changed copy for my game](#a-changed-copy-for-my-game)).
+
+A Modrinth modpack (`.mrpack`) comes in as a modpack, in the Modpack Studio ([Bring in a modpack](modpacks.md#bring-in-a-modpack)).
 
 ## Open it
 
 - **File**, **Bring in a pack or mod…**
 - Home, under **Start here**: the tile **Bring in a pack or mod**.
 - The palette or search (Ctrl+K): type "bring in", "import a data pack", "open a resource pack", "edit a mod", "change a mod's texture" or "modrinth". **Bring in a pack or mod from a file…** goes straight to the file picker.
-- Drop a `.zip` or `.jar` on the window.
+- Drop a `.zip`, `.jar`, `.mcpack` or `.mcaddon` on the window. A dropped `.mrpack` opens in the Modpack Studio.
 
 No mod needs to be open. The dialog shows four ways to bring one in, and nothing is listed, read or sent anywhere before you choose one.
 
 ## From a file or folder
 
-"A .zip or .jar on your computer, or a pack’s folder. You can drop a file on this window too." **Choose a file…** takes a `.zip` (a data pack or a resource pack, or both in one) or a `.jar` (a mod); **Choose a folder…** takes a pack's folder, or a folder that holds one. A zip that holds one folder with the pack inside is fine: MCSuperMods finds the pack in it.
+"A .zip or .jar on your computer, or a pack’s folder. You can drop a file on this window too." **Choose a file…** takes a `.zip` (a data pack or a resource pack, or both in one), a `.jar` (a mod), or a Bedrock `.mcpack` or `.mcaddon` ([Bedrock packs](#bedrock-packs)); **Choose a folder…** takes a pack's folder, or a folder that holds one. A zip that holds one folder with the pack inside is fine: MCSuperMods finds the pack in it.
 
-A Modrinth modpack (`.mrpack`), a Bedrock pack (`.mcpack`) and a world are not packs: MCSuperMods says so in one sentence and points to the [Modpack Studio](modpacks.md), or to [Convert a world](convert-a-world.md) and [Copy a building](copy-a-building.md).
+A Modrinth modpack (`.mrpack`) is not one pack or mod: "This is a Modrinth modpack, not one pack or mod. Bring it in with Bring in a modpack… in the Modpack Studio." **Open it in the Modpack Studio** takes it there, to its review ([Bring in a modpack](modpacks.md#bring-in-a-modpack)). A world is not a pack either: see [Convert a world](convert-a-world.md) and [Copy a building](copy-a-building.md).
 
 ## From my game
 
@@ -33,7 +35,7 @@ When it finds nothing it says "MCSuperMods found no resource packs, data packs o
 
 **Search online…** searches Modrinth, the site where most Minecraft packs and mods are shared, from inside the app. Type what you are looking for and press **Search** or Enter: nothing is sent to Modrinth until you do. Then:
 
-- The chips **Data packs**, **Resource packs** and **Mods** (mods for Fabric, the loader MCSuperMods makes mods for).
+- The chips **Data packs**, **Resource packs**, **Mods** (mods for Fabric, the loader MCSuperMods makes mods for) and **Modpacks** (Fabric modpacks: "A modpack opens in the Modpack Studio, where you see what it is made of before it comes in.").
 - "For Minecraft <version>": the open mod's version, or the newest MCSuperMods knows when none is open. **Any version** is under **More options**.
 - The order: **Best match**, **Most downloaded** or **Newest**, and pages of 20.
 
@@ -61,6 +63,21 @@ Before anything is written, the review says what you picked:
 - **Name of your new mod** and where it goes, with **Change folder**.
 
 **Bring it in** makes the new mod and opens it on **What this mod does**. "Bring it in makes a new mod of your own from it. The original file is not changed." **Choose something else** goes back to the sources, and Escape closes the dialog at any step.
+
+## Bedrock packs
+
+A Bedrock resource pack (`.mcpack`), an add-on of several packs (`.mcaddon`) or a pack's folder with its `manifest.json` comes in like a Java pack, with its own card in the review: **What this Bedrock pack is made of** (or **What this Bedrock add-on is made of**), one sentence of what comes in ("3 pictures, 1 sound and words in 2 languages come in; 1 thing is left out."), then each group:
+
+- **Pictures matched to Minecraft’s**: a Bedrock picture with the name of one of Minecraft's own changes that picture in your game. MCSuperMods matches them against your own Minecraft, so set up Minecraft first; without it every picture is one of **Pictures for your mod**, with "Set up Minecraft so MCSuperMods can match these to Java’s pictures."
+- **Pictures for your mod**: the rest, at the same names in your mod. A TGA picture becomes a PNG, and a picture that moves (a flipbook) gets the same frame time in Java's form.
+- **Sounds**: each sound with its Ogg files. Java plays Ogg Vorbis only, so WAV and FSB sounds are named under **Left out**.
+- **Words**: each language Java has, by its name; the pack's own name and description become your mod's pack settings, and its icon the pack picture.
+- **Left out**, each with its reason, such as "Java plays Ogg Vorbis only." or "Java has no language paired with this one."
+- **A behaviour pack**, named by its parts with counts: "A behaviour pack’s blocks, items, mobs, functions and scripts are Bedrock’s own, so they are not brought in. The original stays with your mod."
+
+The review shows the pack's version and authors from its manifest, and no **Where did this come from?** (Modrinth has no Bedrock packs). A Bedrock pack comes in on the newest Minecraft MCSuperMods knows, with your mod's namespace made from its name. Pictures open in the picture Studio, sounds in the Sounds Studio with Play, and words in the words view, like your own. Your mod's credit names it as a Bedrock pack, with its UUID and version.
+
+A pack MCSuperMods exported itself ([Export for Bedrock](export-for-bedrock.md)) comes back to the mod's own names: its pictures at their own places, its sounds under their own names and every line of its words.
 
 ## What becomes what
 
@@ -90,7 +107,7 @@ A pack says which Minecraft it is for. MCSuperMods names that version in words a
 
 ## Add to my open mod
 
-With a mod open, **More options** in the review has **Add to my open mod**: the pack's files go into the mod you have open instead of a new one, as one undo step, so **Undo** takes them all back out. When something in the pack has the same name as something in your mod, the review asks for each: **Keep mine**, **Use the pack’s** or **Keep both** (the pack's one is renamed, with its own references following it).
+With a mod open, **More options** in the review has **Add to my open mod**: the pack's files go into the mod you have open instead of a new one, as one undo step, so **Undo** takes them all back out. Your mod keeps its own pack settings; the pack's are not copied over them. A Bedrock pack can be added the same way. When something in the pack has the same name as something in your mod, the review asks for each: **Keep mine**, **Use the pack’s** or **Keep both** (the pack's one is renamed, with its own references following it).
 
 ## What this mod does
 
@@ -135,6 +152,19 @@ The add-on opens on its page with **Your add-on**:
 
 **Play** puts the mod in MCSuperMods' own game with your add-on's changes above it. **Export** writes the add-on as a data pack and a resource pack for that mod and version; the mod itself is never part of anything you export.
 
+## A changed copy for my game
+
+An add-on changes a mod from above. When you would rather have one jar with your changes inside, the add-on's page has **A copy for my game** with **Make a changed copy for my game** (the palette finds it too: "changed copy", "patch a mod jar"). "Make a jar of <mod> with your changes inside, for your own game. <mod>'s code and description stay exactly as they are; only the file's name says it is changed." The copy is made from the copy of the original kept with your add-on; the mod's file in your game is never changed.
+
+When it is ready, the page says what it holds ("Your changed copy is ready: …"), then:
+
+- **Play with it**: Play puts the changed copy in MCSuperMods' own game in place of the mod, made again from your add-on at every Play, without the add-on's changes above it. **Play with your add-on instead** goes back.
+- **Put it in my game…**: choose one of your game folders under **Which game?** and press **Put it in**. "<mod>'s own file is moved aside in that game, so the game never loads both. Put the original back undoes it."
+- **Put the original back**, beside each game that has your changed copy: the copy comes out and the mod's own file goes back. Nothing is deleted.
+- **Save it as a file…**, only when the mod's licence lets a changed copy be shared (an open licence, a same-licence one, one that asks for credit, or public domain), with what the licence asks. Otherwise: "Your changed copy of <mod> goes only into your own games: its licence does not let a changed copy be saved or shared as a file. Ask its author if you want to share it."
+
+Only pictures, models, words and data change; a change to a mod's code is never possible. A recipe you take out goes with the advancements that unlock it ("The advancements that unlock the recipes taken out go too, as the game needs."), since Minecraft does not start with an advancement whose recipe is gone. A mod signed by its author gets the line "This mod was signed by its author. Your changed copy is not.": Minecraft never checks a signature, but a mod that checks its own would notice.
+
 ## Licences and credit
 
 Every pack and mod is someone's work, and its licence says what you may do with it. MCSuperMods shows it in words on every card, in the review and on the page:
@@ -162,19 +192,24 @@ The AI helper reads **What this mod does** for the open mod when you ask it abou
 - **Sizes.** A file of up to 1 GB, 100,000 files, 64 MB a file unpacked and 4 GB in all. A copy of the original is kept up to 256 MB.
 - **No copy of a folder.** A pack brought in from a folder has no single original to keep.
 - **The copy of the original** is kept in your mod's `original/` folder, but nothing on the page compares a file with it or puts it back yet.
+- **Names with `/`.** A Bedrock name cannot hold `/`, so a pack MCSuperMods exported for Bedrock comes back with `_` in a word's key (`block.ns.gems.ruby` as `block.ns.gems_ruby`) and `.` in a sound's name (`ns:a/b` as `ns:a.b`), the same files under a name that differs.
+- **Bedrock packs.** Only a resource pack's pictures, sounds and words come in, with its name, description and icon; a behaviour pack is named, never brought in. WAV and FSB sounds are left out. A TGA pack icon is not turned into a PNG. Words that name Bedrock's own blocks and items are left out until MCSuperMods knows Bedrock's own names.
+- **Add to my open mod** keeps your mod's own pack settings: the pack's own are not added.
 - **Code.** What a mod's code does (hardness, behaviour, drops set in code) is not shown until a Play reads what the game registered; MCSuperMods never decompiles a mod.
 - **A mod's language file** may open empty in the add-on, and the add-on's changes have no group of their own in the element list yet (use its page).
-- **Play and add-ons.** **What it registers in the game** needs the brought-in mod in MCSuperMods' own game; **Test in Minecraft** does not install an add-on's mod.
+- **Play and add-ons.** **What it registers in the game** needs the brought-in mod in MCSuperMods' own game; **Test in Minecraft** does not install an add-on's mod, nor its changed copy. After **Play with it**, **Reload** sends the add-on's packs above the copy until the next Play.
+- **The changed copy.** It is made only from the copy of the original kept with the add-on, never from a Modrinth file. A taken-out recipe always takes out every advancement that unlocks it. A signed mod's copy is unsigned. A large-format (Zip64) jar is refused: "This mod’s file is a large-format (Zip64) jar, which MSM does not make changed copies of. Your add-on still changes it from above." A copy holds no code change and no pack filter.
 - **Not in an add-on yet:** a mod's buildings, taking a mod's recipe out with its advancements, and an add-on that takes its mod from Modrinth rather than from its own copy.
 - **Find on Modrinth** for a needed mod opens Modrinth's search in your browser, not in the app.
 - **The licence warning** shows in the Fabric mod jar, Java project, Map, Paper and modpack exports; the packs' exports and **Share my mod** do not show it yet, nor does Things to fix.
 - **World generation** changes reach only land not made yet.
-- **Not offered:** CurseForge in the app, a modpack (`.mrpack`) as a source, Bedrock packs, and playing Forge, NeoForge or Quilt mods.
+- **Not offered:** CurseForge in the app ([why](#why-mcsupermods-does-not-search-curseforge)) and playing Forge, NeoForge or Quilt mods.
 
 ## Where next
 
 - [Checking Bring in a pack or mod](bring-in-check.md): what to check in the game yourself.
 - [Change anything in Minecraft](change-minecraft.md): the same Compare and Put back for Minecraft's own files.
-- [Modpacks](modpacks.md): grouping mods, and mods from Modrinth in a modpack.
+- [Modpacks](modpacks.md): grouping mods, mods from Modrinth in a modpack, and [bringing in a Modrinth modpack](modpacks.md#bring-in-a-modpack).
+- [Export for Bedrock](export-for-bedrock.md): the other way, a mod of yours as a Bedrock add-on.
 - [Publish to Modrinth](publish-to-modrinth.md): putting what you made on Modrinth, with the licence check for brought-in files.
 - [Live views of your data](live-views.md): what each Studio shows live.
