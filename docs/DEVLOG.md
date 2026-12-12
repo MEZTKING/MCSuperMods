@@ -22482,3 +22482,21 @@ Next
 
 **Next**
 - The fold: CJ1 to CJ11 and the signed-jar rule into ADR 0151 R2; B1258 takes the README's "What B1258 must do differently" (recipe advancements with recipes, no filter for the jar's own files, the signed-jar rule, data descriptors copied, never two jars in `mods/`, Zip64 copied or refused by name).
+
+## 2026-12-12 — orchestrator — B1341 fold: ADR 0151 R2 as measured, the plan's B1258 updated
+
+**What**
+- ADR 0151 gains "R2 as measured (B1341)": CJ1 to CJ11, the two copies finding and the writer's timing in brief, then six decisions that amend R2 and bind B1258; vetoable default R-i added; R2's signed-jar sentence points at the new section; the amendment stays Proposed.
+- `docs/PLAN-approved-reserves.md`: B1258's "Read first" names "R2 as measured" and B1341's "What B1258 must do differently" and "Two copies"; its work takes recipes out with their advancements, writes tags and block states whole, removes the jar's own files instead of filtering, copies data descriptors, makes a signed jar's copy unsigned and refuses Zip64 by name unless copying it proves small; its exit check runs B1341's `start` readings over jars this writer makes from `fixtures/changed-jar-probe/probe.ts`'s `build()`, `changes()` and `VARIANTS` (`copied`, `changed`, `signed_changed_stripped`), with tests that the plan never makes `removed_alone`, no copy keeps a `.SF` file and Put it in my game never leaves two jars of one mod id. B1346's guide limits name CJ5's failure and the unsigned copy. Section 2 gains question 11 (R-i); section 7 records B1341 as done and this fold.
+- `docs/reference/spikes/README.md`: the `b1341/` index line.
+
+**Decisions**
+- Signed jars are changed, not refused: the copy leaves out `META-INF/*.SF` and its `.RSA`, `.DSA` or `.EC` block and keeps `MANIFEST.MF` as stored; the page says "This mod was signed by its author. Your changed copy is not." CJ9 found that the game never checks signatures, and CJ11 that signed mods are rare.
+- A recipe taken out of a jar always goes with every advancement whose `rewards.recipes` names it (CJ5: otherwise the server does not start); the guide names this failure in its limits.
+- The jar's own files are removed, never hidden by a `filter` (CJ6).
+- Never both jars of one mod in `mods/`: Put it in my game and Put the original back are swaps (the two copies finding).
+- Zip64 originals are refused by name unless B1258 finds copying them with the offsets rewritten is small.
+- No budget changes.
+
+**Next**
+- B1258 can start (wave R1, one server brief); B1220 and B1260 as before.

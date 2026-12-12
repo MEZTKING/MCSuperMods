@@ -346,9 +346,36 @@ Bringing a pack or mod in keeps what is downloaded (the project's files and the 
 - something taken out (ADR 0150's take-out) is removed from the jar with what the spike says must go with it (a recipe with its recipe advancement, G5);
 - `fabric.mod.json`, the Mixin configurations, the access widener, nested jars under `META-INF/jars/` and every class are byte for byte (vetoable default R-c); the jar's file name says it is changed (`<original name>-changed.jar`).
 
-The job runs in the bring-in `utilityProcess` with D2's limits. A **signed jar** (`META-INF/*.SF`) is not changed if the spike finds Java refuses a changed signed entry; the page says so and the add-on stays the way to change it.
+The job runs in the bring-in `utilityProcess` with D2's limits. A **signed jar** (`META-INF/*.SF`) is not changed if the spike finds Java refuses a changed signed entry; the page says so and the add-on stays the way to change it. (Settled by the spike: a signed jar's copy is made without its signature, "R2 as measured (B1341)" below.)
 
 **Play** installs the changed copy into MSM's instance in place of the base and without the add-on's packs (the changes are inside). **Put it in my game…** writes it into a game folder MSM finds (ADR 0133's instances and the official launcher), moving the base jar aside into `mods/.msm-replaced/` so the game does not load both, with **Put the original back** (vetoable default R-b). **Save it as a file…**, Publish to Modrinth, the modpack's export and the Map refuse a changed copy unless the base's licence family is open, same-licence, credit or public domain (`bring-in/licences.ts`), and then name the author and licence (D13's words); the user's own game is never refused. The spike B1341 answers CJ1 to CJ11 on both versions before B1258 relies on them; anything it rules out is a limit in the guide.
+
+### R2 as measured (B1341)
+
+The spike B1341 (2026-12-12, `docs/reference/spikes/b1341/`, `fixtures/changed-jar-probe/`) measured R2's assumptions on 26.3 and the 26.4 release with MSM's own made-up mod `msm_changed_jar_probe` (a class, a Mixin, two nested mods) and nine variants written by a small writer that copies stored entries. Every answer is the same on both versions:
+
+- **CJ1** A replaced picture, model and whole block state are what the client shows; an added picture and model load like the mod's own.
+- **CJ2** A replaced recipe and loot table are what the server uses, at start.
+- **CJ3** A tag written whole inside the jar is used exactly as written; nothing below merges back an entry taken out.
+- **CJ4** The language file is the jar's one file: the mod's lines with the changed lines laid over and the added ones read as written.
+- **CJ5** A recipe taken out with its recipe advancement: both gone, no log line. Taken out **without** it: **the server does not start** ("Failed to load datapacks, can't proceed with server load", from "Unbound values in registry ... minecraft:recipe"). A mod's pack cannot be switched off, so this is worse than B1247's G5.
+- **CJ6** A `filter` in the jar's own `pack.mcmeta` hides only packs below the mod (Minecraft's files), never the jar's own files.
+- **CJ7** With the add-on's packs above the changed copy, the packs win (recipe, loot table, picture, language line); a tag merges; the copy's other changes stay.
+- **CJ8** Entries copied as stored (compressed bytes, CRC-32, extra fields, data descriptors of 12 or 16 bytes) under a fresh central directory, without Zip64: Java's readers, Fabric Loader and the game read every entry; the class runs and the Mixin applies. A copy with no change is the original's entries byte for byte.
+- **CJ9** Fabric Loader and the game never check a mod's signature (0 signers even for the intact signed jar): a signed jar changed in one entry loads and applies. Java's verifier (`JarFile` with verification, `jarsigner -verify`) refuses the changed entry (SHA-384 digest error). With the signature files taken out it is a plain unsigned jar everywhere and loads the same.
+- **CJ10** Nested jars under `META-INF/jars/`, stored or deflated, copied as stored: both nested mods load.
+- **CJ11** Signed jars are rare: 3 of 105 census mods on 26.3, 1 of 106 on 26.4; none had per-entry digests without a signature.
+- **Two copies.** The original and its changed copy side by side in `mods/`: the game starts with one of the two, silently, and not always the same one.
+- **Timing.** A made-up 25 MB jar of 404 entries with one replaced was copied in 23 to 29 ms (budget 10 s).
+
+Decisions (the orchestrator's fold, 2026-12-12), which amend R2 above and bind B1258:
+
+1. **Signed jars: the copy is made, without the signature.** The changed copy of a signed jar leaves out `META-INF/*.SF` and the signature block files (`META-INF/*.RSA`, `*.DSA`, `*.EC`) and keeps `META-INF/MANIFEST.MF` as stored (its digest lines mean nothing without a signature file), so it is a plain unsigned jar. The page says "This mod was signed by its author. Your changed copy is not." Signed jars are not refused: CJ9 found that the game never checks signatures. R2's refusal is withdrawn; a mod that checks its own signature in its code would notice, which MSM cannot know (it never reads code), and the guide says so. This is the one exception to R-c's "byte for byte" (vetoable default R-i).
+2. **A recipe taken out always goes with every advancement whose `rewards.recipes` names it** (CJ5: without this, the server does not start). The plan removes the recipe's entry and each such advancement's entry together, whatever the advancement's path; the guide's limits name this failure ("Taking a recipe out of a mod's jar also takes out the advancements that give it; without them, Minecraft would not start.").
+3. **The jar's own files are never hidden by a `filter`; their entries are removed** (CJ6). A base mod's own `pack.mcmeta`, with any filter of its own, is copied as stored and keeps hiding what it hid below the mod.
+4. **One jar at a time.** The original and the copy are never both in `mods/` (Two copies). **Put it in my game…** moves the original into `mods/.msm-replaced/` before the copy goes in; **Put the original back** takes the copy out before the original returns, a swap either way. Play and Test in Minecraft install the copy in place of the base, alone, without the add-on's packs (CJ7: an older add-on pack left above it would win).
+5. **Zip64 originals are refused by name** ("This mod's jar is a large kind of zip (Zip64) that MCSuperMods does not copy. Change it with the add-on instead."), unless B1258 finds that copying their records with the Zip64 extra field's offsets rewritten is small, in which case it copies them and says so in its report. No mod in the probe or the census needed Zip64.
+6. **As measured, also binding:** the writer copies each untouched entry's local record through the end of its data descriptor (with or without the descriptor's signature) and never deflates again; a changed block state lists every variant and a changed tag is the mod's entries less those taken out plus the additions, since inside the jar the changed file is the mod's only copy (CJ1, CJ3).
 
 ### R3. Modrinth modpacks (`.mrpack`) as a source (B1259, B1343)
 
@@ -385,11 +412,12 @@ A Bedrock resource pack (`.mcpack`, a folder with `manifest.json`, or a `.mcaddo
 - **R-f** A modpack's overrides are kept as they are; a resource or data pack inside is brought in only on **Bring this in**.
 - **R-g** Bedrock pictures go to Java's picture of the same name where the user's Minecraft has one, else into the mod; Ogg sounds come in, WAV and FSB are left out by name.
 - **R-h** A Bedrock behaviour pack's blocks, items, mobs, functions and scripts are not brought in.
+- **R-i** A signed mod's changed copy is made without the author's signature files and says so on the page; signed jars are not refused (B1341's CJ9: the game never checks signatures).
 
 ## Status
 
 **Accepted with findings at close B1256 (2026-12-11)**: briefs B1237 to B1255 with wave I1b's B1242b to B1242g; reserves B1257 to B1260 approved by the user and not run; findings F1 to F15 and each decision as built in "Close (B1256)" above; D6 amended by the census B1237, D4 by [ADR 0156](0156-ids-unique-per-id-space.md) (accepted with findings at the same close). DESIGN section 26 "Bring in a pack or mod", and DESIGN sections 4 and 5 for ADR 0156. The plan `PLAN-import-packs-and-mods.md` is deleted; its facts, rules and notes are above. Released in part: 1.5.34 (published) and 1.5.35 (cut) carry everything but B1254's guide, search words and page fix and B1255's tool, which ship in the next version, not cut at this close. Awaiting the user's checks and answers (`docs/HANDOFF.md` "Waiting on the user" item 58).
 
-**Amendment of 2026-12-12 (R1 to R4, the reserves B1257 to B1260): Proposed**, for `docs/PLAN-approved-reserves.md`; accepted with findings at its close (B1348).
+**Amendment of 2026-12-12 (R1 to R4, the reserves B1257 to B1260): Proposed**, for `docs/PLAN-approved-reserves.md`; R2 as measured by the spike B1341 and folded the same day ("R2 as measured (B1341)", vetoable default R-i); accepted with findings at its close (B1348).
 
 Earlier: **Proposed (2026-12-10).** The waves I0 to I6 went ahead on the user's request of 2026-12-10 and the standing words; the vetoable defaults were asked at the close with the checks.
