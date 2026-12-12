@@ -18,9 +18,12 @@ import { readdir, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { DefinitionInput, GeneratedFile, JavaProjectInput, JsonObject } from '@msm/plugin-api';
+import { generateJavaProject as generate, PLANT_CLASSES } from '@msm/target-java-project/internals';
 import { describe, expect, it } from 'vitest';
-import { generateJavaProject } from '../../src/java-project/index';
-import { PLANT_CLASSES } from '../../src/java-project/templates/growing-plants-java';
+import { seams } from '../../src/java-project/seams';
+
+/** The shared generator with 26.3's seams, as `loadJavaProject` makes it (ADR 0157 D1). */
+const generateJavaProject = (input: JavaProjectInput) => generate(input, seams);
 
 const here = dirname(fileURLToPath(import.meta.url));
 const engine = join(here, '../../../../../engine-mod');

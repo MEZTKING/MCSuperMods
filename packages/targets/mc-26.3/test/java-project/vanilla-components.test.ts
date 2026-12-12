@@ -7,8 +7,9 @@
 import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { vanillaComponentsJava } from '@msm/target-java-project/internals';
 import { describe, expect, it } from 'vitest';
-import { vanillaComponentsJava } from '../../src/java-project/templates/vanilla-components-java';
+import { seams } from '../../src/java-project/seams';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const passthrough = join(
@@ -33,7 +34,7 @@ function delayedIds(java: string): string[] {
 describe('VanillaComponents.DELAYED (26.3 eject)', () => {
   it('mirrors the runtime list of late passthrough components', async () => {
     const runtime = delayedIds(await readFile(passthrough, 'utf8'));
-    const ejected = delayedIds(vanillaComponentsJava('msm_test', 'msm_test'));
+    const ejected = delayedIds(vanillaComponentsJava('msm_test', 'msm_test', seams));
     expect(runtime).toContain('can_break');
     expect(runtime).toContain('can_place_on');
     expect(runtime).toContain('enchantments');

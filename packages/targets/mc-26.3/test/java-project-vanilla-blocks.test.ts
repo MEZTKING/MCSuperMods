@@ -10,11 +10,17 @@ import { readdir, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { DefinitionInput, JavaProjectInput, JsonObject } from '@msm/plugin-api';
+import {
+  generateJavaProject as generate,
+  PARITY_DEFAULTS,
+  VANILLA_PARITY_TYPES,
+} from '@msm/target-java-project/internals';
 import { describe, expect, it } from 'vitest';
-import { ARGUMENT_TYPES } from '../src/java-project/commands';
-import { generateJavaProject } from '../src/java-project/index';
-import { PARITY_DEFAULTS, VANILLA_PARITY_TYPES } from '../src/java-project/vanilla-types';
+import { seams } from '../src/java-project/seams';
 import { target } from '../src/target';
+
+/** The shared generator with 26.3's seams, as `loadJavaProject` makes it (ADR 0157 D1). */
+const generateJavaProject = (input: JavaProjectInput) => generate(input, seams);
 
 const here = dirname(fileURLToPath(import.meta.url));
 const gametestBlocks = join(
@@ -84,11 +90,14 @@ describe('the 26.3 generator and the ADR 0094 block types', () => {
     expect(PARITY_DEFAULTS.torchParticle).toBe(facts.blocks?.defaultTorchParticle);
     const argumentTypes = facts.commands?.argumentTypes ?? {};
     // The eject writes all 44 types (ADR 0096's twelve and the 32 of ADR 0111 D2, B537), in the facts' order.
-    expect(Object.keys(ARGUMENT_TYPES)).toEqual(Object.keys(argumentTypes));
+    expect(Object.keys(seams.commands.argumentTypes)).toEqual(Object.keys(argumentTypes));
     expect(Object.keys(argumentTypes)).toHaveLength(44);
     for (const [name, info] of Object.entries(argumentTypes)) {
       expect(
-        { parser: ARGUMENT_TYPES[name]?.parser, properties: ARGUMENT_TYPES[name]?.properties },
+        {
+          parser: seams.commands.argumentTypes[name]?.parser,
+          properties: seams.commands.argumentTypes[name]?.properties,
+        },
         name,
       ).toEqual({
         parser: info.parser,

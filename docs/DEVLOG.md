@@ -22500,3 +22500,18 @@ Next
 
 **Next**
 - B1258 can start (wave R1, one server brief); B1220 and B1260 as before.
+
+## 2026-12-12 — executor — B1220: one Java project generator
+
+**What**
+- The Java project generator moved from `packages/targets/mc-26.3/src/java-project/` into the version-free package `packages/targets/java-project/` (`@msm/target-java-project`, plugin API only) with `git mv`: `makeJavaProjectGenerator(seams)` in `src/generate.ts`, the seams' types in `src/seams.ts`, a public `src/index.ts` and `src/internals.ts` for the targets' tests. 26.3 keeps `src/java-project/index.ts` (two lines), `seams.ts` (every 26.3 value: C01 to C18 at their B1340 sites with C16b and `SOUND_TYPES`, the 9 template lines as notes) and the generated `runtime-client-seams.generated.ts`; `target.ts` still loads it with `import()`, so the chunk stays lazy.
+- `tools/sync-runtime-sources` writes the version-free sources into the shared package and each target's client seams into that target (`SEAMS_BY_TARGET`); `tools/check-deps` greps the shared package for version literals except files that start with the sync tool's header, checks its imports as the migration engine's, and `layers.json` lets targets depend on it.
+- The shared package's comments say "the target" where they said 26.3; the generation error for a `{Name, Properties}` block state now ends "(the {Name, Properties} form does not decode)".
+- Proof: all 233 ejects of `examples/` and `fixtures/sample-*` on 26.3 hashed before and after, identical (229 ejected, the same 4 refused); the 26.3 Java goldens, mc-26.3's 238 tests and `sync-runtime-sources --check` unchanged; e2e `eject-path` 3 of 3 on the built app; first paint 5,694,215 bytes as before, the renderer's `java-project` chunk 1,627,390 bytes (+2,660), main's 1,921,843 (+2,945).
+
+**Decisions**
+- The tests that pin 26.3's output stay in `mc-26.3/test/` and reach the generator's internals through `@msm/target-java-project/internals` with 26.3's seams; only `read.test.ts` moved.
+- Hooks beyond the spike's sites, empty on 26.3: `throwables.propertyLines`, `boats.itemPropertyLines` and `boats.itemConstructor`, and `ArgumentKind.bounded` for C16b, so B1342 fills 26.4 without touching shared code.
+
+**Next**
+- B1342: the 26.4 seams; the projectile, mob effect and particle tables still in shared code are 26.3's facts.

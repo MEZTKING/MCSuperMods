@@ -26,7 +26,14 @@
   "@msm/plugin-api": [],
   "@msm/plugin-kit": ["@msm/plugin-api"],
   "@msm/schemas": ["@msm/plugin-api"],
-  "@msm/target-*": ["@msm/plugin-api", "@msm/schemas", "@msm/core", "@msm/target-migrate"],
+  "@msm/target-*": [
+    "@msm/plugin-api",
+    "@msm/schemas",
+    "@msm/core",
+    "@msm/target-migrate",
+    "@msm/target-java-project"
+  ],
+  "@msm/target-java-project": ["@msm/plugin-api"],
   "@msm/target-migrate": ["@msm/plugin-api"],
   "@msm/targets": ["@msm/plugin-api", "@msm/schemas", "@msm/target-*"],
   "@msm/tools": ["*"],

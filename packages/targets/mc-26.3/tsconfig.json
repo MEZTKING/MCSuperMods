@@ -15,6 +15,7 @@
   "references": [
     { "path": "../../plugin-api" },
     { "path": "../../schemas" },
-    { "path": "../../core" }
+    { "path": "../../core" },
+    { "path": "../java-project" }
   ]
 }

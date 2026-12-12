@@ -18,9 +18,12 @@ import { readdir, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { DefinitionInput, JavaProjectInput, JsonObject } from '@msm/plugin-api';
+import { generateJavaProject as generate } from '@msm/target-java-project/internals';
 import { describe, expect, it } from 'vitest';
-import { ARGUMENT_TYPES } from '../../src/java-project/commands';
-import { generateJavaProject } from '../../src/java-project/index';
+import { seams } from '../../src/java-project/seams';
+
+/** The shared generator with 26.3's seams, as `loadJavaProject` makes it (ADR 0157 D1). */
+const generateJavaProject = (input: JavaProjectInput) => generate(input, seams);
 
 const here = dirname(fileURLToPath(import.meta.url));
 const engine = join(here, '../../../../../engine-mod');
@@ -187,7 +190,7 @@ describe('the 26.3 generator, batch 2 (B537)', () => {
   it('writes the 44 argument types, the hand order and open_dialog as the runtime does', async () => {
     const lists = await allAccepted();
     // One command with every argument type (the rest-of-line message last; text the same parser).
-    const every = Object.keys(ARGUMENT_TYPES)
+    const every = Object.keys(seams.commands.argumentTypes)
       .filter((type) => type !== 'text' && type !== 'message')
       .map((type) => ({ name: type, type }));
     lists.commands = [

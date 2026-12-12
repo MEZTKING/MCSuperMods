@@ -11,6 +11,7 @@ import {
   RUNTIME_JAVA,
   SCRIPT_MIXINS,
   SEAMS_26_3,
+  seamsOutput,
   staleModules,
   templateLiteral,
 } from './index.ts';
@@ -75,11 +76,14 @@ describe('sync-runtime-sources', () => {
       return base;
     };
 
-    it('writes the sources sorted, the versions and the licence', () => {
+    it("writes the sources sorted, the versions, the licence and each target's seams", () => {
       root = tree();
-      const [sources, facts, client] = generateModules(root);
+      const [sources, facts, client, seams] = generateModules(root);
       expect(client?.path).toBe(OUTPUTS.client);
-      expect(client?.text).toContain(`'${CLIENT_SEAMS[0]}': \`package s;`);
+      expect(client?.text).toContain(`'${CLIENT_SOURCES[0]}': \`package c;`);
+      expect(client?.text).not.toContain('package s;');
+      expect(seams?.path).toBe(seamsOutput('mc-26.3'));
+      expect(seams?.text).toContain(`'${CLIENT_SEAMS[0]}': \`package s;`);
       expect(sources?.path).toBe(OUTPUTS.sources);
       expect(facts?.path).toBe(OUTPUTS.facts);
       const text = sources?.text ?? '';
@@ -89,7 +93,12 @@ describe('sync-runtime-sources', () => {
       expect(text).toContain(`\\${OPEN}a}\\\``);
       expect(facts?.text).toContain("export const RHINO_VERSION = '1.9.2';");
       expect(facts?.text).toContain('export const RUNTIME_LICENCE = `MIT License\n`;');
-      expect(staleModules(root)).toEqual([OUTPUTS.sources, OUTPUTS.facts, OUTPUTS.client]);
+      expect(staleModules(root)).toEqual([
+        OUTPUTS.sources,
+        OUTPUTS.facts,
+        OUTPUTS.client,
+        seamsOutput('mc-26.3'),
+      ]);
     });
 
     it('refuses a Mixin missing from the config', () => {

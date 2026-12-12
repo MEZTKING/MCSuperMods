@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { GENERATED_HEADER } from '../sync-runtime-sources/index.ts';
 import {
   checkLayers,
   checkToolsOnly,
@@ -18,6 +19,7 @@ import {
   readTargetString,
   ruleFor,
   run,
+  SYNCED_HEADER,
 } from './index.ts';
 
 const layers: LayerMap = {
@@ -337,6 +339,90 @@ describe('the shared migration engine (ADR 0136 D3)', () => {
       'packages/targets/migrate/src/engine.ts:3: the migration engine must not import ../../mc-x/src/removed-ids',
       'packages/targets/migrate/src/engine.ts:4: the migration engine must not import @msm/target-mc-x',
       'packages/targets/migrate/src/engine.ts:5: the migration engine must not import @msm/targets',
+    ]);
+  });
+});
+
+describe('the shared Java project generator (ADR 0157)', () => {
+  const real = JSON.parse(
+    readFileSync(new URL('./layers.json', import.meta.url), 'utf8'),
+  ) as LayerMap;
+  const literal = ['26', '3'].join('.');
+
+  it('may depend on the plugin API only, and targets may depend on it', () => {
+    expect(
+      checkLayers(
+        [
+          {
+            name: '@msm/target-java-project',
+            dir: 'packages/targets/java-project',
+            dependencies: ['@msm/plugin-api'],
+          },
+          {
+            name: '@msm/target-mc-x',
+            dir: 'packages/targets/mc-x',
+            dependencies: ['@msm/plugin-api', '@msm/target-java-project'],
+          },
+        ],
+        real,
+      ),
+    ).toEqual([]);
+    const wrong = checkLayers(
+      [
+        {
+          name: '@msm/target-java-project',
+          dir: 'packages/targets/java-project',
+          dependencies: ['@msm/target-mc-x', '@msm/target-migrate'],
+        },
+      ],
+      real,
+    );
+    expect(wrong).toHaveLength(2);
+  });
+
+  it('is grepped for version literals, but not its synced runtime copies', () => {
+    const violations = findVersionFacts([
+      {
+        path: 'packages/targets/java-project/src/blocks.ts',
+        content: `// the ${literal} name map`,
+      },
+      {
+        path: 'packages/targets/java-project/src/runtime-sources.generated.ts',
+        content: `${SYNCED_HEADER} from \`engine-mod/\`.\n */\nconst a = '${literal}';`,
+      },
+      {
+        path: 'packages/targets/java-project/src/copied.ts',
+        content: `/**\n * Hand-written.\n */\nconst a = '${literal}';`,
+      },
+      {
+        path: 'packages/targets/mc-x/src/java-project/seams.ts',
+        content: `const a = '${literal}';`,
+      },
+    ]);
+    expect(violations.map((v) => v.message.split(':')[0])).toEqual([
+      'packages/targets/java-project/src/blocks.ts',
+      'packages/targets/java-project/src/copied.ts',
+    ]);
+  });
+
+  it('starts its synced header as the sync tool writes it', () => {
+    expect(GENERATED_HEADER).toBe(SYNCED_HEADER);
+  });
+
+  it('imports no target', () => {
+    const violations = findEngineImports([
+      {
+        path: 'packages/targets/java-project/src/generate.ts',
+        content: [
+          "import type { JavaProjectInput } from '@msm/plugin-api';",
+          "import { x } from '../../mc-x/src/sound-types';",
+          "import { y } from '@msm/target-mc-x';",
+        ].join('\n'),
+      },
+    ]);
+    expect(violations.map((v) => v.message)).toEqual([
+      'packages/targets/java-project/src/generate.ts:2: the shared Java project generator must not import ../../mc-x/src/sound-types',
+      'packages/targets/java-project/src/generate.ts:3: the shared Java project generator must not import @msm/target-mc-x',
     ]);
   });
 });

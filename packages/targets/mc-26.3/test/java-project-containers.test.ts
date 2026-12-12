@@ -12,8 +12,12 @@ import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { DefinitionInput, GeneratedFile, JavaProjectInput, JsonObject } from '@msm/plugin-api';
+import { generateJavaProject as generate } from '@msm/target-java-project/internals';
 import { describe, expect, it } from 'vitest';
-import { generateJavaProject } from '../src/java-project/index';
+import { seams } from '../src/java-project/seams';
+
+/** The shared generator with 26.3's seams, as `loadJavaProject` makes it (ADR 0157 D1). */
+const generateJavaProject = (input: JavaProjectInput) => generate(input, seams);
 
 const update = process.env.UPDATE_GOLDENS === '1';
 const here = dirname(fileURLToPath(import.meta.url));

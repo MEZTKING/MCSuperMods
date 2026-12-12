@@ -30,6 +30,7 @@
     { "path": "packages/sim" },
     { "path": "packages/terrain" },
     { "path": "packages/targets/all" },
+    { "path": "packages/targets/java-project" },
     { "path": "packages/targets/mc-26.3" },
     { "path": "packages/targets/mc-26.4" },
     { "path": "packages/targets/migrate" },

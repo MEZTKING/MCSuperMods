@@ -21,19 +21,24 @@ import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { DefinitionInput, GeneratedFile, JavaProjectInput, JsonObject } from '@msm/plugin-api';
-import { describe, expect, it } from 'vitest';
-import { target } from '../src/index';
-import { VANILLA_PROJECTILE_ITEMS } from '../src/java-project/entities';
 import {
   className,
   constantName,
   eventMethodName,
-  generateJavaProject,
+  eventMethodNames,
+  generateJavaProject as generate,
   JAVA_KEYWORDS,
-  javaProjectGenerator,
-} from '../src/java-project/index';
-import { eventMethodNames, NameTable } from '../src/java-project/names';
-import { VANILLA_MOB_EFFECTS } from '../src/java-project/potions';
+  NameTable,
+  VANILLA_MOB_EFFECTS,
+  VANILLA_PROJECTILE_ITEMS,
+} from '@msm/target-java-project/internals';
+import { describe, expect, it } from 'vitest';
+import { target } from '../src/index';
+import { javaProjectGenerator } from '../src/java-project/index';
+import { seams } from '../src/java-project/seams';
+
+/** The shared generator with 26.3's seams, as `loadJavaProject` makes it (ADR 0157 D1). */
+const generateJavaProject = (input: JavaProjectInput) => generate(input, seams);
 
 const update = process.env.UPDATE_GOLDENS === '1';
 const here = dirname(fileURLToPath(import.meta.url));
