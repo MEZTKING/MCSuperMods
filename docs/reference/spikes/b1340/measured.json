@@ -1,0 +1,831 @@
+{
+  "brief": "B1340",
+  "jq1": {
+    "argumentTypeRowsDiffering": {
+      "differ": 21,
+      "of": 42
+    },
+    "blockSetTypeConstants": {
+      "mc-26.3": [
+        "OAK",
+        "SPRUCE",
+        "BIRCH",
+        "ACACIA",
+        "CHERRY",
+        "JUNGLE",
+        "DARK_OAK",
+        "PALE_OAK",
+        "POPLAR",
+        "CRIMSON",
+        "WARPED",
+        "MANGROVE",
+        "BAMBOO",
+        "IRON",
+        "COPPER",
+        "GOLD",
+        "STONE",
+        "POLISHED_BLACKSTONE"
+      ],
+      "mc-26.4": [
+        "DEFAULT_WOOD",
+        "IRON",
+        "COPPER",
+        "GOLD",
+        "STONE",
+        "POLISHED_BLACKSTONE",
+        "CHERRY",
+        "CRIMSON",
+        "WARPED",
+        "BAMBOO"
+      ]
+    },
+    "blockSoundSets": {
+      "mc-26.3SoundTypeConstants": 131,
+      "mc-26.4BlockSoundSetsConstants": 138,
+      "noMc264Constant": [
+        "empty",
+        "twisting_vines"
+      ],
+      "onlyMc264": [
+        "amethyst_block",
+        "blue_ice",
+        "brittle_ice",
+        "chiseled_soulshale",
+        "fire",
+        "frosted_ice",
+        "ice",
+        "ice_crystal",
+        "icicle",
+        "packed_ice"
+      ],
+      "renamed": {
+        "amethyst": "amethyst_block"
+      },
+      "sameName": 128
+    },
+    "changedCodeLines": {
+      "ArgumentTypes": 88,
+      "BlockEntityRendererRegistration": 5,
+      "BlockSetTypes": 9,
+      "BlockSounds": 46,
+      "CommandRuns": 12,
+      "DispensedProjectile": 5,
+      "Dispensing": 36,
+      "EntityRendererRegistration": 3,
+      "Flammability": 18,
+      "FluidFog": 0,
+      "FunctionTags": 2,
+      "HudRegistration": 39,
+      "Leaves": 3,
+      "MixinVersions": 2,
+      "MsmFluid": 95,
+      "OwnSounds": 61,
+      "PoiTypes": 43,
+      "RecordingOps": 7,
+      "ScreenDraw": 4,
+      "ScreenRegistration": 5,
+      "SlotFactory": 13,
+      "TreeGrowers": 2,
+      "VanillaPairs": 17,
+      "VersionedBoatItem": 3,
+      "VersionedContainerScreen": 30
+    },
+    "gametestChangedCodeLines": {
+      "BlockSetTypeCheck": 4,
+      "BlockSoundCheck": 17,
+      "BlockedDamage": 2,
+      "ClientCommandTree": 15,
+      "ClimateReference": 2,
+      "CommandTrees": 60,
+      "DispenseCheck": 23,
+      "EquipSoundCheck": 2,
+      "FurnitureSeamCheck": 15,
+      "PlantSeamCheck": 17
+    },
+    "gametestOverlayFiles": {
+      "mc-26.3": 10,
+      "mc-26.4": 10
+    },
+    "javaOverlayFiles": {
+      "mc-26.3": 26,
+      "mc-26.4": 26
+    },
+    "onlyIn": {
+      "mc-26.3": [
+        "registry/fluid/MsmFlowingFluid.java"
+      ],
+      "mc-26.4": [
+        "mixin/EntityFluidMixin.java"
+      ]
+    },
+    "sharedJavaFilesDiffering": 25
+  },
+  "jq10": {
+    "appStaticImports": 0,
+    "emittedLinesWithVersion": {
+      "fromGeneratedRuntimeCopies": 31,
+      "fromTemplates": 9,
+      "total": 40
+    },
+    "expectedJavaProjectFiles": 18,
+    "exporterGoldensSha256": 13,
+    "importsOutsideFolder": {
+      "../sound-types.ts (mc-26.3/src, imported by blocks.ts)": 1,
+      "@msm/plugin-api": 18
+    },
+    "internalModulesImported": 15,
+    "sourceLinesMatchingVersionRegex": {
+      "files": 69,
+      "lines": 139
+    },
+    "testFilesImportingInternals": 12
+  },
+  "jq11": {
+    "assetsIdentical": true,
+    "differOnMc264": [
+      "data/<ns>/tags/fluid (one fluid each)",
+      "data/<ns>/tags/fluid/swimmable.json (new)",
+      "data/<ns>/block_sound_set/ (own block sounds)"
+    ]
+  },
+  "jq12": {
+    "note": "the 26.3 generator against each target's facts, not a patched 26.4 generator",
+    "rounds": 12,
+    "sampleModEjectMs": {
+      "mc-26.3": {
+        "first": 153,
+        "median": 41
+      },
+      "mc-26.4": {
+        "first": 381,
+        "median": 45
+      }
+    }
+  },
+  "jq2": {
+    "compileErrors": {
+      "sample-client": {
+        "errors": 46,
+        "files": 16
+      },
+      "sample-creatures": {
+        "errors": 19,
+        "files": 4
+      },
+      "sample-machines": {
+        "errors": 12,
+        "files": 3
+      },
+      "sample-mob": {
+        "errors": 3,
+        "files": 2
+      },
+      "sample-mobs-commands": {
+        "errors": 54,
+        "files": 10
+      },
+      "sample-mod": {
+        "errors": 46,
+        "files": 10
+      },
+      "sample-particles": {
+        "errors": 3,
+        "files": 1
+      },
+      "sample-plants": {
+        "errors": 47,
+        "files": 2
+      },
+      "sample-portals": {
+        "errors": 6,
+        "files": 1
+      },
+      "sample-rules": {
+        "errors": 6,
+        "files": 3
+      },
+      "sample-script": {
+        "errors": 3,
+        "files": 1
+      },
+      "sample-vanilla-blocks": {
+        "errors": 33,
+        "files": 2
+      },
+      "sample-villagers": {
+        "errors": 23,
+        "files": 7
+      }
+    },
+    "compiled": 0,
+    "ejectOk": 13,
+    "ejectedWith": "the 26.3 generator against 26.4 facts",
+    "unclassified": 0,
+    "uniqueErrorsTotal": 301
+  },
+  "jq3": {
+    "changes": {
+      "C01": {
+        "bySample": {
+          "sample-client": 7,
+          "sample-machines": 10,
+          "sample-mobs-commands": 3,
+          "sample-mod": 32,
+          "sample-particles": 3,
+          "sample-plants": 40,
+          "sample-portals": 6,
+          "sample-rules": 3,
+          "sample-script": 3,
+          "sample-vanilla-blocks": 30,
+          "sample-villagers": 2
+        },
+        "errors": 139,
+        "javaFiles": [
+          "ModBlocks.java"
+        ],
+        "name": "SoundType (gone; BlockSoundSets keys)"
+      },
+      "C02": {
+        "bySample": {
+          "sample-plants": 3
+        },
+        "errors": 3,
+        "javaFiles": [
+          "ModBlocks.java"
+        ],
+        "name": "SoundType object for own block sounds (block_sound_set data)"
+      },
+      "C03": {
+        "bySample": {
+          "sample-plants": 3
+        },
+        "errors": 3,
+        "javaFiles": [
+          "ModBlocks.java"
+        ],
+        "name": "BlockSetType record (no name; blockSoundSet())"
+      },
+      "C04": {
+        "bySample": {
+          "sample-vanilla-blocks": 2
+        },
+        "errors": 2,
+        "javaFiles": [
+          "ModBlocks.java"
+        ],
+        "name": "WoodType.soundType()/hangingSignSoundType() (now blockSoundSet()/hangingSignSoundSet())"
+      },
+      "C05": {
+        "bySample": {
+          "sample-mod": 4
+        },
+        "errors": 4,
+        "javaFiles": [
+          "block/MapleButtonBlock.java",
+          "block/MapleDoorBlock.java",
+          "block/MaplePressurePlateBlock.java",
+          "block/MapleTrapdoorBlock.java"
+        ],
+        "name": "BlockSetType.OAK (now DEFAULT_WOOD)"
+      },
+      "C06": {
+        "bySample": {
+          "sample-mod": 1
+        },
+        "errors": 1,
+        "javaFiles": [
+          "ModBlocks.java"
+        ],
+        "name": "AmbientLeavesBlockSoundPlayer.noAmbientSound() (now Optional)"
+      },
+      "C07": {
+        "bySample": {
+          "sample-mod": 1
+        },
+        "errors": 1,
+        "javaFiles": [
+          "block/MapleSaplingBlock.java"
+        ],
+        "name": "TreeGrower(String, ...) (no name)"
+      },
+      "C08": {
+        "bySample": {
+          "sample-client": 4,
+          "sample-creatures": 4,
+          "sample-mod": 4
+        },
+        "errors": 12,
+        "javaFiles": [
+          "ModItems.java",
+          "item/ThrowableItem.java"
+        ],
+        "name": "ProjectileItem.createDispenseConfig/DispenseConfig, DispenserBlock.registerProjectileBehavior"
+      },
+      "C09": {
+        "bySample": {
+          "sample-client": 1,
+          "sample-creatures": 1,
+          "sample-mob": 1,
+          "sample-mobs-commands": 1,
+          "sample-rules": 1,
+          "sample-villagers": 1
+        },
+        "errors": 6,
+        "javaFiles": [
+          "ModEntities.java"
+        ],
+        "name": "Item.Properties.spawnEgg(EntityType) (now spawns + dispensed)"
+      },
+      "C10": {
+        "bySample": {
+          "sample-client": 7,
+          "sample-creatures": 14,
+          "sample-mob": 2,
+          "sample-mobs-commands": 28,
+          "sample-mod": 2,
+          "sample-rules": 2,
+          "sample-villagers": 6
+        },
+        "errors": 61,
+        "javaFiles": [
+          "client/MsmSampleClientModClient.java",
+          "client/MsmSampleCreaturesModClient.java",
+          "client/MsmSampleMobModClient.java",
+          "client/MsmSampleMobsModClient.java",
+          "client/MsmSampleModClient.java",
+          "client/MsmSampleRulesModClient.java",
+          "client/MsmSampleVillagersModClient.java",
+          "client/blockentity/BlockEntityRendererRegistration.java",
+          "client/boat/BoatRenderers.java"
+        ],
+        "name": "EntityRenderers.register(type, provider) (now the client registry first)"
+      },
+      "C11": {
+        "bySample": {
+          "sample-mod": 2
+        },
+        "errors": 2,
+        "javaFiles": [
+          "VanillaComponents.java"
+        ],
+        "name": "RegistryOps.RegistryInfoLookup (now HolderGetter.Provider)"
+      },
+      "C12": {
+        "bySample": {
+          "sample-client": 2,
+          "sample-machines": 2,
+          "sample-plants": 1
+        },
+        "errors": 5,
+        "javaFiles": [
+          "block/MachineBlockEntity.java",
+          "block/StorageBlockEntity.java"
+        ],
+        "name": "BlockEntity.getUpdateTag(HolderLookup.Provider) (now HolderGetter.Provider)"
+      },
+      "C13": {
+        "bySample": {
+          "sample-mobs-commands": 5
+        },
+        "errors": 5,
+        "javaFiles": [
+          "ModItems.java",
+          "boat/ModBoats.java"
+        ],
+        "name": "BoatItem(EntityType, Properties), BoatDispenseItemBehavior"
+      },
+      "C14": {
+        "bySample": {
+          "sample-villagers": 2
+        },
+        "errors": 2,
+        "javaFiles": [
+          "ModProfessions.java"
+        ],
+        "name": "Fabric PoiHelper (gone)"
+      },
+      "C15": {
+        "bySample": {
+          "sample-mobs-commands": 1,
+          "sample-vanilla-blocks": 1
+        },
+        "errors": 2,
+        "javaFiles": [
+          "ModCommands.java"
+        ],
+        "name": "Commands.LEVEL_* (now PermissionCheck/Permissions)"
+      },
+      "C16": {
+        "bySample": {
+          "sample-mobs-commands": 4
+        },
+        "errors": 4,
+        "javaFiles": [
+          "ModCommands.java"
+        ],
+        "name": "command argument factories (no CommandBuildContext; TimeArgument.time(int))"
+      },
+      "C17": {
+        "bySample": {
+          "sample-client": 12,
+          "sample-mobs-commands": 12,
+          "sample-villagers": 12
+        },
+        "errors": 36,
+        "javaFiles": [
+          "client/fluid/FluidRenderers.java",
+          "fluid/FluidRegistry.java",
+          "fluid/ModFluid.java"
+        ],
+        "name": "two-fluid FlowingFluid, DispenseItemBehavior/DISPENSER_REGISTRY, FluidRenderingRegistry.register(still, flowing, model)"
+      },
+      "C18a": {
+        "bySample": {
+          "sample-client": 8
+        },
+        "errors": 8,
+        "javaFiles": [
+          "client/HudRegistration.java",
+          "client/screen/ScreenDraw.java"
+        ],
+        "name": "client seam: RenderPipelines.GUI_TEXTURED (now GuiPipeline.TEXTURED), HudElement shape"
+      },
+      "C18b": {
+        "bySample": {
+          "sample-client": 1
+        },
+        "errors": 1,
+        "javaFiles": [
+          "client/screen/ScreenRegistration.java"
+        ],
+        "name": "client seam: BlockEntityRenderers/MenuScreens.register registry first"
+      },
+      "C18c": {
+        "bySample": {
+          "sample-client": 3
+        },
+        "errors": 3,
+        "javaFiles": [
+          "client/screen/VersionedContainerScreen.java"
+        ],
+        "name": "client seam: AbstractContainerScreen extractBackground/extractLabels without mouse"
+      },
+      "C18d": {
+        "bySample": {
+          "sample-client": 1
+        },
+        "errors": 1,
+        "javaFiles": [
+          "registry/container/SlotFactory.java"
+        ],
+        "name": "client seam: Slot(Container, int, int, int, Slot.Section)"
+      }
+    },
+    "generatorFilesWithSites": [
+      "blocks.ts",
+      "sounds-and-pairs.ts",
+      "block-types.ts",
+      "items.ts",
+      "templates/throwable-item-java.ts",
+      "entities.ts",
+      "client.ts",
+      "templates/boats-java.ts",
+      "templates/vanilla-components-java.ts",
+      "templates/machine-block-entity-java.ts",
+      "templates/storage-block-entity-java.ts",
+      "professions.ts",
+      "commands.ts",
+      "templates/fluids-java.ts",
+      "fluids.ts",
+      "runtime-client-sources.generated.ts",
+      "../sound-types.ts"
+    ],
+    "newFilesOnMc264": [
+      "mixin/EntityFluidMixin.java"
+    ],
+    "runtimeOnly": {
+      "C16b": {
+        "bySample": {
+          "sample-mobs-commands": 1,
+          "sample-vanilla-blocks": 1
+        },
+        "compiles": true,
+        "failsAt": "server start (command tree validation)",
+        "name": "Brigadier number, boolean and string argument types (now the game's IntegerArgument, DoubleArgument, BooleanArgument, StringArgument)"
+      },
+      "C19": {
+        "bySample": {
+          "sample-villagers": 2
+        },
+        "compiles": true,
+        "failsAt": "parity",
+        "name": "EntityFluidMixin (entities in water-like and lava-like project fluids)"
+      },
+      "C20": {
+        "bySample": {
+          "sample-mod": 1
+        },
+        "cause": "the spike's hand patch, not the generator",
+        "compiles": true,
+        "failsAt": "parity",
+        "name": "dispense behaviour only on dispensable throwables"
+      }
+    },
+    "tables": {
+      "argumentTypeRows": 21,
+      "soundTypes": 138
+    },
+    "templateSitesEstimate": 40
+  },
+  "jq4": {
+    "bytes": {
+      "mc-26.3": 12776,
+      "mc-26.4": 16167
+    },
+    "clientSeams": 7,
+    "clientSeamsCommentOnly": [
+      "FluidFog"
+    ],
+    "clientSeamsDiffering": 7,
+    "clientSources": {
+      "from": "engine-mod/src/main",
+      "sameBytes": true
+    },
+    "mc264OverlayCompilesInSampleClient": true,
+    "scriptMixins": {
+      "count": 7,
+      "sameBytes": true
+    }
+  },
+  "jq5": {
+    "adapter": {
+      "DrawnMob": {
+        "bytes": 785,
+        "lines": 19
+      },
+      "MobLook": {
+        "bytes": 1162,
+        "lines": 25
+      }
+    },
+    "alreadyCopiedForClientBatch": [
+      "GeoModelBaker",
+      "GeoAnimationBaker",
+      "AimPose",
+      "GeoMesh",
+      "GeoMeshReader",
+      "GeoAnimationClip",
+      "GeoAnimationReader"
+    ],
+    "anchorEditsInRenderer": 42,
+    "inSampleMobWithHeader": {
+      "bytes": 91870,
+      "classes": 11,
+      "lines": 1976
+    },
+    "location": "engine-mod/src/main (version-free)",
+    "naiveImportClosure": {
+      "bytes": 2660000,
+      "classes": 345
+    },
+    "newClasses": {
+      "HandChain": {
+        "bytes": 2662,
+        "lines": 63
+      },
+      "MsmVanillaModel": {
+        "bytes": 9428,
+        "lines": 203
+      },
+      "MsmVanillaRenderState": {
+        "bytes": 2013,
+        "lines": 41
+      },
+      "MsmVanillaRenderer": {
+        "bytes": 23708,
+        "lines": 478
+      }
+    },
+    "newClassesTotal": {
+      "bytes": 37811,
+      "lines": 785
+    },
+    "result": {
+      "build": "ok without GeckoLib",
+      "clientGameTest": "passed: MsmVanillaRenderer, 7 parts",
+      "serverParity": "10 of 10"
+    },
+    "runtimeAnchors": [
+      "MsmRuntime",
+      "EntityDefinition",
+      "EntityComponents",
+      "MsmMob",
+      "MobAnimations",
+      "ClientComponents"
+    ],
+    "sampleMobRenderer": "auto (default)",
+    "samplesRenderer": {
+      "auto": 6,
+      "defaultAuto": 1,
+      "geckolib": 0,
+      "vanilla": 18
+    }
+  },
+  "jq6": {
+    "geckolibNestedFromMc263": [
+      "sample-creatures",
+      "sample-mobs-commands"
+    ],
+    "headless": {
+      "sample-client-headless": "started, no msm_runtime",
+      "sample-rules-headless": "started, no msm_runtime",
+      "sample-villagers-headless": "started, no msm_runtime"
+    },
+    "parity": {
+      "sample-client-parity": {
+        "failed": [],
+        "passed": 15,
+        "run": 15
+      },
+      "sample-creatures-parity": {
+        "failed": [],
+        "passed": 12,
+        "run": 12
+      },
+      "sample-machines-parity": {
+        "failed": [],
+        "passed": 19,
+        "run": 19
+      },
+      "sample-mob-auto-parity": {
+        "failed": [],
+        "passed": 10,
+        "run": 10
+      },
+      "sample-mobs-commands-parity": {
+        "failed": [],
+        "passed": 31,
+        "run": 31
+      },
+      "sample-mod-parity": {
+        "failed": [
+          "sample_mod_parity_test_dispenser_throws_darts_but_not_boomerangs"
+        ],
+        "passed": 82,
+        "run": 83
+      },
+      "sample-particles-parity": {
+        "failed": [],
+        "passed": 11,
+        "run": 11
+      },
+      "sample-plants-parity": {
+        "failed": [],
+        "passed": 22,
+        "run": 22
+      },
+      "sample-portals-parity": {
+        "failed": [],
+        "passed": 13,
+        "run": 13
+      },
+      "sample-rules-parity": {
+        "failed": [],
+        "passed": 3,
+        "run": 3
+      },
+      "sample-script-parity": {
+        "failed": [],
+        "passed": 15,
+        "run": 15
+      },
+      "sample-vanilla-blocks-parity": {
+        "failed": [],
+        "passed": 21,
+        "run": 21
+      },
+      "sample-villagers-parity": {
+        "failed": [
+          "sample_villagers_parity_test_brine_is_water_to_entities_and_makes_them_glow",
+          "sample_villagers_parity_test_molten_amber_is_lava_to_entities"
+        ],
+        "passed": 13,
+        "run": 15
+      }
+    },
+    "server": "26.4 dedicated, --no-runtime, parity jar 0.0.0+mc26.4"
+  },
+  "jq7": {
+    "fabricApi": {
+      "mc-26.3": "0.165.2+26.3",
+      "mc-26.4": "0.169.3+26.4"
+    },
+    "gradle": "9.8.2",
+    "gradlePropertiesDiffer": [
+      "minecraft_version",
+      "loom_version",
+      "fabric_api_version"
+    ],
+    "identicalFiles": [
+      "build.gradle.kts",
+      "settings.gradle.kts",
+      "gradle/wrapper/gradle-wrapper.properties"
+    ],
+    "loom": {
+      "mc-26.3": "1.19.3",
+      "mc-26.4": "1.19.7"
+    },
+    "samples": 13
+  },
+  "jq8": {
+    "fabricModJsonDiffers": [
+      "depends.minecraft ~26.3 -> ~26.4"
+    ],
+    "mixinCompatibilityLevel": "JAVA_25 on both",
+    "samples": 13
+  },
+  "jq9": {
+    "adrFigures": {
+      "main": 1228398,
+      "renderer": 976443
+    },
+    "copyPerTargetRendererBytes": 1624730,
+    "estimateMc264SeamsChunkBytes": {
+      "withAutoRenderer": 70000,
+      "withoutAutoRenderer": 30000
+    },
+    "inChunk": {
+      "runtime-client-sources.generated.ts": 272195,
+      "runtime-sources.generated.ts": 282102,
+      "templates/fluids-java.ts": 62327
+    },
+    "mainGeneratorChunkBytes": 1918898,
+    "mainTotalBytes": 12052815,
+    "rendererGeneratorChunkBytes": 1624730,
+    "rendererTotalBytes": 23269747
+  },
+  "measured": "2026-12-12",
+  "note": "Counts and names only. Line counts are changed code lines (comments excluded) between engine-mod/src/mc/26.3 and src/mc/26.4.",
+  "patchHits": [
+    "== sample-client",
+    "C01 SoundType constant -> BlockSoundSets key: 6",
+    "C08 projectile dispensing: 3",
+    "C09 spawn egg properties: 1",
+    "C10 EntityRenderers.register registry argument: 5",
+    "C12 getUpdateTag parameter type: 4",
+    "C17 one fluid per liquid: 6",
+    "C18 client seams (26.4 overlay copied): 7",
+    "== sample-creatures",
+    "C08 projectile dispensing: 3",
+    "C09 spawn egg properties: 1",
+    "C10 EntityRenderers.register registry argument: 7",
+    "== sample-machines",
+    "C01 SoundType constant -> BlockSoundSets key: 9",
+    "C12 getUpdateTag parameter type: 4",
+    "== sample-mob",
+    "C09 spawn egg properties: 1",
+    "C10 EntityRenderers.register registry argument: 1",
+    "== sample-mobs-commands",
+    "C01 SoundType constant -> BlockSoundSets key: 2",
+    "C09 spawn egg properties: 1",
+    "C10 EntityRenderers.register registry argument: 14",
+    "C13 boat item properties: 4",
+    "C15 command permission levels: 1",
+    "C16 command argument types: 5",
+    "C17 one fluid per liquid: 6",
+    "== sample-mod",
+    "C01 SoundType constant -> BlockSoundSets key: 31",
+    "C05 BlockSetType wood constants: 4",
+    "C06 leaves ambient sound parameter: 1",
+    "C07 TreeGrower constructor: 1",
+    "C08 projectile dispensing: 3",
+    "C10 EntityRenderers.register registry argument: 1",
+    "C11 RegistryOps lookup: 1",
+    "== sample-particles",
+    "C01 SoundType constant -> BlockSoundSets key: 2",
+    "== sample-plants",
+    "C01 SoundType constant -> BlockSoundSets key: 40",
+    "C02 own block sounds -> block_sound_set key: 1",
+    "C03 BlockSetType record shape: 3",
+    "C12 getUpdateTag parameter type: 2",
+    "== sample-portals",
+    "C01 SoundType constant -> BlockSoundSets key: 5",
+    "== sample-rules",
+    "C01 SoundType constant -> BlockSoundSets key: 2",
+    "C09 spawn egg properties: 1",
+    "C10 EntityRenderers.register registry argument: 1",
+    "== sample-script",
+    "C01 SoundType constant -> BlockSoundSets key: 2",
+    "== sample-vanilla-blocks",
+    "C01 SoundType constant -> BlockSoundSets key: 29",
+    "C04 WoodType sound set accessors: 2",
+    "C15 command permission levels: 1",
+    "== sample-villagers",
+    "C01 SoundType constant -> BlockSoundSets key: 1",
+    "C09 spawn egg properties: 1",
+    "C10 EntityRenderers.register registry argument: 3",
+    "C14 point of interest registration: 1",
+    "C17 one fluid per liquid: 6"
+  ],
+  "worktreeBase": "wt-b1340 (main after 1.5.36)"
+}
