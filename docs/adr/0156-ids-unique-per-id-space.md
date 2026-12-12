@@ -1,8 +1,8 @@
 # ADR 0156: Ids unique within an id space: two things of different kinds may share a name, as in Minecraft
 
-Drafted by the orchestrator on 2026-12-10, after B1242 (ADR 0151's "what becomes what", merged at `7220aa74`) found that real packs routinely hold two files of different kinds with one resource location, and that MSM cannot hold both. Plan: wave **I1b** of [`docs/PLAN-import-packs-and-mods.md`](../PLAN-import-packs-and-mods.md) (briefs B1242b to B1242g). Amends [ADR 0151](0151-bring-in-a-pack-or-mod.md) D4 and [ADR 0016](0016-reference-index-and-rename.md) (renames), and fixes a lookup in [ADR 0150](0150-change-anything-in-minecraft.md)'s copy model.
+Drafted by the orchestrator on 2026-12-10, after B1242 (ADR 0151's "what becomes what", merged at `7220aa74`) found that real packs routinely hold two files of different kinds with one resource location, and that MSM cannot hold both. Plan: wave **I1b** of `docs/PLAN-import-packs-and-mods.md` (briefs B1242b to B1242g; the plan was deleted at ADR 0151's close B1256 and folded into ADR 0151 and this ADR's "Close (B1256)"). Amends [ADR 0151](0151-bring-in-a-pack-or-mod.md) D4 and [ADR 0016](0016-reference-index-and-rename.md) (renames), and fixes a lookup in [ADR 0150](0150-change-anything-in-minecraft.md)'s copy model.
 
-**Status: Proposed (2026-12-10).**
+**Status: Accepted with findings at ADR 0151's close B1256 (2026-12-11).** Each decision as built and findings F1 to F6 are in "Close (B1256)" below.
 
 ## Context
 
@@ -113,6 +113,41 @@ At acceptance, DESIGN section 3's sentence becomes: "`id` is a `ResourceLocation
 - Third-party plugins see shared ids of Minecraft's kinds in `ValidationInput.elements` and `ExpansionInput.elements`; the CHANGELOG says so, and their own kinds keep today's rule until they declare spaces.
 - The plugin API grows by four optional members (`ElementKind.idSpaces`, `Problem.elementKind`, `ElementPatch.elementKind`, `ElementPatchOrigin.elementKind`) and the app points' optional kinds; nothing is removed or changed.
 
+## Close (B1256)
+
+Accepted with [ADR 0151](0151-bring-in-a-pack-or-mod.md) at its close on 2026-12-11, docs only. Wave I1b ran on 2026-12-10 and 2026-12-11 before ADR 0151's wave I2: **B1242b** `ea40b1af`, **B1242e** `655dcfcf`, **B1242d** `2bb55f61`, **B1242c** `040bbac0`, **B1242g** `d9a33104`, **B1242f** `62272aff`, with the fixes `740c49f0` (the node project's list) and `661591f1` (kind words and the world compare name `minecraft:worldgen/feature`). No golden, `examples/` file, fixture or e2e screenshot moved.
+
+### Each decision as built
+
+- **D1 and D2** as written: `ElementKind.idSpaces?` (plugin API **1.51.0**, `@experimental`; omitted means `['*']`); `idSpaces: [<registry>]` on the 96 `minecraft:*` kinds of the resource pack, data pack, structures and worldgen plugins.
+- **D3** as written: nothing on disk changed; load checks clashes by spaces and names both kinds; save names both elements when two would be written at one path, before anything is written.
+- **D4** as written in `@msm/core` `model/element-ref.ts` (`ElementRef`, `elementKey`, `idSpacesOf`, `spacesMeet`, `refsClash`, `clashes`, `sharedIds`, `compareElements`, `AmbiguousElementError`, `WHOLE_PROJECT_SPACE`), `findElement(project, id, kind?)`, an optional `kind` on every id-taking command and `{ spaces }` on those that add or rename; elements sorted by id, then kind. **Deviation:** `MigrationChange` has no element kind (its `kind` is the verb), so the upgrade applies changes by id and a shared id refuses with `AmbiguousElementError` (F1).
+- **D5** as written: `Reference.fromKind`, `referencesFrom(id, kind?)`; the app's rename sets a shared name's function lines apart (`textApart`) and the rename dialog lists them unticked (`RenameSharedLines.tsx`). The rename still rewrites only references of the element's own `registry`, not every registry of its spaces (F2).
+- **D6** as written: `elementKind` on core's, the session's and 356 plugin problem sites; patches and origins name a kind only on a shared id, so the rules compiler's 140 patch goldens held; plugins (rules, games, the expanders) find subjects within their kinds; `@msm/sim` and `@msm/terrain` needed no change (they read lowered files by folder and id).
+- **D7** as written: the session, changeset, app points, UI store (`selectedKind`; `select` takes an id or `{ id, kind }`) and every screen by id and kind; rows and cards say "<Name>: <kind words>" only where names repeat; New element and Add to your mod refuse a name only within meeting spaces; ADR 0150's copy model by kind. The AI helper's element tools take an optional `kind` and answer `ambiguous` without one (ADR 0151's B1255).
+- **D8** as written (B1242e): `same-name` only where spaces meet.
+- **D9** as measured by B1242g on both targets (`docs/reference/spikes/b1242g/README.md`): `idSpaces` on 24 `msm:*` kinds (`msm:block` eight registries, `msm:item` four with `recipe` for the boat's recipe, `msm:fluid` and `msm:entity` with the space `msm:bucket`, `msm:vehicle`, `msm:particle`, `msm:villager_profession` and the rest); `msm:rules`, the ten games kinds, `msm:building` and `msm:world_design` keep `*`. The pairwise test lowers every built-in kind at one id on both targets and in the Java eject.
+- **D10** applied at this close: DESIGN section 4's element sentence and its "References and renames", section 5's layout note (D10 named them "sections 3 to 5"; the element model is section 4), `packages/plugins/CLAUDE.md` without "Element ids are unique across kinds".
+
+### Budgets
+
+First paint +10,783 bytes from B1242c (+5,179) and B1242f (+5,604) against shares of 0 and 300 (ADR 0151 F11): the lookups by kind land in first-paint modules. Renderer +14,738 against 10 KB.
+
+### Findings
+
+- **F1** `MigrationChange.elementKind?` is missing from `@msm/plugin-api`'s `target.ts`: a version move cannot change one of two things that share a name; it refuses rather than guess.
+- **F2** The rename rewrites only the element's own registry's references; a block's `item` references (a recipe's result) are not rewritten, before and after. With `idSpaces` it could rewrite every reference in its spaces.
+- **F3** `msm:item` holds `recipe` because a boat writes its recipe at the item's id, so an item and a recipe cannot share a name; checking the boat's case by a validator instead is the main session's choice (moving the boat's recipe moves the `willow_boats` golden).
+- **F4** `msm:building` and `msm:world_design` still hold `*`.
+- **F5** Paths still by id only (B1242f's list): the Studio openers of `msm:*` kinds (Rules sections, Rule book, events editor, Made by design, Screen, Entity, Template pool links), ADR 0150's `App.tsx` `onShow`, `askAiAbout` and `showMeTarget`, the upgrade report's Show, the sandbox's `editsOpenElementOnly`, `CallContextData.elementKind` in the plugin API, `definitionOf`'s registry guess, import results selected by id. Each is safe while `msm:*` kinds hold `*` or the id is not shared.
+- **F6** The guide still says ids are unique across kinds (`docs/guide/structures.md` "Ids are unique across kinds", `docs/guide/worldgen.md`): true for MSM's own kinds that hold `*`, no longer for Minecraft's file kinds.
+
+### Vetoable defaults
+
+The four were built as written, none vetoed; they are asked with ADR 0151's questions (`docs/HANDOFF.md` "Waiting on the user" item 58).
+
 ## Status
 
-Proposed (2026-12-10). Wave I1b of ADR 0151's plan carries it (B1242b to B1242g) before wave I2 writes a brought-in mod. Accepted with findings at ADR 0151's close (B1256), when DESIGN sections 3 to 5 change as D10 says.
+**Accepted with findings at ADR 0151's close B1256 (2026-12-11)**: briefs B1242b to B1242g; DESIGN sections 4 and 5 changed as D10 says; findings F1 to F6 above. Released in 1.5.34 (published) with ADR 0151's first part.
+
+Earlier: **Proposed (2026-12-10).** Wave I1b of ADR 0151's plan carried it before wave I2 wrote a brought-in mod.

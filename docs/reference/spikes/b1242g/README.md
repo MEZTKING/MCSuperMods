@@ -1,6 +1,6 @@
 # B1242g: the id spaces of MSM's own kinds, measured
 
-[ADR 0156](../../../adr/0156-ids-unique-per-id-space.md) D9 for wave I1b of [`PLAN-import-packs-and-mods.md`](../../../PLAN-import-packs-and-mods.md): each `msm:*` kind declares the id spaces it really holds, so the user's own block, mob or effect may share its name with a recipe, a loot table or a tag, as vanilla's do. Measured on 2026-12-11 at `040bbac0` for the targets 26.3 and 26.4-snapshot-7, without Gradle and without the game.
+[ADR 0156](../../../adr/0156-ids-unique-per-id-space.md) D9 for wave I1b of `PLAN-import-packs-and-mods.md` (deleted at its close B1256, folded into ADR 0151): each `msm:*` kind declares the id spaces it really holds, so the user's own block, mob or effect may share its name with a recipe, a loot table or a tag, as vanilla's do. Measured on 2026-12-11 at `040bbac0` for the targets 26.3 and 26.4-snapshot-7, without Gradle and without the game.
 
 ## How it was measured
 
