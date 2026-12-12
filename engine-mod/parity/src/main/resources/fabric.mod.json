@@ -43,14 +43,17 @@
       "dev.mcsupermods.parity.BlockStateSweepParityTest",
       "dev.mcsupermods.parity.OverrideProbeTest",
       "dev.mcsupermods.parity.PerfProbeTest",
-      "dev.mcsupermods.parity.ModOverrideProbeTest"
+      "dev.mcsupermods.parity.ModOverrideProbeTest",
+      "dev.mcsupermods.parity.ChangedJarProbeTest"
     ],
     "fabric-client-gametest": [
       "dev.mcsupermods.parity.OverrideProbeClientGameTest",
-      "dev.mcsupermods.parity.ModOverrideProbeClientGameTest"
+      "dev.mcsupermods.parity.ModOverrideProbeClientGameTest",
+      "dev.mcsupermods.parity.ChangedJarProbeClientGameTest"
     ],
     "server": [
-      "dev.mcsupermods.parity.ModOverrideProbeTest"
+      "dev.mcsupermods.parity.ModOverrideProbeTest",
+      "dev.mcsupermods.parity.ChangedJarProbeTest"
     ]
   },
   "depends": {

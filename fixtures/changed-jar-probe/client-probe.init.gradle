@@ -1,0 +1,14 @@
+// The B1341 spike's client probe (fixtures/changed-jar-probe/probe.ts runs it): turns the parity build's `runClient` into
+// a client GameTest run, without changing the parity build. The probe mod's variant is put in the parity build's own run
+// folder's mods/ (engine-mod/parity/run, ignored by git) by probe.ts, as a player has it, and taken out again afterwards;
+// ChangedJarProbeClientGameTest measures only when MSM_CHANGED_JAR_PROBE_PACKS is set.
+gradle.projectsEvaluated {
+    gradle.rootProject.allprojects { project ->
+        project.tasks.matching { it.name == 'runClient' }.configureEach { task ->
+            if (System.getenv('MSM_CHANGED_JAR_PROBE_PACKS') == null) {
+                throw new GradleException('client-probe.init.gradle needs MSM_CHANGED_JAR_PROBE_PACKS')
+            }
+            task.jvmArgs('-Dfabric.client.gametest')
+        }
+    }
+}

@@ -22468,3 +22468,17 @@ Next
 
 **Next**
 - B1220 can start now (its fold is done); B1260 needs no spike. B1258 waits for B1341 to merge and its fold into ADR 0151 R2.
+## 2026-12-12 — executor — B1341: a changed jar in the game, the spike
+
+**What**
+- Answered CJ1 to CJ11 (ADR 0151 R2) on 26.3 and the 26.4 release with MSM's own made-up mod `msm_changed_jar_probe` (`fixtures/changed-jar-probe/`: words, one-colour pictures, recipes with their recipe advancements, loot tables, a tag, a language file, block states, models, the class `ProbeInit`, the Mixin `ProbeMixin` and two nested mods, one stored and one deflated), built by the JDK's `jar` tool, signed with a key made at run time, and nine variants written by the spike's own writer (`changed-jar.ts`: untouched entries copied as stored with their data descriptors, a fresh central directory). The parity mod's `ChangedJarProbeTest` (a GameTest and the `server` entry point) and `ChangedJarProbeClientGameTest` read them; `probe.ts` runs the GameTest, seventeen dedicated server starts and three client runs a version and compares with `docs/reference/spikes/b1341/measured.json`; `signed-census.ts` counts signed jars (CJ11) in memory only. Answers in `docs/reference/spikes/b1341/README.md`.
+- Every answer is the same on both versions. CJ1 to CJ4, CJ7, CJ8 and CJ10 as R2 assumed. CJ5: a recipe taken out without its recipe advancement stops the server at start ("Failed to load datapacks, can't proceed with server load"). CJ6: a filter in the jar's own `pack.mcmeta` hides only packs below the mod, never its own files. CJ9: Fabric Loader and the game never check signatures (0 signers even on the intact signed jar), so a changed signed jar loads and applies; Java's verifier and `jarsigner -verify` refuse its changed entry (SHA-384 digest error); without the signature files it is a plain unsigned jar everywhere. CJ11: 3 of 105 census mods signed on 26.3, 1 of 106 on 26.4. Also: the original and its copy side by side in `mods/` start silently with one of the two, not always the same one. The writer copied a made-up 25 MB jar in 23 to 29 ms.
+- Checked: the probe green twice on each version (a recording run and a comparing run), `./gradlew -p parity build` for 26.3 and 26.4, `pnpm lint`, the probe scripts typechecked with `tsc --strict`. The servers' run folders and the parity build's client run folder were deleted afterwards; nothing downloaded was written to disk by the census.
+
+**Decisions**
+- The client probe is its own class (`ChangedJarProbeClientGameTest`), as B1247's was: a nested class needs a `$` in `fabric.mod.json`, which the parity build's template expansion reads as a variable.
+- The recommended rule for signed jars is to make the copy without the signature files and say so on the page, rather than refuse them (R2's first rule); the fold chooses.
+- Which of two same-id jars Fabric Loader keeps is printed but not compared, since it changes from start to start.
+
+**Next**
+- The fold: CJ1 to CJ11 and the signed-jar rule into ADR 0151 R2; B1258 takes the README's "What B1258 must do differently" (recipe advancements with recipes, no filter for the jar's own files, the signed-jar rule, data descriptors copied, never two jars in `mods/`, Zip64 copied or refused by name).

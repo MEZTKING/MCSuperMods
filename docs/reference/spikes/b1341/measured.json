@@ -1,0 +1,1498 @@
+{
+  "mc-26.3": {
+    "jars": {
+      "original": {
+        "layout": {
+          "entries": 48,
+          "directories": 24,
+          "storedFiles": 1,
+          "deflated": 23,
+          "withDataDescriptor": 23,
+          "signatureFiles": 0
+        },
+        "java": {
+          "zipFile": "read 48 entries",
+          "zipInputStream": "read 48 entries",
+          "zipFileSystem": "read 24 files",
+          "jarVerify": {
+            "read": 48,
+            "signedEntries": 0,
+            "errors": []
+          }
+        },
+        "jarsignerVerify": "jar is unsigned."
+      },
+      "signed": {
+        "layout": {
+          "entries": 50,
+          "directories": 24,
+          "storedFiles": 1,
+          "deflated": 25,
+          "withDataDescriptor": 25,
+          "signatureFiles": 2
+        },
+        "signatureFiles": [
+          "META-INF/MSMPROBE.SF",
+          "META-INF/MSMPROBE.RSA"
+        ],
+        "java": {
+          "zipFile": "read 50 entries",
+          "zipInputStream": "read 50 entries",
+          "zipFileSystem": "read 26 files",
+          "jarVerify": {
+            "read": 50,
+            "signedEntries": 24,
+            "errors": []
+          }
+        },
+        "jarsignerVerify": "jar verified."
+      },
+      "copied": {
+        "layout": {
+          "entries": 48,
+          "directories": 24,
+          "storedFiles": 1,
+          "deflated": 23,
+          "withDataDescriptor": 23,
+          "signatureFiles": 0
+        },
+        "writer": {
+          "copied": 48,
+          "copiedWithDescriptor": 23,
+          "copiedStored": 25,
+          "copiedDeflated": 23,
+          "replaced": 0,
+          "added": 0,
+          "removed": 0,
+          "copiedBytesEqual": 48
+        },
+        "java": {
+          "zipFile": "read 48 entries",
+          "zipInputStream": "read 48 entries",
+          "zipFileSystem": "read 24 files",
+          "jarVerify": {
+            "read": 48,
+            "signedEntries": 0,
+            "errors": []
+          }
+        },
+        "jarsignerVerify": "jar is unsigned."
+      },
+      "changed": {
+        "layout": {
+          "entries": 49,
+          "directories": 24,
+          "storedFiles": 1,
+          "deflated": 24,
+          "withDataDescriptor": 14,
+          "signatureFiles": 0
+        },
+        "writer": {
+          "copied": 39,
+          "copiedWithDescriptor": 14,
+          "copiedStored": 25,
+          "copiedDeflated": 14,
+          "replaced": 7,
+          "added": 3,
+          "removed": 2,
+          "copiedBytesEqual": 39
+        },
+        "java": {
+          "zipFile": "read 49 entries",
+          "zipInputStream": "read 49 entries",
+          "zipFileSystem": "read 25 files",
+          "jarVerify": {
+            "read": 49,
+            "signedEntries": 0,
+            "errors": []
+          }
+        },
+        "jarsignerVerify": "jar is unsigned."
+      },
+      "removed_alone": {
+        "layout": {
+          "entries": 47,
+          "directories": 24,
+          "storedFiles": 1,
+          "deflated": 22,
+          "withDataDescriptor": 22,
+          "signatureFiles": 0
+        },
+        "writer": {
+          "copied": 47,
+          "copiedWithDescriptor": 22,
+          "copiedStored": 25,
+          "copiedDeflated": 22,
+          "replaced": 0,
+          "added": 0,
+          "removed": 1,
+          "copiedBytesEqual": 47
+        },
+        "java": {
+          "zipFile": "read 47 entries",
+          "zipInputStream": "read 47 entries",
+          "zipFileSystem": "read 23 files",
+          "jarVerify": {
+            "read": 47,
+            "signedEntries": 0,
+            "errors": []
+          }
+        },
+        "jarsignerVerify": "jar is unsigned."
+      },
+      "filter": {
+        "layout": {
+          "entries": 49,
+          "directories": 24,
+          "storedFiles": 1,
+          "deflated": 24,
+          "withDataDescriptor": 23,
+          "signatureFiles": 0
+        },
+        "writer": {
+          "copied": 48,
+          "copiedWithDescriptor": 23,
+          "copiedStored": 25,
+          "copiedDeflated": 23,
+          "replaced": 0,
+          "added": 1,
+          "removed": 0,
+          "copiedBytesEqual": 48
+        },
+        "java": {
+          "zipFile": "read 49 entries",
+          "zipInputStream": "read 49 entries",
+          "zipFileSystem": "read 25 files",
+          "jarVerify": {
+            "read": 49,
+            "signedEntries": 0,
+            "errors": []
+          }
+        },
+        "jarsignerVerify": "jar is unsigned."
+      },
+      "signed_copied": {
+        "layout": {
+          "entries": 50,
+          "directories": 24,
+          "storedFiles": 1,
+          "deflated": 25,
+          "withDataDescriptor": 25,
+          "signatureFiles": 2
+        },
+        "writer": {
+          "copied": 50,
+          "copiedWithDescriptor": 25,
+          "copiedStored": 25,
+          "copiedDeflated": 25,
+          "replaced": 0,
+          "added": 0,
+          "removed": 0,
+          "copiedBytesEqual": 50
+        },
+        "java": {
+          "zipFile": "read 50 entries",
+          "zipInputStream": "read 50 entries",
+          "zipFileSystem": "read 26 files",
+          "jarVerify": {
+            "read": 50,
+            "signedEntries": 24,
+            "errors": []
+          }
+        },
+        "jarsignerVerify": "jar verified."
+      },
+      "signed_changed": {
+        "layout": {
+          "entries": 50,
+          "directories": 24,
+          "storedFiles": 1,
+          "deflated": 25,
+          "withDataDescriptor": 24,
+          "signatureFiles": 2
+        },
+        "writer": {
+          "copied": 49,
+          "copiedWithDescriptor": 24,
+          "copiedStored": 25,
+          "copiedDeflated": 24,
+          "replaced": 1,
+          "added": 0,
+          "removed": 0,
+          "copiedBytesEqual": 49
+        },
+        "java": {
+          "zipFile": "read 50 entries",
+          "zipInputStream": "read 50 entries",
+          "zipFileSystem": "read 26 files",
+          "jarVerify": {
+            "read": 49,
+            "signedEntries": 23,
+            "errors": [
+              "data/msm_changed_jar_probe/recipe/probe_recipe.json: SecurityException: SHA-384 digest error for data/msm_changed_jar_probe/recipe/probe_recipe.json"
+            ]
+          }
+        },
+        "jarsignerVerify": "jarsigner error: java.lang.SecurityException: SHA-384 digest error for data/msm_changed_jar_probe/recipe/probe_recipe.json"
+      },
+      "signed_changed_stripped": {
+        "layout": {
+          "entries": 48,
+          "directories": 24,
+          "storedFiles": 1,
+          "deflated": 23,
+          "withDataDescriptor": 22,
+          "signatureFiles": 0
+        },
+        "writer": {
+          "copied": 47,
+          "copiedWithDescriptor": 22,
+          "copiedStored": 25,
+          "copiedDeflated": 22,
+          "replaced": 1,
+          "added": 0,
+          "removed": 2,
+          "copiedBytesEqual": 47
+        },
+        "java": {
+          "zipFile": "read 48 entries",
+          "zipInputStream": "read 48 entries",
+          "zipFileSystem": "read 24 files",
+          "jarVerify": {
+            "read": 48,
+            "signedEntries": 0,
+            "errors": []
+          }
+        },
+        "jarsignerVerify": "jar is unsigned."
+      }
+    },
+    "gametest": {
+      "check": "passed",
+      "readings": {
+        "addon.advancement.msm_changed_jar_probe:recipes/misc/probe_removed": "absent",
+        "addon.advancement.msm_changed_jar_probe:recipes/misc/probe_removed_alone": "present",
+        "addon.class.init": "ran",
+        "addon.class.mixin": "applied",
+        "addon.class.signers": "0 signer(s)",
+        "addon.listed": "yes",
+        "addon.loot.minecraft:blocks/calcite": "gives 1 minecraft:calcite",
+        "addon.loot.msm_changed_jar_probe:probe_filtered": "gives 1 minecraft:egg",
+        "addon.loot.msm_changed_jar_probe:probe_table": "gives 1 minecraft:diamond",
+        "addon.mod.msm_changed_jar_probe": "loaded 1.0.0",
+        "addon.mod.msm_changed_jar_probe_deflated": "loaded 1.0.0",
+        "addon.mod.msm_changed_jar_probe_stored": "loaded 1.0.0",
+        "addon.recipe.msm_changed_jar_probe:probe_recipe": "makes 1 minecraft:diamond",
+        "addon.recipe.msm_changed_jar_probe:probe_removed": "absent",
+        "addon.recipe.msm_changed_jar_probe:probe_removed_alone": "makes 1 minecraft:clay_ball",
+        "addon.recipe.msm_changed_jar_probe_deflated:nested": "makes 1 minecraft:flint",
+        "addon.recipe.msm_changed_jar_probe_stored:nested": "makes 1 minecraft:flint",
+        "addon.reload": "done",
+        "addon.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_changed_jar_probe",
+          "msm_changed_jar_probe_deflated",
+          "msm_changed_jar_probe_stored",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_changed_jar_probe_addon"
+        ],
+        "addon.tag.block.msm_changed_jar_probe:probe": [
+          "minecraft:cobblestone",
+          "minecraft:diamond_block",
+          "minecraft:stone"
+        ],
+        "changed.advancement.msm_changed_jar_probe:recipes/misc/probe_removed": "absent",
+        "changed.advancement.msm_changed_jar_probe:recipes/misc/probe_removed_alone": "present",
+        "changed.class.init": "ran",
+        "changed.class.mixin": "applied",
+        "changed.class.signers": "0 signer(s)",
+        "changed.loot.minecraft:blocks/calcite": "gives 1 minecraft:calcite",
+        "changed.loot.msm_changed_jar_probe:probe_filtered": "gives 1 minecraft:egg",
+        "changed.loot.msm_changed_jar_probe:probe_table": "gives 1 minecraft:golden_apple",
+        "changed.mod.msm_changed_jar_probe": "loaded 1.0.0",
+        "changed.mod.msm_changed_jar_probe_deflated": "loaded 1.0.0",
+        "changed.mod.msm_changed_jar_probe_stored": "loaded 1.0.0",
+        "changed.recipe.msm_changed_jar_probe:probe_recipe": "makes 1 minecraft:blaze_rod",
+        "changed.recipe.msm_changed_jar_probe:probe_removed": "absent",
+        "changed.recipe.msm_changed_jar_probe:probe_removed_alone": "makes 1 minecraft:clay_ball",
+        "changed.recipe.msm_changed_jar_probe_deflated:nested": "makes 1 minecraft:flint",
+        "changed.recipe.msm_changed_jar_probe_stored:nested": "makes 1 minecraft:flint",
+        "changed.tag.block.msm_changed_jar_probe:probe": [
+          "minecraft:cobblestone",
+          "minecraft:stone"
+        ]
+      },
+      "test": "passed",
+      "log": []
+    },
+    "start": {
+      "original": {
+        "started": "yes",
+        "exit": "stopped",
+        "readings": {
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed": "present",
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed_alone": "present",
+          "start.class.init": "ran",
+          "start.class.mixin": "applied",
+          "start.class.signers": "0 signer(s)",
+          "start.loot.minecraft:blocks/calcite": "gives 1 minecraft:calcite",
+          "start.loot.msm_changed_jar_probe:probe_filtered": "gives 1 minecraft:egg",
+          "start.loot.msm_changed_jar_probe:probe_table": "gives 1 minecraft:apple",
+          "start.mod.msm_changed_jar_probe": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_deflated": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_stored": "loaded 1.0.0",
+          "start.recipe.msm_changed_jar_probe:probe_recipe": "makes 1 minecraft:stick",
+          "start.recipe.msm_changed_jar_probe:probe_removed": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe:probe_removed_alone": "makes 1 minecraft:clay_ball",
+          "start.recipe.msm_changed_jar_probe_deflated:nested": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe_stored:nested": "makes 1 minecraft:flint",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_changed_jar_probe",
+            "msm_changed_jar_probe_deflated",
+            "msm_changed_jar_probe_stored",
+            "msm_parity_tests"
+          ],
+          "start.tag.block.msm_changed_jar_probe:probe": [
+            "minecraft:andesite",
+            "minecraft:stone"
+          ]
+        },
+        "log": []
+      },
+      "copied": {
+        "started": "yes",
+        "exit": "stopped",
+        "readings": {
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed": "present",
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed_alone": "present",
+          "start.class.init": "ran",
+          "start.class.mixin": "applied",
+          "start.class.signers": "0 signer(s)",
+          "start.loot.minecraft:blocks/calcite": "gives 1 minecraft:calcite",
+          "start.loot.msm_changed_jar_probe:probe_filtered": "gives 1 minecraft:egg",
+          "start.loot.msm_changed_jar_probe:probe_table": "gives 1 minecraft:apple",
+          "start.mod.msm_changed_jar_probe": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_deflated": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_stored": "loaded 1.0.0",
+          "start.recipe.msm_changed_jar_probe:probe_recipe": "makes 1 minecraft:stick",
+          "start.recipe.msm_changed_jar_probe:probe_removed": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe:probe_removed_alone": "makes 1 minecraft:clay_ball",
+          "start.recipe.msm_changed_jar_probe_deflated:nested": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe_stored:nested": "makes 1 minecraft:flint",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_changed_jar_probe",
+            "msm_changed_jar_probe_deflated",
+            "msm_changed_jar_probe_stored",
+            "msm_parity_tests"
+          ],
+          "start.tag.block.msm_changed_jar_probe:probe": [
+            "minecraft:andesite",
+            "minecraft:stone"
+          ]
+        },
+        "log": []
+      },
+      "changed": {
+        "started": "yes",
+        "exit": "stopped",
+        "readings": {
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed": "absent",
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed_alone": "present",
+          "start.class.init": "ran",
+          "start.class.mixin": "applied",
+          "start.class.signers": "0 signer(s)",
+          "start.loot.minecraft:blocks/calcite": "gives 1 minecraft:calcite",
+          "start.loot.msm_changed_jar_probe:probe_filtered": "gives 1 minecraft:egg",
+          "start.loot.msm_changed_jar_probe:probe_table": "gives 1 minecraft:golden_apple",
+          "start.mod.msm_changed_jar_probe": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_deflated": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_stored": "loaded 1.0.0",
+          "start.recipe.msm_changed_jar_probe:probe_recipe": "makes 1 minecraft:blaze_rod",
+          "start.recipe.msm_changed_jar_probe:probe_removed": "absent",
+          "start.recipe.msm_changed_jar_probe:probe_removed_alone": "makes 1 minecraft:clay_ball",
+          "start.recipe.msm_changed_jar_probe_deflated:nested": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe_stored:nested": "makes 1 minecraft:flint",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_changed_jar_probe",
+            "msm_changed_jar_probe_deflated",
+            "msm_changed_jar_probe_stored",
+            "msm_parity_tests"
+          ],
+          "start.tag.block.msm_changed_jar_probe:probe": [
+            "minecraft:cobblestone",
+            "minecraft:stone"
+          ]
+        },
+        "log": []
+      },
+      "removed_alone": {
+        "started": "no",
+        "exit": "exit 0",
+        "readings": "none",
+        "log": [
+          "Failed to load datapacks, can't proceed with server load. You can either fix your datapacks or reset to vanilla with --safeMode",
+          "java.lang.IllegalStateException: Unbound values in registry ResourceKey[minecraft:root / minecraft:recipe]: [msm_changed_jar_probe:probe_removed_alone]"
+        ]
+      },
+      "filter": {
+        "started": "yes",
+        "exit": "stopped",
+        "readings": {
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed": "present",
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed_alone": "present",
+          "start.class.init": "ran",
+          "start.class.mixin": "applied",
+          "start.class.signers": "0 signer(s)",
+          "start.loot.minecraft:blocks/calcite": "empty",
+          "start.loot.msm_changed_jar_probe:probe_filtered": "gives 1 minecraft:egg",
+          "start.loot.msm_changed_jar_probe:probe_table": "gives 1 minecraft:apple",
+          "start.mod.msm_changed_jar_probe": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_deflated": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_stored": "loaded 1.0.0",
+          "start.recipe.msm_changed_jar_probe:probe_recipe": "makes 1 minecraft:stick",
+          "start.recipe.msm_changed_jar_probe:probe_removed": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe:probe_removed_alone": "makes 1 minecraft:clay_ball",
+          "start.recipe.msm_changed_jar_probe_deflated:nested": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe_stored:nested": "makes 1 minecraft:flint",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_changed_jar_probe",
+            "msm_changed_jar_probe_deflated",
+            "msm_changed_jar_probe_stored",
+            "msm_parity_tests"
+          ],
+          "start.tag.block.msm_changed_jar_probe:probe": [
+            "minecraft:andesite",
+            "minecraft:stone"
+          ]
+        },
+        "log": []
+      },
+      "signed": {
+        "started": "yes",
+        "exit": "stopped",
+        "readings": {
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed": "present",
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed_alone": "present",
+          "start.class.init": "ran",
+          "start.class.mixin": "applied",
+          "start.class.signers": "0 signer(s)",
+          "start.loot.minecraft:blocks/calcite": "gives 1 minecraft:calcite",
+          "start.loot.msm_changed_jar_probe:probe_filtered": "gives 1 minecraft:egg",
+          "start.loot.msm_changed_jar_probe:probe_table": "gives 1 minecraft:apple",
+          "start.mod.msm_changed_jar_probe": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_deflated": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_stored": "loaded 1.0.0",
+          "start.recipe.msm_changed_jar_probe:probe_recipe": "makes 1 minecraft:stick",
+          "start.recipe.msm_changed_jar_probe:probe_removed": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe:probe_removed_alone": "makes 1 minecraft:clay_ball",
+          "start.recipe.msm_changed_jar_probe_deflated:nested": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe_stored:nested": "makes 1 minecraft:flint",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_changed_jar_probe",
+            "msm_changed_jar_probe_deflated",
+            "msm_changed_jar_probe_stored",
+            "msm_parity_tests"
+          ],
+          "start.tag.block.msm_changed_jar_probe:probe": [
+            "minecraft:andesite",
+            "minecraft:stone"
+          ]
+        },
+        "log": []
+      },
+      "signed_copied": {
+        "started": "yes",
+        "exit": "stopped",
+        "readings": {
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed": "present",
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed_alone": "present",
+          "start.class.init": "ran",
+          "start.class.mixin": "applied",
+          "start.class.signers": "0 signer(s)",
+          "start.loot.minecraft:blocks/calcite": "gives 1 minecraft:calcite",
+          "start.loot.msm_changed_jar_probe:probe_filtered": "gives 1 minecraft:egg",
+          "start.loot.msm_changed_jar_probe:probe_table": "gives 1 minecraft:apple",
+          "start.mod.msm_changed_jar_probe": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_deflated": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_stored": "loaded 1.0.0",
+          "start.recipe.msm_changed_jar_probe:probe_recipe": "makes 1 minecraft:stick",
+          "start.recipe.msm_changed_jar_probe:probe_removed": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe:probe_removed_alone": "makes 1 minecraft:clay_ball",
+          "start.recipe.msm_changed_jar_probe_deflated:nested": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe_stored:nested": "makes 1 minecraft:flint",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_changed_jar_probe",
+            "msm_changed_jar_probe_deflated",
+            "msm_changed_jar_probe_stored",
+            "msm_parity_tests"
+          ],
+          "start.tag.block.msm_changed_jar_probe:probe": [
+            "minecraft:andesite",
+            "minecraft:stone"
+          ]
+        },
+        "log": []
+      },
+      "signed_changed": {
+        "started": "yes",
+        "exit": "stopped",
+        "readings": {
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed": "present",
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed_alone": "present",
+          "start.class.init": "ran",
+          "start.class.mixin": "applied",
+          "start.class.signers": "0 signer(s)",
+          "start.loot.minecraft:blocks/calcite": "gives 1 minecraft:calcite",
+          "start.loot.msm_changed_jar_probe:probe_filtered": "gives 1 minecraft:egg",
+          "start.loot.msm_changed_jar_probe:probe_table": "gives 1 minecraft:apple",
+          "start.mod.msm_changed_jar_probe": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_deflated": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_stored": "loaded 1.0.0",
+          "start.recipe.msm_changed_jar_probe:probe_recipe": "makes 1 minecraft:blaze_rod",
+          "start.recipe.msm_changed_jar_probe:probe_removed": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe:probe_removed_alone": "makes 1 minecraft:clay_ball",
+          "start.recipe.msm_changed_jar_probe_deflated:nested": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe_stored:nested": "makes 1 minecraft:flint",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_changed_jar_probe",
+            "msm_changed_jar_probe_deflated",
+            "msm_changed_jar_probe_stored",
+            "msm_parity_tests"
+          ],
+          "start.tag.block.msm_changed_jar_probe:probe": [
+            "minecraft:andesite",
+            "minecraft:stone"
+          ]
+        },
+        "log": []
+      },
+      "signed_changed_stripped": {
+        "started": "yes",
+        "exit": "stopped",
+        "readings": {
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed": "present",
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed_alone": "present",
+          "start.class.init": "ran",
+          "start.class.mixin": "applied",
+          "start.class.signers": "0 signer(s)",
+          "start.loot.minecraft:blocks/calcite": "gives 1 minecraft:calcite",
+          "start.loot.msm_changed_jar_probe:probe_filtered": "gives 1 minecraft:egg",
+          "start.loot.msm_changed_jar_probe:probe_table": "gives 1 minecraft:apple",
+          "start.mod.msm_changed_jar_probe": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_deflated": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_stored": "loaded 1.0.0",
+          "start.recipe.msm_changed_jar_probe:probe_recipe": "makes 1 minecraft:blaze_rod",
+          "start.recipe.msm_changed_jar_probe:probe_removed": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe:probe_removed_alone": "makes 1 minecraft:clay_ball",
+          "start.recipe.msm_changed_jar_probe_deflated:nested": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe_stored:nested": "makes 1 minecraft:flint",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_changed_jar_probe",
+            "msm_changed_jar_probe_deflated",
+            "msm_changed_jar_probe_stored",
+            "msm_parity_tests"
+          ],
+          "start.tag.block.msm_changed_jar_probe:probe": [
+            "minecraft:andesite",
+            "minecraft:stone"
+          ]
+        },
+        "log": []
+      },
+      "changed_addon": {
+        "started": "yes",
+        "exit": "stopped",
+        "readings": {
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed": "absent",
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed_alone": "present",
+          "start.class.init": "ran",
+          "start.class.mixin": "applied",
+          "start.class.signers": "0 signer(s)",
+          "start.loot.minecraft:blocks/calcite": "gives 1 minecraft:calcite",
+          "start.loot.msm_changed_jar_probe:probe_filtered": "gives 1 minecraft:egg",
+          "start.loot.msm_changed_jar_probe:probe_table": "gives 1 minecraft:diamond",
+          "start.mod.msm_changed_jar_probe": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_deflated": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_stored": "loaded 1.0.0",
+          "start.recipe.msm_changed_jar_probe:probe_recipe": "makes 1 minecraft:diamond",
+          "start.recipe.msm_changed_jar_probe:probe_removed": "absent",
+          "start.recipe.msm_changed_jar_probe:probe_removed_alone": "makes 1 minecraft:clay_ball",
+          "start.recipe.msm_changed_jar_probe_deflated:nested": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe_stored:nested": "makes 1 minecraft:flint",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_changed_jar_probe",
+            "msm_changed_jar_probe_deflated",
+            "msm_changed_jar_probe_stored",
+            "msm_parity_tests",
+            "file/msm_changed_jar_probe_addon"
+          ],
+          "start.tag.block.msm_changed_jar_probe:probe": [
+            "minecraft:cobblestone",
+            "minecraft:diamond_block",
+            "minecraft:stone"
+          ]
+        },
+        "log": []
+      },
+      "both": {
+        "runs": 6,
+        "started": "every run",
+        "oneCopyLoaded": "every run",
+        "log": []
+      }
+    },
+    "client": {
+      "original": {
+        "readings": {
+          "mods.atlas.msm_changed_jar_probe:block/probe_filtered": "msm_changed_jar_probe:block/probe_filtered 16x16",
+          "mods.atlas.msm_changed_jar_probe:block/probe_picture": "msm_changed_jar_probe:block/probe_picture 16x16",
+          "mods.block.deepslate.axis=x": "msm_changed_jar_probe:block/probe_model_original 16x16",
+          "mods.block.deepslate.axis=y": "msm_changed_jar_probe:block/probe_model_original 16x16",
+          "mods.block.deepslate.axis=z": "msm_changed_jar_probe:block/probe_model_original 16x16",
+          "mods.block.hay_block.axis=x": "msm_changed_jar_probe:block/state_original 16x16",
+          "mods.block.hay_block.axis=y": "msm_changed_jar_probe:block/state_original 16x16",
+          "mods.block.hay_block.axis=z": "msm_changed_jar_probe:block/state_original 16x16",
+          "mods.lang.msm_changed_jar_probe.added": "absent",
+          "mods.lang.msm_changed_jar_probe.changed": "original",
+          "mods.lang.msm_changed_jar_probe.kept": "kept",
+          "mods.selected": [
+            "vanilla",
+            "48 of Fabric API's",
+            "msm_changed_jar_probe"
+          ]
+        },
+        "log": []
+      },
+      "changed": {
+        "readings": {
+          "mods.atlas.msm_changed_jar_probe:block/probe_filtered": "msm_changed_jar_probe:block/probe_filtered 16x16",
+          "mods.atlas.msm_changed_jar_probe:block/probe_picture": "msm_changed_jar_probe:block/probe_picture 32x32",
+          "mods.block.deepslate.axis=x": "msm_changed_jar_probe:block/probe_model_changed 16x16",
+          "mods.block.deepslate.axis=y": "msm_changed_jar_probe:block/probe_model_changed 16x16",
+          "mods.block.deepslate.axis=z": "msm_changed_jar_probe:block/probe_model_changed 16x16",
+          "mods.block.hay_block.axis=x": "msm_changed_jar_probe:block/state_changed 16x16",
+          "mods.block.hay_block.axis=y": "msm_changed_jar_probe:block/state_changed 16x16",
+          "mods.block.hay_block.axis=z": "msm_changed_jar_probe:block/state_changed 16x16",
+          "mods.lang.msm_changed_jar_probe.added": "added",
+          "mods.lang.msm_changed_jar_probe.changed": "changed",
+          "mods.lang.msm_changed_jar_probe.kept": "kept",
+          "mods.selected": [
+            "vanilla",
+            "48 of Fabric API's",
+            "msm_changed_jar_probe"
+          ],
+          "pack.atlas.msm_changed_jar_probe:block/probe_filtered": "msm_changed_jar_probe:block/probe_filtered 16x16",
+          "pack.atlas.msm_changed_jar_probe:block/probe_picture": "msm_changed_jar_probe:block/probe_picture 64x64",
+          "pack.block.deepslate.axis=x": "msm_changed_jar_probe:block/probe_model_changed 16x16",
+          "pack.block.deepslate.axis=y": "msm_changed_jar_probe:block/probe_model_changed 16x16",
+          "pack.block.deepslate.axis=z": "msm_changed_jar_probe:block/probe_model_changed 16x16",
+          "pack.block.hay_block.axis=x": "msm_changed_jar_probe:block/state_changed 16x16",
+          "pack.block.hay_block.axis=y": "msm_changed_jar_probe:block/state_changed 16x16",
+          "pack.block.hay_block.axis=z": "msm_changed_jar_probe:block/state_changed 16x16",
+          "pack.lang.msm_changed_jar_probe.added": "added",
+          "pack.lang.msm_changed_jar_probe.changed": "pack",
+          "pack.lang.msm_changed_jar_probe.kept": "kept",
+          "pack.reload": "done",
+          "pack.selected": [
+            "vanilla",
+            "48 of Fabric API's",
+            "msm_changed_jar_probe",
+            "file/msm_changed_jar_probe_addon_rp"
+          ]
+        },
+        "log": []
+      },
+      "filter": {
+        "readings": {
+          "mods.atlas.msm_changed_jar_probe:block/probe_filtered": "msm_changed_jar_probe:block/probe_filtered 16x16",
+          "mods.atlas.msm_changed_jar_probe:block/probe_picture": "msm_changed_jar_probe:block/probe_picture 16x16",
+          "mods.block.deepslate.axis=x": "msm_changed_jar_probe:block/probe_model_original 16x16",
+          "mods.block.deepslate.axis=y": "msm_changed_jar_probe:block/probe_model_original 16x16",
+          "mods.block.deepslate.axis=z": "msm_changed_jar_probe:block/probe_model_original 16x16",
+          "mods.block.hay_block.axis=x": "msm_changed_jar_probe:block/state_original 16x16",
+          "mods.block.hay_block.axis=y": "msm_changed_jar_probe:block/state_original 16x16",
+          "mods.block.hay_block.axis=z": "msm_changed_jar_probe:block/state_original 16x16",
+          "mods.lang.msm_changed_jar_probe.added": "absent",
+          "mods.lang.msm_changed_jar_probe.changed": "original",
+          "mods.lang.msm_changed_jar_probe.kept": "kept",
+          "mods.selected": [
+            "vanilla",
+            "48 of Fabric API's",
+            "msm_changed_jar_probe"
+          ]
+        },
+        "log": []
+      }
+    }
+  },
+  "mc-26.4": {
+    "jars": {
+      "original": {
+        "layout": {
+          "entries": 48,
+          "directories": 24,
+          "storedFiles": 1,
+          "deflated": 23,
+          "withDataDescriptor": 23,
+          "signatureFiles": 0
+        },
+        "java": {
+          "zipFile": "read 48 entries",
+          "zipInputStream": "read 48 entries",
+          "zipFileSystem": "read 24 files",
+          "jarVerify": {
+            "read": 48,
+            "signedEntries": 0,
+            "errors": []
+          }
+        },
+        "jarsignerVerify": "jar is unsigned."
+      },
+      "signed": {
+        "layout": {
+          "entries": 50,
+          "directories": 24,
+          "storedFiles": 1,
+          "deflated": 25,
+          "withDataDescriptor": 25,
+          "signatureFiles": 2
+        },
+        "signatureFiles": [
+          "META-INF/MSMPROBE.SF",
+          "META-INF/MSMPROBE.RSA"
+        ],
+        "java": {
+          "zipFile": "read 50 entries",
+          "zipInputStream": "read 50 entries",
+          "zipFileSystem": "read 26 files",
+          "jarVerify": {
+            "read": 50,
+            "signedEntries": 24,
+            "errors": []
+          }
+        },
+        "jarsignerVerify": "jar verified."
+      },
+      "copied": {
+        "layout": {
+          "entries": 48,
+          "directories": 24,
+          "storedFiles": 1,
+          "deflated": 23,
+          "withDataDescriptor": 23,
+          "signatureFiles": 0
+        },
+        "writer": {
+          "copied": 48,
+          "copiedWithDescriptor": 23,
+          "copiedStored": 25,
+          "copiedDeflated": 23,
+          "replaced": 0,
+          "added": 0,
+          "removed": 0,
+          "copiedBytesEqual": 48
+        },
+        "java": {
+          "zipFile": "read 48 entries",
+          "zipInputStream": "read 48 entries",
+          "zipFileSystem": "read 24 files",
+          "jarVerify": {
+            "read": 48,
+            "signedEntries": 0,
+            "errors": []
+          }
+        },
+        "jarsignerVerify": "jar is unsigned."
+      },
+      "changed": {
+        "layout": {
+          "entries": 49,
+          "directories": 24,
+          "storedFiles": 1,
+          "deflated": 24,
+          "withDataDescriptor": 14,
+          "signatureFiles": 0
+        },
+        "writer": {
+          "copied": 39,
+          "copiedWithDescriptor": 14,
+          "copiedStored": 25,
+          "copiedDeflated": 14,
+          "replaced": 7,
+          "added": 3,
+          "removed": 2,
+          "copiedBytesEqual": 39
+        },
+        "java": {
+          "zipFile": "read 49 entries",
+          "zipInputStream": "read 49 entries",
+          "zipFileSystem": "read 25 files",
+          "jarVerify": {
+            "read": 49,
+            "signedEntries": 0,
+            "errors": []
+          }
+        },
+        "jarsignerVerify": "jar is unsigned."
+      },
+      "removed_alone": {
+        "layout": {
+          "entries": 47,
+          "directories": 24,
+          "storedFiles": 1,
+          "deflated": 22,
+          "withDataDescriptor": 22,
+          "signatureFiles": 0
+        },
+        "writer": {
+          "copied": 47,
+          "copiedWithDescriptor": 22,
+          "copiedStored": 25,
+          "copiedDeflated": 22,
+          "replaced": 0,
+          "added": 0,
+          "removed": 1,
+          "copiedBytesEqual": 47
+        },
+        "java": {
+          "zipFile": "read 47 entries",
+          "zipInputStream": "read 47 entries",
+          "zipFileSystem": "read 23 files",
+          "jarVerify": {
+            "read": 47,
+            "signedEntries": 0,
+            "errors": []
+          }
+        },
+        "jarsignerVerify": "jar is unsigned."
+      },
+      "filter": {
+        "layout": {
+          "entries": 49,
+          "directories": 24,
+          "storedFiles": 1,
+          "deflated": 24,
+          "withDataDescriptor": 23,
+          "signatureFiles": 0
+        },
+        "writer": {
+          "copied": 48,
+          "copiedWithDescriptor": 23,
+          "copiedStored": 25,
+          "copiedDeflated": 23,
+          "replaced": 0,
+          "added": 1,
+          "removed": 0,
+          "copiedBytesEqual": 48
+        },
+        "java": {
+          "zipFile": "read 49 entries",
+          "zipInputStream": "read 49 entries",
+          "zipFileSystem": "read 25 files",
+          "jarVerify": {
+            "read": 49,
+            "signedEntries": 0,
+            "errors": []
+          }
+        },
+        "jarsignerVerify": "jar is unsigned."
+      },
+      "signed_copied": {
+        "layout": {
+          "entries": 50,
+          "directories": 24,
+          "storedFiles": 1,
+          "deflated": 25,
+          "withDataDescriptor": 25,
+          "signatureFiles": 2
+        },
+        "writer": {
+          "copied": 50,
+          "copiedWithDescriptor": 25,
+          "copiedStored": 25,
+          "copiedDeflated": 25,
+          "replaced": 0,
+          "added": 0,
+          "removed": 0,
+          "copiedBytesEqual": 50
+        },
+        "java": {
+          "zipFile": "read 50 entries",
+          "zipInputStream": "read 50 entries",
+          "zipFileSystem": "read 26 files",
+          "jarVerify": {
+            "read": 50,
+            "signedEntries": 24,
+            "errors": []
+          }
+        },
+        "jarsignerVerify": "jar verified."
+      },
+      "signed_changed": {
+        "layout": {
+          "entries": 50,
+          "directories": 24,
+          "storedFiles": 1,
+          "deflated": 25,
+          "withDataDescriptor": 24,
+          "signatureFiles": 2
+        },
+        "writer": {
+          "copied": 49,
+          "copiedWithDescriptor": 24,
+          "copiedStored": 25,
+          "copiedDeflated": 24,
+          "replaced": 1,
+          "added": 0,
+          "removed": 0,
+          "copiedBytesEqual": 49
+        },
+        "java": {
+          "zipFile": "read 50 entries",
+          "zipInputStream": "read 50 entries",
+          "zipFileSystem": "read 26 files",
+          "jarVerify": {
+            "read": 49,
+            "signedEntries": 23,
+            "errors": [
+              "data/msm_changed_jar_probe/recipe/probe_recipe.json: SecurityException: SHA-384 digest error for data/msm_changed_jar_probe/recipe/probe_recipe.json"
+            ]
+          }
+        },
+        "jarsignerVerify": "jarsigner error: java.lang.SecurityException: SHA-384 digest error for data/msm_changed_jar_probe/recipe/probe_recipe.json"
+      },
+      "signed_changed_stripped": {
+        "layout": {
+          "entries": 48,
+          "directories": 24,
+          "storedFiles": 1,
+          "deflated": 23,
+          "withDataDescriptor": 22,
+          "signatureFiles": 0
+        },
+        "writer": {
+          "copied": 47,
+          "copiedWithDescriptor": 22,
+          "copiedStored": 25,
+          "copiedDeflated": 22,
+          "replaced": 1,
+          "added": 0,
+          "removed": 2,
+          "copiedBytesEqual": 47
+        },
+        "java": {
+          "zipFile": "read 48 entries",
+          "zipInputStream": "read 48 entries",
+          "zipFileSystem": "read 24 files",
+          "jarVerify": {
+            "read": 48,
+            "signedEntries": 0,
+            "errors": []
+          }
+        },
+        "jarsignerVerify": "jar is unsigned."
+      }
+    },
+    "gametest": {
+      "check": "passed",
+      "readings": {
+        "addon.advancement.msm_changed_jar_probe:recipes/misc/probe_removed": "absent",
+        "addon.advancement.msm_changed_jar_probe:recipes/misc/probe_removed_alone": "present",
+        "addon.class.init": "ran",
+        "addon.class.mixin": "applied",
+        "addon.class.signers": "0 signer(s)",
+        "addon.listed": "yes",
+        "addon.loot.minecraft:blocks/calcite": "gives 1 minecraft:calcite",
+        "addon.loot.msm_changed_jar_probe:probe_filtered": "gives 1 minecraft:egg",
+        "addon.loot.msm_changed_jar_probe:probe_table": "gives 1 minecraft:diamond",
+        "addon.mod.msm_changed_jar_probe": "loaded 1.0.0",
+        "addon.mod.msm_changed_jar_probe_deflated": "loaded 1.0.0",
+        "addon.mod.msm_changed_jar_probe_stored": "loaded 1.0.0",
+        "addon.recipe.msm_changed_jar_probe:probe_recipe": "makes 1 minecraft:diamond",
+        "addon.recipe.msm_changed_jar_probe:probe_removed": "absent",
+        "addon.recipe.msm_changed_jar_probe:probe_removed_alone": "makes 1 minecraft:clay_ball",
+        "addon.recipe.msm_changed_jar_probe_deflated:nested": "makes 1 minecraft:flint",
+        "addon.recipe.msm_changed_jar_probe_stored:nested": "makes 1 minecraft:flint",
+        "addon.reload": "done",
+        "addon.selected": [
+          "vanilla",
+          "2 of Fabric API's",
+          "msm_changed_jar_probe",
+          "msm_changed_jar_probe_deflated",
+          "msm_changed_jar_probe_stored",
+          "msm_parity_tests",
+          "minecart_improvements",
+          "redstone_experiments",
+          "trade_rebalance",
+          "file/msm_changed_jar_probe_addon"
+        ],
+        "addon.tag.block.msm_changed_jar_probe:probe": [
+          "minecraft:cobblestone",
+          "minecraft:diamond_block",
+          "minecraft:stone"
+        ],
+        "changed.advancement.msm_changed_jar_probe:recipes/misc/probe_removed": "absent",
+        "changed.advancement.msm_changed_jar_probe:recipes/misc/probe_removed_alone": "present",
+        "changed.class.init": "ran",
+        "changed.class.mixin": "applied",
+        "changed.class.signers": "0 signer(s)",
+        "changed.loot.minecraft:blocks/calcite": "gives 1 minecraft:calcite",
+        "changed.loot.msm_changed_jar_probe:probe_filtered": "gives 1 minecraft:egg",
+        "changed.loot.msm_changed_jar_probe:probe_table": "gives 1 minecraft:golden_apple",
+        "changed.mod.msm_changed_jar_probe": "loaded 1.0.0",
+        "changed.mod.msm_changed_jar_probe_deflated": "loaded 1.0.0",
+        "changed.mod.msm_changed_jar_probe_stored": "loaded 1.0.0",
+        "changed.recipe.msm_changed_jar_probe:probe_recipe": "makes 1 minecraft:blaze_rod",
+        "changed.recipe.msm_changed_jar_probe:probe_removed": "absent",
+        "changed.recipe.msm_changed_jar_probe:probe_removed_alone": "makes 1 minecraft:clay_ball",
+        "changed.recipe.msm_changed_jar_probe_deflated:nested": "makes 1 minecraft:flint",
+        "changed.recipe.msm_changed_jar_probe_stored:nested": "makes 1 minecraft:flint",
+        "changed.tag.block.msm_changed_jar_probe:probe": [
+          "minecraft:cobblestone",
+          "minecraft:stone"
+        ]
+      },
+      "test": "passed",
+      "log": []
+    },
+    "start": {
+      "original": {
+        "started": "yes",
+        "exit": "stopped",
+        "readings": {
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed": "present",
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed_alone": "present",
+          "start.class.init": "ran",
+          "start.class.mixin": "applied",
+          "start.class.signers": "0 signer(s)",
+          "start.loot.minecraft:blocks/calcite": "gives 1 minecraft:calcite",
+          "start.loot.msm_changed_jar_probe:probe_filtered": "gives 1 minecraft:egg",
+          "start.loot.msm_changed_jar_probe:probe_table": "gives 1 minecraft:apple",
+          "start.mod.msm_changed_jar_probe": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_deflated": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_stored": "loaded 1.0.0",
+          "start.recipe.msm_changed_jar_probe:probe_recipe": "makes 1 minecraft:stick",
+          "start.recipe.msm_changed_jar_probe:probe_removed": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe:probe_removed_alone": "makes 1 minecraft:clay_ball",
+          "start.recipe.msm_changed_jar_probe_deflated:nested": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe_stored:nested": "makes 1 minecraft:flint",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_changed_jar_probe",
+            "msm_changed_jar_probe_deflated",
+            "msm_changed_jar_probe_stored",
+            "msm_parity_tests"
+          ],
+          "start.tag.block.msm_changed_jar_probe:probe": [
+            "minecraft:andesite",
+            "minecraft:stone"
+          ]
+        },
+        "log": []
+      },
+      "copied": {
+        "started": "yes",
+        "exit": "stopped",
+        "readings": {
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed": "present",
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed_alone": "present",
+          "start.class.init": "ran",
+          "start.class.mixin": "applied",
+          "start.class.signers": "0 signer(s)",
+          "start.loot.minecraft:blocks/calcite": "gives 1 minecraft:calcite",
+          "start.loot.msm_changed_jar_probe:probe_filtered": "gives 1 minecraft:egg",
+          "start.loot.msm_changed_jar_probe:probe_table": "gives 1 minecraft:apple",
+          "start.mod.msm_changed_jar_probe": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_deflated": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_stored": "loaded 1.0.0",
+          "start.recipe.msm_changed_jar_probe:probe_recipe": "makes 1 minecraft:stick",
+          "start.recipe.msm_changed_jar_probe:probe_removed": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe:probe_removed_alone": "makes 1 minecraft:clay_ball",
+          "start.recipe.msm_changed_jar_probe_deflated:nested": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe_stored:nested": "makes 1 minecraft:flint",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_changed_jar_probe",
+            "msm_changed_jar_probe_deflated",
+            "msm_changed_jar_probe_stored",
+            "msm_parity_tests"
+          ],
+          "start.tag.block.msm_changed_jar_probe:probe": [
+            "minecraft:andesite",
+            "minecraft:stone"
+          ]
+        },
+        "log": []
+      },
+      "changed": {
+        "started": "yes",
+        "exit": "stopped",
+        "readings": {
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed": "absent",
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed_alone": "present",
+          "start.class.init": "ran",
+          "start.class.mixin": "applied",
+          "start.class.signers": "0 signer(s)",
+          "start.loot.minecraft:blocks/calcite": "gives 1 minecraft:calcite",
+          "start.loot.msm_changed_jar_probe:probe_filtered": "gives 1 minecraft:egg",
+          "start.loot.msm_changed_jar_probe:probe_table": "gives 1 minecraft:golden_apple",
+          "start.mod.msm_changed_jar_probe": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_deflated": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_stored": "loaded 1.0.0",
+          "start.recipe.msm_changed_jar_probe:probe_recipe": "makes 1 minecraft:blaze_rod",
+          "start.recipe.msm_changed_jar_probe:probe_removed": "absent",
+          "start.recipe.msm_changed_jar_probe:probe_removed_alone": "makes 1 minecraft:clay_ball",
+          "start.recipe.msm_changed_jar_probe_deflated:nested": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe_stored:nested": "makes 1 minecraft:flint",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_changed_jar_probe",
+            "msm_changed_jar_probe_deflated",
+            "msm_changed_jar_probe_stored",
+            "msm_parity_tests"
+          ],
+          "start.tag.block.msm_changed_jar_probe:probe": [
+            "minecraft:cobblestone",
+            "minecraft:stone"
+          ]
+        },
+        "log": []
+      },
+      "removed_alone": {
+        "started": "no",
+        "exit": "exit 0",
+        "readings": "none",
+        "log": [
+          "Failed to load datapacks, can't proceed with server load. You can either fix your datapacks or reset to vanilla with --safeMode",
+          "java.lang.IllegalStateException: Unbound values in registry ResourceKey[minecraft:root / minecraft:recipe]: [msm_changed_jar_probe:probe_removed_alone]"
+        ]
+      },
+      "filter": {
+        "started": "yes",
+        "exit": "stopped",
+        "readings": {
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed": "present",
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed_alone": "present",
+          "start.class.init": "ran",
+          "start.class.mixin": "applied",
+          "start.class.signers": "0 signer(s)",
+          "start.loot.minecraft:blocks/calcite": "empty",
+          "start.loot.msm_changed_jar_probe:probe_filtered": "gives 1 minecraft:egg",
+          "start.loot.msm_changed_jar_probe:probe_table": "gives 1 minecraft:apple",
+          "start.mod.msm_changed_jar_probe": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_deflated": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_stored": "loaded 1.0.0",
+          "start.recipe.msm_changed_jar_probe:probe_recipe": "makes 1 minecraft:stick",
+          "start.recipe.msm_changed_jar_probe:probe_removed": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe:probe_removed_alone": "makes 1 minecraft:clay_ball",
+          "start.recipe.msm_changed_jar_probe_deflated:nested": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe_stored:nested": "makes 1 minecraft:flint",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_changed_jar_probe",
+            "msm_changed_jar_probe_deflated",
+            "msm_changed_jar_probe_stored",
+            "msm_parity_tests"
+          ],
+          "start.tag.block.msm_changed_jar_probe:probe": [
+            "minecraft:andesite",
+            "minecraft:stone"
+          ]
+        },
+        "log": []
+      },
+      "signed": {
+        "started": "yes",
+        "exit": "stopped",
+        "readings": {
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed": "present",
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed_alone": "present",
+          "start.class.init": "ran",
+          "start.class.mixin": "applied",
+          "start.class.signers": "0 signer(s)",
+          "start.loot.minecraft:blocks/calcite": "gives 1 minecraft:calcite",
+          "start.loot.msm_changed_jar_probe:probe_filtered": "gives 1 minecraft:egg",
+          "start.loot.msm_changed_jar_probe:probe_table": "gives 1 minecraft:apple",
+          "start.mod.msm_changed_jar_probe": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_deflated": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_stored": "loaded 1.0.0",
+          "start.recipe.msm_changed_jar_probe:probe_recipe": "makes 1 minecraft:stick",
+          "start.recipe.msm_changed_jar_probe:probe_removed": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe:probe_removed_alone": "makes 1 minecraft:clay_ball",
+          "start.recipe.msm_changed_jar_probe_deflated:nested": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe_stored:nested": "makes 1 minecraft:flint",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_changed_jar_probe",
+            "msm_changed_jar_probe_deflated",
+            "msm_changed_jar_probe_stored",
+            "msm_parity_tests"
+          ],
+          "start.tag.block.msm_changed_jar_probe:probe": [
+            "minecraft:andesite",
+            "minecraft:stone"
+          ]
+        },
+        "log": []
+      },
+      "signed_copied": {
+        "started": "yes",
+        "exit": "stopped",
+        "readings": {
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed": "present",
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed_alone": "present",
+          "start.class.init": "ran",
+          "start.class.mixin": "applied",
+          "start.class.signers": "0 signer(s)",
+          "start.loot.minecraft:blocks/calcite": "gives 1 minecraft:calcite",
+          "start.loot.msm_changed_jar_probe:probe_filtered": "gives 1 minecraft:egg",
+          "start.loot.msm_changed_jar_probe:probe_table": "gives 1 minecraft:apple",
+          "start.mod.msm_changed_jar_probe": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_deflated": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_stored": "loaded 1.0.0",
+          "start.recipe.msm_changed_jar_probe:probe_recipe": "makes 1 minecraft:stick",
+          "start.recipe.msm_changed_jar_probe:probe_removed": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe:probe_removed_alone": "makes 1 minecraft:clay_ball",
+          "start.recipe.msm_changed_jar_probe_deflated:nested": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe_stored:nested": "makes 1 minecraft:flint",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_changed_jar_probe",
+            "msm_changed_jar_probe_deflated",
+            "msm_changed_jar_probe_stored",
+            "msm_parity_tests"
+          ],
+          "start.tag.block.msm_changed_jar_probe:probe": [
+            "minecraft:andesite",
+            "minecraft:stone"
+          ]
+        },
+        "log": []
+      },
+      "signed_changed": {
+        "started": "yes",
+        "exit": "stopped",
+        "readings": {
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed": "present",
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed_alone": "present",
+          "start.class.init": "ran",
+          "start.class.mixin": "applied",
+          "start.class.signers": "0 signer(s)",
+          "start.loot.minecraft:blocks/calcite": "gives 1 minecraft:calcite",
+          "start.loot.msm_changed_jar_probe:probe_filtered": "gives 1 minecraft:egg",
+          "start.loot.msm_changed_jar_probe:probe_table": "gives 1 minecraft:apple",
+          "start.mod.msm_changed_jar_probe": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_deflated": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_stored": "loaded 1.0.0",
+          "start.recipe.msm_changed_jar_probe:probe_recipe": "makes 1 minecraft:blaze_rod",
+          "start.recipe.msm_changed_jar_probe:probe_removed": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe:probe_removed_alone": "makes 1 minecraft:clay_ball",
+          "start.recipe.msm_changed_jar_probe_deflated:nested": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe_stored:nested": "makes 1 minecraft:flint",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_changed_jar_probe",
+            "msm_changed_jar_probe_deflated",
+            "msm_changed_jar_probe_stored",
+            "msm_parity_tests"
+          ],
+          "start.tag.block.msm_changed_jar_probe:probe": [
+            "minecraft:andesite",
+            "minecraft:stone"
+          ]
+        },
+        "log": []
+      },
+      "signed_changed_stripped": {
+        "started": "yes",
+        "exit": "stopped",
+        "readings": {
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed": "present",
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed_alone": "present",
+          "start.class.init": "ran",
+          "start.class.mixin": "applied",
+          "start.class.signers": "0 signer(s)",
+          "start.loot.minecraft:blocks/calcite": "gives 1 minecraft:calcite",
+          "start.loot.msm_changed_jar_probe:probe_filtered": "gives 1 minecraft:egg",
+          "start.loot.msm_changed_jar_probe:probe_table": "gives 1 minecraft:apple",
+          "start.mod.msm_changed_jar_probe": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_deflated": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_stored": "loaded 1.0.0",
+          "start.recipe.msm_changed_jar_probe:probe_recipe": "makes 1 minecraft:blaze_rod",
+          "start.recipe.msm_changed_jar_probe:probe_removed": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe:probe_removed_alone": "makes 1 minecraft:clay_ball",
+          "start.recipe.msm_changed_jar_probe_deflated:nested": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe_stored:nested": "makes 1 minecraft:flint",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_changed_jar_probe",
+            "msm_changed_jar_probe_deflated",
+            "msm_changed_jar_probe_stored",
+            "msm_parity_tests"
+          ],
+          "start.tag.block.msm_changed_jar_probe:probe": [
+            "minecraft:andesite",
+            "minecraft:stone"
+          ]
+        },
+        "log": []
+      },
+      "changed_addon": {
+        "started": "yes",
+        "exit": "stopped",
+        "readings": {
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed": "absent",
+          "start.advancement.msm_changed_jar_probe:recipes/misc/probe_removed_alone": "present",
+          "start.class.init": "ran",
+          "start.class.mixin": "applied",
+          "start.class.signers": "0 signer(s)",
+          "start.loot.minecraft:blocks/calcite": "gives 1 minecraft:calcite",
+          "start.loot.msm_changed_jar_probe:probe_filtered": "gives 1 minecraft:egg",
+          "start.loot.msm_changed_jar_probe:probe_table": "gives 1 minecraft:diamond",
+          "start.mod.msm_changed_jar_probe": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_deflated": "loaded 1.0.0",
+          "start.mod.msm_changed_jar_probe_stored": "loaded 1.0.0",
+          "start.recipe.msm_changed_jar_probe:probe_recipe": "makes 1 minecraft:diamond",
+          "start.recipe.msm_changed_jar_probe:probe_removed": "absent",
+          "start.recipe.msm_changed_jar_probe:probe_removed_alone": "makes 1 minecraft:clay_ball",
+          "start.recipe.msm_changed_jar_probe_deflated:nested": "makes 1 minecraft:flint",
+          "start.recipe.msm_changed_jar_probe_stored:nested": "makes 1 minecraft:flint",
+          "start.selected": [
+            "vanilla",
+            "2 of Fabric API's",
+            "msm_changed_jar_probe",
+            "msm_changed_jar_probe_deflated",
+            "msm_changed_jar_probe_stored",
+            "msm_parity_tests",
+            "file/msm_changed_jar_probe_addon"
+          ],
+          "start.tag.block.msm_changed_jar_probe:probe": [
+            "minecraft:cobblestone",
+            "minecraft:diamond_block",
+            "minecraft:stone"
+          ]
+        },
+        "log": []
+      },
+      "both": {
+        "runs": 6,
+        "started": "every run",
+        "oneCopyLoaded": "every run",
+        "log": []
+      }
+    },
+    "client": {
+      "original": {
+        "readings": {
+          "mods.atlas.msm_changed_jar_probe:block/probe_filtered": "msm_changed_jar_probe:block/probe_filtered 16x16",
+          "mods.atlas.msm_changed_jar_probe:block/probe_picture": "msm_changed_jar_probe:block/probe_picture 16x16",
+          "mods.block.deepslate.axis=x": "msm_changed_jar_probe:block/probe_model_original 16x16",
+          "mods.block.deepslate.axis=y": "msm_changed_jar_probe:block/probe_model_original 16x16",
+          "mods.block.deepslate.axis=z": "msm_changed_jar_probe:block/probe_model_original 16x16",
+          "mods.block.hay_block.axis=x": "msm_changed_jar_probe:block/state_original 16x16",
+          "mods.block.hay_block.axis=y": "msm_changed_jar_probe:block/state_original 16x16",
+          "mods.block.hay_block.axis=z": "msm_changed_jar_probe:block/state_original 16x16",
+          "mods.lang.msm_changed_jar_probe.added": "absent",
+          "mods.lang.msm_changed_jar_probe.changed": "original",
+          "mods.lang.msm_changed_jar_probe.kept": "kept",
+          "mods.selected": [
+            "vanilla",
+            "49 of Fabric API's",
+            "msm_changed_jar_probe"
+          ]
+        },
+        "log": []
+      },
+      "changed": {
+        "readings": {
+          "mods.atlas.msm_changed_jar_probe:block/probe_filtered": "msm_changed_jar_probe:block/probe_filtered 16x16",
+          "mods.atlas.msm_changed_jar_probe:block/probe_picture": "msm_changed_jar_probe:block/probe_picture 32x32",
+          "mods.block.deepslate.axis=x": "msm_changed_jar_probe:block/probe_model_changed 16x16",
+          "mods.block.deepslate.axis=y": "msm_changed_jar_probe:block/probe_model_changed 16x16",
+          "mods.block.deepslate.axis=z": "msm_changed_jar_probe:block/probe_model_changed 16x16",
+          "mods.block.hay_block.axis=x": "msm_changed_jar_probe:block/state_changed 16x16",
+          "mods.block.hay_block.axis=y": "msm_changed_jar_probe:block/state_changed 16x16",
+          "mods.block.hay_block.axis=z": "msm_changed_jar_probe:block/state_changed 16x16",
+          "mods.lang.msm_changed_jar_probe.added": "added",
+          "mods.lang.msm_changed_jar_probe.changed": "changed",
+          "mods.lang.msm_changed_jar_probe.kept": "kept",
+          "mods.selected": [
+            "vanilla",
+            "49 of Fabric API's",
+            "msm_changed_jar_probe"
+          ],
+          "pack.atlas.msm_changed_jar_probe:block/probe_filtered": "msm_changed_jar_probe:block/probe_filtered 16x16",
+          "pack.atlas.msm_changed_jar_probe:block/probe_picture": "msm_changed_jar_probe:block/probe_picture 64x64",
+          "pack.block.deepslate.axis=x": "msm_changed_jar_probe:block/probe_model_changed 16x16",
+          "pack.block.deepslate.axis=y": "msm_changed_jar_probe:block/probe_model_changed 16x16",
+          "pack.block.deepslate.axis=z": "msm_changed_jar_probe:block/probe_model_changed 16x16",
+          "pack.block.hay_block.axis=x": "msm_changed_jar_probe:block/state_changed 16x16",
+          "pack.block.hay_block.axis=y": "msm_changed_jar_probe:block/state_changed 16x16",
+          "pack.block.hay_block.axis=z": "msm_changed_jar_probe:block/state_changed 16x16",
+          "pack.lang.msm_changed_jar_probe.added": "added",
+          "pack.lang.msm_changed_jar_probe.changed": "pack",
+          "pack.lang.msm_changed_jar_probe.kept": "kept",
+          "pack.reload": "done",
+          "pack.selected": [
+            "vanilla",
+            "49 of Fabric API's",
+            "msm_changed_jar_probe",
+            "file/msm_changed_jar_probe_addon_rp"
+          ]
+        },
+        "log": []
+      },
+      "filter": {
+        "readings": {
+          "mods.atlas.msm_changed_jar_probe:block/probe_filtered": "msm_changed_jar_probe:block/probe_filtered 16x16",
+          "mods.atlas.msm_changed_jar_probe:block/probe_picture": "msm_changed_jar_probe:block/probe_picture 16x16",
+          "mods.block.deepslate.axis=x": "msm_changed_jar_probe:block/probe_model_original 16x16",
+          "mods.block.deepslate.axis=y": "msm_changed_jar_probe:block/probe_model_original 16x16",
+          "mods.block.deepslate.axis=z": "msm_changed_jar_probe:block/probe_model_original 16x16",
+          "mods.block.hay_block.axis=x": "msm_changed_jar_probe:block/state_original 16x16",
+          "mods.block.hay_block.axis=y": "msm_changed_jar_probe:block/state_original 16x16",
+          "mods.block.hay_block.axis=z": "msm_changed_jar_probe:block/state_original 16x16",
+          "mods.lang.msm_changed_jar_probe.added": "absent",
+          "mods.lang.msm_changed_jar_probe.changed": "original",
+          "mods.lang.msm_changed_jar_probe.kept": "kept",
+          "mods.selected": [
+            "vanilla",
+            "49 of Fabric API's",
+            "msm_changed_jar_probe"
+          ]
+        },
+        "log": []
+      }
+    }
+  }
+}

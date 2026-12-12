@@ -1,0 +1,77 @@
+{
+  "source": "the census's sampled projects, newest file for the target",
+  "mc-26.4": {
+    "fabric": {
+      "files": 30,
+      "signed": 1,
+      "digestsOnly": 0,
+      "unsigned": 29,
+      "notRead": 0
+    },
+    "fabric-content": {
+      "files": 15,
+      "signed": 0,
+      "digestsOnly": 0,
+      "unsigned": 15,
+      "notRead": 0
+    },
+    "forge": {
+      "files": 21,
+      "signed": 0,
+      "digestsOnly": 0,
+      "unsigned": 21,
+      "notRead": 0
+    },
+    "neoforge": {
+      "files": 20,
+      "signed": 0,
+      "digestsOnly": 0,
+      "unsigned": 20,
+      "notRead": 0
+    },
+    "quilt": {
+      "files": 20,
+      "signed": 0,
+      "digestsOnly": 0,
+      "unsigned": 20,
+      "notRead": 0
+    }
+  },
+  "mc-26.3": {
+    "fabric": {
+      "files": 30,
+      "signed": 2,
+      "digestsOnly": 0,
+      "unsigned": 28,
+      "notRead": 0
+    },
+    "fabric-content": {
+      "files": 15,
+      "signed": 0,
+      "digestsOnly": 0,
+      "unsigned": 15,
+      "notRead": 0
+    },
+    "forge": {
+      "files": 20,
+      "signed": 0,
+      "digestsOnly": 0,
+      "unsigned": 20,
+      "notRead": 0
+    },
+    "neoforge": {
+      "files": 20,
+      "signed": 1,
+      "digestsOnly": 0,
+      "unsigned": 19,
+      "notRead": 0
+    },
+    "quilt": {
+      "files": 20,
+      "signed": 0,
+      "digestsOnly": 0,
+      "unsigned": 20,
+      "notRead": 0
+    }
+  }
+}
