@@ -21,8 +21,8 @@ export const ORIGINAL_DIR = 'original';
 
 /**
  * What the brought-in thing was, as B1238's reader names it (`PackKind` of `@msm/interop`),
- * less the kinds that are refused before anything is brought in (a modpack, a Bedrock pack, a
- * world, something unknown).
+ * less the kinds that are refused before anything is brought in (a modpack, a world, something
+ * unknown). A Bedrock pack or add-on is `bedrock-pack` (ADR 0151 R4, B1344).
  */
 export type SourceKind =
   | 'datapack'
@@ -31,7 +31,8 @@ export type SourceKind =
   | 'fabric-mod'
   | 'quilt-mod'
   | 'forge-mod'
-  | 'neoforge-mod';
+  | 'neoforge-mod'
+  | 'bedrock-pack';
 
 /** Every {@link SourceKind}, in a fixed order. */
 export const SOURCE_KINDS: readonly SourceKind[] = Object.freeze([
@@ -42,6 +43,7 @@ export const SOURCE_KINDS: readonly SourceKind[] = Object.freeze([
   'quilt-mod',
   'forge-mod',
   'neoforge-mod',
+  'bedrock-pack',
 ]);
 
 /**
@@ -81,6 +83,8 @@ export interface SourceRecord {
   broughtIn: string;
   /** For an add-on: the mod it changes. */
   base?: SourceBase;
+  /** For a Bedrock pack (ADR 0151 R4): its manifest's UUID (its `version` is the manifest's). */
+  uuid?: string;
 }
 
 /** What {@link readSourceRecord} found. */
@@ -95,6 +99,7 @@ const MAX_URL = 2048;
 const MAX_FILE_NAME = 255;
 const HEX_512 = /^[0-9a-f]{128}$/;
 const HEX_160 = /^[0-9a-f]{40}$/;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/;
 // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are what it refuses.
 const CONTROL = /[\u0000-\u001f\u007f]/;
@@ -266,6 +271,11 @@ function checkRecord(value: Json | undefined): SourceRecord {
   const version = optionalText(value.version, 'version');
   if (version !== undefined) record.version = version;
   if (value.base !== undefined) record.base = readBase(value.base);
+  if (value.uuid !== undefined) {
+    const uuid = text(value.uuid, 'uuid');
+    if (!UUID.test(uuid)) throw new Invalid('uuid', 'is not a UUID');
+    record.uuid = uuid;
+  }
   return record;
 }
 

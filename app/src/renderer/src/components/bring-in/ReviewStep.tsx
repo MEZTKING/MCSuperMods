@@ -5,7 +5,10 @@
  * file from the computer or the game (its SHA-1 sent on the press only, D3), **Keep a copy of the
  * original** (ticked), and **Bring it in**: the
  * new mod's name and folder, then the writer (B1246). **Add to my open mod** is under **More
- * options** (vetoable default 1). Nothing is written until a button is pressed.
+ * options** (vetoable default 1). Nothing is written until a button is pressed. A Bedrock pack or
+ * add-on (ADR 0151 R4, B1344) shows `BedrockReview` in place of **What this pack is made of**, its
+ * manifest's version and authors, and no **Where did this come from?** (Modrinth has no Bedrock
+ * packs).
  *
  * Test ids: `bring-in-review`, `bring-in-review-name`, `bring-in-what`, `bring-in-version-line`,
  * `bring-in-keep-original`, `bring-in-name`, `bring-in-folder`, `bring-in-change-folder`,
@@ -20,6 +23,7 @@ import type { OnlinePacksPlatform } from '../../../../shared/bring-in';
 import type { AddChoice } from '../../bring-in/add-to-mod';
 import { Button, primaryButtonClass } from '../ui/Button';
 import { MoreOptions } from '../ui/MoreOptions';
+import { BedrockReview } from './BedrockReview';
 import { LicenceLine } from './LicenceLine';
 import { MadeOf } from './MadeOf';
 import {
@@ -29,8 +33,8 @@ import {
   type BringItIn,
   descriptionOf,
   isMod,
-  nameOf,
   noCopyReason,
+  reviewNameOf,
   sizeLine,
   whatItIs,
 } from './use-bring-in';
@@ -112,14 +116,16 @@ export function ReviewStep(props: ReviewStepProps) {
   const ids = { name: useId(), keep: useId() };
   const noCopy = noCopyReason(opened);
   const [keepOriginal, setKeepOriginal] = useState(noCopy === null);
-  const [name, setName] = useState(() => nameOf(opened));
+  const [name, setName] = useState(() => reviewNameOf(review));
   const [parent, setParent] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [found, setFound] = useState<WhereFromResult | null>(null);
   const [asking, setAsking] = useState(false);
   const lookUp = props.onlinePacks;
-  const offered = lookUp !== undefined && whereFromOffered(review.origin, opened.sha1);
+  const bedrock = review.bedrock;
+  const offered =
+    bedrock === undefined && lookUp !== undefined && whereFromOffered(review.origin, opened.sha1);
   const licence = licenceOf(review, found);
   const ask = (): void => {
     if (lookUp === undefined || asking) return;
@@ -133,8 +139,11 @@ export function ReviewStep(props: ReviewStepProps) {
   const folder = parent ?? props.parent;
   const mod = isMod(opened);
   const authors = authorsOf(opened);
-  const description = descriptionOf(opened);
-  const version = opened.mod?.meta.find((meta) => (meta.version ?? '') !== '')?.version ?? null;
+  const description = descriptionOf(opened, bedrock);
+  const version =
+    opened.mod?.meta.find((meta) => (meta.version ?? '') !== '')?.version ??
+    opened.bedrock?.packs.find((pack) => pack.version !== null)?.version ??
+    null;
 
   const finish = (work: Promise<string | null>): void => {
     setBusy(true);
@@ -195,7 +204,7 @@ export function ReviewStep(props: ReviewStepProps) {
     <div className="flex flex-col gap-3" data-testid="bring-in-review">
       <div className="flex flex-col gap-0.5">
         <h3 className="m-0 font-semibold text-lg" data-testid="bring-in-review-name">
-          {nameOf(opened)}
+          {reviewNameOf(review)}
         </h3>
         <p className="m-0 text-sm" data-testid="bring-in-what">
           {whatItIs(opened)}
@@ -209,7 +218,11 @@ export function ReviewStep(props: ReviewStepProps) {
         {report.versionLine}
       </p>
 
-      <MadeOf report={report} isMod={mod} />
+      {bedrock === undefined ? (
+        <MadeOf report={report} isMod={mod} />
+      ) : (
+        <BedrockReview report={bedrock.report} addon={opened.bedrock?.addon === true} />
+      )}
 
       <div className="flex flex-col gap-1">
         <LicenceLine

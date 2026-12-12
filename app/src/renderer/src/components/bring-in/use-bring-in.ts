@@ -12,7 +12,8 @@
  * @packageDocumentation
  */
 
-import type { ElementKind, PackHistory, TargetFacts } from '@msm/plugin-api';
+import type { PackKind } from '@msm/interop';
+import type { BedrockAddonFacts, ElementKind, PackHistory, TargetFacts } from '@msm/plugin-api';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BRING_IN_READ_MAX_PATHS,
@@ -23,6 +24,12 @@ import {
 } from '../../../../shared/bring-in';
 import type { AddChoice, AddClash } from '../../bring-in/add-to-mod';
 import {
+  BEDROCK_NO_FACTS,
+  type BedrockReviewCard,
+  bedrockNameOf,
+  bedrockReviewParts,
+} from '../../bring-in/bedrock/bring-in-plan';
+import {
   type BringInPlan,
   mapPack,
   type OpenedPackForMapping,
@@ -31,6 +38,10 @@ import {
 } from '../../bring-in/map';
 import { type MadeOfReport, madeOfReport } from '../../bring-in/report';
 import { chooseTarget, formatLayerOf } from '../../bring-in/versions';
+import type { MinecraftListing } from '../../minecraft-files/catalogue';
+
+export { BEDROCK_NO_FACTS };
+
 import type { OnlineChosen } from './OnlineSource';
 import type { BringInOrigin, WhereFromCredit } from './where-from';
 
@@ -46,7 +57,17 @@ export interface BringInContext {
   loadHistory(): Promise<PackHistory | null>;
   /** D6's check for the version the pack comes in on; `null` (or absent) checks nothing. */
   validatorFor?(targetId: string): Promise<ValidateElement | null>;
+  /** A version's Bedrock add-on facts (ADR 0151 R4); absent or `null`: a Bedrock pack is refused. */
+  loadBedrockFacts?(targetId: string): Promise<BedrockAddonFacts | null>;
+  /**
+   * The listing of the user's own Minecraft of a version (ADR 0150), so a Bedrock picture is
+   * matched to Java's; absent or `null`: Minecraft is not set up.
+   */
+  loadListing?(mcVersion: string): Promise<MinecraftListing | null>;
 }
+
+/** A Bedrock pack's own review (ADR 0151 R4): B1260's places and the review's groups. */
+export type BringInBedrockReview = BedrockReviewCard;
 
 /** An opened pack, mapped, with its report: what the review shows and the writer takes. */
 export interface BringInReview {
@@ -57,6 +78,8 @@ export interface BringInReview {
   readonly origin: BringInOrigin;
   /** Find online's project, version and file (the source record's credit, B1246). */
   readonly online?: OnlineChosen;
+  /** A Bedrock pack or add-on (ADR 0151 R4): shown by `BedrockReview` in place of `MadeOf`. */
+  readonly bedrock?: BringInBedrockReview;
 }
 
 /** The origin of an opening by its source. */
@@ -112,7 +135,14 @@ export type BringInStep =
       readonly done: number;
       readonly total: number;
     }
-  | { readonly step: 'refused'; readonly reason: string }
+  | {
+      readonly step: 'refused';
+      readonly reason: string;
+      /** What main found it to be, when it said (a modpack is handed to the Modpack Studio). */
+      readonly kind: PackKind | null;
+      /** The file's path, when the window held it (a drop). */
+      readonly path: string | null;
+    }
   | { readonly step: 'review'; readonly review: BringInReview };
 
 /** The opened pack as `mapPack` reads it. */
@@ -279,6 +309,29 @@ export async function reviewOf(
   return { opened, plan, report: madeOfReport(plan), ...from };
 }
 
+/**
+ * A Bedrock pack's review (ADR 0151 R4): `bedrockReviewParts`' plan and card with the dialog's
+ * report of the plan.
+ *
+ * @throws Error With {@link BEDROCK_NO_FACTS} when the version has no Bedrock facts.
+ */
+export async function bedrockReviewOf(
+  opened: BringInOpened,
+  read: ReadPackFile,
+  context: BringInContext,
+  onRead?: () => void,
+  from: Pick<BringInReview, 'origin' | 'online'> = { origin: 'file' },
+): Promise<BringInReview> {
+  const parts = await bedrockReviewParts(opened, read, context, onRead);
+  return {
+    opened,
+    plan: parts.plan,
+    report: madeOfReport(parts.plan),
+    bedrock: parts.bedrock,
+    ...from,
+  };
+}
+
 /** `bytes` in words: `640 bytes`, `12 KB`, `3.4 MB`, `1.2 GB`. */
 export function bytesWords(bytes: number): string {
   if (bytes < 1024) return `${bytes} ${bytes === 1 ? 'byte' : 'bytes'}`;
@@ -310,6 +363,8 @@ export function whatItIs(opened: BringInOpened): string {
       return 'A Forge mod';
     case 'neoforge-mod':
       return 'A NeoForge mod';
+    case 'bedrock-pack':
+      return opened.bedrock?.addon === true ? 'A Bedrock add-on' : 'A Bedrock pack';
     default:
       return 'A pack';
   }
@@ -324,13 +379,23 @@ export function isMod(opened: BringInOpened): boolean {
 export function nameOf(opened: BringInOpened): string {
   const own = opened.mod?.meta.find((meta) => (meta.name ?? '').trim() !== '')?.name?.trim();
   if (own !== undefined) return own;
-  const bare = opened.name.replace(/\.(zip|jar)$/i, '').trim();
+  const bare = opened.name.replace(/\.(zip|jar|mcpack|mcaddon)$/i, '').trim();
   return bare === '' ? opened.name : bare;
 }
 
+/** The name the review shows and the new mod starts from: a Bedrock pack's own words first. */
+export function reviewNameOf(review: Pick<BringInReview, 'opened' | 'bedrock'>): string {
+  if (review.opened.bedrock === undefined) return nameOf(review.opened);
+  return review.bedrock?.plan.packName?.trim() || bedrockNameOf(review.opened);
+}
+
 /** The first line of the pack's or mod's own description, or `null`. */
-export function descriptionOf(opened: BringInOpened): string | null {
+export function descriptionOf(
+  opened: BringInOpened,
+  bedrock?: BringInBedrockReview,
+): string | null {
   const text =
+    bedrock?.plan.packDescription ??
     opened.mod?.meta.find((meta) => (meta.description ?? '').trim() !== '')?.description ??
     (opened.packMeta?.ok === true ? opened.packMeta.meta.descriptionText : '');
   const line = text
@@ -342,9 +407,12 @@ export function descriptionOf(opened: BringInOpened): string | null {
 
 /** "By Ann and Bo", or `null` when the mod names no author. */
 export function authorsOf(opened: BringInOpened): string | null {
-  const names = [...new Set((opened.mod?.meta ?? []).flatMap((meta) => meta.authors))].filter(
-    (name) => name.trim() !== '',
-  );
+  const names = [
+    ...new Set([
+      ...(opened.mod?.meta ?? []).flatMap((meta) => meta.authors),
+      ...(opened.bedrock?.packs ?? []).flatMap((pack) => pack.authors),
+    ]),
+  ].filter((name) => name.trim() !== '');
   if (names.length === 0) return null;
   if (names.length === 1) return `By ${names[0]}`;
   return `By ${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
@@ -431,41 +499,52 @@ export function useBringIn(
           }
           if (!answer.ok) {
             setState(
-              answer.cancelled ? { step: 'sources' } : { step: 'refused', reason: answer.reason },
+              answer.cancelled
+                ? { step: 'sources' }
+                : {
+                    step: 'refused',
+                    reason: answer.reason,
+                    kind: answer.kind,
+                    path: source.type === 'path' ? source.path : null,
+                  },
             );
             return;
           }
           const { opened } = answer;
           handle.current = opened.handle;
-          const total = filesToRead(opened);
+          const bedrock = opened.bedrock !== undefined;
+          const total = bedrock ? 0 : filesToRead(opened);
           let done = 0;
           setState({ step: 'reading', phase: 'looking', name: opened.name, done, total });
-          const review = await reviewOf(
-            opened,
-            packReader(platform, opened.handle),
-            contextRef.current,
-            () => {
-              done += 1;
-              if (live()) {
-                setState({
-                  step: 'reading',
-                  phase: 'looking',
-                  name: opened.name,
-                  done: Math.min(done, total),
-                  total,
-                });
-              }
-            },
-            { origin: originOf(source), ...(online === undefined ? {} : { online }) },
-          );
+          const counted = (): void => {
+            done += 1;
+            if (live()) {
+              setState({
+                step: 'reading',
+                phase: 'looking',
+                name: opened.name,
+                done: total === 0 ? done : Math.min(done, total),
+                total,
+              });
+            }
+          };
+          const from = { origin: originOf(source), ...(online === undefined ? {} : { online }) };
+          const read = packReader(platform, opened.handle);
+          const review = bedrock
+            ? await bedrockReviewOf(opened, read, contextRef.current, counted, from)
+            : await reviewOf(opened, read, contextRef.current, counted, from);
           if (live()) setState({ step: 'review', review });
-        } catch {
+        } catch (problem) {
           // Main words every refusal in its answer; a failed call or mapping has no sentence of
-          // its own the user could act on.
+          // its own the user could act on (a Bedrock pack without its facts has one).
           stop();
           if (!live()) return;
           closeHandle();
-          setState({ step: 'refused', reason: READ_FAILED });
+          const reason =
+            problem instanceof Error && problem.message === BEDROCK_NO_FACTS
+              ? BEDROCK_NO_FACTS
+              : READ_FAILED;
+          setState({ step: 'refused', reason, kind: null, path: null });
         }
       })();
     },

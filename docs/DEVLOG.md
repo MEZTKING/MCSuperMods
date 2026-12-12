@@ -22618,3 +22618,20 @@ Next
 **Decisions.** No new tool: `whats_in_mod` already reads an add-on. Version numbers stay out of the prompt ("a version without GeckoLib", not 26.4).
 
 **Next.** B1348's close.
+## 2026-12-12 — executor — B1344: Bedrock packs in the Bring in dialog
+
+**What**
+- A Bedrock pack or add-on (`.mcpack`, `.mcaddon`, a folder with a manifest) now comes in through **Bring in a pack or mod…** (ADR 0151 R4): the window reads only each pack's picture lists, flipbook list, sound definitions and language files (`bedrockFilesToRead`), places the files with B1260's `placeBedrockPacks` (pictures matched to Minecraft's from the user's own listing when Minecraft is set up) and turns the plan into the dialog's own plan (`renderer/src/bring-in/bedrock/bring-in-plan.ts`): pictures as assets (a TGA marked for main to turn into a PNG), each flipbook as an animation sidecar MSM writes, Ogg sounds as assets, the sound events of a namespace as one sound events element with the names Bedrock gave them (B1318), each language's words as one language element in the mod's main namespace, the pack's name and description as the pack settings and its icon as the pack picture.
+- The review shows **What this Bedrock pack is made of** (or add-on; `BedrockReview.tsx`) with `bedrockReport`'s groups in place of What this pack is made of, the manifest's version and authors, and no **Where did this come from?**. **Bring it in** writes through B1246's writer (the TGA converted in main, the sidecar written as text); **Add to my open mod** is one undo step, its TGA pictures turned into PNGs in the window. The source record names Bedrock (`kind: 'bedrock-pack'`) with the manifest's UUID and version.
+- The refused step of a modpack offers **Open it in the Modpack Studio** (B1343's `openModpackBringIn`, with the dropped file's path, else the Studio's own picker). The main file picker offers `.mcpack` and `.mcaddon` beside `.zip` and `.jar`.
+- The window asks main for the Bedrock facts (`bedrockExport.facts`): the window's bundle leaves the targets' own hook out.
+- Tests: made-up packs with and without a listing, an add-on with a behaviour pack, a behaviour pack alone, a list that cannot be read, the new mod laid out, one pack brought in end to end through main's real service and added to an open mod as one undo step; the dialog's Bedrock card, the matched pictures, the modpack button; the record and the window's TGA conversion. e2e `bring-in-path` green on the built app.
+- Sizes from an empty `app/out`: renderer 23,406,268 to 23,433,084 bytes (+26,816, share 30 KB; the dialog's chunk 46,655 to 72,792), first paint 5,698,634 to 5,698,720 (+86, the chunk name), main 12,264,328 to 12,264,347.
+
+**Decisions**
+- A Bedrock pack comes in on the default version, its namespace from its name; the open mod keeps its own pack settings on Add to my open mod (a clash kept as mine by default).
+- An asset outcome may carry `text` (a file MSM made) or `convert: 'tga-to-png'`; a made file's path in the plan is the list it came from with `#` and its place, so each one is told apart.
+- A modpack picked through the dialog's picker hands the Studio its own picker, since the window never holds that file's path.
+
+**Next**
+- B1346: e2e, guide, search words and golden queries for the Bedrock review and the modpack button. B1348: the asset outcome's two new members in ADR 0151 R4's "as built".

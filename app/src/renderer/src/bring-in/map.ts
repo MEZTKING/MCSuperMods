@@ -199,6 +199,17 @@ export interface AssetOutcome extends OutcomeBase {
   readonly group: BringInGroupId;
   readonly changes?: BringInChange;
   readonly overlay?: string;
+  /**
+   * A Bedrock TGA picture (ADR 0151 R4): turned into a PNG as it is copied (in main for a new
+   * mod, so its bytes never cross; in the window for **Add to my open mod**).
+   */
+  readonly convert?: 'tga-to-png';
+  /**
+   * The file's text when MSM made it rather than the pack holding it (a Bedrock flipbook's
+   * animation sidecar, ADR 0151 R4); `path` then names the list it was made from, with `#` and
+   * its place, so each one is told apart.
+   */
+  readonly text?: string;
 }
 
 /** A file kept as is: written back byte for byte at `keptPath` of `layer` (D4, D7). */

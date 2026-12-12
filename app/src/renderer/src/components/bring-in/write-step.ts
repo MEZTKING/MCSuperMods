@@ -3,12 +3,15 @@
  * `writeNewMod`, **Add to my open mod** through `addToModClashes` and `addToMod`, the pack's files
  * read with `readPackFiles`, and the source record made from what the review knows (Modrinth's
  * credit from **Where did this come from?** or Find online, else the mod's own description, else
- * the file). Loaded only with the dialog's chunk.
+ * the file). Loaded only with the dialog's chunk. A Bedrock pack (ADR 0151 R4, B1344) is
+ * recorded as one, with its manifest's UUID and version; for **Add to my open mod** its TGA
+ * pictures are turned into PNGs here and its animation sidecars made from their text.
  *
  * @packageDocumentation
  */
 
 import type { ElementKindRegistry } from '@msm/core';
+import { readTga, TgaError } from '@msm/interop';
 import type { BringInPlatform } from '../../../../shared/bring-in';
 import {
   type AddChoice,
@@ -16,8 +19,9 @@ import {
   addToMod,
   addToModClashes,
   type BringInSessionHost,
-  readPackFiles,
+  type PackFilesRead,
 } from '../../bring-in/add-to-mod';
+import { readPlanFiles } from '../../bring-in/bedrock/bring-in-plan';
 import {
   readSourceRecord,
   SOURCE_KINDS,
@@ -28,14 +32,17 @@ import {
   sourceRecordJson,
 } from '../../bring-in/source-record';
 import { writeNewMod } from '../../bring-in/write';
+import { encodePng } from '../../liveviews/looks/banner/pixels';
 import type { OpenOutcome } from '../../session/project-session';
 import { modrinthPageUrl } from './ResultCard';
 import type { BringInReview, BringItInChoice } from './use-bring-in';
-import { nameOf } from './use-bring-in';
+import { nameOf, reviewNameOf } from './use-bring-in';
 import type { WhereFromCredit } from './where-from';
 
 /** The most authors a record holds (the record's own limit). */
 const MAX_AUTHORS = 64;
+/** A manifest's UUID as the record holds it. */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** The longest text a record holds. */
 const MAX_TEXT = 256;
 // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are taken out.
@@ -87,6 +94,17 @@ function creditOf(review: BringInReview, credit: WhereFromCredit | undefined): W
     if (online.version.versionNumber !== '') found.version = online.version.versionNumber;
     return found;
   }
+  const pack =
+    opened.bedrock?.packs.find((each) => each.version !== null) ?? opened.bedrock?.packs[0];
+  if (pack !== undefined) {
+    const bedrock: WhereFromCredit = {
+      name: reviewNameOf(review),
+      authors: [...new Set(opened.bedrock?.packs.flatMap((each) => each.authors) ?? [])],
+      licence: {},
+    };
+    if (pack.version !== null) bedrock.version = pack.version;
+    return bedrock;
+  }
   const meta = opened.mod?.meta[0];
   const own: WhereFromCredit = {
     name: nameOf(opened),
@@ -114,7 +132,7 @@ export function sourceRecordOf(
   if (opened.sha512 === null || !SOURCE_KINDS.includes(kind)) return null;
   const given = creditOf(review, credit);
   const record: SourceRecord = {
-    name: textOf(given.name) ?? nameOf(opened),
+    name: textOf(given.name) ?? reviewNameOf(review),
     authors: authorsOf(given.authors),
     licence: licenceOf(given.licence),
     sha512: opened.sha512,
@@ -126,6 +144,10 @@ export function sourceRecordOf(
   const version = textOf(given.version);
   if (link !== undefined) record.link = link;
   if (version !== undefined) record.version = version;
+  const uuid = opened.bedrock?.packs.find(
+    (pack) => pack.uuid !== null && UUID.test(pack.uuid),
+  )?.uuid;
+  if (uuid !== undefined && uuid !== null) record.uuid = uuid.toLowerCase();
   try {
     const read = readSourceRecord({ [SOURCE_SETTING]: sourceRecordJson(record) });
     return read.state === 'ok' ? record : null;
@@ -193,10 +215,38 @@ export async function addToModWith(
   if (deps.host.snapshot.project === null) return 'Open a mod first.';
   await addToMod(deps.host, {
     plan: review.plan,
-    packName: nameOf(review.opened),
-    read: (paths) => readPackFiles(deps.bringIn, review.opened.handle, paths),
+    packName: reviewNameOf(review),
+    read: (paths) => readReviewFiles(deps.bringIn, review, paths),
     choices,
     source: sourceRecordOf(review, credit),
   });
   return null;
+}
+
+/** A TGA picture's bytes as a PNG's, in the window (`@msm/interop`'s reader). */
+function tgaToPng(bytes: Uint8Array): Uint8Array {
+  try {
+    const picture = readTga(bytes);
+    return encodePng({
+      width: picture.width,
+      height: picture.height,
+      data: new Uint8ClampedArray(picture.pixels),
+    });
+  } catch (error) {
+    throw new Error(
+      error instanceof TgaError ? error.message : 'MSM could not read this TGA picture.',
+    );
+  }
+}
+
+/**
+ * The files **Add to my open mod** takes, by their paths in the plan (`readPlanFiles`): a Bedrock
+ * TGA picture turned into a PNG here and a sidecar MSM made given from its text (ADR 0151 R4).
+ */
+export function readReviewFiles(
+  bringIn: Pick<BringInPlatform, 'read'>,
+  review: Pick<BringInReview, 'opened' | 'plan'>,
+  paths: readonly string[],
+): Promise<PackFilesRead> {
+  return readPlanFiles(bringIn, review.opened.handle, review.plan, paths, tgaToPng);
 }

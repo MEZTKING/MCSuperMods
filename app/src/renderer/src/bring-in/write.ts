@@ -277,8 +277,21 @@ export function newModFiles(input: NewModInput): NewModFiles {
     claimed.add(key);
     return true;
   };
+  const made: BringInPlanFile[] = [];
   const copy = (outcome: AssetOutcome | KeptOutcome | ElementOutcome, to: string): void => {
-    if (claim(outcome, to)) copies.push({ from: outcome.path, to });
+    if (!claim(outcome, to)) return;
+    if (outcome.outcome === 'asset' && outcome.text !== undefined) {
+      // A file MSM made (a Bedrock flipbook's sidecar): written as text, not copied.
+      made.push({ path: to, text: outcome.text });
+      return;
+    }
+    copies.push({
+      from: outcome.path,
+      to,
+      ...(outcome.outcome === 'asset' && outcome.convert !== undefined
+        ? { convert: outcome.convert }
+        : {}),
+    });
   };
 
   const elements = new Map<string, Element[]>();
@@ -346,6 +359,7 @@ export function newModFiles(input: NewModInput): NewModFiles {
     claimed.add(path.toLowerCase());
     files.push({ path, text: decoder.decode(bytes) });
   }
+  files.push(...made);
   return { files, copies, project, keptNamespace, notWritten, readLater };
 }
 

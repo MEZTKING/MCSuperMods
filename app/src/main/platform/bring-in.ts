@@ -610,7 +610,7 @@ export function createBringInService(deps: BringInDeps): BringInService {
         }
         const [file] = await deps.dialogs.openFiles({
           title: 'Bring in a pack or mod',
-          filters: [{ name: 'Packs and mods', extensions: ['zip', 'jar'] }],
+          filters: [{ name: 'Packs and mods', extensions: ['zip', 'jar', 'mcpack', 'mcaddon'] }],
         });
         return file === undefined ? cancelled() : { path: file, name: basename(file) };
       }

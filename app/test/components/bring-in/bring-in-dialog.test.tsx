@@ -4,7 +4,8 @@
  * source cards (B1245's two say "Coming soon" only in a test build), each picker, a picker
  * cancelled, a refusal in main's sentence, a reading cancelled (what was opened is closed), the
  * review of a made-up data pack and of a made-up Fabric jar, **Bring it in** and **Add to my open
- * mod**'s doors, a dropped file, and Escape giving the focus back to the opener.
+ * mod**'s doors, a dropped file, and Escape giving the focus back to the opener; a modpack refused
+ * with **Open it in the Modpack Studio** and a Bedrock pack's own review (B1344, ADR 0151 R3, R4).
  */
 import type { ResourceLocation } from '@msm/core';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
@@ -12,10 +13,12 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AddClash } from '../../../src/renderer/src/bring-in/add-to-mod';
+import { bedrockHeading } from '../../../src/renderer/src/components/bring-in/BedrockReview';
 import {
   BringInDialog,
   type BringInDialogProps,
   CURSEFORGE_SENTENCE,
+  OPEN_IN_MODPACK_STUDIO,
 } from '../../../src/renderer/src/components/bring-in/BringInDialog';
 import { licenceWords } from '../../../src/renderer/src/components/bring-in/LicenceLine';
 import { ANOTHER_SITE_SENTENCE } from '../../../src/renderer/src/components/bring-in/OnlineSource';
@@ -25,7 +28,12 @@ import {
 } from '../../../src/renderer/src/components/bring-in/use-bring-in';
 import { NOT_FOUND_SENTENCE } from '../../../src/renderer/src/components/bring-in/where-from';
 import { modNameError } from '../../../src/renderer/src/components/NewProjectDialog';
+import {
+  onOpenModpackBringIn,
+  takeModpackBringIn,
+} from '../../../src/renderer/src/modpacks/open-bring-in';
 import type { BringInOpenAnswer } from '../../../src/shared/bring-in';
+import { madeUpBedrockAddon, windowAddonFacts } from './bedrock-fixture';
 import {
   madeUpContext,
   madeUpDataPack,
@@ -598,5 +606,134 @@ describe('the keyboard', () => {
     expect(site?.getAttribute('tabindex')).toBe('-1');
     await user.keyboard('{End}');
     expect(document.activeElement).toBe(site);
+  });
+});
+
+describe('a modpack and a Bedrock pack (B1344; ADR 0151 R3, R4)', () => {
+  const MODPACK = 'This is a Modrinth modpack, not one pack or mod.';
+
+  it('hands a dropped modpack to the Modpack Studio and closes', async () => {
+    const user = userEvent.setup();
+    const asked = vi.fn();
+    const stop = onOpenModpackBringIn(asked);
+    const platform = stubBringIn(null, async () => ({
+      ok: false,
+      cancelled: false,
+      reason: MODPACK,
+      kind: 'modpack',
+    }));
+    const path = '/home/msm/Downloads/Made-up pack.mrpack';
+    const { onClose } = renderDialog(platform, { start: { type: 'path', path } });
+    expect((await screen.findByTestId('bring-in-refused')).textContent).toBe(MODPACK);
+    const button = screen.getByTestId('bring-in-open-modpack');
+    expect(button.textContent).toBe(OPEN_IN_MODPACK_STUDIO);
+    await user.click(button);
+    expect(asked).toHaveBeenCalledTimes(1);
+    expect(takeModpackBringIn()).toEqual({ type: 'path', path });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    stop();
+  });
+
+  it('opens the Modpack Studio’s own picker for a modpack the window holds no path of', async () => {
+    const user = userEvent.setup();
+    const stop = onOpenModpackBringIn(() => {});
+    const platform = stubBringIn(null, async () => ({
+      ok: false,
+      cancelled: false,
+      reason: MODPACK,
+      kind: 'modpack',
+    }));
+    renderDialog(platform);
+    await user.click(screen.getByTestId('bring-in-choose-file'));
+    await user.click(await screen.findByTestId('bring-in-open-modpack'));
+    expect(takeModpackBringIn()).toEqual({ type: 'pick' });
+    stop();
+  });
+
+  it('offers no Modpack Studio for any other refusal', async () => {
+    const user = userEvent.setup();
+    const platform = stubBringIn(null, async () => ({
+      ok: false,
+      cancelled: false,
+      reason: 'This is a world, not a pack.',
+      kind: 'world',
+    }));
+    renderDialog(platform);
+    await user.click(screen.getByTestId('bring-in-choose-file'));
+    await screen.findByTestId('bring-in-refused');
+    expect(screen.queryByTestId('bring-in-open-modpack')).toBeNull();
+  });
+
+  it('shows a Bedrock add-on’s own card in place of What this pack is made of', async () => {
+    const user = userEvent.setup();
+    const facts = await windowAddonFacts();
+    const made = madeUpBedrockAddon(facts);
+    const platform = stubBringIn(made);
+    renderDialog(platform, {
+      context: madeUpContext({ loadBedrockFacts: async () => facts }),
+      onlinePacks: onlineStub(),
+    });
+    await user.click(screen.getByTestId('bring-in-choose-file'));
+    const review = await screen.findByTestId('bring-in-review', {}, { timeout: 20_000 });
+    expect(screen.getByTestId('bring-in-review-name').textContent).toBe('MSM made-up looks');
+    expect(screen.getByTestId('bring-in-what').textContent).toMatch(
+      /^A Bedrock add-on, version 1\.2\.3: \d+ files, /,
+    );
+    expect(within(review).queryByTestId('bring-in-made-of')).toBeNull();
+    const card = within(review).getByTestId('bring-in-bedrock');
+    expect(within(card).getByText(bedrockHeading(true))).toBeTruthy();
+    expect(screen.getByTestId('bring-in-bedrock-summary').textContent).toMatch(/^2 pictures/);
+    for (const id of ['own-pictures', 'sounds', 'words', 'behaviour']) {
+      expect(screen.getByTestId(`bring-in-bedrock-group-${id}`)).toBeTruthy();
+    }
+    expect(screen.getByTestId('bring-in-bedrock-note-own-pictures').textContent).toContain(
+      'Set up Minecraft',
+    );
+    expect(screen.getByTestId('bring-in-bedrock-note-behaviour').textContent).toContain(
+      'are not brought in',
+    );
+    // Modrinth has no Bedrock packs, so it is not asked; no path shows.
+    expect(screen.queryByTestId('bring-in-where-from')).toBeNull();
+    expect(review.textContent).not.toContain(facts.paths.resources.blockTextures);
+    expect((screen.getByTestId('bring-in-name') as HTMLInputElement).value).toBe(
+      'MSM made-up looks',
+    );
+  }, 30_000);
+
+  it('matches pictures to Minecraft’s when the user’s Minecraft is listed', async () => {
+    const user = userEvent.setup();
+    const facts = await windowAddonFacts();
+    const block = facts.reading?.pictureFolders.blockTextures as string;
+    const listing = {
+      version: 'msm-made-up',
+      jar: [{ path: `assets/minecraft/textures/${block}/soft_stone.png`, size: 1 }],
+      store: [],
+    };
+    renderDialog(stubBringIn(madeUpBedrockAddon(facts)), {
+      context: madeUpContext({
+        loadBedrockFacts: async () => facts,
+        loadListing: async () => listing,
+      }),
+    });
+    await user.click(screen.getByTestId('bring-in-choose-file'));
+    const matched = await screen.findByTestId(
+      'bring-in-bedrock-group-matched',
+      {},
+      { timeout: 20_000 },
+    );
+    expect(matched.textContent).toContain('soft stone');
+    expect(matched.textContent).toContain('changes Minecraft’s picture');
+  }, 30_000);
+
+  it('says a Bedrock pack cannot be read when the version has no Bedrock facts', async () => {
+    const user = userEvent.setup();
+    const facts = await windowAddonFacts();
+    const platform = stubBringIn(madeUpBedrockAddon(facts));
+    renderDialog(platform, { context: madeUpContext({ loadBedrockFacts: async () => null }) });
+    await user.click(screen.getByTestId('bring-in-choose-file'));
+    expect((await screen.findByTestId('bring-in-refused')).textContent).toBe(
+      'This is a Bedrock pack, but MSM could not read it.',
+    );
+    expect(platform.close).toHaveBeenCalled();
   });
 });

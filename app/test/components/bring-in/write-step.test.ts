@@ -1,7 +1,8 @@
 /**
  * The dialog's last step over B1246's writer (ADR 0151 D7, D13; B1244): the source record made
  * from what the review knows, Bring it in through `writeNewMod`, and Add to my open mod through
- * `addToModClashes` and `addToMod`, against a stand-in main and a stand-in open mod.
+ * `addToModClashes` and `addToMod`, against a stand-in main and a stand-in open mod; a Bedrock
+ * pack's record and its TGA pictures turned into PNGs in the window (B1344).
  */
 
 import {
@@ -13,17 +14,24 @@ import {
 import { describe, expect, it, vi } from 'vitest';
 import type { BringInSessionHost } from '../../../src/renderer/src/bring-in/add-to-mod';
 import { readSourceRecord, SOURCE_SETTING } from '../../../src/renderer/src/bring-in/source-record';
-import { reviewOf } from '../../../src/renderer/src/components/bring-in/use-bring-in';
+import {
+  bedrockReviewOf,
+  reviewNameOf,
+  reviewOf,
+  whatItIs,
+} from '../../../src/renderer/src/components/bring-in/use-bring-in';
 import {
   addToModWith,
   bringItInWith,
   clashesWith,
+  readReviewFiles,
   sourceRecordOf,
   type WriteStepDeps,
 } from '../../../src/renderer/src/components/bring-in/write-step';
 import type { ApplyChangesetResult } from '../../../src/renderer/src/session/project-session';
 import type { BringInPlanFile, BringInWriteRequest } from '../../../src/shared/bring-in';
 import { KINDS } from '../../bring-in/fixture';
+import { madeUpBedrockAddon, windowAddonFacts } from './bedrock-fixture';
 import {
   type MadeUpOpened,
   madeUpContext,
@@ -258,5 +266,99 @@ describe('Add to my open mod (ADR 0151 D7)', () => {
     const review = await reviewWith(made);
     expect(clashesWith(deps, review)).toEqual([]);
     expect(await addToModWith(deps, review, new Map(), undefined)).toBe('Open a mod first.');
+  });
+});
+
+describe('a Bedrock pack (B1344, ADR 0151 R4)', () => {
+  /** A made-up 2 by 1 TGA (true colour, 32 bits, rows from the top): MSM's own two pixels. */
+  function madeUpTga(): Uint8Array {
+    const header = new Uint8Array(18);
+    header[2] = 2;
+    header[12] = 2;
+    header[14] = 1;
+    header[16] = 32;
+    header[17] = 0x28;
+    return new Uint8Array([...header, 10, 20, 30, 255, 40, 50, 60, 128]);
+  }
+
+  async function bedrockReview() {
+    const facts = await windowAddonFacts();
+    const made = madeUpBedrockAddon(facts);
+    const review = await bedrockReviewOf(
+      made.opened,
+      made.read,
+      madeUpContext({ loadBedrockFacts: async () => facts }),
+    );
+    return { facts, made, review };
+  }
+
+  it('names Bedrock in the record, with the manifest’s UUID, version and authors', async () => {
+    const { review } = await bedrockReview();
+    expect(whatItIs(review.opened)).toBe('A Bedrock add-on');
+    expect(reviewNameOf(review)).toBe('MSM made-up looks');
+    const record = sourceRecordOf(review, undefined, NOW);
+    expect(record).toEqual({
+      name: 'MSM made-up looks',
+      authors: ['MSM Tester'],
+      licence: {},
+      sha512: 'a'.repeat(128),
+      fileName: 'Made-up add-on.mcaddon',
+      kind: 'bedrock-pack',
+      version: '1.2.3',
+      uuid: '0d5e1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a2b',
+      broughtIn: NOW(),
+    });
+    expect(readSourceRecord({ [SOURCE_SETTING]: record as never })).toMatchObject({ state: 'ok' });
+  });
+
+  it('turns a TGA into a PNG in the window for Add to my open mod, and gives a sidecar its text', async () => {
+    const { made, review } = await bedrockReview();
+    const tga = 'Looks.mcpack/textures/blocks/msm_tile.tga';
+    const plan = {
+      ...review.plan,
+      files: [
+        ...review.plan.files,
+        {
+          path: tga,
+          size: 26,
+          outcome: 'asset' as const,
+          namespace: 'msm_made_up_looks',
+          assetPath: 'textures/block/msm_tile.png',
+          role: 'texture' as const,
+          packPath: 'assets/msm_made_up_looks/textures/block/msm_tile.png',
+          group: 'pictures' as const,
+          convert: 'tga-to-png' as const,
+        },
+        {
+          path: 'list#made',
+          size: 2,
+          outcome: 'asset' as const,
+          namespace: 'msm_made_up_looks',
+          assetPath: 'textures/block/msm_tile.png.mcmeta',
+          role: 'texture-meta' as const,
+          packPath: 'assets/msm_made_up_looks/textures/block/msm_tile.png.mcmeta',
+          group: 'pictures' as const,
+          text: '{}\n',
+        },
+      ],
+    };
+    const platform = stubBringIn({
+      opened: made.opened,
+      read: async (path) => (path === tga ? madeUpTga() : made.read(path)),
+    });
+    const read = await readReviewFiles(platform, { opened: review.opened, plan }, [
+      tga,
+      'list#made',
+    ]);
+    expect(read.failed).toEqual([]);
+    expect([...(read.files.get(tga) ?? new Uint8Array()).subarray(0, 4)]).toEqual([
+      0x89, 0x50, 0x4e, 0x47,
+    ]);
+    expect(new TextDecoder().decode(read.files.get('list#made'))).toBe('{}\n');
+    // The sidecar is never asked of main.
+    const asked = platform.read.mock.calls.flatMap(([request]) =>
+      request.files.map((file) => file.path),
+    );
+    expect(asked).not.toContain('list#made');
   });
 });

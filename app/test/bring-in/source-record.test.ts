@@ -87,12 +87,25 @@ describe('the source record', () => {
     for (const kind of SOURCE_KINDS) {
       expect(readSourceRecord(withField('kind', kind)).state, kind).toBe('ok');
     }
-    for (const kind of ['modpack', 'bedrock-pack', 'world', 'unknown', 3]) {
+    // A Bedrock pack comes in since B1344 (ADR 0151 R4); a modpack and a world never do.
+    expect(SOURCE_KINDS).toContain('bedrock-pack');
+    for (const kind of ['modpack', 'world', 'unknown', 3]) {
       expect(readSourceRecord(withField('kind', kind)), String(kind)).toMatchObject({
         state: 'invalid',
         field: 'kind',
       });
     }
+  });
+
+  it('keeps a Bedrock pack’s manifest UUID and refuses anything else there (ADR 0151 R4)', () => {
+    const uuid = '0d5e1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a2b';
+    const bedrock: SourceRecord = { ...record(), kind: 'bedrock-pack', uuid };
+    const settings = writeSourceRecord({}, bedrock);
+    expect(readSourceRecord(settings)).toEqual({ state: 'ok', record: bedrock });
+    expect(readSourceRecord(withField('uuid', 'not a uuid'))).toMatchObject({
+      state: 'invalid',
+      field: 'uuid',
+    });
   });
 
   it.each([

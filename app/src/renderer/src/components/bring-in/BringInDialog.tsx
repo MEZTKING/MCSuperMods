@@ -13,19 +13,26 @@
  * Test ids: `bring-in-dialog`, `bring-in-sources`, `bring-in-source-<file|game|online|site>`,
  * `bring-in-curseforge-why`, `bring-in-show-game`, `bring-in-show-online`, `bring-in-panel-<game|online>`,
  * `bring-in-panel-back`, `bring-in-reading`, `bring-in-progress`, `bring-in-cancel`,
- * `bring-in-refused`, `bring-in-refused-back`, `bring-in-close`, and `ReviewStep`'s.
+ * `bring-in-refused`, `bring-in-refused-back`, `bring-in-open-modpack`, `bring-in-close`, and
+ * `ReviewStep`'s.
+ *
+ * A modpack is refused here with **Open it in the Modpack Studio** (B1344, ADR 0151 R3), which
+ * hands it to B1343's review; a Bedrock pack or add-on comes in through the same review with its
+ * own card (ADR 0151 R4).
  *
  * @packageDocumentation
  */
 
 import type { ElementKindRegistry } from '@msm/core';
-import type { PackHistory, Target } from '@msm/plugin-api';
+import type { BedrockAddonFacts, PackHistory, Target } from '@msm/plugin-api';
 import { targetById } from '@msm/targets';
 import { Dialog } from 'radix-ui';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import type { BringInPlatform, OnlinePacksPlatform } from '../../../../shared/bring-in';
 import type { PlatformAdapter } from '../../../../shared/platform';
 import { schemaValidator, type ValidateElement } from '../../bring-in/map';
+import type { MinecraftListing } from '../../minecraft-files/catalogue';
+import { openModpackBringIn } from '../../modpacks/open-bring-in';
 import type { ProjectSession } from '../../session/project-session';
 import type { SchemaContext } from '../../session/schema-context';
 import { showWhatsInMod } from '../../whats-in-mod/open';
@@ -56,6 +63,9 @@ export const BRING_IN_TITLE = 'Bring in a pack or mod';
  */
 export const CURSEFORGE_SENTENCE =
   'CurseForge’s rules for apps don’t allow keeping files downloaded through them, and bringing a mod in keeps it. Download the file on CurseForge’s site, then bring it in From a file.';
+
+/** The refused step's button for a modpack (B1344): B1343's review takes it. */
+export const OPEN_IN_MODPACK_STUDIO = 'Open it in the Modpack Studio';
 
 /** Whether this is a test build: an unfinished part says "Coming soon" only there. */
 const TEST_BUILD = import.meta.env.MODE !== 'production';
@@ -297,7 +307,19 @@ export function BringInDialog(props: BringInDialogProps) {
               <p className="m-0 text-sm" role="alert" data-testid="bring-in-refused">
                 {state.reason}
               </p>
-              <div>
+              <div className="flex flex-wrap gap-2">
+                {state.kind === 'modpack' && (
+                  <Button
+                    data-testid="bring-in-open-modpack"
+                    onClick={() => {
+                      const path = state.path;
+                      openModpackBringIn(path === null ? { type: 'pick' } : { type: 'path', path });
+                      props.onClose();
+                    }}
+                  >
+                    {OPEN_IN_MODPACK_STUDIO}
+                  </Button>
+                )}
                 <Button data-testid="bring-in-refused-back" onClick={bring.back}>
                   Choose something else
                 </Button>
@@ -334,7 +356,22 @@ export function BringInDialog(props: BringInDialogProps) {
 /** What the host reads of the window's bridge. */
 export type BringInBridge = Pick<PlatformAdapter, 'project' | 'exports' | 'onlinePacks'> & {
   readonly bringIn: BringInPlatform;
+  /** The user's own Minecraft (ADR 0150), for matching a Bedrock pack's pictures to Java's. */
+  readonly minecraft?: Pick<PlatformAdapter['minecraft'], 'listFiles'> | undefined;
+  /** Main's Bedrock add-on facts (ADR 0155 D16): the names a Bedrock pack is read with. */
+  readonly bedrockExport?: Pick<NonNullable<PlatformAdapter['bedrockExport']>, 'facts'> | undefined;
 };
+
+/** Where a Bedrock pack's facts and the user's Minecraft come from (main, in the window). */
+export interface SessionContextSources {
+  /** The listing of the user's own Minecraft of a version. */
+  listFiles?(mcVersion: string): Promise<MinecraftListing | null>;
+  /**
+   * A version's Bedrock add-on facts; without it, the target's own hook (outside the window:
+   * the window's bundle leaves it out, so main answers there).
+   */
+  bedrockFacts?(targetId: string): Promise<BedrockAddonFacts | null>;
+}
 
 /**
  * Loads a version's schemas (the window's `loadSchemaContext` over its bridge and kinds, passed in
@@ -351,7 +388,9 @@ export function sessionContext(
   },
   loadSchemas: LoadSchemas,
   find: (id: string) => Target | undefined = (id) => targetById(id)?.target,
+  sources: SessionContextSources = {},
 ): BringInContext {
+  const { listFiles, bedrockFacts } = sources;
   const targets = session.availableTargets;
   const validators = new Map<string, Promise<ValidateElement | null>>();
   let history: Promise<PackHistory | null> | null = null;
@@ -379,6 +418,11 @@ export function sessionContext(
       }
       return held;
     },
+    async loadBedrockFacts(targetId) {
+      if (bedrockFacts !== undefined) return bedrockFacts(targetId);
+      return (await find(targetId)?.loadBedrockAddonFacts?.()) ?? null;
+    },
+    ...(listFiles === undefined ? {} : { loadListing: listFiles }),
   };
 }
 
@@ -425,9 +469,23 @@ export default function BringInHost(props: {
   // The window passes a new loader each render; the context (and its loaded schemas) is kept.
   const loadSchemas = useRef(props.loadSchemas);
   loadSchemas.current = props.loadSchemas;
+  const { minecraft, bedrockExport } = bridge;
   const context = useMemo(
-    () => sessionContext(session, (target) => loadSchemas.current(target)),
-    [session],
+    () =>
+      sessionContext(session, (target) => loadSchemas.current(target), undefined, {
+        ...(minecraft?.listFiles === undefined
+          ? {}
+          : { listFiles: async (mcVersion) => (await minecraft.listFiles?.(mcVersion)) ?? null }),
+        ...(bedrockExport === undefined
+          ? {}
+          : {
+              bedrockFacts: async (targetId) => {
+                const answer = await bedrockExport.facts({ targetId });
+                return answer.ok ? answer.facts : null;
+              },
+            }),
+      }),
+    [session, minecraft, bedrockExport],
   );
   const project = session.snapshot.project;
   const pickFolder = bridge.exports.pickFolder;
