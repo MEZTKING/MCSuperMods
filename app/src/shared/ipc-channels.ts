@@ -207,6 +207,13 @@ export const InvokeChannels = {
   bringInWriteProject: 'msm:v1:bringIn:writeProject',
   bringInGameSources: 'msm:v1:bringIn:gameSources',
   bringInRegistered: 'msm:v1:bringIn:registered',
+  // ADR 0151 R2 (B1258): the changed copy of a mod's jar for the user's own game.
+  changedJarMake: 'msm:v1:changedJar:make',
+  changedJarFolders: 'msm:v1:changedJar:folders',
+  changedJarPutInGame: 'msm:v1:changedJar:putInGame',
+  changedJarPlaced: 'msm:v1:changedJar:placed',
+  changedJarPutBack: 'msm:v1:changedJar:putBack',
+  changedJarSave: 'msm:v1:changedJar:save',
   onlinePacksSearch: 'msm:v1:onlinePacks:search',
   onlinePacksProject: 'msm:v1:onlinePacks:project',
   onlinePacksVersions: 'msm:v1:onlinePacks:versions',

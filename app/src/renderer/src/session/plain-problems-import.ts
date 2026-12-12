@@ -16,6 +16,13 @@ const own = (words: (thing: string) => string): PlainProblemEntry => ({ words, o
 
 /** The entries of Bring in a pack or mod, keyed by problem code. */
 export const IMPORT_PLAIN_PROBLEMS: Readonly<Record<string, PlainProblemEntry>> = {
+  // ADR 0151 R2 (B1258): why a changed copy of the mod `t` has no **Save it as a file…**; only an
+  // open, same-licence, credit or public domain licence lets one be shared. The user's own game
+  // is never refused. Shown by the part **A copy for my game**.
+  'import.changed-copy-not-shared': {
+    words: (t) =>
+      `Your changed copy of ${t} goes only into your own games: its licence does not let a changed copy be saved or shared as a file. Ask its author if you want to share it.`,
+  },
   'import.licence-share': own(
     (t) =>
       `${t} holds files from a pack or mod whose licence asks something of you before you share what you made.`,

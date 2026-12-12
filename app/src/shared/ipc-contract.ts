@@ -44,6 +44,7 @@ import {
 } from './ai-pictures';
 import { bedrockExportContract } from './bedrock-export-contract';
 import { bringInContract } from './bring-in-contract';
+import { changedJarContract } from './changed-jar';
 import { convertWorldContract } from './convert-world-contract';
 import { copyBuildingContract } from './copy-building-contract';
 import { DRAWING_KINDS } from './drawing';
@@ -1503,6 +1504,11 @@ const playAddOn = z
         })
         .strict(),
     ]),
+    // ADR 0151 R2 (B1258): the changed copy Play installs in place of the mod.
+    changed: z
+      .object({ fileName: fileName.refine((name) => name.endsWith('.jar')), data: bytes })
+      .strict()
+      .optional(),
   })
   .strict();
 const playInput = z
@@ -2920,6 +2926,12 @@ export const ipcContract = {
   [InvokeChannels.bringInWriteProject]: bringInContract.writeProject,
   [InvokeChannels.bringInGameSources]: bringInContract.gameSources,
   [InvokeChannels.bringInRegistered]: bringInContract.registered,
+  [InvokeChannels.changedJarMake]: changedJarContract.make,
+  [InvokeChannels.changedJarFolders]: changedJarContract.folders,
+  [InvokeChannels.changedJarPutInGame]: changedJarContract.putInGame,
+  [InvokeChannels.changedJarPlaced]: changedJarContract.placed,
+  [InvokeChannels.changedJarPutBack]: changedJarContract.putBack,
+  [InvokeChannels.changedJarSave]: changedJarContract.save,
   [InvokeChannels.onlinePacksSearch]: bringInContract.search,
   [InvokeChannels.onlinePacksProject]: bringInContract.project,
   [InvokeChannels.onlinePacksVersions]: bringInContract.versions,

@@ -170,6 +170,8 @@ export function splitAddOnOutputs(
 
 /** The id an add-on's copy of its mod is recorded with in `mods/.msm-installed.json`. */
 export const ADD_ON_ORIGINAL_ID = 'add-on-original';
+/** The id an add-on's changed copy of its mod is recorded with (ADR 0151 R2, B1258). */
+export const ADD_ON_CHANGED_ID = 'add-on-changed';
 
 /**
  * `installed.json` after a Play: the content jar's files, and an add-on's files in its mod's
@@ -746,9 +748,18 @@ export function createPlayService(deps: PlayDeps): PlayService {
     const jar = await jarFacts(input.jar, input.modId, facts.api, sha256);
     const outputs = await hashOutputs(devSources(input.outputs), sha256);
     const split = splitAddOnOutputs(outputs, input.addOn?.namespaces ?? []);
-    if (input.addOn !== undefined)
+    // **Play with it** (ADR 0151 R2, B1258): the changed copy goes in place of the mod, and the
+    // add-on's files in the mod's namespaces, which are inside it, are not put above it (B1341).
+    const changed = input.addOn?.changed;
+    if (changed !== undefined) split.base = [];
+    if (input.addOn !== undefined && changed === undefined)
       setProgress(targetId, op, 'Getting the mod your add-on changes…');
-    const base = input.addOn === undefined ? undefined : await addOnBaseFile(input.addOn);
+    const base =
+      input.addOn === undefined
+        ? undefined
+        : changed !== undefined
+          ? { fileName: changed.fileName, id: ADD_ON_CHANGED_ID, bytes: changed.data }
+          : await addOnBaseFile(input.addOn);
     let setup: ReturnType<typeof setupFunctionLines>;
     try {
       setup =

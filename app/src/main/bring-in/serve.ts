@@ -6,6 +6,7 @@
  * @packageDocumentation
  */
 
+import { changedJarJob } from './changed-jar';
 import { type BringInJobs, type BringInJobsOptions, createBringInJobs } from './jobs';
 import type { FromBringIn, ToBringIn } from './protocol';
 
@@ -28,12 +29,16 @@ export function serveBringIn(port: BringInPort, options: BringInJobsOptions = {}
     queue = queue.then(async () => {
       let last = 0;
       try {
-        const result = await jobs.run(request, (progress) => {
-          const now = Date.now();
-          if (now - last < PROGRESS_EVERY_MS && progress.done < progress.total) return;
-          last = now;
-          port.postMessage({ kind: 'progress', job, progress });
-        });
+        // The changed copy of a mod's jar (B1258) is this file's job; the rest are `jobs.ts`'s.
+        const result =
+          request.type === 'changedJar'
+            ? await changedJarJob(request)
+            : await jobs.run(request, (progress) => {
+                const now = Date.now();
+                if (now - last < PROGRESS_EVERY_MS && progress.done < progress.total) return;
+                last = now;
+                port.postMessage({ kind: 'progress', job, progress });
+              });
         port.postMessage({ kind: 'done', job, result });
       } catch (error) {
         port.postMessage({

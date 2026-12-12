@@ -32,6 +32,13 @@ export function createLazyBringInService(deps: BringInDeps): BringInService {
     writeProject: async (request) => (await service()).writeProject(request),
     gameSources: async () => (await service()).gameSources(),
     registered: async (request) => (await service()).registered(request),
+    // ADR 0151 R2 (B1258): the changed copy of a mod's jar.
+    makeChangedJar: async (request) => (await service()).makeChangedJar(request),
+    changedJarFolders: async () => (await service()).changedJarFolders(),
+    putChangedJarInGame: async (request) => (await service()).putChangedJarInGame(request),
+    changedJarPlaced: async (request) => (await service()).changedJarPlaced(request),
+    putOriginalBack: async (request) => (await service()).putOriginalBack(request),
+    saveChangedJar: async (request) => (await service()).saveChangedJar(request),
     onProgress(listener) {
       listeners.add(listener);
       return () => {

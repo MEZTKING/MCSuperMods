@@ -1039,6 +1039,49 @@ describe('Play service: an add-on and the mod it changes (ADR 0151 D11)', () => 
     });
   });
 
+  it('Play with it (ADR 0151 R2, B1258): installs the changed copy in place of the mod, with no changes above it', async () => {
+    const COPY = new TextEncoder().encode('made-up lumen mod, changed');
+    const play = input({
+      outputs: addOnOutputs(),
+      addOn: {
+        namespaces: ['lumen'],
+        base: { original: { fileName: 'lumen-1.0.jar', sha512: MOD_SHA, data: MOD_JAR } },
+        changed: { fileName: 'lumen-1.0-changed.jar', data: COPY },
+      },
+    });
+    expect(ipcContract[InvokeChannels.playPlay].request.parse(play)).toBeTruthy();
+    const result = await service.play(play);
+    expect(result.ok ? 'ok' : result.message).toBe('ok');
+    const mods = join(gameDir(), 'mods');
+    // Never both jars of one mod (B1341 "Two copies").
+    expect((await readdir(mods)).sort()).toEqual([
+      '.msm-installed.json',
+      'fabric-api-0.1.0+9.9.jar',
+      'lumen-1.0-changed.jar',
+      'ruby.jar',
+    ]);
+    expect(await readFile(join(mods, 'lumen-1.0-changed.jar'))).toEqual(Buffer.from(COPY));
+    expect(await readJson(join(mods, '.msm-installed.json'))).toMatchObject({
+      files: { 'lumen-1.0-changed.jar': { role: 'extra', id: 'add-on-changed' } },
+    });
+    // The changes are inside the copy: none goes above it.
+    const pack = join(gameDir(), 'saves', WORLD, 'datapacks', 'msm-dev');
+    expect(writes.some((path) => path.startsWith(join(pack, 'data', 'lumen')))).toBe(false);
+    const installed = parseInstalledDevRecord(await readFile(devFile('installed.json'), 'utf8'));
+    expect(installed?.overlay).toEqual({});
+
+    // Play with the add-on again: the copy goes, the mod comes back with the changes above it.
+    clock += 60_000;
+    await writeStatus('title', null);
+    clock += 60_000;
+    const back = await service.play(
+      addOnInput({ original: { fileName: 'lumen-1.0.jar', sha512: MOD_SHA, data: MOD_JAR } }),
+    );
+    expect(back.ok ? 'ok' : back.message).toBe('ok');
+    expect((await readdir(mods)).includes('lumen-1.0-changed.jar')).toBe(false);
+    expect((await readdir(mods)).includes('lumen-1.0.jar')).toBe(true);
+  });
+
   it('refuses a copy that changed since it was brought in, and installs nothing', async () => {
     const result = await service.play(
       addOnInput({

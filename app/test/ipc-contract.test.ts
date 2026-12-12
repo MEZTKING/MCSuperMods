@@ -40,6 +40,7 @@ import {
   bedrockExportSamples,
 } from './helpers/bedrock-export-samples';
 import { bringInSamples, onlinePacksSamples } from './helpers/bring-in-samples';
+import { changedJarSamples } from './helpers/changed-jar-samples';
 import { convertWorldSamples } from './helpers/convert-world-samples';
 import { copyBuildingSamples } from './helpers/copy-building-samples';
 import { historySamples } from './helpers/history-samples';
@@ -1414,6 +1415,12 @@ const samples: Record<
   [InvokeChannels.bringInWriteProject]: bringInSamples.writeProject,
   [InvokeChannels.bringInGameSources]: bringInSamples.gameSources,
   [InvokeChannels.bringInRegistered]: bringInSamples.registered,
+  [InvokeChannels.changedJarMake]: changedJarSamples.make,
+  [InvokeChannels.changedJarFolders]: changedJarSamples.folders,
+  [InvokeChannels.changedJarPutInGame]: changedJarSamples.putInGame,
+  [InvokeChannels.changedJarPlaced]: changedJarSamples.placed,
+  [InvokeChannels.changedJarPutBack]: changedJarSamples.putBack,
+  [InvokeChannels.changedJarSave]: changedJarSamples.save,
   [InvokeChannels.onlinePacksSearch]: onlinePacksSamples.search,
   [InvokeChannels.onlinePacksProject]: onlinePacksSamples.project,
   [InvokeChannels.onlinePacksVersions]: onlinePacksSamples.versions,

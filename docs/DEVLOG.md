@@ -22542,3 +22542,20 @@ Next
 
 **Next**
 - B1348 accepts ADR 0155's amendment with these two pinned names as findings. B1344 builds elements from the plan with these names.
+## 2026-12-12 — executor — B1258: the changed copy of a mod's jar
+
+**What**
+- **Make a changed copy for my game** (ADR 0151 R2 as amended after B1341): the part **A copy for my game** on an add-on's What this mod does (`whats-in-mod/parts/changed-jar.part.tsx`) with **Play with it**, **Put it in my game…**, **Put the original back** and **Save it as a file…** (only for open, same-licence, credit or public domain licences, with what the licence asks; otherwise the words of `plain-problems-import.ts` and no button), and the palette's command **Make a changed copy for my game**.
+- `changed-jar-plan.ts` (renderer, pure) works out what goes where from the add-on's lowered files and the mod's listing: changed and added files, tags and language files merged over the mod's own, files the add-on's pack filter takes out removed from the jar (never a filter: decision 3), and with every recipe taken out each advancement whose `rewards.recipes` names it (CJ5).
+- `main/bring-in/changed-jar.ts` (pure) writes the jar in the bring-in process: every untouched entry copied as stored with its data descriptor, a fresh central directory, signature files left out and `MANIFEST.MF` kept as stored (decision 1, the page says "This mod was signed by its author. Your changed copy is not."), Zip64 originals refused by name (decision 5), the mod's own copy checked by SHA-512 first. A made-up 25 MB jar is copied well inside the 10 s budget.
+- Main: six `msm:v1:changedJar:*` channels with zod contracts; **Put it in my game…** moves the mod's own file into `mods/.msm-replaced/` before the copy is written, so `mods/` never holds both (decision 4), and **Put the original back** swaps them; Play installs the copy in place of the mod with none of the add-on's packs above it.
+- Checked: B1341's probe run with this writer on 26.3 and 26.4 (`build()`, `changes()` and `VARIANTS`), both "as measured before" for the GameTest and the server starts; targeted app tests, interop tests, IPC contract tests, Biome, check-deps, the typecheck, the build, `dist:dir` and check-size.
+
+**Decisions**
+- The record of what was moved aside is `mods/.msm-replaced/.msm-replaced.json`, not `.msm-installed.json`, so the installers that tidy MSM's own jars never remove a user's copy or the mod's own file.
+- A filter variant (a root `pack.mcmeta` in the jar) is refused by the writer: a changed copy changes only pictures, models, words and data.
+- The palette's words were cut to three to keep first paint inside the brief's 300 bytes.
+
+**Next**
+- Test in Minecraft installs the add-on as it does today; installing the copy there needs `project-session.ts` (not this brief's file).
+- The orchestrator folds the notes into ADR 0151 R2 and the parts index's order table.

@@ -62,13 +62,52 @@ export function addOnOf(project: Pick<Project, 'settings'>): AddOn | undefined {
   return { record, base: record.base, name: record.name, namespaces };
 }
 
+/**
+ * The changed copy Play installs in place of the mod (ADR 0151 R2; B1258, **Play with it**): made
+ * afresh at every Play from the add-on as it is then, so an edit since never plays an old copy.
+ * A sentence when it cannot be made (Play then stops with it).
+ */
+export type ChangedCopyMaker = () => Promise<{ fileName: string; data: Uint8Array } | string>;
+
+/** The add-ons that Play with their changed copy this session, by {@link addOnKey}. */
+const playWithCopy = new Map<string, ChangedCopyMaker>();
+const copyListeners = new Set<() => void>();
+
+/** One add-on's key: the mod it changes (its SHA-512) and its namespaces. */
+export const addOnKey = (addOn: Pick<AddOn, 'record' | 'namespaces'>): string =>
+  `${addOn.record.sha512} ${addOn.namespaces.join(' ')}`;
+
+/** Play with the add-on's changed copy (a maker), or with the add-on above the mod (`null`). */
+export function setPlayWithChangedCopy(
+  addOn: Pick<AddOn, 'record' | 'namespaces'>,
+  maker: ChangedCopyMaker | null,
+): void {
+  if (maker === null) playWithCopy.delete(addOnKey(addOn));
+  else playWithCopy.set(addOnKey(addOn), maker);
+  for (const listener of copyListeners) listener();
+}
+
+/** Whether Play puts the add-on's changed copy in. */
+export function playsWithChangedCopy(addOn: Pick<AddOn, 'record' | 'namespaces'>): boolean {
+  return playWithCopy.has(addOnKey(addOn));
+}
+
+/** Calls `listener` when an add-on's choice changes; returns the way to stop. */
+export function onPlayWithChangedCopy(listener: () => void): () => void {
+  copyListeners.add(listener);
+  return () => {
+    copyListeners.delete(listener);
+  };
+}
+
 /** What {@link playAddOnOf} reads: a file of the add-on's folder, or `null` when missing. */
 export type ReadProjectFile = (path: string) => Promise<Uint8Array | null>;
 
 /**
  * Play's add-on field (D11): the mod's namespaces and where its file comes from: the Modrinth
  * file pinned in the record, or the add-on's copy in `original/` with the SHA-512 it was brought
- * in with (main checks it before installing). A sentence when the copy is missing.
+ * in with (main checks it before installing), and the changed copy when the add-on plays with
+ * it (R2). A sentence when the copy is missing or the changed copy cannot be made.
  */
 export async function playAddOnOf(
   addOn: AddOn,
@@ -82,5 +121,13 @@ export async function playAddOnOf(
     return `Your add-on's copy of ${addOn.name} is missing from its original folder, so Play cannot put ${addOn.name} in.`;
   }
   const fileName = addOn.base.original.slice(addOn.base.original.lastIndexOf('/') + 1);
-  return { namespaces, base: { original: { fileName, sha512: addOn.record.sha512, data } } };
+  const field: PlayAddOn = {
+    namespaces,
+    base: { original: { fileName, sha512: addOn.record.sha512, data } },
+  };
+  // **Play with it** (B1258): the changed copy in place of the mod, made now.
+  const maker = playWithCopy.get(addOnKey(addOn));
+  if (maker === undefined) return field;
+  const copy = await maker();
+  return typeof copy === 'string' ? copy : { ...field, changed: copy };
 }

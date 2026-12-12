@@ -25,6 +25,7 @@ import type { McfunctionCompletion, McfunctionProblem } from '@msm/schemas/mcfun
 import type { AiPicturesPlatform } from './ai-pictures';
 import type { BedrockExportPlatform } from './bedrock-export';
 import type { BringInPlatform, OnlinePacksPlatform } from './bring-in';
+import type { ChangedJarPlatform } from './changed-jar';
 import type { ConvertWorldPlatform } from './convert-world';
 import type { CopyBuildingPlatform } from './copy-building';
 import type { HistoryPlatform } from './history';
@@ -1086,6 +1087,12 @@ export interface PlayAddOn {
   base:
     | { modrinth: ModpackMod }
     | { original: { fileName: string; sha512: string; data: Uint8Array } };
+  /**
+   * The changed copy of the mod (ADR 0151 R2, B1258; **Play with it**): installed in place of
+   * the mod, and the add-on's files in the mod's namespaces are then not put above it (they are
+   * inside the copy).
+   */
+  changed?: { fileName: string; data: Uint8Array };
 }
 
 /** What Reload needs from the renderer. */
@@ -2741,6 +2748,13 @@ export interface PlatformAdapter {
    * preload always provides it; optional so that test doubles written before it may omit it.
    */
   bringIn?: BringInPlatform;
+  /**
+   * The changed copy of a mod's jar (ADR 0151 R2; B1258): made by the pack reader process from
+   * the add-on's base and changes, put into a game folder with the original moved aside, taken
+   * out again, or saved as a file. The preload always provides it; optional so that test doubles
+   * written before it may omit it.
+   */
+  changedJar?: ChangedJarPlatform;
   /**
    * Find online (ADR 0151 D3; B1240): Modrinth's search, details, versions, checked downloads
    * and the lookup by hash, only on the user's press. The preload always provides it; optional

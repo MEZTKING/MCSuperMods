@@ -9,8 +9,10 @@
  * @packageDocumentation
  */
 
-import { mkdir, readdir, stat } from 'node:fs/promises';
-import { basename, dirname, isAbsolute, join, normalize } from 'node:path';
+import { createHash } from 'node:crypto';
+import { createReadStream } from 'node:fs';
+import { mkdir, readdir, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { basename, dirname, isAbsolute, join, normalize, relative } from 'node:path';
 import {
   BRING_IN_GAME_SOURCES_MAX,
   type BringInGameSources,
@@ -21,12 +23,27 @@ import {
   type BringInRegistered,
   type BringInWriteAnswer,
 } from '../../shared/bring-in';
+import {
+  CHANGED_JAR_MAX_BYTES,
+  type ChangedJarFolders,
+  type ChangedJarMakeAnswer,
+  type ChangedJarMakeRequest,
+  type ChangedJarPlaced,
+  type ChangedJarPlacedRequest,
+  type ChangedJarPutAnswer,
+  type ChangedJarPutBackAnswer,
+  type ChangedJarPutBackRequest,
+  type ChangedJarPutRequest,
+  type ChangedJarSaveAnswer,
+  type ChangedJarSaveRequest,
+} from '../../shared/changed-jar';
+import { changedJarFileName } from '../bring-in/changed-jar';
 import { findGameSources, type GameSourceFolder } from '../bring-in/game-sources';
 import { isPortableName } from '../bring-in/names';
 import type {
   BringInJobProgress,
-  BringInJobRequest,
   BringInJobResult,
+  BringInProcessRequest,
   FromBringIn,
   ToBringIn,
 } from '../bring-in/protocol';
@@ -63,7 +80,7 @@ export const PROCESS_ENDED =
 
 /** The client of the process: numbered jobs, their progress, and the process's end. */
 export interface BringInClient {
-  run<T extends BringInJobRequest>(
+  run<T extends BringInProcessRequest>(
     request: T,
     onProgress?: (progress: BringInJobProgress) => void,
   ): Promise<BringInJobResult<T['type']>>;
@@ -207,7 +224,8 @@ async function startUtilityProcess(): Promise<BringInChild> {
 
 /** What the service needs from its host. */
 export interface BringInDeps {
-  dialogs: Pick<NativeDialogs, 'openFiles' | 'pickDirectory'>;
+  dialogs: Pick<NativeDialogs, 'openFiles' | 'pickDirectory'> &
+    Partial<Pick<NativeDialogs, 'saveFilePath'>>;
   /** Discovers the game folders (ADR 0019). */
   locations: Pick<LocationResolver, 'resolve'>;
   /** The managed Play instance's game folder, when Play has reported it (ADR 0084). */
@@ -219,8 +237,18 @@ export interface BringInDeps {
   idleMs?: number;
 }
 
-/** The service the IPC layer serves `bringIn:*` from. */
-export interface BringInService extends Omit<BringInPlatform, 'onProgress'> {
+/** The changed copy of a mod's jar (ADR 0151 R2; B1258), served as `changedJar:*`. */
+export interface ChangedJarService {
+  makeChangedJar(request: ChangedJarMakeRequest): Promise<ChangedJarMakeAnswer>;
+  changedJarFolders(): Promise<ChangedJarFolders>;
+  putChangedJarInGame(request: ChangedJarPutRequest): Promise<ChangedJarPutAnswer>;
+  changedJarPlaced(request: ChangedJarPlacedRequest): Promise<ChangedJarPlaced>;
+  putOriginalBack(request: ChangedJarPutBackRequest): Promise<ChangedJarPutBackAnswer>;
+  saveChangedJar(request: ChangedJarSaveRequest): Promise<ChangedJarSaveAnswer>;
+}
+
+/** The service the IPC layer serves `bringIn:*` and `changedJar:*` from. */
+export interface BringInService extends Omit<BringInPlatform, 'onProgress'>, ChangedJarService {
   /** Every progress event of an open or a write that named a `progressId`. */
   onProgress(listener: (progress: BringInProgress) => void): () => void;
   /** Stops the process (the app quits). */
@@ -247,6 +275,287 @@ const refused = (reason: string): BringInOpenAnswer => ({
   reason,
   kind: null,
 });
+
+// The changed copy in a game folder (ADR 0151 R2; B1258) --------------------------------------
+
+/** The folder in `mods/` that holds the mods a changed copy replaces (Fabric skips dot folders). */
+export const REPLACED_FOLDER = '.msm-replaced';
+/** The record of the copies MSM put in and the mods it moved aside, in {@link REPLACED_FOLDER}. */
+export const REPLACED_RECORD = '.msm-replaced.json';
+
+/** One changed copy in a `mods/` folder, keyed by its file name in the record. */
+export interface ReplacedEntry {
+  /** When it was put in (ISO 8601). */
+  at: string;
+  /** The mod's name, for the words. */
+  mod: string;
+  /** The copy's SHA-512 as written. */
+  sha512: string;
+  /** The mod's own file name, and its SHA-512 as brought in. */
+  original: string;
+  originalSha512: string;
+  /** The name it has in {@link REPLACED_FOLDER}, or `null` when it was not in the game. */
+  aside: string | null;
+}
+
+/** The record's contents. */
+export interface ReplacedRecord {
+  formatVersion: 1;
+  copies: Record<string, ReplacedEntry>;
+}
+
+/** The sentence when a file is locked (Windows, while the game runs). */
+export const CLOSE_THE_GAME = 'Close Minecraft, then try again.';
+
+const isJarName = (name: string): boolean =>
+  /\.jar$/i.test(name) && !name.startsWith('.') && isPortableName(name);
+
+/** A file's SHA-512, streamed, or `null` when it cannot be read. */
+async function fileSha512(path: string): Promise<string | null> {
+  try {
+    const hash = createHash('sha512');
+    for await (const chunk of createReadStream(path, { highWaterMark: 1024 * 1024 })) {
+      hash.update(chunk as Buffer);
+    }
+    return hash.digest('hex');
+  } catch {
+    return null;
+  }
+}
+
+function sha512Of(bytes: Uint8Array): string {
+  return createHash('sha512').update(bytes).digest('hex');
+}
+
+/** Writes `bytes` beside `path` and renames it over, so no half file is left in `mods/`. */
+async function writeWhole(path: string, bytes: Uint8Array): Promise<void> {
+  const temporary = `${path}.msm-writing`;
+  await writeFile(temporary, bytes);
+  try {
+    await rename(temporary, path);
+  } catch (error) {
+    await rm(temporary, { force: true });
+    throw error;
+  }
+}
+
+/** Reads the record of a `mods/` folder; a missing or unreadable one is empty. */
+export async function readReplacedRecord(modsDir: string): Promise<ReplacedRecord> {
+  const empty: ReplacedRecord = { formatVersion: 1, copies: {} };
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(await readFile(join(modsDir, REPLACED_FOLDER, REPLACED_RECORD), 'utf8'));
+  } catch {
+    return empty;
+  }
+  const copies = (parsed as { copies?: unknown } | null)?.copies;
+  if (typeof copies !== 'object' || copies === null || Array.isArray(copies)) return empty;
+  const out: Record<string, ReplacedEntry> = {};
+  for (const [name, value] of Object.entries(copies as Record<string, unknown>)) {
+    const entry = value as Partial<ReplacedEntry> | null;
+    if (
+      !isJarName(name) ||
+      entry === null ||
+      typeof entry !== 'object' ||
+      typeof entry.at !== 'string' ||
+      typeof entry.mod !== 'string' ||
+      typeof entry.sha512 !== 'string' ||
+      typeof entry.original !== 'string' ||
+      !isJarName(entry.original) ||
+      typeof entry.originalSha512 !== 'string' ||
+      !(entry.aside === null || (typeof entry.aside === 'string' && isJarName(entry.aside)))
+    ) {
+      continue;
+    }
+    out[name] = {
+      at: entry.at,
+      mod: entry.mod,
+      sha512: entry.sha512,
+      original: entry.original,
+      originalSha512: entry.originalSha512,
+      aside: entry.aside,
+    };
+  }
+  return { formatVersion: 1, copies: out };
+}
+
+async function writeReplacedRecord(modsDir: string, record: ReplacedRecord): Promise<void> {
+  const folder = join(modsDir, REPLACED_FOLDER);
+  const names = Object.keys(record.copies).sort();
+  if (names.length === 0) {
+    await rm(join(folder, REPLACED_RECORD), { force: true });
+    const left = await readdir(folder).catch(() => null);
+    if (left !== null && left.length === 0) await rm(folder, { recursive: true, force: true });
+    return;
+  }
+  await mkdir(folder, { recursive: true });
+  const copies: Record<string, ReplacedEntry> = {};
+  for (const name of names) {
+    const entry = record.copies[name] as ReplacedEntry;
+    copies[name] = Object.fromEntries(
+      Object.entries(entry).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
+    ) as unknown as ReplacedEntry;
+  }
+  await writeWhole(
+    join(folder, REPLACED_RECORD),
+    new TextEncoder().encode(`${JSON.stringify({ copies, formatVersion: 1 }, null, 2)}\n`),
+  );
+}
+
+const isLocked = (error: unknown): boolean =>
+  ['EBUSY', 'EPERM', 'EACCES'].includes((error as { code?: string } | null)?.code ?? '');
+
+/** What {@link putCopyInMods} is given. */
+export interface PutCopyInput {
+  fileName: string;
+  bytes: Uint8Array;
+  base: { fileName: string; sha512: string };
+  modName: string;
+  now?: () => string;
+}
+
+/**
+ * Puts a changed copy into `modsDir` (B1341 "Two copies": never both jars of one mod in `mods/`):
+ * the mod's own file, found by its SHA-512, is moved into {@link REPLACED_FOLDER} first, then the
+ * copy is written; a copy MSM put in earlier for the same mod is replaced. Files MSM did not put
+ * there are never removed or overwritten. Returns whether the mod was moved aside, or a sentence.
+ */
+export async function putCopyInMods(
+  modsDir: string,
+  input: PutCopyInput,
+): Promise<{ movedAside: boolean } | string> {
+  if (!isJarName(input.fileName) || !isJarName(input.base.fileName)) {
+    return 'That file name cannot be used in a mods folder.';
+  }
+  const record = await readReplacedRecord(modsDir);
+  const earlier = Object.entries(record.copies).find(
+    ([, entry]) => entry.originalSha512 === input.base.sha512,
+  );
+  const copyPath = join(modsDir, input.fileName);
+  let aside: string | null = null;
+  let original = input.base.fileName;
+  let movedNow: { from: string; to: string } | null = null;
+  try {
+    if (earlier?.[0] !== input.fileName && (await stat(copyPath).catch(() => null)) !== null) {
+      return `The mods folder already holds ${input.fileName}, which MCSuperMods did not put there. Remove or rename it, then try again.`;
+    }
+    if (earlier !== undefined) {
+      const [name, entry] = earlier;
+      aside = entry.aside;
+      original = entry.original;
+      const there = await fileSha512(join(modsDir, name));
+      if (there !== null && there !== entry.sha512) {
+        return `The changed copy of ${input.modName} in this game was changed outside MCSuperMods. Take it out of the mods folder yourself, then try again.`;
+      }
+      if (there !== null) await rm(join(modsDir, name));
+      delete record.copies[name];
+    } else {
+      // The mod's own file: every jar of the folder whose bytes are the mod as brought in.
+      const names = (await readdir(modsDir, { withFileTypes: true }))
+        .filter((entry) => entry.isFile() && isJarName(entry.name))
+        .map((entry) => entry.name)
+        .sort();
+      const found: string[] = [];
+      for (const name of names) {
+        if ((await fileSha512(join(modsDir, name))) === input.base.sha512) found.push(name);
+      }
+      if (found.length > 1) {
+        return `This game's mods folder holds ${input.modName} more than once. Take the extra copies out, then try again.`;
+      }
+      const [name] = found;
+      if (name !== undefined) {
+        const folder = join(modsDir, REPLACED_FOLDER);
+        await mkdir(folder, { recursive: true });
+        let target = name;
+        for (let n = 2; (await stat(join(folder, target)).catch(() => null)) !== null; n++) {
+          target = `${name.replace(/\.jar$/i, '')} (${n}).jar`;
+        }
+        await rename(join(modsDir, name), join(folder, target));
+        aside = target;
+        original = name;
+        movedNow = { from: join(folder, target), to: join(modsDir, name) };
+      }
+    }
+    try {
+      await writeWhole(copyPath, input.bytes);
+    } catch (error) {
+      if (movedNow !== null) await rename(movedNow.from, movedNow.to).catch(() => undefined);
+      throw error;
+    }
+    record.copies[input.fileName] = {
+      at: (input.now ?? (() => new Date().toISOString()))(),
+      mod: input.modName,
+      sha512: sha512Of(input.bytes),
+      original,
+      originalSha512: input.base.sha512,
+      aside,
+    };
+    await writeReplacedRecord(modsDir, record);
+    return { movedAside: aside !== null };
+  } catch (error) {
+    if (isLocked(error)) return CLOSE_THE_GAME;
+    throw error;
+  }
+}
+
+/**
+ * **Put the original back** in `modsDir`: the copy MSM put in is taken out first (only while its
+ * bytes are still the copy's), then the mod's own file comes back from {@link REPLACED_FOLDER}.
+ * `null` when done, else the sentence.
+ */
+export async function putOriginalBackInMods(
+  modsDir: string,
+  baseSha512: string,
+): Promise<string | null> {
+  const record = await readReplacedRecord(modsDir);
+  const found = Object.entries(record.copies).find(
+    ([, entry]) => entry.originalSha512 === baseSha512,
+  );
+  if (found === undefined) return 'MCSuperMods put no changed copy of this mod in this game.';
+  const [name, entry] = found;
+  try {
+    const there = await fileSha512(join(modsDir, name));
+    if (there !== null && there !== entry.sha512) {
+      return `The changed copy of ${entry.mod} in this game was changed outside MCSuperMods, so it was left alone. Take it out of the mods folder yourself, then press Put the original back again.`;
+    }
+    if (entry.aside !== null) {
+      const from = join(modsDir, REPLACED_FOLDER, entry.aside);
+      const to = join(modsDir, entry.original);
+      const inPlace = await fileSha512(to);
+      if (inPlace !== null && inPlace !== entry.originalSha512) {
+        return `The mods folder already holds a different ${entry.original}. Remove or rename it, then try again.`;
+      }
+      if (there !== null) await rm(join(modsDir, name));
+      if ((await stat(from).catch(() => null)) !== null) {
+        if (inPlace === null) await rename(from, to);
+        else await rm(from);
+      }
+    } else if (there !== null) {
+      await rm(join(modsDir, name));
+    }
+    delete record.copies[name];
+    await writeReplacedRecord(modsDir, record);
+    return null;
+  } catch (error) {
+    if (isLocked(error)) return CLOSE_THE_GAME;
+    throw error;
+  }
+}
+
+/** A game folder's stable id for the changed copy's channels. */
+function gameFolderId(gameDir: string): string {
+  return `game-${createHash('sha1').update(normalize(gameDir)).digest('hex').slice(0, 16)}`;
+}
+
+/** The game's `mods/` folder, inside its game folder however links lie; `null` when not there. */
+async function modsFolderOf(gameDir: string): Promise<string | null> {
+  const realGame = await realpath(gameDir).catch(() => null);
+  const realMods = await realpath(join(gameDir, 'mods')).catch(() => null);
+  if (realGame === null || realMods === null) return null;
+  const inside = relative(realGame, realMods);
+  if (inside === '' || inside.startsWith('..') || isAbsolute(inside)) return null;
+  return (await stat(realMods).catch(() => null))?.isDirectory() === true ? realMods : null;
+}
 
 /** Creates the bring-in service. */
 export function createBringInService(deps: BringInDeps): BringInService {
@@ -425,6 +734,141 @@ export function createBringInService(deps: BringInDeps): BringInService {
         mcVersion: request.mcVersion,
         managedGameDir: deps.managedGameDir(),
       });
+    },
+    async makeChangedJar(request): Promise<ChangedJarMakeAnswer> {
+      if (!isAbsolute(request.base.original.path)) {
+        return { ok: false, code: 'missing', reason: 'The copy of the mod could not be found.' };
+      }
+      const path = normalize(request.base.original.path);
+      const baseFileName = basename(path);
+      if (!isJarName(baseFileName)) {
+        return { ok: false, code: 'not-allowed', reason: 'Only a mod’s jar has a changed copy.' };
+      }
+      const { sha512 } = request.base.original;
+      try {
+        const result = await client.run({
+          type: 'changedJar',
+          path,
+          sha512,
+          maxBytes: CHANGED_JAR_MAX_BYTES,
+          put: request.put,
+          remove: request.remove,
+        });
+        if (!result.ok) return { ok: false, code: result.code, reason: result.reason };
+        const { stats } = result;
+        return {
+          ok: true,
+          fileName: changedJarFileName(baseFileName),
+          bytes: result.bytes,
+          sha512: result.sha512,
+          baseFileName,
+          counts: {
+            copied: stats.copied,
+            replaced: stats.replaced,
+            added: stats.added,
+            removed: stats.removed,
+          },
+          signed: stats.signatureFiles.length > 0,
+        };
+      } catch (error) {
+        return {
+          ok: false,
+          code: 'failed',
+          reason: error instanceof Error ? error.message : PROCESS_ENDED,
+        };
+      }
+    },
+    async changedJarFolders(): Promise<ChangedJarFolders> {
+      const folders = (await gameFolders()).filter(
+        (folder) => folder.id !== MANAGED_GAME_SOURCE_ID,
+      );
+      const seen = new Set<string>();
+      const out: ChangedJarFolders['folders'] = [];
+      for (const folder of folders) {
+        const id = gameFolderId(folder.gameDir);
+        if (seen.has(id)) continue;
+        seen.add(id);
+        out.push({ id, name: folder.name });
+      }
+      return { folders: out.slice(0, 500) };
+    },
+    async putChangedJarInGame(request): Promise<ChangedJarPutAnswer> {
+      const folder = (await gameFolders()).find(
+        (each) =>
+          each.id !== MANAGED_GAME_SOURCE_ID && gameFolderId(each.gameDir) === request.folderId,
+      );
+      if (folder === undefined) {
+        return { ok: false, reason: 'That game is no longer listed. Choose it again.' };
+      }
+      const modsDir = await modsFolderOf(folder.gameDir);
+      if (modsDir === null) {
+        return {
+          ok: false,
+          reason: `${folder.name} has no mods folder. Put Fabric in that game first, then try again.`,
+        };
+      }
+      try {
+        const done = await putCopyInMods(modsDir, request);
+        return typeof done === 'string'
+          ? { ok: false, reason: done }
+          : { ok: true, folderName: folder.name, movedAside: done.movedAside };
+      } catch (error) {
+        return { ok: false, reason: error instanceof Error ? error.message : String(error) };
+      }
+    },
+    async changedJarPlaced(request): Promise<ChangedJarPlaced> {
+      const places: ChangedJarPlaced['places'] = [];
+      const seen = new Set<string>();
+      for (const folder of await gameFolders()) {
+        const id = gameFolderId(folder.gameDir);
+        if (folder.id === MANAGED_GAME_SOURCE_ID || seen.has(id)) continue;
+        seen.add(id);
+        const modsDir = await modsFolderOf(folder.gameDir);
+        if (modsDir === null) continue;
+        const record = await readReplacedRecord(modsDir);
+        for (const [fileName, entry] of Object.entries(record.copies)) {
+          if (entry.originalSha512 !== request.baseSha512) continue;
+          places.push({ folderId: id, folderName: folder.name, fileName, at: entry.at });
+        }
+      }
+      return { places: places.slice(0, 500) };
+    },
+    async putOriginalBack(request): Promise<ChangedJarPutBackAnswer> {
+      const folder = (await gameFolders()).find(
+        (each) =>
+          each.id !== MANAGED_GAME_SOURCE_ID && gameFolderId(each.gameDir) === request.folderId,
+      );
+      const modsDir = folder === undefined ? null : await modsFolderOf(folder.gameDir);
+      if (folder === undefined || modsDir === null) {
+        return {
+          ok: false,
+          reason: 'That game is no longer listed. Look through your games again.',
+        };
+      }
+      try {
+        const said = await putOriginalBackInMods(modsDir, request.baseSha512);
+        return said === null ? { ok: true, folderName: folder.name } : { ok: false, reason: said };
+      } catch (error) {
+        return { ok: false, reason: error instanceof Error ? error.message : String(error) };
+      }
+    },
+    async saveChangedJar(request): Promise<ChangedJarSaveAnswer> {
+      if (deps.dialogs.saveFilePath === undefined) {
+        return { ok: false, reason: 'Saving a file is not available here.' };
+      }
+      const path = await deps.dialogs.saveFilePath({
+        title: 'Save the changed copy',
+        defaultName: request.fileName,
+        filters: [{ name: 'Mods', extensions: ['jar'] }],
+      });
+      if (path === null) return { ok: true, saved: false };
+      if (!isAbsolute(path)) return { ok: false, reason: 'That place cannot be used.' };
+      try {
+        await writeWhole(path, request.bytes);
+        return { ok: true, saved: true };
+      } catch (error) {
+        return { ok: false, reason: error instanceof Error ? error.message : String(error) };
+      }
     },
     onProgress(listener) {
       listeners.add(listener);

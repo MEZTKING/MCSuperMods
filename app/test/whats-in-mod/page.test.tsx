@@ -67,6 +67,7 @@ describe('What this mod does: the page', () => {
     expect(WHATS_IN_MOD_PARTS.map((part) => part.id)).toEqual([
       'adds',
       'add-on',
+      'changed-copy',
       'changes-minecraft',
       'changes-other-mods',
       'runs',
@@ -107,6 +108,7 @@ describe('What this mod does: the page', () => {
       'mod-code',
       'runs',
       'add-on',
+      'changed-copy',
       'change-this-mod',
       'perf',
     ]);

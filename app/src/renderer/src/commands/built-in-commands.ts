@@ -106,6 +106,8 @@ export const BUILT_IN_COMMAND_IDS = [
   'redstoneShowroom',
   // What this mod does (ADR 0151 D8; B1248).
   'whatsInMod',
+  // A changed copy of a mod's jar for the user's own game (ADR 0151 R2; B1258), on an add-on.
+  'changedCopy',
   // Will it slow the game? (ADR 0154 D1; B1291): the page, and the page running for ten seconds.
   'performanceCheck',
   'runPerformanceCheck',
@@ -765,6 +767,12 @@ export const BUILT_IN_COMMANDS: Readonly<
       'block hardness of a mod',
       'mod licence',
     ],
+  },
+  // ADR 0151 R2 (B1258): an add-on's page, where its part makes the copy.
+  changedCopy: {
+    title: 'Make a changed copy for my game',
+    sentence: 'Put your add-on’s changes inside a copy of the mod’s jar, for your own game.',
+    words: ['changed copy', 'patch a mod jar', 'put the original back'],
   },
   // Will it slow the game? (B1291; ADR 0154 D12's words, B1295); the golden queries are in
   // `app/test/search/golden-queries.json`.

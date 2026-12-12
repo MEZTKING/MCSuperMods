@@ -21,6 +21,11 @@ import {
   readBaseFile,
   requiredModsOf,
 } from '../../src/renderer/src/bring-in/add-on';
+import {
+  onPlayWithChangedCopy,
+  playsWithChangedCopy,
+  setPlayWithChangedCopy,
+} from '../../src/renderer/src/bring-in/add-on-play';
 import { readSourceRecord, type SourceRecord } from '../../src/renderer/src/bring-in/source-record';
 import {
   type MinecraftEntry,
@@ -311,6 +316,35 @@ describe('the add-on’s record, Play’s field and the packs (ADR 0151 D11)', (
       namespaces: ['lumen'],
       base: { modrinth },
     });
+  });
+
+  it('gives Play the changed copy, made at the Play, once the add-on plays with it (B1258)', async () => {
+    const addOn = addOnOf((await made()).project);
+    if (addOn === undefined) throw new Error('No add-on');
+    const jar = utf8.encode('made-up jar');
+    const copy = utf8.encode('made-up changed jar');
+    const read = async (path: string) => (path === 'original/lumen-1.0.jar' ? jar : null);
+    let makes = 0;
+    const seen: boolean[] = [];
+    const stop = onPlayWithChangedCopy(() => seen.push(playsWithChangedCopy(addOn)));
+    setPlayWithChangedCopy(addOn, async () => {
+      makes += 1;
+      return { fileName: 'lumen-1.0-changed.jar', data: copy };
+    });
+    expect(await playAddOnOf(addOn, read)).toEqual({
+      namespaces: ['lumen'],
+      base: { original: { fileName: 'lumen-1.0.jar', sha512: SHA, data: jar } },
+      changed: { fileName: 'lumen-1.0-changed.jar', data: copy },
+    });
+    expect(await playAddOnOf(addOn, read)).toHaveProperty('changed');
+    expect(makes).toBe(2);
+    // A copy that cannot be made stops Play with its sentence.
+    setPlayWithChangedCopy(addOn, async () => 'Nope, in words.');
+    expect(await playAddOnOf(addOn, read)).toBe('Nope, in words.');
+    setPlayWithChangedCopy(addOn, null);
+    expect(await playAddOnOf(addOn, read)).not.toHaveProperty('changed');
+    expect(seen).toEqual([true, true, false]);
+    stop();
   });
 
   it('names the packs Export writes, with the mod and its version', async () => {

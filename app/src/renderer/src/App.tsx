@@ -3732,6 +3732,8 @@ export function App({
     modpacks: handlers.modpacks,
     redstoneShowroom: () => openShowroom(),
     whatsInMod: project === null ? null : showWhatsInMod,
+    // B1258: on an add-on (ADR 0151 R2), its page with the part that makes the copy.
+    changedCopy: project !== null && 'msm.addOn' in project.settings ? showWhatsInMod : null,
     performanceCheck: project === null ? null : () => showPerfPage(),
     runPerformanceCheck: project === null ? null : () => showPerfPage(true),
     history: openHistory === null ? null : () => openHistory(),

@@ -110,6 +110,14 @@ function playRequest(input: PlayInputOf): PlayInputOf {
                       data: input.addOn.base.original.data,
                     },
                   },
+            ...(input.addOn.changed === undefined
+              ? {}
+              : {
+                  changed: {
+                    fileName: input.addOn.changed.fileName,
+                    data: input.addOn.changed.data,
+                  },
+                }),
           },
         }),
   };
@@ -637,6 +645,38 @@ const bridge: MsmBridge & { drawing: DrawingBridge } = {
         ipcRenderer.removeListener(EventChannels.bringInProgress, handler);
       };
     },
+  },
+  // ADR 0151 R2 (B1258): game folders by ids main gave; only the add-on's own copy by its path.
+  changedJar: {
+    make: (request) =>
+      ipcRenderer.invoke(InvokeChannels.changedJarMake, {
+        base: {
+          original: { path: request.base.original.path, sha512: request.base.original.sha512 },
+        },
+        put: request.put.map((file) => ({ path: file.path, bytes: file.bytes })),
+        remove: [...request.remove],
+      }),
+    folders: () => ipcRenderer.invoke(InvokeChannels.changedJarFolders),
+    putInGame: (request) =>
+      ipcRenderer.invoke(InvokeChannels.changedJarPutInGame, {
+        folderId: request.folderId,
+        fileName: request.fileName,
+        bytes: request.bytes,
+        base: { fileName: request.base.fileName, sha512: request.base.sha512 },
+        modName: request.modName,
+      }),
+    placed: (request) =>
+      ipcRenderer.invoke(InvokeChannels.changedJarPlaced, { baseSha512: request.baseSha512 }),
+    putBack: (request) =>
+      ipcRenderer.invoke(InvokeChannels.changedJarPutBack, {
+        folderId: request.folderId,
+        baseSha512: request.baseSha512,
+      }),
+    save: (request) =>
+      ipcRenderer.invoke(InvokeChannels.changedJarSave, {
+        fileName: request.fileName,
+        bytes: request.bytes,
+      }),
   },
   // ADR 0151 D3 (B1240): Modrinth, only on the user's press.
   onlinePacks: {

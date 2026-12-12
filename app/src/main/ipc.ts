@@ -406,6 +406,13 @@ export function createIpcHandlers(
     [InvokeChannels.bringInWriteProject]: (req) => platform.bringIn.writeProject(req),
     [InvokeChannels.bringInGameSources]: () => platform.bringIn.gameSources(),
     [InvokeChannels.bringInRegistered]: (req) => platform.bringIn.registered(req),
+    // ADR 0151 R2 (B1258): the changed copy of a mod's jar, written in the pack reader process.
+    [InvokeChannels.changedJarMake]: (req) => platform.bringIn.makeChangedJar(req),
+    [InvokeChannels.changedJarFolders]: () => platform.bringIn.changedJarFolders(),
+    [InvokeChannels.changedJarPutInGame]: (req) => platform.bringIn.putChangedJarInGame(req),
+    [InvokeChannels.changedJarPlaced]: (req) => platform.bringIn.changedJarPlaced(req),
+    [InvokeChannels.changedJarPutBack]: (req) => platform.bringIn.putOriginalBack(req),
+    [InvokeChannels.changedJarSave]: (req) => platform.bringIn.saveChangedJar(req),
     [InvokeChannels.onlinePacksSearch]: (req) => platform.onlinePacks.search(req),
     [InvokeChannels.onlinePacksProject]: (req) => platform.onlinePacks.project(req),
     [InvokeChannels.onlinePacksVersions]: (req) => platform.onlinePacks.versions(req),
@@ -625,6 +632,7 @@ function playAddOnOf(addOn: NonNullable<PlayRequest['addOn']>): NonNullable<Play
       'modrinth' in addOn.base
         ? { modrinth: { ...addOn.base.modrinth } }
         : { original: { ...addOn.base.original } },
+    ...(addOn.changed === undefined ? {} : { changed: { ...addOn.changed } }),
   };
 }
 

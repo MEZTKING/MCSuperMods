@@ -16,6 +16,7 @@ import type {
   BringInReadFile,
   BringInWriteAnswer,
 } from '../../shared/bring-in';
+import type { ChangedJarJobInput, ChangedJarJobResult } from './changed-jar';
 
 /** A job the process does. */
 export type BringInJobRequest =
@@ -42,6 +43,15 @@ export type BringInJobRequest =
       original: { path: string; name: string } | null;
     };
 
+/**
+ * The changed copy of a mod's jar (ADR 0151 R2; B1258), served by `serve.ts` beside the jobs of
+ * `jobs.ts`: the base read from `path`, checked by its SHA-512, written with the changes.
+ */
+export type ChangedJarJobRequest = { type: 'changedJar' } & ChangedJarJobInput;
+
+/** Every job the process serves. */
+export type BringInProcessRequest = BringInJobRequest | ChangedJarJobRequest;
+
 /** What the open job answers: the opened pack, or a refusal in one sentence. */
 export type BringInOpenResult =
   | { ok: true; opened: BringInOpened }
@@ -54,10 +64,11 @@ export interface BringInJobResults {
   read: BringInReadAnswer[];
   close: null;
   write: BringInWriteAnswer;
+  changedJar: ChangedJarJobResult;
 }
 
 /** A job's answer type. */
-export type BringInJobResult<T extends BringInJobRequest['type']> = BringInJobResults[T];
+export type BringInJobResult<T extends BringInProcessRequest['type']> = BringInJobResults[T];
 
 /** How far a job is, in bytes. */
 export interface BringInJobProgress {
@@ -67,7 +78,7 @@ export interface BringInJobProgress {
 }
 
 /** Main to the process. */
-export type ToBringIn = { kind: 'job'; job: number; request: BringInJobRequest };
+export type ToBringIn = { kind: 'job'; job: number; request: BringInProcessRequest };
 
 /** The process to main. */
 export type FromBringIn =
