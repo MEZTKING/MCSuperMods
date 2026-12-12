@@ -22596,3 +22596,17 @@ Next
 
 **Next**
 - B1344's refused step calls `openModpackBringIn({ type: 'path', path })`. B1346: e2e, search words and golden queries for **Bring in a modpack…** and the chip.
+
+## 2026-12-12 — executor — B1345: the eject on 26.4 in CI
+
+**What**
+- `.github/workflows/ci.yml`, job `engine-mod`: the 44 eject steps (Java project exports, ejected builds, headless checks of ejected jars, ejected parity runs) no longer carry `if: matrix.mc == '26.3'`, so they run on 26.3 and 26.4 (ADR 0157 D6); the sample client's keep `if: env.SAMPLE_CLIENT_EJECT == 'true'`. The six `--extra ~/.cache/msm-fabric-server/geckolib.jar` arguments are now given only where the version has GeckoLib (`steps.facts.outputs.geckolib`), so 26.3 runs exactly what it ran and 26.4 nests or fetches nothing of GeckoLib (ADR 0157 D5 as amended). Comments say so.
+- `packages/exporters/test/vanilla-parity-3-batch-2.test.ts` writes its CI tree only for the selected target (`MSM_TARGET_ID`): since B1342 both targets have a Java generator and both trees went into the one folder, 26.3's last, so a 26.4 run built a 26.3 jar (the server refused it: `minecraft ~26.3`) and a 26.3 run's tree kept 26.4-only files (`DrawnMob`, `EntityFluidMixin`).
+- Checked locally on 26.4, one sample at a time, with the CI steps' own commands (export test, `./gradlew build` with the project's wrapper on JDK 25, headless check with CI's forbid lines, parity with CI's filters, `--no-runtime`): ejected parity sample mod 83, mob 10, creatures 12, machines 19, portals 13, particles 11, plants and storage 22, script 15, vanilla blocks 21, villagers and fluids 15, mobs and commands 31, client 15, rules 3 (270 of 270, as expected); every headless start (vanilla blocks, plants and storage, villagers and fluids, mobs and commands, batch 2, portals, particles, rules, script, client) ended `PASS: no msm_runtime`.
+- `actionlint` 1.7 (from PyPI's `actionlint-py` in a scratch venv, not added to the repository) reports nothing on the workflow; `pnpm lint` and `pnpm typecheck` clean.
+
+**Decisions**
+- The `--no-runtime` checks used one 26.4 facts file (Minecraft, loader, Fabric API) for every sample, as B1342 did; with `--no-runtime` the per-sample counts in a facts file are not read.
+
+**Next**
+- The first CI run on both versions will show the job's added time on 26.4 (14 Gradle builds of ejected projects).

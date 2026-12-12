@@ -91,10 +91,10 @@ jobs:
   # (tools/run-fabric-server; the sample script twice on one world), and the sample data pack on
   # a vanilla server (tools/run-fabric-server/vanilla-datapack.ts), the sample worldgen's structure
   # templates placed and read back on one (tools/run-fabric-server/vanilla-templates.ts), and the
-  # library's vanilla data packs on one too (tools/run-fabric-server/vanilla-packs.ts). 26.3 also
-  # builds the ejected Java projects and runs every parity run on both the content and the
-  # ejected jars; other versions run parity on the content jars only. Every version also runs the
-  # client GameTests on a headless client (Xvfb with Mesa's EGL, B356) and keeps their screenshots.
+  # library's vanilla data packs on one too (tools/run-fabric-server/vanilla-packs.ts). Every
+  # version also builds the ejected Java projects (ADR 0157 D6), runs every parity run on both the
+  # content and the ejected jars, and runs the client GameTests on a headless client (Xvfb with
+  # Mesa's EGL, B356), keeping their screenshots.
   # Action versions: setup-java and cache v6 (checked 2026-11-05).
   engine-mod:
     runs-on: ubuntu-latest
@@ -702,10 +702,11 @@ jobs:
             exit 1
           fi
           echo "MSM_PARITY_JAR=${jars[0]}" >> "$GITHUB_ENV"
-      # The Java project eject and the ejected parity runs: 26.3 only until the other versions'
-      # Java generators are confirmed (ADR 0038 D5).
+      # The Java project eject and the ejected parity runs, on every version (ADR 0038 D5, ADR 0157
+      # D6). GeckoLib goes beside an ejected jar only where the version has it
+      # (steps.facts.outputs.geckolib): on 26.4 the ejected mobs draw with the runtime's renderer
+      # copied into the project (ADR 0157 D5 as amended), so nothing of GeckoLib is nested or fetched.
       - name: Export the sample mod, the sample mob, the sample creatures, the sample machines, the sample portals, the sample particles and the sample rules as Java projects
-        if: matrix.mc == '26.3'
         run: |
           MSM_SAMPLE_MOD_JAVA_OUT="$RUNNER_TEMP/java/sample-mod" \
             pnpm --filter @msm/exporters exec vitest run test/sample-mod.java.golden.test.ts
@@ -728,40 +729,33 @@ jobs:
           test -x "$RUNNER_TEMP/java/sample-portals/gradlew"
           test -x "$RUNNER_TEMP/java/sample-particles/gradlew"
           test -x "$RUNNER_TEMP/java/sample-rules/gradlew"
-      # Each written project builds with its own wrapper; the Gradle cache above holds the 26.3
-      # artefacts. Loom's "(kSxHvs99) is not valid semver" line for the nested GeckoLib is harmless.
+      # Each written project builds with its own wrapper; the Gradle cache above holds this
+      # version's artefacts. Loom's "(kSxHvs99) is not valid semver" line for the nested GeckoLib
+      # (26.3) is harmless.
       - name: Build the ejected sample mod
-        if: matrix.mc == '26.3'
         working-directory: ${{ runner.temp }}/java/sample-mod
         run: ./gradlew build --no-daemon
       - name: Build the ejected sample mob
-        if: matrix.mc == '26.3'
         working-directory: ${{ runner.temp }}/java/sample-mob
         run: ./gradlew build --no-daemon
       - name: Build the ejected sample creatures
-        if: matrix.mc == '26.3'
         working-directory: ${{ runner.temp }}/java/sample-creatures
         run: ./gradlew build --no-daemon
       - name: Build the ejected sample machines
-        if: matrix.mc == '26.3'
         working-directory: ${{ runner.temp }}/java/sample-machines
         run: ./gradlew build --no-daemon
       - name: Build the ejected sample portals
-        if: matrix.mc == '26.3'
         working-directory: ${{ runner.temp }}/java/sample-portals
         run: ./gradlew build --no-daemon
       - name: Build the ejected sample particles
-        if: matrix.mc == '26.3'
         working-directory: ${{ runner.temp }}/java/sample-particles
         run: ./gradlew build --no-daemon
       # The plain rules only (Chime Block, Sentinel): the generated scripts and their run_script
       # events are left out of the eject (export.scripts-not-ejected).
       - name: Build the ejected sample rules
-        if: matrix.mc == '26.3'
         working-directory: ${{ runner.temp }}/java/sample-rules
         run: ./gradlew build --no-daemon
       - name: Find the ejected jars
-        if: matrix.mc == '26.3'
         run: |
           for sample in mod mob creatures machines portals particles rules; do
             mapfile -t jars < <(ls "$RUNNER_TEMP/java/sample-$sample"/build/libs/msm_sample_$sample-*.jar | grep -v -e '-sources\.jar$')
@@ -773,19 +767,16 @@ jobs:
             echo "MSM_EJECTED_${sample^^}_JAR=${jars[0]}" >> "$GITHUB_ENV"
           done
       # The sample vanilla blocks as a Java project (B457, B464): the twenty types' drivers, the
-      # companions, waxing, the bags, the commands and the tab, generated and built for 26.3.
+      # companions, waxing, the bags, the commands and the tab, generated and built for this version.
       - name: Export the sample vanilla blocks as a Java project
-        if: matrix.mc == '26.3'
         run: |
           MSM_SAMPLE_VANILLA_BLOCKS_JAVA_OUT="$RUNNER_TEMP/java/sample-vanilla-blocks" \
             pnpm --filter @msm/exporters exec vitest run test/sample-vanilla-blocks.java.golden.test.ts
           test -x "$RUNNER_TEMP/java/sample-vanilla-blocks/gradlew"
       - name: Build the ejected sample vanilla blocks
-        if: matrix.mc == '26.3'
         working-directory: ${{ runner.temp }}/java/sample-vanilla-blocks
         run: ./gradlew build --no-daemon
       - name: Find the ejected sample vanilla blocks jar
-        if: matrix.mc == '26.3'
         run: |
           mapfile -t jars < <(ls "$RUNNER_TEMP/java/sample-vanilla-blocks"/build/libs/msm_sample_vanilla_blocks-*.jar | grep -v -e '-sources\.jar$')
           if [ "${#jars[@]}" -ne 1 ]; then
@@ -796,7 +787,6 @@ jobs:
           echo "MSM_EJECTED_VANILLA_BLOCKS_JAR=${jars[0]}" >> "$GITHUB_ENV"
       # The ejected jar starts without msm_runtime; no client class may load on a dedicated server.
       - name: Headless Fabric server check (ejected sample vanilla blocks)
-        if: matrix.mc == '26.3'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_VANILLA_BLOCKS_JAR"
@@ -806,19 +796,16 @@ jobs:
           --cache ~/.cache/msm-fabric-server
       # The sample plants and storage as a Java project (B517, B520): the plant drivers, the pot,
       # bronze on the six types with lightning, the chests, own sounds and set types, flatten and
-      # till, generated and built for 26.3. The rules for vanilla blocks are not ejected yet.
+      # till, generated and built for this version. The rules for vanilla blocks are not ejected yet.
       - name: Export the sample plants and storage as a Java project
-        if: matrix.mc == '26.3'
         run: |
           MSM_SAMPLE_PLANTS_JAVA_OUT="$RUNNER_TEMP/java/sample-plants" \
             pnpm --filter @msm/exporters exec vitest run test/sample-plants-and-storage.java.golden.test.ts
           test -x "$RUNNER_TEMP/java/sample-plants/gradlew"
       - name: Build the ejected sample plants and storage
-        if: matrix.mc == '26.3'
         working-directory: ${{ runner.temp }}/java/sample-plants
         run: ./gradlew build --no-daemon
       - name: Find the ejected sample plants and storage jar
-        if: matrix.mc == '26.3'
         run: |
           mapfile -t jars < <(ls "$RUNNER_TEMP/java/sample-plants"/build/libs/msm_sample_plants-*.jar | grep -v -e '-sources\.jar$')
           if [ "${#jars[@]}" -ne 1 ]; then
@@ -829,7 +816,6 @@ jobs:
           echo "MSM_EJECTED_PLANTS_JAR=${jars[0]}" >> "$GITHUB_ENV"
       # The ejected jar starts without msm_runtime; no client class may load on a dedicated server.
       - name: Headless Fabric server check (ejected sample plants and storage)
-        if: matrix.mc == '26.3'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_PLANTS_JAR"
@@ -840,9 +826,9 @@ jobs:
       # Batch 2 as Java projects (B537, B537b, B541): the sample villagers and fluids, the sample mobs
       # and commands (their trader and shoulder pet are generated only by the eject of 2c; the script
       # never is), and the hand-made lowered files of vanilla-parity-3-batch-2.test.ts, generated
-      # and built for 26.3. The mobs draw with GeckoLib in a Java project.
+      # and built for this version. The mobs draw with GeckoLib in a 26.3 Java project and with the
+      # runtime's copied renderer in a 26.4 one.
       - name: Export batch 2 as Java projects
-        if: matrix.mc == '26.3'
         run: |
           MSM_SAMPLE_VILLAGERS_JAVA_OUT="$RUNNER_TEMP/java/sample-villagers" \
             pnpm --filter @msm/exporters exec vitest run test/sample-villagers-and-fluids.java.golden.test.ts
@@ -854,19 +840,15 @@ jobs:
           test -x "$RUNNER_TEMP/java/sample-mobs-commands/gradlew"
           test -x "$RUNNER_TEMP/java/vanilla-parity-3-batch-2/gradlew"
       - name: Build the ejected sample villagers and fluids
-        if: matrix.mc == '26.3'
         working-directory: ${{ runner.temp }}/java/sample-villagers
         run: ./gradlew build --no-daemon
       - name: Build the ejected sample mobs and commands
-        if: matrix.mc == '26.3'
         working-directory: ${{ runner.temp }}/java/sample-mobs-commands
         run: ./gradlew build --no-daemon
       - name: Build the ejected batch 2 test project
-        if: matrix.mc == '26.3'
         working-directory: ${{ runner.temp }}/java/vanilla-parity-3-batch-2
         run: ./gradlew build --no-daemon
       - name: Find the ejected batch 2 jars
-        if: matrix.mc == '26.3'
         run: |
           for pair in sample-villagers:VILLAGERS sample-mobs-commands:MOBS_COMMANDS vanilla-parity-3-batch-2:BATCH_2; do
             folder="${pair%%:*}"
@@ -878,42 +860,39 @@ jobs:
             echo "Ejected $folder jar: ${jars[0]}"
             echo "MSM_EJECTED_${pair##*:}_JAR=${jars[0]}" >> "$GITHUB_ENV"
           done
-      # The ejected jars start without msm_runtime; their mobs draw with GeckoLib (cached by the mob
-      # export), so it goes into mods/ beside them; no client class may load on a dedicated server.
+      # The ejected jars start without msm_runtime; on a version with GeckoLib their mobs draw with
+      # it (cached by the mob export), so it goes into mods/ beside them; no client class may load on
+      # a dedicated server.
       - name: Headless Fabric server check (ejected sample villagers and fluids)
-        if: matrix.mc == '26.3'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_VILLAGERS_JAR"
           --facts "$RUNNER_TEMP/sample-villagers/fabric-facts.json" --no-runtime
-          --extra ~/.cache/msm-fabric-server/geckolib.jar
+          ${{ steps.facts.outputs.geckolib == 'true' && '--extra ~/.cache/msm-fabric-server/geckolib.jar' || '' }}
           --forbid-line NoClassDefFoundError
           --work "$RUNNER_TEMP/fabric-server-mob"
           --cache ~/.cache/msm-fabric-server
       - name: Headless Fabric server check (ejected sample mobs and commands)
-        if: matrix.mc == '26.3'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_MOBS_COMMANDS_JAR"
           --facts "$RUNNER_TEMP/sample-mobs-commands/fabric-facts.json" --no-runtime
-          --extra ~/.cache/msm-fabric-server/geckolib.jar
+          ${{ steps.facts.outputs.geckolib == 'true' && '--extra ~/.cache/msm-fabric-server/geckolib.jar' || '' }}
           --forbid-line NoClassDefFoundError
           --work "$RUNNER_TEMP/fabric-server-mob"
           --cache ~/.cache/msm-fabric-server
       - name: Headless Fabric server check (ejected batch 2 test project)
-        if: matrix.mc == '26.3'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_BATCH_2_JAR"
           --facts "$RUNNER_TEMP/sample-mobs-commands/fabric-facts.json" --no-runtime
-          --extra ~/.cache/msm-fabric-server/geckolib.jar
+          ${{ steps.facts.outputs.geckolib == 'true' && '--extra ~/.cache/msm-fabric-server/geckolib.jar' || '' }}
           --forbid-line NoClassDefFoundError
           --work "$RUNNER_TEMP/fabric-server-mob"
           --cache ~/.cache/msm-fabric-server
       # The ejected portals start without msm_runtime and load sky_realm: the generated mod logs
       # "[msm_sample_portals] portal ...: dimension ... is not a level of this world" otherwise.
       - name: Headless Fabric server check (ejected sample portals)
-        if: matrix.mc == '26.3'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_PORTALS_JAR"
@@ -924,7 +903,6 @@ jobs:
       # The ejected particles' client classes (ModParticle, its provider, ambient particles) must
       # never load on a dedicated server (B355).
       - name: Headless Fabric server check (ejected sample particles)
-        if: matrix.mc == '26.3'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_PARTICLES_JAR"
@@ -932,16 +910,15 @@ jobs:
           --forbid-line NoClassDefFoundError
           --work "$RUNNER_TEMP/fabric-server-mob"
           --cache ~/.cache/msm-fabric-server
-      # The ejected rules start without msm_runtime; the Java project draws the Sentinel with
-      # GeckoLib (the eject has no vanilla renderer), so GeckoLib (cached by the mob export) goes
-      # into mods/ beside it.
+      # The ejected rules start without msm_runtime; on 26.3 the Java project draws the Sentinel
+      # with GeckoLib, so GeckoLib (cached by the mob export) goes into mods/ beside it; on 26.4
+      # with the runtime's copied renderer.
       - name: Headless Fabric server check (ejected sample rules)
-        if: matrix.mc == '26.3'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_RULES_JAR"
           --facts "$RUNNER_TEMP/sample-rules/fabric-facts.json" --no-runtime
-          --extra ~/.cache/msm-fabric-server/geckolib.jar
+          ${{ steps.facts.outputs.geckolib == 'true' && '--extra ~/.cache/msm-fabric-server/geckolib.jar' || '' }}
           --work "$RUNNER_TEMP/fabric-server-mob"
           --cache ~/.cache/msm-fabric-server
       # The parity runs share one run folder (the game server is downloaded once); each writes
@@ -949,19 +926,16 @@ jobs:
       # mod runs include the potion tests (SampleModPotionParityTest, B255) on the content jar of
       # every version and on the ejected jar.
       # The sample script as a Java project (B1013, B1015): its scripts run in the ejected mod on
-      # the runtime's script engine (copied), Rhino nested; built and served for 26.3.
+      # the runtime's script engine (copied), Rhino nested; built and served for this version.
       - name: Export the sample script as a Java project
-        if: matrix.mc == '26.3'
         run: |
           MSM_SAMPLE_SCRIPT_JAVA_OUT="$RUNNER_TEMP/java/sample-script" \
             pnpm --filter @msm/exporters exec vitest run test/sample-script.java.golden.test.ts
           test -x "$RUNNER_TEMP/java/sample-script/gradlew"
       - name: Build the ejected sample script
-        if: matrix.mc == '26.3'
         working-directory: ${{ runner.temp }}/java/sample-script
         run: ./gradlew build --no-daemon
       - name: Find the ejected sample script jar
-        if: matrix.mc == '26.3'
         run: |
           mapfile -t jars < <(ls "$RUNNER_TEMP/java/sample-script"/build/libs/msm_sample_script-*.jar | grep -v -e '-sources\.jar$')
           if [ "${#jars[@]}" -ne 1 ]; then
@@ -971,7 +945,6 @@ jobs:
           echo "Ejected sample-script jar: ${jars[0]}"
           echo "MSM_EJECTED_SCRIPT_JAR=${jars[0]}" >> "$GITHUB_ENV"
       - name: Headless Fabric server check (ejected sample script)
-        if: matrix.mc == '26.3'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_SCRIPT_JAR"
@@ -982,21 +955,21 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server"
           --cache ~/.cache/msm-fabric-server
       # The sample client as a Java project (B1015): needs the client features in the eject
-      # (B1014, B1014b); see SAMPLE_CLIENT_EJECT above. GeckoLib is nested by the ejected build.
+      # (B1014, B1014b); see SAMPLE_CLIENT_EJECT above. GeckoLib is nested by the 26.3 ejected build.
       # The ejected ModDisplays logs the runtime's display warnings at start; the sample leaves no
       # display item out on purpose, so none is allowed here.
       - name: Export the sample client as a Java project
-        if: matrix.mc == '26.3' && env.SAMPLE_CLIENT_EJECT == 'true'
+        if: env.SAMPLE_CLIENT_EJECT == 'true'
         run: |
           MSM_SAMPLE_CLIENT_JAVA_OUT="$RUNNER_TEMP/java/sample-client" \
             pnpm --filter @msm/exporters exec vitest run test/sample-client.java.golden.test.ts
           test -x "$RUNNER_TEMP/java/sample-client/gradlew"
       - name: Build the ejected sample client
-        if: matrix.mc == '26.3' && env.SAMPLE_CLIENT_EJECT == 'true'
+        if: env.SAMPLE_CLIENT_EJECT == 'true'
         working-directory: ${{ runner.temp }}/java/sample-client
         run: ./gradlew build --no-daemon
       - name: Find the ejected sample client jar
-        if: matrix.mc == '26.3' && env.SAMPLE_CLIENT_EJECT == 'true'
+        if: env.SAMPLE_CLIENT_EJECT == 'true'
         run: |
           mapfile -t jars < <(ls "$RUNNER_TEMP/java/sample-client"/build/libs/msm_sample_client-*.jar | grep -v -e '-sources\.jar$')
           if [ "${#jars[@]}" -ne 1 ]; then
@@ -1006,7 +979,7 @@ jobs:
           echo "Ejected sample-client jar: ${jars[0]}"
           echo "MSM_EJECTED_CLIENT_JAR=${jars[0]}" >> "$GITHUB_ENV"
       - name: Headless Fabric server check (ejected sample client)
-        if: matrix.mc == '26.3' && env.SAMPLE_CLIENT_EJECT == 'true'
+        if: env.SAMPLE_CLIENT_EJECT == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_CLIENT_JAR"
@@ -1026,7 +999,6 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
       - name: Parity GameTests (sample mod, ejected jar)
-        if: matrix.mc == '26.3'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_MOD_JAR"
@@ -1045,7 +1017,6 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
       - name: Parity GameTests (sample mob, ejected jar)
-        if: matrix.mc == '26.3'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_MOB_JAR"
@@ -1067,7 +1038,6 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
       - name: Parity GameTests (sample creatures, ejected jar)
-        if: matrix.mc == '26.3'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_CREATURES_JAR"
@@ -1090,7 +1060,6 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
       - name: Parity GameTests (sample machines, ejected jar)
-        if: matrix.mc == '26.3'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_MACHINES_JAR"
@@ -1117,7 +1086,6 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
       - name: Parity GameTests (sample portals, ejected jar)
-        if: matrix.mc == '26.3'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_PORTALS_JAR"
@@ -1143,7 +1111,6 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
       - name: Parity GameTests (sample particles, ejected jar)
-        if: matrix.mc == '26.3'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_PARTICLES_JAR"
@@ -1169,12 +1136,11 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
       - name: Parity GameTests (sample rules, ejected jar)
-        if: matrix.mc == '26.3'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_RULES_JAR"
           --facts "$RUNNER_TEMP/sample-rules/fabric-facts.json" --no-runtime
-          --extra ~/.cache/msm-fabric-server/geckolib.jar
+          ${{ steps.facts.outputs.geckolib == 'true' && '--extra ~/.cache/msm-fabric-server/geckolib.jar' || '' }}
           --gametest "$MSM_PARITY_JAR" --gametest-filter 'msm_parity_tests:sample_rules_parity_test_*'
           --report "$RUNNER_TEMP/parity-reports/sample-rules-ejected.xml"
           --work "$RUNNER_TEMP/fabric-server-parity"
@@ -1220,7 +1186,6 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
       - name: Parity GameTests (sample vanilla blocks, ejected jar)
-        if: matrix.mc == '26.3'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_VANILLA_BLOCKS_JAR"
@@ -1238,7 +1203,7 @@ jobs:
       # bench and losing it when the bench breaks; the pack mule's chest, store, inventory key, saving
       # and drops; the sugar glider perching and jumping down when its owner is hurt; brine and molten
       # amber flowing by their numbers, sources, buckets, a dispenser, light and what they do to
-      # entities. Black-box, on the content jar of every version and, since B541, on the 26.3 ejected
+      # entities. Black-box, on the content jar of every version and, since B541, on the ejected
       # jar (the eject covers professions, fluids and storage since B537 and B537b, traders and
       # shoulder pets since the eject of 2c).
       - name: Parity GameTests (sample villagers and fluids, content jar)
@@ -1254,12 +1219,11 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
       - name: Parity GameTests (sample villagers and fluids, ejected jar)
-        if: matrix.mc == '26.3'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_VILLAGERS_JAR"
           --facts "$RUNNER_TEMP/sample-villagers/fabric-facts.json" --no-runtime
-          --extra ~/.cache/msm-fabric-server/geckolib.jar
+          ${{ steps.facts.outputs.geckolib == 'true' && '--extra ~/.cache/msm-fabric-server/geckolib.jar' || '' }}
           --forbid-line NoClassDefFoundError
           --gametest "$MSM_PARITY_JAR" --gametest-filter 'msm_parity_tests:sample_villagers_*'
           --report "$RUNNER_TEMP/parity-reports/sample-villagers-ejected.xml"
@@ -1269,7 +1233,7 @@ jobs:
       # and tags; the sea ribbon, glow vine and climbing ivy; the reed, cactus and bamboo; the moss
       # and the wide leaves; the clay planter; bronze ageing, waxing, scraping and lightning on the
       # six types; the twin, bronze, private and sea crates; the chime stone's and creaky door's own
-      # sounds; loam flattened and tilled) on the content jar of every version and on the 26.3
+      # sounds; loam flattened and tilled) on the content jar of every version and on the
       # ejected jar; SamplePlantsAndStorageRulesParityTest (2 tests: the rules for vanilla blocks)
       # on both too since B541 (the eject writes the rules since B537): sample_plants_and_storage_*
       # matches both classes.
@@ -1286,7 +1250,6 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
       - name: Parity GameTests (sample plants and storage, ejected jar)
-        if: matrix.mc == '26.3'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_PLANTS_JAR"
@@ -1301,11 +1264,11 @@ jobs:
       # digger, playing dead, bartering, the dash cooldown; the bed as a home and the villager type;
       # mixing of both fluids; both cauldrons; the bottle; the boats; the game rules; the
       # statistics; /signal's argument types and dialog; the trader's reputation; the
-      # right-shoulder pet; the tab's order) on the content jar of every version and on the 26.3
+      # right-shoulder pet; the tab's order) on the content jar of every version and on the
       # ejected jar (traders and shoulder pets are ejected since eject 2c);
       # SampleMobsAndCommandsScriptParityTest (5: the Script API 1.7 events and /tally), on the
-      # content jar of every version and, since scripts are ejected (B1013), on the 26.3 ejected jar
-      # (sample_mobs_and_commands_* matches both classes; GeckoLib is nested by the ejected build).
+      # content jar of every version and, since scripts are ejected (B1013), on the ejected jar
+      # (sample_mobs_and_commands_* matches both classes; GeckoLib is nested by the 26.3 ejected build).
       - name: Parity GameTests (sample mobs and commands, content jar)
         run: >-
           node tools/run-fabric-server/index.ts
@@ -1319,7 +1282,6 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
       - name: Parity GameTests (sample mobs and commands, ejected jar)
-        if: matrix.mc == '26.3'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_MOBS_COMMANDS_JAR"
@@ -1425,7 +1387,7 @@ jobs:
               --cache ~/.cache/msm-fabric-server < /dev/null
           done < <(cat "$RUNNER_TEMP/sample-community-games/games.txt" "$RUNNER_TEMP/sample-community-games/variants.txt")
       # The fifth run (ADR 0058 D4): script behaviour; since B255 also every Script API 1.1
-      # behaviour (ADR 0065) on every version; since B1013 the scripts are ejected too, so the 26.3
+      # behaviour (ADR 0065) on every version; since B1013 the scripts are ejected too, so the
       # ejected jar runs the same tests.
       - name: Parity GameTests (sample script, content jar)
         run: >-
@@ -1437,7 +1399,6 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
       - name: Parity GameTests (sample script, ejected jar)
-        if: matrix.mc == '26.3'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_SCRIPT_JAR"
@@ -1452,7 +1413,7 @@ jobs:
       # byproduct and the script's slot roles, the pedestal seen by a tracking player, the room of
       # 200 pedestals, the lid chest's bounce, both archers' launchers and charges, the captain
       # called from chat, the fluid, the portal's transition, the thrown item) on the content jar of
-      # every version and on the 26.3 ejected jar once the eject carries the client features (B1014).
+      # every version and on the ejected jar once the eject carries the client features (B1014).
       - name: Parity GameTests (sample client, content jar)
         run: >-
           node tools/run-fabric-server/index.ts
@@ -1466,7 +1427,7 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
       - name: Parity GameTests (sample client, ejected jar)
-        if: matrix.mc == '26.3' && env.SAMPLE_CLIENT_EJECT == 'true'
+        if: env.SAMPLE_CLIENT_EJECT == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_CLIENT_JAR"

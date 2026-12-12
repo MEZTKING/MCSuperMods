@@ -14,8 +14,9 @@
  *   as the runtime's (`MobTrader`, `TraderReputation`, `RestockAtWorkSiteGoal`, `MobShoulder`,
  *   `PerchOnOwnerGoal`; eject 2c): nothing gets `export.not-in-eject`.
  *
- * With `MSM_VANILLA_PARITY_3_BATCH_2_JAVA_OUT` set, the tree is written there with the engine-mod
- * Gradle wrapper for `./gradlew build` (JDK 25; B541 wires it into CI).
+ * With `MSM_VANILLA_PARITY_3_BATCH_2_JAVA_OUT` set, the selected target's tree (`MSM_TARGET_ID`)
+ * is written there with the engine-mod Gradle wrapper for `./gradlew build` (JDK 25; B541 wires it
+ * into CI).
  */
 import { utf8 } from '@msm/core';
 import type { Json } from '@msm/plugin-api';
@@ -29,6 +30,7 @@ import {
 } from '../src/index';
 import { fakeAsset, indexesFor, meta, project, raw, testRegistry } from './helpers';
 import { engineModWrapper, writeTree } from './sample-java';
+import { selectedTarget } from './selected-target';
 
 const msm = (path: string, json: Json) =>
   raw(`demo:${path.replaceAll('/', '_')}`, { path: `msm/demo/${path}.json`, layer: 'msm', json });
@@ -199,7 +201,10 @@ describe.each(
     .map((bundle) => [bundle.target.id, bundle] as const),
 )('batch 2 in the Java project (%s)', (_id, bundle) => {
   it('generates fluids, professions, villager types, rules, stats, commands and tabs', async () => {
-    const out = process.env.MSM_VANILLA_PARITY_3_BATCH_2_JAVA_OUT;
+    // Written only for the selected target (MSM_TARGET_ID), so one target's tree never lands on
+    // another's in the same folder (B1345).
+    const out =
+      bundle === selectedTarget() ? process.env.MSM_VANILLA_PARITY_3_BATCH_2_JAVA_OUT : undefined;
     const wrapper = out === undefined ? undefined : await engineModWrapper();
     const { schemaIndex, registries } = await indexesFor(bundle);
     const sink = createMemorySink();
