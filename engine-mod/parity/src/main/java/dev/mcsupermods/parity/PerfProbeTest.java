@@ -48,7 +48,7 @@ import net.minecraft.world.scores.ReadOnlyScoreInfo;
 import net.minecraft.world.scores.ScoreHolder;
 
 /**
- * The B1288 spike's probe (ADR 0154, {@code docs/PLAN-datapack-performance.md}; answers in
+ * The B1288 spike's probe (ADR 0154, its plan folded in at close B1296; answers in
  * {@code docs/reference/spikes/b1288/README.md}): what MSM's own made-up functions cost in the real game, and what
  * the game's own measuring commands ({@code /perf}, {@code /debug}, {@code /tick query}) write and where.
  *

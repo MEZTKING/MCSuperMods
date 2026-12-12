@@ -1,6 +1,6 @@
 # B1288 spike: what a data pack's functions cost in the game
 
-Measured 2026-12-11 on Minecraft 26.3 and the 26.4 release (Fabric loader 0.20.1, Fabric API 0.165.2+26.3 and 0.169.3+26.4), three runs each, on a production GameTest server started by `tools/run-fabric-server`. The questions are S1 to S12 of [`docs/PLAN-datapack-performance.md`](../../../PLAN-datapack-performance.md) (ADR 0154). The answers feed B1290 (the levels) and B1293 (Measure in Minecraft).
+Measured 2026-12-11 on Minecraft 26.3 and the 26.4 release (Fabric loader 0.20.1, Fabric API 0.165.2+26.3 and 0.169.3+26.4), three runs each, on a production GameTest server started by `tools/run-fabric-server`. The questions are S1 to S12 of `docs/PLAN-datapack-performance.md` (deleted at its close B1296, folded into [ADR 0154](../../../adr/0154-datapack-performance-check.md)'s "Close (B1296)", where the answers are summed up). The answers feed B1290 (the levels) and B1293 (Measure in Minecraft).
 
 **The machine.** This session's container (4 cores of an Intel Xeon at 2.10 GHz, JDK 25.0.5.1, 15 GB shared with other workers), not CI's runner: the times below are this machine's, and noisy (other builds ran beside it). The **ratios** are what carries to another machine, so every cost is also given in units of one plain command. Each function was called 20 times untimed, then 30 times timed; a reading is the lower quartile of the 30 (the median is in `measurements.json` too), and the value given is the median over the three runs. Tick times are read over 300 ticks.
 

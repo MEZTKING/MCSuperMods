@@ -1,5 +1,5 @@
 /**
- * The B1288 spike's collector (ADR 0154; `docs/PLAN-datapack-performance.md`): turns the `[msm_perf_probe] <key> =
+ * The B1288 spike's collector (ADR 0154, its plan folded in at close B1296): turns the `[msm_perf_probe] <key> =
  * <value>` lines of `PerfProbeTest`'s server logs into `measurements.json` beside this file. Only numbers are kept
  * (times in microseconds or milliseconds, counts, results); the `note` lines (the game's answers in words, file
  * names) are printed for the README and never written.
