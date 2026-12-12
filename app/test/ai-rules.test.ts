@@ -264,8 +264,8 @@ describe('the system prompt names the vehicle, controls and vanilla parity conte
       'raw macro text',
       'names or selectors',
       'permission level 2 whatever',
-      'the order the game registers things',
-      "not the project's order",
+      "the game's registration order",
+      "not the project's",
       'shows no picture',
       'work after /reload',
       // B457 and B415: the jar, vanilla packs and the eject.
