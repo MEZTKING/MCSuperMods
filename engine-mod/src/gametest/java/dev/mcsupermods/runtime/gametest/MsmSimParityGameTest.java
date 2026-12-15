@@ -124,7 +124,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * </ul>
  *
  * <p>Its checks, besides {@code blocks} and {@code shapes}: {@code light} (block and sky light of cells, read only
- * after the light engine has run the work queued so far, A3), {@code mobs} (the health of the first mob of each type,
+ * after the light engine has run the work queued so far in every chunk column of the area, A3; a scenario that reads
+ * light runs with {@link LightWait#PADDING} blocks of empty bounds around it, so no other test's light reaches its
+ * cells, FX5), {@code mobs} (the health of the first mob of each type,
  * {@code null} when there is none), {@code items} (a container's slot), {@code screen} and {@code hotbar} (the open
  * menu's slots and the hotbar's), {@code fired} (on a wait: how many times an event fired during it and the ticks
  * between the firings, never the tick itself, A11; those events are left out of {@code events} and {@code actions})
@@ -724,32 +726,32 @@ public class MsmSimParityGameTest {
 
     // Source scenarios (B1175)
 
-    @GameTest(maxTicks = LightWait.MAX_TICKS)
+    @GameTest(maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
     public void lightTorchInAClosedRoom(GameTestHelper helper) {
         play(helper, "light_torch_in_a_closed_room");
     }
 
-    @GameTest(maxTicks = LightWait.MAX_TICKS)
+    @GameTest(maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
     public void lightTwoSourcesMeet(GameTestHelper helper) {
         play(helper, "light_two_sources_meet");
     }
 
-    @GameTest(maxTicks = LightWait.MAX_TICKS)
+    @GameTest(maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
     public void lightLampSwitchedOnAndOff(GameTestHelper helper) {
         play(helper, "light_lamp_switched_on_and_off");
     }
 
-    @GameTest(maxTicks = LightWait.MAX_TICKS)
+    @GameTest(maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
     public void lightGoesWhenTheTorchIsBroken(GameTestHelper helper) {
         play(helper, "light_goes_when_the_torch_is_broken");
     }
 
-    @GameTest(maxTicks = LightWait.MAX_TICKS)
+    @GameTest(maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
     public void lightThroughABottomSlabInAWall(GameTestHelper helper) {
         play(helper, "light_through_a_bottom_slab_in_a_wall");
     }
 
-    @GameTest(maxTicks = LightWait.MAX_TICKS)
+    @GameTest(maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
     public void lightSkyThroughAGlassRoof(GameTestHelper helper) {
         play(helper, "light_sky_through_a_glass_roof");
     }
@@ -819,42 +821,42 @@ public class MsmSimParityGameTest {
         play(helper, "portal_frame_too_narrow_is_refused");
     }
 
-    @GameTest(maxTicks = LightWait.MAX_TICKS)
+    @GameTest(maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
     public void lightTorchInTheOpen(GameTestHelper helper) {
         play(helper, "light_torch_in_the_open");
     }
 
-    @GameTest(maxTicks = LightWait.MAX_TICKS)
+    @GameTest(maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
     public void lightFlowsOutOfABrokenWall(GameTestHelper helper) {
         play(helper, "light_flows_out_of_a_broken_wall");
     }
 
-    @GameTest(maxTicks = LightWait.MAX_TICKS)
+    @GameTest(maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
     public void lightSkyUnderLeaves(GameTestHelper helper) {
         play(helper, "light_sky_under_leaves");
     }
 
-    @GameTest(maxTicks = LightWait.MAX_TICKS)
+    @GameTest(maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
     public void lightSkyDownAWaterColumn(GameTestHelper helper) {
         play(helper, "light_sky_down_a_water_column");
     }
 
-    @GameTest(maxTicks = LightWait.MAX_TICKS)
+    @GameTest(maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
     public void lightSkyUnderAStoneRoof(GameTestHelper helper) {
         play(helper, "light_sky_under_a_stone_roof");
     }
 
-    @GameTest(maxTicks = LightWait.MAX_TICKS)
+    @GameTest(maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
     public void lightFromTheLightBlock(GameTestHelper helper) {
         play(helper, "light_from_the_light_block");
     }
 
-    @GameTest(maxTicks = LightWait.MAX_TICKS)
+    @GameTest(maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
     public void lightThroughStairsInATunnel(GameTestHelper helper) {
         play(helper, "light_through_stairs_in_a_tunnel");
     }
 
-    @GameTest(maxTicks = LightWait.MAX_TICKS)
+    @GameTest(maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
     public void lightSkyThroughThinBlocks(GameTestHelper helper) {
         play(helper, "light_sky_through_thin_blocks");
     }
@@ -1221,8 +1223,10 @@ public class MsmSimParityGameTest {
         }
 
         /**
-         * Runs {@code then} once the light engine has run the light work queued so far for the cells a {@code light}
-         * check reads (A3: never at an exact tick; see {@link LightWait}); at once when the step reads no light.
+         * Runs {@code then} once the light engine has run the light work queued so far for every chunk column of the
+         * area, not only the columns of the cells a {@code light} check reads: a torch or a wall in the next column
+         * changes those cells too (A3: never at an exact tick; see {@link LightWait}); at once when the step reads no
+         * light.
          */
         private void afterLight(JsonObject step, Runnable then) {
             JsonObject expect = step.getAsJsonObject("expect");
@@ -1230,12 +1234,7 @@ public class MsmSimParityGameTest {
                 then.run();
                 return;
             }
-            List<BlockPos> cells = new ArrayList<>();
-            for (JsonElement entry : expect.getAsJsonArray("light")) {
-                JsonArray pos = entry.getAsJsonObject().getAsJsonArray("pos");
-                cells.add(new BlockPos(pos.get(0).getAsInt(), pos.get(1).getAsInt() + 1, pos.get(2).getAsInt()));
-            }
-            lightRun = LightWait.queued(helper, cells.toArray(BlockPos[]::new));
+            lightRun = LightWait.queuedInStructure(helper);
             afterLightRun = then;
         }
 

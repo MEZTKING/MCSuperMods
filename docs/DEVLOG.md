@@ -22908,3 +22908,17 @@ Next
 **Decisions.** The golden queries were left unchanged: the eject anchor kept its name and every search test passed.
 
 **Next.** None from this brief.
+## 2026-12-15 — executor — FX5: light parity scenarios lit by the test beside them
+
+**What**
+- The cause of `light_flows_out_of_a_broken_wall` failing on the Windows release build (run 49516453327, attempt 1: "step 3 (wait): light at [7,1,3] expected block 0 and sky 15, got 4 and 15 on tick 9") was not the light engine lagging but another test's light. Vanilla's `StructureGridSpawner` puts a batch's tests five blocks apart in x (six in z) and leaves earlier batches standing; the order of a batch is the order `getDeclaredMethods` gives Fabric's `TestAnnotationLocator`, which HotSpot does not fix and which differs between JVMs. In that run `light_torch_in_the_open` stood next on +x: its torch at its (3, 0, 3) is 9 blocks across and 1 up from the read cell, 14 - 10 = 4. A temporary probe that put a torch exactly there reproduced the message to the tick ("got 4 and 15 on tick 9") on 26.3.
+- `engine-mod/src/gametest/.../LightWait.java`: `PADDING` (9) for a test that compares exact light values, so every block of another test is at least 9 + 6 = 15 blocks from its structure, beyond the reach of level 15; and `queuedInStructure`, which waits for the light engine's future in every chunk column of the test's structure. The latter closes a second race read in 26.3 and 26.4's `ThreadedLevelLightEngine`: `waitForPendingTasks(x, z)` only orders after the work queued for that column, since `ChunkTaskDispatcher` hands each column's queue to the light thread separately by priority, so a wall or torch in the next column could still be queued when the read cell's column finished.
+- `MsmSimParityGameTest`: the 14 scenarios that read light run with `padding = LightWait.PADDING`, and every `light` check waits with `queuedInStructure` (was: the read cells' columns). Expected values and the scenarios are unchanged.
+- Checked: `./gradlew build -Pmc=26.3` and `-Pmc=26.4`, all 974 required GameTests passed on each; the probe (removed before the commit) failed unpadded with the release build's message and passed padded with a level 15 light at the nearest cell another test's bounds can have; the sim-parity GameTests alone (165) six times on 26.3 with four busy loops on the four cores, all green; `pnpm --filter @msm/sim test` green (the fixture is unchanged; the preview settles light and models no neighbours).
+
+**Decisions**
+- Padding over a test environment per scenario: a batch of one still stands beside the earlier batches' tests, which stay in place (`clearOnBatch` is false in `GameTestServer`).
+- No tick count or timeout was raised.
+
+**Next**
+- `MsmFluidGameTest`'s light test (custom light 9 and 7) and `MsmShapeGameTest`'s sky test read exact light in unpadded structures too; they could take `LightWait.PADDING` and `queuedInStructure` (not done here: outside the brief).
