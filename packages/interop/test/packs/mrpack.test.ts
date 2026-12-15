@@ -301,6 +301,30 @@ describe('planModpackFromMrpack', () => {
     expect(MRPACK_DOWNLOAD_HOSTS).toContain('raw.githubusercontent.com');
   });
 
+  it('leaves out a file from gitlab.com, which Modrinth does not list (FX8)', async () => {
+    const gitlab = {
+      path: 'mods/msm-gitlab.jar',
+      hashes: madeUpHashes('6'),
+      downloads: ['https://gitlab.com/msm-made-up/mod/-/raw/main/msm-gitlab.jar'],
+      fileSize: 10,
+    };
+    const plan = planModpackFromMrpack(
+      await read({ files: [gitlab], overrides: madeUpOverrides() }),
+      TARGETS,
+    );
+    if (!plan.ok) throw new Error(plan.sentence);
+    expect(MRPACK_DOWNLOAD_HOSTS).toEqual([
+      'cdn.modrinth.com',
+      'github.com',
+      'raw.githubusercontent.com',
+    ]);
+    expect(plan.downloads).toEqual([]);
+    expect(plan.modrinthMods).toEqual([]);
+    expect(plan.refused.map((entry) => entry.sentence)).toEqual([
+      'msm-gitlab.jar comes from gitlab.com, which modpacks may not download from, so MSM leaves it out.',
+    ]);
+  });
+
   it('takes a pack that names no loader', async () => {
     const plan = planModpackFromMrpack(
       await read({ index: { dependencies: { minecraft: MADE_UP_GAME } } }),

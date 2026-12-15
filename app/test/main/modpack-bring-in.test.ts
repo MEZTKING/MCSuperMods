@@ -305,7 +305,10 @@ describe('the modpack service and a brought-in modpack', () => {
   it('downloads from the allowed hosts only, checked by SHA-512, once', async () => {
     const fetched: string[] = [];
     const github = githubFile.downloads[0] as string;
-    const s = service({ fetched, files: { [github]: GITHUB, 'https://gitlab.com/x': text('x') } });
+    const s = service({
+      fetched,
+      files: { [github]: GITHUB, 'https://raw.githubusercontent.com/msm-made-up/x': text('x') },
+    });
     const results = await s.downloadFiles([
       { name: 'msm-hub.zip', urls: [github], sha512: sha512(GITHUB), size: GITHUB.byteLength },
       {
@@ -314,7 +317,12 @@ describe('the modpack service and a brought-in modpack', () => {
         sha512: 'c'.repeat(128),
         size: 1,
       },
-      { name: 'wrong.txt', urls: ['https://gitlab.com/x'], sha512: 'd'.repeat(128), size: 1 },
+      {
+        name: 'wrong.txt',
+        urls: ['https://raw.githubusercontent.com/msm-made-up/x'],
+        sha512: 'd'.repeat(128),
+        size: 1,
+      },
     ]);
     expect(results).toEqual([
       { sha512: sha512(GITHUB), ok: true },
@@ -331,7 +339,7 @@ describe('the modpack service and a brought-in modpack', () => {
           'The download of wrong.txt is not the file the modpack names, so MCSuperMods leaves it out.',
       },
     ]);
-    expect(fetched).toEqual([github, 'https://gitlab.com/x']);
+    expect(fetched).toEqual([github, 'https://raw.githubusercontent.com/msm-made-up/x']);
     await s.downloadFiles([
       { name: 'msm-hub.zip', urls: [github], sha512: sha512(GITHUB), size: GITHUB.byteLength },
     ]);

@@ -94,7 +94,7 @@ A modpack made for a Minecraft MCSuperMods knows (26.3 or 26.4) with Fabric, or 
 
 - The modpack's name and summary, and what it was made for, for example "Made for Minecraft 26.4 with Fabric Loader <version>."
 - **Mods from Modrinth**: the mods it downloads from Modrinth, found on Modrinth in one question with all their fingerprints and nothing else ("Looking them up on Modrinth…"), each with its version and its licence in words. They become the modpack's Modrinth mods, pinned to those exact files.
-- **Files from other sites**: files the modpack downloads from GitHub or GitLab. "MCSuperMods downloads these only when you press Download them, checks each one and keeps it with the modpack. Files not downloaded are left out." **Download them** downloads each into MCSuperMods' download folder and checks it against the fingerprint the modpack lists ("Downloaded and checked.").
+- **Files from other sites**: files the modpack downloads from GitHub. "MCSuperMods downloads these only when you press Download them, checks each one and keeps it with the modpack. Files not downloaded are left out." **Download them** downloads each into MCSuperMods' download folder and checks it against the fingerprint the modpack lists ("Downloaded and checked.").
 - **Left out**, each with its reason: a file from any other site, a file that is also among the modpack's own files, one without a fingerprint MCSuperMods can check.
 - **Kept as they are**: the modpack's own files (settings, extras, mods and packs it carries), counted for both, for players' games and for the server. "They go into the modpack’s own instance and back into the file when you export it." Nothing inside them is opened.
 - **Packs inside**: the resource packs and data packs among them, by name.

@@ -22967,3 +22967,10 @@ Next
 
 **Next**
 - A search brief may look at `an animal you can ride` and the six other top-three misses; ADR 0151 F35 can close with FX10 at B1385.
+## 2026-12-15 — executor — FX8: `gitlab.com` out of the modpack download hosts
+
+**What.** ADR 0151 F20 on ADR 0158's vetoable default 8. Read once, read-only and with no key, on 2026-12-15: Modrinth's server source on GitHub (`github.com/modrinth/code`, `apps/labrinth/src/env/mod.rs` and `apps/labrinth/.env.local`): `WHITELISTED_MODPACK_DOMAINS` is `["cdn.modrinth.com", "github.com", "raw.githubusercontent.com"]`, no `gitlab.com` (the repository's other `gitlab.com` lines are project source links and sign-in, not modpack files); `docs.modrinth.com`: API pages only, no modpack format page in its sitemap; the support page on the `.mrpack` format answered 403 ("Request blocked") to an automated read. No Modrinth source lists `gitlab.com`, so `packages/interop/src/packs/mrpack-hosts.ts` drops it, its comment quoting the list, the source and the date; a modpack file from `gitlab.com` is now left out like a file from any other host ("<file> comes from gitlab.com, which modpacks may not download from, so MSM leaves it out."). `docs/guide/modpacks.md`'s host line says GitHub only. `app/test/main/modpack-bring-in.test.ts`'s wrong-fingerprint download moved from `gitlab.com` to `raw.githubusercontent.com` (still an allowed host). New test in `packages/interop/test/packs/mrpack.test.ts`. Verified: `@msm/interop` tests 1033 passed, the app's modpack service test, lint with check-deps, typecheck, e2e `bring-in-more-path` green once.
+
+**Decisions.** The server's list is the one that counts (it is what Modrinth's own upload check enforces), so it wins over the remembered format page.
+
+**Next.** ADR 0151 F20 can be marked done by the orchestrator.
