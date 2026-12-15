@@ -8,7 +8,9 @@
  *   **Compare with <mod>'s** (ADR 0150's compare views, the mod's file read when asked) and **Put
  *   <mod>'s back** (one undo step), and the mod's files to pick from with **Change this in
  *   <mod>** (ADR 0150's catalogue and copy model over the mod's own files, read through main's
- *   bring-in process from the add-on's copy, one file on the user's pick). A change opens in its
+ *   bring-in process from the add-on's copy, one file on the user's pick; for a Modrinth-pinned
+ *   base, from the pinned file fetched or taken from the download cache and checked by its SHA-512
+ *   on a press of **List <mod>'s files from Modrinth** only, FX7). A change opens in its
  *   Studio, where the kind's live view follows every edit; this list follows the add-on's edits
  *   with the page.
  *
@@ -16,8 +18,13 @@
  */
 
 import type { Project } from '@msm/core';
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
-import type { BringInOpened, BringInPlatform } from '../../../../shared/bring-in';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import type {
+  BringInOpened,
+  BringInPlatform,
+  BringInSource,
+  OnlinePacksPlatform,
+} from '../../../../shared/bring-in';
 import {
   ADD_ON_NEW_LAND_LINE,
   type AddOn,
@@ -30,6 +37,7 @@ import {
   readBaseFile,
   requiredModsOf,
 } from '../../bring-in/add-on';
+import { resolveAddOnBase } from '../../bring-in/changed-jar-plan';
 import { modrinthSearchLink, needLines } from '../../bring-in/loaders';
 import { putBackTargetOf } from '../../components/minecraft-files/banner/ChangeBanner';
 import { placesOf } from '../../components/minecraft-files/use-minecraft-files';
@@ -59,6 +67,11 @@ const linkClass = 'text-accent text-sm underline-offset-2 hover:underline';
 /** The window's bring-in service, or `undefined` without the bridge. */
 function bridge(): BringInPlatform | undefined {
   return (globalThis as { msm?: { bringIn?: BringInPlatform } }).msm?.bringIn;
+}
+
+/** The window's Modrinth service, for a pinned base (FX7). */
+function onlinePacksBridge(): OnlinePacksPlatform | undefined {
+  return (globalThis as { msm?: { onlinePacks?: OnlinePacksPlatform } }).msm?.onlinePacks;
 }
 
 function messageOf(error: unknown): string {
@@ -121,8 +134,10 @@ function ChangeThisMod({ host }: WhatsInModPartProps) {
 
 /** The mod an add-on changes, opened from the add-on's copy while the part shows. */
 type Base =
-  | { readonly state: 'reading' | 'no-copy' }
+  | { readonly state: 'reading' | 'no-copy' | 'downloading' }
+  | { readonly state: 'pinned'; readonly list: () => void }
   | { readonly state: 'failed'; readonly reason: string }
+  | { readonly state: 'not-had'; readonly said: string }
   | {
       readonly state: 'open';
       readonly handle: string;
@@ -132,24 +147,77 @@ type Base =
       readonly listed: ReadonlySet<string>;
     };
 
+/** The button on an add-on whose base is a Modrinth pin (FX7, ADR 0151 F31). */
+export function listFromModrinthWords(name: string): {
+  readonly line: string;
+  readonly button: string;
+  readonly downloading: string;
+  readonly failed: (why: string) => string;
+  readonly notTheSame: string;
+} {
+  return {
+    line: `Your add-on changes ${name} as it is on Modrinth. MCSuperMods downloads that file to list ${name}'s files here.`,
+    button: `List ${name}'s files from Modrinth`,
+    downloading: `Downloading ${name} from Modrinth…`,
+    failed: (why) =>
+      `${name} could not be downloaded from Modrinth, so its files are not listed. ${why}`,
+    notTheSame:
+      'The file downloaded from Modrinth is not the one your add-on changes, so its files are not listed.',
+  };
+}
+
+/** What `useBase` opens: the add-on's copy at once, a pinned base only after the press. */
+type Opening = { readonly source: BringInSource; readonly sha512?: string };
+
 function useBase(host: WhatsInModHost, addOn: AddOn | undefined): Base {
   const [base, setBase] = useState<Base>({ state: 'reading' });
+  const [fetched, setFetched] = useState<Opening | null>(null);
+  const [fetching, setFetching] = useState<'idle' | 'downloading' | Base>('idle');
   const path =
     addOn === undefined || !('original' in addOn.base) || host.root === null
       ? undefined
       : `${host.root}/${addOn.base.original}`;
+  const pinned = addOn !== undefined && 'modrinth' in addOn.base;
+  const opening = useMemo<Opening | null>(
+    () => (path !== undefined ? { source: { type: 'path', path } } : pinned ? fetched : null),
+    [path, pinned, fetched],
+  );
+  const name = addOn?.name ?? '';
   const namespaces = addOn?.namespaces.join(' ') ?? '';
+  // A pinned base: fetched (or taken from the download cache) and checked on the press only.
+  const list = useCallback(() => {
+    if (addOn === undefined) return;
+    const words = listFromModrinthWords(addOn.name);
+    setFetching('downloading');
+    void resolveAddOnBase({ root: host.root ?? '', onlinePacks: onlinePacksBridge() }, addOn)
+      .then((resolved) => {
+        if ('failed' in resolved) {
+          setFetching({
+            state: 'not-had',
+            said: resolved.failed === 'download' ? words.failed(resolved.why) : words.notTheSame,
+          });
+          return;
+        }
+        setFetching('idle');
+        setBase({ state: 'reading' });
+        setFetched({ source: resolved.source, sha512: resolved.sha512 });
+      })
+      .catch((error: unknown) => {
+        setFetching({ state: 'not-had', said: words.failed(messageOf(error)) });
+      });
+  }, [addOn, host.root]);
   useEffect(() => {
     const bringIn = bridge();
-    if (path === undefined || bringIn === undefined) {
+    if (opening === null || bringIn === undefined) {
       setBase({ state: 'no-copy' });
       return;
     }
+    const { source, sha512 } = opening;
     let live = true;
     let handle: string | undefined;
     setBase({ state: 'reading' });
     void (async () => {
-      const answer = await bringIn.open({ source: { type: 'path', path } });
+      const answer = await bringIn.open({ source });
       if (!answer.ok) {
         if (live) setBase({ state: 'failed', reason: answer.reason });
         return;
@@ -157,6 +225,12 @@ function useBase(host: WhatsInModHost, addOn: AddOn | undefined): Base {
       handle = answer.opened.handle;
       if (!live) {
         void bringIn.close({ handle });
+        return;
+      }
+      if (sha512 !== undefined && answer.opened.sha512?.toLowerCase() !== sha512) {
+        void bringIn.close({ handle });
+        handle = undefined;
+        setBase({ state: 'not-had', said: listFromModrinthWords(name).notTheSame });
         return;
       }
       const names = namespaces.split(' ');
@@ -200,7 +274,12 @@ function useBase(host: WhatsInModHost, addOn: AddOn | undefined): Base {
       live = false;
       if (handle !== undefined) void bringIn.close({ handle });
     };
-  }, [path, namespaces, host.target, host.session]);
+  }, [opening, name, namespaces, host.target, host.session]);
+  if (pinned && opening === null) {
+    if (fetching === 'downloading') return { state: 'downloading' };
+    if (fetching !== 'idle') return fetching;
+    return { state: 'pinned', list };
+  }
   return base;
 }
 
@@ -370,6 +449,24 @@ function AddOnChanges({ host }: WhatsInModPartProps) {
       {base.state === 'no-copy' && (
         <p className="m-0 text-muted text-sm">
           Your add-on has no copy of {addOn.name}, so its files cannot be listed here.
+        </p>
+      )}
+      {base.state === 'pinned' && (
+        <div className="flex flex-col gap-1" data-testid="add-on-pinned">
+          <p className="m-0 text-muted text-sm">{listFromModrinthWords(addOn.name).line}</p>
+          <Button className="self-start" data-testid="add-on-list-pinned" onClick={base.list}>
+            {listFromModrinthWords(addOn.name).button}
+          </Button>
+        </div>
+      )}
+      {base.state === 'downloading' && (
+        <p className="m-0 text-muted text-sm" role="status">
+          {listFromModrinthWords(addOn.name).downloading}
+        </p>
+      )}
+      {base.state === 'not-had' && (
+        <p className="m-0 text-sm" role="alert" data-testid="add-on-pinned-said">
+          {base.said}
         </p>
       )}
       {base.state === 'failed' && (

@@ -22974,3 +22974,16 @@ Next
 **Decisions.** The server's list is the one that counts (it is what Modrinth's own upload check enforces), so it wins over the remembered format page.
 
 **Next.** ADR 0151 F20 can be marked done by the orchestrator.
+## 2026-12-15 — executor — FX7: Change this mod's listing for a Modrinth-pinned base
+
+**What**
+- ADR 0151 F31: an add-on whose base is a Modrinth pin now lists the mod's files on **Changes to <mod>**, as an `original/` base does. The part shows "Your add-on changes <mod> as it is on Modrinth. MCSuperMods downloads that file to list <mod>'s files here." and the button **List <mod>'s files from Modrinth**; nothing is fetched before the press.
+- On the press, B1350's base resolver (now exported from `bring-in/changed-jar-plan.ts` as `resolveAddOnBase`, answering a structured `BaseNotHad` instead of a sentence; `makeChangedCopy` maps it to the same sentences, so no behaviour change) fetches the pinned file into the download cache or takes it from there, checks its SHA-512, and the part opens it as `{ type: 'download', sha512, fileName }`, checks the opened file's SHA-512 again and lists it as an `original/` base is. A failed download or a wrong file is said in a plain sentence with no listing.
+- `app/test/components/whats-in-mod/add-on-part.test.tsx` (new, 6 cases): the button and no listing before the press, the listing after, a wrong downloaded file and a wrong opened file refused, a failed download in words, `fetch` never called; the `original/` add-on lists at once with no download.
+- Sizes from an empty `app/out` on this base: first paint 5,697,728 before and after (0); renderer 23,444,816 to 23,446,714 (+1,898 bytes, share 3 KB).
+
+**Decisions**
+- The listing's own refusal sentences say "so its files are not listed" rather than reusing the changed copy's "so no changed copy was made".
+
+**Next**
+- F31's second half (Change this mod writing a pinned base) stays out of scope.

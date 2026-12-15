@@ -421,11 +421,28 @@ export function pinnedBaseFailed(modName: string, why: string): string {
   return `${modName} could not be downloaded from Modrinth, so no changed copy was made. ${why}`;
 }
 
-/** The base to open and to send: the add-on's copy, or the pinned file fetched into the cache. */
-async function baseOf(
-  deps: MakeChangedCopyDeps,
-  addOn: Pick<AddOn, 'base' | 'name' | 'record'>,
-): Promise<{ source: BringInSource; base: ChangedJarBase; sha512: string } | string> {
+/** An add-on's base resolved: what to open, what to send to main and the SHA-512 it must have. */
+export interface ResolvedBase {
+  readonly source: BringInSource;
+  readonly base: ChangedJarBase;
+  readonly sha512: string;
+}
+
+/** Why a Modrinth-pinned base could not be had (B1350): not downloaded, or not the pinned file. */
+export type BaseNotHad =
+  | { readonly failed: 'download'; readonly why: string }
+  | { readonly failed: 'not-the-same' };
+
+/**
+ * The base to open and to send (B1350; exported for **Changes to <mod>**'s listing, FX7): the
+ * add-on's copy in `original/`, or the Modrinth-pinned file fetched into MSM's download cache (or
+ * taken from it) and checked against the pin's SHA-512. Nothing is fetched for an `original/`
+ * base.
+ */
+export async function resolveAddOnBase(
+  deps: Pick<MakeChangedCopyDeps, 'root' | 'onlinePacks'>,
+  addOn: Pick<AddOn, 'base' | 'record'>,
+): Promise<ResolvedBase | BaseNotHad> {
   if ('original' in addOn.base) {
     const path = `${deps.root}/${addOn.base.original}`;
     return {
@@ -436,14 +453,14 @@ async function baseOf(
   }
   const pin = addOn.base.modrinth;
   if (deps.onlinePacks === undefined) {
-    return pinnedBaseFailed(addOn.name, 'Downloading is not available here.');
+    return { failed: 'download', why: 'Downloading is not available here.' };
   }
   const answer = await deps.onlinePacks.download({
     file: { fileName: pin.fileName, url: pin.url, size: pin.size, sha512: pin.sha512 },
   });
-  if (!answer.ok) return pinnedBaseFailed(addOn.name, answer.message);
+  if (!answer.ok) return { failed: 'download', why: answer.message };
   const sha512 = pin.sha512.toLowerCase();
-  if (answer.download.sha512.toLowerCase() !== sha512) return PINNED_BASE_NOT_THE_SAME;
+  if (answer.download.sha512.toLowerCase() !== sha512) return { failed: 'not-the-same' };
   const { fileName } = pin;
   return {
     source: { type: 'download', sha512, fileName },
@@ -462,8 +479,12 @@ export async function makeChangedCopy(
   deps: MakeChangedCopyDeps,
   addOn: Pick<AddOn, 'base' | 'name' | 'namespaces' | 'record'>,
 ): Promise<MadeChangedCopy | string> {
-  const from = await baseOf(deps, addOn);
-  if (typeof from === 'string') return from;
+  const from = await resolveAddOnBase(deps, addOn);
+  if ('failed' in from) {
+    return from.failed === 'download'
+      ? pinnedBaseFailed(addOn.name, from.why)
+      : PINNED_BASE_NOT_THE_SAME;
+  }
   const answer = await deps.bringIn.open({ source: from.source });
   if (!answer.ok) return answer.reason;
   const { opened } = answer;
