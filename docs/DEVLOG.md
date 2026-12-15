@@ -22954,3 +22954,16 @@ Next
 
 **Next**
 - Run wave W0 (B1370 with FX7 to FX10), then fold the spike (B1371) before wave D1; ADRs 0159 to 0162 follow this plan in order.
+
+## 2026-12-15 — executor — FX10: the search golden report regenerated
+
+**What**
+- Ran `GOLDEN_REPORT=<scratch file> pnpm --filter @msm/app exec vitest run test/search/golden.test.ts` on `160eee6d` (10 of 10 passed) and added "At the 1.5.38 build (FX10, 2026-12-15)" to `docs/reference/search-golden-report.md`: the four configurations' tables as written, the bars, what still misses, and the 232 queries added since B929 by brief from `git log` of `golden-queries.json`. The header's target line now says mc-26.4 is the release.
+- Numbers: 670 queries (3 waiting); 639 of 644 (99.2 %) first on an empty mod and 660 of 667 (99.0 %) with the sample mod, 100 % in the top three, both targets; every bar met in all four configurations.
+
+**Decisions**
+- No code, query or expectation changed (the brief's exit criterion). One new miss since B929, `an animal you can ride` (`tile:pet` before `flow:mount`, still second), is named in the report and left for a search brief.
+- The test runs four configurations (no names with an empty mod, the names file with the sample mod, per target); the report says so rather than claiming eight.
+
+**Next**
+- A search brief may look at `an animal you can ride` and the six other top-three misses; ADR 0151 F35 can close with FX10 at B1385.

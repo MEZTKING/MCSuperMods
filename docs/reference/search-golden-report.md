@@ -1,6 +1,6 @@
 # Search: the fixed query set (B666)
 
-Measured on 2026-11-23 for [ADR 0124](../adr/0124-search-everything.md) D16 and brief B666 of the search plan (deleted at its close B673; [ADR 0124](../adr/0124-search-everything.md) has its findings), over the search as the app builds it: the host (`app/src/renderer/src/search/host.ts`) fed by the sources (`sources/`) from the built-in plugins and the app's lists, the guide layer from `docs/guide` through main's guide service, the vanilla layer of each target from its vendored registries with and without the test's made-up names file, and the project layer of an empty mod or of `fixtures/sample-mod`. Targets mc-26.3 and mc-26.4 (26.4-snapshot-7).
+Measured on 2026-11-23 for [ADR 0124](../adr/0124-search-everything.md) D16 and brief B666 of the search plan (deleted at its close B673; [ADR 0124](../adr/0124-search-everything.md) has its findings), over the search as the app builds it: the host (`app/src/renderer/src/search/host.ts`) fed by the sources (`sources/`) from the built-in plugins and the app's lists, the guide layer from `docs/guide` through main's guide service, the vanilla layer of each target from its vendored registries with and without the test's made-up names file, and the project layer of an empty mod or of `fixtures/sample-mod`. Targets mc-26.3 and mc-26.4 (26.4-snapshot-7 at B666; the 26.4 release since its re-pin of 2026-12-10, ADR 0149).
 
 - The set: `app/test/search/golden-queries.json` (240 queries).
 - The runner: `app/test/search/golden-runner.ts`, used by `golden.test.ts` (the bars, nonsense, the ids the set names, answers, determinism, availability) and `misspellings.test.ts` (every flow title with one seeded wrong letter).
@@ -432,6 +432,177 @@ Misses:
 - `how do I make a machine` (how-to): expected `guide:containers-and-machines#make-a-machine-in-the-creator`, got `guide:containers-and-machines#machine`, `guide:game-modes#generators`, `guide:containers-and-machines#make-a-machine-in-the-creator`
 - `minecraft texture` (plain): expected `command:changeMinecraftTexture`, got `example:starter_resource_pack`, `example:starter_combined`, `command:changeMinecraftTexture`
 - `change how dirt looks` (plain): expected `command:changeMinecraftTexture`, got `guide:pictures#change-a-minecraft-texture`, `command:changeMinecraftTexture`, `tile:looks`
+- `add plugin` (setting): expected `guide:plugins#plugins`, got `command:exportPaperPlugin`, `guide:plugins#plugins`, `guide:search#plugins`
+- `theme` (setting): expected `setting:looks`, got `example:build-battle`, `starter:build-battle`, `guide:looks#themes-from-plugins`
+- `talk to someone then` (behaviour): expected `command:gameHubStory`, got `example:example_msm_story`, `command:gameHubStory`, `flow:adventure-map`
+- `and gate` (plain): expected `example:redstone_and_gate`, got `project:element:msm_sample_mod:maple_fence_gate`, `project:element:msm_sample_mod:maple_fence_gate_from_planks`, `example:redstone_and_gate`
+
+## At the 1.5.38 build (FX10, 2026-12-15)
+
+Re-run at FX10 on `160eee6d` with `GOLDEN_REPORT=<scratch>/fx10-golden.md pnpm --filter @msm/app exec vitest run test/search/golden.test.ts` (10 of 10 tests passed in 62 s); the tables below are that file as written, with the headings one level down. Targets mc-26.3 and mc-26.4, the 26.4 release. The test runs four configurations: on each target, no names file with an empty mod, and the names file with `fixtures/sample-mod` (`CONFIGS` in `app/test/search/golden.test.ts`); as before, the names file moves no counted query, so each pair stands for both names settings.
+
+The set has 670 queries (667 counted with the sample mod, 644 on an empty mod, where Mine has one; 3 waiting on later work), up from 438 at B929. Overall: 639 of 644 (99.2 %) first and 644 of 644 in the top three on an empty mod, 660 of 667 (99.0 %) first and 667 of 667 in the top three with the sample mod, the same on both targets (at B929: 402 of 412, 97.6 %, and 424 of 435, 97.5 %).
+
+### Bars
+
+85 % first and 95 % in the top three overall; at least 75 % first and 85 % in the top three in each class; 100 % for ids, commands and nonsense. **All met in all four configurations.** The lowest class is setting at 40 of 43 (93.0 %) first and 100 % in the top three; ids, commands and nonsense are 100 % everywhere; answers and behaviours read right 30 of 30.
+
+### What still misses
+
+Every miss is in the top three (second or third). On an empty mod, five, on both targets:
+
+- `automatic updates`, `add plugin`, `theme` and `talk to someone then`: the same as at B929.
+- `an animal you can ride` (behaviour): new since B929, where it was first; `tile:pet` now comes before `flow:mount`. Not looked into here (search ranking is out of this brief's scope).
+
+With the sample mod, those five and two more: `minecraft texture` (as at B929, on the sample mod only now) and `and gate` (as at B929; the sample mod's fence gates come first).
+
+No longer missed since B929: `how do rules work`, `tp to spawn`, `how do I make a game`, `how do I make a machine`, `change how dirt looks`, and `minecraft texture` on an empty mod. The three queries waiting on later work (`make an instance`, `one on one`, `skyblock game`) are in the top three, as at B929.
+
+### Queries added since B929
+
+From `git log 3a62db4e..160eee6d -- app/test/search/golden-queries.json`, by brief (232 added, none removed; three changed):
+
+| Brief | Added | Queries |
+|---|---|---|
+| B1016 (the client batch) | 22 | `custom gui`, `give my crate its own gui`, `furnace with two inputs`, `byproduct`, `crusher with a byproduct`, `msm:screen`, `screen studio`, `try my screen`, `item on a pedestal`, `pedistal`, `chest lid that opens`, `mob holding a sword`, `skeleton bow pose`, `mob with different models`, `particles in hand`, `particles on a mob`, `thrown item trail`, `fog under the liquid`, `fog color for my fluid`, `portal swirl`, `change how the mob looks`, `play the block animation` |
+| B1043 (World designer part 2) | 17 | `design the nether`, `mcsupermods nether`, `more open nether`, `lava sea`, `taller nether roof`, `nether rock`, `nether biome size`, `nether biomes in my world type`, `nether of my world type`, `design the end`, `outer end islands`, `outer end biomes`, `crimson isles`, `carved caves side cut`, `open my hand-made world type in the world designer`, `world type at the nearest preset`, `design your own world` |
+| B1062b (UI polish) | 4 | `size of everything`, `bigger`, `smaller`, `normal size` |
+| B1087 (redstone part 2) | 7 | `flying machine`, `slime door`, `push limit`, `twelve and no more`, `quasi connectivity`, `powered from above`, `slime block`; `and gate` changed |
+| B1107 (Rules on Paper) | 4 | `rules on paper`, `paper rules`, `server rules`, `rules without mods` |
+| B1131 (Copy a building) | 14 | `copy a building` (two modes), `copy building`, `copy a bilding`, `litematica`, `worldedit`, `mcedit`, `import a build`, `copy from my world`, `paste build`, `voxel`, `photo of a building`, `put it in my world`, `convert a world` |
+| B1149 (Convert a world) | 13 | `convert a world`, `convert world`, `java to bedrock`, `bedrock to java`, `world converter`, `mcworld`, `chunker`, `downgrade world`, `upgrade world`, `old world`, `put my world on bedrock`, `convert a wrold`, `mcstructure` |
+| B1177 (Try it follow-ups) | 27 | `light`, `night`, `dark`, `sounds`, `footsteps`, `portal travel`, `go through my portal`, `my nether`, `chest contents`, `where I stood`, `animated texture`, `hd texture`, `grow a tree`, `mob health`, `hit a mob`, `mob chases`, `crafting`, `smelting`, `furnace`, `machine works`, `armour slots`, `off hand`, `software drawing`, `graphics card`, `webgl`, `sprint`, `swim` |
+| B1187 (redstone follow-ups) | 10 | `item frame`, `turn item frame`, `glow item frame`, `sculk sensor`, `vibration`, `frequency`, `calibrated sculk sensor`, `amethyst resonance`, `footsteps sculk`, `sneak sculk` |
+| B1204 (Plain everywhere) | 4 | `wolf sounds`, `wolf bark`, `add a block by name`, `every setting` |
+| B1216 (Minecraft 26.4) | 6 | `dispense behaviour`, `dispense behavior`, `dispenser places block`, `what a dispenser does`, `minecraft 26.4`, `update my mod`; `how do I test my mod` changed |
+| B1231 (Change anything in Minecraft) | 14 | `change how stone looks`, `change minecraft's words`, `change a minecraft recipe`, `change a minecraft sound`, `change a vanilla loot table`, `change the splash text`, `remove a vanilla recipe`, `put minecraft's back`, `take a recipe out of the game`, `translate minecraft into pirate`, `override vanilla`, `chnage a minecraft sound`, `change something in minecraft`, `start from something in minecraft` |
+| B1315 (Export to Bedrock) | 20 | `export for bedrock`, `export to bedrock`, `bedrock edition`, `bedrock add-on`, `mcaddon`, `mcpack`, `resource pack for bedrock`, `windows 10 edition`, `xbox`, `playstation`, `tablet`, `pocket edition`, `mod for xbox`, `bedrok addon`, `make it work on bedrock`, `will my mod work on bedrock`, `play my mod on my phone`, `on bedrock tab`, `bedrock uuid`, `bedrock version number` |
+| B1254 (Bring in a pack or mod) | 15 | `import a data pack`, `open a resource pack`, `edit a mod`, `change a mod's texture`, `download a data pack`, `find a data pack on modrinth`, `improt a data pack`, `import zip`, `mod overview`, `what runs every tick in my mod`, `mixins`, `download from modrinth`, `what my mod adds and changes`, `what code does this mod change`, `how do I change a mod without changing it` |
+| B1268 (Publish to Modrinth) | 13 | `publish my mod`, `upload to modrinth`, `upload my mod`, `new version on modrinth`, `put my mod on modrinth`, `make a modrinth project`, `update my mod on modrinth`, `modrinth gallery`, `publsh to modrinth`, `modrinth token`, `personal access token`, `how do I publish to modrinth`, `what will be sent to modrinth` |
+| B1283 (Project history) | 12 | `undo yesterday`, `go back to before`, `restore my mod`, `older version of my mod`, `roll back my mod`, `version history`, `save a point`, `compare with yesterday`, `changes since yesterday`, `history too big`, `turn off history`, `git commits of my mod` |
+| B1295 (Will it slow the game?) | 10 | `lag`, `laggy data pack`, `is my data pack slow`, `my mod lags`, `data pack performance`, `measure lag`, `server tps`, `heavy functions`, `will it slow the game`, `benchmark my functions` |
+| B1257 (CurseForge) | 2 | `curseforge key`, `curseforge api` |
+| B1346 (approved reserves) | 13 | `import a modpack`, `mrpack`, `bring in a modpack`, `modrinth modpack`, `kept files modpack`, `import a bedrock pack`, `import mcpack`, `bedrock pack pictures`, `changed copy`, `change a mod's jar`, `put the original back`, `java project 26.4`, `eject without geckolib` |
+| B1355 (deterministic search tests) | 0 | `change a mod's jar` changed |
+| B1360 (follow-ups 2) | 5 | `test in minecraft changed copy`, `reload changed copy`, `changed copy from modrinth`, `modpack fabric loader`, `modpack loader version` |
+
+### The tables
+
+#### mc-26.4, no names, empty mod
+
+| Class | Queries | First | Top three | MRR |
+|---|---|---|---|---|
+| plain | 249 | 249 (100.0 %) | 249 (100.0 %) | 1.000 |
+| misspelt | 31 | 31 (100.0 %) | 31 (100.0 %) | 1.000 |
+| american | 20 | 20 (100.0 %) | 20 (100.0 %) | 1.000 |
+| slang | 51 | 51 (100.0 %) | 51 (100.0 %) | 1.000 |
+| how-to | 76 | 76 (100.0 %) | 76 (100.0 %) | 1.000 |
+| id | 20 | 20 (100.0 %) | 20 (100.0 %) | 1.000 |
+| mine | 1 | 1 (100.0 %) | 1 (100.0 %) | 1.000 |
+| setting | 43 | 40 (93.0 %) | 43 (100.0 %) | 0.961 |
+| command | 68 | 68 (100.0 %) | 68 (100.0 %) | 1.000 |
+| behaviour | 67 | 65 (97.0 %) | 67 (100.0 %) | 0.985 |
+| nonsense | 18 | 18 (100.0 %) | 18 (100.0 %) | 1.000 |
+| **overall** | 644 | 639 (99.2 %) | 644 (100.0 %) | 0.996 |
+
+Answers and behaviours read right: 30 of 30.
+
+Waiting on later work (not counted): `make an instance` top three, `one on one` top three, `skyblock game` top three.
+
+Misses:
+
+- `automatic updates` (setting): expected `setting:auto-update`, got `setting:plugins-look-for-updates`, `setting:auto-update`, `command:checkForUpdates`
+- `an animal you can ride` (behaviour): expected `flow:mount`, got `tile:pet`, `flow:mount`, `entry:msm.library:dragon`
+- `add plugin` (setting): expected `guide:plugins#plugins`, got `command:exportPaperPlugin`, `guide:plugins#plugins`, `guide:search#plugins`
+- `theme` (setting): expected `setting:looks`, got `example:build-battle`, `starter:build-battle`, `guide:looks#themes-from-plugins`
+- `talk to someone then` (behaviour): expected `command:gameHubStory`, got `example:example_msm_story`, `command:gameHubStory`, `flow:adventure-map`
+
+#### mc-26.4, names file, sample mod
+
+| Class | Queries | First | Top three | MRR |
+|---|---|---|---|---|
+| plain | 249 | 247 (99.2 %) | 249 (100.0 %) | 0.995 |
+| misspelt | 31 | 31 (100.0 %) | 31 (100.0 %) | 1.000 |
+| american | 20 | 20 (100.0 %) | 20 (100.0 %) | 1.000 |
+| slang | 51 | 51 (100.0 %) | 51 (100.0 %) | 1.000 |
+| how-to | 76 | 76 (100.0 %) | 76 (100.0 %) | 1.000 |
+| id | 21 | 21 (100.0 %) | 21 (100.0 %) | 1.000 |
+| mine | 23 | 23 (100.0 %) | 23 (100.0 %) | 1.000 |
+| setting | 43 | 40 (93.0 %) | 43 (100.0 %) | 0.961 |
+| command | 68 | 68 (100.0 %) | 68 (100.0 %) | 1.000 |
+| behaviour | 67 | 65 (97.0 %) | 67 (100.0 %) | 0.985 |
+| nonsense | 18 | 18 (100.0 %) | 18 (100.0 %) | 1.000 |
+| **overall** | 667 | 660 (99.0 %) | 667 (100.0 %) | 0.994 |
+
+Answers and behaviours read right: 30 of 30.
+
+Waiting on later work (not counted): `make an instance` top three, `one on one` top three, `skyblock game` top three.
+
+Misses:
+
+- `automatic updates` (setting): expected `setting:auto-update`, got `setting:plugins-look-for-updates`, `setting:auto-update`, `command:checkForUpdates`
+- `an animal you can ride` (behaviour): expected `flow:mount`, got `tile:pet`, `flow:mount`, `entry:msm.library:dragon`
+- `minecraft texture` (plain): expected `command:changeMinecraftTexture`, got `example:starter_resource_pack`, `example:starter_combined`, `command:changeMinecraftTexture`
+- `add plugin` (setting): expected `guide:plugins#plugins`, got `command:exportPaperPlugin`, `guide:plugins#plugins`, `guide:search#plugins`
+- `theme` (setting): expected `setting:looks`, got `example:build-battle`, `starter:build-battle`, `guide:looks#themes-from-plugins`
+- `talk to someone then` (behaviour): expected `command:gameHubStory`, got `example:example_msm_story`, `command:gameHubStory`, `flow:adventure-map`
+- `and gate` (plain): expected `example:redstone_and_gate`, got `project:element:msm_sample_mod:maple_fence_gate`, `project:element:msm_sample_mod:maple_fence_gate_from_planks`, `example:redstone_and_gate`
+
+#### mc-26.3, no names, empty mod
+
+| Class | Queries | First | Top three | MRR |
+|---|---|---|---|---|
+| plain | 249 | 249 (100.0 %) | 249 (100.0 %) | 1.000 |
+| misspelt | 31 | 31 (100.0 %) | 31 (100.0 %) | 1.000 |
+| american | 20 | 20 (100.0 %) | 20 (100.0 %) | 1.000 |
+| slang | 51 | 51 (100.0 %) | 51 (100.0 %) | 1.000 |
+| how-to | 76 | 76 (100.0 %) | 76 (100.0 %) | 1.000 |
+| id | 20 | 20 (100.0 %) | 20 (100.0 %) | 1.000 |
+| mine | 1 | 1 (100.0 %) | 1 (100.0 %) | 1.000 |
+| setting | 43 | 40 (93.0 %) | 43 (100.0 %) | 0.961 |
+| command | 68 | 68 (100.0 %) | 68 (100.0 %) | 1.000 |
+| behaviour | 67 | 65 (97.0 %) | 67 (100.0 %) | 0.985 |
+| nonsense | 18 | 18 (100.0 %) | 18 (100.0 %) | 1.000 |
+| **overall** | 644 | 639 (99.2 %) | 644 (100.0 %) | 0.996 |
+
+Answers and behaviours read right: 30 of 30.
+
+Waiting on later work (not counted): `make an instance` top three, `one on one` top three, `skyblock game` top three.
+
+Misses:
+
+- `automatic updates` (setting): expected `setting:auto-update`, got `setting:plugins-look-for-updates`, `setting:auto-update`, `command:checkForUpdates`
+- `an animal you can ride` (behaviour): expected `flow:mount`, got `tile:pet`, `flow:mount`, `entry:msm.library:dragon`
+- `add plugin` (setting): expected `guide:plugins#plugins`, got `command:exportPaperPlugin`, `guide:plugins#plugins`, `guide:search#plugins`
+- `theme` (setting): expected `setting:looks`, got `example:build-battle`, `starter:build-battle`, `guide:looks#themes-from-plugins`
+- `talk to someone then` (behaviour): expected `command:gameHubStory`, got `example:example_msm_story`, `command:gameHubStory`, `flow:adventure-map`
+
+#### mc-26.3, names file, sample mod
+
+| Class | Queries | First | Top three | MRR |
+|---|---|---|---|---|
+| plain | 249 | 247 (99.2 %) | 249 (100.0 %) | 0.995 |
+| misspelt | 31 | 31 (100.0 %) | 31 (100.0 %) | 1.000 |
+| american | 20 | 20 (100.0 %) | 20 (100.0 %) | 1.000 |
+| slang | 51 | 51 (100.0 %) | 51 (100.0 %) | 1.000 |
+| how-to | 76 | 76 (100.0 %) | 76 (100.0 %) | 1.000 |
+| id | 21 | 21 (100.0 %) | 21 (100.0 %) | 1.000 |
+| mine | 23 | 23 (100.0 %) | 23 (100.0 %) | 1.000 |
+| setting | 43 | 40 (93.0 %) | 43 (100.0 %) | 0.961 |
+| command | 68 | 68 (100.0 %) | 68 (100.0 %) | 1.000 |
+| behaviour | 67 | 65 (97.0 %) | 67 (100.0 %) | 0.985 |
+| nonsense | 18 | 18 (100.0 %) | 18 (100.0 %) | 1.000 |
+| **overall** | 667 | 660 (99.0 %) | 667 (100.0 %) | 0.994 |
+
+Answers and behaviours read right: 30 of 30.
+
+Waiting on later work (not counted): `make an instance` top three, `one on one` top three, `skyblock game` top three.
+
+Misses:
+
+- `automatic updates` (setting): expected `setting:auto-update`, got `setting:plugins-look-for-updates`, `setting:auto-update`, `command:checkForUpdates`
+- `an animal you can ride` (behaviour): expected `flow:mount`, got `tile:pet`, `flow:mount`, `entry:msm.library:dragon`
+- `minecraft texture` (plain): expected `command:changeMinecraftTexture`, got `example:starter_resource_pack`, `example:starter_combined`, `command:changeMinecraftTexture`
 - `add plugin` (setting): expected `guide:plugins#plugins`, got `command:exportPaperPlugin`, `guide:plugins#plugins`, `guide:search#plugins`
 - `theme` (setting): expected `setting:looks`, got `example:build-battle`, `starter:build-battle`, `guide:looks#themes-from-plugins`
 - `talk to someone then` (behaviour): expected `command:gameHubStory`, got `example:example_msm_story`, `command:gameHubStory`, `flow:adventure-map`
