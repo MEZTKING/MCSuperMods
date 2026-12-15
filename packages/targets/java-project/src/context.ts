@@ -7,13 +7,16 @@
 import type { GeneratedFile, JavaProjectInput } from '@msm/plugin-api';
 import type { JavaFile } from './java';
 import type { EjectedScript } from './scripts';
-import type { JavaSeams } from './seams';
+import type { ProjectSeams } from './seams';
 
 /** The generation of one ejected project. */
 export interface GenerationContext {
   readonly input: JavaProjectInput;
-  /** What differs between Minecraft versions, from the target (ADR 0157 D2). */
-  readonly seams: JavaSeams;
+  /**
+   * What differs between Minecraft versions, from the target (ADR 0157 D2), with this project's
+   * mob renderer resolved (B1219).
+   */
+  readonly seams: ProjectSeams;
   /**
    * The ids of the project's own creative tabs (ADR 0096 D2): their members are listed by the
    * generated `ModCreativeTabs`, so blocks, items and spawn eggs naming one add no tab line.

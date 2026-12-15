@@ -672,7 +672,8 @@ describe.each(
     expect(missing.files.size).toBe(0);
     const geckolib = target.geckolib;
     if (geckolib === undefined) return; // drawn by the runtime's renderer: the next test
-    const { report, files } = await eject([entity]);
+    // A project with a geckolib mob is drawn with GeckoLib on every version that has it (B1219).
+    const { report, files } = await eject([withRenderer('gecko_golem', 'geckolib')]);
     expect(report.ok).toBe(true);
     const json = JSON.parse(text(files, JAVA_PROJECT_MOD_JSON)) as {
       depends: Record<string, string>;
@@ -684,11 +685,23 @@ describe.each(
     expect(text(files, 'LICENSE-NOTES.md')).toContain('GeckoLib');
   });
 
-  it.runIf(target.geckolib === undefined)(
-    "draws auto and vanilla entities with the runtime's renderer where there is no GeckoLib (ADR 0157 D5)",
-    async () => {
-      const { report, files } = await eject([entity, withRenderer('plain_golem', 'vanilla')]);
-      expect(report.ok).toBe(true);
+  it("draws auto and vanilla entities with the runtime's renderer where GeckoLib does not draw them, with or without GeckoLib facts (ADR 0157 D5, B1219)", async () => {
+    const elements = [entity, withRenderer('plain_golem', 'vanilla')];
+    const pkg = 'src/main/java/ruby_pack';
+    const renderer = `${pkg}/msm/client/vanilla/MsmVanillaRenderer.java`;
+    const given = await eject(elements);
+    expect(given.report.ok).toBe(true);
+    if (!given.files.has(renderer)) {
+      // A version whose seam draws every project's mobs with GeckoLib (ADR 0072 D8).
+      expect(target.geckolib).toBeDefined();
+      expect(codes(given.report.problems)).toContain(ExportProblemCodes.ejectUsesGeckolib);
+      return;
+    }
+    // A made-up target without GeckoLib facts writes the same project.
+    const { geckolib: _geckolib, ...withoutGeckolib } = target;
+    const without = await eject(elements, { wrapper, target: withoutGeckolib });
+    expect(without.report.ok).toBe(true);
+    for (const { report, files } of [given, without]) {
       expect(codes(report.problems)).not.toContain(ExportProblemCodes.ejectUsesGeckolib);
       const json = JSON.parse(text(files, JAVA_PROJECT_MOD_JSON)) as {
         depends: Record<string, string>;
@@ -697,14 +710,14 @@ describe.each(
       for (const path of ['build.gradle.kts', 'gradle.properties', 'LICENSE-NOTES.md']) {
         expect(text(files, path).toLowerCase(), path).not.toContain('geckolib');
       }
-      const pkg = 'src/main/java/ruby_pack';
-      expect([...files.keys()]).toContain(`${pkg}/msm/client/vanilla/MsmVanillaRenderer.java`);
+      expect([...files.keys()]).toContain(renderer);
       expect([...files.keys()]).toContain(`${pkg}/msm/client/vanilla/MobLook.java`);
       expect([...files.keys()]).toContain(`${pkg}/msm/mob/DrawnMob.java`);
       expect(text(files, 'README.md')).toContain('the renderer that draws its entities');
       expect(text(files, 'LICENSE-NOTES.md')).toContain('copied from the MCSuperMods runtime');
-    },
-  );
+    }
+    expect([...without.files.keys()]).toEqual([...given.files.keys()]);
+  });
 
   it.runIf(target.geckolib !== undefined)(
     'reports export.eject-uses-geckolib for vanilla entities (ADR 0072 D8)',

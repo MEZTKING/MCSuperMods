@@ -437,10 +437,12 @@ async function loadWrapper(
  * villager profession, fluid, villager type, game rule, statistic and vanilla block rules
  * definitions go to the generator (ADR 0096 D6, ADR 0112 D3; B537); every mob component is
  * generated (boats, mount storage, fish buckets, the habits, hovering, phasing and the dash since
- * B537b, traders and shoulder pets since eject 2c); on a target with GeckoLib, `export.eject-uses-geckolib`
- * (info) per entity with renderer `vanilla`, which the eject then draws with GeckoLib (ADR 0072 D8); on a
- * target without it, `auto` and `vanilla` entities are drawn by the runtime's own renderer copied into the
- * project and a `geckolib` one stops the eject (ADR 0157 D5).
+ * B537b, traders and shoulder pets since eject 2c); where GeckoLib draws the project's mobs (on a
+ * target with GeckoLib whose seam says so: every project, or only a project with a `geckolib` mob;
+ * ADR 0157's amendment G2), `export.eject-uses-geckolib` (info) per entity with renderer
+ * `vanilla`, which the eject then draws with GeckoLib (ADR 0072 D8); elsewhere `auto` and `vanilla`
+ * entities are drawn by the runtime's own renderer copied into the project, and on a target without
+ * GeckoLib a `geckolib` one stops the eject (ADR 0157 D5).
  *
  * @param options - Where the Gradle wrapper comes from, and the script transpiler.
  */
@@ -616,8 +618,11 @@ export function createJavaProjectExporter(options: JavaProjectOptions = {}): Exp
         });
       }
 
-      const geckolib = entities.length > 0 ? target.geckolib : undefined;
-      if (entities.length > 0 && geckolib === undefined) {
+      // GeckoLib offered to the generator; its target's seam decides which projects it draws (ADR
+      // 0157's amendment G2, B1219): every project's mobs, or only those of a project with a
+      // `geckolib` mob. Whether it did is read from the generated files below.
+      const offered = entities.length > 0 ? target.geckolib : undefined;
+      if (entities.length > 0 && offered === undefined) {
         // ADR 0157 D5 as amended after B1340: without GeckoLib the eject draws `auto` and `vanilla`
         // entities with the runtime's own renderer, copied into the project; a `geckolib` one stops.
         let blocked = false;
@@ -632,17 +637,6 @@ export function createJavaProjectExporter(options: JavaProjectOptions = {}): Exp
           });
         }
         if (blocked) return;
-      } else {
-        // ADR 0072 D8: on a target with GeckoLib the eject draws `vanilla` entities with it too.
-        for (const entry of entityRenderers(input.files)) {
-          if (entry.renderer !== 'vanilla') continue;
-          problems.report({
-            severity: 'info',
-            code: ExportProblemCodes.ejectUsesGeckolib,
-            file: entry.path,
-            message: `Entity ${entry.id} asks for the vanilla renderer, but the Java project draws every entity with GeckoLib (same model, more animation features).`,
-          });
-        }
       }
 
       let modJson: JsonObject;
@@ -701,7 +695,7 @@ export function createJavaProjectExporter(options: JavaProjectOptions = {}): Exp
           ...optionalList('gameRules', 'game_rule'),
           ...optionalList('stats', 'stat'),
           ...optionalList('screens', 'screen'),
-          geckolib: geckolib !== undefined,
+          geckolib: offered !== undefined,
           // The transpiled scripts (B1013), only when there are any.
           ...(ejected.length > 0 ? { scripts: ejected } : {}),
         };
@@ -714,6 +708,24 @@ export function createJavaProjectExporter(options: JavaProjectOptions = {}): Exp
         });
         return;
       }
+      // The runtime's own entity renderer, copied where GeckoLib does not draw the mobs (ADR 0157 D5).
+      const javaRoot = `src/main/java/${javaPackage.replaceAll('.', '/')}`;
+      const mobRenderer = generated.some(
+        (file) => file.path === `${javaRoot}/msm/client/vanilla/MsmVanillaRenderer.java`,
+      );
+      const geckolib = mobRenderer ? undefined : offered;
+      if (geckolib !== undefined) {
+        // ADR 0072 D8: where GeckoLib draws the project's mobs, it draws `vanilla` entities too.
+        for (const entry of entityRenderers(input.files)) {
+          if (entry.renderer !== 'vanilla') continue;
+          problems.report({
+            severity: 'info',
+            code: ExportProblemCodes.ejectUsesGeckolib,
+            file: entry.path,
+            message: `Entity ${entry.id} asks for the vanilla renderer, but the Java project draws every entity with GeckoLib (same model, more animation features).`,
+          });
+        }
+      }
 
       const wrapper = await loadWrapper(options.loadGradleWrapper);
       if (wrapper === undefined) {
@@ -725,7 +737,6 @@ export function createJavaProjectExporter(options: JavaProjectOptions = {}): Exp
       }
 
       // fabric.mod.json: the lowered one without msm_runtime, with the entrypoints and GeckoLib.
-      const javaRoot = `src/main/java/${javaPackage.replaceAll('.', '/')}`;
       const clientClass = `${javaPackage}.client.${modClassName}Client`;
       const hasClient = generated.some(
         (file) => file.path === `${javaRoot}/client/${modClassName}Client.java`,
@@ -765,10 +776,6 @@ export function createJavaProjectExporter(options: JavaProjectOptions = {}): Exp
       // version that needs it (C19, ADR 0157 D4).
       const fluidMixin = generated.some(
         (file) => file.path === `${javaRoot}/msm/mixin/EntityFluidMixin.java`,
-      );
-      // The runtime's own entity renderer, copied on a version without GeckoLib (ADR 0157 D5).
-      const mobRenderer = generated.some(
-        (file) => file.path === `${javaRoot}/msm/client/vanilla/MsmVanillaRenderer.java`,
       );
       const finalModJson: JsonObject = {
         ...modJson,

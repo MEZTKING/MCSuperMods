@@ -197,6 +197,22 @@ export interface VanillaSeams {
  */
 export type MobRenderer = 'geckolib' | 'runtime';
 
+/**
+ * Which projects' mobs GeckoLib draws on a target with GeckoLib (`JavaProjectInput.geckolib`;
+ * ADR 0157's amendment G2, B1219). `every-project`: every mob of every project, whatever its
+ * renderer (ADR 0072 D8). `with-a-geckolib-mob`: every mob of a project that has a
+ * `renderer: geckolib` mob, written with `notes` in place of the target's `emitterMobs` and
+ * `emitterGeo`; a project without one keeps the runtime's renderer copied (ADR 0157 D5 as
+ * amended). Without GeckoLib, `with-a-geckolib-mob` always keeps the runtime's renderer and a
+ * `renderer: geckolib` mob cannot be ejected. Each target's `seams.ts` says which it takes.
+ */
+export type GeckolibMobs =
+  | { readonly projects: 'every-project' }
+  | {
+      readonly projects: 'with-a-geckolib-mob';
+      readonly notes: Pick<VersionNotes, 'emitterMobs' | 'emitterGeo'>;
+    };
+
 /** Emitted comment lines that name a Minecraft version, the same bytes as the target wrote them. */
 export interface VersionNotes {
   /** `block/type/ModBedBlock.java`, `addHome`'s comment, first line. */
@@ -240,5 +256,14 @@ export interface JavaSeams {
   readonly clientSeams: Readonly<Record<string, string>>;
   readonly notes: VersionNotes;
   readonly vanilla: VanillaSeams;
+  /** Which projects' mobs GeckoLib draws (B1219). */
+  readonly geckolibMobs: GeckolibMobs;
+}
+
+/**
+ * A target's seams for one project (B1219): its mobs' renderer resolved from `geckolibMobs` and the
+ * input, and the notes that go with it. The generator reads only these.
+ */
+export interface ProjectSeams extends JavaSeams {
   readonly mobRenderer: MobRenderer;
 }

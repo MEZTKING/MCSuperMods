@@ -10,18 +10,19 @@ import { describe, expect, it } from 'vitest';
 import plugin, { ENTITIES_MOB_PROBLEM_CODES, ENTITIES_PROBLEM_CODES } from '../src/index';
 import { element, indexesFor } from './support';
 
-const bundleWhere = (geckolib: boolean): TargetBundle => {
-  const bundle = builtInTargets.find(
-    (candidate) => (candidate.target.geckolib !== undefined) === geckolib,
-  );
-  if (bundle === undefined) throw new Error(`No built-in target with geckolib ${geckolib}`);
-  return bundle;
-};
-/** A target with GeckoLib facts (the default target). */
-const WITH_GECKOLIB = bundleWhere(true);
-/** A target without GeckoLib facts, where `auto` mobs draw with the vanilla renderer. */
-const WITHOUT_GECKOLIB = bundleWhere(false);
-/** A projectile item only the target without GeckoLib lists (B283), if any. */
+const oldest = builtInTargets.at(-1);
+const newest = builtInTargets[0];
+if (oldest === undefined || newest === undefined) throw new Error('No built-in target');
+if (oldest.target.geckolib === undefined) throw new Error(`${oldest.target.id} has no GeckoLib`);
+/** A target with GeckoLib facts (the oldest built-in target). */
+const WITH_GECKOLIB: TargetBundle = oldest;
+/**
+ * A made-up target without GeckoLib facts, where `auto` mobs draw with the vanilla renderer: the
+ * newest built-in target stripped of them (every built-in target has GeckoLib since B1219).
+ */
+const { geckolib: _geckolib, ...newestWithoutGeckolib } = newest.target;
+const WITHOUT_GECKOLIB: TargetBundle = { ...newest, target: newestWithoutGeckolib };
+/** A projectile item only the newer target lists (B283), if any. */
 const NEWER_PROJECTILE = WITHOUT_GECKOLIB.target.entities?.projectileItems.find(
   (id) => !(WITH_GECKOLIB.target.entities?.projectileItems ?? []).includes(id),
 );

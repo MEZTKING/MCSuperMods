@@ -29,7 +29,7 @@ import {
   runExport,
 } from '../src/index';
 import { fakeAsset, indexesFor, meta, project, raw, testRegistry } from './helpers';
-import { engineModWrapper, writeTree } from './sample-java';
+import { drawnByRuntime, engineModWrapper, writeTree } from './sample-java';
 import { selectedTarget } from './selected-target';
 
 const msm = (path: string, json: Json) =>
@@ -261,9 +261,12 @@ describe.each(
     expect(text('ModEntities.java')).toContain('new MobBucketItem(CARP, Fluids.WATER');
     expect(text('entity/RunnerEntity.java')).toContain('dashCooldown = 55;');
     const peddler = text('entity/PeddlerEntity.java');
-    // GeckoLib's GeoEntity, or without GeckoLib the runtime renderer's DrawnMob (ADR 0157 D5).
+    // GeckoLib's GeoEntity, or the runtime renderer's DrawnMob without GeckoLib or where it draws
+    // only projects with a geckolib mob (ADR 0157 D5, B1219).
+    const drawn = drawnByRuntime(files);
+    if (bundle.target.geckolib === undefined) expect(drawn).toBe(true);
     expect(peddler).toContain(
-      `implements ${bundle.target.geckolib === undefined ? 'DrawnMob' : 'GeoEntity'}, Merchant, MobTrader.Trading`,
+      `implements ${drawn ? 'DrawnMob' : 'GeoEntity'}, Merchant, MobTrader.Trading`,
     );
     expect(peddler).toContain('new MobTrader(this, false, 1, TRADER, this::tradeEvent)');
     expect(peddler).toContain('Optional.of("minecraft:cartography_table")');

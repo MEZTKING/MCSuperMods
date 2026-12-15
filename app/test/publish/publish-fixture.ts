@@ -25,9 +25,13 @@ export function target(id: string): Target {
   return found;
 }
 
-/** A target with GeckoLib and Paper (both are on the same release today) and one without. */
+/** A target with GeckoLib, and a made-up one without it (every built-in target has GeckoLib since B1219). */
 export const withGeckolib = (): Target => target(targetWith('geckolib'));
-export const withoutGeckolib = (): Target => target(targetWithout('geckolib'));
+export const withoutGeckolib = (): Target => {
+  const { geckolib: _geckolib, ...rest } = withGeckolib();
+  return rest;
+};
+/** A target with Paper and one without. */
 export const withPaper = (): Target => target(targetWith('paper'));
 export const withoutPaper = (): Target => target(targetWithout('paper'));
 
@@ -35,6 +39,8 @@ export const withoutPaper = (): Target => target(targetWithout('paper'));
 export interface MadeUpMod {
   blocks?: boolean;
   mob?: boolean;
+  /** The mob's `renderer` (ADR 0072 D4); absent means `auto`. */
+  mobRenderer?: 'geckolib' | 'vanilla';
   data?: boolean;
   looks?: boolean;
   /** The project folder; its last part is the mod's name. */
@@ -81,7 +87,7 @@ export async function openMod(mod: MadeUpMod = {}) {
       data: { 'demo.greeting': 'Hello' },
     });
   }
-  if (mod.mob === true) addMob(session, ns);
+  if (mod.mob === true) addMob(session, ns, mod.mobRenderer);
   await session.flushValidation();
   return { session, fs, ns };
 }
@@ -89,7 +95,7 @@ export async function openMod(mod: MadeUpMod = {}) {
 type Session = Awaited<ReturnType<typeof newSession>>['session'];
 
 /** One animated mob with its geo model and animations (as the Fabric jar's tests make it). */
-function addMob(session: Session, ns: string): void {
+function addMob(session: Session, ns: string, renderer?: 'geckolib' | 'vanilla'): void {
   session.addElement({
     id: `${ns}:entity/gloom`,
     kind: 'msm:geo_model',
@@ -125,6 +131,7 @@ function addMob(session: Session, ns: string): void {
           animations: `${ns}:entity/gloom_animations`,
           texture: `${ns}:entity/gloom`,
           idle: 'idle',
+          ...(renderer === undefined ? {} : { renderer }),
         },
       },
     },

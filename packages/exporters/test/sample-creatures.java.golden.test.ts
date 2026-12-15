@@ -32,6 +32,7 @@ import resourcePackPlugin from '@msm/plugin-resourcepack';
 import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import {
+  drawnByRuntime,
   engineModWrapper,
   exportJavaProject,
   repoRoot,
@@ -94,12 +95,15 @@ describe
     expect(problems.filter(notIdWarningOrInfo)).toEqual([]);
     expect(ok).toBe(true);
     // The boss's `vanilla` renderer is ejected with GeckoLib (ADR 0072 D8): one info; without
-    // GeckoLib every mob is drawn by the runtime's renderer (ADR 0157 D5): none.
+    // GeckoLib, or where it draws only projects with a geckolib mob (B1219), every mob is drawn by
+    // the runtime's renderer (ADR 0157 D5): none.
+    const drawn = drawnByRuntime(files);
+    if (bundle.target.geckolib === undefined) expect(drawn).toBe(true);
     expect(
       problems
         .filter((problem) => problem.code === 'export.eject-uses-geckolib')
         .map((problem) => problem.severity),
-    ).toEqual(bundle.target.geckolib === undefined ? [] : ['info']);
+    ).toEqual(drawn ? [] : ['info']);
     const paths = [...files.keys()];
     for (const path of [
       'build.gradle.kts',
@@ -110,12 +114,12 @@ describe
       `${PKG}/ModEntities.java`,
       `${PKG}/client/MsmSampleCreaturesModClient.java`,
       // GeckoLib's models, or without GeckoLib the runtime's renderer copied (ADR 0157 D5).
-      ...(bundle.target.geckolib === undefined
+      ...(drawn
         ? [`${PKG}/msm/client/vanilla/MsmVanillaRenderer.java`, `${PKG}/msm/mob/DrawnMob.java`]
         : [`${PKG}/client/entity/GeoModelBase.java`]),
       ...MOBS.flatMap((name) => [
         `${PKG}/entity/${name}Entity.java`,
-        ...(bundle.target.geckolib === undefined ? [] : [`${PKG}/client/entity/${name}Model.java`]),
+        ...(drawn ? [] : [`${PKG}/client/entity/${name}Model.java`]),
       ]),
       'src/main/resources/data/minecraft/tags/entity_type/can_equip_saddle.json',
     ]) {
@@ -138,7 +142,7 @@ describe
       main: ['msm_sample_creatures.MsmSampleCreaturesMod'],
     });
     const build = utf8.decode(files.get('build.gradle.kts') as Uint8Array);
-    if (geckolib === undefined) {
+    if (drawn || geckolib === undefined) {
       expect(Object.keys(modJson.depends)).not.toContain('geckolib');
       expect(build.toLowerCase()).not.toContain('geckolib');
       return;

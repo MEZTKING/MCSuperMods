@@ -143,7 +143,7 @@ describe('the 26.4 vanilla tables', () => {
     ]);
     expect(seams.clientSeams).toBe(RUNTIME_CLIENT_SEAMS);
     expect(Object.keys(seams.fluids.entityMixins)).toEqual(['mixin/EntityFluidMixin.java']);
-    expect(seams.mobRenderer).toBe('runtime');
+    expect(seams.geckolibMobs.projects).toBe('with-a-geckolib-mob');
   });
 });
 
@@ -188,10 +188,44 @@ describe('the 26.4 Java project', () => {
     expect(client).toContain('new MobLook(');
   });
 
-  it('refuses a geckolib mob by name, as there is no GeckoLib for 26.4', () => {
+  it('refuses a geckolib mob by name when it is given no GeckoLib', () => {
     expect(() =>
       generateJavaProject(input({ entities: [definition('entity', 'golem', golem('geckolib'))] })),
     ).toThrow(/renderer geckolib cannot be ejected for this Minecraft version/);
+  });
+
+  it("keeps the runtime's renderer with GeckoLib given, when no mob asks for GeckoLib (B1219)", () => {
+    const entities = [
+      definition('entity', 'golem', golem()),
+      definition('entity', 'plain_golem', golem('vanilla')),
+    ];
+    const without = generateJavaProject(input({ entities })).files;
+    const given = generateJavaProject(input({ entities, geckolib: true })).files;
+    expect(given).toEqual(without);
+  });
+
+  it("draws every mob with GeckoLib and 26.3's notes in a project with a geckolib mob (B1219)", () => {
+    const { files } = generateJavaProject(
+      input({
+        geckolib: true,
+        entities: [
+          definition('entity', 'golem', golem('geckolib')),
+          definition('entity', 'plain_golem', golem('vanilla')),
+          definition('entity', 'auto_golem', golem()),
+        ],
+      }),
+    );
+    const paths = files.map((file) => file.path);
+    expect(paths.some((path) => path.includes('/msm/client/vanilla/'))).toBe(false);
+    expect(paths).not.toContain('src/main/java/msm_test/msm/mob/DrawnMob.java');
+    expect(paths).toContain('src/main/java/msm_test/client/entity/GeoModelBase.java');
+    for (const name of ['Golem', 'PlainGolem', 'AutoGolem']) {
+      const entity = text(files, `/entity/${name}Entity.java`);
+      expect(entity, name).toContain('GeoEntity');
+      expect(entity, name).not.toContain('DrawnMob');
+      expect(paths, name).toContain(`src/main/java/msm_test/client/entity/${name}Model.java`);
+    }
+    expect(text(files, '/client/MsmTestModClient.java')).not.toContain('MsmVanillaRenderer');
   });
 
   it('gives a dispensable throwable its dispense_behavior component, and no other (C08, C20)', () => {

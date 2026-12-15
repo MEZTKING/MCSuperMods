@@ -14,14 +14,14 @@
  *    lists it under "Kept your edits", and the Update with another colour keeps every edit in
  *    the saved project.
  * 2. Exports of a Mount project: the vanilla data pack holds the optional saddle tag entry
- *    (`required: false`, ADR 0066). The project is moved to the version with GeckoLib (26.3;
- *    new mods start on 26.4, which has none yet, ADR 0149 D5), where the Fabric mod jar nests
- *    the runtime and GeckoLib: both come from stubs that replace the main process's
- *    `exports:runtimeJar` and `exports:geckolibJar` handlers (CI builds no runtime jar and the
- *    test never downloads GeckoLib), and the jar holds the stub bytes under `META-INF/jars/`.
- *    After "Move to another Minecraft version" to a version without GeckoLib (26.4) the dialog
- *    shows the built-in renderer note, GeckoLib is neither asked for nor nested nor depended
- *    on, and "Last export" lists `export.entity-vanilla-renderer`.
+ *    (`required: false`, ADR 0066). On a version with GeckoLib (the default since B1219; the
+ *    project is moved there when it is another) the Fabric mod jar nests the runtime and
+ *    GeckoLib: both come from stubs that replace the main process's `exports:runtimeJar` and
+ *    `exports:geckolibJar` handlers (CI builds no runtime jar and the test never downloads
+ *    GeckoLib), and the jar holds the stub bytes under `META-INF/jars/`. When a built-in version
+ *    has no GeckoLib (none since B1219), after "Move to another Minecraft version" to it the
+ *    dialog shows the built-in renderer note, GeckoLib is neither asked for nor nested nor
+ *    depended on, and "Last export" lists `export.entity-vanilla-renderer`.
  *
  * Target ids and GeckoLib facts come from `@msm/targets`, never from literals here.
  */
@@ -29,7 +29,7 @@
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { builtInTargets, defaultTargetId, targetById } from '@msm/targets';
+import { builtInTargets, defaultTargetId } from '@msm/targets';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { expect, type Locator, type Page, test } from 'playwright/test';
 import {
@@ -373,17 +373,17 @@ test('mobs: every flow creates with its defaults; one edit per Studio section is
   console.log(`mobs-path flows and sections: ${((Date.now() - started) / 1000).toFixed(1)} s`);
 });
 
-test('mobs: Mount exports: optional saddle entry, jar with nested GeckoLib on 26.3, none on 26.4', async () => {
+test('mobs: Mount exports: optional saddle entry, jar with nested GeckoLib, none on a version without it', async () => {
   test.setTimeout(150_000);
-  // `release` has GeckoLib, `snapshot` (the version moved to) does not; new mods start on the
-  // default, which has none yet (ADR 0149 D5).
+  // `release` has GeckoLib; `snapshot`, a version without it, is moved to when there is one. Since
+  // B1219 every built-in version has GeckoLib, the default included, so that half waits for a
+  // version without it; the jar without GeckoLib is covered by ExportFabricJarDialog.test.tsx
+  // and the exporters' tests on a made-up target (ADR 0072 D5).
   const release = builtInTargets.find((entry) => entry.target.geckolib !== undefined)?.target;
   if (release === undefined) throw new Error('No built-in target has GeckoLib facts.');
   const geckolib = release.geckolib;
   if (geckolib === undefined) throw new Error(`${release.id} has no GeckoLib facts.`);
   const snapshot = builtInTargets.find((entry) => entry.target.geckolib === undefined)?.target;
-  if (snapshot === undefined) throw new Error('No built-in target without GeckoLib.');
-  expect(targetById(defaultTargetId)?.target.geckolib).toBeUndefined();
 
   const { launched, window, folders } = await blankProject('msm-mobs-export-');
   const mount = flowOf('mount');
@@ -417,8 +417,8 @@ test('mobs: Mount exports: optional saddle entry, jar with nested GeckoLib on 26
           .msmE2eJarStubs ?? { runtime: [], geckolib: [] },
     );
 
-  // The blank mod starts on the default; move it to the version with GeckoLib first.
-  await moveModTo(window, release);
+  // The blank mod starts on the default; move it to the version with GeckoLib first if it is another.
+  if (release.id !== defaultTargetId) await moveModTo(window, release);
   await createWithDefaults(window, mount);
   await save(window);
 
@@ -463,6 +463,11 @@ test('mobs: Mount exports: optional saddle entry, jar with nested GeckoLib on 26
   expect(jar.files[`msm/${NAMESPACE}/entity/${mount.mob}.json`]).toBeDefined();
   expect(jar.files['data/minecraft/tags/entity_type/can_equip_saddle.json']).toBeDefined();
   expect(await asked()).toEqual({ runtime: [release.id], geckolib: [release.id] });
+  if (snapshot === undefined) {
+    await window.screenshot({ path: join(outputDir, 'mobs-path-exports.png') });
+    await save(window);
+    return;
+  }
 
   // Move to the version without GeckoLib.
   await moveModTo(window, snapshot);

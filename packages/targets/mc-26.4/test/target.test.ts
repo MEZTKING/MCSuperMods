@@ -56,9 +56,28 @@ describe('target mc-26.4', () => {
     expect(target.fabric?.gradle).toBe(match?.[1]);
   });
 
-  it('has no GeckoLib facts (no Fabric GeckoLib build for 26.4 yet; reserve B1219)', () => {
-    expect(target.geckolib).toBeUndefined();
-    expect('geckolib' in target).toBe(false);
+  it("sets the GeckoLib facts to GeckoLib's own test build for 26.4 (B1219)", async () => {
+    const geckolib = target.geckolib;
+    expect(geckolib).toBeDefined();
+    if (geckolib === undefined) return;
+    expect(geckolib.version).toBe('5.6-alpha-1');
+    expect(geckolib.modId).toBe('geckolib');
+    expect(geckolib.dependency).toBe(`>=${geckolib.version}`);
+    expect(geckolib.fileName).toBe(`geckolib-fabric-${target.mcVersion}-${geckolib.version}.jar`);
+    expect(geckolib.url.startsWith('https://cdn.modrinth.com/')).toBe(true);
+    expect(geckolib.url.endsWith(`/${geckolib.fileName}`)).toBe(true);
+    expect(geckolib.sha512).toMatch(/^[0-9a-f]{128}$/);
+    expect(geckolib.modrinthVersionId).toBe('L2ekeT1K');
+    expect(geckolib.url).toContain(`/versions/${geckolib.modrinthVersionId}/`);
+    // The runtime's build names the same build (ADR 0038 D1).
+    const properties = await readFile(
+      new URL('../../../../engine-mod/versions/26.4.properties', import.meta.url),
+      'utf8',
+    );
+    expect(/^geckolib_version=(.*)$/m.exec(properties)?.[1]?.trim()).toBe(geckolib.version);
+    expect(/^geckolib_modrinth_version_id=(.*)$/m.exec(properties)?.[1]?.trim()).toBe(
+      geckolib.modrinthVersionId,
+    );
   });
 
   it('lists the projectile items and the saddle tag (26.4 adds the ice ball; ADR 0070 D7)', () => {

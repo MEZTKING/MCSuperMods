@@ -72,7 +72,7 @@ import { generatePotions } from './potions';
 import { generateProfessions } from './professions';
 import { writeScreens } from './screens';
 import { ejectedScripts, writeMixinConfig, writeScripting } from './scripts';
-import type { JavaSeams } from './seams';
+import type { JavaSeams, ProjectSeams } from './seams';
 import { generateSounds } from './sounds';
 import { actionsJava } from './templates/actions-java';
 import { modBoatsJava } from './templates/boats-java';
@@ -134,7 +134,7 @@ export function generateJavaProject(
   useVanillaFacts(seams.vanilla);
   const context: GenerationContext = {
     input,
-    seams,
+    seams: projectSeams(input, seams),
     javaRoot: `src/main/java/${input.javaPackage.replaceAll('.', '/')}`,
     files: [],
     scripts: ejectedScripts(input),
@@ -223,7 +223,7 @@ export function generateJavaProject(
     context.files.push(
       {
         path: `${context.javaRoot}/item/ThrowableItem.java`,
-        contents: throwableItemJava(input.javaPackage, input.modId, seams),
+        contents: throwableItemJava(input.javaPackage, input.modId, context.seams),
       },
       {
         path: `${context.javaRoot}/entity/ThrownItemEntity.java`,
@@ -273,7 +273,7 @@ export function generateJavaProject(
     registrations.push('boat.ModBoats');
     context.files.push({
       path: classPath(context, 'boat', 'ModBoats'),
-      contents: modBoatsJava(packageOf(context, 'boat'), input.modId, seams),
+      contents: modBoatsJava(packageOf(context, 'boat'), input.modId, context.seams),
     });
   }
   if (fluids?.after.includes('fluid.FluidCauldrons') === true)
@@ -345,7 +345,7 @@ export function generateJavaProject(
   if (context.usesVanillaComponents) {
     context.files.push({
       path: `${context.javaRoot}/VanillaComponents.java`,
-      contents: vanillaComponentsJava(input.javaPackage, input.modId, seams),
+      contents: vanillaComponentsJava(input.javaPackage, input.modId, context.seams),
     });
   }
   if (context.usesTickLimiter) {
@@ -423,6 +423,32 @@ function thrownItemPath(input: JavaProjectInput): string {
   let path = 'thrown_item';
   for (let n = 2; taken.has(path); n++) path = `thrown_item_${n}`;
   return path;
+}
+
+/** Whether the input has an entity whose `msm:animated_model` asks for `renderer: geckolib`. */
+function hasGeckolibMob(input: JavaProjectInput): boolean {
+  return input.entities.some((entity) => {
+    const components = (entity.definition as { components?: unknown }).components;
+    if (typeof components !== 'object' || components === null || Array.isArray(components))
+      return false;
+    const model = (components as Record<string, unknown>)['msm:animated_model'];
+    if (typeof model !== 'object' || model === null || Array.isArray(model)) return false;
+    return (model as Record<string, unknown>).renderer === 'geckolib';
+  });
+}
+
+/**
+ * The target's seams for one project (ADR 0157's amendment G2, B1219): on `every-project` mobs
+ * are drawn with GeckoLib, as before; on `with-a-geckolib-mob` with GeckoLib, only when the
+ * project has a `renderer: geckolib` mob, and then the GeckoLib notes replace the target's.
+ */
+export function projectSeams(input: JavaProjectInput, seams: JavaSeams): ProjectSeams {
+  const rule = seams.geckolibMobs;
+  if (rule.projects === 'every-project') return { ...seams, mobRenderer: 'geckolib' };
+  if (input.geckolib && hasGeckolibMob(input)) {
+    return { ...seams, notes: { ...seams.notes, ...rule.notes }, mobRenderer: 'geckolib' };
+  }
+  return { ...seams, mobRenderer: 'runtime' };
 }
 
 /**

@@ -956,6 +956,6 @@ export const seams: JavaSeams = {
     mobEffects: VANILLA_MOB_EFFECTS,
     particleOptions: PARTICLE_OPTIONS,
   },
-  // GeckoLib 5 (TargetFacts.geckolib): every mob, whatever its renderer (ADR 0072 D8).
-  mobRenderer: 'geckolib',
+  // GeckoLib 5 (TargetFacts.geckolib): every mob of every project, whatever its renderer (ADR 0072 D8).
+  geckolibMobs: { projects: 'every-project' },
 };

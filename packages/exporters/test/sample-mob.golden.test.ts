@@ -818,59 +818,58 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
     /** The jar needs GeckoLib: on a target without it only the problem is asserted. */
     const withGeckolib = it.runIf(geckolib !== undefined);
 
-    it.runIf(geckolib === undefined)(
-      'exports the content jar without GeckoLib, drawn by the vanilla renderer (ADR 0072 D5)',
-      async () => {
-        let loads = 0;
-        const sink = createZipSink();
-        const report = await runExport({
-          project: await loadSample(),
-          registry,
-          target,
-          schemaIndex: context.schemaIndex,
-          registries: context.registries,
-          exporter: createFabricContentJarExporter({
-            loadRuntimeJar: async () => stubRuntimeJar,
-            loadGeckolibJar: async () => {
-              loads++;
-              return stubGeckolibJar;
-            },
-          }),
-          sink,
-          readAsset: (namespace, path) => sampleFs.readFile(`assets/${namespace}/${path}`),
-          meta,
-        });
-        expect(report.ok).toBe(true);
-        expect(loads).toBe(0);
-        const definition = `msm/${NAMESPACE}/entity/glow_golem.json`;
-        expect(
-          report.problems
-            .filter((problem) => problem.code === 'export.entity-vanilla-renderer')
-            .map((problem) => [problem.severity, problem.file]),
-        ).toEqual([['info', definition]]);
-        expect(report.problems.map((problem) => problem.code)).not.toContain(
-          'export.no-geckolib-target',
-        );
-        const files = unzipSync(sink.finish());
-        const paths = Object.keys(files).sort();
-        expect(paths).toContain(definition);
-        expect(paths).toContain(`assets/${NAMESPACE}/geckolib/models/entity/glow_golem.geo.json`);
-        expect(paths.filter((path) => path.startsWith('META-INF/jars/'))).toEqual([
-          nestedRuntimePath(meta.msmVersion),
-        ]);
-        const modJson = JSON.parse(utf8.decode(files['fabric.mod.json'] as Uint8Array)) as {
-          depends: Record<string, string>;
-          jars: { file: string }[];
-        };
-        expect(Object.keys(modJson.depends).sort()).toEqual([
-          'fabric-api',
-          'fabricloader',
-          'minecraft',
-          'msm_runtime',
-        ]);
-        expect(modJson.jars).toEqual([{ file: nestedRuntimePath(meta.msmVersion) }]);
-      },
-    );
+    // A made-up target without GeckoLib facts (every built-in target has them since B1219).
+    it('exports the content jar without GeckoLib, drawn by the vanilla renderer (ADR 0072 D5)', async () => {
+      const { geckolib: _geckolib, ...withoutGeckolib } = target;
+      let loads = 0;
+      const sink = createZipSink();
+      const report = await runExport({
+        project: await loadSample(),
+        registry,
+        target: withoutGeckolib,
+        schemaIndex: context.schemaIndex,
+        registries: context.registries,
+        exporter: createFabricContentJarExporter({
+          loadRuntimeJar: async () => stubRuntimeJar,
+          loadGeckolibJar: async () => {
+            loads++;
+            return stubGeckolibJar;
+          },
+        }),
+        sink,
+        readAsset: (namespace, path) => sampleFs.readFile(`assets/${namespace}/${path}`),
+        meta,
+      });
+      expect(report.ok).toBe(true);
+      expect(loads).toBe(0);
+      const definition = `msm/${NAMESPACE}/entity/glow_golem.json`;
+      expect(
+        report.problems
+          .filter((problem) => problem.code === 'export.entity-vanilla-renderer')
+          .map((problem) => [problem.severity, problem.file]),
+      ).toEqual([['info', definition]]);
+      expect(report.problems.map((problem) => problem.code)).not.toContain(
+        'export.no-geckolib-target',
+      );
+      const files = unzipSync(sink.finish());
+      const paths = Object.keys(files).sort();
+      expect(paths).toContain(definition);
+      expect(paths).toContain(`assets/${NAMESPACE}/geckolib/models/entity/glow_golem.geo.json`);
+      expect(paths.filter((path) => path.startsWith('META-INF/jars/'))).toEqual([
+        nestedRuntimePath(meta.msmVersion),
+      ]);
+      const modJson = JSON.parse(utf8.decode(files['fabric.mod.json'] as Uint8Array)) as {
+        depends: Record<string, string>;
+        jars: { file: string }[];
+      };
+      expect(Object.keys(modJson.depends).sort()).toEqual([
+        'fabric-api',
+        'fabricloader',
+        'minecraft',
+        'msm_runtime',
+      ]);
+      expect(modJson.jars).toEqual([{ file: nestedRuntimePath(meta.msmVersion) }]);
+    });
 
     it('validates every element with zero problems', async () => {
       const problems: string[] = [];

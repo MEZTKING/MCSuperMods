@@ -23,6 +23,7 @@ import resourcePackPlugin from '@msm/plugin-resourcepack';
 import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import {
+  drawnByRuntime,
   engineModWrapper,
   exportJavaProject,
   repoRoot,
@@ -79,6 +80,9 @@ describe.each(
     expect(problems.filter(notIdWarningOrInfo)).toEqual([]);
     expect(ok).toBe(true);
     const paths = [...files.keys()];
+    // Without GeckoLib, or where it draws only projects with a geckolib mob (B1219), the runtime's renderer.
+    const drawn = drawnByRuntime(files);
+    if (bundle.target.geckolib === undefined) expect(drawn).toBe(true);
     for (const path of [
       'build.gradle.kts',
       'gradle.properties',
@@ -91,7 +95,7 @@ describe.each(
       `${PKG}/entity/FollowTypesGoal.java`,
       `${PKG}/client/MsmSampleMobModClient.java`,
       // GeckoLib's models, or without GeckoLib the runtime's renderer copied (ADR 0157 D5).
-      ...(bundle.target.geckolib === undefined
+      ...(drawn
         ? [
             `${PKG}/msm/client/vanilla/MsmVanillaRenderer.java`,
             `${PKG}/msm/client/vanilla/MobLook.java`,
@@ -102,7 +106,7 @@ describe.each(
       expect(paths, path).toContain(path);
     }
     expect(paths.some((path) => path.startsWith('msm/'))).toBe(false);
-    if (bundle.target.geckolib === undefined) {
+    if (drawn) {
       // Only the copies of the runtime under the package's msm/, and no GeckoLib anywhere in the build.
       expect(
         paths.filter((path) => path.includes('/msm/') && !path.startsWith(`${PKG}/msm/`)),

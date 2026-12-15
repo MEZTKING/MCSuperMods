@@ -1061,7 +1061,15 @@ export const seams: JavaSeams = {
     mobEffects: VANILLA_MOB_EFFECTS,
     particleOptions: PARTICLE_OPTIONS,
   },
-  // ADR 0157 D5 as amended after B1340: no GeckoLib for 26.4, so auto and vanilla mobs are drawn by
-  // the runtime's own renderer, copied; a renderer: geckolib mob cannot be ejected.
-  mobRenderer: 'runtime',
+  // ADR 0157's amendment G2 (B1219): GeckoLib draws every mob of a project with a renderer: geckolib
+  // mob, as on 26.3, with 26.3's notes; a project without one keeps the runtime's own renderer,
+  // copied (D5 as amended after B1340), so its eject is as before GeckoLib came to 26.4.
+  geckolibMobs: {
+    projects: 'with-a-geckolib-mob',
+    notes: {
+      emitterMobs: ` * written in and decoded with the runtime's closed Codecs when the client starts. Every mob of the project is drawn
+ * with GeckoLib.`,
+      emitterGeo: '    /** Whether {@code type} is drawn with GeckoLib: every project mob is. */',
+    },
+  },
 };

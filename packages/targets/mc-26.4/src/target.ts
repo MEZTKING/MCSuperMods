@@ -2432,16 +2432,29 @@ export const target: Target = {
   // No paper: PaperMC's Fill service lists 26.4 builds up to 58, all on the ALPHA channel, none
   // STABLE (read 2026-12-10; ADR 0134 D1, ADR 0149 D6; reserve B1218 adds the facts on the first
   // STABLE build).
-  // No geckolib: Modrinth lists no Fabric GeckoLib build for 26.4 (read 2026-12-10; ADR 0037,
-  // ADR 0149 D6; reserve B1219). Mobs still work here: the runtime draws `renderer: auto` mobs with its built-in
-  // renderer (ADR 0072), and only `renderer: geckolib` mobs report export.no-geckolib-target.
+  // GeckoLib (ADR 0030; ADR 0157's amendment G1, B1219): the newest Fabric build whose game_versions
+  // name 26.4, read on the Modrinth API (project geckolib) on 2026-12-12 and its jar downloaded and
+  // hashed: 5.6-alpha-1, version_type alpha (GeckoLib's own test build; no release names 26.4 yet),
+  // published 2026-12-10, 1,203,320 bytes, depends on Fabric API >=0.169.2+26.4. Move to the release
+  // when GeckoLib publishes one; equal to engine-mod/versions/26.4.properties.
+  geckolib: {
+    version: '5.6-alpha-1',
+    modId: 'geckolib',
+    dependency: '>=5.6-alpha-1',
+    fileName: 'geckolib-fabric-26.4-5.6-alpha-1.jar',
+    url: 'https://cdn.modrinth.com/data/8BmcQJ2H/versions/L2ekeT1K/geckolib-fabric-26.4-5.6-alpha-1.jar',
+    sha512:
+      '6b7b6d1f380c758d0d7091d7921736d51442c9abc15750c59585120c0c965c4263c24f5b40275fac5009ef1259ae662d9d36775f0380dee31fa00165b64ac7a5',
+    modrinthVersionId: 'L2ekeT1K',
+  },
   // Moving a project from mc-26.3: removed ids and known renames (ADR 0037 D3), and noise
   // settings reshaped without default_block (ADR 0036 D8).
   migrateFrom: createMigrateFrom(migrationTables(ID, MC_VERSION, NOISE_SETTINGS_DEFAULT_BLOCK)),
   // The Java generator: the shared generator with this version's seams (ADR 0157, B1342), loaded on
   // first eject in a chunk of its own, out of the app's start-up bundle (ADR 0126). Nothing else may
-  // import `./java-project/` statically, or the chunk folds back in. Without GeckoLib here, `auto`
-  // and `vanilla` mobs are drawn by the runtime's own renderer, copied into the project (ADR 0157 D5).
+  // import `./java-project/` statically, or the chunk folds back in. A project without a
+  // `renderer: geckolib` mob has its `auto` and `vanilla` mobs drawn by the runtime's own renderer,
+  // copied into it (ADR 0157 D5); one with such a mob uses GeckoLib for every mob (its amendment G2).
   loadJavaProject: () =>
     import('./java-project/index').then((module) => module.javaProjectGenerator),
 };

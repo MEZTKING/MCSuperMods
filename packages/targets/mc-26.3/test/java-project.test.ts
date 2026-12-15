@@ -182,6 +182,10 @@ describe('Java generator (mc-26.3)', () => {
     expect(await target.loadJavaProject?.()).toBe(javaProjectGenerator);
   });
 
+  it("draws every project's mobs with GeckoLib, whatever their renderer (ADR 0072 D8, B1219)", () => {
+    expect(seams.geckolibMobs).toEqual({ projects: 'every-project' });
+  });
+
   it('generates the kitchen-sink block and a block without behaviour', async () => {
     const { files, entrypoints } = generateJavaProject(
       input({

@@ -150,6 +150,18 @@ export async function exportJavaProject(input: {
   return { files: sink.files(), problems: report.problems, ok: report.ok };
 }
 
+/**
+ * Whether an eject's mobs are drawn by the runtime's renderer copied into it (ADR 0157 D5) rather
+ * than by GeckoLib: on a target without GeckoLib facts, and on one whose seam keeps GeckoLib for
+ * projects with a `renderer: geckolib` mob (ADR 0157's amendment G2, B1219), which no sample has.
+ * The seam is not a target fact, so the tests read it from the files; the tree hashes pin them.
+ */
+export function drawnByRuntime(files: ReadonlyMap<string, Uint8Array>): boolean {
+  return [...files.keys()].some((path) =>
+    path.endsWith('/msm/client/vanilla/MsmVanillaRenderer.java'),
+  );
+}
+
 /** SHA-256 over the sorted paths and contents: `<path>\0<length>\0<bytes>` per file. */
 export function treeHash(files: Map<string, Uint8Array>): string {
   const hash = createHash('sha256');

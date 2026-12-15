@@ -20,6 +20,7 @@
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { defaultTargetId } from '@msm/targets';
 import { strFromU8, unzipSync } from 'fflate';
 import { expect, type Locator, type Page, test } from 'playwright/test';
 import {
@@ -163,9 +164,10 @@ test('entities: Blockbench import, Monster template, Entity Studio, unknown mode
 
   await newProjectInFolder(window);
   await expect(window.getByTestId(`element-row-${NAMESPACE}:pack`)).toBeVisible();
-  // New mods start on the default, which has no GeckoLib yet (ADR 0149 D5): the jar with GeckoLib
-  // below is made on the version that has it.
-  await moveModTo(window, targetWith('geckolib'));
+  // The jar with GeckoLib below is made on a version that has it: the default since B1219, else
+  // the mod moves there first (ADR 0149 D5).
+  const gecko = targetWith('geckolib');
+  if (gecko.id !== defaultTargetId) await moveModTo(window, gecko);
 
   let palette = await openPalette(window, 'import blockbench');
   await palette.getByTestId('command-importBlockbench').click();

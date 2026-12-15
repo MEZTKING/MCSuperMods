@@ -233,13 +233,10 @@ describe('wizard model', () => {
         ...(target.geckolib === undefined ? ['GeckoLib models: not yet for this version'] : []),
       ]);
     }
-    // The version new mods start on has a Java project (B1342) but neither Paper nor GeckoLib yet;
-    // another version has them all.
+    // The version new mods start on has a Java project (B1342) and GeckoLib (B1219) but no Paper
+    // yet; another version has them all.
     const start = builtIn.find((target) => target.id === defaultTargetId) as TargetFacts;
-    expect(notYetLines(start, full)).toEqual([
-      'Paper server plugins: not yet for this version',
-      'GeckoLib models: not yet for this version',
-    ]);
+    expect(notYetLines(start, full)).toEqual(['Paper server plugins: not yet for this version']);
     expect(builtIn.some((target) => notYetLines(target, full).length === 0)).toBe(true);
     // Facts alone (no lookup) leave the Java project out, as for a plugin's target.
     const withJava = builtIn.find(

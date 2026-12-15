@@ -18,13 +18,7 @@ import {
   setVersionForModrinth,
 } from '../../src/renderer/src/publish/mod-element';
 import { buildPublishPlan, type PublishForm } from '../../src/renderer/src/publish/plan';
-import {
-  openMod,
-  projectOf,
-  RUNTIME_BYTES,
-  withGeckolib,
-  withoutGeckolib,
-} from './publish-fixture';
+import { openMod, projectOf, RUNTIME_BYTES, withGeckolib } from './publish-fixture';
 
 const bytes = (text: string) => new TextEncoder().encode(text);
 
@@ -66,7 +60,7 @@ describe('ProjectSession.buildPublishFiles', () => {
     expect(built?.data).toEqual(pack.data);
   });
 
-  it('carries GeckoLib inside a mob mod where the target has it, and not where it has none', async () => {
+  it('carries GeckoLib inside a mob mod where the target has it, and not in one whose mobs are all vanilla', async () => {
     const gecko = withGeckolib();
     const { session } = await openMod({ mob: true, targetId: gecko.id });
     const [built] = await session.buildPublishFiles(['fabric-mod']);
@@ -76,12 +70,13 @@ describe('ProjectSession.buildPublishFiles', () => {
     );
     expect(types).toEqual(['required', 'embedded']);
 
-    const plain = withoutGeckolib();
-    const other = await openMod({ mob: true, targetId: plain.id });
+    // Every built-in target has GeckoLib since B1219: a mod whose mobs are all `vanilla` never
+    // carries it (ADR 0072 D5).
+    const other = await openMod({ mob: true, mobRenderer: 'vanilla', targetId: gecko.id });
     const [vanilla] = await other.session.buildPublishFiles(['fabric-mod']);
     expect(vanilla?.report.ok, JSON.stringify(vanilla?.report.problems)).toBe(true);
     expect(
-      routeDependencies('fabric-mod', plain, vanilla?.modJson ?? null).dependencies.map(
+      routeDependencies('fabric-mod', gecko, vanilla?.modJson ?? null).dependencies.map(
         (entry) => entry.type,
       ),
     ).toEqual(['required']);

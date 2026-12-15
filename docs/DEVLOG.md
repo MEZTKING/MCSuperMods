@@ -22862,3 +22862,18 @@ Next
 
 **Next**
 - `docs/reference/search-golden-report.md` was not regenerated (not an owner file of this brief).
+## 2026-12-12 — executor — B1219: GeckoLib on 26.4
+
+**What**
+- Modrinth read again (`v2/project/geckolib/version`, Fabric, `game_versions` 26.4): one build, `5.6-alpha-1` (version id `L2ekeT1K`, `version_type` alpha, published 2026-12-10, 1,203,320 bytes); its jar downloaded into the scratchpad, SHA-512 equal to Modrinth's, never committed. `mc-26.4`'s `geckolib` facts and `engine-mod/versions/26.4.properties` name it; the "No geckolib" comment is gone; `CHANGES.md` records it. The target test ties the facts to the properties file.
+- The runtime's GeckoLib bridge compiles against 5.6-alpha-1 unchanged (no 26.4 overlay); `./gradlew build -Pmc=26.4` runs its 974 GameTests with GeckoLib loaded (the `mx_geckolib_only` entity among them), JUnit with `GeoParityTest`, and `runClientGameTest -Pmc=26.4` draws the GeckoLib mobs (`msm_geo_aiming_26.4`). `-Pmc=26.3` is green as before.
+- The eject (ADR 0157's amendment G2): `JavaSeams.geckolibMobs` replaces `mobRenderer`; 26.3 says `every-project`, 26.4 `with-a-geckolib-mob` with 26.3's `emitterMobs` and `emitterGeo` notes. The generator resolves `ProjectSeams` per project (`projectSeams`); the exporter offers GeckoLib wherever the target has it and reads from the generated files whether GeckoLib drew the mobs before it writes the GeckoLib dependency, build lines and `export.eject-uses-geckolib`.
+- Play and the content jar follow by themselves (ADR 0072 D5): on 26.4 `auto` and `geckolib` mobs now nest GeckoLib, as on 26.3.
+- Tests: a new golden `sample-mob-geckolib.java.golden.test.ts` (the sample mob copied at test time with `renderer: geckolib`; on 26.3 the same tree as the plain sample mob); tests that used 26.4 as a target without GeckoLib now strip the facts from a built-in target (exporters' `java-project.test.ts` and `sample-mob.golden.test.ts`, entities' `validators-mobs.test.ts`, the app's publish fixture) or read from the eject whether the runtime's renderer drew it (`drawnByRuntime`); the wizard model's test; e2e `entities-path` and `mobs-path` move a mod only when the default lacks GeckoLib.
+
+**Decisions**
+- The seam is resolved inside the generator and the exporter reads the result from the files (as it already does for the copied renderer), so the plugin API is unchanged.
+- D-h says GeckoLib reaches only mods with a `geckolib` mob; ADR 0072 D5 (unchanged here) also nests it for `auto` mobs on a target with GeckoLib, so on 26.4 every mod with an `auto` mob now carries the alpha. Left as built; named for the close.
+
+**Next**
+- B1360: the guide's GeckoLib lines (`targets.md`, `eject.md`, `entities-and-models.md`, `getting-started.md`); the orchestrator: D-h's wording against ADR 0072 D5, and the AI prompt's eject sentence in `mobs.ts`.

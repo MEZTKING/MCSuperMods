@@ -34,6 +34,7 @@ import {
 } from '../src/index';
 import { indexesFor } from './helpers';
 import {
+  drawnByRuntime,
   engineModWrapper,
   fixtureFs,
   repoRoot,
@@ -149,7 +150,10 @@ describe.each(
           path.startsWith('msm/') || (path.includes('/msm/') && !path.startsWith(`${PKG}/msm/`)),
       ),
     ).toBe(false);
-    if (bundle.target.geckolib !== undefined) {
+    // Without GeckoLib, or where it draws only projects with a geckolib mob (B1219), the runtime's renderer.
+    const drawn = drawnByRuntime(files);
+    if (bundle.target.geckolib === undefined) expect(drawn).toBe(true);
+    if (!drawn) {
       expect(paths.some((path) => path.includes('/msm/'))).toBe(false);
     }
     const java = (path: string): string => utf8.decode(files.get(`${PKG}/${path}`) as Uint8Array);
@@ -158,7 +162,7 @@ describe.each(
     );
     expect(java('ModFluids.java')).toContain('BrineFluidEvents::inside');
     expect(java('entity/PedlarEntity.java')).toContain(
-      `implements ${bundle.target.geckolib === undefined ? 'DrawnMob' : 'GeoEntity'}, Merchant, MobTrader.Trading`,
+      `implements ${drawn ? 'DrawnMob' : 'GeoEntity'}, Merchant, MobTrader.Trading`,
     );
     // One fluid a liquid: entities swim in brine and amber through the runtime's own Mixin,
     // copied and named in the mod's Mixin config (C19, ADR 0157 D4).
