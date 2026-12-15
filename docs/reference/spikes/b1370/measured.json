@@ -1,0 +1,527 @@
+{
+  "oq3": {
+    "0ca060a4 (mc-26.3 pin)": {
+      "byCode": {
+        "schema.type-mismatch": 2,
+        "schema.unknown-dispatch-key": 17,
+        "schema.unknown-field": 186
+      },
+      "errors": 205,
+      "failingFiles": 73,
+      "files": 13022,
+      "top": [
+        {
+          "n": 94,
+          "what": "model schema.unknown-field /elements/*/name"
+        },
+        {
+          "n": 63,
+          "what": "model schema.unknown-field /elements/*/__comment"
+        },
+        {
+          "n": 15,
+          "what": "worldgen/configured_feature schema.unknown-dispatch-key /type"
+        },
+        {
+          "n": 12,
+          "what": "recipe schema.unknown-field /category"
+        },
+        {
+          "n": 11,
+          "what": "font schema.unknown-field /providers/*/size_overrides/*/__ranges"
+        },
+        {
+          "n": 4,
+          "what": "model schema.unknown-field /groups"
+        },
+        {
+          "n": 1,
+          "what": "lang schema.type-mismatch /removed"
+        },
+        {
+          "n": 1,
+          "what": "lang schema.type-mismatch /renamed"
+        },
+        {
+          "n": 1,
+          "what": "model schema.unknown-field /texture_size"
+        },
+        {
+          "n": 1,
+          "what": "enchantment schema.unknown-dispatch-key /effects/minecraft:smash_damage_per_fallen_block"
+        },
+        {
+          "n": 1,
+          "what": "worldgen/configured_feature schema.unknown-field /config/state_provider/rules/*/if_true/predicate/predicates/*/offset"
+        },
+        {
+          "n": 1,
+          "what": "worldgen/configured_feature schema.unknown-dispatch-key /config/features/*/feature/type"
+        }
+      ]
+    },
+    "71d0840f (newest, 2026-12-10)": {
+      "byCode": {
+        "schema.type-mismatch": 2,
+        "schema.unknown-dispatch-key": 17,
+        "schema.unknown-field": 186
+      },
+      "errors": 205,
+      "failingFiles": 73,
+      "files": 13022,
+      "top": [
+        {
+          "n": 94,
+          "what": "model schema.unknown-field /elements/*/name"
+        },
+        {
+          "n": 63,
+          "what": "model schema.unknown-field /elements/*/__comment"
+        },
+        {
+          "n": 15,
+          "what": "worldgen/configured_feature schema.unknown-dispatch-key /type"
+        },
+        {
+          "n": 12,
+          "what": "recipe schema.unknown-field /category"
+        },
+        {
+          "n": 11,
+          "what": "font schema.unknown-field /providers/*/size_overrides/*/__ranges"
+        },
+        {
+          "n": 4,
+          "what": "model schema.unknown-field /groups"
+        },
+        {
+          "n": 1,
+          "what": "lang schema.type-mismatch /removed"
+        },
+        {
+          "n": 1,
+          "what": "lang schema.type-mismatch /renamed"
+        },
+        {
+          "n": 1,
+          "what": "model schema.unknown-field /texture_size"
+        },
+        {
+          "n": 1,
+          "what": "enchantment schema.unknown-dispatch-key /effects/minecraft:smash_damage_per_fallen_block"
+        },
+        {
+          "n": 1,
+          "what": "worldgen/configured_feature schema.unknown-field /config/state_provider/rules/*/if_true/predicate/predicates/*/offset"
+        },
+        {
+          "n": 1,
+          "what": "worldgen/configured_feature schema.unknown-dispatch-key /config/features/*/feature/type"
+        }
+      ]
+    },
+    "90c395cd (last before 26.1 gates, 2025-12-16)": {
+      "byCode": {
+        "schema.missing-field": 18,
+        "schema.type-mismatch": 2,
+        "schema.unknown-dispatch-key": 20,
+        "schema.unknown-field": 205
+      },
+      "errors": 245,
+      "failingFiles": 98,
+      "files": 13022,
+      "top": [
+        {
+          "n": 94,
+          "what": "model schema.unknown-field /elements/*/name"
+        },
+        {
+          "n": 63,
+          "what": "model schema.unknown-field /elements/*/__comment"
+        },
+        {
+          "n": 15,
+          "what": "worldgen/configured_feature schema.unknown-dispatch-key /type"
+        },
+        {
+          "n": 13,
+          "what": "block_definition schema.unknown-field /multipart"
+        },
+        {
+          "n": 13,
+          "what": "block_definition schema.missing-field /variants"
+        },
+        {
+          "n": 12,
+          "what": "recipe schema.unknown-field /category"
+        },
+        {
+          "n": 11,
+          "what": "font schema.unknown-field /providers/*/size_overrides/*/__ranges"
+        },
+        {
+          "n": 5,
+          "what": "equipment schema.unknown-field /layers/nautilus_body"
+        },
+        {
+          "n": 5,
+          "what": "painting_variant schema.missing-field /author"
+        },
+        {
+          "n": 4,
+          "what": "model schema.unknown-field /groups"
+        },
+        {
+          "n": 3,
+          "what": "worldgen/configured_feature schema.unknown-dispatch-key /config/features/*/feature/type"
+        },
+        {
+          "n": 1,
+          "what": "equipment schema.unknown-field /layers/nautilus_saddle"
+        },
+        {
+          "n": 1,
+          "what": "lang schema.type-mismatch /removed"
+        },
+        {
+          "n": 1,
+          "what": "lang schema.type-mismatch /renamed"
+        },
+        {
+          "n": 1,
+          "what": "model schema.unknown-field /texture_size"
+        },
+        {
+          "n": 1,
+          "what": "enchantment schema.unknown-dispatch-key /effects/minecraft:smash_damage_per_fallen_block"
+        },
+        {
+          "n": 1,
+          "what": "enchantment schema.unknown-dispatch-key /effects/minecraft:crossbow_charging_sounds"
+        },
+        {
+          "n": 1,
+          "what": "worldgen/configured_feature schema.unknown-field /config/state_provider/rules/*/if_true/predicate/predicates/*/offset"
+        }
+      ]
+    },
+    "baseline: 26.3 data on the 26.3 pin": {
+      "byCode": {
+        "schema.missing-field": 1,
+        "schema.type-mismatch": 2,
+        "schema.unknown-dispatch-key": 1,
+        "schema.unknown-field": 194
+      },
+      "errors": 198,
+      "failingFiles": 50,
+      "files": 15846,
+      "top": [
+        {
+          "n": 114,
+          "what": "model schema.unknown-field /elements/*/name"
+        },
+        {
+          "n": 63,
+          "what": "model schema.unknown-field /elements/*/__comment"
+        },
+        {
+          "n": 11,
+          "what": "font schema.unknown-field /providers/*/size_overrides/*/__ranges"
+        },
+        {
+          "n": 4,
+          "what": "model schema.unknown-field /groups"
+        },
+        {
+          "n": 1,
+          "what": "lang schema.type-mismatch /removed"
+        },
+        {
+          "n": 1,
+          "what": "lang schema.type-mismatch /renamed"
+        },
+        {
+          "n": 1,
+          "what": "model schema.unknown-field /texture_size"
+        },
+        {
+          "n": 1,
+          "what": "enchantment schema.unknown-dispatch-key /effects/minecraft:smash_damage_per_fallen_block"
+        },
+        {
+          "n": 1,
+          "what": "recipe schema.missing-field /result/id"
+        },
+        {
+          "n": 1,
+          "what": "worldgen/feature schema.unknown-field /state_provider/rules/*/if_true/predicate/predicates/*/offset"
+        }
+      ]
+    },
+    "c70c29dd (mc-26.4 pin)": {
+      "byCode": {
+        "schema.type-mismatch": 2,
+        "schema.unknown-dispatch-key": 17,
+        "schema.unknown-field": 186
+      },
+      "errors": 205,
+      "failingFiles": 73,
+      "files": 13022,
+      "top": [
+        {
+          "n": 94,
+          "what": "model schema.unknown-field /elements/*/name"
+        },
+        {
+          "n": 63,
+          "what": "model schema.unknown-field /elements/*/__comment"
+        },
+        {
+          "n": 15,
+          "what": "worldgen/configured_feature schema.unknown-dispatch-key /type"
+        },
+        {
+          "n": 12,
+          "what": "recipe schema.unknown-field /category"
+        },
+        {
+          "n": 11,
+          "what": "font schema.unknown-field /providers/*/size_overrides/*/__ranges"
+        },
+        {
+          "n": 4,
+          "what": "model schema.unknown-field /groups"
+        },
+        {
+          "n": 1,
+          "what": "lang schema.type-mismatch /removed"
+        },
+        {
+          "n": 1,
+          "what": "lang schema.type-mismatch /renamed"
+        },
+        {
+          "n": 1,
+          "what": "model schema.unknown-field /texture_size"
+        },
+        {
+          "n": 1,
+          "what": "enchantment schema.unknown-dispatch-key /effects/minecraft:smash_damage_per_fallen_block"
+        },
+        {
+          "n": 1,
+          "what": "worldgen/configured_feature schema.unknown-field /config/state_provider/rules/*/if_true/predicate/predicates/*/offset"
+        },
+        {
+          "n": 1,
+          "what": "worldgen/configured_feature schema.unknown-dispatch-key /config/features/*/feature/type"
+        }
+      ]
+    }
+  },
+  "oq6": {
+    "byFolder": {
+      "all-kinds": {
+        "of": 1,
+        "passed": 0
+      },
+      "blocks-items": {
+        "of": 1,
+        "passed": 0
+      },
+      "entities": {
+        "of": 1,
+        "passed": 0
+      },
+      "flows": {
+        "of": 43,
+        "passed": 25
+      },
+      "games": {
+        "of": 24,
+        "passed": 6
+      },
+      "popular": {
+        "of": 17,
+        "passed": 10
+      },
+      "redstone": {
+        "of": 29,
+        "passed": 29
+      },
+      "rules": {
+        "of": 1,
+        "passed": 1
+      },
+      "scripts": {
+        "of": 1,
+        "passed": 0
+      },
+      "starters": {
+        "of": 68,
+        "passed": 26
+      },
+      "worlds": {
+        "of": 7,
+        "passed": 0
+      }
+    },
+    "failed": 96,
+    "passed": 97,
+    "passing": [
+      "examples/flows/desert_rose_villagers",
+      "examples/flows/desert_tank",
+      "examples/flows/ember_bat",
+      "examples/flows/ember_kart",
+      "examples/flows/ember_totem",
+      "examples/flows/explorer_pack",
+      "examples/flows/feast_command",
+      "examples/flows/frost_blade",
+      "examples/flows/frost_skin",
+      "examples/flows/frost_wolf",
+      "examples/flows/golden_pear",
+      "examples/flows/lantern_fish",
+      "examples/flows/leaf_glider",
+      "examples/flows/mountain_dawn",
+      "examples/flows/mountain_echo",
+      "examples/flows/night_drive",
+      "examples/flows/night_greeting",
+      "examples/flows/ocean_ring",
+      "examples/flows/paddle_steamer",
+      "examples/flows/sky_hopper",
+      "examples/flows/sky_tonic",
+      "examples/flows/spyglass_trade",
+      "examples/flows/storm_mace",
+      "examples/flows/storm_staff",
+      "examples/flows/venom_edge",
+      "examples/games/bed-wars",
+      "examples/games/build-battle",
+      "examples/games/duels",
+      "examples/games/manhunt",
+      "examples/games/parkour",
+      "examples/games/uhc",
+      "examples/popular/biplane",
+      "examples/popular/boomerang",
+      "examples/popular/coordinates_bar",
+      "examples/popular/ember_drake",
+      "examples/popular/go_kart",
+      "examples/popular/mini_tank",
+      "examples/popular/paper_glider",
+      "examples/popular/pull_charm",
+      "examples/popular/rocket_boots",
+      "examples/popular/spell_scrolls",
+      "examples/redstone/and_gate",
+      "examples/redstone/button_iron_door",
+      "examples/redstone/combination_lock",
+      "examples/redstone/comparator_clock",
+      "examples/redstone/daylight_lamp",
+      "examples/redstone/doorbell",
+      "examples/redstone/dropper_and_dispenser",
+      "examples/redstone/flying_machine",
+      "examples/redstone/hopper_meter",
+      "examples/redstone/item_sorter",
+      "examples/redstone/lever_and_lamp",
+      "examples/redstone/memory_latch",
+      "examples/redstone/observer_clock",
+      "examples/redstone/or_gate",
+      "examples/redstone/piston_door_2x2",
+      "examples/redstone/powered_from_above",
+      "examples/redstone/pressure_plate_door",
+      "examples/redstone/pulse_lengthener",
+      "examples/redstone/repeater_delay_line",
+      "examples/redstone/rising_edge",
+      "examples/redstone/slime_door",
+      "examples/redstone/start_button",
+      "examples/redstone/sticky_piston",
+      "examples/redstone/toggle",
+      "examples/redstone/torch_inverter",
+      "examples/redstone/tripwire_arrow_trap",
+      "examples/redstone/twelve_and_no_more",
+      "examples/redstone/wire_strength",
+      "examples/redstone/xor_switch",
+      "examples/rules",
+      "examples/starters/backpack",
+      "examples/starters/consumable",
+      "examples/starters/custom-command",
+      "examples/starters/custom-sword",
+      "examples/starters/dimension",
+      "examples/starters/enchantment",
+      "examples/starters/fluid",
+      "examples/starters/flying-mob",
+      "examples/starters/food",
+      "examples/starters/function_starter",
+      "examples/starters/goat-horn",
+      "examples/starters/mount",
+      "examples/starters/music-disc-item",
+      "examples/starters/music_disc",
+      "examples/starters/painting",
+      "examples/starters/pet",
+      "examples/starters/scripted-item",
+      "examples/starters/status-effect",
+      "examples/starters/throwable",
+      "examples/starters/totem",
+      "examples/starters/vehicle-boat",
+      "examples/starters/vehicle-car",
+      "examples/starters/vehicle-plane",
+      "examples/starters/vehicle-tank",
+      "examples/starters/water-mob",
+      "examples/starters/weapon"
+    ],
+    "projects": 193
+  },
+  "oq8": {
+    "A_fullCopyOf26_3": {
+      "firstPaint": 5825340,
+      "outMain": 12944086,
+      "renderer": 23667373,
+      "vendor": 912502
+    },
+    "B_withoutRedstoneDesignerPaperGeckolibFabricJavaProjectAndLazyFactHooks": {
+      "firstPaint": 5779211,
+      "outMain": 12676707,
+      "renderer": 23528861,
+      "vendor": 912502
+    },
+    "C_B_plusChangeSetFrom1_21_11InMc26_3": {
+      "firstPaint": 6902241,
+      "outMain": 13997179,
+      "renderer": 24651891,
+      "vendor": 912502
+    },
+    "E_identityAndFoldersOnly": {
+      "firstPaint": 5700090,
+      "outMain": 12578896,
+      "renderer": 23449740,
+      "vendor": 912502
+    },
+    "base": {
+      "firstPaint": 5697728,
+      "outMain": 12280838,
+      "renderer": 23444816,
+      "vendor": 623180
+    },
+    "changeSet1_21_11to26_3": {
+      "additionsMinified": 977026,
+      "auto": 3,
+      "changes": 2041,
+      "generatedMinified": 552982,
+      "manual": 1252,
+      "none": 786,
+      "vanillaFilesMinified": 626293
+    },
+    "changeSet26_3to26_4": {
+      "changes": 143,
+      "generatedMinified": 40916,
+      "vanillaFilesMinified": 68149
+    },
+    "vendorGz": {
+      "mc-1.21.11": {
+        "mcmeta": 131418,
+        "vanilla-mcdoc": 157904
+      },
+      "mc-26.4": {
+        "vanilla-mcdoc": 157899
+      }
+    }
+  }
+}

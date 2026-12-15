@@ -1,0 +1,120 @@
+failed 96 of 193
+38 projects 290 errors | Unknown field "condition"; expected one of rolls, bonus_rolls, entries, functions, conditions.
+33 projects 92 errors | Unknown field "modifier"; expected one of conditions, functions, name, quality, type, weight.
+20 projects 31 errors | No union member matched: expected object, found a string.
+13 projects 15 errors | Missing required field "aquifers_enabled" (boolean).
+13 projects 15 errors | Unknown field "material_rule"; expected one of default_block, default_fluid, sea_level, disable_mob_generation, aquifers_enabled, ore_veins_enabled, legacy_random_source,
+13 projects 15 errors | Missing required field "size_horizontal" (int).
+13 projects 15 errors | Missing required field "size_vertical" (int).
+13 projects 15 errors | Missing required field "barrier" (worldgen/density_function id | union).
+13 projects 15 errors | Unknown field "chunk_surface_level"; expected one of barrier, fluid_level_floodedness, fluid_level_spread, lava, vein_toggle, vein_ridged, vein_gap, temperature, vegetati
+13 projects 15 errors | Missing required field "fluid_level_floodedness" (worldgen/density_function id | union).
+13 projects 15 errors | Missing required field "fluid_level_spread" (worldgen/density_function id | union).
+13 projects 15 errors | Missing required field "lava" (worldgen/density_function id | union).
+13 projects 15 errors | Missing required field "preliminary_surface_level" (worldgen/density_function id | union).
+13 projects 15 errors | Missing required field "vein_gap" (worldgen/density_function id | union).
+13 projects 15 errors | Missing required field "vein_ridged" (worldgen/density_function id | union).
+13 projects 15 errors | Missing required field "vein_toggle" (worldgen/density_function id | union).
+13 projects 15 errors | Missing required field "ore_veins_enabled" (boolean).
+13 projects 15 errors | Missing required field "surface_rule" (object).
+13 projects 39 errors | No union member matched; closest: Missing "condition", which selects the minecraft:loot_condition member.
+13 projects 39 errors | No union member matched; closest: Missing required field "condition" (loot_condition_type id).
+11 projects 49 errors | Unknown field "amplitude_modifiers"; expected one of firstOctave, amplitudes.
+11 projects 49 errors | Missing required field "amplitudes" (list).
+11 projects 49 errors | Unknown field "base_octave"; expected one of firstOctave, amplitudes.
+11 projects 49 errors | Missing required field "firstOctave" (int).
+11 projects 49 errors | Unknown field "octave_count"; expected one of firstOctave, amplitudes.
+11 projects 20 errors | <path> names schema resource:worldgen/feature, which the schema index does not know.
+10 projects 13 errors | No union member matched; closest: Missing required field "argument1" (worldgen/density_function id | union).
+10 projects 13 errors | No union member matched; closest: Missing required field "argument2" (worldgen/density_function id | union).
+10 projects 13 errors | No union member matched; closest: Unknown field "left"; expected one of argument1, argument2, type.
+10 projects 13 errors | No union member matched; closest: Unknown field "right"; expected one of argument1, argument2, type.
+9 projects 14 errors | Missing required field "spawn_costs" (object).
+9 projects 14 errors | Missing required field "spawners" (object).
+8 projects 23 errors | Unknown field "condition"; expected one of conditions, functions, name, quality, type, weight.
+6 projects 20 errors | <path> names schema resource:trade_set, which the schema index does not know.
+5 projects 40 errors | No union member matched; closest: No union member matched; closest: No union member matched; closest: Unknown field "entity"; expected one of type, type_specific, team, n
+5 projects 40 errors | No union member matched; closest: No union member matched; closest: No union member matched; closest: Unknown field "predicate"; expected one of type, type_specific, team
+4 projects 6 errors | Unknown field "has_ender_dragon_fight"; expected one of attributes, timelines, has_skylight, has_ceiling, coordinate_scale, ambient_light, has_fixed_time, logical_height,
+4 projects 8 errors | No union member matched; closest: No union member matched; closest: Unknown field "entity"; expected one of type, type_specific, team, nbt, location, distance, flags, equ
+4 projects 8 errors | No union member matched; closest: No union member matched; closest: Unknown field "predicate"; expected one of type, type_specific, team, nbt, location, distance, flags, 
+4 projects 46 errors | Unknown field "input"; expected one of type.
+4 projects 46 errors | Unknown field "output"; expected one of type.
+4 projects 46 errors | Unknown field "reagent"; expected one of type.
+4 projects 8 errors | Missing required field "recipe_id" (recipe id).
+4 projects 8 errors | Unknown field "recipes"; expected one of player, recipe_id, ingredients.
+4 projects 4 errors | No union member matched; closest: Missing required field "continentalness" (float | list).
+4 projects 4 errors | No union member matched; closest: Missing required field "depth" (float | list).
+4 projects 4 errors | No union member matched; closest: Missing required field "erosion" (float | list).
+4 projects 4 errors | No union member matched; closest: Missing required field "humidity" (float | list).
+4 projects 4 errors | No union member matched; closest: Unknown field "<id>"; expected one of temperature, humidity, continentalness, erosion, weirdness, depth, offset.
+4 projects 4 errors | No union member matched; closest: Missing required field "offset" (float).
+4 projects 4 errors | No union member matched; closest: Missing required field "temperature" (float | list).
+4 projects 4 errors | No union member matched; closest: Missing required field "weirdness" (float | list).
+3 projects 6 errors | No union member matched; closest: No union member matched: expected object, found a string.
+3 projects 3 errors | Unknown field "transformation"; expected one of model, tints, type.
+3 projects 4 errors | Unknown field "default_clock"; expected one of attributes, timelines, has_skylight, has_ceiling, coordinate_scale, ambient_light, has_fixed_time, logical_height, skybox, 
+2 projects 4 errors | Unknown field "baby_assets"; expected one of assets, spawn_conditions.
+2 projects 4 errors | Unknown minecraft:placement_modifier key "<id>"; expected one of block_predicate_filter, count, count_on_every_layer, environment_scan, fixed_placement, height_range, hei
+2 projects 4 errors | Missing required field "asset_name" (string).
+2 projects 4 errors | Unknown field "palette_id"; expected one of asset_name, description, override_armor_assets.
+2 projects 4 errors | Unknown field "baby_asset_id"; expected one of asset_id, spawn_conditions.
+2 projects 2 errors | <path> names schema resource:decorated_pot_pattern, which the schema index does not know.
+2 projects 3 errors | Unknown field "modifier"; expected one of type, pools, functions, random_sequence.
+1 projects 6 errors | Unknown field "baby_asset_id"; expected one of model, asset_id, spawn_conditions.
+1 projects 2 errors | Missing required field "default_block" (object).
+1 projects 2 errors | No union member matched; closest: No union member matched; closest: Missing required field "argument1" (worldgen/density_function id | union).
+1 projects 2 errors | No union member matched; closest: No union member matched; closest: Missing required field "argument2" (worldgen/density_function id | union).
+1 projects 2 errors | No union member matched; closest: No union member matched; closest: Unknown field "left"; expected one of argument1, argument2, type.
+1 projects 2 errors | No union member matched; closest: No union member matched; closest: Unknown field "right"; expected one of argument1, argument2, type.
+1 projects 2 errors | No union member matched; closest: No union member matched; closest: Missing "function", which selects the minecraft:loot_function member.
+1 projects 2 errors | No union member matched; closest: No union member matched; closest: Missing required field "function" (loot_function_type id).
+1 projects 2 errors | No union member matched; closest: Unknown field "adult_sounds"; expected one of ambient_sound, death_sound, growl_sound, hurt_sound, pant_sound, whine_sound.
+1 projects 2 errors | No union member matched; closest: Missing required field "ambient_sound" (sound_event id | object).
+1 projects 2 errors | No union member matched; closest: Unknown field "baby_sounds"; expected one of ambient_sound, death_sound, growl_sound, hurt_sound, pant_sound, whine_sound.
+1 projects 2 errors | No union member matched; closest: Missing required field "death_sound" (sound_event id | object).
+1 projects 2 errors | No union member matched; closest: Missing required field "growl_sound" (sound_event id | object).
+1 projects 2 errors | No union member matched; closest: Missing required field "hurt_sound" (sound_event id | object).
+1 projects 2 errors | No union member matched; closest: Missing required field "pant_sound" (sound_event id | object).
+1 projects 2 errors | No union member matched; closest: Missing required field "whine_sound" (sound_event id | object).
+1 projects 2 errors | Unknown field "clock"; expected one of period_ticks, tracks.
+1 projects 2 errors | Unknown minecraft:test_environment_definition key "<id>"; expected one of all_of, function, game_rules, time_of_day, weather.
+1 projects 1 errors | Minecraft 1.21.11 has no dispense behaviours: they are new in a later version, so this one is left out of the mod. Move your mod to a newer Minecraft with File, Move to a
+1 projects 1 errors | <path> names schema resource:block_transformer, which the schema index does not know.
+1 projects 1 errors | <path> names schema resource:cat_sound_variant, which the schema index does not know.
+1 projects 1 errors | <path> names schema resource:chicken_sound_variant, which the schema index does not know.
+1 projects 1 errors | <path> names schema resource:context_float_provider, which the schema index does not know.
+1 projects 1 errors | <path> names schema resource:context_int_provider, which the schema index does not know.
+1 projects 1 errors | <path> names schema resource:cow_sound_variant, which the schema index does not know.
+1 projects 1 errors | <path> names schema resource:pig_sound_variant, which the schema index does not know.
+1 projects 1 errors | <path> names schema resource:world_clock, which the schema index does not know.
+1 projects 1 errors | <path> names schema resource:worldgen/block_state_provider, which the schema index does not know.
+1 projects 1 errors | <path> names schema resource:worldgen/carver, which the schema index does not know.
+1 projects 1 errors | <path> names schema resource:worldgen/material_condition, which the schema index does not know.
+1 projects 1 errors | <path> names schema resource:worldgen/material_rule, which the schema index does not know.
+1 projects 1 errors | msm/msm_examples/loot_addition/zombie_drops_ruby.json: Unknown field "condition"; expected one of rolls, bonus_rolls, entries, functions, conditions.
+1 projects 2 errors | No union member matched; closest: No union member matched; closest: Unknown minecraft:block_state_provider key "<id>"; expected one of dual_noise_provider, noise_provider
+1 projects 1 errors | Unknown field "modifier"; expected one of rolls, bonus_rolls, entries, functions, conditions.
+1 projects 1 errors | msm/msm_examples/block/dense_log.json: No union member matched; closest: Unknown minecraft:data_component key "<id>"; expected one of attack_range, attribute_modifiers, a
+1 projects 1 errors | msm/msm_examples/block/elm_leaves.json: No union member matched; closest: Unknown minecraft:data_component key "<id>"; expected one of attack_range, attribute_modifiers, 
+1 projects 1 errors | msm/msm_examples/block/elm_sapling.json: No union member matched; closest: Unknown minecraft:data_component key "<id>"; expected one of attack_range, attribute_modifiers,
+1 projects 1 errors | msm/msm_examples/block/onion_crop.json: No union member matched; closest: Unknown minecraft:data_component key "<id>"; expected one of attack_range, attribute_modifiers, 
+1 projects 1 errors | msm/msm_examples/block/silver_birch_leaves.json: No union member matched; closest: Unknown minecraft:data_component key "<id>"; expected one of attack_range, attribute_mo
+1 projects 1 errors | msm/msm_examples/block/silver_birch_sapling.json: No union member matched; closest: Unknown minecraft:data_component key "<id>"; expected one of attack_range, attribute_m
+1 projects 2 errors | No union member matched; closest: No union member matched; closest: Unknown minecraft:data_component key "<id>"; expected one of attack_range, attribute_modifiers, axolot
+1 projects 1 errors | "<id>" is not an environment attribute of this Minecraft version; the game refuses the whole data pack. Remove it or pick one the Dimension Type Studio lists.
+1 projects 2 errors | Unknown field "palette"; expected one of animation, gui, villager, texture.
+1 projects 1 errors | msm/msm_examples/loot_addition/skeleton_drops_bone_block.json: Unknown field "condition"; expected one of rolls, bonus_rolls, entries, functions, conditions.
+1 projects 1 errors | msm/msm_examples/loot_addition/skeleton_drops_bone_block.json: Unknown field "modifier"; expected one of conditions, functions, name, quality, type, weight.
+1 projects 1 errors | No union member matched; closest: Unknown field "<id>"; expected one of type, type_specific, team, nbt, location, distance, flags, equipment, vehicle, passenger, ....
+1 projects 1 errors | Missing key “Name”
+1 projects 1 errors | msm/msm_examples/block/plum_leaves.json: No union member matched; closest: Unknown minecraft:data_component key "<id>"; expected one of attack_range, attribute_modifiers,
+1 projects 1 errors | msm/msm_examples/block/plum_sapling.json: No union member matched; closest: Unknown minecraft:data_component key "<id>"; expected one of attack_range, attribute_modifiers
+1 projects 1 errors | msm/msm_starter/block/tomato_crop.json: No union member matched; closest: Unknown minecraft:data_component key "<id>"; expected one of attack_range, attribute_modifiers, 
+1 projects 1 errors | msm/msm_starter/item/tomato.json: Unknown minecraft:data_component key "<id>"; expected one of attack_range, attribute_modifiers, axolotl/variant, banner_patterns, base_c
+1 projects 1 errors | msm/msm_starter/loot_addition/zombie_drops_emerald.json: Unknown field "condition"; expected one of rolls, bonus_rolls, entries, functions, conditions.
+1 projects 1 errors | msm/msm_starter/block/rowan_leaves.json: No union member matched; closest: Unknown minecraft:data_component key "<id>"; expected one of attack_range, attribute_modifiers,
+1 projects 1 errors | msm/msm_starter/block/rowan_sapling.json: No union member matched; closest: Unknown minecraft:data_component key "<id>"; expected one of attack_range, attribute_modifiers
+1 projects 1 errors | msm/msm_starter/block/maple_leaves.json: No union member matched; closest: Unknown minecraft:data_component key "<id>"; expected one of attack_range, attribute_modifiers,
+1 projects 1 errors | msm/msm_starter/block/maple_sapling.json: No union member matched; closest: Unknown minecraft:data_component key "<id>"; expected one of attack_range, attribute_modifiers
+1 projects 1 errors | Unknown field "aquifers"; expected one of default_block, default_fluid, sea_level, disable_mob_generation, aquifers_enabled, ore_veins_enabled, legacy_random_source, nois

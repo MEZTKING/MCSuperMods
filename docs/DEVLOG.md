@@ -22994,3 +22994,18 @@ Next
 **Decisions:** a folder is kept only when it lowers first paint on its own; the drop is not lent to other briefs (plan section 3).
 
 **Next:** none.
+## 2026-12-15 — executor — B1370: the spike, Minecraft 1.21.11 data and runtime (ADR 0158)
+
+**What**
+- `docs/reference/spikes/b1370/` (README, `measured.json`, `library-on-1.21.11.txt`, `runtime-errors.txt`): OQ1 to OQ17 answered from a scratch worktree, a 1.21.11 vanilla and Fabric server on a scratch JDK 21, mcmeta's 1.21.11 data validated outside the repository, scratch app builds and a scratch runtime build; nothing else in the repository changed, scratch builds and the Loom cache's 1.21.11 folders deleted.
+- 1.21.11: data version 4671, Java 21, packs 94.1 and 75.0; vanilla-mcdoc `c70c29dd` (26.4's pin, the same bytes) scores best on 1.21.11's own data (205 errors in 73 of 13,022 files, 177 shared with 26.3's own data; the era commit 245), with two `until` corrections needed (17 feature types, `category` on special recipes).
+- `new-target` works mechanically on an older version but diffs the wrong way, keeps 26.3's optional facts and pack history; the change set from 1.21.11 to 26.3 is 2,041 changes and 1.12 MB of first paint if imported statically; a third target's facts beyond identity and folders cost about 79 KB of first paint.
+- 97 of the 193 example projects pass on a scratch 1.21.11 target as they are; the rest fail on 26.x formats (loot, noise settings, density functions, biomes and more). A 1.21.11 server loads today's `pack.mcmeta`, refuses `pack_format` alone and enables a 26.4 pack silently.
+- The runtime: Loom 1.19.3's `net.fabricmc.fabric-loom-remap` with Mojang's mappings works on Gradle 9.8.2; 588 compile errors in 102 files at `--release 21` (GeckoLib 5.4.6's other package, 26.x-only classes, Fabric API's renamed modules, data-driven trades); the eight main Mixins fit, `FogRendererMixin` does not; GameTests and client GameTests start on 1.21.11; `run-fabric-server` passes unchanged with `--java`; Paper has `STABLE` builds but calls 1.21.11 unsupported.
+
+**Decisions**
+- Recommended for the fold: pin `c70c29dd` and share the file with 26.4; older targets' facts and the change set from 1.21.11 load on first use; the runtime as a port with the data-driven traders left out.
+- The scratch JDK 21 stays at `<scratchpad>/jdk21/` for the later briefs.
+
+**Next**
+- B1371 folds the answers into ADR 0158 and the plan (the briefs the README names as moved).

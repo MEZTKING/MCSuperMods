@@ -1,0 +1,283 @@
+errors 588
+files with errors 102 overlay files 9
+
+== by package
+119 ('shared', 'registry')
+112 ('shared', 'registry/types')
+69 ('shared', 'registry/mob')
+69 ('shared', 'client')
+23 ('shared', 'registry/machine')
+17 ('shared', 'scripting')
+15 ('shared', 'client/dev')
+14 ('shared', 'registry/screen')
+14 ('shared', 'registry/inventory')
+14 ('shared', 'client/fluid')
+12 ('shared', 'registry/fluid')
+11 ('overlay', 'registry')
+9 ('overlay', 'client/screen')
+9 ('shared', 'client/particle')
+7 ('shared', 'registry/vehicle')
+7 ('shared', 'registry/boat')
+7 ('shared', 'client/vehicle')
+7 ('overlay', 'client')
+6 ('shared', 'client/blockentity')
+6 ('shared', 'registry/container')
+5 ('shared', 'client/hud')
+5 ('shared', 'client/controls')
+5 ('shared', 'commands')
+4 ('shared', 'registry/weathering')
+3 ('shared', 'registry/display')
+2 ('shared', 'hud')
+2 ('shared', 'controls')
+2 ('shared', 'client/vanilla')
+2 ('shared', 'client/boat')
+2 ('shared', 'client/portal')
+2 ('overlay', 'commands')
+2 ('shared', 'net')
+2 ('shared', 'client/emitter')
+1 ('shared', 'events')
+1 ('shared', 'client/screen')
+1 ('shared', 'client/fog')
+
+== by kind
+389 cannot find symbol
+70 method does not override or implement a method from a supertype
+19 package T does not exist
+9 package net.fabricmc.fabric.api.creativetab.v1 does not exist
+9 non-static variable mob cannot be referenced from a static context
+6 package com.geckolib.animatable does not exist
+4 package com.geckolib.animatable.manager does not exist
+4 package com.geckolib.renderer.base does not exist
+4 constructor T in class T cannot be applied to given types;
+4 <T>T(T<? extends T>,T<T>) has private access in T
+4 T has private access in T
+3 package com.geckolib.animatable.instance does not exist
+3 package com.geckolib.util does not exist
+3 package net.minecraft.client.renderer.state.level does not exist
+3 non-static variable super cannot be referenced from a static context
+3 incompatible types: T cannot be converted to int
+3 T is not abstract and does not override abstract method codec() in T
+3 incompatible types: bad return type in lambda expression
+2 package com.geckolib.animation does not exist
+2 package com.geckolib.constant.dataticket does not exist
+2 package net.fabricmc.fabric.api.menu.v1 does not exist
+2 package net.fabricmc.fabric.api.client.keymapping.v1 does not exist
+2 incompatible types: cannot infer type arguments for T<>
+2 cannot infer type arguments for T
+2 T has protected access in T
+
+== symbols
+36 symbol:   class BonemealSource
+28 symbol:   variable POPPED
+19 symbol:   class GuiGraphicsExtractor
+10 symbol:   class ContainerInput
+8 symbol:   variable CreativeModeTabEvents
+7 symbol:   class ItemStackTemplate
+7 symbol:   class AnimationController
+6 symbol:   class TradeSet
+6 symbol:   class Bucketable
+6 symbol:   class AnimatableInstanceCache
+6 symbol:   class DataTicket
+6 symbol:   class BlockTintSource
+6 symbol:   variable EntityTypes
+6 symbol:   variable DataTicket
+6 symbol:   method value()
+6 symbol:   method screen()
+5 symbol:   class GeoRenderState
+5 symbol:   method getGoalSelector()
+5 symbol:   variable COOKING_FUEL
+5 symbol:   variable BlockTintSources
+4 symbol: class GeoEntity
+4 symbol:   class GeoEntity
+4 symbol:   method sendSystemMessage(MutableComponent)
+3 symbol:   class ServerEntityLevelChangeEvents
+3 symbol:   class VillagerTrade
+3 symbol: class Bucketable
+3 symbol:   class ExtendedMenuType
+3 symbol:   class CameraRenderState
+3 symbol:   class ParticleProviderRegistry
+3 symbol:   class FabricSpriteSet
+3 symbol:   variable TRADE_SET
+3 symbol:   method getY()
+3 symbol:   variable Bucketable
+3 symbol:   method getWeatherData()
+3 symbol:   method getGameRules()
+3 symbol:   variable GeckoLibUtil
+3 symbol:   method triggerAnim(String,String)
+3 symbol:   variable PlayState
+3 symbol:   variable RawAnimation
+3 symbol:   variable CauldronInteractions
+3 symbol:   method mainCamera()
+3 symbol:   variable LightCoordsUtil
+3 symbol:   class Material
+3 symbol:   method rotate(Quaternionf)
+2 symbol:   class TryFindLiquidGoal
+2 symbol:   class EntityTypes
+2 symbol:   class FabricCreativeModeTabOutput
+2 symbol:   class Dispatcher
+2 symbol:   class BlockTransformer
+2 symbol:   class LightCoordsUtil
+2 symbol:   class RenderPassInfo
+2 symbol:   class BoneSnapshots
+2 symbol:   class TeamColorArgument
+2 symbol:   class AmbientLeavesBlockSoundPlayer
+2 symbol:   method clientboundPlay()
+2 symbol:   method defaultClock()
+2 symbol:   method getDefaultClockTime()
+2 symbol:   method getOverworldClockTime()
+2 symbol:   variable operation
+2 symbol:   variable wantedY
+2 symbol:   variable CookingFuel
+2 symbol:   method getLootContext(ServerLevel)
+2 symbol:   class RawAnimation
+2 symbol:   variable PARTICLES_WAX_ON
+2 symbol:   method delayedComponent(DataComponentType<T>,(provider)[...]ider))
+2 symbol:   class DifficultySettings
+2 symbol:   method overlay()
+2 symbol:   variable KeyMappingHelper
+2 symbol:   variable BlockColorRegistry
+2 symbol:   variable FluidRenderingRegistry
+2 symbol:   variable TeamColorArgument
+1 symbol:   class LinearInterpolationHandler
+1 symbol:   class BlockEntityTypes
+1 symbol:   class CookingFuel
+1 symbol:   class CauldronInteractions
+1 symbol:   class ExtendedMenuProvider
+1 symbol:   class Prediction
+1 symbol:   class ModelLayerRegistry
+1 symbol: class GeoModel
+1 symbol:   class BlockColorRegistry
+
+== files
+38 S registry/mob/MobMovement.java
+28 S client/MsmGeoModel.java
+26 S client/GeckolibRenderers.java
+25 S registry/GeoControllers.java
+17 S registry/mob/MobTrader.java
+15 S registry/types/BlockTypes.java
+15 S client/MsmRuntimeClient.java
+14 S registry/types/MsmGrowingPlantHeadBlock.java
+14 S registry/types/MsmGrowingPlantBodyBlock.java
+14 S registry/machine/MsmMachineBlockEntity.java
+13 S client/fluid/FluidClient.java
+13 S client/dev/DevClient.java
+12 S registry/MsmGeoEntity.java
+12 S registry/MsmGeoAnimal.java
+12 S registry/MsmGeoMonster.java
+12 S registry/screen/MsmScreens.java
+10 S registry/MsmAnimal.java
+10 S registry/MsmCreativeTabs.java
+10 S scripting/ScriptWorld.java
+10 S registry/types/PlantTypes.java
+8 S registry/mob/MobBuckets.java
+8 S registry/types/MsmSmallDripleafBlock.java
+8 S registry/types/MsmBigDripleafBlock.java
+8 S registry/types/MsmDripleafStemBlock.java
+8 S registry/MsmEntity.java
+8 S registry/MsmMonster.java
+8 S registry/BlockExtras.java
+7 S registry/types/MsmBambooBlock.java
+7 S registry/boat/MsmBoats.java
+7 S registry/machine/MsmMachineRecipe.java
+7 S registry/MsmRegistrar.java
+7 O client/HudRegistration.java
+6 S registry/fluid/MsmCauldrons.java
+6 S registry/inventory/BagGuard.java
+6 S client/blockentity/MsmDisplayRenderer.java
+6 O client/screen/VersionedContainerScreen.java
+6 S client/vehicle/MsmVehicleRenderer.java
+6 S registry/types/FurnitureTypes.java
+6 S registry/container/BlockEntityHooks.java
+5 S registry/types/Companions.java
+5 S client/hud/MsmHudLayer.java
+5 S client/particle/MsmParticleProvider.java
+5 S commands/CommandArguments.java
+4 S registry/vehicle/MsmVehicle.java
+4 S registry/mob/MsmProfessions.java
+4 S client/particle/MsmParticle.java
+3 S scripting/ScriptBridges.java
+3 S registry/types/MsmTallPlantBlock.java
+3 S registry/types/MsmSeaPickleBlock.java
+3 S registry/types/MsmMultifaceBlock.java
+3 S registry/fluid/MsmFluids.java
+3 S registry/fluid/MsmCauldronBlock.java
+3 O client/screen/ScreenDraw.java
+3 O registry/Leaves.java
+3 O registry/PoiTypes.java
+3 S registry/types/MsmBedBlock.java
+3 S registry/MsmAdditions.java
+3 S registry/display/BlockDisplays.java
+3 S registry/weathering/Waxing.java
+3 O registry/RecordingOps.java
+2 S hud/HudSync.java
+2 S registry/vehicle/MsmVehicles.java
+2 S controls/KeyBinds.java
+2 S registry/inventory/MsmItemChestMenu.java
+2 S registry/inventory/MsmItemDispenserMenu.java
+2 S registry/inventory/MsmItemHopperMenu.java
+2 S registry/inventory/MsmItemShulkerMenu.java
+2 S client/vanilla/MsmVanillaRenderer.java
+2 S client/boat/BoatRenderers.java
+2 S client/controls/RuntimeKeys.java
+2 S client/controls/ProjectKeyMappings.java
+2 S client/portal/PortalClient.java
+2 O commands/ArgumentTypes.java
+2 S net/MsmNetworking.java
+2 S scripting/ItemRef.java
+2 S registry/machine/MachineRecipes.java
+2 S registry/ComponentPassthrough.java
+2 S client/emitter/EmitterClient.java
+2 S client/dev/DevWorldSettings.java
+1 S registry/mob/MobBreeding.java
+1 S registry/mob/MobBossBar.java
+1 S scripting/ScriptBossBars.java
+1 S scripting/ScriptDataAttachment.java
+1 S events/Motion.java
+1 S registry/types/PotTypes.java
+1 S registry/types/MsmAttachedStemBlock.java
+1 S registry/types/MsmLeavesBlock.java
+1 S registry/MsmBlock.java
+1 S registry/types/MsmSaplingBlock.java
+1 S registry/types/MsmStemBlock.java
+1 S registry/MsmEntityRegistrar.java
+1 S registry/screen/ScreenSlot.java
+1 S registry/screen/MsmScreenMenu.java
+1 S registry/weathering/Weathering.java
+1 S registry/vehicle/MsmVehicleItem.java
+1 S client/controls/ControlsClient.java
+1 S client/fluid/FluidFogTable.java
+1 S client/screen/MsmScreen.java
+1 S client/vehicle/VehicleInput.java
+1 S client/fog/FogRendererMixin.java
+1 O registry/VanillaPairs.java
+1 O registry/TreeGrowers.java
+
+== overrides
+registry/vehicle/MsmVehicle.java ['@Override', '@Override']
+registry/mob/MobMovement.java ['@Override']
+registry/MsmAnimal.java ['@Override', '@Override', '@Override', '@Override']
+registry/types/MsmBambooBlock.java ['@Override', '@Override', '@Override']
+registry/types/MsmSmallDripleafBlock.java ['@Override', '@Override', '@Override']
+registry/types/MsmBigDripleafBlock.java ['@Override', '@Override', '@Override']
+registry/types/MsmTallPlantBlock.java ['@Override']
+registry/types/MsmGrowingPlantHeadBlock.java ['public class MsmGrowingPlantHeadBlock extends GrowingPlantHeadBlock implements DrivenBlock', '@Override', '@Override', '@Override']
+registry/types/MsmLeavesBlock.java ['public class MsmLeavesBlock extends LeavesBlock implements DrivenBlock {']
+registry/types/MsmDripleafStemBlock.java ['@Override', '@Override', '@Override']
+registry/types/MsmSeaPickleBlock.java ['@Override']
+registry/types/MsmBedBlock.java ['@Override']
+registry/types/MsmGrowingPlantBodyBlock.java ['public class MsmGrowingPlantBodyBlock extends GrowingPlantBodyBlock implements DrivenBlock', '@Override', '@Override', '@Override']
+registry/types/MsmMultifaceBlock.java ['@Override']
+registry/MsmEntity.java ['@Override', '@Override', '@Override', '@Override']
+registry/MsmGeoEntity.java ['@Override', '@Override']
+registry/MsmGeoAnimal.java ['@Override', '@Override']
+registry/MsmMonster.java ['@Override', '@Override', '@Override', '@Override']
+registry/MsmGeoMonster.java ['@Override', '@Override']
+registry/machine/MsmMachineRecipe.java ['public final class MsmMachineRecipe implements Recipe<MachineInput> {', '@Override']
+registry/fluid/MsmCauldronBlock.java ['final class Full extends AbstractCauldronBlock implements MsmCauldronBlock {']
+registry/screen/MsmScreens.java ['@Override', '@Override', '@Override']
+client/MsmGeoModel.java ['@Override', '@Override', '@Override', '@Override']
+client/screen/VersionedContainerScreen.java ['@Override', '@Override']
+client/screen/MsmScreen.java ['public class MsmScreen extends VersionedContainerScreen<MsmScreenMenu> {']
+client/GeckolibRenderers.java ['@Override', '@Override']
+client/particle/MsmParticle.java ['@Override']
+registry/RecordingOps.java ['return RegistryOps.create(JsonOps.INSTANCE, new RegistryOps.RegistryInfoLookup() {', '@Override']
