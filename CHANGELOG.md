@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+Nothing yet since 1.5.38.
+
+## [1.5.38] - 2026-12-15
+
+GeckoLib models on Minecraft 26.4, on GeckoLib's own test build until it releases one.
+
 ### Added
 
 - **GeckoLib on Minecraft 26.4**: mobs set to **Automatic (GeckoLib when present)** or **GeckoLib only** are drawn by GeckoLib in **Test in Minecraft** and the Fabric mod jar on 26.4, as on 26.3. It is GeckoLib's own test build for 26.4 (5.6-alpha-1) until GeckoLib releases one. The version picker no longer says 26.4 lacks GeckoLib models, and the mob starters draw their mobs with GeckoLib on both versions.
