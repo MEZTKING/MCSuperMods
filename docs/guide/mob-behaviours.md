@@ -2,7 +2,7 @@
 
 A mob made with MCSuperMods can be more than something that wanders and hits: it can fly, hover or swim, shoot arrows or snowballs, be tamed into a pet, breed and have babies, be ridden with a saddle, dash, be caught in a bucket, fetch, dig, barter, roost or play dead, wear one of several skins and show a boss bar. This page covers those parts of the **Entity Studio**. The basics (importing a model, goals, spawning, spawn eggs, events and the preview) are in [Entities and models](entities-and-models.md).
 
-Everything here works in the **Fabric mod jar** only, like every mob, and on both Minecraft versions: on 26.3 the mobs are drawn by GeckoLib or by the built-in renderer, on 26.4 by the built-in renderer (see [Choose how the mob is drawn](#choose-how-the-mob-is-drawn)).
+Everything here works in the **Fabric mod jar** only, like every mob, and on both Minecraft versions: on both the mobs are drawn by GeckoLib or by the built-in renderer (see [Choose how the mob is drawn](#choose-how-the-mob-is-drawn)).
 
 ## The quick way: the Creator flows
 
@@ -118,13 +118,13 @@ In **Appearance**, beside **Idle animation**, **Walk animation** and **Attack an
 
 **Renderer** in **Appearance** has three choices:
 
-- **Automatic (GeckoLib when present)** is the default. On 26.3 the mob is drawn by GeckoLib, exactly as before. On a target without GeckoLib (26.4, for now) the same mob is drawn by the built-in renderer.
+- **Automatic (GeckoLib when present)** is the default. On 26.3 and 26.4 the mob is drawn by GeckoLib (on 26.4 by GeckoLib's own test build, 5.6-alpha-1, until GeckoLib releases one). On a target without GeckoLib the same mob is drawn by the built-in renderer.
 - **GeckoLib only** always uses GeckoLib. A mob set to this cannot be exported for a target without GeckoLib.
 - **Built-in renderer** never uses GeckoLib, on any target. A project whose mobs are all built-in needs no GeckoLib in the jar and no GeckoLib download.
 
 The built-in renderer reads the same model and animation files as GeckoLib, so nothing is converted. It plays the subset of animations that vanilla knows: plain numbers and linear or smooth (`catmullrom`) keyframes. Molang expressions play as 0, other easings play as linear, and sound and particle keyframes are silent; **Problems** names what the mob uses (`entities.vanilla-renderer-subset`). A note under **Renderer** says which renderer a mob gets on the project's version. The ready-made models stay inside the subset.
 
-The [Java project export](eject.md) draws every mob with GeckoLib, including built-in ones, and says so; held items, aiming, a variant's own model and size and a mob's particles go in too. An ejected mob keeps its normal pose while it roosts or plays dead.
+The [Java project export](eject.md) on 26.3 draws every mob with GeckoLib, including built-in ones, and says so; on 26.4 it does that only in a project with a mob set to **GeckoLib only**, and otherwise draws every mob with a copy of the built-in renderer; held items, aiming, a variant's own model and size and a mob's particles go in too. An ejected mob keeps its normal pose while it roosts or plays dead.
 
 ## Traders, storage and shoulder pets
 
@@ -176,5 +176,5 @@ The sample project `fixtures/sample-creatures` has a full checklist for 26.3 and
 | The mob never shoots | Add the **Ranged attack** goal and tick **Shoots projectiles**. |
 | The saddle does not go on | The mob needs **Can be ridden** with **Needs a saddle to steer**, and no data pack may replace the `can_equip_saddle` tag. |
 | A variant shows the base skin | Check the variant's texture exists; **Problems** reports a missing one. |
-| The mob is invisible on 26.4 | The built-in renderer draws nothing for a missing or broken model or animation file; the game log says which, once. |
-| The export refuses a mob on 26.4 | The mob is set to **GeckoLib only**; choose **Automatic (GeckoLib when present)** or **Built-in renderer**. |
+| The mob is invisible with the built-in renderer | The built-in renderer draws nothing for a missing or broken model or animation file; the game log says which, once. |
+| The export refuses a mob on a version without GeckoLib | The mob is set to **GeckoLib only**; choose **Automatic (GeckoLib when present)** or **Built-in renderer**. |

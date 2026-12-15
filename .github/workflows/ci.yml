@@ -202,9 +202,10 @@ jobs:
             echo "::error::fabric-facts.json names Minecraft $actual, engine-mod/versions/${{ matrix.mc }}.properties ${{ steps.facts.outputs.minecraft }} (is MSM_TARGET_ID honoured?)"
             exit 1
           fi
-      # On a version with GeckoLib the jar nests it (MSM_GECKOLIB_JAR); on one without (26.4)
-      # the mobs are drawn by the runtime's vanilla renderer and the jar nests the runtime alone
-      # (ADR 0072, B288, B306), so the sample mob is exported, served and parity-run everywhere.
+      # On a version with GeckoLib (26.3, and 26.4 on GeckoLib's test build since B1219) the jar
+      # nests it (MSM_GECKOLIB_JAR); on one without, the mobs are drawn by the runtime's vanilla
+      # renderer and the jar nests the runtime alone (ADR 0072, B288, B306), so the sample mob is
+      # exported, served and parity-run everywhere.
       - name: Export the sample mob with the real runtime (and GeckoLib where the version has it)
         run: |
           MSM_GECKOLIB_JAR="$HOME/.cache/msm-fabric-server/geckolib.jar" MSM_SAMPLE_MOB_OUT="$RUNNER_TEMP/sample-mob" \
@@ -703,9 +704,10 @@ jobs:
           fi
           echo "MSM_PARITY_JAR=${jars[0]}" >> "$GITHUB_ENV"
       # The Java project eject and the ejected parity runs, on every version (ADR 0038 D5, ADR 0157
-      # D6). GeckoLib goes beside an ejected jar only where the version has it
-      # (steps.facts.outputs.geckolib): on 26.4 the ejected mobs draw with the runtime's renderer
-      # copied into the project (ADR 0157 D5 as amended), so nothing of GeckoLib is nested or fetched.
+      # D6). GeckoLib goes beside an ejected jar where the version has it
+      # (steps.facts.outputs.geckolib): on 26.4 a project without a "geckolib" mob draws its mobs
+      # with the runtime's renderer copied into the project (ADR 0157 D5 as amended, G2), so
+      # GeckoLib beside it is loaded but unused.
       - name: Export the sample mod, the sample mob, the sample creatures, the sample machines, the sample portals, the sample particles and the sample rules as Java projects
         run: |
           MSM_SAMPLE_MOD_JAVA_OUT="$RUNNER_TEMP/java/sample-mod" \
@@ -860,9 +862,9 @@ jobs:
             echo "Ejected $folder jar: ${jars[0]}"
             echo "MSM_EJECTED_${pair##*:}_JAR=${jars[0]}" >> "$GITHUB_ENV"
           done
-      # The ejected jars start without msm_runtime; on a version with GeckoLib their mobs draw with
-      # it (cached by the mob export), so it goes into mods/ beside them; no client class may load on
-      # a dedicated server.
+      # The ejected jars start without msm_runtime; where the version has GeckoLib it goes into mods/
+      # beside them (cached by the mob export): 26.3's ejected mobs draw with it, 26.4's only in a
+      # project with a "geckolib" mob; no client class may load on a dedicated server.
       - name: Headless Fabric server check (ejected sample villagers and fluids)
         run: >-
           node tools/run-fabric-server/index.ts
@@ -912,7 +914,7 @@ jobs:
           --cache ~/.cache/msm-fabric-server
       # The ejected rules start without msm_runtime; on 26.3 the Java project draws the Sentinel
       # with GeckoLib, so GeckoLib (cached by the mob export) goes into mods/ beside it; on 26.4
-      # with the runtime's copied renderer.
+      # with the runtime's copied renderer (GeckoLib beside it too since B1219, loaded but unused).
       - name: Headless Fabric server check (ejected sample rules)
         run: >-
           node tools/run-fabric-server/index.ts
@@ -1027,7 +1029,7 @@ jobs:
           --cache ~/.cache/msm-fabric-server
       # The mob expansion (B306, SampleCreaturesParityTest): bodies, taming, breeding, riding,
       # movement, ranged attacks, variants and the boss bar, black-box, on the content jar of
-      # every version (26.4 without GeckoLib) and on the ejected jar.
+      # every version (GeckoLib nested on both since B1219) and on the ejected jar.
       - name: Parity GameTests (sample creatures, content jar)
         run: >-
           node tools/run-fabric-server/index.ts

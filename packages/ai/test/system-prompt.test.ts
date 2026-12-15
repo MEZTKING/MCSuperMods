@@ -1097,7 +1097,11 @@ describe('the prompt in topic files (B681)', () => {
   // the mobs topic says the Java project draws mobs with MSM's renderer on a version without
   // GeckoLib and refuses "geckolib" ones there; the move topic's list of what a version may lack
   // drops the Java project (107,820 to 108,433 characters); the budget unchanged.
-  const PINNED = '5bbba0332b8fb73ad8bd875b08e3179cabf755860739a950cbcc78e56df089a6';
+  // B1362 (GeckoLib on the newer target, ADR 0157 F11) moved it: the mobs topic says the Java project draws
+  // mobs with GeckoLib, on some versions only in a project with a "geckolib" mob, else with MSM's
+  // renderer, refusing "geckolib" ones on a version without GeckoLib (108,433 to 108,495
+  // characters); the budget unchanged.
+  const PINNED = 'd3b8cb78447600cc0feb7a5fb8a98a126fc2415987fc338487dadc19cc24ee97';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

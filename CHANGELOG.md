@@ -6,7 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.37.
+### Added
+
+- **GeckoLib on Minecraft 26.4**: mobs set to **Automatic (GeckoLib when present)** or **GeckoLib only** are drawn by GeckoLib in **Test in Minecraft** and the Fabric mod jar on 26.4, as on 26.3. It is GeckoLib's own test build for 26.4 (5.6-alpha-1) until GeckoLib releases one. The version picker no longer says 26.4 lacks GeckoLib models, and the mob starters draw their mobs with GeckoLib on both versions.
+- **Export as a Java project** on 26.4 takes a mob set to **GeckoLib only**: such a project ejects as on 26.3, every mob drawn by GeckoLib. A 26.4 project without one still draws its mobs with a copy of the runtime's built-in renderer.
+
+### Fixed
+
+- **The guide** no longer says Minecraft 26.4 has no GeckoLib, on the versions page, the eject page, Entities and models, Mob behaviours, Getting started, the Creator and Templates and examples.
+- **The AI helper** says when the Java project draws mobs with GeckoLib and when with MCSuperMods' own renderer.
 
 ## [1.5.37] - 2026-12-12
 

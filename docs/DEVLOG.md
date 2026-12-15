@@ -22898,3 +22898,13 @@ Next
 
 **Next**
 - B1362; cut 1.5.38 with B1219 when the main session decides; ask the user item 64; B1218 when Fill lists a `STABLE` 26.4 build; set the root `CLAUDE.md` latest-version sentence once 1.5.37 is published.
+
+## 2026-12-15 — executor — B1362: the stale GeckoLib texts after B1219
+
+**What.** ADR 0157 F11: every text that still said Minecraft 26.4 has no GeckoLib now says it has GeckoLib's own test build (5.6-alpha-1). `.github/workflows/ci.yml`: comments only (the sample mob export, the eject steps, the ejected server checks and the sample creatures' parity), no step changed. `packages/ai/src/prompt/mobs.ts`: the Java project sentence says mobs are drawn with GeckoLib, on some versions only in a project with a "geckolib" mob, else with MSM's renderer, refusing "geckolib" ones on a version without GeckoLib (108,433 to 108,495 characters, budget 110,400); the pinned hash in `packages/ai/test/system-prompt.test.ts` moved with a comment line. `packages/targets/mc-26.4/drafts/engine-mod.properties`: the `geckolib_*` lines as in `engine-mod/versions/26.4.properties`. The guide: `targets.md`, `eject.md`, `entities-and-models.md`, `getting-started.md`, `mob-behaviours.md`, `creator.md` and `templates-and-examples.md`; the eject page keeps its heading "Mobs without GeckoLib" (search's golden queries point at its anchor) and says a 26.4 project with a mob set to GeckoLib only ejects as on 26.3, and that Play and the jar differ from the eject for Automatic mobs on 26.4 (F10). `CHANGELOG.md` `[Unreleased]`: Added and Fixed lines for GeckoLib on 26.4.
+
+**Checks.** `app/`: the AI prompt truth tests, search, the guide test and What's new, 36 files, 318 tests green; `packages/ai` 192 tests green; `pnpm lint` green (a comment naming the version was reworded for check-deps).
+
+**Decisions.** The golden queries were left unchanged: the eject anchor kept its name and every search test passed.
+
+**Next.** None from this brief.
