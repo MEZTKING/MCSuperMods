@@ -309,6 +309,22 @@ const RENDERER_SIDE_EFFECTS = [
   // planning of `mrpack.ts` with them, in the interop chunk the first paint loads; now each is
   // kept only where something uses it, and the planning goes with the Modpack Studio's chunk.
   { test: /[\\/]packages[\\/]interop[\\/]src[\\/]packs[\\/]/, sideEffects: false },
+  // FX9 (ADR 0151 F34): the same for six more of the barrel's folders, whose modules only
+  // declare constants, types, functions and classes (module-private CRC tables filled on first
+  // use). Each line's bytes are its first-paint drop measured alone from an empty `app/out`;
+  // together they drop 3,564 bytes. The other folders save nothing, and `blockbench/` adds 551.
+  // Bedrock worlds and packs (-161 bytes).
+  { test: /[\\/]packages[\\/]interop[\\/]src[\\/]bedrock[\\/]/, sideEffects: false },
+  // Test in Minecraft's installs and downloads (-78 bytes).
+  { test: /[\\/]packages[\\/]interop[\\/]src[\\/]fabric[\\/]/, sideEffects: false },
+  // The Git reader, as in main (B1276; -1,141 bytes).
+  { test: /[\\/]packages[\\/]interop[\\/]src[\\/]git[\\/]/, sideEffects: false },
+  // The game's installation and its jar index (-1,292 bytes).
+  { test: /[\\/]packages[\\/]interop[\\/]src[\\/]minecraft-install[\\/]/, sideEffects: false },
+  // Modrinth's client, as in main (B1263; -711 bytes).
+  { test: /[\\/]packages[\\/]interop[\\/]src[\\/]modrinth[\\/]/, sideEffects: false },
+  // World boxes, heights and the region writer (-181 bytes).
+  { test: /[\\/]packages[\\/]interop[\\/]src[\\/]world[\\/]/, sideEffects: false },
 ];
 
 export default defineConfig({

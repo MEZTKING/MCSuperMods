@@ -22987,3 +22987,10 @@ Next
 
 **Next**
 - F31's second half (Change this mod writing a pinned base) stays out of scope.
+## 2026-12-15 — executor — FX9: more `@msm/interop` folders free of side effects in the renderer
+
+**What:** ADR 0151 F34. Every folder the renderer reaches through the `@msm/interop` barrel was read for top-level effects (none: only constants, types, functions, classes and module-private CRC tables filled on first use) and measured alone in `RENDERER_SIDE_EFFECTS` from an empty `app/out`. Six kept in `app/electron.vite.config.ts`, each with its bytes in the comment: `bedrock/` -161, `fabric/` -78, `git/` -1,141, `minecraft-install/` -1,292, `modrinth/` -711, `world/` -181; together first paint 5,697,728 to 5,694,164 bytes (-3,564), the renderer 23,444,816 to 23,441,531. `convert/`, `instances/`, `launchers/`, `nbt/`, `server/` and `png.ts` saved nothing and were left out; `blockbench/` added 551 bytes and was left out. Checked: `pnpm --filter @msm/app smoke`; the app's unit tests for Bedrock export, Copy a building, history, Minecraft's files, publishing and modpacks (39 files, 300 tests); e2e `project-history-path`, `publish-modrinth-path`, `export-bedrock-path`, `change-minecraft-path`, `copy-a-building-path` and `play-path` (8 tests) on the built bundle; typecheck, lint, check-deps.
+
+**Decisions:** a folder is kept only when it lowers first paint on its own; the drop is not lent to other briefs (plan section 3).
+
+**Next:** none.
