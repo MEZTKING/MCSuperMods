@@ -22937,3 +22937,20 @@ Next
 
 **Next**
 - None from this brief.
+## 2026-12-15 — orchestrator — Plan: older Minecraft versions (ADR 0158) and the polish briefs
+
+**What**
+- The user asked "what else should we make" and answered a list of six with "do all of them". This entry plans items 1 and 6; ADRs 0159 to 0162 (items 2 to 5) are drafted beside it by another orchestrator.
+- [ADR 0158](adr/0158-older-minecraft-versions.md) (Proposed): Minecraft 1.21.11 as the target `mc-1.21.11` (D1; the last 1.21 release by the targets' vendored pack history: 2025-12-09, data pack 94.1, resource pack 75.0; Mojang's manifest read by the spike), packs first and then Fabric mods (D2), the support policy's older line marked by `TargetFacts.support?: 'older'` and never the default (D3), the floor at 1.21 (D4), one vanilla-mcdoc pin gated at 1.21.11 with `until` corrections (D5), folders and kinds 1.21.11 lacks refused through `folders.dataSince` (D6), moving mods both ways through ADR 0136's engine with `mc-26.3`'s `previous` set to 1.21.11 and a lazy change set if it costs first paint (D7), the runtime from the same tree with a 1.21.11 overlay, the remapping Loom and `--release 21`, the shared code at the Java 21 level (D8), the picker's lines from the facts with "not on this older version" (D9), vanilla parity in full on the current targets and "what both have" on 1.21.11 (D10), live views from the user's 1.21.11 jar (D11), budgets (D12), `new-target --older` and `check-deps` (D13); the spike's questions OQ1 to OQ17 and eight vetoable defaults.
+- `docs/PLAN-older-versions.md`: section 1 the goal and what was checked (U1, C1 to C10, the room), 2 exit criteria E1 to E11 and the user's eight questions, 3 the rules, 4 waves and owners, 5 the briefs, 6 reserves, 7 notes. Wave W0: the spike B1370 (data and runtime, high, one Gradle slot) beside FX7 (Change this mod's listing for a Modrinth-pinned base, ADR 0151 F31), FX8 (`gitlab.com`, F20), FX9 (`@msm/interop` folders free of side effects in the renderer, F34) and FX10 (`search-golden-report.md` regenerated, F35); W0b B1371 the fold; D1 B1372 to B1374; D2 B1375, B1376; D3 B1377 to B1380; D4 B1381, B1382; D5 B1383; G B1384; C B1385. Reserves B1386 (1.21.1, packs only) to B1392.
+- ROADMAP: the section "Older Minecraft versions" and the Post-1.0 Ideas line pointing at it; HANDOFF "Next" item 0; ADR 0151's named follow-ups point at FX7 to FX10.
+
+**Decisions**
+- 1.21.11 over 1.21.1 as the first older target: the smallest change set to 26.x and the same `pack.mcmeta` form; 1.21.1 is a reserve the NeoForge ADR may call on.
+- A target, not a target plugin (the old ROADMAP idea): the tools, tests and audits already treat a target folder as the unit.
+- `channel` stays `'release'`; an older line is a separate fact, so nothing that reads `channel` moves.
+- No network at planning: every upstream fact for 1.21.11 beyond the pack history is the spike's or "(verify at implementation)".
+- Root `CLAUDE.md` and `docs/CLAUDE.md` are left for the main session to update once the five plans of the list have landed (both carry "Open plans: none").
+
+**Next**
+- Run wave W0 (B1370 with FX7 to FX10), then fold the spike (B1371) before wave D1; ADRs 0159 to 0162 follow this plan in order.

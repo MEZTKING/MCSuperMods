@@ -603,6 +603,8 @@ With B1219's +423 the plan ends about 1,912 bytes lower in first paint, inside i
 
 In ROADMAP "Follow-ups 2": F20's host when Modrinth's page answers; F30's check by SHA-512; F31's listing of a pinned base; F32's logged runs; F34's other folders; F35's report; and B1362, the stale texts after B1219 (ADR 0157's close of the follow-ups).
 
+Planned 2026-12-15 (the user's "do all of them"): F31, F20, F34 and F35 as FX7, FX8, FX9 and FX10, wave 0 of `docs/PLAN-older-versions.md` ([ADR 0158](0158-older-minecraft-versions.md)); F30 and F32 still on the user's or the main session's word.
+
 ### The user's questions
 
 Section 2's three questions: (3) was answered on 2026-12-15 ("now": GeckoLib's 26.4 alpha in every 26.4 mod with a mob, ADR 0157); (1) and (2) are asked with the checks (`docs/HANDOFF.md` "Waiting on the user" item 64), built on their defaults (yes to each).
