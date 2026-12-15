@@ -22877,3 +22877,24 @@ Next
 
 **Next**
 - B1360: the guide's GeckoLib lines (`targets.md`, `eject.md`, `entities-and-models.md`, `getting-started.md`); the orchestrator: D-h's wording against ADR 0072 D5, and the AI prompt's eject sentence in `mobs.ts`.
+
+## 2026-12-15 — orchestrator — B1361 close: follow-ups 2
+
+**What**
+- [ADR 0151](adr/0151-bring-in-a-pack-or-mod.md) "Close of the follow-ups (B1361)", the plan's main fold: what shipped by brief with commits (B1349 to B1357, B1360, FX1 to FX4, B1219, B1358 without a commit, the 1.5.37 release commits), findings F16 to F29 as they ended (F16 to F19, F21 to F24, F28 and F29 fixed, F25 by FX1, F20 still "(verify at implementation)" after a 403, F26 and F27 out of scope), D-a to D-i as built, the budgets as the briefs measured them (first paint −2,335 bytes to 1.5.37, about −1,912 with B1219's +423; renderer +5,402; `app.asar` +18,669), findings F30 to F36, the user's questions and the plan's U, C, rules and notes. Status gains the follow-ups' line.
+- [ADR 0157](adr/0157-java-project-on-every-target.md) "Close of the follow-ups (B1361)": F2, F3 and F5 fixed by B1356, F4 closed by CI run 48956567456 on `f1b10949`, F6 answered by B1219; the amendment "GeckoLib on 26.4" accepted with findings on the user's answer of 2026-12-15 ("now"): G1 to G3 as built (`5.6-alpha-1`, version id `L2ekeT1K`; the bridge unchanged; 974 GameTests with GeckoLib loaded; the samples' GeckoLib mobs on a 26.4 server; `JavaSeams.geckolibMobs`; a golden for a project with a `geckolib` mob), findings F7 to F11 (F8 the `auto`-mob scope of ADR 0072 D5, accepted; F10 Play and the eject differ for `auto` mobs on 26.4; F11 the stale texts for B1362).
+- [ADR 0154](adr/0154-datapack-performance-check.md): F7 fixed by B1357, D7's last sentence and the named follow-up say so, a Status line. [ADR 0149](adr/0149-minecraft-26-4-release.md): "B1219 closed (B1361)" with B1218's reading (Fill on 2026-12-15: 26.4 builds up to 70, all `ALPHA`, `?channel=STABLE` empty), the Status line.
+- DESIGN: section 9 (GeckoLib on 26.4 in the target paragraph, the mob sentence, the Java project's `geckolibMobs` seam, the comments as seams and `runtime-overlay.json`; risk 6 and open question 3's status), section 26 (the header; the changed copy from a pin, in Test in Minecraft and through Reload; the modpack's own loader, `.msm-kept.json` and the refusal's path; the TGA icon), section 30 (no pause pack in a map).
+- ROADMAP: "Follow-ups 2" ticked with commits, FX1 to FX4, B1362 named as the main session's follow-up brief, the remaining follow-ups, the questions with the answered one, a Closed paragraph, Next, a Milestone Log row; "Minecraft 26.4"'s reserves line, "Will it slow the game?"'s F7 and "Approved reserves"' follow-ups line point at it.
+- HANDOFF: a State line (with the release note on CI's `paths-ignore`), "Waiting on the user" item 64 (two questions, GeckoLib's answered, checks (a) to (f) with GeckoLib mobs on 26.4 in Play, the Fabric jar and an ejected project), item 63's question 10 marked overtaken, Next item 0 closed, the B1348 State line and the 26.4 follow-ups line updated.
+- Root `CLAUDE.md`: the **Follow-ups 2** sentence (with GeckoLib on 26.4, alpha `5.6-alpha-1`) and "Open plans: none."; the latest-version sentence left, since 1.5.37 was not out at the close. `docs/CLAUDE.md`: the plan closed. `packages/targets/CLAUDE.md`: 26.4 has `geckolib` (`5.6-alpha-1`) and `loadJavaProject` and still no `paper`; `src/java-project/runtime-overlay.json` named in place of `SEAMS_BY_TARGET`, and `new-target` writing it; the `geckolibMobs` seam and the comment seams.
+- `docs/PLAN-follow-ups-2.md` deleted; every mention left names it deleted, and no link to it remains (the plan's own DEVLOG entry kept as history).
+- Checked: `node tools/check-deps/index.ts`; a grep for the plan's name and for links to it; root `CLAUDE.md` 70 lines, `packages/targets/CLAUDE.md` 55; no emojis.
+
+**Decisions**
+- B1219 was held at first: built and green (`ee1cf538`), it reaches every 26.4 mod with a mob through ADR 0072 D5, wider than D-h. The user answered "now" on 2026-12-15, so the main session merged it after 1.5.37 (it ships in 1.5.38) and the amendment is accepted with the scope as a finding the user accepted.
+- The code and guide texts B1219 left stale (`ci.yml`'s comments, the AI helper's mobs sentence, `mc-26.4/drafts/engine-mod.properties`, four guide pages, the changelog) are not touched here: B1362, a follow-up brief of the main session's.
+- Budgets are the briefs' own numbers; none measured again in a docs-only close.
+
+**Next**
+- B1362; cut 1.5.38 with B1219 when the main session decides; ask the user item 64; B1218 when Fill lists a `STABLE` 26.4 build; set the root `CLAUDE.md` latest-version sentence once 1.5.37 is published.

@@ -511,10 +511,114 @@ The plan (`docs/PLAN-approved-reserves.md`, deleted at this close) held the fact
 - **Rules that worked:** a fold after each spike before the briefs that relied on it (B1340's answers raised B1342's share before it started; B1341's six decisions bound B1258); MSM's own made-up packs, jars, modpacks and Bedrock packs written at test time, real downloads only behind `MSM_REAL_PACKS_DIR`; one owner a shared file, handed over wave by wave (`jobs.ts` and `shared/bring-in.ts` from B1260 to B1343, `ipc.ts` from B1258 to B1343, `BringInDialog.tsx` from B1257 to B1344); at most two Gradle or server briefs at once.
 - **Notes from implementation:** the B1341 probe's writer copied stored entries in milliseconds, so B1258 kept the same design; B1318 found nothing to fix; B1346's e2e needs a launch for the `.mrpack` and another for the `.mcpack`, since the e2e file picker answers the same files every time.
 
+## Close of the follow-ups (B1361)
+
+Closed by the orchestrator on 2026-12-15, docs only, on the main branch after `f1b10949` (the 1.5.37 release commit). The plan `docs/PLAN-follow-ups-2.md` (written 2026-12-12 at `e115dc31`, deleted at this close) carried this ADR's findings F16 to F24, F28 and F29, [ADR 0157](0157-java-project-on-every-target.md)'s F2 to F5, [ADR 0154](0154-datapack-performance-check.md)'s F7 and [ADR 0149](0149-minecraft-26-4-release.md)'s reserve B1219 (GeckoLib on 26.4, under ADR 0157's amendment); this section is its main fold, and ADR 0157's and ADR 0154's closes point here for what the batch shared. Waves F1 to F3 ran on 2026-12-12; no other plan was open. Every brief merged; B1358 needed no brief of its own; nothing of the plan was left unrun, and section 6 named no reserves.
+
+### What shipped, by brief
+
+| Brief | Wave | Commit | What |
+|---|---|---|---|
+| Planning | | `e115dc31` | The plan; ADR 0157's amendment "GeckoLib on 26.4 (B1219)" (Proposed); ROADMAP section, HANDOFF Next item |
+| FX1 | before F1 | `5c5a70fb` | F25: Bring in's file card names Bedrock packs; the search and guide flake not reproduced in 30 runs |
+| B1349 | F1 | `e26a3c19` | F16, F18 (D-a, D-b): Test in Minecraft installs the changed copy in place of the mod; Reload with the copy in the game sends none of the add-on's files and counts them as one restart reason |
+| B1356 | F1 | `a99ea8ed` | ADR 0157 F2, F3, F5: the eject's version comments as seams (26.3 byte for byte, 15 ejects on 26.4 moved by comment lines only), each target's `src/java-project/runtime-overlay.json` for `tools/sync-runtime-sources` and `tools/new-target`, `EntityFluidMixin`'s Fabric API |
+| B1353 | F1 | `dc2ea2bd` | F23 (D-f, D-g): a Bedrock pack's TGA icon becomes the pack picture; a refused modpack's path goes to the Modpack Studio |
+| B1352 | F1 | `7d5da8c6` | F22: `MSM_E2E_MRPACK_FILES`, `bring-in-more-path` presses **Download them** over a local stub; F20 tried (403) |
+| B1355 | F1 | `de271a27` | F28, F29 (D-i): the search host and feed tests made deterministic; "change a mod's jar" for the changed copy |
+| B1357 | F1b | `07f7014d` | ADR 0154 F7: Export as a Map, Play without mods and Open this map leave out `msm_dev_measure_pause` |
+| FX2 | F1b | `6a77e7f9` | App's search doors test loads the lazy search panel's modules first |
+| B1354 | F1b | `47fe0801` | F24: the renderer's tree-shaking rule marks `packages/interop/src/packs/` free of side effects; first paint −2,588 bytes; Bring in a modpack… tested through App's lazy door |
+| B1358 | F1b | no commit | ADR 0157 F4: CI run 48956567456 on `f1b10949` read, every 26.4 eject step green (ADR 0157's close of the follow-ups) |
+| FX4 | F2 | `e6ce7a78` | The plugin inspector's copy of the stability table names the two Bedrock reading members of plugin API 1.53.0 |
+| B1351 | F2 | `4737a8ba` | F19, F21 (D-d, D-e): `msm.modpack.json`'s optional `fabricLoader` kept and written on export when not older than the target's; kept files that leave the modpack taken out of its instance |
+| B1350 | F2 | `9cdabdc0` | F17 (D-c): a changed copy from a Modrinth-pinned base, fetched into the download cache and checked by its SHA-512 |
+| FX3 | F2 | `bd3808af` | App's search doors test moves the clock past the shortcut's 300 ms menu-echo window before Edit > Search… |
+| B1219 | F2 | `ee1cf538` | GeckoLib on 26.4 (`5.6-alpha-1`), held until the user's answer of 2026-12-15 and merged by the main session after 1.5.37 (ADR 0157's close of the follow-ups) |
+| B1360 | F3 | `9b3785bd` | The guide (`bring-in-a-pack-or-mod.md`, `modpacks.md`, `bring-in-check.md` steps 9 and 10, `maps.md`, `performance.md`), five golden queries, the changelog |
+| Release | | `a3ea0424`, `f1b10949` | 1.5.37 cut with everything above but B1219 |
+| B1361 | F4 | this commit | This close |
+
+### Findings F16 to F29 as they ended
+
+| Finding | Ended | By |
+|---|---|---|
+| F16 Test in Minecraft and the changed copy | Fixed (D-a) | B1349 `e26a3c19` |
+| F17 A copy only from `original/` | Fixed (D-c) | B1350 `9cdabdc0` |
+| F18 Reload over the copy | Fixed (D-b) | B1349 `e26a3c19` |
+| F19 The target's loader on export | Fixed (D-d) | B1351 `4737a8ba` |
+| F20 `gitlab.com` | **Still "(verify at implementation)"**: Modrinth's format page answered 403 again on B1352's one try; `mrpack-hosts.ts` unchanged | B1352 `7d5da8c6` |
+| F21 Kept copies left in the instance | Fixed (D-e) | B1351 `4737a8ba` |
+| F22 No e2e seam for the downloads | Fixed | B1352 `7d5da8c6` |
+| F23 The TGA icon and the refused path | Fixed (D-f, D-g) | B1353 `dc2ea2bd` |
+| F24 First paint over the plan | Fixed in its cause (the modpack planning out of the first paint, −2,588 bytes) | B1354 `47fe0801` |
+| F25 `FileSource.tsx`'s sentence | Fixed before the plan | FX1 `5c5a70fb` |
+| F26 Names with `/` | Not in scope (a new decision) | |
+| F27 Real files not tried | The user's check (HANDOFF item 63) | |
+| F28 The app test flake | Fixed at its causes: the host and feed tests timed by fake timers and the fastest of three runs; App's search doors test raced the lazy panel (FX2) and the shortcut's menu-echo window (FX3) | B1355 `de271a27`, FX2 `6a77e7f9`, FX3 `bd3808af` |
+| F29 "change a mod's jar" | Fixed | B1355 `de271a27` |
+
+### Each decision as built
+
+- **D-a Test in Minecraft with a changed copy** as written: the window remakes the copy through Play's maker (`add-on-play.ts` `testChangedCopyOf`), main installs it beside the content jar recorded as `add-on-changed` (`ADD_ON_CHANGED_ID` now in `test-in-minecraft.ts`), never the mod's own file beside it; a copy of the mod that MSM did not install stops the run before anything is written ("The mods folder holds <file>, the mod your add-on changes, so the changed copy cannot go in beside it. …"). `testInMinecraft.run` gained an optional fourth argument `changed` (`TestInMinecraftChangedCopy`).
+- **D-b Reload with the copy in the game** as written: Play with the copy writes `<gameDir>/msm-dev/changed-copy.json` (the mod's namespaces and the add-on's files there with their SHA-256) and removes it on any other Play; Reload, finding it, sends none of the add-on's files in those namespaces, and any change to them since the copy was made is one restart reason, `changed-copy`: "You changed what your add-on changes in its mod. Minecraft keeps the changed copy open while it runs, so these changes go into the copy the next time you press Play."
+- **D-c A copy from a Modrinth-pinned base**: `ChangedJarBase` gained `{ download: { sha512, fileName } }`; the pinned file goes through the existing `onlinePacks:download` into the download cache (or is taken from it), checked by `downloadChecked` and again by the bring-in process before the writer reads it; nothing is kept in the project. Refusals: "<mod> could not be downloaded from Modrinth, so no changed copy was made." with Modrinth's own sentence after it, and "The file downloaded from Modrinth is not the one your add-on changes, so no changed copy was made." (written in the window and in main, held equal by a test). The part **A copy for my game** shows for every add-on, adding for a pinned one "MCSuperMods downloads <mod> from Modrinth first, and checks it is the file your add-on changes."; **Put it in my game…** and **Put the original back** find the mod by the pin's file name and SHA-512.
+- **D-d The modpack's own loader**: `msm.modpack.json` (format 1) takes an optional `fabricLoader`, checked by `isFabricLoaderVersion` (`@msm/core`, called by main only) and written only when present, so a modpack made in MSM is written byte for byte as before; `@msm/exporters` `modpack/mrpack-loader.ts` (`compareFabricLoaderVersions`, `chooseMrpackFabricLoader`) names the pack's own loader when not older than the target's, else the target's, and the Modpack Studio adds `loaderLine` to its export message. A hand-edited odd loader is refused by the parser.
+- **D-e Kept copies tidied**: the modpack's instance records the kept files it put in (`.msm-kept.json` beside `.msm-managed.json`, path and SHA-512) and, before installing, takes out those no longer in the modpack whose bytes are still the ones written; a file MSM did not write or one the player changed stays.
+- **D-f The refused answer's path**: only a modpack's refusal carries `path` (the job, its protocol type, the shared answer and the channel's contract); **Open it in the Modpack Studio** hands it to the review, the picker only without one.
+- **D-g A Bedrock pack's icon**: recognised in the window's `places.ts` by the facts' icon name in a picture form other than PNG (a PNG icon before a TGA one, a resource pack's before another pack's), marked `packPictureConvert`, converted with `convert: 'tga-to-png'` by main for a new mod and by the window for Add to my open mod (where the open mod keeps its own picture). `@msm/interop`'s `layout.ts` is unchanged.
+- **D-h GeckoLib on 26.4**: in [ADR 0157](0157-java-project-on-every-target.md)'s close of the follow-ups (the `auto`-mob scope there).
+- **D-i Deterministic tests**: the feed's 300 ms debounce on Vitest's fake timers, its fixed waits replaced by the feed's own signal; the host's limits kept (1,500, 2,500 and 500 ms) and measured as the fastest of up to three runs, stopping at the first within the limit.
+
+### Budgets as measured
+
+Each brief measured from an empty `app/out` on its own base; none measured again at this close. The plan's budgets: first paint at least 1,500 bytes lower, renderer at most +40 KB lazy, `app.asar` at most +90 KB, the AI prompt unchanged.
+
+| Brief | First paint (share) | Renderer (share) | Main (share) |
+|---|---|---|---|
+| B1349 | **+236** (0) | +569 (6 KB) | +4,075 (5 KB) |
+| B1356 | 0 (0) | +866, the lazy `java-project` chunk (none set) | +863 |
+| B1353 | 0 (+250) | +558 (4 KB) | +68 (5 KB) |
+| B1357 | 0 (0) | 0 (0) | +1,358 (2 KB) |
+| B1354 | **−2,588** (−2,000) | −368 (3 KB) | 0 |
+| B1351 | 0 (0) | +1,284 (6 KB) | +3,522 (4 KB) |
+| B1350 | 0 (0) | its report gives none (8 KB) | its report gives none (10 KB) |
+| B1219 | **+423** (0) | its report gives no total (3 KB) | (15 KB) |
+| B1360 | 0 (+250) | (2 KB) | `app.asar` 35,969,642 |
+| **The batch to 1.5.37** | **−2,335** (5,699,578 at B1346 to 5,697,243 at B1360) | **+5,402** (23,437,065 to 23,442,467) | `app.asar` **+18,669** (35,950,973 to 35,969,642) |
+
+With B1219's +423 the plan ends about 1,912 bytes lower in first paint, inside its "at least 1,500 lower". The AI prompt is unchanged (108,433 of 110,400). Stop lines: first paint 5,767,168, renderer 23,907,532, `app.asar` 36,700,160.
+
+### Findings (F30 onwards)
+
+- **F30 A changed copy put in a game under another name is not recognised** (B1349): the check for the mod's own file in `mods/` goes by name; comparing every jar's SHA-512 was left out. The guide's limits say so.
+- **F31 Change this mod's listing reads only `original/`** (B1350): `whats-in-mod/parts/add-on.part.tsx`' `useBase` opens only an `original/` copy, so an add-on whose base is a Modrinth pin shows no listing of the mod there; **Change this mod** itself still writes only an `original/` base (`add-on.ts`), so such an add-on comes only from a source record that names a pin.
+- **F32 One unidentified app test failure** in 1 of 4 runs of `test/main`, `test/bring-in`, `main-test-in-minecraft` and `ipc-contract` (1,402 tests) under load after B1349; next time with `--reporter=verbose` to a file, so the test is named.
+- **F33 Outside an owner row:** B1353 touched the bring-in job's `protocol.ts` and `bring-in-contract.ts` (the refusal's path needs the job's protocol type and the channel's contract); accepted at the merge.
+- **F34 Other `@msm/interop` folders could be marked free of side effects** in the renderer as `packs/` now is (B1354), each after checking it only declares constants and functions.
+- **F35 `docs/reference/search-golden-report.md` was not regenerated** after B1355's and B1360's queries (not an owner file of either).
+- **F36 CI skips pushes that change only docs** (`paths-ignore`): a release commit that changes only `CHANGELOG.md` needs `workflow_dispatch` on its branch before the release script (met at the 1.5.37 cut).
+
+### Named follow-ups
+
+In ROADMAP "Follow-ups 2": F20's host when Modrinth's page answers; F30's check by SHA-512; F31's listing of a pinned base; F32's logged runs; F34's other folders; F35's report; and B1362, the stale texts after B1219 (ADR 0157's close of the follow-ups).
+
+### The user's questions
+
+Section 2's three questions: (3) was answered on 2026-12-15 ("now": GeckoLib's 26.4 alpha in every 26.4 mod with a mob, ADR 0157); (1) and (2) are asked with the checks (`docs/HANDOFF.md` "Waiting on the user" item 64), built on their defaults (yes to each).
+
+### From the plan
+
+- **U1 to U3 and C1 to C8 as they ended.** U1: Fill read again at this close (2026-12-15): 26.4 builds up to 70, all `ALPHA`, `?channel=STABLE` empty, so B1218 waits. U2: GeckoLib `5.6-alpha-1` (version id `L2ekeT1K`) is still the only Fabric build for 26.4 B1219 found. U3: F20 above. C1: nothing to do (B1342 had moved the tables). C2 to C8: as the briefs found them.
+- **Rules that worked:** one owner a shared file, handed over wave by wave (`test-in-minecraft.ts` from B1349 to B1351, `modpacks.ts` from B1352 through B1354 to B1351, `add-on-play.ts` from B1349 to B1350, the Java seams from B1356 to B1219); 26.3's ejects hashed before and after every brief that touched the generator (214 ejects identical through B1356 and B1219); time controlled by the test, never a longer limit; a held brief (B1219) kept built and green on its own branch until the user answered.
+- **Notes from implementation:** the flake of F28 had three causes, two found only in `App.test.tsx` after B1355 (a race with the lazy panel's first transform, then the 300 ms menu-echo window the faster run fell inside); B1354's cause was the bundler keeping modules of a barrel with top-level constants, not an import; B1219's question came from ADR 0072 D5, which the plan's D-h had not read.
+
 ## Status
 
 **Accepted with findings at close B1256 (2026-12-11)**: briefs B1237 to B1255 with wave I1b's B1242b to B1242g; reserves B1257 to B1260 approved by the user and not run; findings F1 to F15 and each decision as built in "Close (B1256)" above; D6 amended by the census B1237, D4 by [ADR 0156](0156-ids-unique-per-id-space.md) (accepted with findings at the same close). DESIGN section 26 "Bring in a pack or mod", and DESIGN sections 4 and 5 for ADR 0156. The plan `PLAN-import-packs-and-mods.md` is deleted; its facts, rules and notes are above. Released in part: 1.5.34 (published) and 1.5.35 (cut) carry everything but B1254's guide, search words and page fix and B1255's tool, which ship in the next version, not cut at this close. Awaiting the user's checks and answers (`docs/HANDOFF.md` "Waiting on the user" item 58).
 
 **Amendment of 2026-12-12 (R1 to R4, the reserves B1257 to B1260): accepted with findings at close B1348 (2026-12-12)**: briefs B1257 to B1260 with the spike B1341, B1343, B1344, B1346 and B1347; R2 as measured by B1341 and folded the same day ("R2 as measured (B1341)", vetoable default R-i); R1 to R4 as built, timings, budgets and findings F16 to F29 in "Close of the amendment (B1348)" above. DESIGN section 26 gained "From another site, modpacks and Bedrock packs" and "A changed copy for the user's own game". The plan `PLAN-approved-reserves.md` is deleted. Unreleased at the close: in the next version. Awaiting the user's checks and answers (`docs/HANDOFF.md` "Waiting on the user" item 63). Earlier: Proposed (2026-12-12), for that plan.
+
+**Follow-ups 2 (findings F16 to F24, F28 and F29): closed at B1361 (2026-12-15)**: briefs B1349 to B1357, B1360, FX1 to FX4 and B1219, B1358 read from CI; F16 to F19, F21 to F25, F28 and F29 fixed, F20 still "(verify at implementation)", F26 and F27 out of scope; each decision as built, budgets and findings F30 to F36 in "Close of the follow-ups (B1361)" above. DESIGN section 26. The plan `PLAN-follow-ups-2.md` is deleted. In **1.5.37** (cut from `f1b10949`) but for B1219, which ships in 1.5.38. Awaiting the user's checks and answers (`docs/HANDOFF.md` "Waiting on the user" item 64).
 
 Earlier: **Proposed (2026-12-10).** The waves I0 to I6 went ahead on the user's request of 2026-12-10 and the standing words; the vetoable defaults were asked at the close with the checks.
