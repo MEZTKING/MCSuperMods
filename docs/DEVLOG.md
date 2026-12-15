@@ -22922,3 +22922,18 @@ Next
 
 **Next**
 - `MsmFluidGameTest`'s light test (custom light 9 and 7) and `MsmShapeGameTest`'s sky test read exact light in unpadded structures too; they could take `LightWait.PADDING` and `queuedInStructure` (not done here: outside the brief).
+## 2026-12-15 — executor — FX6: the other exact-light GameTests padded
+
+**What**
+- FX5's isolation applied to every other GameTest that compares light values read from the world (`getBrightness`): `padding = LightWait.PADDING` (9 blocks of empty bounds, so no block of another test is within 15 blocks of the structure) and a wait on every chunk column of the structure (`queuedInStructure`) in place of the columns of the set blocks.
+- Runtime GameTests: `MsmFluidGameTest.liquidBlockLight` (lava-like 15, custom 9 and 7 two above) and `MsmShapeGameTest.skyLightPassesASeeThroughCube`.
+- Parity GameTests: `SampleModParityTest.skyLightPassesTheRubyGlass` (its own one-column helper `lightUpdates` removed) and `SampleVillagersParityTest.moltenAmberGivesLight`, through a new package-private `engine-mod/parity/src/main/java/dev/mcsupermods/parity/LightWait.java` (`PADDING`, `queuedInStructure`; the runtime's class is in another source set and package).
+- Left as they are: every `getLightEmission` check (a block state's property, not the world's light), `MsmGrowingPlantGameTest`'s `getMaxLocalRawBrightness` (only in a failure message), and the client GameTests `MsmPlants3ClientGameTest` and `MsmVanillaBlocksClientGameTest` (one test world with no neighbouring GameTest structures).
+- Expected values and `maxTicks` unchanged.
+- Checked: `./gradlew build -Pmc=26.3` and `-Pmc=26.4`, all 974 required GameTests passed on each; `./gradlew -p parity build -Pmc=26.3` and `-Pmc=26.4` compile. The two parity tests were not run on a game here (they need the sample mod's and sample villagers' content jars through `tools/run-fabric-server`); CI's engine-mod job runs them.
+
+**Decisions**
+- A second, small `LightWait` in the parity mod rather than sharing the runtime's: the parity build is separate and does not see the runtime's gametest source set.
+
+**Next**
+- None from this brief.

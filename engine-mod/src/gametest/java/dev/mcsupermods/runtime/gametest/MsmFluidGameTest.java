@@ -508,16 +508,18 @@ public class MsmFluidGameTest {
      * engine only queues the update when a block is set and runs it later on the shared background workers, while the
      * GameTest server does not pace its ticks, so a tick budget is a race (the lava-like block still read 0 after five
      * ticks in CI, and the later 100-tick poll is only tens of milliseconds at the fastest tick). The test waits for the
-     * light engine's own future for both chunks ({@link LightWait}), then checks the values; {@code maxTicks} is sized in
-     * wall time there. The emission itself is checked at once in {@link #registersFluidBlockAndBucket}.
+     * light engine's own future for every chunk column of the structure ({@link LightWait}), then checks the values;
+     * {@code maxTicks} is sized in wall time there. It runs with {@link LightWait#PADDING} blocks of empty bounds around
+     * it, so no other test's light reaches its cells (FX6, as FX5 for the sim parity scenarios). The emission itself is
+     * checked at once in {@link #registersFluidBlockAndBucket}.
      */
-    @GameTest(structure = POOL, maxTicks = LightWait.MAX_TICKS)
+    @GameTest(structure = POOL, maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
     public void liquidBlockLight(GameTestHelper helper) {
         BlockPos lava = new BlockPos(5, 1, 5);
         BlockPos custom = new BlockPos(17, 1, 17);
         helper.setBlock(lava, block("fluid_lava").defaultBlockState());
         helper.setBlock(custom, block("fluid_custom").defaultBlockState());
-        CompletableFuture<?> lightRun = LightWait.queued(helper, lava, custom);
+        CompletableFuture<?> lightRun = LightWait.queuedInStructure(helper);
         helper.succeedWhen(() -> {
             LightWait.assertRun(helper, lightRun);
             helper.assertValueEqual(helper.getLevel().getBrightness(LightLayer.BLOCK, helper.absolutePos(lava)), 15, "lava-like block light");

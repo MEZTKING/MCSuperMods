@@ -11,7 +11,6 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -599,9 +598,11 @@ public class SampleVillagersParityTest {
      * queued light work has run, waits for it, then checks the numbers. The wait is the game taking time, measured in
      * wall time, not ticks: 15 to 133 ms normally (tick 1), up to 417 ms on one CPU, over 750 ms (more than 1000 ticks)
      * with five 300 ms tasks queued on the three workers. {@code maxTicks} 6000 is about 3 s of light delay at the
-     * fastest tick measured (0.46 ms), seven times the worst seen in a full run; only a failing test reaches it.
+     * fastest tick measured (0.46 ms), seven times the worst seen in a full run; only a failing test reaches it. The
+     * wait covers every chunk column of the structure, and the test runs with {@link LightWait#PADDING} blocks of empty
+     * bounds around it, so no other test's light reaches its cells (FX6).
      */
-    @GameTest(structure = ARENA, maxTicks = 6000)
+    @GameTest(structure = ARENA, maxTicks = 6000, padding = LightWait.PADDING)
     public void moltenAmberGivesLight(GameTestHelper helper) {
         BlockPos at = MID;
         for (Direction side : Direction.Plane.HORIZONTAL) {
@@ -609,8 +610,7 @@ public class SampleVillagersParityTest {
         }
         helper.setBlock(at, block(helper, "molten_amber"));
         BlockPos lit = helper.absolutePos(at);
-        CompletableFuture<?> lightRun = helper.getLevel().getChunkSource().getLightEngine()
-                .waitForPendingTasks(SectionPos.blockToSectionCoord(lit.getX()), SectionPos.blockToSectionCoord(lit.getZ()));
+        CompletableFuture<?> lightRun = LightWait.queuedInStructure(helper);
         helper.succeedWhen(() -> {
             helper.assertTrue(lightRun.isDone(), "the light engine has not run the queued update yet");
             helper.assertValueEqual(helper.getLevel().getBrightness(LightLayer.BLOCK, lit), 12, "light in the block");

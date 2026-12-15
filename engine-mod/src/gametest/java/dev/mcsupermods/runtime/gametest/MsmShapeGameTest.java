@@ -244,18 +244,20 @@ public class MsmShapeGameTest {
 
     /**
      * Sky light reaches the cell below a glass-like cube at full strength; below stone it is at most 14 (from the side).
-     * The test waits for the light engine's own future for both chunks before it checks ({@link LightWait}: the light
-     * work runs on the shared background workers in wall time while the GameTest server's ticks are unpaced, and before
-     * it has run the cell below the cube reads 15 whatever the cube does); {@code maxTicks} is sized in wall time there.
+     * The test waits for the light engine's own future for every chunk column of the structure before it checks
+     * ({@link LightWait}: the light work runs on the shared background workers in wall time while the GameTest server's
+     * ticks are unpaced, and before it has run the cell below the cube reads 15 whatever the cube does); {@code maxTicks}
+     * is sized in wall time there. It runs with {@link LightWait#PADDING} blocks of empty bounds around it, so no other
+     * test's blocks light or shade its cells (FX6).
      */
-    @GameTest(structure = ARENA, maxTicks = LightWait.MAX_TICKS)
+    @GameTest(structure = ARENA, maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
     public void skyLightPassesASeeThroughCube(GameTestHelper helper) {
         BlockPos glass = new BlockPos(3, 2, 5);
         BlockPos stone = new BlockPos(7, 2, 5);
         helper.setBlock(glass, block("shape_glass"));
         helper.setBlock(stone, Blocks.STONE);
         ServerLevel level = helper.getLevel();
-        CompletableFuture<?> lightRun = LightWait.queued(helper, glass, stone);
+        CompletableFuture<?> lightRun = LightWait.queuedInStructure(helper);
         helper.succeedWhen(() -> {
             LightWait.assertRun(helper, lightRun);
             int underGlass = level.getBrightness(LightLayer.SKY, helper.absolutePos(glass.below()));
