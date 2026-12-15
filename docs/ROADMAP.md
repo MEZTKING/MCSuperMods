@@ -1758,3 +1758,45 @@ Minecraft 1.21.11, the last release of the 1.21 line (data pack 94.1, resource p
 - [ ] C B1385 close
 - Reserves on the user's word: B1386 Minecraft 1.21.1, packs only · B1387 Paper on 1.21.11 · B1388 the Java project on 1.21.11 · B1389 Export for Bedrock from 1.21.11 · B1390 Try it's measured facts on 1.21.11 · B1391 Copy a building's facts on 1.21.11 · B1392 the World designer on 1.21.11.
 - Questions for the user (vetoable defaults, built on "yes"; asked at the close): one older version, 1.21.11 (yes); packs first, then mods, in one plan (yes); never the default, labelled, kept until dropped (yes); moving both ways, down with a report (yes); Paper, the Java project, Export for Bedrock, Try it's measured rules, putting a building in a world and the World designer left out at first (yes); vanilla parity in full on the current versions, "what both have" on 1.21.11 (yes); the runtime's shared code at Java 21 (yes); `gitlab.com` only if a Modrinth page lists it (yes).
+
+### NeoForge (ADR 0159, Proposed 2026-12-15; user 2026-12-15: "do all of them")
+
+To be planned after ADR 0158's plan; the plan starts with a spike (NQ1 to NQ12) on both versions.
+- [ ] NeoForge as a third host of a target (`Target.neoforge?`), facts in `packages/targets`; 26.4 and 26.3 first, ADR 0158's targets once they have a runtime.
+- [ ] One runtime source built for Fabric and NeoForge: loader seams in `engine-mod/src/loader/<loader>/`, the sibling build `engine-mod/neoforge/`; the seam move first, with every count unchanged.
+- [ ] Every GameTest and parity fixture on both loaders; CI's matrix by version and loader.
+- [ ] The NeoForge content jar (`@msm/exporters/neoforge-content-jar`), with the same files as the Fabric jar.
+- [ ] In the app: "Which mod loader is it for?", one jar per loader, NeoForge instances, a local NeoForge server, modpacks and a NeoForge route in Publish to Modrinth.
+- [ ] Brought-in NeoForge mods: Play with it, what it registered, the changed copy, NeoForge `.mrpack` files.
+- [ ] What NeoForge can do that Fabric cannot, from the spike, as the coverage audit's new column.
+- Left out: the NeoForge Java eject (reserve), Quilt beyond its check, legacy Forge.
+
+### Bedrock projects (ADR 0160, Proposed 2026-12-15; user 2026-12-15: "do all of them")
+
+After the NeoForge plan; the plan starts with a spike (BPQ1 to BPQ10).
+- [ ] The project's edition (Java, Bedrock or Both) in New project and Pack settings; Bedrock stays an export (ADR 0155 D2 stands).
+- [ ] **Works on Bedrock** marks from the library's floor test; new Bedrock starters; the Creator's flows sorted by what Bedrock takes.
+- [ ] What Bedrock takes, shown as you build: Add dialog marks, field notes from `BedrockLeftOut.at`, Things to fix, Bedrock names as you type, the status bar's count.
+- [ ] Bedrock extras (`msm:bedrock_extras`) and Bedrock files of your own (`msm:bedrock_file`); behaviour packs brought into a Bedrock project as files.
+- [ ] Test in Bedrock on Windows (development packs, a world's pack lists).
+- Left out: Bedrock's Script API (B1323), particles, world generation, block types that need code (their reserves); a Bedrock Try it.
+
+### The plugin and template catalogue (ADR 0161, Proposed 2026-12-15; user 2026-12-15: "do all of them")
+
+After the Bedrock projects plan; the plan starts with a spike (KQ1 to KQ8). Needs the user's catalogue key first (HANDOFF item 36).
+- [ ] Open the catalogue: push `community/plugins/` and `community/templates/`, ship the public key, run both index workflows.
+- [ ] `.msmtemplate` (data only, with placeholders); **Save as a template…**, My templates, Settings > Templates, opening a template file.
+- [ ] Sharing through the community repository's issue form and the "Template intake" Action; `tools/community-repo/templates/` checks; a signed `templates/index.json` and recall.
+- [ ] Get more with Plugins and Templates tabs, a template's card with **See it**.
+- [ ] ADR 0137's leftovers: the weekly re-check against new releases; catalogue rows in search (B869).
+- Left out: sharing whole mods (Modrinth does that), shareable starters and flows, paid entries, author signatures (B866).
+
+### Working on a mod together (ADR 0162, Proposed 2026-12-15; user 2026-12-15: "do all of them")
+
+After the catalogue plan; the plan starts with a spike (TQ1 to TQ8).
+- [ ] `@msm/core` `together/`: the protocol, ordering and the field-by-field clash rule; `CommandStack.applyRemote` and undo marking.
+- [ ] The link: WebRTC data channel, invite and answer codes with the three words, STUN by default (None as a choice), the user's own TURN relay in Settings.
+- [ ] Host and guests: the mod's files and bytes by SHA-256, presence, text holds, the host's Allow for big changes, guests who only look.
+- [ ] Undo per person, the host's saving with autosave while together, history points naming who changed what, Keep a copy, reconnecting.
+- [ ] e2e `working-together-path` with two app instances; guide pages `working-together.md` and `working-together-check.md`.
+- Left out: an MSM server, typing together in one text, working without the host online, chat.
